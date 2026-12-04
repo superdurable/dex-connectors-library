@@ -13,16 +13,53 @@ from dex_connectors.sdk.projectconfig import load_from_environment
 from dex_connectors.adobe_marketo import new_project_connection
 
 from .flow import CONNECTION_NAME, LeadInspectionFlow
+from .operations import (
+    CreateCompanyFlow,
+    CreateLeadFlow,
+    CreateOpportunityFlow,
+    DeleteCompanyFlow,
+    DeleteOpportunityFlow,
+    FindLeadsByEmailFlow,
+    GetActivityPagingTokenFlow,
+    GetCompanyByExternalIDFlow,
+    GetOpportunityByExternalIDFlow,
+    ListActivitiesFlow,
+    ListActivityTypesFlow,
+    UpdateLeadFlow,
+    UpsertCompanyFlow,
+    UpsertLeadByEmailFlow,
+    UpsertOpportunityFlow,
+)
 
 
 async def run_worker() -> None:
-    """Load the named Dex Web connection and serve Marketo reads."""
+    """Load the named Dex Web connection and serve Marketo Flows."""
     project = await load_from_environment()
     connection = None
     cache = None
     try:
         connection = new_project_connection(project, CONNECTION_NAME)
-        registry = dex.Registry([LeadInspectionFlow(connection)], allow_async_handlers=True)
+        registry = dex.Registry(
+            [
+                LeadInspectionFlow(connection),
+                GetOpportunityByExternalIDFlow(connection),
+                CreateOpportunityFlow(connection),
+                UpsertOpportunityFlow(connection),
+                DeleteOpportunityFlow(connection),
+                GetCompanyByExternalIDFlow(connection),
+                CreateCompanyFlow(connection),
+                UpsertCompanyFlow(connection),
+                DeleteCompanyFlow(connection),
+                GetActivityPagingTokenFlow(connection),
+                ListActivityTypesFlow(connection),
+                ListActivitiesFlow(connection),
+                CreateLeadFlow(connection),
+                UpsertLeadByEmailFlow(connection),
+                FindLeadsByEmailFlow(connection),
+                UpdateLeadFlow(connection),
+            ],
+            allow_async_handlers=True,
+        )
         cache_directory = os.environ.get(
             "DEX_BLOB_CACHE_DIR",
             str(Path(tempfile.gettempdir()) / "dex-adobe_marketo-lead-inspection-blobs"),

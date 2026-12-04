@@ -21,7 +21,11 @@ it('retries a provider 503 and persists the result through real Dex', async () =
   const server = createServer((_request, response) => {
     attempts++;
     if (attempts === 1) { response.writeHead(503).end(); return; }
-    response.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify({result:200,data:{items:[{domain:"example.cn",expdate:"2030-01-01"}],pageno:1,totalpages:1,total:1}}));
+    const page = Buffer.concat([
+      Buffer.from('{"result":200,"data":{"items":[{"domain":"'), Buffer.from([0xc0, 0xfd, 0xd7, 0xd3]),
+      Buffer.from('.cn","expdate":"2030-01-01"}],"pageno":1,"totalpages":1,"total":1}}'),
+    ]);
+    response.writeHead(200, { 'Content-Type': 'application/json' }).end(page);
   });
   server.listen(0, '127.0.0.1');
   await once(server, 'listening');
@@ -47,7 +51,7 @@ it('retries a provider 503 and persists the result through real Dex', async () =
     await client.startFlow(flow, flowId, {page:1,limit:10});
     const result = await client.waitForFlow(flowId, 60_000);
     expect(result.status, result.errorMessage).toBe('completed');
-    expect(result.singleOutput()).toEqual({domains:[{name:"example.cn",expiresAt:"2030-01-01"}],page:1,totalPages:1,total:1});
+    expect(result.singleOutput()).toEqual({domains:[{name:"例子.cn",expiresAt:"2030-01-01"}],page:1,totalPages:1,total:1});
     expect(attempts).toBe(2);
   } finally {
     await client.close(); await worker.close(); cache.close();

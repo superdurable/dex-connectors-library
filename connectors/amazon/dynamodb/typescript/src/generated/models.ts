@@ -87,6 +87,52 @@ export interface ItemResult {
   "exists": boolean;
   "item": { [key: string]: unknown | null } | null;
 }
+/** PutItemInput supplies a complete item including its table primary key. */
+export interface PutItemInput {
+  /** TableName identifies the table in the configured Region. */
+  "tableName": string;
+  /** Item is the complete map of DynamoDB AttributeValue objects. */
+  "item": { [key: string]: unknown | null } | null;
+}
+/** ItemWriteResult confirms DynamoDB accepted a write without storing item values. */
+export interface ItemWriteResult {
+  /** Applied reports that DynamoDB accepted the write. */
+  "applied": boolean;
+}
+/** UpdateItemInput sets absolute values on one item by complete primary key. */
+export interface UpdateItemInput {
+  /** TableName identifies the table in the configured Region. */
+  "tableName": string;
+  /** Key is the complete table primary key. */
+  "key": { [key: string]: unknown | null } | null;
+  /** Attributes contains non-key attributes to set to absolute values. */
+  "attributes": { [key: string]: unknown | null } | null;
+}
+/** DeleteItemInput identifies one item by its complete primary key. */
+export interface DeleteItemInput {
+  /** TableName identifies the table in the configured Region. */
+  "tableName": string;
+  /** Key is the complete table primary key. */
+  "key": { [key: string]: unknown | null } | null;
+}
+/** ScanItemsInput selects one bounded page of table items. */
+export interface ScanItemsInput {
+  /** TableName identifies the table in the configured Region. */
+  "tableName": string;
+  /** Limit bounds evaluated items, 1 to 1000; zero uses DynamoDB's page limit. */
+  "limit"?: number | undefined;
+  /** ExclusiveStartKey resumes from a prior page's LastEvaluatedKey; nil starts at the beginning. */
+  "exclusiveStartKey"?: { [key: string]: unknown | null } | undefined;
+}
+/** ItemPage contains one bounded scan page and its continuation key. */
+export interface ItemPage {
+  /** Items are the returned DynamoDB AttributeValue maps. */
+  "items": Array<{ [key: string]: unknown | null } | null> | null;
+  /** Count is the number of returned items. */
+  "count": number;
+  /** LastEvaluatedKey is the continuation key, or empty at the end. */
+  "lastEvaluatedKey": { [key: string]: unknown | null } | null;
+}
 
 /** Runtime validator for GetItemInput. */
 export const GetItemInputSchema = z.strictObject({
@@ -100,3 +146,41 @@ export const ItemResultSchema = z.strictObject({
   "exists": z.boolean(),
   "item": z.record(z.string(), z.unknown().nullable()).nullable(),
 }) satisfies z.ZodType<ItemResult>;
+
+/** Runtime validator for PutItemInput. */
+export const PutItemInputSchema = z.strictObject({
+  "tableName": z.string(),
+  "item": z.record(z.string(), z.unknown().nullable()).nullable(),
+}) satisfies z.ZodType<PutItemInput>;
+
+/** Runtime validator for ItemWriteResult. */
+export const ItemWriteResultSchema = z.strictObject({
+  "applied": z.boolean(),
+}) satisfies z.ZodType<ItemWriteResult>;
+
+/** Runtime validator for UpdateItemInput. */
+export const UpdateItemInputSchema = z.strictObject({
+  "tableName": z.string(),
+  "key": z.record(z.string(), z.unknown().nullable()).nullable(),
+  "attributes": z.record(z.string(), z.unknown().nullable()).nullable(),
+}) satisfies z.ZodType<UpdateItemInput>;
+
+/** Runtime validator for DeleteItemInput. */
+export const DeleteItemInputSchema = z.strictObject({
+  "tableName": z.string(),
+  "key": z.record(z.string(), z.unknown().nullable()).nullable(),
+}) satisfies z.ZodType<DeleteItemInput>;
+
+/** Runtime validator for ScanItemsInput. */
+export const ScanItemsInputSchema = z.strictObject({
+  "tableName": z.string(),
+  "limit": z.number().int().optional(),
+  "exclusiveStartKey": z.record(z.string(), z.unknown().nullable()).optional(),
+}) satisfies z.ZodType<ScanItemsInput>;
+
+/** Runtime validator for ItemPage. */
+export const ItemPageSchema = z.strictObject({
+  "items": z.array(z.record(z.string(), z.unknown().nullable()).nullable()).nullable(),
+  "count": z.number().int(),
+  "lastEvaluatedKey": z.record(z.string(), z.unknown().nullable()).nullable(),
+}) satisfies z.ZodType<ItemPage>;

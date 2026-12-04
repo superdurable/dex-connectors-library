@@ -8,3 +8,4 @@ export { Connection, newConnection, newConnectionWithOperations } from './genera
 export { newProjectConnection } from './project.js';
 export { CloudStorageClient, type CloudStorageClientOptions } from './client.js';
 export { DownloadObjectOperation, ListObjectsOperation, UploadObjectOperation } from './operations.js';
+export { ListBucketsOperation, GetBucketOperation, CreateBucketOperation, UpdateBucketLabelsOperation, DeleteBucketOperation, UpdateObjectMetadataOperation, DeleteObjectOperation } from './metadata.js';

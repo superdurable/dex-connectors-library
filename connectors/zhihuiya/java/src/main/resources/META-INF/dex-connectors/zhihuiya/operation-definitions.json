@@ -1,0 +1,47 @@
+{
+  "getPatentValuation": {
+    "branches": [
+      {
+        "description": "Zhihuiya returned one patent valuation.",
+        "id": "found",
+        "optional": false
+      },
+      {
+        "description": "Zhihuiya returned no patent valuation.",
+        "id": "noData",
+        "optional": true
+      },
+      {
+        "description": "Zhihuiya rejected authorization, permission, or the query.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Zhihuiya returned malformed or oversized data.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "The local API Key or publication number is invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "zhihuiya",
+      "operationId": "getPatentValuation"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  }
+}

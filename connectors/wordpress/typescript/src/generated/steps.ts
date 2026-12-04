@@ -5,7 +5,7 @@
 import { goToBranch, newMutationStep, type Mutation, type MutationResult, type MutationStep, type MutationStepConfig, newQueryStep, type Query, type QueryResult, type QueryStep, type QueryStepConfig } from '@superdurable/connectors-sdk';
 import type { StepTarget } from '@superdurable/dex';
 import type { Connection } from './connection.js';
-import type { CreatePostInput, CreatedPost, GetPostInput, Post, ListPostsInput, PostPage } from './models.js';
+import type { CreatePostInput, CreatedPost, GetPostInput, Post, ListPostsInput, PostPage, UpdatePostInput, DeletePostInput, CreatePageInput, Page, GetPageInput, ListPagesInput, PagePage, UpdatePageInput, DeletePageInput, GetUserInput, User, ListUsersInput, UserPage, UpdateUserInput } from './models.js';
 
 /** Configuration for the createPost connector Step. */
 export interface CreatePostStepConfig<StepInput, OperationInput = CreatePostInput, OperationOutput = CreatedPost> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
@@ -88,6 +88,334 @@ export function newListPostsStep<StepInput, OperationInput = ListPostsInput, Ope
   if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
   return newQueryStep({ ...stepConfiguration, operation: connection.operations.listPosts(), connection: connection.reference, branches: [
     goToBranch("listed", listed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the updatePost connector Step. */
+export interface UpdatePostStepConfig<StepInput, OperationInput = UpdatePostInput, OperationOutput = CreatedPost> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ updatePost(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** WordPress updated the post. */
+  updated: StepTarget<MutationResult<OperationOutput>>;
+  /** The post was not found. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** WordPress conclusively rejected the request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** WordPress returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or connection credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the updatePost Step from a named connection. */
+export function newUpdatePostStep<StepInput, OperationInput = UpdatePostInput, OperationOutput = CreatedPost>(configuration: UpdatePostStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, updated, notFound, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.updatePost(), connection: connection.reference, branches: [
+    goToBranch("updated", updated),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the deletePost connector Step. */
+export interface DeletePostStepConfig<StepInput, OperationInput = DeletePostInput, OperationOutput = CreatedPost> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ deletePost(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** WordPress deleted the post. */
+  deleted: StepTarget<MutationResult<OperationOutput>>;
+  /** The post was not found. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** WordPress conclusively rejected the request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** WordPress returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or connection credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the deletePost Step from a named connection. */
+export function newDeletePostStep<StepInput, OperationInput = DeletePostInput, OperationOutput = CreatedPost>(configuration: DeletePostStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, deleted, notFound, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.deletePost(), connection: connection.reference, branches: [
+    goToBranch("deleted", deleted),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the createPage connector Step. */
+export interface CreatePageStepConfig<StepInput, OperationInput = CreatePageInput, OperationOutput = Page> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ createPage(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** WordPress created the page. */
+  created: StepTarget<MutationResult<OperationOutput>>;
+  /** The page was not found. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** WordPress conclusively rejected the request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Unusable create confirmations retry within the send cap. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** The capped create outcome could not be confirmed. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or connection credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the createPage Step from a named connection. */
+export function newCreatePageStep<StepInput, OperationInput = CreatePageInput, OperationOutput = Page>(configuration: CreatePageStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, created, notFound, providerRejected, invalidResponse, uncertain, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.createPage(), connection: connection.reference, branches: [
+    goToBranch("created", created),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getPage connector Step. */
+export interface GetPageStepConfig<StepInput, OperationInput = GetPageInput, OperationOutput = Page> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getPage(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** WordPress found the page. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** The page was not found. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** WordPress conclusively rejected the request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** WordPress returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or connection credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getPage Step from a named connection. */
+export function newGetPageStep<StepInput, OperationInput = GetPageInput, OperationOutput = Page>(configuration: GetPageStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getPage(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listPages connector Step. */
+export interface ListPagesStepConfig<StepInput, OperationInput = ListPagesInput, OperationOutput = PagePage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listPages(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** WordPress listed the page. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** The page was not found. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** WordPress conclusively rejected the request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** WordPress returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or connection credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listPages Step from a named connection. */
+export function newListPagesStep<StepInput, OperationInput = ListPagesInput, OperationOutput = PagePage>(configuration: ListPagesStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listPages(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the updatePage connector Step. */
+export interface UpdatePageStepConfig<StepInput, OperationInput = UpdatePageInput, OperationOutput = Page> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ updatePage(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** WordPress updated the page. */
+  updated: StepTarget<MutationResult<OperationOutput>>;
+  /** The page was not found. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** WordPress conclusively rejected the request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** WordPress returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or connection credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the updatePage Step from a named connection. */
+export function newUpdatePageStep<StepInput, OperationInput = UpdatePageInput, OperationOutput = Page>(configuration: UpdatePageStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, updated, notFound, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.updatePage(), connection: connection.reference, branches: [
+    goToBranch("updated", updated),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the deletePage connector Step. */
+export interface DeletePageStepConfig<StepInput, OperationInput = DeletePageInput, OperationOutput = Page> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ deletePage(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** WordPress deleted the page. */
+  deleted: StepTarget<MutationResult<OperationOutput>>;
+  /** The page was not found. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** WordPress conclusively rejected the request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** WordPress returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or connection credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the deletePage Step from a named connection. */
+export function newDeletePageStep<StepInput, OperationInput = DeletePageInput, OperationOutput = Page>(configuration: DeletePageStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, deleted, notFound, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.deletePage(), connection: connection.reference, branches: [
+    goToBranch("deleted", deleted),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getUser connector Step. */
+export interface GetUserStepConfig<StepInput, OperationInput = GetUserInput, OperationOutput = User> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getUser(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** WordPress found the user. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** The user was not found. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** WordPress conclusively rejected the request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** WordPress returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or connection credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getUser Step from a named connection. */
+export function newGetUserStep<StepInput, OperationInput = GetUserInput, OperationOutput = User>(configuration: GetUserStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getUser(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listUsers connector Step. */
+export interface ListUsersStepConfig<StepInput, OperationInput = ListUsersInput, OperationOutput = UserPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listUsers(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** WordPress listed the user. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** The user was not found. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** WordPress conclusively rejected the request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** WordPress returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or connection credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listUsers Step from a named connection. */
+export function newListUsersStep<StepInput, OperationInput = ListUsersInput, OperationOutput = UserPage>(configuration: ListUsersStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listUsers(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the updateUser connector Step. */
+export interface UpdateUserStepConfig<StepInput, OperationInput = UpdateUserInput, OperationOutput = User> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ updateUser(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** WordPress updated the user. */
+  updated: StepTarget<MutationResult<OperationOutput>>;
+  /** The user was not found. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** WordPress conclusively rejected the request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** WordPress returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or connection credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the updateUser Step from a named connection. */
+export function newUpdateUserStep<StepInput, OperationInput = UpdateUserInput, OperationOutput = User>(configuration: UpdateUserStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, updated, notFound, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.updateUser(), connection: connection.reference, branches: [
+    goToBranch("updated", updated),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
     ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
     ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
     ...(defect ? [goToBranch("defect", defect)] : []),

@@ -9,3 +9,7 @@ Set up an enterprise app in [FXiaoke](https://www.fxiaoke.com/) under **管理�
 Real FXiaoke authorization and Dex Web form interaction remain unverified; provider tests use a local fake.
 
 The [TypeScript package](typescript/) exposes `listObjectMetadata`, replays all Go-recorded provider scenarios, and includes a runnable real Dex Worker/Client example.
+
+## Java and Rust
+
+The Java and Rust Workers run `listObjectMetadata` on the named `fxiaoke` connection. The integration tests exercise an expired token, a replacement token, and a subsequent HTTP 503 through real Dex retries. They verify that the replacement token is reused, each request receives a fresh trace ID, and localized object names and inactive objects survive the Flow transition. [Java example](java/README.md) · [Rust example](rust/README.md)

@@ -2,5 +2,8 @@
 # SPDX-License-Identifier: MIT
 """Operation-specific GetResponse Step factories."""
 
+from ._generated.steps import new_create_contact_step as new_create_contact_step
+from ._generated.steps import new_delete_contact_step as new_delete_contact_step
 from ._generated.steps import new_get_contact_step as new_get_contact_step
 from ._generated.steps import new_list_contacts_step as new_list_contacts_step
+from ._generated.steps import new_update_contact_step as new_update_contact_step

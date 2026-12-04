@@ -117,6 +117,29 @@ fn identity_fixture_matches_go_derivation() {
         Call::new(derived, ConnectionRef::new("sample", "main"), operation).expect("valid call");
     assert!(!call.is_in_step());
     assert_eq!(call.attempt(), None);
+    assert_eq!(call.first_attempt_at(), None);
+    let timestamp = std::time::UNIX_EPOCH + std::time::Duration::from_secs(42);
+    for attempt in 1..=2 {
+        let replay =
+            dex_connectors_sdk::connectormock::ReplayStepAttempt::new_with_first_attempt_at(
+                &flow_id, attempt, None, timestamp,
+            )
+            .expect("valid replay");
+        let bound = replay
+            .new_call(
+                call.id.clone(),
+                call.connection.clone(),
+                call.operation.clone(),
+            )
+            .expect("valid replay call");
+        assert_eq!(bound.first_attempt_at(), Some(timestamp));
+        assert_eq!(
+            bound
+                .with_idempotency_key(Default::default())
+                .first_attempt_at(),
+            Some(timestamp)
+        );
+    }
 }
 
 #[test]

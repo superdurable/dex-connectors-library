@@ -4,15 +4,269 @@
 
 import { ConnectionRefSchema, type ConnectionRef, type Mutation, type Query } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
-import type { SendEmailInput, SentEmail, GetEmailInput, Email } from './models.js';
+import type { CreateContactInput, ContactReference, CreateDomainInput, DomainReference, UpdateContactInput, DeleteContactInput, DeletedContact, DeleteDomainInput, DeletedDomain, UpdateDomainInput, VerifyDomainInput, UpdateScheduledEmailInput, EmailReference, CancelScheduledEmailInput, SendEmailInput, SentEmail, SendBatchEmailsInput, SentEmailPage, GetEmailInput, Email, ListEmailsInput, EmailPage, CreateTopicInput, TopicReference, GetTopicInput, Topic, ListTopicsInput, TopicPage, UpdateTopicInput, DeleteTopicInput, DeletedTopic, ListEmailAttachmentsInput, EmailAttachmentPage, GetEmailAttachmentInput, EmailAttachment, ListReceivedEmailsInput, ReceivedEmailPage, GetReceivedEmailInput, ReceivedEmail, ListReceivedEmailAttachmentsInput, GetReceivedEmailAttachmentInput, GetEmailMetricsInput, EmailMetrics, CreateSegmentInput, SegmentReference, GetSegmentInput, Segment, ListSegmentsInput, SegmentPage, UpdateSegmentInput, DeleteSegmentInput, DeletedSegment, ListSegmentContactsInput, ContactPage, ContactSegmentInput, ContactSegmentReference, RemovedContactSegment, ListContactSegmentsInput, GetContactTopicsInput, ContactTopicPage, UpdateContactTopicsInput, UpdatedContactTopics, ListContactImportsInput, ContactImportPage, GetContactImportInput, ContactImport, CreateContactPropertyInput, ContactPropertyReference, GetContactPropertyInput, ContactProperty, ListContactPropertiesInput, ContactPropertyPage, UpdateContactPropertyInput, DeleteContactPropertyInput, DeletedContactProperty, CreateBroadcastInput, BroadcastReference, GetBroadcastInput, Broadcast, ListBroadcastsInput, BroadcastPage, UpdateBroadcastInput, DeleteBroadcastInput, DeletedBroadcast, SendBroadcastInput, CancelBroadcastInput, DuplicateBroadcastInput, ListBroadcastRecipientsInput, BroadcastRecipientPage, ListBroadcastClickedLinksInput, BroadcastClickedLinkPage, GetContactInput, Contact, ListContactsInput, GetDomainInput, Domain, ListDomainsInput, DomainPage, GetUsageInput, AccountUsage, ListLogsInput, RequestLogPage, GetLogInput, RequestLog, CreateTemplateInput, TemplateReference, GetTemplateInput, Template, ListTemplatesInput, TemplatePage, UpdateTemplateInput, DeleteTemplateInput, DeletedTemplate, PublishTemplateInput, DuplicateTemplateInput, CreateSuppressionInput, SuppressionReference, ListSuppressionsInput, SuppressionPage, GetSuppressionInput, Suppression, DeleteSuppressionInput, DeletedSuppression, BatchAddSuppressionsInput, SuppressionBatch, BatchRemoveSuppressionsInput, RemovedSuppressionBatch, CreateWebhookInput, WebhookReference, GetWebhookInput, Webhook, ListWebhooksInput, WebhookPage, UpdateWebhookInput, DeleteWebhookInput, DeletedWebhook, ListWebhookEventsInput, WebhookEventPage, GetWebhookEventInput, WebhookEvent, ListWebhookEventAttemptsInput, WebhookEventAttemptPage, ReplayWebhookEventInput, CreateEventInput, EventReference, GetEventInput, Event, ListEventsInput, EventPage, UpdateEventInput, DeleteEventInput, DeletedEvent, SendEventInput, EventSendReference, CreateAutomationInput, AutomationReference, GetAutomationInput, Automation, ListAutomationsInput, AutomationPage, UpdateAutomationInput, DeleteAutomationInput, DeletedAutomation, DuplicateAutomationInput, StopAutomationInput, AutomationStatus, ListAutomationRunsInput, AutomationRunPage, GetAutomationRunInput, AutomationRun, CreateInboxInput, InboxReference, GetInboxInput, Inbox, ListInboxesInput, InboxPage, UpdateInboxInput, DeleteInboxInput, DeletedInbox, GetInboxAgentInput, InboxAgentSettings, UpdateInboxAgentInput, InboxAgentReference, ListInboxLabelsInput, InboxLabelList, CreateInboxLabelInput, InboxLabelReference, UpdateInboxLabelInput, DeleteInboxLabelInput, DeletedInboxLabel, ListInboxThreadsInput, InboxThreadPage, SearchInboxThreadsInput, GetInboxThreadInput, InboxThreadReference, UpdateInboxThreadInput, DeleteInboxThreadInput, DeletedInboxThread, ChangeInboxThreadLabelsInput, InboxThreadLabelList, RemoveInboxThreadLabelInput, ListInboxThreadEmailsInput, InboxThreadEmailPage, GetInboxThreadEmailInput, InboxThreadEmail, ReplyInboxThreadEmailInput, SentInboxThreadEmail, ForwardInboxThreadEmailInput, ListInboxDraftsInput, InboxDraftPage, CreateInboxDraftInput, InboxDraftReference, GetInboxDraftInput, InboxDraft, UpdateInboxDraftInput, DeleteInboxDraftInput, DeletedInboxDraft, SendInboxDraftInput, SentInboxDraft, CreateDomainClaimInput, DomainClaim, GetDomainClaimInput, VerifyDomainClaimInput } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
 export interface Operations {
+  /** Invoke createContact through this connection. */
+  createContact(): Mutation<CreateContactInput, ContactReference>;
+  /** Invoke createDomain through this connection. */
+  createDomain(): Mutation<CreateDomainInput, DomainReference>;
+  /** Invoke updateContact through this connection. */
+  updateContact(): Mutation<UpdateContactInput, ContactReference>;
+  /** Invoke deleteContact through this connection. */
+  deleteContact(): Mutation<DeleteContactInput, DeletedContact>;
+  /** Invoke deleteDomain through this connection. */
+  deleteDomain(): Mutation<DeleteDomainInput, DeletedDomain>;
+  /** Invoke updateDomain through this connection. */
+  updateDomain(): Mutation<UpdateDomainInput, DomainReference>;
+  /** Invoke verifyDomain through this connection. */
+  verifyDomain(): Mutation<VerifyDomainInput, DomainReference>;
+  /** Invoke updateScheduledEmail through this connection. */
+  updateScheduledEmail(): Mutation<UpdateScheduledEmailInput, EmailReference>;
+  /** Invoke cancelScheduledEmail through this connection. */
+  cancelScheduledEmail(): Mutation<CancelScheduledEmailInput, EmailReference>;
   /** Invoke sendEmail through this connection. */
   sendEmail(): Mutation<SendEmailInput, SentEmail>;
+  /** Invoke sendBatchEmails through this connection. */
+  sendBatchEmails(): Mutation<SendBatchEmailsInput, SentEmailPage>;
   /** Invoke getEmail through this connection. */
   getEmail(): Query<GetEmailInput, Email>;
+  /** Invoke listEmails through this connection. */
+  listEmails(): Query<ListEmailsInput, EmailPage>;
+  /** Invoke createTopic through this connection. */
+  createTopic(): Mutation<CreateTopicInput, TopicReference>;
+  /** Invoke getTopic through this connection. */
+  getTopic(): Query<GetTopicInput, Topic>;
+  /** Invoke listTopics through this connection. */
+  listTopics(): Query<ListTopicsInput, TopicPage>;
+  /** Invoke updateTopic through this connection. */
+  updateTopic(): Mutation<UpdateTopicInput, TopicReference>;
+  /** Invoke deleteTopic through this connection. */
+  deleteTopic(): Mutation<DeleteTopicInput, DeletedTopic>;
+  /** Invoke listEmailAttachments through this connection. */
+  listEmailAttachments(): Query<ListEmailAttachmentsInput, EmailAttachmentPage>;
+  /** Invoke getEmailAttachment through this connection. */
+  getEmailAttachment(): Query<GetEmailAttachmentInput, EmailAttachment>;
+  /** Invoke listReceivedEmails through this connection. */
+  listReceivedEmails(): Query<ListReceivedEmailsInput, ReceivedEmailPage>;
+  /** Invoke getReceivedEmail through this connection. */
+  getReceivedEmail(): Query<GetReceivedEmailInput, ReceivedEmail>;
+  /** Invoke listReceivedEmailAttachments through this connection. */
+  listReceivedEmailAttachments(): Query<ListReceivedEmailAttachmentsInput, EmailAttachmentPage>;
+  /** Invoke getReceivedEmailAttachment through this connection. */
+  getReceivedEmailAttachment(): Query<GetReceivedEmailAttachmentInput, EmailAttachment>;
+  /** Invoke getEmailMetrics through this connection. */
+  getEmailMetrics(): Query<GetEmailMetricsInput, EmailMetrics>;
+  /** Invoke createSegment through this connection. */
+  createSegment(): Mutation<CreateSegmentInput, SegmentReference>;
+  /** Invoke getSegment through this connection. */
+  getSegment(): Query<GetSegmentInput, Segment>;
+  /** Invoke listSegments through this connection. */
+  listSegments(): Query<ListSegmentsInput, SegmentPage>;
+  /** Invoke updateSegment through this connection. */
+  updateSegment(): Mutation<UpdateSegmentInput, SegmentReference>;
+  /** Invoke deleteSegment through this connection. */
+  deleteSegment(): Mutation<DeleteSegmentInput, DeletedSegment>;
+  /** Invoke listSegmentContacts through this connection. */
+  listSegmentContacts(): Query<ListSegmentContactsInput, ContactPage>;
+  /** Invoke addContactToSegment through this connection. */
+  addContactToSegment(): Mutation<ContactSegmentInput, ContactSegmentReference>;
+  /** Invoke removeContactFromSegment through this connection. */
+  removeContactFromSegment(): Mutation<ContactSegmentInput, RemovedContactSegment>;
+  /** Invoke listContactSegments through this connection. */
+  listContactSegments(): Query<ListContactSegmentsInput, SegmentPage>;
+  /** Invoke getContactTopics through this connection. */
+  getContactTopics(): Query<GetContactTopicsInput, ContactTopicPage>;
+  /** Invoke updateContactTopics through this connection. */
+  updateContactTopics(): Mutation<UpdateContactTopicsInput, UpdatedContactTopics>;
+  /** Invoke listContactImports through this connection. */
+  listContactImports(): Query<ListContactImportsInput, ContactImportPage>;
+  /** Invoke getContactImport through this connection. */
+  getContactImport(): Query<GetContactImportInput, ContactImport>;
+  /** Invoke createContactProperty through this connection. */
+  createContactProperty(): Mutation<CreateContactPropertyInput, ContactPropertyReference>;
+  /** Invoke getContactProperty through this connection. */
+  getContactProperty(): Query<GetContactPropertyInput, ContactProperty>;
+  /** Invoke listContactProperties through this connection. */
+  listContactProperties(): Query<ListContactPropertiesInput, ContactPropertyPage>;
+  /** Invoke updateContactProperty through this connection. */
+  updateContactProperty(): Mutation<UpdateContactPropertyInput, ContactPropertyReference>;
+  /** Invoke deleteContactProperty through this connection. */
+  deleteContactProperty(): Mutation<DeleteContactPropertyInput, DeletedContactProperty>;
+  /** Invoke createBroadcast through this connection. */
+  createBroadcast(): Mutation<CreateBroadcastInput, BroadcastReference>;
+  /** Invoke getBroadcast through this connection. */
+  getBroadcast(): Query<GetBroadcastInput, Broadcast>;
+  /** Invoke listBroadcasts through this connection. */
+  listBroadcasts(): Query<ListBroadcastsInput, BroadcastPage>;
+  /** Invoke updateBroadcast through this connection. */
+  updateBroadcast(): Mutation<UpdateBroadcastInput, BroadcastReference>;
+  /** Invoke deleteBroadcast through this connection. */
+  deleteBroadcast(): Mutation<DeleteBroadcastInput, DeletedBroadcast>;
+  /** Invoke sendBroadcast through this connection. */
+  sendBroadcast(): Mutation<SendBroadcastInput, BroadcastReference>;
+  /** Invoke cancelBroadcast through this connection. */
+  cancelBroadcast(): Mutation<CancelBroadcastInput, BroadcastReference>;
+  /** Invoke duplicateBroadcast through this connection. */
+  duplicateBroadcast(): Mutation<DuplicateBroadcastInput, BroadcastReference>;
+  /** Invoke listBroadcastRecipients through this connection. */
+  listBroadcastRecipients(): Query<ListBroadcastRecipientsInput, BroadcastRecipientPage>;
+  /** Invoke listBroadcastClickedLinks through this connection. */
+  listBroadcastClickedLinks(): Query<ListBroadcastClickedLinksInput, BroadcastClickedLinkPage>;
+  /** Invoke getContact through this connection. */
+  getContact(): Query<GetContactInput, Contact>;
+  /** Invoke listContacts through this connection. */
+  listContacts(): Query<ListContactsInput, ContactPage>;
+  /** Invoke getDomain through this connection. */
+  getDomain(): Query<GetDomainInput, Domain>;
+  /** Invoke listDomains through this connection. */
+  listDomains(): Query<ListDomainsInput, DomainPage>;
+  /** Invoke getUsage through this connection. */
+  getUsage(): Query<GetUsageInput, AccountUsage>;
+  /** Invoke listLogs through this connection. */
+  listLogs(): Query<ListLogsInput, RequestLogPage>;
+  /** Invoke getLog through this connection. */
+  getLog(): Query<GetLogInput, RequestLog>;
+  /** Invoke createTemplate through this connection. */
+  createTemplate(): Mutation<CreateTemplateInput, TemplateReference>;
+  /** Invoke getTemplate through this connection. */
+  getTemplate(): Query<GetTemplateInput, Template>;
+  /** Invoke listTemplates through this connection. */
+  listTemplates(): Query<ListTemplatesInput, TemplatePage>;
+  /** Invoke updateTemplate through this connection. */
+  updateTemplate(): Mutation<UpdateTemplateInput, TemplateReference>;
+  /** Invoke deleteTemplate through this connection. */
+  deleteTemplate(): Mutation<DeleteTemplateInput, DeletedTemplate>;
+  /** Invoke publishTemplate through this connection. */
+  publishTemplate(): Mutation<PublishTemplateInput, TemplateReference>;
+  /** Invoke duplicateTemplate through this connection. */
+  duplicateTemplate(): Mutation<DuplicateTemplateInput, TemplateReference>;
+  /** Invoke createSuppression through this connection. */
+  createSuppression(): Mutation<CreateSuppressionInput, SuppressionReference>;
+  /** Invoke listSuppressions through this connection. */
+  listSuppressions(): Query<ListSuppressionsInput, SuppressionPage>;
+  /** Invoke getSuppression through this connection. */
+  getSuppression(): Query<GetSuppressionInput, Suppression>;
+  /** Invoke deleteSuppression through this connection. */
+  deleteSuppression(): Mutation<DeleteSuppressionInput, DeletedSuppression>;
+  /** Invoke batchAddSuppressions through this connection. */
+  batchAddSuppressions(): Mutation<BatchAddSuppressionsInput, SuppressionBatch>;
+  /** Invoke batchRemoveSuppressions through this connection. */
+  batchRemoveSuppressions(): Mutation<BatchRemoveSuppressionsInput, RemovedSuppressionBatch>;
+  /** Invoke createWebhook through this connection. */
+  createWebhook(): Mutation<CreateWebhookInput, WebhookReference>;
+  /** Invoke getWebhook through this connection. */
+  getWebhook(): Query<GetWebhookInput, Webhook>;
+  /** Invoke listWebhooks through this connection. */
+  listWebhooks(): Query<ListWebhooksInput, WebhookPage>;
+  /** Invoke updateWebhook through this connection. */
+  updateWebhook(): Mutation<UpdateWebhookInput, WebhookReference>;
+  /** Invoke deleteWebhook through this connection. */
+  deleteWebhook(): Mutation<DeleteWebhookInput, DeletedWebhook>;
+  /** Invoke listWebhookEvents through this connection. */
+  listWebhookEvents(): Query<ListWebhookEventsInput, WebhookEventPage>;
+  /** Invoke getWebhookEvent through this connection. */
+  getWebhookEvent(): Query<GetWebhookEventInput, WebhookEvent>;
+  /** Invoke listWebhookEventAttempts through this connection. */
+  listWebhookEventAttempts(): Query<ListWebhookEventAttemptsInput, WebhookEventAttemptPage>;
+  /** Invoke replayWebhookEvent through this connection. */
+  replayWebhookEvent(): Mutation<ReplayWebhookEventInput, WebhookEvent>;
+  /** Invoke createEvent through this connection. */
+  createEvent(): Mutation<CreateEventInput, EventReference>;
+  /** Invoke getEvent through this connection. */
+  getEvent(): Query<GetEventInput, Event>;
+  /** Invoke listEvents through this connection. */
+  listEvents(): Query<ListEventsInput, EventPage>;
+  /** Invoke updateEvent through this connection. */
+  updateEvent(): Mutation<UpdateEventInput, EventReference>;
+  /** Invoke deleteEvent through this connection. */
+  deleteEvent(): Mutation<DeleteEventInput, DeletedEvent>;
+  /** Invoke sendEvent through this connection. */
+  sendEvent(): Mutation<SendEventInput, EventSendReference>;
+  /** Invoke createAutomation through this connection. */
+  createAutomation(): Mutation<CreateAutomationInput, AutomationReference>;
+  /** Invoke getAutomation through this connection. */
+  getAutomation(): Query<GetAutomationInput, Automation>;
+  /** Invoke listAutomations through this connection. */
+  listAutomations(): Query<ListAutomationsInput, AutomationPage>;
+  /** Invoke updateAutomation through this connection. */
+  updateAutomation(): Mutation<UpdateAutomationInput, AutomationReference>;
+  /** Invoke deleteAutomation through this connection. */
+  deleteAutomation(): Mutation<DeleteAutomationInput, DeletedAutomation>;
+  /** Invoke duplicateAutomation through this connection. */
+  duplicateAutomation(): Mutation<DuplicateAutomationInput, AutomationReference>;
+  /** Invoke stopAutomation through this connection. */
+  stopAutomation(): Mutation<StopAutomationInput, AutomationStatus>;
+  /** Invoke listAutomationRuns through this connection. */
+  listAutomationRuns(): Query<ListAutomationRunsInput, AutomationRunPage>;
+  /** Invoke getAutomationRun through this connection. */
+  getAutomationRun(): Query<GetAutomationRunInput, AutomationRun>;
+  /** Invoke createInbox through this connection. */
+  createInbox(): Mutation<CreateInboxInput, InboxReference>;
+  /** Invoke getInbox through this connection. */
+  getInbox(): Query<GetInboxInput, Inbox>;
+  /** Invoke listInboxes through this connection. */
+  listInboxes(): Query<ListInboxesInput, InboxPage>;
+  /** Invoke updateInbox through this connection. */
+  updateInbox(): Mutation<UpdateInboxInput, InboxReference>;
+  /** Invoke deleteInbox through this connection. */
+  deleteInbox(): Mutation<DeleteInboxInput, DeletedInbox>;
+  /** Invoke getInboxAgent through this connection. */
+  getInboxAgent(): Query<GetInboxAgentInput, InboxAgentSettings>;
+  /** Invoke updateInboxAgent through this connection. */
+  updateInboxAgent(): Mutation<UpdateInboxAgentInput, InboxAgentReference>;
+  /** Invoke listInboxLabels through this connection. */
+  listInboxLabels(): Query<ListInboxLabelsInput, InboxLabelList>;
+  /** Invoke createInboxLabel through this connection. */
+  createInboxLabel(): Mutation<CreateInboxLabelInput, InboxLabelReference>;
+  /** Invoke updateInboxLabel through this connection. */
+  updateInboxLabel(): Mutation<UpdateInboxLabelInput, InboxLabelReference>;
+  /** Invoke deleteInboxLabel through this connection. */
+  deleteInboxLabel(): Mutation<DeleteInboxLabelInput, DeletedInboxLabel>;
+  /** Invoke listInboxThreads through this connection. */
+  listInboxThreads(): Query<ListInboxThreadsInput, InboxThreadPage>;
+  /** Invoke searchInboxThreads through this connection. */
+  searchInboxThreads(): Query<SearchInboxThreadsInput, InboxThreadPage>;
+  /** Invoke getInboxThread through this connection. */
+  getInboxThread(): Query<GetInboxThreadInput, InboxThreadReference>;
+  /** Invoke updateInboxThread through this connection. */
+  updateInboxThread(): Mutation<UpdateInboxThreadInput, InboxThreadReference>;
+  /** Invoke deleteInboxThread through this connection. */
+  deleteInboxThread(): Mutation<DeleteInboxThreadInput, DeletedInboxThread>;
+  /** Invoke addInboxThreadLabels through this connection. */
+  addInboxThreadLabels(): Mutation<ChangeInboxThreadLabelsInput, InboxThreadLabelList>;
+  /** Invoke setInboxThreadLabels through this connection. */
+  setInboxThreadLabels(): Mutation<ChangeInboxThreadLabelsInput, InboxThreadLabelList>;
+  /** Invoke removeInboxThreadLabel through this connection. */
+  removeInboxThreadLabel(): Mutation<RemoveInboxThreadLabelInput, InboxThreadLabelList>;
+  /** Invoke listInboxThreadEmails through this connection. */
+  listInboxThreadEmails(): Query<ListInboxThreadEmailsInput, InboxThreadEmailPage>;
+  /** Invoke getInboxThreadEmail through this connection. */
+  getInboxThreadEmail(): Query<GetInboxThreadEmailInput, InboxThreadEmail>;
+  /** Invoke replyInboxThreadEmail through this connection. */
+  replyInboxThreadEmail(): Mutation<ReplyInboxThreadEmailInput, SentInboxThreadEmail>;
+  /** Invoke forwardInboxThreadEmail through this connection. */
+  forwardInboxThreadEmail(): Mutation<ForwardInboxThreadEmailInput, SentInboxThreadEmail>;
+  /** Invoke listInboxDrafts through this connection. */
+  listInboxDrafts(): Query<ListInboxDraftsInput, InboxDraftPage>;
+  /** Invoke createInboxDraft through this connection. */
+  createInboxDraft(): Mutation<CreateInboxDraftInput, InboxDraftReference>;
+  /** Invoke getInboxDraft through this connection. */
+  getInboxDraft(): Query<GetInboxDraftInput, InboxDraft>;
+  /** Invoke updateInboxDraft through this connection. */
+  updateInboxDraft(): Mutation<UpdateInboxDraftInput, InboxDraftReference>;
+  /** Invoke deleteInboxDraft through this connection. */
+  deleteInboxDraft(): Mutation<DeleteInboxDraftInput, DeletedInboxDraft>;
+  /** Invoke sendInboxDraft through this connection. */
+  sendInboxDraft(): Mutation<SendInboxDraftInput, SentInboxDraft>;
+  /** Invoke createDomainClaim through this connection. */
+  createDomainClaim(): Mutation<CreateDomainClaimInput, DomainClaim>;
+  /** Invoke getDomainClaim through this connection. */
+  getDomainClaim(): Query<GetDomainClaimInput, DomainClaim>;
+  /** Invoke verifyDomainClaim through this connection. */
+  verifyDomainClaim(): Mutation<VerifyDomainClaimInput, DomainClaim>;
 }
 
 /** Named connector connection kept outside Flow state. */

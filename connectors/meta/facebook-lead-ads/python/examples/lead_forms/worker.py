@@ -13,6 +13,7 @@ from dex_connectors.sdk.projectconfig import load_from_environment
 from dex_connectors.meta_facebook_lead_ads import new_project_connection
 
 from .flow import CONNECTION_NAME, LeadFormsFlow
+from .lead_inspection import LeadInspectionFlow
 
 
 async def run_worker() -> None:
@@ -22,7 +23,9 @@ async def run_worker() -> None:
     cache = None
     try:
         connection = new_project_connection(project, CONNECTION_NAME)
-        registry = dex.Registry([LeadFormsFlow(connection)], allow_async_handlers=True)
+        registry = dex.Registry(
+            [LeadFormsFlow(connection), LeadInspectionFlow(connection)], allow_async_handlers=True
+        )
         cache_directory = os.environ.get(
             "DEX_BLOB_CACHE_DIR",
             str(Path(tempfile.gettempdir()) / "dex-facebook-lead-ads-form-inspection-blobs"),

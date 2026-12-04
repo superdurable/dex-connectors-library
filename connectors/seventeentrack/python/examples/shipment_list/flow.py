@@ -1,6 +1,8 @@
 # Copyright (c) 2026 Super Durable
 # SPDX-License-Identifier: MIT
-"""Runnable SeventeenTrack model catalog Flow."""
+"""List a page of registered 17TRACK shipments."""
+
+from dataclasses import dataclass, field
 
 import dex
 from dex_connectors.sdk import QueryResult
@@ -16,6 +18,13 @@ CONNECTION_NAME = "seventeentrack"
 _RESULT = dex.Attribute("seventeentrack-provider query", TrackedShipmentPage)
 
 
+@dataclass(frozen=True, slots=True)
+class ShipmentPageSelection:
+    """Select the one-based shipment page. Zero selects the first page."""
+
+    page_number: int = field(default=0, metadata={"dex_json_name": "pageNumber"})
+
+
 def map_to_operation_input(request: ListTrackedShipmentsInput) -> ListTrackedShipmentsInput:
     """Forward the provider query request."""
     return request
@@ -23,12 +32,12 @@ def map_to_operation_input(request: ListTrackedShipmentsInput) -> ListTrackedShi
 
 # dex:group group-id:seventeentrack group-label:"SeventeenTrack"
 # dex:explanation text:"Start the SeventeenTrack provider query request."
-class _StartListModels(dex.Step[ListTrackedShipmentsInput]):
+class _StartListModels(dex.Step[ShipmentPageSelection]):
     def get_step_type(self) -> str:
         return "StartSeventeenTrackModelList"
 
-    def execute(self, context: dex.Context, input: ListTrackedShipmentsInput) -> dex.StepDecision:
-        return dex.go_to(dex.StepRef("CallSeventeenTrack"), input)
+    def execute(self, context: dex.Context, input: ShipmentPageSelection) -> dex.StepDecision:
+        return dex.go_to(dex.StepRef("CallSeventeenTrack"), ListTrackedShipmentsInput(input.page_number))
 
 
 # dex:group group-id:seventeentrack group-label:"SeventeenTrack"
@@ -42,7 +51,7 @@ class _CompleteListModels(dex.Step[QueryResult[TrackedShipmentPage]]):
         return dex.graceful_complete(input.value)
 
 
-class ListTrackedShipmentsFlow(dex.Flow[ListTrackedShipmentsInput]):
+class ListTrackedShipmentsFlow(dex.Flow[ShipmentPageSelection]):
     """List provider data through the static SeventeenTrack connection."""
 
     def __init__(self, connection: Connection) -> None:
@@ -68,7 +77,7 @@ class ListTrackedShipmentsFlow(dex.Flow[ListTrackedShipmentsInput]):
         """Return the stable provider query Flow identity."""
         return "SEVENTEENTRACKModelList"
 
-    def get_steps(self) -> dex.StepList[ListTrackedShipmentsInput]:
+    def get_steps(self) -> dex.StepList[ShipmentPageSelection]:
         """Register the provider query Steps."""
         return dex.StepList.start_step(self._start).other_steps(self._call, self._complete)
 

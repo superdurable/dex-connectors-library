@@ -70,6 +70,96 @@ export function decodeCredentials(value: unknown): Credentials {
 /** Host-owned source of private connector credentials. */
 export type CredentialSource = CredentialProvider<Credentials>;
 
+/** ListContainersInput selects a page of storage account containers. */
+export interface ListContainersInput {
+  /** Prefix filters container names; blank includes all containers. */
+  "prefix"?: string | undefined;
+  /** Marker resumes from a prior ContainersPage; blank starts at the beginning. */
+  "marker"?: string | undefined;
+}
+/** ContainersPage contains bounded container names and a continuation marker. */
+export interface ContainersPage {
+  /** Names are the container names on this page. */
+  "names": Array<string> | null;
+  /** NextMarker is blank when the list is complete. */
+  "nextMarker": string;
+}
+/** GetContainerInput identifies one storage account container. */
+export interface GetContainerInput {
+  /** Container is the lowercase Azure Storage container name. */
+  "container": string;
+}
+/** ContainerProperties contains version and modification metadata. */
+export interface ContainerProperties {
+  /** ETag identifies this version of the container properties. */
+  "etag": string;
+  /** LastModified is Azure's RFC 1123 timestamp. */
+  "lastModified": string;
+}
+/** CreateContainerInput names one container to create. */
+export interface CreateContainerInput {
+  /** Container is the new lowercase Azure Storage container name. */
+  "container": string;
+}
+/** ContainerWriteResult identifies the created container. */
+export interface ContainerWriteResult {
+  /** Container is the storage account container name. */
+  "container": string;
+}
+/** DeleteContainerInput identifies a container and all of its blobs for deletion. */
+export interface DeleteContainerInput {
+  /** Container is the lowercase Azure Storage container name. */
+  "container": string;
+}
+/** ContainerDeleteResult reports acceptance of container deletion. */
+export interface ContainerDeleteResult {
+  /** Deleted is true when Azure accepted deletion or the container was absent. */
+  "deleted": boolean;
+}
+/** ListBlobsInput selects one container page, optional prefix, and continuation marker. */
+export interface ListBlobsInput {
+  /** Container is the lowercase Azure Storage container name. */
+  "container": string;
+  /** Prefix limits names to the given path prefix; blank includes all names. */
+  "prefix"?: string | undefined;
+  /** Marker resumes from a prior BlobsPage; blank starts at the beginning. */
+  "marker"?: string | undefined;
+}
+/** BlobsPage contains bounded blob names and an optional continuation marker. */
+export interface BlobsPage {
+  /** Names are the names on this page. */
+  "names": Array<string> | null;
+  /** NextMarker is blank when the list is complete. */
+  "nextMarker": string;
+}
+/** PutBlobInput replaces one block blob with bounded base64-decoded content. */
+export interface PutBlobInput {
+  /** Container is the lowercase Azure Storage container name. */
+  "container": string;
+  /** BlobName is the path inside the container. */
+  "blobName": string;
+  /** DataBase64 is the complete blob body encoded with standard base64. */
+  "dataBase64": string;
+  /** ContentType is the non-secret HTTP media type, such as text/plain. */
+  "contentType": string;
+}
+/** BlobWriteResult contains the ETag Azure assigned to the stored blob. */
+export interface BlobWriteResult {
+  /** ETag identifies the stored version for conditional follow-up calls. */
+  "etag": string;
+}
+/** DeleteBlobInput identifies one blob to remove. */
+export interface DeleteBlobInput {
+  /** Container is the lowercase Azure Storage container name. */
+  "container": string;
+  /** BlobName is the path inside the container. */
+  "blobName": string;
+}
+/** BlobDeleteResult reports whether Azure accepted a deletion request. */
+export interface BlobDeleteResult {
+  /** Deleted is true when Azure accepted deletion or the blob was already absent. */
+  "deleted": boolean;
+}
 /** GetBlobInput names one blob within a lowercase Azure Storage container. */
 export interface GetBlobInput {
   "container": string;
@@ -81,6 +171,86 @@ export interface BlobDownload {
   "contentType": string;
   "etag": string;
 }
+
+/** Runtime validator for ListContainersInput. */
+export const ListContainersInputSchema = z.strictObject({
+  "prefix": z.string().optional(),
+  "marker": z.string().optional(),
+}) satisfies z.ZodType<ListContainersInput>;
+
+/** Runtime validator for ContainersPage. */
+export const ContainersPageSchema = z.strictObject({
+  "names": z.array(z.string()).nullable(),
+  "nextMarker": z.string(),
+}) satisfies z.ZodType<ContainersPage>;
+
+/** Runtime validator for GetContainerInput. */
+export const GetContainerInputSchema = z.strictObject({
+  "container": z.string(),
+}) satisfies z.ZodType<GetContainerInput>;
+
+/** Runtime validator for ContainerProperties. */
+export const ContainerPropertiesSchema = z.strictObject({
+  "etag": z.string(),
+  "lastModified": z.string(),
+}) satisfies z.ZodType<ContainerProperties>;
+
+/** Runtime validator for CreateContainerInput. */
+export const CreateContainerInputSchema = z.strictObject({
+  "container": z.string(),
+}) satisfies z.ZodType<CreateContainerInput>;
+
+/** Runtime validator for ContainerWriteResult. */
+export const ContainerWriteResultSchema = z.strictObject({
+  "container": z.string(),
+}) satisfies z.ZodType<ContainerWriteResult>;
+
+/** Runtime validator for DeleteContainerInput. */
+export const DeleteContainerInputSchema = z.strictObject({
+  "container": z.string(),
+}) satisfies z.ZodType<DeleteContainerInput>;
+
+/** Runtime validator for ContainerDeleteResult. */
+export const ContainerDeleteResultSchema = z.strictObject({
+  "deleted": z.boolean(),
+}) satisfies z.ZodType<ContainerDeleteResult>;
+
+/** Runtime validator for ListBlobsInput. */
+export const ListBlobsInputSchema = z.strictObject({
+  "container": z.string(),
+  "prefix": z.string().optional(),
+  "marker": z.string().optional(),
+}) satisfies z.ZodType<ListBlobsInput>;
+
+/** Runtime validator for BlobsPage. */
+export const BlobsPageSchema = z.strictObject({
+  "names": z.array(z.string()).nullable(),
+  "nextMarker": z.string(),
+}) satisfies z.ZodType<BlobsPage>;
+
+/** Runtime validator for PutBlobInput. */
+export const PutBlobInputSchema = z.strictObject({
+  "container": z.string(),
+  "blobName": z.string(),
+  "dataBase64": z.string(),
+  "contentType": z.string(),
+}) satisfies z.ZodType<PutBlobInput>;
+
+/** Runtime validator for BlobWriteResult. */
+export const BlobWriteResultSchema = z.strictObject({
+  "etag": z.string(),
+}) satisfies z.ZodType<BlobWriteResult>;
+
+/** Runtime validator for DeleteBlobInput. */
+export const DeleteBlobInputSchema = z.strictObject({
+  "container": z.string(),
+  "blobName": z.string(),
+}) satisfies z.ZodType<DeleteBlobInput>;
+
+/** Runtime validator for BlobDeleteResult. */
+export const BlobDeleteResultSchema = z.strictObject({
+  "deleted": z.boolean(),
+}) satisfies z.ZodType<BlobDeleteResult>;
 
 /** Runtime validator for GetBlobInput. */
 export const GetBlobInputSchema = z.strictObject({

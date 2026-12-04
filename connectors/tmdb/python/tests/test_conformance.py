@@ -14,19 +14,25 @@ ROOT = Path(__file__).parents[4]
 sys.path.insert(0, str(ROOT / "conformance/runners/python"))
 import connector_scenarios as conformance  # noqa: E402
 
-SCENARIOS = [
-    scenario
-    for scenario in conformance.load_scenarios(ROOT / "conformance/connectors/tmdb/scenarios.json")
-    if scenario["operation"] in {"searchMovies", "getMovie"}
-]
+SCENARIOS = conformance.load_scenarios(ROOT / "conformance/connectors/tmdb/scenarios.json")
 CONNECTION = sdk.ConnectionRef("tmdb", "tmdb")
 ADAPTER = conformance.PythonOperationAdapter(
     "tmdb",
     CONNECTION,
     tmdb,
-    lambda client, _: tmdb.Client(
-        tmdb.Config(base_url="http://127.0.0.1:8848/3"),
-        conformance.static_credentials(CONNECTION, tmdb.Credentials(sdk.SecretString("test-secret-token"))),
+    lambda client, recorder: tmdb.Client(
+        tmdb.Config(
+            base_url="http://127.0.0.1:8848/3",
+            max_response_bytes=16 if recorder.scenario["name"] == "getMovie-oversized" else 0,
+        ),
+        conformance.static_credentials(
+            CONNECTION,
+            tmdb.Credentials(
+                sdk.SecretString(
+                    "" if recorder.scenario["name"] == "searchTV-missing-key" else "test-secret-token"
+                )
+            ),
+        ),
         client,
     ),
 )

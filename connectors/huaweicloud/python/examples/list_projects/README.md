@@ -11,3 +11,5 @@ uv run dexcli visualize examples/list_projects/flow.py --language python --schem
 ```
 
 Set `DEX_FLOW_SERVICE_ADDRESS` to a running Dex development server and run `uv run pytest examples/list_projects/integration_test.py`. The checked-in test uses no real provider credential. Live provider authorization and calls remain unverified.
+
+The integration tests exercise the manifest mock and a two-request IAM exchange. A project-list outage forces the Worker to obtain a fresh token on retry.

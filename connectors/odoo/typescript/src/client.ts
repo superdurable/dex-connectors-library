@@ -2,9 +2,13 @@
 // SPDX-License-Identifier: MIT
 
 import { SecretString, newQueryBranch, newQueryRetry, type Call, type CredentialProvider, type Failure, type Query, type QueryAttempt, type QueryDefinition } from '@superdurable/connectors-sdk';
-import { BodyTooLargeError, isHeaderSafeCredential, parseRetryAfter, sendProviderRequest, validateBaseURL, type ProviderRequest, type ProviderResponse } from '@superdurable/connectors-sdk/providerhttp';
+import { BodyTooLargeError, ProviderTransportError, isHeaderSafeCredential, parseRetryAfter, sendProviderRequest, validateBaseURL, type ProviderRequest, type ProviderResponse } from '@superdurable/connectors-sdk/providerhttp';
 import { SearchPartnersDefinition } from './generated/definitions.js';
-import type { Config, Credentials, Partner, PartnerSearchPage, SearchPartnersInput } from './generated/models.js';
+import { decodeSignedInteger, parseJSONNumberTokens, type Config, type Credentials, type Partner,
+  type PartnerSearchPage, type SearchPartnersInput } from './generated/models.js';
+
+import * as management from './management.js';
+import { callModel, prepareModelCall } from './transport.js';
 
 const emptyPage = (): PartnerSearchPage => ({ partners: [] });
 
@@ -13,14 +17,15 @@ export interface OdooClientOptions {
   /** Provider sender; omitted uses the SDK transport. */ send?: (request: ProviderRequest) => Promise<ProviderResponse>;
 }
 
-interface Exchange {
+/** One bounded Odoo response or sanitized transport outcome. */
+export interface Exchange {
   status: number;
   body: Uint8Array;
   retryAfterMs: number;
-  error?: 'credential' | 'request' | 'tooLarge';
+  error?: 'credential' | 'request' | 'tooLarge' | 'read';
 }
 
-/** Authenticated Odoo JSON-2 client for company partner search. */
+/** Authenticated client for bounded Odoo JSON-2 operations. */
 export class OdooClient {
   private readonly baseURL: string;
   private readonly database: string;
@@ -45,20 +50,86 @@ export class OdooClient {
 
   /** Bind the searchPartners Query. */ searchPartners(): SearchPartnersOperation { return new SearchPartnersOperation(this); }
 
+  /** Bind the listContacts operation. */
+  listContacts(): management.ListContactsOperation { return new management.ListContactsOperation(this); }
+
+  /** Bind the getContact operation. */
+  getContact(): management.GetContactOperation { return new management.GetContactOperation(this); }
+
+  /** Bind the createContact operation. */
+  createContact(): management.CreateContactOperation { return new management.CreateContactOperation(this); }
+
+  /** Bind the updateContact operation. */
+  updateContact(): management.UpdateContactOperation { return new management.UpdateContactOperation(this); }
+
+  /** Bind the deleteContact operation. */
+  deleteContact(): management.DeleteContactOperation { return new management.DeleteContactOperation(this); }
+
+  /** Bind the listOpportunities operation. */
+  listOpportunities(): management.ListOpportunitiesOperation { return new management.ListOpportunitiesOperation(this); }
+
+  /** Bind the getOpportunity operation. */
+  getOpportunity(): management.GetOpportunityOperation { return new management.GetOpportunityOperation(this); }
+
+  /** Bind the createOpportunity operation. */
+  createOpportunity(): management.CreateOpportunityOperation { return new management.CreateOpportunityOperation(this); }
+
+  /** Bind the updateOpportunity operation. */
+  updateOpportunity(): management.UpdateOpportunityOperation { return new management.UpdateOpportunityOperation(this); }
+
+  /** Bind the deleteOpportunity operation. */
+  deleteOpportunity(): management.DeleteOpportunityOperation { return new management.DeleteOpportunityOperation(this); }
+
+  /** Bind the listRecords operation. */
+  listRecords(): management.ListRecordsOperation { return new management.ListRecordsOperation(this); }
+
+  /** Bind the getRecord operation. */
+  getRecord(): management.GetRecordOperation { return new management.GetRecordOperation(this); }
+
+  /** Bind the createRecord operation. */
+  createRecord(): management.CreateRecordOperation { return new management.CreateRecordOperation(this); }
+
+  /** Bind the updateRecord operation. */
+  updateRecord(): management.UpdateRecordOperation { return new management.UpdateRecordOperation(this); }
+
+  /** Bind the deleteRecord operation. */
+  deleteRecord(): management.DeleteRecordOperation { return new management.DeleteRecordOperation(this); }
+
   /** Resolve the API key and send one bounded JSON-2 search. */
-  async search(call: Call, body: Uint8Array): Promise<Exchange> {
+  search(call: Call, body: Uint8Array): Promise<Exchange> {
+    return this[callModel](call, 'res.partner', 'search_read', body);
+  }
+
+  /** Send one bounded JSON-2 request using the current call credentials. */
+  async [callModel](call: Call, model: string, method: string, body: Uint8Array): Promise<Exchange> {
+    const send = await this[prepareModelCall](call, model, method, body);
+    return send ? send(call.context.cancellationSignal) : emptyExchange('credential');
+  }
+
+  /** Resolve credentials before the create fence claims a provider send. */
+  async [prepareModelCall](
+    call: Call, model: string, method: string, body: Uint8Array,
+  ): Promise<((signal: AbortSignal) => Promise<Exchange>) | undefined> {
     let apiKey: string;
     try {
       const credentials = await this.credentials.resolve(call, call.context.cancellationSignal);
       apiKey = credentials.apiKey instanceof SecretString ? credentials.apiKey.reveal() : '';
-    } catch { return emptyExchange('credential'); }
-    if (!isHeaderSafeCredential(apiKey)) return emptyExchange('credential');
+    } catch { return undefined; }
+    return isHeaderSafeCredential(apiKey)
+      ? signal => this.sendModel(model, method, body, apiKey, signal)
+      : undefined;
+  }
+
+  /** Send a JSON-2 request under the caller's cancellation signal. */
+  private async sendModel(model: string, method: string, body: Uint8Array, apiKey: string, signal: AbortSignal): Promise<Exchange> {
+    if (!/^[a-z][a-z0-9_.]{1,127}(?![\s\S])/u.test(model) || !['search_read', 'read', 'create', 'write', 'unlink'].includes(method))
+      return emptyExchange('request');
     const request: ProviderRequest = {
-      url: `${this.baseURL}/json/2/res.partner/search_read`, method: 'POST',
+      url: `${this.baseURL}/json/2/${model}/${method}`, method: 'POST',
       headers: { Authorization: `Bearer ${apiKey}`, 'X-Odoo-Database': this.database, 'Content-Type': 'application/json', Accept: 'application/json' },
       body, maxResponseBytes: this.maxResponseBytes, timeoutMs: this.timeoutMs,
       addressPolicy: this.baseURL.startsWith('https://') ? 'publicHTTPS' : 'privateNetworkHTTP',
-      signal: call.context.cancellationSignal,
+      signal,
     };
     let response: ProviderResponse;
     let isTooLarge = false;
@@ -67,6 +138,9 @@ export class OdooClient {
       if (error instanceof BodyTooLargeError && error.status !== undefined) {
         response = { status: error.status, headers: error.headers ?? {}, body: new Uint8Array() };
         isTooLarge = true;
+      } else if (error instanceof ProviderTransportError && error.status !== undefined) {
+        return { status: error.status, body: new Uint8Array(),
+          retryAfterMs: parseRetryAfter(header(error.headers ?? {}, 'retry-after')), error: 'read' };
       } else return emptyExchange('request');
     }
     const retryAfterMs = parseRetryAfter(header(response.headers, 'retry-after'));
@@ -93,6 +167,7 @@ export class SearchPartnersOperation implements Query<SearchPartnersInput, Partn
     if (exchange.status === 408 || exchange.status >= 500) return retry('AVAILABILITY', 'Odoo is temporarily unavailable', exchange.retryAfterMs);
     if (exchange.status !== 200) return terminal('providerRejected', 'PROVIDER_REJECTION', `Odoo rejected HTTP ${exchange.status}`);
     if (exchange.error === 'tooLarge') return terminal('invalidResponse', 'RESPONSE_TOO_LARGE', 'Odoo response exceeded the configured limit');
+    if (exchange.error === 'read') return retry('TRANSPORT', 'Odoo response was interrupted');
     const page = decodePartners(exchange.body, limit);
     if (!page) return terminal('invalidResponse', 'PROTOCOL', 'Odoo returned invalid partner data');
     return newQueryBranch('found', page);
@@ -114,13 +189,16 @@ function header(headers: ProviderResponse['headers'], name: string): string {
 }
 function isObject(value: unknown): value is Record<string, unknown> { return typeof value === 'object' && value !== null && !Array.isArray(value); }
 function decodePartners(body: Uint8Array, limit: number): PartnerSearchPage | undefined {
-  let raw: unknown;
-  try { raw = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(body)) as unknown; } catch { return undefined; }
-  if (!Array.isArray(raw) || raw.length > limit) return undefined;
-  const partners: Partner[] = [];
-  for (const item of raw) {
-    if (!isObject(item) || !Number.isSafeInteger(item.id) || (item.id as number) <= 0 || typeof item.name !== 'string' || !item.name) return undefined;
-    partners.push({ id: item.id as number, name: item.name });
-  }
-  return { partners };
+  try {
+    const raw = parseJSONNumberTokens(new TextDecoder('utf-8', { fatal: true }).decode(body));
+    if (!Array.isArray(raw) || raw.length > limit) return undefined;
+    const partners: Partner[] = [];
+    for (const item of raw) {
+      if (!isObject(item) || typeof item.name !== 'string' || !item.name) return undefined;
+      const id = decodeSignedInteger(item.id);
+      if (typeof id === 'number' ? id <= 0 : id.rawJSON.startsWith('-')) return undefined;
+      partners.push({ id, name: item.name });
+    }
+    return { partners };
+  } catch { return undefined; }
 }

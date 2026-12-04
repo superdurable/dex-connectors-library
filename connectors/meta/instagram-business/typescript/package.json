@@ -1,6 +1,6 @@
 {
   "name": "@superdurable/connector-meta-instagram-business",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "license": "MIT",
   "description": "Instagram Business connector for Dex TypeScript applications",
   "repository": {

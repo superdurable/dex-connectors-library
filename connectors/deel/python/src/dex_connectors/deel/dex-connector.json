@@ -4,9 +4,225 @@
   "package": {
     "ecosystem": "pypi",
     "name": "dex-connector-deel",
-    "version": "0.1.0"
+    "version": "0.2.0"
   },
   "factories": [
+    {
+      "name": "new_list_contracts_step",
+      "kind": "query",
+      "operationId": "listContracts",
+      "inputType": "ListContractsInput",
+      "description": "List one page of contract IDs, types, and statuses without worker or compensation details.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListContractsInput selects one page of visible contracts.",
+        "properties": {
+          "afterCursor": {
+            "description": "AfterCursor is the previous page's opaque cursor; blank starts at the first page.",
+            "type": "string"
+          },
+          "limit": {
+            "description": "Limit is 1 through 100; zero uses Deel's default of 50.",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_list_contract_tasks_step",
+      "kind": "query",
+      "operationId": "listContractTasks",
+      "inputType": "ListContractTasksInput",
+      "description": "List task IDs and statuses for one contract, omitting amounts and attachments.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListContractTasksInput selects tasks for one contract.",
+        "properties": {
+          "contractId": {
+            "description": "ContractID is the non-secret contract ID from Deel Contracts.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "contractId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_list_contract_amendments_step",
+      "kind": "query",
+      "operationId": "listContractAmendments",
+      "inputType": "ListContractAmendmentsInput",
+      "description": "List one page of amendment IDs and workflow statuses without rates.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListContractAmendmentsInput selects one page of a contract's amendments.",
+        "properties": {
+          "contractId": {
+            "description": "ContractID is the contract ID from Deel Contracts.",
+            "type": "string"
+          },
+          "cursor": {
+            "description": "Cursor is the previous page's opaque cursor; blank starts at the first page.",
+            "type": "string"
+          },
+          "limit": {
+            "description": "Limit is 1 through 100; zero uses Deel's default of 20.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "contractId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_list_termination_reasons_step",
+      "kind": "query",
+      "operationId": "listTerminationReasons",
+      "inputType": "ListTerminationReasonsInput",
+      "description": "List one page of standard termination reason IDs and labels.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListTerminationReasonsInput selects one page of standard reasons.",
+        "properties": {
+          "cursor": {
+            "description": "Cursor is the previous page's opaque cursor; blank starts at the first page.",
+            "type": "string"
+          },
+          "limit": {
+            "description": "Limit is 1 through 100; zero uses Deel's default of 20.",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      }
+    },
     {
       "name": "new_get_contract_step",
       "kind": "query",

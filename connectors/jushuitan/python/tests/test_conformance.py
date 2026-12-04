@@ -23,7 +23,7 @@ def make_client(http_client: object, recorder: object) -> connector.Client:
     """Use Go's fixed clock and credentials for exact MD5 form-signature replay."""
     scenario = recorder.scenario  # type: ignore[attr-defined]
     return connector.Client(
-        connector.Config(max_response_bytes=5 if scenario["name"] == "listShops-oversized" else 1048576),
+        connector.Config(max_response_bytes=16 if scenario["name"].endswith("-oversized") else 1048576),
         conformance.static_credentials(
             CONNECTION,
             connector.Credentials(

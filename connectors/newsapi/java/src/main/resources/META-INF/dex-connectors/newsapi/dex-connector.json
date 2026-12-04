@@ -1,0 +1,232 @@
+{
+  "connectorId": "newsapi",
+  "releaseTag": "connectors/newsapi/go/v0.24.0",
+  "package": {
+    "ecosystem": "maven",
+    "name": "io.superdurable:dex-connector-newsapi",
+    "version": "0.1.0"
+  },
+  "factories": [
+    {
+      "name": "newSearchArticlesStep",
+      "kind": "query",
+      "operationId": "searchArticles",
+      "inputType": "SearchArticlesInput",
+      "description": "Search one page of articles through NewsAPI's everything endpoint by keyword, title or body fields, sources, domains, language, and publication window, newest or most relevant first.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "searched",
+          "field": "searched",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "SearchArticlesInput selects one page of NewsAPI's everything search. Query, Sources, or Domains must be set. Empty fields are not sent, so NewsAPI applies its own defaults.",
+        "properties": {
+          "domains": {
+            "description": "Domains restricts results to these domains, such as techcrunch.com.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "excludeDomains": {
+            "description": "ExcludeDomains removes results from these domains.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "from": {
+            "description": "From is the oldest publication time, as a date such as 2026-01-05, a UTC time such as 2026-01-05T07:00:00, or an RFC 3339 time. Empty uses the oldest article the plan allows.",
+            "type": "string"
+          },
+          "language": {
+            "description": "Language is one of Languages. Empty returns articles in every language.",
+            "type": "string"
+          },
+          "page": {
+            "description": "Page is the 1-based page number. Zero selects page 1.",
+            "type": "integer"
+          },
+          "pageSize": {
+            "description": "PageSize is the number of articles per page, from 1 through 100. Zero uses NewsAPI's default of 100.",
+            "type": "integer"
+          },
+          "query": {
+            "description": "Query is NewsAPI's keyword expression, up to 500 characters. It supports quoted phrases, + and - prefixes, AND, OR, NOT, and parentheses. The connector form-encodes it.",
+            "type": "string"
+          },
+          "searchIn": {
+            "description": "SearchIn limits Query matching to title, description, or content. Empty searches all three.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "sortBy": {
+            "description": "SortBy is publishedAt (newest first), relevancy, or popularity. Empty uses NewsAPI's default, publishedAt.",
+            "type": "string"
+          },
+          "sources": {
+            "description": "Sources lists up to 20 NewsAPI source IDs, such as bbc-news.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "to": {
+            "description": "To is the newest publication time in the same forms. Empty means now.",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetTopHeadlinesStep",
+      "kind": "query",
+      "operationId": "getTopHeadlines",
+      "inputType": "GetTopHeadlinesInput",
+      "description": "Get one page of current top headlines by country, category, source, or keyword.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetTopHeadlinesInput filters one page of breaking headlines.",
+        "properties": {
+          "category": {
+            "description": "Category is one of HeadlineCategories; it cannot be combined with Sources.",
+            "type": "string"
+          },
+          "country": {
+            "description": "Country is a two-letter ISO 3166-1 code; it cannot be combined with Sources.",
+            "type": "string"
+          },
+          "page": {
+            "description": "Page is 1-based; zero selects the first page.",
+            "type": "integer"
+          },
+          "pageSize": {
+            "description": "PageSize is 1 to 100; zero uses NewsAPI's default of 20.",
+            "type": "integer"
+          },
+          "query": {
+            "description": "Query is a keyword or phrase; blank uses the selected country, category, or sources.",
+            "type": "string"
+          },
+          "sources": {
+            "description": "Sources lists provider source IDs; it cannot be combined with Country or Category.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListSourcesStep",
+      "kind": "query",
+      "operationId": "listSources",
+      "inputType": "ListSourcesInput",
+      "description": "List NewsAPI publishers, optionally filtered by category, language, or country.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListSourcesInput filters NewsAPI publishers; blank fields return all sources.",
+        "properties": {
+          "category": {
+            "description": "Category is one of HeadlineCategories; blank includes every category.",
+            "type": "string"
+          },
+          "country": {
+            "description": "Country is a lowercase two-letter ISO 3166-1 code; blank includes every country.",
+            "type": "string"
+          },
+          "language": {
+            "description": "Language is a two-letter code from Languages; blank includes every language.",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    }
+  ]
+}

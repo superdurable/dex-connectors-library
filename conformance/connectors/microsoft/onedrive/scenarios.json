@@ -3389,6 +3389,803 @@
       ],
       "name": "copyFile-uncertain",
       "operation": "copyFile"
+    },
+    {
+      "callId": "1e335bb6-dd14-5a80-8363-e381024a251f",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "destinationFolderId": "",
+          "name": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "1e335bb6-dd14-5a80-8363-e381024a251f",
+      "input": {
+        "destinationDriveId": "b!financeLibrary-2",
+        "destinationFolderId": "invalid/name",
+        "driveId": "b!financeLibrary-2",
+        "itemId": "source-file-1",
+        "name": "Ops-Policy-Copy.txt"
+      },
+      "name": "copyFile-defect",
+      "operation": "copyFile"
+    },
+    {
+      "callId": "bddbf8a4-bb46-521d-a794-3f4ea977d167",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "itemId": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "bddbf8a4-bb46-521d-a794-3f4ea977d167",
+      "input": {
+        "driveId": "b!financeLibrary-2",
+        "itemId": "invalid/name"
+      },
+      "name": "deleteItem-defect",
+      "operation": "deleteItem"
+    },
+    {
+      "callId": "2fa2ee35-50b1-5f01-a456-90e71b2d4daf",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "item": {
+            "id": "",
+            "isFolder": false,
+            "name": "",
+            "sizeBytes": 0
+          }
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "2fa2ee35-50b1-5f01-a456-90e71b2d4daf",
+      "input": {
+        "driveId": "b!financeLibrary-2",
+        "itemId": "copy-file-1",
+        "parentFolderId": "invalid/name"
+      },
+      "name": "moveItem-defect",
+      "operation": "moveItem"
+    },
+    {
+      "callId": "fd5ea88e-74e0-578a-a2b4-6c86f6cca820",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "item": {
+            "id": "",
+            "isFolder": false,
+            "name": "",
+            "sizeBytes": 0
+          }
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "fd5ea88e-74e0-578a-a2b4-6c86f6cca820",
+      "input": {
+        "driveId": "b!financeLibrary-2",
+        "itemId": "copy-file-1",
+        "name": "invalid/name"
+      },
+      "name": "renameItem-defect",
+      "operation": "renameItem"
+    },
+    {
+      "callId": "bddbf8a4-bb46-521d-a794-3f4ea977d167",
+      "exchanges": [
+        {
+          "body": "{\"error\":{\"code\":\"accessDenied\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/drives/b!financeLibrary-2/items/copy-file-1",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer graph-token-SENTINEL"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHORIZATION",
+        "output": {
+          "itemId": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "bddbf8a4-bb46-521d-a794-3f4ea977d167",
+      "input": {
+        "driveId": "b!financeLibrary-2",
+        "itemId": "copy-file-1"
+      },
+      "name": "deleteItem-providerRejected",
+      "operation": "deleteItem"
+    },
+    {
+      "callId": "bddbf8a4-bb46-521d-a794-3f4ea977d167",
+      "exchanges": [
+        {
+          "body": "{\"error\":{\"code\":\"itemNotFound\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/drives/b!financeLibrary-2/items/copy-file-1",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer graph-token-SENTINEL"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "deleted",
+        "failureKind": "",
+        "output": {
+          "itemId": "copy-file-1"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "bddbf8a4-bb46-521d-a794-3f4ea977d167",
+      "input": {
+        "driveId": "b!financeLibrary-2",
+        "itemId": "copy-file-1"
+      },
+      "name": "deleteItem-alreadyAbsent",
+      "operation": "deleteItem"
+    },
+    {
+      "callId": "fd5ea88e-74e0-578a-a2b4-6c86f6cca820",
+      "exchanges": [
+        {
+          "body": "{\"error\":{\"code\":\"itemNotFound\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PATCH",
+          "path": "/drives/b!financeLibrary-2/items/copy-file-1",
+          "requestBody": {
+            "name": "Ops-Policy-Final.txt"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer graph-token-SENTINEL"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "notFound",
+        "failureKind": "NOT_FOUND",
+        "output": {
+          "item": {
+            "id": "",
+            "isFolder": false,
+            "name": "",
+            "sizeBytes": 0
+          }
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "fd5ea88e-74e0-578a-a2b4-6c86f6cca820",
+      "input": {
+        "driveId": "b!financeLibrary-2",
+        "itemId": "copy-file-1",
+        "name": "Ops-Policy-Final.txt"
+      },
+      "name": "renameItem-notFound",
+      "operation": "renameItem"
+    },
+    {
+      "callId": "fd5ea88e-74e0-578a-a2b4-6c86f6cca820",
+      "exchanges": [
+        {
+          "body": "{\"error\":{\"code\":\"accessDenied\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PATCH",
+          "path": "/drives/b!financeLibrary-2/items/copy-file-1",
+          "requestBody": {
+            "name": "Ops-Policy-Final.txt"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer graph-token-SENTINEL"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHORIZATION",
+        "output": {
+          "item": {
+            "id": "",
+            "isFolder": false,
+            "name": "",
+            "sizeBytes": 0
+          }
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "fd5ea88e-74e0-578a-a2b4-6c86f6cca820",
+      "input": {
+        "driveId": "b!financeLibrary-2",
+        "itemId": "copy-file-1",
+        "name": "Ops-Policy-Final.txt"
+      },
+      "name": "renameItem-providerRejected",
+      "operation": "renameItem"
+    },
+    {
+      "callId": "fd5ea88e-74e0-578a-a2b4-6c86f6cca820",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"different-item\",\"name\":\"Other.txt\",\"size\":0}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PATCH",
+          "path": "/drives/b!financeLibrary-2/items/copy-file-1",
+          "requestBody": {
+            "name": "Ops-Policy-Final.txt"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer graph-token-SENTINEL"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "fd5ea88e-74e0-578a-a2b4-6c86f6cca820",
+      "input": {
+        "driveId": "b!financeLibrary-2",
+        "itemId": "copy-file-1",
+        "name": "Ops-Policy-Final.txt"
+      },
+      "name": "renameItem-malformedSuccess",
+      "operation": "renameItem"
+    },
+    {
+      "callId": "2fa2ee35-50b1-5f01-a456-90e71b2d4daf",
+      "exchanges": [
+        {
+          "body": "{\"error\":{\"code\":\"itemNotFound\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PATCH",
+          "path": "/drives/b!financeLibrary-2/items/copy-file-1",
+          "requestBody": {
+            "parentReference": {
+              "id": "archive-folder-1"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer graph-token-SENTINEL"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "notFound",
+        "failureKind": "NOT_FOUND",
+        "output": {
+          "item": {
+            "id": "",
+            "isFolder": false,
+            "name": "",
+            "sizeBytes": 0
+          }
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "2fa2ee35-50b1-5f01-a456-90e71b2d4daf",
+      "input": {
+        "driveId": "b!financeLibrary-2",
+        "itemId": "copy-file-1",
+        "parentFolderId": "archive-folder-1"
+      },
+      "name": "moveItem-notFound",
+      "operation": "moveItem"
+    },
+    {
+      "callId": "2fa2ee35-50b1-5f01-a456-90e71b2d4daf",
+      "exchanges": [
+        {
+          "body": "{\"error\":{\"code\":\"accessDenied\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PATCH",
+          "path": "/drives/b!financeLibrary-2/items/copy-file-1",
+          "requestBody": {
+            "parentReference": {
+              "id": "archive-folder-1"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer graph-token-SENTINEL"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHORIZATION",
+        "output": {
+          "item": {
+            "id": "",
+            "isFolder": false,
+            "name": "",
+            "sizeBytes": 0
+          }
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "2fa2ee35-50b1-5f01-a456-90e71b2d4daf",
+      "input": {
+        "driveId": "b!financeLibrary-2",
+        "itemId": "copy-file-1",
+        "parentFolderId": "archive-folder-1"
+      },
+      "name": "moveItem-providerRejected",
+      "operation": "moveItem"
+    },
+    {
+      "callId": "2fa2ee35-50b1-5f01-a456-90e71b2d4daf",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"different-item\",\"name\":\"Other.txt\",\"size\":0}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PATCH",
+          "path": "/drives/b!financeLibrary-2/items/copy-file-1",
+          "requestBody": {
+            "parentReference": {
+              "id": "archive-folder-1"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer graph-token-SENTINEL"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "2fa2ee35-50b1-5f01-a456-90e71b2d4daf",
+      "input": {
+        "driveId": "b!financeLibrary-2",
+        "itemId": "copy-file-1",
+        "parentFolderId": "archive-folder-1"
+      },
+      "name": "moveItem-malformedSuccess",
+      "operation": "moveItem"
+    },
+    {
+      "callId": "1e335bb6-dd14-5a80-8363-e381024a251f",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"existing-file\",\"name\":\"Ops-Policy-Copy.txt\",\"size\":18,\"file\":{}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/drives/b!financeLibrary-2/items/copy-folder-1:/Ops-Policy-Copy.txt",
+          "query": {
+            "$select": [
+              "id,name,size,webUrl,eTag,cTag,createdDateTime,lastModifiedDateTime,parentReference,file,folder,package,createdBy,lastModifiedBy"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer graph-token-SENTINEL"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "nameConflict",
+        "failureKind": "CONFLICT",
+        "output": {
+          "destinationFolderId": "",
+          "name": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "1e335bb6-dd14-5a80-8363-e381024a251f",
+      "input": {
+        "destinationDriveId": "b!financeLibrary-2",
+        "destinationFolderId": "copy-folder-1",
+        "driveId": "b!financeLibrary-2",
+        "itemId": "source-file-1",
+        "name": "Ops-Policy-Copy.txt"
+      },
+      "name": "copyFile-nameConflict",
+      "operation": "copyFile"
+    },
+    {
+      "callId": "1e335bb6-dd14-5a80-8363-e381024a251f",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"existing-folder\",\"name\":\"Ops-Policy-Copy.txt\",\"size\":0,\"folder\":{}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/drives/b!financeLibrary-2/items/copy-folder-1:/Ops-Policy-Copy.txt",
+          "query": {
+            "$select": [
+              "id,name,size,webUrl,eTag,cTag,createdDateTime,lastModifiedDateTime,parentReference,file,folder,package,createdBy,lastModifiedBy"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer graph-token-SENTINEL"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "destinationFolderId": "",
+          "name": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "1e335bb6-dd14-5a80-8363-e381024a251f",
+      "input": {
+        "destinationDriveId": "b!financeLibrary-2",
+        "destinationFolderId": "copy-folder-1",
+        "driveId": "b!financeLibrary-2",
+        "itemId": "source-file-1",
+        "name": "Ops-Policy-Copy.txt"
+      },
+      "name": "copyFile-invalidResponse",
+      "operation": "copyFile"
+    },
+    {
+      "callId": "1e335bb6-dd14-5a80-8363-e381024a251f",
+      "exchanges": [
+        {
+          "body": "{\"error\":{\"code\":\"itemNotFound\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/drives/b!financeLibrary-2/items/copy-folder-1:/Ops-Policy-Copy.txt",
+          "query": {
+            "$select": [
+              "id,name,size,webUrl,eTag,cTag,createdDateTime,lastModifiedDateTime,parentReference,file,folder,package,createdBy,lastModifiedBy"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer graph-token-SENTINEL"
+            ]
+          },
+          "status": 404
+        },
+        {
+          "body": "{\"error\":{\"code\":\"accessDenied\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/drives/b!financeLibrary-2/items/source-file-1/copy",
+          "requestBody": {
+            "name": "Ops-Policy-Copy.txt",
+            "parentReference": {
+              "driveId": "b!financeLibrary-2",
+              "id": "copy-folder-1"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer graph-token-SENTINEL"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHORIZATION",
+        "heartbeat": {
+          "attempt": 1,
+          "callId": "1e335bb6-dd14-5a80-8363-e381024a251f",
+          "state": "canResend"
+        },
+        "output": {
+          "destinationFolderId": "",
+          "name": ""
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "1e335bb6-dd14-5a80-8363-e381024a251f",
+      "input": {
+        "destinationDriveId": "b!financeLibrary-2",
+        "destinationFolderId": "copy-folder-1",
+        "driveId": "b!financeLibrary-2",
+        "itemId": "source-file-1",
+        "name": "Ops-Policy-Copy.txt"
+      },
+      "name": "copyFile-providerRejected",
+      "operation": "copyFile"
+    },
+    {
+      "attempts": 2,
+      "callId": "1e335bb6-dd14-5a80-8363-e381024a251f",
+      "exchanges": [
+        {
+          "body": "{\"error\":{\"code\":\"itemNotFound\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/drives/b!financeLibrary-2/items/copy-folder-1:/Ops-Policy-Copy.txt",
+          "query": {
+            "$select": [
+              "id,name,size,webUrl,eTag,cTag,createdDateTime,lastModifiedDateTime,parentReference,file,folder,package,createdBy,lastModifiedBy"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer graph-token-SENTINEL"
+            ]
+          },
+          "status": 404
+        },
+        {
+          "body": "{\"error\":{\"code\":\"TooManyRequests\"}}",
+          "headers": {
+            "Retry-After": "2"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/drives/b!financeLibrary-2/items/source-file-1/copy",
+          "requestBody": {
+            "name": "Ops-Policy-Copy.txt",
+            "parentReference": {
+              "driveId": "b!financeLibrary-2",
+              "id": "copy-folder-1"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer graph-token-SENTINEL"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 429
+        },
+        {
+          "body": "{\"error\":{\"code\":\"itemNotFound\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/drives/b!financeLibrary-2/items/copy-folder-1:/Ops-Policy-Copy.txt",
+          "query": {
+            "$select": [
+              "id,name,size,webUrl,eTag,cTag,createdDateTime,lastModifiedDateTime,parentReference,file,folder,package,createdBy,lastModifiedBy"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer graph-token-SENTINEL"
+            ]
+          },
+          "status": 404
+        },
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/drives/b!financeLibrary-2/items/source-file-1/copy",
+          "requestBody": {
+            "name": "Ops-Policy-Copy.txt",
+            "parentReference": {
+              "driveId": "b!financeLibrary-2",
+              "id": "copy-folder-1"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer graph-token-SENTINEL"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 202
+        }
+      ],
+      "expected": {
+        "branch": "queued",
+        "failureKind": "",
+        "heartbeat": {
+          "attempt": 2,
+          "callId": "1e335bb6-dd14-5a80-8363-e381024a251f",
+          "sendCount": 1,
+          "state": "claimed"
+        },
+        "output": {
+          "destinationDriveId": "b!financeLibrary-2",
+          "destinationFolderId": "copy-folder-1",
+          "isQueued": true,
+          "name": "Ops-Policy-Copy.txt"
+        },
+        "requestCount": 4,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "1e335bb6-dd14-5a80-8363-e381024a251f",
+      "input": {
+        "destinationDriveId": "b!financeLibrary-2",
+        "destinationFolderId": "copy-folder-1",
+        "driveId": "b!financeLibrary-2",
+        "itemId": "source-file-1",
+        "name": "Ops-Policy-Copy.txt"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 2,
+          "failureKind": "RATE_LIMIT",
+          "heartbeat": {
+            "attempt": 1,
+            "callId": "1e335bb6-dd14-5a80-8363-e381024a251f",
+            "state": "canResend"
+          },
+          "retryAfterMs": 2000
+        }
+      ],
+      "name": "copyFile-postRateLimitedThenQueued",
+      "operation": "copyFile"
     }
   ],
   "schemaVersion": 1

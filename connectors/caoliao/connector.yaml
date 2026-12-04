@@ -10,6 +10,8 @@ metadata:
 spec:
   provider: caoliao
   languages:
+    java: {version: v0.1.0, operations: [listQRCodes], triggers: []}
+    rust: {version: v0.1.0, operations: [listQRCodes], triggers: []}
     python: {version: v0.1.0, operations: [listQRCodes], triggers: []}
     typescript: {version: v0.1.0, package: "@superdurable/connector-caoliao", operations: [listQRCodes], triggers: []}
   codegen:

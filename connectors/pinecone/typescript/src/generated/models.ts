@@ -64,6 +64,85 @@ export function decodeCredentials(value: unknown): Credentials {
 /** Host-owned source of private connector credentials. */
 export type CredentialSource = CredentialProvider<Credentials>;
 
+/** FetchVectorsInput selects IDs from one index namespace. */
+export interface FetchVectorsInput {
+  /** Namespace selects the index namespace; blank uses Pinecone's default. */
+  "namespace"?: string | undefined;
+  /** IDs contains one or more vector IDs. */
+  "ids": Array<string> | null;
+}
+/** FetchedVector contains an ID and dense values, excluding stored metadata. */
+export interface FetchedVector {
+  /** ID is the stable vector ID. */
+  "id": string;
+  /** Values contains the dense coordinates. */
+  "values": Array<number> | null;
+}
+/** FetchedVectors is the bounded set returned by Pinecone. */
+export interface FetchedVectors {
+  /** Namespace is the requested index namespace. */
+  "namespace": string;
+  /** Vectors contains matching IDs, sorted by ID. */
+  "vectors": Array<FetchedVector> | null;
+}
+/** ListVectorIDsInput selects a page in a serverless index namespace. */
+export interface ListVectorIDsInput {
+  /** Namespace selects the index namespace; blank uses Pinecone's default. */
+  "namespace"?: string | undefined;
+  /** Prefix restricts IDs to this prefix; blank includes all IDs. */
+  "prefix"?: string | undefined;
+  /** Limit is a positive page size; zero uses Pinecone's default of 100. */
+  "limit"?: number | undefined;
+  /** PaginationToken continues a previous page; blank starts at the first page. */
+  "paginationToken"?: string | undefined;
+}
+/** VectorIDPage is one sorted page of vector IDs. */
+export interface VectorIDPage {
+  /** IDs contains the returned vector IDs. */
+  "ids": Array<string> | null;
+  /** NextToken is blank at the end of the listing. */
+  "nextToken": string;
+}
+/** DescribeIndexStatsInput requests statistics for the configured index. */
+export interface DescribeIndexStatsInput {
+}
+/** IndexStats summarizes index dimension and vector counts. */
+export interface IndexStats {
+  /** Dimension is the configured dense-vector dimension. */
+  "dimension": number;
+  /** TotalVectorCount is the sum of vectors across namespaces. */
+  "totalVectorCount": number;
+}
+/** UpdateVectorInput sets dense values or selected metadata on one vector. */
+export interface UpdateVectorInput {
+  /** Namespace selects the index namespace; blank uses Pinecone's default. */
+  "namespace"?: string | undefined;
+  /** ID is the existing vector ID. */
+  "id": string;
+  /** Values replace the vector coordinates when nonempty. */
+  "values"?: Array<number> | undefined;
+  /** SetMetadata adds or replaces these string-valued metadata fields. */
+  "setMetadata"?: { [key: string]: string } | undefined;
+}
+/** VectorAction records the namespace and IDs affected by a write. */
+export interface VectorAction {
+  /** Namespace is the target index namespace. */
+  "namespace": string;
+  /** IDs contains targeted IDs; empty for a whole-namespace clear. */
+  "ids"?: Array<string> | undefined;
+}
+/** DeleteVectorsInput selects IDs to remove from one namespace. */
+export interface DeleteVectorsInput {
+  /** Namespace selects the index namespace; blank uses Pinecone's default. */
+  "namespace"?: string | undefined;
+  /** IDs contains one or more vector IDs. */
+  "ids": Array<string> | null;
+}
+/** ClearNamespaceInput names the namespace to empty. */
+export interface ClearNamespaceInput {
+  /** Namespace must be an explicit nonempty namespace. */
+  "namespace": string;
+}
 /** Vector is one dense Pinecone vector, replaced by ID during upsert. */
 export interface Vector {
   /** ID is the stable vector identity. */
@@ -101,6 +180,73 @@ export interface QueryVectorsOutput {
   /** Data contains matches and the namespace, with provider fields preserved. */
   "data": unknown | null;
 }
+
+/** Runtime validator for FetchVectorsInput. */
+export const FetchVectorsInputSchema = z.strictObject({
+  "namespace": z.string().optional(),
+  "ids": z.array(z.string()).nullable(),
+}) satisfies z.ZodType<FetchVectorsInput>;
+
+/** Runtime validator for FetchedVector. */
+export const FetchedVectorSchema = z.strictObject({
+  "id": z.string(),
+  "values": z.array(z.number()).nullable(),
+}) satisfies z.ZodType<FetchedVector>;
+
+/** Runtime validator for FetchedVectors. */
+export const FetchedVectorsSchema = z.strictObject({
+  "namespace": z.string(),
+  "vectors": z.array(FetchedVectorSchema).nullable(),
+}) satisfies z.ZodType<FetchedVectors>;
+
+/** Runtime validator for ListVectorIDsInput. */
+export const ListVectorIDsInputSchema = z.strictObject({
+  "namespace": z.string().optional(),
+  "prefix": z.string().optional(),
+  "limit": z.number().int().optional(),
+  "paginationToken": z.string().optional(),
+}) satisfies z.ZodType<ListVectorIDsInput>;
+
+/** Runtime validator for VectorIDPage. */
+export const VectorIDPageSchema = z.strictObject({
+  "ids": z.array(z.string()).nullable(),
+  "nextToken": z.string(),
+}) satisfies z.ZodType<VectorIDPage>;
+
+/** Runtime validator for DescribeIndexStatsInput. */
+export const DescribeIndexStatsInputSchema = z.strictObject({
+}) satisfies z.ZodType<DescribeIndexStatsInput>;
+
+/** Runtime validator for IndexStats. */
+export const IndexStatsSchema = z.strictObject({
+  "dimension": z.number().int(),
+  "totalVectorCount": z.number().int(),
+}) satisfies z.ZodType<IndexStats>;
+
+/** Runtime validator for UpdateVectorInput. */
+export const UpdateVectorInputSchema = z.strictObject({
+  "namespace": z.string().optional(),
+  "id": z.string(),
+  "values": z.array(z.number()).optional(),
+  "setMetadata": z.record(z.string(), z.string()).optional(),
+}) satisfies z.ZodType<UpdateVectorInput>;
+
+/** Runtime validator for VectorAction. */
+export const VectorActionSchema = z.strictObject({
+  "namespace": z.string(),
+  "ids": z.array(z.string()).optional(),
+}) satisfies z.ZodType<VectorAction>;
+
+/** Runtime validator for DeleteVectorsInput. */
+export const DeleteVectorsInputSchema = z.strictObject({
+  "namespace": z.string().optional(),
+  "ids": z.array(z.string()).nullable(),
+}) satisfies z.ZodType<DeleteVectorsInput>;
+
+/** Runtime validator for ClearNamespaceInput. */
+export const ClearNamespaceInputSchema = z.strictObject({
+  "namespace": z.string(),
+}) satisfies z.ZodType<ClearNamespaceInput>;
 
 /** Runtime validator for Vector. */
 export const VectorSchema = z.strictObject({

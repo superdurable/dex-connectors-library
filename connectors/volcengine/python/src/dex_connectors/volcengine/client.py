@@ -3,6 +3,7 @@
 """volcengine provider transport and Go-compatible Query decisions."""
 
 import json
+import re
 from collections.abc import Callable
 from datetime import UTC, datetime
 from typing import Any
@@ -55,8 +56,11 @@ class Client:
     ) -> None:
         if config is None or credentials is None:
             raise ValueError("volcengine configuration and credentials are required")
-        if config.timeout_seconds <= 0 or not 0 < config.max_response_bytes <= 16 << 20:
+        if config.timeout_seconds <= 0 or config.max_response_bytes <= 0:
             raise ValueError("volcengine timeout or response limit is invalid")
+        if not all(re.fullmatch(r"[a-z0-9_-]{1,64}", part) for part in (config.region, config.service)):
+            raise ValueError("invalid Volcengine signing scope")
+        self.base_url = validate_base_url(config.base_url)
         self.config = config
         self.now = now or (lambda: datetime.now(UTC))
         self.credentials = credentials
@@ -88,6 +92,12 @@ class DescribeRegionsOperation:
 
     async def invoke(self, call: Call, input: DescribeRegionsInput) -> QueryAttempt[DescribeRegionsOutput]:
         """Classify transport and provider outcomes without exposing secrets."""
+        if (
+            not 0 <= input.max_results <= 20
+            or len(input.next_token.encode()) > 2048
+            or (input.next_token and (_is_space(input.next_token[0]) or _is_space(input.next_token[-1])))
+        ):
+            return _branch("defect", FailureKind.VALIDATION, "invalid region page size or token")
         try:
             credentials = await self.client.credentials.resolve(call)
             request = self._build_request(input, credentials)
@@ -99,11 +109,9 @@ class DescribeRegionsOperation:
             response, _ = await send_traced(self.client.http_client, request)
         except ProviderTransportError:
             return _retry(FailureKind.AVAILABILITY, "volcengine request failed")
-        return await self._process_response(response, input, credentials)
+        return await self._process_response(response)
 
-    async def _process_response(
-        self, response: httpx.Response, input: DescribeRegionsInput, credentials: Credentials
-    ) -> QueryAttempt[DescribeRegionsOutput]:
+    async def _process_response(self, response: httpx.Response) -> QueryAttempt[DescribeRegionsOutput]:
         try:
             delay = parse_retry_after(response.headers.get("Retry-After", ""), datetime.now(UTC))
             status = response.status_code
@@ -123,20 +131,7 @@ class DescribeRegionsOperation:
                 return _retry(FailureKind.AVAILABILITY, "volcengine response was interrupted")
         finally:
             await response.aclose()
-        if status != 200:
-            kind = (
-                FailureKind.AUTHENTICATION
-                if status == 401
-                else FailureKind.AUTHORIZATION
-                if status == 403
-                else FailureKind.PROVIDER_REJECTION
-            )
-            return _branch("providerRejected", kind, f"volcengine rejected request with HTTP {status}")
-        try:
-            document: Any = json.loads(body)
-        except (ValueError, UnicodeDecodeError):
-            return _branch("invalidResponse", FailureKind.PROTOCOL, "volcengine returned invalid JSON")
-        return self._decode(input, document)
+        return _decode(body, status, delay)
 
     def _build_request(self, input: DescribeRegionsInput, credentials: Credentials) -> httpx.Request:
         import hashlib
@@ -144,18 +139,11 @@ class DescribeRegionsOperation:
         from urllib.parse import quote, urlsplit
 
         max_results = input.max_results or 10
-        if (
-            max_results < 1
-            or max_results > 20
-            or len(input.next_token) > 2048
-            or input.next_token.strip() != input.next_token
-        ):
-            raise ValueError("invalid page")
         access_key = credentials.access_key_id.reveal()
         secret = credentials.secret_access_key.reveal()
-        if not access_key or not secret:
+        if not all(re.fullmatch(r"[!-~]{1,512}", key) for key in (access_key, secret)):
             raise ValueError("missing credentials")
-        base_url = validate_base_url(self.client.config.base_url)
+        base_url = self.client.base_url
         host = urlsplit(base_url).netloc
         values = {"Action": "DescribeRegions", "Version": "2020-04-01", "MaxResults": str(max_results)}
         if input.next_token:
@@ -188,44 +176,59 @@ class DescribeRegionsOperation:
             },
         )
 
-    def _decode(self, input: DescribeRegionsInput, document: Any) -> QueryAttempt[DescribeRegionsOutput]:
-        if not isinstance(document, dict) or not isinstance(document.get("ResponseMetadata"), dict):
-            return _branch("invalidResponse", FailureKind.PROTOCOL, "invalid ECS envelope")
-        metadata = document["ResponseMetadata"]
-        error = metadata.get("Error")
-        if isinstance(error, dict):
-            code = error.get("Code")
-            if code == "FlowLimitExceeded":
-                return _retry(FailureKind.RATE_LIMIT, "ECS rate limited the request")
-            if code == "InternalError":
-                return _retry(FailureKind.AVAILABILITY, "ECS unavailable")
-            kind = (
-                FailureKind.AUTHORIZATION
-                if code == "SignatureDoesNotMatch"
-                else FailureKind.PROVIDER_REJECTION
-            )
-            return _branch("providerRejected", kind, "ECS rejected request")
-        result = document.get("Result")
-        if not isinstance(result, dict):
-            return _branch("invalidResponse", FailureKind.PROTOCOL, "invalid region page")
-        regions = result.get("Regions")
-        if (
-            not isinstance(regions, list)
-            or len(regions) > 20
-            or not isinstance(result.get("NextToken", ""), str)
-        ):
-            return _branch("invalidResponse", FailureKind.PROTOCOL, "invalid region page")
-        ids = []
-        for region in regions:
-            if (
-                not isinstance(region, dict)
-                or not isinstance(region.get("RegionId"), str)
-                or not region["RegionId"]
-            ):
-                return _branch("invalidResponse", FailureKind.PROTOCOL, "invalid region ID")
-            ids.append(region["RegionId"])
-        return QueryAttempt.branch_result(
-            "listed",
-            DescribeRegionsOutput(region_ids=tuple(ids), next_token=result.get("NextToken", "")),
-            Receipt(),
-        )
+
+def _decode(body: bytes, status: int, delay: float) -> QueryAttempt[DescribeRegionsOutput]:
+    try:
+        document = _object(json.loads(body.decode("utf-8", errors="replace")))
+        if document.get("responsemetadata") is None:
+            raise ValueError("missing response metadata")
+        error = _object(document["responsemetadata"]).get("error")
+        code = _text(_object(error).get("code"))
+        result = _object(document.get("result"))
+        token = _text(result.get("nexttoken"))
+        entries = result.get("regions")
+        if entries is not None and not isinstance(entries, list):
+            raise ValueError("invalid ECS region list")
+        ids = tuple(_text(_object(entry).get("regionid")) for entry in entries or [])
+        if error is not None and not code:
+            raise ValueError("missing ECS error code")
+        if error is None and (entries is None or len(ids) > 20 or "" in ids):
+            raise ValueError("invalid ECS region page")
+    except ValueError:
+        if status != 200:
+            return _branch("providerRejected", FailureKind.PROVIDER_REJECTION, "ECS rejected the request")
+        return _branch("invalidResponse", FailureKind.PROTOCOL, "invalid ECS region response")
+    if code == "FlowLimitExceeded":
+        return _retry(FailureKind.RATE_LIMIT, "ECS rate limited the request", delay)
+    if code == "InternalError":
+        return _retry(FailureKind.AVAILABILITY, "ECS unavailable", delay)
+    if code or status != 200:
+        kind = FailureKind.PROVIDER_REJECTION
+        if status == 401 or "Auth" in code or "Signature" in code:
+            kind = FailureKind.AUTHENTICATION
+        elif status == 403 or "Permission" in code:
+            kind = FailureKind.AUTHORIZATION
+        elif status == 400:
+            kind = FailureKind.VALIDATION
+        return _branch("providerRejected", kind, "ECS rejected DescribeRegions")
+    return QueryAttempt.branch_result("listed", DescribeRegionsOutput(ids, token), Receipt())
+
+
+def _object(value: Any) -> dict[str, Any]:
+    if value is None:
+        return {}
+    if not isinstance(value, dict):
+        raise ValueError("invalid ECS object")
+    return {name.lower(): field for name, field in value.items()}
+
+
+def _text(value: Any) -> str:
+    if value is None:
+        return ""
+    if not isinstance(value, str):
+        raise ValueError("invalid ECS string")
+    return value
+
+
+def _is_space(character: str) -> bool:
+    return character.isspace() and character not in "\x1c\x1d\x1e\x1f"

@@ -33,15 +33,15 @@ and response shapes follow it.
 
 | Operation | Kind | Required branch | Durability | Languages |
 | --- | --- | --- | --- | --- |
-| `search` | Query | `searched` | async | Go, Python, TypeScript |
-| `queryDatabase` | Query | `queried` | async | Go, Python, TypeScript |
-| `getPage` | Query | `found` | async | Go, Python, TypeScript |
-| `createPage` | Mutation | `created` | sync | Go, Python, TypeScript |
-| `updatePageProperties` | Mutation | `updated` | async | Go, Python, TypeScript |
+| `search` | Query | `searched` | async | Go, Python, TypeScript, Java, Rust |
+| `queryDatabase` | Query | `queried` | async | Go, Python, TypeScript, Java, Rust |
+| `getPage` | Query | `found` | async | Go, Python, TypeScript, Java, Rust |
+| `createPage` | Mutation | `created` | sync | Go, Python, TypeScript, Java, Rust |
+| `updatePageProperties` | Mutation | `updated` | async | Go, Python, TypeScript, Java, Rust |
 
 | Trigger | Source | Languages |
 | --- | --- | --- |
-| `databaseRowChanged` | `POST /v1/data_sources/{id}/query` by `last_edited_time` | Go, Python, TypeScript |
+| `databaseRowChanged` | `POST /v1/data_sources/{id}/query` by `last_edited_time` | Go, Python, TypeScript, Rust |
 
 Since `2025-09-03`, a Notion database is a container for one or more data
 sources, and a database row is a page whose parent is a data source.
@@ -521,3 +521,14 @@ real workspace when `NOTION_CONNECTOR_TEST_TOKEN` and
 `NOTION_CONNECTOR_TEST_DATA_SOURCE_ID` name an internal connection token and a
 disposable data source shared with it. It leaves one created row for manual
 cleanup.
+
+## Java package
+
+The [Java package](java/README.md) supports the `search`, `queryDatabase`, and `getPage` Queries and the `createPage` and `updatePageProperties` Mutations.
+
+## Rust package
+
+The [Rust package](rust/README.md) supports all five operations and the `databaseRowChanged` Trigger.
+The page read includes typed properties and bounded top-level block rendering
+when requested. Both Queries have runnable Flows that verify retry behavior
+through a real Dex Worker using recorded Notion API responses.

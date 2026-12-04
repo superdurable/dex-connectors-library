@@ -5,11 +5,10 @@ import { it } from 'vitest';
 import { RetryError, runMutation, SecretString, StaticCredentialProvider, type Call, type Mutation } from '@superdurable/connectors-sdk';
 import { ProviderTransportError } from '@superdurable/connectors-sdk/providerhttp';
 import { HootsuiteClient } from '../src/client.js';
-import { ListSocialProfilesInputSchema, ListScheduledPostsInputSchema, SchedulePostInputSchema } from '../src/generated/models.js';
+import { DeleteMessageInputSchema, GetMessageInputSchema, ListSocialProfilesInputSchema, ListScheduledPostsInputSchema, SchedulePostInputSchema } from '../src/generated/models.js';
 import { answerRecordedRequest, invokeProductionMutation, loadScenarios, replay, scenarioCall, type ExchangeRecorder, type HeartbeatContext, type Scenario } from '../../../../conformance/runners/typescript/connector_scenarios.js';
 
-const scenarios = loadScenarios(new URL('../../../../conformance/connectors/hootsuite/scenarios.json', import.meta.url))
-  .filter(scenario => ['listSocialProfiles', 'listScheduledPosts', 'schedulePost'].includes(scenario.operation));
+const scenarios = loadScenarios(new URL('../../../../conformance/connectors/hootsuite/scenarios.json', import.meta.url));
 const connection = { provider: 'hootsuite', name: 'hootsuite' };
 it.each(scenarios)('matches Go conformance: $name', scenario => replay(scenario, invokeHootsuite));
 
@@ -27,6 +26,12 @@ async function invokeHootsuite(scenario: Scenario, recorder: ExchangeRecorder, c
     id: scenario.callId, connection, operation: { connectorId: 'hootsuite', operationId: scenario.operation },
     reportProgress() {}, writeText() {}, hasProgressStream: () => false, hasTextStream: () => false,
   };
+  if (scenario.operation === 'getMessage') return client.getMessage().invoke(call, GetMessageInputSchema.parse(scenario.input));
+  if (scenario.operation === 'deleteMessage') {
+    const input = DeleteMessageInputSchema.parse(scenario.input);
+    return invokeProductionMutation(client.deleteMessage(), scenario.idempotencyKey!,
+      recording => runMutation(recording as Mutation<typeof input, {id:string}>, scenarioCall(scenario, connection, 'hootsuite', context) as Call, input), error => error instanceof RetryError);
+  }
   if (scenario.operation === 'listSocialProfiles') return client.listSocialProfiles().invoke(call, ListSocialProfilesInputSchema.parse(scenario.input));
   if (scenario.operation === 'listScheduledPosts') return client.listScheduledPosts().invoke(call, ListScheduledPostsInputSchema.parse(scenario.input));
   if (scenario.operation === 'schedulePost') {

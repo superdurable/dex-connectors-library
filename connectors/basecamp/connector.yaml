@@ -10,14 +10,17 @@ metadata:
 spec:
   provider: basecamp
   languages:
+    java: {version: v0.1.0, operations: [listAccounts, listProjects, getProject, listTodos, getTodo, listPeople, listProjectPeople, getPerson, listTodoLists, getTodoList, listMessages, getMessage, listScheduleEntries, getScheduleEntry, archiveProject, unarchiveProject, trashProject, pinMessage, unpinMessage, trashMessage, completeTodo, uncompleteTodo, trashTodo, trashTodoList, trashScheduleEntry, repositionTodo, repositionTodoList, updateProject, updateTodoList, updateMessage, publishMessage, grantProjectAccess, revokeProjectAccess, updateTodo, updateScheduleEntry, createProject, createTodoList, createTodo, createMessage, createScheduleEntry, enrollPerson], triggers: []}
+    rust: {version: v0.1.0, operations: [listAccounts, listProjects, getProject, listTodos, getTodo, listPeople, listProjectPeople, getPerson, listTodoLists, getTodoList, listMessages, getMessage, listScheduleEntries, getScheduleEntry, archiveProject, unarchiveProject, trashProject, pinMessage, unpinMessage, trashMessage, completeTodo, uncompleteTodo, trashTodo, trashTodoList, trashScheduleEntry, repositionTodo, repositionTodoList, updateProject, updateTodoList, updateMessage, publishMessage, grantProjectAccess, revokeProjectAccess, updateTodo, updateScheduleEntry, createProject, createTodoList, createTodo, createMessage, createScheduleEntry, enrollPerson], triggers: []}
     python:
-      version: v0.2.0
-      operations: [listAccounts]
+      version: v0.3.0
+      operations: [listAccounts, listProjects, getProject, listScheduleEntries, getScheduleEntry, listMessages, getMessage, listPeople, listProjectPeople, getPerson, listTodoLists, getTodoList, listTodos, getTodo, archiveProject, unarchiveProject, trashProject, pinMessage, unpinMessage, trashMessage, completeTodo, uncompleteTodo, trashTodo, trashTodoList, trashScheduleEntry, repositionTodo, repositionTodoList, updateProject, updateTodoList, updateMessage, publishMessage, grantProjectAccess, revokeProjectAccess, updateTodo, updateScheduleEntry, createProject, createTodoList, createTodo, createMessage, createScheduleEntry, enrollPerson]
       triggers: []
     typescript:
-      version: v0.2.0
+      version: v0.3.0
       package: '@superdurable/connector-basecamp'
-      operations: [listAccounts]
+      exactIntegerModels: [RepositionTodoInput, RepositionTodoListInput]
+      operations: [listAccounts, listProjects, getProject, listScheduleEntries, getScheduleEntry, listMessages, getMessage, listPeople, listProjectPeople, getPerson, listTodoLists, getTodoList, listTodos, getTodo, archiveProject, unarchiveProject, trashProject, pinMessage, unpinMessage, trashMessage, completeTodo, uncompleteTodo, trashTodo, trashTodoList, trashScheduleEntry, repositionTodo, repositionTodoList, updateProject, updateTodoList, updateMessage, publishMessage, grantProjectAccess, revokeProjectAccess, updateTodo, updateScheduleEntry, createProject, createTodoList, createTodo, createMessage, createScheduleEntry, enrollPerson]
       triggers: []
   codegen:
     go:

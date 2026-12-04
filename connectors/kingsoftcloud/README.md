@@ -7,3 +7,5 @@ IAM requests use Kingsoft Cloud's documented simplified HMAC-SHA256 signature. T
 Use the [runnable Dex Flow](go/examples/user-list/README.md) to configure and verify a connection. Live IAM authorization requires customer-owned credentials in Dex Web and has not been exercised by the mock tests.
 
 The [TypeScript package](typescript/README.md) implements `listUsers` and includes a [runnable Dex Flow](typescript/examples/basic/README.md). Local scenarios replay the Go provider contract; live Kingsoft Cloud IAM authorization remains unverified.
+
+The [Java Worker](java/README.md) and [Rust Worker](rust/README.md) also run the paginated IAM `listUsers` operation.

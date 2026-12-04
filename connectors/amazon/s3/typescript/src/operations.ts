@@ -8,7 +8,7 @@ import { GetObjectTextDefinition, HeadObjectDefinition, ListObjectsDefinition, P
 import { GetObjectTextInputSchema, HeadObjectInputSchema, ListObjectsInputSchema, PutObjectInputSchema, type GetObjectTextInput, type HeadObjectInput, type ListObjectsInput, type ListObjectsOutput, type ObjectMetadata, type ObjectSummary, type ObjectText, type PutObjectInput, type StoredObject } from './generated/models.js';
 import { containsCredential, header, retryAfter, safeHeader, validateKey, type S3Client, type S3Response, type S3Session } from './client.js';
 
-const parser = new XMLParser({ ignoreAttributes: true, parseTagValue: false, processEntities: true });
+const parser = new XMLParser({ ignoreAttributes: true, parseTagValue: false, processEntities: true, removeNSPrefix: true });
 const zeroList: ListObjectsOutput = { bucket: '', isTruncated: false };
 const zeroMetadata: ObjectMetadata = { bucket: '', key: '', sizeBytes: 0 };
 const zeroText: ObjectText = { bucket: '', key: '', sizeBytes: 0 };
@@ -201,7 +201,8 @@ function credentialRetryFailure(operation: string): Failure { return failure(ope
 function credentialDefectQuery<T>(operation: string, value: T): QueryAttempt<T> { return newQueryBranch('defect', value, {}, failure(operation, 'AUTHENTICATION', 'S3 connection credentials are unavailable')); }
 function defectMutation(value: StoredObject, message: string): MutationAttempt<StoredObject> { return newMutationBranch('defect', value, {}, failure('putObject', 'VALIDATION', message)); }
 
-function classify(operation: string, subject: string, response: S3Response, session: S3Session, isObject: boolean, now: Date): { retry: boolean; notFound: boolean; failure: Failure; retryAfterMs: number } {
+/** Classify a bounded S3 error response. */
+export function classify(operation: string, subject: string, response: S3Response, session: S3Session, isObject: boolean, now: Date): { retry: boolean; notFound: boolean; failure: Failure; retryAfterMs: number } {
   const code = response.status === 404 && response.body.length === 0 ? '' : errorCode(response.body, session);
   const status = response.status;
   const delay = retryAfter(response, now);
@@ -226,7 +227,8 @@ function queryFailure<T>(operation: string, subject: string, response: S3Respons
   return newQueryBranch(classified.notFound ? 'notFound' : 'providerRejected', value, receipt, classified.failure);
 }
 
-function errorCode(body: Uint8Array, session: S3Session): string {
+/** Extract a validated S3 error code. */
+export function errorCode(body: Uint8Array, session: S3Session): string {
   const text = Buffer.from(body).toString('utf8');
   if (text.length > 65_536 || XMLValidator.validate(text) !== true) return '';
   const parsed = parser.parse(text) as { Error?: { Code?: unknown } };
@@ -235,9 +237,11 @@ function errorCode(body: Uint8Array, session: S3Session): string {
 }
 
 function parseLength(value: string): number | undefined { return /^\d+$/.test(value) && Number.isSafeInteger(Number(value)) ? Number(value) : undefined; }
-function parseDate(value: string): string | undefined { const date = new Date(value); return value && !Number.isNaN(date.getTime()) ? date.toISOString().replace('.000Z', 'Z') : undefined; }
+/** Format a valid provider timestamp. */
+export function parseDate(value: string): string | undefined { const date = new Date(value); return value && !Number.isNaN(date.getTime()) ? date.toISOString().replace('.000Z', 'Z') : undefined; }
 
-function decodeMetadata(response: S3Response, session: S3Session, bucket: string, key: string): ObjectMetadata | undefined {
+/** Decode required object metadata and suppress credential-bearing headers. */
+export function decodeMetadata(response: S3Response, session: S3Session, bucket: string, key: string): ObjectMetadata | undefined {
   const size = parseLength(header(response, 'content-length'));
   const lastModified = parseDate(header(response, 'last-modified'));
   if (size === undefined || !lastModified) return undefined;
@@ -257,12 +261,17 @@ function decodeMetadata(response: S3Response, session: S3Session, bucket: string
   return output;
 }
 
-function decodeListPage(xml: string, bucket: string, prefix?: string, delimiter?: string): ListObjectsOutput {
-  if (XMLValidator.validate(xml) !== true) throw new TypeError('invalid XML');
-  const document = parser.parse(xml) as { ListBucketResult?: Record<string, unknown> };
-  const page = document.ListBucketResult;
-  if (!page) throw new TypeError('missing ListBucketResult');
-  const isTruncated = page.IsTruncated === 'true';
+/** Decode a bounded ListObjectsV2 XML document. */
+export function decodeListPage(xml: string, bucket: string, prefix?: string, delimiter?: string): ListObjectsOutput {
+  if (/<!DOCTYPE/i.test(xml) || XMLValidator.validate(xml) !== true) throw new TypeError('invalid XML');
+  const document = parser.parse(xml) as { ListBucketResult?: Record<string, unknown> | string };
+  const rawPage = document.ListBucketResult;
+  if (rawPage === undefined) throw new TypeError('missing ListBucketResult');
+  const page = typeof rawPage === 'string' ? {} : rawPage;
+  const truncated = page.IsTruncated ?? '';
+  if (typeof truncated !== 'string' || !['', '0', '1', 'f', 'F', 'false', 'False', 'FALSE', 't', 'T', 'true', 'True', 'TRUE'].includes(truncated))
+    throw new TypeError('invalid truncation flag');
+  const isTruncated = ['1', 't', 'T', 'true', 'True', 'TRUE'].includes(truncated);
   const nextContinuationToken = typeof page.NextContinuationToken === 'string' ? page.NextContinuationToken : '';
   if (isTruncated && !nextContinuationToken) throw new TypeError('missing continuation token');
   if (nextContinuationToken && (Buffer.byteLength(nextContinuationToken) > 4096 || !/^[!-~]+$/.test(nextContinuationToken))) throw new TypeError('invalid continuation token');

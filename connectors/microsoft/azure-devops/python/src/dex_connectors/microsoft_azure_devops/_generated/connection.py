@@ -9,29 +9,33 @@ from dex_connectors.sdk import ConnectionRef, Query, Call, SecretString
 from dex_connectors.sdk.projectconfig import ConnectionKey, LoadedProject
 
 from ..client import Client, Config, Credentials
-from .definitions import CONNECTOR_ID, GET_WORK_ITEM_DEFINITION, LIST_PROJECTS_DEFINITION
-from ..models import GetWorkItemInput, ListProjectsInput, Projects, WorkItemMetadata
+from .definitions import CONNECTOR_ID, GET_WORK_ITEM_DEFINITION, LIST_PROJECTS_DEFINITION, QUERY_WORK_ITEMS_DEFINITION
+from ..models import GetWorkItemInput, ListProjectsInput, Projects, QueryWorkItemsInput, WorkItemIDs, WorkItemMetadata
 
 class Connection:
 
-    __slots__ = ('_list_projects', '_get_work_item', '_client', 'reference')
+    __slots__ = ('_list_projects', '_get_work_item', '_query_work_items', '_client', 'reference')
 
     def __init__(self,
         reference: ConnectionRef,
         list_projects: Query[ListProjectsInput, Projects],
         get_work_item: Query[GetWorkItemInput, WorkItemMetadata],
+        query_work_items: Query[QueryWorkItemsInput, WorkItemIDs],
         client: Client | None = None,
     ) -> None:
         reference.validate()
-        if reference.provider != CONNECTOR_ID or list_projects is None or get_work_item is None:
+        if reference.provider != CONNECTOR_ID or list_projects is None or get_work_item is None or query_work_items is None:
             raise ValueError("Azure DevOps connection provider and operations are required")
         if list_projects.definition().operation != LIST_PROJECTS_DEFINITION.operation:
             raise ValueError("Azure DevOps connection operation identity differs")
         if get_work_item.definition().operation != GET_WORK_ITEM_DEFINITION.operation:
             raise ValueError("Azure DevOps connection operation identity differs")
+        if query_work_items.definition().operation != QUERY_WORK_ITEMS_DEFINITION.operation:
+            raise ValueError("Azure DevOps connection operation identity differs")
         self.reference = reference
         self._list_projects = list_projects
         self._get_work_item = get_work_item
+        self._query_work_items = query_work_items
         self._client = client
 
     def list_projects(self) -> Query[ListProjectsInput, Projects]:
@@ -39,6 +43,9 @@ class Connection:
 
     def get_work_item(self) -> Query[GetWorkItemInput, WorkItemMetadata]:
         return self._get_work_item
+
+    def query_work_items(self) -> Query[QueryWorkItemsInput, WorkItemIDs]:
+        return self._query_work_items
 
     async def aclose(self) -> None:
         if self._client is not None:
@@ -56,7 +63,7 @@ setattr(Connection, '__module__', 'dex_connectors.microsoft_azure_devops.connect
 def new_connection(client: Client, reference: ConnectionRef) -> Connection:
     if client is None:
         raise ValueError("Azure DevOps client is required")
-    return Connection(reference, client.list_projects(), client.get_work_item(), client)
+    return Connection(reference, client.list_projects(), client.get_work_item(), client.query_work_items(), client)
 
 setattr(new_connection, '__module__', 'dex_connectors.microsoft_azure_devops.connection')
 
@@ -64,9 +71,10 @@ setattr(new_connection, '__module__', 'dex_connectors.microsoft_azure_devops.con
 def new_connection_with_operations(
     list_projects: Query[ListProjectsInput, Projects],
     get_work_item: Query[GetWorkItemInput, WorkItemMetadata],
+    query_work_items: Query[QueryWorkItemsInput, WorkItemIDs],
     reference: ConnectionRef,
 ) -> Connection:
-    return Connection(reference, list_projects, get_work_item)
+    return Connection(reference, list_projects, get_work_item, query_work_items)
 
 setattr(new_connection_with_operations, '__module__', 'dex_connectors.microsoft_azure_devops.connection')
 

@@ -284,7 +284,7 @@ var CreateTaskDefinition = sdkgo.MutationDefinition{
 	Branches: []sdkgo.BranchDefinition{
 		{ID: CreateTaskBranchCreated, Description: "Wrike created the task."},
 		{ID: CreateTaskBranchProviderRejected, Description: "Wrike conclusively rejected the creation.", Optional: true},
-		{ID: CreateTaskBranchInvalidResponse, Description: "Wrike returned malformed or oversized JSON.", Optional: true},
+		{ID: CreateTaskBranchInvalidResponse, Description: "Unusable create responses retry within the send cap.", Optional: true},
 		{ID: CreateTaskBranchDefect, Description: "Local input or connection credentials are invalid.", Optional: true},
 		{ID: CreateTaskBranchUncertain, Description: "The send cap was reached without confirmation.", Optional: true},
 	},

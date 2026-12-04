@@ -409,6 +409,957 @@
       },
       "name": "getEnterpriseBasicDetails-retry-transport",
       "operation": "getEnterpriseBasicDetails"
+    },
+    {
+      "callId": "949a4096-4c1a-5a75-ac8a-b3a92efcf0dd",
+      "exchanges": [
+        {
+          "body": "{\"Status\":\"200\",\"Result\":{\"Name\":\"示例科技有限公司\",\"Status\":\"存续\",\"CreditCode\":\"\",\"EntType\":\"0\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/ECIV4/GetBasicDetailsByName",
+          "query": {
+            "key": [
+              "REDACTED_QCC_APP_KEY"
+            ],
+            "keyword": [
+              "示例科技有限公司"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Timespan": [
+              "1794477600"
+            ],
+            "Token": [
+              "E6D19F3FEBD76126B54B80CFED705D66"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "fetched",
+        "failureKind": "",
+        "output": {
+          "creditCode": "",
+          "name": "示例科技有限公司",
+          "registrationStatus": "存续"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-12T10:00:00Z",
+      "input": {
+        "keyword": "示例科技有限公司"
+      },
+      "name": "getEnterpriseBasicDetails-mainland-0",
+      "operation": "getEnterpriseBasicDetails"
+    },
+    {
+      "callId": "949a4096-4c1a-5a75-ac8a-b3a92efcf0dd",
+      "exchanges": [
+        {
+          "body": "{\"Status\":\"200\",\"Result\":{\"Name\":\"示例科技有限公司\",\"Status\":\"存续\",\"CreditCode\":\"\",\"EntType\":\"1\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/ECIV4/GetBasicDetailsByName",
+          "query": {
+            "key": [
+              "REDACTED_QCC_APP_KEY"
+            ],
+            "keyword": [
+              "示例科技有限公司"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Timespan": [
+              "1794477600"
+            ],
+            "Token": [
+              "E6D19F3FEBD76126B54B80CFED705D66"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "fetched",
+        "failureKind": "",
+        "output": {
+          "creditCode": "",
+          "name": "示例科技有限公司",
+          "registrationStatus": "存续"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-12T10:00:00Z",
+      "input": {
+        "keyword": "示例科技有限公司"
+      },
+      "name": "getEnterpriseBasicDetails-mainland-1",
+      "operation": "getEnterpriseBasicDetails"
+    },
+    {
+      "callId": "949a4096-4c1a-5a75-ac8a-b3a92efcf0dd",
+      "exchanges": [
+        {
+          "body": "{\"Status\":\"200\",\"Result\":{\"Name\":\"示例科技有限公司\",\"Status\":\"存续\",\"CreditCode\":\"\",\"EntType\":\"4\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/ECIV4/GetBasicDetailsByName",
+          "query": {
+            "key": [
+              "REDACTED_QCC_APP_KEY"
+            ],
+            "keyword": [
+              "示例科技有限公司"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Timespan": [
+              "1794477600"
+            ],
+            "Token": [
+              "E6D19F3FEBD76126B54B80CFED705D66"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "fetched",
+        "failureKind": "",
+        "output": {
+          "creditCode": "",
+          "name": "示例科技有限公司",
+          "registrationStatus": "存续"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-12T10:00:00Z",
+      "input": {
+        "keyword": "示例科技有限公司"
+      },
+      "name": "getEnterpriseBasicDetails-mainland-4",
+      "operation": "getEnterpriseBasicDetails"
+    },
+    {
+      "callId": "949a4096-4c1a-5a75-ac8a-b3a92efcf0dd",
+      "exchanges": [
+        {
+          "body": "{\"Status\":\"200\",\"Result\":{\"Name\":\"示例科技有限公司\",\"Status\":\"存续\",\"CreditCode\":\"\",\"EntType\":\"7\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/ECIV4/GetBasicDetailsByName",
+          "query": {
+            "key": [
+              "REDACTED_QCC_APP_KEY"
+            ],
+            "keyword": [
+              "示例科技有限公司"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Timespan": [
+              "1794477600"
+            ],
+            "Token": [
+              "E6D19F3FEBD76126B54B80CFED705D66"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "fetched",
+        "failureKind": "",
+        "output": {
+          "creditCode": "",
+          "name": "示例科技有限公司",
+          "registrationStatus": "存续"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-12T10:00:00Z",
+      "input": {
+        "keyword": "示例科技有限公司"
+      },
+      "name": "getEnterpriseBasicDetails-mainland-7",
+      "operation": "getEnterpriseBasicDetails"
+    },
+    {
+      "callId": "949a4096-4c1a-5a75-ac8a-b3a92efcf0dd",
+      "exchanges": [
+        {
+          "body": "{\"Status\":\"200\",\"Result\":{\"Name\":\"示例科技有限公司\",\"Status\":\"存续\",\"CreditCode\":\"\",\"EntType\":\"9\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/ECIV4/GetBasicDetailsByName",
+          "query": {
+            "key": [
+              "REDACTED_QCC_APP_KEY"
+            ],
+            "keyword": [
+              "示例科技有限公司"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Timespan": [
+              "1794477600"
+            ],
+            "Token": [
+              "E6D19F3FEBD76126B54B80CFED705D66"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "fetched",
+        "failureKind": "",
+        "output": {
+          "creditCode": "",
+          "name": "示例科技有限公司",
+          "registrationStatus": "存续"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-12T10:00:00Z",
+      "input": {
+        "keyword": "示例科技有限公司"
+      },
+      "name": "getEnterpriseBasicDetails-mainland-9",
+      "operation": "getEnterpriseBasicDetails"
+    },
+    {
+      "callId": "949a4096-4c1a-5a75-ac8a-b3a92efcf0dd",
+      "exchanges": [
+        {
+          "body": "{\"Status\":\"200\",\"Result\":{\"Name\":\"示例科技有限公司\",\"Status\":\"存续\",\"CreditCode\":\"\",\"EntType\":\"10\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/ECIV4/GetBasicDetailsByName",
+          "query": {
+            "key": [
+              "REDACTED_QCC_APP_KEY"
+            ],
+            "keyword": [
+              "示例科技有限公司"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Timespan": [
+              "1794477600"
+            ],
+            "Token": [
+              "E6D19F3FEBD76126B54B80CFED705D66"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "fetched",
+        "failureKind": "",
+        "output": {
+          "creditCode": "",
+          "name": "示例科技有限公司",
+          "registrationStatus": "存续"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-12T10:00:00Z",
+      "input": {
+        "keyword": "示例科技有限公司"
+      },
+      "name": "getEnterpriseBasicDetails-mainland-10",
+      "operation": "getEnterpriseBasicDetails"
+    },
+    {
+      "callId": "949a4096-4c1a-5a75-ac8a-b3a92efcf0dd",
+      "exchanges": [
+        {
+          "body": "{\"Status\":\"200\",\"Result\":{\"Name\":\"示例科技有限公司\",\"Status\":\"存续\",\"CreditCode\":\"\",\"EntType\":\"11\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/ECIV4/GetBasicDetailsByName",
+          "query": {
+            "key": [
+              "REDACTED_QCC_APP_KEY"
+            ],
+            "keyword": [
+              "示例科技有限公司"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Timespan": [
+              "1794477600"
+            ],
+            "Token": [
+              "E6D19F3FEBD76126B54B80CFED705D66"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "fetched",
+        "failureKind": "",
+        "output": {
+          "creditCode": "",
+          "name": "示例科技有限公司",
+          "registrationStatus": "存续"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-12T10:00:00Z",
+      "input": {
+        "keyword": "示例科技有限公司"
+      },
+      "name": "getEnterpriseBasicDetails-mainland-11",
+      "operation": "getEnterpriseBasicDetails"
+    },
+    {
+      "callId": "949a4096-4c1a-5a75-ac8a-b3a92efcf0dd",
+      "exchanges": [
+        {
+          "body": "{\"Result\":{}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/ECIV4/GetBasicDetailsByName",
+          "query": {
+            "key": [
+              "REDACTED_QCC_APP_KEY"
+            ],
+            "keyword": [
+              "示例科技有限公司"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Timespan": [
+              "1794477600"
+            ],
+            "Token": [
+              "E6D19F3FEBD76126B54B80CFED705D66"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "creditCode": "",
+          "name": "",
+          "registrationStatus": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-12T10:00:00Z",
+      "input": {
+        "keyword": "示例科技有限公司"
+      },
+      "name": "getEnterpriseBasicDetails-missing-status",
+      "operation": "getEnterpriseBasicDetails"
+    },
+    {
+      "callId": "949a4096-4c1a-5a75-ac8a-b3a92efcf0dd",
+      "exchanges": [
+        {
+          "body": "{\"Status\":\"200\",\"Result\":{\"Name\":\"X\",\"EntType\":\"0\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/ECIV4/GetBasicDetailsByName",
+          "query": {
+            "key": [
+              "REDACTED_QCC_APP_KEY"
+            ],
+            "keyword": [
+              "示例科技有限公司"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Timespan": [
+              "1794477600"
+            ],
+            "Token": [
+              "E6D19F3FEBD76126B54B80CFED705D66"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "creditCode": "",
+          "name": "",
+          "registrationStatus": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-12T10:00:00Z",
+      "input": {
+        "keyword": "示例科技有限公司"
+      },
+      "name": "getEnterpriseBasicDetails-missing-registration",
+      "operation": "getEnterpriseBasicDetails"
+    },
+    {
+      "callId": "949a4096-4c1a-5a75-ac8a-b3a92efcf0dd",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/ECIV4/GetBasicDetailsByName",
+          "query": {
+            "key": [
+              "REDACTED_QCC_APP_KEY"
+            ],
+            "keyword": [
+              "示例科技有限公司"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Timespan": [
+              "1794477600"
+            ],
+            "Token": [
+              "E6D19F3FEBD76126B54B80CFED705D66"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "creditCode": "",
+          "name": "",
+          "registrationStatus": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-12T10:00:00Z",
+      "input": {
+        "keyword": "示例科技有限公司"
+      },
+      "name": "getEnterpriseBasicDetails-forbidden",
+      "operation": "getEnterpriseBasicDetails"
+    },
+    {
+      "callId": "949a4096-4c1a-5a75-ac8a-b3a92efcf0dd",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {
+            "Retry-After": "3"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/ECIV4/GetBasicDetailsByName",
+          "query": {
+            "key": [
+              "REDACTED_QCC_APP_KEY"
+            ],
+            "keyword": [
+              "示例科技有限公司"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Timespan": [
+              "1794477600"
+            ],
+            "Token": [
+              "E6D19F3FEBD76126B54B80CFED705D66"
+            ]
+          },
+          "status": 408
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 3000,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-12T10:00:00Z",
+      "input": {
+        "keyword": "示例科技有限公司"
+      },
+      "name": "getEnterpriseBasicDetails-timeout",
+      "operation": "getEnterpriseBasicDetails"
+    },
+    {
+      "callId": "949a4096-4c1a-5a75-ac8a-b3a92efcf0dd",
+      "exchanges": [
+        {
+          "body": "{",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/ECIV4/GetBasicDetailsByName",
+          "query": {
+            "key": [
+              "REDACTED_QCC_APP_KEY"
+            ],
+            "keyword": [
+              "示例科技有限公司"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Timespan": [
+              "1794477600"
+            ],
+            "Token": [
+              "E6D19F3FEBD76126B54B80CFED705D66"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "creditCode": "",
+          "name": "",
+          "registrationStatus": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-12T10:00:00Z",
+      "input": {
+        "keyword": "示例科技有限公司"
+      },
+      "name": "getEnterpriseBasicDetails-malformed",
+      "operation": "getEnterpriseBasicDetails"
+    },
+    {
+      "callId": "949a4096-4c1a-5a75-ac8a-b3a92efcf0dd",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {
+            "Retry-After": "3"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/ECIV4/GetBasicDetailsByName",
+          "query": {
+            "key": [
+              "REDACTED_QCC_APP_KEY"
+            ],
+            "keyword": [
+              "示例科技有限公司"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Timespan": [
+              "1794477600"
+            ],
+            "Token": [
+              "E6D19F3FEBD76126B54B80CFED705D66"
+            ]
+          },
+          "status": 503
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 3000,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-12T10:00:00Z",
+      "input": {
+        "keyword": "示例科技有限公司"
+      },
+      "name": "getEnterpriseBasicDetails-retry-after-send",
+      "operation": "getEnterpriseBasicDetails"
+    },
+    {
+      "callId": "949a4096-4c1a-5a75-ac8a-b3a92efcf0dd",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "creditCode": "",
+          "name": "",
+          "registrationStatus": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-12T10:00:00Z",
+      "input": {
+        "keyword": " Example"
+      },
+      "name": "getEnterpriseBasicDetails-keyword-whitespace",
+      "operation": "getEnterpriseBasicDetails"
+    },
+    {
+      "callId": "949a4096-4c1a-5a75-ac8a-b3a92efcf0dd",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "creditCode": "",
+          "name": "",
+          "registrationStatus": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-12T10:00:00Z",
+      "input": {
+        "keyword": "企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企"
+      },
+      "name": "getEnterpriseBasicDetails-keyword-byte-limit",
+      "operation": "getEnterpriseBasicDetails"
+    },
+    {
+      "callId": "949a4096-4c1a-5a75-ac8a-b3a92efcf0dd",
+      "exchanges": [
+        {
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/ECIV4/GetBasicDetailsByName",
+          "query": {
+            "key": [
+              "REDACTED_QCC_APP_KEY"
+            ],
+            "keyword": [
+              "示例科技有限公司"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Timespan": [
+              "1794477600"
+            ],
+            "Token": [
+              "E6D19F3FEBD76126B54B80CFED705D66"
+            ]
+          },
+          "transportFailure": "after-send"
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-12T10:00:00Z",
+      "input": {
+        "keyword": "示例科技有限公司"
+      },
+      "name": "getEnterpriseBasicDetails-transport-after-send",
+      "operation": "getEnterpriseBasicDetails"
+    },
+    {
+      "callId": "949a4096-4c1a-5a75-ac8a-b3a92efcf0dd",
+      "exchanges": [
+        {
+          "body": "{\"Status\":\"200\",\"Message\":\"查询成功\",\"Result\":{\"Name\":\"企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企企\",\"Status\":\"存续\",\"CreditCode\":\"91110101000000000X\",\"EntType\":\"0\",\"OperName\":\"REDACTED_PERSON\",\"Address\":\"REDACTED_ADDRESS\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/ECIV4/GetBasicDetailsByName",
+          "query": {
+            "key": [
+              "REDACTED_QCC_APP_KEY"
+            ],
+            "keyword": [
+              "示例科技有限公司"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Timespan": [
+              "1794477600"
+            ],
+            "Token": [
+              "E6D19F3FEBD76126B54B80CFED705D66"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "creditCode": "",
+          "name": "",
+          "registrationStatus": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-12T10:00:00Z",
+      "input": {
+        "keyword": "示例科技有限公司"
+      },
+      "name": "getEnterpriseBasicDetails-name-byte-limit",
+      "operation": "getEnterpriseBasicDetails"
+    },
+    {
+      "callId": "949a4096-4c1a-5a75-ac8a-b3a92efcf0dd",
+      "exchanges": [
+        {
+          "body": "{\"Status\":\"200\",\"Message\":\"查询成功\",\"Result\":{\"Name\":\"示例科技有限公司\",\"Status\":\"存存存存存存存存存存存存存存存存存存存存存存存存存存存存存存存存存存\",\"CreditCode\":\"91110101000000000X\",\"EntType\":\"0\",\"OperName\":\"REDACTED_PERSON\",\"Address\":\"REDACTED_ADDRESS\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/ECIV4/GetBasicDetailsByName",
+          "query": {
+            "key": [
+              "REDACTED_QCC_APP_KEY"
+            ],
+            "keyword": [
+              "示例科技有限公司"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Timespan": [
+              "1794477600"
+            ],
+            "Token": [
+              "E6D19F3FEBD76126B54B80CFED705D66"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "creditCode": "",
+          "name": "",
+          "registrationStatus": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-12T10:00:00Z",
+      "input": {
+        "keyword": "示例科技有限公司"
+      },
+      "name": "getEnterpriseBasicDetails-status-byte-limit",
+      "operation": "getEnterpriseBasicDetails"
+    },
+    {
+      "callId": "949a4096-4c1a-5a75-ac8a-b3a92efcf0dd",
+      "exchanges": [
+        {
+          "body": "{\"Status\":\"200\",\"Message\":\"查询成功\",\"Result\":{\"Name\":\"示例科技有限公司\",\"Status\":\"存续\",\"CreditCode\":\"码码码码码码码码码码码码码码码码码\",\"EntType\":\"0\",\"OperName\":\"REDACTED_PERSON\",\"Address\":\"REDACTED_ADDRESS\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/ECIV4/GetBasicDetailsByName",
+          "query": {
+            "key": [
+              "REDACTED_QCC_APP_KEY"
+            ],
+            "keyword": [
+              "示例科技有限公司"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Timespan": [
+              "1794477600"
+            ],
+            "Token": [
+              "E6D19F3FEBD76126B54B80CFED705D66"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "creditCode": "",
+          "name": "",
+          "registrationStatus": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-12T10:00:00Z",
+      "input": {
+        "keyword": "示例科技有限公司"
+      },
+      "name": "getEnterpriseBasicDetails-credit-code-byte-limit",
+      "operation": "getEnterpriseBasicDetails"
+    },
+    {
+      "callId": "949a4096-4c1a-5a75-ac8a-b3a92efcf0dd",
+      "exchanges": [
+        {
+          "body": "{\"Status\":\"200\",\"Message\":\"查询成功\",\"Result\":{\"Name\":\"示例科技有限公司\",\"Status\":\"存续\",\"EntType\":\"0\",\"OperName\":\"REDACTED_PERSON\",\"Address\":\"REDACTED_ADDRESS\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/ECIV4/GetBasicDetailsByName",
+          "query": {
+            "key": [
+              "REDACTED_QCC_APP_KEY"
+            ],
+            "keyword": [
+              "示例科技有限公司"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Timespan": [
+              "1794477600"
+            ],
+            "Token": [
+              "E6D19F3FEBD76126B54B80CFED705D66"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "fetched",
+        "failureKind": "",
+        "output": {
+          "creditCode": "",
+          "name": "示例科技有限公司",
+          "registrationStatus": "存续"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-12T10:00:00Z",
+      "input": {
+        "keyword": "示例科技有限公司"
+      },
+      "name": "getEnterpriseBasicDetails-absent-credit-code",
+      "operation": "getEnterpriseBasicDetails"
     }
   ],
   "schemaVersion": 1

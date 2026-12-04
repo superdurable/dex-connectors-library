@@ -3,6 +3,8 @@
 
 import { newMutationBranch, newMutationRetry, newQueryBranch, newQueryRetry, type Call, type Mutation, type MutationAttempt, type Query, type QueryAttempt } from '@superdurable/connectors-sdk';
 import { brevoFailure, isPlainEmail, isRetryableStatus, rejectionFailureKind, type BrevoClient } from './client.js';
+import { encodeBrevoPayload, isDefiniteBrevoRefusal } from './management.js';
+import { decodeSignedInteger, parseJSONNumberTokens } from './generated/models.js';
 import { CreateOrUpdateContactDefinition, GetContactDefinition } from './generated/definitions.js';
 import type { Contact, ContactWriteResult, CreateOrUpdateContactInput, GetContactInput } from './generated/models.js';
 
@@ -25,7 +27,7 @@ export class CreateOrUpdateContactOperation implements Mutation<CreateOrUpdateCo
       return newMutationBranch('defect', emptyWrite, {}, brevoFailure(operation, 'VALIDATION', 'attribute names must be uppercase'));
     }
     let body: Uint8Array;
-    try { body = Buffer.from(JSON.stringify({ email: input.email, ...(input.attributes && Object.keys(input.attributes).length ? { attributes: input.attributes } : {}), updateEnabled: true })); }
+    try { body = encodeBrevoPayload({ email: input.email, ...(input.attributes && Object.keys(input.attributes).length ? { attributes: input.attributes } : {}), updateEnabled: true }); }
     catch { return newMutationBranch('defect', emptyWrite, {}, brevoFailure(operation, 'VALIDATION', 'contact payload is invalid or too large')); }
     if (body.byteLength > 1 << 20) return newMutationBranch('defect', emptyWrite, {}, brevoFailure(operation, 'VALIDATION', 'contact payload is invalid or too large'));
     const exchange = await this.client.exchange(call, operation, 'POST', '/contacts', body);
@@ -36,14 +38,14 @@ export class CreateOrUpdateContactOperation implements Mutation<CreateOrUpdateCo
     }
     const { response } = exchange;
     if (isRetryableStatus(response.status)) return newMutationRetry(brevoFailure(operation, 'AVAILABILITY', 'Brevo contact request is temporarily unavailable'), this.client.retryAfter(response));
-    if (response.status !== 201 && response.status !== 204 && ![400, 401, 403, 404, 411, 413, 414, 415, 422].includes(response.status))
+    if (response.status !== 201 && response.status !== 204 && !isDefiniteBrevoRefusal(response))
       return newMutationRetry(brevoFailure(operation, 'AVAILABILITY', `Brevo answered the contact request with HTTP ${response.status}`));
     if (response.status !== 201 && response.status !== 204) return newMutationBranch('providerRejected', emptyWrite, {}, brevoFailure(operation, rejectionFailureKind(response.status), `Brevo rejected contact request with HTTP ${response.status}`));
     if (response.status === 204) return newMutationBranch('saved', { email: input.email, created: false });
     try {
-      const decoded: unknown = JSON.parse(Buffer.from(response.body).toString('utf8'));
-      if (!decoded || typeof decoded !== 'object' || !('id' in decoded) || typeof decoded.id !== 'number' || !Number.isSafeInteger(decoded.id) || decoded.id <= 0) throw new TypeError('invalid ID');
-      return newMutationBranch('saved', { id: decoded.id, email: input.email, created: true });
+      const decoded: unknown = parseJSONNumberTokens(Buffer.from(response.body).toString('utf8'));
+      if (!decoded || typeof decoded !== 'object' || !('id' in decoded)) throw new TypeError('invalid ID');
+      return newMutationBranch('saved', { id: readPositiveID(decoded.id), email: input.email, created: true });
     } catch { return newMutationRetry(brevoFailure(operation, 'PROTOCOL', 'Brevo returned an invalid contact ID')); }
   }
 }
@@ -68,15 +70,22 @@ export class GetContactOperation implements Query<GetContactInput, Contact> {
     if (response.status === 404) return newQueryBranch('notFound', emptyContact, {}, brevoFailure(operation, 'NOT_FOUND', 'Brevo contact was not found'));
     if (response.status !== 200) return newQueryBranch('providerRejected', emptyContact, {}, brevoFailure(operation, rejectionFailureKind(response.status), `Brevo rejected contact lookup with HTTP ${response.status}`));
     try {
-      const decoded: unknown = JSON.parse(Buffer.from(response.body).toString('utf8'));
-      if (!decoded || typeof decoded !== 'object' || !('id' in decoded) || typeof decoded.id !== 'number' || !Number.isSafeInteger(decoded.id) || decoded.id <= 0 || !('email' in decoded) || typeof decoded.email !== 'string' || !isPlainEmail(decoded.email)) throw new TypeError('invalid contact');
-      return newQueryBranch('found', { id: decoded.id, email: decoded.email });
+      const decoded: unknown = parseJSONNumberTokens(Buffer.from(response.body).toString('utf8'));
+      if (!decoded || typeof decoded !== 'object' || !('id' in decoded) || !('email' in decoded) || typeof decoded.email !== 'string' || !isPlainEmail(decoded.email)) throw new TypeError('invalid contact');
+      return newQueryBranch('found', { id: readPositiveID(decoded.id), email: decoded.email });
     } catch { return newQueryBranch('invalidResponse', emptyContact, {}, brevoFailure(operation, 'PROTOCOL', 'Brevo returned an invalid contact')); }
   }
 }
 
-function escapeContactEmailPath(email: string): string {
+/** Escape a contact address as one Go-compatible URL path segment. */
+export function escapeContactEmailPath(email: string): string {
   return encodeURIComponent(email)
     .replace(/[!'()*]/g, character => `%${character.charCodeAt(0).toString(16).toUpperCase()}`)
     .replace(/%(24|26|2B|3A|3D|40)/gi, encoded => String.fromCharCode(Number.parseInt(encoded.slice(1), 16)));
+}
+
+function readPositiveID(value: unknown) {
+  const id = decodeSignedInteger(value);
+  if (BigInt(typeof id === 'number' ? id : id.rawJSON) <= 0n) throw new TypeError('invalid contact ID');
+  return id;
 }

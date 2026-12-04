@@ -5,7 +5,301 @@
 import { goToBranch, newMutationStep, type Mutation, type MutationResult, type MutationStep, type MutationStepConfig, newQueryStep, type Query, type QueryResult, type QueryStep, type QueryStepConfig } from '@superdurable/connectors-sdk';
 import type { StepTarget } from '@superdurable/dex';
 import type { Connection } from './connection.js';
-import type { SendEmailInput, SentEmail, GetEmailInput, Email } from './models.js';
+import type { CreateContactInput, ContactReference, CreateDomainInput, DomainReference, UpdateContactInput, DeleteContactInput, DeletedContact, DeleteDomainInput, DeletedDomain, UpdateDomainInput, VerifyDomainInput, UpdateScheduledEmailInput, EmailReference, CancelScheduledEmailInput, SendEmailInput, SentEmail, SendBatchEmailsInput, SentEmailPage, GetEmailInput, Email, ListEmailsInput, EmailPage, CreateTopicInput, TopicReference, GetTopicInput, Topic, ListTopicsInput, TopicPage, UpdateTopicInput, DeleteTopicInput, DeletedTopic, ListEmailAttachmentsInput, EmailAttachmentPage, GetEmailAttachmentInput, EmailAttachment, ListReceivedEmailsInput, ReceivedEmailPage, GetReceivedEmailInput, ReceivedEmail, ListReceivedEmailAttachmentsInput, GetReceivedEmailAttachmentInput, GetEmailMetricsInput, EmailMetrics, CreateSegmentInput, SegmentReference, GetSegmentInput, Segment, ListSegmentsInput, SegmentPage, UpdateSegmentInput, DeleteSegmentInput, DeletedSegment, ListSegmentContactsInput, ContactPage, ContactSegmentInput, ContactSegmentReference, RemovedContactSegment, ListContactSegmentsInput, GetContactTopicsInput, ContactTopicPage, UpdateContactTopicsInput, UpdatedContactTopics, ListContactImportsInput, ContactImportPage, GetContactImportInput, ContactImport, CreateContactPropertyInput, ContactPropertyReference, GetContactPropertyInput, ContactProperty, ListContactPropertiesInput, ContactPropertyPage, UpdateContactPropertyInput, DeleteContactPropertyInput, DeletedContactProperty, CreateBroadcastInput, BroadcastReference, GetBroadcastInput, Broadcast, ListBroadcastsInput, BroadcastPage, UpdateBroadcastInput, DeleteBroadcastInput, DeletedBroadcast, SendBroadcastInput, CancelBroadcastInput, DuplicateBroadcastInput, ListBroadcastRecipientsInput, BroadcastRecipientPage, ListBroadcastClickedLinksInput, BroadcastClickedLinkPage, GetContactInput, Contact, ListContactsInput, GetDomainInput, Domain, ListDomainsInput, DomainPage, GetUsageInput, AccountUsage, ListLogsInput, RequestLogPage, GetLogInput, RequestLog, CreateTemplateInput, TemplateReference, GetTemplateInput, Template, ListTemplatesInput, TemplatePage, UpdateTemplateInput, DeleteTemplateInput, DeletedTemplate, PublishTemplateInput, DuplicateTemplateInput, CreateSuppressionInput, SuppressionReference, ListSuppressionsInput, SuppressionPage, GetSuppressionInput, Suppression, DeleteSuppressionInput, DeletedSuppression, BatchAddSuppressionsInput, SuppressionBatch, BatchRemoveSuppressionsInput, RemovedSuppressionBatch, CreateWebhookInput, WebhookReference, GetWebhookInput, Webhook, ListWebhooksInput, WebhookPage, UpdateWebhookInput, DeleteWebhookInput, DeletedWebhook, ListWebhookEventsInput, WebhookEventPage, GetWebhookEventInput, WebhookEvent, ListWebhookEventAttemptsInput, WebhookEventAttemptPage, ReplayWebhookEventInput, CreateEventInput, EventReference, GetEventInput, Event, ListEventsInput, EventPage, UpdateEventInput, DeleteEventInput, DeletedEvent, SendEventInput, EventSendReference, CreateAutomationInput, AutomationReference, GetAutomationInput, Automation, ListAutomationsInput, AutomationPage, UpdateAutomationInput, DeleteAutomationInput, DeletedAutomation, DuplicateAutomationInput, StopAutomationInput, AutomationStatus, ListAutomationRunsInput, AutomationRunPage, GetAutomationRunInput, AutomationRun, CreateInboxInput, InboxReference, GetInboxInput, Inbox, ListInboxesInput, InboxPage, UpdateInboxInput, DeleteInboxInput, DeletedInbox, GetInboxAgentInput, InboxAgentSettings, UpdateInboxAgentInput, InboxAgentReference, ListInboxLabelsInput, InboxLabelList, CreateInboxLabelInput, InboxLabelReference, UpdateInboxLabelInput, DeleteInboxLabelInput, DeletedInboxLabel, ListInboxThreadsInput, InboxThreadPage, SearchInboxThreadsInput, GetInboxThreadInput, InboxThreadReference, UpdateInboxThreadInput, DeleteInboxThreadInput, DeletedInboxThread, ChangeInboxThreadLabelsInput, InboxThreadLabelList, RemoveInboxThreadLabelInput, ListInboxThreadEmailsInput, InboxThreadEmailPage, GetInboxThreadEmailInput, InboxThreadEmail, ReplyInboxThreadEmailInput, SentInboxThreadEmail, ForwardInboxThreadEmailInput, ListInboxDraftsInput, InboxDraftPage, CreateInboxDraftInput, InboxDraftReference, GetInboxDraftInput, InboxDraft, UpdateInboxDraftInput, DeleteInboxDraftInput, DeletedInboxDraft, SendInboxDraftInput, SentInboxDraft, CreateDomainClaimInput, DomainClaim, GetDomainClaimInput, VerifyDomainClaimInput } from './models.js';
+
+/** Configuration for the createContact connector Step. */
+export interface CreateContactStepConfig<StepInput, OperationInput = CreateContactInput, OperationOutput = ContactReference> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ createContact(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Resend created or confirmed the contact. */
+  created: StepTarget<MutationResult<OperationOutput>>;
+  /** Resend definitively rejected creation. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** The send cap was reached without confirming creation. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the createContact Step from a named connection. */
+export function newCreateContactStep<StepInput, OperationInput = CreateContactInput, OperationOutput = ContactReference>(configuration: CreateContactStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, created, providerRejected, defect, uncertain, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.createContact(), connection: connection.reference, branches: [
+    goToBranch("created", created),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
+  ] });
+}
+
+/** Configuration for the createDomain connector Step. */
+export interface CreateDomainStepConfig<StepInput, OperationInput = CreateDomainInput, OperationOutput = DomainReference> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ createDomain(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Resend created or confirmed the domain. */
+  created: StepTarget<MutationResult<OperationOutput>>;
+  /** Resend definitively rejected creation. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** The send cap was reached without confirming creation. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the createDomain Step from a named connection. */
+export function newCreateDomainStep<StepInput, OperationInput = CreateDomainInput, OperationOutput = DomainReference>(configuration: CreateDomainStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, created, providerRejected, defect, uncertain, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.createDomain(), connection: connection.reference, branches: [
+    goToBranch("created", created),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
+  ] });
+}
+
+/** Configuration for the updateContact connector Step. */
+export interface UpdateContactStepConfig<StepInput, OperationInput = UpdateContactInput, OperationOutput = ContactReference> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ updateContact(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Resend updated the contact. */
+  updated: StepTarget<MutationResult<OperationOutput>>;
+  /** The contact does not exist. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Resend definitively rejected the update. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Resend returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the updateContact Step from a named connection. */
+export function newUpdateContactStep<StepInput, OperationInput = UpdateContactInput, OperationOutput = ContactReference>(configuration: UpdateContactStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, updated, notFound, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.updateContact(), connection: connection.reference, branches: [
+    goToBranch("updated", updated),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the deleteContact connector Step. */
+export interface DeleteContactStepConfig<StepInput, OperationInput = DeleteContactInput, OperationOutput = DeletedContact> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ deleteContact(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Resend deleted the contact. */
+  deleted: StepTarget<MutationResult<OperationOutput>>;
+  /** The contact does not exist. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Resend definitively rejected the deletion. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Resend returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the deleteContact Step from a named connection. */
+export function newDeleteContactStep<StepInput, OperationInput = DeleteContactInput, OperationOutput = DeletedContact>(configuration: DeleteContactStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, deleted, notFound, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.deleteContact(), connection: connection.reference, branches: [
+    goToBranch("deleted", deleted),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the deleteDomain connector Step. */
+export interface DeleteDomainStepConfig<StepInput, OperationInput = DeleteDomainInput, OperationOutput = DeletedDomain> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ deleteDomain(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Resend deleted the domain. */
+  deleted: StepTarget<MutationResult<OperationOutput>>;
+  /** The domain does not exist. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Resend definitively rejected the deletion. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Resend returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the deleteDomain Step from a named connection. */
+export function newDeleteDomainStep<StepInput, OperationInput = DeleteDomainInput, OperationOutput = DeletedDomain>(configuration: DeleteDomainStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, deleted, notFound, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.deleteDomain(), connection: connection.reference, branches: [
+    goToBranch("deleted", deleted),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the updateDomain connector Step. */
+export interface UpdateDomainStepConfig<StepInput, OperationInput = UpdateDomainInput, OperationOutput = DomainReference> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ updateDomain(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Resend updated the domain. */
+  updated: StepTarget<MutationResult<OperationOutput>>;
+  /** The domain does not exist. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Resend definitively rejected the update. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Resend returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the updateDomain Step from a named connection. */
+export function newUpdateDomainStep<StepInput, OperationInput = UpdateDomainInput, OperationOutput = DomainReference>(configuration: UpdateDomainStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, updated, notFound, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.updateDomain(), connection: connection.reference, branches: [
+    goToBranch("updated", updated),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the verifyDomain connector Step. */
+export interface VerifyDomainStepConfig<StepInput, OperationInput = VerifyDomainInput, OperationOutput = DomainReference> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ verifyDomain(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Resend started or confirmed verification. */
+  verificationStarted: StepTarget<MutationResult<OperationOutput>>;
+  /** The domain does not exist. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Resend definitively rejected verification. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Resend returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the verifyDomain Step from a named connection. */
+export function newVerifyDomainStep<StepInput, OperationInput = VerifyDomainInput, OperationOutput = DomainReference>(configuration: VerifyDomainStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, verificationStarted, notFound, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.verifyDomain(), connection: connection.reference, branches: [
+    goToBranch("verificationStarted", verificationStarted),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the updateScheduledEmail connector Step. */
+export interface UpdateScheduledEmailStepConfig<StepInput, OperationInput = UpdateScheduledEmailInput, OperationOutput = EmailReference> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ updateScheduledEmail(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Resend updated the scheduled email. */
+  updated: StepTarget<MutationResult<OperationOutput>>;
+  /** The email does not exist. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Resend definitively rejected the update. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Resend returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the updateScheduledEmail Step from a named connection. */
+export function newUpdateScheduledEmailStep<StepInput, OperationInput = UpdateScheduledEmailInput, OperationOutput = EmailReference>(configuration: UpdateScheduledEmailStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, updated, notFound, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.updateScheduledEmail(), connection: connection.reference, branches: [
+    goToBranch("updated", updated),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the cancelScheduledEmail connector Step. */
+export interface CancelScheduledEmailStepConfig<StepInput, OperationInput = CancelScheduledEmailInput, OperationOutput = EmailReference> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ cancelScheduledEmail(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Resend cancelled the scheduled email. */
+  cancelled: StepTarget<MutationResult<OperationOutput>>;
+  /** The email does not exist. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Resend definitively rejected cancellation. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Resend returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the cancelScheduledEmail Step from a named connection. */
+export function newCancelScheduledEmailStep<StepInput, OperationInput = CancelScheduledEmailInput, OperationOutput = EmailReference>(configuration: CancelScheduledEmailStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, cancelled, notFound, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.cancelScheduledEmail(), connection: connection.reference, branches: [
+    goToBranch("cancelled", cancelled),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
 
 /** Configuration for the sendEmail connector Step. */
 export interface SendEmailStepConfig<StepInput, OperationInput = SendEmailInput, OperationOutput = SentEmail> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
@@ -21,13 +315,47 @@ export interface SendEmailStepConfig<StepInput, OperationInput = SendEmailInput,
   invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
   /** Local input or connection credentials are invalid. */
   defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
 }
 
 /** Build the sendEmail Step from a named connection. */
 export function newSendEmailStep<StepInput, OperationInput = SendEmailInput, OperationOutput = SentEmail>(configuration: SendEmailStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
-  const { connection, connectionName, sent, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, sent, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
   if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
   return newMutationStep({ ...stepConfiguration, operation: connection.operations.sendEmail(), connection: connection.reference, branches: [
+    goToBranch("sent", sent),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the sendBatchEmails connector Step. */
+export interface SendBatchEmailsStepConfig<StepInput, OperationInput = SendBatchEmailsInput, OperationOutput = SentEmailPage> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ sendBatchEmails(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Resend accepted the batch. */
+  sent: StepTarget<MutationResult<OperationOutput>>;
+  /** Resend definitively rejected the batch. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Resend returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the sendBatchEmails Step from a named connection. */
+export function newSendBatchEmailsStep<StepInput, OperationInput = SendBatchEmailsInput, OperationOutput = SentEmailPage>(configuration: SendBatchEmailsStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, sent, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.sendBatchEmails(), connection: connection.reference, branches: [
     goToBranch("sent", sent),
     ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
     ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
@@ -59,6 +387,3621 @@ export function newGetEmailStep<StepInput, OperationInput = GetEmailInput, Opera
   if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
   return newQueryStep({ ...stepConfiguration, operation: connection.operations.getEmail(), connection: connection.reference, branches: [
     goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listEmails connector Step. */
+export interface ListEmailsStepConfig<StepInput, OperationInput = ListEmailsInput, OperationOutput = EmailPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listEmails(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Resend returned sent email references. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** Resend definitively rejected the request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Resend returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or connection credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listEmails Step from a named connection. */
+export function newListEmailsStep<StepInput, OperationInput = ListEmailsInput, OperationOutput = EmailPage>(configuration: ListEmailsStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listEmails(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the createTopic connector Step. */
+export interface CreateTopicStepConfig<StepInput, OperationInput = CreateTopicInput, OperationOutput = TopicReference> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ createTopic(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Resend created the topic. */
+  created: StepTarget<MutationResult<OperationOutput>>;
+  /** Resend may have created the topic but read-back could not confirm it after the send cap. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+  /** Resend definitively rejected the request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or connection is invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the createTopic Step from a named connection. */
+export function newCreateTopicStep<StepInput, OperationInput = CreateTopicInput, OperationOutput = TopicReference>(configuration: CreateTopicStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, created, uncertain, providerRejected, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.createTopic(), connection: connection.reference, branches: [
+    goToBranch("created", created),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getTopic connector Step. */
+export interface GetTopicStepConfig<StepInput, OperationInput = GetTopicInput, OperationOutput = Topic> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getTopic(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Resend found the topic. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** The topic does not exist. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Resend definitively rejected the request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Resend returned an invalid response. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or connection is invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getTopic Step from a named connection. */
+export function newGetTopicStep<StepInput, OperationInput = GetTopicInput, OperationOutput = Topic>(configuration: GetTopicStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getTopic(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listTopics connector Step. */
+export interface ListTopicsStepConfig<StepInput, OperationInput = ListTopicsInput, OperationOutput = TopicPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listTopics(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Resend listed the topic. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** Resend definitively rejected the request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Resend returned an invalid response. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or connection is invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listTopics Step from a named connection. */
+export function newListTopicsStep<StepInput, OperationInput = ListTopicsInput, OperationOutput = TopicPage>(configuration: ListTopicsStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listTopics(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the updateTopic connector Step. */
+export interface UpdateTopicStepConfig<StepInput, OperationInput = UpdateTopicInput, OperationOutput = TopicReference> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ updateTopic(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Resend updated the topic. */
+  updated: StepTarget<MutationResult<OperationOutput>>;
+  /** The topic does not exist. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Resend definitively rejected the request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Resend returned an invalid response. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or connection is invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the updateTopic Step from a named connection. */
+export function newUpdateTopicStep<StepInput, OperationInput = UpdateTopicInput, OperationOutput = TopicReference>(configuration: UpdateTopicStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, updated, notFound, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.updateTopic(), connection: connection.reference, branches: [
+    goToBranch("updated", updated),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the deleteTopic connector Step. */
+export interface DeleteTopicStepConfig<StepInput, OperationInput = DeleteTopicInput, OperationOutput = DeletedTopic> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ deleteTopic(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Resend deleted the topic. */
+  deleted: StepTarget<MutationResult<OperationOutput>>;
+  /** The topic does not exist. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Resend definitively rejected the request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Resend returned an invalid response. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or connection is invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the deleteTopic Step from a named connection. */
+export function newDeleteTopicStep<StepInput, OperationInput = DeleteTopicInput, OperationOutput = DeletedTopic>(configuration: DeleteTopicStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, deleted, notFound, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.deleteTopic(), connection: connection.reference, branches: [
+    goToBranch("deleted", deleted),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listEmailAttachments connector Step. */
+export interface ListEmailAttachmentsStepConfig<StepInput, OperationInput = ListEmailAttachmentsInput, OperationOutput = EmailAttachmentPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listEmailAttachments(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Resend returned the requested email information. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** Resend definitively rejected the request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Resend returned an invalid response. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or connection is invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listEmailAttachments Step from a named connection. */
+export function newListEmailAttachmentsStep<StepInput, OperationInput = ListEmailAttachmentsInput, OperationOutput = EmailAttachmentPage>(configuration: ListEmailAttachmentsStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listEmailAttachments(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getEmailAttachment connector Step. */
+export interface GetEmailAttachmentStepConfig<StepInput, OperationInput = GetEmailAttachmentInput, OperationOutput = EmailAttachment> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getEmailAttachment(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Resend returned the requested email information. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** The resource does not exist. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Resend definitively rejected the request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Resend returned an invalid response. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or connection is invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getEmailAttachment Step from a named connection. */
+export function newGetEmailAttachmentStep<StepInput, OperationInput = GetEmailAttachmentInput, OperationOutput = EmailAttachment>(configuration: GetEmailAttachmentStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getEmailAttachment(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listReceivedEmails connector Step. */
+export interface ListReceivedEmailsStepConfig<StepInput, OperationInput = ListReceivedEmailsInput, OperationOutput = ReceivedEmailPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listReceivedEmails(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Resend returned the requested email information. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** Resend definitively rejected the request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Resend returned an invalid response. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or connection is invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listReceivedEmails Step from a named connection. */
+export function newListReceivedEmailsStep<StepInput, OperationInput = ListReceivedEmailsInput, OperationOutput = ReceivedEmailPage>(configuration: ListReceivedEmailsStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listReceivedEmails(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getReceivedEmail connector Step. */
+export interface GetReceivedEmailStepConfig<StepInput, OperationInput = GetReceivedEmailInput, OperationOutput = ReceivedEmail> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getReceivedEmail(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Resend returned the requested email information. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** The resource does not exist. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Resend definitively rejected the request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Resend returned an invalid response. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or connection is invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getReceivedEmail Step from a named connection. */
+export function newGetReceivedEmailStep<StepInput, OperationInput = GetReceivedEmailInput, OperationOutput = ReceivedEmail>(configuration: GetReceivedEmailStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getReceivedEmail(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listReceivedEmailAttachments connector Step. */
+export interface ListReceivedEmailAttachmentsStepConfig<StepInput, OperationInput = ListReceivedEmailAttachmentsInput, OperationOutput = EmailAttachmentPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listReceivedEmailAttachments(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Resend returned the requested email information. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** Resend definitively rejected the request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Resend returned an invalid response. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or connection is invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listReceivedEmailAttachments Step from a named connection. */
+export function newListReceivedEmailAttachmentsStep<StepInput, OperationInput = ListReceivedEmailAttachmentsInput, OperationOutput = EmailAttachmentPage>(configuration: ListReceivedEmailAttachmentsStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listReceivedEmailAttachments(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getReceivedEmailAttachment connector Step. */
+export interface GetReceivedEmailAttachmentStepConfig<StepInput, OperationInput = GetReceivedEmailAttachmentInput, OperationOutput = EmailAttachment> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getReceivedEmailAttachment(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Resend returned the requested email information. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** The resource does not exist. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Resend definitively rejected the request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Resend returned an invalid response. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or connection is invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getReceivedEmailAttachment Step from a named connection. */
+export function newGetReceivedEmailAttachmentStep<StepInput, OperationInput = GetReceivedEmailAttachmentInput, OperationOutput = EmailAttachment>(configuration: GetReceivedEmailAttachmentStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getReceivedEmailAttachment(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getEmailMetrics connector Step. */
+export interface GetEmailMetricsStepConfig<StepInput, OperationInput = GetEmailMetricsInput, OperationOutput = EmailMetrics> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getEmailMetrics(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Resend returned the requested email information. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** Resend definitively rejected the request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Resend returned an invalid response. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or connection is invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getEmailMetrics Step from a named connection. */
+export function newGetEmailMetricsStep<StepInput, OperationInput = GetEmailMetricsInput, OperationOutput = EmailMetrics>(configuration: GetEmailMetricsStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getEmailMetrics(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the createSegment connector Step. */
+export interface CreateSegmentStepConfig<StepInput, OperationInput = CreateSegmentInput, OperationOutput = SegmentReference> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ createSegment(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Resend created the requested resource. */
+  created: StepTarget<MutationResult<OperationOutput>>;
+  /** Resend may have created the segment but read-back could not confirm it after the send cap. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+  /** Resend definitively rejected the request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or connection is invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the createSegment Step from a named connection. */
+export function newCreateSegmentStep<StepInput, OperationInput = CreateSegmentInput, OperationOutput = SegmentReference>(configuration: CreateSegmentStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, created, uncertain, providerRejected, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.createSegment(), connection: connection.reference, branches: [
+    goToBranch("created", created),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getSegment connector Step. */
+export interface GetSegmentStepConfig<StepInput, OperationInput = GetSegmentInput, OperationOutput = Segment> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getSegment(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Resend found the requested resource. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** The segment does not exist. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Resend definitively rejected the request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Resend returned an invalid response. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or connection is invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getSegment Step from a named connection. */
+export function newGetSegmentStep<StepInput, OperationInput = GetSegmentInput, OperationOutput = Segment>(configuration: GetSegmentStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getSegment(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listSegments connector Step. */
+export interface ListSegmentsStepConfig<StepInput, OperationInput = ListSegmentsInput, OperationOutput = SegmentPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listSegments(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Resend listed the requested resource. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** Resend definitively rejected the request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Resend returned an invalid response. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or connection is invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listSegments Step from a named connection. */
+export function newListSegmentsStep<StepInput, OperationInput = ListSegmentsInput, OperationOutput = SegmentPage>(configuration: ListSegmentsStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listSegments(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the updateSegment connector Step. */
+export interface UpdateSegmentStepConfig<StepInput, OperationInput = UpdateSegmentInput, OperationOutput = SegmentReference> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ updateSegment(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Resend updated the requested resource. */
+  updated: StepTarget<MutationResult<OperationOutput>>;
+  /** The segment does not exist. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Resend definitively rejected the request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Resend returned an invalid response. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or connection is invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the updateSegment Step from a named connection. */
+export function newUpdateSegmentStep<StepInput, OperationInput = UpdateSegmentInput, OperationOutput = SegmentReference>(configuration: UpdateSegmentStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, updated, notFound, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.updateSegment(), connection: connection.reference, branches: [
+    goToBranch("updated", updated),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the deleteSegment connector Step. */
+export interface DeleteSegmentStepConfig<StepInput, OperationInput = DeleteSegmentInput, OperationOutput = DeletedSegment> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ deleteSegment(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Resend deleted the requested resource. */
+  deleted: StepTarget<MutationResult<OperationOutput>>;
+  /** The segment does not exist. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Resend definitively rejected the request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Resend returned an invalid response. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or connection is invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the deleteSegment Step from a named connection. */
+export function newDeleteSegmentStep<StepInput, OperationInput = DeleteSegmentInput, OperationOutput = DeletedSegment>(configuration: DeleteSegmentStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, deleted, notFound, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.deleteSegment(), connection: connection.reference, branches: [
+    goToBranch("deleted", deleted),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listSegmentContacts connector Step. */
+export interface ListSegmentContactsStepConfig<StepInput, OperationInput = ListSegmentContactsInput, OperationOutput = ContactPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listSegmentContacts(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Resend listed the requested resource. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** Resend definitively rejected the request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Resend returned an invalid response. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or connection is invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listSegmentContacts Step from a named connection. */
+export function newListSegmentContactsStep<StepInput, OperationInput = ListSegmentContactsInput, OperationOutput = ContactPage>(configuration: ListSegmentContactsStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listSegmentContacts(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the addContactToSegment connector Step. */
+export interface AddContactToSegmentStepConfig<StepInput, OperationInput = ContactSegmentInput, OperationOutput = ContactSegmentReference> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ addContactToSegment(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Resend added the contact relation. */
+  added: StepTarget<MutationResult<OperationOutput>>;
+  /** The contact relation does not exist. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Resend definitively rejected the request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Resend returned an invalid response. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or connection is invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the addContactToSegment Step from a named connection. */
+export function newAddContactToSegmentStep<StepInput, OperationInput = ContactSegmentInput, OperationOutput = ContactSegmentReference>(configuration: AddContactToSegmentStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, added, notFound, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.addContactToSegment(), connection: connection.reference, branches: [
+    goToBranch("added", added),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the removeContactFromSegment connector Step. */
+export interface RemoveContactFromSegmentStepConfig<StepInput, OperationInput = ContactSegmentInput, OperationOutput = RemovedContactSegment> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ removeContactFromSegment(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Resend removed the contact relation. */
+  removed: StepTarget<MutationResult<OperationOutput>>;
+  /** The contact relation does not exist. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Resend definitively rejected the request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Resend returned an invalid response. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or connection is invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the removeContactFromSegment Step from a named connection. */
+export function newRemoveContactFromSegmentStep<StepInput, OperationInput = ContactSegmentInput, OperationOutput = RemovedContactSegment>(configuration: RemoveContactFromSegmentStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, removed, notFound, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.removeContactFromSegment(), connection: connection.reference, branches: [
+    goToBranch("removed", removed),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listContactSegments connector Step. */
+export interface ListContactSegmentsStepConfig<StepInput, OperationInput = ListContactSegmentsInput, OperationOutput = SegmentPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listContactSegments(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Resend listed the contact relation. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** Resend definitively rejected the request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Resend returned an invalid response. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or connection is invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listContactSegments Step from a named connection. */
+export function newListContactSegmentsStep<StepInput, OperationInput = ListContactSegmentsInput, OperationOutput = SegmentPage>(configuration: ListContactSegmentsStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listContactSegments(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getContactTopics connector Step. */
+export interface GetContactTopicsStepConfig<StepInput, OperationInput = GetContactTopicsInput, OperationOutput = ContactTopicPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getContactTopics(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Resend found the contact relation. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** The contact relation does not exist. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Resend definitively rejected the request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Resend returned an invalid response. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or connection is invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getContactTopics Step from a named connection. */
+export function newGetContactTopicsStep<StepInput, OperationInput = GetContactTopicsInput, OperationOutput = ContactTopicPage>(configuration: GetContactTopicsStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getContactTopics(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the updateContactTopics connector Step. */
+export interface UpdateContactTopicsStepConfig<StepInput, OperationInput = UpdateContactTopicsInput, OperationOutput = UpdatedContactTopics> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ updateContactTopics(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Resend updated the contact relation. */
+  updated: StepTarget<MutationResult<OperationOutput>>;
+  /** The contact relation does not exist. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Resend definitively rejected the request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Resend returned an invalid response. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or connection is invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the updateContactTopics Step from a named connection. */
+export function newUpdateContactTopicsStep<StepInput, OperationInput = UpdateContactTopicsInput, OperationOutput = UpdatedContactTopics>(configuration: UpdateContactTopicsStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, updated, notFound, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.updateContactTopics(), connection: connection.reference, branches: [
+    goToBranch("updated", updated),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listContactImports connector Step. */
+export interface ListContactImportsStepConfig<StepInput, OperationInput = ListContactImportsInput, OperationOutput = ContactImportPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listContactImports(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Resend returned contact import status. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** Resend definitively rejected the request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Resend returned an invalid response. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or connection is invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listContactImports Step from a named connection. */
+export function newListContactImportsStep<StepInput, OperationInput = ListContactImportsInput, OperationOutput = ContactImportPage>(configuration: ListContactImportsStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listContactImports(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getContactImport connector Step. */
+export interface GetContactImportStepConfig<StepInput, OperationInput = GetContactImportInput, OperationOutput = ContactImport> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getContactImport(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Resend returned contact import status. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** The import does not exist. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Resend definitively rejected the request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Resend returned an invalid response. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or connection is invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getContactImport Step from a named connection. */
+export function newGetContactImportStep<StepInput, OperationInput = GetContactImportInput, OperationOutput = ContactImport>(configuration: GetContactImportStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getContactImport(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the createContactProperty connector Step. */
+export interface CreateContactPropertyStepConfig<StepInput, OperationInput = CreateContactPropertyInput, OperationOutput = ContactPropertyReference> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ createContactProperty(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Resend created the contact property. */
+  created: StepTarget<MutationResult<OperationOutput>>;
+  /** Resend may have created the property but read-back could not confirm it after the send cap. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+  /** Resend definitively rejected the request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or connection is invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the createContactProperty Step from a named connection. */
+export function newCreateContactPropertyStep<StepInput, OperationInput = CreateContactPropertyInput, OperationOutput = ContactPropertyReference>(configuration: CreateContactPropertyStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, created, uncertain, providerRejected, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.createContactProperty(), connection: connection.reference, branches: [
+    goToBranch("created", created),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getContactProperty connector Step. */
+export interface GetContactPropertyStepConfig<StepInput, OperationInput = GetContactPropertyInput, OperationOutput = ContactProperty> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getContactProperty(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Resend found the contact property. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** The property does not exist. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Resend definitively rejected the request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Resend returned an invalid response. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or connection is invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getContactProperty Step from a named connection. */
+export function newGetContactPropertyStep<StepInput, OperationInput = GetContactPropertyInput, OperationOutput = ContactProperty>(configuration: GetContactPropertyStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getContactProperty(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listContactProperties connector Step. */
+export interface ListContactPropertiesStepConfig<StepInput, OperationInput = ListContactPropertiesInput, OperationOutput = ContactPropertyPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listContactProperties(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Resend listed the contact property. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** Resend definitively rejected the request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Resend returned an invalid response. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or connection is invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listContactProperties Step from a named connection. */
+export function newListContactPropertiesStep<StepInput, OperationInput = ListContactPropertiesInput, OperationOutput = ContactPropertyPage>(configuration: ListContactPropertiesStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listContactProperties(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the updateContactProperty connector Step. */
+export interface UpdateContactPropertyStepConfig<StepInput, OperationInput = UpdateContactPropertyInput, OperationOutput = ContactPropertyReference> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ updateContactProperty(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Resend updated the contact property. */
+  updated: StepTarget<MutationResult<OperationOutput>>;
+  /** The property does not exist. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Resend definitively rejected the request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Resend returned an invalid response. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or connection is invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the updateContactProperty Step from a named connection. */
+export function newUpdateContactPropertyStep<StepInput, OperationInput = UpdateContactPropertyInput, OperationOutput = ContactPropertyReference>(configuration: UpdateContactPropertyStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, updated, notFound, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.updateContactProperty(), connection: connection.reference, branches: [
+    goToBranch("updated", updated),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the deleteContactProperty connector Step. */
+export interface DeleteContactPropertyStepConfig<StepInput, OperationInput = DeleteContactPropertyInput, OperationOutput = DeletedContactProperty> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ deleteContactProperty(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Resend deleted the contact property. */
+  deleted: StepTarget<MutationResult<OperationOutput>>;
+  /** The property does not exist. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Resend definitively rejected the request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Resend returned an invalid response. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or connection is invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the deleteContactProperty Step from a named connection. */
+export function newDeleteContactPropertyStep<StepInput, OperationInput = DeleteContactPropertyInput, OperationOutput = DeletedContactProperty>(configuration: DeleteContactPropertyStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, deleted, notFound, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.deleteContactProperty(), connection: connection.reference, branches: [
+    goToBranch("deleted", deleted),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the createBroadcast connector Step. */
+export interface CreateBroadcastStepConfig<StepInput, OperationInput = CreateBroadcastInput, OperationOutput = BroadcastReference> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ createBroadcast(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Resend created the broadcast. */
+  created: StepTarget<MutationResult<OperationOutput>>;
+  /** Resend may have created the broadcast but read-back could not confirm it after the send cap. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+  /** Resend definitively rejected the request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or connection is invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the createBroadcast Step from a named connection. */
+export function newCreateBroadcastStep<StepInput, OperationInput = CreateBroadcastInput, OperationOutput = BroadcastReference>(configuration: CreateBroadcastStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, created, uncertain, providerRejected, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.createBroadcast(), connection: connection.reference, branches: [
+    goToBranch("created", created),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getBroadcast connector Step. */
+export interface GetBroadcastStepConfig<StepInput, OperationInput = GetBroadcastInput, OperationOutput = Broadcast> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getBroadcast(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Resend found the broadcast. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** The broadcast does not exist. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Resend definitively rejected the request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Resend returned an invalid response. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or connection is invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getBroadcast Step from a named connection. */
+export function newGetBroadcastStep<StepInput, OperationInput = GetBroadcastInput, OperationOutput = Broadcast>(configuration: GetBroadcastStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getBroadcast(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listBroadcasts connector Step. */
+export interface ListBroadcastsStepConfig<StepInput, OperationInput = ListBroadcastsInput, OperationOutput = BroadcastPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listBroadcasts(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Resend listed the broadcast. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** Resend definitively rejected the request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Resend returned an invalid response. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or connection is invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listBroadcasts Step from a named connection. */
+export function newListBroadcastsStep<StepInput, OperationInput = ListBroadcastsInput, OperationOutput = BroadcastPage>(configuration: ListBroadcastsStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listBroadcasts(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the updateBroadcast connector Step. */
+export interface UpdateBroadcastStepConfig<StepInput, OperationInput = UpdateBroadcastInput, OperationOutput = BroadcastReference> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ updateBroadcast(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Resend updated the broadcast. */
+  updated: StepTarget<MutationResult<OperationOutput>>;
+  /** The broadcast does not exist. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Resend definitively rejected the request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Resend returned an invalid response. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or connection is invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the updateBroadcast Step from a named connection. */
+export function newUpdateBroadcastStep<StepInput, OperationInput = UpdateBroadcastInput, OperationOutput = BroadcastReference>(configuration: UpdateBroadcastStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, updated, notFound, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.updateBroadcast(), connection: connection.reference, branches: [
+    goToBranch("updated", updated),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the deleteBroadcast connector Step. */
+export interface DeleteBroadcastStepConfig<StepInput, OperationInput = DeleteBroadcastInput, OperationOutput = DeletedBroadcast> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ deleteBroadcast(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Resend deleted the broadcast. */
+  deleted: StepTarget<MutationResult<OperationOutput>>;
+  /** The broadcast does not exist. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Resend definitively rejected the request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Resend returned an invalid response. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or connection is invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the deleteBroadcast Step from a named connection. */
+export function newDeleteBroadcastStep<StepInput, OperationInput = DeleteBroadcastInput, OperationOutput = DeletedBroadcast>(configuration: DeleteBroadcastStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, deleted, notFound, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.deleteBroadcast(), connection: connection.reference, branches: [
+    goToBranch("deleted", deleted),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the sendBroadcast connector Step. */
+export interface SendBroadcastStepConfig<StepInput, OperationInput = SendBroadcastInput, OperationOutput = BroadcastReference> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ sendBroadcast(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Resend sent the broadcast. */
+  sent: StepTarget<MutationResult<OperationOutput>>;
+  /** The broadcast does not exist. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Resend definitively rejected the request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Retained for existing broadcast Flows. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or connection is invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** The send may have reached Resend and cannot be attributed to this request. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the sendBroadcast Step from a named connection. */
+export function newSendBroadcastStep<StepInput, OperationInput = SendBroadcastInput, OperationOutput = BroadcastReference>(configuration: SendBroadcastStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, sent, notFound, providerRejected, invalidResponse, defect, uncertain, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.sendBroadcast(), connection: connection.reference, branches: [
+    goToBranch("sent", sent),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
+  ] });
+}
+
+/** Configuration for the cancelBroadcast connector Step. */
+export interface CancelBroadcastStepConfig<StepInput, OperationInput = CancelBroadcastInput, OperationOutput = BroadcastReference> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ cancelBroadcast(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Resend cancelled the broadcast. */
+  cancelled: StepTarget<MutationResult<OperationOutput>>;
+  /** The broadcast does not exist. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Resend definitively rejected the request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Resend returned an invalid response. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or connection is invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the cancelBroadcast Step from a named connection. */
+export function newCancelBroadcastStep<StepInput, OperationInput = CancelBroadcastInput, OperationOutput = BroadcastReference>(configuration: CancelBroadcastStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, cancelled, notFound, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.cancelBroadcast(), connection: connection.reference, branches: [
+    goToBranch("cancelled", cancelled),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the duplicateBroadcast connector Step. */
+export interface DuplicateBroadcastStepConfig<StepInput, OperationInput = DuplicateBroadcastInput, OperationOutput = BroadcastReference> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ duplicateBroadcast(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Resend duplicated the broadcast. */
+  duplicated: StepTarget<MutationResult<OperationOutput>>;
+  /** Resend may have duplicated the broadcast but read-back could not confirm it after the send cap. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+  /** Resend definitively rejected the request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or connection is invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the duplicateBroadcast Step from a named connection. */
+export function newDuplicateBroadcastStep<StepInput, OperationInput = DuplicateBroadcastInput, OperationOutput = BroadcastReference>(configuration: DuplicateBroadcastStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, duplicated, uncertain, providerRejected, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.duplicateBroadcast(), connection: connection.reference, branches: [
+    goToBranch("duplicated", duplicated),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listBroadcastRecipients connector Step. */
+export interface ListBroadcastRecipientsStepConfig<StepInput, OperationInput = ListBroadcastRecipientsInput, OperationOutput = BroadcastRecipientPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listBroadcastRecipients(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Resend listed the broadcast. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** Resend definitively rejected the request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Resend returned an invalid response. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or connection is invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listBroadcastRecipients Step from a named connection. */
+export function newListBroadcastRecipientsStep<StepInput, OperationInput = ListBroadcastRecipientsInput, OperationOutput = BroadcastRecipientPage>(configuration: ListBroadcastRecipientsStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listBroadcastRecipients(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listBroadcastClickedLinks connector Step. */
+export interface ListBroadcastClickedLinksStepConfig<StepInput, OperationInput = ListBroadcastClickedLinksInput, OperationOutput = BroadcastClickedLinkPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listBroadcastClickedLinks(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Resend listed the broadcast. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** Resend definitively rejected the request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Resend returned an invalid response. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or connection is invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listBroadcastClickedLinks Step from a named connection. */
+export function newListBroadcastClickedLinksStep<StepInput, OperationInput = ListBroadcastClickedLinksInput, OperationOutput = BroadcastClickedLinkPage>(configuration: ListBroadcastClickedLinksStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listBroadcastClickedLinks(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getContact connector Step. */
+export interface GetContactStepConfig<StepInput, OperationInput = GetContactInput, OperationOutput = Contact> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getContact(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Resend returned the contact. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** No contact has this ID or email. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Resend definitively rejected the request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Resend returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or connection credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getContact Step from a named connection. */
+export function newGetContactStep<StepInput, OperationInput = GetContactInput, OperationOutput = Contact>(configuration: GetContactStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getContact(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listContacts connector Step. */
+export interface ListContactsStepConfig<StepInput, OperationInput = ListContactsInput, OperationOutput = ContactPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listContacts(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Resend returned a contact page. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** Resend definitively rejected the request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Resend returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or connection credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listContacts Step from a named connection. */
+export function newListContactsStep<StepInput, OperationInput = ListContactsInput, OperationOutput = ContactPage>(configuration: ListContactsStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listContacts(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getDomain connector Step. */
+export interface GetDomainStepConfig<StepInput, OperationInput = GetDomainInput, OperationOutput = Domain> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getDomain(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Resend returned the domain. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** No domain has this ID. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Resend definitively rejected the request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Resend returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or connection credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getDomain Step from a named connection. */
+export function newGetDomainStep<StepInput, OperationInput = GetDomainInput, OperationOutput = Domain>(configuration: GetDomainStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getDomain(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listDomains connector Step. */
+export interface ListDomainsStepConfig<StepInput, OperationInput = ListDomainsInput, OperationOutput = DomainPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listDomains(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Resend returned a domain page. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** Resend definitively rejected the request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Resend returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or connection credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listDomains Step from a named connection. */
+export function newListDomainsStep<StepInput, OperationInput = ListDomainsInput, OperationOutput = DomainPage>(configuration: ListDomainsStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listDomains(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getUsage connector Step. */
+export interface GetUsageStepConfig<StepInput, OperationInput = GetUsageInput, OperationOutput = AccountUsage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getUsage(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Resend returned current usage. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** Resend rejected the request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Resend returned invalid JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getUsage Step from a named connection. */
+export function newGetUsageStep<StepInput, OperationInput = GetUsageInput, OperationOutput = AccountUsage>(configuration: GetUsageStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getUsage(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listLogs connector Step. */
+export interface ListLogsStepConfig<StepInput, OperationInput = ListLogsInput, OperationOutput = RequestLogPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listLogs(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Resend returned a log page. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** Resend rejected the request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Resend returned invalid JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listLogs Step from a named connection. */
+export function newListLogsStep<StepInput, OperationInput = ListLogsInput, OperationOutput = RequestLogPage>(configuration: ListLogsStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listLogs(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getLog connector Step. */
+export interface GetLogStepConfig<StepInput, OperationInput = GetLogInput, OperationOutput = RequestLog> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getLog(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Resend returned the log. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** The log does not exist. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Resend rejected the request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Resend returned invalid JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getLog Step from a named connection. */
+export function newGetLogStep<StepInput, OperationInput = GetLogInput, OperationOutput = RequestLog>(configuration: GetLogStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getLog(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the createTemplate connector Step. */
+export interface CreateTemplateStepConfig<StepInput, OperationInput = CreateTemplateInput, OperationOutput = TemplateReference> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ createTemplate(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Resend completed the template request. */
+  created: StepTarget<MutationResult<OperationOutput>>;
+  /** Resend definitively rejected the request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Bounded sends ended without confirming the new draft. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the createTemplate Step from a named connection. */
+export function newCreateTemplateStep<StepInput, OperationInput = CreateTemplateInput, OperationOutput = TemplateReference>(configuration: CreateTemplateStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, created, providerRejected, defect, uncertain, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.createTemplate(), connection: connection.reference, branches: [
+    goToBranch("created", created),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
+  ] });
+}
+
+/** Configuration for the getTemplate connector Step. */
+export interface GetTemplateStepConfig<StepInput, OperationInput = GetTemplateInput, OperationOutput = Template> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getTemplate(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Resend completed the template request. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** The template does not exist. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Resend definitively rejected the request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Resend returned an invalid response. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getTemplate Step from a named connection. */
+export function newGetTemplateStep<StepInput, OperationInput = GetTemplateInput, OperationOutput = Template>(configuration: GetTemplateStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getTemplate(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listTemplates connector Step. */
+export interface ListTemplatesStepConfig<StepInput, OperationInput = ListTemplatesInput, OperationOutput = TemplatePage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listTemplates(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Resend completed the template request. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** Resend definitively rejected the request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Resend returned an invalid response. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listTemplates Step from a named connection. */
+export function newListTemplatesStep<StepInput, OperationInput = ListTemplatesInput, OperationOutput = TemplatePage>(configuration: ListTemplatesStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listTemplates(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the updateTemplate connector Step. */
+export interface UpdateTemplateStepConfig<StepInput, OperationInput = UpdateTemplateInput, OperationOutput = TemplateReference> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ updateTemplate(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Resend completed the template request. */
+  updated: StepTarget<MutationResult<OperationOutput>>;
+  /** The template does not exist. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Resend definitively rejected the request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Resend returned an invalid response. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the updateTemplate Step from a named connection. */
+export function newUpdateTemplateStep<StepInput, OperationInput = UpdateTemplateInput, OperationOutput = TemplateReference>(configuration: UpdateTemplateStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, updated, notFound, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.updateTemplate(), connection: connection.reference, branches: [
+    goToBranch("updated", updated),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the deleteTemplate connector Step. */
+export interface DeleteTemplateStepConfig<StepInput, OperationInput = DeleteTemplateInput, OperationOutput = DeletedTemplate> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ deleteTemplate(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Resend completed the template request. */
+  deleted: StepTarget<MutationResult<OperationOutput>>;
+  /** The template does not exist. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Resend definitively rejected the request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Resend returned an invalid response. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the deleteTemplate Step from a named connection. */
+export function newDeleteTemplateStep<StepInput, OperationInput = DeleteTemplateInput, OperationOutput = DeletedTemplate>(configuration: DeleteTemplateStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, deleted, notFound, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.deleteTemplate(), connection: connection.reference, branches: [
+    goToBranch("deleted", deleted),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the publishTemplate connector Step. */
+export interface PublishTemplateStepConfig<StepInput, OperationInput = PublishTemplateInput, OperationOutput = TemplateReference> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ publishTemplate(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Resend completed the template request. */
+  published: StepTarget<MutationResult<OperationOutput>>;
+  /** The template does not exist. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Resend definitively rejected the request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Resend returned an invalid response. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the publishTemplate Step from a named connection. */
+export function newPublishTemplateStep<StepInput, OperationInput = PublishTemplateInput, OperationOutput = TemplateReference>(configuration: PublishTemplateStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, published, notFound, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.publishTemplate(), connection: connection.reference, branches: [
+    goToBranch("published", published),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the duplicateTemplate connector Step. */
+export interface DuplicateTemplateStepConfig<StepInput, OperationInput = DuplicateTemplateInput, OperationOutput = TemplateReference> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ duplicateTemplate(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Resend completed the template request. */
+  duplicated: StepTarget<MutationResult<OperationOutput>>;
+  /** Resend definitively rejected the request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Bounded sends ended without confirming the new draft. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the duplicateTemplate Step from a named connection. */
+export function newDuplicateTemplateStep<StepInput, OperationInput = DuplicateTemplateInput, OperationOutput = TemplateReference>(configuration: DuplicateTemplateStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, duplicated, providerRejected, defect, uncertain, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.duplicateTemplate(), connection: connection.reference, branches: [
+    goToBranch("duplicated", duplicated),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
+  ] });
+}
+
+/** Configuration for the createSuppression connector Step. */
+export interface CreateSuppressionStepConfig<StepInput, OperationInput = CreateSuppressionInput, OperationOutput = SuppressionReference> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ createSuppression(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Resend completed the suppression request. */
+  created: StepTarget<MutationResult<OperationOutput>>;
+  /** Resend definitively rejected the request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Bounded sends ended without confirming suppression. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the createSuppression Step from a named connection. */
+export function newCreateSuppressionStep<StepInput, OperationInput = CreateSuppressionInput, OperationOutput = SuppressionReference>(configuration: CreateSuppressionStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, created, providerRejected, defect, uncertain, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.createSuppression(), connection: connection.reference, branches: [
+    goToBranch("created", created),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
+  ] });
+}
+
+/** Configuration for the listSuppressions connector Step. */
+export interface ListSuppressionsStepConfig<StepInput, OperationInput = ListSuppressionsInput, OperationOutput = SuppressionPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listSuppressions(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Resend completed the suppression request. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** Resend definitively rejected the request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Resend returned an invalid response. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listSuppressions Step from a named connection. */
+export function newListSuppressionsStep<StepInput, OperationInput = ListSuppressionsInput, OperationOutput = SuppressionPage>(configuration: ListSuppressionsStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listSuppressions(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getSuppression connector Step. */
+export interface GetSuppressionStepConfig<StepInput, OperationInput = GetSuppressionInput, OperationOutput = Suppression> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getSuppression(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Resend completed the suppression request. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** The suppression does not exist. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Resend definitively rejected the request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Resend returned an invalid response. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getSuppression Step from a named connection. */
+export function newGetSuppressionStep<StepInput, OperationInput = GetSuppressionInput, OperationOutput = Suppression>(configuration: GetSuppressionStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getSuppression(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the deleteSuppression connector Step. */
+export interface DeleteSuppressionStepConfig<StepInput, OperationInput = DeleteSuppressionInput, OperationOutput = DeletedSuppression> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ deleteSuppression(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Resend completed the suppression request. */
+  deleted: StepTarget<MutationResult<OperationOutput>>;
+  /** The suppression does not exist. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Resend definitively rejected the request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Resend returned an invalid response. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the deleteSuppression Step from a named connection. */
+export function newDeleteSuppressionStep<StepInput, OperationInput = DeleteSuppressionInput, OperationOutput = DeletedSuppression>(configuration: DeleteSuppressionStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, deleted, notFound, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.deleteSuppression(), connection: connection.reference, branches: [
+    goToBranch("deleted", deleted),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the batchAddSuppressions connector Step. */
+export interface BatchAddSuppressionsStepConfig<StepInput, OperationInput = BatchAddSuppressionsInput, OperationOutput = SuppressionBatch> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ batchAddSuppressions(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Resend completed the suppression request. */
+  added: StepTarget<MutationResult<OperationOutput>>;
+  /** Resend definitively rejected the request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Bounded sends ended without confirming suppression. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the batchAddSuppressions Step from a named connection. */
+export function newBatchAddSuppressionsStep<StepInput, OperationInput = BatchAddSuppressionsInput, OperationOutput = SuppressionBatch>(configuration: BatchAddSuppressionsStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, added, providerRejected, defect, uncertain, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.batchAddSuppressions(), connection: connection.reference, branches: [
+    goToBranch("added", added),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
+  ] });
+}
+
+/** Configuration for the batchRemoveSuppressions connector Step. */
+export interface BatchRemoveSuppressionsStepConfig<StepInput, OperationInput = BatchRemoveSuppressionsInput, OperationOutput = RemovedSuppressionBatch> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ batchRemoveSuppressions(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Resend completed the suppression request. */
+  removed: StepTarget<MutationResult<OperationOutput>>;
+  /** Resend definitively rejected the request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Resend returned an invalid response. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the batchRemoveSuppressions Step from a named connection. */
+export function newBatchRemoveSuppressionsStep<StepInput, OperationInput = BatchRemoveSuppressionsInput, OperationOutput = RemovedSuppressionBatch>(configuration: BatchRemoveSuppressionsStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, removed, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.batchRemoveSuppressions(), connection: connection.reference, branches: [
+    goToBranch("removed", removed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the createWebhook connector Step. */
+export interface CreateWebhookStepConfig<StepInput, OperationInput = CreateWebhookInput, OperationOutput = WebhookReference> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ createWebhook(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Resend completed the webhook request. */
+  created: StepTarget<MutationResult<OperationOutput>>;
+  /** Resend definitively rejected the request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Bounded sends ended without confirming the request. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the createWebhook Step from a named connection. */
+export function newCreateWebhookStep<StepInput, OperationInput = CreateWebhookInput, OperationOutput = WebhookReference>(configuration: CreateWebhookStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, created, providerRejected, defect, uncertain, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.createWebhook(), connection: connection.reference, branches: [
+    goToBranch("created", created),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
+  ] });
+}
+
+/** Configuration for the getWebhook connector Step. */
+export interface GetWebhookStepConfig<StepInput, OperationInput = GetWebhookInput, OperationOutput = Webhook> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getWebhook(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Resend completed the webhook request. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** The webhook resource does not exist. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Resend definitively rejected the request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Resend returned an invalid response. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getWebhook Step from a named connection. */
+export function newGetWebhookStep<StepInput, OperationInput = GetWebhookInput, OperationOutput = Webhook>(configuration: GetWebhookStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getWebhook(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listWebhooks connector Step. */
+export interface ListWebhooksStepConfig<StepInput, OperationInput = ListWebhooksInput, OperationOutput = WebhookPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listWebhooks(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Resend completed the webhook request. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** Resend definitively rejected the request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Resend returned an invalid response. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listWebhooks Step from a named connection. */
+export function newListWebhooksStep<StepInput, OperationInput = ListWebhooksInput, OperationOutput = WebhookPage>(configuration: ListWebhooksStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listWebhooks(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the updateWebhook connector Step. */
+export interface UpdateWebhookStepConfig<StepInput, OperationInput = UpdateWebhookInput, OperationOutput = WebhookReference> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ updateWebhook(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Resend completed the webhook request. */
+  updated: StepTarget<MutationResult<OperationOutput>>;
+  /** The webhook resource does not exist. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Resend definitively rejected the request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Resend returned an invalid response. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the updateWebhook Step from a named connection. */
+export function newUpdateWebhookStep<StepInput, OperationInput = UpdateWebhookInput, OperationOutput = WebhookReference>(configuration: UpdateWebhookStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, updated, notFound, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.updateWebhook(), connection: connection.reference, branches: [
+    goToBranch("updated", updated),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the deleteWebhook connector Step. */
+export interface DeleteWebhookStepConfig<StepInput, OperationInput = DeleteWebhookInput, OperationOutput = DeletedWebhook> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ deleteWebhook(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Resend completed the webhook request. */
+  deleted: StepTarget<MutationResult<OperationOutput>>;
+  /** The webhook resource does not exist. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Resend definitively rejected the request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Resend returned an invalid response. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the deleteWebhook Step from a named connection. */
+export function newDeleteWebhookStep<StepInput, OperationInput = DeleteWebhookInput, OperationOutput = DeletedWebhook>(configuration: DeleteWebhookStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, deleted, notFound, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.deleteWebhook(), connection: connection.reference, branches: [
+    goToBranch("deleted", deleted),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listWebhookEvents connector Step. */
+export interface ListWebhookEventsStepConfig<StepInput, OperationInput = ListWebhookEventsInput, OperationOutput = WebhookEventPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listWebhookEvents(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Resend completed the webhook request. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** Resend definitively rejected the request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Resend returned an invalid response. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listWebhookEvents Step from a named connection. */
+export function newListWebhookEventsStep<StepInput, OperationInput = ListWebhookEventsInput, OperationOutput = WebhookEventPage>(configuration: ListWebhookEventsStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listWebhookEvents(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getWebhookEvent connector Step. */
+export interface GetWebhookEventStepConfig<StepInput, OperationInput = GetWebhookEventInput, OperationOutput = WebhookEvent> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getWebhookEvent(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Resend completed the webhook request. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** The webhook resource does not exist. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Resend definitively rejected the request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Resend returned an invalid response. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getWebhookEvent Step from a named connection. */
+export function newGetWebhookEventStep<StepInput, OperationInput = GetWebhookEventInput, OperationOutput = WebhookEvent>(configuration: GetWebhookEventStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getWebhookEvent(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listWebhookEventAttempts connector Step. */
+export interface ListWebhookEventAttemptsStepConfig<StepInput, OperationInput = ListWebhookEventAttemptsInput, OperationOutput = WebhookEventAttemptPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listWebhookEventAttempts(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Resend completed the webhook request. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** Resend definitively rejected the request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Resend returned an invalid response. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listWebhookEventAttempts Step from a named connection. */
+export function newListWebhookEventAttemptsStep<StepInput, OperationInput = ListWebhookEventAttemptsInput, OperationOutput = WebhookEventAttemptPage>(configuration: ListWebhookEventAttemptsStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listWebhookEventAttempts(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the replayWebhookEvent connector Step. */
+export interface ReplayWebhookEventStepConfig<StepInput, OperationInput = ReplayWebhookEventInput, OperationOutput = WebhookEvent> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ replayWebhookEvent(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Resend completed the webhook request. */
+  replayed: StepTarget<MutationResult<OperationOutput>>;
+  /** Resend definitively rejected the request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Bounded sends ended without confirming the request. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the replayWebhookEvent Step from a named connection. */
+export function newReplayWebhookEventStep<StepInput, OperationInput = ReplayWebhookEventInput, OperationOutput = WebhookEvent>(configuration: ReplayWebhookEventStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, replayed, providerRejected, defect, uncertain, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.replayWebhookEvent(), connection: connection.reference, branches: [
+    goToBranch("replayed", replayed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
+  ] });
+}
+
+/** Configuration for the createEvent connector Step. */
+export interface CreateEventStepConfig<StepInput, OperationInput = CreateEventInput, OperationOutput = EventReference> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ createEvent(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Resend completed the event request. */
+  created: StepTarget<MutationResult<OperationOutput>>;
+  /** Resend definitively rejected the request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Bounded sends ended without confirming the request. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the createEvent Step from a named connection. */
+export function newCreateEventStep<StepInput, OperationInput = CreateEventInput, OperationOutput = EventReference>(configuration: CreateEventStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, created, providerRejected, defect, uncertain, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.createEvent(), connection: connection.reference, branches: [
+    goToBranch("created", created),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
+  ] });
+}
+
+/** Configuration for the getEvent connector Step. */
+export interface GetEventStepConfig<StepInput, OperationInput = GetEventInput, OperationOutput = Event> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getEvent(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Resend completed the event request. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** The event does not exist. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Resend definitively rejected the request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Resend returned an invalid response. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getEvent Step from a named connection. */
+export function newGetEventStep<StepInput, OperationInput = GetEventInput, OperationOutput = Event>(configuration: GetEventStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getEvent(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listEvents connector Step. */
+export interface ListEventsStepConfig<StepInput, OperationInput = ListEventsInput, OperationOutput = EventPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listEvents(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Resend completed the event request. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** Resend definitively rejected the request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Resend returned an invalid response. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listEvents Step from a named connection. */
+export function newListEventsStep<StepInput, OperationInput = ListEventsInput, OperationOutput = EventPage>(configuration: ListEventsStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listEvents(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the updateEvent connector Step. */
+export interface UpdateEventStepConfig<StepInput, OperationInput = UpdateEventInput, OperationOutput = EventReference> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ updateEvent(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Resend completed the event request. */
+  updated: StepTarget<MutationResult<OperationOutput>>;
+  /** The event does not exist. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Resend definitively rejected the request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Resend returned an invalid response. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the updateEvent Step from a named connection. */
+export function newUpdateEventStep<StepInput, OperationInput = UpdateEventInput, OperationOutput = EventReference>(configuration: UpdateEventStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, updated, notFound, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.updateEvent(), connection: connection.reference, branches: [
+    goToBranch("updated", updated),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the deleteEvent connector Step. */
+export interface DeleteEventStepConfig<StepInput, OperationInput = DeleteEventInput, OperationOutput = DeletedEvent> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ deleteEvent(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Resend completed the event request. */
+  deleted: StepTarget<MutationResult<OperationOutput>>;
+  /** The event does not exist. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Resend definitively rejected the request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Resend returned an invalid response. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the deleteEvent Step from a named connection. */
+export function newDeleteEventStep<StepInput, OperationInput = DeleteEventInput, OperationOutput = DeletedEvent>(configuration: DeleteEventStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, deleted, notFound, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.deleteEvent(), connection: connection.reference, branches: [
+    goToBranch("deleted", deleted),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the sendEvent connector Step. */
+export interface SendEventStepConfig<StepInput, OperationInput = SendEventInput, OperationOutput = EventSendReference> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ sendEvent(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Resend completed the event request. */
+  sent: StepTarget<MutationResult<OperationOutput>>;
+  /** Resend definitively rejected the request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Bounded sends ended without confirming the request. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the sendEvent Step from a named connection. */
+export function newSendEventStep<StepInput, OperationInput = SendEventInput, OperationOutput = EventSendReference>(configuration: SendEventStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, sent, providerRejected, defect, uncertain, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.sendEvent(), connection: connection.reference, branches: [
+    goToBranch("sent", sent),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
+  ] });
+}
+
+/** Configuration for the createAutomation connector Step. */
+export interface CreateAutomationStepConfig<StepInput, OperationInput = CreateAutomationInput, OperationOutput = AutomationReference> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ createAutomation(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Resend completed the automation request. */
+  created: StepTarget<MutationResult<OperationOutput>>;
+  /** Resend definitively rejected the request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Bounded sends ended without confirming the request. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the createAutomation Step from a named connection. */
+export function newCreateAutomationStep<StepInput, OperationInput = CreateAutomationInput, OperationOutput = AutomationReference>(configuration: CreateAutomationStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, created, providerRejected, defect, uncertain, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.createAutomation(), connection: connection.reference, branches: [
+    goToBranch("created", created),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
+  ] });
+}
+
+/** Configuration for the getAutomation connector Step. */
+export interface GetAutomationStepConfig<StepInput, OperationInput = GetAutomationInput, OperationOutput = Automation> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getAutomation(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Resend completed the automation request. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** The automation resource does not exist. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Resend definitively rejected the request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Resend returned an invalid response. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getAutomation Step from a named connection. */
+export function newGetAutomationStep<StepInput, OperationInput = GetAutomationInput, OperationOutput = Automation>(configuration: GetAutomationStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getAutomation(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listAutomations connector Step. */
+export interface ListAutomationsStepConfig<StepInput, OperationInput = ListAutomationsInput, OperationOutput = AutomationPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listAutomations(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Resend completed the automation request. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** Resend definitively rejected the request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Resend returned an invalid response. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listAutomations Step from a named connection. */
+export function newListAutomationsStep<StepInput, OperationInput = ListAutomationsInput, OperationOutput = AutomationPage>(configuration: ListAutomationsStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listAutomations(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the updateAutomation connector Step. */
+export interface UpdateAutomationStepConfig<StepInput, OperationInput = UpdateAutomationInput, OperationOutput = AutomationReference> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ updateAutomation(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Resend completed the automation request. */
+  updated: StepTarget<MutationResult<OperationOutput>>;
+  /** The automation resource does not exist. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Resend definitively rejected the request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Resend returned an invalid response. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the updateAutomation Step from a named connection. */
+export function newUpdateAutomationStep<StepInput, OperationInput = UpdateAutomationInput, OperationOutput = AutomationReference>(configuration: UpdateAutomationStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, updated, notFound, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.updateAutomation(), connection: connection.reference, branches: [
+    goToBranch("updated", updated),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the deleteAutomation connector Step. */
+export interface DeleteAutomationStepConfig<StepInput, OperationInput = DeleteAutomationInput, OperationOutput = DeletedAutomation> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ deleteAutomation(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Resend completed the automation request. */
+  deleted: StepTarget<MutationResult<OperationOutput>>;
+  /** The automation resource does not exist. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Resend definitively rejected the request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Resend returned an invalid response. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the deleteAutomation Step from a named connection. */
+export function newDeleteAutomationStep<StepInput, OperationInput = DeleteAutomationInput, OperationOutput = DeletedAutomation>(configuration: DeleteAutomationStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, deleted, notFound, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.deleteAutomation(), connection: connection.reference, branches: [
+    goToBranch("deleted", deleted),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the duplicateAutomation connector Step. */
+export interface DuplicateAutomationStepConfig<StepInput, OperationInput = DuplicateAutomationInput, OperationOutput = AutomationReference> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ duplicateAutomation(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Resend completed the automation request. */
+  duplicated: StepTarget<MutationResult<OperationOutput>>;
+  /** Resend definitively rejected the request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Bounded sends ended without confirming the request. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the duplicateAutomation Step from a named connection. */
+export function newDuplicateAutomationStep<StepInput, OperationInput = DuplicateAutomationInput, OperationOutput = AutomationReference>(configuration: DuplicateAutomationStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, duplicated, providerRejected, defect, uncertain, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.duplicateAutomation(), connection: connection.reference, branches: [
+    goToBranch("duplicated", duplicated),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
+  ] });
+}
+
+/** Configuration for the stopAutomation connector Step. */
+export interface StopAutomationStepConfig<StepInput, OperationInput = StopAutomationInput, OperationOutput = AutomationStatus> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ stopAutomation(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Resend completed the automation request. */
+  stopped: StepTarget<MutationResult<OperationOutput>>;
+  /** The automation resource does not exist. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Resend definitively rejected the request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Resend returned an invalid response. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the stopAutomation Step from a named connection. */
+export function newStopAutomationStep<StepInput, OperationInput = StopAutomationInput, OperationOutput = AutomationStatus>(configuration: StopAutomationStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, stopped, notFound, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.stopAutomation(), connection: connection.reference, branches: [
+    goToBranch("stopped", stopped),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listAutomationRuns connector Step. */
+export interface ListAutomationRunsStepConfig<StepInput, OperationInput = ListAutomationRunsInput, OperationOutput = AutomationRunPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listAutomationRuns(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Resend completed the automation request. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** Resend definitively rejected the request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Resend returned an invalid response. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listAutomationRuns Step from a named connection. */
+export function newListAutomationRunsStep<StepInput, OperationInput = ListAutomationRunsInput, OperationOutput = AutomationRunPage>(configuration: ListAutomationRunsStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listAutomationRuns(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getAutomationRun connector Step. */
+export interface GetAutomationRunStepConfig<StepInput, OperationInput = GetAutomationRunInput, OperationOutput = AutomationRun> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getAutomationRun(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Resend completed the automation request. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** The automation resource does not exist. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Resend definitively rejected the request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Resend returned an invalid response. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getAutomationRun Step from a named connection. */
+export function newGetAutomationRunStep<StepInput, OperationInput = GetAutomationRunInput, OperationOutput = AutomationRun>(configuration: GetAutomationRunStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getAutomationRun(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the createInbox connector Step. */
+export interface CreateInboxStepConfig<StepInput, OperationInput = CreateInboxInput, OperationOutput = InboxReference> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ createInbox(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Resend completed the inbox request. */
+  created: StepTarget<MutationResult<OperationOutput>>;
+  /** Resend definitively rejected the request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Bounded sends ended without confirming the request. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the createInbox Step from a named connection. */
+export function newCreateInboxStep<StepInput, OperationInput = CreateInboxInput, OperationOutput = InboxReference>(configuration: CreateInboxStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, created, providerRejected, defect, uncertain, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.createInbox(), connection: connection.reference, branches: [
+    goToBranch("created", created),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
+  ] });
+}
+
+/** Configuration for the getInbox connector Step. */
+export interface GetInboxStepConfig<StepInput, OperationInput = GetInboxInput, OperationOutput = Inbox> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getInbox(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Resend completed the inbox request. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** The inbox does not exist. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Resend definitively rejected the request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Resend returned an invalid response. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getInbox Step from a named connection. */
+export function newGetInboxStep<StepInput, OperationInput = GetInboxInput, OperationOutput = Inbox>(configuration: GetInboxStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getInbox(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listInboxes connector Step. */
+export interface ListInboxesStepConfig<StepInput, OperationInput = ListInboxesInput, OperationOutput = InboxPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listInboxes(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Resend completed the inbox request. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** Resend definitively rejected the request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Resend returned an invalid response. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listInboxes Step from a named connection. */
+export function newListInboxesStep<StepInput, OperationInput = ListInboxesInput, OperationOutput = InboxPage>(configuration: ListInboxesStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listInboxes(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the updateInbox connector Step. */
+export interface UpdateInboxStepConfig<StepInput, OperationInput = UpdateInboxInput, OperationOutput = InboxReference> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ updateInbox(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Resend completed the inbox request. */
+  updated: StepTarget<MutationResult<OperationOutput>>;
+  /** The inbox does not exist. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Resend definitively rejected the request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Resend returned an invalid response. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the updateInbox Step from a named connection. */
+export function newUpdateInboxStep<StepInput, OperationInput = UpdateInboxInput, OperationOutput = InboxReference>(configuration: UpdateInboxStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, updated, notFound, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.updateInbox(), connection: connection.reference, branches: [
+    goToBranch("updated", updated),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the deleteInbox connector Step. */
+export interface DeleteInboxStepConfig<StepInput, OperationInput = DeleteInboxInput, OperationOutput = DeletedInbox> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ deleteInbox(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Resend completed the inbox request. */
+  deleted: StepTarget<MutationResult<OperationOutput>>;
+  /** The inbox does not exist. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Resend definitively rejected the request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Resend returned an invalid response. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the deleteInbox Step from a named connection. */
+export function newDeleteInboxStep<StepInput, OperationInput = DeleteInboxInput, OperationOutput = DeletedInbox>(configuration: DeleteInboxStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, deleted, notFound, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.deleteInbox(), connection: connection.reference, branches: [
+    goToBranch("deleted", deleted),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getInboxAgent connector Step. */
+export interface GetInboxAgentStepConfig<StepInput, OperationInput = GetInboxAgentInput, OperationOutput = InboxAgentSettings> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getInboxAgent(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Resend returned the agent settings. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** The inbox does not exist. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Resend definitively rejected the request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Resend returned an invalid response. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getInboxAgent Step from a named connection. */
+export function newGetInboxAgentStep<StepInput, OperationInput = GetInboxAgentInput, OperationOutput = InboxAgentSettings>(configuration: GetInboxAgentStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getInboxAgent(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the updateInboxAgent connector Step. */
+export interface UpdateInboxAgentStepConfig<StepInput, OperationInput = UpdateInboxAgentInput, OperationOutput = InboxAgentReference> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ updateInboxAgent(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Resend updated agent settings. */
+  updated: StepTarget<MutationResult<OperationOutput>>;
+  /** The inbox does not exist. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Resend definitively rejected the request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Resend returned an invalid response. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the updateInboxAgent Step from a named connection. */
+export function newUpdateInboxAgentStep<StepInput, OperationInput = UpdateInboxAgentInput, OperationOutput = InboxAgentReference>(configuration: UpdateInboxAgentStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, updated, notFound, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.updateInboxAgent(), connection: connection.reference, branches: [
+    goToBranch("updated", updated),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listInboxLabels connector Step. */
+export interface ListInboxLabelsStepConfig<StepInput, OperationInput = ListInboxLabelsInput, OperationOutput = InboxLabelList> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listInboxLabels(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Resend listed the inbox labels. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** The inbox does not exist. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Resend definitively rejected the request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Resend returned an invalid response. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listInboxLabels Step from a named connection. */
+export function newListInboxLabelsStep<StepInput, OperationInput = ListInboxLabelsInput, OperationOutput = InboxLabelList>(configuration: ListInboxLabelsStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listInboxLabels(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the createInboxLabel connector Step. */
+export interface CreateInboxLabelStepConfig<StepInput, OperationInput = CreateInboxLabelInput, OperationOutput = InboxLabelReference> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ createInboxLabel(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Resend created the label. */
+  created: StepTarget<MutationResult<OperationOutput>>;
+  /** Resend definitively rejected the request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Bounded sends ended without confirming creation. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the createInboxLabel Step from a named connection. */
+export function newCreateInboxLabelStep<StepInput, OperationInput = CreateInboxLabelInput, OperationOutput = InboxLabelReference>(configuration: CreateInboxLabelStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, created, providerRejected, defect, uncertain, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.createInboxLabel(), connection: connection.reference, branches: [
+    goToBranch("created", created),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
+  ] });
+}
+
+/** Configuration for the updateInboxLabel connector Step. */
+export interface UpdateInboxLabelStepConfig<StepInput, OperationInput = UpdateInboxLabelInput, OperationOutput = InboxLabelReference> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ updateInboxLabel(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Resend updated the label. */
+  updated: StepTarget<MutationResult<OperationOutput>>;
+  /** The label does not exist. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Resend definitively rejected the request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Resend returned an invalid response. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the updateInboxLabel Step from a named connection. */
+export function newUpdateInboxLabelStep<StepInput, OperationInput = UpdateInboxLabelInput, OperationOutput = InboxLabelReference>(configuration: UpdateInboxLabelStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, updated, notFound, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.updateInboxLabel(), connection: connection.reference, branches: [
+    goToBranch("updated", updated),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the deleteInboxLabel connector Step. */
+export interface DeleteInboxLabelStepConfig<StepInput, OperationInput = DeleteInboxLabelInput, OperationOutput = DeletedInboxLabel> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ deleteInboxLabel(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Resend deleted the label. */
+  deleted: StepTarget<MutationResult<OperationOutput>>;
+  /** The label does not exist. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Resend definitively rejected the request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Resend returned an invalid response. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the deleteInboxLabel Step from a named connection. */
+export function newDeleteInboxLabelStep<StepInput, OperationInput = DeleteInboxLabelInput, OperationOutput = DeletedInboxLabel>(configuration: DeleteInboxLabelStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, deleted, notFound, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.deleteInboxLabel(), connection: connection.reference, branches: [
+    goToBranch("deleted", deleted),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listInboxThreads connector Step. */
+export interface ListInboxThreadsStepConfig<StepInput, OperationInput = ListInboxThreadsInput, OperationOutput = InboxThreadPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listInboxThreads(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Resend completed the request. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** The inbox resource does not exist. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Resend definitively rejected the request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Resend returned an invalid response. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listInboxThreads Step from a named connection. */
+export function newListInboxThreadsStep<StepInput, OperationInput = ListInboxThreadsInput, OperationOutput = InboxThreadPage>(configuration: ListInboxThreadsStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listInboxThreads(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the searchInboxThreads connector Step. */
+export interface SearchInboxThreadsStepConfig<StepInput, OperationInput = SearchInboxThreadsInput, OperationOutput = InboxThreadPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ searchInboxThreads(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Resend completed the request. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** The inbox resource does not exist. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Resend definitively rejected the request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Resend returned an invalid response. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the searchInboxThreads Step from a named connection. */
+export function newSearchInboxThreadsStep<StepInput, OperationInput = SearchInboxThreadsInput, OperationOutput = InboxThreadPage>(configuration: SearchInboxThreadsStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.searchInboxThreads(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getInboxThread connector Step. */
+export interface GetInboxThreadStepConfig<StepInput, OperationInput = GetInboxThreadInput, OperationOutput = InboxThreadReference> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getInboxThread(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Resend completed the request. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** The inbox resource does not exist. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Resend definitively rejected the request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Resend returned an invalid response. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getInboxThread Step from a named connection. */
+export function newGetInboxThreadStep<StepInput, OperationInput = GetInboxThreadInput, OperationOutput = InboxThreadReference>(configuration: GetInboxThreadStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getInboxThread(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the updateInboxThread connector Step. */
+export interface UpdateInboxThreadStepConfig<StepInput, OperationInput = UpdateInboxThreadInput, OperationOutput = InboxThreadReference> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ updateInboxThread(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Resend completed the request. */
+  updated: StepTarget<MutationResult<OperationOutput>>;
+  /** The inbox resource does not exist. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Resend definitively rejected the request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Resend returned an invalid response. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the updateInboxThread Step from a named connection. */
+export function newUpdateInboxThreadStep<StepInput, OperationInput = UpdateInboxThreadInput, OperationOutput = InboxThreadReference>(configuration: UpdateInboxThreadStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, updated, notFound, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.updateInboxThread(), connection: connection.reference, branches: [
+    goToBranch("updated", updated),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the deleteInboxThread connector Step. */
+export interface DeleteInboxThreadStepConfig<StepInput, OperationInput = DeleteInboxThreadInput, OperationOutput = DeletedInboxThread> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ deleteInboxThread(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Resend completed the request. */
+  deleted: StepTarget<MutationResult<OperationOutput>>;
+  /** The inbox resource does not exist. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Resend definitively rejected the request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Resend returned an invalid response. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the deleteInboxThread Step from a named connection. */
+export function newDeleteInboxThreadStep<StepInput, OperationInput = DeleteInboxThreadInput, OperationOutput = DeletedInboxThread>(configuration: DeleteInboxThreadStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, deleted, notFound, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.deleteInboxThread(), connection: connection.reference, branches: [
+    goToBranch("deleted", deleted),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the addInboxThreadLabels connector Step. */
+export interface AddInboxThreadLabelsStepConfig<StepInput, OperationInput = ChangeInboxThreadLabelsInput, OperationOutput = InboxThreadLabelList> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ addInboxThreadLabels(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Resend completed the request. */
+  updated: StepTarget<MutationResult<OperationOutput>>;
+  /** The inbox resource does not exist. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Resend definitively rejected the request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Resend returned an invalid response. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the addInboxThreadLabels Step from a named connection. */
+export function newAddInboxThreadLabelsStep<StepInput, OperationInput = ChangeInboxThreadLabelsInput, OperationOutput = InboxThreadLabelList>(configuration: AddInboxThreadLabelsStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, updated, notFound, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.addInboxThreadLabels(), connection: connection.reference, branches: [
+    goToBranch("updated", updated),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the setInboxThreadLabels connector Step. */
+export interface SetInboxThreadLabelsStepConfig<StepInput, OperationInput = ChangeInboxThreadLabelsInput, OperationOutput = InboxThreadLabelList> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ setInboxThreadLabels(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Resend completed the request. */
+  updated: StepTarget<MutationResult<OperationOutput>>;
+  /** The inbox resource does not exist. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Resend definitively rejected the request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Resend returned an invalid response. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the setInboxThreadLabels Step from a named connection. */
+export function newSetInboxThreadLabelsStep<StepInput, OperationInput = ChangeInboxThreadLabelsInput, OperationOutput = InboxThreadLabelList>(configuration: SetInboxThreadLabelsStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, updated, notFound, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.setInboxThreadLabels(), connection: connection.reference, branches: [
+    goToBranch("updated", updated),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the removeInboxThreadLabel connector Step. */
+export interface RemoveInboxThreadLabelStepConfig<StepInput, OperationInput = RemoveInboxThreadLabelInput, OperationOutput = InboxThreadLabelList> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ removeInboxThreadLabel(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Resend completed the request. */
+  updated: StepTarget<MutationResult<OperationOutput>>;
+  /** The inbox resource does not exist. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Resend definitively rejected the request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Resend returned an invalid response. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the removeInboxThreadLabel Step from a named connection. */
+export function newRemoveInboxThreadLabelStep<StepInput, OperationInput = RemoveInboxThreadLabelInput, OperationOutput = InboxThreadLabelList>(configuration: RemoveInboxThreadLabelStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, updated, notFound, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.removeInboxThreadLabel(), connection: connection.reference, branches: [
+    goToBranch("updated", updated),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listInboxThreadEmails connector Step. */
+export interface ListInboxThreadEmailsStepConfig<StepInput, OperationInput = ListInboxThreadEmailsInput, OperationOutput = InboxThreadEmailPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listInboxThreadEmails(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Resend completed the request. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** The inbox resource does not exist. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Resend definitively rejected the request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Resend returned an invalid response. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listInboxThreadEmails Step from a named connection. */
+export function newListInboxThreadEmailsStep<StepInput, OperationInput = ListInboxThreadEmailsInput, OperationOutput = InboxThreadEmailPage>(configuration: ListInboxThreadEmailsStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listInboxThreadEmails(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getInboxThreadEmail connector Step. */
+export interface GetInboxThreadEmailStepConfig<StepInput, OperationInput = GetInboxThreadEmailInput, OperationOutput = InboxThreadEmail> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getInboxThreadEmail(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Resend completed the request. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** The inbox resource does not exist. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Resend definitively rejected the request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Resend returned an invalid response. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getInboxThreadEmail Step from a named connection. */
+export function newGetInboxThreadEmailStep<StepInput, OperationInput = GetInboxThreadEmailInput, OperationOutput = InboxThreadEmail>(configuration: GetInboxThreadEmailStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getInboxThreadEmail(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the replyInboxThreadEmail connector Step. */
+export interface ReplyInboxThreadEmailStepConfig<StepInput, OperationInput = ReplyInboxThreadEmailInput, OperationOutput = SentInboxThreadEmail> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ replyInboxThreadEmail(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Resend completed the request. */
+  sent: StepTarget<MutationResult<OperationOutput>>;
+  /** The inbox resource does not exist. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Resend definitively rejected the request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Resend returned an invalid response. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the replyInboxThreadEmail Step from a named connection. */
+export function newReplyInboxThreadEmailStep<StepInput, OperationInput = ReplyInboxThreadEmailInput, OperationOutput = SentInboxThreadEmail>(configuration: ReplyInboxThreadEmailStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, sent, notFound, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.replyInboxThreadEmail(), connection: connection.reference, branches: [
+    goToBranch("sent", sent),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the forwardInboxThreadEmail connector Step. */
+export interface ForwardInboxThreadEmailStepConfig<StepInput, OperationInput = ForwardInboxThreadEmailInput, OperationOutput = SentInboxThreadEmail> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ forwardInboxThreadEmail(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Resend completed the request. */
+  sent: StepTarget<MutationResult<OperationOutput>>;
+  /** The inbox resource does not exist. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Resend definitively rejected the request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Resend returned an invalid response. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the forwardInboxThreadEmail Step from a named connection. */
+export function newForwardInboxThreadEmailStep<StepInput, OperationInput = ForwardInboxThreadEmailInput, OperationOutput = SentInboxThreadEmail>(configuration: ForwardInboxThreadEmailStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, sent, notFound, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.forwardInboxThreadEmail(), connection: connection.reference, branches: [
+    goToBranch("sent", sent),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listInboxDrafts connector Step. */
+export interface ListInboxDraftsStepConfig<StepInput, OperationInput = ListInboxDraftsInput, OperationOutput = InboxDraftPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listInboxDrafts(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Resend completed the draft request. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** The draft resource does not exist. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Resend definitively rejected the request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Resend returned an invalid response. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listInboxDrafts Step from a named connection. */
+export function newListInboxDraftsStep<StepInput, OperationInput = ListInboxDraftsInput, OperationOutput = InboxDraftPage>(configuration: ListInboxDraftsStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listInboxDrafts(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the createInboxDraft connector Step. */
+export interface CreateInboxDraftStepConfig<StepInput, OperationInput = CreateInboxDraftInput, OperationOutput = InboxDraftReference> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ createInboxDraft(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Resend completed the draft request. */
+  created: StepTarget<MutationResult<OperationOutput>>;
+  /** The draft resource does not exist. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Resend definitively rejected the request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Resend returned an invalid response. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the createInboxDraft Step from a named connection. */
+export function newCreateInboxDraftStep<StepInput, OperationInput = CreateInboxDraftInput, OperationOutput = InboxDraftReference>(configuration: CreateInboxDraftStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, created, notFound, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.createInboxDraft(), connection: connection.reference, branches: [
+    goToBranch("created", created),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getInboxDraft connector Step. */
+export interface GetInboxDraftStepConfig<StepInput, OperationInput = GetInboxDraftInput, OperationOutput = InboxDraft> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getInboxDraft(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Resend completed the draft request. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** The draft resource does not exist. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Resend definitively rejected the request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Resend returned an invalid response. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getInboxDraft Step from a named connection. */
+export function newGetInboxDraftStep<StepInput, OperationInput = GetInboxDraftInput, OperationOutput = InboxDraft>(configuration: GetInboxDraftStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getInboxDraft(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the updateInboxDraft connector Step. */
+export interface UpdateInboxDraftStepConfig<StepInput, OperationInput = UpdateInboxDraftInput, OperationOutput = InboxDraftReference> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ updateInboxDraft(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Resend completed the draft request. */
+  updated: StepTarget<MutationResult<OperationOutput>>;
+  /** The draft resource does not exist. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Resend definitively rejected the request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Resend returned an invalid response. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the updateInboxDraft Step from a named connection. */
+export function newUpdateInboxDraftStep<StepInput, OperationInput = UpdateInboxDraftInput, OperationOutput = InboxDraftReference>(configuration: UpdateInboxDraftStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, updated, notFound, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.updateInboxDraft(), connection: connection.reference, branches: [
+    goToBranch("updated", updated),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the deleteInboxDraft connector Step. */
+export interface DeleteInboxDraftStepConfig<StepInput, OperationInput = DeleteInboxDraftInput, OperationOutput = DeletedInboxDraft> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ deleteInboxDraft(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Resend completed the draft request. */
+  deleted: StepTarget<MutationResult<OperationOutput>>;
+  /** The draft resource does not exist. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Resend definitively rejected the request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Resend returned an invalid response. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the deleteInboxDraft Step from a named connection. */
+export function newDeleteInboxDraftStep<StepInput, OperationInput = DeleteInboxDraftInput, OperationOutput = DeletedInboxDraft>(configuration: DeleteInboxDraftStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, deleted, notFound, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.deleteInboxDraft(), connection: connection.reference, branches: [
+    goToBranch("deleted", deleted),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the sendInboxDraft connector Step. */
+export interface SendInboxDraftStepConfig<StepInput, OperationInput = SendInboxDraftInput, OperationOutput = SentInboxDraft> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ sendInboxDraft(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Resend completed the draft request. */
+  sent: StepTarget<MutationResult<OperationOutput>>;
+  /** The draft resource does not exist. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Resend definitively rejected the request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Resend returned an invalid response. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the sendInboxDraft Step from a named connection. */
+export function newSendInboxDraftStep<StepInput, OperationInput = SendInboxDraftInput, OperationOutput = SentInboxDraft>(configuration: SendInboxDraftStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, sent, notFound, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.sendInboxDraft(), connection: connection.reference, branches: [
+    goToBranch("sent", sent),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the createDomainClaim connector Step. */
+export interface CreateDomainClaimStepConfig<StepInput, OperationInput = CreateDomainClaimInput, OperationOutput = DomainClaim> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ createDomainClaim(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Resend completed the claim request. */
+  created: StepTarget<MutationResult<OperationOutput>>;
+  /** Resend definitively rejected the request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Bounded sends ended without confirming the claim. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the createDomainClaim Step from a named connection. */
+export function newCreateDomainClaimStep<StepInput, OperationInput = CreateDomainClaimInput, OperationOutput = DomainClaim>(configuration: CreateDomainClaimStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, created, providerRejected, defect, uncertain, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.createDomainClaim(), connection: connection.reference, branches: [
+    goToBranch("created", created),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
+  ] });
+}
+
+/** Configuration for the getDomainClaim connector Step. */
+export interface GetDomainClaimStepConfig<StepInput, OperationInput = GetDomainClaimInput, OperationOutput = DomainClaim> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getDomainClaim(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Resend completed the claim request. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** The claim does not exist. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Resend definitively rejected the request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Resend returned an invalid response. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getDomainClaim Step from a named connection. */
+export function newGetDomainClaimStep<StepInput, OperationInput = GetDomainClaimInput, OperationOutput = DomainClaim>(configuration: GetDomainClaimStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getDomainClaim(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the verifyDomainClaim connector Step. */
+export interface VerifyDomainClaimStepConfig<StepInput, OperationInput = VerifyDomainClaimInput, OperationOutput = DomainClaim> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ verifyDomainClaim(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Resend completed the claim request. */
+  verificationStarted: StepTarget<MutationResult<OperationOutput>>;
+  /** The claim does not exist. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Resend definitively rejected the request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Resend returned an invalid response. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the verifyDomainClaim Step from a named connection. */
+export function newVerifyDomainClaimStep<StepInput, OperationInput = VerifyDomainClaimInput, OperationOutput = DomainClaim>(configuration: VerifyDomainClaimStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, verificationStarted, notFound, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.verifyDomainClaim(), connection: connection.reference, branches: [
+    goToBranch("verificationStarted", verificationStarted),
     ...(notFound ? [goToBranch("notFound", notFound)] : []),
     ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
     ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),

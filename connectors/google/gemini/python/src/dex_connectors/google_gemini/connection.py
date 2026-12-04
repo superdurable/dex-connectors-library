@@ -5,36 +5,108 @@
 from typing import Any
 
 import httpx
-from dex_connectors.sdk import Call, ConnectionRef, Query, SecretString
+from dex_connectors.sdk import Call, ConnectionRef, Mutation, Query, SecretString
 from dex_connectors.sdk.projectconfig import ConnectionKey, LoadedProject
 
+from ._generated.definitions import (
+    CREATE_FILE_SEARCH_STORE_DEFINITION,
+    DELETE_FILE_SEARCH_STORE_DEFINITION,
+    GET_FILE_SEARCH_STORE_DEFINITION,
+    LIST_FILE_SEARCH_STORES_DEFINITION,
+)
 from .client import CONNECTOR_ID, GENERATE_CONTENT_DEFINITION, PROVIDER, Client, Config, Credentials
-from .models import GenerateContentRequest, GenerateContentResponse
+from .models import (
+    CreateFileSearchStoreInput,
+    DeleteFileSearchStoreInput,
+    DeleteFileSearchStoreOutput,
+    FileSearchStore,
+    FileSearchStoresPage,
+    GenerateContentRequest,
+    GenerateContentResponse,
+    GetFileSearchStoreInput,
+    ListFileSearchStoresInput,
+)
 
 
 class Connection:
     """Nonserializable Gemini operation binding for a named project connection."""
 
-    __slots__ = ("_generate_content", "_client", "reference")
+    __slots__ = ("_delete", "_create", "_list", "_get", "_generate_content", "_client", "reference")
 
     def __init__(
         self,
         reference: ConnectionRef,
         generate_content: Query[GenerateContentRequest, GenerateContentResponse],
         client: Client | None = None,
+        *,
+        create_file_search_store: Mutation[CreateFileSearchStoreInput, FileSearchStore] | None = None,
+        delete_file_search_store: Mutation[DeleteFileSearchStoreInput, DeleteFileSearchStoreOutput]
+        | None = None,
+        list_file_search_stores: Query[ListFileSearchStoresInput, FileSearchStoresPage] | None = None,
+        get_file_search_store: Query[GetFileSearchStoreInput, FileSearchStore] | None = None,
     ) -> None:
         reference.validate()
         if reference.provider != PROVIDER or generate_content is None:
             raise ValueError("Gemini connection provider and operation are required")
         if generate_content.definition().operation != GENERATE_CONTENT_DEFINITION.operation:
             raise ValueError("Gemini connection operation identity differs")
+        if (
+            list_file_search_stores
+            and list_file_search_stores.definition().operation != LIST_FILE_SEARCH_STORES_DEFINITION.operation
+        ):
+            raise ValueError("Gemini listing operation identity differs")
+        if (
+            get_file_search_store
+            and get_file_search_store.definition().operation != GET_FILE_SEARCH_STORE_DEFINITION.operation
+        ):
+            raise ValueError("Gemini lookup operation identity differs")
+        if (
+            create_file_search_store
+            and create_file_search_store.definition().operation
+            != CREATE_FILE_SEARCH_STORE_DEFINITION.operation
+        ):
+            raise ValueError("Gemini create operation identity differs")
+        self._create = create_file_search_store or (client.create_file_search_store() if client else None)
+        if (
+            delete_file_search_store
+            and delete_file_search_store.definition().operation
+            != DELETE_FILE_SEARCH_STORE_DEFINITION.operation
+        ):
+            raise ValueError("Gemini delete operation identity differs")
+        self._delete = delete_file_search_store or (client.delete_file_search_store() if client else None)
         self.reference = reference
         self._generate_content = generate_content
         self._client = client
+        self._list = list_file_search_stores or (client.list_file_search_stores() if client else None)
+        self._get = get_file_search_store or (client.get_file_search_store() if client else None)
 
     def generate_content(self) -> Query[GenerateContentRequest, GenerateContentResponse]:
         """Return the generateContent Query used by an application Step."""
         return self._generate_content
+
+    def create_file_search_store(self) -> Mutation[CreateFileSearchStoreInput, FileSearchStore]:
+        """Return the bound create Mutation."""
+        if self._create is None:
+            raise ValueError("File Search create operation is unbound")
+        return self._create
+
+    def delete_file_search_store(self) -> Mutation[DeleteFileSearchStoreInput, DeleteFileSearchStoreOutput]:
+        """Return the bound delete Mutation."""
+        if self._delete is None:
+            raise ValueError("File Search delete operation is unbound")
+        return self._delete
+
+    def list_file_search_stores(self) -> Query[ListFileSearchStoresInput, FileSearchStoresPage]:
+        """Return the bound listing Query."""
+        if self._list is None:
+            raise ValueError("File Search listing is unbound")
+        return self._list
+
+    def get_file_search_store(self) -> Query[GetFileSearchStoreInput, FileSearchStore]:
+        """Return the bound lookup Query."""
+        if self._get is None:
+            raise ValueError("File Search lookup is unbound")
+        return self._get
 
     async def aclose(self) -> None:
         """Close the owned provider transport after Worker shutdown."""
@@ -58,10 +130,23 @@ def new_connection(client: Client, reference: ConnectionRef) -> Connection:
 
 
 def new_connection_with_operations(
-    generate_content: Query[GenerateContentRequest, GenerateContentResponse], reference: ConnectionRef
+    generate_content: Query[GenerateContentRequest, GenerateContentResponse],
+    reference: ConnectionRef,
+    *,
+    create_file_search_store: Mutation[CreateFileSearchStoreInput, FileSearchStore] | None = None,
+    delete_file_search_store: Mutation[DeleteFileSearchStoreInput, DeleteFileSearchStoreOutput] | None = None,
+    list_file_search_stores: Query[ListFileSearchStoresInput, FileSearchStoresPage] | None = None,
+    get_file_search_store: Query[GetFileSearchStoreInput, FileSearchStore] | None = None,
 ) -> Connection:
-    """Bind a mock operation to the same connection identity as the real provider."""
-    return Connection(reference, generate_content)
+    """Bind scripted queries to an explicit logical connection."""
+    return Connection(
+        reference,
+        generate_content,
+        create_file_search_store=create_file_search_store,
+        delete_file_search_store=delete_file_search_store,
+        list_file_search_stores=list_file_search_stores,
+        get_file_search_store=get_file_search_store,
+    )
 
 
 class _ProjectCredentialSource:

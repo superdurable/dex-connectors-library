@@ -4,9 +4,9 @@
 
 import { branchCase, retryCase, type Case, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
-import type { SearchMoviesInput, Movie, MoviePage, GetMovieInput } from './models.js';
-import { SearchMoviesInputSchema, MovieSchema, MoviePageSchema, GetMovieInputSchema } from './models.js';
-import { ProviderID, SearchMoviesDefinition, GetMovieDefinition } from './definitions.js';
+import type { SearchMoviesInput, Movie, MoviePage, GetMovieInput, SearchTVInput, TVSeries, TVPage, GetTVInput, SearchPeopleInput, Person, PeoplePage, GetPersonInput } from './models.js';
+import { parseExactIntegerJSON, SearchMoviesInputSchema, MovieSchema, MoviePageSchema, GetMovieInputSchema, SearchTVInputSchema, TVSeriesSchema, TVPageSchema, GetTVInputSchema, SearchPeopleInputSchema, PersonSchema, PeoplePageSchema, GetPersonInputSchema } from './models.js';
+import { ProviderID, SearchMoviesDefinition, GetMovieDefinition, SearchTVDefinition, GetTVDefinition, SearchPeopleDefinition, GetPersonDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
 /** Go zero value for SearchMoviesInput in scripted cases. */
@@ -32,6 +32,52 @@ export const emptyMoviePage: MoviePage = MoviePageSchema.parse({
 export const emptyGetMovieInput: GetMovieInput = GetMovieInputSchema.parse({
   "id": 0,
 });
+/** Go zero value for SearchTVInput in scripted cases. */
+export const emptySearchTVInput: SearchTVInput = SearchTVInputSchema.parse({
+  "query": '',
+  "page": 0,
+});
+/** Go zero value for TVSeries in scripted cases. */
+export const emptyTVSeries: TVSeries = TVSeriesSchema.parse({
+  "id": 0,
+  "name": '',
+  "overview": '',
+  "first_air_date": '',
+});
+/** Go zero value for TVPage in scripted cases. */
+export const emptyTVPage: TVPage = TVPageSchema.parse({
+  "page": 0,
+  "total_pages": 0,
+  "total_results": 0,
+  "results": [],
+});
+/** Go zero value for GetTVInput in scripted cases. */
+export const emptyGetTVInput: GetTVInput = GetTVInputSchema.parse({
+  "id": 0,
+});
+/** Go zero value for SearchPeopleInput in scripted cases. */
+export const emptySearchPeopleInput: SearchPeopleInput = SearchPeopleInputSchema.parse({
+  "query": '',
+  "page": 0,
+});
+/** Go zero value for Person in scripted cases. */
+export const emptyPerson: Person = PersonSchema.parse({
+  "id": 0,
+  "name": '',
+  "known_for_department": '',
+  "biography": '',
+});
+/** Go zero value for PeoplePage in scripted cases. */
+export const emptyPeoplePage: PeoplePage = PeoplePageSchema.parse({
+  "page": 0,
+  "total_pages": 0,
+  "total_results": 0,
+  "results": [],
+});
+/** Go zero value for GetPersonInput in scripted cases. */
+export const emptyGetPersonInput: GetPersonInput = GetPersonInputSchema.parse({
+  "id": 0,
+});
 
 /** Script the searched branch. */
 export function searchMoviesSearched(value: MoviePage, failure?: Failure): Case<MoviePage> { return branchCase("searched", value, failure); }
@@ -45,7 +91,7 @@ export function searchMoviesDefect(value: MoviePage, failure?: Failure): Case<Mo
 export function searchMoviesRetry(failure: Failure, retryAfterMs = 0): Case<MoviePage> { return retryCase(failure, retryAfterMs); }
 /** Manifest scenario searchMoviesDefault for searchMovies. */
 export function searchMoviesSearchMoviesDefault(): Case<MoviePage> {
-  const value = MoviePageSchema.parse({"page":1,"results":[{"id":343611,"overview":"A thriller.","release_date":"2016-10-19","title":"Jack Reacher: Never Go Back"}],"total_pages":1,"total_results":1});
+  const value = MoviePageSchema.parse(parseExactIntegerJSON("{\"page\":1,\"results\":[{\"id\":343611,\"overview\":\"A thriller.\",\"release_date\":\"2016-10-19\",\"title\":\"Jack Reacher: Never Go Back\"}],\"total_pages\":1,\"total_results\":1}"));
   return branchCase("searched", value);
 }
 /** Default searchMovies scenario. */
@@ -65,29 +111,121 @@ export function getMovieDefect(value: Movie, failure?: Failure): Case<Movie> { r
 export function getMovieRetry(failure: Failure, retryAfterMs = 0): Case<Movie> { return retryCase(failure, retryAfterMs); }
 /** Manifest scenario getMovieDefault for getMovie. */
 export function getMovieGetMovieDefault(): Case<Movie> {
-  const value = MovieSchema.parse({"id":343611,"overview":"A thriller.","release_date":"2016-10-19","title":"Jack Reacher: Never Go Back"});
+  const value = MovieSchema.parse(parseExactIntegerJSON("{\"id\":343611,\"overview\":\"A thriller.\",\"release_date\":\"2016-10-19\",\"title\":\"Jack Reacher: Never Go Back\"}"));
   return branchCase("found", value);
 }
 /** Default getMovie scenario. */
 export function getMovieDefault(): Case<Movie> { return getMovieGetMovieDefault(); }
 
+/** Script the searched branch. */
+export function searchTVSearched(value: TVPage, failure?: Failure): Case<TVPage> { return branchCase("searched", value, failure); }
+/** Script the providerRejected branch. */
+export function searchTVProviderRejected(value: TVPage, failure?: Failure): Case<TVPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function searchTVInvalidResponse(value: TVPage, failure?: Failure): Case<TVPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function searchTVDefect(value: TVPage, failure?: Failure): Case<TVPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of searchTV. */
+export function searchTVRetry(failure: Failure, retryAfterMs = 0): Case<TVPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario searchTVDefault for searchTV. */
+export function searchTVSearchTVDefault(): Case<TVPage> {
+  const value = TVPageSchema.parse(parseExactIntegerJSON("{\"page\":1,\"results\":[{\"first_air_date\":\"2008-01-20\",\"id\":1396,\"name\":\"Breaking Bad\",\"overview\":\"A chemistry teacher enters the drug trade.\"}],\"total_pages\":1,\"total_results\":1}"));
+  return branchCase("searched", value);
+}
+/** Default searchTV scenario. */
+export function searchTVDefault(): Case<TVPage> { return searchTVSearchTVDefault(); }
+
+/** Script the found branch. */
+export function getTVFound(value: TVSeries, failure?: Failure): Case<TVSeries> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getTVNotFound(value: TVSeries, failure?: Failure): Case<TVSeries> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getTVProviderRejected(value: TVSeries, failure?: Failure): Case<TVSeries> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getTVInvalidResponse(value: TVSeries, failure?: Failure): Case<TVSeries> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getTVDefect(value: TVSeries, failure?: Failure): Case<TVSeries> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getTV. */
+export function getTVRetry(failure: Failure, retryAfterMs = 0): Case<TVSeries> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario getTVDefault for getTV. */
+export function getTVGetTVDefault(): Case<TVSeries> {
+  const value = TVSeriesSchema.parse(parseExactIntegerJSON("{\"first_air_date\":\"2008-01-20\",\"id\":1396,\"name\":\"Breaking Bad\",\"overview\":\"A chemistry teacher enters the drug trade.\"}"));
+  return branchCase("found", value);
+}
+/** Default getTV scenario. */
+export function getTVDefault(): Case<TVSeries> { return getTVGetTVDefault(); }
+
+/** Script the searched branch. */
+export function searchPeopleSearched(value: PeoplePage, failure?: Failure): Case<PeoplePage> { return branchCase("searched", value, failure); }
+/** Script the providerRejected branch. */
+export function searchPeopleProviderRejected(value: PeoplePage, failure?: Failure): Case<PeoplePage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function searchPeopleInvalidResponse(value: PeoplePage, failure?: Failure): Case<PeoplePage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function searchPeopleDefect(value: PeoplePage, failure?: Failure): Case<PeoplePage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of searchPeople. */
+export function searchPeopleRetry(failure: Failure, retryAfterMs = 0): Case<PeoplePage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario searchPeopleDefault for searchPeople. */
+export function searchPeopleSearchPeopleDefault(): Case<PeoplePage> {
+  const value = PeoplePageSchema.parse(parseExactIntegerJSON("{\"page\":1,\"results\":[{\"biography\":\"\",\"id\":287,\"known_for_department\":\"Acting\",\"name\":\"Brad Pitt\"}],\"total_pages\":1,\"total_results\":1}"));
+  return branchCase("searched", value);
+}
+/** Default searchPeople scenario. */
+export function searchPeopleDefault(): Case<PeoplePage> { return searchPeopleSearchPeopleDefault(); }
+
+/** Script the found branch. */
+export function getPersonFound(value: Person, failure?: Failure): Case<Person> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getPersonNotFound(value: Person, failure?: Failure): Case<Person> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getPersonProviderRejected(value: Person, failure?: Failure): Case<Person> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getPersonInvalidResponse(value: Person, failure?: Failure): Case<Person> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getPersonDefect(value: Person, failure?: Failure): Case<Person> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getPerson. */
+export function getPersonRetry(failure: Failure, retryAfterMs = 0): Case<Person> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario getPersonDefault for getPerson. */
+export function getPersonGetPersonDefault(): Case<Person> {
+  const value = PersonSchema.parse(parseExactIntegerJSON("{\"biography\":\"A film actor.\",\"id\":287,\"known_for_department\":\"Acting\",\"name\":\"Brad Pitt\"}"));
+  return branchCase("found", value);
+}
+/** Default getPerson scenario. */
+export function getPersonDefault(): Case<Person> { return getPersonGetPersonDefault(); }
+
 /** Scripted operations and manifest defaults for this connector. */
 export class GeneratedMock implements Operations {
   readonly #searchMovies: MockQuery<SearchMoviesInput, MoviePage>;
   readonly #getMovie: MockQuery<GetMovieInput, Movie>;
+  readonly #searchTV: MockQuery<SearchTVInput, TVPage>;
+  readonly #getTV: MockQuery<GetTVInput, TVSeries>;
+  readonly #searchPeople: MockQuery<SearchPeopleInput, PeoplePage>;
+  readonly #getPerson: MockQuery<GetPersonInput, Person>;
   readonly #connection: Connection;
 
   constructor(connectionName: string) {
     this.#searchMovies = newQuery<SearchMoviesInput, MoviePage>(SearchMoviesDefinition).default(searchMoviesDefault());
     this.#getMovie = newQuery<GetMovieInput, Movie>(GetMovieDefinition).default(getMovieDefault());
+    this.#searchTV = newQuery<SearchTVInput, TVPage>(SearchTVDefinition).default(searchTVDefault());
+    this.#getTV = newQuery<GetTVInput, TVSeries>(GetTVDefinition).default(getTVDefault());
+    this.#searchPeople = newQuery<SearchPeopleInput, PeoplePage>(SearchPeopleDefinition).default(searchPeopleDefault());
+    this.#getPerson = newQuery<GetPersonInput, Person>(GetPersonDefinition).default(getPersonDefault());
     this.#connection = newConnectionWithOperations(this, { provider: ProviderID, name: connectionName });
   }
 
   connection(): Connection { return this.#connection; }
   searchMovies(): MockQuery<SearchMoviesInput, MoviePage> { return this.#searchMovies; }
   getMovie(): MockQuery<GetMovieInput, Movie> { return this.#getMovie; }
+  searchTV(): MockQuery<SearchTVInput, TVPage> { return this.#searchTV; }
+  getTV(): MockQuery<GetTVInput, TVSeries> { return this.#getTV; }
+  searchPeople(): MockQuery<SearchPeopleInput, PeoplePage> { return this.#searchPeople; }
+  getPerson(): MockQuery<GetPersonInput, Person> { return this.#getPerson; }
   assertNoFailures(): void {
     this.#searchMovies.assertNoFailures();
     this.#getMovie.assertNoFailures();
+    this.#searchTV.assertNoFailures();
+    this.#getTV.assertNoFailures();
+    this.#searchPeople.assertNoFailures();
+    this.#getPerson.assertNoFailures();
   }
 }

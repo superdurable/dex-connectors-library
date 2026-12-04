@@ -23,7 +23,11 @@ QUERY_RECORDS_OPERATION_ID = "queryRecords"
 GET_RECORD_OPERATION_ID = "getRecord"
 UPSERT_RECORD_BY_EXTERNAL_ID_OPERATION_ID = "upsertRecordByExternalId"
 UPDATE_RECORD_OPERATION_ID = "updateRecord"
+CREATE_RECORD_OPERATION_ID = "createRecord"
+DELETE_RECORD_OPERATION_ID = "deleteRecord"
+CREATED = "created"
 DEFECT = "defect"
+DELETED = "deleted"
 FOUND = "found"
 INVALID_RESPONSE = "invalidResponse"
 MULTIPLE_MATCHES = "multipleMatches"
@@ -31,6 +35,7 @@ NOT_FOUND = "notFound"
 PROVIDER_REJECTED = "providerRejected"
 QUERY_REJECTED = "queryRejected"
 RECORD_REJECTED = "recordRejected"
+UNCERTAIN = "uncertain"
 UPDATED = "updated"
 UPSERTED = "upserted"
 
@@ -92,6 +97,41 @@ UPDATE_RECORD_DEFINITION = MutationDefinition(
         BranchDefinition(RECORD_REJECTED, "Salesforce rejected the field values, such as INVALID_FIELD, FIELD_CUSTOM_VALIDATION_EXCEPTION, DUPLICATE_VALUE, or ENTITY_IS_LOCKED.", True),
         BranchDefinition(PROVIDER_REJECTED, "Salesforce conclusively refused the request, such as a revoked session or a user without edit access.", True),
         BranchDefinition(DEFECT, "Local input, connection configuration, or connector definition is invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
+)
+
+CREATE_RECORD_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, CREATE_RECORD_OPERATION_ID),
+    (
+        BranchDefinition(CREATED, "Salesforce created or confirmed the record.", False),
+        BranchDefinition(RECORD_REJECTED, "Salesforce rejected the field values.", True),
+        BranchDefinition(PROVIDER_REJECTED, "Salesforce denied authorization or object access.", True),
+        BranchDefinition(UNCERTAIN, "A bounded create may have succeeded but could not be confirmed.", True),
+        BranchDefinition(DEFECT, "Local input or connector configuration is invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        1,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+    repeat_on_unknown=RepeatOnUnknown.LIMITED,
+    max_sends=3,
+)
+
+DELETE_RECORD_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, DELETE_RECORD_OPERATION_ID),
+    (
+        BranchDefinition(DELETED, "Salesforce removed the record.", False),
+        BranchDefinition(NOT_FOUND, "The record was already absent or unavailable.", True),
+        BranchDefinition(RECORD_REJECTED, "Salesforce rejected deletion because of a record constraint.", True),
+        BranchDefinition(PROVIDER_REJECTED, "Salesforce denied authorization or object access.", True),
+        BranchDefinition(DEFECT, "Local input or connector configuration is invalid.", True),
     ),
     StepDefaults(
         timedelta(seconds=30),

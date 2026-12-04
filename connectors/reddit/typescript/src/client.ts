@@ -7,6 +7,7 @@ import { BodyTooLargeError, MaxRetryAfterDelayMs, ProviderTransportError, isHead
 import { Authorization, CredentialFields } from './generated/refresh.js';
 import type { Config, Credentials } from './generated/models.js';
 import { GetPostOperation } from './operations.js';
+import { GetUserOperation, GetSubredditOperation, GetSubredditRulesOperation, SearchSubredditsOperation, ListSubredditsOperation, ListPostCommentsOperation } from './public_reads.js';
 import { ListSubredditPostsOperation, SearchPostsOperation } from './post_listings.js';
 
 /** Injectable Reddit transport and OAuth refresh dependencies. */
@@ -55,6 +56,24 @@ export class RedditClient {
   /** Bind the post Query. */ getPost(): GetPostOperation { return new GetPostOperation(this); }
   /** Bind the subreddit listing Query. */ listSubredditPosts(): ListSubredditPostsOperation { return new ListSubredditPostsOperation(this); }
   /** Bind the post search Query. */ searchPosts(): SearchPostsOperation { return new SearchPostsOperation(this); }
+
+  /** Read one public Reddit profile. */
+  getUser(): GetUserOperation { return new GetUserOperation(this); }
+
+  /** Read the public details of a subreddit. */
+  getSubreddit(): GetSubredditOperation { return new GetSubredditOperation(this); }
+
+  /** Read the public rules of a subreddit. */
+  getSubredditRules(): GetSubredditRulesOperation { return new GetSubredditRulesOperation(this); }
+
+  /** Search for public subreddits. */
+  searchSubreddits(): SearchSubredditsOperation { return new SearchSubredditsOperation(this); }
+
+  /** Read one page from a subreddit directory. */
+  listSubreddits(): ListSubredditsOperation { return new ListSubredditsOperation(this); }
+
+  /** Read the top-level comments on one post. */
+  listPostComments(): ListPostCommentsOperation { return new ListPostCommentsOperation(this); }
 
   /** Send one bounded GET with a bearer token held outside Flow state. */
   async get(call: Call, path: string): Promise<RedditExchange> {

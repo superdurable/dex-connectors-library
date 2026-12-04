@@ -177,9 +177,10 @@ func isDefiniteFrontMessageRefusal(response frontResponse) bool {
 			Title   string `json:"title"`
 			Message string `json:"message"`
 		} `json:"_error"`
-		UID any `json:"uid"`
+		UID        any `json:"uid"`
+		MessageUID any `json:"message_uid"`
 	}
-	return json.Unmarshal(response.body, &refusal) == nil && refusal.Error.Status == response.statusCode && refusal.Error.Title != "" && refusal.Error.Message != "" && refusal.UID == nil
+	return json.Unmarshal(response.body, &refusal) == nil && refusal.Error.Status == response.statusCode && refusal.Error.Title != "" && refusal.Error.Message != "" && refusal.UID == nil && refusal.MessageUID == nil
 }
 
 func (operation SendNewMessageOperation) readBack(call sdkgo.Call, uid string) sdkgo.MutationAttempt[SentMessage] {

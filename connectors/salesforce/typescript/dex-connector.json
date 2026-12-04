@@ -1,10 +1,10 @@
 {
   "connectorId": "salesforce",
-  "releaseTag": "connectors/salesforce/go/v0.26.0",
+  "releaseTag": "connectors/salesforce/go/v0.26.1",
   "package": {
     "ecosystem": "npm",
     "name": "@superdurable/connector-salesforce",
-    "version": "0.2.1"
+    "version": "0.3.0"
   },
   "factories": [
     {
@@ -327,6 +327,128 @@
         "required": [
           "fields",
           "recordId",
+          "sObjectType"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newDeleteRecordStep",
+      "kind": "mutation",
+      "operationId": "deleteRecord",
+      "inputType": "DeleteRecordInput",
+      "description": "Delete one record by sObject type and record ID.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "recordRejected",
+          "field": "recordRejected",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteRecordInput identifies a Salesforce record to remove.",
+        "properties": {
+          "recordId": {
+            "description": "RecordID is the 15- or 18-character Salesforce record ID.",
+            "type": "string"
+          },
+          "sObjectType": {
+            "description": "SObjectType is the object API name, such as Contact.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "recordId",
+          "sObjectType"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newCreateRecordStep",
+      "kind": "mutation",
+      "operationId": "createRecord",
+      "inputType": "CreateRecordInput",
+      "description": "Create one record of an existing sObject type with exact JSON field values.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "recordRejected",
+          "field": "recordRejected",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateRecordInput provides the object and field values for one new record.",
+        "properties": {
+          "fields": {
+            "additionalProperties": {},
+            "description": "Fields maps field API names to exact JSON values.",
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "sObjectType": {
+            "description": "SObjectType is the object API name, such as Contact.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "fields",
           "sObjectType"
         ],
         "type": "object"

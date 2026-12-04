@@ -6,17 +6,17 @@ metadata:
   description: Manage Copper CRM records and list account users without custom fields.
   company: Copper
   categories: [crm-sales]
-  version: v0.2.0
+  version: v0.2.1
 spec:
   languages:
     python:
-      version: v0.1.0
-      operations: [listLeadStatuses, getLead]
+      version: v0.2.0
+      operations: [createCompany, getCompany, listCompanies, updateCompany, deleteCompany, createPerson, getPerson, listPeople, updatePerson, deletePerson, listCustomerSources, listLeadStatuses, listUsers, createTask, listTasks, updateTask, deleteTask, getTask, createProject, listProjects, updateProject, deleteProject, getProject, createOpportunity, listOpportunities, updateOpportunity, deleteOpportunity, getOpportunity, createLead, listLeads, updateLead, deleteLead, getLead]
       triggers: []
     typescript:
-      version: v0.1.0
+      version: v0.2.0
       package: '@superdurable/connector-copper'
-      operations: [listLeadStatuses, getLead]
+      operations: [createCompany, getCompany, listCompanies, updateCompany, deleteCompany, createPerson, getPerson, listPeople, updatePerson, deletePerson, listCustomerSources, listLeadStatuses, listUsers, createTask, listTasks, updateTask, deleteTask, getTask, createProject, listProjects, updateProject, deleteProject, getProject, createOpportunity, listOpportunities, updateOpportunity, deleteOpportunity, getOpportunity, createLead, listLeads, updateLead, deleteLead, getLead]
       triggers: []
   provider: copper
   codegen:
@@ -32,12 +32,12 @@ spec:
       - name: timeout
         goName: Timeout
         type: duration
-        description: Maximum duration of one API request as a positive Go duration such as 15s or 1m. Blank uses the displayed default; increase for slow responses.
+        description: Maximum duration of one API request as a positive Go duration. Blank uses the displayed default; increase for slow responses.
         default: 15s
       - name: maxResponseBytes
         goName: MaxResponseBytes
         type: integer
-        description: Positive maximum complete API response in bytes. Blank uses the displayed default; increase for large status lists. Oversized responses select invalidResponse.
+        description: Positive maximum complete API response in bytes. Blank uses the displayed default; increase for unusually large CRM responses. Oversized reads select invalidResponse.
         default: 1048576
   auth:
     type: apiKey

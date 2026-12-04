@@ -9,6 +9,101 @@ export const ConnectorID = "hacker-news-daily";
 /** Provider identity for named connections. */
 export const ProviderID = "hacker-news";
 
+/** Branch IDs for getArticleThread. */
+export const GetArticleThreadBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** The article and its indexed comments were read. */
+export const GetArticleThreadBranchFound = GetArticleThreadBranch.Found;
+/** The article was not found. */
+export const GetArticleThreadBranchNotFound = GetArticleThreadBranch.NotFound;
+/** Hacker News Search rejected the article read. */
+export const GetArticleThreadBranchProviderRejected = GetArticleThreadBranch.ProviderRejected;
+/** Hacker News Search returned malformed or oversized thread data. */
+export const GetArticleThreadBranchInvalidResponse = GetArticleThreadBranch.InvalidResponse;
+/** The article ID or connection configuration is invalid. */
+export const GetArticleThreadBranchDefect = GetArticleThreadBranch.Defect;
+/** Manifest definition for getArticleThread. */
+export const GetArticleThreadDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getArticleThread" },
+  branches: [
+    { id: "found", description: "The article and its indexed comments were read." },
+    { id: "notFound", description: "The article was not found.", optional: true },
+    { id: "providerRejected", description: "Hacker News Search rejected the article read.", optional: true },
+    { id: "invalidResponse", description: "Hacker News Search returned malformed or oversized thread data.", optional: true },
+    { id: "defect", description: "The article ID or connection configuration is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getArticleThread. */
+export const GetArticleThreadMetadata = { kind: "query", idempotency: "none", authorization: "none" } as const;
+
+/** Branch IDs for searchItems. */
+export const SearchItemsBranch = {
+  Searched: "searched",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** One page of public items was read; it can be empty. */
+export const SearchItemsBranchSearched = SearchItemsBranch.Searched;
+/** Hacker News Search rejected the request. */
+export const SearchItemsBranchProviderRejected = SearchItemsBranch.ProviderRejected;
+/** Hacker News Search returned malformed or oversized items. */
+export const SearchItemsBranchInvalidResponse = SearchItemsBranch.InvalidResponse;
+/** Search filters or connection configuration are invalid. */
+export const SearchItemsBranchDefect = SearchItemsBranch.Defect;
+/** Manifest definition for searchItems. */
+export const SearchItemsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "searchItems" },
+  branches: [
+    { id: "searched", description: "One page of public items was read; it can be empty." },
+    { id: "providerRejected", description: "Hacker News Search rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Hacker News Search returned malformed or oversized items.", optional: true },
+    { id: "defect", description: "Search filters or connection configuration are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for searchItems. */
+export const SearchItemsMetadata = { kind: "query", idempotency: "none", authorization: "none" } as const;
+
+/** Branch IDs for getUser. */
+export const GetUserBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** The public user was read. */
+export const GetUserBranchFound = GetUserBranch.Found;
+/** The user has no public profile. */
+export const GetUserBranchNotFound = GetUserBranch.NotFound;
+/** Hacker News rejected the request. */
+export const GetUserBranchProviderRejected = GetUserBranch.ProviderRejected;
+/** Hacker News returned malformed or oversized user data. */
+export const GetUserBranchInvalidResponse = GetUserBranch.InvalidResponse;
+/** The username or connection configuration is invalid. */
+export const GetUserBranchDefect = GetUserBranch.Defect;
+/** Manifest definition for getUser. */
+export const GetUserDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getUser" },
+  branches: [
+    { id: "found", description: "The public user was read." },
+    { id: "notFound", description: "The user has no public profile.", optional: true },
+    { id: "providerRejected", description: "Hacker News rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Hacker News returned malformed or oversized user data.", optional: true },
+    { id: "defect", description: "The username or connection configuration is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getUser. */
+export const GetUserMetadata = { kind: "query", idempotency: "none", authorization: "none" } as const;
+
 /** Branch IDs for listStoryIDs. */
 export const ListStoryIDsBranch = {
   Listed: "listed",

@@ -5,11 +5,10 @@ import { it } from 'vitest';
 import { SecretString, StaticCredentialProvider, type Call } from '@superdurable/connectors-sdk';
 import { ProviderTransportError } from '@superdurable/connectors-sdk/providerhttp';
 import { TagManagerClient } from '../src/client.js';
-import { ListAccountsInputSchema, ListContainersInputSchema, ListTagsInputSchema } from '../src/generated/models.js';
+import { ListAccountsInputSchema, ListContainersInputSchema, ListTagsInputSchema, ListChildResourcesInputSchema, ResourcePathInputSchema } from '../src/generated/models.js';
 import { answerRecordedRequest, loadScenarios, replay, type ExchangeRecorder, type Scenario } from '../../../../../conformance/runners/typescript/connector_scenarios.js';
 
-const scenarios = loadScenarios(new URL('../../../../../conformance/connectors/google/tag-manager/scenarios.json', import.meta.url))
-  .filter(scenario => ['listAccounts', 'listContainers', 'listTags'].includes(scenario.operation));
+const scenarios = loadScenarios(new URL('../../../../../conformance/connectors/google/tag-manager/scenarios.json', import.meta.url));
 const connection = { provider: 'google-tag-manager', name: 'google-tag-manager' };
 it.each(scenarios)('matches Go conformance: $name', scenario => replay(scenario, invokeTagManager));
 
@@ -31,6 +30,22 @@ async function invokeTagManager(scenario: Scenario, recorder: ExchangeRecorder) 
     case 'listAccounts': return client.listAccounts().invoke(call, ListAccountsInputSchema.parse(scenario.input));
     case 'listContainers': return client.listContainers().invoke(call, ListContainersInputSchema.parse(scenario.input));
     case 'listTags': return client.listTags().invoke(call, ListTagsInputSchema.parse(scenario.input));
+    case 'getAccount': return client.getAccount().invoke(call, ResourcePathInputSchema.parse(scenario.input));
+    case 'getContainer': return client.getContainer().invoke(call, ResourcePathInputSchema.parse(scenario.input));
+    case 'listWorkspaces': return client.listWorkspaces().invoke(call, ListChildResourcesInputSchema.parse(scenario.input));
+    case 'getWorkspace': return client.getWorkspace().invoke(call, ResourcePathInputSchema.parse(scenario.input));
+    case 'getTag': return client.getTag().invoke(call, ResourcePathInputSchema.parse(scenario.input));
+    case 'listTriggers': return client.listTriggers().invoke(call, ListChildResourcesInputSchema.parse(scenario.input));
+    case 'getTrigger': return client.getTrigger().invoke(call, ResourcePathInputSchema.parse(scenario.input));
+    case 'listVariables': return client.listVariables().invoke(call, ListChildResourcesInputSchema.parse(scenario.input));
+    case 'getVariable': return client.getVariable().invoke(call, ResourcePathInputSchema.parse(scenario.input));
+    case 'listFolders': return client.listFolders().invoke(call, ListChildResourcesInputSchema.parse(scenario.input));
+    case 'getFolder': return client.getFolder().invoke(call, ResourcePathInputSchema.parse(scenario.input));
+    case 'listTemplates': return client.listTemplates().invoke(call, ListChildResourcesInputSchema.parse(scenario.input));
+    case 'getTemplate': return client.getTemplate().invoke(call, ResourcePathInputSchema.parse(scenario.input));
+    case 'listEnvironments': return client.listEnvironments().invoke(call, ListChildResourcesInputSchema.parse(scenario.input));
+    case 'getEnvironment': return client.getEnvironment().invoke(call, ResourcePathInputSchema.parse(scenario.input));
+    case 'getVersion': return client.getVersion().invoke(call, ResourcePathInputSchema.parse(scenario.input));
     default: throw new Error(`unsupported Tag Manager operation ${scenario.operation}`);
   }
 }

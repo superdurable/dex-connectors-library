@@ -7,4 +7,4 @@ export * from './generated/steps.js';
 export { Connection, newConnection, newConnectionWithOperations } from './generated/connection.js';
 export { newProjectConnection } from './project.js';
 export { PayPalClient, type PayPalClientOptions, type PayPalRequestSender } from './client.js';
-export { GetOrderOperation, ListTransactionsOperation } from './operations.js';
+export { CancelPayoutItemOperation, CreatePayoutBatchOperation, GetOrderOperation, GetPayoutBatchOperation, GetPayoutItemOperation, ListTransactionsOperation } from './operations.js';

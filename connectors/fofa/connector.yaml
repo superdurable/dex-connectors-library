@@ -10,6 +10,8 @@ metadata:
 spec:
   provider: fofa
   languages:
+    java: {version: v0.1.0, operations: [searchDomainAssets], triggers: []}
+    rust: {version: v0.1.0, operations: [searchDomainAssets], triggers: []}
     python: {version: v0.1.0, operations: [searchDomainAssets], triggers: []}
     typescript:
       version: v0.1.0

@@ -8,8 +8,8 @@ from dex_connectors.sdk import ConnectionRef, Failure, FailureKind
 from dex_connectors.sdk.connectormock import Case, Mutation, Query
 
 from ..connection import Connection, new_connection_with_operations
-from ..models import Form, FormAnswer, FormAnswerChoice, FormAnswerChoices, FormAnswerMultiFormat, FormAnswerPayment, FormAnswerSignature, FormField, FormFieldChoice, FormPage, FormResponse, FormSummary, FormVariable, GetFormInput, ListFormsInput, ListResponsesInput, ResponsePage, UpsertWebhookInput, Webhook
-from .definitions import CONNECTOR_ID, DEFECT, FOUND, GET_FORM_DEFINITION, INVALID_RESPONSE, LISTED, LIST_FORMS_DEFINITION, LIST_RESPONSES_DEFINITION, NOT_FOUND, PROVIDER_REJECTED, UPSERTED, UPSERT_WEBHOOK_DEFINITION
+from ..models import DeleteWebhookInput, DeletedWebhook, Form, FormAnswer, FormAnswerChoice, FormAnswerChoices, FormAnswerMultiFormat, FormAnswerPayment, FormAnswerSignature, FormField, FormFieldChoice, FormPage, FormResponse, FormResponseEvent, FormSummary, FormVariable, GetFormInput, GetWebhookInput, ListFormsInput, ListResponsesInput, ListWebhooksInput, ResponsePage, ResponseSubmittedTriggerConfiguration, UpsertWebhookInput, Webhook, WebhookList
+from .definitions import CONNECTOR_ID, DEFECT, DELETED, DELETE_WEBHOOK_DEFINITION, FOUND, GET_FORM_DEFINITION, GET_WEBHOOK_DEFINITION, INVALID_RESPONSE, LISTED, LIST_FORMS_DEFINITION, LIST_RESPONSES_DEFINITION, LIST_WEBHOOKS_DEFINITION, NOT_FOUND, PROVIDER_REJECTED, UPSERTED, UPSERT_WEBHOOK_DEFINITION
 
 def list_forms_listed(value: FormPage, failure: Failure | None = None) -> Case[FormPage]:
     return Case.branch_result(LISTED, value, failure)
@@ -181,6 +181,101 @@ def upsert_webhook_webhook_write_denied() -> Case[Webhook]:
 
 setattr(upsert_webhook_webhook_write_denied, '__module__', "dex_connectors.typeform.typeformmock")
 
+def list_webhooks_listed(value: WebhookList, failure: Failure | None = None) -> Case[WebhookList]:
+    return Case.branch_result(LISTED, value, failure)
+
+setattr(list_webhooks_listed, '__module__', "dex_connectors.typeform.typeformmock")
+
+def list_webhooks_not_found(value: WebhookList, failure: Failure | None = None) -> Case[WebhookList]:
+    return Case.branch_result(NOT_FOUND, value, failure)
+
+setattr(list_webhooks_not_found, '__module__', "dex_connectors.typeform.typeformmock")
+
+def list_webhooks_provider_rejected(value: WebhookList, failure: Failure | None = None) -> Case[WebhookList]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(list_webhooks_provider_rejected, '__module__', "dex_connectors.typeform.typeformmock")
+
+def list_webhooks_invalid_response(value: WebhookList, failure: Failure | None = None) -> Case[WebhookList]:
+    return Case.branch_result(INVALID_RESPONSE, value, failure)
+
+setattr(list_webhooks_invalid_response, '__module__', "dex_connectors.typeform.typeformmock")
+
+def list_webhooks_defect(value: WebhookList, failure: Failure | None = None) -> Case[WebhookList]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(list_webhooks_defect, '__module__', "dex_connectors.typeform.typeformmock")
+
+def list_webhooks_retry(failure: Failure, after_seconds: float = 0) -> Case[WebhookList]:
+    return Case.retry(failure, after_seconds)
+
+setattr(list_webhooks_retry, '__module__', "dex_connectors.typeform.typeformmock")
+
+def list_webhooks_signup_webhooks() -> Case[WebhookList]:
+    return Case.branch_result(LISTED, WebhookList(webhooks=(Webhook(id='webhook_signup_1', form_id='f_signup_1', tag='dex-response-recorder', url='https://example.test/webhooks/typeform', is_enabled=True, event_types=('form_response',), created_at=datetime.fromisoformat("2026-10-26T12:00:00Z".replace('Z', '+00:00')), updated_at=datetime.fromisoformat("2026-10-26T12:00:00Z".replace('Z', '+00:00'))),)))
+
+setattr(list_webhooks_signup_webhooks, '__module__', "dex_connectors.typeform.typeformmock")
+
+def get_webhook_found(value: Webhook, failure: Failure | None = None) -> Case[Webhook]:
+    return Case.branch_result(FOUND, value, failure)
+
+setattr(get_webhook_found, '__module__', "dex_connectors.typeform.typeformmock")
+
+def get_webhook_not_found(value: Webhook, failure: Failure | None = None) -> Case[Webhook]:
+    return Case.branch_result(NOT_FOUND, value, failure)
+
+setattr(get_webhook_not_found, '__module__', "dex_connectors.typeform.typeformmock")
+
+def get_webhook_provider_rejected(value: Webhook, failure: Failure | None = None) -> Case[Webhook]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(get_webhook_provider_rejected, '__module__', "dex_connectors.typeform.typeformmock")
+
+def get_webhook_invalid_response(value: Webhook, failure: Failure | None = None) -> Case[Webhook]:
+    return Case.branch_result(INVALID_RESPONSE, value, failure)
+
+setattr(get_webhook_invalid_response, '__module__', "dex_connectors.typeform.typeformmock")
+
+def get_webhook_defect(value: Webhook, failure: Failure | None = None) -> Case[Webhook]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(get_webhook_defect, '__module__', "dex_connectors.typeform.typeformmock")
+
+def get_webhook_retry(failure: Failure, after_seconds: float = 0) -> Case[Webhook]:
+    return Case.retry(failure, after_seconds)
+
+setattr(get_webhook_retry, '__module__', "dex_connectors.typeform.typeformmock")
+
+def get_webhook_signup_webhook() -> Case[Webhook]:
+    return Case.branch_result(FOUND, Webhook(id='webhook_signup_1', form_id='f_signup_1', tag='dex-response-recorder', url='https://example.test/webhooks/typeform', is_enabled=True, event_types=('form_response',), created_at=datetime.fromisoformat("2026-10-26T12:00:00Z".replace('Z', '+00:00')), updated_at=datetime.fromisoformat("2026-10-26T12:00:00Z".replace('Z', '+00:00'))))
+
+setattr(get_webhook_signup_webhook, '__module__', "dex_connectors.typeform.typeformmock")
+
+def delete_webhook_deleted(value: DeletedWebhook, failure: Failure | None = None) -> Case[DeletedWebhook]:
+    return Case.branch_result(DELETED, value, failure)
+
+setattr(delete_webhook_deleted, '__module__', "dex_connectors.typeform.typeformmock")
+
+def delete_webhook_provider_rejected(value: DeletedWebhook, failure: Failure | None = None) -> Case[DeletedWebhook]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(delete_webhook_provider_rejected, '__module__', "dex_connectors.typeform.typeformmock")
+
+def delete_webhook_defect(value: DeletedWebhook, failure: Failure | None = None) -> Case[DeletedWebhook]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(delete_webhook_defect, '__module__', "dex_connectors.typeform.typeformmock")
+
+def delete_webhook_retry(failure: Failure, after_seconds: float = 0) -> Case[DeletedWebhook]:
+    return Case.retry(failure, after_seconds)
+
+setattr(delete_webhook_retry, '__module__', "dex_connectors.typeform.typeformmock")
+
+def delete_webhook_signup_webhook_deleted() -> Case[DeletedWebhook]:
+    return Case.branch_result(DELETED, DeletedWebhook(form_id='f_signup_1', tag='dex-response-recorder'))
+
+setattr(delete_webhook_signup_webhook_deleted, '__module__', "dex_connectors.typeform.typeformmock")
+
 
 class Mock:
 
@@ -193,11 +288,20 @@ class Mock:
         self.list_responses_script.default(list_responses_signup_responses())
         self.upsert_webhook_script: Mutation[UpsertWebhookInput, Webhook] = Mutation(UPSERT_WEBHOOK_DEFINITION)
         self.upsert_webhook_script.default(upsert_webhook_signup_webhook())
+        self.list_webhooks_script: Query[ListWebhooksInput, WebhookList] = Query(LIST_WEBHOOKS_DEFINITION)
+        self.list_webhooks_script.default(list_webhooks_signup_webhooks())
+        self.get_webhook_script: Query[GetWebhookInput, Webhook] = Query(GET_WEBHOOK_DEFINITION)
+        self.get_webhook_script.default(get_webhook_signup_webhook())
+        self.delete_webhook_script: Mutation[DeleteWebhookInput, DeletedWebhook] = Mutation(DELETE_WEBHOOK_DEFINITION)
+        self.delete_webhook_script.default(delete_webhook_signup_webhook_deleted())
         self._connection = new_connection_with_operations(
             list_forms=self.list_forms_script,
             get_form=self.get_form_script,
             list_responses=self.list_responses_script,
             upsert_webhook=self.upsert_webhook_script,
+            list_webhooks=self.list_webhooks_script,
+            get_webhook=self.get_webhook_script,
+            delete_webhook=self.delete_webhook_script,
             reference=ConnectionRef(CONNECTOR_ID, connection_name),
         )
 
@@ -242,4 +346,23 @@ __all__ = [
     "upsert_webhook_signup_webhook",
     "upsert_webhook_webhook_form_missing",
     "upsert_webhook_webhook_write_denied",
+    "list_webhooks_listed",
+    "list_webhooks_not_found",
+    "list_webhooks_provider_rejected",
+    "list_webhooks_invalid_response",
+    "list_webhooks_defect",
+    "list_webhooks_retry",
+    "list_webhooks_signup_webhooks",
+    "get_webhook_found",
+    "get_webhook_not_found",
+    "get_webhook_provider_rejected",
+    "get_webhook_invalid_response",
+    "get_webhook_defect",
+    "get_webhook_retry",
+    "get_webhook_signup_webhook",
+    "delete_webhook_deleted",
+    "delete_webhook_provider_rejected",
+    "delete_webhook_defect",
+    "delete_webhook_retry",
+    "delete_webhook_signup_webhook_deleted",
 ]

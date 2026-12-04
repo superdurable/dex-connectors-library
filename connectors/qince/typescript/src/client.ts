@@ -59,16 +59,17 @@ export class ListDepartmentsOperation implements Query<ListDepartmentsInput, Lis
     if (response.body.byteLength > this.client.maxResponseBytes) return branch('invalidResponse', 'RESPONSE_TOO_LARGE');
     if (response.status !== 200) return branch('providerRejected', response.status === 401 ? 'AUTHENTICATION' : response.status === 403 ? 'AUTHORIZATION' : 'PROVIDER_REJECTION');
     let wire: unknown;
-    try { wire = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(response.body)) as unknown; }
+    try { wire = decodeProviderJSON(new TextDecoder('utf-8', { fatal: true }).decode(response.body)); }
     catch { return branch('invalidResponse', 'PROTOCOL'); }
-    if (!isRecord(wire) || wire.msg_id !== messageID || (typeof wire.return_code !== 'string' && !Number.isInteger(wire.return_code))) return branch('invalidResponse', 'PROTOCOL');
-    if (String(wire.return_code) !== '0') return branch('providerRejected', 'PROVIDER_REJECTION');
+    if (!isRecord(wire) || wire.msg_id !== messageID || !Object.hasOwn(wire, 'return_code')) return branch('invalidResponse', 'PROTOCOL');
+    if (wire.return_code !== 0 && wire.return_code !== '0') return branch('providerRejected', 'PROVIDER_REJECTION');
     let records: unknown = wire.response_data;
-    if (typeof records === 'string') { try { records = JSON.parse(records) as unknown; } catch { return branch('invalidResponse', 'PROTOCOL'); } }
+    if (typeof records === 'string') { try { records = decodeProviderJSON(records); } catch { return branch('invalidResponse', 'PROTOCOL'); } }
     if (!Array.isArray(records) || records.length > 10_000) return branch('invalidResponse', 'PROTOCOL');
     const departments: Department[] = [];
     for (const item of records) {
       if (!isRecord(item) || !safeText(item.id, 32) || !safeText(item.org_code, 100) || !safeText(item.org_name, 100) || (item.org_status !== '0' && item.org_status !== '1')) return branch('invalidResponse', 'PROTOCOL');
+      if ([item.id, item.org_code, item.org_name].some(value => value.includes(appKey))) return branch('invalidResponse', 'PROTOCOL');
       departments.push({ id: item.id, code: item.org_code, name: item.org_name, active: item.org_status === '1' });
     }
     return newQueryBranch('listed', { departments });
@@ -80,3 +81,11 @@ function isRecord(value: unknown): value is Record<string, unknown> { return typ
 function failure(kind: Failure['kind']): Failure { return { provider: 'qince', operation: 'listDepartments', kind, message: 'Qince department query failed' }; }
 function branch(id: string, kind: Failure['kind']): QueryAttempt<ListDepartmentsOutput> { return newQueryBranch(id, emptyOutput, {}, failure(kind)); }
 function retry(kind: Failure['kind'], delayMs = 0): QueryAttempt<ListDepartmentsOutput> { return newQueryRetry(failure(kind), delayMs); }
+
+function decodeProviderJSON(body: string): unknown {
+  return JSON.parse(body, (_name: string, value: unknown, context?: {source?: string}) => {
+    if (isRecord(value)) return Object.fromEntries(Object.entries(value).map(([name, field]) => [name.toLowerCase(), field]));
+    if (typeof value === 'number' && value === 0 && context?.source !== '0') return NaN;
+    return value;
+  }) as unknown;
+}

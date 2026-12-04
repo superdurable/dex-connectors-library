@@ -2,7 +2,7 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import type { QueryDefinition } from '@superdurable/connectors-sdk';
+import type { MutationDefinition, QueryDefinition } from '@superdurable/connectors-sdk';
 
 /** Stable connector identity. */
 export const ConnectorID = "square";
@@ -74,3 +74,1038 @@ export const GetPaymentDefinition: QueryDefinition = {
 };
 /** Manifest metadata for getPayment. */
 export const GetPaymentMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for createPayment. */
+export const CreatePaymentBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Square created the payment. */
+export const CreatePaymentBranchCreated = CreatePaymentBranch.Created;
+/** Square conclusively rejected the payment. */
+export const CreatePaymentBranchProviderRejected = CreatePaymentBranch.ProviderRejected;
+/** Square returned malformed or oversized JSON. */
+export const CreatePaymentBranchInvalidResponse = CreatePaymentBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const CreatePaymentBranchDefect = CreatePaymentBranch.Defect;
+/** Manifest definition for createPayment. */
+export const CreatePaymentDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createPayment" },
+  branches: [
+    { id: "created", description: "Square created the payment." },
+    { id: "providerRejected", description: "Square conclusively rejected the payment.", optional: true },
+    { id: "invalidResponse", description: "Square returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for createPayment. */
+export const CreatePaymentMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for updatePayment. */
+export const UpdatePaymentBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Square updated the payment. */
+export const UpdatePaymentBranchUpdated = UpdatePaymentBranch.Updated;
+/** The payment was not found. */
+export const UpdatePaymentBranchNotFound = UpdatePaymentBranch.NotFound;
+/** Square conclusively rejected the update. */
+export const UpdatePaymentBranchProviderRejected = UpdatePaymentBranch.ProviderRejected;
+/** Square returned malformed or oversized JSON. */
+export const UpdatePaymentBranchInvalidResponse = UpdatePaymentBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const UpdatePaymentBranchDefect = UpdatePaymentBranch.Defect;
+/** Manifest definition for updatePayment. */
+export const UpdatePaymentDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updatePayment" },
+  branches: [
+    { id: "updated", description: "Square updated the payment." },
+    { id: "notFound", description: "The payment was not found.", optional: true },
+    { id: "providerRejected", description: "Square conclusively rejected the update.", optional: true },
+    { id: "invalidResponse", description: "Square returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updatePayment. */
+export const UpdatePaymentMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for cancelPayment. */
+export const CancelPaymentBranch = {
+  Canceled: "canceled",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Square canceled the payment. */
+export const CancelPaymentBranchCanceled = CancelPaymentBranch.Canceled;
+/** The payment was not found. */
+export const CancelPaymentBranchNotFound = CancelPaymentBranch.NotFound;
+/** Square conclusively rejected the cancellation. */
+export const CancelPaymentBranchProviderRejected = CancelPaymentBranch.ProviderRejected;
+/** Square returned malformed or oversized JSON. */
+export const CancelPaymentBranchInvalidResponse = CancelPaymentBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const CancelPaymentBranchDefect = CancelPaymentBranch.Defect;
+/** Manifest definition for cancelPayment. */
+export const CancelPaymentDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "cancelPayment" },
+  branches: [
+    { id: "canceled", description: "Square canceled the payment." },
+    { id: "notFound", description: "The payment was not found.", optional: true },
+    { id: "providerRejected", description: "Square conclusively rejected the cancellation.", optional: true },
+    { id: "invalidResponse", description: "Square returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for cancelPayment. */
+export const CancelPaymentMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for completePayment. */
+export const CompletePaymentBranch = {
+  Completed: "completed",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Square completed the payment. */
+export const CompletePaymentBranchCompleted = CompletePaymentBranch.Completed;
+/** The payment was not found. */
+export const CompletePaymentBranchNotFound = CompletePaymentBranch.NotFound;
+/** Square conclusively rejected the capture. */
+export const CompletePaymentBranchProviderRejected = CompletePaymentBranch.ProviderRejected;
+/** Square returned malformed or oversized JSON. */
+export const CompletePaymentBranchInvalidResponse = CompletePaymentBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const CompletePaymentBranchDefect = CompletePaymentBranch.Defect;
+/** Manifest definition for completePayment. */
+export const CompletePaymentDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "completePayment" },
+  branches: [
+    { id: "completed", description: "Square completed the payment." },
+    { id: "notFound", description: "The payment was not found.", optional: true },
+    { id: "providerRejected", description: "Square conclusively rejected the capture.", optional: true },
+    { id: "invalidResponse", description: "Square returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for completePayment. */
+export const CompletePaymentMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for listRefunds. */
+export const ListRefundsBranch = {
+  Listed: "listed",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Square listed the refunds. */
+export const ListRefundsBranchListed = ListRefundsBranch.Listed;
+/** The requested refund resource was not found. */
+export const ListRefundsBranchNotFound = ListRefundsBranch.NotFound;
+/** Square conclusively rejected the read. */
+export const ListRefundsBranchProviderRejected = ListRefundsBranch.ProviderRejected;
+/** Square returned malformed or oversized JSON. */
+export const ListRefundsBranchInvalidResponse = ListRefundsBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const ListRefundsBranchDefect = ListRefundsBranch.Defect;
+/** Manifest definition for listRefunds. */
+export const ListRefundsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listRefunds" },
+  branches: [
+    { id: "listed", description: "Square listed the refunds." },
+    { id: "notFound", description: "The requested refund resource was not found.", optional: true },
+    { id: "providerRejected", description: "Square conclusively rejected the read.", optional: true },
+    { id: "invalidResponse", description: "Square returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listRefunds. */
+export const ListRefundsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getRefund. */
+export const GetRefundBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Square returned the refund. */
+export const GetRefundBranchFound = GetRefundBranch.Found;
+/** The refund was not found. */
+export const GetRefundBranchNotFound = GetRefundBranch.NotFound;
+/** Square conclusively rejected the read. */
+export const GetRefundBranchProviderRejected = GetRefundBranch.ProviderRejected;
+/** Square returned malformed or oversized JSON. */
+export const GetRefundBranchInvalidResponse = GetRefundBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const GetRefundBranchDefect = GetRefundBranch.Defect;
+/** Manifest definition for getRefund. */
+export const GetRefundDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getRefund" },
+  branches: [
+    { id: "found", description: "Square returned the refund." },
+    { id: "notFound", description: "The refund was not found.", optional: true },
+    { id: "providerRejected", description: "Square conclusively rejected the read.", optional: true },
+    { id: "invalidResponse", description: "Square returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getRefund. */
+export const GetRefundMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for refundPayment. */
+export const RefundPaymentBranch = {
+  Refunded: "refunded",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Square accepted the refund. */
+export const RefundPaymentBranchRefunded = RefundPaymentBranch.Refunded;
+/** Square conclusively rejected the refund. */
+export const RefundPaymentBranchProviderRejected = RefundPaymentBranch.ProviderRejected;
+/** Square returned malformed or oversized JSON. */
+export const RefundPaymentBranchInvalidResponse = RefundPaymentBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const RefundPaymentBranchDefect = RefundPaymentBranch.Defect;
+/** Manifest definition for refundPayment. */
+export const RefundPaymentDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "refundPayment" },
+  branches: [
+    { id: "refunded", description: "Square accepted the refund." },
+    { id: "providerRejected", description: "Square conclusively rejected the refund.", optional: true },
+    { id: "invalidResponse", description: "Square returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for refundPayment. */
+export const RefundPaymentMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for listCustomers. */
+export const ListCustomersBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** List one page of Square customers. */
+export const ListCustomersBranchListed = ListCustomersBranch.Listed;
+/** Square conclusively rejected the request. */
+export const ListCustomersBranchProviderRejected = ListCustomersBranch.ProviderRejected;
+/** Square returned malformed or oversized JSON. */
+export const ListCustomersBranchInvalidResponse = ListCustomersBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const ListCustomersBranchDefect = ListCustomersBranch.Defect;
+/** Manifest definition for listCustomers. */
+export const ListCustomersDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listCustomers" },
+  branches: [
+    { id: "listed", description: "List one page of Square customers." },
+    { id: "providerRejected", description: "Square conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Square returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listCustomers. */
+export const ListCustomersMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for searchCustomers. */
+export const SearchCustomersBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Search Square customers by email or reference ID. */
+export const SearchCustomersBranchListed = SearchCustomersBranch.Listed;
+/** Square conclusively rejected the request. */
+export const SearchCustomersBranchProviderRejected = SearchCustomersBranch.ProviderRejected;
+/** Square returned malformed or oversized JSON. */
+export const SearchCustomersBranchInvalidResponse = SearchCustomersBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const SearchCustomersBranchDefect = SearchCustomersBranch.Defect;
+/** Manifest definition for searchCustomers. */
+export const SearchCustomersDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "searchCustomers" },
+  branches: [
+    { id: "listed", description: "Search Square customers by email or reference ID." },
+    { id: "providerRejected", description: "Square conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Square returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for searchCustomers. */
+export const SearchCustomersMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getCustomer. */
+export const GetCustomerBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Read one Square customer. */
+export const GetCustomerBranchFound = GetCustomerBranch.Found;
+/** The customer was not found. */
+export const GetCustomerBranchNotFound = GetCustomerBranch.NotFound;
+/** Square conclusively rejected the request. */
+export const GetCustomerBranchProviderRejected = GetCustomerBranch.ProviderRejected;
+/** Square returned malformed or oversized JSON. */
+export const GetCustomerBranchInvalidResponse = GetCustomerBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const GetCustomerBranchDefect = GetCustomerBranch.Defect;
+/** Manifest definition for getCustomer. */
+export const GetCustomerDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getCustomer" },
+  branches: [
+    { id: "found", description: "Read one Square customer." },
+    { id: "notFound", description: "The customer was not found.", optional: true },
+    { id: "providerRejected", description: "Square conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Square returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getCustomer. */
+export const GetCustomerMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for createCustomer. */
+export const CreateCustomerBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Create a Square customer with a stable idempotency key. */
+export const CreateCustomerBranchCreated = CreateCustomerBranch.Created;
+/** Square conclusively rejected the request. */
+export const CreateCustomerBranchProviderRejected = CreateCustomerBranch.ProviderRejected;
+/** Square returned malformed or oversized JSON. */
+export const CreateCustomerBranchInvalidResponse = CreateCustomerBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const CreateCustomerBranchDefect = CreateCustomerBranch.Defect;
+/** Manifest definition for createCustomer. */
+export const CreateCustomerDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createCustomer" },
+  branches: [
+    { id: "created", description: "Create a Square customer with a stable idempotency key." },
+    { id: "providerRejected", description: "Square conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Square returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for createCustomer. */
+export const CreateCustomerMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for updateCustomer. */
+export const UpdateCustomerBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Update a Square customer profile with absolute field values. */
+export const UpdateCustomerBranchUpdated = UpdateCustomerBranch.Updated;
+/** The customer was not found. */
+export const UpdateCustomerBranchNotFound = UpdateCustomerBranch.NotFound;
+/** Square conclusively rejected the request. */
+export const UpdateCustomerBranchProviderRejected = UpdateCustomerBranch.ProviderRejected;
+/** Square returned malformed or oversized JSON. */
+export const UpdateCustomerBranchInvalidResponse = UpdateCustomerBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const UpdateCustomerBranchDefect = UpdateCustomerBranch.Defect;
+/** Manifest definition for updateCustomer. */
+export const UpdateCustomerDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateCustomer" },
+  branches: [
+    { id: "updated", description: "Update a Square customer profile with absolute field values." },
+    { id: "notFound", description: "The customer was not found.", optional: true },
+    { id: "providerRejected", description: "Square conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Square returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updateCustomer. */
+export const UpdateCustomerMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for deleteCustomer. */
+export const DeleteCustomerBranch = {
+  Deleted: "deleted",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** Delete a Square customer profile. */
+export const DeleteCustomerBranchDeleted = DeleteCustomerBranch.Deleted;
+/** The customer was not found. */
+export const DeleteCustomerBranchNotFound = DeleteCustomerBranch.NotFound;
+/** Square conclusively rejected the request. */
+export const DeleteCustomerBranchProviderRejected = DeleteCustomerBranch.ProviderRejected;
+/** Local input or connection credentials are invalid. */
+export const DeleteCustomerBranchDefect = DeleteCustomerBranch.Defect;
+/** Manifest definition for deleteCustomer. */
+export const DeleteCustomerDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteCustomer" },
+  branches: [
+    { id: "deleted", description: "Delete a Square customer profile." },
+    { id: "notFound", description: "The customer was not found.", optional: true },
+    { id: "providerRejected", description: "Square conclusively rejected the request.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deleteCustomer. */
+export const DeleteCustomerMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for searchOrders. */
+export const SearchOrdersBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Search one page of Square orders for a location. */
+export const SearchOrdersBranchListed = SearchOrdersBranch.Listed;
+/** Square conclusively rejected the request. */
+export const SearchOrdersBranchProviderRejected = SearchOrdersBranch.ProviderRejected;
+/** Square returned malformed or oversized JSON. */
+export const SearchOrdersBranchInvalidResponse = SearchOrdersBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const SearchOrdersBranchDefect = SearchOrdersBranch.Defect;
+/** Manifest definition for searchOrders. */
+export const SearchOrdersDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "searchOrders" },
+  branches: [
+    { id: "listed", description: "Search one page of Square orders for a location." },
+    { id: "providerRejected", description: "Square conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Square returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for searchOrders. */
+export const SearchOrdersMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getOrder. */
+export const GetOrderBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Read one Square order. */
+export const GetOrderBranchFound = GetOrderBranch.Found;
+/** The order was not found. */
+export const GetOrderBranchNotFound = GetOrderBranch.NotFound;
+/** Square conclusively rejected the request. */
+export const GetOrderBranchProviderRejected = GetOrderBranch.ProviderRejected;
+/** Square returned malformed or oversized JSON. */
+export const GetOrderBranchInvalidResponse = GetOrderBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const GetOrderBranchDefect = GetOrderBranch.Defect;
+/** Manifest definition for getOrder. */
+export const GetOrderDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getOrder" },
+  branches: [
+    { id: "found", description: "Read one Square order." },
+    { id: "notFound", description: "The order was not found.", optional: true },
+    { id: "providerRejected", description: "Square conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Square returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getOrder. */
+export const GetOrderMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for createOrder. */
+export const CreateOrderBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Create a Square order with a stable idempotency key. */
+export const CreateOrderBranchCreated = CreateOrderBranch.Created;
+/** Square conclusively rejected the request. */
+export const CreateOrderBranchProviderRejected = CreateOrderBranch.ProviderRejected;
+/** Square returned malformed or oversized JSON. */
+export const CreateOrderBranchInvalidResponse = CreateOrderBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const CreateOrderBranchDefect = CreateOrderBranch.Defect;
+/** Manifest definition for createOrder. */
+export const CreateOrderDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createOrder" },
+  branches: [
+    { id: "created", description: "Create a Square order with a stable idempotency key." },
+    { id: "providerRejected", description: "Square conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Square returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for createOrder. */
+export const CreateOrderMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for updateOrder. */
+export const UpdateOrderBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Update an open Square order using its current version and a stable idempotency key. */
+export const UpdateOrderBranchUpdated = UpdateOrderBranch.Updated;
+/** The order was not found. */
+export const UpdateOrderBranchNotFound = UpdateOrderBranch.NotFound;
+/** Square conclusively rejected the request. */
+export const UpdateOrderBranchProviderRejected = UpdateOrderBranch.ProviderRejected;
+/** Square returned malformed or oversized JSON. */
+export const UpdateOrderBranchInvalidResponse = UpdateOrderBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const UpdateOrderBranchDefect = UpdateOrderBranch.Defect;
+/** Manifest definition for updateOrder. */
+export const UpdateOrderDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateOrder" },
+  branches: [
+    { id: "updated", description: "Update an open Square order using its current version and a stable idempotency key." },
+    { id: "notFound", description: "The order was not found.", optional: true },
+    { id: "providerRejected", description: "Square conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Square returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updateOrder. */
+export const UpdateOrderMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for listCatalogObjects. */
+export const ListCatalogObjectsBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** List one page of Square catalog items. */
+export const ListCatalogObjectsBranchListed = ListCatalogObjectsBranch.Listed;
+/** Square conclusively rejected the request. */
+export const ListCatalogObjectsBranchProviderRejected = ListCatalogObjectsBranch.ProviderRejected;
+/** Square returned malformed or oversized JSON. */
+export const ListCatalogObjectsBranchInvalidResponse = ListCatalogObjectsBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const ListCatalogObjectsBranchDefect = ListCatalogObjectsBranch.Defect;
+/** Manifest definition for listCatalogObjects. */
+export const ListCatalogObjectsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listCatalogObjects" },
+  branches: [
+    { id: "listed", description: "List one page of Square catalog items." },
+    { id: "providerRejected", description: "Square conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Square returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listCatalogObjects. */
+export const ListCatalogObjectsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for searchCatalogObjects. */
+export const SearchCatalogObjectsBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Search Square catalog items by text. */
+export const SearchCatalogObjectsBranchListed = SearchCatalogObjectsBranch.Listed;
+/** Square conclusively rejected the request. */
+export const SearchCatalogObjectsBranchProviderRejected = SearchCatalogObjectsBranch.ProviderRejected;
+/** Square returned malformed or oversized JSON. */
+export const SearchCatalogObjectsBranchInvalidResponse = SearchCatalogObjectsBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const SearchCatalogObjectsBranchDefect = SearchCatalogObjectsBranch.Defect;
+/** Manifest definition for searchCatalogObjects. */
+export const SearchCatalogObjectsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "searchCatalogObjects" },
+  branches: [
+    { id: "listed", description: "Search Square catalog items by text." },
+    { id: "providerRejected", description: "Square conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Square returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for searchCatalogObjects. */
+export const SearchCatalogObjectsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getCatalogObject. */
+export const GetCatalogObjectBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Read one Square catalog object. */
+export const GetCatalogObjectBranchFound = GetCatalogObjectBranch.Found;
+/** The catalog object was not found. */
+export const GetCatalogObjectBranchNotFound = GetCatalogObjectBranch.NotFound;
+/** Square conclusively rejected the request. */
+export const GetCatalogObjectBranchProviderRejected = GetCatalogObjectBranch.ProviderRejected;
+/** Square returned malformed or oversized JSON. */
+export const GetCatalogObjectBranchInvalidResponse = GetCatalogObjectBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const GetCatalogObjectBranchDefect = GetCatalogObjectBranch.Defect;
+/** Manifest definition for getCatalogObject. */
+export const GetCatalogObjectDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getCatalogObject" },
+  branches: [
+    { id: "found", description: "Read one Square catalog object." },
+    { id: "notFound", description: "The catalog object was not found.", optional: true },
+    { id: "providerRejected", description: "Square conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Square returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getCatalogObject. */
+export const GetCatalogObjectMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for upsertCatalogObject. */
+export const UpsertCatalogObjectBranch = {
+  Upserted: "upserted",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Create or fully replace one Square catalog item with a stable idempotency key. */
+export const UpsertCatalogObjectBranchUpserted = UpsertCatalogObjectBranch.Upserted;
+/** Square conclusively rejected the request. */
+export const UpsertCatalogObjectBranchProviderRejected = UpsertCatalogObjectBranch.ProviderRejected;
+/** Square returned malformed or oversized JSON. */
+export const UpsertCatalogObjectBranchInvalidResponse = UpsertCatalogObjectBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const UpsertCatalogObjectBranchDefect = UpsertCatalogObjectBranch.Defect;
+/** Manifest definition for upsertCatalogObject. */
+export const UpsertCatalogObjectDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "upsertCatalogObject" },
+  branches: [
+    { id: "upserted", description: "Create or fully replace one Square catalog item with a stable idempotency key." },
+    { id: "providerRejected", description: "Square conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Square returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for upsertCatalogObject. */
+export const UpsertCatalogObjectMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for deleteCatalogObject. */
+export const DeleteCatalogObjectBranch = {
+  Deleted: "deleted",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Delete one Square catalog item and its dependent variations. */
+export const DeleteCatalogObjectBranchDeleted = DeleteCatalogObjectBranch.Deleted;
+/** The catalog object was not found. */
+export const DeleteCatalogObjectBranchNotFound = DeleteCatalogObjectBranch.NotFound;
+/** Square conclusively rejected the request. */
+export const DeleteCatalogObjectBranchProviderRejected = DeleteCatalogObjectBranch.ProviderRejected;
+/** Square returned malformed or oversized JSON. */
+export const DeleteCatalogObjectBranchInvalidResponse = DeleteCatalogObjectBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const DeleteCatalogObjectBranchDefect = DeleteCatalogObjectBranch.Defect;
+/** Manifest definition for deleteCatalogObject. */
+export const DeleteCatalogObjectDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteCatalogObject" },
+  branches: [
+    { id: "deleted", description: "Delete one Square catalog item and its dependent variations." },
+    { id: "notFound", description: "The catalog object was not found.", optional: true },
+    { id: "providerRejected", description: "Square conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Square returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deleteCatalogObject. */
+export const DeleteCatalogObjectMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for retrieveInventoryCount. */
+export const RetrieveInventoryCountBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Read inventory counts for a catalog variation. */
+export const RetrieveInventoryCountBranchFound = RetrieveInventoryCountBranch.Found;
+/** The catalog variation was not found. */
+export const RetrieveInventoryCountBranchNotFound = RetrieveInventoryCountBranch.NotFound;
+/** Square conclusively rejected the request. */
+export const RetrieveInventoryCountBranchProviderRejected = RetrieveInventoryCountBranch.ProviderRejected;
+/** Square returned malformed or oversized JSON. */
+export const RetrieveInventoryCountBranchInvalidResponse = RetrieveInventoryCountBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const RetrieveInventoryCountBranchDefect = RetrieveInventoryCountBranch.Defect;
+/** Manifest definition for retrieveInventoryCount. */
+export const RetrieveInventoryCountDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "retrieveInventoryCount" },
+  branches: [
+    { id: "found", description: "Read inventory counts for a catalog variation." },
+    { id: "notFound", description: "The catalog variation was not found.", optional: true },
+    { id: "providerRejected", description: "Square conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Square returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for retrieveInventoryCount. */
+export const RetrieveInventoryCountMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listInvoices. */
+export const ListInvoicesBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** List one page of invoices at a Square location. */
+export const ListInvoicesBranchListed = ListInvoicesBranch.Listed;
+/** Square conclusively rejected the request. */
+export const ListInvoicesBranchProviderRejected = ListInvoicesBranch.ProviderRejected;
+/** Square returned malformed or oversized JSON. */
+export const ListInvoicesBranchInvalidResponse = ListInvoicesBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const ListInvoicesBranchDefect = ListInvoicesBranch.Defect;
+/** Manifest definition for listInvoices. */
+export const ListInvoicesDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listInvoices" },
+  branches: [
+    { id: "listed", description: "List one page of invoices at a Square location." },
+    { id: "providerRejected", description: "Square conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Square returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listInvoices. */
+export const ListInvoicesMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getInvoice. */
+export const GetInvoiceBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Read one Square invoice. */
+export const GetInvoiceBranchFound = GetInvoiceBranch.Found;
+/** The invoice was not found. */
+export const GetInvoiceBranchNotFound = GetInvoiceBranch.NotFound;
+/** Square conclusively rejected the request. */
+export const GetInvoiceBranchProviderRejected = GetInvoiceBranch.ProviderRejected;
+/** Square returned malformed or oversized JSON. */
+export const GetInvoiceBranchInvalidResponse = GetInvoiceBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const GetInvoiceBranchDefect = GetInvoiceBranch.Defect;
+/** Manifest definition for getInvoice. */
+export const GetInvoiceDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getInvoice" },
+  branches: [
+    { id: "found", description: "Read one Square invoice." },
+    { id: "notFound", description: "The invoice was not found.", optional: true },
+    { id: "providerRejected", description: "Square conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Square returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getInvoice. */
+export const GetInvoiceMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for createInvoice. */
+export const CreateInvoiceBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Create a draft email invoice for an open order. */
+export const CreateInvoiceBranchCreated = CreateInvoiceBranch.Created;
+/** Square conclusively rejected the request. */
+export const CreateInvoiceBranchProviderRejected = CreateInvoiceBranch.ProviderRejected;
+/** Square returned malformed or oversized JSON. */
+export const CreateInvoiceBranchInvalidResponse = CreateInvoiceBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const CreateInvoiceBranchDefect = CreateInvoiceBranch.Defect;
+/** Manifest definition for createInvoice. */
+export const CreateInvoiceDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createInvoice" },
+  branches: [
+    { id: "created", description: "Create a draft email invoice for an open order." },
+    { id: "providerRejected", description: "Square conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Square returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for createInvoice. */
+export const CreateInvoiceMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for updateInvoice. */
+export const UpdateInvoiceBranch = {
+  Updated: "updated",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Update the description of a Square invoice by version. */
+export const UpdateInvoiceBranchUpdated = UpdateInvoiceBranch.Updated;
+/** Square conclusively rejected the request. */
+export const UpdateInvoiceBranchProviderRejected = UpdateInvoiceBranch.ProviderRejected;
+/** Square returned malformed or oversized JSON. */
+export const UpdateInvoiceBranchInvalidResponse = UpdateInvoiceBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const UpdateInvoiceBranchDefect = UpdateInvoiceBranch.Defect;
+/** Manifest definition for updateInvoice. */
+export const UpdateInvoiceDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateInvoice" },
+  branches: [
+    { id: "updated", description: "Update the description of a Square invoice by version." },
+    { id: "providerRejected", description: "Square conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Square returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updateInvoice. */
+export const UpdateInvoiceMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for publishInvoice. */
+export const PublishInvoiceBranch = {
+  Published: "published",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Square published the invoice. */
+export const PublishInvoiceBranchPublished = PublishInvoiceBranch.Published;
+/** Square conclusively rejected the request. */
+export const PublishInvoiceBranchProviderRejected = PublishInvoiceBranch.ProviderRejected;
+/** Square returned malformed or oversized JSON. */
+export const PublishInvoiceBranchInvalidResponse = PublishInvoiceBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const PublishInvoiceBranchDefect = PublishInvoiceBranch.Defect;
+/** Manifest definition for publishInvoice. */
+export const PublishInvoiceDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "publishInvoice" },
+  branches: [
+    { id: "published", description: "Square published the invoice." },
+    { id: "providerRejected", description: "Square conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Square returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for publishInvoice. */
+export const PublishInvoiceMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for cancelInvoice. */
+export const CancelInvoiceBranch = {
+  Canceled: "canceled",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Square canceled the invoice. */
+export const CancelInvoiceBranchCanceled = CancelInvoiceBranch.Canceled;
+/** Square conclusively rejected the request. */
+export const CancelInvoiceBranchProviderRejected = CancelInvoiceBranch.ProviderRejected;
+/** Square returned malformed or oversized JSON. */
+export const CancelInvoiceBranchInvalidResponse = CancelInvoiceBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const CancelInvoiceBranchDefect = CancelInvoiceBranch.Defect;
+/** Manifest definition for cancelInvoice. */
+export const CancelInvoiceDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "cancelInvoice" },
+  branches: [
+    { id: "canceled", description: "Square canceled the invoice." },
+    { id: "providerRejected", description: "Square conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Square returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for cancelInvoice. */
+export const CancelInvoiceMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for deleteInvoice. */
+export const DeleteInvoiceBranch = {
+  Deleted: "deleted",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Square deleted the invoice. */
+export const DeleteInvoiceBranchDeleted = DeleteInvoiceBranch.Deleted;
+/** The invoice was not found. */
+export const DeleteInvoiceBranchNotFound = DeleteInvoiceBranch.NotFound;
+/** Square conclusively rejected the request. */
+export const DeleteInvoiceBranchProviderRejected = DeleteInvoiceBranch.ProviderRejected;
+/** Square returned malformed or oversized JSON. */
+export const DeleteInvoiceBranchInvalidResponse = DeleteInvoiceBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const DeleteInvoiceBranchDefect = DeleteInvoiceBranch.Defect;
+/** Manifest definition for deleteInvoice. */
+export const DeleteInvoiceDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteInvoice" },
+  branches: [
+    { id: "deleted", description: "Square deleted the invoice." },
+    { id: "notFound", description: "The invoice was not found.", optional: true },
+    { id: "providerRejected", description: "Square conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Square returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deleteInvoice. */
+export const DeleteInvoiceMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for setInventoryPhysicalCount. */
+export const SetInventoryPhysicalCountBranch = {
+  Reconciled: "reconciled",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Square reconciled the physical count. */
+export const SetInventoryPhysicalCountBranchReconciled = SetInventoryPhysicalCountBranch.Reconciled;
+/** Square conclusively rejected the request. */
+export const SetInventoryPhysicalCountBranchProviderRejected = SetInventoryPhysicalCountBranch.ProviderRejected;
+/** Square returned malformed or oversized JSON. */
+export const SetInventoryPhysicalCountBranchInvalidResponse = SetInventoryPhysicalCountBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const SetInventoryPhysicalCountBranchDefect = SetInventoryPhysicalCountBranch.Defect;
+/** Manifest definition for setInventoryPhysicalCount. */
+export const SetInventoryPhysicalCountDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "setInventoryPhysicalCount" },
+  branches: [
+    { id: "reconciled", description: "Square reconciled the physical count." },
+    { id: "providerRejected", description: "Square conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Square returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for setInventoryPhysicalCount. */
+export const SetInventoryPhysicalCountMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for listLocations. */
+export const ListLocationsBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Square returned seller locations. */
+export const ListLocationsBranchListed = ListLocationsBranch.Listed;
+/** Square conclusively rejected the request. */
+export const ListLocationsBranchProviderRejected = ListLocationsBranch.ProviderRejected;
+/** Square returned malformed or oversized JSON. */
+export const ListLocationsBranchInvalidResponse = ListLocationsBranch.InvalidResponse;
+/** Connection credentials are invalid. */
+export const ListLocationsBranchDefect = ListLocationsBranch.Defect;
+/** Manifest definition for listLocations. */
+export const ListLocationsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listLocations" },
+  branches: [
+    { id: "listed", description: "Square returned seller locations." },
+    { id: "providerRejected", description: "Square conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Square returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listLocations. */
+export const ListLocationsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getLocation. */
+export const GetLocationBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Square returned the seller location. */
+export const GetLocationBranchFound = GetLocationBranch.Found;
+/** The location was not found. */
+export const GetLocationBranchNotFound = GetLocationBranch.NotFound;
+/** Square conclusively rejected the request. */
+export const GetLocationBranchProviderRejected = GetLocationBranch.ProviderRejected;
+/** Square returned malformed or oversized JSON. */
+export const GetLocationBranchInvalidResponse = GetLocationBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const GetLocationBranchDefect = GetLocationBranch.Defect;
+/** Manifest definition for getLocation. */
+export const GetLocationDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getLocation" },
+  branches: [
+    { id: "found", description: "Square returned the seller location." },
+    { id: "notFound", description: "The location was not found.", optional: true },
+    { id: "providerRejected", description: "Square conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Square returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getLocation. */
+export const GetLocationMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;

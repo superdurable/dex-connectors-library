@@ -2,7 +2,7 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import type { QueryDefinition } from '@superdurable/connectors-sdk';
+import type { MutationDefinition, QueryDefinition } from '@superdurable/connectors-sdk';
 
 /** Stable connector identity. */
 export const ConnectorID = "kit";
@@ -70,3 +70,513 @@ export const GetSubscriberDefinition: QueryDefinition = {
 };
 /** Manifest metadata for getSubscriber. */
 export const GetSubscriberMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for upsertSubscriber. */
+export const UpsertSubscriberBranch = {
+  Upserted: "upserted",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Kit returned the created or updated subscriber. */
+export const UpsertSubscriberBranchUpserted = UpsertSubscriberBranch.Upserted;
+/** Kit conclusively rejected the subscriber. */
+export const UpsertSubscriberBranchProviderRejected = UpsertSubscriberBranch.ProviderRejected;
+/** Retired; unconfirmed successful writes retry. */
+export const UpsertSubscriberBranchInvalidResponse = UpsertSubscriberBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const UpsertSubscriberBranchDefect = UpsertSubscriberBranch.Defect;
+/** Manifest definition for upsertSubscriber. */
+export const UpsertSubscriberDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "upsertSubscriber" },
+  branches: [
+    { id: "upserted", description: "Kit returned the created or updated subscriber." },
+    { id: "providerRejected", description: "Kit conclusively rejected the subscriber.", optional: true },
+    { id: "invalidResponse", description: "Retired; unconfirmed successful writes retry.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for upsertSubscriber. */
+export const UpsertSubscriberMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for listTags. */
+export const ListTagsBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Kit returned a tag page. */
+export const ListTagsBranchListed = ListTagsBranch.Listed;
+/** Kit conclusively rejected the list request. */
+export const ListTagsBranchProviderRejected = ListTagsBranch.ProviderRejected;
+/** Kit returned malformed or oversized JSON. */
+export const ListTagsBranchInvalidResponse = ListTagsBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const ListTagsBranchDefect = ListTagsBranch.Defect;
+/** Manifest definition for listTags. */
+export const ListTagsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listTags" },
+  branches: [
+    { id: "listed", description: "Kit returned a tag page." },
+    { id: "providerRejected", description: "Kit conclusively rejected the list request.", optional: true },
+    { id: "invalidResponse", description: "Kit returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listTags. */
+export const ListTagsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for createTag. */
+export const CreateTagBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Kit returned the created or matching tag. */
+export const CreateTagBranchCreated = CreateTagBranch.Created;
+/** Kit conclusively rejected the tag. */
+export const CreateTagBranchProviderRejected = CreateTagBranch.ProviderRejected;
+/** Retired; unconfirmed successful writes retry. */
+export const CreateTagBranchInvalidResponse = CreateTagBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const CreateTagBranchDefect = CreateTagBranch.Defect;
+/** Manifest definition for createTag. */
+export const CreateTagDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createTag" },
+  branches: [
+    { id: "created", description: "Kit returned the created or matching tag." },
+    { id: "providerRejected", description: "Kit conclusively rejected the tag.", optional: true },
+    { id: "invalidResponse", description: "Retired; unconfirmed successful writes retry.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for createTag. */
+export const CreateTagMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for tagSubscriber. */
+export const TagSubscriberBranch = {
+  Tagged: "tagged",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Kit returned the tagged subscriber. */
+export const TagSubscriberBranchTagged = TagSubscriberBranch.Tagged;
+/** The tag or subscriber does not exist. */
+export const TagSubscriberBranchNotFound = TagSubscriberBranch.NotFound;
+/** Kit conclusively rejected the tag application. */
+export const TagSubscriberBranchProviderRejected = TagSubscriberBranch.ProviderRejected;
+/** Retired; unconfirmed successful writes retry. */
+export const TagSubscriberBranchInvalidResponse = TagSubscriberBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const TagSubscriberBranchDefect = TagSubscriberBranch.Defect;
+/** Manifest definition for tagSubscriber. */
+export const TagSubscriberDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "tagSubscriber" },
+  branches: [
+    { id: "tagged", description: "Kit returned the tagged subscriber." },
+    { id: "notFound", description: "The tag or subscriber does not exist.", optional: true },
+    { id: "providerRejected", description: "Kit conclusively rejected the tag application.", optional: true },
+    { id: "invalidResponse", description: "Retired; unconfirmed successful writes retry.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for tagSubscriber. */
+export const TagSubscriberMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for removeTagFromSubscriber. */
+export const RemoveTagFromSubscriberBranch = {
+  Removed: "removed",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Kit removed the tag association. */
+export const RemoveTagFromSubscriberBranchRemoved = RemoveTagFromSubscriberBranch.Removed;
+/** The tag or subscriber does not exist. */
+export const RemoveTagFromSubscriberBranchNotFound = RemoveTagFromSubscriberBranch.NotFound;
+/** Kit conclusively rejected the tag removal. */
+export const RemoveTagFromSubscriberBranchProviderRejected = RemoveTagFromSubscriberBranch.ProviderRejected;
+/** Kit returned an oversized response. */
+export const RemoveTagFromSubscriberBranchInvalidResponse = RemoveTagFromSubscriberBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const RemoveTagFromSubscriberBranchDefect = RemoveTagFromSubscriberBranch.Defect;
+/** Manifest definition for removeTagFromSubscriber. */
+export const RemoveTagFromSubscriberDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "removeTagFromSubscriber" },
+  branches: [
+    { id: "removed", description: "Kit removed the tag association." },
+    { id: "notFound", description: "The tag or subscriber does not exist.", optional: true },
+    { id: "providerRejected", description: "Kit conclusively rejected the tag removal.", optional: true },
+    { id: "invalidResponse", description: "Kit returned an oversized response.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for removeTagFromSubscriber. */
+export const RemoveTagFromSubscriberMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for listCustomFields. */
+export const ListCustomFieldsBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Kit returned a custom-field page. */
+export const ListCustomFieldsBranchListed = ListCustomFieldsBranch.Listed;
+/** Kit rejected the list request. */
+export const ListCustomFieldsBranchProviderRejected = ListCustomFieldsBranch.ProviderRejected;
+/** Kit returned invalid custom-field JSON. */
+export const ListCustomFieldsBranchInvalidResponse = ListCustomFieldsBranch.InvalidResponse;
+/** Input or credentials are invalid. */
+export const ListCustomFieldsBranchDefect = ListCustomFieldsBranch.Defect;
+/** Manifest definition for listCustomFields. */
+export const ListCustomFieldsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listCustomFields" },
+  branches: [
+    { id: "listed", description: "Kit returned a custom-field page." },
+    { id: "providerRejected", description: "Kit rejected the list request.", optional: true },
+    { id: "invalidResponse", description: "Kit returned invalid custom-field JSON.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listCustomFields. */
+export const ListCustomFieldsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for createCustomField. */
+export const CreateCustomFieldBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Kit created or reused the field. */
+export const CreateCustomFieldBranchCreated = CreateCustomFieldBranch.Created;
+/** Kit rejected the label. */
+export const CreateCustomFieldBranchProviderRejected = CreateCustomFieldBranch.ProviderRejected;
+/** Retired; unconfirmed successful writes retry. */
+export const CreateCustomFieldBranchInvalidResponse = CreateCustomFieldBranch.InvalidResponse;
+/** Input or credentials are invalid. */
+export const CreateCustomFieldBranchDefect = CreateCustomFieldBranch.Defect;
+/** Manifest definition for createCustomField. */
+export const CreateCustomFieldDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createCustomField" },
+  branches: [
+    { id: "created", description: "Kit created or reused the field." },
+    { id: "providerRejected", description: "Kit rejected the label.", optional: true },
+    { id: "invalidResponse", description: "Retired; unconfirmed successful writes retry.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for createCustomField. */
+export const CreateCustomFieldMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for updateCustomField. */
+export const UpdateCustomFieldBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Kit updated the field label. */
+export const UpdateCustomFieldBranchUpdated = UpdateCustomFieldBranch.Updated;
+/** Kit did not find the field. */
+export const UpdateCustomFieldBranchNotFound = UpdateCustomFieldBranch.NotFound;
+/** Kit rejected the label. */
+export const UpdateCustomFieldBranchProviderRejected = UpdateCustomFieldBranch.ProviderRejected;
+/** Retired; unconfirmed successful writes retry. */
+export const UpdateCustomFieldBranchInvalidResponse = UpdateCustomFieldBranch.InvalidResponse;
+/** Input or credentials are invalid. */
+export const UpdateCustomFieldBranchDefect = UpdateCustomFieldBranch.Defect;
+/** Manifest definition for updateCustomField. */
+export const UpdateCustomFieldDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateCustomField" },
+  branches: [
+    { id: "updated", description: "Kit updated the field label." },
+    { id: "notFound", description: "Kit did not find the field.", optional: true },
+    { id: "providerRejected", description: "Kit rejected the label.", optional: true },
+    { id: "invalidResponse", description: "Retired; unconfirmed successful writes retry.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updateCustomField. */
+export const UpdateCustomFieldMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for deleteCustomField. */
+export const DeleteCustomFieldBranch = {
+  Deleted: "deleted",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Kit deleted the field. */
+export const DeleteCustomFieldBranchDeleted = DeleteCustomFieldBranch.Deleted;
+/** Kit did not find the field. */
+export const DeleteCustomFieldBranchNotFound = DeleteCustomFieldBranch.NotFound;
+/** Kit rejected deletion. */
+export const DeleteCustomFieldBranchProviderRejected = DeleteCustomFieldBranch.ProviderRejected;
+/** Kit returned unexpected deletion data. */
+export const DeleteCustomFieldBranchInvalidResponse = DeleteCustomFieldBranch.InvalidResponse;
+/** Input or credentials are invalid. */
+export const DeleteCustomFieldBranchDefect = DeleteCustomFieldBranch.Defect;
+/** Manifest definition for deleteCustomField. */
+export const DeleteCustomFieldDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteCustomField" },
+  branches: [
+    { id: "deleted", description: "Kit deleted the field." },
+    { id: "notFound", description: "Kit did not find the field.", optional: true },
+    { id: "providerRejected", description: "Kit rejected deletion.", optional: true },
+    { id: "invalidResponse", description: "Kit returned unexpected deletion data.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deleteCustomField. */
+export const DeleteCustomFieldMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for listForms. */
+export const ListFormsBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Kit returned a form page. */
+export const ListFormsBranchListed = ListFormsBranch.Listed;
+/** Kit rejected the list request. */
+export const ListFormsBranchProviderRejected = ListFormsBranch.ProviderRejected;
+/** Kit returned invalid form JSON. */
+export const ListFormsBranchInvalidResponse = ListFormsBranch.InvalidResponse;
+/** Input or credentials are invalid. */
+export const ListFormsBranchDefect = ListFormsBranch.Defect;
+/** Manifest definition for listForms. */
+export const ListFormsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listForms" },
+  branches: [
+    { id: "listed", description: "Kit returned a form page." },
+    { id: "providerRejected", description: "Kit rejected the list request.", optional: true },
+    { id: "invalidResponse", description: "Kit returned invalid form JSON.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listForms. */
+export const ListFormsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listFormSubscribers. */
+export const ListFormSubscribersBranch = {
+  Listed: "listed",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Kit returned a subscriber page. */
+export const ListFormSubscribersBranchListed = ListFormSubscribersBranch.Listed;
+/** Kit did not find the form. */
+export const ListFormSubscribersBranchNotFound = ListFormSubscribersBranch.NotFound;
+/** Kit rejected the list request. */
+export const ListFormSubscribersBranchProviderRejected = ListFormSubscribersBranch.ProviderRejected;
+/** Kit returned invalid subscriber JSON. */
+export const ListFormSubscribersBranchInvalidResponse = ListFormSubscribersBranch.InvalidResponse;
+/** Input or credentials are invalid. */
+export const ListFormSubscribersBranchDefect = ListFormSubscribersBranch.Defect;
+/** Manifest definition for listFormSubscribers. */
+export const ListFormSubscribersDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listFormSubscribers" },
+  branches: [
+    { id: "listed", description: "Kit returned a subscriber page." },
+    { id: "notFound", description: "Kit did not find the form.", optional: true },
+    { id: "providerRejected", description: "Kit rejected the list request.", optional: true },
+    { id: "invalidResponse", description: "Kit returned invalid subscriber JSON.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listFormSubscribers. */
+export const ListFormSubscribersMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for addSubscriberToForm. */
+export const AddSubscriberToFormBranch = {
+  Added: "added",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Kit added or found the form subscription. */
+export const AddSubscriberToFormBranchAdded = AddSubscriberToFormBranch.Added;
+/** Kit did not find the form or subscriber. */
+export const AddSubscriberToFormBranchNotFound = AddSubscriberToFormBranch.NotFound;
+/** Kit rejected the form subscription. */
+export const AddSubscriberToFormBranchProviderRejected = AddSubscriberToFormBranch.ProviderRejected;
+/** Retired; unconfirmed successful writes retry. */
+export const AddSubscriberToFormBranchInvalidResponse = AddSubscriberToFormBranch.InvalidResponse;
+/** Input or credentials are invalid. */
+export const AddSubscriberToFormBranchDefect = AddSubscriberToFormBranch.Defect;
+/** Manifest definition for addSubscriberToForm. */
+export const AddSubscriberToFormDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "addSubscriberToForm" },
+  branches: [
+    { id: "added", description: "Kit added or found the form subscription." },
+    { id: "notFound", description: "Kit did not find the form or subscriber.", optional: true },
+    { id: "providerRejected", description: "Kit rejected the form subscription.", optional: true },
+    { id: "invalidResponse", description: "Retired; unconfirmed successful writes retry.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for addSubscriberToForm. */
+export const AddSubscriberToFormMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for listSequences. */
+export const ListSequencesBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Kit returned a sequence page. */
+export const ListSequencesBranchListed = ListSequencesBranch.Listed;
+/** Kit rejected the list request. */
+export const ListSequencesBranchProviderRejected = ListSequencesBranch.ProviderRejected;
+/** Kit returned invalid sequence JSON. */
+export const ListSequencesBranchInvalidResponse = ListSequencesBranch.InvalidResponse;
+/** Input or credentials are invalid. */
+export const ListSequencesBranchDefect = ListSequencesBranch.Defect;
+/** Manifest definition for listSequences. */
+export const ListSequencesDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listSequences" },
+  branches: [
+    { id: "listed", description: "Kit returned a sequence page." },
+    { id: "providerRejected", description: "Kit rejected the list request.", optional: true },
+    { id: "invalidResponse", description: "Kit returned invalid sequence JSON.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listSequences. */
+export const ListSequencesMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listSequenceSubscribers. */
+export const ListSequenceSubscribersBranch = {
+  Listed: "listed",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Kit returned a subscriber page. */
+export const ListSequenceSubscribersBranchListed = ListSequenceSubscribersBranch.Listed;
+/** Kit did not find the sequence. */
+export const ListSequenceSubscribersBranchNotFound = ListSequenceSubscribersBranch.NotFound;
+/** Kit rejected the list request. */
+export const ListSequenceSubscribersBranchProviderRejected = ListSequenceSubscribersBranch.ProviderRejected;
+/** Kit returned invalid subscriber JSON. */
+export const ListSequenceSubscribersBranchInvalidResponse = ListSequenceSubscribersBranch.InvalidResponse;
+/** Input or credentials are invalid. */
+export const ListSequenceSubscribersBranchDefect = ListSequenceSubscribersBranch.Defect;
+/** Manifest definition for listSequenceSubscribers. */
+export const ListSequenceSubscribersDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listSequenceSubscribers" },
+  branches: [
+    { id: "listed", description: "Kit returned a subscriber page." },
+    { id: "notFound", description: "Kit did not find the sequence.", optional: true },
+    { id: "providerRejected", description: "Kit rejected the list request.", optional: true },
+    { id: "invalidResponse", description: "Kit returned invalid subscriber JSON.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listSequenceSubscribers. */
+export const ListSequenceSubscribersMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for addSubscriberToSequence. */
+export const AddSubscriberToSequenceBranch = {
+  Added: "added",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** Kit added or found the sequence membership. */
+export const AddSubscriberToSequenceBranchAdded = AddSubscriberToSequenceBranch.Added;
+/** Kit did not find the sequence or subscriber. */
+export const AddSubscriberToSequenceBranchNotFound = AddSubscriberToSequenceBranch.NotFound;
+/** Kit rejected the sequence membership. */
+export const AddSubscriberToSequenceBranchProviderRejected = AddSubscriberToSequenceBranch.ProviderRejected;
+/** The sequence-add outcome cannot be confirmed. */
+export const AddSubscriberToSequenceBranchUncertain = AddSubscriberToSequenceBranch.Uncertain;
+/** Input or credentials are invalid. */
+export const AddSubscriberToSequenceBranchDefect = AddSubscriberToSequenceBranch.Defect;
+/** Manifest definition for addSubscriberToSequence. */
+export const AddSubscriberToSequenceDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "addSubscriberToSequence" },
+  branches: [
+    { id: "added", description: "Kit added or found the sequence membership." },
+    { id: "notFound", description: "Kit did not find the sequence or subscriber.", optional: true },
+    { id: "providerRejected", description: "Kit rejected the sequence membership.", optional: true },
+    { id: "uncertain", description: "The sequence-add outcome cannot be confirmed.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for addSubscriberToSequence. */
+export const AddSubscriberToSequenceMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for listTagSubscribers. */
+export const ListTagSubscribersBranch = {
+  Listed: "listed",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Kit returned a subscriber page. */
+export const ListTagSubscribersBranchListed = ListTagSubscribersBranch.Listed;
+/** Kit did not find the tag. */
+export const ListTagSubscribersBranchNotFound = ListTagSubscribersBranch.NotFound;
+/** Kit rejected the list request. */
+export const ListTagSubscribersBranchProviderRejected = ListTagSubscribersBranch.ProviderRejected;
+/** Kit returned invalid subscriber JSON. */
+export const ListTagSubscribersBranchInvalidResponse = ListTagSubscribersBranch.InvalidResponse;
+/** Input or credentials are invalid. */
+export const ListTagSubscribersBranchDefect = ListTagSubscribersBranch.Defect;
+/** Manifest definition for listTagSubscribers. */
+export const ListTagSubscribersDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listTagSubscribers" },
+  branches: [
+    { id: "listed", description: "Kit returned a subscriber page." },
+    { id: "notFound", description: "Kit did not find the tag.", optional: true },
+    { id: "providerRejected", description: "Kit rejected the list request.", optional: true },
+    { id: "invalidResponse", description: "Kit returned invalid subscriber JSON.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listTagSubscribers. */
+export const ListTagSubscribersMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;

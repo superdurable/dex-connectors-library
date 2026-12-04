@@ -8749,6 +8749,1267 @@
       },
       "name": "unsubscribeSubscriber-alreadyUnsubscribed",
       "operation": "unsubscribeSubscriber"
+    },
+    {
+      "callId": "5dbb5107-feeb-54de-84b9-6c514455b510",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/campaigns/campaign-1/sendpreview.json",
+          "requestBody": {
+            "PreviewRecipients": [
+              "preview@example.com"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic dGVzdC10b2tlbjo="
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "sent",
+        "failureKind": "",
+        "heartbeat": {
+          "attempt": 1,
+          "callId": "5dbb5107-feeb-54de-84b9-6c514455b510",
+          "sendCount": 1,
+          "state": "claimed"
+        },
+        "output": {
+          "id": "campaign-1",
+          "name": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "5dbb5107-feeb-54de-84b9-6c514455b510",
+      "input": {
+        "campaignId": "campaign-1",
+        "recipients": [
+          "preview@example.com"
+        ]
+      },
+      "name": "sendCampaignPreview-acknowledged",
+      "operation": "sendCampaignPreview"
+    },
+    {
+      "callId": "4a6de742-27ba-5fb4-89ed-344d911cad3a",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/campaigns/campaign-1/unschedule.json",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic dGVzdC10b2tlbjo="
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "unscheduled",
+        "failureKind": "",
+        "output": {
+          "id": "campaign-1",
+          "name": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "4a6de742-27ba-5fb4-89ed-344d911cad3a",
+      "input": {
+        "campaignId": "campaign-1"
+      },
+      "name": "unscheduleCampaign-acknowledged",
+      "operation": "unscheduleCampaign"
+    },
+    {
+      "callId": "78792a0b-8c1a-5111-abc9-6d5ac3ac1d60",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/campaigns/campaign-1.json",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic dGVzdC10b2tlbjo="
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "deleted",
+        "failureKind": "",
+        "output": {
+          "id": "campaign-1",
+          "name": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "78792a0b-8c1a-5111-abc9-6d5ac3ac1d60",
+      "input": {
+        "campaignId": "campaign-1"
+      },
+      "name": "deleteCampaign-acknowledged",
+      "operation": "deleteCampaign"
+    },
+    {
+      "callId": "5ac836d6-83da-50b9-970d-d776cd544c27",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/segments/segment-1.json",
+          "requestBody": {
+            "RuleGroups": [
+              {
+                "Rules": [
+                  {
+                    "Clause": "CONTAINS @example.com",
+                    "RuleType": "EmailAddress"
+                  }
+                ]
+              }
+            ],
+            "Title": "Updated readers"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic dGVzdC10b2tlbjo="
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "updated",
+        "failureKind": "",
+        "output": {
+          "id": "segment-1",
+          "listId": "",
+          "title": "Updated readers"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "5ac836d6-83da-50b9-970d-d776cd544c27",
+      "input": {
+        "ruleGroups": [
+          {
+            "rules": [
+              {
+                "clause": "CONTAINS @example.com",
+                "ruleType": "EmailAddress"
+              }
+            ]
+          }
+        ],
+        "segmentId": "segment-1",
+        "title": "Updated readers"
+      },
+      "name": "updateSegment-acknowledged",
+      "operation": "updateSegment"
+    },
+    {
+      "callId": "8a5534ba-3261-563a-b891-586d1ae8702c",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/segments/segment-1.json",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic dGVzdC10b2tlbjo="
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "deleted",
+        "failureKind": "",
+        "output": {
+          "id": "segment-1",
+          "listId": "",
+          "title": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "8a5534ba-3261-563a-b891-586d1ae8702c",
+      "input": {
+        "segmentId": "segment-1"
+      },
+      "name": "deleteSegment-acknowledged",
+      "operation": "deleteSegment"
+    },
+    {
+      "callId": "b865ad77-df22-501b-ba72-81cc5ef05622",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/lists/list-1.json",
+          "requestBody": {
+            "AddUnsubscribesToSuppList": false,
+            "ConfirmationSuccessPage": "https://example.com/joined",
+            "ConfirmedOptIn": true,
+            "ScrubActiveWithSuppList": false,
+            "Title": "Updated newsletter",
+            "UnsubscribePage": "https://example.com/unsubscribed",
+            "UnsubscribeSetting": "AllClientLists"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic dGVzdC10b2tlbjo="
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "updated",
+        "failureKind": "",
+        "output": {
+          "id": "list-1",
+          "title": "Updated newsletter"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "b865ad77-df22-501b-ba72-81cc5ef05622",
+      "input": {
+        "confirmationSuccessPage": "https://example.com/joined",
+        "confirmedOptIn": true,
+        "listId": "list-1",
+        "title": "Updated newsletter",
+        "unsubscribePage": "https://example.com/unsubscribed",
+        "unsubscribeSetting": "AllClientLists"
+      },
+      "name": "updateList-acknowledged",
+      "operation": "updateList"
+    },
+    {
+      "callId": "99e63d62-6635-56b7-8734-e7dee7c29a59",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/lists/list-1.json",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic dGVzdC10b2tlbjo="
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "deleted",
+        "failureKind": "",
+        "output": {
+          "id": "list-1",
+          "title": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "99e63d62-6635-56b7-8734-e7dee7c29a59",
+      "input": {
+        "listId": "list-1"
+      },
+      "name": "deleteList-acknowledged",
+      "operation": "deleteList"
+    },
+    {
+      "callId": "5ac836d6-83da-50b9-970d-d776cd544c27",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/segments/segment-1.json",
+          "requestBody": {
+            "Title": "Updated readers"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic dGVzdC10b2tlbjo="
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "updated",
+        "failureKind": "",
+        "output": {
+          "id": "segment-1",
+          "listId": "",
+          "title": "Updated readers"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "5ac836d6-83da-50b9-970d-d776cd544c27",
+      "input": {
+        "segmentId": "segment-1",
+        "title": "Updated readers"
+      },
+      "name": "updateSegment-preserve-rules",
+      "operation": "updateSegment"
+    },
+    {
+      "callId": "5ac836d6-83da-50b9-970d-d776cd544c27",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/segments/segment-1.json",
+          "requestBody": {
+            "RuleGroups": [],
+            "Title": "Updated readers"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic dGVzdC10b2tlbjo="
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "updated",
+        "failureKind": "",
+        "output": {
+          "id": "segment-1",
+          "listId": "",
+          "title": "Updated readers"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "5ac836d6-83da-50b9-970d-d776cd544c27",
+      "input": {
+        "ruleGroups": [],
+        "segmentId": "segment-1",
+        "title": "Updated readers"
+      },
+      "name": "updateSegment-clear-rules",
+      "operation": "updateSegment"
+    },
+    {
+      "callId": "2330e10e-a7f1-5d48-8ca6-fd4954be14c4",
+      "exchanges": [
+        {
+          "body": "\"campaign-2\"",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/campaigns/client-1.json",
+          "requestBody": {
+            "FromEmail": "sender@example.com",
+            "FromName": "Newsletter Team",
+            "HtmlUrl": "https://example.com/campaign.html",
+            "InlineCss": true,
+            "ListIDs": [
+              "list-1"
+            ],
+            "Name": "Autumn issue",
+            "ReplyTo": "reply@example.com",
+            "SegmentIDs": null,
+            "Subject": "New issue"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic dGVzdC10b2tlbjo="
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 201
+        }
+      ],
+      "expected": {
+        "branch": "created",
+        "failureKind": "",
+        "heartbeat": {
+          "attempt": 1,
+          "callId": "2330e10e-a7f1-5d48-8ca6-fd4954be14c4",
+          "sendCount": 1,
+          "state": "claimed"
+        },
+        "output": {
+          "id": "campaign-2",
+          "name": "Autumn issue"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "2330e10e-a7f1-5d48-8ca6-fd4954be14c4",
+      "input": {
+        "clientId": "client-1",
+        "fromEmail": "sender@example.com",
+        "fromName": "Newsletter Team",
+        "htmlUrl": "https://example.com/campaign.html",
+        "inlineCss": true,
+        "listIds": [
+          "list-1"
+        ],
+        "name": "Autumn issue",
+        "replyTo": "reply@example.com",
+        "subject": "New issue"
+      },
+      "name": "createDraftCampaign-list-only",
+      "operation": "createDraftCampaign"
+    },
+    {
+      "callId": "00000000-0000-5000-8000-000000000000",
+      "exchanges": [
+        {
+          "body": "{\"Results\":[{\"EmailAddress\":\"subscriber@example.com\",\"Name\":\"Sample Subscriber\",\"State\":\"Active\"}],\"PageNumber\":9007199254740993,\"PageSize\":100,\"TotalNumberOfRecords\":9223372036854775807,\"NumberOfPages\":9007199254740995}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/lists/list-1/active.json",
+          "query": {
+            "page": [
+              "9007199254740993"
+            ],
+            "pagesize": [
+              "100"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic dGVzdC10b2tlbjo="
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "numberOfPages": 9007199254740995,
+          "pageNumber": 9007199254740993,
+          "pageSize": 100,
+          "subscribers": [
+            {
+              "email": "subscriber@example.com",
+              "name": "Sample Subscriber",
+              "state": "Active"
+            }
+          ],
+          "totalRecords": 9223372036854775807
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "listId": "list-1",
+        "pageNumber": 9007199254740993,
+        "pageSize": 100,
+        "state": "active"
+      },
+      "name": "listSubscribers-exact-page-integers",
+      "operation": "listSubscribers"
+    },
+    {
+      "attempts": 2,
+      "callId": "96605ee1-a57e-50f4-9ecb-a6c6b7a0e93e",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/campaigns/campaign-1/send.json",
+          "requestBody": {
+            "ConfirmationEmail": "sender@example.com",
+            "SendDate": "2030-01-01 10:00"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic dGVzdC10b2tlbjo="
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 500
+        },
+        {
+          "body": "[{\"CampaignID\":\"campaign-1\"}]",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/clients/client-1/scheduled.json",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic dGVzdC10b2tlbjo="
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "sent",
+        "failureKind": "",
+        "output": {
+          "id": "campaign-1",
+          "name": ""
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "96605ee1-a57e-50f4-9ecb-a6c6b7a0e93e",
+      "input": {
+        "campaignId": "campaign-1",
+        "clientId": "client-1",
+        "confirmationEmail": "sender@example.com",
+        "sendDate": "2030-01-01 10:00"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "TRANSPORT",
+          "heartbeat": {
+            "attempt": 1,
+            "callId": "96605ee1-a57e-50f4-9ecb-a6c6b7a0e93e",
+            "sendCount": 1,
+            "state": "claimed"
+          },
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "sendCampaign-confirm-unknown-write",
+      "operation": "sendCampaign"
+    },
+    {
+      "attempts": 2,
+      "callId": "2330e10e-a7f1-5d48-8ca6-fd4954be14c4",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/campaigns/client-1.json",
+          "requestBody": {
+            "FromEmail": "sender@example.com",
+            "FromName": "Newsletter Team",
+            "HtmlUrl": "https://example.com/campaign.html",
+            "InlineCss": true,
+            "ListIDs": [
+              "list-1"
+            ],
+            "Name": "Autumn issue",
+            "ReplyTo": "reply@example.com",
+            "SegmentIDs": [
+              "segment-1"
+            ],
+            "Subject": "New issue"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic dGVzdC10b2tlbjo="
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 500
+        },
+        {
+          "body": "[{\"CampaignID\":\"campaign-2\",\"Name\":\"Autumn issue\"}]",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/clients/client-1/drafts.json",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic dGVzdC10b2tlbjo="
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "created",
+        "failureKind": "",
+        "output": {
+          "id": "campaign-2",
+          "name": "Autumn issue"
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "2330e10e-a7f1-5d48-8ca6-fd4954be14c4",
+      "input": {
+        "clientId": "client-1",
+        "fromEmail": "sender@example.com",
+        "fromName": "Newsletter Team",
+        "htmlUrl": "https://example.com/campaign.html",
+        "inlineCss": true,
+        "listIds": [
+          "list-1"
+        ],
+        "name": "Autumn issue",
+        "replyTo": "reply@example.com",
+        "segmentIds": [
+          "segment-1"
+        ],
+        "subject": "New issue"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "TRANSPORT",
+          "heartbeat": {
+            "attempt": 1,
+            "callId": "2330e10e-a7f1-5d48-8ca6-fd4954be14c4",
+            "sendCount": 1,
+            "state": "claimed"
+          },
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "createDraftCampaign-confirm-unknown-write",
+      "operation": "createDraftCampaign"
+    },
+    {
+      "callId": "96605ee1-a57e-50f4-9ecb-a6c6b7a0e93e",
+      "exchanges": [
+        {
+          "body": "{\"Code\":400,\"Message\":\"provider rejected request\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/campaigns/campaign-1/send.json",
+          "requestBody": {
+            "ConfirmationEmail": "sender@example.com",
+            "SendDate": "Immediately"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic dGVzdC10b2tlbjo="
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 400
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "heartbeat": {
+          "attempt": 1,
+          "callId": "96605ee1-a57e-50f4-9ecb-a6c6b7a0e93e",
+          "state": "canResend"
+        },
+        "output": {
+          "id": "",
+          "name": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "96605ee1-a57e-50f4-9ecb-a6c6b7a0e93e",
+      "input": {
+        "campaignId": "campaign-1",
+        "clientId": "client-1",
+        "confirmationEmail": "sender@example.com"
+      },
+      "name": "sendCampaign-definite-refusal",
+      "operation": "sendCampaign"
+    },
+    {
+      "callId": "5dbb5107-feeb-54de-84b9-6c514455b510",
+      "exchanges": [
+        {
+          "body": "{\"Code\":400,\"Message\":\"provider rejected request\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/campaigns/campaign-1/sendpreview.json",
+          "requestBody": {
+            "PreviewRecipients": [
+              "preview@example.com"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic dGVzdC10b2tlbjo="
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 400
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "heartbeat": {
+          "attempt": 1,
+          "callId": "5dbb5107-feeb-54de-84b9-6c514455b510",
+          "state": "canResend"
+        },
+        "output": {
+          "id": "",
+          "name": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "5dbb5107-feeb-54de-84b9-6c514455b510",
+      "input": {
+        "campaignId": "campaign-1",
+        "recipients": [
+          "preview@example.com"
+        ]
+      },
+      "name": "sendCampaignPreview-definite-refusal",
+      "operation": "sendCampaignPreview"
+    },
+    {
+      "callId": "4a6de742-27ba-5fb4-89ed-344d911cad3a",
+      "exchanges": [
+        {
+          "body": "{\"Code\":400,\"Message\":\"provider rejected request\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/campaigns/campaign-1/unschedule.json",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic dGVzdC10b2tlbjo="
+            ]
+          },
+          "status": 400
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "id": "",
+          "name": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "4a6de742-27ba-5fb4-89ed-344d911cad3a",
+      "input": {
+        "campaignId": "campaign-1"
+      },
+      "name": "unscheduleCampaign-definite-refusal",
+      "operation": "unscheduleCampaign"
+    },
+    {
+      "callId": "78792a0b-8c1a-5111-abc9-6d5ac3ac1d60",
+      "exchanges": [
+        {
+          "body": "{\"Code\":400,\"Message\":\"provider rejected request\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/campaigns/campaign-1.json",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic dGVzdC10b2tlbjo="
+            ]
+          },
+          "status": 400
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "id": "",
+          "name": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "78792a0b-8c1a-5111-abc9-6d5ac3ac1d60",
+      "input": {
+        "campaignId": "campaign-1"
+      },
+      "name": "deleteCampaign-definite-refusal",
+      "operation": "deleteCampaign"
+    },
+    {
+      "callId": "8a5534ba-3261-563a-b891-586d1ae8702c",
+      "exchanges": [
+        {
+          "body": "{\"Code\":400,\"Message\":\"provider rejected request\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/segments/segment-1.json",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic dGVzdC10b2tlbjo="
+            ]
+          },
+          "status": 400
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "id": "",
+          "listId": "",
+          "title": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "8a5534ba-3261-563a-b891-586d1ae8702c",
+      "input": {
+        "segmentId": "segment-1"
+      },
+      "name": "deleteSegment-definite-refusal",
+      "operation": "deleteSegment"
+    },
+    {
+      "callId": "99e63d62-6635-56b7-8734-e7dee7c29a59",
+      "exchanges": [
+        {
+          "body": "{\"Code\":400,\"Message\":\"provider rejected request\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/lists/list-1.json",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic dGVzdC10b2tlbjo="
+            ]
+          },
+          "status": 400
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "id": "",
+          "title": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "99e63d62-6635-56b7-8734-e7dee7c29a59",
+      "input": {
+        "listId": "list-1"
+      },
+      "name": "deleteList-definite-refusal",
+      "operation": "deleteList"
+    },
+    {
+      "callId": "5ac836d6-83da-50b9-970d-d776cd544c27",
+      "exchanges": [
+        {
+          "body": "{\"Code\":404,\"Message\":\"resource not found\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/segments/segment-1.json",
+          "requestBody": {
+            "RuleGroups": [
+              {
+                "Rules": [
+                  {
+                    "Clause": "CONTAINS @example.com",
+                    "RuleType": "EmailAddress"
+                  }
+                ]
+              }
+            ],
+            "Title": "Updated readers"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic dGVzdC10b2tlbjo="
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "notFound",
+        "failureKind": "NOT_FOUND",
+        "output": {
+          "id": "",
+          "listId": "",
+          "title": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "5ac836d6-83da-50b9-970d-d776cd544c27",
+      "input": {
+        "ruleGroups": [
+          {
+            "rules": [
+              {
+                "clause": "CONTAINS @example.com",
+                "ruleType": "EmailAddress"
+              }
+            ]
+          }
+        ],
+        "segmentId": "segment-1",
+        "title": "Updated readers"
+      },
+      "name": "updateSegment-definite-not-found",
+      "operation": "updateSegment"
+    },
+    {
+      "callId": "b865ad77-df22-501b-ba72-81cc5ef05622",
+      "exchanges": [
+        {
+          "body": "{\"Code\":404,\"Message\":\"resource not found\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/lists/list-1.json",
+          "requestBody": {
+            "AddUnsubscribesToSuppList": false,
+            "ConfirmationSuccessPage": "https://example.com/joined",
+            "ConfirmedOptIn": true,
+            "ScrubActiveWithSuppList": false,
+            "Title": "Updated newsletter",
+            "UnsubscribePage": "https://example.com/unsubscribed",
+            "UnsubscribeSetting": "AllClientLists"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic dGVzdC10b2tlbjo="
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "notFound",
+        "failureKind": "NOT_FOUND",
+        "output": {
+          "id": "",
+          "title": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "b865ad77-df22-501b-ba72-81cc5ef05622",
+      "input": {
+        "confirmationSuccessPage": "https://example.com/joined",
+        "confirmedOptIn": true,
+        "listId": "list-1",
+        "title": "Updated newsletter",
+        "unsubscribePage": "https://example.com/unsubscribed",
+        "unsubscribeSetting": "AllClientLists"
+      },
+      "name": "updateList-definite-not-found",
+      "operation": "updateList"
+    },
+    {
+      "callId": "00000000-0000-5000-8000-000000000000",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "lists": []
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "clientId": "bad/id"
+      },
+      "name": "listSubscriberLists-invalid-input",
+      "operation": "listSubscriberLists"
+    },
+    {
+      "callId": "00000000-0000-5000-8000-000000000000",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "email": "",
+          "name": "",
+          "state": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "email": "invalid address",
+        "listId": "list-1"
+      },
+      "name": "getSubscriber-invalid-input",
+      "operation": "getSubscriber"
+    },
+    {
+      "callId": "1fa4b8c9-7d7f-52b1-8634-18fc64bc3836",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "email": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "1fa4b8c9-7d7f-52b1-8634-18fc64bc3836",
+      "input": {
+        "email": "invalid address",
+        "listId": "list-1",
+        "name": "Member"
+      },
+      "name": "upsertSubscriber-invalid-input",
+      "operation": "upsertSubscriber"
+    },
+    {
+      "callId": "f31de6ce-5716-5402-927b-af57f3da1c9f",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "email": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "f31de6ce-5716-5402-927b-af57f3da1c9f",
+      "input": {
+        "email": "invalid address",
+        "listId": "list-1",
+        "name": "Updated"
+      },
+      "name": "updateSubscriber-invalid-input",
+      "operation": "updateSubscriber"
+    },
+    {
+      "callId": "b7e8578a-4254-5dbb-b670-90506ae7e96c",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "email": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "b7e8578a-4254-5dbb-b670-90506ae7e96c",
+      "input": {
+        "email": "invalid address",
+        "listId": "list-1"
+      },
+      "name": "deleteSubscriber-invalid-input",
+      "operation": "deleteSubscriber"
+    },
+    {
+      "callId": "433f766a-ed85-5a1a-ac22-c604dd59f3c7",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "email": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "433f766a-ed85-5a1a-ac22-c604dd59f3c7",
+      "input": {
+        "email": "invalid address",
+        "listId": "list-1"
+      },
+      "name": "unsubscribeSubscriber-invalid-input",
+      "operation": "unsubscribeSubscriber"
     }
   ],
   "schemaVersion": 1

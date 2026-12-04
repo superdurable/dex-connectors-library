@@ -70,7 +70,7 @@ class StartSearch implements Step<SearchRequest> {
   getStepType(): string { return 'StartCohereSearchTS'; }
   execute(context: Context, request: SearchRequest): StepDecision {
     if (typeof request.query !== 'string' || !request.query.trim() || !Array.isArray(request.documents) || request.documents.length < 2) return forceFail('query and at least two documents are required');
-    context.setAttribute(requestAttribute, request);
+    requestAttribute.set(context, request);
     return goTo(this.embed, request);
   }
 }
@@ -82,7 +82,7 @@ class AfterEmbedding implements Step<QueryResult<EmbedOutput>> {
   getStepType(): string { return 'AfterCohereEmbeddingTS'; }
   execute(context: Context, _result: QueryResult<EmbedOutput>): StepDecision {
     void _result;
-    const request = context.getAttribute(requestAttribute);
+    const request = requestAttribute.get(context);
     return goTo(this.rerank, request);
   }
 }

@@ -329,6 +329,999 @@
       },
       "name": "translateText-transport",
       "operation": "translateText"
+    },
+    {
+      "callId": "5931ad81-f522-55e8-9f0b-979558e4f356",
+      "exchanges": [
+        {
+          "body": "{}",
+          "form": {
+            "apikey": [
+              "test-translation-api-key"
+            ],
+            "from": [
+              "zh"
+            ],
+            "src_text": [
+              "你好。"
+            ],
+            "to": [
+              "en"
+            ]
+          },
+          "headers": {
+            "Retry-After": "3"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/NiuTransServer/translation",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 400
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "VALIDATION",
+        "output": {
+          "translatedText": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "from": "zh",
+        "text": "你好。",
+        "to": "en"
+      },
+      "name": "translateText-http400",
+      "operation": "translateText"
+    },
+    {
+      "callId": "5931ad81-f522-55e8-9f0b-979558e4f356",
+      "exchanges": [
+        {
+          "body": "{}",
+          "form": {
+            "apikey": [
+              "test-translation-api-key"
+            ],
+            "from": [
+              "zh"
+            ],
+            "src_text": [
+              "你好。"
+            ],
+            "to": [
+              "en"
+            ]
+          },
+          "headers": {
+            "Retry-After": "3"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/NiuTransServer/translation",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 401
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "translatedText": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "from": "zh",
+        "text": "你好。",
+        "to": "en"
+      },
+      "name": "translateText-http401",
+      "operation": "translateText"
+    },
+    {
+      "callId": "5931ad81-f522-55e8-9f0b-979558e4f356",
+      "exchanges": [
+        {
+          "body": "{}",
+          "form": {
+            "apikey": [
+              "test-translation-api-key"
+            ],
+            "from": [
+              "zh"
+            ],
+            "src_text": [
+              "你好。"
+            ],
+            "to": [
+              "en"
+            ]
+          },
+          "headers": {
+            "Retry-After": "3"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/NiuTransServer/translation",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "translatedText": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "from": "zh",
+        "text": "你好。",
+        "to": "en"
+      },
+      "name": "translateText-http403",
+      "operation": "translateText"
+    },
+    {
+      "callId": "5931ad81-f522-55e8-9f0b-979558e4f356",
+      "exchanges": [
+        {
+          "body": "{}",
+          "form": {
+            "apikey": [
+              "test-translation-api-key"
+            ],
+            "from": [
+              "zh"
+            ],
+            "src_text": [
+              "你好。"
+            ],
+            "to": [
+              "en"
+            ]
+          },
+          "headers": {
+            "Retry-After": "3"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/NiuTransServer/translation",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 408
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 3000,
+        "uncertain": false
+      },
+      "input": {
+        "from": "zh",
+        "text": "你好。",
+        "to": "en"
+      },
+      "name": "translateText-http408",
+      "operation": "translateText"
+    },
+    {
+      "callId": "5931ad81-f522-55e8-9f0b-979558e4f356",
+      "exchanges": [
+        {
+          "body": "{}",
+          "form": {
+            "apikey": [
+              "test-translation-api-key"
+            ],
+            "from": [
+              "zh"
+            ],
+            "src_text": [
+              "你好。"
+            ],
+            "to": [
+              "en"
+            ]
+          },
+          "headers": {
+            "Retry-After": "3"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/NiuTransServer/translation",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 502
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 3000,
+        "uncertain": false
+      },
+      "input": {
+        "from": "zh",
+        "text": "你好。",
+        "to": "en"
+      },
+      "name": "translateText-http502",
+      "operation": "translateText"
+    },
+    {
+      "callId": "5931ad81-f522-55e8-9f0b-979558e4f356",
+      "exchanges": [
+        {
+          "body": "{\"from\":\"zh\",\"to\":\"en\",\"tgt_text\":\"Hello.\",\"apikey\":\"private\",\"src_text\":\"private\"}",
+          "form": {
+            "apikey": [
+              "test-translation-api-key"
+            ],
+            "from": [
+              "zh"
+            ],
+            "src_text": [
+              "原文 + % \u0026 = / 🐋\r\n another line"
+            ],
+            "to": [
+              "en"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/NiuTransServer/translation",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "translated",
+        "failureKind": "",
+        "output": {
+          "translatedText": "Hello."
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "from": "zh",
+        "text": "原文 + % \u0026 = / 🐋\r\n another line",
+        "to": "en"
+      },
+      "name": "translateText-reserved-form-characters",
+      "operation": "translateText"
+    },
+    {
+      "callId": "5931ad81-f522-55e8-9f0b-979558e4f356",
+      "exchanges": [
+        {
+          "body": "{\"from\":\"zh\",\"to\":\"en\",\"tgt_text\":\"Hello.\",\"apikey\":\"private\",\"src_text\":\"private\"}",
+          "form": {
+            "apikey": [
+              "test-translation-api-key"
+            ],
+            "from": [
+              "zh"
+            ],
+            "src_text": [
+              "🌐🌐🌐🌐🌐🌐🌐🌐🌐é科技🌐科技🌐科技🌐科技🌐"
+            ],
+            "to": [
+              "en"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/NiuTransServer/translation",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "translated",
+        "failureKind": "",
+        "output": {
+          "translatedText": "Hello."
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "from": "zh",
+        "text": "🌐🌐🌐🌐🌐🌐🌐🌐🌐é科技🌐科技🌐科技🌐科技🌐",
+        "to": "en"
+      },
+      "name": "translateText-non-bmp-signing-boundary",
+      "operation": "translateText"
+    },
+    {
+      "callId": "5931ad81-f522-55e8-9f0b-979558e4f356",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "translatedText": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "from": "zh",
+        "text": " ",
+        "to": "en"
+      },
+      "name": "translateText-blank-unicode",
+      "operation": "translateText"
+    },
+    {
+      "callId": "5931ad81-f522-55e8-9f0b-979558e4f356",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "translatedText": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "from": "zh",
+        "text": "你好。",
+        "to": "en2"
+      },
+      "name": "translateText-invalid-language",
+      "operation": "translateText"
+    },
+    {
+      "callId": "5931ad81-f522-55e8-9f0b-979558e4f356",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "translatedText": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "from": "zh",
+        "text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "to": "en"
+      },
+      "name": "translateText-beyond-length",
+      "operation": "translateText"
+    },
+    {
+      "callId": "5931ad81-f522-55e8-9f0b-979558e4f356",
+      "exchanges": [
+        {
+          "body": "{}",
+          "form": {
+            "apikey": [
+              "test-translation-api-key"
+            ],
+            "from": [
+              "zh"
+            ],
+            "src_text": [
+              "你好。"
+            ],
+            "to": [
+              "en"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/NiuTransServer/translation",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "translatedText": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "from": "zh",
+        "text": "你好。",
+        "to": "en"
+      },
+      "name": "translateText-empty-object",
+      "operation": "translateText"
+    },
+    {
+      "callId": "5931ad81-f522-55e8-9f0b-979558e4f356",
+      "exchanges": [
+        {
+          "body": "{}{}",
+          "form": {
+            "apikey": [
+              "test-translation-api-key"
+            ],
+            "from": [
+              "zh"
+            ],
+            "src_text": [
+              "你好。"
+            ],
+            "to": [
+              "en"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/NiuTransServer/translation",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "translatedText": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "from": "zh",
+        "text": "你好。",
+        "to": "en"
+      },
+      "name": "translateText-trailing-response",
+      "operation": "translateText"
+    },
+    {
+      "callId": "5931ad81-f522-55e8-9f0b-979558e4f356",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "translatedText": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "from": "en",
+        "text": "你好。",
+        "to": "en"
+      },
+      "name": "translateText-same-language",
+      "operation": "translateText"
+    },
+    {
+      "callId": "5931ad81-f522-55e8-9f0b-979558e4f356",
+      "exchanges": [
+        {
+          "body": "{\"TGT_TEXT\":\"translated\"}",
+          "form": {
+            "apikey": [
+              "test-translation-api-key"
+            ],
+            "from": [
+              "zh"
+            ],
+            "src_text": [
+              "你好。"
+            ],
+            "to": [
+              "en"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/NiuTransServer/translation",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "translated",
+        "failureKind": "",
+        "output": {
+          "translatedText": "translated"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "from": "zh",
+        "text": "你好。",
+        "to": "en"
+      },
+      "name": "translateText-case-insensitive-response",
+      "operation": "translateText"
+    },
+    {
+      "callId": "5931ad81-f522-55e8-9f0b-979558e4f356",
+      "exchanges": [
+        {
+          "body": "{\"error_code\":\"10001\"}",
+          "form": {
+            "apikey": [
+              "test-translation-api-key"
+            ],
+            "from": [
+              "zh"
+            ],
+            "src_text": [
+              "你好。"
+            ],
+            "to": [
+              "en"
+            ]
+          },
+          "headers": {
+            "Retry-After": "4"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/NiuTransServer/translation",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RATE_LIMIT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "from": "zh",
+        "text": "你好。",
+        "to": "en"
+      },
+      "name": "translateText-provider-code-10001",
+      "operation": "translateText"
+    },
+    {
+      "callId": "5931ad81-f522-55e8-9f0b-979558e4f356",
+      "exchanges": [
+        {
+          "body": "{\"error_code\":\"13008\"}",
+          "form": {
+            "apikey": [
+              "test-translation-api-key"
+            ],
+            "from": [
+              "zh"
+            ],
+            "src_text": [
+              "你好。"
+            ],
+            "to": [
+              "en"
+            ]
+          },
+          "headers": {
+            "Retry-After": "4"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/NiuTransServer/translation",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "from": "zh",
+        "text": "你好。",
+        "to": "en"
+      },
+      "name": "translateText-provider-code-13008",
+      "operation": "translateText"
+    },
+    {
+      "callId": "5931ad81-f522-55e8-9f0b-979558e4f356",
+      "exchanges": [
+        {
+          "body": "{\"error_code\":\"13001\"}",
+          "form": {
+            "apikey": [
+              "test-translation-api-key"
+            ],
+            "from": [
+              "zh"
+            ],
+            "src_text": [
+              "你好。"
+            ],
+            "to": [
+              "en"
+            ]
+          },
+          "headers": {
+            "Retry-After": "4"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/NiuTransServer/translation",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "translatedText": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "from": "zh",
+        "text": "你好。",
+        "to": "en"
+      },
+      "name": "translateText-provider-code-13001",
+      "operation": "translateText"
+    },
+    {
+      "callId": "5931ad81-f522-55e8-9f0b-979558e4f356",
+      "exchanges": [
+        {
+          "body": "{\"error_code\":10001,\"tgt_text\":\"translated\"}",
+          "form": {
+            "apikey": [
+              "test-translation-api-key"
+            ],
+            "from": [
+              "zh"
+            ],
+            "src_text": [
+              "你好。"
+            ],
+            "to": [
+              "en"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/NiuTransServer/translation",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "translatedText": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "from": "zh",
+        "text": "你好。",
+        "to": "en"
+      },
+      "name": "translateText-wrong-code-type",
+      "operation": "translateText"
+    },
+    {
+      "callId": "5931ad81-f522-55e8-9f0b-979558e4f356",
+      "exchanges": [
+        {
+          "body": "{\"error_code\":\"13008\",\"tgt_text\":23}",
+          "form": {
+            "apikey": [
+              "test-translation-api-key"
+            ],
+            "from": [
+              "zh"
+            ],
+            "src_text": [
+              "你好。"
+            ],
+            "to": [
+              "en"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/NiuTransServer/translation",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "translatedText": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "from": "zh",
+        "text": "你好。",
+        "to": "en"
+      },
+      "name": "translateText-wrong-target-type",
+      "operation": "translateText"
+    },
+    {
+      "callId": "5931ad81-f522-55e8-9f0b-979558e4f356",
+      "exchanges": [
+        {
+          "body": "{\"error_code\":null,\"tgt_text\":\"translated\"}",
+          "form": {
+            "apikey": [
+              "test-translation-api-key"
+            ],
+            "from": [
+              "zh"
+            ],
+            "src_text": [
+              "你好。"
+            ],
+            "to": [
+              "en"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/NiuTransServer/translation",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "translated",
+        "failureKind": "",
+        "output": {
+          "translatedText": "translated"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "from": "zh",
+        "text": "你好。",
+        "to": "en"
+      },
+      "name": "translateText-null-code",
+      "operation": "translateText"
+    },
+    {
+      "callId": "5931ad81-f522-55e8-9f0b-979558e4f356",
+      "exchanges": [
+        {
+          "body": "{\"tgt_text\":null}",
+          "form": {
+            "apikey": [
+              "test-translation-api-key"
+            ],
+            "from": [
+              "zh"
+            ],
+            "src_text": [
+              "你好。"
+            ],
+            "to": [
+              "en"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/NiuTransServer/translation",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "translatedText": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "from": "zh",
+        "text": "你好。",
+        "to": "en"
+      },
+      "name": "translateText-null-target",
+      "operation": "translateText"
     }
   ],
   "schemaVersion": 1

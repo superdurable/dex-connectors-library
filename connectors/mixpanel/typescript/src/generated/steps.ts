@@ -5,7 +5,7 @@
 import { goToBranch, newMutationStep, type Mutation, type MutationResult, type MutationStep, type MutationStepConfig, newQueryStep, type Query, type QueryResult, type QueryStep, type QueryStepConfig } from '@superdurable/connectors-sdk';
 import type { StepTarget } from '@superdurable/dex';
 import type { Connection } from './connection.js';
-import type { TrackEventInput, EventImportResult, ExportEventsInput, ExportedEvents } from './models.js';
+import type { TrackEventInput, EventImportResult, ExportEventsInput, ExportedEvents, QueryProfilesInput, QueriedProfiles, ListSavedCohortsInput, SavedCohorts } from './models.js';
 
 /** Configuration for the trackEvent connector Step. */
 export interface TrackEventStepConfig<StepInput, OperationInput = TrackEventInput, OperationOutput = EventImportResult> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
@@ -57,6 +57,62 @@ export function newExportEventsStep<StepInput, OperationInput = ExportEventsInpu
   if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
   return newQueryStep({ ...stepConfiguration, operation: connection.operations.exportEvents(), connection: connection.reference, branches: [
     goToBranch("exported", exported),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the queryProfiles connector Step. */
+export interface QueryProfilesStepConfig<StepInput, OperationInput = QueryProfilesInput, OperationOutput = QueriedProfiles> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ queryProfiles(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Mixpanel returned matching profile identities. */
+  queried: StepTarget<QueryResult<OperationOutput>>;
+  /** Mixpanel rejected the profile query. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Mixpanel returned malformed or oversized data. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the queryProfiles Step from a named connection. */
+export function newQueryProfilesStep<StepInput, OperationInput = QueryProfilesInput, OperationOutput = QueriedProfiles>(configuration: QueryProfilesStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, queried, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.queryProfiles(), connection: connection.reference, branches: [
+    goToBranch("queried", queried),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listSavedCohorts connector Step. */
+export interface ListSavedCohortsStepConfig<StepInput, OperationInput = ListSavedCohortsInput, OperationOutput = SavedCohorts> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listSavedCohorts(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Mixpanel returned saved cohorts. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** Mixpanel rejected the cohort query. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Mixpanel returned malformed or oversized data. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listSavedCohorts Step from a named connection. */
+export function newListSavedCohortsStep<StepInput, OperationInput = ListSavedCohortsInput, OperationOutput = SavedCohorts>(configuration: ListSavedCohortsStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listSavedCohorts(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
     ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
     ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
     ...(defect ? [goToBranch("defect", defect)] : []),

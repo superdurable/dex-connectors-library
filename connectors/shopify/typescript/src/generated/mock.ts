@@ -2,11 +2,11 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { branchCase, retryCase, type Case, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
+import { branchCase, retryCase, uncertainCase, type Case, newMutation, type MockMutation, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
-import type { GetOrderInput, Order, ListOrdersInput, OrderPage } from './models.js';
-import { GetOrderInputSchema, OrderSchema, ListOrdersInputSchema, OrderPageSchema } from './models.js';
-import { ProviderID, GetOrderDefinition, ListOrdersDefinition } from './definitions.js';
+import type { GetOrderInput, Order, ListOrdersInput, OrderPage, CountOrdersInput, OrderCount, OrderLineItem, CreateOrderInput, UpdateOrderInput, DeleteOrderInput, DeletedOrder, GetProductInput, Product, ListProductsInput, ProductPage, CreateProductInput, UpdateProductInput, DeleteProductInput, DeletedProduct } from './models.js';
+import { parseExactIntegerJSON, GetOrderInputSchema, OrderSchema, ListOrdersInputSchema, OrderPageSchema, CountOrdersInputSchema, OrderCountSchema, OrderLineItemSchema, CreateOrderInputSchema, UpdateOrderInputSchema, DeleteOrderInputSchema, DeletedOrderSchema, GetProductInputSchema, ProductSchema, ListProductsInputSchema, ProductPageSchema, CreateProductInputSchema, UpdateProductInputSchema, DeleteProductInputSchema, DeletedProductSchema } from './models.js';
+import { ProviderID, GetOrderDefinition, ListOrdersDefinition, CountOrdersDefinition, CreateOrderDefinition, UpdateOrderDefinition, DeleteOrderDefinition, GetProductDefinition, ListProductsDefinition, CreateProductDefinition, UpdateProductDefinition, DeleteProductDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
 /** Go zero value for GetOrderInput in scripted cases. */
@@ -28,6 +28,70 @@ export const emptyListOrdersInput: ListOrdersInput = ListOrdersInputSchema.parse
 export const emptyOrderPage: OrderPage = OrderPageSchema.parse({
   "orders": [],
 });
+/** Go zero value for CountOrdersInput in scripted cases. */
+export const emptyCountOrdersInput: CountOrdersInput = CountOrdersInputSchema.parse({
+});
+/** Go zero value for OrderCount in scripted cases. */
+export const emptyOrderCount: OrderCount = OrderCountSchema.parse({
+  "count": 0,
+});
+/** Go zero value for OrderLineItem in scripted cases. */
+export const emptyOrderLineItem: OrderLineItem = OrderLineItemSchema.parse({
+  "title": '',
+  "quantity": 0,
+  "price": '',
+});
+/** Go zero value for CreateOrderInput in scripted cases. */
+export const emptyCreateOrderInput: CreateOrderInput = CreateOrderInputSchema.parse({
+  "lineItems": [],
+});
+/** Go zero value for UpdateOrderInput in scripted cases. */
+export const emptyUpdateOrderInput: UpdateOrderInput = UpdateOrderInputSchema.parse({
+  "orderId": 0,
+  "note": '',
+  "tags": '',
+});
+/** Go zero value for DeleteOrderInput in scripted cases. */
+export const emptyDeleteOrderInput: DeleteOrderInput = DeleteOrderInputSchema.parse({
+  "orderId": 0,
+});
+/** Go zero value for DeletedOrder in scripted cases. */
+export const emptyDeletedOrder: DeletedOrder = DeletedOrderSchema.parse({
+  "orderId": 0,
+});
+/** Go zero value for GetProductInput in scripted cases. */
+export const emptyGetProductInput: GetProductInput = GetProductInputSchema.parse({
+  "productId": 0,
+});
+/** Go zero value for Product in scripted cases. */
+export const emptyProduct: Product = ProductSchema.parse({
+  "id": 0,
+  "title": '',
+  "status": '',
+});
+/** Go zero value for ListProductsInput in scripted cases. */
+export const emptyListProductsInput: ListProductsInput = ListProductsInputSchema.parse({
+});
+/** Go zero value for ProductPage in scripted cases. */
+export const emptyProductPage: ProductPage = ProductPageSchema.parse({
+  "products": [],
+});
+/** Go zero value for CreateProductInput in scripted cases. */
+export const emptyCreateProductInput: CreateProductInput = CreateProductInputSchema.parse({
+  "title": '',
+});
+/** Go zero value for UpdateProductInput in scripted cases. */
+export const emptyUpdateProductInput: UpdateProductInput = UpdateProductInputSchema.parse({
+  "productId": 0,
+});
+/** Go zero value for DeleteProductInput in scripted cases. */
+export const emptyDeleteProductInput: DeleteProductInput = DeleteProductInputSchema.parse({
+  "productId": 0,
+});
+/** Go zero value for DeletedProduct in scripted cases. */
+export const emptyDeletedProduct: DeletedProduct = DeletedProductSchema.parse({
+  "productId": 0,
+});
 
 /** Script the found branch. */
 export function getOrderFound(value: Order, failure?: Failure): Case<Order> { return branchCase("found", value, failure); }
@@ -43,7 +107,7 @@ export function getOrderDefect(value: Order, failure?: Failure): Case<Order> { r
 export function getOrderRetry(failure: Failure, retryAfterMs = 0): Case<Order> { return retryCase(failure, retryAfterMs); }
 /** Manifest scenario defaultAnswer for getOrder. */
 export function getOrderDefaultAnswer(): Case<Order> {
-  const value = OrderSchema.parse({"currency":"USD","financial_status":"paid","id":101,"name":"#101","total_price":"29.00"});
+  const value = OrderSchema.parse(parseExactIntegerJSON("{\"currency\":\"USD\",\"financial_status\":\"paid\",\"id\":101,\"name\":\"#101\",\"total_price\":\"29.00\"}"));
   return branchCase("found", value);
 }
 /** Default getOrder scenario. */
@@ -63,29 +127,237 @@ export function listOrdersDefect(value: OrderPage, failure?: Failure): Case<Orde
 export function listOrdersRetry(failure: Failure, retryAfterMs = 0): Case<OrderPage> { return retryCase(failure, retryAfterMs); }
 /** Manifest scenario defaultAnswer for listOrders. */
 export function listOrdersDefaultAnswer(): Case<OrderPage> {
-  const value = OrderPageSchema.parse({"orders":[{"currency":"USD","financial_status":"paid","id":101,"name":"#101","total_price":"29.00"}]});
+  const value = OrderPageSchema.parse(parseExactIntegerJSON("{\"orders\":[{\"currency\":\"USD\",\"financial_status\":\"paid\",\"id\":101,\"name\":\"#101\",\"total_price\":\"29.00\"}]}"));
   return branchCase("listed", value);
 }
 /** Default listOrders scenario. */
 export function listOrdersDefault(): Case<OrderPage> { return listOrdersDefaultAnswer(); }
 
+/** Script the counted branch. */
+export function countOrdersCounted(value: OrderCount, failure?: Failure): Case<OrderCount> { return branchCase("counted", value, failure); }
+/** Script the notFound branch. */
+export function countOrdersNotFound(value: OrderCount, failure?: Failure): Case<OrderCount> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function countOrdersProviderRejected(value: OrderCount, failure?: Failure): Case<OrderCount> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function countOrdersInvalidResponse(value: OrderCount, failure?: Failure): Case<OrderCount> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function countOrdersDefect(value: OrderCount, failure?: Failure): Case<OrderCount> { return branchCase("defect", value, failure); }
+/** Script a safe retry of countOrders. */
+export function countOrdersRetry(failure: Failure, retryAfterMs = 0): Case<OrderCount> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario defaultAnswer for countOrders. */
+export function countOrdersDefaultAnswer(): Case<OrderCount> {
+  const value = OrderCountSchema.parse(parseExactIntegerJSON("{\"count\":1}"));
+  return branchCase("counted", value);
+}
+/** Default countOrders scenario. */
+export function countOrdersDefault(): Case<OrderCount> { return countOrdersDefaultAnswer(); }
+
+/** Script the created branch. */
+export function createOrderCreated(value: Order, failure?: Failure): Case<Order> { return branchCase("created", value, failure); }
+/** Script the providerRejected branch. */
+export function createOrderProviderRejected(value: Order, failure?: Failure): Case<Order> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function createOrderDefect(value: Order, failure?: Failure): Case<Order> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createOrder. */
+export function createOrderRetry(failure: Failure, retryAfterMs = 0): Case<Order> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain createOrder attempt. */
+export function createOrderUncertain(value: Order, failure: Failure): Case<Order> { return uncertainCase(value, failure); }
+/** Manifest scenario createdOrder for createOrder. */
+export function createOrderCreatedOrder(): Case<Order> {
+  const value = OrderSchema.parse(parseExactIntegerJSON("{\"currency\":\"USD\",\"financial_status\":\"pending\",\"id\":102,\"name\":\"#102\",\"total_price\":\"29.00\"}"));
+  return branchCase("created", value);
+}
+/** Default createOrder scenario. */
+export function createOrderDefault(): Case<Order> { return createOrderCreatedOrder(); }
+
+/** Script the updated branch. */
+export function updateOrderUpdated(value: Order, failure?: Failure): Case<Order> { return branchCase("updated", value, failure); }
+/** Script the notFound branch. */
+export function updateOrderNotFound(value: Order, failure?: Failure): Case<Order> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function updateOrderProviderRejected(value: Order, failure?: Failure): Case<Order> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function updateOrderInvalidResponse(value: Order, failure?: Failure): Case<Order> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function updateOrderDefect(value: Order, failure?: Failure): Case<Order> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updateOrder. */
+export function updateOrderRetry(failure: Failure, retryAfterMs = 0): Case<Order> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario updatedOrder for updateOrder. */
+export function updateOrderUpdatedOrder(): Case<Order> {
+  const value = OrderSchema.parse(parseExactIntegerJSON("{\"currency\":\"USD\",\"financial_status\":\"paid\",\"id\":101,\"name\":\"#101\",\"total_price\":\"29.00\"}"));
+  return branchCase("updated", value);
+}
+/** Default updateOrder scenario. */
+export function updateOrderDefault(): Case<Order> { return updateOrderUpdatedOrder(); }
+
+/** Script the deleted branch. */
+export function deleteOrderDeleted(value: DeletedOrder, failure?: Failure): Case<DeletedOrder> { return branchCase("deleted", value, failure); }
+/** Script the notFound branch. */
+export function deleteOrderNotFound(value: DeletedOrder, failure?: Failure): Case<DeletedOrder> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function deleteOrderProviderRejected(value: DeletedOrder, failure?: Failure): Case<DeletedOrder> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function deleteOrderDefect(value: DeletedOrder, failure?: Failure): Case<DeletedOrder> { return branchCase("defect", value, failure); }
+/** Script a safe retry of deleteOrder. */
+export function deleteOrderRetry(failure: Failure, retryAfterMs = 0): Case<DeletedOrder> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario deletedOrder for deleteOrder. */
+export function deleteOrderDeletedOrder(): Case<DeletedOrder> {
+  const value = DeletedOrderSchema.parse(parseExactIntegerJSON("{\"orderId\":101}"));
+  return branchCase("deleted", value);
+}
+/** Default deleteOrder scenario. */
+export function deleteOrderDefault(): Case<DeletedOrder> { return deleteOrderDeletedOrder(); }
+
+/** Script the found branch. */
+export function getProductFound(value: Product, failure?: Failure): Case<Product> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getProductNotFound(value: Product, failure?: Failure): Case<Product> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getProductProviderRejected(value: Product, failure?: Failure): Case<Product> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getProductInvalidResponse(value: Product, failure?: Failure): Case<Product> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getProductDefect(value: Product, failure?: Failure): Case<Product> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getProduct. */
+export function getProductRetry(failure: Failure, retryAfterMs = 0): Case<Product> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundProduct for getProduct. */
+export function getProductFoundProduct(): Case<Product> {
+  const value = ProductSchema.parse(parseExactIntegerJSON("{\"id\":201,\"status\":\"active\",\"title\":\"Sample Product\"}"));
+  return branchCase("found", value);
+}
+/** Default getProduct scenario. */
+export function getProductDefault(): Case<Product> { return getProductFoundProduct(); }
+
+/** Script the listed branch. */
+export function listProductsListed(value: ProductPage, failure?: Failure): Case<ProductPage> { return branchCase("listed", value, failure); }
+/** Script the notFound branch. */
+export function listProductsNotFound(value: ProductPage, failure?: Failure): Case<ProductPage> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function listProductsProviderRejected(value: ProductPage, failure?: Failure): Case<ProductPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listProductsInvalidResponse(value: ProductPage, failure?: Failure): Case<ProductPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listProductsDefect(value: ProductPage, failure?: Failure): Case<ProductPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listProducts. */
+export function listProductsRetry(failure: Failure, retryAfterMs = 0): Case<ProductPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedProducts for listProducts. */
+export function listProductsListedProducts(): Case<ProductPage> {
+  const value = ProductPageSchema.parse(parseExactIntegerJSON("{\"products\":[{\"id\":201,\"status\":\"active\",\"title\":\"Sample Product\"}]}"));
+  return branchCase("listed", value);
+}
+/** Default listProducts scenario. */
+export function listProductsDefault(): Case<ProductPage> { return listProductsListedProducts(); }
+
+/** Script the created branch. */
+export function createProductCreated(value: Product, failure?: Failure): Case<Product> { return branchCase("created", value, failure); }
+/** Script the providerRejected branch. */
+export function createProductProviderRejected(value: Product, failure?: Failure): Case<Product> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function createProductDefect(value: Product, failure?: Failure): Case<Product> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createProduct. */
+export function createProductRetry(failure: Failure, retryAfterMs = 0): Case<Product> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain createProduct attempt. */
+export function createProductUncertain(value: Product, failure: Failure): Case<Product> { return uncertainCase(value, failure); }
+/** Manifest scenario createdProduct for createProduct. */
+export function createProductCreatedProduct(): Case<Product> {
+  const value = ProductSchema.parse(parseExactIntegerJSON("{\"id\":202,\"status\":\"draft\",\"title\":\"New Product\"}"));
+  return branchCase("created", value);
+}
+/** Default createProduct scenario. */
+export function createProductDefault(): Case<Product> { return createProductCreatedProduct(); }
+
+/** Script the updated branch. */
+export function updateProductUpdated(value: Product, failure?: Failure): Case<Product> { return branchCase("updated", value, failure); }
+/** Script the notFound branch. */
+export function updateProductNotFound(value: Product, failure?: Failure): Case<Product> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function updateProductProviderRejected(value: Product, failure?: Failure): Case<Product> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function updateProductInvalidResponse(value: Product, failure?: Failure): Case<Product> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function updateProductDefect(value: Product, failure?: Failure): Case<Product> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updateProduct. */
+export function updateProductRetry(failure: Failure, retryAfterMs = 0): Case<Product> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario updatedProduct for updateProduct. */
+export function updateProductUpdatedProduct(): Case<Product> {
+  const value = ProductSchema.parse(parseExactIntegerJSON("{\"id\":201,\"status\":\"active\",\"title\":\"Updated Product\"}"));
+  return branchCase("updated", value);
+}
+/** Default updateProduct scenario. */
+export function updateProductDefault(): Case<Product> { return updateProductUpdatedProduct(); }
+
+/** Script the deleted branch. */
+export function deleteProductDeleted(value: DeletedProduct, failure?: Failure): Case<DeletedProduct> { return branchCase("deleted", value, failure); }
+/** Script the notFound branch. */
+export function deleteProductNotFound(value: DeletedProduct, failure?: Failure): Case<DeletedProduct> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function deleteProductProviderRejected(value: DeletedProduct, failure?: Failure): Case<DeletedProduct> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function deleteProductDefect(value: DeletedProduct, failure?: Failure): Case<DeletedProduct> { return branchCase("defect", value, failure); }
+/** Script a safe retry of deleteProduct. */
+export function deleteProductRetry(failure: Failure, retryAfterMs = 0): Case<DeletedProduct> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario deletedProduct for deleteProduct. */
+export function deleteProductDeletedProduct(): Case<DeletedProduct> {
+  const value = DeletedProductSchema.parse(parseExactIntegerJSON("{\"productId\":201}"));
+  return branchCase("deleted", value);
+}
+/** Default deleteProduct scenario. */
+export function deleteProductDefault(): Case<DeletedProduct> { return deleteProductDeletedProduct(); }
+
 /** Scripted operations and manifest defaults for this connector. */
 export class GeneratedMock implements Operations {
   readonly #getOrder: MockQuery<GetOrderInput, Order>;
   readonly #listOrders: MockQuery<ListOrdersInput, OrderPage>;
+  readonly #countOrders: MockQuery<CountOrdersInput, OrderCount>;
+  readonly #createOrder: MockMutation<CreateOrderInput, Order>;
+  readonly #updateOrder: MockMutation<UpdateOrderInput, Order>;
+  readonly #deleteOrder: MockMutation<DeleteOrderInput, DeletedOrder>;
+  readonly #getProduct: MockQuery<GetProductInput, Product>;
+  readonly #listProducts: MockQuery<ListProductsInput, ProductPage>;
+  readonly #createProduct: MockMutation<CreateProductInput, Product>;
+  readonly #updateProduct: MockMutation<UpdateProductInput, Product>;
+  readonly #deleteProduct: MockMutation<DeleteProductInput, DeletedProduct>;
   readonly #connection: Connection;
 
   constructor(connectionName: string) {
     this.#getOrder = newQuery<GetOrderInput, Order>(GetOrderDefinition).default(getOrderDefault());
     this.#listOrders = newQuery<ListOrdersInput, OrderPage>(ListOrdersDefinition).default(listOrdersDefault());
+    this.#countOrders = newQuery<CountOrdersInput, OrderCount>(CountOrdersDefinition).default(countOrdersDefault());
+    this.#createOrder = newMutation<CreateOrderInput, Order>(CreateOrderDefinition).default(createOrderDefault());
+    this.#updateOrder = newMutation<UpdateOrderInput, Order>(UpdateOrderDefinition).default(updateOrderDefault());
+    this.#deleteOrder = newMutation<DeleteOrderInput, DeletedOrder>(DeleteOrderDefinition).default(deleteOrderDefault());
+    this.#getProduct = newQuery<GetProductInput, Product>(GetProductDefinition).default(getProductDefault());
+    this.#listProducts = newQuery<ListProductsInput, ProductPage>(ListProductsDefinition).default(listProductsDefault());
+    this.#createProduct = newMutation<CreateProductInput, Product>(CreateProductDefinition).default(createProductDefault());
+    this.#updateProduct = newMutation<UpdateProductInput, Product>(UpdateProductDefinition).default(updateProductDefault());
+    this.#deleteProduct = newMutation<DeleteProductInput, DeletedProduct>(DeleteProductDefinition).default(deleteProductDefault());
     this.#connection = newConnectionWithOperations(this, { provider: ProviderID, name: connectionName });
   }
 
   connection(): Connection { return this.#connection; }
   getOrder(): MockQuery<GetOrderInput, Order> { return this.#getOrder; }
   listOrders(): MockQuery<ListOrdersInput, OrderPage> { return this.#listOrders; }
+  countOrders(): MockQuery<CountOrdersInput, OrderCount> { return this.#countOrders; }
+  createOrder(): MockMutation<CreateOrderInput, Order> { return this.#createOrder; }
+  updateOrder(): MockMutation<UpdateOrderInput, Order> { return this.#updateOrder; }
+  deleteOrder(): MockMutation<DeleteOrderInput, DeletedOrder> { return this.#deleteOrder; }
+  getProduct(): MockQuery<GetProductInput, Product> { return this.#getProduct; }
+  listProducts(): MockQuery<ListProductsInput, ProductPage> { return this.#listProducts; }
+  createProduct(): MockMutation<CreateProductInput, Product> { return this.#createProduct; }
+  updateProduct(): MockMutation<UpdateProductInput, Product> { return this.#updateProduct; }
+  deleteProduct(): MockMutation<DeleteProductInput, DeletedProduct> { return this.#deleteProduct; }
   assertNoFailures(): void {
     this.#getOrder.assertNoFailures();
     this.#listOrders.assertNoFailures();
+    this.#countOrders.assertNoFailures();
+    this.#createOrder.assertNoFailures();
+    this.#updateOrder.assertNoFailures();
+    this.#deleteOrder.assertNoFailures();
+    this.#getProduct.assertNoFailures();
+    this.#listProducts.assertNoFailures();
+    this.#createProduct.assertNoFailures();
+    this.#updateProduct.assertNoFailures();
+    this.#deleteProduct.assertNoFailures();
   }
 }

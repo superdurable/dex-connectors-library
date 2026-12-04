@@ -1,0 +1,132 @@
+{
+  "getPost": {
+    "branches": [
+      {
+        "description": "X returned the requested Post.",
+        "id": "found",
+        "optional": false
+      },
+      {
+        "description": "X did not expose that Post.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "X conclusively rejected the lookup or app token.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "X returned malformed or oversized JSON.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local Post ID or connection credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "x-twitter",
+      "operationId": "getPost"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "getUser": {
+    "branches": [
+      {
+        "description": "X returned the user profile.",
+        "id": "found",
+        "optional": false
+      },
+      {
+        "description": "X did not expose the user.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "X conclusively rejected the lookup.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "X returned malformed or oversized JSON.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Username or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "x-twitter",
+      "operationId": "getUser"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "searchRecentPosts": {
+    "branches": [
+      {
+        "description": "X returned a search page.",
+        "id": "found",
+        "optional": false
+      },
+      {
+        "description": "X conclusively rejected the search.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "X returned malformed or oversized JSON.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Search input or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "x-twitter",
+      "operationId": "searchRecentPosts"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  }
+}

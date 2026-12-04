@@ -4,9 +4,326 @@
   "package": {
     "ecosystem": "pypi",
     "name": "dex-connector-google-search-console",
-    "version": "0.1.0"
+    "version": "0.2.0"
   },
   "factories": [
+    {
+      "name": "new_get_site_step",
+      "kind": "query",
+      "operationId": "getSite",
+      "inputType": "GetSiteInput",
+      "description": "Read one accessible property and permission level.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetSiteInput selects one accessible Search Console property.",
+        "properties": {
+          "siteUrl": {
+            "description": "SiteURL is the exact URL-prefix or sc-domain property identifier.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "siteUrl"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_query_search_analytics_step",
+      "kind": "query",
+      "operationId": "querySearchAnalytics",
+      "inputType": "QuerySearchAnalyticsInput",
+      "description": "Query bounded search performance rows for a property and date range.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "queried",
+          "field": "queried",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "QuerySearchAnalyticsInput selects search traffic rows for one date range.",
+        "properties": {
+          "dimensions": {
+            "description": "Dimensions group rows, for example date, query, page, country, or device.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "endDate": {
+            "description": "EndDate is the inclusive YYYY-MM-DD Pacific date.",
+            "type": "string"
+          },
+          "rowLimit": {
+            "description": "RowLimit is 1 through 25000; zero uses Google's default.",
+            "type": "integer"
+          },
+          "siteUrl": {
+            "description": "SiteURL is the exact property identifier from Search Console.",
+            "type": "string"
+          },
+          "startDate": {
+            "description": "StartDate is the inclusive YYYY-MM-DD Pacific date.",
+            "type": "string"
+          },
+          "startRow": {
+            "description": "StartRow is the non-negative zero-based pagination offset.",
+            "type": "integer"
+          },
+          "type": {
+            "description": "SearchType selects web, image, video, news, discover, or googleNews; blank uses web.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "endDate",
+          "siteUrl",
+          "startDate"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_list_sitemaps_step",
+      "kind": "query",
+      "operationId": "listSitemaps",
+      "inputType": "ListSitemapsInput",
+      "description": "List sitemaps submitted for a property.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListSitemapsInput selects a property's sitemaps.",
+        "properties": {
+          "siteUrl": {
+            "description": "SiteURL is the exact Search Console property identifier.",
+            "type": "string"
+          },
+          "sitemapIndex": {
+            "description": "SitemapIndex optionally filters to children of this sitemap index URL.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "siteUrl"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_get_sitemap_step",
+      "kind": "query",
+      "operationId": "getSitemap",
+      "inputType": "GetSitemapInput",
+      "description": "Read submission and error status for one sitemap.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetSitemapInput selects one submitted sitemap.",
+        "properties": {
+          "feedPath": {
+            "description": "FeedPath is the full submitted sitemap URL.",
+            "type": "string"
+          },
+          "siteUrl": {
+            "description": "SiteURL is the exact Search Console property identifier.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "feedPath",
+          "siteUrl"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_inspect_url_step",
+      "kind": "query",
+      "operationId": "inspectURL",
+      "inputType": "InspectURLInput",
+      "description": "Read Google's indexed status for a page URL.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "inspected",
+          "field": "inspected",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "InspectURLInput selects a page in one Search Console property.",
+        "properties": {
+          "inspectionUrl": {
+            "description": "InspectionURL is the full page URL under that property.",
+            "type": "string"
+          },
+          "languageCode": {
+            "description": "LanguageCode is an optional BCP-47 translation language; blank uses English.",
+            "type": "string"
+          },
+          "siteUrl": {
+            "description": "SiteURL is the exact Search Console property identifier.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "inspectionUrl",
+          "siteUrl"
+        ],
+        "type": "object"
+      }
+    },
     {
       "name": "new_list_sites_step",
       "kind": "query",

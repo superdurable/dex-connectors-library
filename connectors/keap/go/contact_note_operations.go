@@ -182,7 +182,7 @@ func (operation GetContactNoteOperation) Invoke(call sdkgo.Call, input ContactNo
 		return *branch
 	}
 	note, ok := decodeContactNote(response.body)
-	if !ok {
+	if !ok || note.ID != input.NoteID || note.ContactID != input.ContactID {
 		return keapQueryBranch("getContactNote", GetContactNoteBranchInvalidResponse, ContactNote{}, sdkgo.FailureProtocol, "Keap returned invalid note JSON")
 	}
 	return sdkgo.NewQueryBranch(GetContactNoteBranchFound, note, nil, sdkgo.Receipt{})
@@ -220,7 +220,7 @@ func (operation ListContactNotesOperation) Invoke(call sdkgo.Call, input ListCon
 	page := ContactNotesPage{Notes: make([]ContactNote, 0, len(wire.Notes)), NextPageToken: wire.NextPageToken}
 	for _, raw := range wire.Notes {
 		note, ok := decodeContactNote(raw)
-		if !ok {
+		if !ok || note.ContactID != input.ContactID {
 			return keapQueryBranch("listContactNotes", ListContactNotesBranchInvalidResponse, ContactNotesPage{}, sdkgo.FailureProtocol, "Keap returned invalid note identity")
 		}
 		page.Notes = append(page.Notes, note)
@@ -303,7 +303,7 @@ func (operation UpdateContactNoteOperation) Invoke(call sdkgo.Call, input Update
 		return sdkgo.NewMutationRetry[ContactNote](keapFailure("updateContactNote", sdkgo.FailureTransport, "Keap write outcome is unknown"), response.retryAfter)
 	}
 	note, ok := decodeContactNote(response.body)
-	if !ok {
+	if !ok || note.ID != input.NoteID || note.ContactID != input.ContactID || note.Title != input.Title || note.Text != input.Text {
 		return sdkgo.NewMutationRetry[ContactNote](keapFailure("updateContactNote", sdkgo.FailureProtocol, "Keap returned invalid note JSON"), 0)
 	}
 	return sdkgo.NewMutationBranch(UpdateContactNoteBranchUpdated, note, nil, sdkgo.Receipt{})

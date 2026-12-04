@@ -15,7 +15,7 @@ async function invokeWxPusher(scenario: Scenario, recorder: ExchangeRecorder) {
   if (scenario.operation !== 'getSubscriberCount') throw new Error(`unknown WxPusher operation ${scenario.operation}`);
   const isDefect = scenario.name.endsWith('-defect');
   const credentials = new StaticCredentialProvider([[connection, { appToken: new SecretString(isDefect ? '' : 'AT_dummy') }]]);
-  const client = new WxPusherClient({}, credentials, { send: request => answerRecordedRequest(recorder, request, before => new ProviderTransportError(before)) });
+  const client = new WxPusherClient(/-(oversized|smallLimit)$/.test(scenario.name) ? { maxResponseBytes: 16 } : {}, credentials, { send: request => answerRecordedRequest(recorder, request, before => new ProviderTransportError(before)) });
   const call: Call = {
     context: { flowId: 'wxpusher-conformance', cancellationSignal: new AbortController().signal } as Call['context'],
     id: scenario.callId, connection, operation: { connectorId: 'wxpusher', operationId: scenario.operation },

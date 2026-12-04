@@ -5,7 +5,212 @@
 import { goToBranch, newQueryStep, type Query, type QueryResult, type QueryStep, type QueryStepConfig } from '@superdurable/connectors-sdk';
 import type { StepTarget } from '@superdurable/dex';
 import type { Connection } from './connection.js';
-import type { GetSubscriptionInput, SubscriptionStatus } from './models.js';
+import type { GetEventInput, EventSummary, ListEventsInput, EventPage, ListSubscriptionsInput, SubscriptionPage, GetCustomerInput, CustomerIdentity, ListCustomersInput, CustomerPage, GetInvoiceInput, InvoiceStatus, ListInvoicesInput, InvoicePage, GetSubscriptionInput, SubscriptionStatus } from './models.js';
+
+/** Configuration for the getEvent connector Step. */
+export interface GetEventStepConfig<StepInput, OperationInput = GetEventInput, OperationOutput = EventSummary> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getEvent(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Chargebee returned the event. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** Chargebee did not find a recent event. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Chargebee rejected the request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Chargebee returned invalid JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getEvent Step from a named connection. */
+export function newGetEventStep<StepInput, OperationInput = GetEventInput, OperationOutput = EventSummary>(configuration: GetEventStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getEvent(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listEvents connector Step. */
+export interface ListEventsStepConfig<StepInput, OperationInput = ListEventsInput, OperationOutput = EventPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listEvents(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Chargebee returned an event page. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** Chargebee rejected the request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Chargebee returned invalid JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listEvents Step from a named connection. */
+export function newListEventsStep<StepInput, OperationInput = ListEventsInput, OperationOutput = EventPage>(configuration: ListEventsStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listEvents(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listSubscriptions connector Step. */
+export interface ListSubscriptionsStepConfig<StepInput, OperationInput = ListSubscriptionsInput, OperationOutput = SubscriptionPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listSubscriptions(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Chargebee returned a subscription page. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** Chargebee rejected the request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Chargebee returned invalid JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listSubscriptions Step from a named connection. */
+export function newListSubscriptionsStep<StepInput, OperationInput = ListSubscriptionsInput, OperationOutput = SubscriptionPage>(configuration: ListSubscriptionsStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listSubscriptions(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getCustomer connector Step. */
+export interface GetCustomerStepConfig<StepInput, OperationInput = GetCustomerInput, OperationOutput = CustomerIdentity> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getCustomer(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Chargebee returned the customer. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** Chargebee did not find the customer. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Chargebee rejected the request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Chargebee returned invalid JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getCustomer Step from a named connection. */
+export function newGetCustomerStep<StepInput, OperationInput = GetCustomerInput, OperationOutput = CustomerIdentity>(configuration: GetCustomerStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getCustomer(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listCustomers connector Step. */
+export interface ListCustomersStepConfig<StepInput, OperationInput = ListCustomersInput, OperationOutput = CustomerPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listCustomers(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Chargebee returned a customer page. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** Chargebee rejected the request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Chargebee returned invalid JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listCustomers Step from a named connection. */
+export function newListCustomersStep<StepInput, OperationInput = ListCustomersInput, OperationOutput = CustomerPage>(configuration: ListCustomersStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listCustomers(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getInvoice connector Step. */
+export interface GetInvoiceStepConfig<StepInput, OperationInput = GetInvoiceInput, OperationOutput = InvoiceStatus> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getInvoice(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Chargebee returned the invoice. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** Chargebee did not find the invoice. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Chargebee rejected the request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Chargebee returned invalid JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getInvoice Step from a named connection. */
+export function newGetInvoiceStep<StepInput, OperationInput = GetInvoiceInput, OperationOutput = InvoiceStatus>(configuration: GetInvoiceStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getInvoice(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listInvoices connector Step. */
+export interface ListInvoicesStepConfig<StepInput, OperationInput = ListInvoicesInput, OperationOutput = InvoicePage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listInvoices(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Chargebee returned an invoice page. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** Chargebee rejected the request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Chargebee returned invalid JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listInvoices Step from a named connection. */
+export function newListInvoicesStep<StepInput, OperationInput = ListInvoicesInput, OperationOutput = InvoicePage>(configuration: ListInvoicesStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listInvoices(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
 
 /** Configuration for the getSubscription connector Step. */
 export interface GetSubscriptionStepConfig<StepInput, OperationInput = GetSubscriptionInput, OperationOutput = SubscriptionStatus> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {

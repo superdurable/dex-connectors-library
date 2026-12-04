@@ -3,8 +3,74 @@
 // SPDX-License-Identifier: MIT
 
 import { z } from 'zod';
+import type { Codec } from '@superdurable/dex';
 import { SecretString } from '@superdurable/connectors-sdk';
 import type { CredentialProvider } from '@superdurable/connectors-sdk';
+
+/** A signed 64-bit JSON integer. Values outside the safe number range retain their decimal token. */
+export type SignedInteger = number | Readonly<{ rawJSON: string }>;
+
+const nativeJSON = JSON as typeof JSON & {
+  rawJSON(source: string): Readonly<{ rawJSON: string }>;
+  isRawJSON(value: unknown): value is Readonly<{ rawJSON: string }>;
+};
+const signedIntegerToken = /^-?(?:0|[1-9][0-9]*)$/;
+const minimumSignedInteger = -(1n << 63n);
+const maximumSignedInteger = (1n << 63n) - 1n;
+
+/** Decode one signed Go integer from a safe number or a native raw JSON number token. */
+export function decodeSignedInteger(value: unknown): SignedInteger {
+  if (typeof value === 'number' && Number.isSafeInteger(value)) return value === 0 ? 0 : value;
+  if (!nativeJSON.isRawJSON(value) || value.rawJSON.length > 20 || !signedIntegerToken.test(value.rawJSON)) {
+    throw new TypeError('expected a signed 64-bit integer');
+  }
+  const integer = BigInt(value.rawJSON);
+  if (integer < minimumSignedInteger || integer > maximumSignedInteger) throw new RangeError('signed 64-bit integer out of range');
+  const number = Number(integer);
+  return Number.isSafeInteger(number) ? number : value;
+}
+
+const signedIntegerSchema = z.unknown().transform((value, context): SignedInteger => {
+  try { return decodeSignedInteger(value); } catch {
+    context.addIssue({ code: 'custom', message: 'expected a signed 64-bit integer' });
+    return z.NEVER;
+  }
+});
+
+/** Read provider JSON with the original syntax of every numeric token for typed field validation. */
+export function parseJSONNumberTokens(text: string): unknown {
+  return JSON.parse(text, (_key, value: unknown, context?: { source?: string }) =>
+    typeof value === 'number' && context?.source !== undefined ? nativeJSON.rawJSON(context.source) : value);
+}
+
+/** Decode JSON while retaining exact decimal tokens for integers outside JavaScript's safe range. */
+export function parseExactIntegerJSON(text: string): unknown {
+  return JSON.parse(text, (_key, field: unknown, context?: { source?: string }) =>
+    typeof field === 'number' && !Number.isSafeInteger(field) && context?.source && signedIntegerToken.test(context.source)
+      ? nativeJSON.rawJSON(context.source) : field);
+}
+
+/** JSON-wire codec for records with signed integer fields. An optional decoder validates the application type. */
+export function exactIntegerJSONCodec<T>(decode?: (value: unknown) => T): Codec<T> {
+  return {
+    typeName: 'json', wireKind: 'json',
+    encode(value) {
+      const data = JSON.stringify(value, (_key, field: unknown) => {
+        if (typeof field === 'number' && Number.isInteger(field) && !Number.isSafeInteger(field)) {
+          throw new RangeError('use a raw JSON token for integers outside the safe number range');
+        }
+        return field;
+      });
+      if (data === undefined) throw new TypeError('value cannot be encoded as JSON');
+      return { kind: 'json', data };
+    },
+    decode(wire) {
+      if (wire.kind !== 'json' || typeof wire.data !== 'string') throw new TypeError('expected Dex JSON wire data');
+      const value = parseExactIntegerJSON(wire.data);
+      return decode ? decode(value) : value as T;
+    },
+  };
+}
 
 /** Connector configuration; omitted fields use manifest defaults. */
 export interface Config {
@@ -64,9 +130,110 @@ export function decodeCredentials(value: unknown): Credentials {
 /** Host-owned source of private connector credentials. */
 export type CredentialSource = CredentialProvider<Credentials>;
 
-/** GetPaymentLinkInput selects a payment link by its non-secret Adyen ID. */
-export interface GetPaymentLinkInput {
-  /** PaymentLinkID is a payment link ID returned by Adyen Checkout API. */
+/** LookupCardBrandsByBINInput supplies only a six-digit issuer prefix, never a full card number. */
+export interface LookupCardBrandsByBINInput {
+  /** MerchantAccount is the account shown in Customer Area > Settings > Merchant accounts. */
+  "merchantAccount": string;
+  /** IssuerBIN is exactly the first six card digits; never supply the remaining digits. */
+  "issuerBin": string;
+  /** CountryCode optionally narrows supported brands to an uppercase two-letter shopper country. */
+  "countryCode"?: string | undefined;
+}
+/** CardBrand identifies one returned scheme and merchant support decision. */
+export interface CardBrand {
+  /** Type is the provider's scheme code. */
+  "type": string;
+  /** Supported reports whether this merchant can accept the brand. */
+  "supported": boolean;
+}
+/** CardBrands contains only sanitized brand and support information. */
+export interface CardBrands {
+  /** Brands is the returned brand list. */
+  "brands": Array<CardBrand> | null;
+}
+/** PaymentModificationInput identifies a payment and optional amount to modify. */
+export interface PaymentModificationInput {
+  /** MerchantAccount is the account in Customer Area > Settings > Merchant accounts. */
+  "merchantAccount": string;
+  /** PaymentPspReference is the payment reference from Customer Area > Payments > Payment list. */
+  "paymentPspReference": string;
+  /** Reference is an optional merchant reconciliation reference of at most 80 characters. */
+  "reference"?: string | undefined;
+  /** CurrencyCode is the original payment's three-letter ISO currency for amount operations. */
+  "currencyCode"?: string | undefined;
+  /** AmountMinorUnits is the positive capture/refund amount or replacement authorised amount. */
+  "amountMinorUnits"?: SignedInteger | undefined;
+}
+/** PaymentModificationReceipt confirms Adyen accepted a modification request, not its final outcome. */
+export interface PaymentModificationReceipt {
+  /** PaymentPspReference identifies the payment being modified. */
+  "paymentPspReference": string;
+  /** ModificationPspReference identifies this asynchronous modification request. */
+  "modificationPspReference": string;
+  /** Status is received; a later webhook determines the final outcome. */
+  "status": string;
+}
+/** PaymentReferenceModificationInput selects a payment for a full cancel or reversal. */
+export interface PaymentReferenceModificationInput {
+  /** MerchantAccount is the account in Customer Area > Settings > Merchant accounts. */
+  "merchantAccount": string;
+  /** PaymentPspReference is the payment reference from Customer Area > Payments > Payment list. */
+  "paymentPspReference": string;
+  /** Reference is an optional merchant reconciliation reference of at most 80 characters. */
+  "reference"?: string | undefined;
+}
+/** ListPaymentMethodsInput describes a checkout context without shopper identity. */
+export interface ListPaymentMethodsInput {
+  /** MerchantAccount is the account shown in Adyen Customer Area > Settings > Merchant accounts. */
+  "merchantAccount": string;
+  /** CurrencyCode is the three-letter ISO currency of the proposed payment. */
+  "currencyCode": string;
+  /** AmountMinorUnits is the positive proposed amount in currency minor units. */
+  "amountMinorUnits": SignedInteger;
+  /** CountryCode optionally narrows methods to an uppercase two-letter shopper country. */
+  "countryCode"?: string | undefined;
+}
+/** AvailablePaymentMethod has only the provider code and display name. */
+export interface AvailablePaymentMethod {
+  /** Type is the payment method code used by Adyen. */
+  "type": string;
+  /** Name is its shopper-facing display name. */
+  "name": string;
+}
+/** PaymentMethodPage excludes stored shopper methods and payment data. */
+export interface PaymentMethodPage {
+  /** Methods are available for this merchant, amount, currency, and country. */
+  "methods": Array<AvailablePaymentMethod> | null;
+}
+/** CreatePaymentLinkInput supplies the required Checkout fields and an optional shopper country. */
+export interface CreatePaymentLinkInput {
+  /** MerchantAccount is the account shown in Adyen Customer Area > Settings > Merchant accounts. */
+  "merchantAccount": string;
+  /** Reference identifies the payment in future Adyen status communications. */
+  "reference": string;
+  /** CurrencyCode is the three-letter ISO currency of the amount. */
+  "currencyCode": string;
+  /** AmountMinorUnits is the positive amount in the currency's minor units. */
+  "amountMinorUnits": SignedInteger;
+  /** CountryCode optionally narrows available payment methods to a two-letter shopper country. */
+  "countryCode"?: string | undefined;
+}
+/** CreatedPaymentLink contains the shopper-facing URL and non-secret payment link identity. */
+export interface CreatedPaymentLink {
+  /** ID identifies the link for later reads and expiry. */
+  "id": string;
+  /** Status is the link status at creation. */
+  "status": string;
+  /** CurrencyCode is the confirmed ISO currency. */
+  "currencyCode": string;
+  /** AmountMinorUnits is the confirmed amount in minor units. */
+  "amountMinorUnits": SignedInteger;
+  /** URL is the shopper-facing payment page; share it only with the intended shopper. */
+  "url": string;
+}
+/** ExpirePaymentLinkInput selects one link whose status should become expired. */
+export interface ExpirePaymentLinkInput {
+  /** PaymentLinkID is the non-secret Adyen link ID. */
   "paymentLinkId": string;
 }
 /** PaymentLinkStatus excludes shopper identities and payment details. */
@@ -78,11 +245,94 @@ export interface PaymentLinkStatus {
   /** CurrencyCode is the link amount's ISO 4217 currency. */
   "currencyCode": string;
 }
+/** GetPaymentLinkInput selects a payment link by its non-secret Adyen ID. */
+export interface GetPaymentLinkInput {
+  /** PaymentLinkID is a payment link ID returned by Adyen Checkout API. */
+  "paymentLinkId": string;
+}
 
-/** Runtime validator for GetPaymentLinkInput. */
-export const GetPaymentLinkInputSchema = z.strictObject({
+/** Runtime validator for LookupCardBrandsByBINInput. */
+export const LookupCardBrandsByBINInputSchema = z.strictObject({
+  "merchantAccount": z.string(),
+  "issuerBin": z.string(),
+  "countryCode": z.string().optional(),
+}) satisfies z.ZodType<LookupCardBrandsByBINInput>;
+
+/** Runtime validator for CardBrand. */
+export const CardBrandSchema = z.strictObject({
+  "type": z.string(),
+  "supported": z.boolean(),
+}) satisfies z.ZodType<CardBrand>;
+
+/** Runtime validator for CardBrands. */
+export const CardBrandsSchema = z.strictObject({
+  "brands": z.array(CardBrandSchema).nullable(),
+}) satisfies z.ZodType<CardBrands>;
+
+/** Runtime validator for PaymentModificationInput. */
+export const PaymentModificationInputSchema = z.strictObject({
+  "merchantAccount": z.string(),
+  "paymentPspReference": z.string(),
+  "reference": z.string().optional(),
+  "currencyCode": z.string().optional(),
+  "amountMinorUnits": signedIntegerSchema.optional(),
+}) satisfies z.ZodType<PaymentModificationInput>;
+
+/** Runtime validator for PaymentModificationReceipt. */
+export const PaymentModificationReceiptSchema = z.strictObject({
+  "paymentPspReference": z.string(),
+  "modificationPspReference": z.string(),
+  "status": z.string(),
+}) satisfies z.ZodType<PaymentModificationReceipt>;
+
+/** Runtime validator for PaymentReferenceModificationInput. */
+export const PaymentReferenceModificationInputSchema = z.strictObject({
+  "merchantAccount": z.string(),
+  "paymentPspReference": z.string(),
+  "reference": z.string().optional(),
+}) satisfies z.ZodType<PaymentReferenceModificationInput>;
+
+/** Runtime validator for ListPaymentMethodsInput. */
+export const ListPaymentMethodsInputSchema = z.strictObject({
+  "merchantAccount": z.string(),
+  "currencyCode": z.string(),
+  "amountMinorUnits": signedIntegerSchema,
+  "countryCode": z.string().optional(),
+}) satisfies z.ZodType<ListPaymentMethodsInput>;
+
+/** Runtime validator for AvailablePaymentMethod. */
+export const AvailablePaymentMethodSchema = z.strictObject({
+  "type": z.string(),
+  "name": z.string(),
+}) satisfies z.ZodType<AvailablePaymentMethod>;
+
+/** Runtime validator for PaymentMethodPage. */
+export const PaymentMethodPageSchema = z.strictObject({
+  "methods": z.array(AvailablePaymentMethodSchema).nullable(),
+}) satisfies z.ZodType<PaymentMethodPage>;
+
+/** Runtime validator for CreatePaymentLinkInput. */
+export const CreatePaymentLinkInputSchema = z.strictObject({
+  "merchantAccount": z.string(),
+  "reference": z.string(),
+  "currencyCode": z.string(),
+  "amountMinorUnits": signedIntegerSchema,
+  "countryCode": z.string().optional(),
+}) satisfies z.ZodType<CreatePaymentLinkInput>;
+
+/** Runtime validator for CreatedPaymentLink. */
+export const CreatedPaymentLinkSchema = z.strictObject({
+  "id": z.string(),
+  "status": z.string(),
+  "currencyCode": z.string(),
+  "amountMinorUnits": signedIntegerSchema,
+  "url": z.string(),
+}) satisfies z.ZodType<CreatedPaymentLink>;
+
+/** Runtime validator for ExpirePaymentLinkInput. */
+export const ExpirePaymentLinkInputSchema = z.strictObject({
   "paymentLinkId": z.string(),
-}) satisfies z.ZodType<GetPaymentLinkInput>;
+}) satisfies z.ZodType<ExpirePaymentLinkInput>;
 
 /** Runtime validator for PaymentLinkStatus. */
 export const PaymentLinkStatusSchema = z.strictObject({
@@ -90,3 +340,8 @@ export const PaymentLinkStatusSchema = z.strictObject({
   "status": z.string(),
   "currencyCode": z.string(),
 }) satisfies z.ZodType<PaymentLinkStatus>;
+
+/** Runtime validator for GetPaymentLinkInput. */
+export const GetPaymentLinkInputSchema = z.strictObject({
+  "paymentLinkId": z.string(),
+}) satisfies z.ZodType<GetPaymentLinkInput>;

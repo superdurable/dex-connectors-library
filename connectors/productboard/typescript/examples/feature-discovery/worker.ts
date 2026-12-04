@@ -7,12 +7,36 @@ import { Registry, Worker, openBlobCache } from '@superdurable/dex';
 import { loadFromEnvironment } from '@superdurable/connectors-sdk/projectconfig';
 import { newProjectConnection } from '../../src/index.js';
 import { ConnectionName, FeatureDiscoveryFlow } from './flow.js';
+import {
+  GetFeatureFlow,
+  CreateFeatureFlow,
+  RenameFeatureFlow,
+  DeleteFeatureFlow,
+  ListNotesFlow,
+  GetNoteFlow,
+  CreateTextNoteFlow,
+  RenameNoteFlow,
+  ArchiveNoteFlow,
+  DeleteNoteFlow,
+} from './operations.js';
 
 /** Serve the feature discovery Flow with its static project connection. */
 export async function runProductboardWorker(signal: AbortSignal): Promise<void> {
   const project = await loadFromEnvironment();
   const connection = newProjectConnection(project, ConnectionName);
-  const registry = new Registry([new FeatureDiscoveryFlow(connection)]);
+  const registry = new Registry([
+    new FeatureDiscoveryFlow(connection),
+    new GetFeatureFlow(connection),
+    new CreateFeatureFlow(connection),
+    new RenameFeatureFlow(connection),
+    new DeleteFeatureFlow(connection),
+    new ListNotesFlow(connection),
+    new GetNoteFlow(connection),
+    new CreateTextNoteFlow(connection),
+    new RenameNoteFlow(connection),
+    new ArchiveNoteFlow(connection),
+    new DeleteNoteFlow(connection),
+  ]);
   const blobCache = openBlobCache({ directory: process.env.DEX_BLOB_CACHE_DIR || join(tmpdir(), 'dex-productboard-ts-blobs'), maxBytes: 1 << 30 });
   const worker = new Worker(registry, blobCache, { serverAddress: process.env.DEX_FLOW_SERVICE_ADDRESS || '127.0.0.1:8801' });
   try {

@@ -11,14 +11,14 @@ spec:
   provider: microsoft-azure-blob
   languages:
     python:
-      version: v0.1.0
+      version: v0.2.0
       package: dex-connector-microsoft-azure-blob
-      operations: [getBlob]
+      operations: [listContainers, getContainer, createContainer, deleteContainer, listBlobs, putBlob, deleteBlob, getBlob]
       triggers: []
     typescript:
-      version: v0.1.0
+      version: v0.2.0
       package: '@superdurable/connector-microsoft-azure-blob'
-      operations: [getBlob]
+      operations: [listContainers, getContainer, createContainer, deleteContainer, listBlobs, putBlob, deleteBlob, getBlob]
       triggers: []
   codegen:
     go:

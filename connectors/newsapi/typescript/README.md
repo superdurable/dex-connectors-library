@@ -1,8 +1,10 @@
 # NewsAPI TypeScript connector
 
-`@superdurable/connector-newsapi` exposes NewsAPI's read-only `searchArticles`
-operation to Dex TypeScript applications. It returns a typed `ArticlePage` and
-selects `searched`, `providerRejected`, `invalidResponse`, or `defect`.
+`@superdurable/connector-newsapi` exposes three read-only NewsAPI Queries.
+Article search returns `ArticlePage` on `searched`, current headlines return
+`ArticlePage` on `found`, and the publisher directory returns `SourcesPage`
+on `listed`. Each Query also supports `providerRejected`, `invalidResponse`,
+and `defect`.
 
 The checked-in `src/generated/` contracts come from `connector.yaml` and the
 Go operation structs. Run `go run ./cmd/connectorctl generate --lang typescript connectors/newsapi/connector.yaml` from the repository root after either source changes. Generated schemas preserve Go pointer nulls. The package consumes generated definitions, Step factories, connection contracts, and mock scenarios. The public article model and `ArticlePageSchema` retain `urlToImage` normalization and the narrower non-null page contract; the connection adapter and project credential decoder remain hand-written.
@@ -13,7 +15,7 @@ checks the adapter without type assertions.
 ## Install
 
 ```sh
-npm install @superdurable/connector-newsapi@0.1.1
+npm install @superdurable/connector-newsapi@0.2.0
 ```
 
 The package requires the released `@superdurable/connectors-sdk` version pinned
@@ -97,3 +99,25 @@ linting, provider tests, a manifest drift test, and the ESM build. Start
 through a real Dex Worker and Client with scripted provider answers. No live
 NewsAPI key is required. Real provider authorization, rate limits, and article
 results have not been verified in this package's automated tests.
+
+## Publisher headlines
+
+The [publisher headlines Flow](examples/publisher-headlines/flow.ts) wires
+`newListSourcesStep` to `newGetTopHeadlinesStep`. Optional country, category, and
+language filters narrow the publisher directory. The Flow selects up to twenty
+source IDs and stores the first page of headlines in `newsapi-publisher-headlines`.
+An empty directory completes with an empty page. When calling the headlines Query
+directly, choose source IDs or country/category filters. An optional keyword
+narrows either selection. The first page is 1 and the default page size is 20.
+
+After configuring the connection above, run `npm run example:company-news` and
+start `NewsAPIPublisherHeadlinesTypeScript` in Dex Web. Run
+`npm run integration:publisher-headlines` against a local Dex dev server to exercise
+both Queries and retries with a local HTTP fixture. The test reads back the stored
+Attribute with `dexcli flow state`.
+
+To inspect the example in a consuming application with this package installed:
+
+```sh
+dexcli visualize examples/publisher-headlines/flow.ts --language typescript --schema-version 2.0 --lint app --open=false
+```

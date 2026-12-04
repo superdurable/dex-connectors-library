@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { Client, Registry, openBlobCache } from '@superdurable/dex';
 import { loadFromEnvironment } from '@superdurable/connectors-sdk/projectconfig';
-import { ListProjectsInputSchema, newProjectConnection } from '../../src/index.js';
+import { ListProjectsInputSchema, newProjectConnection } from '@superdurable/connector-pingcap';
 import { ConnectionName, PingcapInspectionFlow } from './flow.js';
 
 const input = ListProjectsInputSchema.parse(JSON.parse(process.argv[2] || '{}') as object);

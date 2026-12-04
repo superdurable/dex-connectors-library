@@ -10,9 +10,9 @@ import type { CredentialProvider } from '@superdurable/connectors-sdk';
 export interface Config {
   /** HTTPS Copper Developer API v1 root. Blank uses the displayed default; override only for a compatible private test endpoint. */
   baseUrl?: string;
-  /** Maximum duration of one API request as a positive Go duration such as 15s or 1m. Blank uses the displayed default; increase for slow responses. Runtime value in milliseconds. */
+  /** Maximum duration of one API request as a positive Go duration. Blank uses the displayed default; increase for slow responses. Runtime value in milliseconds. */
   timeoutMs?: number;
-  /** Positive maximum complete API response in bytes. Blank uses the displayed default; increase for large status lists. Oversized responses select invalidResponse. */
+  /** Positive maximum complete API response in bytes. Blank uses the displayed default; increase for unusually large CRM responses. Oversized reads select invalidResponse. */
   maxResponseBytes?: number;
 }
 
@@ -69,6 +69,141 @@ export function decodeCredentials(value: unknown): Credentials {
 /** Host-owned source of private connector credentials. */
 export type CredentialSource = CredentialProvider<Credentials>;
 
+/** CreateCompanyInput supplies the new company's name and unique email domain. */
+export interface CreateCompanyInput {
+  /** Name is the required display name. */
+  "name": string;
+  /** EmailDomain is required to check a previous send by a unique provider field. */
+  "emailDomain": string;
+}
+/** CompanyMetadata contains the public identity and details of a Copper company. */
+export interface CompanyMetadata {
+  /** ID is the stable numeric company ID. */
+  "id": number;
+  /** Name is the company's display name. */
+  "name": string;
+  /** EmailDomain is the account-unique email domain, when returned. */
+  "emailDomain"?: string | undefined;
+  /** Details are the optional notes. */
+  "details"?: string | undefined;
+}
+/** GetCompanyInput identifies a company by positive numeric ID. */
+export interface GetCompanyInput {
+  /** CompanyID is a positive decimal Copper company ID. */
+  "companyId": string;
+}
+/** ListCompaniesInput selects one Copper search page with optional filters. */
+export interface ListCompaniesInput {
+  /** PageNumber starts at one; zero uses Copper's first page. */
+  "pageNumber"?: number | undefined;
+  /** PageSize is 1 through 200; zero uses Copper's default of 20. */
+  "pageSize"?: number | undefined;
+  /** Name optionally matches a full company name. */
+  "name"?: string | undefined;
+  /** EmailDomain optionally matches a company's unique email domain. */
+  "emailDomain"?: string | undefined;
+}
+/** CompaniesPage contains one returned page of company summaries. */
+export interface CompaniesPage {
+  /** Companies are the records returned by Copper for this page. */
+  "companies": Array<CompanyMetadata> | null;
+}
+/** UpdateCompanyInput changes the named fields of one company. */
+export interface UpdateCompanyInput {
+  /** CompanyID is a positive numeric ID. */
+  "companyId": string;
+  /** Name replaces the display name. */
+  "name": string;
+  /** Details replaces the notes; blank clears them. */
+  "details": string;
+}
+/** DeleteCompanyInput identifies the company to remove permanently. */
+export interface DeleteCompanyInput {
+  /** CompanyID is a positive decimal Copper company ID. */
+  "companyId": string;
+}
+/** DeleteCompanyOutput confirms a deleted company ID. */
+export interface DeleteCompanyOutput {
+  /** ID is the deleted numeric ID. */
+  "id": number;
+  /** Deleted is true when Copper confirms deletion. */
+  "deleted": boolean;
+}
+/** CreatePersonInput supplies the new person's name and work email. */
+export interface CreatePersonInput {
+  /** Name is the required display name. */
+  "name": string;
+  /** Email is a required work email used to check a previous send. */
+  "email": string;
+}
+/** PersonMetadata contains the public identity and details of a Copper person. */
+export interface PersonMetadata {
+  /** ID is the stable numeric person ID. */
+  "id": number;
+  /** Name is the person's display name. */
+  "name": string;
+  /** Email is the first work email, when returned. */
+  "email"?: string | undefined;
+  /** Details are the optional notes. */
+  "details"?: string | undefined;
+}
+/** GetPersonInput identifies a person by positive numeric ID. */
+export interface GetPersonInput {
+  /** PersonID is a positive decimal Copper person ID. */
+  "personId": string;
+}
+/** ListPeopleInput selects one Copper search page with optional filters. */
+export interface ListPeopleInput {
+  /** PageNumber starts at one; zero uses Copper's first page. */
+  "pageNumber"?: number | undefined;
+  /** PageSize is 1 through 200; zero uses Copper's default of 20. */
+  "pageSize"?: number | undefined;
+  /** Name optionally matches a full person name. */
+  "name"?: string | undefined;
+  /** Email optionally matches a work email address. */
+  "email"?: string | undefined;
+}
+/** PeoplePage contains one returned page of person summaries. */
+export interface PeoplePage {
+  /** People are the records returned by Copper for this page. */
+  "people": Array<PersonMetadata> | null;
+}
+/** UpdatePersonInput changes the named fields of one person. */
+export interface UpdatePersonInput {
+  /** PersonID is a positive numeric ID. */
+  "personId": string;
+  /** Name replaces the display name. */
+  "name": string;
+  /** Details replaces the notes; blank clears them. */
+  "details": string;
+}
+/** DeletePersonInput identifies the person to remove permanently. */
+export interface DeletePersonInput {
+  /** PersonID is a positive decimal Copper person ID. */
+  "personId": string;
+}
+/** DeletePersonOutput confirms a deleted person ID. */
+export interface DeletePersonOutput {
+  /** ID is the deleted numeric ID. */
+  "id": number;
+  /** Deleted is true when Copper confirms deletion. */
+  "deleted": boolean;
+}
+/** ListCustomerSourcesInput requests the sources visible to this Copper user. */
+export interface ListCustomerSourcesInput {
+}
+/** CustomerSourceMetadata identifies one configured lead or opportunity source. */
+export interface CustomerSourceMetadata {
+  /** ID is Copper's stable numeric source identifier. */
+  "id": number;
+  /** Name is the source label shown in Copper. */
+  "name": string;
+}
+/** CustomerSourcesList contains the visible source identifiers and names. */
+export interface CustomerSourcesList {
+  /** Sources contains only IDs and labels. */
+  "sources": Array<CustomerSourceMetadata> | null;
+}
 /** ListLeadStatusesInput selects lead statuses visible to the connected Copper user. */
 export interface ListLeadStatusesInput {
 }
@@ -84,10 +219,195 @@ export interface LeadStatusesList {
   /** Statuses contains only IDs and names. */
   "statuses": Array<LeadStatusMetadata> | null;
 }
-/** GetLeadInput selects a Copper lead by its numeric ID. */
-export interface GetLeadInput {
-  /** LeadID is the numeric ID shown on a Copper lead and returned by its API. */
-  "leadId": string;
+/** ListUsersInput selects one Copper users page. */
+export interface ListUsersInput {
+  /** PageNumber starts at one; zero uses Copper's first page. */
+  "pageNumber"?: number | undefined;
+  /** PageSize is 1 through 200; zero uses Copper's default of 20. */
+  "pageSize"?: number | undefined;
+}
+/** UserMetadata contains the public identity and email of one Copper user. */
+export interface UserMetadata {
+  /** ID is the stable Copper user identifier. */
+  "id": number;
+  /** Name is the user's display name. */
+  "name": string;
+  /** Email is the user's account email. */
+  "email": string;
+}
+/** UsersPage contains one returned page of user summaries. */
+export interface UsersPage {
+  /** Users are the records returned by Copper for this page. */
+  "users": Array<UserMetadata> | null;
+}
+/** CreateTaskInput supplies the new task's name. */
+export interface CreateTaskInput {
+  /** Name is the required display name. */
+  "name": string;
+}
+/** TaskMetadata contains the public identity and status of one Copper task. */
+export interface TaskMetadata {
+  /** ID is the stable Copper task identifier. */
+  "id": number;
+  /** Name is the task display name. */
+  "name": string;
+  /** Status is the current task status. */
+  "status": string;
+}
+/** ListTasksInput selects one Copper search page with optional filters. */
+export interface ListTasksInput {
+  /** PageNumber starts at one; zero uses Copper's first page. */
+  "pageNumber"?: number | undefined;
+  /** PageSize is 1 through 200; zero uses Copper's default of 20. */
+  "pageSize"?: number | undefined;
+  /** Status optionally selects Open or Completed tasks. */
+  "status"?: string | undefined;
+}
+/** TasksPage contains one returned page of task summaries. */
+export interface TasksPage {
+  /** Tasks are the records returned by Copper for this page. */
+  "tasks": Array<TaskMetadata> | null;
+}
+/** UpdateTaskInput changes the named fields of one task. */
+export interface UpdateTaskInput {
+  /** TaskID is a positive numeric ID. */
+  "taskId": string;
+  /** Name replaces the display name. */
+  "name": string;
+  /** Details replaces the notes; blank clears them. */
+  "details": string;
+}
+/** DeleteTaskInput identifies the task to remove permanently. */
+export interface DeleteTaskInput {
+  /** TaskID is a positive decimal Copper task ID. */
+  "taskId": string;
+}
+/** DeleteTaskOutput confirms a deleted task ID. */
+export interface DeleteTaskOutput {
+  /** ID is the deleted numeric ID. */
+  "id": number;
+  /** Deleted is true when Copper confirms deletion. */
+  "deleted": boolean;
+}
+/** GetTaskInput identifies one task by Copper ID. */
+export interface GetTaskInput {
+  /** TaskID is a positive decimal identifier. */
+  "taskId": string;
+}
+/** CreateProjectInput supplies the new project's name. */
+export interface CreateProjectInput {
+  /** Name is the required display name. */
+  "name": string;
+}
+/** ProjectMetadata contains the public identity and status of one Copper project. */
+export interface ProjectMetadata {
+  /** ID is the stable Copper project identifier. */
+  "id": number;
+  /** Name is the project display name. */
+  "name": string;
+  /** Status is the current project status. */
+  "status": string;
+}
+/** ListProjectsInput selects one Copper search page with optional filters. */
+export interface ListProjectsInput {
+  /** PageNumber starts at one; zero uses Copper's first page. */
+  "pageNumber"?: number | undefined;
+  /** PageSize is 1 through 200; zero uses Copper's default of 20. */
+  "pageSize"?: number | undefined;
+  /** Name optionally matches a full project name. */
+  "name"?: string | undefined;
+}
+/** ProjectsPage contains one returned page of project summaries. */
+export interface ProjectsPage {
+  /** Projects are the records returned by Copper for this page. */
+  "projects": Array<ProjectMetadata> | null;
+}
+/** UpdateProjectInput changes the named fields of one project. */
+export interface UpdateProjectInput {
+  /** ProjectID is a positive numeric ID. */
+  "projectId": string;
+  /** Name replaces the display name. */
+  "name": string;
+  /** Details replaces the notes; blank clears them. */
+  "details": string;
+}
+/** DeleteProjectInput identifies the project to remove permanently. */
+export interface DeleteProjectInput {
+  /** ProjectID is a positive decimal Copper project ID. */
+  "projectId": string;
+}
+/** DeleteProjectOutput confirms a deleted project ID. */
+export interface DeleteProjectOutput {
+  /** ID is the deleted numeric ID. */
+  "id": number;
+  /** Deleted is true when Copper confirms deletion. */
+  "deleted": boolean;
+}
+/** GetProjectInput identifies one project by Copper ID. */
+export interface GetProjectInput {
+  /** ProjectID is a positive decimal identifier. */
+  "projectId": string;
+}
+/** CreateOpportunityInput supplies the new opportunity's name. */
+export interface CreateOpportunityInput {
+  /** Name is the required display name. */
+  "name": string;
+}
+/** OpportunityMetadata contains the public identity and status of one Copper opportunity. */
+export interface OpportunityMetadata {
+  /** ID is the stable Copper opportunity identifier. */
+  "id": number;
+  /** Name is the opportunity display name. */
+  "name": string;
+  /** Status is the current opportunity status. */
+  "status": string;
+}
+/** ListOpportunitiesInput selects one Copper search page with optional filters. */
+export interface ListOpportunitiesInput {
+  /** PageNumber starts at one; zero uses Copper's first page. */
+  "pageNumber"?: number | undefined;
+  /** PageSize is 1 through 200; zero uses Copper's default of 20. */
+  "pageSize"?: number | undefined;
+  /** Name optionally matches a full opportunity name. */
+  "name"?: string | undefined;
+}
+/** OpportunitiesPage contains one returned page of opportunity summaries. */
+export interface OpportunitiesPage {
+  /** Opportunities are the records returned by Copper for this page. */
+  "opportunities": Array<OpportunityMetadata> | null;
+}
+/** UpdateOpportunityInput changes the named fields of one opportunity. */
+export interface UpdateOpportunityInput {
+  /** OpportunityID is a positive numeric ID. */
+  "opportunityId": string;
+  /** Name replaces the display name. */
+  "name": string;
+  /** Details replaces the notes; blank clears them. */
+  "details": string;
+}
+/** DeleteOpportunityInput identifies the opportunity to remove permanently. */
+export interface DeleteOpportunityInput {
+  /** OpportunityID is a positive decimal Copper opportunity ID. */
+  "opportunityId": string;
+}
+/** DeleteOpportunityOutput confirms a deleted opportunity ID. */
+export interface DeleteOpportunityOutput {
+  /** ID is the deleted numeric ID. */
+  "id": number;
+  /** Deleted is true when Copper confirms deletion. */
+  "deleted": boolean;
+}
+/** GetOpportunityInput identifies one opportunity by Copper ID. */
+export interface GetOpportunityInput {
+  /** OpportunityID is a positive decimal identifier. */
+  "opportunityId": string;
+}
+/** CreateLeadInput supplies the new lead's name and email for read-back. */
+export interface CreateLeadInput {
+  /** Name is the required display name. */
+  "name": string;
+  /** Email is required to search for a possibly created lead after an unknown outcome. */
+  "email": string;
 }
 /** LeadMetadata contains the lead's ID, name, status, and company name. */
 export interface LeadMetadata {
@@ -100,6 +420,163 @@ export interface LeadMetadata {
   /** CompanyName is the associated company name when available. */
   "companyName": string;
 }
+/** ListLeadsInput selects one Copper search page with optional filters. */
+export interface ListLeadsInput {
+  /** PageNumber starts at one; zero uses Copper's first page. */
+  "pageNumber"?: number | undefined;
+  /** PageSize is 1 through 200; zero uses Copper's default of 20. */
+  "pageSize"?: number | undefined;
+  /** Name optionally matches a full lead name. */
+  "name"?: string | undefined;
+  /** Email optionally matches a lead's full email address. */
+  "email"?: string | undefined;
+}
+/** LeadsPage contains one returned page of lead summaries. */
+export interface LeadsPage {
+  /** Leads are the records returned by Copper for this page. */
+  "leads": Array<LeadMetadata> | null;
+}
+/** UpdateLeadInput changes the named fields of one lead. */
+export interface UpdateLeadInput {
+  /** LeadID is a positive numeric ID. */
+  "leadId": string;
+  /** Name replaces the display name. */
+  "name": string;
+  /** Details replaces the notes; blank clears them. */
+  "details": string;
+}
+/** DeleteLeadInput identifies the lead to remove permanently. */
+export interface DeleteLeadInput {
+  /** LeadID is a positive decimal Copper lead ID. */
+  "leadId": string;
+}
+/** DeleteLeadOutput confirms a deleted lead ID. */
+export interface DeleteLeadOutput {
+  /** ID is the deleted numeric ID. */
+  "id": number;
+  /** Deleted is true when Copper confirms deletion. */
+  "deleted": boolean;
+}
+/** GetLeadInput selects a Copper lead by its numeric ID. */
+export interface GetLeadInput {
+  /** LeadID is the numeric ID shown on a Copper lead and returned by its API. */
+  "leadId": string;
+}
+
+/** Runtime validator for CreateCompanyInput. */
+export const CreateCompanyInputSchema = z.strictObject({
+  "name": z.string(),
+  "emailDomain": z.string(),
+}) satisfies z.ZodType<CreateCompanyInput>;
+
+/** Runtime validator for CompanyMetadata. */
+export const CompanyMetadataSchema = z.strictObject({
+  "id": z.number().int(),
+  "name": z.string(),
+  "emailDomain": z.string().optional(),
+  "details": z.string().optional(),
+}) satisfies z.ZodType<CompanyMetadata>;
+
+/** Runtime validator for GetCompanyInput. */
+export const GetCompanyInputSchema = z.strictObject({
+  "companyId": z.string(),
+}) satisfies z.ZodType<GetCompanyInput>;
+
+/** Runtime validator for ListCompaniesInput. */
+export const ListCompaniesInputSchema = z.strictObject({
+  "pageNumber": z.number().int().optional(),
+  "pageSize": z.number().int().optional(),
+  "name": z.string().optional(),
+  "emailDomain": z.string().optional(),
+}) satisfies z.ZodType<ListCompaniesInput>;
+
+/** Runtime validator for CompaniesPage. */
+export const CompaniesPageSchema = z.strictObject({
+  "companies": z.array(CompanyMetadataSchema).nullable(),
+}) satisfies z.ZodType<CompaniesPage>;
+
+/** Runtime validator for UpdateCompanyInput. */
+export const UpdateCompanyInputSchema = z.strictObject({
+  "companyId": z.string(),
+  "name": z.string(),
+  "details": z.string(),
+}) satisfies z.ZodType<UpdateCompanyInput>;
+
+/** Runtime validator for DeleteCompanyInput. */
+export const DeleteCompanyInputSchema = z.strictObject({
+  "companyId": z.string(),
+}) satisfies z.ZodType<DeleteCompanyInput>;
+
+/** Runtime validator for DeleteCompanyOutput. */
+export const DeleteCompanyOutputSchema = z.strictObject({
+  "id": z.number().int(),
+  "deleted": z.boolean(),
+}) satisfies z.ZodType<DeleteCompanyOutput>;
+
+/** Runtime validator for CreatePersonInput. */
+export const CreatePersonInputSchema = z.strictObject({
+  "name": z.string(),
+  "email": z.string(),
+}) satisfies z.ZodType<CreatePersonInput>;
+
+/** Runtime validator for PersonMetadata. */
+export const PersonMetadataSchema = z.strictObject({
+  "id": z.number().int(),
+  "name": z.string(),
+  "email": z.string().optional(),
+  "details": z.string().optional(),
+}) satisfies z.ZodType<PersonMetadata>;
+
+/** Runtime validator for GetPersonInput. */
+export const GetPersonInputSchema = z.strictObject({
+  "personId": z.string(),
+}) satisfies z.ZodType<GetPersonInput>;
+
+/** Runtime validator for ListPeopleInput. */
+export const ListPeopleInputSchema = z.strictObject({
+  "pageNumber": z.number().int().optional(),
+  "pageSize": z.number().int().optional(),
+  "name": z.string().optional(),
+  "email": z.string().optional(),
+}) satisfies z.ZodType<ListPeopleInput>;
+
+/** Runtime validator for PeoplePage. */
+export const PeoplePageSchema = z.strictObject({
+  "people": z.array(PersonMetadataSchema).nullable(),
+}) satisfies z.ZodType<PeoplePage>;
+
+/** Runtime validator for UpdatePersonInput. */
+export const UpdatePersonInputSchema = z.strictObject({
+  "personId": z.string(),
+  "name": z.string(),
+  "details": z.string(),
+}) satisfies z.ZodType<UpdatePersonInput>;
+
+/** Runtime validator for DeletePersonInput. */
+export const DeletePersonInputSchema = z.strictObject({
+  "personId": z.string(),
+}) satisfies z.ZodType<DeletePersonInput>;
+
+/** Runtime validator for DeletePersonOutput. */
+export const DeletePersonOutputSchema = z.strictObject({
+  "id": z.number().int(),
+  "deleted": z.boolean(),
+}) satisfies z.ZodType<DeletePersonOutput>;
+
+/** Runtime validator for ListCustomerSourcesInput. */
+export const ListCustomerSourcesInputSchema = z.strictObject({
+}) satisfies z.ZodType<ListCustomerSourcesInput>;
+
+/** Runtime validator for CustomerSourceMetadata. */
+export const CustomerSourceMetadataSchema = z.strictObject({
+  "id": z.number().int(),
+  "name": z.string(),
+}) satisfies z.ZodType<CustomerSourceMetadata>;
+
+/** Runtime validator for CustomerSourcesList. */
+export const CustomerSourcesListSchema = z.strictObject({
+  "sources": z.array(CustomerSourceMetadataSchema).nullable(),
+}) satisfies z.ZodType<CustomerSourcesList>;
 
 /** Runtime validator for ListLeadStatusesInput. */
 export const ListLeadStatusesInputSchema = z.strictObject({
@@ -116,10 +593,170 @@ export const LeadStatusesListSchema = z.strictObject({
   "statuses": z.array(LeadStatusMetadataSchema).nullable(),
 }) satisfies z.ZodType<LeadStatusesList>;
 
-/** Runtime validator for GetLeadInput. */
-export const GetLeadInputSchema = z.strictObject({
-  "leadId": z.string(),
-}) satisfies z.ZodType<GetLeadInput>;
+/** Runtime validator for ListUsersInput. */
+export const ListUsersInputSchema = z.strictObject({
+  "pageNumber": z.number().int().optional(),
+  "pageSize": z.number().int().optional(),
+}) satisfies z.ZodType<ListUsersInput>;
+
+/** Runtime validator for UserMetadata. */
+export const UserMetadataSchema = z.strictObject({
+  "id": z.number().int(),
+  "name": z.string(),
+  "email": z.string(),
+}) satisfies z.ZodType<UserMetadata>;
+
+/** Runtime validator for UsersPage. */
+export const UsersPageSchema = z.strictObject({
+  "users": z.array(UserMetadataSchema).nullable(),
+}) satisfies z.ZodType<UsersPage>;
+
+/** Runtime validator for CreateTaskInput. */
+export const CreateTaskInputSchema = z.strictObject({
+  "name": z.string(),
+}) satisfies z.ZodType<CreateTaskInput>;
+
+/** Runtime validator for TaskMetadata. */
+export const TaskMetadataSchema = z.strictObject({
+  "id": z.number().int(),
+  "name": z.string(),
+  "status": z.string(),
+}) satisfies z.ZodType<TaskMetadata>;
+
+/** Runtime validator for ListTasksInput. */
+export const ListTasksInputSchema = z.strictObject({
+  "pageNumber": z.number().int().optional(),
+  "pageSize": z.number().int().optional(),
+  "status": z.string().optional(),
+}) satisfies z.ZodType<ListTasksInput>;
+
+/** Runtime validator for TasksPage. */
+export const TasksPageSchema = z.strictObject({
+  "tasks": z.array(TaskMetadataSchema).nullable(),
+}) satisfies z.ZodType<TasksPage>;
+
+/** Runtime validator for UpdateTaskInput. */
+export const UpdateTaskInputSchema = z.strictObject({
+  "taskId": z.string(),
+  "name": z.string(),
+  "details": z.string(),
+}) satisfies z.ZodType<UpdateTaskInput>;
+
+/** Runtime validator for DeleteTaskInput. */
+export const DeleteTaskInputSchema = z.strictObject({
+  "taskId": z.string(),
+}) satisfies z.ZodType<DeleteTaskInput>;
+
+/** Runtime validator for DeleteTaskOutput. */
+export const DeleteTaskOutputSchema = z.strictObject({
+  "id": z.number().int(),
+  "deleted": z.boolean(),
+}) satisfies z.ZodType<DeleteTaskOutput>;
+
+/** Runtime validator for GetTaskInput. */
+export const GetTaskInputSchema = z.strictObject({
+  "taskId": z.string(),
+}) satisfies z.ZodType<GetTaskInput>;
+
+/** Runtime validator for CreateProjectInput. */
+export const CreateProjectInputSchema = z.strictObject({
+  "name": z.string(),
+}) satisfies z.ZodType<CreateProjectInput>;
+
+/** Runtime validator for ProjectMetadata. */
+export const ProjectMetadataSchema = z.strictObject({
+  "id": z.number().int(),
+  "name": z.string(),
+  "status": z.string(),
+}) satisfies z.ZodType<ProjectMetadata>;
+
+/** Runtime validator for ListProjectsInput. */
+export const ListProjectsInputSchema = z.strictObject({
+  "pageNumber": z.number().int().optional(),
+  "pageSize": z.number().int().optional(),
+  "name": z.string().optional(),
+}) satisfies z.ZodType<ListProjectsInput>;
+
+/** Runtime validator for ProjectsPage. */
+export const ProjectsPageSchema = z.strictObject({
+  "projects": z.array(ProjectMetadataSchema).nullable(),
+}) satisfies z.ZodType<ProjectsPage>;
+
+/** Runtime validator for UpdateProjectInput. */
+export const UpdateProjectInputSchema = z.strictObject({
+  "projectId": z.string(),
+  "name": z.string(),
+  "details": z.string(),
+}) satisfies z.ZodType<UpdateProjectInput>;
+
+/** Runtime validator for DeleteProjectInput. */
+export const DeleteProjectInputSchema = z.strictObject({
+  "projectId": z.string(),
+}) satisfies z.ZodType<DeleteProjectInput>;
+
+/** Runtime validator for DeleteProjectOutput. */
+export const DeleteProjectOutputSchema = z.strictObject({
+  "id": z.number().int(),
+  "deleted": z.boolean(),
+}) satisfies z.ZodType<DeleteProjectOutput>;
+
+/** Runtime validator for GetProjectInput. */
+export const GetProjectInputSchema = z.strictObject({
+  "projectId": z.string(),
+}) satisfies z.ZodType<GetProjectInput>;
+
+/** Runtime validator for CreateOpportunityInput. */
+export const CreateOpportunityInputSchema = z.strictObject({
+  "name": z.string(),
+}) satisfies z.ZodType<CreateOpportunityInput>;
+
+/** Runtime validator for OpportunityMetadata. */
+export const OpportunityMetadataSchema = z.strictObject({
+  "id": z.number().int(),
+  "name": z.string(),
+  "status": z.string(),
+}) satisfies z.ZodType<OpportunityMetadata>;
+
+/** Runtime validator for ListOpportunitiesInput. */
+export const ListOpportunitiesInputSchema = z.strictObject({
+  "pageNumber": z.number().int().optional(),
+  "pageSize": z.number().int().optional(),
+  "name": z.string().optional(),
+}) satisfies z.ZodType<ListOpportunitiesInput>;
+
+/** Runtime validator for OpportunitiesPage. */
+export const OpportunitiesPageSchema = z.strictObject({
+  "opportunities": z.array(OpportunityMetadataSchema).nullable(),
+}) satisfies z.ZodType<OpportunitiesPage>;
+
+/** Runtime validator for UpdateOpportunityInput. */
+export const UpdateOpportunityInputSchema = z.strictObject({
+  "opportunityId": z.string(),
+  "name": z.string(),
+  "details": z.string(),
+}) satisfies z.ZodType<UpdateOpportunityInput>;
+
+/** Runtime validator for DeleteOpportunityInput. */
+export const DeleteOpportunityInputSchema = z.strictObject({
+  "opportunityId": z.string(),
+}) satisfies z.ZodType<DeleteOpportunityInput>;
+
+/** Runtime validator for DeleteOpportunityOutput. */
+export const DeleteOpportunityOutputSchema = z.strictObject({
+  "id": z.number().int(),
+  "deleted": z.boolean(),
+}) satisfies z.ZodType<DeleteOpportunityOutput>;
+
+/** Runtime validator for GetOpportunityInput. */
+export const GetOpportunityInputSchema = z.strictObject({
+  "opportunityId": z.string(),
+}) satisfies z.ZodType<GetOpportunityInput>;
+
+/** Runtime validator for CreateLeadInput. */
+export const CreateLeadInputSchema = z.strictObject({
+  "name": z.string(),
+  "email": z.string(),
+}) satisfies z.ZodType<CreateLeadInput>;
 
 /** Runtime validator for LeadMetadata. */
 export const LeadMetadataSchema = z.strictObject({
@@ -128,3 +765,39 @@ export const LeadMetadataSchema = z.strictObject({
   "status": z.string(),
   "companyName": z.string(),
 }) satisfies z.ZodType<LeadMetadata>;
+
+/** Runtime validator for ListLeadsInput. */
+export const ListLeadsInputSchema = z.strictObject({
+  "pageNumber": z.number().int().optional(),
+  "pageSize": z.number().int().optional(),
+  "name": z.string().optional(),
+  "email": z.string().optional(),
+}) satisfies z.ZodType<ListLeadsInput>;
+
+/** Runtime validator for LeadsPage. */
+export const LeadsPageSchema = z.strictObject({
+  "leads": z.array(LeadMetadataSchema).nullable(),
+}) satisfies z.ZodType<LeadsPage>;
+
+/** Runtime validator for UpdateLeadInput. */
+export const UpdateLeadInputSchema = z.strictObject({
+  "leadId": z.string(),
+  "name": z.string(),
+  "details": z.string(),
+}) satisfies z.ZodType<UpdateLeadInput>;
+
+/** Runtime validator for DeleteLeadInput. */
+export const DeleteLeadInputSchema = z.strictObject({
+  "leadId": z.string(),
+}) satisfies z.ZodType<DeleteLeadInput>;
+
+/** Runtime validator for DeleteLeadOutput. */
+export const DeleteLeadOutputSchema = z.strictObject({
+  "id": z.number().int(),
+  "deleted": z.boolean(),
+}) satisfies z.ZodType<DeleteLeadOutput>;
+
+/** Runtime validator for GetLeadInput. */
+export const GetLeadInputSchema = z.strictObject({
+  "leadId": z.string(),
+}) satisfies z.ZodType<GetLeadInput>;

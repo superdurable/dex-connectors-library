@@ -139,7 +139,7 @@ func CreateTaskProviderRejected(value wrike.TaskStatus, failure *sdkgo.Failure) 
 	return connectormock.Branch(wrike.CreateTaskBranchProviderRejected, value, failure)
 }
 
-// CreateTaskInvalidResponse selects the invalidResponse branch: Wrike returned malformed or oversized JSON.
+// CreateTaskInvalidResponse selects the invalidResponse branch: Unusable create responses retry within the send cap.
 func CreateTaskInvalidResponse(value wrike.TaskStatus, failure *sdkgo.Failure) connectormock.Case[wrike.TaskStatus] {
 	return connectormock.Branch(wrike.CreateTaskBranchInvalidResponse, value, failure)
 }

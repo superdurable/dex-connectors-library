@@ -17,3 +17,7 @@ The [`typescript/`](typescript/) package implements `listApplicationTags` with t
 ## Python
 
 The [Python package](python/README.md) implements the same Query with Go-recorded conformance and a [runnable Flow](python/examples/tag_read/README.md).
+
+## Java and Rust
+
+The [Java Worker](java/README.md) and [Rust Worker](rust/README.md) each expose a typed `listApplicationTags` Query. They replay the Go provider scenarios and exercise a retry through a real Dex Worker and Client.

@@ -71,6 +71,126 @@
       "callId": "d01c15ac-7b66-5fb0-b04f-931443c1a079",
       "exchanges": [
         {
+          "body": "[{\"id\":123,\"name\":\"Example\",\"emails\":[{\"category\":\"work\",\"email\":\"person@example.com\"},{\"category\":\"home\",\"email\":1}]}]",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/people/search",
+          "requestBody": {
+            "emails": [
+              "sample@example.com"
+            ],
+            "name": "Sample Person",
+            "page_number": 2,
+            "page_size": 25
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (https://superdurable.io)"
+            ],
+            "X-Pw-Accesstoken": [
+              "test-token"
+            ],
+            "X-Pw-Application": [
+              "developer_api"
+            ],
+            "X-Pw-Useremail": [
+              "user@example.com"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "people": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "email": "sample@example.com",
+        "name": "Sample Person",
+        "pageNumber": 2,
+        "pageSize": 25
+      },
+      "name": "listPeople-malformedEmailList",
+      "operation": "listPeople"
+    },
+    {
+      "callId": "d01c15ac-7b66-5fb0-b04f-931443c1a079",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/people/search",
+          "requestBody": {
+            "emails": [
+              "sample@example.com"
+            ],
+            "name": "Sample Person",
+            "page_number": 2,
+            "page_size": 25
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (https://superdurable.io)"
+            ],
+            "X-Pw-Accesstoken": [
+              "test-token"
+            ],
+            "X-Pw-Application": [
+              "developer_api"
+            ],
+            "X-Pw-Useremail": [
+              "user@example.com"
+            ]
+          },
+          "status": 408
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "people": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "email": "sample@example.com",
+        "name": "Sample Person",
+        "pageNumber": 2,
+        "pageSize": 25
+      },
+      "name": "listPeople-searchRequestTimeout",
+      "operation": "listPeople"
+    },
+    {
+      "callId": "d01c15ac-7b66-5fb0-b04f-931443c1a079",
+      "exchanges": [
+        {
           "body": "{\"error\":\"forbidden\"}",
           "headers": {},
           "keyMode": "absent",
@@ -1534,6 +1654,73 @@
     },
     {
       "callId": "f323b1b9-9d6b-42f0-ac69-daf466d8a660",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "id": 0,
+          "name": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "personId": "invalid"
+      },
+      "name": "getPerson-defect",
+      "operation": "getPerson"
+    },
+    {
+      "callId": "f323b1b9-9d6b-42f0-ac69-daf466d8a660",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/people/26443553",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (https://superdurable.io)"
+            ],
+            "X-Pw-Accesstoken": [
+              "test-token"
+            ],
+            "X-Pw-Application": [
+              "developer_api"
+            ],
+            "X-Pw-Useremail": [
+              "user@example.com"
+            ]
+          },
+          "status": 408
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "personId": "26443553"
+      },
+      "name": "getPerson-lookupRequestTimeout",
+      "operation": "getPerson"
+    },
+    {
+      "callId": "f323b1b9-9d6b-42f0-ac69-daf466d8a660",
       "exchanges": [
         {
           "body": "{\"error\":\"not_found\"}",
@@ -1878,6 +2065,30 @@
     },
     {
       "callId": "642d35e4-7753-5078-8e72-0e1d7a38c512",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "id": 0,
+          "name": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "642d35e4-7753-5078-8e72-0e1d7a38c512",
+      "input": {
+        "details": "Updated",
+        "name": "Sample Person",
+        "personId": "0"
+      },
+      "name": "updatePerson-defect",
+      "operation": "updatePerson"
+    },
+    {
+      "callId": "642d35e4-7753-5078-8e72-0e1d7a38c512",
       "exchanges": [
         {
           "body": "{\"error\":\"not_found\"}",
@@ -2196,6 +2407,75 @@
         "personId": "26443553"
       },
       "name": "deletePerson-success",
+      "operation": "deletePerson"
+    },
+    {
+      "callId": "28232112-be93-5b82-90ff-e2d022da132a",
+      "exchanges": [
+        {
+          "body": "{\"id\":26443553,\"is_deleted\":false}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/people/26443553",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (https://superdurable.io)"
+            ],
+            "X-Pw-Accesstoken": [
+              "test-token"
+            ],
+            "X-Pw-Application": [
+              "developer_api"
+            ],
+            "X-Pw-Useremail": [
+              "user@example.com"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "28232112-be93-5b82-90ff-e2d022da132a",
+      "input": {
+        "personId": "26443553"
+      },
+      "name": "deletePerson-notConfirmed",
+      "operation": "deletePerson"
+    },
+    {
+      "callId": "28232112-be93-5b82-90ff-e2d022da132a",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "deleted": false,
+          "id": 0
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "28232112-be93-5b82-90ff-e2d022da132a",
+      "input": {
+        "personId": "0"
+      },
+      "name": "deletePerson-defect",
       "operation": "deletePerson"
     },
     {
@@ -3264,6 +3544,27 @@
       "operation": "getCompany"
     },
     {
+      "callId": "00000000-0000-4000-8000-000000000114",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "id": 0,
+          "name": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "companyId": "9223372036854775808"
+      },
+      "name": "getCompany-defect",
+      "operation": "getCompany"
+    },
+    {
       "callId": "00000000-0000-4000-8000-000000000115",
       "exchanges": [
         {
@@ -3609,6 +3910,30 @@
     },
     {
       "callId": "ce14f06e-68e1-556b-8a63-7d2fa5ec636a",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "id": 0,
+          "name": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "ce14f06e-68e1-556b-8a63-7d2fa5ec636a",
+      "input": {
+        "companyId": "0",
+        "details": "Updated",
+        "name": "Sample Company"
+      },
+      "name": "updateCompany-defect",
+      "operation": "updateCompany"
+    },
+    {
+      "callId": "ce14f06e-68e1-556b-8a63-7d2fa5ec636a",
       "exchanges": [
         {
           "body": "{\"error\":\"not_found\"}",
@@ -3719,6 +4044,112 @@
         "name": "Sample Company"
       },
       "name": "updateCompany-providerRejected",
+      "operation": "updateCompany"
+    },
+    {
+      "callId": "ce14f06e-68e1-556b-8a63-7d2fa5ec636a",
+      "exchanges": [
+        {
+          "body": "{\"ID\":null,\"error\":\"provider rejected\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/companies/26443553",
+          "requestBody": {
+            "details": "Updated",
+            "name": "Sample Company"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (https://superdurable.io)"
+            ],
+            "X-Pw-Accesstoken": [
+              "test-token"
+            ],
+            "X-Pw-Application": [
+              "developer_api"
+            ],
+            "X-Pw-Useremail": [
+              "user@example.com"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "ce14f06e-68e1-556b-8a63-7d2fa5ec636a",
+      "input": {
+        "companyId": "26443553",
+        "details": "Updated",
+        "name": "Sample Company"
+      },
+      "name": "updateCompany-conflictingID",
+      "operation": "updateCompany"
+    },
+    {
+      "callId": "ce14f06e-68e1-556b-8a63-7d2fa5ec636a",
+      "exchanges": [
+        {
+          "body": "{\"error\": { }}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/companies/26443553",
+          "requestBody": {
+            "details": "Updated",
+            "name": "Sample Company"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (https://superdurable.io)"
+            ],
+            "X-Pw-Accesstoken": [
+              "test-token"
+            ],
+            "X-Pw-Application": [
+              "developer_api"
+            ],
+            "X-Pw-Useremail": [
+              "user@example.com"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "ce14f06e-68e1-556b-8a63-7d2fa5ec636a",
+      "input": {
+        "companyId": "26443553",
+        "details": "Updated",
+        "name": "Sample Company"
+      },
+      "name": "updateCompany-emptyErrorEnvelope",
       "operation": "updateCompany"
     },
     {
@@ -3927,6 +4358,28 @@
         "companyId": "26443553"
       },
       "name": "deleteCompany-success",
+      "operation": "deleteCompany"
+    },
+    {
+      "callId": "6b2ba3fb-b13c-5cce-b47b-76a08ea196d0",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "deleted": false,
+          "id": 0
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "6b2ba3fb-b13c-5cce-b47b-76a08ea196d0",
+      "input": {
+        "companyId": "0"
+      },
+      "name": "deleteCompany-defect",
       "operation": "deleteCompany"
     },
     {
@@ -5321,6 +5774,32 @@
     },
     {
       "callId": "3c02b5f2-3f56-50aa-bed3-b001bdff7788",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "companyName": "",
+          "id": 0,
+          "name": "",
+          "status": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "3c02b5f2-3f56-50aa-bed3-b001bdff7788",
+      "input": {
+        "details": "Updated",
+        "leadId": "0",
+        "name": "Sample Lead"
+      },
+      "name": "updateLead-defect",
+      "operation": "updateLead"
+    },
+    {
+      "callId": "3c02b5f2-3f56-50aa-bed3-b001bdff7788",
       "exchanges": [
         {
           "body": "{\"error\":\"not_found\"}",
@@ -5643,6 +6122,28 @@
         "leadId": "8894157"
       },
       "name": "deleteLead-success",
+      "operation": "deleteLead"
+    },
+    {
+      "callId": "757fb7d8-d938-5b0a-a11e-c2a2e9b96580",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "deleted": false,
+          "id": 0
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "757fb7d8-d938-5b0a-a11e-c2a2e9b96580",
+      "input": {
+        "leadId": "0"
+      },
+      "name": "deleteLead-defect",
       "operation": "deleteLead"
     },
     {
@@ -7060,6 +7561,31 @@
     },
     {
       "callId": "e877fbac-d3a6-5db4-bf02-e4287e0f1af3",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "id": 0,
+          "name": "",
+          "status": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "e877fbac-d3a6-5db4-bf02-e4287e0f1af3",
+      "input": {
+        "details": "Updated",
+        "name": "Sample Opportunity",
+        "opportunityId": "0"
+      },
+      "name": "updateOpportunity-defect",
+      "operation": "updateOpportunity"
+    },
+    {
+      "callId": "e877fbac-d3a6-5db4-bf02-e4287e0f1af3",
       "exchanges": [
         {
           "body": "{\"error\":\"not_found\"}",
@@ -7380,6 +7906,28 @@
         "opportunityId": "4956209"
       },
       "name": "deleteOpportunity-success",
+      "operation": "deleteOpportunity"
+    },
+    {
+      "callId": "8ba31c7f-2f6a-51f0-8bf8-21ada8cc04a8",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "deleted": false,
+          "id": 0
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "8ba31c7f-2f6a-51f0-8bf8-21ada8cc04a8",
+      "input": {
+        "opportunityId": "0"
+      },
+      "name": "deleteOpportunity-defect",
       "operation": "deleteOpportunity"
     },
     {
@@ -8797,6 +9345,31 @@
     },
     {
       "callId": "21dfc251-9a8b-5e3f-8529-555aeef6ef2c",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "id": 0,
+          "name": "",
+          "status": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "21dfc251-9a8b-5e3f-8529-555aeef6ef2c",
+      "input": {
+        "details": "Updated",
+        "name": "Sample Project",
+        "projectId": "0"
+      },
+      "name": "updateProject-defect",
+      "operation": "updateProject"
+    },
+    {
+      "callId": "21dfc251-9a8b-5e3f-8529-555aeef6ef2c",
       "exchanges": [
         {
           "body": "{\"error\":\"not_found\"}",
@@ -9117,6 +9690,28 @@
         "projectId": "208105"
       },
       "name": "deleteProject-success",
+      "operation": "deleteProject"
+    },
+    {
+      "callId": "9429ec9b-e63a-5ab9-89b2-0272fe71a4b3",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "deleted": false,
+          "id": 0
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "9429ec9b-e63a-5ab9-89b2-0272fe71a4b3",
+      "input": {
+        "projectId": "0"
+      },
+      "name": "deleteProject-defect",
       "operation": "deleteProject"
     },
     {
@@ -10515,6 +11110,129 @@
       "operation": "updateTask"
     },
     {
+      "attempts": 2,
+      "callId": "1b620a47-1f6b-55bb-a1b2-c0fa3de8018e",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/tasks/3726701",
+          "requestBody": {
+            "details": "Updated",
+            "name": "Sample Task"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (https://superdurable.io)"
+            ],
+            "X-Pw-Accesstoken": [
+              "test-token"
+            ],
+            "X-Pw-Application": [
+              "developer_api"
+            ],
+            "X-Pw-Useremail": [
+              "user@example.com"
+            ]
+          },
+          "status": 500
+        },
+        {
+          "body": "{\"id\":3726701,\"name\":\"Sample Task\",\"status\":\"Open\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/tasks/3726701",
+          "requestBody": {
+            "details": "Updated",
+            "name": "Sample Task"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (https://superdurable.io)"
+            ],
+            "X-Pw-Accesstoken": [
+              "test-token"
+            ],
+            "X-Pw-Application": [
+              "developer_api"
+            ],
+            "X-Pw-Useremail": [
+              "user@example.com"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "updated",
+        "failureKind": "",
+        "output": {
+          "id": 3726701,
+          "name": "Sample Task",
+          "status": "Open"
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "1b620a47-1f6b-55bb-a1b2-c0fa3de8018e",
+      "input": {
+        "details": "Updated",
+        "name": "Sample Task",
+        "taskId": "3726701"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "AVAILABILITY",
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "updateTask-serverFailureThenSuccess",
+      "operation": "updateTask"
+    },
+    {
+      "callId": "1b620a47-1f6b-55bb-a1b2-c0fa3de8018e",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "id": 0,
+          "name": "",
+          "status": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "1b620a47-1f6b-55bb-a1b2-c0fa3de8018e",
+      "input": {
+        "details": "Updated",
+        "name": "Sample Task",
+        "taskId": "0"
+      },
+      "name": "updateTask-defect",
+      "operation": "updateTask"
+    },
+    {
       "callId": "1b620a47-1f6b-55bb-a1b2-c0fa3de8018e",
       "exchanges": [
         {
@@ -10840,6 +11558,28 @@
     },
     {
       "callId": "138b6ccb-364b-519c-9efc-f33ff7f3f5c6",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "deleted": false,
+          "id": 0
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "138b6ccb-364b-519c-9efc-f33ff7f3f5c6",
+      "input": {
+        "taskId": "0"
+      },
+      "name": "deleteTask-defect",
+      "operation": "deleteTask"
+    },
+    {
+      "callId": "138b6ccb-364b-519c-9efc-f33ff7f3f5c6",
       "exchanges": [
         {
           "body": "{\"error\":\"not_found\"}",
@@ -11137,6 +11877,60 @@
         "pageSize": 25
       },
       "name": "listUsers-success",
+      "operation": "listUsers"
+    },
+    {
+      "callId": "00000000-0000-4000-8000-000000000400",
+      "exchanges": [
+        {
+          "body": "[{\"id\":137658,\"name\":\"John Doe\",\"email\":\"johndoe@copper.com\"}]",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/users/search",
+          "requestBody": {},
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (https://superdurable.io)"
+            ],
+            "X-Pw-Accesstoken": [
+              "test-token"
+            ],
+            "X-Pw-Application": [
+              "developer_api"
+            ],
+            "X-Pw-Useremail": [
+              "user@example.com"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "users": [
+            {
+              "email": "johndoe@copper.com",
+              "id": 137658,
+              "name": "John Doe"
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listUsers-defaultPage",
       "operation": "listUsers"
     },
     {
@@ -11468,6 +12262,840 @@
       },
       "name": "listUsers-transportFailure",
       "operation": "listUsers"
+    },
+    {
+      "callId": "cd39a9bc-98a6-5a51-86ab-04375f06e4ce",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "id": 0,
+          "name": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "cd39a9bc-98a6-5a51-86ab-04375f06e4ce",
+      "input": {
+        "emailDomain": "example.com",
+        "name": ""
+      },
+      "name": "createCompany-defect",
+      "operation": "createCompany"
+    },
+    {
+      "callId": "cd39a9bc-98a6-5a51-86ab-04375f06e4ce",
+      "exchanges": [
+        {
+          "body": "[{\"id\":26443553,\"name\":\"Sample Company\",\"email_domain\":\"example.com\"}]",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/companies/search",
+          "requestBody": {
+            "email_domains": "example.com"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (https://superdurable.io)"
+            ],
+            "X-Pw-Accesstoken": [
+              "test-token"
+            ],
+            "X-Pw-Application": [
+              "developer_api"
+            ],
+            "X-Pw-Useremail": [
+              "user@example.com"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "created",
+        "failureKind": "",
+        "output": {
+          "emailDomain": "example.com",
+          "id": 26443553,
+          "name": "Sample Company"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "cd39a9bc-98a6-5a51-86ab-04375f06e4ce",
+      "input": {
+        "emailDomain": "example.com",
+        "name": "Sample Company"
+      },
+      "name": "createCompany-checkpointed-id",
+      "operation": "createCompany",
+      "priorHeartbeat": {
+        "attempt": 1,
+        "callId": "cd39a9bc-98a6-5a51-86ab-04375f06e4ce",
+        "providerId": "26443553",
+        "sendCount": 1,
+        "state": "claimed"
+      }
+    },
+    {
+      "callId": "5a0962cd-e682-5761-ba21-464c5034c25e",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "id": 0,
+          "name": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "5a0962cd-e682-5761-ba21-464c5034c25e",
+      "input": {
+        "email": "sample@example.com",
+        "name": ""
+      },
+      "name": "createPerson-defect",
+      "operation": "createPerson"
+    },
+    {
+      "callId": "5a0962cd-e682-5761-ba21-464c5034c25e",
+      "exchanges": [
+        {
+          "body": "[{\"id\":26443553,\"name\":\"Sample Person\",\"emails\":[{\"email\":\"sample@example.com\",\"category\":\"work\"}]}]",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/people/search",
+          "requestBody": {
+            "email": "sample@example.com"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (https://superdurable.io)"
+            ],
+            "X-Pw-Accesstoken": [
+              "test-token"
+            ],
+            "X-Pw-Application": [
+              "developer_api"
+            ],
+            "X-Pw-Useremail": [
+              "user@example.com"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "created",
+        "failureKind": "",
+        "output": {
+          "email": "sample@example.com",
+          "id": 26443553,
+          "name": "Sample Person"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "5a0962cd-e682-5761-ba21-464c5034c25e",
+      "input": {
+        "email": "sample@example.com",
+        "name": "Sample Person"
+      },
+      "name": "createPerson-checkpointed-id",
+      "operation": "createPerson",
+      "priorHeartbeat": {
+        "attempt": 1,
+        "callId": "5a0962cd-e682-5761-ba21-464c5034c25e",
+        "providerId": "26443553",
+        "sendCount": 1,
+        "state": "claimed"
+      }
+    },
+    {
+      "attempts": 2,
+      "callId": "ce0ebb6b-56f2-5f4f-89fe-437af8fd4a3a",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/tasks",
+          "requestBody": {
+            "name": "Sample Task"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (https://superdurable.io)"
+            ],
+            "X-Pw-Accesstoken": [
+              "test-token"
+            ],
+            "X-Pw-Application": [
+              "developer_api"
+            ],
+            "X-Pw-Useremail": [
+              "user@example.com"
+            ]
+          },
+          "status": 503
+        },
+        {
+          "body": "{\"id\":3726701,\"name\":\"Sample Task\",\"status\":\"Open\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/tasks",
+          "requestBody": {
+            "name": "Sample Task"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (https://superdurable.io)"
+            ],
+            "X-Pw-Accesstoken": [
+              "test-token"
+            ],
+            "X-Pw-Application": [
+              "developer_api"
+            ],
+            "X-Pw-Useremail": [
+              "user@example.com"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "created",
+        "failureKind": "",
+        "heartbeat": {
+          "attempt": 2,
+          "callId": "ce0ebb6b-56f2-5f4f-89fe-437af8fd4a3a",
+          "providerId": "3726701",
+          "sendCount": 1,
+          "state": "claimed"
+        },
+        "output": {
+          "id": 3726701,
+          "name": "Sample Task",
+          "status": "Open"
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "ce0ebb6b-56f2-5f4f-89fe-437af8fd4a3a",
+      "input": {
+        "name": "Sample Task"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "AVAILABILITY",
+          "heartbeat": {
+            "attempt": 1,
+            "callId": "ce0ebb6b-56f2-5f4f-89fe-437af8fd4a3a",
+            "state": "canResend"
+          },
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "createTask-unavailableThenSuccess",
+      "operation": "createTask"
+    },
+    {
+      "attempts": 4,
+      "callId": "ce0ebb6b-56f2-5f4f-89fe-437af8fd4a3a",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/tasks",
+          "requestBody": {
+            "name": "Sample Task"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (https://superdurable.io)"
+            ],
+            "X-Pw-Accesstoken": [
+              "test-token"
+            ],
+            "X-Pw-Application": [
+              "developer_api"
+            ],
+            "X-Pw-Useremail": [
+              "user@example.com"
+            ]
+          },
+          "status": 500
+        },
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/tasks",
+          "requestBody": {
+            "name": "Sample Task"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (https://superdurable.io)"
+            ],
+            "X-Pw-Accesstoken": [
+              "test-token"
+            ],
+            "X-Pw-Application": [
+              "developer_api"
+            ],
+            "X-Pw-Useremail": [
+              "user@example.com"
+            ]
+          },
+          "status": 500
+        },
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/tasks",
+          "requestBody": {
+            "name": "Sample Task"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (https://superdurable.io)"
+            ],
+            "X-Pw-Accesstoken": [
+              "test-token"
+            ],
+            "X-Pw-Application": [
+              "developer_api"
+            ],
+            "X-Pw-Useremail": [
+              "user@example.com"
+            ]
+          },
+          "status": 500
+        }
+      ],
+      "expected": {
+        "branch": "uncertain",
+        "failureKind": "TRANSPORT",
+        "output": {
+          "id": 0,
+          "name": "",
+          "status": ""
+        },
+        "requestCount": 3,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": true
+      },
+      "idempotencyKey": "ce0ebb6b-56f2-5f4f-89fe-437af8fd4a3a",
+      "input": {
+        "name": "Sample Task"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "TRANSPORT",
+          "heartbeat": {
+            "attempt": 1,
+            "callId": "ce0ebb6b-56f2-5f4f-89fe-437af8fd4a3a",
+            "sendCount": 1,
+            "state": "claimed"
+          },
+          "retryAfterMs": 0
+        },
+        {
+          "exchangeCount": 2,
+          "failureKind": "TRANSPORT",
+          "heartbeat": {
+            "attempt": 2,
+            "callId": "ce0ebb6b-56f2-5f4f-89fe-437af8fd4a3a",
+            "sendCount": 2,
+            "state": "claimed"
+          },
+          "retryAfterMs": 0
+        },
+        {
+          "exchangeCount": 3,
+          "failureKind": "TRANSPORT",
+          "heartbeat": {
+            "attempt": 3,
+            "callId": "ce0ebb6b-56f2-5f4f-89fe-437af8fd4a3a",
+            "sendCount": 3,
+            "state": "claimed"
+          },
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "createTask-reaches-send-cap",
+      "operation": "createTask"
+    },
+    {
+      "callId": "ce0ebb6b-56f2-5f4f-89fe-437af8fd4a3a",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "id": 0,
+          "name": "",
+          "status": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "ce0ebb6b-56f2-5f4f-89fe-437af8fd4a3a",
+      "input": {
+        "name": ""
+      },
+      "name": "createTask-defect",
+      "operation": "createTask"
+    },
+    {
+      "callId": "ce0ebb6b-56f2-5f4f-89fe-437af8fd4a3a",
+      "exchanges": [
+        {
+          "body": "{\"id\":3726701,\"name\":\"Sample Task\",\"status\":\"Open\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/tasks/3726701",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (https://superdurable.io)"
+            ],
+            "X-Pw-Accesstoken": [
+              "test-token"
+            ],
+            "X-Pw-Application": [
+              "developer_api"
+            ],
+            "X-Pw-Useremail": [
+              "user@example.com"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "created",
+        "failureKind": "",
+        "output": {
+          "id": 3726701,
+          "name": "Sample Task",
+          "status": "Open"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "ce0ebb6b-56f2-5f4f-89fe-437af8fd4a3a",
+      "input": {
+        "name": "Sample Task"
+      },
+      "name": "createTask-checkpointed-id",
+      "operation": "createTask",
+      "priorHeartbeat": {
+        "attempt": 1,
+        "callId": "ce0ebb6b-56f2-5f4f-89fe-437af8fd4a3a",
+        "providerId": "3726701",
+        "sendCount": 1,
+        "state": "claimed"
+      }
+    },
+    {
+      "callId": "5c5c74f3-b85a-5799-9a68-e0c3409d816b",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "id": 0,
+          "name": "",
+          "status": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "5c5c74f3-b85a-5799-9a68-e0c3409d816b",
+      "input": {
+        "name": ""
+      },
+      "name": "createProject-defect",
+      "operation": "createProject"
+    },
+    {
+      "callId": "5c5c74f3-b85a-5799-9a68-e0c3409d816b",
+      "exchanges": [
+        {
+          "body": "[{\"id\":208105,\"name\":\"Sample Project\",\"status\":\"Open\"}]",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/projects/search",
+          "requestBody": {
+            "name": "Sample Project"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (https://superdurable.io)"
+            ],
+            "X-Pw-Accesstoken": [
+              "test-token"
+            ],
+            "X-Pw-Application": [
+              "developer_api"
+            ],
+            "X-Pw-Useremail": [
+              "user@example.com"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "created",
+        "failureKind": "",
+        "output": {
+          "id": 208105,
+          "name": "Sample Project",
+          "status": "Open"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "5c5c74f3-b85a-5799-9a68-e0c3409d816b",
+      "input": {
+        "name": "Sample Project"
+      },
+      "name": "createProject-checkpointed-id",
+      "operation": "createProject",
+      "priorHeartbeat": {
+        "attempt": 1,
+        "callId": "5c5c74f3-b85a-5799-9a68-e0c3409d816b",
+        "providerId": "208105",
+        "sendCount": 1,
+        "state": "claimed"
+      }
+    },
+    {
+      "callId": "d5d12704-122e-5c16-b0d7-847192a126d9",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "id": 0,
+          "name": "",
+          "status": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "d5d12704-122e-5c16-b0d7-847192a126d9",
+      "input": {
+        "name": ""
+      },
+      "name": "createOpportunity-defect",
+      "operation": "createOpportunity"
+    },
+    {
+      "callId": "d5d12704-122e-5c16-b0d7-847192a126d9",
+      "exchanges": [
+        {
+          "body": "[{\"id\":4956209,\"name\":\"Sample Opportunity\",\"status\":\"Open\"}]",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/opportunities/search",
+          "requestBody": {
+            "name": "Sample Opportunity"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (https://superdurable.io)"
+            ],
+            "X-Pw-Accesstoken": [
+              "test-token"
+            ],
+            "X-Pw-Application": [
+              "developer_api"
+            ],
+            "X-Pw-Useremail": [
+              "user@example.com"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "created",
+        "failureKind": "",
+        "output": {
+          "id": 4956209,
+          "name": "Sample Opportunity",
+          "status": "Open"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "d5d12704-122e-5c16-b0d7-847192a126d9",
+      "input": {
+        "name": "Sample Opportunity"
+      },
+      "name": "createOpportunity-checkpointed-id",
+      "operation": "createOpportunity",
+      "priorHeartbeat": {
+        "attempt": 1,
+        "callId": "d5d12704-122e-5c16-b0d7-847192a126d9",
+        "providerId": "4956209",
+        "sendCount": 1,
+        "state": "claimed"
+      }
+    },
+    {
+      "callId": "ea6b5877-6935-5e60-b93a-b7c2e27cdcfd",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "companyName": "",
+          "id": 0,
+          "name": "",
+          "status": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "ea6b5877-6935-5e60-b93a-b7c2e27cdcfd",
+      "input": {
+        "email": "sample@example.com",
+        "name": ""
+      },
+      "name": "createLead-defect",
+      "operation": "createLead"
+    },
+    {
+      "callId": "ea6b5877-6935-5e60-b93a-b7c2e27cdcfd",
+      "exchanges": [
+        {
+          "body": "[{\"id\":8894157,\"name\":\"Sample Lead\",\"status\":\"New\",\"company_name\":\"\",\"email\":{\"email\":\"sample@example.com\",\"category\":\"work\"}}]",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/leads/search",
+          "requestBody": {
+            "emails": "sample@example.com"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (https://superdurable.io)"
+            ],
+            "X-Pw-Accesstoken": [
+              "test-token"
+            ],
+            "X-Pw-Application": [
+              "developer_api"
+            ],
+            "X-Pw-Useremail": [
+              "user@example.com"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "created",
+        "failureKind": "",
+        "output": {
+          "companyName": "",
+          "id": 8894157,
+          "name": "Sample Lead",
+          "status": "New"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "ea6b5877-6935-5e60-b93a-b7c2e27cdcfd",
+      "input": {
+        "email": "sample@example.com",
+        "name": "Sample Lead"
+      },
+      "name": "createLead-checkpointed-id",
+      "operation": "createLead",
+      "priorHeartbeat": {
+        "attempt": 1,
+        "callId": "ea6b5877-6935-5e60-b93a-b7c2e27cdcfd",
+        "providerId": "8894157",
+        "sendCount": 1,
+        "state": "claimed"
+      }
+    },
+    {
+      "callId": "cd39a9bc-98a6-5a51-86ab-04375f06e4ce",
+      "exchanges": [
+        {
+          "body": "[{\"id\":123,\"name\":\"Different Company\",\"email_domain\":\"example.com\"},{\"id\":26443553,\"name\":\"Sample Company\",\"email_domain\":\"example.com\"}]",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/companies/search",
+          "requestBody": {
+            "email_domains": "example.com"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (https://superdurable.io)"
+            ],
+            "X-Pw-Accesstoken": [
+              "test-token"
+            ],
+            "X-Pw-Application": [
+              "developer_api"
+            ],
+            "X-Pw-Useremail": [
+              "user@example.com"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "uncertain",
+        "failureKind": "TRANSPORT",
+        "output": {
+          "id": 0,
+          "name": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": true
+      },
+      "idempotencyKey": "cd39a9bc-98a6-5a51-86ab-04375f06e4ce",
+      "input": {
+        "emailDomain": "example.com",
+        "name": "Sample Company"
+      },
+      "name": "createCompany-first-domain-match-differs",
+      "operation": "createCompany",
+      "priorHeartbeat": {
+        "attempt": 3,
+        "callId": "cd39a9bc-98a6-5a51-86ab-04375f06e4ce",
+        "providerId": "26443553",
+        "sendCount": 3,
+        "state": "claimed"
+      }
     }
   ],
   "schemaVersion": 1

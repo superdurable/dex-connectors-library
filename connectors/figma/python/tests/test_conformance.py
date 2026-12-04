@@ -14,19 +14,25 @@ ROOT = Path(__file__).parents[4]
 sys.path.insert(0, str(ROOT / "conformance/runners/python"))
 import connector_scenarios as conformance  # noqa: E402
 
-SCENARIOS = [
-    scenario
-    for scenario in conformance.load_scenarios(ROOT / "conformance/connectors/figma/scenarios.json")
-    if scenario["operation"] in {"getFile", "getFileComments"}
-]
+SCENARIOS = conformance.load_scenarios(ROOT / "conformance/connectors/figma/scenarios.json")
 CONNECTION = sdk.ConnectionRef("figma", "figma")
 ADAPTER = conformance.PythonOperationAdapter(
     "figma",
     CONNECTION,
     figma,
-    lambda http_client, _: figma.Client(
-        figma.Config(base_url="http://127.0.0.1/v1"),
-        conformance.static_credentials(CONNECTION, figma.Credentials(sdk.SecretString("test-secret-key"))),
+    lambda http_client, recorder: figma.Client(
+        figma.Config(
+            base_url="http://127.0.0.1/v1",
+            max_response_bytes=16 if recorder.scenario["name"] == "getFileComments-oversized" else 0,
+        ),
+        conformance.static_credentials(
+            CONNECTION,
+            figma.Credentials(
+                sdk.SecretString(
+                    "" if recorder.scenario["name"] == "getFile-missing-token" else "test-secret-key"
+                )
+            ),
+        ),
         http_client,
     ),
 )

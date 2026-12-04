@@ -2,11 +2,11 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { branchCase, retryCase, type Case, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
+import { branchCase, retryCase, uncertainCase, type Case, newMutation, type MockMutation, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
-import type { GetStoryInput, StoryMetadata } from './models.js';
-import { GetStoryInputSchema, StoryMetadataSchema } from './models.js';
-import { ProviderID, ConnectorID, GetStoryDefinition } from './definitions.js';
+import type { GetStoryInput, StoryMetadata, SearchStoriesInput, SearchStoriesOutput, CreateStoryInput, UpdateStoryInput, DeleteStoryInput, DeleteStoryOutput } from './models.js';
+import { GetStoryInputSchema, StoryMetadataSchema, SearchStoriesInputSchema, SearchStoriesOutputSchema, CreateStoryInputSchema, UpdateStoryInputSchema, DeleteStoryInputSchema, DeleteStoryOutputSchema } from './models.js';
+import { ProviderID, ConnectorID, GetStoryDefinition, SearchStoriesDefinition, CreateStoryDefinition, UpdateStoryDefinition, DeleteStoryDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
 /** Go zero value for GetStoryInput in scripted cases. */
@@ -20,6 +20,33 @@ export const emptyStoryMetadata: StoryMetadata = StoryMetadataSchema.parse({
   "storyType": '',
   "workflowStateId": '',
   "archived": false,
+});
+/** Go zero value for SearchStoriesInput in scripted cases. */
+export const emptySearchStoriesInput: SearchStoriesInput = SearchStoriesInputSchema.parse({
+  "query": '',
+});
+/** Go zero value for SearchStoriesOutput in scripted cases. */
+export const emptySearchStoriesOutput: SearchStoriesOutput = SearchStoriesOutputSchema.parse({
+  "stories": [],
+  "total": 0,
+});
+/** Go zero value for CreateStoryInput in scripted cases. */
+export const emptyCreateStoryInput: CreateStoryInput = CreateStoryInputSchema.parse({
+  "name": '',
+  "storyType": '',
+  "workflowStateId": '',
+});
+/** Go zero value for UpdateStoryInput in scripted cases. */
+export const emptyUpdateStoryInput: UpdateStoryInput = UpdateStoryInputSchema.parse({
+  "storyId": '',
+});
+/** Go zero value for DeleteStoryInput in scripted cases. */
+export const emptyDeleteStoryInput: DeleteStoryInput = DeleteStoryInputSchema.parse({
+  "storyId": '',
+});
+/** Go zero value for DeleteStoryOutput in scripted cases. */
+export const emptyDeleteStoryOutput: DeleteStoryOutput = DeleteStoryOutputSchema.parse({
+  "storyId": '',
 });
 
 /** Script the found branch. */
@@ -47,19 +74,109 @@ export function getStoryStoryMissing(): Case<StoryMetadata> {
   return branchCase("notFound", value, { kind: "NOT_FOUND", provider: ConnectorID, operation: "getStory", message: "Shortcut did not find the story." });
 }
 
+/** Script the found branch. */
+export function searchStoriesFound(value: SearchStoriesOutput, failure?: Failure): Case<SearchStoriesOutput> { return branchCase("found", value, failure); }
+/** Script the providerRejected branch. */
+export function searchStoriesProviderRejected(value: SearchStoriesOutput, failure?: Failure): Case<SearchStoriesOutput> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function searchStoriesInvalidResponse(value: SearchStoriesOutput, failure?: Failure): Case<SearchStoriesOutput> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function searchStoriesDefect(value: SearchStoriesOutput, failure?: Failure): Case<SearchStoriesOutput> { return branchCase("defect", value, failure); }
+/** Script a safe retry of searchStories. */
+export function searchStoriesRetry(failure: Failure, retryAfterMs = 0): Case<SearchStoriesOutput> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for searchStories. */
+export function searchStoriesFoundDefault(): Case<SearchStoriesOutput> {
+  const value = SearchStoriesOutputSchema.parse({"stories":[{"archived":false,"name":"Example story","storyId":"12345","storyType":"feature","workflowStateId":"678"}],"total":1});
+  return branchCase("found", value);
+}
+/** Default searchStories scenario. */
+export function searchStoriesDefault(): Case<SearchStoriesOutput> { return searchStoriesFoundDefault(); }
+
+/** Script the created branch. */
+export function createStoryCreated(value: StoryMetadata, failure?: Failure): Case<StoryMetadata> { return branchCase("created", value, failure); }
+/** Script the providerRejected branch. */
+export function createStoryProviderRejected(value: StoryMetadata, failure?: Failure): Case<StoryMetadata> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function createStoryDefect(value: StoryMetadata, failure?: Failure): Case<StoryMetadata> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createStory. */
+export function createStoryRetry(failure: Failure, retryAfterMs = 0): Case<StoryMetadata> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain createStory attempt. */
+export function createStoryUncertain(value: StoryMetadata, failure: Failure): Case<StoryMetadata> { return uncertainCase(value, failure); }
+/** Manifest scenario createdDefault for createStory. */
+export function createStoryCreatedDefault(): Case<StoryMetadata> {
+  const value = StoryMetadataSchema.parse({"archived":false,"name":"Example story","storyId":"12345","storyType":"feature","workflowStateId":"678"});
+  return branchCase("created", value);
+}
+/** Default createStory scenario. */
+export function createStoryDefault(): Case<StoryMetadata> { return createStoryCreatedDefault(); }
+
+/** Script the updated branch. */
+export function updateStoryUpdated(value: StoryMetadata, failure?: Failure): Case<StoryMetadata> { return branchCase("updated", value, failure); }
+/** Script the notFound branch. */
+export function updateStoryNotFound(value: StoryMetadata, failure?: Failure): Case<StoryMetadata> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function updateStoryProviderRejected(value: StoryMetadata, failure?: Failure): Case<StoryMetadata> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function updateStoryInvalidResponse(value: StoryMetadata, failure?: Failure): Case<StoryMetadata> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function updateStoryDefect(value: StoryMetadata, failure?: Failure): Case<StoryMetadata> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updateStory. */
+export function updateStoryRetry(failure: Failure, retryAfterMs = 0): Case<StoryMetadata> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario updatedDefault for updateStory. */
+export function updateStoryUpdatedDefault(): Case<StoryMetadata> {
+  const value = StoryMetadataSchema.parse({"archived":false,"name":"Example story","storyId":"12345","storyType":"feature","workflowStateId":"678"});
+  return branchCase("updated", value);
+}
+/** Default updateStory scenario. */
+export function updateStoryDefault(): Case<StoryMetadata> { return updateStoryUpdatedDefault(); }
+
+/** Script the deleted branch. */
+export function deleteStoryDeleted(value: DeleteStoryOutput, failure?: Failure): Case<DeleteStoryOutput> { return branchCase("deleted", value, failure); }
+/** Script the notFound branch. */
+export function deleteStoryNotFound(value: DeleteStoryOutput, failure?: Failure): Case<DeleteStoryOutput> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function deleteStoryProviderRejected(value: DeleteStoryOutput, failure?: Failure): Case<DeleteStoryOutput> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function deleteStoryDefect(value: DeleteStoryOutput, failure?: Failure): Case<DeleteStoryOutput> { return branchCase("defect", value, failure); }
+/** Script a safe retry of deleteStory. */
+export function deleteStoryRetry(failure: Failure, retryAfterMs = 0): Case<DeleteStoryOutput> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario deletedDefault for deleteStory. */
+export function deleteStoryDeletedDefault(): Case<DeleteStoryOutput> {
+  const value = DeleteStoryOutputSchema.parse({"storyId":"12345"});
+  return branchCase("deleted", value);
+}
+/** Default deleteStory scenario. */
+export function deleteStoryDefault(): Case<DeleteStoryOutput> { return deleteStoryDeletedDefault(); }
+
 /** Scripted operations and manifest defaults for this connector. */
 export class GeneratedMock implements Operations {
   readonly #getStory: MockQuery<GetStoryInput, StoryMetadata>;
+  readonly #searchStories: MockQuery<SearchStoriesInput, SearchStoriesOutput>;
+  readonly #createStory: MockMutation<CreateStoryInput, StoryMetadata>;
+  readonly #updateStory: MockMutation<UpdateStoryInput, StoryMetadata>;
+  readonly #deleteStory: MockMutation<DeleteStoryInput, DeleteStoryOutput>;
   readonly #connection: Connection;
 
   constructor(connectionName: string) {
     this.#getStory = newQuery<GetStoryInput, StoryMetadata>(GetStoryDefinition).default(getStoryDefault());
+    this.#searchStories = newQuery<SearchStoriesInput, SearchStoriesOutput>(SearchStoriesDefinition).default(searchStoriesDefault());
+    this.#createStory = newMutation<CreateStoryInput, StoryMetadata>(CreateStoryDefinition).default(createStoryDefault());
+    this.#updateStory = newMutation<UpdateStoryInput, StoryMetadata>(UpdateStoryDefinition).default(updateStoryDefault());
+    this.#deleteStory = newMutation<DeleteStoryInput, DeleteStoryOutput>(DeleteStoryDefinition).default(deleteStoryDefault());
     this.#connection = newConnectionWithOperations(this, { provider: ProviderID, name: connectionName });
   }
 
   connection(): Connection { return this.#connection; }
   getStory(): MockQuery<GetStoryInput, StoryMetadata> { return this.#getStory; }
+  searchStories(): MockQuery<SearchStoriesInput, SearchStoriesOutput> { return this.#searchStories; }
+  createStory(): MockMutation<CreateStoryInput, StoryMetadata> { return this.#createStory; }
+  updateStory(): MockMutation<UpdateStoryInput, StoryMetadata> { return this.#updateStory; }
+  deleteStory(): MockMutation<DeleteStoryInput, DeleteStoryOutput> { return this.#deleteStory; }
   assertNoFailures(): void {
     this.#getStory.assertNoFailures();
+    this.#searchStories.assertNoFailures();
+    this.#createStory.assertNoFailures();
+    this.#updateStory.assertNoFailures();
+    this.#deleteStory.assertNoFailures();
   }
 }

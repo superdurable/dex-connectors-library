@@ -2,7 +2,7 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import type { QueryDefinition } from '@superdurable/connectors-sdk';
+import type { MutationDefinition, QueryDefinition } from '@superdurable/connectors-sdk';
 
 /** Stable connector identity. */
 export const ConnectorID = "dropbox-sign";
@@ -41,3 +41,277 @@ export const GetSignatureRequestDefinition: QueryDefinition = {
 };
 /** Manifest metadata for getSignatureRequest. */
 export const GetSignatureRequestMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listSignatureRequests. */
+export const ListSignatureRequestsBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Dropbox Sign returned a signature request page. */
+export const ListSignatureRequestsBranchListed = ListSignatureRequestsBranch.Listed;
+/** Dropbox Sign conclusively rejected the list request. */
+export const ListSignatureRequestsBranchProviderRejected = ListSignatureRequestsBranch.ProviderRejected;
+/** Dropbox Sign returned malformed or oversized JSON. */
+export const ListSignatureRequestsBranchInvalidResponse = ListSignatureRequestsBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const ListSignatureRequestsBranchDefect = ListSignatureRequestsBranch.Defect;
+/** Manifest definition for listSignatureRequests. */
+export const ListSignatureRequestsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listSignatureRequests" },
+  branches: [
+    { id: "listed", description: "Dropbox Sign returned a signature request page." },
+    { id: "providerRejected", description: "Dropbox Sign conclusively rejected the list request.", optional: true },
+    { id: "invalidResponse", description: "Dropbox Sign returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listSignatureRequests. */
+export const ListSignatureRequestsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for sendSignatureRequest. */
+export const SendSignatureRequestBranch = {
+  Sent: "sent",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+  Uncertain: "uncertain",
+} as const;
+/** Dropbox Sign returned the sent request. */
+export const SendSignatureRequestBranchSent = SendSignatureRequestBranch.Sent;
+/** Dropbox Sign conclusively rejected the send. */
+export const SendSignatureRequestBranchProviderRejected = SendSignatureRequestBranch.ProviderRejected;
+/** Document URL and signer input or credentials are invalid. */
+export const SendSignatureRequestBranchDefect = SendSignatureRequestBranch.Defect;
+/** The bounded send count ended without a confirmed request. */
+export const SendSignatureRequestBranchUncertain = SendSignatureRequestBranch.Uncertain;
+/** Manifest definition for sendSignatureRequest. */
+export const SendSignatureRequestDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "sendSignatureRequest" },
+  branches: [
+    { id: "sent", description: "Dropbox Sign returned the sent request." },
+    { id: "providerRejected", description: "Dropbox Sign conclusively rejected the send.", optional: true },
+    { id: "defect", description: "Document URL and signer input or credentials are invalid.", optional: true },
+    { id: "uncertain", description: "The bounded send count ended without a confirmed request.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for sendSignatureRequest. */
+export const SendSignatureRequestMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for sendSignatureRequestWithTemplate. */
+export const SendSignatureRequestWithTemplateBranch = {
+  Sent: "sent",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+  Uncertain: "uncertain",
+} as const;
+/** Dropbox Sign returned the templated request. */
+export const SendSignatureRequestWithTemplateBranchSent = SendSignatureRequestWithTemplateBranch.Sent;
+/** Dropbox Sign conclusively rejected the templated send. */
+export const SendSignatureRequestWithTemplateBranchProviderRejected = SendSignatureRequestWithTemplateBranch.ProviderRejected;
+/** Template or signer input or credentials are invalid. */
+export const SendSignatureRequestWithTemplateBranchDefect = SendSignatureRequestWithTemplateBranch.Defect;
+/** The bounded send count ended without a confirmed request. */
+export const SendSignatureRequestWithTemplateBranchUncertain = SendSignatureRequestWithTemplateBranch.Uncertain;
+/** Manifest definition for sendSignatureRequestWithTemplate. */
+export const SendSignatureRequestWithTemplateDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "sendSignatureRequestWithTemplate" },
+  branches: [
+    { id: "sent", description: "Dropbox Sign returned the templated request." },
+    { id: "providerRejected", description: "Dropbox Sign conclusively rejected the templated send.", optional: true },
+    { id: "defect", description: "Template or signer input or credentials are invalid.", optional: true },
+    { id: "uncertain", description: "The bounded send count ended without a confirmed request.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for sendSignatureRequestWithTemplate. */
+export const SendSignatureRequestWithTemplateMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for cancelIncompleteSignatureRequest. */
+export const CancelIncompleteSignatureRequestBranch = {
+  Queued: "queued",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** Dropbox Sign queued cancellation. */
+export const CancelIncompleteSignatureRequestBranchQueued = CancelIncompleteSignatureRequestBranch.Queued;
+/** The request is unavailable. */
+export const CancelIncompleteSignatureRequestBranchNotFound = CancelIncompleteSignatureRequestBranch.NotFound;
+/** Dropbox Sign rejected cancellation. */
+export const CancelIncompleteSignatureRequestBranchProviderRejected = CancelIncompleteSignatureRequestBranch.ProviderRejected;
+/** Request ID or credentials are invalid. */
+export const CancelIncompleteSignatureRequestBranchDefect = CancelIncompleteSignatureRequestBranch.Defect;
+/** Manifest definition for cancelIncompleteSignatureRequest. */
+export const CancelIncompleteSignatureRequestDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "cancelIncompleteSignatureRequest" },
+  branches: [
+    { id: "queued", description: "Dropbox Sign queued cancellation." },
+    { id: "notFound", description: "The request is unavailable.", optional: true },
+    { id: "providerRejected", description: "Dropbox Sign rejected cancellation.", optional: true },
+    { id: "defect", description: "Request ID or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for cancelIncompleteSignatureRequest. */
+export const CancelIncompleteSignatureRequestMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for remindSignatureRequest. */
+export const RemindSignatureRequestBranch = {
+  Reminded: "reminded",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+  Uncertain: "uncertain",
+} as const;
+/** Dropbox Sign returned the request after sending the reminder. */
+export const RemindSignatureRequestBranchReminded = RemindSignatureRequestBranch.Reminded;
+/** Dropbox Sign conclusively rejected the reminder. */
+export const RemindSignatureRequestBranchProviderRejected = RemindSignatureRequestBranch.ProviderRejected;
+/** Request ID and signer email or credentials are invalid. */
+export const RemindSignatureRequestBranchDefect = RemindSignatureRequestBranch.Defect;
+/** The bounded send count ended without reminder confirmation. */
+export const RemindSignatureRequestBranchUncertain = RemindSignatureRequestBranch.Uncertain;
+/** Manifest definition for remindSignatureRequest. */
+export const RemindSignatureRequestDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "remindSignatureRequest" },
+  branches: [
+    { id: "reminded", description: "Dropbox Sign returned the request after sending the reminder." },
+    { id: "providerRejected", description: "Dropbox Sign conclusively rejected the reminder.", optional: true },
+    { id: "defect", description: "Request ID and signer email or credentials are invalid.", optional: true },
+    { id: "uncertain", description: "The bounded send count ended without reminder confirmation.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for remindSignatureRequest. */
+export const RemindSignatureRequestMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for updateSignerName. */
+export const UpdateSignerNameBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Dropbox Sign accepted the signer name update. */
+export const UpdateSignerNameBranchUpdated = UpdateSignerNameBranch.Updated;
+/** Dropbox Sign did not expose the signature request. */
+export const UpdateSignerNameBranchNotFound = UpdateSignerNameBranch.NotFound;
+/** Dropbox Sign conclusively rejected the update. */
+export const UpdateSignerNameBranchProviderRejected = UpdateSignerNameBranch.ProviderRejected;
+/** Dropbox Sign returned malformed or oversized JSON. */
+export const UpdateSignerNameBranchInvalidResponse = UpdateSignerNameBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const UpdateSignerNameBranchDefect = UpdateSignerNameBranch.Defect;
+/** Manifest definition for updateSignerName. */
+export const UpdateSignerNameDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateSignerName" },
+  branches: [
+    { id: "updated", description: "Dropbox Sign accepted the signer name update." },
+    { id: "notFound", description: "Dropbox Sign did not expose the signature request.", optional: true },
+    { id: "providerRejected", description: "Dropbox Sign conclusively rejected the update.", optional: true },
+    { id: "invalidResponse", description: "Dropbox Sign returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updateSignerName. */
+export const UpdateSignerNameMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for listTemplates. */
+export const ListTemplatesBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Dropbox Sign returned a template page. */
+export const ListTemplatesBranchListed = ListTemplatesBranch.Listed;
+/** Dropbox Sign rejected template listing. */
+export const ListTemplatesBranchProviderRejected = ListTemplatesBranch.ProviderRejected;
+/** Dropbox Sign returned invalid template data. */
+export const ListTemplatesBranchInvalidResponse = ListTemplatesBranch.InvalidResponse;
+/** Template page options or credentials are invalid. */
+export const ListTemplatesBranchDefect = ListTemplatesBranch.Defect;
+/** Manifest definition for listTemplates. */
+export const ListTemplatesDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listTemplates" },
+  branches: [
+    { id: "listed", description: "Dropbox Sign returned a template page." },
+    { id: "providerRejected", description: "Dropbox Sign rejected template listing.", optional: true },
+    { id: "invalidResponse", description: "Dropbox Sign returned invalid template data.", optional: true },
+    { id: "defect", description: "Template page options or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listTemplates. */
+export const ListTemplatesMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getTemplate. */
+export const GetTemplateBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Dropbox Sign returned the selected template. */
+export const GetTemplateBranchFound = GetTemplateBranch.Found;
+/** The template is unavailable. */
+export const GetTemplateBranchNotFound = GetTemplateBranch.NotFound;
+/** Dropbox Sign rejected template retrieval. */
+export const GetTemplateBranchProviderRejected = GetTemplateBranch.ProviderRejected;
+/** Dropbox Sign returned invalid template data. */
+export const GetTemplateBranchInvalidResponse = GetTemplateBranch.InvalidResponse;
+/** Template ID or credentials are invalid. */
+export const GetTemplateBranchDefect = GetTemplateBranch.Defect;
+/** Manifest definition for getTemplate. */
+export const GetTemplateDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getTemplate" },
+  branches: [
+    { id: "found", description: "Dropbox Sign returned the selected template." },
+    { id: "notFound", description: "The template is unavailable.", optional: true },
+    { id: "providerRejected", description: "Dropbox Sign rejected template retrieval.", optional: true },
+    { id: "invalidResponse", description: "Dropbox Sign returned invalid template data.", optional: true },
+    { id: "defect", description: "Template ID or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getTemplate. */
+export const GetTemplateMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for deleteTemplate. */
+export const DeleteTemplateBranch = {
+  Deleted: "deleted",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** The template is absent. */
+export const DeleteTemplateBranchDeleted = DeleteTemplateBranch.Deleted;
+/** Dropbox Sign rejected template deletion. */
+export const DeleteTemplateBranchProviderRejected = DeleteTemplateBranch.ProviderRejected;
+/** Template ID or credentials are invalid. */
+export const DeleteTemplateBranchDefect = DeleteTemplateBranch.Defect;
+/** Manifest definition for deleteTemplate. */
+export const DeleteTemplateDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteTemplate" },
+  branches: [
+    { id: "deleted", description: "The template is absent." },
+    { id: "providerRejected", description: "Dropbox Sign rejected template deletion.", optional: true },
+    { id: "defect", description: "Template ID or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deleteTemplate. */
+export const DeleteTemplateMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;

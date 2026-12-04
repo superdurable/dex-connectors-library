@@ -14,21 +14,28 @@ ROOT = Path(__file__).parents[4]
 sys.path.insert(0, str(ROOT / "conformance/runners/python"))
 import connector_scenarios as conformance  # noqa: E402
 
-SCENARIOS = [
-    scenario
-    for scenario in conformance.load_scenarios(ROOT / "conformance/connectors/cohere/scenarios.json")
-    if scenario["operation"] in {"embed", "rerank"}
-]
+SCENARIOS = conformance.load_scenarios(ROOT / "conformance/connectors/cohere/scenarios.json")
 CONNECTION = sdk.ConnectionRef("cohere", "cohere")
 ADAPTER = conformance.PythonOperationAdapter(
     "cohere",
     CONNECTION,
     cohere,
-    lambda client, _: cohere.Client(
-        cohere.Config(base_url="http://127.0.0.1"),
-        conformance.static_credentials(CONNECTION, cohere.Credentials(sdk.SecretString("test-secret-key"))),
+    lambda client, recorder: cohere.Client(
+        cohere.Config(
+            base_url="http://127.0.0.1",
+            max_response_bytes=16 if recorder.scenario["name"].endswith("-smallLimit") else 0,
+        ),
+        conformance.static_credentials(
+            CONNECTION,
+            cohere.Credentials(
+                sdk.SecretString(
+                    "invalid\nkey" if recorder.scenario["name"].endswith("-invalidKey") else "test-secret-key"
+                )
+            ),
+        ),
         client,
     ),
+    decode_input_with_dex=True,
 )
 
 

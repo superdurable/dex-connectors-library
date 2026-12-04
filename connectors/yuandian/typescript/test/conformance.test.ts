@@ -14,7 +14,7 @@ it.each(scenarios)('matches Go conformance: $name', scenario => replay(scenario,
 
 async function invokeYuandian(scenario: Scenario, recorder: ExchangeRecorder) {
   if (scenario.operation !== 'getCompanyProfile') throw new Error(`unknown Yuandian operation ${scenario.operation}`);
-  const client = new YuandianClient(scenario.name === 'getCompanyProfile-oversized' ? { maxResponseBytes: 16 } : {}, new StaticCredentialProvider([[connection, { apiKey: new SecretString(scenario.name === 'getCompanyProfile-defect' ? '' : 'test-secret') }]]), {
+  const client = new YuandianClient(scenario.name.endsWith('-oversized') ? { maxResponseBytes: 16 } : {}, new StaticCredentialProvider([[connection, { apiKey: new SecretString(scenario.name === 'getCompanyProfile-defect' ? '' : 'test-secret') }]]), {
     send: request => answerRecordedRequest(recorder, request, before => new ProviderTransportError(before)),
   });
   const call: Call = {

@@ -1,5 +1,8 @@
 # WooCommerce resource read example
 
+The same Worker registers the [order, customer, and product Flows](operations.ts)
+under the static `woocommerce` connection.
+
 `ResourceReadFlow` lists one order page using the static `woocommerce` connection. Its successful `listed` branch completes with an `OrderPage`; optional error branches are unwired and fail the Flow. The application accepts `ListOrdersInput`, for example `{"page":1,"perPage":10}`.
 
 Configure the connection in Dex Web **Connections** using the authorization guide in `connector.yaml`. Set `DEX_CONNECTOR_CONFIG_FILE` to the local connection file created for your Dex project. Keep the consumer key and secret out of Flow input.

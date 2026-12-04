@@ -4,11 +4,37 @@
 
 import { ConnectionRefSchema, type ConnectionRef, type Mutation, type Query } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
-import type { GetChannelInput, Channel, ListChannelMessagesInput, MessagePage, CreateMessageInput, Message, AddReactionInput, AddedReaction } from './models.js';
+import type { ListGuildMembersInput, GuildMemberPage, BanGuildMemberInput, GuildMemberChange, KickGuildMemberInput, GuildMemberRoleInput, TimeoutGuildMemberInput, UnbanGuildMemberInput, ListGuildChannelsInput, GuildChannels, CreateGuildChannelInput, Channel, UpdateChannelInput, DeleteChannelInput, GetMessageInput, Message, DeleteMessageInput, DeletedMessage, GetChannelInput, ListChannelMessagesInput, MessagePage, CreateMessageInput, AddReactionInput, AddedReaction } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
 export interface Operations {
+  /** Invoke listGuildMembers through this connection. */
+  listGuildMembers(): Query<ListGuildMembersInput, GuildMemberPage>;
+  /** Invoke banGuildMember through this connection. */
+  banGuildMember(): Mutation<BanGuildMemberInput, GuildMemberChange>;
+  /** Invoke kickGuildMember through this connection. */
+  kickGuildMember(): Mutation<KickGuildMemberInput, GuildMemberChange>;
+  /** Invoke addGuildMemberRole through this connection. */
+  addGuildMemberRole(): Mutation<GuildMemberRoleInput, GuildMemberChange>;
+  /** Invoke removeGuildMemberRole through this connection. */
+  removeGuildMemberRole(): Mutation<GuildMemberRoleInput, GuildMemberChange>;
+  /** Invoke timeoutGuildMember through this connection. */
+  timeoutGuildMember(): Mutation<TimeoutGuildMemberInput, GuildMemberChange>;
+  /** Invoke unbanGuildMember through this connection. */
+  unbanGuildMember(): Mutation<UnbanGuildMemberInput, GuildMemberChange>;
+  /** Invoke listGuildChannels through this connection. */
+  listGuildChannels(): Query<ListGuildChannelsInput, GuildChannels>;
+  /** Invoke createGuildChannel through this connection. */
+  createGuildChannel(): Mutation<CreateGuildChannelInput, Channel>;
+  /** Invoke updateChannel through this connection. */
+  updateChannel(): Mutation<UpdateChannelInput, Channel>;
+  /** Invoke deleteChannel through this connection. */
+  deleteChannel(): Mutation<DeleteChannelInput, Channel>;
+  /** Invoke getMessage through this connection. */
+  getMessage(): Query<GetMessageInput, Message>;
+  /** Invoke deleteMessage through this connection. */
+  deleteMessage(): Mutation<DeleteMessageInput, DeletedMessage>;
   /** Invoke getChannel through this connection. */
   getChannel(): Query<GetChannelInput, Channel>;
   /** Invoke listChannelMessages through this connection. */

@@ -11,6 +11,7 @@ import dex
 from dex_connectors.sdk.projectconfig import LoadedProject, load_from_environment
 
 from dex_connectors.google_gemini import CONNECTOR_ID, new_project_connection
+from examples.file_search.flow import InspectFileSearchStoreFlow, TemporaryFileSearchStoreFlow
 
 from .flow import (
     CONNECTION_NAME,
@@ -47,7 +48,10 @@ async def run_worker() -> None:
     try:
         connection = new_project_connection(project, CONNECTION_NAME)
         flow = GenerateSummaryFlow(connection, load_summary_model_configuration(project))
-        registry = dex.Registry([flow], allow_async_handlers=True)
+        registry = dex.Registry(
+            [flow, InspectFileSearchStoreFlow(connection), TemporaryFileSearchStoreFlow(connection)],
+            allow_async_handlers=True,
+        )
         cache_directory = os.environ.get(
             "DEX_BLOB_CACHE_DIR", str(Path(tempfile.gettempdir()) / "dex-gemini-generate-summary-blobs")
         )

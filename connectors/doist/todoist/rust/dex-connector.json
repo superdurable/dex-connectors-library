@@ -1,0 +1,380 @@
+{
+  "connectorId": "todoist",
+  "releaseTag": "connectors/doist/todoist/go/v0.5.0",
+  "package": {
+    "ecosystem": "cargo",
+    "name": "dex-connector-doist-todoist",
+    "version": "0.1.0"
+  },
+  "factories": [
+    {
+      "name": "new_close_task_step",
+      "kind": "mutation",
+      "operationId": "closeTask",
+      "inputType": "CloseTaskInput",
+      "description": "Close a task through a Sync command whose stable UUID prevents advancing a recurring task twice on retry.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "closed",
+          "field": "closed",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CloseTaskInput identifies a task to close, including a recurring task.",
+        "properties": {
+          "taskId": {
+            "description": "TaskID is Todoist's opaque task ID, not a task URL or title.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "taskId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_reopen_task_step",
+      "kind": "mutation",
+      "operationId": "reopenTask",
+      "inputType": "ReopenTaskInput",
+      "description": "Restore one completed task to active status by immutable task ID.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "reopened",
+          "field": "reopened",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ReopenTaskInput identifies a completed task to restore.",
+        "properties": {
+          "taskId": {
+            "description": "TaskID is Todoist's opaque task ID, not a URL or title.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "taskId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_get_task_step",
+      "kind": "query",
+      "operationId": "getTask",
+      "inputType": "GetTaskInput",
+      "description": "Read one active, non-completed task by its opaque Todoist task ID.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetTaskInput identifies an active, non-completed task.",
+        "properties": {
+          "taskId": {
+            "description": "TaskID is Todoist's opaque string task ID, not a task URL.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "taskId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_update_task_content_step",
+      "kind": "mutation",
+      "operationId": "updateTaskContent",
+      "inputType": "UpdateTaskInput",
+      "description": "Update only specified content or description fields; omitted fields are unchanged. Empty description clears it. Project moves are not supported.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateTaskInput patches specified fields; nil preserves a field. At least one field must be specified.",
+        "properties": {
+          "content": {
+            "description": "Content is an optional non-blank replacement title. Nil leaves the title unchanged.",
+            "type": "string"
+          },
+          "description": {
+            "description": "Description replaces the description when non-nil. An empty string clears it.",
+            "type": "string"
+          },
+          "taskId": {
+            "description": "TaskID identifies the existing task.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "taskId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_list_tasks_step",
+      "kind": "query",
+      "operationId": "listTasks",
+      "inputType": "ListTasksInput",
+      "description": "Read one cursor-paginated page of active tasks, optionally filtered by project.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListTasksInput selects one page; retain identical filters when following NextCursor.",
+        "properties": {
+          "cursor": {
+            "description": "Cursor is the previous page's opaque NextCursor. Empty starts the first page.",
+            "type": "string"
+          },
+          "limit": {
+            "description": "Limit is the page size, 1 through 200. Zero uses Todoist's default of 50.",
+            "type": "integer"
+          },
+          "projectId": {
+            "description": "ProjectID limits results to one project. Empty lists active tasks across projects.",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_create_task_step",
+      "kind": "mutation",
+      "operationId": "createTask",
+      "inputType": "CreateTaskInput",
+      "description": "Create a task with content and optional description or project; omitted project uses Inbox. Sends a stable X-Request-ID and resends an unknown outcome up to the send cap.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateTaskInput creates a task; omitted fields use Todoist defaults.",
+        "properties": {
+          "content": {
+            "description": "Content is the complete non-blank UTF-8 task title.",
+            "type": "string"
+          },
+          "description": {
+            "description": "Description is optional UTF-8 description text.",
+            "type": "string"
+          },
+          "projectId": {
+            "description": "ProjectID chooses a project. Empty creates the task in Inbox.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "content"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_delete_task_step",
+      "kind": "mutation",
+      "operationId": "deleteTask",
+      "inputType": "DeleteTaskInput",
+      "description": "Delete a task and its subtasks by immutable task ID. Retried deletion may observe that the task is already absent.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "alreadyAbsent",
+          "field": "already_absent",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteTaskInput identifies the task to delete, including its subtasks.",
+        "properties": {
+          "taskId": {
+            "description": "TaskID is the immutable task ID; never a title or search expression.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "taskId"
+        ],
+        "type": "object"
+      }
+    }
+  ]
+}

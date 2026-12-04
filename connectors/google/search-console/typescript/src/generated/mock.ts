@@ -4,23 +4,173 @@
 
 import { branchCase, retryCase, type Case, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
-import type { ListSitesInput, Site, SitesPage } from './models.js';
-import { ListSitesInputSchema, SiteSchema, SitesPageSchema } from './models.js';
-import { ProviderID, ListSitesDefinition } from './definitions.js';
+import type { GetSiteInput, Site, QuerySearchAnalyticsInput, SearchAnalyticsRow, SearchAnalyticsResult, ListSitemapsInput, Sitemap, SitemapsPage, GetSitemapInput, InspectURLInput, IndexStatusResult, URLInspectionResult, ListSitesInput, SitesPage } from './models.js';
+import { parseExactIntegerJSON, GetSiteInputSchema, SiteSchema, QuerySearchAnalyticsInputSchema, SearchAnalyticsRowSchema, SearchAnalyticsResultSchema, ListSitemapsInputSchema, SitemapSchema, SitemapsPageSchema, GetSitemapInputSchema, InspectURLInputSchema, IndexStatusResultSchema, URLInspectionResultSchema, ListSitesInputSchema, SitesPageSchema } from './models.js';
+import { ProviderID, GetSiteDefinition, QuerySearchAnalyticsDefinition, ListSitemapsDefinition, GetSitemapDefinition, InspectURLDefinition, ListSitesDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
-/** Go zero value for ListSitesInput in scripted cases. */
-export const emptyListSitesInput: ListSitesInput = ListSitesInputSchema.parse({
+/** Go zero value for GetSiteInput in scripted cases. */
+export const emptyGetSiteInput: GetSiteInput = GetSiteInputSchema.parse({
+  "siteUrl": '',
 });
 /** Go zero value for Site in scripted cases. */
 export const emptySite: Site = SiteSchema.parse({
   "siteUrl": '',
   "permissionLevel": '',
 });
+/** Go zero value for QuerySearchAnalyticsInput in scripted cases. */
+export const emptyQuerySearchAnalyticsInput: QuerySearchAnalyticsInput = QuerySearchAnalyticsInputSchema.parse({
+  "siteUrl": '',
+  "startDate": '',
+  "endDate": '',
+});
+/** Go zero value for SearchAnalyticsRow in scripted cases. */
+export const emptySearchAnalyticsRow: SearchAnalyticsRow = SearchAnalyticsRowSchema.parse({
+  "clicks": 0,
+  "impressions": 0,
+  "ctr": 0,
+  "position": 0,
+});
+/** Go zero value for SearchAnalyticsResult in scripted cases. */
+export const emptySearchAnalyticsResult: SearchAnalyticsResult = SearchAnalyticsResultSchema.parse({
+  "rows": [],
+});
+/** Go zero value for ListSitemapsInput in scripted cases. */
+export const emptyListSitemapsInput: ListSitemapsInput = ListSitemapsInputSchema.parse({
+  "siteUrl": '',
+});
+/** Go zero value for Sitemap in scripted cases. */
+export const emptySitemap: Sitemap = SitemapSchema.parse({
+  "path": '',
+});
+/** Go zero value for SitemapsPage in scripted cases. */
+export const emptySitemapsPage: SitemapsPage = SitemapsPageSchema.parse({
+  "sitemaps": [],
+});
+/** Go zero value for GetSitemapInput in scripted cases. */
+export const emptyGetSitemapInput: GetSitemapInput = GetSitemapInputSchema.parse({
+  "siteUrl": '',
+  "feedPath": '',
+});
+/** Go zero value for InspectURLInput in scripted cases. */
+export const emptyInspectURLInput: InspectURLInput = InspectURLInputSchema.parse({
+  "siteUrl": '',
+  "inspectionUrl": '',
+});
+/** Go zero value for IndexStatusResult in scripted cases. */
+export const emptyIndexStatusResult: IndexStatusResult = IndexStatusResultSchema.parse({
+});
+/** Go zero value for URLInspectionResult in scripted cases. */
+export const emptyURLInspectionResult: URLInspectionResult = URLInspectionResultSchema.parse({
+  "indexStatusResult": emptyIndexStatusResult,
+});
+/** Go zero value for ListSitesInput in scripted cases. */
+export const emptyListSitesInput: ListSitesInput = ListSitesInputSchema.parse({
+});
 /** Go zero value for SitesPage in scripted cases. */
 export const emptySitesPage: SitesPage = SitesPageSchema.parse({
   "sites": [],
 });
+
+/** Script the found branch. */
+export function getSiteFound(value: Site, failure?: Failure): Case<Site> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getSiteNotFound(value: Site, failure?: Failure): Case<Site> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getSiteProviderRejected(value: Site, failure?: Failure): Case<Site> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getSiteInvalidResponse(value: Site, failure?: Failure): Case<Site> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getSiteDefect(value: Site, failure?: Failure): Case<Site> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getSite. */
+export function getSiteRetry(failure: Failure, retryAfterMs = 0): Case<Site> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getSite. */
+export function getSiteFoundDefault(): Case<Site> {
+  const value = SiteSchema.parse(parseExactIntegerJSON("{\"permissionLevel\":\"siteOwner\",\"siteUrl\":\"sc-domain:example.com\"}"));
+  return branchCase("found", value);
+}
+/** Default getSite scenario. */
+export function getSiteDefault(): Case<Site> { return getSiteFoundDefault(); }
+
+/** Script the queried branch. */
+export function querySearchAnalyticsQueried(value: SearchAnalyticsResult, failure?: Failure): Case<SearchAnalyticsResult> { return branchCase("queried", value, failure); }
+/** Script the notFound branch. */
+export function querySearchAnalyticsNotFound(value: SearchAnalyticsResult, failure?: Failure): Case<SearchAnalyticsResult> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function querySearchAnalyticsProviderRejected(value: SearchAnalyticsResult, failure?: Failure): Case<SearchAnalyticsResult> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function querySearchAnalyticsInvalidResponse(value: SearchAnalyticsResult, failure?: Failure): Case<SearchAnalyticsResult> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function querySearchAnalyticsDefect(value: SearchAnalyticsResult, failure?: Failure): Case<SearchAnalyticsResult> { return branchCase("defect", value, failure); }
+/** Script a safe retry of querySearchAnalytics. */
+export function querySearchAnalyticsRetry(failure: Failure, retryAfterMs = 0): Case<SearchAnalyticsResult> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario queriedDefault for querySearchAnalytics. */
+export function querySearchAnalyticsQueriedDefault(): Case<SearchAnalyticsResult> {
+  const value = SearchAnalyticsResultSchema.parse(parseExactIntegerJSON("{\"responseAggregationType\":\"byProperty\",\"rows\":[{\"clicks\":5,\"ctr\":0.05,\"impressions\":100,\"keys\":[\"example\"],\"position\":3.2}]}"));
+  return branchCase("queried", value);
+}
+/** Default querySearchAnalytics scenario. */
+export function querySearchAnalyticsDefault(): Case<SearchAnalyticsResult> { return querySearchAnalyticsQueriedDefault(); }
+
+/** Script the listed branch. */
+export function listSitemapsListed(value: SitemapsPage, failure?: Failure): Case<SitemapsPage> { return branchCase("listed", value, failure); }
+/** Script the notFound branch. */
+export function listSitemapsNotFound(value: SitemapsPage, failure?: Failure): Case<SitemapsPage> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function listSitemapsProviderRejected(value: SitemapsPage, failure?: Failure): Case<SitemapsPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listSitemapsInvalidResponse(value: SitemapsPage, failure?: Failure): Case<SitemapsPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listSitemapsDefect(value: SitemapsPage, failure?: Failure): Case<SitemapsPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listSitemaps. */
+export function listSitemapsRetry(failure: Failure, retryAfterMs = 0): Case<SitemapsPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listSitemaps. */
+export function listSitemapsListedDefault(): Case<SitemapsPage> {
+  const value = SitemapsPageSchema.parse(parseExactIntegerJSON("{\"sitemaps\":[{\"path\":\"https://example.com/sitemap.xml\",\"type\":\"sitemap\"}]}"));
+  return branchCase("listed", value);
+}
+/** Default listSitemaps scenario. */
+export function listSitemapsDefault(): Case<SitemapsPage> { return listSitemapsListedDefault(); }
+
+/** Script the found branch. */
+export function getSitemapFound(value: Sitemap, failure?: Failure): Case<Sitemap> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getSitemapNotFound(value: Sitemap, failure?: Failure): Case<Sitemap> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getSitemapProviderRejected(value: Sitemap, failure?: Failure): Case<Sitemap> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getSitemapInvalidResponse(value: Sitemap, failure?: Failure): Case<Sitemap> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getSitemapDefect(value: Sitemap, failure?: Failure): Case<Sitemap> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getSitemap. */
+export function getSitemapRetry(failure: Failure, retryAfterMs = 0): Case<Sitemap> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getSitemap. */
+export function getSitemapFoundDefault(): Case<Sitemap> {
+  const value = SitemapSchema.parse(parseExactIntegerJSON("{\"path\":\"https://example.com/sitemap.xml\",\"type\":\"sitemap\"}"));
+  return branchCase("found", value);
+}
+/** Default getSitemap scenario. */
+export function getSitemapDefault(): Case<Sitemap> { return getSitemapFoundDefault(); }
+
+/** Script the inspected branch. */
+export function inspectURLInspected(value: URLInspectionResult, failure?: Failure): Case<URLInspectionResult> { return branchCase("inspected", value, failure); }
+/** Script the notFound branch. */
+export function inspectURLNotFound(value: URLInspectionResult, failure?: Failure): Case<URLInspectionResult> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function inspectURLProviderRejected(value: URLInspectionResult, failure?: Failure): Case<URLInspectionResult> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function inspectURLInvalidResponse(value: URLInspectionResult, failure?: Failure): Case<URLInspectionResult> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function inspectURLDefect(value: URLInspectionResult, failure?: Failure): Case<URLInspectionResult> { return branchCase("defect", value, failure); }
+/** Script a safe retry of inspectURL. */
+export function inspectURLRetry(failure: Failure, retryAfterMs = 0): Case<URLInspectionResult> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario inspectedDefault for inspectURL. */
+export function inspectURLInspectedDefault(): Case<URLInspectionResult> {
+  const value = URLInspectionResultSchema.parse(parseExactIntegerJSON("{\"indexStatusResult\":{\"coverageState\":\"Submitted and indexed\",\"verdict\":\"PASS\"}}"));
+  return branchCase("inspected", value);
+}
+/** Default inspectURL scenario. */
+export function inspectURLDefault(): Case<URLInspectionResult> { return inspectURLInspectedDefault(); }
 
 /** Script the listed branch. */
 export function listSitesListed(value: SitesPage, failure?: Failure): Case<SitesPage> { return branchCase("listed", value, failure); }
@@ -34,7 +184,7 @@ export function listSitesDefect(value: SitesPage, failure?: Failure): Case<Sites
 export function listSitesRetry(failure: Failure, retryAfterMs = 0): Case<SitesPage> { return retryCase(failure, retryAfterMs); }
 /** Manifest scenario listedDefault for listSites. */
 export function listSitesListedDefault(): Case<SitesPage> {
-  const value = SitesPageSchema.parse({"sites":[{"permissionLevel":"siteOwner","siteUrl":"sc-domain:example.com"}]});
+  const value = SitesPageSchema.parse(parseExactIntegerJSON("{\"sites\":[{\"permissionLevel\":\"siteOwner\",\"siteUrl\":\"sc-domain:example.com\"}]}"));
   return branchCase("listed", value);
 }
 /** Default listSites scenario. */
@@ -42,17 +192,37 @@ export function listSitesDefault(): Case<SitesPage> { return listSitesListedDefa
 
 /** Scripted operations and manifest defaults for this connector. */
 export class GeneratedMock implements Operations {
+  readonly #getSite: MockQuery<GetSiteInput, Site>;
+  readonly #querySearchAnalytics: MockQuery<QuerySearchAnalyticsInput, SearchAnalyticsResult>;
+  readonly #listSitemaps: MockQuery<ListSitemapsInput, SitemapsPage>;
+  readonly #getSitemap: MockQuery<GetSitemapInput, Sitemap>;
+  readonly #inspectURL: MockQuery<InspectURLInput, URLInspectionResult>;
   readonly #listSites: MockQuery<ListSitesInput, SitesPage>;
   readonly #connection: Connection;
 
   constructor(connectionName: string) {
+    this.#getSite = newQuery<GetSiteInput, Site>(GetSiteDefinition).default(getSiteDefault());
+    this.#querySearchAnalytics = newQuery<QuerySearchAnalyticsInput, SearchAnalyticsResult>(QuerySearchAnalyticsDefinition).default(querySearchAnalyticsDefault());
+    this.#listSitemaps = newQuery<ListSitemapsInput, SitemapsPage>(ListSitemapsDefinition).default(listSitemapsDefault());
+    this.#getSitemap = newQuery<GetSitemapInput, Sitemap>(GetSitemapDefinition).default(getSitemapDefault());
+    this.#inspectURL = newQuery<InspectURLInput, URLInspectionResult>(InspectURLDefinition).default(inspectURLDefault());
     this.#listSites = newQuery<ListSitesInput, SitesPage>(ListSitesDefinition).default(listSitesDefault());
     this.#connection = newConnectionWithOperations(this, { provider: ProviderID, name: connectionName });
   }
 
   connection(): Connection { return this.#connection; }
+  getSite(): MockQuery<GetSiteInput, Site> { return this.#getSite; }
+  querySearchAnalytics(): MockQuery<QuerySearchAnalyticsInput, SearchAnalyticsResult> { return this.#querySearchAnalytics; }
+  listSitemaps(): MockQuery<ListSitemapsInput, SitemapsPage> { return this.#listSitemaps; }
+  getSitemap(): MockQuery<GetSitemapInput, Sitemap> { return this.#getSitemap; }
+  inspectURL(): MockQuery<InspectURLInput, URLInspectionResult> { return this.#inspectURL; }
   listSites(): MockQuery<ListSitesInput, SitesPage> { return this.#listSites; }
   assertNoFailures(): void {
+    this.#getSite.assertNoFailures();
+    this.#querySearchAnalytics.assertNoFailures();
+    this.#listSitemaps.assertNoFailures();
+    this.#getSitemap.assertNoFailures();
+    this.#inspectURL.assertNoFailures();
     this.#listSites.assertNoFailures();
   }
 }

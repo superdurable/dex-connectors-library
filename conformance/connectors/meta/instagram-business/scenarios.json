@@ -589,7 +589,7 @@
       "operation": "listMedia"
     },
     {
-      "callId": "instagram-getAccount",
+      "callId": "c2f04c5d-ead6-5c76-a841-26098ee2ce1b",
       "exchanges": [
         {
           "body": "{\"id\":\"17800000000000001\",\"username\":\"example_business\",\"media_count\":1}",
@@ -636,7 +636,7 @@
       "operation": "getAccount"
     },
     {
-      "callId": "instagram-getAccount",
+      "callId": "c2f04c5d-ead6-5c76-a841-26098ee2ce1b",
       "exchanges": [
         {
           "body": "{}",
@@ -683,7 +683,7 @@
       "operation": "getAccount"
     },
     {
-      "callId": "instagram-getAccount",
+      "callId": "c2f04c5d-ead6-5c76-a841-26098ee2ce1b",
       "exchanges": [
         {
           "body": "{}",
@@ -730,7 +730,7 @@
       "operation": "getAccount"
     },
     {
-      "callId": "instagram-getAccount",
+      "callId": "c2f04c5d-ead6-5c76-a841-26098ee2ce1b",
       "exchanges": [
         {
           "body": "{}",
@@ -777,7 +777,7 @@
       "operation": "getAccount"
     },
     {
-      "callId": "instagram-getAccount",
+      "callId": "c2f04c5d-ead6-5c76-a841-26098ee2ce1b",
       "exchanges": [
         {
           "body": "{}",
@@ -819,7 +819,7 @@
       "operation": "getAccount"
     },
     {
-      "callId": "instagram-getAccount",
+      "callId": "c2f04c5d-ead6-5c76-a841-26098ee2ce1b",
       "exchanges": [
         {
           "body": "{}",
@@ -861,7 +861,7 @@
       "operation": "getAccount"
     },
     {
-      "callId": "instagram-getAccount",
+      "callId": "c2f04c5d-ead6-5c76-a841-26098ee2ce1b",
       "exchanges": [
         {
           "keyMode": "absent",
@@ -901,7 +901,7 @@
       "operation": "getAccount"
     },
     {
-      "callId": "instagram-getMedia",
+      "callId": "4eba6de3-937a-5bf2-aabd-d4a6c3f6183f",
       "exchanges": [
         {
           "body": "{\"id\":\"17900000000000001\",\"caption\":\"Hello\",\"media_type\":\"IMAGE\",\"timestamp\":\"2026-11-08T10:00:00+0000\",\"permalink\":\"https://www.instagram.com/p/example/\"}",
@@ -950,7 +950,7 @@
       "operation": "getMedia"
     },
     {
-      "callId": "instagram-getMedia",
+      "callId": "4eba6de3-937a-5bf2-aabd-d4a6c3f6183f",
       "exchanges": [
         {
           "body": "{}",
@@ -999,7 +999,7 @@
       "operation": "getMedia"
     },
     {
-      "callId": "instagram-getMedia",
+      "callId": "4eba6de3-937a-5bf2-aabd-d4a6c3f6183f",
       "exchanges": [
         {
           "body": "{}",
@@ -1048,7 +1048,7 @@
       "operation": "getMedia"
     },
     {
-      "callId": "instagram-getMedia",
+      "callId": "4eba6de3-937a-5bf2-aabd-d4a6c3f6183f",
       "exchanges": [
         {
           "body": "{}",
@@ -1097,7 +1097,7 @@
       "operation": "getMedia"
     },
     {
-      "callId": "instagram-getMedia",
+      "callId": "4eba6de3-937a-5bf2-aabd-d4a6c3f6183f",
       "exchanges": [
         {
           "body": "{}",
@@ -1139,7 +1139,7 @@
       "operation": "getMedia"
     },
     {
-      "callId": "instagram-getMedia",
+      "callId": "4eba6de3-937a-5bf2-aabd-d4a6c3f6183f",
       "exchanges": [
         {
           "body": "{}",
@@ -1181,7 +1181,7 @@
       "operation": "getMedia"
     },
     {
-      "callId": "instagram-getMedia",
+      "callId": "4eba6de3-937a-5bf2-aabd-d4a6c3f6183f",
       "exchanges": [
         {
           "keyMode": "absent",
@@ -1218,6 +1218,1672 @@
         "mediaId": "17900000000000001"
       },
       "name": "getMedia-transport",
+      "operation": "getMedia"
+    },
+    {
+      "callId": "00f76ba7-bf2b-54f5-a050-b68eccf438a7",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "media": [],
+          "nextCursor": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "after": "cursor/+value",
+        "igUserId": "123x"
+      },
+      "name": "listMedia-invalid-id",
+      "operation": "listMedia"
+    },
+    {
+      "callId": "7c622ddd-1b40-55ee-aa66-61a97fc94601",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "media": [],
+          "nextCursor": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "after": "cursor/+value",
+        "igUserId": "17900000000000001"
+      },
+      "name": "listMedia-missing-credential",
+      "operation": "listMedia"
+    },
+    {
+      "callId": "eb0f8c6e-c693-5899-a94d-94257db7d0b3",
+      "exchanges": [
+        {
+          "body": "{\"ignored\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/17900000000000001/media",
+          "query": {
+            "after": [
+              "cursor/+value"
+            ],
+            "fields": [
+              "id,caption,media_type,timestamp,permalink"
+            ],
+            "limit": [
+              "100"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-instagram-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (https://superdurable.io)"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "RESPONSE_TOO_LARGE",
+        "output": {
+          "media": [],
+          "nextCursor": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "after": "cursor/+value",
+        "igUserId": "17900000000000001"
+      },
+      "name": "listMedia-oversize",
+      "operation": "listMedia"
+    },
+    {
+      "callId": "6490dbcf-6124-592e-ac90-073429c38099",
+      "exchanges": [
+        {
+          "body": "{\"unknown\": \"test-instagram-token\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/17900000000000001/media",
+          "query": {
+            "after": [
+              "cursor/+value"
+            ],
+            "fields": [
+              "id,caption,media_type,timestamp,permalink"
+            ],
+            "limit": [
+              "100"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-instagram-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (https://superdurable.io)"
+            ]
+          },
+          "status": 503
+        }
+      ],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "media": [],
+          "nextCursor": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "after": "cursor/+value",
+        "igUserId": "17900000000000001"
+      },
+      "name": "listMedia-token-echo",
+      "operation": "listMedia"
+    },
+    {
+      "callId": "e9ae2c52-6a65-5e65-8f00-b50923bef74e",
+      "exchanges": [
+        {
+          "body": "{\"ERROR\": {\"CODE\": 80014}}",
+          "headers": {
+            "Retry-After": "7"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/17900000000000001/media",
+          "query": {
+            "after": [
+              "cursor/+value"
+            ],
+            "fields": [
+              "id,caption,media_type,timestamp,permalink"
+            ],
+            "limit": [
+              "100"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-instagram-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (https://superdurable.io)"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RATE_LIMIT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 7000,
+        "uncertain": false
+      },
+      "input": {
+        "after": "cursor/+value",
+        "igUserId": "17900000000000001"
+      },
+      "name": "listMedia-throttle-before-not-found",
+      "operation": "listMedia"
+    },
+    {
+      "callId": "d3c9c567-e30b-5bf9-b9da-9ab2c5792e48",
+      "exchanges": [
+        {
+          "body": "{\"error\": {\"is_transient\": true}}",
+          "headers": {
+            "Retry-After": "9"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/17900000000000001/media",
+          "query": {
+            "after": [
+              "cursor/+value"
+            ],
+            "fields": [
+              "id,caption,media_type,timestamp,permalink"
+            ],
+            "limit": [
+              "100"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-instagram-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (https://superdurable.io)"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 9000,
+        "uncertain": false
+      },
+      "input": {
+        "after": "cursor/+value",
+        "igUserId": "17900000000000001"
+      },
+      "name": "listMedia-transient",
+      "operation": "listMedia"
+    },
+    {
+      "callId": "2311927e-9836-5c48-bc8c-87e6e78a996d",
+      "exchanges": [
+        {
+          "body": "{\"error\": {\"code\": 4}, \"ignored\": \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/17900000000000001/media",
+          "query": {
+            "after": [
+              "cursor/+value"
+            ],
+            "fields": [
+              "id,caption,media_type,timestamp,permalink"
+            ],
+            "limit": [
+              "100"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-instagram-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (https://superdurable.io)"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "media": [],
+          "nextCursor": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "after": "cursor/+value",
+        "igUserId": "17900000000000001"
+      },
+      "name": "listMedia-oversize-throttle",
+      "operation": "listMedia"
+    },
+    {
+      "callId": "75753a21-d38d-5705-a201-74dbc9c4893f",
+      "exchanges": [
+        {
+          "body": "{\"data\":[{\"id\":\"17900000000000001\",\"caption\":\"Hello\",\"media_type\":\"IMAGE\",\"timestamp\":\"2026-11-08T10:00:00+0000\",\"permalink\":\"https://www.instagram.com/p/example/\",\"comments\":{\"data\":[{\"text\":\"private\"}]}}],\"paging\":{\"cursors\":{\"after\":\"next-cursor\"}}}",
+          "headers": {
+            "Retry-After": "3"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/17900000000000001/media",
+          "query": {
+            "after": [
+              "cursor/+value"
+            ],
+            "fields": [
+              "id,caption,media_type,timestamp,permalink"
+            ],
+            "limit": [
+              "100"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-instagram-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (https://superdurable.io)"
+            ]
+          },
+          "status": 408
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 3000,
+        "uncertain": false
+      },
+      "input": {
+        "after": "cursor/+value",
+        "igUserId": "17900000000000001"
+      },
+      "name": "listMedia-http-timeout",
+      "operation": "listMedia"
+    },
+    {
+      "callId": "c88dcaba-71bf-55ed-a233-f5e678d73e0f",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "id": "",
+          "mediaCount": 0,
+          "username": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "igUserId": "123x"
+      },
+      "name": "getAccount-invalid-id",
+      "operation": "getAccount"
+    },
+    {
+      "callId": "408a12c1-fe2a-53b2-923a-8ff9065e1178",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "id": "",
+          "mediaCount": 0,
+          "username": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "igUserId": "17800000000000001"
+      },
+      "name": "getAccount-missing-credential",
+      "operation": "getAccount"
+    },
+    {
+      "callId": "9d6168e6-b124-56f7-9e33-5a5fcda0aa6d",
+      "exchanges": [
+        {
+          "body": "{\"ignored\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/17800000000000001",
+          "query": {
+            "fields": [
+              "id,username,media_count"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-instagram-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (https://superdurable.io)"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "RESPONSE_TOO_LARGE",
+        "output": {
+          "id": "",
+          "mediaCount": 0,
+          "username": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "igUserId": "17800000000000001"
+      },
+      "name": "getAccount-oversize",
+      "operation": "getAccount"
+    },
+    {
+      "callId": "752cadc6-c133-5c0d-9987-8f725883e545",
+      "exchanges": [
+        {
+          "body": "{\"unknown\": \"test-instagram-token\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/17800000000000001",
+          "query": {
+            "fields": [
+              "id,username,media_count"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-instagram-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (https://superdurable.io)"
+            ]
+          },
+          "status": 503
+        }
+      ],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "id": "",
+          "mediaCount": 0,
+          "username": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "igUserId": "17800000000000001"
+      },
+      "name": "getAccount-token-echo",
+      "operation": "getAccount"
+    },
+    {
+      "callId": "40df5714-8017-5e98-bbe8-7affe4366a4f",
+      "exchanges": [
+        {
+          "body": "{\"ERROR\": {\"CODE\": 80014}}",
+          "headers": {
+            "Retry-After": "7"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/17800000000000001",
+          "query": {
+            "fields": [
+              "id,username,media_count"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-instagram-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (https://superdurable.io)"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RATE_LIMIT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 7000,
+        "uncertain": false
+      },
+      "input": {
+        "igUserId": "17800000000000001"
+      },
+      "name": "getAccount-throttle-before-not-found",
+      "operation": "getAccount"
+    },
+    {
+      "callId": "f8a16c9a-78b3-56d6-bb39-cb649436f872",
+      "exchanges": [
+        {
+          "body": "{\"error\": {\"is_transient\": true}}",
+          "headers": {
+            "Retry-After": "9"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/17800000000000001",
+          "query": {
+            "fields": [
+              "id,username,media_count"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-instagram-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (https://superdurable.io)"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 9000,
+        "uncertain": false
+      },
+      "input": {
+        "igUserId": "17800000000000001"
+      },
+      "name": "getAccount-transient",
+      "operation": "getAccount"
+    },
+    {
+      "callId": "cf661757-afb1-5471-b883-48164599568e",
+      "exchanges": [
+        {
+          "body": "{\"error\": {\"code\": 4}, \"ignored\": \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/17800000000000001",
+          "query": {
+            "fields": [
+              "id,username,media_count"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-instagram-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (https://superdurable.io)"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "id": "",
+          "mediaCount": 0,
+          "username": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "igUserId": "17800000000000001"
+      },
+      "name": "getAccount-oversize-throttle",
+      "operation": "getAccount"
+    },
+    {
+      "callId": "4050b4f7-91a0-5185-8d81-8fecf24d67e3",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"17800000000000001\",\"username\":\"example_business\",\"media_count\":1}",
+          "headers": {
+            "Retry-After": "3"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/17800000000000001",
+          "query": {
+            "fields": [
+              "id,username,media_count"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-instagram-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (https://superdurable.io)"
+            ]
+          },
+          "status": 408
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 3000,
+        "uncertain": false
+      },
+      "input": {
+        "igUserId": "17800000000000001"
+      },
+      "name": "getAccount-http-timeout",
+      "operation": "getAccount"
+    },
+    {
+      "callId": "b2ac4e9b-175d-5082-acab-dc38e7e1e0ea",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "caption": "",
+          "id": "",
+          "mediaType": "",
+          "permalink": "",
+          "timestamp": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "mediaId": "123x"
+      },
+      "name": "getMedia-invalid-id",
+      "operation": "getMedia"
+    },
+    {
+      "callId": "ec45902e-be56-5148-a6e2-5f8c0c02a878",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "caption": "",
+          "id": "",
+          "mediaType": "",
+          "permalink": "",
+          "timestamp": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "mediaId": "17900000000000001"
+      },
+      "name": "getMedia-missing-credential",
+      "operation": "getMedia"
+    },
+    {
+      "callId": "d86da8d1-4f8f-5b85-a44e-1235d626b7c4",
+      "exchanges": [
+        {
+          "body": "{\"ignored\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/17900000000000001",
+          "query": {
+            "fields": [
+              "id,caption,media_type,timestamp,permalink"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-instagram-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (https://superdurable.io)"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "RESPONSE_TOO_LARGE",
+        "output": {
+          "caption": "",
+          "id": "",
+          "mediaType": "",
+          "permalink": "",
+          "timestamp": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "mediaId": "17900000000000001"
+      },
+      "name": "getMedia-oversize",
+      "operation": "getMedia"
+    },
+    {
+      "callId": "556891b1-ea87-50c5-aa1c-9ea4a2545856",
+      "exchanges": [
+        {
+          "body": "{\"unknown\": \"test-instagram-token\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/17900000000000001",
+          "query": {
+            "fields": [
+              "id,caption,media_type,timestamp,permalink"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-instagram-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (https://superdurable.io)"
+            ]
+          },
+          "status": 503
+        }
+      ],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "caption": "",
+          "id": "",
+          "mediaType": "",
+          "permalink": "",
+          "timestamp": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "mediaId": "17900000000000001"
+      },
+      "name": "getMedia-token-echo",
+      "operation": "getMedia"
+    },
+    {
+      "callId": "7c1dccfd-8ae7-553c-b499-4c53765c8521",
+      "exchanges": [
+        {
+          "body": "{\"ERROR\": {\"CODE\": 80014}}",
+          "headers": {
+            "Retry-After": "7"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/17900000000000001",
+          "query": {
+            "fields": [
+              "id,caption,media_type,timestamp,permalink"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-instagram-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (https://superdurable.io)"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RATE_LIMIT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 7000,
+        "uncertain": false
+      },
+      "input": {
+        "mediaId": "17900000000000001"
+      },
+      "name": "getMedia-throttle-before-not-found",
+      "operation": "getMedia"
+    },
+    {
+      "callId": "0340c1a1-9e8a-5aab-963f-00529dcdb3a9",
+      "exchanges": [
+        {
+          "body": "{\"error\": {\"is_transient\": true}}",
+          "headers": {
+            "Retry-After": "9"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/17900000000000001",
+          "query": {
+            "fields": [
+              "id,caption,media_type,timestamp,permalink"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-instagram-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (https://superdurable.io)"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 9000,
+        "uncertain": false
+      },
+      "input": {
+        "mediaId": "17900000000000001"
+      },
+      "name": "getMedia-transient",
+      "operation": "getMedia"
+    },
+    {
+      "callId": "c39f2fb5-7aac-5ebb-9775-4931c543906f",
+      "exchanges": [
+        {
+          "body": "{\"error\": {\"code\": 4}, \"ignored\": \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/17900000000000001",
+          "query": {
+            "fields": [
+              "id,caption,media_type,timestamp,permalink"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-instagram-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (https://superdurable.io)"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "caption": "",
+          "id": "",
+          "mediaType": "",
+          "permalink": "",
+          "timestamp": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "mediaId": "17900000000000001"
+      },
+      "name": "getMedia-oversize-throttle",
+      "operation": "getMedia"
+    },
+    {
+      "callId": "7d20b6e7-6a42-5e08-92cc-240fa77b031d",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"17900000000000001\",\"caption\":\"Hello\",\"media_type\":\"IMAGE\",\"timestamp\":\"2026-11-08T10:00:00+0000\",\"permalink\":\"https://www.instagram.com/p/example/\"}",
+          "headers": {
+            "Retry-After": "3"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/17900000000000001",
+          "query": {
+            "fields": [
+              "id,caption,media_type,timestamp,permalink"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-instagram-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (https://superdurable.io)"
+            ]
+          },
+          "status": 408
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 3000,
+        "uncertain": false
+      },
+      "input": {
+        "mediaId": "17900000000000001"
+      },
+      "name": "getMedia-http-timeout",
+      "operation": "getMedia"
+    },
+    {
+      "callId": "5c7d03d9-f329-5769-a128-044ad5e17b46",
+      "exchanges": [
+        {
+          "body": "{\"ID\": \"987\", \"CAPTION\": null, \"MEDIA_TYPE\": \"VIDEO\", \"TIMESTAMP\": \"2026-11-03\", \"PERMALINK\": null, \"COMMENTS\": {\"data\": [\"private test\"]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/17900000000000001",
+          "query": {
+            "fields": [
+              "id,caption,media_type,timestamp,permalink"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-instagram-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (https://superdurable.io)"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "caption": "",
+          "id": "987",
+          "mediaType": "VIDEO",
+          "permalink": "",
+          "timestamp": "2026-11-03"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "mediaId": "17900000000000001"
+      },
+      "name": "getMedia-mixed-case",
+      "operation": "getMedia"
+    },
+    {
+      "callId": "4c1d46ab-ea85-596f-9b61-a600f0c6d178",
+      "exchanges": [
+        {
+          "body": "{\"id\": \"987\", \"caption\": false, \"media_type\": \"VIDEO\", \"timestamp\": \"2026-11-03\", \"permalink\": null, \"comments\": {\"data\": [\"private test\"]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/17900000000000001",
+          "query": {
+            "fields": [
+              "id,caption,media_type,timestamp,permalink"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-instagram-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (https://superdurable.io)"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "caption": "",
+          "id": "",
+          "mediaType": "",
+          "permalink": "",
+          "timestamp": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "mediaId": "17900000000000001"
+      },
+      "name": "getMedia-invalid-caption",
+      "operation": "getMedia"
+    },
+    {
+      "callId": "9eab5176-6768-5737-9aed-34bc3596959c",
+      "exchanges": [
+        {
+          "body": "{\"id\": \"987\", \"caption\": null, \"media_type\": \"VIDEO\", \"timestamp\": \"2026-11-03\", \"permalink\": \"http://example.org\", \"comments\": {\"data\": [\"private test\"]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/17900000000000001",
+          "query": {
+            "fields": [
+              "id,caption,media_type,timestamp,permalink"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-instagram-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (https://superdurable.io)"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "caption": "",
+          "id": "",
+          "mediaType": "",
+          "permalink": "",
+          "timestamp": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "mediaId": "17900000000000001"
+      },
+      "name": "getMedia-invalid-permalink",
+      "operation": "getMedia"
+    },
+    {
+      "callId": "0d807fbb-eefc-50a0-ad04-1d4e454e28c9",
+      "exchanges": [
+        {
+          "body": "{\"ID\": \"321\", \"USERNAME\": \"editor\", \"MEDIA_COUNT\": 0, \"EMAIL\": \"redacted@example.invalid\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/17800000000000001",
+          "query": {
+            "fields": [
+              "id,username,media_count"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-instagram-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (https://superdurable.io)"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "id": "321",
+          "mediaCount": 0,
+          "username": "editor"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "igUserId": "17800000000000001"
+      },
+      "name": "getAccount-zero-count",
+      "operation": "getAccount"
+    },
+    {
+      "callId": "dfb50d82-2b19-58d7-ba6f-49577ea04002",
+      "exchanges": [
+        {
+          "body": "{\"id\": \"321\", \"username\": \"editor\", \"media_count\": 9223372036854775808, \"email\": \"redacted@example.invalid\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/17800000000000001",
+          "query": {
+            "fields": [
+              "id,username,media_count"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-instagram-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (https://superdurable.io)"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "id": "",
+          "mediaCount": 0,
+          "username": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "igUserId": "17800000000000001"
+      },
+      "name": "getAccount-oversized-count",
+      "operation": "getAccount"
+    },
+    {
+      "callId": "7f2d0459-e066-5e6e-b62a-683ceb6fd260",
+      "exchanges": [
+        {
+          "body": "{\"id\": \"321\", \"username\": \"editor\", \"media_count\": -1, \"email\": \"redacted@example.invalid\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/17800000000000001",
+          "query": {
+            "fields": [
+              "id,username,media_count"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-instagram-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (https://superdurable.io)"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "id": "",
+          "mediaCount": 0,
+          "username": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "igUserId": "17800000000000001"
+      },
+      "name": "getAccount-negative-count",
+      "operation": "getAccount"
+    },
+    {
+      "callId": "fd593ad7-f2ab-56e8-9e0c-cee562a68ec9",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"321\",\"username\":\"editor\",\"media_count\":1.0}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/17800000000000001",
+          "query": {
+            "fields": [
+              "id,username,media_count"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-instagram-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (https://superdurable.io)"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "id": "",
+          "mediaCount": 0,
+          "username": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "igUserId": "17800000000000001"
+      },
+      "name": "getAccount-fractional-token",
+      "operation": "getAccount"
+    },
+    {
+      "callId": "e0fa3317-ae0e-5850-b7a6-447056bca971",
+      "exchanges": [
+        {
+          "body": "{\"id\": \"1\", \"username\": \"test\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/17800000000000001",
+          "query": {
+            "fields": [
+              "id,username,media_count"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-instagram-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (https://superdurable.io)"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "id": "",
+          "mediaCount": 0,
+          "username": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "igUserId": "17800000000000001"
+      },
+      "name": "getAccount-missing-count",
+      "operation": "getAccount"
+    },
+    {
+      "callId": "5c2c5a1c-d7be-5e6e-9be8-83ac31d21a3f",
+      "exchanges": [
+        {
+          "body": "{\"data\": [{\"id\": \"987\", \"caption\": null, \"media_type\": \"VIDEO\", \"timestamp\": \"2026-11-03\", \"permalink\": null, \"comments\": {\"data\": [\"private test\"]}}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/17900000000000001/media",
+          "query": {
+            "after": [
+              "cursor/+value"
+            ],
+            "fields": [
+              "id,caption,media_type,timestamp,permalink"
+            ],
+            "limit": [
+              "100"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-instagram-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (https://superdurable.io)"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "media": [
+            {
+              "caption": "",
+              "id": "987",
+              "mediaType": "VIDEO",
+              "permalink": "",
+              "timestamp": "2026-11-03"
+            }
+          ],
+          "nextCursor": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "after": "cursor/+value",
+        "igUserId": "17900000000000001"
+      },
+      "name": "listMedia-missing-fields",
+      "operation": "listMedia"
+    },
+    {
+      "callId": "b91b18f3-c095-526b-9332-5dff316c78b5",
+      "exchanges": [
+        {
+          "body": "{\"data\": [], \"paging\": {\"cursors\": false}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/17900000000000001/media",
+          "query": {
+            "after": [
+              "cursor/+value"
+            ],
+            "fields": [
+              "id,caption,media_type,timestamp,permalink"
+            ],
+            "limit": [
+              "100"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-instagram-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (https://superdurable.io)"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "media": [],
+          "nextCursor": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "after": "cursor/+value",
+        "igUserId": "17900000000000001"
+      },
+      "name": "listMedia-invalid-cursors",
+      "operation": "listMedia"
+    },
+    {
+      "callId": "eb225bca-3610-5a3c-bc16-7dba85441328",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "media": [],
+          "nextCursor": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "after": "界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界",
+        "igUserId": "17900000000000001"
+      },
+      "name": "listMedia-cursor-byte-limit",
+      "operation": "listMedia"
+    },
+    {
+      "callId": "fb47e037-dbb2-5acf-82a8-9ba9958041d8",
+      "exchanges": [
+        {
+          "body": "{\"data\": [], \"paging\": {\"cursors\": {\"after\": \"界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界\"}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/17900000000000001/media",
+          "query": {
+            "after": [
+              "cursor/+value"
+            ],
+            "fields": [
+              "id,caption,media_type,timestamp,permalink"
+            ],
+            "limit": [
+              "100"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-instagram-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (https://superdurable.io)"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "media": [],
+          "nextCursor": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "after": "cursor/+value",
+        "igUserId": "17900000000000001"
+      },
+      "name": "listMedia-excess-response-cursor",
+      "operation": "listMedia"
+    },
+    {
+      "callId": "63cfb28d-83db-55d1-97ef-8c2c9d7cf0ad",
+      "exchanges": [
+        {
+          "body": "{\"error\": {\"code\": 9223372036854775807, \"is_transient\": true}}",
+          "headers": {
+            "Retry-After": "9"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/17900000000000001",
+          "query": {
+            "fields": [
+              "id,caption,media_type,timestamp,permalink"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-instagram-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (https://superdurable.io)"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 9000,
+        "uncertain": false
+      },
+      "input": {
+        "mediaId": "17900000000000001"
+      },
+      "name": "getMedia-int64-transient",
+      "operation": "getMedia"
+    },
+    {
+      "callId": "78d8aaec-b37c-56cc-8d3c-4798c2319d0f",
+      "exchanges": [
+        {
+          "body": "{\"error\": {\"code\": 9223372036854775808, \"is_transient\": true}}",
+          "headers": {
+            "Retry-After": "9"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/17900000000000001",
+          "query": {
+            "fields": [
+              "id,caption,media_type,timestamp,permalink"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-instagram-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (https://superdurable.io)"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "caption": "",
+          "id": "",
+          "mediaType": "",
+          "permalink": "",
+          "timestamp": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "mediaId": "17900000000000001"
+      },
+      "name": "getMedia-invalid-error-code",
       "operation": "getMedia"
     }
   ],

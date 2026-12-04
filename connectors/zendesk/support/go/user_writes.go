@@ -22,7 +22,7 @@ type CreateUserInput struct {
 	// Email is one bare email address.
 	Email string `json:"email"`
 	// ExternalID is a stable account-unique identifier; blank derives one from the Dex call ID.
-	ExternalID string `json:"externalId"`
+	ExternalID string `json:"externalId,omitempty"`
 }
 
 // CreateUserOutput contains the created or confirmed end user.
@@ -40,7 +40,7 @@ type UpdateUserInput struct {
 	// Phone replaces the phone number when supplied.
 	Phone *string `json:"phone,omitempty"`
 	// Tags replaces all user tags when supplied.
-	Tags []string `json:"tags,omitempty"`
+	Tags []string `json:"tags,omitempty" connectorInputDefault:"absent"`
 	// Suspended replaces the suspension state when supplied.
 	Suspended *bool `json:"suspended,omitempty"`
 }

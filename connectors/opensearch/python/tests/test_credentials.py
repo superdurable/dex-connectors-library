@@ -147,3 +147,18 @@ async def test_unlisted_write_statuses_retry_as_unknown(status: int) -> None:
     )
     deleted = await client.delete_document().invoke(call, opensearch.DeleteDocumentInput("orders", "order-1"))
     assert indexed.kind == "retry" and deleted.kind == "retry"
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("password", ["space separated", "tab\tseparated", "nonascii-ø"])
+async def test_rejects_password_outside_printable_header_bytes(password: str) -> None:
+    class Credentials:
+        async def resolve(self, call: Call) -> opensearch.Credentials:
+            return opensearch.Credentials(username="dex_reader", password=SecretString(password))
+
+    client = opensearch.Client(opensearch.Config(cluster_url="http://127.0.0.1:12345"), Credentials())
+    try:
+        call = Call(CallID("call-1"), CONNECTION, OperationRef("opensearch", "getDocument"))
+        assert await client.authorization(call) == ""
+    finally:
+        await client.aclose()

@@ -5,7 +5,196 @@
 import { goToBranch, newQueryStep, type Query, type QueryResult, type QueryStep, type QueryStepConfig } from '@superdurable/connectors-sdk';
 import type { StepTarget } from '@superdurable/dex';
 import type { Connection } from './connection.js';
-import type { ListDatasetsInput, DatasetsPage } from './models.js';
+import type { GetDatasetInput, Dataset, ListTablesInput, TablesPage, GetTableInput, Table, ListTableRowsInput, TableRowsPage, RunReadQueryInput, QueryResultsPage, GetQueryResultsInput, ListDatasetsInput, DatasetsPage } from './models.js';
+
+/** Configuration for the getDataset connector Step. */
+export interface GetDatasetStepConfig<StepInput, OperationInput = GetDatasetInput, OperationOutput = Dataset> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getDataset(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** BigQuery returned the dataset. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** The dataset was not found. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** BigQuery rejected the read. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** BigQuery returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Dataset identity or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getDataset Step from a named connection. */
+export function newGetDatasetStep<StepInput, OperationInput = GetDatasetInput, OperationOutput = Dataset>(configuration: GetDatasetStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getDataset(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listTables connector Step. */
+export interface ListTablesStepConfig<StepInput, OperationInput = ListTablesInput, OperationOutput = TablesPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listTables(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** BigQuery returned the table page. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** The dataset was not found. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** BigQuery rejected the read. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** BigQuery returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Dataset or page input is invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listTables Step from a named connection. */
+export function newListTablesStep<StepInput, OperationInput = ListTablesInput, OperationOutput = TablesPage>(configuration: ListTablesStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listTables(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getTable connector Step. */
+export interface GetTableStepConfig<StepInput, OperationInput = GetTableInput, OperationOutput = Table> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getTable(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** BigQuery returned the table. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** The table was not found. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** BigQuery rejected the read. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** BigQuery returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Table identity or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getTable Step from a named connection. */
+export function newGetTableStep<StepInput, OperationInput = GetTableInput, OperationOutput = Table>(configuration: GetTableStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getTable(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listTableRows connector Step. */
+export interface ListTableRowsStepConfig<StepInput, OperationInput = ListTableRowsInput, OperationOutput = TableRowsPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listTableRows(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** BigQuery returned table rows. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** The table was not found. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** BigQuery rejected the read. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** BigQuery returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Table or page input is invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listTableRows Step from a named connection. */
+export function newListTableRowsStep<StepInput, OperationInput = ListTableRowsInput, OperationOutput = TableRowsPage>(configuration: ListTableRowsStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listTableRows(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the runReadQuery connector Step. */
+export interface RunReadQueryStepConfig<StepInput, OperationInput = RunReadQueryInput, OperationOutput = QueryResultsPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ runReadQuery(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** BigQuery returned completed query results. */
+  completed: StepTarget<QueryResult<OperationOutput>>;
+  /** BigQuery created a job still running. */
+  pending?: StepTarget<QueryResult<OperationOutput>>;
+  /** BigQuery rejected the query. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** BigQuery returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Query input or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the runReadQuery Step from a named connection. */
+export function newRunReadQueryStep<StepInput, OperationInput = RunReadQueryInput, OperationOutput = QueryResultsPage>(configuration: RunReadQueryStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, completed, pending, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.runReadQuery(), connection: connection.reference, branches: [
+    goToBranch("completed", completed),
+    ...(pending ? [goToBranch("pending", pending)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getQueryResults connector Step. */
+export interface GetQueryResultsStepConfig<StepInput, OperationInput = GetQueryResultsInput, OperationOutput = QueryResultsPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getQueryResults(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** BigQuery returned query results. */
+  completed: StepTarget<QueryResult<OperationOutput>>;
+  /** The query job is still running. */
+  pending?: StepTarget<QueryResult<OperationOutput>>;
+  /** The query job was not found. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** BigQuery rejected the read. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** BigQuery returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Job or page input is invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getQueryResults Step from a named connection. */
+export function newGetQueryResultsStep<StepInput, OperationInput = GetQueryResultsInput, OperationOutput = QueryResultsPage>(configuration: GetQueryResultsStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, completed, pending, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getQueryResults(), connection: connection.reference, branches: [
+    goToBranch("completed", completed),
+    ...(pending ? [goToBranch("pending", pending)] : []),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
 
 /** Configuration for the listDatasets connector Step. */
 export interface ListDatasetsStepConfig<StepInput, OperationInput = ListDatasetsInput, OperationOutput = DatasetsPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {

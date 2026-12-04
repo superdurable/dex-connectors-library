@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { Client, Registry, openBlobCache } from '@superdurable/dex';
 import { loadFromEnvironment } from '@superdurable/connectors-sdk/projectconfig';
-import { newProjectConnection } from '../../src/index.js';
+import { exactIntegerJSONCodec, newProjectConnection, type PaymentStatus } from '../../src/index.js';
 import { ConnectionName, PaymentInspectionFlow } from './flow.js';
 
 const paymentId = process.argv[2];
@@ -20,5 +20,5 @@ try {
   const flowId = `razorpay-payment-${randomUUID()}`;
   await client.startFlow(flow, flowId, { paymentId });
   const result = await client.waitForFlow(flowId, 60_000);
-  console.log(JSON.stringify({ flowId, status: result.status, output: result.status === 'completed' ? result.singleOutput() : undefined }));
+  console.log(JSON.stringify({ flowId, status: result.status, output: result.status === 'completed' ? result.singleOutput(exactIntegerJSONCodec<PaymentStatus>()) : undefined }));
 } finally { await client.close(); blobCache.close(); }

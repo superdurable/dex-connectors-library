@@ -566,6 +566,2068 @@
       "name": "listInstances-retry-transport",
       "operation": "listInstances",
       "randomSeed": "SYNTHETIC_CONFORMANCE_OCEANBASE_DIGEST"
+    },
+    {
+      "callId": "7d7f7938-fa1f-56ff-a815-3d5c2fe7d1f9",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {
+            "WWW-Authenticate": "Digest realm=\"catalog\", nonce=\"n\", qop=\"auth-int, auth\", algorithm=MD5-sess"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v2/instances",
+          "query": {
+            "pageNumber": [
+              "2"
+            ],
+            "pageSize": [
+              "3"
+            ],
+            "requestId": [
+              "35a8af23-9260-4346-8ff6-875087cfe391"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-Ob-Project-Id": [
+              "REDACTED_PROJECT_ID"
+            ]
+          },
+          "status": 401
+        },
+        {
+          "body": "{\"success\":true,\"data\":{\"dataList\":[{\"instanceId\":\"obcluster-1\",\"instanceName\":\"demo\",\"state\":\"ONLINE\",\"region\":\"ap-guangzhou\"}]},\"totalCount\":4}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v2/instances",
+          "query": {
+            "pageNumber": [
+              "2"
+            ],
+            "pageSize": [
+              "3"
+            ],
+            "requestId": [
+              "35a8af23-9260-4346-8ff6-875087cfe391"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Digest username=\"REDACTED_OCEANBASE_ACCESS_KEY\", realm=\"catalog\", nonce=\"n\", uri=\"/api/v2/instances?pageNumber=2\u0026pageSize=3\u0026requestId=35a8af23-9260-4346-8ff6-875087cfe391\", response=\"99ee86c2769b8c37b8daf687f97ae4c2\", algorithm=MD5-sess, qop=auth, nc=00000001, cnonce=\"9c17a9dc794af6edbda95466bb0c3ebc\""
+            ],
+            "X-Ob-Project-Id": [
+              "REDACTED_PROJECT_ID"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "items": [
+            {
+              "id": "obcluster-1",
+              "name": "demo",
+              "region": "ap-guangzhou",
+              "state": "ONLINE"
+            }
+          ],
+          "pageNumber": 2,
+          "pageSize": 3,
+          "total": 4
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-12T10:00:00Z",
+      "input": {
+        "pageNumber": 2,
+        "pageSize": 3
+      },
+      "name": "listInstances-md5-session",
+      "operation": "listInstances",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_OCEANBASE_DIGEST"
+    },
+    {
+      "callId": "b68f6451-5ffb-53bb-ac7f-b5f17b5f2134",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {
+            "WWW-Authenticate": "Digest realm=\"cat\\\"alog\", nonce=\"nonce\",opaque=\"o\\\\q\", qop=auth, algorithm=SHA-256-SESS"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v2/instances",
+          "query": {
+            "pageNumber": [
+              "2"
+            ],
+            "pageSize": [
+              "3"
+            ],
+            "requestId": [
+              "8fb7d4bf-9a66-41d2-9110-6fc717cf4d84"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-Ob-Project-Id": [
+              "REDACTED_PROJECT_ID"
+            ]
+          },
+          "status": 401
+        },
+        {
+          "body": "{\"success\":true,\"data\":{\"dataList\":[{\"instanceId\":\"obcluster-1\",\"instanceName\":\"demo\",\"state\":\"ONLINE\",\"region\":\"ap-guangzhou\"}]},\"totalCount\":4}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v2/instances",
+          "query": {
+            "pageNumber": [
+              "2"
+            ],
+            "pageSize": [
+              "3"
+            ],
+            "requestId": [
+              "8fb7d4bf-9a66-41d2-9110-6fc717cf4d84"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Digest username=\"REDACTED_OCEANBASE_ACCESS_KEY\", realm=\"cat\\\"alog\", nonce=\"nonce\", uri=\"/api/v2/instances?pageNumber=2\u0026pageSize=3\u0026requestId=8fb7d4bf-9a66-41d2-9110-6fc717cf4d84\", response=\"d2c624ee5749fe41c78437cfa1973135284db684aa1de5fe3640960cb0be6966\", algorithm=SHA-256-SESS, qop=auth, nc=00000001, cnonce=\"ea35be99a7c372af1d1f981d7588dbcd\", opaque=\"o\\\\q\""
+            ],
+            "X-Ob-Project-Id": [
+              "REDACTED_PROJECT_ID"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "items": [
+            {
+              "id": "obcluster-1",
+              "name": "demo",
+              "region": "ap-guangzhou",
+              "state": "ONLINE"
+            }
+          ],
+          "pageNumber": 2,
+          "pageSize": 3,
+          "total": 4
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-12T10:00:00Z",
+      "input": {
+        "pageNumber": 2,
+        "pageSize": 3
+      },
+      "name": "listInstances-sha-session",
+      "operation": "listInstances",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_OCEANBASE_SECOND_ATTEMPT"
+    },
+    {
+      "callId": "dc0ef072-5a64-5e4c-9f16-39fab57909d4",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {
+            "WWW-Authenticate": "dIgEsT realm=cloud,nonce=n,qop=auth"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v2/instances",
+          "query": {
+            "pageNumber": [
+              "2"
+            ],
+            "pageSize": [
+              "3"
+            ],
+            "requestId": [
+              "35a8af23-9260-4346-8ff6-875087cfe391"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-Ob-Project-Id": [
+              "REDACTED_PROJECT_ID"
+            ]
+          },
+          "status": 401
+        },
+        {
+          "body": "{\"success\":true,\"data\":{\"dataList\":[{\"instanceId\":\"obcluster-1\",\"instanceName\":\"demo\",\"state\":\"ONLINE\",\"region\":\"ap-guangzhou\"}]},\"totalCount\":4}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v2/instances",
+          "query": {
+            "pageNumber": [
+              "2"
+            ],
+            "pageSize": [
+              "3"
+            ],
+            "requestId": [
+              "35a8af23-9260-4346-8ff6-875087cfe391"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Digest username=\"REDACTED_OCEANBASE_ACCESS_KEY\", realm=\"cloud\", nonce=\"n\", uri=\"/api/v2/instances?pageNumber=2\u0026pageSize=3\u0026requestId=35a8af23-9260-4346-8ff6-875087cfe391\", response=\"b8c6a0f2006c028ca05f9b3ae58882d6\", algorithm=MD5, qop=auth, nc=00000001, cnonce=\"9c17a9dc794af6edbda95466bb0c3ebc\""
+            ],
+            "X-Ob-Project-Id": [
+              "REDACTED_PROJECT_ID"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "items": [
+            {
+              "id": "obcluster-1",
+              "name": "demo",
+              "region": "ap-guangzhou",
+              "state": "ONLINE"
+            }
+          ],
+          "pageNumber": 2,
+          "pageSize": 3,
+          "total": 4
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-12T10:00:00Z",
+      "input": {
+        "pageNumber": 2,
+        "pageSize": 3
+      },
+      "name": "listInstances-implicit-md5",
+      "operation": "listInstances",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_OCEANBASE_DIGEST"
+    },
+    {
+      "callId": "4579ebac-9450-524b-8a9e-522b883f9beb",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {
+            "WWW-Authenticate": "Digest realm=cloud,nonce=n,qop=auth,algorithm=SHA-512"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v2/instances",
+          "query": {
+            "pageNumber": [
+              "2"
+            ],
+            "pageSize": [
+              "3"
+            ],
+            "requestId": [
+              "35a8af23-9260-4346-8ff6-875087cfe391"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-Ob-Project-Id": [
+              "REDACTED_PROJECT_ID"
+            ]
+          },
+          "status": 401
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "items": [],
+          "pageNumber": 0,
+          "pageSize": 0,
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-12T10:00:00Z",
+      "input": {
+        "pageNumber": 2,
+        "pageSize": 3
+      },
+      "name": "listInstances-unsupported",
+      "operation": "listInstances",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_OCEANBASE_DIGEST"
+    },
+    {
+      "callId": "bf66d57a-ddc7-54c3-a364-8eb25fdf66ff",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {
+            "WWW-Authenticate": "Digest realm=cloud,nonce=n,qop=auth,stale=True"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v2/instances",
+          "query": {
+            "pageNumber": [
+              "2"
+            ],
+            "pageSize": [
+              "3"
+            ],
+            "requestId": [
+              "35a8af23-9260-4346-8ff6-875087cfe391"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-Ob-Project-Id": [
+              "REDACTED_PROJECT_ID"
+            ]
+          },
+          "status": 401
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "items": [],
+          "pageNumber": 0,
+          "pageSize": 0,
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-12T10:00:00Z",
+      "input": {
+        "pageNumber": 2,
+        "pageSize": 3
+      },
+      "name": "listInstances-stale",
+      "operation": "listInstances",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_OCEANBASE_DIGEST"
+    },
+    {
+      "callId": "2b634d09-fb96-50fe-9437-b637a3c17ef9",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {
+            "WWW-Authenticate": "Digest realm=cloud,nonce=n,qop=auth,"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v2/instances",
+          "query": {
+            "pageNumber": [
+              "2"
+            ],
+            "pageSize": [
+              "3"
+            ],
+            "requestId": [
+              "35a8af23-9260-4346-8ff6-875087cfe391"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-Ob-Project-Id": [
+              "REDACTED_PROJECT_ID"
+            ]
+          },
+          "status": 401
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "items": [],
+          "pageNumber": 0,
+          "pageSize": 0,
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-12T10:00:00Z",
+      "input": {
+        "pageNumber": 2,
+        "pageSize": 3
+      },
+      "name": "listInstances-trailing-comma",
+      "operation": "listInstances",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_OCEANBASE_DIGEST"
+    },
+    {
+      "callId": "94d41d81-20a1-5beb-8c14-76c2859f721f",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {
+            "WWW-Authenticate": "Digest realm=a,REALM=b,nonce=n,qop=auth"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v2/instances",
+          "query": {
+            "pageNumber": [
+              "2"
+            ],
+            "pageSize": [
+              "3"
+            ],
+            "requestId": [
+              "35a8af23-9260-4346-8ff6-875087cfe391"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-Ob-Project-Id": [
+              "REDACTED_PROJECT_ID"
+            ]
+          },
+          "status": 401
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "items": [],
+          "pageNumber": 0,
+          "pageSize": 0,
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-12T10:00:00Z",
+      "input": {
+        "pageNumber": 2,
+        "pageSize": 3
+      },
+      "name": "listInstances-duplicate-realm",
+      "operation": "listInstances",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_OCEANBASE_DIGEST"
+    },
+    {
+      "callId": "76442109-128e-5951-a832-4b30c8ea4549",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {
+            "WWW-Authenticate": "Digest realm=cloud,nonce=n"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v2/instances",
+          "query": {
+            "pageNumber": [
+              "2"
+            ],
+            "pageSize": [
+              "3"
+            ],
+            "requestId": [
+              "35a8af23-9260-4346-8ff6-875087cfe391"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-Ob-Project-Id": [
+              "REDACTED_PROJECT_ID"
+            ]
+          },
+          "status": 401
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "items": [],
+          "pageNumber": 0,
+          "pageSize": 0,
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-12T10:00:00Z",
+      "input": {
+        "pageNumber": 2,
+        "pageSize": 3
+      },
+      "name": "listInstances-no-qop",
+      "operation": "listInstances",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_OCEANBASE_DIGEST"
+    },
+    {
+      "callId": "cd784f53-b7f4-5c6a-93c8-d95e8f7088c8",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {
+            "WWW-Authenticate": "Basic realm=\"catalog\""
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v2/instances",
+          "query": {
+            "pageNumber": [
+              "2"
+            ],
+            "pageSize": [
+              "3"
+            ],
+            "requestId": [
+              "35a8af23-9260-4346-8ff6-875087cfe391"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-Ob-Project-Id": [
+              "REDACTED_PROJECT_ID"
+            ]
+          },
+          "status": 401
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "items": [],
+          "pageNumber": 0,
+          "pageSize": 0,
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-12T10:00:00Z",
+      "input": {
+        "pageNumber": 2,
+        "pageSize": 3
+      },
+      "name": "listInstances-non-digest",
+      "operation": "listInstances",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_OCEANBASE_DIGEST"
+    },
+    {
+      "callId": "98449e73-bb56-5d77-9186-64999823cd9f",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {
+            "WWW-Authenticate": "Digest realm=cloud,nonce=\"\",qop=auth"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v2/instances",
+          "query": {
+            "pageNumber": [
+              "2"
+            ],
+            "pageSize": [
+              "3"
+            ],
+            "requestId": [
+              "35a8af23-9260-4346-8ff6-875087cfe391"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-Ob-Project-Id": [
+              "REDACTED_PROJECT_ID"
+            ]
+          },
+          "status": 401
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "items": [],
+          "pageNumber": 0,
+          "pageSize": 0,
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-12T10:00:00Z",
+      "input": {
+        "pageNumber": 2,
+        "pageSize": 3
+      },
+      "name": "listInstances-empty-nonce",
+      "operation": "listInstances",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_OCEANBASE_DIGEST"
+    },
+    {
+      "callId": "80d6cde7-3a3b-5f6b-ad72-98539d8ff138",
+      "exchanges": [
+        {
+          "body": "ignored",
+          "headers": {
+            "Retry-After": "3"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v2/instances",
+          "query": {
+            "pageNumber": [
+              "2"
+            ],
+            "pageSize": [
+              "3"
+            ],
+            "requestId": [
+              "35a8af23-9260-4346-8ff6-875087cfe391"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-Ob-Project-Id": [
+              "REDACTED_PROJECT_ID"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHORIZATION",
+        "output": {
+          "items": [],
+          "pageNumber": 0,
+          "pageSize": 0,
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-12T10:00:00Z",
+      "input": {
+        "pageNumber": 2,
+        "pageSize": 3
+      },
+      "name": "listInstances-direct-forbidden",
+      "operation": "listInstances",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_OCEANBASE_DIGEST"
+    },
+    {
+      "callId": "e504a7f4-fcc1-518c-9950-e68fb1f906d5",
+      "exchanges": [
+        {
+          "body": "ignored",
+          "headers": {
+            "Retry-After": "3"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v2/instances",
+          "query": {
+            "pageNumber": [
+              "2"
+            ],
+            "pageSize": [
+              "3"
+            ],
+            "requestId": [
+              "35a8af23-9260-4346-8ff6-875087cfe391"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-Ob-Project-Id": [
+              "REDACTED_PROJECT_ID"
+            ]
+          },
+          "status": 302
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "items": [],
+          "pageNumber": 0,
+          "pageSize": 0,
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-12T10:00:00Z",
+      "input": {
+        "pageNumber": 2,
+        "pageSize": 3
+      },
+      "name": "listInstances-direct-redirect",
+      "operation": "listInstances",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_OCEANBASE_DIGEST"
+    },
+    {
+      "callId": "20dbe33d-799f-5488-a60f-cc89eee08752",
+      "exchanges": [
+        {
+          "body": "ignored",
+          "headers": {
+            "Retry-After": "3"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v2/instances",
+          "query": {
+            "pageNumber": [
+              "2"
+            ],
+            "pageSize": [
+              "3"
+            ],
+            "requestId": [
+              "35a8af23-9260-4346-8ff6-875087cfe391"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-Ob-Project-Id": [
+              "REDACTED_PROJECT_ID"
+            ]
+          },
+          "status": 408
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 3000,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-12T10:00:00Z",
+      "input": {
+        "pageNumber": 2,
+        "pageSize": 3
+      },
+      "name": "listInstances-direct-timeout",
+      "operation": "listInstances",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_OCEANBASE_DIGEST"
+    },
+    {
+      "callId": "be811d9c-6d70-5f76-9089-d30576ebcfa5",
+      "exchanges": [
+        {
+          "body": "ignored",
+          "headers": {
+            "Retry-After": "3"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v2/instances",
+          "query": {
+            "pageNumber": [
+              "2"
+            ],
+            "pageSize": [
+              "3"
+            ],
+            "requestId": [
+              "35a8af23-9260-4346-8ff6-875087cfe391"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-Ob-Project-Id": [
+              "REDACTED_PROJECT_ID"
+            ]
+          },
+          "status": 500
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 3000,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-12T10:00:00Z",
+      "input": {
+        "pageNumber": 2,
+        "pageSize": 3
+      },
+      "name": "listInstances-direct-error",
+      "operation": "listInstances",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_OCEANBASE_DIGEST"
+    },
+    {
+      "callId": "4198be31-b924-5f7b-90ed-6569044643bf",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {
+            "WWW-Authenticate": "Digest realm=\"oceanbase\", nonce=\"server-nonce\", qop=\"auth\", opaque=\"opaque-value\", algorithm=MD5"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v2/instances",
+          "query": {
+            "pageNumber": [
+              "2"
+            ],
+            "pageSize": [
+              "3"
+            ],
+            "requestId": [
+              "35a8af23-9260-4346-8ff6-875087cfe391"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-Ob-Project-Id": [
+              "REDACTED_PROJECT_ID"
+            ]
+          },
+          "status": 401
+        },
+        {
+          "body": "{}",
+          "headers": {
+            "Retry-After": "2"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v2/instances",
+          "query": {
+            "pageNumber": [
+              "2"
+            ],
+            "pageSize": [
+              "3"
+            ],
+            "requestId": [
+              "35a8af23-9260-4346-8ff6-875087cfe391"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Digest username=\"REDACTED_OCEANBASE_ACCESS_KEY\", realm=\"oceanbase\", nonce=\"server-nonce\", uri=\"/api/v2/instances?pageNumber=2\u0026pageSize=3\u0026requestId=35a8af23-9260-4346-8ff6-875087cfe391\", response=\"cce3a34f87fbb1c53fdee764b2b80c75\", algorithm=MD5, qop=auth, nc=00000001, cnonce=\"9c17a9dc794af6edbda95466bb0c3ebc\", opaque=\"opaque-value\""
+            ],
+            "X-Ob-Project-Id": [
+              "REDACTED_PROJECT_ID"
+            ]
+          },
+          "status": 401
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "items": [],
+          "pageNumber": 0,
+          "pageSize": 0,
+          "total": 0
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-12T10:00:00Z",
+      "input": {
+        "pageNumber": 2,
+        "pageSize": 3
+      },
+      "name": "listInstances-signed-unauthorized",
+      "operation": "listInstances",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_OCEANBASE_DIGEST"
+    },
+    {
+      "callId": "d8ccfcaa-31fc-5049-afa2-617abfc293c2",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {
+            "WWW-Authenticate": "Digest realm=\"oceanbase\", nonce=\"server-nonce\", qop=\"auth\", opaque=\"opaque-value\", algorithm=MD5"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v2/instances",
+          "query": {
+            "pageNumber": [
+              "2"
+            ],
+            "pageSize": [
+              "3"
+            ],
+            "requestId": [
+              "35a8af23-9260-4346-8ff6-875087cfe391"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-Ob-Project-Id": [
+              "REDACTED_PROJECT_ID"
+            ]
+          },
+          "status": 401
+        },
+        {
+          "body": "{}",
+          "headers": {
+            "Retry-After": "2"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v2/instances",
+          "query": {
+            "pageNumber": [
+              "2"
+            ],
+            "pageSize": [
+              "3"
+            ],
+            "requestId": [
+              "35a8af23-9260-4346-8ff6-875087cfe391"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Digest username=\"REDACTED_OCEANBASE_ACCESS_KEY\", realm=\"oceanbase\", nonce=\"server-nonce\", uri=\"/api/v2/instances?pageNumber=2\u0026pageSize=3\u0026requestId=35a8af23-9260-4346-8ff6-875087cfe391\", response=\"cce3a34f87fbb1c53fdee764b2b80c75\", algorithm=MD5, qop=auth, nc=00000001, cnonce=\"9c17a9dc794af6edbda95466bb0c3ebc\", opaque=\"opaque-value\""
+            ],
+            "X-Ob-Project-Id": [
+              "REDACTED_PROJECT_ID"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHORIZATION",
+        "output": {
+          "items": [],
+          "pageNumber": 0,
+          "pageSize": 0,
+          "total": 0
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-12T10:00:00Z",
+      "input": {
+        "pageNumber": 2,
+        "pageSize": 3
+      },
+      "name": "listInstances-signed-forbidden",
+      "operation": "listInstances",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_OCEANBASE_DIGEST"
+    },
+    {
+      "callId": "fcc79d52-c16a-508d-a8f3-56af773a00e7",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {
+            "WWW-Authenticate": "Digest realm=\"oceanbase\", nonce=\"server-nonce\", qop=\"auth\", opaque=\"opaque-value\", algorithm=MD5"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v2/instances",
+          "query": {
+            "pageNumber": [
+              "2"
+            ],
+            "pageSize": [
+              "3"
+            ],
+            "requestId": [
+              "35a8af23-9260-4346-8ff6-875087cfe391"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-Ob-Project-Id": [
+              "REDACTED_PROJECT_ID"
+            ]
+          },
+          "status": 401
+        },
+        {
+          "body": "{}",
+          "headers": {
+            "Retry-After": "2"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v2/instances",
+          "query": {
+            "pageNumber": [
+              "2"
+            ],
+            "pageSize": [
+              "3"
+            ],
+            "requestId": [
+              "35a8af23-9260-4346-8ff6-875087cfe391"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Digest username=\"REDACTED_OCEANBASE_ACCESS_KEY\", realm=\"oceanbase\", nonce=\"server-nonce\", uri=\"/api/v2/instances?pageNumber=2\u0026pageSize=3\u0026requestId=35a8af23-9260-4346-8ff6-875087cfe391\", response=\"cce3a34f87fbb1c53fdee764b2b80c75\", algorithm=MD5, qop=auth, nc=00000001, cnonce=\"9c17a9dc794af6edbda95466bb0c3ebc\", opaque=\"opaque-value\""
+            ],
+            "X-Ob-Project-Id": [
+              "REDACTED_PROJECT_ID"
+            ]
+          },
+          "status": 429
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RATE_LIMIT",
+        "requestCount": 2,
+        "retry": true,
+        "retryAfterMs": 2000,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-12T10:00:00Z",
+      "input": {
+        "pageNumber": 2,
+        "pageSize": 3
+      },
+      "name": "listInstances-signed-rate-limit",
+      "operation": "listInstances",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_OCEANBASE_DIGEST"
+    },
+    {
+      "callId": "364545b9-e12d-50b3-9351-171fd31b7aaa",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {
+            "WWW-Authenticate": "Digest realm=\"oceanbase\", nonce=\"server-nonce\", qop=\"auth\", opaque=\"opaque-value\", algorithm=MD5"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v2/instances",
+          "query": {
+            "pageNumber": [
+              "2"
+            ],
+            "pageSize": [
+              "3"
+            ],
+            "requestId": [
+              "35a8af23-9260-4346-8ff6-875087cfe391"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-Ob-Project-Id": [
+              "REDACTED_PROJECT_ID"
+            ]
+          },
+          "status": 401
+        },
+        {
+          "body": "{}",
+          "headers": {
+            "Retry-After": "2"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v2/instances",
+          "query": {
+            "pageNumber": [
+              "2"
+            ],
+            "pageSize": [
+              "3"
+            ],
+            "requestId": [
+              "35a8af23-9260-4346-8ff6-875087cfe391"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Digest username=\"REDACTED_OCEANBASE_ACCESS_KEY\", realm=\"oceanbase\", nonce=\"server-nonce\", uri=\"/api/v2/instances?pageNumber=2\u0026pageSize=3\u0026requestId=35a8af23-9260-4346-8ff6-875087cfe391\", response=\"cce3a34f87fbb1c53fdee764b2b80c75\", algorithm=MD5, qop=auth, nc=00000001, cnonce=\"9c17a9dc794af6edbda95466bb0c3ebc\", opaque=\"opaque-value\""
+            ],
+            "X-Ob-Project-Id": [
+              "REDACTED_PROJECT_ID"
+            ]
+          },
+          "status": 503
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 2,
+        "retry": true,
+        "retryAfterMs": 2000,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-12T10:00:00Z",
+      "input": {
+        "pageNumber": 2,
+        "pageSize": 3
+      },
+      "name": "listInstances-signed-unavailable",
+      "operation": "listInstances",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_OCEANBASE_DIGEST"
+    },
+    {
+      "callId": "e874bed1-bb40-5dba-9e5a-04e62004014a",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {
+            "WWW-Authenticate": "Digest realm=\"oceanbase\", nonce=\"server-nonce\", qop=\"auth\", opaque=\"opaque-value\", algorithm=MD5"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v2/instances",
+          "query": {
+            "pageNumber": [
+              "2"
+            ],
+            "pageSize": [
+              "3"
+            ],
+            "requestId": [
+              "35a8af23-9260-4346-8ff6-875087cfe391"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-Ob-Project-Id": [
+              "REDACTED_PROJECT_ID"
+            ]
+          },
+          "status": 401
+        },
+        {
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v2/instances",
+          "query": {
+            "pageNumber": [
+              "2"
+            ],
+            "pageSize": [
+              "3"
+            ],
+            "requestId": [
+              "35a8af23-9260-4346-8ff6-875087cfe391"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Digest username=\"REDACTED_OCEANBASE_ACCESS_KEY\", realm=\"oceanbase\", nonce=\"server-nonce\", uri=\"/api/v2/instances?pageNumber=2\u0026pageSize=3\u0026requestId=35a8af23-9260-4346-8ff6-875087cfe391\", response=\"cce3a34f87fbb1c53fdee764b2b80c75\", algorithm=MD5, qop=auth, nc=00000001, cnonce=\"9c17a9dc794af6edbda95466bb0c3ebc\", opaque=\"opaque-value\""
+            ],
+            "X-Ob-Project-Id": [
+              "REDACTED_PROJECT_ID"
+            ]
+          },
+          "transportFailure": "after-send"
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 2,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-12T10:00:00Z",
+      "input": {
+        "pageNumber": 2,
+        "pageSize": 3
+      },
+      "name": "listInstances-signed-transport-interruption",
+      "operation": "listInstances",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_OCEANBASE_DIGEST"
+    },
+    {
+      "callId": "9010f816-94c7-5b8a-b58a-5170ffa54393",
+      "exchanges": [
+        {
+          "body": "{\"success\":true,\"data\":{\"dataList\":[{\"instanceId\":\"obcluster-1\",\"instanceName\":\"demo\",\"state\":\"ONLINE\",\"region\":\"ap-guangzhou\"}]},\"totalCount\":4}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v2/instances",
+          "query": {
+            "pageNumber": [
+              "1"
+            ],
+            "pageSize": [
+              "10"
+            ],
+            "requestId": [
+              "35a8af23-9260-4346-8ff6-875087cfe391"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-Ob-Project-Id": [
+              "REDACTED_PROJECT_ID"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "items": [
+            {
+              "id": "obcluster-1",
+              "name": "demo",
+              "region": "ap-guangzhou",
+              "state": "ONLINE"
+            }
+          ],
+          "pageNumber": 1,
+          "pageSize": 10,
+          "total": 4
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-12T10:00:00Z",
+      "input": {
+        "pageNumber": 0,
+        "pageSize": 0
+      },
+      "name": "listInstances-zero-defaults",
+      "operation": "listInstances",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_OCEANBASE_DIGEST"
+    },
+    {
+      "callId": "fa2c32a2-3336-54c2-b384-8e16a099996a",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "items": [],
+          "pageNumber": 0,
+          "pageSize": 0,
+          "total": 0
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-12T10:00:00Z",
+      "input": {
+        "pageNumber": 1,
+        "pageSize": 101
+      },
+      "name": "listInstances-size-too-large",
+      "operation": "listInstances",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_OCEANBASE_DIGEST"
+    },
+    {
+      "callId": "e645a037-cdb3-5e6c-994d-d908f68a3bd4",
+      "exchanges": [
+        {
+          "body": "{\"success\": true, \"data\": {\"dataList\": []}, \"totalCount\": 0}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v2/instances",
+          "query": {
+            "pageNumber": [
+              "2"
+            ],
+            "pageSize": [
+              "3"
+            ],
+            "requestId": [
+              "35a8af23-9260-4346-8ff6-875087cfe391"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-Ob-Project-Id": [
+              "REDACTED_PROJECT_ID"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "items": [],
+          "pageNumber": 2,
+          "pageSize": 3,
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-12T10:00:00Z",
+      "input": {
+        "pageNumber": 2,
+        "pageSize": 3
+      },
+      "name": "listInstances-empty-direct-page",
+      "operation": "listInstances",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_OCEANBASE_DIGEST"
+    },
+    {
+      "callId": "db928cb0-412c-58f7-836c-c4d44b198c35",
+      "exchanges": [
+        {
+          "body": "{\"success\": true, \"data\": {\"dataList\": [{\"instanceId\": \"obcluster-1\", \"instanceName\": \"demo\", \"state\": \"ONLINE\", \"region\": \"ap-guangzhou\"}]}, \"totalCount\": -1}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v2/instances",
+          "query": {
+            "pageNumber": [
+              "2"
+            ],
+            "pageSize": [
+              "3"
+            ],
+            "requestId": [
+              "35a8af23-9260-4346-8ff6-875087cfe391"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-Ob-Project-Id": [
+              "REDACTED_PROJECT_ID"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "items": [],
+          "pageNumber": 0,
+          "pageSize": 0,
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-12T10:00:00Z",
+      "input": {
+        "pageNumber": 2,
+        "pageSize": 3
+      },
+      "name": "listInstances-negative-total",
+      "operation": "listInstances",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_OCEANBASE_DIGEST"
+    },
+    {
+      "callId": "8b06889b-990f-50b3-9f46-0bb4432828f0",
+      "exchanges": [
+        {
+          "body": "{\"success\": true, \"data\": {\"dataList\": [{\"instanceId\": \"obcluster-1\", \"instanceName\": \"demo\", \"state\": \"ONLINE\", \"region\": \"ap-guangzhou\"}]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v2/instances",
+          "query": {
+            "pageNumber": [
+              "2"
+            ],
+            "pageSize": [
+              "3"
+            ],
+            "requestId": [
+              "35a8af23-9260-4346-8ff6-875087cfe391"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-Ob-Project-Id": [
+              "REDACTED_PROJECT_ID"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "items": [],
+          "pageNumber": 0,
+          "pageSize": 0,
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-12T10:00:00Z",
+      "input": {
+        "pageNumber": 2,
+        "pageSize": 3
+      },
+      "name": "listInstances-missing-total",
+      "operation": "listInstances",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_OCEANBASE_DIGEST"
+    },
+    {
+      "callId": "7588d658-93b3-5967-9777-44d870fae247",
+      "exchanges": [
+        {
+          "body": "{\"success\": true, \"data\": {\"dataList\": [{\"instanceId\": \"obcluster-1\", \"instanceName\": \"key: REDACTED_PROJECT_ID\", \"state\": \"ONLINE\", \"region\": \"ap-guangzhou\"}]}, \"totalCount\": 4}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v2/instances",
+          "query": {
+            "pageNumber": [
+              "2"
+            ],
+            "pageSize": [
+              "3"
+            ],
+            "requestId": [
+              "35a8af23-9260-4346-8ff6-875087cfe391"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-Ob-Project-Id": [
+              "REDACTED_PROJECT_ID"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "items": [],
+          "pageNumber": 0,
+          "pageSize": 0,
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-12T10:00:00Z",
+      "input": {
+        "pageNumber": 2,
+        "pageSize": 3
+      },
+      "name": "listInstances-echoed-project",
+      "operation": "listInstances",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_OCEANBASE_DIGEST"
+    },
+    {
+      "callId": "0bd4c87e-9b83-517d-b6ac-f7d537c6fc7d",
+      "exchanges": [
+        {
+          "body": "{\"success\": true, \"data\": {\"dataList\": [{\"instanceId\": \"obcluster-1\", \"instanceName\": \"demo\", \"state\": \"ONLINE\", \"region\": \"ZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZ\"}]}, \"totalCount\": 4}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v2/instances",
+          "query": {
+            "pageNumber": [
+              "2"
+            ],
+            "pageSize": [
+              "3"
+            ],
+            "requestId": [
+              "35a8af23-9260-4346-8ff6-875087cfe391"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-Ob-Project-Id": [
+              "REDACTED_PROJECT_ID"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "items": [],
+          "pageNumber": 0,
+          "pageSize": 0,
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-12T10:00:00Z",
+      "input": {
+        "pageNumber": 2,
+        "pageSize": 3
+      },
+      "name": "listInstances-long-region",
+      "operation": "listInstances",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_OCEANBASE_DIGEST"
+    },
+    {
+      "callId": "64e308ad-a010-5c9c-97bc-86e4a464bee3",
+      "exchanges": [
+        {
+          "body": "{\"success\": true, \"data\": {\"dataList\": [{\"instanceId\": \"obcluster-1\", \"instanceName\": \"demo\", \"state\": \"\", \"region\": \"ap-guangzhou\"}]}, \"totalCount\": 4}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v2/instances",
+          "query": {
+            "pageNumber": [
+              "2"
+            ],
+            "pageSize": [
+              "3"
+            ],
+            "requestId": [
+              "35a8af23-9260-4346-8ff6-875087cfe391"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-Ob-Project-Id": [
+              "REDACTED_PROJECT_ID"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "items": [],
+          "pageNumber": 0,
+          "pageSize": 0,
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-12T10:00:00Z",
+      "input": {
+        "pageNumber": 2,
+        "pageSize": 3
+      },
+      "name": "listInstances-empty-state",
+      "operation": "listInstances",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_OCEANBASE_DIGEST"
+    },
+    {
+      "callId": "9f0f79a5-acbd-51dc-bf79-ff5a07be3231",
+      "exchanges": [
+        {
+          "body": "{\"success\": false, \"data\": false}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v2/instances",
+          "query": {
+            "pageNumber": [
+              "2"
+            ],
+            "pageSize": [
+              "3"
+            ],
+            "requestId": [
+              "35a8af23-9260-4346-8ff6-875087cfe391"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-Ob-Project-Id": [
+              "REDACTED_PROJECT_ID"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "items": [],
+          "pageNumber": 0,
+          "pageSize": 0,
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-12T10:00:00Z",
+      "input": {
+        "pageNumber": 2,
+        "pageSize": 3
+      },
+      "name": "listInstances-business-refusal",
+      "operation": "listInstances",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_OCEANBASE_DIGEST"
+    },
+    {
+      "callId": "5605b43b-2693-58b1-91f5-7c99ed1fa74e",
+      "exchanges": [
+        {
+          "body": "{\"data\": {\"dataList\": []}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v2/instances",
+          "query": {
+            "pageNumber": [
+              "2"
+            ],
+            "pageSize": [
+              "3"
+            ],
+            "requestId": [
+              "35a8af23-9260-4346-8ff6-875087cfe391"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-Ob-Project-Id": [
+              "REDACTED_PROJECT_ID"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "items": [],
+          "pageNumber": 0,
+          "pageSize": 0,
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-12T10:00:00Z",
+      "input": {
+        "pageNumber": 2,
+        "pageSize": 3
+      },
+      "name": "listInstances-missing-success",
+      "operation": "listInstances",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_OCEANBASE_DIGEST"
+    },
+    {
+      "callId": "d2f5b229-e7ee-51a0-b8e8-c834198f69de",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {
+            "WWW-Authenticate": "Digest realm=team\\west,nonce=n,qop=auth"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v2/instances",
+          "query": {
+            "pageNumber": [
+              "2"
+            ],
+            "pageSize": [
+              "3"
+            ],
+            "requestId": [
+              "35a8af23-9260-4346-8ff6-875087cfe391"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-Ob-Project-Id": [
+              "REDACTED_PROJECT_ID"
+            ]
+          },
+          "status": 401
+        },
+        {
+          "body": "{\"success\":true,\"data\":{\"dataList\":[{\"instanceId\":\"obcluster-1\",\"instanceName\":\"demo\",\"state\":\"ONLINE\",\"region\":\"ap-guangzhou\"}]},\"totalCount\":4}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v2/instances",
+          "query": {
+            "pageNumber": [
+              "2"
+            ],
+            "pageSize": [
+              "3"
+            ],
+            "requestId": [
+              "35a8af23-9260-4346-8ff6-875087cfe391"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Digest username=\"REDACTED_OCEANBASE_ACCESS_KEY\", realm=\"team\\\\west\", nonce=\"n\", uri=\"/api/v2/instances?pageNumber=2\u0026pageSize=3\u0026requestId=35a8af23-9260-4346-8ff6-875087cfe391\", response=\"6fb9fd552745c82f241185ed9dd14a87\", algorithm=MD5, qop=auth, nc=00000001, cnonce=\"9c17a9dc794af6edbda95466bb0c3ebc\""
+            ],
+            "X-Ob-Project-Id": [
+              "REDACTED_PROJECT_ID"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "items": [
+            {
+              "id": "obcluster-1",
+              "name": "demo",
+              "region": "ap-guangzhou",
+              "state": "ONLINE"
+            }
+          ],
+          "pageNumber": 2,
+          "pageSize": 3,
+          "total": 4
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-12T10:00:00Z",
+      "input": {
+        "pageNumber": 2,
+        "pageSize": 3
+      },
+      "name": "listInstances-unquoted-backslash",
+      "operation": "listInstances",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_OCEANBASE_DIGEST"
+    },
+    {
+      "callId": "080eb3fd-6f11-54bf-9c02-7645c69b4aeb",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {
+            "WWW-Authenticate": "Digest realm=\"catalog\",nonce=n,qop=auth,level2=blue team"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v2/instances",
+          "query": {
+            "pageNumber": [
+              "2"
+            ],
+            "pageSize": [
+              "3"
+            ],
+            "requestId": [
+              "35a8af23-9260-4346-8ff6-875087cfe391"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-Ob-Project-Id": [
+              "REDACTED_PROJECT_ID"
+            ]
+          },
+          "status": 401
+        },
+        {
+          "body": "{\"success\":true,\"data\":{\"dataList\":[{\"instanceId\":\"obcluster-1\",\"instanceName\":\"demo\",\"state\":\"ONLINE\",\"region\":\"ap-guangzhou\"}]},\"totalCount\":4}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v2/instances",
+          "query": {
+            "pageNumber": [
+              "2"
+            ],
+            "pageSize": [
+              "3"
+            ],
+            "requestId": [
+              "35a8af23-9260-4346-8ff6-875087cfe391"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Digest username=\"REDACTED_OCEANBASE_ACCESS_KEY\", realm=\"catalog\", nonce=\"n\", uri=\"/api/v2/instances?pageNumber=2\u0026pageSize=3\u0026requestId=35a8af23-9260-4346-8ff6-875087cfe391\", response=\"2ae0491f5cf73491220e4e626dd2b723\", algorithm=MD5, qop=auth, nc=00000001, cnonce=\"9c17a9dc794af6edbda95466bb0c3ebc\""
+            ],
+            "X-Ob-Project-Id": [
+              "REDACTED_PROJECT_ID"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "items": [
+            {
+              "id": "obcluster-1",
+              "name": "demo",
+              "region": "ap-guangzhou",
+              "state": "ONLINE"
+            }
+          ],
+          "pageNumber": 2,
+          "pageSize": 3,
+          "total": 4
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-12T10:00:00Z",
+      "input": {
+        "pageNumber": 2,
+        "pageSize": 3
+      },
+      "name": "listInstances-extension-parameter",
+      "operation": "listInstances",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_OCEANBASE_DIGEST"
+    },
+    {
+      "callId": "1877c4ea-6a90-522f-a9f2-4f1719d92e6d",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {
+            "WWW-Authenticate": "Digest realm=\"catalog\" nonce=n,qop=auth"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v2/instances",
+          "query": {
+            "pageNumber": [
+              "2"
+            ],
+            "pageSize": [
+              "3"
+            ],
+            "requestId": [
+              "35a8af23-9260-4346-8ff6-875087cfe391"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-Ob-Project-Id": [
+              "REDACTED_PROJECT_ID"
+            ]
+          },
+          "status": 401
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "items": [],
+          "pageNumber": 0,
+          "pageSize": 0,
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-12T10:00:00Z",
+      "input": {
+        "pageNumber": 2,
+        "pageSize": 3
+      },
+      "name": "listInstances-missing-separator",
+      "operation": "listInstances",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_OCEANBASE_DIGEST"
     }
   ],
   "schemaVersion": 1

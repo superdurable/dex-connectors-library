@@ -211,7 +211,7 @@ def _decode(body: bytes, input: GetOnlineVersionInput, delay: float) -> QueryAtt
         if (
             isinstance(raw_code, bool)
             or not isinstance(raw_code, (str, int))
-            or not re.fullmatch(r"-?[0-9]+", str(raw_code))
+            or not re.fullmatch(r"[+-]?[0-9]+", str(raw_code))
         ):
             raise ValueError("bad code")
         version_code = int(raw_code)

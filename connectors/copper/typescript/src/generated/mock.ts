@@ -2,13 +2,97 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { branchCase, retryCase, type Case, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
+import { branchCase, retryCase, uncertainCase, type Case, newMutation, type MockMutation, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
-import type { ListLeadStatusesInput, LeadStatusMetadata, LeadStatusesList, GetLeadInput, LeadMetadata } from './models.js';
-import { ListLeadStatusesInputSchema, LeadStatusMetadataSchema, LeadStatusesListSchema, GetLeadInputSchema, LeadMetadataSchema } from './models.js';
-import { ProviderID, ListLeadStatusesDefinition, GetLeadDefinition } from './definitions.js';
+import type { CreateCompanyInput, CompanyMetadata, GetCompanyInput, ListCompaniesInput, CompaniesPage, UpdateCompanyInput, DeleteCompanyInput, DeleteCompanyOutput, CreatePersonInput, PersonMetadata, GetPersonInput, ListPeopleInput, PeoplePage, UpdatePersonInput, DeletePersonInput, DeletePersonOutput, ListCustomerSourcesInput, CustomerSourceMetadata, CustomerSourcesList, ListLeadStatusesInput, LeadStatusMetadata, LeadStatusesList, ListUsersInput, UserMetadata, UsersPage, CreateTaskInput, TaskMetadata, ListTasksInput, TasksPage, UpdateTaskInput, DeleteTaskInput, DeleteTaskOutput, GetTaskInput, CreateProjectInput, ProjectMetadata, ListProjectsInput, ProjectsPage, UpdateProjectInput, DeleteProjectInput, DeleteProjectOutput, GetProjectInput, CreateOpportunityInput, OpportunityMetadata, ListOpportunitiesInput, OpportunitiesPage, UpdateOpportunityInput, DeleteOpportunityInput, DeleteOpportunityOutput, GetOpportunityInput, CreateLeadInput, LeadMetadata, ListLeadsInput, LeadsPage, UpdateLeadInput, DeleteLeadInput, DeleteLeadOutput, GetLeadInput } from './models.js';
+import { CreateCompanyInputSchema, CompanyMetadataSchema, GetCompanyInputSchema, ListCompaniesInputSchema, CompaniesPageSchema, UpdateCompanyInputSchema, DeleteCompanyInputSchema, DeleteCompanyOutputSchema, CreatePersonInputSchema, PersonMetadataSchema, GetPersonInputSchema, ListPeopleInputSchema, PeoplePageSchema, UpdatePersonInputSchema, DeletePersonInputSchema, DeletePersonOutputSchema, ListCustomerSourcesInputSchema, CustomerSourceMetadataSchema, CustomerSourcesListSchema, ListLeadStatusesInputSchema, LeadStatusMetadataSchema, LeadStatusesListSchema, ListUsersInputSchema, UserMetadataSchema, UsersPageSchema, CreateTaskInputSchema, TaskMetadataSchema, ListTasksInputSchema, TasksPageSchema, UpdateTaskInputSchema, DeleteTaskInputSchema, DeleteTaskOutputSchema, GetTaskInputSchema, CreateProjectInputSchema, ProjectMetadataSchema, ListProjectsInputSchema, ProjectsPageSchema, UpdateProjectInputSchema, DeleteProjectInputSchema, DeleteProjectOutputSchema, GetProjectInputSchema, CreateOpportunityInputSchema, OpportunityMetadataSchema, ListOpportunitiesInputSchema, OpportunitiesPageSchema, UpdateOpportunityInputSchema, DeleteOpportunityInputSchema, DeleteOpportunityOutputSchema, GetOpportunityInputSchema, CreateLeadInputSchema, LeadMetadataSchema, ListLeadsInputSchema, LeadsPageSchema, UpdateLeadInputSchema, DeleteLeadInputSchema, DeleteLeadOutputSchema, GetLeadInputSchema } from './models.js';
+import { ProviderID, CreateCompanyDefinition, GetCompanyDefinition, ListCompaniesDefinition, UpdateCompanyDefinition, DeleteCompanyDefinition, CreatePersonDefinition, GetPersonDefinition, ListPeopleDefinition, UpdatePersonDefinition, DeletePersonDefinition, ListCustomerSourcesDefinition, ListLeadStatusesDefinition, ListUsersDefinition, CreateTaskDefinition, ListTasksDefinition, UpdateTaskDefinition, DeleteTaskDefinition, GetTaskDefinition, CreateProjectDefinition, ListProjectsDefinition, UpdateProjectDefinition, DeleteProjectDefinition, GetProjectDefinition, CreateOpportunityDefinition, ListOpportunitiesDefinition, UpdateOpportunityDefinition, DeleteOpportunityDefinition, GetOpportunityDefinition, CreateLeadDefinition, ListLeadsDefinition, UpdateLeadDefinition, DeleteLeadDefinition, GetLeadDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
+/** Go zero value for CreateCompanyInput in scripted cases. */
+export const emptyCreateCompanyInput: CreateCompanyInput = CreateCompanyInputSchema.parse({
+  "name": '',
+  "emailDomain": '',
+});
+/** Go zero value for CompanyMetadata in scripted cases. */
+export const emptyCompanyMetadata: CompanyMetadata = CompanyMetadataSchema.parse({
+  "id": 0,
+  "name": '',
+});
+/** Go zero value for GetCompanyInput in scripted cases. */
+export const emptyGetCompanyInput: GetCompanyInput = GetCompanyInputSchema.parse({
+  "companyId": '',
+});
+/** Go zero value for ListCompaniesInput in scripted cases. */
+export const emptyListCompaniesInput: ListCompaniesInput = ListCompaniesInputSchema.parse({
+});
+/** Go zero value for CompaniesPage in scripted cases. */
+export const emptyCompaniesPage: CompaniesPage = CompaniesPageSchema.parse({
+  "companies": [],
+});
+/** Go zero value for UpdateCompanyInput in scripted cases. */
+export const emptyUpdateCompanyInput: UpdateCompanyInput = UpdateCompanyInputSchema.parse({
+  "companyId": '',
+  "name": '',
+  "details": '',
+});
+/** Go zero value for DeleteCompanyInput in scripted cases. */
+export const emptyDeleteCompanyInput: DeleteCompanyInput = DeleteCompanyInputSchema.parse({
+  "companyId": '',
+});
+/** Go zero value for DeleteCompanyOutput in scripted cases. */
+export const emptyDeleteCompanyOutput: DeleteCompanyOutput = DeleteCompanyOutputSchema.parse({
+  "id": 0,
+  "deleted": false,
+});
+/** Go zero value for CreatePersonInput in scripted cases. */
+export const emptyCreatePersonInput: CreatePersonInput = CreatePersonInputSchema.parse({
+  "name": '',
+  "email": '',
+});
+/** Go zero value for PersonMetadata in scripted cases. */
+export const emptyPersonMetadata: PersonMetadata = PersonMetadataSchema.parse({
+  "id": 0,
+  "name": '',
+});
+/** Go zero value for GetPersonInput in scripted cases. */
+export const emptyGetPersonInput: GetPersonInput = GetPersonInputSchema.parse({
+  "personId": '',
+});
+/** Go zero value for ListPeopleInput in scripted cases. */
+export const emptyListPeopleInput: ListPeopleInput = ListPeopleInputSchema.parse({
+});
+/** Go zero value for PeoplePage in scripted cases. */
+export const emptyPeoplePage: PeoplePage = PeoplePageSchema.parse({
+  "people": [],
+});
+/** Go zero value for UpdatePersonInput in scripted cases. */
+export const emptyUpdatePersonInput: UpdatePersonInput = UpdatePersonInputSchema.parse({
+  "personId": '',
+  "name": '',
+  "details": '',
+});
+/** Go zero value for DeletePersonInput in scripted cases. */
+export const emptyDeletePersonInput: DeletePersonInput = DeletePersonInputSchema.parse({
+  "personId": '',
+});
+/** Go zero value for DeletePersonOutput in scripted cases. */
+export const emptyDeletePersonOutput: DeletePersonOutput = DeletePersonOutputSchema.parse({
+  "id": 0,
+  "deleted": false,
+});
+/** Go zero value for ListCustomerSourcesInput in scripted cases. */
+export const emptyListCustomerSourcesInput: ListCustomerSourcesInput = ListCustomerSourcesInputSchema.parse({
+});
+/** Go zero value for CustomerSourceMetadata in scripted cases. */
+export const emptyCustomerSourceMetadata: CustomerSourceMetadata = CustomerSourceMetadataSchema.parse({
+  "id": 0,
+  "name": '',
+});
+/** Go zero value for CustomerSourcesList in scripted cases. */
+export const emptyCustomerSourcesList: CustomerSourcesList = CustomerSourcesListSchema.parse({
+  "sources": [],
+});
 /** Go zero value for ListLeadStatusesInput in scripted cases. */
 export const emptyListLeadStatusesInput: ListLeadStatusesInput = ListLeadStatusesInputSchema.parse({
 });
@@ -21,9 +105,131 @@ export const emptyLeadStatusMetadata: LeadStatusMetadata = LeadStatusMetadataSch
 export const emptyLeadStatusesList: LeadStatusesList = LeadStatusesListSchema.parse({
   "statuses": [],
 });
-/** Go zero value for GetLeadInput in scripted cases. */
-export const emptyGetLeadInput: GetLeadInput = GetLeadInputSchema.parse({
-  "leadId": '',
+/** Go zero value for ListUsersInput in scripted cases. */
+export const emptyListUsersInput: ListUsersInput = ListUsersInputSchema.parse({
+});
+/** Go zero value for UserMetadata in scripted cases. */
+export const emptyUserMetadata: UserMetadata = UserMetadataSchema.parse({
+  "id": 0,
+  "name": '',
+  "email": '',
+});
+/** Go zero value for UsersPage in scripted cases. */
+export const emptyUsersPage: UsersPage = UsersPageSchema.parse({
+  "users": [],
+});
+/** Go zero value for CreateTaskInput in scripted cases. */
+export const emptyCreateTaskInput: CreateTaskInput = CreateTaskInputSchema.parse({
+  "name": '',
+});
+/** Go zero value for TaskMetadata in scripted cases. */
+export const emptyTaskMetadata: TaskMetadata = TaskMetadataSchema.parse({
+  "id": 0,
+  "name": '',
+  "status": '',
+});
+/** Go zero value for ListTasksInput in scripted cases. */
+export const emptyListTasksInput: ListTasksInput = ListTasksInputSchema.parse({
+});
+/** Go zero value for TasksPage in scripted cases. */
+export const emptyTasksPage: TasksPage = TasksPageSchema.parse({
+  "tasks": [],
+});
+/** Go zero value for UpdateTaskInput in scripted cases. */
+export const emptyUpdateTaskInput: UpdateTaskInput = UpdateTaskInputSchema.parse({
+  "taskId": '',
+  "name": '',
+  "details": '',
+});
+/** Go zero value for DeleteTaskInput in scripted cases. */
+export const emptyDeleteTaskInput: DeleteTaskInput = DeleteTaskInputSchema.parse({
+  "taskId": '',
+});
+/** Go zero value for DeleteTaskOutput in scripted cases. */
+export const emptyDeleteTaskOutput: DeleteTaskOutput = DeleteTaskOutputSchema.parse({
+  "id": 0,
+  "deleted": false,
+});
+/** Go zero value for GetTaskInput in scripted cases. */
+export const emptyGetTaskInput: GetTaskInput = GetTaskInputSchema.parse({
+  "taskId": '',
+});
+/** Go zero value for CreateProjectInput in scripted cases. */
+export const emptyCreateProjectInput: CreateProjectInput = CreateProjectInputSchema.parse({
+  "name": '',
+});
+/** Go zero value for ProjectMetadata in scripted cases. */
+export const emptyProjectMetadata: ProjectMetadata = ProjectMetadataSchema.parse({
+  "id": 0,
+  "name": '',
+  "status": '',
+});
+/** Go zero value for ListProjectsInput in scripted cases. */
+export const emptyListProjectsInput: ListProjectsInput = ListProjectsInputSchema.parse({
+});
+/** Go zero value for ProjectsPage in scripted cases. */
+export const emptyProjectsPage: ProjectsPage = ProjectsPageSchema.parse({
+  "projects": [],
+});
+/** Go zero value for UpdateProjectInput in scripted cases. */
+export const emptyUpdateProjectInput: UpdateProjectInput = UpdateProjectInputSchema.parse({
+  "projectId": '',
+  "name": '',
+  "details": '',
+});
+/** Go zero value for DeleteProjectInput in scripted cases. */
+export const emptyDeleteProjectInput: DeleteProjectInput = DeleteProjectInputSchema.parse({
+  "projectId": '',
+});
+/** Go zero value for DeleteProjectOutput in scripted cases. */
+export const emptyDeleteProjectOutput: DeleteProjectOutput = DeleteProjectOutputSchema.parse({
+  "id": 0,
+  "deleted": false,
+});
+/** Go zero value for GetProjectInput in scripted cases. */
+export const emptyGetProjectInput: GetProjectInput = GetProjectInputSchema.parse({
+  "projectId": '',
+});
+/** Go zero value for CreateOpportunityInput in scripted cases. */
+export const emptyCreateOpportunityInput: CreateOpportunityInput = CreateOpportunityInputSchema.parse({
+  "name": '',
+});
+/** Go zero value for OpportunityMetadata in scripted cases. */
+export const emptyOpportunityMetadata: OpportunityMetadata = OpportunityMetadataSchema.parse({
+  "id": 0,
+  "name": '',
+  "status": '',
+});
+/** Go zero value for ListOpportunitiesInput in scripted cases. */
+export const emptyListOpportunitiesInput: ListOpportunitiesInput = ListOpportunitiesInputSchema.parse({
+});
+/** Go zero value for OpportunitiesPage in scripted cases. */
+export const emptyOpportunitiesPage: OpportunitiesPage = OpportunitiesPageSchema.parse({
+  "opportunities": [],
+});
+/** Go zero value for UpdateOpportunityInput in scripted cases. */
+export const emptyUpdateOpportunityInput: UpdateOpportunityInput = UpdateOpportunityInputSchema.parse({
+  "opportunityId": '',
+  "name": '',
+  "details": '',
+});
+/** Go zero value for DeleteOpportunityInput in scripted cases. */
+export const emptyDeleteOpportunityInput: DeleteOpportunityInput = DeleteOpportunityInputSchema.parse({
+  "opportunityId": '',
+});
+/** Go zero value for DeleteOpportunityOutput in scripted cases. */
+export const emptyDeleteOpportunityOutput: DeleteOpportunityOutput = DeleteOpportunityOutputSchema.parse({
+  "id": 0,
+  "deleted": false,
+});
+/** Go zero value for GetOpportunityInput in scripted cases. */
+export const emptyGetOpportunityInput: GetOpportunityInput = GetOpportunityInputSchema.parse({
+  "opportunityId": '',
+});
+/** Go zero value for CreateLeadInput in scripted cases. */
+export const emptyCreateLeadInput: CreateLeadInput = CreateLeadInputSchema.parse({
+  "name": '',
+  "email": '',
 });
 /** Go zero value for LeadMetadata in scripted cases. */
 export const emptyLeadMetadata: LeadMetadata = LeadMetadataSchema.parse({
@@ -32,6 +238,234 @@ export const emptyLeadMetadata: LeadMetadata = LeadMetadataSchema.parse({
   "status": '',
   "companyName": '',
 });
+/** Go zero value for ListLeadsInput in scripted cases. */
+export const emptyListLeadsInput: ListLeadsInput = ListLeadsInputSchema.parse({
+});
+/** Go zero value for LeadsPage in scripted cases. */
+export const emptyLeadsPage: LeadsPage = LeadsPageSchema.parse({
+  "leads": [],
+});
+/** Go zero value for UpdateLeadInput in scripted cases. */
+export const emptyUpdateLeadInput: UpdateLeadInput = UpdateLeadInputSchema.parse({
+  "leadId": '',
+  "name": '',
+  "details": '',
+});
+/** Go zero value for DeleteLeadInput in scripted cases. */
+export const emptyDeleteLeadInput: DeleteLeadInput = DeleteLeadInputSchema.parse({
+  "leadId": '',
+});
+/** Go zero value for DeleteLeadOutput in scripted cases. */
+export const emptyDeleteLeadOutput: DeleteLeadOutput = DeleteLeadOutputSchema.parse({
+  "id": 0,
+  "deleted": false,
+});
+/** Go zero value for GetLeadInput in scripted cases. */
+export const emptyGetLeadInput: GetLeadInput = GetLeadInputSchema.parse({
+  "leadId": '',
+});
+
+/** Script the created branch. */
+export function createCompanyCreated(value: CompanyMetadata, failure?: Failure): Case<CompanyMetadata> { return branchCase("created", value, failure); }
+/** Script the providerRejected branch. */
+export function createCompanyProviderRejected(value: CompanyMetadata, failure?: Failure): Case<CompanyMetadata> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function createCompanyDefect(value: CompanyMetadata, failure?: Failure): Case<CompanyMetadata> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createCompany. */
+export function createCompanyRetry(failure: Failure, retryAfterMs = 0): Case<CompanyMetadata> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain createCompany attempt. */
+export function createCompanyUncertain(value: CompanyMetadata, failure: Failure): Case<CompanyMetadata> { return uncertainCase(value, failure); }
+/** Manifest scenario createdDefault for createCompany. */
+export function createCompanyCreatedDefault(): Case<CompanyMetadata> {
+  const value = CompanyMetadataSchema.parse({"emailDomain":"example.com","id":26443553,"name":"Sample Company"});
+  return branchCase("created", value);
+}
+/** Default createCompany scenario. */
+export function createCompanyDefault(): Case<CompanyMetadata> { return createCompanyCreatedDefault(); }
+
+/** Script the found branch. */
+export function getCompanyFound(value: CompanyMetadata, failure?: Failure): Case<CompanyMetadata> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getCompanyNotFound(value: CompanyMetadata, failure?: Failure): Case<CompanyMetadata> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getCompanyProviderRejected(value: CompanyMetadata, failure?: Failure): Case<CompanyMetadata> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getCompanyInvalidResponse(value: CompanyMetadata, failure?: Failure): Case<CompanyMetadata> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getCompanyDefect(value: CompanyMetadata, failure?: Failure): Case<CompanyMetadata> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getCompany. */
+export function getCompanyRetry(failure: Failure, retryAfterMs = 0): Case<CompanyMetadata> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getCompany. */
+export function getCompanyFoundDefault(): Case<CompanyMetadata> {
+  const value = CompanyMetadataSchema.parse({"emailDomain":"example.com","id":26443553,"name":"Sample Company"});
+  return branchCase("found", value);
+}
+/** Default getCompany scenario. */
+export function getCompanyDefault(): Case<CompanyMetadata> { return getCompanyFoundDefault(); }
+
+/** Script the listed branch. */
+export function listCompaniesListed(value: CompaniesPage, failure?: Failure): Case<CompaniesPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listCompaniesProviderRejected(value: CompaniesPage, failure?: Failure): Case<CompaniesPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listCompaniesInvalidResponse(value: CompaniesPage, failure?: Failure): Case<CompaniesPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listCompaniesDefect(value: CompaniesPage, failure?: Failure): Case<CompaniesPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listCompanies. */
+export function listCompaniesRetry(failure: Failure, retryAfterMs = 0): Case<CompaniesPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listCompanies. */
+export function listCompaniesListedDefault(): Case<CompaniesPage> {
+  const value = CompaniesPageSchema.parse({"companies":[{"emailDomain":"example.com","id":26443553,"name":"Sample Company"}]});
+  return branchCase("listed", value);
+}
+/** Default listCompanies scenario. */
+export function listCompaniesDefault(): Case<CompaniesPage> { return listCompaniesListedDefault(); }
+
+/** Script the updated branch. */
+export function updateCompanyUpdated(value: CompanyMetadata, failure?: Failure): Case<CompanyMetadata> { return branchCase("updated", value, failure); }
+/** Script the notFound branch. */
+export function updateCompanyNotFound(value: CompanyMetadata, failure?: Failure): Case<CompanyMetadata> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function updateCompanyProviderRejected(value: CompanyMetadata, failure?: Failure): Case<CompanyMetadata> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function updateCompanyDefect(value: CompanyMetadata, failure?: Failure): Case<CompanyMetadata> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updateCompany. */
+export function updateCompanyRetry(failure: Failure, retryAfterMs = 0): Case<CompanyMetadata> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario updatedDefault for updateCompany. */
+export function updateCompanyUpdatedDefault(): Case<CompanyMetadata> {
+  const value = CompanyMetadataSchema.parse({"details":"Updated","id":26443553,"name":"Sample Company"});
+  return branchCase("updated", value);
+}
+/** Default updateCompany scenario. */
+export function updateCompanyDefault(): Case<CompanyMetadata> { return updateCompanyUpdatedDefault(); }
+
+/** Script the deleted branch. */
+export function deleteCompanyDeleted(value: DeleteCompanyOutput, failure?: Failure): Case<DeleteCompanyOutput> { return branchCase("deleted", value, failure); }
+/** Script the notFound branch. */
+export function deleteCompanyNotFound(value: DeleteCompanyOutput, failure?: Failure): Case<DeleteCompanyOutput> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function deleteCompanyProviderRejected(value: DeleteCompanyOutput, failure?: Failure): Case<DeleteCompanyOutput> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function deleteCompanyDefect(value: DeleteCompanyOutput, failure?: Failure): Case<DeleteCompanyOutput> { return branchCase("defect", value, failure); }
+/** Script a safe retry of deleteCompany. */
+export function deleteCompanyRetry(failure: Failure, retryAfterMs = 0): Case<DeleteCompanyOutput> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario deletedDefault for deleteCompany. */
+export function deleteCompanyDeletedDefault(): Case<DeleteCompanyOutput> {
+  const value = DeleteCompanyOutputSchema.parse({"deleted":true,"id":26443553});
+  return branchCase("deleted", value);
+}
+/** Default deleteCompany scenario. */
+export function deleteCompanyDefault(): Case<DeleteCompanyOutput> { return deleteCompanyDeletedDefault(); }
+
+/** Script the created branch. */
+export function createPersonCreated(value: PersonMetadata, failure?: Failure): Case<PersonMetadata> { return branchCase("created", value, failure); }
+/** Script the providerRejected branch. */
+export function createPersonProviderRejected(value: PersonMetadata, failure?: Failure): Case<PersonMetadata> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function createPersonDefect(value: PersonMetadata, failure?: Failure): Case<PersonMetadata> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createPerson. */
+export function createPersonRetry(failure: Failure, retryAfterMs = 0): Case<PersonMetadata> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain createPerson attempt. */
+export function createPersonUncertain(value: PersonMetadata, failure: Failure): Case<PersonMetadata> { return uncertainCase(value, failure); }
+/** Manifest scenario createdDefault for createPerson. */
+export function createPersonCreatedDefault(): Case<PersonMetadata> {
+  const value = PersonMetadataSchema.parse({"email":"sample@example.com","id":26443553,"name":"Sample Person"});
+  return branchCase("created", value);
+}
+/** Default createPerson scenario. */
+export function createPersonDefault(): Case<PersonMetadata> { return createPersonCreatedDefault(); }
+
+/** Script the found branch. */
+export function getPersonFound(value: PersonMetadata, failure?: Failure): Case<PersonMetadata> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getPersonNotFound(value: PersonMetadata, failure?: Failure): Case<PersonMetadata> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getPersonProviderRejected(value: PersonMetadata, failure?: Failure): Case<PersonMetadata> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getPersonInvalidResponse(value: PersonMetadata, failure?: Failure): Case<PersonMetadata> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getPersonDefect(value: PersonMetadata, failure?: Failure): Case<PersonMetadata> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getPerson. */
+export function getPersonRetry(failure: Failure, retryAfterMs = 0): Case<PersonMetadata> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getPerson. */
+export function getPersonFoundDefault(): Case<PersonMetadata> {
+  const value = PersonMetadataSchema.parse({"email":"sample@example.com","id":26443553,"name":"Sample Person"});
+  return branchCase("found", value);
+}
+/** Default getPerson scenario. */
+export function getPersonDefault(): Case<PersonMetadata> { return getPersonFoundDefault(); }
+
+/** Script the listed branch. */
+export function listPeopleListed(value: PeoplePage, failure?: Failure): Case<PeoplePage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listPeopleProviderRejected(value: PeoplePage, failure?: Failure): Case<PeoplePage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listPeopleInvalidResponse(value: PeoplePage, failure?: Failure): Case<PeoplePage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listPeopleDefect(value: PeoplePage, failure?: Failure): Case<PeoplePage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listPeople. */
+export function listPeopleRetry(failure: Failure, retryAfterMs = 0): Case<PeoplePage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listPeople. */
+export function listPeopleListedDefault(): Case<PeoplePage> {
+  const value = PeoplePageSchema.parse({"people":[{"email":"sample@example.com","id":26443553,"name":"Sample Person"}]});
+  return branchCase("listed", value);
+}
+/** Default listPeople scenario. */
+export function listPeopleDefault(): Case<PeoplePage> { return listPeopleListedDefault(); }
+
+/** Script the updated branch. */
+export function updatePersonUpdated(value: PersonMetadata, failure?: Failure): Case<PersonMetadata> { return branchCase("updated", value, failure); }
+/** Script the notFound branch. */
+export function updatePersonNotFound(value: PersonMetadata, failure?: Failure): Case<PersonMetadata> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function updatePersonProviderRejected(value: PersonMetadata, failure?: Failure): Case<PersonMetadata> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function updatePersonDefect(value: PersonMetadata, failure?: Failure): Case<PersonMetadata> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updatePerson. */
+export function updatePersonRetry(failure: Failure, retryAfterMs = 0): Case<PersonMetadata> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario updatedDefault for updatePerson. */
+export function updatePersonUpdatedDefault(): Case<PersonMetadata> {
+  const value = PersonMetadataSchema.parse({"details":"Updated","id":26443553,"name":"Sample Person"});
+  return branchCase("updated", value);
+}
+/** Default updatePerson scenario. */
+export function updatePersonDefault(): Case<PersonMetadata> { return updatePersonUpdatedDefault(); }
+
+/** Script the deleted branch. */
+export function deletePersonDeleted(value: DeletePersonOutput, failure?: Failure): Case<DeletePersonOutput> { return branchCase("deleted", value, failure); }
+/** Script the notFound branch. */
+export function deletePersonNotFound(value: DeletePersonOutput, failure?: Failure): Case<DeletePersonOutput> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function deletePersonProviderRejected(value: DeletePersonOutput, failure?: Failure): Case<DeletePersonOutput> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function deletePersonDefect(value: DeletePersonOutput, failure?: Failure): Case<DeletePersonOutput> { return branchCase("defect", value, failure); }
+/** Script a safe retry of deletePerson. */
+export function deletePersonRetry(failure: Failure, retryAfterMs = 0): Case<DeletePersonOutput> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario deletedDefault for deletePerson. */
+export function deletePersonDeletedDefault(): Case<DeletePersonOutput> {
+  const value = DeletePersonOutputSchema.parse({"deleted":true,"id":26443553});
+  return branchCase("deleted", value);
+}
+/** Default deletePerson scenario. */
+export function deletePersonDefault(): Case<DeletePersonOutput> { return deletePersonDeletedDefault(); }
+
+/** Script the listed branch. */
+export function listCustomerSourcesListed(value: CustomerSourcesList, failure?: Failure): Case<CustomerSourcesList> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listCustomerSourcesProviderRejected(value: CustomerSourcesList, failure?: Failure): Case<CustomerSourcesList> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listCustomerSourcesInvalidResponse(value: CustomerSourcesList, failure?: Failure): Case<CustomerSourcesList> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listCustomerSourcesDefect(value: CustomerSourcesList, failure?: Failure): Case<CustomerSourcesList> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listCustomerSources. */
+export function listCustomerSourcesRetry(failure: Failure, retryAfterMs = 0): Case<CustomerSourcesList> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listCustomerSources. */
+export function listCustomerSourcesListedDefault(): Case<CustomerSourcesList> {
+  const value = CustomerSourcesListSchema.parse({"sources":[{"id":331240,"name":"Email"}]});
+  return branchCase("listed", value);
+}
+/** Default listCustomerSources scenario. */
+export function listCustomerSourcesDefault(): Case<CustomerSourcesList> { return listCustomerSourcesListedDefault(); }
 
 /** Script the listed branch. */
 export function listLeadStatusesListed(value: LeadStatusesList, failure?: Failure): Case<LeadStatusesList> { return branchCase("listed", value, failure); }
@@ -50,6 +484,372 @@ export function listLeadStatusesListedDefault(): Case<LeadStatusesList> {
 }
 /** Default listLeadStatuses scenario. */
 export function listLeadStatusesDefault(): Case<LeadStatusesList> { return listLeadStatusesListedDefault(); }
+
+/** Script the listed branch. */
+export function listUsersListed(value: UsersPage, failure?: Failure): Case<UsersPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listUsersProviderRejected(value: UsersPage, failure?: Failure): Case<UsersPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listUsersInvalidResponse(value: UsersPage, failure?: Failure): Case<UsersPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listUsersDefect(value: UsersPage, failure?: Failure): Case<UsersPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listUsers. */
+export function listUsersRetry(failure: Failure, retryAfterMs = 0): Case<UsersPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listUsers. */
+export function listUsersListedDefault(): Case<UsersPage> {
+  const value = UsersPageSchema.parse({"users":[{"email":"johndoe@copper.com","id":137658,"name":"John Doe"}]});
+  return branchCase("listed", value);
+}
+/** Default listUsers scenario. */
+export function listUsersDefault(): Case<UsersPage> { return listUsersListedDefault(); }
+
+/** Script the created branch. */
+export function createTaskCreated(value: TaskMetadata, failure?: Failure): Case<TaskMetadata> { return branchCase("created", value, failure); }
+/** Script the providerRejected branch. */
+export function createTaskProviderRejected(value: TaskMetadata, failure?: Failure): Case<TaskMetadata> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function createTaskDefect(value: TaskMetadata, failure?: Failure): Case<TaskMetadata> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createTask. */
+export function createTaskRetry(failure: Failure, retryAfterMs = 0): Case<TaskMetadata> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain createTask attempt. */
+export function createTaskUncertain(value: TaskMetadata, failure: Failure): Case<TaskMetadata> { return uncertainCase(value, failure); }
+/** Manifest scenario createdDefault for createTask. */
+export function createTaskCreatedDefault(): Case<TaskMetadata> {
+  const value = TaskMetadataSchema.parse({"id":3726701,"name":"Sample Task","status":"Open"});
+  return branchCase("created", value);
+}
+/** Default createTask scenario. */
+export function createTaskDefault(): Case<TaskMetadata> { return createTaskCreatedDefault(); }
+
+/** Script the listed branch. */
+export function listTasksListed(value: TasksPage, failure?: Failure): Case<TasksPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listTasksProviderRejected(value: TasksPage, failure?: Failure): Case<TasksPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listTasksInvalidResponse(value: TasksPage, failure?: Failure): Case<TasksPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listTasksDefect(value: TasksPage, failure?: Failure): Case<TasksPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listTasks. */
+export function listTasksRetry(failure: Failure, retryAfterMs = 0): Case<TasksPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listTasks. */
+export function listTasksListedDefault(): Case<TasksPage> {
+  const value = TasksPageSchema.parse({"tasks":[{"id":3726701,"name":"Sample Task","status":"Open"}]});
+  return branchCase("listed", value);
+}
+/** Default listTasks scenario. */
+export function listTasksDefault(): Case<TasksPage> { return listTasksListedDefault(); }
+
+/** Script the updated branch. */
+export function updateTaskUpdated(value: TaskMetadata, failure?: Failure): Case<TaskMetadata> { return branchCase("updated", value, failure); }
+/** Script the notFound branch. */
+export function updateTaskNotFound(value: TaskMetadata, failure?: Failure): Case<TaskMetadata> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function updateTaskProviderRejected(value: TaskMetadata, failure?: Failure): Case<TaskMetadata> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function updateTaskDefect(value: TaskMetadata, failure?: Failure): Case<TaskMetadata> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updateTask. */
+export function updateTaskRetry(failure: Failure, retryAfterMs = 0): Case<TaskMetadata> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario updatedDefault for updateTask. */
+export function updateTaskUpdatedDefault(): Case<TaskMetadata> {
+  const value = TaskMetadataSchema.parse({"id":3726701,"name":"Sample Task","status":"Open"});
+  return branchCase("updated", value);
+}
+/** Default updateTask scenario. */
+export function updateTaskDefault(): Case<TaskMetadata> { return updateTaskUpdatedDefault(); }
+
+/** Script the deleted branch. */
+export function deleteTaskDeleted(value: DeleteTaskOutput, failure?: Failure): Case<DeleteTaskOutput> { return branchCase("deleted", value, failure); }
+/** Script the notFound branch. */
+export function deleteTaskNotFound(value: DeleteTaskOutput, failure?: Failure): Case<DeleteTaskOutput> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function deleteTaskProviderRejected(value: DeleteTaskOutput, failure?: Failure): Case<DeleteTaskOutput> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function deleteTaskDefect(value: DeleteTaskOutput, failure?: Failure): Case<DeleteTaskOutput> { return branchCase("defect", value, failure); }
+/** Script a safe retry of deleteTask. */
+export function deleteTaskRetry(failure: Failure, retryAfterMs = 0): Case<DeleteTaskOutput> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario deletedDefault for deleteTask. */
+export function deleteTaskDeletedDefault(): Case<DeleteTaskOutput> {
+  const value = DeleteTaskOutputSchema.parse({"deleted":true,"id":3726701});
+  return branchCase("deleted", value);
+}
+/** Default deleteTask scenario. */
+export function deleteTaskDefault(): Case<DeleteTaskOutput> { return deleteTaskDeletedDefault(); }
+
+/** Script the found branch. */
+export function getTaskFound(value: TaskMetadata, failure?: Failure): Case<TaskMetadata> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getTaskNotFound(value: TaskMetadata, failure?: Failure): Case<TaskMetadata> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getTaskProviderRejected(value: TaskMetadata, failure?: Failure): Case<TaskMetadata> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getTaskInvalidResponse(value: TaskMetadata, failure?: Failure): Case<TaskMetadata> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getTaskDefect(value: TaskMetadata, failure?: Failure): Case<TaskMetadata> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getTask. */
+export function getTaskRetry(failure: Failure, retryAfterMs = 0): Case<TaskMetadata> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getTask. */
+export function getTaskFoundDefault(): Case<TaskMetadata> {
+  const value = TaskMetadataSchema.parse({"id":3726701,"name":"Sample Task","status":"Open"});
+  return branchCase("found", value);
+}
+/** Default getTask scenario. */
+export function getTaskDefault(): Case<TaskMetadata> { return getTaskFoundDefault(); }
+
+/** Script the created branch. */
+export function createProjectCreated(value: ProjectMetadata, failure?: Failure): Case<ProjectMetadata> { return branchCase("created", value, failure); }
+/** Script the providerRejected branch. */
+export function createProjectProviderRejected(value: ProjectMetadata, failure?: Failure): Case<ProjectMetadata> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function createProjectDefect(value: ProjectMetadata, failure?: Failure): Case<ProjectMetadata> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createProject. */
+export function createProjectRetry(failure: Failure, retryAfterMs = 0): Case<ProjectMetadata> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain createProject attempt. */
+export function createProjectUncertain(value: ProjectMetadata, failure: Failure): Case<ProjectMetadata> { return uncertainCase(value, failure); }
+/** Manifest scenario createdDefault for createProject. */
+export function createProjectCreatedDefault(): Case<ProjectMetadata> {
+  const value = ProjectMetadataSchema.parse({"id":208105,"name":"Sample Project","status":"Open"});
+  return branchCase("created", value);
+}
+/** Default createProject scenario. */
+export function createProjectDefault(): Case<ProjectMetadata> { return createProjectCreatedDefault(); }
+
+/** Script the listed branch. */
+export function listProjectsListed(value: ProjectsPage, failure?: Failure): Case<ProjectsPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listProjectsProviderRejected(value: ProjectsPage, failure?: Failure): Case<ProjectsPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listProjectsInvalidResponse(value: ProjectsPage, failure?: Failure): Case<ProjectsPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listProjectsDefect(value: ProjectsPage, failure?: Failure): Case<ProjectsPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listProjects. */
+export function listProjectsRetry(failure: Failure, retryAfterMs = 0): Case<ProjectsPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listProjects. */
+export function listProjectsListedDefault(): Case<ProjectsPage> {
+  const value = ProjectsPageSchema.parse({"projects":[{"id":208105,"name":"Sample Project","status":"Open"}]});
+  return branchCase("listed", value);
+}
+/** Default listProjects scenario. */
+export function listProjectsDefault(): Case<ProjectsPage> { return listProjectsListedDefault(); }
+
+/** Script the updated branch. */
+export function updateProjectUpdated(value: ProjectMetadata, failure?: Failure): Case<ProjectMetadata> { return branchCase("updated", value, failure); }
+/** Script the notFound branch. */
+export function updateProjectNotFound(value: ProjectMetadata, failure?: Failure): Case<ProjectMetadata> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function updateProjectProviderRejected(value: ProjectMetadata, failure?: Failure): Case<ProjectMetadata> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function updateProjectDefect(value: ProjectMetadata, failure?: Failure): Case<ProjectMetadata> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updateProject. */
+export function updateProjectRetry(failure: Failure, retryAfterMs = 0): Case<ProjectMetadata> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario updatedDefault for updateProject. */
+export function updateProjectUpdatedDefault(): Case<ProjectMetadata> {
+  const value = ProjectMetadataSchema.parse({"id":208105,"name":"Sample Project","status":"Open"});
+  return branchCase("updated", value);
+}
+/** Default updateProject scenario. */
+export function updateProjectDefault(): Case<ProjectMetadata> { return updateProjectUpdatedDefault(); }
+
+/** Script the deleted branch. */
+export function deleteProjectDeleted(value: DeleteProjectOutput, failure?: Failure): Case<DeleteProjectOutput> { return branchCase("deleted", value, failure); }
+/** Script the notFound branch. */
+export function deleteProjectNotFound(value: DeleteProjectOutput, failure?: Failure): Case<DeleteProjectOutput> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function deleteProjectProviderRejected(value: DeleteProjectOutput, failure?: Failure): Case<DeleteProjectOutput> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function deleteProjectDefect(value: DeleteProjectOutput, failure?: Failure): Case<DeleteProjectOutput> { return branchCase("defect", value, failure); }
+/** Script a safe retry of deleteProject. */
+export function deleteProjectRetry(failure: Failure, retryAfterMs = 0): Case<DeleteProjectOutput> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario deletedDefault for deleteProject. */
+export function deleteProjectDeletedDefault(): Case<DeleteProjectOutput> {
+  const value = DeleteProjectOutputSchema.parse({"deleted":true,"id":208105});
+  return branchCase("deleted", value);
+}
+/** Default deleteProject scenario. */
+export function deleteProjectDefault(): Case<DeleteProjectOutput> { return deleteProjectDeletedDefault(); }
+
+/** Script the found branch. */
+export function getProjectFound(value: ProjectMetadata, failure?: Failure): Case<ProjectMetadata> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getProjectNotFound(value: ProjectMetadata, failure?: Failure): Case<ProjectMetadata> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getProjectProviderRejected(value: ProjectMetadata, failure?: Failure): Case<ProjectMetadata> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getProjectInvalidResponse(value: ProjectMetadata, failure?: Failure): Case<ProjectMetadata> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getProjectDefect(value: ProjectMetadata, failure?: Failure): Case<ProjectMetadata> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getProject. */
+export function getProjectRetry(failure: Failure, retryAfterMs = 0): Case<ProjectMetadata> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getProject. */
+export function getProjectFoundDefault(): Case<ProjectMetadata> {
+  const value = ProjectMetadataSchema.parse({"id":208105,"name":"Sample Project","status":"Open"});
+  return branchCase("found", value);
+}
+/** Default getProject scenario. */
+export function getProjectDefault(): Case<ProjectMetadata> { return getProjectFoundDefault(); }
+
+/** Script the created branch. */
+export function createOpportunityCreated(value: OpportunityMetadata, failure?: Failure): Case<OpportunityMetadata> { return branchCase("created", value, failure); }
+/** Script the providerRejected branch. */
+export function createOpportunityProviderRejected(value: OpportunityMetadata, failure?: Failure): Case<OpportunityMetadata> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function createOpportunityDefect(value: OpportunityMetadata, failure?: Failure): Case<OpportunityMetadata> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createOpportunity. */
+export function createOpportunityRetry(failure: Failure, retryAfterMs = 0): Case<OpportunityMetadata> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain createOpportunity attempt. */
+export function createOpportunityUncertain(value: OpportunityMetadata, failure: Failure): Case<OpportunityMetadata> { return uncertainCase(value, failure); }
+/** Manifest scenario createdDefault for createOpportunity. */
+export function createOpportunityCreatedDefault(): Case<OpportunityMetadata> {
+  const value = OpportunityMetadataSchema.parse({"id":4956209,"name":"Sample Opportunity","status":"Open"});
+  return branchCase("created", value);
+}
+/** Default createOpportunity scenario. */
+export function createOpportunityDefault(): Case<OpportunityMetadata> { return createOpportunityCreatedDefault(); }
+
+/** Script the listed branch. */
+export function listOpportunitiesListed(value: OpportunitiesPage, failure?: Failure): Case<OpportunitiesPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listOpportunitiesProviderRejected(value: OpportunitiesPage, failure?: Failure): Case<OpportunitiesPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listOpportunitiesInvalidResponse(value: OpportunitiesPage, failure?: Failure): Case<OpportunitiesPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listOpportunitiesDefect(value: OpportunitiesPage, failure?: Failure): Case<OpportunitiesPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listOpportunities. */
+export function listOpportunitiesRetry(failure: Failure, retryAfterMs = 0): Case<OpportunitiesPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listOpportunities. */
+export function listOpportunitiesListedDefault(): Case<OpportunitiesPage> {
+  const value = OpportunitiesPageSchema.parse({"opportunities":[{"id":4956209,"name":"Sample Opportunity","status":"Open"}]});
+  return branchCase("listed", value);
+}
+/** Default listOpportunities scenario. */
+export function listOpportunitiesDefault(): Case<OpportunitiesPage> { return listOpportunitiesListedDefault(); }
+
+/** Script the updated branch. */
+export function updateOpportunityUpdated(value: OpportunityMetadata, failure?: Failure): Case<OpportunityMetadata> { return branchCase("updated", value, failure); }
+/** Script the notFound branch. */
+export function updateOpportunityNotFound(value: OpportunityMetadata, failure?: Failure): Case<OpportunityMetadata> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function updateOpportunityProviderRejected(value: OpportunityMetadata, failure?: Failure): Case<OpportunityMetadata> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function updateOpportunityDefect(value: OpportunityMetadata, failure?: Failure): Case<OpportunityMetadata> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updateOpportunity. */
+export function updateOpportunityRetry(failure: Failure, retryAfterMs = 0): Case<OpportunityMetadata> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario updatedDefault for updateOpportunity. */
+export function updateOpportunityUpdatedDefault(): Case<OpportunityMetadata> {
+  const value = OpportunityMetadataSchema.parse({"id":4956209,"name":"Sample Opportunity","status":"Open"});
+  return branchCase("updated", value);
+}
+/** Default updateOpportunity scenario. */
+export function updateOpportunityDefault(): Case<OpportunityMetadata> { return updateOpportunityUpdatedDefault(); }
+
+/** Script the deleted branch. */
+export function deleteOpportunityDeleted(value: DeleteOpportunityOutput, failure?: Failure): Case<DeleteOpportunityOutput> { return branchCase("deleted", value, failure); }
+/** Script the notFound branch. */
+export function deleteOpportunityNotFound(value: DeleteOpportunityOutput, failure?: Failure): Case<DeleteOpportunityOutput> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function deleteOpportunityProviderRejected(value: DeleteOpportunityOutput, failure?: Failure): Case<DeleteOpportunityOutput> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function deleteOpportunityDefect(value: DeleteOpportunityOutput, failure?: Failure): Case<DeleteOpportunityOutput> { return branchCase("defect", value, failure); }
+/** Script a safe retry of deleteOpportunity. */
+export function deleteOpportunityRetry(failure: Failure, retryAfterMs = 0): Case<DeleteOpportunityOutput> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario deletedDefault for deleteOpportunity. */
+export function deleteOpportunityDeletedDefault(): Case<DeleteOpportunityOutput> {
+  const value = DeleteOpportunityOutputSchema.parse({"deleted":true,"id":4956209});
+  return branchCase("deleted", value);
+}
+/** Default deleteOpportunity scenario. */
+export function deleteOpportunityDefault(): Case<DeleteOpportunityOutput> { return deleteOpportunityDeletedDefault(); }
+
+/** Script the found branch. */
+export function getOpportunityFound(value: OpportunityMetadata, failure?: Failure): Case<OpportunityMetadata> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getOpportunityNotFound(value: OpportunityMetadata, failure?: Failure): Case<OpportunityMetadata> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getOpportunityProviderRejected(value: OpportunityMetadata, failure?: Failure): Case<OpportunityMetadata> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getOpportunityInvalidResponse(value: OpportunityMetadata, failure?: Failure): Case<OpportunityMetadata> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getOpportunityDefect(value: OpportunityMetadata, failure?: Failure): Case<OpportunityMetadata> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getOpportunity. */
+export function getOpportunityRetry(failure: Failure, retryAfterMs = 0): Case<OpportunityMetadata> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getOpportunity. */
+export function getOpportunityFoundDefault(): Case<OpportunityMetadata> {
+  const value = OpportunityMetadataSchema.parse({"id":4956209,"name":"Sample Opportunity","status":"Open"});
+  return branchCase("found", value);
+}
+/** Default getOpportunity scenario. */
+export function getOpportunityDefault(): Case<OpportunityMetadata> { return getOpportunityFoundDefault(); }
+
+/** Script the created branch. */
+export function createLeadCreated(value: LeadMetadata, failure?: Failure): Case<LeadMetadata> { return branchCase("created", value, failure); }
+/** Script the providerRejected branch. */
+export function createLeadProviderRejected(value: LeadMetadata, failure?: Failure): Case<LeadMetadata> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function createLeadDefect(value: LeadMetadata, failure?: Failure): Case<LeadMetadata> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createLead. */
+export function createLeadRetry(failure: Failure, retryAfterMs = 0): Case<LeadMetadata> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain createLead attempt. */
+export function createLeadUncertain(value: LeadMetadata, failure: Failure): Case<LeadMetadata> { return uncertainCase(value, failure); }
+/** Manifest scenario createdDefault for createLead. */
+export function createLeadCreatedDefault(): Case<LeadMetadata> {
+  const value = LeadMetadataSchema.parse({"companyName":"","id":8894157,"name":"Sample Lead","status":"New"});
+  return branchCase("created", value);
+}
+/** Default createLead scenario. */
+export function createLeadDefault(): Case<LeadMetadata> { return createLeadCreatedDefault(); }
+
+/** Script the listed branch. */
+export function listLeadsListed(value: LeadsPage, failure?: Failure): Case<LeadsPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listLeadsProviderRejected(value: LeadsPage, failure?: Failure): Case<LeadsPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listLeadsInvalidResponse(value: LeadsPage, failure?: Failure): Case<LeadsPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listLeadsDefect(value: LeadsPage, failure?: Failure): Case<LeadsPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listLeads. */
+export function listLeadsRetry(failure: Failure, retryAfterMs = 0): Case<LeadsPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listLeads. */
+export function listLeadsListedDefault(): Case<LeadsPage> {
+  const value = LeadsPageSchema.parse({"leads":[{"companyName":"","id":8894157,"name":"Sample Lead","status":"New"}]});
+  return branchCase("listed", value);
+}
+/** Default listLeads scenario. */
+export function listLeadsDefault(): Case<LeadsPage> { return listLeadsListedDefault(); }
+
+/** Script the updated branch. */
+export function updateLeadUpdated(value: LeadMetadata, failure?: Failure): Case<LeadMetadata> { return branchCase("updated", value, failure); }
+/** Script the notFound branch. */
+export function updateLeadNotFound(value: LeadMetadata, failure?: Failure): Case<LeadMetadata> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function updateLeadProviderRejected(value: LeadMetadata, failure?: Failure): Case<LeadMetadata> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function updateLeadDefect(value: LeadMetadata, failure?: Failure): Case<LeadMetadata> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updateLead. */
+export function updateLeadRetry(failure: Failure, retryAfterMs = 0): Case<LeadMetadata> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario updatedDefault for updateLead. */
+export function updateLeadUpdatedDefault(): Case<LeadMetadata> {
+  const value = LeadMetadataSchema.parse({"companyName":"","id":8894157,"name":"Sample Lead","status":"New"});
+  return branchCase("updated", value);
+}
+/** Default updateLead scenario. */
+export function updateLeadDefault(): Case<LeadMetadata> { return updateLeadUpdatedDefault(); }
+
+/** Script the deleted branch. */
+export function deleteLeadDeleted(value: DeleteLeadOutput, failure?: Failure): Case<DeleteLeadOutput> { return branchCase("deleted", value, failure); }
+/** Script the notFound branch. */
+export function deleteLeadNotFound(value: DeleteLeadOutput, failure?: Failure): Case<DeleteLeadOutput> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function deleteLeadProviderRejected(value: DeleteLeadOutput, failure?: Failure): Case<DeleteLeadOutput> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function deleteLeadDefect(value: DeleteLeadOutput, failure?: Failure): Case<DeleteLeadOutput> { return branchCase("defect", value, failure); }
+/** Script a safe retry of deleteLead. */
+export function deleteLeadRetry(failure: Failure, retryAfterMs = 0): Case<DeleteLeadOutput> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario deletedDefault for deleteLead. */
+export function deleteLeadDeletedDefault(): Case<DeleteLeadOutput> {
+  const value = DeleteLeadOutputSchema.parse({"deleted":true,"id":8894157});
+  return branchCase("deleted", value);
+}
+/** Default deleteLead scenario. */
+export function deleteLeadDefault(): Case<DeleteLeadOutput> { return deleteLeadDeletedDefault(); }
 
 /** Script the found branch. */
 export function getLeadFound(value: LeadMetadata, failure?: Failure): Case<LeadMetadata> { return branchCase("found", value, failure); }
@@ -73,21 +873,145 @@ export function getLeadDefault(): Case<LeadMetadata> { return getLeadFoundDefaul
 
 /** Scripted operations and manifest defaults for this connector. */
 export class GeneratedMock implements Operations {
+  readonly #createCompany: MockMutation<CreateCompanyInput, CompanyMetadata>;
+  readonly #getCompany: MockQuery<GetCompanyInput, CompanyMetadata>;
+  readonly #listCompanies: MockQuery<ListCompaniesInput, CompaniesPage>;
+  readonly #updateCompany: MockMutation<UpdateCompanyInput, CompanyMetadata>;
+  readonly #deleteCompany: MockMutation<DeleteCompanyInput, DeleteCompanyOutput>;
+  readonly #createPerson: MockMutation<CreatePersonInput, PersonMetadata>;
+  readonly #getPerson: MockQuery<GetPersonInput, PersonMetadata>;
+  readonly #listPeople: MockQuery<ListPeopleInput, PeoplePage>;
+  readonly #updatePerson: MockMutation<UpdatePersonInput, PersonMetadata>;
+  readonly #deletePerson: MockMutation<DeletePersonInput, DeletePersonOutput>;
+  readonly #listCustomerSources: MockQuery<ListCustomerSourcesInput, CustomerSourcesList>;
   readonly #listLeadStatuses: MockQuery<ListLeadStatusesInput, LeadStatusesList>;
+  readonly #listUsers: MockQuery<ListUsersInput, UsersPage>;
+  readonly #createTask: MockMutation<CreateTaskInput, TaskMetadata>;
+  readonly #listTasks: MockQuery<ListTasksInput, TasksPage>;
+  readonly #updateTask: MockMutation<UpdateTaskInput, TaskMetadata>;
+  readonly #deleteTask: MockMutation<DeleteTaskInput, DeleteTaskOutput>;
+  readonly #getTask: MockQuery<GetTaskInput, TaskMetadata>;
+  readonly #createProject: MockMutation<CreateProjectInput, ProjectMetadata>;
+  readonly #listProjects: MockQuery<ListProjectsInput, ProjectsPage>;
+  readonly #updateProject: MockMutation<UpdateProjectInput, ProjectMetadata>;
+  readonly #deleteProject: MockMutation<DeleteProjectInput, DeleteProjectOutput>;
+  readonly #getProject: MockQuery<GetProjectInput, ProjectMetadata>;
+  readonly #createOpportunity: MockMutation<CreateOpportunityInput, OpportunityMetadata>;
+  readonly #listOpportunities: MockQuery<ListOpportunitiesInput, OpportunitiesPage>;
+  readonly #updateOpportunity: MockMutation<UpdateOpportunityInput, OpportunityMetadata>;
+  readonly #deleteOpportunity: MockMutation<DeleteOpportunityInput, DeleteOpportunityOutput>;
+  readonly #getOpportunity: MockQuery<GetOpportunityInput, OpportunityMetadata>;
+  readonly #createLead: MockMutation<CreateLeadInput, LeadMetadata>;
+  readonly #listLeads: MockQuery<ListLeadsInput, LeadsPage>;
+  readonly #updateLead: MockMutation<UpdateLeadInput, LeadMetadata>;
+  readonly #deleteLead: MockMutation<DeleteLeadInput, DeleteLeadOutput>;
   readonly #getLead: MockQuery<GetLeadInput, LeadMetadata>;
   readonly #connection: Connection;
 
   constructor(connectionName: string) {
+    this.#createCompany = newMutation<CreateCompanyInput, CompanyMetadata>(CreateCompanyDefinition).default(createCompanyDefault());
+    this.#getCompany = newQuery<GetCompanyInput, CompanyMetadata>(GetCompanyDefinition).default(getCompanyDefault());
+    this.#listCompanies = newQuery<ListCompaniesInput, CompaniesPage>(ListCompaniesDefinition).default(listCompaniesDefault());
+    this.#updateCompany = newMutation<UpdateCompanyInput, CompanyMetadata>(UpdateCompanyDefinition).default(updateCompanyDefault());
+    this.#deleteCompany = newMutation<DeleteCompanyInput, DeleteCompanyOutput>(DeleteCompanyDefinition).default(deleteCompanyDefault());
+    this.#createPerson = newMutation<CreatePersonInput, PersonMetadata>(CreatePersonDefinition).default(createPersonDefault());
+    this.#getPerson = newQuery<GetPersonInput, PersonMetadata>(GetPersonDefinition).default(getPersonDefault());
+    this.#listPeople = newQuery<ListPeopleInput, PeoplePage>(ListPeopleDefinition).default(listPeopleDefault());
+    this.#updatePerson = newMutation<UpdatePersonInput, PersonMetadata>(UpdatePersonDefinition).default(updatePersonDefault());
+    this.#deletePerson = newMutation<DeletePersonInput, DeletePersonOutput>(DeletePersonDefinition).default(deletePersonDefault());
+    this.#listCustomerSources = newQuery<ListCustomerSourcesInput, CustomerSourcesList>(ListCustomerSourcesDefinition).default(listCustomerSourcesDefault());
     this.#listLeadStatuses = newQuery<ListLeadStatusesInput, LeadStatusesList>(ListLeadStatusesDefinition).default(listLeadStatusesDefault());
+    this.#listUsers = newQuery<ListUsersInput, UsersPage>(ListUsersDefinition).default(listUsersDefault());
+    this.#createTask = newMutation<CreateTaskInput, TaskMetadata>(CreateTaskDefinition).default(createTaskDefault());
+    this.#listTasks = newQuery<ListTasksInput, TasksPage>(ListTasksDefinition).default(listTasksDefault());
+    this.#updateTask = newMutation<UpdateTaskInput, TaskMetadata>(UpdateTaskDefinition).default(updateTaskDefault());
+    this.#deleteTask = newMutation<DeleteTaskInput, DeleteTaskOutput>(DeleteTaskDefinition).default(deleteTaskDefault());
+    this.#getTask = newQuery<GetTaskInput, TaskMetadata>(GetTaskDefinition).default(getTaskDefault());
+    this.#createProject = newMutation<CreateProjectInput, ProjectMetadata>(CreateProjectDefinition).default(createProjectDefault());
+    this.#listProjects = newQuery<ListProjectsInput, ProjectsPage>(ListProjectsDefinition).default(listProjectsDefault());
+    this.#updateProject = newMutation<UpdateProjectInput, ProjectMetadata>(UpdateProjectDefinition).default(updateProjectDefault());
+    this.#deleteProject = newMutation<DeleteProjectInput, DeleteProjectOutput>(DeleteProjectDefinition).default(deleteProjectDefault());
+    this.#getProject = newQuery<GetProjectInput, ProjectMetadata>(GetProjectDefinition).default(getProjectDefault());
+    this.#createOpportunity = newMutation<CreateOpportunityInput, OpportunityMetadata>(CreateOpportunityDefinition).default(createOpportunityDefault());
+    this.#listOpportunities = newQuery<ListOpportunitiesInput, OpportunitiesPage>(ListOpportunitiesDefinition).default(listOpportunitiesDefault());
+    this.#updateOpportunity = newMutation<UpdateOpportunityInput, OpportunityMetadata>(UpdateOpportunityDefinition).default(updateOpportunityDefault());
+    this.#deleteOpportunity = newMutation<DeleteOpportunityInput, DeleteOpportunityOutput>(DeleteOpportunityDefinition).default(deleteOpportunityDefault());
+    this.#getOpportunity = newQuery<GetOpportunityInput, OpportunityMetadata>(GetOpportunityDefinition).default(getOpportunityDefault());
+    this.#createLead = newMutation<CreateLeadInput, LeadMetadata>(CreateLeadDefinition).default(createLeadDefault());
+    this.#listLeads = newQuery<ListLeadsInput, LeadsPage>(ListLeadsDefinition).default(listLeadsDefault());
+    this.#updateLead = newMutation<UpdateLeadInput, LeadMetadata>(UpdateLeadDefinition).default(updateLeadDefault());
+    this.#deleteLead = newMutation<DeleteLeadInput, DeleteLeadOutput>(DeleteLeadDefinition).default(deleteLeadDefault());
     this.#getLead = newQuery<GetLeadInput, LeadMetadata>(GetLeadDefinition).default(getLeadDefault());
     this.#connection = newConnectionWithOperations(this, { provider: ProviderID, name: connectionName });
   }
 
   connection(): Connection { return this.#connection; }
+  createCompany(): MockMutation<CreateCompanyInput, CompanyMetadata> { return this.#createCompany; }
+  getCompany(): MockQuery<GetCompanyInput, CompanyMetadata> { return this.#getCompany; }
+  listCompanies(): MockQuery<ListCompaniesInput, CompaniesPage> { return this.#listCompanies; }
+  updateCompany(): MockMutation<UpdateCompanyInput, CompanyMetadata> { return this.#updateCompany; }
+  deleteCompany(): MockMutation<DeleteCompanyInput, DeleteCompanyOutput> { return this.#deleteCompany; }
+  createPerson(): MockMutation<CreatePersonInput, PersonMetadata> { return this.#createPerson; }
+  getPerson(): MockQuery<GetPersonInput, PersonMetadata> { return this.#getPerson; }
+  listPeople(): MockQuery<ListPeopleInput, PeoplePage> { return this.#listPeople; }
+  updatePerson(): MockMutation<UpdatePersonInput, PersonMetadata> { return this.#updatePerson; }
+  deletePerson(): MockMutation<DeletePersonInput, DeletePersonOutput> { return this.#deletePerson; }
+  listCustomerSources(): MockQuery<ListCustomerSourcesInput, CustomerSourcesList> { return this.#listCustomerSources; }
   listLeadStatuses(): MockQuery<ListLeadStatusesInput, LeadStatusesList> { return this.#listLeadStatuses; }
+  listUsers(): MockQuery<ListUsersInput, UsersPage> { return this.#listUsers; }
+  createTask(): MockMutation<CreateTaskInput, TaskMetadata> { return this.#createTask; }
+  listTasks(): MockQuery<ListTasksInput, TasksPage> { return this.#listTasks; }
+  updateTask(): MockMutation<UpdateTaskInput, TaskMetadata> { return this.#updateTask; }
+  deleteTask(): MockMutation<DeleteTaskInput, DeleteTaskOutput> { return this.#deleteTask; }
+  getTask(): MockQuery<GetTaskInput, TaskMetadata> { return this.#getTask; }
+  createProject(): MockMutation<CreateProjectInput, ProjectMetadata> { return this.#createProject; }
+  listProjects(): MockQuery<ListProjectsInput, ProjectsPage> { return this.#listProjects; }
+  updateProject(): MockMutation<UpdateProjectInput, ProjectMetadata> { return this.#updateProject; }
+  deleteProject(): MockMutation<DeleteProjectInput, DeleteProjectOutput> { return this.#deleteProject; }
+  getProject(): MockQuery<GetProjectInput, ProjectMetadata> { return this.#getProject; }
+  createOpportunity(): MockMutation<CreateOpportunityInput, OpportunityMetadata> { return this.#createOpportunity; }
+  listOpportunities(): MockQuery<ListOpportunitiesInput, OpportunitiesPage> { return this.#listOpportunities; }
+  updateOpportunity(): MockMutation<UpdateOpportunityInput, OpportunityMetadata> { return this.#updateOpportunity; }
+  deleteOpportunity(): MockMutation<DeleteOpportunityInput, DeleteOpportunityOutput> { return this.#deleteOpportunity; }
+  getOpportunity(): MockQuery<GetOpportunityInput, OpportunityMetadata> { return this.#getOpportunity; }
+  createLead(): MockMutation<CreateLeadInput, LeadMetadata> { return this.#createLead; }
+  listLeads(): MockQuery<ListLeadsInput, LeadsPage> { return this.#listLeads; }
+  updateLead(): MockMutation<UpdateLeadInput, LeadMetadata> { return this.#updateLead; }
+  deleteLead(): MockMutation<DeleteLeadInput, DeleteLeadOutput> { return this.#deleteLead; }
   getLead(): MockQuery<GetLeadInput, LeadMetadata> { return this.#getLead; }
   assertNoFailures(): void {
+    this.#createCompany.assertNoFailures();
+    this.#getCompany.assertNoFailures();
+    this.#listCompanies.assertNoFailures();
+    this.#updateCompany.assertNoFailures();
+    this.#deleteCompany.assertNoFailures();
+    this.#createPerson.assertNoFailures();
+    this.#getPerson.assertNoFailures();
+    this.#listPeople.assertNoFailures();
+    this.#updatePerson.assertNoFailures();
+    this.#deletePerson.assertNoFailures();
+    this.#listCustomerSources.assertNoFailures();
     this.#listLeadStatuses.assertNoFailures();
+    this.#listUsers.assertNoFailures();
+    this.#createTask.assertNoFailures();
+    this.#listTasks.assertNoFailures();
+    this.#updateTask.assertNoFailures();
+    this.#deleteTask.assertNoFailures();
+    this.#getTask.assertNoFailures();
+    this.#createProject.assertNoFailures();
+    this.#listProjects.assertNoFailures();
+    this.#updateProject.assertNoFailures();
+    this.#deleteProject.assertNoFailures();
+    this.#getProject.assertNoFailures();
+    this.#createOpportunity.assertNoFailures();
+    this.#listOpportunities.assertNoFailures();
+    this.#updateOpportunity.assertNoFailures();
+    this.#deleteOpportunity.assertNoFailures();
+    this.#getOpportunity.assertNoFailures();
+    this.#createLead.assertNoFailures();
+    this.#listLeads.assertNoFailures();
+    this.#updateLead.assertNoFailures();
+    this.#deleteLead.assertNoFailures();
     this.#getLead.assertNoFailures();
   }
 }

@@ -4,9 +4,2798 @@
   "package": {
     "ecosystem": "npm",
     "name": "@superdurable/connector-activecampaign",
-    "version": "0.2.0"
+    "version": "0.3.0"
   },
   "factories": [
+    {
+      "name": "newUpsertEcommerceOrderStep",
+      "kind": "mutation",
+      "operationId": "upsertEcommerceOrder",
+      "inputType": "UpsertEcommerceOrderInput",
+      "description": "Create or replace a store order through the ecommerce GraphQL API.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "upserted",
+          "field": "upserted",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "$defs": {
+          "EcommerceOrderLineItemInput": {
+            "additionalProperties": false,
+            "description": "EcommerceOrderLineItemInput describes one store product line in major currency units.",
+            "properties": {
+              "name": {
+                "description": "Name is the purchased product's display name.",
+                "type": "string"
+              },
+              "priceAmount": {
+                "description": "PriceAmount is the non-negative unit price in major currency units.",
+                "type": "string"
+              },
+              "productStorePrimaryId": {
+                "description": "ProductStorePrimaryID identifies the purchased store product or variant.",
+                "type": "string"
+              },
+              "quantity": {
+                "description": "Quantity is a positive count of purchased units.",
+                "type": "integer"
+              },
+              "storeLineItemId": {
+                "description": "StoreLineItemID is the stable external line ID.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "name",
+              "priceAmount",
+              "productStorePrimaryId",
+              "quantity",
+              "storeLineItemId"
+            ],
+            "type": "object"
+          }
+        },
+        "additionalProperties": false,
+        "description": "UpsertEcommerceOrderInput identifies a store order and its absolute commercial state.",
+        "properties": {
+          "connectionId": {
+            "description": "ConnectionID is the numeric Deep Data connection ID.",
+            "type": "string"
+          },
+          "createdAt": {
+            "description": "CreatedAt is the store creation timestamp in RFC3339 format.",
+            "type": "string"
+          },
+          "creationSource": {
+            "description": "CreationSource is REAL_TIME or HISTORICAL; REAL_TIME can start order automations.",
+            "type": "string"
+          },
+          "currency": {
+            "description": "Currency is the three-letter ISO currency code.",
+            "type": "string"
+          },
+          "email": {
+            "description": "Email is the purchasing contact's email address.",
+            "type": "string"
+          },
+          "finalAmount": {
+            "description": "FinalAmount is the non-negative total in major currency units, with up to four decimal places.",
+            "type": "string"
+          },
+          "lineItems": {
+            "description": "LineItems optionally replaces the order's product lines; nil lets the provider retain its default behavior.",
+            "items": {
+              "$ref": "#/$defs/EcommerceOrderLineItemInput"
+            },
+            "type": "array"
+          },
+          "status": {
+            "description": "Status is the provider's normalized order status.",
+            "type": "string"
+          },
+          "storeCustomerId": {
+            "description": "StoreCustomerID is the stable customer ID in the external store.",
+            "type": "string"
+          },
+          "storeOrderId": {
+            "description": "StoreOrderID is the stable order ID in the external store.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "connectionId",
+          "createdAt",
+          "creationSource",
+          "currency",
+          "email",
+          "finalAmount",
+          "status",
+          "storeCustomerId",
+          "storeOrderId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListEcommerceOrdersStep",
+      "kind": "query",
+      "operationId": "listEcommerceOrders",
+      "inputType": "ListEcommerceOrdersInput",
+      "description": "List Deep Data ecommerce orders.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListEcommerceOrdersInput filters Deep Data orders.",
+        "properties": {
+          "connectionId": {
+            "description": "ConnectionID optionally filters by numeric ecommerce connection ID.",
+            "type": "string"
+          },
+          "email": {
+            "description": "Email optionally filters by buyer email address.",
+            "type": "string"
+          },
+          "externalId": {
+            "description": "ExternalID optionally filters by store order ID.",
+            "type": "string"
+          },
+          "limit": {
+            "description": "Limit caps the returned orders; zero uses the provider default, at most 100.",
+            "type": "integer"
+          },
+          "offset": {
+            "description": "Offset skips this many orders.",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetEcommerceOrderStep",
+      "kind": "query",
+      "operationId": "getEcommerceOrder",
+      "inputType": "GetEcommerceOrderInput",
+      "description": "Read one Deep Data ecommerce order.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetEcommerceOrderInput selects one order by numeric provider ID.",
+        "properties": {
+          "orderId": {
+            "description": "OrderID is the numeric Deep Data order ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "orderId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListEcommerceOrderProductsStep",
+      "kind": "query",
+      "operationId": "listEcommerceOrderProducts",
+      "inputType": "ListEcommerceOrderProductsInput",
+      "description": "List Deep Data order products.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListEcommerceOrderProductsInput selects one page of Deep Data order products.",
+        "properties": {
+          "limit": {
+            "description": "Limit caps the returned products; zero uses the provider default, at most 100.",
+            "type": "integer"
+          },
+          "offset": {
+            "description": "Offset skips this many order products.",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetEcommerceOrderProductStep",
+      "kind": "query",
+      "operationId": "getEcommerceOrderProduct",
+      "inputType": "GetEcommerceOrderProductInput",
+      "description": "Read one Deep Data order product.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetEcommerceOrderProductInput selects one line item by numeric provider ID.",
+        "properties": {
+          "productId": {
+            "description": "ProductID is the numeric Deep Data order-product ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "productId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListProductsForEcommerceOrderStep",
+      "kind": "query",
+      "operationId": "listProductsForEcommerceOrder",
+      "inputType": "ListProductsForEcommerceOrderInput",
+      "description": "List products belonging to one Deep Data order.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListProductsForEcommerceOrderInput selects one order's line items.",
+        "properties": {
+          "limit": {
+            "description": "Limit caps the returned products; zero uses the provider default, at most 100.",
+            "type": "integer"
+          },
+          "offset": {
+            "description": "Offset skips this many products for the selected order.",
+            "type": "integer"
+          },
+          "orderId": {
+            "description": "OrderID is the numeric Deep Data order ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "orderId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListEcommerceCustomersStep",
+      "kind": "query",
+      "operationId": "listEcommerceCustomers",
+      "inputType": "ListEcommerceCustomersInput",
+      "description": "List Deep Data ecommerce customers.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListEcommerceCustomersInput filters Deep Data customers.",
+        "properties": {
+          "connectionId": {
+            "description": "ConnectionID optionally filters by numeric ecommerce connection ID.",
+            "type": "string"
+          },
+          "email": {
+            "description": "Email optionally filters by customer email address.",
+            "type": "string"
+          },
+          "externalId": {
+            "description": "ExternalID optionally filters by store customer ID.",
+            "type": "string"
+          },
+          "limit": {
+            "description": "Limit caps the returned customers; zero uses the provider default, at most 100.",
+            "type": "integer"
+          },
+          "offset": {
+            "description": "Offset skips this many customers.",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetEcommerceCustomerStep",
+      "kind": "query",
+      "operationId": "getEcommerceCustomer",
+      "inputType": "GetEcommerceCustomerInput",
+      "description": "Read one Deep Data ecommerce customer.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetEcommerceCustomerInput selects one customer by numeric provider ID.",
+        "properties": {
+          "customerId": {
+            "description": "CustomerID is the numeric Deep Data customer ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "customerId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newCreateEcommerceCustomerStep",
+      "kind": "mutation",
+      "operationId": "createEcommerceCustomer",
+      "inputType": "CreateEcommerceCustomerInput",
+      "description": "Create one ecommerce customer with bounded sends.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateEcommerceCustomerInput creates one Deep Data store customer.",
+        "properties": {
+          "connectionId": {
+            "description": "ConnectionID is the numeric ecommerce connection ID.",
+            "type": "string"
+          },
+          "email": {
+            "description": "Email is the customer's email address.",
+            "type": "string"
+          },
+          "externalId": {
+            "description": "ExternalID is the customer's ID in the external store.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "connectionId",
+          "email",
+          "externalId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newUpdateEcommerceCustomerStep",
+      "kind": "mutation",
+      "operationId": "updateEcommerceCustomer",
+      "inputType": "UpdateEcommerceCustomerInput",
+      "description": "Replace selected ecommerce customer identity fields.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateEcommerceCustomerInput replaces a store customer's identity fields.",
+        "properties": {
+          "customerId": {
+            "description": "CustomerID is the numeric provider customer ID.",
+            "type": "string"
+          },
+          "email": {
+            "description": "Email replaces the customer email when supplied.",
+            "type": "string"
+          },
+          "externalId": {
+            "description": "ExternalID replaces the store customer ID when supplied.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "customerId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newDeleteEcommerceCustomerStep",
+      "kind": "mutation",
+      "operationId": "deleteEcommerceCustomer",
+      "inputType": "DeleteEcommerceCustomerInput",
+      "description": "Delete one Deep Data ecommerce customer.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteEcommerceCustomerInput selects one store customer for removal.",
+        "properties": {
+          "customerId": {
+            "description": "CustomerID is the numeric provider customer ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "customerId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListConnectionsStep",
+      "kind": "query",
+      "operationId": "listConnections",
+      "inputType": "ListConnectionsInput",
+      "description": "List Deep Data ecommerce connections.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListConnectionsInput filters Deep Data ecommerce integrations.",
+        "properties": {
+          "externalId": {
+            "description": "ExternalID optionally filters by the store identifier in that service.",
+            "type": "string"
+          },
+          "limit": {
+            "description": "Limit caps the returned connections; zero uses the provider default, at most 100.",
+            "type": "integer"
+          },
+          "offset": {
+            "description": "Offset skips this many connections.",
+            "type": "integer"
+          },
+          "service": {
+            "description": "Service optionally filters by the integration's service name.",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetConnectionStep",
+      "kind": "query",
+      "operationId": "getConnection",
+      "inputType": "GetConnectionInput",
+      "description": "Read one ecommerce connection.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetConnectionInput selects one ecommerce connection by numeric ID.",
+        "properties": {
+          "connectionId": {
+            "description": "ConnectionID is the numeric provider connection ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "connectionId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newCreateConnectionStep",
+      "kind": "mutation",
+      "operationId": "createConnection",
+      "inputType": "CreateConnectionInput",
+      "description": "Create one ecommerce connection with bounded sends.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateConnectionInput creates one Deep Data ecommerce integration.",
+        "properties": {
+          "externalId": {
+            "description": "ExternalID is the store identifier within that service.",
+            "type": "string"
+          },
+          "listId": {
+            "description": "ListID is the optional numeric contact list ID.",
+            "type": "string"
+          },
+          "name": {
+            "description": "Name is the connection's display name.",
+            "type": "string"
+          },
+          "service": {
+            "description": "Service is the external commerce service name.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "externalId",
+          "name",
+          "service"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newUpdateConnectionStep",
+      "kind": "mutation",
+      "operationId": "updateConnection",
+      "inputType": "UpdateConnectionInput",
+      "description": "Replace selected ecommerce connection fields.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateConnectionInput replaces selected ecommerce connection fields.",
+        "properties": {
+          "connectionId": {
+            "description": "ConnectionID is the numeric provider connection ID.",
+            "type": "string"
+          },
+          "externalId": {
+            "description": "ExternalID replaces the store identifier when supplied.",
+            "type": "string"
+          },
+          "listId": {
+            "description": "ListID replaces the assigned contact list when supplied.",
+            "type": "string"
+          },
+          "name": {
+            "description": "Name replaces the display name when supplied.",
+            "type": "string"
+          },
+          "service": {
+            "description": "Service replaces the integration service name when supplied.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "connectionId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newDeleteConnectionStep",
+      "kind": "mutation",
+      "operationId": "deleteConnection",
+      "inputType": "DeleteConnectionInput",
+      "description": "Delete one ecommerce connection.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteConnectionInput selects one ecommerce connection for removal.",
+        "properties": {
+          "connectionId": {
+            "description": "ConnectionID is the numeric provider connection ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "connectionId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListAccountContactsStep",
+      "kind": "query",
+      "operationId": "listAccountContacts",
+      "inputType": "ListAccountContactsInput",
+      "description": "List one page of account-contact links.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListAccountContactsInput selects one page of account-contact links.",
+        "properties": {
+          "accountId": {
+            "description": "AccountID optionally filters by numeric CRM account ID.",
+            "type": "string"
+          },
+          "contactId": {
+            "description": "ContactID optionally filters by numeric contact ID.",
+            "type": "string"
+          },
+          "limit": {
+            "description": "Limit is the maximum link count; zero uses 20 and 100 is the maximum.",
+            "type": "integer"
+          },
+          "offset": {
+            "description": "Offset is the zero-based number of links to skip.",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetAccountContactStep",
+      "kind": "query",
+      "operationId": "getAccountContact",
+      "inputType": "GetAccountContactInput",
+      "description": "Read one account-contact link.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetAccountContactInput selects one link by numeric provider ID.",
+        "properties": {
+          "associationId": {
+            "description": "AssociationID is the numeric account-contact link ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "associationId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newCreateAccountContactStep",
+      "kind": "mutation",
+      "operationId": "createAccountContact",
+      "inputType": "CreateAccountContactInput",
+      "description": "Link one contact to one CRM account with bounded sends.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateAccountContactInput links one contact to one CRM account.",
+        "properties": {
+          "accountId": {
+            "description": "AccountID is the numeric target account ID.",
+            "type": "string"
+          },
+          "contactId": {
+            "description": "ContactID is the numeric contact ID; ActiveCampaign allows one account per contact.",
+            "type": "string"
+          },
+          "jobTitle": {
+            "description": "JobTitle is the contact's optional role at that account.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "accountId",
+          "contactId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newUpdateAccountContactStep",
+      "kind": "mutation",
+      "operationId": "updateAccountContact",
+      "inputType": "UpdateAccountContactInput",
+      "description": "Replace a link's job title or move it to another account.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateAccountContactInput replaces a link's job title or account assignment.",
+        "properties": {
+          "accountId": {
+            "description": "AccountID moves the contact to this numeric account when supplied.",
+            "type": "string"
+          },
+          "associationId": {
+            "description": "AssociationID is the numeric link ID.",
+            "type": "string"
+          },
+          "jobTitle": {
+            "description": "JobTitle replaces the contact's role; blank clears it.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "associationId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newDeleteAccountContactStep",
+      "kind": "mutation",
+      "operationId": "deleteAccountContact",
+      "inputType": "DeleteAccountContactInput",
+      "description": "Remove a contact-account link while retaining both records.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteAccountContactInput selects one link for removal.",
+        "properties": {
+          "associationId": {
+            "description": "AssociationID is the numeric link ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "associationId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListAccountsStep",
+      "kind": "query",
+      "operationId": "listAccounts",
+      "inputType": "ListAccountsInput",
+      "description": "List one page of CRM accounts.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListAccountsInput selects one page of CRM accounts.",
+        "properties": {
+          "limit": {
+            "description": "Limit is the maximum account count; zero uses 20 and 100 is the maximum.",
+            "type": "integer"
+          },
+          "offset": {
+            "description": "Offset is the zero-based number of accounts to skip.",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetAccountStep",
+      "kind": "query",
+      "operationId": "getAccount",
+      "inputType": "GetAccountInput",
+      "description": "Read one CRM account.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetAccountInput selects one account by numeric provider ID.",
+        "properties": {
+          "accountId": {
+            "description": "AccountID is the numeric CRM account ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "accountId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newCreateAccountStep",
+      "kind": "mutation",
+      "operationId": "createAccount",
+      "inputType": "CreateAccountInput",
+      "description": "Create a CRM account with bounded sends and provider-ID read-back when available.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateAccountInput creates a CRM account by its name and optional website.",
+        "properties": {
+          "accountUrl": {
+            "description": "AccountURL is the optional public company website.",
+            "type": "string"
+          },
+          "name": {
+            "description": "Name is the account's 1–250-character display name.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newUpdateAccountStep",
+      "kind": "mutation",
+      "operationId": "updateAccount",
+      "inputType": "UpdateAccountInput",
+      "description": "Replace a CRM account's selected fields.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateAccountInput replaces selected account fields by numeric ID.",
+        "properties": {
+          "accountId": {
+            "description": "AccountID is the numeric CRM account ID.",
+            "type": "string"
+          },
+          "accountUrl": {
+            "description": "AccountURL replaces the website when supplied; blank clears it.",
+            "type": "string"
+          },
+          "name": {
+            "description": "Name replaces the name when supplied.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "accountId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newDeleteAccountStep",
+      "kind": "mutation",
+      "operationId": "deleteAccount",
+      "inputType": "DeleteAccountInput",
+      "description": "Delete a CRM account by ID.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteAccountInput selects one CRM account for deletion.",
+        "properties": {
+          "accountId": {
+            "description": "AccountID is the numeric CRM account ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "accountId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListContactListMembershipsStep",
+      "kind": "query",
+      "operationId": "listContactListMemberships",
+      "inputType": "ListContactListMembershipsInput",
+      "description": "List one page of a contact's list memberships.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListContactListMembershipsInput selects one page of a contact's list memberships.",
+        "properties": {
+          "contactId": {
+            "description": "ContactID is the numeric provider contact ID.",
+            "type": "string"
+          },
+          "limit": {
+            "description": "Limit is the maximum membership count; zero uses 20 and 100 is the maximum.",
+            "type": "integer"
+          },
+          "offset": {
+            "description": "Offset is the zero-based number of memberships to skip.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "contactId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newSubscribeContactToListStep",
+      "kind": "mutation",
+      "operationId": "subscribeContactToList",
+      "inputType": "SetContactListMembershipInput",
+      "description": "Subscribe a contact to an email list with bounded sends.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "subscribed",
+          "field": "subscribed",
+          "optional": false
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "SetContactListMembershipInput selects a contact and email list.",
+        "properties": {
+          "contactId": {
+            "description": "ContactID is the numeric provider contact ID.",
+            "type": "string"
+          },
+          "listId": {
+            "description": "ListID is the numeric provider email list ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "contactId",
+          "listId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newUnsubscribeContactFromListStep",
+      "kind": "mutation",
+      "operationId": "unsubscribeContactFromList",
+      "inputType": "SetContactListMembershipInput",
+      "description": "Unsubscribe a contact from an email list with bounded sends.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "unsubscribed",
+          "field": "unsubscribed",
+          "optional": false
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "SetContactListMembershipInput selects a contact and email list.",
+        "properties": {
+          "contactId": {
+            "description": "ContactID is the numeric provider contact ID.",
+            "type": "string"
+          },
+          "listId": {
+            "description": "ListID is the numeric provider email list ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "contactId",
+          "listId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListContactTagsStep",
+      "kind": "query",
+      "operationId": "listContactTags",
+      "inputType": "ListContactTagsInput",
+      "description": "List the tag associations of one contact.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListContactTagsInput selects one contact's tag associations.",
+        "properties": {
+          "contactId": {
+            "description": "ContactID is the numeric provider contact ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "contactId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newApplyTagToContactStep",
+      "kind": "mutation",
+      "operationId": "applyTagToContact",
+      "inputType": "ApplyTagToContactInput",
+      "description": "Apply one existing contact tag by ID without creating definitions.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "applied",
+          "field": "applied",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ApplyTagToContactInput applies an existing tag to one contact.",
+        "properties": {
+          "contactId": {
+            "description": "ContactID is the numeric provider contact ID.",
+            "type": "string"
+          },
+          "tagId": {
+            "description": "TagID is the numeric ID of an existing tag definition.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "contactId",
+          "tagId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newRemoveTagFromContactStep",
+      "kind": "mutation",
+      "operationId": "removeTagFromContact",
+      "inputType": "RemoveTagFromContactInput",
+      "description": "Remove one tag from one contact by tag ID.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "removed",
+          "field": "removed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "RemoveTagFromContactInput removes one tag from one contact.",
+        "properties": {
+          "contactId": {
+            "description": "ContactID is the numeric provider contact ID.",
+            "type": "string"
+          },
+          "tagId": {
+            "description": "TagID is the numeric provider tag ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "contactId",
+          "tagId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListDealNotesStep",
+      "kind": "query",
+      "operationId": "listDealNotes",
+      "inputType": "ListDealNotesInput",
+      "description": "List one page of notes for a deal.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListDealNotesInput selects one page of notes attached to a deal.",
+        "properties": {
+          "dealId": {
+            "description": "DealID is the numeric provider deal ID.",
+            "type": "string"
+          },
+          "limit": {
+            "description": "Limit is the maximum note count; zero uses 20 and 100 is the maximum.",
+            "type": "integer"
+          },
+          "offset": {
+            "description": "Offset is the zero-based number of notes to skip.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "dealId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetDealNoteStep",
+      "kind": "query",
+      "operationId": "getDealNote",
+      "inputType": "GetDealNoteInput",
+      "description": "Read one note belonging to a deal.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetDealNoteInput selects one deal note by its numeric note ID.",
+        "properties": {
+          "noteId": {
+            "description": "NoteID is the provider note ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "noteId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newCreateDealNoteStep",
+      "kind": "mutation",
+      "operationId": "createDealNote",
+      "inputType": "CreateDealNoteInput",
+      "description": "Create a deal note with bounded sends and provider-ID read-back when available.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateDealNoteInput adds text to one deal.",
+        "properties": {
+          "dealId": {
+            "description": "DealID is the numeric provider deal ID.",
+            "type": "string"
+          },
+          "text": {
+            "description": "Text is the non-empty note body.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "dealId",
+          "text"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newUpdateDealNoteStep",
+      "kind": "mutation",
+      "operationId": "updateDealNote",
+      "inputType": "UpdateDealNoteInput",
+      "description": "Replace one deal note's text by ID.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateDealNoteInput replaces an existing deal note's text.",
+        "properties": {
+          "dealId": {
+            "description": "DealID is the numeric provider deal ID.",
+            "type": "string"
+          },
+          "noteId": {
+            "description": "NoteID is the numeric provider note ID.",
+            "type": "string"
+          },
+          "text": {
+            "description": "Text is the complete replacement note body.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "dealId",
+          "noteId",
+          "text"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListDealsStep",
+      "kind": "query",
+      "operationId": "listDeals",
+      "inputType": "ListDealsInput",
+      "description": "List one page of deals and their basic metadata.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListDealsInput selects one offset-based page of deals.",
+        "properties": {
+          "limit": {
+            "description": "Limit is the requested page size; zero uses the provider's default.",
+            "type": "integer"
+          },
+          "offset": {
+            "description": "Offset is the zero-based number of deals to skip.",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetDealStep",
+      "kind": "query",
+      "operationId": "getDeal",
+      "inputType": "GetDealInput",
+      "description": "Read one deal by ID.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetDealInput selects one numeric ActiveCampaign deal ID.",
+        "properties": {
+          "dealId": {
+            "description": "DealID is the provider ID from a Deals page or API.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "dealId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newCreateDealStep",
+      "kind": "mutation",
+      "operationId": "createDeal",
+      "inputType": "CreateDealInput",
+      "description": "Create a deal for a contact with bounded sends and provider-ID read-back when available.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateDealInput creates a deal for one primary contact in a pipeline stage.",
+        "properties": {
+          "contactId": {
+            "description": "ContactID is the numeric primary contact ID.",
+            "type": "string"
+          },
+          "currency": {
+            "description": "Currency is a three-letter ISO currency code.",
+            "type": "string"
+          },
+          "pipelineId": {
+            "description": "PipelineID is the numeric deal pipeline ID.",
+            "type": "string"
+          },
+          "stageId": {
+            "description": "StageID is the numeric stage ID in the pipeline.",
+            "type": "string"
+          },
+          "title": {
+            "description": "Title is the deal title.",
+            "type": "string"
+          },
+          "valueMinor": {
+            "description": "ValueMinor is the deal value in the currency's minor unit.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "contactId",
+          "currency",
+          "pipelineId",
+          "stageId",
+          "title",
+          "valueMinor"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newUpdateDealStep",
+      "kind": "mutation",
+      "operationId": "updateDeal",
+      "inputType": "UpdateDealInput",
+      "description": "Set absolute deal fields by ID.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateDealInput replaces selected absolute fields on one deal.",
+        "properties": {
+          "currency": {
+            "description": "Currency replaces the three-letter ISO currency code when supplied.",
+            "type": "string"
+          },
+          "dealId": {
+            "description": "DealID is the numeric provider deal ID.",
+            "type": "string"
+          },
+          "stageId": {
+            "description": "StageID moves the deal to this numeric stage when supplied.",
+            "type": "string"
+          },
+          "status": {
+            "description": "Status replaces the status: 0 open, 1 won, or 2 lost.",
+            "type": "integer"
+          },
+          "title": {
+            "description": "Title replaces the deal title when supplied.",
+            "type": "string"
+          },
+          "valueMinor": {
+            "description": "ValueMinor replaces the deal value in minor currency units when supplied.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "dealId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newDeleteDealStep",
+      "kind": "mutation",
+      "operationId": "deleteDeal",
+      "inputType": "DeleteDealInput",
+      "description": "Delete a deal by ID and converge on absence.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteDealInput selects one deal for removal.",
+        "properties": {
+          "dealId": {
+            "description": "DealID is the numeric provider deal ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "dealId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListTagsStep",
+      "kind": "query",
+      "operationId": "listTags",
+      "inputType": "ListTagsInput",
+      "description": "List contact tag definitions by page.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListTagsInput selects one page of contact tag definitions.",
+        "properties": {
+          "limit": {
+            "description": "Limit is the maximum tag count; zero uses 20 and 100 is the maximum.",
+            "type": "integer"
+          },
+          "offset": {
+            "description": "Offset is the zero-based number of tags to skip.",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetTagStep",
+      "kind": "query",
+      "operationId": "getTag",
+      "inputType": "GetTagInput",
+      "description": "Read one contact tag definition by ID.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetTagInput selects a tag by its numeric ActiveCampaign ID.",
+        "properties": {
+          "tagId": {
+            "description": "TagID is the numeric ID from the Tags page or API.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tagId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newCreateTagStep",
+      "kind": "mutation",
+      "operationId": "createTag",
+      "inputType": "CreateTagInput",
+      "description": "Create a contact tag definition by name with bounded sends.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateTagInput creates a contact tag definition identified by its name.",
+        "properties": {
+          "description": {
+            "description": "Description is optional text shown with the tag.",
+            "type": "string"
+          },
+          "name": {
+            "description": "Name is a 1–250-character contact tag name without commas, line breaks, markup, or emoji.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newUpdateTagStep",
+      "kind": "mutation",
+      "operationId": "updateTag",
+      "inputType": "UpdateTagInput",
+      "description": "Set a contact tag definition's name and description by ID.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateTagInput replaces a contact tag's name and description by ID.",
+        "properties": {
+          "description": {
+            "description": "Description is the complete replacement description; blank clears it.",
+            "type": "string"
+          },
+          "name": {
+            "description": "Name is the complete replacement tag name.",
+            "type": "string"
+          },
+          "tagId": {
+            "description": "TagID is the numeric provider tag ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "description",
+          "name",
+          "tagId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newDeleteTagStep",
+      "kind": "mutation",
+      "operationId": "deleteTag",
+      "inputType": "DeleteTagInput",
+      "description": "Delete one tag definition and remove its effect from all contacts.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteTagInput selects a tag definition for removal from the account and all contacts.",
+        "properties": {
+          "tagId": {
+            "description": "TagID is the numeric provider tag ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tagId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListListsStep",
+      "kind": "query",
+      "operationId": "listLists",
+      "inputType": "ListListsInput",
+      "description": "List one page of email contact lists and their subscriber counts.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListListsInput selects one offset-based page of email lists.",
+        "properties": {
+          "limit": {
+            "description": "Limit is the maximum list count; zero uses 20 and 100 is the maximum.",
+            "type": "integer"
+          },
+          "offset": {
+            "description": "Offset is the zero-based number of lists to skip.",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetListStep",
+      "kind": "query",
+      "operationId": "getList",
+      "inputType": "GetListInput",
+      "description": "Read one contact list by numeric ID.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetListInput selects a list by its numeric ActiveCampaign ID.",
+        "properties": {
+          "listId": {
+            "description": "ListID is the numeric ID from the Lists page or API.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "listId"
+        ],
+        "type": "object"
+      }
+    },
     {
       "name": "newListContactsStep",
       "kind": "query",
@@ -102,6 +2891,129 @@
         "properties": {
           "contactId": {
             "description": "ContactID is the numeric ID from the Contacts page or API.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "contactId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newSyncContactStep",
+      "kind": "mutation",
+      "operationId": "syncContact",
+      "inputType": "SyncContactInput",
+      "description": "Create or update one contact by email, returning its stable ID and names.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "synced",
+          "field": "synced",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "SyncContactInput creates or updates a contact identified by its email address.",
+        "properties": {
+          "email": {
+            "description": "Email is the contact's email address and the upsert identity.",
+            "type": "string"
+          },
+          "firstName": {
+            "description": "FirstName replaces the given name when supplied; nil leaves it unchanged.",
+            "type": "string"
+          },
+          "lastName": {
+            "description": "LastName replaces the family name when supplied; nil leaves it unchanged.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "email"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newUpdateContactStep",
+      "kind": "mutation",
+      "operationId": "updateContact",
+      "inputType": "UpdateContactInput",
+      "description": "Set one contact's email or names by numeric contact ID.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateContactInput replaces selected contact fields by provider ID.",
+        "properties": {
+          "contactId": {
+            "description": "ContactID is the numeric ID shown by ActiveCampaign's Contacts page.",
+            "type": "string"
+          },
+          "email": {
+            "description": "Email replaces the email when supplied; nil leaves it unchanged.",
+            "type": "string"
+          },
+          "firstName": {
+            "description": "FirstName replaces the given name when supplied; nil leaves it unchanged.",
+            "type": "string"
+          },
+          "lastName": {
+            "description": "LastName replaces the family name when supplied; nil leaves it unchanged.",
             "type": "string"
           }
         },

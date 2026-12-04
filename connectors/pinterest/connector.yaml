@@ -10,14 +10,16 @@ metadata:
 spec:
   provider: pinterest
   languages:
+    java: {version: v0.1.0, operations: [getBoard, getPin, listBoards, listBoardPins, listBoardSections, listBoardSectionPins, listPins], triggers: []}
+    rust: {version: v0.1.0, operations: [getBoard, getPin, listBoards, listBoardPins, listBoardSections, listBoardSectionPins, listPins], triggers: []}
     python:
-      version: v0.1.0
-      operations: [listPins]
+      version: v0.2.0
+      operations: [getBoard, getPin, listBoards, listBoardPins, listBoardSections, listBoardSectionPins, listPins]
       triggers: []
     typescript:
-      version: v0.1.0
+      version: v0.2.0
       package: '@superdurable/connector-pinterest'
-      operations: [listPins]
+      operations: [getBoard, getPin, listBoards, listBoardPins, listBoardSections, listBoardSectionPins, listPins]
       triggers: []
   codegen:
     go:

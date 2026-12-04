@@ -21,7 +21,7 @@ it('retries a provider 503 and persists the result through real Dex', async () =
   const server = createServer((_request, response) => {
     attempts++;
     if (attempts === 1) { response.writeHead(503).end(); return; }
-    response.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify({ code: 'SUCCESS', data: { campaign_details: [{ campaign_name: '测试活动', branch_num: 1, latest_use_time: '2025-01-01 12:00:00' }], total_rows: 6, total_page: 1, page_num: 1, page_size: 20 } }));
+    response.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify({ code: 'SUCCESS', data: { campaign_details: [{ campaign_name: '测试活动', branch_num: 1 }], total_rows: '+006', total_page: 1, page_num: 1, page_size: 20 } }));
   });
   server.listen(0, '127.0.0.1');
   await once(server, 'listening');
@@ -43,7 +43,7 @@ it('retries a provider 503 and persists the result through real Dex', async () =
     await client.startFlow(flow, flowId, { pageNum: 1, pageSize: 20 });
     const result = await client.waitForFlow(flowId, 60_000);
     expect(result.status, result.errorMessage).toBe('completed');
-    expect(result.singleOutput()).toEqual({ campaigns: [{ name: '测试活动', linkCount: 1, latestUseTime: '2025-01-01 12:00:00' }], totalRows: 6, totalPages: 1, pageNum: 1, pageSize: 20 });
+    expect(result.singleOutput()).toEqual({ campaigns: [{ name: '测试活动', linkCount: 1, latestUseTime: '' }], totalRows: 6, totalPages: 1, pageNum: 1, pageSize: 20 });
     expect(attempts).toBe(2);
   } finally {
     await client.close(); await worker.close(); cache.close();

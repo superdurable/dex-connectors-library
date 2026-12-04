@@ -22,7 +22,10 @@ UPDATE_TASK_CONTENT_OPERATION_ID = "updateTaskContent"
 LIST_TASKS_OPERATION_ID = "listTasks"
 CREATE_TASK_OPERATION_ID = "createTask"
 DELETE_TASK_OPERATION_ID = "deleteTask"
+CLOSE_TASK_OPERATION_ID = "closeTask"
+REOPEN_TASK_OPERATION_ID = "reopenTask"
 ALREADY_ABSENT = "alreadyAbsent"
+CLOSED = "closed"
 CREATED = "created"
 DEFECT = "defect"
 DELETED = "deleted"
@@ -31,6 +34,7 @@ INVALID_RESPONSE = "invalidResponse"
 LISTED = "listed"
 NOT_FOUND = "notFound"
 PROVIDER_REJECTED = "providerRejected"
+REOPENED = "reopened"
 UNCERTAIN = "uncertain"
 UPDATED = "updated"
 
@@ -105,6 +109,38 @@ DELETE_TASK_DEFINITION = MutationDefinition(
         BranchDefinition(ALREADY_ABSENT, "Todoist returned 404; the task is missing or inaccessible, possibly after an earlier successful attempt.", True),
         BranchDefinition(PROVIDER_REJECTED, "Todoist conclusively rejected deletion.", True),
         BranchDefinition(DEFECT, "Local input is invalid, or the connection credentials are invalid, missing, or need reauthorization.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
+)
+
+CLOSE_TASK_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, CLOSE_TASK_OPERATION_ID),
+    (
+        BranchDefinition(CLOSED, "Todoist confirmed the close command.", False),
+        BranchDefinition(NOT_FOUND, "Todoist found no task with that ID.", True),
+        BranchDefinition(PROVIDER_REJECTED, "Todoist definitively rejected closing the task.", True),
+        BranchDefinition(DEFECT, "Local input or credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
+)
+
+REOPEN_TASK_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, REOPEN_TASK_OPERATION_ID),
+    (
+        BranchDefinition(REOPENED, "Todoist acknowledged reopening or a read-back found the task active.", False),
+        BranchDefinition(NOT_FOUND, "Todoist found no task with that ID.", True),
+        BranchDefinition(PROVIDER_REJECTED, "Todoist definitively denied reopening.", True),
+        BranchDefinition(DEFECT, "Local input or credentials are invalid.", True),
     ),
     StepDefaults(
         timedelta(seconds=30),

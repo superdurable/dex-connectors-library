@@ -2,13 +2,434 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { branchCase, retryCase, type Case, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
+import { branchCase, retryCase, uncertainCase, type Case, newMutation, type MockMutation, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
-import type { ListContactsInput, ContactMetadata, ContactsPage, GetContactInput } from './models.js';
-import { ListContactsInputSchema, ContactMetadataSchema, ContactsPageSchema, GetContactInputSchema } from './models.js';
-import { ProviderID, ListContactsDefinition, GetContactDefinition } from './definitions.js';
+import type { EcommerceOrderLineItemInput, UpsertEcommerceOrderInput, EcommerceOrderUpsertMetadata, ListEcommerceOrdersInput, EcommerceOrderMetadata, EcommerceOrdersPage, GetEcommerceOrderInput, ListEcommerceOrderProductsInput, EcommerceOrderProductMetadata, EcommerceOrderProductsPage, GetEcommerceOrderProductInput, ListProductsForEcommerceOrderInput, ListEcommerceCustomersInput, EcommerceCustomerMetadata, EcommerceCustomersPage, GetEcommerceCustomerInput, CreateEcommerceCustomerInput, UpdateEcommerceCustomerInput, DeleteEcommerceCustomerInput, EcommerceCustomerDeletion, ListConnectionsInput, ConnectionMetadata, ConnectionsPage, GetConnectionInput, CreateConnectionInput, UpdateConnectionInput, DeleteConnectionInput, ConnectionDeletion, ListAccountContactsInput, AccountContactAssociation, AccountContactsPage, GetAccountContactInput, CreateAccountContactInput, UpdateAccountContactInput, DeleteAccountContactInput, AccountContactDeletion, ListAccountsInput, AccountMetadata, AccountsPage, GetAccountInput, CreateAccountInput, UpdateAccountInput, DeleteAccountInput, AccountDeletion, ListContactListMembershipsInput, ContactListMembership, ContactListMembershipsPage, SetContactListMembershipInput, ListContactTagsInput, ContactTagAssociation, ContactTagAssociations, ApplyTagToContactInput, RemoveTagFromContactInput, ContactTagRemoval, ListDealNotesInput, DealNoteMetadata, DealNotesPage, GetDealNoteInput, CreateDealNoteInput, UpdateDealNoteInput, ListDealsInput, DealMetadata, DealsPage, GetDealInput, CreateDealInput, UpdateDealInput, DeleteDealInput, DealDeletion, ListTagsInput, TagMetadata, TagsPage, GetTagInput, CreateTagInput, UpdateTagInput, DeleteTagInput, TagDeletion, ListListsInput, ListMetadata, ListsPage, GetListInput, ListContactsInput, ContactMetadata, ContactsPage, GetContactInput, SyncContactInput, UpdateContactInput } from './models.js';
+import { parseExactIntegerJSON, EcommerceOrderLineItemInputSchema, UpsertEcommerceOrderInputSchema, EcommerceOrderUpsertMetadataSchema, ListEcommerceOrdersInputSchema, EcommerceOrderMetadataSchema, EcommerceOrdersPageSchema, GetEcommerceOrderInputSchema, ListEcommerceOrderProductsInputSchema, EcommerceOrderProductMetadataSchema, EcommerceOrderProductsPageSchema, GetEcommerceOrderProductInputSchema, ListProductsForEcommerceOrderInputSchema, ListEcommerceCustomersInputSchema, EcommerceCustomerMetadataSchema, EcommerceCustomersPageSchema, GetEcommerceCustomerInputSchema, CreateEcommerceCustomerInputSchema, UpdateEcommerceCustomerInputSchema, DeleteEcommerceCustomerInputSchema, EcommerceCustomerDeletionSchema, ListConnectionsInputSchema, ConnectionMetadataSchema, ConnectionsPageSchema, GetConnectionInputSchema, CreateConnectionInputSchema, UpdateConnectionInputSchema, DeleteConnectionInputSchema, ConnectionDeletionSchema, ListAccountContactsInputSchema, AccountContactAssociationSchema, AccountContactsPageSchema, GetAccountContactInputSchema, CreateAccountContactInputSchema, UpdateAccountContactInputSchema, DeleteAccountContactInputSchema, AccountContactDeletionSchema, ListAccountsInputSchema, AccountMetadataSchema, AccountsPageSchema, GetAccountInputSchema, CreateAccountInputSchema, UpdateAccountInputSchema, DeleteAccountInputSchema, AccountDeletionSchema, ListContactListMembershipsInputSchema, ContactListMembershipSchema, ContactListMembershipsPageSchema, SetContactListMembershipInputSchema, ListContactTagsInputSchema, ContactTagAssociationSchema, ContactTagAssociationsSchema, ApplyTagToContactInputSchema, RemoveTagFromContactInputSchema, ContactTagRemovalSchema, ListDealNotesInputSchema, DealNoteMetadataSchema, DealNotesPageSchema, GetDealNoteInputSchema, CreateDealNoteInputSchema, UpdateDealNoteInputSchema, ListDealsInputSchema, DealMetadataSchema, DealsPageSchema, GetDealInputSchema, CreateDealInputSchema, UpdateDealInputSchema, DeleteDealInputSchema, DealDeletionSchema, ListTagsInputSchema, TagMetadataSchema, TagsPageSchema, GetTagInputSchema, CreateTagInputSchema, UpdateTagInputSchema, DeleteTagInputSchema, TagDeletionSchema, ListListsInputSchema, ListMetadataSchema, ListsPageSchema, GetListInputSchema, ListContactsInputSchema, ContactMetadataSchema, ContactsPageSchema, GetContactInputSchema, SyncContactInputSchema, UpdateContactInputSchema } from './models.js';
+import { ProviderID, UpsertEcommerceOrderDefinition, ListEcommerceOrdersDefinition, GetEcommerceOrderDefinition, ListEcommerceOrderProductsDefinition, GetEcommerceOrderProductDefinition, ListProductsForEcommerceOrderDefinition, ListEcommerceCustomersDefinition, GetEcommerceCustomerDefinition, CreateEcommerceCustomerDefinition, UpdateEcommerceCustomerDefinition, DeleteEcommerceCustomerDefinition, ListConnectionsDefinition, GetConnectionDefinition, CreateConnectionDefinition, UpdateConnectionDefinition, DeleteConnectionDefinition, ListAccountContactsDefinition, GetAccountContactDefinition, CreateAccountContactDefinition, UpdateAccountContactDefinition, DeleteAccountContactDefinition, ListAccountsDefinition, GetAccountDefinition, CreateAccountDefinition, UpdateAccountDefinition, DeleteAccountDefinition, ListContactListMembershipsDefinition, SubscribeContactToListDefinition, UnsubscribeContactFromListDefinition, ListContactTagsDefinition, ApplyTagToContactDefinition, RemoveTagFromContactDefinition, ListDealNotesDefinition, GetDealNoteDefinition, CreateDealNoteDefinition, UpdateDealNoteDefinition, ListDealsDefinition, GetDealDefinition, CreateDealDefinition, UpdateDealDefinition, DeleteDealDefinition, ListTagsDefinition, GetTagDefinition, CreateTagDefinition, UpdateTagDefinition, DeleteTagDefinition, ListListsDefinition, GetListDefinition, ListContactsDefinition, GetContactDefinition, SyncContactDefinition, UpdateContactDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
+/** Go zero value for EcommerceOrderLineItemInput in scripted cases. */
+export const emptyEcommerceOrderLineItemInput: EcommerceOrderLineItemInput = EcommerceOrderLineItemInputSchema.parse({
+  "storeLineItemId": '',
+  "productStorePrimaryId": '',
+  "name": '',
+  "quantity": 0,
+  "priceAmount": '',
+});
+/** Go zero value for UpsertEcommerceOrderInput in scripted cases. */
+export const emptyUpsertEcommerceOrderInput: UpsertEcommerceOrderInput = UpsertEcommerceOrderInputSchema.parse({
+  "connectionId": '',
+  "storeOrderId": '',
+  "storeCustomerId": '',
+  "email": '',
+  "createdAt": '',
+  "currency": '',
+  "finalAmount": '',
+  "creationSource": '',
+  "status": '',
+});
+/** Go zero value for EcommerceOrderUpsertMetadata in scripted cases. */
+export const emptyEcommerceOrderUpsertMetadata: EcommerceOrderUpsertMetadata = EcommerceOrderUpsertMetadataSchema.parse({
+  "connectionId": '',
+  "storeOrderId": '',
+  "email": '',
+});
+/** Go zero value for ListEcommerceOrdersInput in scripted cases. */
+export const emptyListEcommerceOrdersInput: ListEcommerceOrdersInput = ListEcommerceOrdersInputSchema.parse({
+});
+/** Go zero value for EcommerceOrderMetadata in scripted cases. */
+export const emptyEcommerceOrderMetadata: EcommerceOrderMetadata = EcommerceOrderMetadataSchema.parse({
+  "id": '',
+  "connectionId": '',
+  "externalId": '',
+  "customerId": '',
+  "email": '',
+  "currency": '',
+  "totalMinor": 0,
+  "state": 0,
+});
+/** Go zero value for EcommerceOrdersPage in scripted cases. */
+export const emptyEcommerceOrdersPage: EcommerceOrdersPage = EcommerceOrdersPageSchema.parse({
+  "orders": [],
+  "total": 0,
+});
+/** Go zero value for GetEcommerceOrderInput in scripted cases. */
+export const emptyGetEcommerceOrderInput: GetEcommerceOrderInput = GetEcommerceOrderInputSchema.parse({
+  "orderId": '',
+});
+/** Go zero value for ListEcommerceOrderProductsInput in scripted cases. */
+export const emptyListEcommerceOrderProductsInput: ListEcommerceOrderProductsInput = ListEcommerceOrderProductsInputSchema.parse({
+});
+/** Go zero value for EcommerceOrderProductMetadata in scripted cases. */
+export const emptyEcommerceOrderProductMetadata: EcommerceOrderProductMetadata = EcommerceOrderProductMetadataSchema.parse({
+  "id": '',
+  "orderId": '',
+  "externalId": '',
+  "name": '',
+  "priceMinor": 0,
+  "quantity": 0,
+});
+/** Go zero value for EcommerceOrderProductsPage in scripted cases. */
+export const emptyEcommerceOrderProductsPage: EcommerceOrderProductsPage = EcommerceOrderProductsPageSchema.parse({
+  "products": [],
+  "total": 0,
+});
+/** Go zero value for GetEcommerceOrderProductInput in scripted cases. */
+export const emptyGetEcommerceOrderProductInput: GetEcommerceOrderProductInput = GetEcommerceOrderProductInputSchema.parse({
+  "productId": '',
+});
+/** Go zero value for ListProductsForEcommerceOrderInput in scripted cases. */
+export const emptyListProductsForEcommerceOrderInput: ListProductsForEcommerceOrderInput = ListProductsForEcommerceOrderInputSchema.parse({
+  "orderId": '',
+});
+/** Go zero value for ListEcommerceCustomersInput in scripted cases. */
+export const emptyListEcommerceCustomersInput: ListEcommerceCustomersInput = ListEcommerceCustomersInputSchema.parse({
+});
+/** Go zero value for EcommerceCustomerMetadata in scripted cases. */
+export const emptyEcommerceCustomerMetadata: EcommerceCustomerMetadata = EcommerceCustomerMetadataSchema.parse({
+  "id": '',
+  "connectionId": '',
+  "externalId": '',
+  "email": '',
+});
+/** Go zero value for EcommerceCustomersPage in scripted cases. */
+export const emptyEcommerceCustomersPage: EcommerceCustomersPage = EcommerceCustomersPageSchema.parse({
+  "customers": [],
+  "total": 0,
+});
+/** Go zero value for GetEcommerceCustomerInput in scripted cases. */
+export const emptyGetEcommerceCustomerInput: GetEcommerceCustomerInput = GetEcommerceCustomerInputSchema.parse({
+  "customerId": '',
+});
+/** Go zero value for CreateEcommerceCustomerInput in scripted cases. */
+export const emptyCreateEcommerceCustomerInput: CreateEcommerceCustomerInput = CreateEcommerceCustomerInputSchema.parse({
+  "connectionId": '',
+  "externalId": '',
+  "email": '',
+});
+/** Go zero value for UpdateEcommerceCustomerInput in scripted cases. */
+export const emptyUpdateEcommerceCustomerInput: UpdateEcommerceCustomerInput = UpdateEcommerceCustomerInputSchema.parse({
+  "customerId": '',
+});
+/** Go zero value for DeleteEcommerceCustomerInput in scripted cases. */
+export const emptyDeleteEcommerceCustomerInput: DeleteEcommerceCustomerInput = DeleteEcommerceCustomerInputSchema.parse({
+  "customerId": '',
+});
+/** Go zero value for EcommerceCustomerDeletion in scripted cases. */
+export const emptyEcommerceCustomerDeletion: EcommerceCustomerDeletion = EcommerceCustomerDeletionSchema.parse({
+  "customerId": '',
+  "deleted": false,
+});
+/** Go zero value for ListConnectionsInput in scripted cases. */
+export const emptyListConnectionsInput: ListConnectionsInput = ListConnectionsInputSchema.parse({
+});
+/** Go zero value for ConnectionMetadata in scripted cases. */
+export const emptyConnectionMetadata: ConnectionMetadata = ConnectionMetadataSchema.parse({
+  "id": '',
+  "service": '',
+  "externalId": '',
+  "name": '',
+  "listId": '',
+});
+/** Go zero value for ConnectionsPage in scripted cases. */
+export const emptyConnectionsPage: ConnectionsPage = ConnectionsPageSchema.parse({
+  "connections": [],
+  "total": 0,
+});
+/** Go zero value for GetConnectionInput in scripted cases. */
+export const emptyGetConnectionInput: GetConnectionInput = GetConnectionInputSchema.parse({
+  "connectionId": '',
+});
+/** Go zero value for CreateConnectionInput in scripted cases. */
+export const emptyCreateConnectionInput: CreateConnectionInput = CreateConnectionInputSchema.parse({
+  "service": '',
+  "externalId": '',
+  "name": '',
+});
+/** Go zero value for UpdateConnectionInput in scripted cases. */
+export const emptyUpdateConnectionInput: UpdateConnectionInput = UpdateConnectionInputSchema.parse({
+  "connectionId": '',
+});
+/** Go zero value for DeleteConnectionInput in scripted cases. */
+export const emptyDeleteConnectionInput: DeleteConnectionInput = DeleteConnectionInputSchema.parse({
+  "connectionId": '',
+});
+/** Go zero value for ConnectionDeletion in scripted cases. */
+export const emptyConnectionDeletion: ConnectionDeletion = ConnectionDeletionSchema.parse({
+  "connectionId": '',
+  "deleted": false,
+});
+/** Go zero value for ListAccountContactsInput in scripted cases. */
+export const emptyListAccountContactsInput: ListAccountContactsInput = ListAccountContactsInputSchema.parse({
+});
+/** Go zero value for AccountContactAssociation in scripted cases. */
+export const emptyAccountContactAssociation: AccountContactAssociation = AccountContactAssociationSchema.parse({
+  "id": '',
+  "accountId": '',
+  "contactId": '',
+  "jobTitle": '',
+});
+/** Go zero value for AccountContactsPage in scripted cases. */
+export const emptyAccountContactsPage: AccountContactsPage = AccountContactsPageSchema.parse({
+  "associations": [],
+  "offset": 0,
+  "limit": 0,
+  "total": 0,
+});
+/** Go zero value for GetAccountContactInput in scripted cases. */
+export const emptyGetAccountContactInput: GetAccountContactInput = GetAccountContactInputSchema.parse({
+  "associationId": '',
+});
+/** Go zero value for CreateAccountContactInput in scripted cases. */
+export const emptyCreateAccountContactInput: CreateAccountContactInput = CreateAccountContactInputSchema.parse({
+  "accountId": '',
+  "contactId": '',
+});
+/** Go zero value for UpdateAccountContactInput in scripted cases. */
+export const emptyUpdateAccountContactInput: UpdateAccountContactInput = UpdateAccountContactInputSchema.parse({
+  "associationId": '',
+});
+/** Go zero value for DeleteAccountContactInput in scripted cases. */
+export const emptyDeleteAccountContactInput: DeleteAccountContactInput = DeleteAccountContactInputSchema.parse({
+  "associationId": '',
+});
+/** Go zero value for AccountContactDeletion in scripted cases. */
+export const emptyAccountContactDeletion: AccountContactDeletion = AccountContactDeletionSchema.parse({
+  "associationId": '',
+  "deleted": false,
+});
+/** Go zero value for ListAccountsInput in scripted cases. */
+export const emptyListAccountsInput: ListAccountsInput = ListAccountsInputSchema.parse({
+});
+/** Go zero value for AccountMetadata in scripted cases. */
+export const emptyAccountMetadata: AccountMetadata = AccountMetadataSchema.parse({
+  "id": '',
+  "name": '',
+  "accountUrl": '',
+});
+/** Go zero value for AccountsPage in scripted cases. */
+export const emptyAccountsPage: AccountsPage = AccountsPageSchema.parse({
+  "accounts": [],
+  "offset": 0,
+  "limit": 0,
+  "total": 0,
+});
+/** Go zero value for GetAccountInput in scripted cases. */
+export const emptyGetAccountInput: GetAccountInput = GetAccountInputSchema.parse({
+  "accountId": '',
+});
+/** Go zero value for CreateAccountInput in scripted cases. */
+export const emptyCreateAccountInput: CreateAccountInput = CreateAccountInputSchema.parse({
+  "name": '',
+});
+/** Go zero value for UpdateAccountInput in scripted cases. */
+export const emptyUpdateAccountInput: UpdateAccountInput = UpdateAccountInputSchema.parse({
+  "accountId": '',
+});
+/** Go zero value for DeleteAccountInput in scripted cases. */
+export const emptyDeleteAccountInput: DeleteAccountInput = DeleteAccountInputSchema.parse({
+  "accountId": '',
+});
+/** Go zero value for AccountDeletion in scripted cases. */
+export const emptyAccountDeletion: AccountDeletion = AccountDeletionSchema.parse({
+  "accountId": '',
+  "deleted": false,
+});
+/** Go zero value for ListContactListMembershipsInput in scripted cases. */
+export const emptyListContactListMembershipsInput: ListContactListMembershipsInput = ListContactListMembershipsInputSchema.parse({
+  "contactId": '',
+});
+/** Go zero value for ContactListMembership in scripted cases. */
+export const emptyContactListMembership: ContactListMembership = ContactListMembershipSchema.parse({
+  "id": '',
+  "contactId": '',
+  "listId": '',
+  "status": 0,
+});
+/** Go zero value for ContactListMembershipsPage in scripted cases. */
+export const emptyContactListMembershipsPage: ContactListMembershipsPage = ContactListMembershipsPageSchema.parse({
+  "memberships": [],
+  "contactId": '',
+  "offset": 0,
+  "limit": 0,
+  "total": 0,
+});
+/** Go zero value for SetContactListMembershipInput in scripted cases. */
+export const emptySetContactListMembershipInput: SetContactListMembershipInput = SetContactListMembershipInputSchema.parse({
+  "contactId": '',
+  "listId": '',
+});
+/** Go zero value for ListContactTagsInput in scripted cases. */
+export const emptyListContactTagsInput: ListContactTagsInput = ListContactTagsInputSchema.parse({
+  "contactId": '',
+});
+/** Go zero value for ContactTagAssociation in scripted cases. */
+export const emptyContactTagAssociation: ContactTagAssociation = ContactTagAssociationSchema.parse({
+  "associationId": '',
+  "contactId": '',
+  "tagId": '',
+});
+/** Go zero value for ContactTagAssociations in scripted cases. */
+export const emptyContactTagAssociations: ContactTagAssociations = ContactTagAssociationsSchema.parse({
+  "contactId": '',
+  "tags": [],
+});
+/** Go zero value for ApplyTagToContactInput in scripted cases. */
+export const emptyApplyTagToContactInput: ApplyTagToContactInput = ApplyTagToContactInputSchema.parse({
+  "contactId": '',
+  "tagId": '',
+});
+/** Go zero value for RemoveTagFromContactInput in scripted cases. */
+export const emptyRemoveTagFromContactInput: RemoveTagFromContactInput = RemoveTagFromContactInputSchema.parse({
+  "contactId": '',
+  "tagId": '',
+});
+/** Go zero value for ContactTagRemoval in scripted cases. */
+export const emptyContactTagRemoval: ContactTagRemoval = ContactTagRemovalSchema.parse({
+  "contactId": '',
+  "tagId": '',
+  "removed": false,
+});
+/** Go zero value for ListDealNotesInput in scripted cases. */
+export const emptyListDealNotesInput: ListDealNotesInput = ListDealNotesInputSchema.parse({
+  "dealId": '',
+});
+/** Go zero value for DealNoteMetadata in scripted cases. */
+export const emptyDealNoteMetadata: DealNoteMetadata = DealNoteMetadataSchema.parse({
+  "id": '',
+  "dealId": '',
+  "text": '',
+});
+/** Go zero value for DealNotesPage in scripted cases. */
+export const emptyDealNotesPage: DealNotesPage = DealNotesPageSchema.parse({
+  "notes": [],
+  "offset": 0,
+  "limit": 0,
+  "total": 0,
+});
+/** Go zero value for GetDealNoteInput in scripted cases. */
+export const emptyGetDealNoteInput: GetDealNoteInput = GetDealNoteInputSchema.parse({
+  "noteId": '',
+});
+/** Go zero value for CreateDealNoteInput in scripted cases. */
+export const emptyCreateDealNoteInput: CreateDealNoteInput = CreateDealNoteInputSchema.parse({
+  "dealId": '',
+  "text": '',
+});
+/** Go zero value for UpdateDealNoteInput in scripted cases. */
+export const emptyUpdateDealNoteInput: UpdateDealNoteInput = UpdateDealNoteInputSchema.parse({
+  "dealId": '',
+  "noteId": '',
+  "text": '',
+});
+/** Go zero value for ListDealsInput in scripted cases. */
+export const emptyListDealsInput: ListDealsInput = ListDealsInputSchema.parse({
+});
+/** Go zero value for DealMetadata in scripted cases. */
+export const emptyDealMetadata: DealMetadata = DealMetadataSchema.parse({
+  "id": '',
+  "title": '',
+  "contactId": '',
+  "stageId": '',
+  "valueMinor": 0,
+  "currency": '',
+  "status": 0,
+});
+/** Go zero value for DealsPage in scripted cases. */
+export const emptyDealsPage: DealsPage = DealsPageSchema.parse({
+  "deals": [],
+  "offset": 0,
+  "limit": 0,
+  "total": 0,
+});
+/** Go zero value for GetDealInput in scripted cases. */
+export const emptyGetDealInput: GetDealInput = GetDealInputSchema.parse({
+  "dealId": '',
+});
+/** Go zero value for CreateDealInput in scripted cases. */
+export const emptyCreateDealInput: CreateDealInput = CreateDealInputSchema.parse({
+  "title": '',
+  "contactId": '',
+  "pipelineId": '',
+  "stageId": '',
+  "valueMinor": 0,
+  "currency": '',
+});
+/** Go zero value for UpdateDealInput in scripted cases. */
+export const emptyUpdateDealInput: UpdateDealInput = UpdateDealInputSchema.parse({
+  "dealId": '',
+});
+/** Go zero value for DeleteDealInput in scripted cases. */
+export const emptyDeleteDealInput: DeleteDealInput = DeleteDealInputSchema.parse({
+  "dealId": '',
+});
+/** Go zero value for DealDeletion in scripted cases. */
+export const emptyDealDeletion: DealDeletion = DealDeletionSchema.parse({
+  "dealId": '',
+  "deleted": false,
+});
+/** Go zero value for ListTagsInput in scripted cases. */
+export const emptyListTagsInput: ListTagsInput = ListTagsInputSchema.parse({
+});
+/** Go zero value for TagMetadata in scripted cases. */
+export const emptyTagMetadata: TagMetadata = TagMetadataSchema.parse({
+  "id": '',
+  "name": '',
+  "description": '',
+  "tagType": '',
+});
+/** Go zero value for TagsPage in scripted cases. */
+export const emptyTagsPage: TagsPage = TagsPageSchema.parse({
+  "tags": [],
+  "offset": 0,
+  "limit": 0,
+  "total": 0,
+});
+/** Go zero value for GetTagInput in scripted cases. */
+export const emptyGetTagInput: GetTagInput = GetTagInputSchema.parse({
+  "tagId": '',
+});
+/** Go zero value for CreateTagInput in scripted cases. */
+export const emptyCreateTagInput: CreateTagInput = CreateTagInputSchema.parse({
+  "name": '',
+});
+/** Go zero value for UpdateTagInput in scripted cases. */
+export const emptyUpdateTagInput: UpdateTagInput = UpdateTagInputSchema.parse({
+  "tagId": '',
+  "name": '',
+  "description": '',
+});
+/** Go zero value for DeleteTagInput in scripted cases. */
+export const emptyDeleteTagInput: DeleteTagInput = DeleteTagInputSchema.parse({
+  "tagId": '',
+});
+/** Go zero value for TagDeletion in scripted cases. */
+export const emptyTagDeletion: TagDeletion = TagDeletionSchema.parse({
+  "tagId": '',
+  "deleted": false,
+});
+/** Go zero value for ListListsInput in scripted cases. */
+export const emptyListListsInput: ListListsInput = ListListsInputSchema.parse({
+});
+/** Go zero value for ListMetadata in scripted cases. */
+export const emptyListMetadata: ListMetadata = ListMetadataSchema.parse({
+  "id": '',
+  "name": '',
+  "activeSubscribers": 0,
+  "nonDeletedSubscribers": 0,
+});
+/** Go zero value for ListsPage in scripted cases. */
+export const emptyListsPage: ListsPage = ListsPageSchema.parse({
+  "lists": [],
+  "offset": 0,
+  "limit": 0,
+  "total": 0,
+});
+/** Go zero value for GetListInput in scripted cases. */
+export const emptyGetListInput: GetListInput = GetListInputSchema.parse({
+  "listId": '',
+});
 /** Go zero value for ListContactsInput in scripted cases. */
 export const emptyListContactsInput: ListContactsInput = ListContactsInputSchema.parse({
 });
@@ -30,6 +451,922 @@ export const emptyContactsPage: ContactsPage = ContactsPageSchema.parse({
 export const emptyGetContactInput: GetContactInput = GetContactInputSchema.parse({
   "contactId": '',
 });
+/** Go zero value for SyncContactInput in scripted cases. */
+export const emptySyncContactInput: SyncContactInput = SyncContactInputSchema.parse({
+  "email": '',
+});
+/** Go zero value for UpdateContactInput in scripted cases. */
+export const emptyUpdateContactInput: UpdateContactInput = UpdateContactInputSchema.parse({
+  "contactId": '',
+});
+
+/** Script the upserted branch. */
+export function upsertEcommerceOrderUpserted(value: EcommerceOrderUpsertMetadata, failure?: Failure): Case<EcommerceOrderUpsertMetadata> { return branchCase("upserted", value, failure); }
+/** Script the providerRejected branch. */
+export function upsertEcommerceOrderProviderRejected(value: EcommerceOrderUpsertMetadata, failure?: Failure): Case<EcommerceOrderUpsertMetadata> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function upsertEcommerceOrderDefect(value: EcommerceOrderUpsertMetadata, failure?: Failure): Case<EcommerceOrderUpsertMetadata> { return branchCase("defect", value, failure); }
+/** Script a safe retry of upsertEcommerceOrder. */
+export function upsertEcommerceOrderRetry(failure: Failure, retryAfterMs = 0): Case<EcommerceOrderUpsertMetadata> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario upsertedDefault for upsertEcommerceOrder. */
+export function upsertEcommerceOrderUpsertedDefault(): Case<EcommerceOrderUpsertMetadata> {
+  const value = EcommerceOrderUpsertMetadataSchema.parse(parseExactIntegerJSON("{\"connectionId\":\"3\",\"email\":\"person@example.com\",\"storeOrderId\":\"store-order-1\"}"));
+  return branchCase("upserted", value);
+}
+/** Default upsertEcommerceOrder scenario. */
+export function upsertEcommerceOrderDefault(): Case<EcommerceOrderUpsertMetadata> { return upsertEcommerceOrderUpsertedDefault(); }
+
+/** Script the listed branch. */
+export function listEcommerceOrdersListed(value: EcommerceOrdersPage, failure?: Failure): Case<EcommerceOrdersPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listEcommerceOrdersProviderRejected(value: EcommerceOrdersPage, failure?: Failure): Case<EcommerceOrdersPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listEcommerceOrdersInvalidResponse(value: EcommerceOrdersPage, failure?: Failure): Case<EcommerceOrdersPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listEcommerceOrdersDefect(value: EcommerceOrdersPage, failure?: Failure): Case<EcommerceOrdersPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listEcommerceOrders. */
+export function listEcommerceOrdersRetry(failure: Failure, retryAfterMs = 0): Case<EcommerceOrdersPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listEcommerceOrders. */
+export function listEcommerceOrdersListedDefault(): Case<EcommerceOrdersPage> {
+  const value = EcommerceOrdersPageSchema.parse(parseExactIntegerJSON("{\"orders\":[{\"connectionId\":\"3\",\"currency\":\"USD\",\"customerId\":\"15\",\"email\":\"person@example.com\",\"externalId\":\"store-order-1\",\"id\":\"1\",\"state\":1,\"totalMinor\":9111}],\"total\":1}"));
+  return branchCase("listed", value);
+}
+/** Default listEcommerceOrders scenario. */
+export function listEcommerceOrdersDefault(): Case<EcommerceOrdersPage> { return listEcommerceOrdersListedDefault(); }
+
+/** Script the found branch. */
+export function getEcommerceOrderFound(value: EcommerceOrderMetadata, failure?: Failure): Case<EcommerceOrderMetadata> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getEcommerceOrderNotFound(value: EcommerceOrderMetadata, failure?: Failure): Case<EcommerceOrderMetadata> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getEcommerceOrderProviderRejected(value: EcommerceOrderMetadata, failure?: Failure): Case<EcommerceOrderMetadata> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getEcommerceOrderInvalidResponse(value: EcommerceOrderMetadata, failure?: Failure): Case<EcommerceOrderMetadata> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getEcommerceOrderDefect(value: EcommerceOrderMetadata, failure?: Failure): Case<EcommerceOrderMetadata> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getEcommerceOrder. */
+export function getEcommerceOrderRetry(failure: Failure, retryAfterMs = 0): Case<EcommerceOrderMetadata> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getEcommerceOrder. */
+export function getEcommerceOrderFoundDefault(): Case<EcommerceOrderMetadata> {
+  const value = EcommerceOrderMetadataSchema.parse(parseExactIntegerJSON("{\"connectionId\":\"3\",\"currency\":\"USD\",\"customerId\":\"15\",\"email\":\"person@example.com\",\"externalId\":\"store-order-1\",\"id\":\"1\",\"state\":1,\"totalMinor\":9111}"));
+  return branchCase("found", value);
+}
+/** Default getEcommerceOrder scenario. */
+export function getEcommerceOrderDefault(): Case<EcommerceOrderMetadata> { return getEcommerceOrderFoundDefault(); }
+
+/** Script the listed branch. */
+export function listEcommerceOrderProductsListed(value: EcommerceOrderProductsPage, failure?: Failure): Case<EcommerceOrderProductsPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listEcommerceOrderProductsProviderRejected(value: EcommerceOrderProductsPage, failure?: Failure): Case<EcommerceOrderProductsPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listEcommerceOrderProductsInvalidResponse(value: EcommerceOrderProductsPage, failure?: Failure): Case<EcommerceOrderProductsPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listEcommerceOrderProductsDefect(value: EcommerceOrderProductsPage, failure?: Failure): Case<EcommerceOrderProductsPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listEcommerceOrderProducts. */
+export function listEcommerceOrderProductsRetry(failure: Failure, retryAfterMs = 0): Case<EcommerceOrderProductsPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listEcommerceOrderProducts. */
+export function listEcommerceOrderProductsListedDefault(): Case<EcommerceOrderProductsPage> {
+  const value = EcommerceOrderProductsPageSchema.parse(parseExactIntegerJSON("{\"products\":[{\"externalId\":\"product-1\",\"id\":\"7\",\"name\":\"Skateboard\",\"orderId\":\"1\",\"priceMinor\":5000,\"quantity\":1}],\"total\":1}"));
+  return branchCase("listed", value);
+}
+/** Default listEcommerceOrderProducts scenario. */
+export function listEcommerceOrderProductsDefault(): Case<EcommerceOrderProductsPage> { return listEcommerceOrderProductsListedDefault(); }
+
+/** Script the found branch. */
+export function getEcommerceOrderProductFound(value: EcommerceOrderProductMetadata, failure?: Failure): Case<EcommerceOrderProductMetadata> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getEcommerceOrderProductNotFound(value: EcommerceOrderProductMetadata, failure?: Failure): Case<EcommerceOrderProductMetadata> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getEcommerceOrderProductProviderRejected(value: EcommerceOrderProductMetadata, failure?: Failure): Case<EcommerceOrderProductMetadata> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getEcommerceOrderProductInvalidResponse(value: EcommerceOrderProductMetadata, failure?: Failure): Case<EcommerceOrderProductMetadata> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getEcommerceOrderProductDefect(value: EcommerceOrderProductMetadata, failure?: Failure): Case<EcommerceOrderProductMetadata> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getEcommerceOrderProduct. */
+export function getEcommerceOrderProductRetry(failure: Failure, retryAfterMs = 0): Case<EcommerceOrderProductMetadata> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getEcommerceOrderProduct. */
+export function getEcommerceOrderProductFoundDefault(): Case<EcommerceOrderProductMetadata> {
+  const value = EcommerceOrderProductMetadataSchema.parse(parseExactIntegerJSON("{\"externalId\":\"product-1\",\"id\":\"7\",\"name\":\"Skateboard\",\"orderId\":\"1\",\"priceMinor\":5000,\"quantity\":1}"));
+  return branchCase("found", value);
+}
+/** Default getEcommerceOrderProduct scenario. */
+export function getEcommerceOrderProductDefault(): Case<EcommerceOrderProductMetadata> { return getEcommerceOrderProductFoundDefault(); }
+
+/** Script the listed branch. */
+export function listProductsForEcommerceOrderListed(value: EcommerceOrderProductsPage, failure?: Failure): Case<EcommerceOrderProductsPage> { return branchCase("listed", value, failure); }
+/** Script the notFound branch. */
+export function listProductsForEcommerceOrderNotFound(value: EcommerceOrderProductsPage, failure?: Failure): Case<EcommerceOrderProductsPage> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function listProductsForEcommerceOrderProviderRejected(value: EcommerceOrderProductsPage, failure?: Failure): Case<EcommerceOrderProductsPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listProductsForEcommerceOrderInvalidResponse(value: EcommerceOrderProductsPage, failure?: Failure): Case<EcommerceOrderProductsPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listProductsForEcommerceOrderDefect(value: EcommerceOrderProductsPage, failure?: Failure): Case<EcommerceOrderProductsPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listProductsForEcommerceOrder. */
+export function listProductsForEcommerceOrderRetry(failure: Failure, retryAfterMs = 0): Case<EcommerceOrderProductsPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listProductsForEcommerceOrder. */
+export function listProductsForEcommerceOrderListedDefault(): Case<EcommerceOrderProductsPage> {
+  const value = EcommerceOrderProductsPageSchema.parse(parseExactIntegerJSON("{\"products\":[{\"externalId\":\"product-1\",\"id\":\"7\",\"name\":\"Skateboard\",\"orderId\":\"1\",\"priceMinor\":5000,\"quantity\":1}],\"total\":1}"));
+  return branchCase("listed", value);
+}
+/** Default listProductsForEcommerceOrder scenario. */
+export function listProductsForEcommerceOrderDefault(): Case<EcommerceOrderProductsPage> { return listProductsForEcommerceOrderListedDefault(); }
+
+/** Script the listed branch. */
+export function listEcommerceCustomersListed(value: EcommerceCustomersPage, failure?: Failure): Case<EcommerceCustomersPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listEcommerceCustomersProviderRejected(value: EcommerceCustomersPage, failure?: Failure): Case<EcommerceCustomersPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listEcommerceCustomersInvalidResponse(value: EcommerceCustomersPage, failure?: Failure): Case<EcommerceCustomersPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listEcommerceCustomersDefect(value: EcommerceCustomersPage, failure?: Failure): Case<EcommerceCustomersPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listEcommerceCustomers. */
+export function listEcommerceCustomersRetry(failure: Failure, retryAfterMs = 0): Case<EcommerceCustomersPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listEcommerceCustomers. */
+export function listEcommerceCustomersListedDefault(): Case<EcommerceCustomersPage> {
+  const value = EcommerceCustomersPageSchema.parse(parseExactIntegerJSON("{\"customers\":[{\"connectionId\":\"3\",\"email\":\"person@example.com\",\"externalId\":\"store-customer-1\",\"id\":\"15\"}],\"total\":1}"));
+  return branchCase("listed", value);
+}
+/** Default listEcommerceCustomers scenario. */
+export function listEcommerceCustomersDefault(): Case<EcommerceCustomersPage> { return listEcommerceCustomersListedDefault(); }
+
+/** Script the found branch. */
+export function getEcommerceCustomerFound(value: EcommerceCustomerMetadata, failure?: Failure): Case<EcommerceCustomerMetadata> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getEcommerceCustomerNotFound(value: EcommerceCustomerMetadata, failure?: Failure): Case<EcommerceCustomerMetadata> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getEcommerceCustomerProviderRejected(value: EcommerceCustomerMetadata, failure?: Failure): Case<EcommerceCustomerMetadata> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getEcommerceCustomerInvalidResponse(value: EcommerceCustomerMetadata, failure?: Failure): Case<EcommerceCustomerMetadata> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getEcommerceCustomerDefect(value: EcommerceCustomerMetadata, failure?: Failure): Case<EcommerceCustomerMetadata> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getEcommerceCustomer. */
+export function getEcommerceCustomerRetry(failure: Failure, retryAfterMs = 0): Case<EcommerceCustomerMetadata> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getEcommerceCustomer. */
+export function getEcommerceCustomerFoundDefault(): Case<EcommerceCustomerMetadata> {
+  const value = EcommerceCustomerMetadataSchema.parse(parseExactIntegerJSON("{\"connectionId\":\"3\",\"email\":\"person@example.com\",\"externalId\":\"store-customer-1\",\"id\":\"15\"}"));
+  return branchCase("found", value);
+}
+/** Default getEcommerceCustomer scenario. */
+export function getEcommerceCustomerDefault(): Case<EcommerceCustomerMetadata> { return getEcommerceCustomerFoundDefault(); }
+
+/** Script the created branch. */
+export function createEcommerceCustomerCreated(value: EcommerceCustomerMetadata, failure?: Failure): Case<EcommerceCustomerMetadata> { return branchCase("created", value, failure); }
+/** Script the providerRejected branch. */
+export function createEcommerceCustomerProviderRejected(value: EcommerceCustomerMetadata, failure?: Failure): Case<EcommerceCustomerMetadata> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function createEcommerceCustomerDefect(value: EcommerceCustomerMetadata, failure?: Failure): Case<EcommerceCustomerMetadata> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createEcommerceCustomer. */
+export function createEcommerceCustomerRetry(failure: Failure, retryAfterMs = 0): Case<EcommerceCustomerMetadata> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain createEcommerceCustomer attempt. */
+export function createEcommerceCustomerUncertain(value: EcommerceCustomerMetadata, failure: Failure): Case<EcommerceCustomerMetadata> { return uncertainCase(value, failure); }
+/** Manifest scenario createdDefault for createEcommerceCustomer. */
+export function createEcommerceCustomerCreatedDefault(): Case<EcommerceCustomerMetadata> {
+  const value = EcommerceCustomerMetadataSchema.parse(parseExactIntegerJSON("{\"connectionId\":\"3\",\"email\":\"person@example.com\",\"externalId\":\"store-customer-1\",\"id\":\"15\"}"));
+  return branchCase("created", value);
+}
+/** Default createEcommerceCustomer scenario. */
+export function createEcommerceCustomerDefault(): Case<EcommerceCustomerMetadata> { return createEcommerceCustomerCreatedDefault(); }
+
+/** Script the updated branch. */
+export function updateEcommerceCustomerUpdated(value: EcommerceCustomerMetadata, failure?: Failure): Case<EcommerceCustomerMetadata> { return branchCase("updated", value, failure); }
+/** Script the notFound branch. */
+export function updateEcommerceCustomerNotFound(value: EcommerceCustomerMetadata, failure?: Failure): Case<EcommerceCustomerMetadata> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function updateEcommerceCustomerProviderRejected(value: EcommerceCustomerMetadata, failure?: Failure): Case<EcommerceCustomerMetadata> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function updateEcommerceCustomerInvalidResponse(value: EcommerceCustomerMetadata, failure?: Failure): Case<EcommerceCustomerMetadata> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function updateEcommerceCustomerDefect(value: EcommerceCustomerMetadata, failure?: Failure): Case<EcommerceCustomerMetadata> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updateEcommerceCustomer. */
+export function updateEcommerceCustomerRetry(failure: Failure, retryAfterMs = 0): Case<EcommerceCustomerMetadata> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario updatedDefault for updateEcommerceCustomer. */
+export function updateEcommerceCustomerUpdatedDefault(): Case<EcommerceCustomerMetadata> {
+  const value = EcommerceCustomerMetadataSchema.parse(parseExactIntegerJSON("{\"connectionId\":\"3\",\"email\":\"person@example.com\",\"externalId\":\"store-customer-1\",\"id\":\"15\"}"));
+  return branchCase("updated", value);
+}
+/** Default updateEcommerceCustomer scenario. */
+export function updateEcommerceCustomerDefault(): Case<EcommerceCustomerMetadata> { return updateEcommerceCustomerUpdatedDefault(); }
+
+/** Script the deleted branch. */
+export function deleteEcommerceCustomerDeleted(value: EcommerceCustomerDeletion, failure?: Failure): Case<EcommerceCustomerDeletion> { return branchCase("deleted", value, failure); }
+/** Script the providerRejected branch. */
+export function deleteEcommerceCustomerProviderRejected(value: EcommerceCustomerDeletion, failure?: Failure): Case<EcommerceCustomerDeletion> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function deleteEcommerceCustomerInvalidResponse(value: EcommerceCustomerDeletion, failure?: Failure): Case<EcommerceCustomerDeletion> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function deleteEcommerceCustomerDefect(value: EcommerceCustomerDeletion, failure?: Failure): Case<EcommerceCustomerDeletion> { return branchCase("defect", value, failure); }
+/** Script a safe retry of deleteEcommerceCustomer. */
+export function deleteEcommerceCustomerRetry(failure: Failure, retryAfterMs = 0): Case<EcommerceCustomerDeletion> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario deletedDefault for deleteEcommerceCustomer. */
+export function deleteEcommerceCustomerDeletedDefault(): Case<EcommerceCustomerDeletion> {
+  const value = EcommerceCustomerDeletionSchema.parse(parseExactIntegerJSON("{\"customerId\":\"15\",\"deleted\":true}"));
+  return branchCase("deleted", value);
+}
+/** Default deleteEcommerceCustomer scenario. */
+export function deleteEcommerceCustomerDefault(): Case<EcommerceCustomerDeletion> { return deleteEcommerceCustomerDeletedDefault(); }
+
+/** Script the listed branch. */
+export function listConnectionsListed(value: ConnectionsPage, failure?: Failure): Case<ConnectionsPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listConnectionsProviderRejected(value: ConnectionsPage, failure?: Failure): Case<ConnectionsPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listConnectionsInvalidResponse(value: ConnectionsPage, failure?: Failure): Case<ConnectionsPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listConnectionsDefect(value: ConnectionsPage, failure?: Failure): Case<ConnectionsPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listConnections. */
+export function listConnectionsRetry(failure: Failure, retryAfterMs = 0): Case<ConnectionsPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listConnections. */
+export function listConnectionsListedDefault(): Case<ConnectionsPage> {
+  const value = ConnectionsPageSchema.parse(parseExactIntegerJSON("{\"connections\":[{\"externalId\":\"store-1\",\"id\":\"1\",\"listId\":\"\",\"name\":\"Store\",\"service\":\"fooCommerce\"}],\"total\":1}"));
+  return branchCase("listed", value);
+}
+/** Default listConnections scenario. */
+export function listConnectionsDefault(): Case<ConnectionsPage> { return listConnectionsListedDefault(); }
+
+/** Script the found branch. */
+export function getConnectionFound(value: ConnectionMetadata, failure?: Failure): Case<ConnectionMetadata> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getConnectionNotFound(value: ConnectionMetadata, failure?: Failure): Case<ConnectionMetadata> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getConnectionProviderRejected(value: ConnectionMetadata, failure?: Failure): Case<ConnectionMetadata> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getConnectionInvalidResponse(value: ConnectionMetadata, failure?: Failure): Case<ConnectionMetadata> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getConnectionDefect(value: ConnectionMetadata, failure?: Failure): Case<ConnectionMetadata> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getConnection. */
+export function getConnectionRetry(failure: Failure, retryAfterMs = 0): Case<ConnectionMetadata> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getConnection. */
+export function getConnectionFoundDefault(): Case<ConnectionMetadata> {
+  const value = ConnectionMetadataSchema.parse(parseExactIntegerJSON("{\"externalId\":\"store-1\",\"id\":\"1\",\"listId\":\"\",\"name\":\"Store\",\"service\":\"fooCommerce\"}"));
+  return branchCase("found", value);
+}
+/** Default getConnection scenario. */
+export function getConnectionDefault(): Case<ConnectionMetadata> { return getConnectionFoundDefault(); }
+
+/** Script the created branch. */
+export function createConnectionCreated(value: ConnectionMetadata, failure?: Failure): Case<ConnectionMetadata> { return branchCase("created", value, failure); }
+/** Script the providerRejected branch. */
+export function createConnectionProviderRejected(value: ConnectionMetadata, failure?: Failure): Case<ConnectionMetadata> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function createConnectionDefect(value: ConnectionMetadata, failure?: Failure): Case<ConnectionMetadata> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createConnection. */
+export function createConnectionRetry(failure: Failure, retryAfterMs = 0): Case<ConnectionMetadata> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain createConnection attempt. */
+export function createConnectionUncertain(value: ConnectionMetadata, failure: Failure): Case<ConnectionMetadata> { return uncertainCase(value, failure); }
+/** Manifest scenario createdDefault for createConnection. */
+export function createConnectionCreatedDefault(): Case<ConnectionMetadata> {
+  const value = ConnectionMetadataSchema.parse(parseExactIntegerJSON("{\"externalId\":\"store-1\",\"id\":\"1\",\"listId\":\"\",\"name\":\"Store\",\"service\":\"fooCommerce\"}"));
+  return branchCase("created", value);
+}
+/** Default createConnection scenario. */
+export function createConnectionDefault(): Case<ConnectionMetadata> { return createConnectionCreatedDefault(); }
+
+/** Script the updated branch. */
+export function updateConnectionUpdated(value: ConnectionMetadata, failure?: Failure): Case<ConnectionMetadata> { return branchCase("updated", value, failure); }
+/** Script the notFound branch. */
+export function updateConnectionNotFound(value: ConnectionMetadata, failure?: Failure): Case<ConnectionMetadata> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function updateConnectionProviderRejected(value: ConnectionMetadata, failure?: Failure): Case<ConnectionMetadata> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function updateConnectionInvalidResponse(value: ConnectionMetadata, failure?: Failure): Case<ConnectionMetadata> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function updateConnectionDefect(value: ConnectionMetadata, failure?: Failure): Case<ConnectionMetadata> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updateConnection. */
+export function updateConnectionRetry(failure: Failure, retryAfterMs = 0): Case<ConnectionMetadata> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario updatedDefault for updateConnection. */
+export function updateConnectionUpdatedDefault(): Case<ConnectionMetadata> {
+  const value = ConnectionMetadataSchema.parse(parseExactIntegerJSON("{\"externalId\":\"store-1\",\"id\":\"1\",\"listId\":\"\",\"name\":\"Store\",\"service\":\"fooCommerce\"}"));
+  return branchCase("updated", value);
+}
+/** Default updateConnection scenario. */
+export function updateConnectionDefault(): Case<ConnectionMetadata> { return updateConnectionUpdatedDefault(); }
+
+/** Script the deleted branch. */
+export function deleteConnectionDeleted(value: ConnectionDeletion, failure?: Failure): Case<ConnectionDeletion> { return branchCase("deleted", value, failure); }
+/** Script the providerRejected branch. */
+export function deleteConnectionProviderRejected(value: ConnectionDeletion, failure?: Failure): Case<ConnectionDeletion> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function deleteConnectionInvalidResponse(value: ConnectionDeletion, failure?: Failure): Case<ConnectionDeletion> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function deleteConnectionDefect(value: ConnectionDeletion, failure?: Failure): Case<ConnectionDeletion> { return branchCase("defect", value, failure); }
+/** Script a safe retry of deleteConnection. */
+export function deleteConnectionRetry(failure: Failure, retryAfterMs = 0): Case<ConnectionDeletion> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario deletedDefault for deleteConnection. */
+export function deleteConnectionDeletedDefault(): Case<ConnectionDeletion> {
+  const value = ConnectionDeletionSchema.parse(parseExactIntegerJSON("{\"connectionId\":\"1\",\"deleted\":true}"));
+  return branchCase("deleted", value);
+}
+/** Default deleteConnection scenario. */
+export function deleteConnectionDefault(): Case<ConnectionDeletion> { return deleteConnectionDeletedDefault(); }
+
+/** Script the listed branch. */
+export function listAccountContactsListed(value: AccountContactsPage, failure?: Failure): Case<AccountContactsPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listAccountContactsProviderRejected(value: AccountContactsPage, failure?: Failure): Case<AccountContactsPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listAccountContactsInvalidResponse(value: AccountContactsPage, failure?: Failure): Case<AccountContactsPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listAccountContactsDefect(value: AccountContactsPage, failure?: Failure): Case<AccountContactsPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listAccountContacts. */
+export function listAccountContactsRetry(failure: Failure, retryAfterMs = 0): Case<AccountContactsPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listAccountContacts. */
+export function listAccountContactsListedDefault(): Case<AccountContactsPage> {
+  const value = AccountContactsPageSchema.parse(parseExactIntegerJSON("{\"associations\":[{\"accountId\":\"2\",\"contactId\":\"3\",\"id\":\"17\",\"jobTitle\":\"Manager\"}],\"limit\":20,\"offset\":0,\"total\":1}"));
+  return branchCase("listed", value);
+}
+/** Default listAccountContacts scenario. */
+export function listAccountContactsDefault(): Case<AccountContactsPage> { return listAccountContactsListedDefault(); }
+
+/** Script the found branch. */
+export function getAccountContactFound(value: AccountContactAssociation, failure?: Failure): Case<AccountContactAssociation> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getAccountContactNotFound(value: AccountContactAssociation, failure?: Failure): Case<AccountContactAssociation> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getAccountContactProviderRejected(value: AccountContactAssociation, failure?: Failure): Case<AccountContactAssociation> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getAccountContactInvalidResponse(value: AccountContactAssociation, failure?: Failure): Case<AccountContactAssociation> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getAccountContactDefect(value: AccountContactAssociation, failure?: Failure): Case<AccountContactAssociation> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getAccountContact. */
+export function getAccountContactRetry(failure: Failure, retryAfterMs = 0): Case<AccountContactAssociation> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getAccountContact. */
+export function getAccountContactFoundDefault(): Case<AccountContactAssociation> {
+  const value = AccountContactAssociationSchema.parse(parseExactIntegerJSON("{\"accountId\":\"2\",\"contactId\":\"3\",\"id\":\"17\",\"jobTitle\":\"Manager\"}"));
+  return branchCase("found", value);
+}
+/** Default getAccountContact scenario. */
+export function getAccountContactDefault(): Case<AccountContactAssociation> { return getAccountContactFoundDefault(); }
+
+/** Script the created branch. */
+export function createAccountContactCreated(value: AccountContactAssociation, failure?: Failure): Case<AccountContactAssociation> { return branchCase("created", value, failure); }
+/** Script the providerRejected branch. */
+export function createAccountContactProviderRejected(value: AccountContactAssociation, failure?: Failure): Case<AccountContactAssociation> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function createAccountContactDefect(value: AccountContactAssociation, failure?: Failure): Case<AccountContactAssociation> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createAccountContact. */
+export function createAccountContactRetry(failure: Failure, retryAfterMs = 0): Case<AccountContactAssociation> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain createAccountContact attempt. */
+export function createAccountContactUncertain(value: AccountContactAssociation, failure: Failure): Case<AccountContactAssociation> { return uncertainCase(value, failure); }
+/** Manifest scenario createdDefault for createAccountContact. */
+export function createAccountContactCreatedDefault(): Case<AccountContactAssociation> {
+  const value = AccountContactAssociationSchema.parse(parseExactIntegerJSON("{\"accountId\":\"2\",\"contactId\":\"3\",\"id\":\"17\",\"jobTitle\":\"Manager\"}"));
+  return branchCase("created", value);
+}
+/** Default createAccountContact scenario. */
+export function createAccountContactDefault(): Case<AccountContactAssociation> { return createAccountContactCreatedDefault(); }
+
+/** Script the updated branch. */
+export function updateAccountContactUpdated(value: AccountContactAssociation, failure?: Failure): Case<AccountContactAssociation> { return branchCase("updated", value, failure); }
+/** Script the notFound branch. */
+export function updateAccountContactNotFound(value: AccountContactAssociation, failure?: Failure): Case<AccountContactAssociation> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function updateAccountContactProviderRejected(value: AccountContactAssociation, failure?: Failure): Case<AccountContactAssociation> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function updateAccountContactInvalidResponse(value: AccountContactAssociation, failure?: Failure): Case<AccountContactAssociation> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function updateAccountContactDefect(value: AccountContactAssociation, failure?: Failure): Case<AccountContactAssociation> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updateAccountContact. */
+export function updateAccountContactRetry(failure: Failure, retryAfterMs = 0): Case<AccountContactAssociation> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario updatedDefault for updateAccountContact. */
+export function updateAccountContactUpdatedDefault(): Case<AccountContactAssociation> {
+  const value = AccountContactAssociationSchema.parse(parseExactIntegerJSON("{\"accountId\":\"2\",\"contactId\":\"3\",\"id\":\"17\",\"jobTitle\":\"Manager\"}"));
+  return branchCase("updated", value);
+}
+/** Default updateAccountContact scenario. */
+export function updateAccountContactDefault(): Case<AccountContactAssociation> { return updateAccountContactUpdatedDefault(); }
+
+/** Script the deleted branch. */
+export function deleteAccountContactDeleted(value: AccountContactDeletion, failure?: Failure): Case<AccountContactDeletion> { return branchCase("deleted", value, failure); }
+/** Script the providerRejected branch. */
+export function deleteAccountContactProviderRejected(value: AccountContactDeletion, failure?: Failure): Case<AccountContactDeletion> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function deleteAccountContactInvalidResponse(value: AccountContactDeletion, failure?: Failure): Case<AccountContactDeletion> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function deleteAccountContactDefect(value: AccountContactDeletion, failure?: Failure): Case<AccountContactDeletion> { return branchCase("defect", value, failure); }
+/** Script a safe retry of deleteAccountContact. */
+export function deleteAccountContactRetry(failure: Failure, retryAfterMs = 0): Case<AccountContactDeletion> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario deletedDefault for deleteAccountContact. */
+export function deleteAccountContactDeletedDefault(): Case<AccountContactDeletion> {
+  const value = AccountContactDeletionSchema.parse(parseExactIntegerJSON("{\"associationId\":\"17\",\"deleted\":true}"));
+  return branchCase("deleted", value);
+}
+/** Default deleteAccountContact scenario. */
+export function deleteAccountContactDefault(): Case<AccountContactDeletion> { return deleteAccountContactDeletedDefault(); }
+
+/** Script the listed branch. */
+export function listAccountsListed(value: AccountsPage, failure?: Failure): Case<AccountsPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listAccountsProviderRejected(value: AccountsPage, failure?: Failure): Case<AccountsPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listAccountsInvalidResponse(value: AccountsPage, failure?: Failure): Case<AccountsPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listAccountsDefect(value: AccountsPage, failure?: Failure): Case<AccountsPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listAccounts. */
+export function listAccountsRetry(failure: Failure, retryAfterMs = 0): Case<AccountsPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listAccounts. */
+export function listAccountsListedDefault(): Case<AccountsPage> {
+  const value = AccountsPageSchema.parse(parseExactIntegerJSON("{\"accounts\":[{\"accountUrl\":\"https://example.com\",\"id\":\"1\",\"name\":\"Example Account\"}],\"limit\":20,\"offset\":0,\"total\":1}"));
+  return branchCase("listed", value);
+}
+/** Default listAccounts scenario. */
+export function listAccountsDefault(): Case<AccountsPage> { return listAccountsListedDefault(); }
+
+/** Script the found branch. */
+export function getAccountFound(value: AccountMetadata, failure?: Failure): Case<AccountMetadata> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getAccountNotFound(value: AccountMetadata, failure?: Failure): Case<AccountMetadata> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getAccountProviderRejected(value: AccountMetadata, failure?: Failure): Case<AccountMetadata> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getAccountInvalidResponse(value: AccountMetadata, failure?: Failure): Case<AccountMetadata> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getAccountDefect(value: AccountMetadata, failure?: Failure): Case<AccountMetadata> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getAccount. */
+export function getAccountRetry(failure: Failure, retryAfterMs = 0): Case<AccountMetadata> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getAccount. */
+export function getAccountFoundDefault(): Case<AccountMetadata> {
+  const value = AccountMetadataSchema.parse(parseExactIntegerJSON("{\"accountUrl\":\"https://example.com\",\"id\":\"1\",\"name\":\"Example Account\"}"));
+  return branchCase("found", value);
+}
+/** Default getAccount scenario. */
+export function getAccountDefault(): Case<AccountMetadata> { return getAccountFoundDefault(); }
+
+/** Script the created branch. */
+export function createAccountCreated(value: AccountMetadata, failure?: Failure): Case<AccountMetadata> { return branchCase("created", value, failure); }
+/** Script the providerRejected branch. */
+export function createAccountProviderRejected(value: AccountMetadata, failure?: Failure): Case<AccountMetadata> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function createAccountDefect(value: AccountMetadata, failure?: Failure): Case<AccountMetadata> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createAccount. */
+export function createAccountRetry(failure: Failure, retryAfterMs = 0): Case<AccountMetadata> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain createAccount attempt. */
+export function createAccountUncertain(value: AccountMetadata, failure: Failure): Case<AccountMetadata> { return uncertainCase(value, failure); }
+/** Manifest scenario createdDefault for createAccount. */
+export function createAccountCreatedDefault(): Case<AccountMetadata> {
+  const value = AccountMetadataSchema.parse(parseExactIntegerJSON("{\"accountUrl\":\"https://example.com\",\"id\":\"1\",\"name\":\"Example Account\"}"));
+  return branchCase("created", value);
+}
+/** Default createAccount scenario. */
+export function createAccountDefault(): Case<AccountMetadata> { return createAccountCreatedDefault(); }
+
+/** Script the updated branch. */
+export function updateAccountUpdated(value: AccountMetadata, failure?: Failure): Case<AccountMetadata> { return branchCase("updated", value, failure); }
+/** Script the notFound branch. */
+export function updateAccountNotFound(value: AccountMetadata, failure?: Failure): Case<AccountMetadata> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function updateAccountProviderRejected(value: AccountMetadata, failure?: Failure): Case<AccountMetadata> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function updateAccountInvalidResponse(value: AccountMetadata, failure?: Failure): Case<AccountMetadata> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function updateAccountDefect(value: AccountMetadata, failure?: Failure): Case<AccountMetadata> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updateAccount. */
+export function updateAccountRetry(failure: Failure, retryAfterMs = 0): Case<AccountMetadata> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario updatedDefault for updateAccount. */
+export function updateAccountUpdatedDefault(): Case<AccountMetadata> {
+  const value = AccountMetadataSchema.parse(parseExactIntegerJSON("{\"accountUrl\":\"https://example.com\",\"id\":\"1\",\"name\":\"Example Account\"}"));
+  return branchCase("updated", value);
+}
+/** Default updateAccount scenario. */
+export function updateAccountDefault(): Case<AccountMetadata> { return updateAccountUpdatedDefault(); }
+
+/** Script the deleted branch. */
+export function deleteAccountDeleted(value: AccountDeletion, failure?: Failure): Case<AccountDeletion> { return branchCase("deleted", value, failure); }
+/** Script the providerRejected branch. */
+export function deleteAccountProviderRejected(value: AccountDeletion, failure?: Failure): Case<AccountDeletion> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function deleteAccountInvalidResponse(value: AccountDeletion, failure?: Failure): Case<AccountDeletion> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function deleteAccountDefect(value: AccountDeletion, failure?: Failure): Case<AccountDeletion> { return branchCase("defect", value, failure); }
+/** Script a safe retry of deleteAccount. */
+export function deleteAccountRetry(failure: Failure, retryAfterMs = 0): Case<AccountDeletion> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario deletedDefault for deleteAccount. */
+export function deleteAccountDeletedDefault(): Case<AccountDeletion> {
+  const value = AccountDeletionSchema.parse(parseExactIntegerJSON("{\"accountId\":\"1\",\"deleted\":true}"));
+  return branchCase("deleted", value);
+}
+/** Default deleteAccount scenario. */
+export function deleteAccountDefault(): Case<AccountDeletion> { return deleteAccountDeletedDefault(); }
+
+/** Script the listed branch. */
+export function listContactListMembershipsListed(value: ContactListMembershipsPage, failure?: Failure): Case<ContactListMembershipsPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listContactListMembershipsProviderRejected(value: ContactListMembershipsPage, failure?: Failure): Case<ContactListMembershipsPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listContactListMembershipsInvalidResponse(value: ContactListMembershipsPage, failure?: Failure): Case<ContactListMembershipsPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listContactListMembershipsDefect(value: ContactListMembershipsPage, failure?: Failure): Case<ContactListMembershipsPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listContactListMemberships. */
+export function listContactListMembershipsRetry(failure: Failure, retryAfterMs = 0): Case<ContactListMembershipsPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listContactListMemberships. */
+export function listContactListMembershipsListedDefault(): Case<ContactListMembershipsPage> {
+  const value = ContactListMembershipsPageSchema.parse(parseExactIntegerJSON("{\"contactId\":\"68\",\"limit\":20,\"memberships\":[{\"contactId\":\"68\",\"id\":\"42\",\"listId\":\"11\",\"status\":1}],\"offset\":0,\"total\":1}"));
+  return branchCase("listed", value);
+}
+/** Default listContactListMemberships scenario. */
+export function listContactListMembershipsDefault(): Case<ContactListMembershipsPage> { return listContactListMembershipsListedDefault(); }
+
+/** Script the subscribed branch. */
+export function subscribeContactToListSubscribed(value: ContactListMembership, failure?: Failure): Case<ContactListMembership> { return branchCase("subscribed", value, failure); }
+/** Script the providerRejected branch. */
+export function subscribeContactToListProviderRejected(value: ContactListMembership, failure?: Failure): Case<ContactListMembership> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function subscribeContactToListDefect(value: ContactListMembership, failure?: Failure): Case<ContactListMembership> { return branchCase("defect", value, failure); }
+/** Script a safe retry of subscribeContactToList. */
+export function subscribeContactToListRetry(failure: Failure, retryAfterMs = 0): Case<ContactListMembership> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain subscribeContactToList attempt. */
+export function subscribeContactToListUncertain(value: ContactListMembership, failure: Failure): Case<ContactListMembership> { return uncertainCase(value, failure); }
+/** Manifest scenario subscribedDefault for subscribeContactToList. */
+export function subscribeContactToListSubscribedDefault(): Case<ContactListMembership> {
+  const value = ContactListMembershipSchema.parse(parseExactIntegerJSON("{\"contactId\":\"68\",\"id\":\"42\",\"listId\":\"11\",\"status\":1}"));
+  return branchCase("subscribed", value);
+}
+/** Default subscribeContactToList scenario. */
+export function subscribeContactToListDefault(): Case<ContactListMembership> { return subscribeContactToListSubscribedDefault(); }
+
+/** Script the unsubscribed branch. */
+export function unsubscribeContactFromListUnsubscribed(value: ContactListMembership, failure?: Failure): Case<ContactListMembership> { return branchCase("unsubscribed", value, failure); }
+/** Script the providerRejected branch. */
+export function unsubscribeContactFromListProviderRejected(value: ContactListMembership, failure?: Failure): Case<ContactListMembership> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function unsubscribeContactFromListDefect(value: ContactListMembership, failure?: Failure): Case<ContactListMembership> { return branchCase("defect", value, failure); }
+/** Script a safe retry of unsubscribeContactFromList. */
+export function unsubscribeContactFromListRetry(failure: Failure, retryAfterMs = 0): Case<ContactListMembership> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain unsubscribeContactFromList attempt. */
+export function unsubscribeContactFromListUncertain(value: ContactListMembership, failure: Failure): Case<ContactListMembership> { return uncertainCase(value, failure); }
+/** Manifest scenario unsubscribedDefault for unsubscribeContactFromList. */
+export function unsubscribeContactFromListUnsubscribedDefault(): Case<ContactListMembership> {
+  const value = ContactListMembershipSchema.parse(parseExactIntegerJSON("{\"contactId\":\"68\",\"id\":\"42\",\"listId\":\"11\",\"status\":2}"));
+  return branchCase("unsubscribed", value);
+}
+/** Default unsubscribeContactFromList scenario. */
+export function unsubscribeContactFromListDefault(): Case<ContactListMembership> { return unsubscribeContactFromListUnsubscribedDefault(); }
+
+/** Script the listed branch. */
+export function listContactTagsListed(value: ContactTagAssociations, failure?: Failure): Case<ContactTagAssociations> { return branchCase("listed", value, failure); }
+/** Script the notFound branch. */
+export function listContactTagsNotFound(value: ContactTagAssociations, failure?: Failure): Case<ContactTagAssociations> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function listContactTagsProviderRejected(value: ContactTagAssociations, failure?: Failure): Case<ContactTagAssociations> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listContactTagsInvalidResponse(value: ContactTagAssociations, failure?: Failure): Case<ContactTagAssociations> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listContactTagsDefect(value: ContactTagAssociations, failure?: Failure): Case<ContactTagAssociations> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listContactTags. */
+export function listContactTagsRetry(failure: Failure, retryAfterMs = 0): Case<ContactTagAssociations> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listContactTags. */
+export function listContactTagsListedDefault(): Case<ContactTagAssociations> {
+  const value = ContactTagAssociationsSchema.parse(parseExactIntegerJSON("{\"contactId\":\"68\",\"tags\":[{\"associationId\":\"22\",\"contactId\":\"68\",\"tagId\":\"16\"}]}"));
+  return branchCase("listed", value);
+}
+/** Default listContactTags scenario. */
+export function listContactTagsDefault(): Case<ContactTagAssociations> { return listContactTagsListedDefault(); }
+
+/** Script the applied branch. */
+export function applyTagToContactApplied(value: ContactTagAssociation, failure?: Failure): Case<ContactTagAssociation> { return branchCase("applied", value, failure); }
+/** Script the notFound branch. */
+export function applyTagToContactNotFound(value: ContactTagAssociation, failure?: Failure): Case<ContactTagAssociation> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function applyTagToContactProviderRejected(value: ContactTagAssociation, failure?: Failure): Case<ContactTagAssociation> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function applyTagToContactInvalidResponse(value: ContactTagAssociation, failure?: Failure): Case<ContactTagAssociation> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function applyTagToContactDefect(value: ContactTagAssociation, failure?: Failure): Case<ContactTagAssociation> { return branchCase("defect", value, failure); }
+/** Script a safe retry of applyTagToContact. */
+export function applyTagToContactRetry(failure: Failure, retryAfterMs = 0): Case<ContactTagAssociation> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario appliedDefault for applyTagToContact. */
+export function applyTagToContactAppliedDefault(): Case<ContactTagAssociation> {
+  const value = ContactTagAssociationSchema.parse(parseExactIntegerJSON("{\"associationId\":\"22\",\"contactId\":\"68\",\"tagId\":\"16\"}"));
+  return branchCase("applied", value);
+}
+/** Default applyTagToContact scenario. */
+export function applyTagToContactDefault(): Case<ContactTagAssociation> { return applyTagToContactAppliedDefault(); }
+
+/** Script the removed branch. */
+export function removeTagFromContactRemoved(value: ContactTagRemoval, failure?: Failure): Case<ContactTagRemoval> { return branchCase("removed", value, failure); }
+/** Script the providerRejected branch. */
+export function removeTagFromContactProviderRejected(value: ContactTagRemoval, failure?: Failure): Case<ContactTagRemoval> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function removeTagFromContactInvalidResponse(value: ContactTagRemoval, failure?: Failure): Case<ContactTagRemoval> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function removeTagFromContactDefect(value: ContactTagRemoval, failure?: Failure): Case<ContactTagRemoval> { return branchCase("defect", value, failure); }
+/** Script a safe retry of removeTagFromContact. */
+export function removeTagFromContactRetry(failure: Failure, retryAfterMs = 0): Case<ContactTagRemoval> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario removedDefault for removeTagFromContact. */
+export function removeTagFromContactRemovedDefault(): Case<ContactTagRemoval> {
+  const value = ContactTagRemovalSchema.parse(parseExactIntegerJSON("{\"contactId\":\"68\",\"removed\":true,\"tagId\":\"16\"}"));
+  return branchCase("removed", value);
+}
+/** Default removeTagFromContact scenario. */
+export function removeTagFromContactDefault(): Case<ContactTagRemoval> { return removeTagFromContactRemovedDefault(); }
+
+/** Script the listed branch. */
+export function listDealNotesListed(value: DealNotesPage, failure?: Failure): Case<DealNotesPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listDealNotesProviderRejected(value: DealNotesPage, failure?: Failure): Case<DealNotesPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listDealNotesInvalidResponse(value: DealNotesPage, failure?: Failure): Case<DealNotesPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listDealNotesDefect(value: DealNotesPage, failure?: Failure): Case<DealNotesPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listDealNotes. */
+export function listDealNotesRetry(failure: Failure, retryAfterMs = 0): Case<DealNotesPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listDealNotes. */
+export function listDealNotesListedDefault(): Case<DealNotesPage> {
+  const value = DealNotesPageSchema.parse(parseExactIntegerJSON("{\"limit\":20,\"notes\":[{\"dealId\":\"46\",\"id\":\"91\",\"text\":\"Follow up\"}],\"offset\":0,\"total\":1}"));
+  return branchCase("listed", value);
+}
+/** Default listDealNotes scenario. */
+export function listDealNotesDefault(): Case<DealNotesPage> { return listDealNotesListedDefault(); }
+
+/** Script the found branch. */
+export function getDealNoteFound(value: DealNoteMetadata, failure?: Failure): Case<DealNoteMetadata> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getDealNoteNotFound(value: DealNoteMetadata, failure?: Failure): Case<DealNoteMetadata> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getDealNoteProviderRejected(value: DealNoteMetadata, failure?: Failure): Case<DealNoteMetadata> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getDealNoteInvalidResponse(value: DealNoteMetadata, failure?: Failure): Case<DealNoteMetadata> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getDealNoteDefect(value: DealNoteMetadata, failure?: Failure): Case<DealNoteMetadata> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getDealNote. */
+export function getDealNoteRetry(failure: Failure, retryAfterMs = 0): Case<DealNoteMetadata> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getDealNote. */
+export function getDealNoteFoundDefault(): Case<DealNoteMetadata> {
+  const value = DealNoteMetadataSchema.parse(parseExactIntegerJSON("{\"dealId\":\"46\",\"id\":\"91\",\"text\":\"Follow up\"}"));
+  return branchCase("found", value);
+}
+/** Default getDealNote scenario. */
+export function getDealNoteDefault(): Case<DealNoteMetadata> { return getDealNoteFoundDefault(); }
+
+/** Script the created branch. */
+export function createDealNoteCreated(value: DealNoteMetadata, failure?: Failure): Case<DealNoteMetadata> { return branchCase("created", value, failure); }
+/** Script the providerRejected branch. */
+export function createDealNoteProviderRejected(value: DealNoteMetadata, failure?: Failure): Case<DealNoteMetadata> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function createDealNoteInvalidResponse(value: DealNoteMetadata, failure?: Failure): Case<DealNoteMetadata> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function createDealNoteDefect(value: DealNoteMetadata, failure?: Failure): Case<DealNoteMetadata> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createDealNote. */
+export function createDealNoteRetry(failure: Failure, retryAfterMs = 0): Case<DealNoteMetadata> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain createDealNote attempt. */
+export function createDealNoteUncertain(value: DealNoteMetadata, failure: Failure): Case<DealNoteMetadata> { return uncertainCase(value, failure); }
+/** Manifest scenario createdDefault for createDealNote. */
+export function createDealNoteCreatedDefault(): Case<DealNoteMetadata> {
+  const value = DealNoteMetadataSchema.parse(parseExactIntegerJSON("{\"dealId\":\"46\",\"id\":\"91\",\"text\":\"Follow up\"}"));
+  return branchCase("created", value);
+}
+/** Default createDealNote scenario. */
+export function createDealNoteDefault(): Case<DealNoteMetadata> { return createDealNoteCreatedDefault(); }
+
+/** Script the updated branch. */
+export function updateDealNoteUpdated(value: DealNoteMetadata, failure?: Failure): Case<DealNoteMetadata> { return branchCase("updated", value, failure); }
+/** Script the notFound branch. */
+export function updateDealNoteNotFound(value: DealNoteMetadata, failure?: Failure): Case<DealNoteMetadata> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function updateDealNoteProviderRejected(value: DealNoteMetadata, failure?: Failure): Case<DealNoteMetadata> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function updateDealNoteInvalidResponse(value: DealNoteMetadata, failure?: Failure): Case<DealNoteMetadata> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function updateDealNoteDefect(value: DealNoteMetadata, failure?: Failure): Case<DealNoteMetadata> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updateDealNote. */
+export function updateDealNoteRetry(failure: Failure, retryAfterMs = 0): Case<DealNoteMetadata> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario updatedDefault for updateDealNote. */
+export function updateDealNoteUpdatedDefault(): Case<DealNoteMetadata> {
+  const value = DealNoteMetadataSchema.parse(parseExactIntegerJSON("{\"dealId\":\"46\",\"id\":\"91\",\"text\":\"Follow up\"}"));
+  return branchCase("updated", value);
+}
+/** Default updateDealNote scenario. */
+export function updateDealNoteDefault(): Case<DealNoteMetadata> { return updateDealNoteUpdatedDefault(); }
+
+/** Script the listed branch. */
+export function listDealsListed(value: DealsPage, failure?: Failure): Case<DealsPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listDealsProviderRejected(value: DealsPage, failure?: Failure): Case<DealsPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listDealsInvalidResponse(value: DealsPage, failure?: Failure): Case<DealsPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listDealsDefect(value: DealsPage, failure?: Failure): Case<DealsPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listDeals. */
+export function listDealsRetry(failure: Failure, retryAfterMs = 0): Case<DealsPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listDeals. */
+export function listDealsListedDefault(): Case<DealsPage> {
+  const value = DealsPageSchema.parse(parseExactIntegerJSON("{\"deals\":[{\"contactId\":\"68\",\"currency\":\"USD\",\"id\":\"46\",\"stageId\":\"2\",\"status\":0,\"title\":\"Renewal\",\"valueMinor\":45600}],\"limit\":20,\"offset\":0,\"total\":1}"));
+  return branchCase("listed", value);
+}
+/** Default listDeals scenario. */
+export function listDealsDefault(): Case<DealsPage> { return listDealsListedDefault(); }
+
+/** Script the found branch. */
+export function getDealFound(value: DealMetadata, failure?: Failure): Case<DealMetadata> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getDealNotFound(value: DealMetadata, failure?: Failure): Case<DealMetadata> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getDealProviderRejected(value: DealMetadata, failure?: Failure): Case<DealMetadata> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getDealInvalidResponse(value: DealMetadata, failure?: Failure): Case<DealMetadata> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getDealDefect(value: DealMetadata, failure?: Failure): Case<DealMetadata> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getDeal. */
+export function getDealRetry(failure: Failure, retryAfterMs = 0): Case<DealMetadata> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getDeal. */
+export function getDealFoundDefault(): Case<DealMetadata> {
+  const value = DealMetadataSchema.parse(parseExactIntegerJSON("{\"contactId\":\"68\",\"currency\":\"USD\",\"id\":\"46\",\"stageId\":\"2\",\"status\":0,\"title\":\"Renewal\",\"valueMinor\":45600}"));
+  return branchCase("found", value);
+}
+/** Default getDeal scenario. */
+export function getDealDefault(): Case<DealMetadata> { return getDealFoundDefault(); }
+
+/** Script the created branch. */
+export function createDealCreated(value: DealMetadata, failure?: Failure): Case<DealMetadata> { return branchCase("created", value, failure); }
+/** Script the providerRejected branch. */
+export function createDealProviderRejected(value: DealMetadata, failure?: Failure): Case<DealMetadata> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function createDealInvalidResponse(value: DealMetadata, failure?: Failure): Case<DealMetadata> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function createDealDefect(value: DealMetadata, failure?: Failure): Case<DealMetadata> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createDeal. */
+export function createDealRetry(failure: Failure, retryAfterMs = 0): Case<DealMetadata> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain createDeal attempt. */
+export function createDealUncertain(value: DealMetadata, failure: Failure): Case<DealMetadata> { return uncertainCase(value, failure); }
+/** Manifest scenario createdDefault for createDeal. */
+export function createDealCreatedDefault(): Case<DealMetadata> {
+  const value = DealMetadataSchema.parse(parseExactIntegerJSON("{\"contactId\":\"68\",\"currency\":\"USD\",\"id\":\"46\",\"stageId\":\"2\",\"status\":0,\"title\":\"Renewal\",\"valueMinor\":45600}"));
+  return branchCase("created", value);
+}
+/** Default createDeal scenario. */
+export function createDealDefault(): Case<DealMetadata> { return createDealCreatedDefault(); }
+
+/** Script the updated branch. */
+export function updateDealUpdated(value: DealMetadata, failure?: Failure): Case<DealMetadata> { return branchCase("updated", value, failure); }
+/** Script the notFound branch. */
+export function updateDealNotFound(value: DealMetadata, failure?: Failure): Case<DealMetadata> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function updateDealProviderRejected(value: DealMetadata, failure?: Failure): Case<DealMetadata> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function updateDealInvalidResponse(value: DealMetadata, failure?: Failure): Case<DealMetadata> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function updateDealDefect(value: DealMetadata, failure?: Failure): Case<DealMetadata> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updateDeal. */
+export function updateDealRetry(failure: Failure, retryAfterMs = 0): Case<DealMetadata> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario updatedDefault for updateDeal. */
+export function updateDealUpdatedDefault(): Case<DealMetadata> {
+  const value = DealMetadataSchema.parse(parseExactIntegerJSON("{\"contactId\":\"68\",\"currency\":\"USD\",\"id\":\"46\",\"stageId\":\"2\",\"status\":0,\"title\":\"Renewal\",\"valueMinor\":45600}"));
+  return branchCase("updated", value);
+}
+/** Default updateDeal scenario. */
+export function updateDealDefault(): Case<DealMetadata> { return updateDealUpdatedDefault(); }
+
+/** Script the deleted branch. */
+export function deleteDealDeleted(value: DealDeletion, failure?: Failure): Case<DealDeletion> { return branchCase("deleted", value, failure); }
+/** Script the providerRejected branch. */
+export function deleteDealProviderRejected(value: DealDeletion, failure?: Failure): Case<DealDeletion> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function deleteDealInvalidResponse(value: DealDeletion, failure?: Failure): Case<DealDeletion> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function deleteDealDefect(value: DealDeletion, failure?: Failure): Case<DealDeletion> { return branchCase("defect", value, failure); }
+/** Script a safe retry of deleteDeal. */
+export function deleteDealRetry(failure: Failure, retryAfterMs = 0): Case<DealDeletion> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario deletedDefault for deleteDeal. */
+export function deleteDealDeletedDefault(): Case<DealDeletion> {
+  const value = DealDeletionSchema.parse(parseExactIntegerJSON("{\"dealId\":\"46\",\"deleted\":true}"));
+  return branchCase("deleted", value);
+}
+/** Default deleteDeal scenario. */
+export function deleteDealDefault(): Case<DealDeletion> { return deleteDealDeletedDefault(); }
+
+/** Script the listed branch. */
+export function listTagsListed(value: TagsPage, failure?: Failure): Case<TagsPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listTagsProviderRejected(value: TagsPage, failure?: Failure): Case<TagsPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listTagsInvalidResponse(value: TagsPage, failure?: Failure): Case<TagsPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listTagsDefect(value: TagsPage, failure?: Failure): Case<TagsPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listTags. */
+export function listTagsRetry(failure: Failure, retryAfterMs = 0): Case<TagsPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listTags. */
+export function listTagsListedDefault(): Case<TagsPage> {
+  const value = TagsPageSchema.parse(parseExactIntegerJSON("{\"limit\":20,\"offset\":0,\"tags\":[{\"description\":\"Monthly\",\"id\":\"16\",\"name\":\"Newsletter\",\"tagType\":\"contact\"}],\"total\":1}"));
+  return branchCase("listed", value);
+}
+/** Default listTags scenario. */
+export function listTagsDefault(): Case<TagsPage> { return listTagsListedDefault(); }
+
+/** Script the found branch. */
+export function getTagFound(value: TagMetadata, failure?: Failure): Case<TagMetadata> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getTagNotFound(value: TagMetadata, failure?: Failure): Case<TagMetadata> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getTagProviderRejected(value: TagMetadata, failure?: Failure): Case<TagMetadata> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getTagInvalidResponse(value: TagMetadata, failure?: Failure): Case<TagMetadata> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getTagDefect(value: TagMetadata, failure?: Failure): Case<TagMetadata> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getTag. */
+export function getTagRetry(failure: Failure, retryAfterMs = 0): Case<TagMetadata> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getTag. */
+export function getTagFoundDefault(): Case<TagMetadata> {
+  const value = TagMetadataSchema.parse(parseExactIntegerJSON("{\"description\":\"Monthly\",\"id\":\"16\",\"name\":\"Newsletter\",\"tagType\":\"contact\"}"));
+  return branchCase("found", value);
+}
+/** Default getTag scenario. */
+export function getTagDefault(): Case<TagMetadata> { return getTagFoundDefault(); }
+
+/** Script the created branch. */
+export function createTagCreated(value: TagMetadata, failure?: Failure): Case<TagMetadata> { return branchCase("created", value, failure); }
+/** Script the providerRejected branch. */
+export function createTagProviderRejected(value: TagMetadata, failure?: Failure): Case<TagMetadata> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function createTagInvalidResponse(value: TagMetadata, failure?: Failure): Case<TagMetadata> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function createTagDefect(value: TagMetadata, failure?: Failure): Case<TagMetadata> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createTag. */
+export function createTagRetry(failure: Failure, retryAfterMs = 0): Case<TagMetadata> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain createTag attempt. */
+export function createTagUncertain(value: TagMetadata, failure: Failure): Case<TagMetadata> { return uncertainCase(value, failure); }
+/** Manifest scenario createdDefault for createTag. */
+export function createTagCreatedDefault(): Case<TagMetadata> {
+  const value = TagMetadataSchema.parse(parseExactIntegerJSON("{\"description\":\"Monthly\",\"id\":\"16\",\"name\":\"Newsletter\",\"tagType\":\"contact\"}"));
+  return branchCase("created", value);
+}
+/** Default createTag scenario. */
+export function createTagDefault(): Case<TagMetadata> { return createTagCreatedDefault(); }
+
+/** Script the updated branch. */
+export function updateTagUpdated(value: TagMetadata, failure?: Failure): Case<TagMetadata> { return branchCase("updated", value, failure); }
+/** Script the notFound branch. */
+export function updateTagNotFound(value: TagMetadata, failure?: Failure): Case<TagMetadata> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function updateTagProviderRejected(value: TagMetadata, failure?: Failure): Case<TagMetadata> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function updateTagInvalidResponse(value: TagMetadata, failure?: Failure): Case<TagMetadata> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function updateTagDefect(value: TagMetadata, failure?: Failure): Case<TagMetadata> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updateTag. */
+export function updateTagRetry(failure: Failure, retryAfterMs = 0): Case<TagMetadata> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario updatedDefault for updateTag. */
+export function updateTagUpdatedDefault(): Case<TagMetadata> {
+  const value = TagMetadataSchema.parse(parseExactIntegerJSON("{\"description\":\"Monthly\",\"id\":\"16\",\"name\":\"Newsletter\",\"tagType\":\"contact\"}"));
+  return branchCase("updated", value);
+}
+/** Default updateTag scenario. */
+export function updateTagDefault(): Case<TagMetadata> { return updateTagUpdatedDefault(); }
+
+/** Script the deleted branch. */
+export function deleteTagDeleted(value: TagDeletion, failure?: Failure): Case<TagDeletion> { return branchCase("deleted", value, failure); }
+/** Script the providerRejected branch. */
+export function deleteTagProviderRejected(value: TagDeletion, failure?: Failure): Case<TagDeletion> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function deleteTagInvalidResponse(value: TagDeletion, failure?: Failure): Case<TagDeletion> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function deleteTagDefect(value: TagDeletion, failure?: Failure): Case<TagDeletion> { return branchCase("defect", value, failure); }
+/** Script a safe retry of deleteTag. */
+export function deleteTagRetry(failure: Failure, retryAfterMs = 0): Case<TagDeletion> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario deletedDefault for deleteTag. */
+export function deleteTagDeletedDefault(): Case<TagDeletion> {
+  const value = TagDeletionSchema.parse(parseExactIntegerJSON("{\"deleted\":true,\"tagId\":\"16\"}"));
+  return branchCase("deleted", value);
+}
+/** Default deleteTag scenario. */
+export function deleteTagDefault(): Case<TagDeletion> { return deleteTagDeletedDefault(); }
+
+/** Script the listed branch. */
+export function listListsListed(value: ListsPage, failure?: Failure): Case<ListsPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listListsProviderRejected(value: ListsPage, failure?: Failure): Case<ListsPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listListsInvalidResponse(value: ListsPage, failure?: Failure): Case<ListsPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listListsDefect(value: ListsPage, failure?: Failure): Case<ListsPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listLists. */
+export function listListsRetry(failure: Failure, retryAfterMs = 0): Case<ListsPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listLists. */
+export function listListsListedDefault(): Case<ListsPage> {
+  const value = ListsPageSchema.parse(parseExactIntegerJSON("{\"limit\":20,\"lists\":[{\"activeSubscribers\":7,\"id\":\"11\",\"name\":\"Newsletter\",\"nonDeletedSubscribers\":8}],\"offset\":0,\"total\":1}"));
+  return branchCase("listed", value);
+}
+/** Default listLists scenario. */
+export function listListsDefault(): Case<ListsPage> { return listListsListedDefault(); }
+
+/** Script the found branch. */
+export function getListFound(value: ListMetadata, failure?: Failure): Case<ListMetadata> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getListNotFound(value: ListMetadata, failure?: Failure): Case<ListMetadata> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getListProviderRejected(value: ListMetadata, failure?: Failure): Case<ListMetadata> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getListInvalidResponse(value: ListMetadata, failure?: Failure): Case<ListMetadata> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getListDefect(value: ListMetadata, failure?: Failure): Case<ListMetadata> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getList. */
+export function getListRetry(failure: Failure, retryAfterMs = 0): Case<ListMetadata> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getList. */
+export function getListFoundDefault(): Case<ListMetadata> {
+  const value = ListMetadataSchema.parse(parseExactIntegerJSON("{\"activeSubscribers\":0,\"id\":\"11\",\"name\":\"Newsletter\",\"nonDeletedSubscribers\":0}"));
+  return branchCase("found", value);
+}
+/** Default getList scenario. */
+export function getListDefault(): Case<ListMetadata> { return getListFoundDefault(); }
 
 /** Script the listed branch. */
 export function listContactsListed(value: ContactsPage, failure?: Failure): Case<ContactsPage> { return branchCase("listed", value, failure); }
@@ -43,7 +1380,7 @@ export function listContactsDefect(value: ContactsPage, failure?: Failure): Case
 export function listContactsRetry(failure: Failure, retryAfterMs = 0): Case<ContactsPage> { return retryCase(failure, retryAfterMs); }
 /** Manifest scenario listedDefault for listContacts. */
 export function listContactsListedDefault(): Case<ContactsPage> {
-  const value = ContactsPageSchema.parse({"contacts":[{"email":"ada@example.com","firstName":"Ada","id":"68","lastName":"Lovelace"}],"limit":20,"offset":0,"total":1});
+  const value = ContactsPageSchema.parse(parseExactIntegerJSON("{\"contacts\":[{\"email\":\"ada@example.com\",\"firstName\":\"Ada\",\"id\":\"68\",\"lastName\":\"Lovelace\"}],\"limit\":20,\"offset\":0,\"total\":1}"));
   return branchCase("listed", value);
 }
 /** Default listContacts scenario. */
@@ -63,29 +1400,267 @@ export function getContactDefect(value: ContactMetadata, failure?: Failure): Cas
 export function getContactRetry(failure: Failure, retryAfterMs = 0): Case<ContactMetadata> { return retryCase(failure, retryAfterMs); }
 /** Manifest scenario foundDefault for getContact. */
 export function getContactFoundDefault(): Case<ContactMetadata> {
-  const value = ContactMetadataSchema.parse({"email":"ada@example.com","firstName":"Ada","id":"68","lastName":"Lovelace"});
+  const value = ContactMetadataSchema.parse(parseExactIntegerJSON("{\"email\":\"ada@example.com\",\"firstName\":\"Ada\",\"id\":\"68\",\"lastName\":\"Lovelace\"}"));
   return branchCase("found", value);
 }
 /** Default getContact scenario. */
 export function getContactDefault(): Case<ContactMetadata> { return getContactFoundDefault(); }
 
+/** Script the synced branch. */
+export function syncContactSynced(value: ContactMetadata, failure?: Failure): Case<ContactMetadata> { return branchCase("synced", value, failure); }
+/** Script the providerRejected branch. */
+export function syncContactProviderRejected(value: ContactMetadata, failure?: Failure): Case<ContactMetadata> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function syncContactInvalidResponse(value: ContactMetadata, failure?: Failure): Case<ContactMetadata> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function syncContactDefect(value: ContactMetadata, failure?: Failure): Case<ContactMetadata> { return branchCase("defect", value, failure); }
+/** Script a safe retry of syncContact. */
+export function syncContactRetry(failure: Failure, retryAfterMs = 0): Case<ContactMetadata> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario syncedDefault for syncContact. */
+export function syncContactSyncedDefault(): Case<ContactMetadata> {
+  const value = ContactMetadataSchema.parse(parseExactIntegerJSON("{\"email\":\"ada@example.com\",\"firstName\":\"Ada\",\"id\":\"68\",\"lastName\":\"Lovelace\"}"));
+  return branchCase("synced", value);
+}
+/** Default syncContact scenario. */
+export function syncContactDefault(): Case<ContactMetadata> { return syncContactSyncedDefault(); }
+
+/** Script the updated branch. */
+export function updateContactUpdated(value: ContactMetadata, failure?: Failure): Case<ContactMetadata> { return branchCase("updated", value, failure); }
+/** Script the notFound branch. */
+export function updateContactNotFound(value: ContactMetadata, failure?: Failure): Case<ContactMetadata> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function updateContactProviderRejected(value: ContactMetadata, failure?: Failure): Case<ContactMetadata> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function updateContactInvalidResponse(value: ContactMetadata, failure?: Failure): Case<ContactMetadata> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function updateContactDefect(value: ContactMetadata, failure?: Failure): Case<ContactMetadata> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updateContact. */
+export function updateContactRetry(failure: Failure, retryAfterMs = 0): Case<ContactMetadata> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario updatedDefault for updateContact. */
+export function updateContactUpdatedDefault(): Case<ContactMetadata> {
+  const value = ContactMetadataSchema.parse(parseExactIntegerJSON("{\"email\":\"ada@example.com\",\"firstName\":\"Ada\",\"id\":\"68\",\"lastName\":\"Lovelace\"}"));
+  return branchCase("updated", value);
+}
+/** Default updateContact scenario. */
+export function updateContactDefault(): Case<ContactMetadata> { return updateContactUpdatedDefault(); }
+
 /** Scripted operations and manifest defaults for this connector. */
 export class GeneratedMock implements Operations {
+  readonly #upsertEcommerceOrder: MockMutation<UpsertEcommerceOrderInput, EcommerceOrderUpsertMetadata>;
+  readonly #listEcommerceOrders: MockQuery<ListEcommerceOrdersInput, EcommerceOrdersPage>;
+  readonly #getEcommerceOrder: MockQuery<GetEcommerceOrderInput, EcommerceOrderMetadata>;
+  readonly #listEcommerceOrderProducts: MockQuery<ListEcommerceOrderProductsInput, EcommerceOrderProductsPage>;
+  readonly #getEcommerceOrderProduct: MockQuery<GetEcommerceOrderProductInput, EcommerceOrderProductMetadata>;
+  readonly #listProductsForEcommerceOrder: MockQuery<ListProductsForEcommerceOrderInput, EcommerceOrderProductsPage>;
+  readonly #listEcommerceCustomers: MockQuery<ListEcommerceCustomersInput, EcommerceCustomersPage>;
+  readonly #getEcommerceCustomer: MockQuery<GetEcommerceCustomerInput, EcommerceCustomerMetadata>;
+  readonly #createEcommerceCustomer: MockMutation<CreateEcommerceCustomerInput, EcommerceCustomerMetadata>;
+  readonly #updateEcommerceCustomer: MockMutation<UpdateEcommerceCustomerInput, EcommerceCustomerMetadata>;
+  readonly #deleteEcommerceCustomer: MockMutation<DeleteEcommerceCustomerInput, EcommerceCustomerDeletion>;
+  readonly #listConnections: MockQuery<ListConnectionsInput, ConnectionsPage>;
+  readonly #getConnection: MockQuery<GetConnectionInput, ConnectionMetadata>;
+  readonly #createConnection: MockMutation<CreateConnectionInput, ConnectionMetadata>;
+  readonly #updateConnection: MockMutation<UpdateConnectionInput, ConnectionMetadata>;
+  readonly #deleteConnection: MockMutation<DeleteConnectionInput, ConnectionDeletion>;
+  readonly #listAccountContacts: MockQuery<ListAccountContactsInput, AccountContactsPage>;
+  readonly #getAccountContact: MockQuery<GetAccountContactInput, AccountContactAssociation>;
+  readonly #createAccountContact: MockMutation<CreateAccountContactInput, AccountContactAssociation>;
+  readonly #updateAccountContact: MockMutation<UpdateAccountContactInput, AccountContactAssociation>;
+  readonly #deleteAccountContact: MockMutation<DeleteAccountContactInput, AccountContactDeletion>;
+  readonly #listAccounts: MockQuery<ListAccountsInput, AccountsPage>;
+  readonly #getAccount: MockQuery<GetAccountInput, AccountMetadata>;
+  readonly #createAccount: MockMutation<CreateAccountInput, AccountMetadata>;
+  readonly #updateAccount: MockMutation<UpdateAccountInput, AccountMetadata>;
+  readonly #deleteAccount: MockMutation<DeleteAccountInput, AccountDeletion>;
+  readonly #listContactListMemberships: MockQuery<ListContactListMembershipsInput, ContactListMembershipsPage>;
+  readonly #subscribeContactToList: MockMutation<SetContactListMembershipInput, ContactListMembership>;
+  readonly #unsubscribeContactFromList: MockMutation<SetContactListMembershipInput, ContactListMembership>;
+  readonly #listContactTags: MockQuery<ListContactTagsInput, ContactTagAssociations>;
+  readonly #applyTagToContact: MockMutation<ApplyTagToContactInput, ContactTagAssociation>;
+  readonly #removeTagFromContact: MockMutation<RemoveTagFromContactInput, ContactTagRemoval>;
+  readonly #listDealNotes: MockQuery<ListDealNotesInput, DealNotesPage>;
+  readonly #getDealNote: MockQuery<GetDealNoteInput, DealNoteMetadata>;
+  readonly #createDealNote: MockMutation<CreateDealNoteInput, DealNoteMetadata>;
+  readonly #updateDealNote: MockMutation<UpdateDealNoteInput, DealNoteMetadata>;
+  readonly #listDeals: MockQuery<ListDealsInput, DealsPage>;
+  readonly #getDeal: MockQuery<GetDealInput, DealMetadata>;
+  readonly #createDeal: MockMutation<CreateDealInput, DealMetadata>;
+  readonly #updateDeal: MockMutation<UpdateDealInput, DealMetadata>;
+  readonly #deleteDeal: MockMutation<DeleteDealInput, DealDeletion>;
+  readonly #listTags: MockQuery<ListTagsInput, TagsPage>;
+  readonly #getTag: MockQuery<GetTagInput, TagMetadata>;
+  readonly #createTag: MockMutation<CreateTagInput, TagMetadata>;
+  readonly #updateTag: MockMutation<UpdateTagInput, TagMetadata>;
+  readonly #deleteTag: MockMutation<DeleteTagInput, TagDeletion>;
+  readonly #listLists: MockQuery<ListListsInput, ListsPage>;
+  readonly #getList: MockQuery<GetListInput, ListMetadata>;
   readonly #listContacts: MockQuery<ListContactsInput, ContactsPage>;
   readonly #getContact: MockQuery<GetContactInput, ContactMetadata>;
+  readonly #syncContact: MockMutation<SyncContactInput, ContactMetadata>;
+  readonly #updateContact: MockMutation<UpdateContactInput, ContactMetadata>;
   readonly #connection: Connection;
 
   constructor(connectionName: string) {
+    this.#upsertEcommerceOrder = newMutation<UpsertEcommerceOrderInput, EcommerceOrderUpsertMetadata>(UpsertEcommerceOrderDefinition).default(upsertEcommerceOrderDefault());
+    this.#listEcommerceOrders = newQuery<ListEcommerceOrdersInput, EcommerceOrdersPage>(ListEcommerceOrdersDefinition).default(listEcommerceOrdersDefault());
+    this.#getEcommerceOrder = newQuery<GetEcommerceOrderInput, EcommerceOrderMetadata>(GetEcommerceOrderDefinition).default(getEcommerceOrderDefault());
+    this.#listEcommerceOrderProducts = newQuery<ListEcommerceOrderProductsInput, EcommerceOrderProductsPage>(ListEcommerceOrderProductsDefinition).default(listEcommerceOrderProductsDefault());
+    this.#getEcommerceOrderProduct = newQuery<GetEcommerceOrderProductInput, EcommerceOrderProductMetadata>(GetEcommerceOrderProductDefinition).default(getEcommerceOrderProductDefault());
+    this.#listProductsForEcommerceOrder = newQuery<ListProductsForEcommerceOrderInput, EcommerceOrderProductsPage>(ListProductsForEcommerceOrderDefinition).default(listProductsForEcommerceOrderDefault());
+    this.#listEcommerceCustomers = newQuery<ListEcommerceCustomersInput, EcommerceCustomersPage>(ListEcommerceCustomersDefinition).default(listEcommerceCustomersDefault());
+    this.#getEcommerceCustomer = newQuery<GetEcommerceCustomerInput, EcommerceCustomerMetadata>(GetEcommerceCustomerDefinition).default(getEcommerceCustomerDefault());
+    this.#createEcommerceCustomer = newMutation<CreateEcommerceCustomerInput, EcommerceCustomerMetadata>(CreateEcommerceCustomerDefinition).default(createEcommerceCustomerDefault());
+    this.#updateEcommerceCustomer = newMutation<UpdateEcommerceCustomerInput, EcommerceCustomerMetadata>(UpdateEcommerceCustomerDefinition).default(updateEcommerceCustomerDefault());
+    this.#deleteEcommerceCustomer = newMutation<DeleteEcommerceCustomerInput, EcommerceCustomerDeletion>(DeleteEcommerceCustomerDefinition).default(deleteEcommerceCustomerDefault());
+    this.#listConnections = newQuery<ListConnectionsInput, ConnectionsPage>(ListConnectionsDefinition).default(listConnectionsDefault());
+    this.#getConnection = newQuery<GetConnectionInput, ConnectionMetadata>(GetConnectionDefinition).default(getConnectionDefault());
+    this.#createConnection = newMutation<CreateConnectionInput, ConnectionMetadata>(CreateConnectionDefinition).default(createConnectionDefault());
+    this.#updateConnection = newMutation<UpdateConnectionInput, ConnectionMetadata>(UpdateConnectionDefinition).default(updateConnectionDefault());
+    this.#deleteConnection = newMutation<DeleteConnectionInput, ConnectionDeletion>(DeleteConnectionDefinition).default(deleteConnectionDefault());
+    this.#listAccountContacts = newQuery<ListAccountContactsInput, AccountContactsPage>(ListAccountContactsDefinition).default(listAccountContactsDefault());
+    this.#getAccountContact = newQuery<GetAccountContactInput, AccountContactAssociation>(GetAccountContactDefinition).default(getAccountContactDefault());
+    this.#createAccountContact = newMutation<CreateAccountContactInput, AccountContactAssociation>(CreateAccountContactDefinition).default(createAccountContactDefault());
+    this.#updateAccountContact = newMutation<UpdateAccountContactInput, AccountContactAssociation>(UpdateAccountContactDefinition).default(updateAccountContactDefault());
+    this.#deleteAccountContact = newMutation<DeleteAccountContactInput, AccountContactDeletion>(DeleteAccountContactDefinition).default(deleteAccountContactDefault());
+    this.#listAccounts = newQuery<ListAccountsInput, AccountsPage>(ListAccountsDefinition).default(listAccountsDefault());
+    this.#getAccount = newQuery<GetAccountInput, AccountMetadata>(GetAccountDefinition).default(getAccountDefault());
+    this.#createAccount = newMutation<CreateAccountInput, AccountMetadata>(CreateAccountDefinition).default(createAccountDefault());
+    this.#updateAccount = newMutation<UpdateAccountInput, AccountMetadata>(UpdateAccountDefinition).default(updateAccountDefault());
+    this.#deleteAccount = newMutation<DeleteAccountInput, AccountDeletion>(DeleteAccountDefinition).default(deleteAccountDefault());
+    this.#listContactListMemberships = newQuery<ListContactListMembershipsInput, ContactListMembershipsPage>(ListContactListMembershipsDefinition).default(listContactListMembershipsDefault());
+    this.#subscribeContactToList = newMutation<SetContactListMembershipInput, ContactListMembership>(SubscribeContactToListDefinition).default(subscribeContactToListDefault());
+    this.#unsubscribeContactFromList = newMutation<SetContactListMembershipInput, ContactListMembership>(UnsubscribeContactFromListDefinition).default(unsubscribeContactFromListDefault());
+    this.#listContactTags = newQuery<ListContactTagsInput, ContactTagAssociations>(ListContactTagsDefinition).default(listContactTagsDefault());
+    this.#applyTagToContact = newMutation<ApplyTagToContactInput, ContactTagAssociation>(ApplyTagToContactDefinition).default(applyTagToContactDefault());
+    this.#removeTagFromContact = newMutation<RemoveTagFromContactInput, ContactTagRemoval>(RemoveTagFromContactDefinition).default(removeTagFromContactDefault());
+    this.#listDealNotes = newQuery<ListDealNotesInput, DealNotesPage>(ListDealNotesDefinition).default(listDealNotesDefault());
+    this.#getDealNote = newQuery<GetDealNoteInput, DealNoteMetadata>(GetDealNoteDefinition).default(getDealNoteDefault());
+    this.#createDealNote = newMutation<CreateDealNoteInput, DealNoteMetadata>(CreateDealNoteDefinition).default(createDealNoteDefault());
+    this.#updateDealNote = newMutation<UpdateDealNoteInput, DealNoteMetadata>(UpdateDealNoteDefinition).default(updateDealNoteDefault());
+    this.#listDeals = newQuery<ListDealsInput, DealsPage>(ListDealsDefinition).default(listDealsDefault());
+    this.#getDeal = newQuery<GetDealInput, DealMetadata>(GetDealDefinition).default(getDealDefault());
+    this.#createDeal = newMutation<CreateDealInput, DealMetadata>(CreateDealDefinition).default(createDealDefault());
+    this.#updateDeal = newMutation<UpdateDealInput, DealMetadata>(UpdateDealDefinition).default(updateDealDefault());
+    this.#deleteDeal = newMutation<DeleteDealInput, DealDeletion>(DeleteDealDefinition).default(deleteDealDefault());
+    this.#listTags = newQuery<ListTagsInput, TagsPage>(ListTagsDefinition).default(listTagsDefault());
+    this.#getTag = newQuery<GetTagInput, TagMetadata>(GetTagDefinition).default(getTagDefault());
+    this.#createTag = newMutation<CreateTagInput, TagMetadata>(CreateTagDefinition).default(createTagDefault());
+    this.#updateTag = newMutation<UpdateTagInput, TagMetadata>(UpdateTagDefinition).default(updateTagDefault());
+    this.#deleteTag = newMutation<DeleteTagInput, TagDeletion>(DeleteTagDefinition).default(deleteTagDefault());
+    this.#listLists = newQuery<ListListsInput, ListsPage>(ListListsDefinition).default(listListsDefault());
+    this.#getList = newQuery<GetListInput, ListMetadata>(GetListDefinition).default(getListDefault());
     this.#listContacts = newQuery<ListContactsInput, ContactsPage>(ListContactsDefinition).default(listContactsDefault());
     this.#getContact = newQuery<GetContactInput, ContactMetadata>(GetContactDefinition).default(getContactDefault());
+    this.#syncContact = newMutation<SyncContactInput, ContactMetadata>(SyncContactDefinition).default(syncContactDefault());
+    this.#updateContact = newMutation<UpdateContactInput, ContactMetadata>(UpdateContactDefinition).default(updateContactDefault());
     this.#connection = newConnectionWithOperations(this, { provider: ProviderID, name: connectionName });
   }
 
   connection(): Connection { return this.#connection; }
+  upsertEcommerceOrder(): MockMutation<UpsertEcommerceOrderInput, EcommerceOrderUpsertMetadata> { return this.#upsertEcommerceOrder; }
+  listEcommerceOrders(): MockQuery<ListEcommerceOrdersInput, EcommerceOrdersPage> { return this.#listEcommerceOrders; }
+  getEcommerceOrder(): MockQuery<GetEcommerceOrderInput, EcommerceOrderMetadata> { return this.#getEcommerceOrder; }
+  listEcommerceOrderProducts(): MockQuery<ListEcommerceOrderProductsInput, EcommerceOrderProductsPage> { return this.#listEcommerceOrderProducts; }
+  getEcommerceOrderProduct(): MockQuery<GetEcommerceOrderProductInput, EcommerceOrderProductMetadata> { return this.#getEcommerceOrderProduct; }
+  listProductsForEcommerceOrder(): MockQuery<ListProductsForEcommerceOrderInput, EcommerceOrderProductsPage> { return this.#listProductsForEcommerceOrder; }
+  listEcommerceCustomers(): MockQuery<ListEcommerceCustomersInput, EcommerceCustomersPage> { return this.#listEcommerceCustomers; }
+  getEcommerceCustomer(): MockQuery<GetEcommerceCustomerInput, EcommerceCustomerMetadata> { return this.#getEcommerceCustomer; }
+  createEcommerceCustomer(): MockMutation<CreateEcommerceCustomerInput, EcommerceCustomerMetadata> { return this.#createEcommerceCustomer; }
+  updateEcommerceCustomer(): MockMutation<UpdateEcommerceCustomerInput, EcommerceCustomerMetadata> { return this.#updateEcommerceCustomer; }
+  deleteEcommerceCustomer(): MockMutation<DeleteEcommerceCustomerInput, EcommerceCustomerDeletion> { return this.#deleteEcommerceCustomer; }
+  listConnections(): MockQuery<ListConnectionsInput, ConnectionsPage> { return this.#listConnections; }
+  getConnection(): MockQuery<GetConnectionInput, ConnectionMetadata> { return this.#getConnection; }
+  createConnection(): MockMutation<CreateConnectionInput, ConnectionMetadata> { return this.#createConnection; }
+  updateConnection(): MockMutation<UpdateConnectionInput, ConnectionMetadata> { return this.#updateConnection; }
+  deleteConnection(): MockMutation<DeleteConnectionInput, ConnectionDeletion> { return this.#deleteConnection; }
+  listAccountContacts(): MockQuery<ListAccountContactsInput, AccountContactsPage> { return this.#listAccountContacts; }
+  getAccountContact(): MockQuery<GetAccountContactInput, AccountContactAssociation> { return this.#getAccountContact; }
+  createAccountContact(): MockMutation<CreateAccountContactInput, AccountContactAssociation> { return this.#createAccountContact; }
+  updateAccountContact(): MockMutation<UpdateAccountContactInput, AccountContactAssociation> { return this.#updateAccountContact; }
+  deleteAccountContact(): MockMutation<DeleteAccountContactInput, AccountContactDeletion> { return this.#deleteAccountContact; }
+  listAccounts(): MockQuery<ListAccountsInput, AccountsPage> { return this.#listAccounts; }
+  getAccount(): MockQuery<GetAccountInput, AccountMetadata> { return this.#getAccount; }
+  createAccount(): MockMutation<CreateAccountInput, AccountMetadata> { return this.#createAccount; }
+  updateAccount(): MockMutation<UpdateAccountInput, AccountMetadata> { return this.#updateAccount; }
+  deleteAccount(): MockMutation<DeleteAccountInput, AccountDeletion> { return this.#deleteAccount; }
+  listContactListMemberships(): MockQuery<ListContactListMembershipsInput, ContactListMembershipsPage> { return this.#listContactListMemberships; }
+  subscribeContactToList(): MockMutation<SetContactListMembershipInput, ContactListMembership> { return this.#subscribeContactToList; }
+  unsubscribeContactFromList(): MockMutation<SetContactListMembershipInput, ContactListMembership> { return this.#unsubscribeContactFromList; }
+  listContactTags(): MockQuery<ListContactTagsInput, ContactTagAssociations> { return this.#listContactTags; }
+  applyTagToContact(): MockMutation<ApplyTagToContactInput, ContactTagAssociation> { return this.#applyTagToContact; }
+  removeTagFromContact(): MockMutation<RemoveTagFromContactInput, ContactTagRemoval> { return this.#removeTagFromContact; }
+  listDealNotes(): MockQuery<ListDealNotesInput, DealNotesPage> { return this.#listDealNotes; }
+  getDealNote(): MockQuery<GetDealNoteInput, DealNoteMetadata> { return this.#getDealNote; }
+  createDealNote(): MockMutation<CreateDealNoteInput, DealNoteMetadata> { return this.#createDealNote; }
+  updateDealNote(): MockMutation<UpdateDealNoteInput, DealNoteMetadata> { return this.#updateDealNote; }
+  listDeals(): MockQuery<ListDealsInput, DealsPage> { return this.#listDeals; }
+  getDeal(): MockQuery<GetDealInput, DealMetadata> { return this.#getDeal; }
+  createDeal(): MockMutation<CreateDealInput, DealMetadata> { return this.#createDeal; }
+  updateDeal(): MockMutation<UpdateDealInput, DealMetadata> { return this.#updateDeal; }
+  deleteDeal(): MockMutation<DeleteDealInput, DealDeletion> { return this.#deleteDeal; }
+  listTags(): MockQuery<ListTagsInput, TagsPage> { return this.#listTags; }
+  getTag(): MockQuery<GetTagInput, TagMetadata> { return this.#getTag; }
+  createTag(): MockMutation<CreateTagInput, TagMetadata> { return this.#createTag; }
+  updateTag(): MockMutation<UpdateTagInput, TagMetadata> { return this.#updateTag; }
+  deleteTag(): MockMutation<DeleteTagInput, TagDeletion> { return this.#deleteTag; }
+  listLists(): MockQuery<ListListsInput, ListsPage> { return this.#listLists; }
+  getList(): MockQuery<GetListInput, ListMetadata> { return this.#getList; }
   listContacts(): MockQuery<ListContactsInput, ContactsPage> { return this.#listContacts; }
   getContact(): MockQuery<GetContactInput, ContactMetadata> { return this.#getContact; }
+  syncContact(): MockMutation<SyncContactInput, ContactMetadata> { return this.#syncContact; }
+  updateContact(): MockMutation<UpdateContactInput, ContactMetadata> { return this.#updateContact; }
   assertNoFailures(): void {
+    this.#upsertEcommerceOrder.assertNoFailures();
+    this.#listEcommerceOrders.assertNoFailures();
+    this.#getEcommerceOrder.assertNoFailures();
+    this.#listEcommerceOrderProducts.assertNoFailures();
+    this.#getEcommerceOrderProduct.assertNoFailures();
+    this.#listProductsForEcommerceOrder.assertNoFailures();
+    this.#listEcommerceCustomers.assertNoFailures();
+    this.#getEcommerceCustomer.assertNoFailures();
+    this.#createEcommerceCustomer.assertNoFailures();
+    this.#updateEcommerceCustomer.assertNoFailures();
+    this.#deleteEcommerceCustomer.assertNoFailures();
+    this.#listConnections.assertNoFailures();
+    this.#getConnection.assertNoFailures();
+    this.#createConnection.assertNoFailures();
+    this.#updateConnection.assertNoFailures();
+    this.#deleteConnection.assertNoFailures();
+    this.#listAccountContacts.assertNoFailures();
+    this.#getAccountContact.assertNoFailures();
+    this.#createAccountContact.assertNoFailures();
+    this.#updateAccountContact.assertNoFailures();
+    this.#deleteAccountContact.assertNoFailures();
+    this.#listAccounts.assertNoFailures();
+    this.#getAccount.assertNoFailures();
+    this.#createAccount.assertNoFailures();
+    this.#updateAccount.assertNoFailures();
+    this.#deleteAccount.assertNoFailures();
+    this.#listContactListMemberships.assertNoFailures();
+    this.#subscribeContactToList.assertNoFailures();
+    this.#unsubscribeContactFromList.assertNoFailures();
+    this.#listContactTags.assertNoFailures();
+    this.#applyTagToContact.assertNoFailures();
+    this.#removeTagFromContact.assertNoFailures();
+    this.#listDealNotes.assertNoFailures();
+    this.#getDealNote.assertNoFailures();
+    this.#createDealNote.assertNoFailures();
+    this.#updateDealNote.assertNoFailures();
+    this.#listDeals.assertNoFailures();
+    this.#getDeal.assertNoFailures();
+    this.#createDeal.assertNoFailures();
+    this.#updateDeal.assertNoFailures();
+    this.#deleteDeal.assertNoFailures();
+    this.#listTags.assertNoFailures();
+    this.#getTag.assertNoFailures();
+    this.#createTag.assertNoFailures();
+    this.#updateTag.assertNoFailures();
+    this.#deleteTag.assertNoFailures();
+    this.#listLists.assertNoFailures();
+    this.#getList.assertNoFailures();
     this.#listContacts.assertNoFailures();
     this.#getContact.assertNoFailures();
+    this.#syncContact.assertNoFailures();
+    this.#updateContact.assertNoFailures();
   }
 }

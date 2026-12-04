@@ -2,12 +2,144 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import type { QueryDefinition } from '@superdurable/connectors-sdk';
+import type { MutationDefinition, QueryDefinition } from '@superdurable/connectors-sdk';
 
 /** Stable connector identity. */
 export const ConnectorID = "wrike";
 /** Provider identity for named connections. */
 export const ProviderID = "wrike";
+
+/** Branch IDs for listTasks. */
+export const ListTasksBranch = {
+  Found: "found",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Wrike returned a page of tasks. */
+export const ListTasksBranchFound = ListTasksBranch.Found;
+/** Wrike conclusively rejected the search. */
+export const ListTasksBranchProviderRejected = ListTasksBranch.ProviderRejected;
+/** Wrike returned malformed or oversized JSON. */
+export const ListTasksBranchInvalidResponse = ListTasksBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const ListTasksBranchDefect = ListTasksBranch.Defect;
+/** Manifest definition for listTasks. */
+export const ListTasksDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listTasks" },
+  branches: [
+    { id: "found", description: "Wrike returned a page of tasks." },
+    { id: "providerRejected", description: "Wrike conclusively rejected the search.", optional: true },
+    { id: "invalidResponse", description: "Wrike returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listTasks. */
+export const ListTasksMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for createTask. */
+export const CreateTaskBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+  Uncertain: "uncertain",
+} as const;
+/** Wrike created the task. */
+export const CreateTaskBranchCreated = CreateTaskBranch.Created;
+/** Wrike conclusively rejected the creation. */
+export const CreateTaskBranchProviderRejected = CreateTaskBranch.ProviderRejected;
+/** Unusable create responses retry within the send cap. */
+export const CreateTaskBranchInvalidResponse = CreateTaskBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const CreateTaskBranchDefect = CreateTaskBranch.Defect;
+/** The send cap was reached without confirmation. */
+export const CreateTaskBranchUncertain = CreateTaskBranch.Uncertain;
+/** Manifest definition for createTask. */
+export const CreateTaskDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createTask" },
+  branches: [
+    { id: "created", description: "Wrike created the task." },
+    { id: "providerRejected", description: "Wrike conclusively rejected the creation.", optional: true },
+    { id: "invalidResponse", description: "Unusable create responses retry within the send cap.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+    { id: "uncertain", description: "The send cap was reached without confirmation.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createTask. */
+export const CreateTaskMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for updateTask. */
+export const UpdateTaskBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Wrike updated the task. */
+export const UpdateTaskBranchUpdated = UpdateTaskBranch.Updated;
+/** Wrike did not expose the task. */
+export const UpdateTaskBranchNotFound = UpdateTaskBranch.NotFound;
+/** Wrike conclusively rejected the update. */
+export const UpdateTaskBranchProviderRejected = UpdateTaskBranch.ProviderRejected;
+/** Wrike returned malformed or oversized JSON. */
+export const UpdateTaskBranchInvalidResponse = UpdateTaskBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const UpdateTaskBranchDefect = UpdateTaskBranch.Defect;
+/** Manifest definition for updateTask. */
+export const UpdateTaskDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateTask" },
+  branches: [
+    { id: "updated", description: "Wrike updated the task." },
+    { id: "notFound", description: "Wrike did not expose the task.", optional: true },
+    { id: "providerRejected", description: "Wrike conclusively rejected the update.", optional: true },
+    { id: "invalidResponse", description: "Wrike returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updateTask. */
+export const UpdateTaskMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for deleteTask. */
+export const DeleteTaskBranch = {
+  Deleted: "deleted",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Wrike deleted the task. */
+export const DeleteTaskBranchDeleted = DeleteTaskBranch.Deleted;
+/** Wrike did not expose the task. */
+export const DeleteTaskBranchNotFound = DeleteTaskBranch.NotFound;
+/** Wrike conclusively rejected the deletion. */
+export const DeleteTaskBranchProviderRejected = DeleteTaskBranch.ProviderRejected;
+/** Wrike returned malformed or oversized JSON. */
+export const DeleteTaskBranchInvalidResponse = DeleteTaskBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const DeleteTaskBranchDefect = DeleteTaskBranch.Defect;
+/** Manifest definition for deleteTask. */
+export const DeleteTaskDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteTask" },
+  branches: [
+    { id: "deleted", description: "Wrike deleted the task." },
+    { id: "notFound", description: "Wrike did not expose the task.", optional: true },
+    { id: "providerRejected", description: "Wrike conclusively rejected the deletion.", optional: true },
+    { id: "invalidResponse", description: "Wrike returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deleteTask. */
+export const DeleteTaskMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
 
 /** Branch IDs for getTask. */
 export const GetTaskBranch = {

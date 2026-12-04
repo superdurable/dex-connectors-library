@@ -282,6 +282,4351 @@
       },
       "name": "listTrackedShipments-defect",
       "operation": "listTrackedShipments"
+    },
+    {
+      "callId": "c389e305-754f-5179-a344-c46d708feb00",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"page\":{\"data_total\":43,\"page_no\":2,\"page_size\":40},\"data\":{\"accepted\":[{\"number\":\"RR123456789CN\",\"carrier\":3011,\"package_status\":\"InTransit\",\"tracking_status\":\"Tracking\"}]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/track/v2.4/gettracklist",
+          "requestBody": {
+            "page_no": 1
+          },
+          "requestHeaders": {
+            "17token": [
+              "secretTestKey"
+            ],
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "pageNumber": 2,
+          "shipments": [
+            {
+              "carrier": 3011,
+              "number": "RR123456789CN",
+              "packageStatus": "InTransit",
+              "trackingStatus": "Tracking"
+            }
+          ],
+          "total": 43
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageNumber": 0
+      },
+      "name": "listTrackedShipments-page-0",
+      "operation": "listTrackedShipments"
+    },
+    {
+      "callId": "c389e305-754f-5179-a344-c46d708feb00",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"page\":{\"data_total\":43,\"page_no\":2,\"page_size\":40},\"data\":{\"accepted\":[{\"number\":\"RR123456789CN\",\"carrier\":3011,\"package_status\":\"InTransit\",\"tracking_status\":\"Tracking\"}]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/track/v2.4/gettracklist",
+          "requestBody": {
+            "page_no": 1
+          },
+          "requestHeaders": {
+            "17token": [
+              "secretTestKey"
+            ],
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "pageNumber": 2,
+          "shipments": [
+            {
+              "carrier": 3011,
+              "number": "RR123456789CN",
+              "packageStatus": "InTransit",
+              "trackingStatus": "Tracking"
+            }
+          ],
+          "total": 43
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageNumber": 1
+      },
+      "name": "listTrackedShipments-page-1",
+      "operation": "listTrackedShipments"
+    },
+    {
+      "callId": "c389e305-754f-5179-a344-c46d708feb00",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"page\":{\"data_total\":43,\"page_no\":2,\"page_size\":40},\"data\":{\"accepted\":[{\"number\":\"RR123456789CN\",\"carrier\":3011,\"package_status\":\"InTransit\",\"tracking_status\":\"Tracking\"}]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/track/v2.4/gettracklist",
+          "requestBody": {
+            "page_no": 100000
+          },
+          "requestHeaders": {
+            "17token": [
+              "secretTestKey"
+            ],
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "pageNumber": 2,
+          "shipments": [
+            {
+              "carrier": 3011,
+              "number": "RR123456789CN",
+              "packageStatus": "InTransit",
+              "trackingStatus": "Tracking"
+            }
+          ],
+          "total": 43
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageNumber": 100000
+      },
+      "name": "listTrackedShipments-page-100000",
+      "operation": "listTrackedShipments"
+    },
+    {
+      "callId": "c389e305-754f-5179-a344-c46d708feb00",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "pageNumber": 0,
+          "shipments": [],
+          "total": 0
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageNumber": 100001
+      },
+      "name": "listTrackedShipments-page-100001",
+      "operation": "listTrackedShipments"
+    },
+    {
+      "callId": "c389e305-754f-5179-a344-c46d708feb00",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "pageNumber": 0,
+          "shipments": [],
+          "total": 0
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageNumber": -1
+      },
+      "name": "listTrackedShipments-page--1",
+      "operation": "listTrackedShipments"
+    },
+    {
+      "callId": "c389e305-754f-5179-a344-c46d708feb00",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"page\":{\"data_total\":43,\"page_no\":2,\"page_size\":40},\"data\":{\"accepted\":[{\"number\":\"RR123456789CN\",\"carrier\":3011,\"package_status\":\"InTransit\",\"tracking_status\":\"Tracking\"}]}}",
+          "headers": {
+            "Retry-After": "13"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/track/v2.4/gettracklist",
+          "requestBody": {
+            "page_no": 2
+          },
+          "requestHeaders": {
+            "17token": [
+              "secretTestKey"
+            ],
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 201
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "pageNumber": 0,
+          "shipments": [],
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageNumber": 2
+      },
+      "name": "listTrackedShipments-status-201",
+      "operation": "listTrackedShipments"
+    },
+    {
+      "callId": "c389e305-754f-5179-a344-c46d708feb00",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"page\":{\"data_total\":43,\"page_no\":2,\"page_size\":40},\"data\":{\"accepted\":[{\"number\":\"RR123456789CN\",\"carrier\":3011,\"package_status\":\"InTransit\",\"tracking_status\":\"Tracking\"}]}}",
+          "headers": {
+            "Retry-After": "13"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/track/v2.4/gettracklist",
+          "requestBody": {
+            "page_no": 2
+          },
+          "requestHeaders": {
+            "17token": [
+              "secretTestKey"
+            ],
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 204
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "pageNumber": 0,
+          "shipments": [],
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageNumber": 2
+      },
+      "name": "listTrackedShipments-status-204",
+      "operation": "listTrackedShipments"
+    },
+    {
+      "callId": "c389e305-754f-5179-a344-c46d708feb00",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"page\":{\"data_total\":43,\"page_no\":2,\"page_size\":40},\"data\":{\"accepted\":[{\"number\":\"RR123456789CN\",\"carrier\":3011,\"package_status\":\"InTransit\",\"tracking_status\":\"Tracking\"}]}}",
+          "headers": {
+            "Retry-After": "13"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/track/v2.4/gettracklist",
+          "requestBody": {
+            "page_no": 2
+          },
+          "requestHeaders": {
+            "17token": [
+              "secretTestKey"
+            ],
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 302
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "pageNumber": 0,
+          "shipments": [],
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageNumber": 2
+      },
+      "name": "listTrackedShipments-status-302",
+      "operation": "listTrackedShipments"
+    },
+    {
+      "callId": "c389e305-754f-5179-a344-c46d708feb00",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"page\":{\"data_total\":43,\"page_no\":2,\"page_size\":40},\"data\":{\"accepted\":[{\"number\":\"RR123456789CN\",\"carrier\":3011,\"package_status\":\"InTransit\",\"tracking_status\":\"Tracking\"}]}}",
+          "headers": {
+            "Retry-After": "13"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/track/v2.4/gettracklist",
+          "requestBody": {
+            "page_no": 2
+          },
+          "requestHeaders": {
+            "17token": [
+              "secretTestKey"
+            ],
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 400
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "VALIDATION",
+        "output": {
+          "pageNumber": 0,
+          "shipments": [],
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageNumber": 2
+      },
+      "name": "listTrackedShipments-status-400",
+      "operation": "listTrackedShipments"
+    },
+    {
+      "callId": "c389e305-754f-5179-a344-c46d708feb00",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"page\":{\"data_total\":43,\"page_no\":2,\"page_size\":40},\"data\":{\"accepted\":[{\"number\":\"RR123456789CN\",\"carrier\":3011,\"package_status\":\"InTransit\",\"tracking_status\":\"Tracking\"}]}}",
+          "headers": {
+            "Retry-After": "13"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/track/v2.4/gettracklist",
+          "requestBody": {
+            "page_no": 2
+          },
+          "requestHeaders": {
+            "17token": [
+              "secretTestKey"
+            ],
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 401
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "pageNumber": 0,
+          "shipments": [],
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageNumber": 2
+      },
+      "name": "listTrackedShipments-status-401",
+      "operation": "listTrackedShipments"
+    },
+    {
+      "callId": "c389e305-754f-5179-a344-c46d708feb00",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"page\":{\"data_total\":43,\"page_no\":2,\"page_size\":40},\"data\":{\"accepted\":[{\"number\":\"RR123456789CN\",\"carrier\":3011,\"package_status\":\"InTransit\",\"tracking_status\":\"Tracking\"}]}}",
+          "headers": {
+            "Retry-After": "13"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/track/v2.4/gettracklist",
+          "requestBody": {
+            "page_no": 2
+          },
+          "requestHeaders": {
+            "17token": [
+              "secretTestKey"
+            ],
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHORIZATION",
+        "output": {
+          "pageNumber": 0,
+          "shipments": [],
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageNumber": 2
+      },
+      "name": "listTrackedShipments-status-403",
+      "operation": "listTrackedShipments"
+    },
+    {
+      "callId": "c389e305-754f-5179-a344-c46d708feb00",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"page\":{\"data_total\":43,\"page_no\":2,\"page_size\":40},\"data\":{\"accepted\":[{\"number\":\"RR123456789CN\",\"carrier\":3011,\"package_status\":\"InTransit\",\"tracking_status\":\"Tracking\"}]}}",
+          "headers": {
+            "Retry-After": "13"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/track/v2.4/gettracklist",
+          "requestBody": {
+            "page_no": 2
+          },
+          "requestHeaders": {
+            "17token": [
+              "secretTestKey"
+            ],
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "VALIDATION",
+        "output": {
+          "pageNumber": 0,
+          "shipments": [],
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageNumber": 2
+      },
+      "name": "listTrackedShipments-status-404",
+      "operation": "listTrackedShipments"
+    },
+    {
+      "callId": "c389e305-754f-5179-a344-c46d708feb00",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"page\":{\"data_total\":43,\"page_no\":2,\"page_size\":40},\"data\":{\"accepted\":[{\"number\":\"RR123456789CN\",\"carrier\":3011,\"package_status\":\"InTransit\",\"tracking_status\":\"Tracking\"}]}}",
+          "headers": {
+            "Retry-After": "13"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/track/v2.4/gettracklist",
+          "requestBody": {
+            "page_no": 2
+          },
+          "requestHeaders": {
+            "17token": [
+              "secretTestKey"
+            ],
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 408
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 13000,
+        "uncertain": false
+      },
+      "input": {
+        "pageNumber": 2
+      },
+      "name": "listTrackedShipments-status-408",
+      "operation": "listTrackedShipments"
+    },
+    {
+      "callId": "c389e305-754f-5179-a344-c46d708feb00",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"page\":{\"data_total\":43,\"page_no\":2,\"page_size\":40},\"data\":{\"accepted\":[{\"number\":\"RR123456789CN\",\"carrier\":3011,\"package_status\":\"InTransit\",\"tracking_status\":\"Tracking\"}]}}",
+          "headers": {
+            "Retry-After": "13"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/track/v2.4/gettracklist",
+          "requestBody": {
+            "page_no": 2
+          },
+          "requestHeaders": {
+            "17token": [
+              "secretTestKey"
+            ],
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 409
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "pageNumber": 0,
+          "shipments": [],
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageNumber": 2
+      },
+      "name": "listTrackedShipments-status-409",
+      "operation": "listTrackedShipments"
+    },
+    {
+      "callId": "c389e305-754f-5179-a344-c46d708feb00",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"page\":{\"data_total\":43,\"page_no\":2,\"page_size\":40},\"data\":{\"accepted\":[{\"number\":\"RR123456789CN\",\"carrier\":3011,\"package_status\":\"InTransit\",\"tracking_status\":\"Tracking\"}]}}",
+          "headers": {
+            "Retry-After": "13"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/track/v2.4/gettracklist",
+          "requestBody": {
+            "page_no": 2
+          },
+          "requestHeaders": {
+            "17token": [
+              "secretTestKey"
+            ],
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 412
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "VALIDATION",
+        "output": {
+          "pageNumber": 0,
+          "shipments": [],
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageNumber": 2
+      },
+      "name": "listTrackedShipments-status-412",
+      "operation": "listTrackedShipments"
+    },
+    {
+      "callId": "c389e305-754f-5179-a344-c46d708feb00",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"page\":{\"data_total\":43,\"page_no\":2,\"page_size\":40},\"data\":{\"accepted\":[{\"number\":\"RR123456789CN\",\"carrier\":3011,\"package_status\":\"InTransit\",\"tracking_status\":\"Tracking\"}]}}",
+          "headers": {
+            "Retry-After": "13"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/track/v2.4/gettracklist",
+          "requestBody": {
+            "page_no": 2
+          },
+          "requestHeaders": {
+            "17token": [
+              "secretTestKey"
+            ],
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 422
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "pageNumber": 0,
+          "shipments": [],
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageNumber": 2
+      },
+      "name": "listTrackedShipments-status-422",
+      "operation": "listTrackedShipments"
+    },
+    {
+      "callId": "c389e305-754f-5179-a344-c46d708feb00",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"page\":{\"data_total\":43,\"page_no\":2,\"page_size\":40},\"data\":{\"accepted\":[{\"number\":\"RR123456789CN\",\"carrier\":3011,\"package_status\":\"InTransit\",\"tracking_status\":\"Tracking\"}]}}",
+          "headers": {
+            "Retry-After": "13"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/track/v2.4/gettracklist",
+          "requestBody": {
+            "page_no": 2
+          },
+          "requestHeaders": {
+            "17token": [
+              "secretTestKey"
+            ],
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 429
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RATE_LIMIT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 13000,
+        "uncertain": false
+      },
+      "input": {
+        "pageNumber": 2
+      },
+      "name": "listTrackedShipments-status-429",
+      "operation": "listTrackedShipments"
+    },
+    {
+      "callId": "c389e305-754f-5179-a344-c46d708feb00",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"page\":{\"data_total\":43,\"page_no\":2,\"page_size\":40},\"data\":{\"accepted\":[{\"number\":\"RR123456789CN\",\"carrier\":3011,\"package_status\":\"InTransit\",\"tracking_status\":\"Tracking\"}]}}",
+          "headers": {
+            "Retry-After": "13"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/track/v2.4/gettracklist",
+          "requestBody": {
+            "page_no": 2
+          },
+          "requestHeaders": {
+            "17token": [
+              "secretTestKey"
+            ],
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 500
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 13000,
+        "uncertain": false
+      },
+      "input": {
+        "pageNumber": 2
+      },
+      "name": "listTrackedShipments-status-500",
+      "operation": "listTrackedShipments"
+    },
+    {
+      "callId": "c389e305-754f-5179-a344-c46d708feb00",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"page\":{\"data_total\":43,\"page_no\":2,\"page_size\":40},\"data\":{\"accepted\":[{\"number\":\"RR123456789CN\",\"carrier\":3011,\"package_status\":\"InTransit\",\"tracking_status\":\"Tracking\"}]}}",
+          "headers": {
+            "Retry-After": "13"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/track/v2.4/gettracklist",
+          "requestBody": {
+            "page_no": 2
+          },
+          "requestHeaders": {
+            "17token": [
+              "secretTestKey"
+            ],
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 502
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 13000,
+        "uncertain": false
+      },
+      "input": {
+        "pageNumber": 2
+      },
+      "name": "listTrackedShipments-status-502",
+      "operation": "listTrackedShipments"
+    },
+    {
+      "callId": "c389e305-754f-5179-a344-c46d708feb00",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"page\":{\"data_total\":43,\"page_no\":2,\"page_size\":40},\"data\":{\"accepted\":[{\"number\":\"RR123456789CN\",\"carrier\":3011,\"package_status\":\"InTransit\",\"tracking_status\":\"Tracking\"}]}}",
+          "headers": {
+            "Retry-After": "13"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/track/v2.4/gettracklist",
+          "requestBody": {
+            "page_no": 2
+          },
+          "requestHeaders": {
+            "17token": [
+              "secretTestKey"
+            ],
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 503
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 13000,
+        "uncertain": false
+      },
+      "input": {
+        "pageNumber": 2
+      },
+      "name": "listTrackedShipments-status-503",
+      "operation": "listTrackedShipments"
+    },
+    {
+      "callId": "c389e305-754f-5179-a344-c46d708feb00",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"page\":{\"data_total\":43,\"page_no\":2,\"page_size\":40},\"data\":{\"accepted\":[{\"number\":\"RR123456789CN\",\"carrier\":3011,\"package_status\":\"InTransit\",\"tracking_status\":\"Tracking\"}]}}",
+          "headers": {
+            "Retry-After": "13"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/track/v2.4/gettracklist",
+          "requestBody": {
+            "page_no": 2
+          },
+          "requestHeaders": {
+            "17token": [
+              "secretTestKey"
+            ],
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 504
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 13000,
+        "uncertain": false
+      },
+      "input": {
+        "pageNumber": 2
+      },
+      "name": "listTrackedShipments-status-504",
+      "operation": "listTrackedShipments"
+    },
+    {
+      "callId": "c389e305-754f-5179-a344-c46d708feb00",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/track/v2.4/gettracklist",
+          "requestBody": {
+            "page_no": 2
+          },
+          "requestHeaders": {
+            "17token": [
+              "secretTestKey"
+            ],
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "pageNumber": 0,
+          "shipments": [],
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageNumber": 2
+      },
+      "name": "listTrackedShipments-empty",
+      "operation": "listTrackedShipments"
+    },
+    {
+      "callId": "c389e305-754f-5179-a344-c46d708feb00",
+      "exchanges": [
+        {
+          "body": "null",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/track/v2.4/gettracklist",
+          "requestBody": {
+            "page_no": 2
+          },
+          "requestHeaders": {
+            "17token": [
+              "secretTestKey"
+            ],
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "pageNumber": 0,
+          "shipments": [],
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageNumber": 2
+      },
+      "name": "listTrackedShipments-null",
+      "operation": "listTrackedShipments"
+    },
+    {
+      "callId": "c389e305-754f-5179-a344-c46d708feb00",
+      "exchanges": [
+        {
+          "body": "{} {}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/track/v2.4/gettracklist",
+          "requestBody": {
+            "page_no": 2
+          },
+          "requestHeaders": {
+            "17token": [
+              "secretTestKey"
+            ],
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "pageNumber": 0,
+          "shipments": [],
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageNumber": 2
+      },
+      "name": "listTrackedShipments-extra",
+      "operation": "listTrackedShipments"
+    },
+    {
+      "callId": "c389e305-754f-5179-a344-c46d708feb00",
+      "exchanges": [
+        {
+          "body": "{\"code\":0",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/track/v2.4/gettracklist",
+          "requestBody": {
+            "page_no": 2
+          },
+          "requestHeaders": {
+            "17token": [
+              "secretTestKey"
+            ],
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "pageNumber": 0,
+          "shipments": [],
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageNumber": 2
+      },
+      "name": "listTrackedShipments-truncated",
+      "operation": "listTrackedShipments"
+    },
+    {
+      "callId": "c389e305-754f-5179-a344-c46d708feb00",
+      "exchanges": [
+        {
+          "body": "[]",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/track/v2.4/gettracklist",
+          "requestBody": {
+            "page_no": 2
+          },
+          "requestHeaders": {
+            "17token": [
+              "secretTestKey"
+            ],
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "pageNumber": 0,
+          "shipments": [],
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageNumber": 2
+      },
+      "name": "listTrackedShipments-array",
+      "operation": "listTrackedShipments"
+    },
+    {
+      "callId": "c389e305-754f-5179-a344-c46d708feb00",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/track/v2.4/gettracklist",
+          "requestBody": {
+            "page_no": 2
+          },
+          "requestHeaders": {
+            "17token": [
+              "secretTestKey"
+            ],
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "pageNumber": 0,
+          "shipments": [],
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageNumber": 2
+      },
+      "name": "listTrackedShipments-missing-code",
+      "operation": "listTrackedShipments"
+    },
+    {
+      "callId": "c389e305-754f-5179-a344-c46d708feb00",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"data\":{\"accepted\":[]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/track/v2.4/gettracklist",
+          "requestBody": {
+            "page_no": 2
+          },
+          "requestHeaders": {
+            "17token": [
+              "secretTestKey"
+            ],
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "pageNumber": 0,
+          "shipments": [],
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageNumber": 2
+      },
+      "name": "listTrackedShipments-missing-page",
+      "operation": "listTrackedShipments"
+    },
+    {
+      "callId": "c389e305-754f-5179-a344-c46d708feb00",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"page\":{}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/track/v2.4/gettracklist",
+          "requestBody": {
+            "page_no": 2
+          },
+          "requestHeaders": {
+            "17token": [
+              "secretTestKey"
+            ],
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "pageNumber": 0,
+          "shipments": [],
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageNumber": 2
+      },
+      "name": "listTrackedShipments-missing-data",
+      "operation": "listTrackedShipments"
+    },
+    {
+      "callId": "c389e305-754f-5179-a344-c46d708feb00",
+      "exchanges": [
+        {
+          "body": "{\"code\":1,\"page\":{\"data_total\":43,\"page_no\":2,\"page_size\":40},\"data\":{\"accepted\":[{\"number\":\"RR123456789CN\",\"carrier\":3011,\"package_status\":\"InTransit\",\"tracking_status\":\"Tracking\"}]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/track/v2.4/gettracklist",
+          "requestBody": {
+            "page_no": 2
+          },
+          "requestHeaders": {
+            "17token": [
+              "secretTestKey"
+            ],
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "pageNumber": 0,
+          "shipments": [],
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageNumber": 2
+      },
+      "name": "listTrackedShipments-nonzero-code",
+      "operation": "listTrackedShipments"
+    },
+    {
+      "callId": "c389e305-754f-5179-a344-c46d708feb00",
+      "exchanges": [
+        {
+          "body": "{\"code\":null,\"page\":{\"data_total\":43,\"page_no\":2,\"page_size\":40},\"data\":{\"accepted\":[{\"number\":\"RR123456789CN\",\"carrier\":3011,\"package_status\":\"InTransit\",\"tracking_status\":\"Tracking\"}]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/track/v2.4/gettracklist",
+          "requestBody": {
+            "page_no": 2
+          },
+          "requestHeaders": {
+            "17token": [
+              "secretTestKey"
+            ],
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "pageNumber": 0,
+          "shipments": [],
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageNumber": 2
+      },
+      "name": "listTrackedShipments-null-code",
+      "operation": "listTrackedShipments"
+    },
+    {
+      "callId": "c389e305-754f-5179-a344-c46d708feb00",
+      "exchanges": [
+        {
+          "body": "{\"code\":\"0\",\"page\":{\"data_total\":43,\"page_no\":2,\"page_size\":40},\"data\":{\"accepted\":[{\"number\":\"RR123456789CN\",\"carrier\":3011,\"package_status\":\"InTransit\",\"tracking_status\":\"Tracking\"}]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/track/v2.4/gettracklist",
+          "requestBody": {
+            "page_no": 2
+          },
+          "requestHeaders": {
+            "17token": [
+              "secretTestKey"
+            ],
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "pageNumber": 0,
+          "shipments": [],
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageNumber": 2
+      },
+      "name": "listTrackedShipments-string-code",
+      "operation": "listTrackedShipments"
+    },
+    {
+      "callId": "c389e305-754f-5179-a344-c46d708feb00",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"page\":{\"data_total\":-1,\"page_no\":2,\"page_size\":40},\"data\":{\"accepted\":[{\"number\":\"RR123456789CN\",\"carrier\":3011,\"package_status\":\"InTransit\",\"tracking_status\":\"Tracking\"}]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/track/v2.4/gettracklist",
+          "requestBody": {
+            "page_no": 2
+          },
+          "requestHeaders": {
+            "17token": [
+              "secretTestKey"
+            ],
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "pageNumber": 0,
+          "shipments": [],
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageNumber": 2
+      },
+      "name": "listTrackedShipments-negative-total",
+      "operation": "listTrackedShipments"
+    },
+    {
+      "callId": "c389e305-754f-5179-a344-c46d708feb00",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"page\":{\"data_total\":43,\"page_no\":-1,\"page_size\":40},\"data\":{\"accepted\":[{\"number\":\"RR123456789CN\",\"carrier\":3011,\"package_status\":\"InTransit\",\"tracking_status\":\"Tracking\"}]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/track/v2.4/gettracklist",
+          "requestBody": {
+            "page_no": 2
+          },
+          "requestHeaders": {
+            "17token": [
+              "secretTestKey"
+            ],
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "pageNumber": 0,
+          "shipments": [],
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageNumber": 2
+      },
+      "name": "listTrackedShipments-negative-response-page",
+      "operation": "listTrackedShipments"
+    },
+    {
+      "callId": "c389e305-754f-5179-a344-c46d708feb00",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"page\":{\"data_total\":43,\"page_no\":2,\"page_size\":-1},\"data\":{\"accepted\":[{\"number\":\"RR123456789CN\",\"carrier\":3011,\"package_status\":\"InTransit\",\"tracking_status\":\"Tracking\"}]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/track/v2.4/gettracklist",
+          "requestBody": {
+            "page_no": 2
+          },
+          "requestHeaders": {
+            "17token": [
+              "secretTestKey"
+            ],
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "pageNumber": 2,
+          "shipments": [
+            {
+              "carrier": 3011,
+              "number": "RR123456789CN",
+              "packageStatus": "InTransit",
+              "trackingStatus": "Tracking"
+            }
+          ],
+          "total": 43
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageNumber": 2
+      },
+      "name": "listTrackedShipments-negative-size",
+      "operation": "listTrackedShipments"
+    },
+    {
+      "callId": "c389e305-754f-5179-a344-c46d708feb00",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"page\":{\"data_total\":43,\"page_no\":2,\"page_size\":41},\"data\":{\"accepted\":[{\"number\":\"RR123456789CN\",\"carrier\":3011,\"package_status\":\"InTransit\",\"tracking_status\":\"Tracking\"}]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/track/v2.4/gettracklist",
+          "requestBody": {
+            "page_no": 2
+          },
+          "requestHeaders": {
+            "17token": [
+              "secretTestKey"
+            ],
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "pageNumber": 0,
+          "shipments": [],
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageNumber": 2
+      },
+      "name": "listTrackedShipments-large-size",
+      "operation": "listTrackedShipments"
+    },
+    {
+      "callId": "c389e305-754f-5179-a344-c46d708feb00",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"page\":{\"data_total\":\"43\",\"page_no\":2,\"page_size\":40},\"data\":{\"accepted\":[{\"number\":\"RR123456789CN\",\"carrier\":3011,\"package_status\":\"InTransit\",\"tracking_status\":\"Tracking\"}]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/track/v2.4/gettracklist",
+          "requestBody": {
+            "page_no": 2
+          },
+          "requestHeaders": {
+            "17token": [
+              "secretTestKey"
+            ],
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "pageNumber": 0,
+          "shipments": [],
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageNumber": 2
+      },
+      "name": "listTrackedShipments-string-total",
+      "operation": "listTrackedShipments"
+    },
+    {
+      "callId": "c389e305-754f-5179-a344-c46d708feb00",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"page\":{\"data_total\":43,\"page_no\":2,\"page_size\":40},\"data\":{\"accepted\":[{\"number\":\"RR123456789CN\",\"carrier\":3011,\"package_status\":\"InTransit\",\"tracking_status\":\"Tracking\"}],\"errors\":[{}]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/track/v2.4/gettracklist",
+          "requestBody": {
+            "page_no": 2
+          },
+          "requestHeaders": {
+            "17token": [
+              "secretTestKey"
+            ],
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "pageNumber": 0,
+          "shipments": [],
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageNumber": 2
+      },
+      "name": "listTrackedShipments-item-errors",
+      "operation": "listTrackedShipments"
+    },
+    {
+      "callId": "c389e305-754f-5179-a344-c46d708feb00",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"page\":{\"data_total\":43,\"page_no\":2,\"page_size\":40},\"data\":{\"accepted\":[{\"number\":\"RR123456789CN\",\"carrier\":3011,\"package_status\":\"InTransit\",\"tracking_status\":\"Tracking\"}],\"errors\":\"err\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/track/v2.4/gettracklist",
+          "requestBody": {
+            "page_no": 2
+          },
+          "requestHeaders": {
+            "17token": [
+              "secretTestKey"
+            ],
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "pageNumber": 0,
+          "shipments": [],
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageNumber": 2
+      },
+      "name": "listTrackedShipments-malformed-errors",
+      "operation": "listTrackedShipments"
+    },
+    {
+      "callId": "c389e305-754f-5179-a344-c46d708feb00",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"page\":{\"data_total\":43,\"page_no\":2,\"page_size\":40},\"data\":{\"accepted\":null}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/track/v2.4/gettracklist",
+          "requestBody": {
+            "page_no": 2
+          },
+          "requestHeaders": {
+            "17token": [
+              "secretTestKey"
+            ],
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "pageNumber": 0,
+          "shipments": [],
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageNumber": 2
+      },
+      "name": "listTrackedShipments-null-accepted",
+      "operation": "listTrackedShipments"
+    },
+    {
+      "callId": "c389e305-754f-5179-a344-c46d708feb00",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"page\":{\"data_total\":43,\"page_no\":2,\"page_size\":40},\"data\":{\"accepted\":[]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/track/v2.4/gettracklist",
+          "requestBody": {
+            "page_no": 2
+          },
+          "requestHeaders": {
+            "17token": [
+              "secretTestKey"
+            ],
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "pageNumber": 2,
+          "shipments": [],
+          "total": 43
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageNumber": 2
+      },
+      "name": "listTrackedShipments-empty-accepted",
+      "operation": "listTrackedShipments"
+    },
+    {
+      "callId": "c389e305-754f-5179-a344-c46d708feb00",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"page\":{\"data_total\":43,\"page_no\":2,\"page_size\":40},\"data\":{\"accepted\":[{\"number\":\"\",\"carrier\":3011,\"package_status\":\"InTransit\",\"tracking_status\":\"Tracking\"}]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/track/v2.4/gettracklist",
+          "requestBody": {
+            "page_no": 2
+          },
+          "requestHeaders": {
+            "17token": [
+              "secretTestKey"
+            ],
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "pageNumber": 0,
+          "shipments": [],
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageNumber": 2
+      },
+      "name": "listTrackedShipments-blank-number",
+      "operation": "listTrackedShipments"
+    },
+    {
+      "callId": "c389e305-754f-5179-a344-c46d708feb00",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"page\":{\"data_total\":43,\"page_no\":2,\"page_size\":40},\"data\":{\"accepted\":[{\"number\":null,\"carrier\":3011,\"package_status\":\"InTransit\",\"tracking_status\":\"Tracking\"}]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/track/v2.4/gettracklist",
+          "requestBody": {
+            "page_no": 2
+          },
+          "requestHeaders": {
+            "17token": [
+              "secretTestKey"
+            ],
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "pageNumber": 0,
+          "shipments": [],
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageNumber": 2
+      },
+      "name": "listTrackedShipments-null-number",
+      "operation": "listTrackedShipments"
+    },
+    {
+      "callId": "c389e305-754f-5179-a344-c46d708feb00",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"page\":{\"data_total\":43,\"page_no\":2,\"page_size\":40},\"data\":{\"accepted\":[{\"number\":\"RR123456789CN\",\"carrier\":0,\"package_status\":\"InTransit\",\"tracking_status\":\"Tracking\"}]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/track/v2.4/gettracklist",
+          "requestBody": {
+            "page_no": 2
+          },
+          "requestHeaders": {
+            "17token": [
+              "secretTestKey"
+            ],
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "pageNumber": 0,
+          "shipments": [],
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageNumber": 2
+      },
+      "name": "listTrackedShipments-zero-carrier",
+      "operation": "listTrackedShipments"
+    },
+    {
+      "callId": "c389e305-754f-5179-a344-c46d708feb00",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"page\":{\"data_total\":43,\"page_no\":2,\"page_size\":40},\"data\":{\"accepted\":[{\"number\":\"RR123456789CN\",\"carrier\":-1,\"package_status\":\"InTransit\",\"tracking_status\":\"Tracking\"}]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/track/v2.4/gettracklist",
+          "requestBody": {
+            "page_no": 2
+          },
+          "requestHeaders": {
+            "17token": [
+              "secretTestKey"
+            ],
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "pageNumber": 0,
+          "shipments": [],
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageNumber": 2
+      },
+      "name": "listTrackedShipments-negative-carrier",
+      "operation": "listTrackedShipments"
+    },
+    {
+      "callId": "c389e305-754f-5179-a344-c46d708feb00",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"page\":{\"data_total\":43,\"page_no\":2,\"page_size\":40},\"data\":{\"accepted\":[{\"number\":\"RR123456789CN\",\"carrier\":\"1\",\"package_status\":\"InTransit\",\"tracking_status\":\"Tracking\"}]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/track/v2.4/gettracklist",
+          "requestBody": {
+            "page_no": 2
+          },
+          "requestHeaders": {
+            "17token": [
+              "secretTestKey"
+            ],
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "pageNumber": 0,
+          "shipments": [],
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageNumber": 2
+      },
+      "name": "listTrackedShipments-string-carrier",
+      "operation": "listTrackedShipments"
+    },
+    {
+      "callId": "c389e305-754f-5179-a344-c46d708feb00",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"page\":{\"data_total\":43,\"page_no\":2,\"page_size\":40},\"data\":{\"accepted\":[{\"number\":\"RR123456789CN\",\"carrier\":3011,\"package_status\":null,\"tracking_status\":\"Tracking\"}]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/track/v2.4/gettracklist",
+          "requestBody": {
+            "page_no": 2
+          },
+          "requestHeaders": {
+            "17token": [
+              "secretTestKey"
+            ],
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "pageNumber": 2,
+          "shipments": [
+            {
+              "carrier": 3011,
+              "number": "RR123456789CN",
+              "packageStatus": "",
+              "trackingStatus": "Tracking"
+            }
+          ],
+          "total": 43
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageNumber": 2
+      },
+      "name": "listTrackedShipments-null-package-status",
+      "operation": "listTrackedShipments"
+    },
+    {
+      "callId": "c389e305-754f-5179-a344-c46d708feb00",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"page\":{\"data_total\":43,\"page_no\":2,\"page_size\":40},\"data\":{\"accepted\":[{\"number\":\"RR123456789CN\",\"carrier\":3011,\"package_status\":\"InTransit\",\"tracking_status\":55}]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/track/v2.4/gettracklist",
+          "requestBody": {
+            "page_no": 2
+          },
+          "requestHeaders": {
+            "17token": [
+              "secretTestKey"
+            ],
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "pageNumber": 0,
+          "shipments": [],
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageNumber": 2
+      },
+      "name": "listTrackedShipments-invalid-tracking-status",
+      "operation": "listTrackedShipments"
+    },
+    {
+      "callId": "c389e305-754f-5179-a344-c46d708feb00",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"page\":{\"data_total\":43,\"page_no\":2,\"page_size\":40},\"data\":{\"accepted\":[{\"number\":\"RR123456789CN\",\"carrier\":3011,\"package_status\":\"InTransit\",\"tracking_status\":\"Tracking\"},{\"number\":\"RR123456789CN\",\"carrier\":3011,\"package_status\":\"InTransit\",\"tracking_status\":\"Tracking\"},{\"number\":\"RR123456789CN\",\"carrier\":3011,\"package_status\":\"InTransit\",\"tracking_status\":\"Tracking\"},{\"number\":\"RR123456789CN\",\"carrier\":3011,\"package_status\":\"InTransit\",\"tracking_status\":\"Tracking\"},{\"number\":\"RR123456789CN\",\"carrier\":3011,\"package_status\":\"InTransit\",\"tracking_status\":\"Tracking\"},{\"number\":\"RR123456789CN\",\"carrier\":3011,\"package_status\":\"InTransit\",\"tracking_status\":\"Tracking\"},{\"number\":\"RR123456789CN\",\"carrier\":3011,\"package_status\":\"InTransit\",\"tracking_status\":\"Tracking\"},{\"number\":\"RR123456789CN\",\"carrier\":3011,\"package_status\":\"InTransit\",\"tracking_status\":\"Tracking\"},{\"number\":\"RR123456789CN\",\"carrier\":3011,\"package_status\":\"InTransit\",\"tracking_status\":\"Tracking\"},{\"number\":\"RR123456789CN\",\"carrier\":3011,\"package_status\":\"InTransit\",\"tracking_status\":\"Tracking\"},{\"number\":\"RR123456789CN\",\"carrier\":3011,\"package_status\":\"InTransit\",\"tracking_status\":\"Tracking\"},{\"number\":\"RR123456789CN\",\"carrier\":3011,\"package_status\":\"InTransit\",\"tracking_status\":\"Tracking\"},{\"number\":\"RR123456789CN\",\"carrier\":3011,\"package_status\":\"InTransit\",\"tracking_status\":\"Tracking\"},{\"number\":\"RR123456789CN\",\"carrier\":3011,\"package_status\":\"InTransit\",\"tracking_status\":\"Tracking\"},{\"number\":\"RR123456789CN\",\"carrier\":3011,\"package_status\":\"InTransit\",\"tracking_status\":\"Tracking\"},{\"number\":\"RR123456789CN\",\"carrier\":3011,\"package_status\":\"InTransit\",\"tracking_status\":\"Tracking\"},{\"number\":\"RR123456789CN\",\"carrier\":3011,\"package_status\":\"InTransit\",\"tracking_status\":\"Tracking\"},{\"number\":\"RR123456789CN\",\"carrier\":3011,\"package_status\":\"InTransit\",\"tracking_status\":\"Tracking\"},{\"number\":\"RR123456789CN\",\"carrier\":3011,\"package_status\":\"InTransit\",\"tracking_status\":\"Tracking\"},{\"number\":\"RR123456789CN\",\"carrier\":3011,\"package_status\":\"InTransit\",\"tracking_status\":\"Tracking\"},{\"number\":\"RR123456789CN\",\"carrier\":3011,\"package_status\":\"InTransit\",\"tracking_status\":\"Tracking\"},{\"number\":\"RR123456789CN\",\"carrier\":3011,\"package_status\":\"InTransit\",\"tracking_status\":\"Tracking\"},{\"number\":\"RR123456789CN\",\"carrier\":3011,\"package_status\":\"InTransit\",\"tracking_status\":\"Tracking\"},{\"number\":\"RR123456789CN\",\"carrier\":3011,\"package_status\":\"InTransit\",\"tracking_status\":\"Tracking\"},{\"number\":\"RR123456789CN\",\"carrier\":3011,\"package_status\":\"InTransit\",\"tracking_status\":\"Tracking\"},{\"number\":\"RR123456789CN\",\"carrier\":3011,\"package_status\":\"InTransit\",\"tracking_status\":\"Tracking\"},{\"number\":\"RR123456789CN\",\"carrier\":3011,\"package_status\":\"InTransit\",\"tracking_status\":\"Tracking\"},{\"number\":\"RR123456789CN\",\"carrier\":3011,\"package_status\":\"InTransit\",\"tracking_status\":\"Tracking\"},{\"number\":\"RR123456789CN\",\"carrier\":3011,\"package_status\":\"InTransit\",\"tracking_status\":\"Tracking\"},{\"number\":\"RR123456789CN\",\"carrier\":3011,\"package_status\":\"InTransit\",\"tracking_status\":\"Tracking\"},{\"number\":\"RR123456789CN\",\"carrier\":3011,\"package_status\":\"InTransit\",\"tracking_status\":\"Tracking\"},{\"number\":\"RR123456789CN\",\"carrier\":3011,\"package_status\":\"InTransit\",\"tracking_status\":\"Tracking\"},{\"number\":\"RR123456789CN\",\"carrier\":3011,\"package_status\":\"InTransit\",\"tracking_status\":\"Tracking\"},{\"number\":\"RR123456789CN\",\"carrier\":3011,\"package_status\":\"InTransit\",\"tracking_status\":\"Tracking\"},{\"number\":\"RR123456789CN\",\"carrier\":3011,\"package_status\":\"InTransit\",\"tracking_status\":\"Tracking\"},{\"number\":\"RR123456789CN\",\"carrier\":3011,\"package_status\":\"InTransit\",\"tracking_status\":\"Tracking\"},{\"number\":\"RR123456789CN\",\"carrier\":3011,\"package_status\":\"InTransit\",\"tracking_status\":\"Tracking\"},{\"number\":\"RR123456789CN\",\"carrier\":3011,\"package_status\":\"InTransit\",\"tracking_status\":\"Tracking\"},{\"number\":\"RR123456789CN\",\"carrier\":3011,\"package_status\":\"InTransit\",\"tracking_status\":\"Tracking\"},{\"number\":\"RR123456789CN\",\"carrier\":3011,\"package_status\":\"InTransit\",\"tracking_status\":\"Tracking\"}]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/track/v2.4/gettracklist",
+          "requestBody": {
+            "page_no": 2
+          },
+          "requestHeaders": {
+            "17token": [
+              "secretTestKey"
+            ],
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "pageNumber": 2,
+          "shipments": [
+            {
+              "carrier": 3011,
+              "number": "RR123456789CN",
+              "packageStatus": "InTransit",
+              "trackingStatus": "Tracking"
+            },
+            {
+              "carrier": 3011,
+              "number": "RR123456789CN",
+              "packageStatus": "InTransit",
+              "trackingStatus": "Tracking"
+            },
+            {
+              "carrier": 3011,
+              "number": "RR123456789CN",
+              "packageStatus": "InTransit",
+              "trackingStatus": "Tracking"
+            },
+            {
+              "carrier": 3011,
+              "number": "RR123456789CN",
+              "packageStatus": "InTransit",
+              "trackingStatus": "Tracking"
+            },
+            {
+              "carrier": 3011,
+              "number": "RR123456789CN",
+              "packageStatus": "InTransit",
+              "trackingStatus": "Tracking"
+            },
+            {
+              "carrier": 3011,
+              "number": "RR123456789CN",
+              "packageStatus": "InTransit",
+              "trackingStatus": "Tracking"
+            },
+            {
+              "carrier": 3011,
+              "number": "RR123456789CN",
+              "packageStatus": "InTransit",
+              "trackingStatus": "Tracking"
+            },
+            {
+              "carrier": 3011,
+              "number": "RR123456789CN",
+              "packageStatus": "InTransit",
+              "trackingStatus": "Tracking"
+            },
+            {
+              "carrier": 3011,
+              "number": "RR123456789CN",
+              "packageStatus": "InTransit",
+              "trackingStatus": "Tracking"
+            },
+            {
+              "carrier": 3011,
+              "number": "RR123456789CN",
+              "packageStatus": "InTransit",
+              "trackingStatus": "Tracking"
+            },
+            {
+              "carrier": 3011,
+              "number": "RR123456789CN",
+              "packageStatus": "InTransit",
+              "trackingStatus": "Tracking"
+            },
+            {
+              "carrier": 3011,
+              "number": "RR123456789CN",
+              "packageStatus": "InTransit",
+              "trackingStatus": "Tracking"
+            },
+            {
+              "carrier": 3011,
+              "number": "RR123456789CN",
+              "packageStatus": "InTransit",
+              "trackingStatus": "Tracking"
+            },
+            {
+              "carrier": 3011,
+              "number": "RR123456789CN",
+              "packageStatus": "InTransit",
+              "trackingStatus": "Tracking"
+            },
+            {
+              "carrier": 3011,
+              "number": "RR123456789CN",
+              "packageStatus": "InTransit",
+              "trackingStatus": "Tracking"
+            },
+            {
+              "carrier": 3011,
+              "number": "RR123456789CN",
+              "packageStatus": "InTransit",
+              "trackingStatus": "Tracking"
+            },
+            {
+              "carrier": 3011,
+              "number": "RR123456789CN",
+              "packageStatus": "InTransit",
+              "trackingStatus": "Tracking"
+            },
+            {
+              "carrier": 3011,
+              "number": "RR123456789CN",
+              "packageStatus": "InTransit",
+              "trackingStatus": "Tracking"
+            },
+            {
+              "carrier": 3011,
+              "number": "RR123456789CN",
+              "packageStatus": "InTransit",
+              "trackingStatus": "Tracking"
+            },
+            {
+              "carrier": 3011,
+              "number": "RR123456789CN",
+              "packageStatus": "InTransit",
+              "trackingStatus": "Tracking"
+            },
+            {
+              "carrier": 3011,
+              "number": "RR123456789CN",
+              "packageStatus": "InTransit",
+              "trackingStatus": "Tracking"
+            },
+            {
+              "carrier": 3011,
+              "number": "RR123456789CN",
+              "packageStatus": "InTransit",
+              "trackingStatus": "Tracking"
+            },
+            {
+              "carrier": 3011,
+              "number": "RR123456789CN",
+              "packageStatus": "InTransit",
+              "trackingStatus": "Tracking"
+            },
+            {
+              "carrier": 3011,
+              "number": "RR123456789CN",
+              "packageStatus": "InTransit",
+              "trackingStatus": "Tracking"
+            },
+            {
+              "carrier": 3011,
+              "number": "RR123456789CN",
+              "packageStatus": "InTransit",
+              "trackingStatus": "Tracking"
+            },
+            {
+              "carrier": 3011,
+              "number": "RR123456789CN",
+              "packageStatus": "InTransit",
+              "trackingStatus": "Tracking"
+            },
+            {
+              "carrier": 3011,
+              "number": "RR123456789CN",
+              "packageStatus": "InTransit",
+              "trackingStatus": "Tracking"
+            },
+            {
+              "carrier": 3011,
+              "number": "RR123456789CN",
+              "packageStatus": "InTransit",
+              "trackingStatus": "Tracking"
+            },
+            {
+              "carrier": 3011,
+              "number": "RR123456789CN",
+              "packageStatus": "InTransit",
+              "trackingStatus": "Tracking"
+            },
+            {
+              "carrier": 3011,
+              "number": "RR123456789CN",
+              "packageStatus": "InTransit",
+              "trackingStatus": "Tracking"
+            },
+            {
+              "carrier": 3011,
+              "number": "RR123456789CN",
+              "packageStatus": "InTransit",
+              "trackingStatus": "Tracking"
+            },
+            {
+              "carrier": 3011,
+              "number": "RR123456789CN",
+              "packageStatus": "InTransit",
+              "trackingStatus": "Tracking"
+            },
+            {
+              "carrier": 3011,
+              "number": "RR123456789CN",
+              "packageStatus": "InTransit",
+              "trackingStatus": "Tracking"
+            },
+            {
+              "carrier": 3011,
+              "number": "RR123456789CN",
+              "packageStatus": "InTransit",
+              "trackingStatus": "Tracking"
+            },
+            {
+              "carrier": 3011,
+              "number": "RR123456789CN",
+              "packageStatus": "InTransit",
+              "trackingStatus": "Tracking"
+            },
+            {
+              "carrier": 3011,
+              "number": "RR123456789CN",
+              "packageStatus": "InTransit",
+              "trackingStatus": "Tracking"
+            },
+            {
+              "carrier": 3011,
+              "number": "RR123456789CN",
+              "packageStatus": "InTransit",
+              "trackingStatus": "Tracking"
+            },
+            {
+              "carrier": 3011,
+              "number": "RR123456789CN",
+              "packageStatus": "InTransit",
+              "trackingStatus": "Tracking"
+            },
+            {
+              "carrier": 3011,
+              "number": "RR123456789CN",
+              "packageStatus": "InTransit",
+              "trackingStatus": "Tracking"
+            },
+            {
+              "carrier": 3011,
+              "number": "RR123456789CN",
+              "packageStatus": "InTransit",
+              "trackingStatus": "Tracking"
+            }
+          ],
+          "total": 43
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageNumber": 2
+      },
+      "name": "listTrackedShipments-rows-40",
+      "operation": "listTrackedShipments"
+    },
+    {
+      "callId": "c389e305-754f-5179-a344-c46d708feb00",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"page\":{\"data_total\":43,\"page_no\":2,\"page_size\":40},\"data\":{\"accepted\":[{\"number\":\"RR123456789CN\",\"carrier\":3011,\"package_status\":\"InTransit\",\"tracking_status\":\"Tracking\"},{\"number\":\"RR123456789CN\",\"carrier\":3011,\"package_status\":\"InTransit\",\"tracking_status\":\"Tracking\"},{\"number\":\"RR123456789CN\",\"carrier\":3011,\"package_status\":\"InTransit\",\"tracking_status\":\"Tracking\"},{\"number\":\"RR123456789CN\",\"carrier\":3011,\"package_status\":\"InTransit\",\"tracking_status\":\"Tracking\"},{\"number\":\"RR123456789CN\",\"carrier\":3011,\"package_status\":\"InTransit\",\"tracking_status\":\"Tracking\"},{\"number\":\"RR123456789CN\",\"carrier\":3011,\"package_status\":\"InTransit\",\"tracking_status\":\"Tracking\"},{\"number\":\"RR123456789CN\",\"carrier\":3011,\"package_status\":\"InTransit\",\"tracking_status\":\"Tracking\"},{\"number\":\"RR123456789CN\",\"carrier\":3011,\"package_status\":\"InTransit\",\"tracking_status\":\"Tracking\"},{\"number\":\"RR123456789CN\",\"carrier\":3011,\"package_status\":\"InTransit\",\"tracking_status\":\"Tracking\"},{\"number\":\"RR123456789CN\",\"carrier\":3011,\"package_status\":\"InTransit\",\"tracking_status\":\"Tracking\"},{\"number\":\"RR123456789CN\",\"carrier\":3011,\"package_status\":\"InTransit\",\"tracking_status\":\"Tracking\"},{\"number\":\"RR123456789CN\",\"carrier\":3011,\"package_status\":\"InTransit\",\"tracking_status\":\"Tracking\"},{\"number\":\"RR123456789CN\",\"carrier\":3011,\"package_status\":\"InTransit\",\"tracking_status\":\"Tracking\"},{\"number\":\"RR123456789CN\",\"carrier\":3011,\"package_status\":\"InTransit\",\"tracking_status\":\"Tracking\"},{\"number\":\"RR123456789CN\",\"carrier\":3011,\"package_status\":\"InTransit\",\"tracking_status\":\"Tracking\"},{\"number\":\"RR123456789CN\",\"carrier\":3011,\"package_status\":\"InTransit\",\"tracking_status\":\"Tracking\"},{\"number\":\"RR123456789CN\",\"carrier\":3011,\"package_status\":\"InTransit\",\"tracking_status\":\"Tracking\"},{\"number\":\"RR123456789CN\",\"carrier\":3011,\"package_status\":\"InTransit\",\"tracking_status\":\"Tracking\"},{\"number\":\"RR123456789CN\",\"carrier\":3011,\"package_status\":\"InTransit\",\"tracking_status\":\"Tracking\"},{\"number\":\"RR123456789CN\",\"carrier\":3011,\"package_status\":\"InTransit\",\"tracking_status\":\"Tracking\"},{\"number\":\"RR123456789CN\",\"carrier\":3011,\"package_status\":\"InTransit\",\"tracking_status\":\"Tracking\"},{\"number\":\"RR123456789CN\",\"carrier\":3011,\"package_status\":\"InTransit\",\"tracking_status\":\"Tracking\"},{\"number\":\"RR123456789CN\",\"carrier\":3011,\"package_status\":\"InTransit\",\"tracking_status\":\"Tracking\"},{\"number\":\"RR123456789CN\",\"carrier\":3011,\"package_status\":\"InTransit\",\"tracking_status\":\"Tracking\"},{\"number\":\"RR123456789CN\",\"carrier\":3011,\"package_status\":\"InTransit\",\"tracking_status\":\"Tracking\"},{\"number\":\"RR123456789CN\",\"carrier\":3011,\"package_status\":\"InTransit\",\"tracking_status\":\"Tracking\"},{\"number\":\"RR123456789CN\",\"carrier\":3011,\"package_status\":\"InTransit\",\"tracking_status\":\"Tracking\"},{\"number\":\"RR123456789CN\",\"carrier\":3011,\"package_status\":\"InTransit\",\"tracking_status\":\"Tracking\"},{\"number\":\"RR123456789CN\",\"carrier\":3011,\"package_status\":\"InTransit\",\"tracking_status\":\"Tracking\"},{\"number\":\"RR123456789CN\",\"carrier\":3011,\"package_status\":\"InTransit\",\"tracking_status\":\"Tracking\"},{\"number\":\"RR123456789CN\",\"carrier\":3011,\"package_status\":\"InTransit\",\"tracking_status\":\"Tracking\"},{\"number\":\"RR123456789CN\",\"carrier\":3011,\"package_status\":\"InTransit\",\"tracking_status\":\"Tracking\"},{\"number\":\"RR123456789CN\",\"carrier\":3011,\"package_status\":\"InTransit\",\"tracking_status\":\"Tracking\"},{\"number\":\"RR123456789CN\",\"carrier\":3011,\"package_status\":\"InTransit\",\"tracking_status\":\"Tracking\"},{\"number\":\"RR123456789CN\",\"carrier\":3011,\"package_status\":\"InTransit\",\"tracking_status\":\"Tracking\"},{\"number\":\"RR123456789CN\",\"carrier\":3011,\"package_status\":\"InTransit\",\"tracking_status\":\"Tracking\"},{\"number\":\"RR123456789CN\",\"carrier\":3011,\"package_status\":\"InTransit\",\"tracking_status\":\"Tracking\"},{\"number\":\"RR123456789CN\",\"carrier\":3011,\"package_status\":\"InTransit\",\"tracking_status\":\"Tracking\"},{\"number\":\"RR123456789CN\",\"carrier\":3011,\"package_status\":\"InTransit\",\"tracking_status\":\"Tracking\"},{\"number\":\"RR123456789CN\",\"carrier\":3011,\"package_status\":\"InTransit\",\"tracking_status\":\"Tracking\"},{\"number\":\"RR123456789CN\",\"carrier\":3011,\"package_status\":\"InTransit\",\"tracking_status\":\"Tracking\"}]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/track/v2.4/gettracklist",
+          "requestBody": {
+            "page_no": 2
+          },
+          "requestHeaders": {
+            "17token": [
+              "secretTestKey"
+            ],
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "pageNumber": 0,
+          "shipments": [],
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageNumber": 2
+      },
+      "name": "listTrackedShipments-rows-41",
+      "operation": "listTrackedShipments"
+    },
+    {
+      "callId": "c389e305-754f-5179-a344-c46d708feb00",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"page\":{\"data_total\":null,\"page_no\":2,\"page_size\":40},\"data\":{\"accepted\":[{\"number\":\"RR123456789CN\",\"carrier\":3011,\"package_status\":\"InTransit\",\"tracking_status\":\"Tracking\"}]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/track/v2.4/gettracklist",
+          "requestBody": {
+            "page_no": 2
+          },
+          "requestHeaders": {
+            "17token": [
+              "secretTestKey"
+            ],
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "pageNumber": 2,
+          "shipments": [
+            {
+              "carrier": 3011,
+              "number": "RR123456789CN",
+              "packageStatus": "InTransit",
+              "trackingStatus": "Tracking"
+            }
+          ],
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageNumber": 2
+      },
+      "name": "listTrackedShipments-page-data_total-null",
+      "operation": "listTrackedShipments"
+    },
+    {
+      "callId": "c389e305-754f-5179-a344-c46d708feb00",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"page\":{\"page_no\":2,\"page_size\":40},\"data\":{\"accepted\":[{\"number\":\"RR123456789CN\",\"carrier\":3011,\"package_status\":\"InTransit\",\"tracking_status\":\"Tracking\"}]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/track/v2.4/gettracklist",
+          "requestBody": {
+            "page_no": 2
+          },
+          "requestHeaders": {
+            "17token": [
+              "secretTestKey"
+            ],
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "pageNumber": 2,
+          "shipments": [
+            {
+              "carrier": 3011,
+              "number": "RR123456789CN",
+              "packageStatus": "InTransit",
+              "trackingStatus": "Tracking"
+            }
+          ],
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageNumber": 2
+      },
+      "name": "listTrackedShipments-page-data_total-missing",
+      "operation": "listTrackedShipments"
+    },
+    {
+      "callId": "c389e305-754f-5179-a344-c46d708feb00",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"page\":{\"data_total\":1.0,\"page_no\":2,\"page_size\":40},\"data\":{\"accepted\":[{\"number\":\"RR123456789CN\",\"carrier\":3011,\"package_status\":\"InTransit\",\"tracking_status\":\"Tracking\"}]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/track/v2.4/gettracklist",
+          "requestBody": {
+            "page_no": 2
+          },
+          "requestHeaders": {
+            "17token": [
+              "secretTestKey"
+            ],
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "pageNumber": 0,
+          "shipments": [],
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageNumber": 2
+      },
+      "name": "listTrackedShipments-page-data_total-fraction",
+      "operation": "listTrackedShipments"
+    },
+    {
+      "callId": "c389e305-754f-5179-a344-c46d708feb00",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"page\":{\"data_total\":36893488147419103232,\"page_no\":2,\"page_size\":40},\"data\":{\"accepted\":[{\"number\":\"RR123456789CN\",\"carrier\":3011,\"package_status\":\"InTransit\",\"tracking_status\":\"Tracking\"}]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/track/v2.4/gettracklist",
+          "requestBody": {
+            "page_no": 2
+          },
+          "requestHeaders": {
+            "17token": [
+              "secretTestKey"
+            ],
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "pageNumber": 0,
+          "shipments": [],
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageNumber": 2
+      },
+      "name": "listTrackedShipments-page-data_total-large",
+      "operation": "listTrackedShipments"
+    },
+    {
+      "callId": "c389e305-754f-5179-a344-c46d708feb00",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"page\":{\"data_total\":43,\"page_no\":2,\"page_size\":null},\"data\":{\"accepted\":[{\"number\":\"RR123456789CN\",\"carrier\":3011,\"package_status\":\"InTransit\",\"tracking_status\":\"Tracking\"}]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/track/v2.4/gettracklist",
+          "requestBody": {
+            "page_no": 2
+          },
+          "requestHeaders": {
+            "17token": [
+              "secretTestKey"
+            ],
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "pageNumber": 2,
+          "shipments": [
+            {
+              "carrier": 3011,
+              "number": "RR123456789CN",
+              "packageStatus": "InTransit",
+              "trackingStatus": "Tracking"
+            }
+          ],
+          "total": 43
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageNumber": 2
+      },
+      "name": "listTrackedShipments-page-page_size-null",
+      "operation": "listTrackedShipments"
+    },
+    {
+      "callId": "c389e305-754f-5179-a344-c46d708feb00",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"page\":{\"data_total\":43,\"page_no\":2},\"data\":{\"accepted\":[{\"number\":\"RR123456789CN\",\"carrier\":3011,\"package_status\":\"InTransit\",\"tracking_status\":\"Tracking\"}]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/track/v2.4/gettracklist",
+          "requestBody": {
+            "page_no": 2
+          },
+          "requestHeaders": {
+            "17token": [
+              "secretTestKey"
+            ],
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "pageNumber": 2,
+          "shipments": [
+            {
+              "carrier": 3011,
+              "number": "RR123456789CN",
+              "packageStatus": "InTransit",
+              "trackingStatus": "Tracking"
+            }
+          ],
+          "total": 43
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageNumber": 2
+      },
+      "name": "listTrackedShipments-page-page_size-missing",
+      "operation": "listTrackedShipments"
+    },
+    {
+      "callId": "c389e305-754f-5179-a344-c46d708feb00",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"page\":{\"data_total\":43,\"page_no\":2,\"page_size\":1.0},\"data\":{\"accepted\":[{\"number\":\"RR123456789CN\",\"carrier\":3011,\"package_status\":\"InTransit\",\"tracking_status\":\"Tracking\"}]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/track/v2.4/gettracklist",
+          "requestBody": {
+            "page_no": 2
+          },
+          "requestHeaders": {
+            "17token": [
+              "secretTestKey"
+            ],
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "pageNumber": 0,
+          "shipments": [],
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageNumber": 2
+      },
+      "name": "listTrackedShipments-page-page_size-fraction",
+      "operation": "listTrackedShipments"
+    },
+    {
+      "callId": "c389e305-754f-5179-a344-c46d708feb00",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"page\":{\"data_total\":43,\"page_no\":2,\"page_size\":36893488147419103232},\"data\":{\"accepted\":[{\"number\":\"RR123456789CN\",\"carrier\":3011,\"package_status\":\"InTransit\",\"tracking_status\":\"Tracking\"}]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/track/v2.4/gettracklist",
+          "requestBody": {
+            "page_no": 2
+          },
+          "requestHeaders": {
+            "17token": [
+              "secretTestKey"
+            ],
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "pageNumber": 0,
+          "shipments": [],
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageNumber": 2
+      },
+      "name": "listTrackedShipments-page-page_size-large",
+      "operation": "listTrackedShipments"
+    },
+    {
+      "callId": "c389e305-754f-5179-a344-c46d708feb00",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"page\":{\"data_total\":43,\"page_no\":null,\"page_size\":40},\"data\":{\"accepted\":[{\"number\":\"RR123456789CN\",\"carrier\":3011,\"package_status\":\"InTransit\",\"tracking_status\":\"Tracking\"}]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/track/v2.4/gettracklist",
+          "requestBody": {
+            "page_no": 2
+          },
+          "requestHeaders": {
+            "17token": [
+              "secretTestKey"
+            ],
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "pageNumber": 0,
+          "shipments": [
+            {
+              "carrier": 3011,
+              "number": "RR123456789CN",
+              "packageStatus": "InTransit",
+              "trackingStatus": "Tracking"
+            }
+          ],
+          "total": 43
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageNumber": 2
+      },
+      "name": "listTrackedShipments-page-page_no-null",
+      "operation": "listTrackedShipments"
+    },
+    {
+      "callId": "c389e305-754f-5179-a344-c46d708feb00",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"page\":{\"data_total\":43,\"page_size\":40},\"data\":{\"accepted\":[{\"number\":\"RR123456789CN\",\"carrier\":3011,\"package_status\":\"InTransit\",\"tracking_status\":\"Tracking\"}]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/track/v2.4/gettracklist",
+          "requestBody": {
+            "page_no": 2
+          },
+          "requestHeaders": {
+            "17token": [
+              "secretTestKey"
+            ],
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "pageNumber": 0,
+          "shipments": [
+            {
+              "carrier": 3011,
+              "number": "RR123456789CN",
+              "packageStatus": "InTransit",
+              "trackingStatus": "Tracking"
+            }
+          ],
+          "total": 43
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageNumber": 2
+      },
+      "name": "listTrackedShipments-page-page_no-missing",
+      "operation": "listTrackedShipments"
+    },
+    {
+      "callId": "c389e305-754f-5179-a344-c46d708feb00",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"page\":{\"data_total\":43,\"page_no\":1.0,\"page_size\":40},\"data\":{\"accepted\":[{\"number\":\"RR123456789CN\",\"carrier\":3011,\"package_status\":\"InTransit\",\"tracking_status\":\"Tracking\"}]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/track/v2.4/gettracklist",
+          "requestBody": {
+            "page_no": 2
+          },
+          "requestHeaders": {
+            "17token": [
+              "secretTestKey"
+            ],
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "pageNumber": 0,
+          "shipments": [],
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageNumber": 2
+      },
+      "name": "listTrackedShipments-page-page_no-fraction",
+      "operation": "listTrackedShipments"
+    },
+    {
+      "callId": "c389e305-754f-5179-a344-c46d708feb00",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"page\":{\"data_total\":43,\"page_no\":36893488147419103232,\"page_size\":40},\"data\":{\"accepted\":[{\"number\":\"RR123456789CN\",\"carrier\":3011,\"package_status\":\"InTransit\",\"tracking_status\":\"Tracking\"}]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/track/v2.4/gettracklist",
+          "requestBody": {
+            "page_no": 2
+          },
+          "requestHeaders": {
+            "17token": [
+              "secretTestKey"
+            ],
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "pageNumber": 0,
+          "shipments": [],
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageNumber": 2
+      },
+      "name": "listTrackedShipments-page-page_no-large",
+      "operation": "listTrackedShipments"
+    },
+    {
+      "callId": "c389e305-754f-5179-a344-c46d708feb00",
+      "exchanges": [
+        {
+          "body": "{\"CODE\":0,\"page\":{\"data_total\":43,\"page_no\":2,\"page_size\":40},\"data\":{\"accepted\":[{\"number\":\"RR123456789CN\",\"carrier\":3011,\"package_status\":\"InTransit\",\"tracking_status\":\"Tracking\"}]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/track/v2.4/gettracklist",
+          "requestBody": {
+            "page_no": 2
+          },
+          "requestHeaders": {
+            "17token": [
+              "secretTestKey"
+            ],
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "pageNumber": 2,
+          "shipments": [
+            {
+              "carrier": 3011,
+              "number": "RR123456789CN",
+              "packageStatus": "InTransit",
+              "trackingStatus": "Tracking"
+            }
+          ],
+          "total": 43
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageNumber": 2
+      },
+      "name": "listTrackedShipments-case-code",
+      "operation": "listTrackedShipments"
+    },
+    {
+      "callId": "c389e305-754f-5179-a344-c46d708feb00",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"PAGE\":{\"data_total\":43,\"page_no\":2,\"page_size\":40},\"data\":{\"accepted\":[{\"number\":\"RR123456789CN\",\"carrier\":3011,\"package_status\":\"InTransit\",\"tracking_status\":\"Tracking\"}]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/track/v2.4/gettracklist",
+          "requestBody": {
+            "page_no": 2
+          },
+          "requestHeaders": {
+            "17token": [
+              "secretTestKey"
+            ],
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "pageNumber": 2,
+          "shipments": [
+            {
+              "carrier": 3011,
+              "number": "RR123456789CN",
+              "packageStatus": "InTransit",
+              "trackingStatus": "Tracking"
+            }
+          ],
+          "total": 43
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageNumber": 2
+      },
+      "name": "listTrackedShipments-case-page",
+      "operation": "listTrackedShipments"
+    },
+    {
+      "callId": "c389e305-754f-5179-a344-c46d708feb00",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"page\":{\"data_total\":43,\"page_no\":2,\"page_size\":40},\"DATA\":{\"accepted\":[{\"number\":\"RR123456789CN\",\"carrier\":3011,\"package_status\":\"InTransit\",\"tracking_status\":\"Tracking\"}]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/track/v2.4/gettracklist",
+          "requestBody": {
+            "page_no": 2
+          },
+          "requestHeaders": {
+            "17token": [
+              "secretTestKey"
+            ],
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "pageNumber": 2,
+          "shipments": [
+            {
+              "carrier": 3011,
+              "number": "RR123456789CN",
+              "packageStatus": "InTransit",
+              "trackingStatus": "Tracking"
+            }
+          ],
+          "total": 43
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageNumber": 2
+      },
+      "name": "listTrackedShipments-case-data",
+      "operation": "listTrackedShipments"
+    },
+    {
+      "callId": "c389e305-754f-5179-a344-c46d708feb00",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"page\":{\"DATA_TOTAL\":43,\"page_no\":2,\"page_size\":40},\"data\":{\"accepted\":[{\"number\":\"RR123456789CN\",\"carrier\":3011,\"package_status\":\"InTransit\",\"tracking_status\":\"Tracking\"}]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/track/v2.4/gettracklist",
+          "requestBody": {
+            "page_no": 2
+          },
+          "requestHeaders": {
+            "17token": [
+              "secretTestKey"
+            ],
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "pageNumber": 2,
+          "shipments": [
+            {
+              "carrier": 3011,
+              "number": "RR123456789CN",
+              "packageStatus": "InTransit",
+              "trackingStatus": "Tracking"
+            }
+          ],
+          "total": 43
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageNumber": 2
+      },
+      "name": "listTrackedShipments-case-data_total",
+      "operation": "listTrackedShipments"
+    },
+    {
+      "callId": "c389e305-754f-5179-a344-c46d708feb00",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"page\":{\"data_total\":43,\"PAGE_NO\":2,\"page_size\":40},\"data\":{\"accepted\":[{\"number\":\"RR123456789CN\",\"carrier\":3011,\"package_status\":\"InTransit\",\"tracking_status\":\"Tracking\"}]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/track/v2.4/gettracklist",
+          "requestBody": {
+            "page_no": 2
+          },
+          "requestHeaders": {
+            "17token": [
+              "secretTestKey"
+            ],
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "pageNumber": 2,
+          "shipments": [
+            {
+              "carrier": 3011,
+              "number": "RR123456789CN",
+              "packageStatus": "InTransit",
+              "trackingStatus": "Tracking"
+            }
+          ],
+          "total": 43
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageNumber": 2
+      },
+      "name": "listTrackedShipments-case-page_no",
+      "operation": "listTrackedShipments"
+    },
+    {
+      "callId": "c389e305-754f-5179-a344-c46d708feb00",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"page\":{\"data_total\":43,\"page_no\":2,\"page_size\":40},\"data\":{\"ACCEPTED\":[{\"number\":\"RR123456789CN\",\"carrier\":3011,\"package_status\":\"InTransit\",\"tracking_status\":\"Tracking\"}]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/track/v2.4/gettracklist",
+          "requestBody": {
+            "page_no": 2
+          },
+          "requestHeaders": {
+            "17token": [
+              "secretTestKey"
+            ],
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "pageNumber": 2,
+          "shipments": [
+            {
+              "carrier": 3011,
+              "number": "RR123456789CN",
+              "packageStatus": "InTransit",
+              "trackingStatus": "Tracking"
+            }
+          ],
+          "total": 43
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageNumber": 2
+      },
+      "name": "listTrackedShipments-case-accepted",
+      "operation": "listTrackedShipments"
+    },
+    {
+      "callId": "c389e305-754f-5179-a344-c46d708feb00",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"page\":{\"data_total\":43,\"page_no\":2,\"page_size\":40},\"data\":{\"accepted\":[{\"number\":\"RR123456789CN\",\"CARRIER\":3011,\"package_status\":\"InTransit\",\"tracking_status\":\"Tracking\"}]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/track/v2.4/gettracklist",
+          "requestBody": {
+            "page_no": 2
+          },
+          "requestHeaders": {
+            "17token": [
+              "secretTestKey"
+            ],
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "pageNumber": 2,
+          "shipments": [
+            {
+              "carrier": 3011,
+              "number": "RR123456789CN",
+              "packageStatus": "InTransit",
+              "trackingStatus": "Tracking"
+            }
+          ],
+          "total": 43
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageNumber": 2
+      },
+      "name": "listTrackedShipments-case-carrier",
+      "operation": "listTrackedShipments"
+    },
+    {
+      "callId": "c389e305-754f-5179-a344-c46d708feb00",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"page\":{\"data_total\":43,\"page_no\":2,\"page_size\":40},\"data\":{\"accepted\":[{\"number\":\"RR123456789CN\",\"carrier\":3011,\"PACKAGE_STATUS\":\"InTransit\",\"tracking_status\":\"Tracking\"}]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/track/v2.4/gettracklist",
+          "requestBody": {
+            "page_no": 2
+          },
+          "requestHeaders": {
+            "17token": [
+              "secretTestKey"
+            ],
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "pageNumber": 2,
+          "shipments": [
+            {
+              "carrier": 3011,
+              "number": "RR123456789CN",
+              "packageStatus": "InTransit",
+              "trackingStatus": "Tracking"
+            }
+          ],
+          "total": 43
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageNumber": 2
+      },
+      "name": "listTrackedShipments-case-package_status",
+      "operation": "listTrackedShipments"
+    },
+    {
+      "callId": "c389e305-754f-5179-a344-c46d708feb00",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"page\":{\"data_total\":43,\"page_no\":2,\"page_size\":40},\"data\":{\"accepted\":[{\"number\":\"RR123456789CN\",\"carrier\":3011,\"package_status\":\"InTransit\",\"TRACKING_STATUS\":\"Tracking\"}]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/track/v2.4/gettracklist",
+          "requestBody": {
+            "page_no": 2
+          },
+          "requestHeaders": {
+            "17token": [
+              "secretTestKey"
+            ],
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "pageNumber": 2,
+          "shipments": [
+            {
+              "carrier": 3011,
+              "number": "RR123456789CN",
+              "packageStatus": "InTransit",
+              "trackingStatus": "Tracking"
+            }
+          ],
+          "total": 43
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageNumber": 2
+      },
+      "name": "listTrackedShipments-case-tracking_status",
+      "operation": "listTrackedShipments"
+    },
+    {
+      "callId": "c389e305-754f-5179-a344-c46d708feb00",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"page\":{\"data_total\":43,\"page_no\":2,\"page_size\":40},\"data\":{\"accepted\":[{\"NUMBER\":\"RR123456789CN\",\"carrier\":3011,\"package_status\":\"InTransit\",\"tracking_status\":\"Tracking\"}]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/track/v2.4/gettracklist",
+          "requestBody": {
+            "page_no": 2
+          },
+          "requestHeaders": {
+            "17token": [
+              "secretTestKey"
+            ],
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "pageNumber": 2,
+          "shipments": [
+            {
+              "carrier": 3011,
+              "number": "RR123456789CN",
+              "packageStatus": "InTransit",
+              "trackingStatus": "Tracking"
+            }
+          ],
+          "total": 43
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageNumber": 2
+      },
+      "name": "listTrackedShipments-case-number",
+      "operation": "listTrackedShipments"
+    },
+    {
+      "callId": "c389e305-754f-5179-a344-c46d708feb00",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"page\":{\"data_total\":43,\"page_no\":2,\"page_size\":40},\"data\":{\"accepted\":[{\"carrier\":3011,\"package_status\":\"InTransit\",\"tracking_status\":\"Tracking\"}]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/track/v2.4/gettracklist",
+          "requestBody": {
+            "page_no": 2
+          },
+          "requestHeaders": {
+            "17token": [
+              "secretTestKey"
+            ],
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "pageNumber": 0,
+          "shipments": [],
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageNumber": 2
+      },
+      "name": "listTrackedShipments-missing-number",
+      "operation": "listTrackedShipments"
+    },
+    {
+      "callId": "c389e305-754f-5179-a344-c46d708feb00",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"page\":{\"data_total\":43,\"page_no\":2,\"page_size\":40},\"data\":{\"accepted\":[{\"number\":\"RR123456789CN\",\"package_status\":\"InTransit\",\"tracking_status\":\"Tracking\"}]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/track/v2.4/gettracklist",
+          "requestBody": {
+            "page_no": 2
+          },
+          "requestHeaders": {
+            "17token": [
+              "secretTestKey"
+            ],
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "pageNumber": 0,
+          "shipments": [],
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageNumber": 2
+      },
+      "name": "listTrackedShipments-missing-carrier",
+      "operation": "listTrackedShipments"
+    },
+    {
+      "callId": "c389e305-754f-5179-a344-c46d708feb00",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"page\":{\"data_total\":43,\"page_no\":2,\"page_size\":40},\"data\":{\"accepted\":[{\"number\":\"RR123456789CN\",\"carrier\":3011,\"tracking_status\":\"Tracking\"}]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/track/v2.4/gettracklist",
+          "requestBody": {
+            "page_no": 2
+          },
+          "requestHeaders": {
+            "17token": [
+              "secretTestKey"
+            ],
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "pageNumber": 2,
+          "shipments": [
+            {
+              "carrier": 3011,
+              "number": "RR123456789CN",
+              "packageStatus": "",
+              "trackingStatus": "Tracking"
+            }
+          ],
+          "total": 43
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageNumber": 2
+      },
+      "name": "listTrackedShipments-missing-package_status",
+      "operation": "listTrackedShipments"
+    },
+    {
+      "callId": "c389e305-754f-5179-a344-c46d708feb00",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"page\":{\"data_total\":43,\"page_no\":2,\"page_size\":40},\"data\":{\"accepted\":[{\"number\":\"RR123456789CN\",\"carrier\":3011,\"package_status\":\"InTransit\"}]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/track/v2.4/gettracklist",
+          "requestBody": {
+            "page_no": 2
+          },
+          "requestHeaders": {
+            "17token": [
+              "secretTestKey"
+            ],
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "pageNumber": 2,
+          "shipments": [
+            {
+              "carrier": 3011,
+              "number": "RR123456789CN",
+              "packageStatus": "InTransit",
+              "trackingStatus": ""
+            }
+          ],
+          "total": 43
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageNumber": 2
+      },
+      "name": "listTrackedShipments-missing-tracking_status",
+      "operation": "listTrackedShipments"
+    },
+    {
+      "callId": "c389e305-754f-5179-a344-c46d708feb00",
+      "exchanges": [
+        {
+          "body": "{\"code\":3,\"page\":{\"data_total\":43,\"page_no\":2,\"page_size\":40},\"data\":4}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/track/v2.4/gettracklist",
+          "requestBody": {
+            "page_no": 2
+          },
+          "requestHeaders": {
+            "17token": [
+              "secretTestKey"
+            ],
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "pageNumber": 0,
+          "shipments": [],
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageNumber": 2
+      },
+      "name": "listTrackedShipments-refusal-with-invalid-data",
+      "operation": "listTrackedShipments"
+    },
+    {
+      "callId": "c389e305-754f-5179-a344-c46d708feb00",
+      "exchanges": [
+        {
+          "body": "{\"code\":3,\"page\":[],\"data\":{\"accepted\":[{\"number\":\"RR123456789CN\",\"carrier\":3011,\"package_status\":\"InTransit\",\"tracking_status\":\"Tracking\"}]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/track/v2.4/gettracklist",
+          "requestBody": {
+            "page_no": 2
+          },
+          "requestHeaders": {
+            "17token": [
+              "secretTestKey"
+            ],
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "pageNumber": 0,
+          "shipments": [],
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageNumber": 2
+      },
+      "name": "listTrackedShipments-refusal-with-invalid-page",
+      "operation": "listTrackedShipments"
+    },
+    {
+      "callId": "c389e305-754f-5179-a344-c46d708feb00",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"page\":{\"data_total\":43,\"page_no\":2,\"page_size\":40},\"data\":{\"accepted\":[{\"number\":\"RR123456789CN\",\"carrier\":\"7\",\"package_status\":\"InTransit\",\"tracking_status\":\"Tracking\"}],\"errors\":[{}]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/track/v2.4/gettracklist",
+          "requestBody": {
+            "page_no": 2
+          },
+          "requestHeaders": {
+            "17token": [
+              "secretTestKey"
+            ],
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "pageNumber": 0,
+          "shipments": [],
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageNumber": 2
+      },
+      "name": "listTrackedShipments-item-rejection-with-bad-carrier",
+      "operation": "listTrackedShipments"
+    },
+    {
+      "callId": "c389e305-754f-5179-a344-c46d708feb00",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"page\":{\"data_total\":43,\"page_no\":2,\"page_size\":40},\"data\":{\"accepted\":[{\"number\":true,\"carrier\":3011,\"package_status\":\"InTransit\",\"tracking_status\":\"Tracking\"}],\"errors\":[{}]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/track/v2.4/gettracklist",
+          "requestBody": {
+            "page_no": 2
+          },
+          "requestHeaders": {
+            "17token": [
+              "secretTestKey"
+            ],
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "pageNumber": 0,
+          "shipments": [],
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageNumber": 2
+      },
+      "name": "listTrackedShipments-item-rejection-with-bad-number",
+      "operation": "listTrackedShipments"
+    },
+    {
+      "callId": "c389e305-754f-5179-a344-c46d708feb00",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"page\":{\"data_total\":43,\"page_no\":2,\"page_size\":40},\"data\":{\"accepted\":[{\"number\":\"RR123456789CN\",\"carrier\":3011,\"package_status\":[],\"tracking_status\":\"Tracking\"}],\"errors\":[{}]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/track/v2.4/gettracklist",
+          "requestBody": {
+            "page_no": 2
+          },
+          "requestHeaders": {
+            "17token": [
+              "secretTestKey"
+            ],
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "pageNumber": 0,
+          "shipments": [],
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageNumber": 2
+      },
+      "name": "listTrackedShipments-item-rejection-with-bad-package_status",
+      "operation": "listTrackedShipments"
+    },
+    {
+      "callId": "c389e305-754f-5179-a344-c46d708feb00",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"page\":{\"data_total\":43,\"page_no\":2,\"page_size\":40},\"data\":{\"accepted\":[null]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/track/v2.4/gettracklist",
+          "requestBody": {
+            "page_no": 2
+          },
+          "requestHeaders": {
+            "17token": [
+              "secretTestKey"
+            ],
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "pageNumber": 0,
+          "shipments": [],
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageNumber": 2
+      },
+      "name": "listTrackedShipments-null-row",
+      "operation": "listTrackedShipments"
+    },
+    {
+      "callId": "c389e305-754f-5179-a344-c46d708feb00",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"page\":{\"data_total\":43,\"page_no\":2,\"page_size\":40},\"data\":{\"accepted\":[null],\"errors\":[{}]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/track/v2.4/gettracklist",
+          "requestBody": {
+            "page_no": 2
+          },
+          "requestHeaders": {
+            "17token": [
+              "secretTestKey"
+            ],
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "pageNumber": 0,
+          "shipments": [],
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageNumber": 2
+      },
+      "name": "listTrackedShipments-rejection-with-null-row",
+      "operation": "listTrackedShipments"
+    },
+    {
+      "callId": "c389e305-754f-5179-a344-c46d708feb00",
+      "exchanges": [
+        {
+          "body": "{\"code\":3,\"Code\":0,\"page\":{\"data_total\":43,\"page_no\":2,\"page_size\":40},\"data\":{\"accepted\":[{\"number\":\"RR123456789CN\",\"carrier\":3011,\"package_status\":\"InTransit\",\"tracking_status\":\"Tracking\"}]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/track/v2.4/gettracklist",
+          "requestBody": {
+            "page_no": 2
+          },
+          "requestHeaders": {
+            "17token": [
+              "secretTestKey"
+            ],
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "pageNumber": 2,
+          "shipments": [
+            {
+              "carrier": 3011,
+              "number": "RR123456789CN",
+              "packageStatus": "InTransit",
+              "trackingStatus": "Tracking"
+            }
+          ],
+          "total": 43
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageNumber": 2
+      },
+      "name": "listTrackedShipments-duplicate-cased-code",
+      "operation": "listTrackedShipments"
+    },
+    {
+      "callId": "c389e305-754f-5179-a344-c46d708feb00",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"page\":{\"data_total\":43,\"page_no\":2,\"page_size\":40},\"data\":{\"accepted\":[{\"number\":\"RR123456789CN\",\"carrier\":3011,\"package_status\":\"InTransit\",\"tracking_status\":\"Tracking\"}]}}",
+          "headers": {
+            "Retry-After": "11"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/track/v2.4/gettracklist",
+          "requestBody": {
+            "page_no": 2
+          },
+          "requestHeaders": {
+            "17token": [
+              "secretTestKey"
+            ],
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "RESPONSE_TOO_LARGE",
+        "output": {
+          "pageNumber": 0,
+          "shipments": [],
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageNumber": 2
+      },
+      "name": "listTrackedShipments-200-smallLimit",
+      "operation": "listTrackedShipments"
+    },
+    {
+      "callId": "c389e305-754f-5179-a344-c46d708feb00",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"page\":{\"data_total\":43,\"page_no\":2,\"page_size\":40},\"data\":{\"accepted\":[{\"number\":\"RR123456789CN\",\"carrier\":3011,\"package_status\":\"InTransit\",\"tracking_status\":\"Tracking\"}]}}",
+          "headers": {
+            "Retry-After": "11"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/track/v2.4/gettracklist",
+          "requestBody": {
+            "page_no": 2
+          },
+          "requestHeaders": {
+            "17token": [
+              "secretTestKey"
+            ],
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 401
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "RESPONSE_TOO_LARGE",
+        "output": {
+          "pageNumber": 0,
+          "shipments": [],
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageNumber": 2
+      },
+      "name": "listTrackedShipments-401-smallLimit",
+      "operation": "listTrackedShipments"
+    },
+    {
+      "callId": "c389e305-754f-5179-a344-c46d708feb00",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"page\":{\"data_total\":43,\"page_no\":2,\"page_size\":40},\"data\":{\"accepted\":[{\"number\":\"RR123456789CN\",\"carrier\":3011,\"package_status\":\"InTransit\",\"tracking_status\":\"Tracking\"}]}}",
+          "headers": {
+            "Retry-After": "11"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/track/v2.4/gettracklist",
+          "requestBody": {
+            "page_no": 2
+          },
+          "requestHeaders": {
+            "17token": [
+              "secretTestKey"
+            ],
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 429
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RATE_LIMIT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 11000,
+        "uncertain": false
+      },
+      "input": {
+        "pageNumber": 2
+      },
+      "name": "listTrackedShipments-429-smallLimit",
+      "operation": "listTrackedShipments"
+    },
+    {
+      "callId": "c389e305-754f-5179-a344-c46d708feb00",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"page\":{\"data_total\":43,\"page_no\":2,\"page_size\":40},\"data\":{\"accepted\":[{\"number\":\"RR123456789CN\",\"carrier\":3011,\"package_status\":\"InTransit\",\"tracking_status\":\"Tracking\"}]}}",
+          "headers": {
+            "Retry-After": "11"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/track/v2.4/gettracklist",
+          "requestBody": {
+            "page_no": 2
+          },
+          "requestHeaders": {
+            "17token": [
+              "secretTestKey"
+            ],
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 503
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 11000,
+        "uncertain": false
+      },
+      "input": {
+        "pageNumber": 2
+      },
+      "name": "listTrackedShipments-503-smallLimit",
+      "operation": "listTrackedShipments"
+    },
+    {
+      "callId": "c389e305-754f-5179-a344-c46d708feb00",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "pageNumber": 0,
+          "shipments": [],
+          "total": 0
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageNumber": 2
+      },
+      "name": "listTrackedShipments-invalidKey",
+      "operation": "listTrackedShipments"
     }
   ],
   "schemaVersion": 1

@@ -7,6 +7,7 @@ import { ObjectNotFoundError, decodeTriggerConfiguration, newDurableTriggerTarge
 import { ZendeskClient } from './client.js';
 import type { Connection } from './generated/connection.js';
 import { ConnectorID } from './generated/definitions.js';
+import { parseExactIntegerJSON } from './generated/models.js';
 import { TicketExportFetcher } from './ticket_export_fetcher.js';
 import { TicketChangedEventSchema, TicketChangedTriggerConfigurationSchema, TicketChangedTriggerDefinition, type TicketChangedEvent, type TicketChangedTriggerConfiguration } from './trigger_definition.js';
 
@@ -79,7 +80,7 @@ export function parseTicketChangedTriggerConfiguration(configuration: unknown): 
 
 /** Decode a replayed Trigger inbox payload that the Go or TypeScript connector recorded. */
 export function decodeTicketChangedEventPayload(payloadJSON: string): TicketChangedEvent {
-  return TicketChangedEventSchema.parse(JSON.parse(payloadJSON));
+  return TicketChangedEventSchema.parse(parseExactIntegerJSON(payloadJSON));
 }
 
 /** Selects one ticketChanged binding saved in the project configuration. */

@@ -3,8 +3,9 @@
 
 import { createHash, createHmac } from 'node:crypto';
 import { SecretString, newQueryBranch, newQueryRetry, type Call, type CredentialProvider, type Failure, type Query, type QueryAttempt, type QueryDefinition } from '@superdurable/connectors-sdk';
-import { BodyTooLargeError, parseRetryAfter, sendProviderRequest, type ProviderRequest, type ProviderResponse } from '@superdurable/connectors-sdk/providerhttp';
+import { BodyTooLargeError, validateBaseURL, parseRetryAfter, sendProviderRequest, type ProviderRequest, type ProviderResponse } from '@superdurable/connectors-sdk/providerhttp';
 import { GetServiceUsageDefinition } from './generated/definitions.js';
+import { decodeSignedInteger, parseJSONNumberTokens } from './generated/models.js';
 import type { Config, Credentials, GetServiceUsageInput, ServiceUsage } from './generated/models.js';
 
 /** Optional HTTP sender and clock for UPYUN provider tests. */
@@ -27,12 +28,10 @@ export class UpyunClient {
     if (!config || !credentials) throw new TypeError('UPYUN configuration and credentials are required');
     this.bucket = config.bucket;
     if (!/^[a-z][a-z0-9-]{4,19}$/.test(this.bucket)) throw new TypeError('UPYUN bucket is invalid');
-    this.baseUrl = config.baseUrl || 'https://v0.api.upyun.com';
-    const parsed = new URL(this.baseUrl);
-    if (parsed.protocol !== 'https:' || parsed.username || parsed.password || parsed.pathname !== '/' || parsed.search || parsed.hash) throw new TypeError('UPYUN baseUrl must be an HTTPS origin');
+    this.baseUrl = validateBaseURL(config.baseUrl || 'https://v0.api.upyun.com');
     this.timeoutMs = config.timeoutMs || 15_000;
     this.maxResponseBytes = config.maxResponseBytes || 1_024;
-    if (!Number.isSafeInteger(this.timeoutMs) || this.timeoutMs <= 0 || !Number.isSafeInteger(this.maxResponseBytes) || this.maxResponseBytes <= 0 || this.maxResponseBytes > (16 << 20)) throw new TypeError('UPYUN request limits are invalid');
+    if (!Number.isSafeInteger(this.timeoutMs) || this.timeoutMs <= 0 || !Number.isSafeInteger(this.maxResponseBytes) || this.maxResponseBytes <= 0) throw new TypeError('UPYUN request limits are invalid');
     this.send = options.send ?? sendProviderRequest;
     this.now = options.now ?? (() => new Date());
   }
@@ -50,10 +49,11 @@ export class UpyunClient {
     } catch { return { error: 'credential', retryAfterMs: 0 }; }
     if (!operator || operator.length > 128 || !/^[!-~]+$/.test(operator) || operator.includes(':') || !password) return { error: 'credential', retryAfterMs: 0 };
     const uri = `/${this.bucket}/?usage`;
+    const url = new URL(this.baseUrl.replace(/\/$/, '') + uri);
     const date = this.now().toUTCString();
     const key = createHash('md5').update(password).digest('hex');
-    const signature = createHmac('sha1', key).update(`GET&${uri}&${date}`).digest('base64');
-    const request: ProviderRequest = { url: this.baseUrl.replace(/\/$/, '') + uri, method: 'GET', headers: { Date: date, Authorization: `UPYUN ${operator}:${signature}` }, timeoutMs: this.timeoutMs, maxResponseBytes: this.maxResponseBytes, addressPolicy: 'publicHTTPS', signal: call.context.cancellationSignal };
+    const signature = createHmac('sha1', key).update(`GET&${url.pathname}${url.search}&${date}`).digest('base64');
+    const request: ProviderRequest = { url: url.href, method: 'GET', headers: { Date: date, Authorization: `UPYUN ${operator}:${signature}` }, timeoutMs: this.timeoutMs, maxResponseBytes: this.maxResponseBytes, addressPolicy: 'publicHTTPS', signal: call.context.cancellationSignal };
     let response: ProviderResponse;
     try { response = await this.send(request); }
     catch (error) {
@@ -79,11 +79,11 @@ export class GetServiceUsageOperation implements Query<GetServiceUsageInput, Ser
     if (exchange.error === 'tooLarge') return branch('invalidResponse', 'RESPONSE_TOO_LARGE');
     if (status !== 200) return branch('providerRejected', 'PROVIDER_REJECTION');
     let text: string;
-    try { text = new TextDecoder('utf-8', { fatal: true }).decode(body).trim(); } catch { return branch('invalidResponse', 'PROTOCOL'); }
-    if (!/^[+]?\d+$/.test(text)) return branch('invalidResponse', 'PROTOCOL');
-    const bytes = Number(text);
-    if (!Number.isSafeInteger(bytes) || bytes < 0) return branch('invalidResponse', 'PROTOCOL');
-    return newQueryBranch('read', { bytes });
+    try { text = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(body).replace(/^\p{White_Space}+|\p{White_Space}+$/gu, ''); } catch { return branch('invalidResponse', 'PROTOCOL'); }
+    if (!/^[+-]?[0-9]+$/.test(text)) return branch('invalidResponse', 'PROTOCOL');
+    const integer = BigInt(text);
+    if (integer < 0n || integer > (1n << 63n) - 1n) return branch('invalidResponse', 'PROTOCOL');
+    return newQueryBranch('read', { bytes: decodeSignedInteger(parseJSONNumberTokens(integer.toString())) });
   }
 }
 

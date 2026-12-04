@@ -4,8 +4,8 @@ build-backend = "hatchling.build"
 
 [project]
 name = "dex-connector-polyv"
-version = "0.1.0"
-description = "Polyv weather connector for Dex Flows"
+version = "0.1.1"
+description = "Polyv live channel catalog connector for Dex Flows"
 readme = "README.md"
 requires-python = ">=3.11"
 license = "MIT"

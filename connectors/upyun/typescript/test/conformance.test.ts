@@ -13,7 +13,7 @@ it.each(scenarios)('matches Go conformance: $name', scenario => replay(scenario,
 
 async function invokeUpyun(scenario: Scenario, recorder: ExchangeRecorder) {
   const credentials: Array<[typeof connection, { operator: string; password: SecretString }]> = [[connection, { operator: scenario.name.endsWith('defect') ? '' : 'upyun', password: new SecretString('password') }]];
-  const client = new UpyunClient({ bucket: 'bucket', maxResponseBytes: scenario.name.endsWith('oversized') ? 4 : 1024 }, new StaticCredentialProvider(credentials), {
+  const client = new UpyunClient({ bucket: 'bucket', baseUrl: scenario.name.endsWith('-gateway') ? 'https://v0.api.upyun.com/region/v1' : undefined, maxResponseBytes: scenario.name.endsWith('oversized') ? 3 : 1024 }, new StaticCredentialProvider(credentials), {
     now: () => new Date('2025-01-02T03:04:05Z'),
     send: request => answerRecordedRequest(recorder, request, before => new ProviderTransportError(before)),
   });

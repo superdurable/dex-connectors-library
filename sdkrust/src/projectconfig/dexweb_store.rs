@@ -358,7 +358,7 @@ fn credential_digest(material: &CredentialMaterial) -> String {
 /// leaves the head unchanged. A refresh provider then keeps its exchange result in this
 /// process, and its next resolution writes that result back without contacting the provider
 /// again; a restart before then loses the result. Trigger inbox objects live as private
-/// files beside the file.
+/// files beside the connection listing. Local Rust Workers synchronize access to inboxes and poll cursors.
 ///
 /// A head is readable and writable only while the file lists its connection exactly once.
 /// Credential providers refresh while holding the exclusive `flock(2)` of
@@ -366,7 +366,6 @@ fn credential_digest(material: &CredentialMaterial) -> String {
 /// that the file can be written back.
 pub struct DexWebObjectStore {
     path: PathBuf,
-    inboxes: LocalFileObjectStore,
     memory: Arc<InMemoryObjectStore>,
     connections: ConnectionStore,
     refresh_lock: FileRefreshLock,
@@ -381,6 +380,21 @@ pub struct DexWebObjectStore {
 }
 
 impl DexWebObjectStore {
+    fn local_trigger_directory(&self, key: &str) -> Option<PathBuf> {
+        if is_trigger_inbox_key(key) {
+            return Some(self.path.with_file_name("trigger-inboxes"));
+        }
+        let partition = key.split('/').nth(3)?;
+        if !matches!(partition, "poll-cursors" | "poll-feeds") {
+            return None;
+        }
+        Some(
+            self.path
+                .with_file_name(partition)
+                .join(sha256_hex(key.as_bytes())),
+        )
+    }
+
     /// Loads local Trigger inboxes, then imports the current private credentials.
     ///
     /// # Errors
@@ -392,9 +406,11 @@ impl DexWebObjectStore {
             .map_or_else(|| PathBuf::from("."), Path::to_path_buf);
         let memory = Arc::new(InMemoryObjectStore::new());
         let memory_objects: Arc<dyn ObjectStore> = memory.clone();
+        LocalFileObjectStore::with_locked_files(&directory.join("trigger-inboxes"), None, |_| {
+            Ok(())
+        })?;
         let store = Self {
             path: connections_path.to_path_buf(),
-            inboxes: LocalFileObjectStore::open(directory.join("trigger-inboxes"))?,
             connections: ConnectionStore::new(memory_objects, scope),
             memory,
             refresh_lock: FileRefreshLock::beside(connections_path),
@@ -593,8 +609,10 @@ fn is_missing(path: &Path) -> bool {
 
 impl ObjectStore for DexWebObjectStore {
     fn read_object(&self, key: &str, version: &str) -> ProjectConfigResult<ProjectObject> {
-        if is_trigger_inbox_key(key) {
-            return self.inboxes.read_object(key, version);
+        if let Some(directory) = self.local_trigger_directory(key) {
+            return LocalFileObjectStore::with_locked_files(&directory, Some(key), |store| {
+                store.read_object(key, version)
+            });
         }
         if is_connection_head(key) {
             let _sync = lock(&self.sync_lock);
@@ -610,8 +628,10 @@ impl ObjectStore for DexWebObjectStore {
     }
 
     fn create_object(&self, key: &str, contents: &[u8]) -> ProjectConfigResult<ProjectObject> {
-        if is_trigger_inbox_key(key) {
-            return self.inboxes.create_object(key, contents);
+        if let Some(directory) = self.local_trigger_directory(key) {
+            return LocalFileObjectStore::with_locked_files(&directory, Some(key), |store| {
+                store.create_object(key, contents)
+            });
         }
         self.memory.create_object(key, contents)
     }
@@ -622,10 +642,10 @@ impl ObjectStore for DexWebObjectStore {
         expected_etag: &str,
         contents: &[u8],
     ) -> ProjectConfigResult<ProjectObject> {
-        if is_trigger_inbox_key(key) {
-            return self
-                .inboxes
-                .compare_and_swap_object(key, expected_etag, contents);
+        if let Some(directory) = self.local_trigger_directory(key) {
+            return LocalFileObjectStore::with_locked_files(&directory, Some(key), |store| {
+                store.compare_and_swap_object(key, expected_etag, contents)
+            });
         }
         if !is_connection_head(key) {
             return self
@@ -712,18 +732,39 @@ fn write_private_file_checked(
     result.map_err(|_| ProjectConfigError::Io("private file write failed".into()))
 }
 
-/// Versioned objects kept in memory and as private files, in the Go and TypeScript layout.
-///
-/// Each object is `<sha256 of key>-<version>.json` holding its key, version, ETag, and base64
-/// contents.
+/// Versioned files in Go's `<key hash>-<version>.json` layout, observed while holding the directory lock.
 struct LocalFileObjectStore {
     directory: PathBuf,
-    objects: Mutex<HashMap<String, ProjectObject>>,
+    objects: HashMap<String, ProjectObject>,
 }
 
 impl LocalFileObjectStore {
-    fn open(directory: PathBuf) -> ProjectConfigResult<Self> {
-        let io_error = |_| ProjectConfigError::Io("local project storage cannot be read".into());
+    fn with_locked_files<T>(
+        directory: &Path,
+        key: Option<&str>,
+        operation: impl FnOnce(&Self) -> ProjectConfigResult<T>,
+    ) -> ProjectConfigResult<T> {
+        Self::create_private_directory(directory)?;
+        // A directory lock also covers opening legacy read-only inboxes without creating another file.
+        #[cfg(unix)]
+        let guard = fs::File::open(directory);
+        #[cfg(not(unix))]
+        let guard = fs::OpenOptions::new()
+            .read(true)
+            .write(true)
+            .create(true)
+            .truncate(false)
+            .open(directory.join("head.lock"));
+        let guard = guard.map_err(|_| {
+            ProjectConfigError::Io("local Trigger storage lock cannot be opened".into())
+        })?;
+        guard
+            .lock()
+            .map_err(|_| ProjectConfigError::Io("local Trigger storage cannot be locked".into()))?;
+        operation(&Self::load(directory.to_path_buf(), key)?)
+    }
+
+    fn create_private_directory(directory: &Path) -> ProjectConfigResult<()> {
         let mut builder = fs::DirBuilder::new();
         builder.recursive(true);
         #[cfg(unix)]
@@ -731,13 +772,29 @@ impl LocalFileObjectStore {
             use std::os::unix::fs::DirBuilderExt;
             builder.mode(0o700);
         }
-        builder.create(&directory).map_err(io_error)?;
+        builder
+            .create(directory)
+            .map_err(|_| ProjectConfigError::Io("local project storage cannot be opened".into()))
+    }
+
+    fn load(directory: PathBuf, requested_key: Option<&str>) -> ProjectConfigResult<Self> {
+        let is_inbox = directory
+            .file_name()
+            .is_some_and(|name| name == "trigger-inboxes");
+        let inbox_prefix = requested_key
+            .filter(|_| is_inbox)
+            .map(|key| format!("{}-", sha256_hex(key.as_bytes())));
+        let io_error = |_| ProjectConfigError::Io("local project storage cannot be read".into());
         let mut loaded: HashMap<String, Vec<ProjectObject>> = HashMap::new();
         let mut paths: Vec<PathBuf> = fs::read_dir(&directory)
             .map_err(io_error)?
-            .filter_map(Result::ok)
-            .map(|entry| entry.path())
-            .collect();
+            .map(|entry| entry.map(|entry| entry.path()))
+            .collect::<Result<_, _>>()
+            .map_err(io_error)?;
+        let mut store = Self {
+            directory,
+            objects: HashMap::new(),
+        };
         paths.sort();
         for path in paths {
             let name = path
@@ -746,17 +803,27 @@ impl LocalFileObjectStore {
             let is_object_file = path
                 .extension()
                 .is_some_and(|extension| extension == "json")
-                && name.is_some_and(|name| !name.starts_with('.'));
+                && name.is_some_and(|name| {
+                    !name.starts_with('.')
+                        && inbox_prefix
+                            .as_ref()
+                            .is_none_or(|prefix| name.starts_with(prefix))
+                });
             if !is_object_file {
                 continue;
             }
             let item = decode_local_object(&fs::read(&path).map_err(io_error)?)?;
+            if path != store.file(&item) || requested_key.is_some_and(|key| key != item.key) {
+                return Err(if is_inbox {
+                    ProjectConfigError::invalid(
+                        "local Trigger inbox file identity or version differs",
+                    )
+                } else {
+                    ProjectConfigError::PollCursorDocumentInvalid
+                });
+            }
             loaded.entry(item.key.clone()).or_default().push(item);
         }
-        let store = Self {
-            directory,
-            objects: Mutex::new(HashMap::new()),
-        };
         for (key, mut versions) in loaded {
             versions.sort_by_key(|item| item.version.parse::<u64>().unwrap_or(0));
             // A crash between writing a new version and deleting the old one leaves both.
@@ -766,13 +833,13 @@ impl LocalFileObjectStore {
             for stale in &versions {
                 store.remove_file(stale);
             }
-            lock(&store.objects).insert(key, latest);
+            store.objects.insert(key, latest);
         }
         Ok(store)
     }
 
     fn read_object(&self, key: &str, version: &str) -> ProjectConfigResult<ProjectObject> {
-        lock(&self.objects)
+        self.objects
             .get(key)
             .filter(|item| version.is_empty() || item.version == version)
             .cloned()
@@ -780,15 +847,12 @@ impl LocalFileObjectStore {
     }
 
     fn create_object(&self, key: &str, contents: &[u8]) -> ProjectConfigResult<ProjectObject> {
-        let mut objects = lock(&self.objects);
-        if objects.contains_key(key) {
+        if self.objects.contains_key(key) {
             return Err(ProjectConfigError::ObjectConflict(
                 "project object already exists".into(),
             ));
         }
-        let item = self.write(key, contents, None)?;
-        objects.insert(key.to_string(), item.clone());
-        Ok(item)
+        self.write(key, contents, None)
     }
 
     fn compare_and_swap_object(
@@ -797,19 +861,16 @@ impl LocalFileObjectStore {
         expected_etag: &str,
         contents: &[u8],
     ) -> ProjectConfigResult<ProjectObject> {
-        let mut objects = lock(&self.objects);
-        let current = objects
+        let current = self
+            .objects
             .get(key)
-            .cloned()
             .ok_or(ProjectConfigError::ObjectNotFound)?;
         if expected_etag.is_empty() || current.etag != expected_etag {
             return Err(ProjectConfigError::ObjectConflict(
                 "project object compare-and-swap conflict".into(),
             ));
         }
-        let item = self.write(key, contents, Some(&current))?;
-        objects.insert(key.to_string(), item.clone());
-        Ok(item)
+        self.write(key, contents, Some(current))
     }
 
     fn write(
@@ -820,9 +881,16 @@ impl LocalFileObjectStore {
     ) -> ProjectConfigResult<ProjectObject> {
         // The new version is durable before the superseded file is deleted.
         validate_local_object_write(key, contents)?;
-        let version = previous
-            .map_or(1, |item| item.version.parse::<u64>().unwrap_or(0) + 1)
-            .to_string();
+        let version = match previous {
+            Some(item) => item
+                .version
+                .parse::<u64>()
+                .ok()
+                .and_then(|number| number.checked_add(1))
+                .ok_or_else(|| ProjectConfigError::invalid("local object version is exhausted"))?,
+            None => 1,
+        }
+        .to_string();
         let item = ProjectObject {
             key: key.to_string(),
             // Go's format; files with an earlier `sha256:` prefix stay readable and swappable.
@@ -878,7 +946,7 @@ fn decode_local_object(contents: &[u8]) -> ProjectConfigResult<ProjectObject> {
         .next()
         .is_some_and(|first| (b'1'..=b'9').contains(&first))
         && version.bytes().all(|byte| byte.is_ascii_digit());
-    if key.is_empty() || etag.is_empty() || !is_version {
+    if key.is_empty() || etag.is_empty() || !is_version || version.parse::<u64>().is_err() {
         return Err(invalid());
     }
     let decoded = base64::engine::general_purpose::STANDARD

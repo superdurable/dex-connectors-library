@@ -8,8 +8,8 @@ from dex_connectors.sdk import ConnectionRef, Failure, FailureKind
 from dex_connectors.sdk.connectormock import Case, Mutation, Query
 
 from ..connection import Connection, new_connection_with_operations
-from ..models import AppendTableRowsInput, AppendTableRowsOutput, GetTableRowsInput, GetTableRowsOutput, GetValuesInput, GetValuesOutput, TableRow, UpdateValuesInput, UpdateValuesOutput
-from .definitions import CONNECTOR_ID, PROVIDER, APPENDED, APPEND_TABLE_ROWS_DEFINITION, COLUMNS_MISMATCH, DEFECT, GET_TABLE_ROWS_DEFINITION, GET_VALUES_DEFINITION, INVALID_RESPONSE, NOT_FOUND, PROVIDER_REJECTED, READ, TOO_LARGE, UNCERTAIN, UPDATED, UPDATE_VALUES_DEFINITION
+from ..models import AppendTableRowsInput, AppendTableRowsOutput, CreateWorksheetInput, CreateWorksheetOutput, FindTableRowInput, FindTableRowOutput, GetTableRowsInput, GetTableRowsOutput, GetValuesInput, GetValuesOutput, ListTableColumnsInput, ListTableColumnsOutput, ListWorkbooksInput, ListWorkbooksOutput, ListWorksheetsInput, ListWorksheetsOutput, TableColumn, TableRow, UpdateValuesInput, UpdateValuesOutput, WorkbookItem, Worksheet
+from .definitions import CONNECTOR_ID, PROVIDER, APPENDED, APPEND_TABLE_ROWS_DEFINITION, COLUMNS_MISMATCH, CREATED, CREATE_WORKSHEET_DEFINITION, DEFECT, FIND_TABLE_ROW_DEFINITION, FOUND, GET_TABLE_ROWS_DEFINITION, GET_VALUES_DEFINITION, INVALID_RESPONSE, LISTED, LIST_TABLE_COLUMNS_DEFINITION, LIST_WORKBOOKS_DEFINITION, LIST_WORKSHEETS_DEFINITION, NAME_CONFLICT, NOT_FOUND, PROVIDER_REJECTED, READ, TOO_LARGE, UNCERTAIN, UPDATED, UPDATE_VALUES_DEFINITION
 
 def get_table_rows_read(value: GetTableRowsOutput, failure: Failure | None = None) -> Case[GetTableRowsOutput]:
     return Case.branch_result(READ, value, failure)
@@ -221,6 +221,206 @@ def append_table_rows_decision_append_forbidden() -> Case[AppendTableRowsOutput]
 
 setattr(append_table_rows_decision_append_forbidden, '__module__', "dex_connectors.microsoft_excel.excelmock")
 
+def list_table_columns_listed(value: ListTableColumnsOutput, failure: Failure | None = None) -> Case[ListTableColumnsOutput]:
+    return Case.branch_result(LISTED, value, failure)
+
+setattr(list_table_columns_listed, '__module__', "dex_connectors.microsoft_excel.excelmock")
+
+def list_table_columns_not_found(value: ListTableColumnsOutput, failure: Failure | None = None) -> Case[ListTableColumnsOutput]:
+    return Case.branch_result(NOT_FOUND, value, failure)
+
+setattr(list_table_columns_not_found, '__module__', "dex_connectors.microsoft_excel.excelmock")
+
+def list_table_columns_too_large(value: ListTableColumnsOutput, failure: Failure | None = None) -> Case[ListTableColumnsOutput]:
+    return Case.branch_result(TOO_LARGE, value, failure)
+
+setattr(list_table_columns_too_large, '__module__', "dex_connectors.microsoft_excel.excelmock")
+
+def list_table_columns_provider_rejected(value: ListTableColumnsOutput, failure: Failure | None = None) -> Case[ListTableColumnsOutput]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(list_table_columns_provider_rejected, '__module__', "dex_connectors.microsoft_excel.excelmock")
+
+def list_table_columns_invalid_response(value: ListTableColumnsOutput, failure: Failure | None = None) -> Case[ListTableColumnsOutput]:
+    return Case.branch_result(INVALID_RESPONSE, value, failure)
+
+setattr(list_table_columns_invalid_response, '__module__', "dex_connectors.microsoft_excel.excelmock")
+
+def list_table_columns_defect(value: ListTableColumnsOutput, failure: Failure | None = None) -> Case[ListTableColumnsOutput]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(list_table_columns_defect, '__module__', "dex_connectors.microsoft_excel.excelmock")
+
+def list_table_columns_retry(failure: Failure, after_seconds: float = 0) -> Case[ListTableColumnsOutput]:
+    return Case.retry(failure, after_seconds)
+
+setattr(list_table_columns_retry, '__module__', "dex_connectors.microsoft_excel.excelmock")
+
+def list_table_columns_policy_columns() -> Case[ListTableColumnsOutput]:
+    return Case.branch_result(LISTED, ListTableColumnsOutput(columns=(TableColumn(id='0', index=0, name='Category'), TableColumn(id='1', index=1, name='MaxAutoApproveUsd'), TableColumn(id='2', index=2, name='Approver'))))
+
+setattr(list_table_columns_policy_columns, '__module__', "dex_connectors.microsoft_excel.excelmock")
+
+def find_table_row_found(value: FindTableRowOutput, failure: Failure | None = None) -> Case[FindTableRowOutput]:
+    return Case.branch_result(FOUND, value, failure)
+
+setattr(find_table_row_found, '__module__', "dex_connectors.microsoft_excel.excelmock")
+
+def find_table_row_not_found(value: FindTableRowOutput, failure: Failure | None = None) -> Case[FindTableRowOutput]:
+    return Case.branch_result(NOT_FOUND, value, failure)
+
+setattr(find_table_row_not_found, '__module__', "dex_connectors.microsoft_excel.excelmock")
+
+def find_table_row_too_large(value: FindTableRowOutput, failure: Failure | None = None) -> Case[FindTableRowOutput]:
+    return Case.branch_result(TOO_LARGE, value, failure)
+
+setattr(find_table_row_too_large, '__module__', "dex_connectors.microsoft_excel.excelmock")
+
+def find_table_row_provider_rejected(value: FindTableRowOutput, failure: Failure | None = None) -> Case[FindTableRowOutput]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(find_table_row_provider_rejected, '__module__', "dex_connectors.microsoft_excel.excelmock")
+
+def find_table_row_invalid_response(value: FindTableRowOutput, failure: Failure | None = None) -> Case[FindTableRowOutput]:
+    return Case.branch_result(INVALID_RESPONSE, value, failure)
+
+setattr(find_table_row_invalid_response, '__module__', "dex_connectors.microsoft_excel.excelmock")
+
+def find_table_row_defect(value: FindTableRowOutput, failure: Failure | None = None) -> Case[FindTableRowOutput]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(find_table_row_defect, '__module__', "dex_connectors.microsoft_excel.excelmock")
+
+def find_table_row_retry(failure: Failure, after_seconds: float = 0) -> Case[FindTableRowOutput]:
+    return Case.retry(failure, after_seconds)
+
+setattr(find_table_row_retry, '__module__', "dex_connectors.microsoft_excel.excelmock")
+
+def find_table_row_travel_policy() -> Case[FindTableRowOutput]:
+    return Case.branch_result(FOUND, FindTableRowOutput(row=TableRow(index=0, values={'Category': 'travel', 'MaxAutoApproveUsd': 500, 'Approver': 'lead@contoso.com'})))
+
+setattr(find_table_row_travel_policy, '__module__', "dex_connectors.microsoft_excel.excelmock")
+
+def list_worksheets_listed(value: ListWorksheetsOutput, failure: Failure | None = None) -> Case[ListWorksheetsOutput]:
+    return Case.branch_result(LISTED, value, failure)
+
+setattr(list_worksheets_listed, '__module__', "dex_connectors.microsoft_excel.excelmock")
+
+def list_worksheets_not_found(value: ListWorksheetsOutput, failure: Failure | None = None) -> Case[ListWorksheetsOutput]:
+    return Case.branch_result(NOT_FOUND, value, failure)
+
+setattr(list_worksheets_not_found, '__module__', "dex_connectors.microsoft_excel.excelmock")
+
+def list_worksheets_too_large(value: ListWorksheetsOutput, failure: Failure | None = None) -> Case[ListWorksheetsOutput]:
+    return Case.branch_result(TOO_LARGE, value, failure)
+
+setattr(list_worksheets_too_large, '__module__', "dex_connectors.microsoft_excel.excelmock")
+
+def list_worksheets_provider_rejected(value: ListWorksheetsOutput, failure: Failure | None = None) -> Case[ListWorksheetsOutput]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(list_worksheets_provider_rejected, '__module__', "dex_connectors.microsoft_excel.excelmock")
+
+def list_worksheets_invalid_response(value: ListWorksheetsOutput, failure: Failure | None = None) -> Case[ListWorksheetsOutput]:
+    return Case.branch_result(INVALID_RESPONSE, value, failure)
+
+setattr(list_worksheets_invalid_response, '__module__', "dex_connectors.microsoft_excel.excelmock")
+
+def list_worksheets_defect(value: ListWorksheetsOutput, failure: Failure | None = None) -> Case[ListWorksheetsOutput]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(list_worksheets_defect, '__module__', "dex_connectors.microsoft_excel.excelmock")
+
+def list_worksheets_retry(failure: Failure, after_seconds: float = 0) -> Case[ListWorksheetsOutput]:
+    return Case.retry(failure, after_seconds)
+
+setattr(list_worksheets_retry, '__module__', "dex_connectors.microsoft_excel.excelmock")
+
+def list_worksheets_approval_worksheets() -> Case[ListWorksheetsOutput]:
+    return Case.branch_result(LISTED, ListWorksheetsOutput(worksheets=(Worksheet(id='{FC034FA8-F8CC-4D24-9C0A-02A81B7792A0}', name='Policy', position=0, visibility='Visible'), Worksheet(id='{FC034FA8-F8CC-4D24-9C0A-02A81B7792A1}', name='Summary', position=1, visibility='Visible'))))
+
+setattr(list_worksheets_approval_worksheets, '__module__', "dex_connectors.microsoft_excel.excelmock")
+
+def list_workbooks_listed(value: ListWorkbooksOutput, failure: Failure | None = None) -> Case[ListWorkbooksOutput]:
+    return Case.branch_result(LISTED, value, failure)
+
+setattr(list_workbooks_listed, '__module__', "dex_connectors.microsoft_excel.excelmock")
+
+def list_workbooks_not_found(value: ListWorkbooksOutput, failure: Failure | None = None) -> Case[ListWorkbooksOutput]:
+    return Case.branch_result(NOT_FOUND, value, failure)
+
+setattr(list_workbooks_not_found, '__module__', "dex_connectors.microsoft_excel.excelmock")
+
+def list_workbooks_too_large(value: ListWorkbooksOutput, failure: Failure | None = None) -> Case[ListWorkbooksOutput]:
+    return Case.branch_result(TOO_LARGE, value, failure)
+
+setattr(list_workbooks_too_large, '__module__', "dex_connectors.microsoft_excel.excelmock")
+
+def list_workbooks_provider_rejected(value: ListWorkbooksOutput, failure: Failure | None = None) -> Case[ListWorkbooksOutput]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(list_workbooks_provider_rejected, '__module__', "dex_connectors.microsoft_excel.excelmock")
+
+def list_workbooks_invalid_response(value: ListWorkbooksOutput, failure: Failure | None = None) -> Case[ListWorkbooksOutput]:
+    return Case.branch_result(INVALID_RESPONSE, value, failure)
+
+setattr(list_workbooks_invalid_response, '__module__', "dex_connectors.microsoft_excel.excelmock")
+
+def list_workbooks_defect(value: ListWorkbooksOutput, failure: Failure | None = None) -> Case[ListWorkbooksOutput]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(list_workbooks_defect, '__module__', "dex_connectors.microsoft_excel.excelmock")
+
+def list_workbooks_retry(failure: Failure, after_seconds: float = 0) -> Case[ListWorkbooksOutput]:
+    return Case.retry(failure, after_seconds)
+
+setattr(list_workbooks_retry, '__module__', "dex_connectors.microsoft_excel.excelmock")
+
+def list_workbooks_approval_workbooks() -> Case[ListWorkbooksOutput]:
+    return Case.branch_result(LISTED, ListWorkbooksOutput(workbooks=(WorkbookItem(id='01BYE5RZ6QN3ZWBTUFOFD3GSPGOHDJD36K', name='Approval.xlsx', drive_id='b!driveKey-123_abc'),)))
+
+setattr(list_workbooks_approval_workbooks, '__module__', "dex_connectors.microsoft_excel.excelmock")
+
+def create_worksheet_created(value: CreateWorksheetOutput, failure: Failure | None = None) -> Case[CreateWorksheetOutput]:
+    return Case.branch_result(CREATED, value, failure)
+
+setattr(create_worksheet_created, '__module__', "dex_connectors.microsoft_excel.excelmock")
+
+def create_worksheet_name_conflict(value: CreateWorksheetOutput, failure: Failure | None = None) -> Case[CreateWorksheetOutput]:
+    return Case.branch_result(NAME_CONFLICT, value, failure)
+
+setattr(create_worksheet_name_conflict, '__module__', "dex_connectors.microsoft_excel.excelmock")
+
+def create_worksheet_provider_rejected(value: CreateWorksheetOutput, failure: Failure | None = None) -> Case[CreateWorksheetOutput]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(create_worksheet_provider_rejected, '__module__', "dex_connectors.microsoft_excel.excelmock")
+
+def create_worksheet_invalid_response(value: CreateWorksheetOutput, failure: Failure | None = None) -> Case[CreateWorksheetOutput]:
+    return Case.branch_result(INVALID_RESPONSE, value, failure)
+
+setattr(create_worksheet_invalid_response, '__module__', "dex_connectors.microsoft_excel.excelmock")
+
+def create_worksheet_uncertain(value: CreateWorksheetOutput, failure: Failure) -> Case[CreateWorksheetOutput]:
+    return Case.uncertain(value, failure)
+
+setattr(create_worksheet_uncertain, '__module__', "dex_connectors.microsoft_excel.excelmock")
+
+def create_worksheet_defect(value: CreateWorksheetOutput, failure: Failure | None = None) -> Case[CreateWorksheetOutput]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(create_worksheet_defect, '__module__', "dex_connectors.microsoft_excel.excelmock")
+
+def create_worksheet_retry(failure: Failure, after_seconds: float = 0) -> Case[CreateWorksheetOutput]:
+    return Case.retry(failure, after_seconds)
+
+setattr(create_worksheet_retry, '__module__', "dex_connectors.microsoft_excel.excelmock")
+
+def create_worksheet_audit_worksheet() -> Case[CreateWorksheetOutput]:
+    return Case.branch_result(CREATED, CreateWorksheetOutput(worksheet=Worksheet(id='{FC034FA8-F8CC-4D24-9C0A-02A81B7792A2}', name='Audit', position=2, visibility='Visible')))
+
+setattr(create_worksheet_audit_worksheet, '__module__', "dex_connectors.microsoft_excel.excelmock")
+
 
 class Mock:
 
@@ -233,11 +433,26 @@ class Mock:
         self.update_values_script.default(update_values_approved_summary_written())
         self.append_table_rows_script: Mutation[AppendTableRowsInput, AppendTableRowsOutput] = Mutation(APPEND_TABLE_ROWS_DEFINITION)
         self.append_table_rows_script.default(append_table_rows_approved_decision_logged())
+        self.list_table_columns_script: Query[ListTableColumnsInput, ListTableColumnsOutput] = Query(LIST_TABLE_COLUMNS_DEFINITION)
+        self.list_table_columns_script.default(list_table_columns_policy_columns())
+        self.find_table_row_script: Query[FindTableRowInput, FindTableRowOutput] = Query(FIND_TABLE_ROW_DEFINITION)
+        self.find_table_row_script.default(find_table_row_travel_policy())
+        self.list_worksheets_script: Query[ListWorksheetsInput, ListWorksheetsOutput] = Query(LIST_WORKSHEETS_DEFINITION)
+        self.list_worksheets_script.default(list_worksheets_approval_worksheets())
+        self.list_workbooks_script: Query[ListWorkbooksInput, ListWorkbooksOutput] = Query(LIST_WORKBOOKS_DEFINITION)
+        self.list_workbooks_script.default(list_workbooks_approval_workbooks())
+        self.create_worksheet_script: Mutation[CreateWorksheetInput, CreateWorksheetOutput] = Mutation(CREATE_WORKSHEET_DEFINITION)
+        self.create_worksheet_script.default(create_worksheet_audit_worksheet())
         self._connection = new_connection_with_operations(
             get_table_rows=self.get_table_rows_script,
             get_values=self.get_values_script,
             update_values=self.update_values_script,
             append_table_rows=self.append_table_rows_script,
+            list_table_columns=self.list_table_columns_script,
+            find_table_row=self.find_table_row_script,
+            list_worksheets=self.list_worksheets_script,
+            list_workbooks=self.list_workbooks_script,
+            create_worksheet=self.create_worksheet_script,
             reference=ConnectionRef(PROVIDER, connection_name),
         )
 
@@ -290,4 +505,44 @@ __all__ = [
     "append_table_rows_decision_table_missing",
     "append_table_rows_decision_columns_mismatch",
     "append_table_rows_decision_append_forbidden",
+    "list_table_columns_listed",
+    "list_table_columns_not_found",
+    "list_table_columns_too_large",
+    "list_table_columns_provider_rejected",
+    "list_table_columns_invalid_response",
+    "list_table_columns_defect",
+    "list_table_columns_retry",
+    "list_table_columns_policy_columns",
+    "find_table_row_found",
+    "find_table_row_not_found",
+    "find_table_row_too_large",
+    "find_table_row_provider_rejected",
+    "find_table_row_invalid_response",
+    "find_table_row_defect",
+    "find_table_row_retry",
+    "find_table_row_travel_policy",
+    "list_worksheets_listed",
+    "list_worksheets_not_found",
+    "list_worksheets_too_large",
+    "list_worksheets_provider_rejected",
+    "list_worksheets_invalid_response",
+    "list_worksheets_defect",
+    "list_worksheets_retry",
+    "list_worksheets_approval_worksheets",
+    "list_workbooks_listed",
+    "list_workbooks_not_found",
+    "list_workbooks_too_large",
+    "list_workbooks_provider_rejected",
+    "list_workbooks_invalid_response",
+    "list_workbooks_defect",
+    "list_workbooks_retry",
+    "list_workbooks_approval_workbooks",
+    "create_worksheet_created",
+    "create_worksheet_name_conflict",
+    "create_worksheet_provider_rejected",
+    "create_worksheet_invalid_response",
+    "create_worksheet_uncertain",
+    "create_worksheet_defect",
+    "create_worksheet_retry",
+    "create_worksheet_audit_worksheet",
 ]

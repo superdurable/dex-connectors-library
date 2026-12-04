@@ -166,6 +166,52 @@ export interface ArticlePage {
   /** HasMore reports that TotalResults exceeds the articles up to and including this page. */
   "hasMore": boolean;
 }
+/** GetTopHeadlinesInput filters one page of breaking headlines. */
+export interface GetTopHeadlinesInput {
+  /** Country is a two-letter ISO 3166-1 code; it cannot be combined with Sources. */
+  "country"?: string | undefined;
+  /** Category is one of HeadlineCategories; it cannot be combined with Sources. */
+  "category"?: string | undefined;
+  /** Sources lists provider source IDs; it cannot be combined with Country or Category. */
+  "sources"?: Array<string> | undefined;
+  /** Query is a keyword or phrase; blank uses the selected country, category, or sources. */
+  "query"?: string | undefined;
+  /** PageSize is 1 to 100; zero uses NewsAPI's default of 20. */
+  "pageSize"?: number | undefined;
+  /** Page is 1-based; zero selects the first page. */
+  "page"?: number | undefined;
+}
+/** ListSourcesInput filters NewsAPI publishers; blank fields return all sources. */
+export interface ListSourcesInput {
+  /** Category is one of HeadlineCategories; blank includes every category. */
+  "category"?: string | undefined;
+  /** Language is a two-letter code from Languages; blank includes every language. */
+  "language"?: string | undefined;
+  /** Country is a lowercase two-letter ISO 3166-1 code; blank includes every country. */
+  "country"?: string | undefined;
+}
+/** NewsSource is one NewsAPI publisher. */
+export interface NewsSource {
+  /** ID is the source ID accepted by headline and article queries. */
+  "id": string;
+  /** Name is the publisher's display name. */
+  "name": string;
+  /** Description is the publisher's summary. */
+  "description": string;
+  /** URL is the publisher's home page. */
+  "url": string;
+  /** Category describes the publisher's news topic. */
+  "category": string;
+  /** Language is its publication language code. */
+  "language": string;
+  /** Country is its country code. */
+  "country": string;
+}
+/** SourcesPage contains the available NewsAPI publishers. */
+export interface SourcesPage {
+  /** Sources contains the matching publishers, possibly empty. */
+  "sources": Array<NewsSource> | null;
+}
 
 /** Runtime validator for SearchArticlesInput. */
 export const SearchArticlesInputSchema = z.strictObject({
@@ -207,3 +253,36 @@ export const ArticlePageSchema = z.strictObject({
   "page": z.number().int(),
   "hasMore": z.boolean(),
 }) satisfies z.ZodType<ArticlePage>;
+
+/** Runtime validator for GetTopHeadlinesInput. */
+export const GetTopHeadlinesInputSchema = z.strictObject({
+  "country": z.string().optional(),
+  "category": z.string().optional(),
+  "sources": z.array(z.string()).optional(),
+  "query": z.string().optional(),
+  "pageSize": z.number().int().optional(),
+  "page": z.number().int().optional(),
+}) satisfies z.ZodType<GetTopHeadlinesInput>;
+
+/** Runtime validator for ListSourcesInput. */
+export const ListSourcesInputSchema = z.strictObject({
+  "category": z.string().optional(),
+  "language": z.string().optional(),
+  "country": z.string().optional(),
+}) satisfies z.ZodType<ListSourcesInput>;
+
+/** Runtime validator for NewsSource. */
+export const NewsSourceSchema = z.strictObject({
+  "id": z.string(),
+  "name": z.string(),
+  "description": z.string(),
+  "url": z.string(),
+  "category": z.string(),
+  "language": z.string(),
+  "country": z.string(),
+}) satisfies z.ZodType<NewsSource>;
+
+/** Runtime validator for SourcesPage. */
+export const SourcesPageSchema = z.strictObject({
+  "sources": z.array(NewsSourceSchema).nullable(),
+}) satisfies z.ZodType<SourcesPage>;

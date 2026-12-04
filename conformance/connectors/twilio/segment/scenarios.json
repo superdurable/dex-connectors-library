@@ -611,10 +611,10 @@
         "branch": "created",
         "failureKind": "",
         "heartbeat": {
-          "attempt": 2,
+          "attempt": 1,
           "callId": "5675dac0-6a9e-548b-bc50-cacb732835ff",
           "providerId": "source123",
-          "sendCount": 2,
+          "sendCount": 1,
           "state": "claimed"
         },
         "output": {
@@ -665,16 +665,20 @@
         }
       ],
       "expected": {
-        "branch": "",
-        "failureKind": "AVAILABILITY",
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
         "heartbeat": {
-          "attempt": 2,
+          "attempt": 1,
           "callId": "5675dac0-6a9e-548b-bc50-cacb732835ff",
-          "sendCount": 2,
-          "state": "claimed"
+          "state": "canResend"
+        },
+        "output": {
+          "id": "",
+          "name": "",
+          "slug": ""
         },
         "requestCount": 1,
-        "retry": true,
+        "retry": false,
         "retryAfterMs": 0,
         "uncertain": false
       },
@@ -744,9 +748,8 @@
         "branch": "",
         "failureKind": "RATE_LIMIT",
         "heartbeat": {
-          "attempt": 2,
+          "attempt": 1,
           "callId": "5675dac0-6a9e-548b-bc50-cacb732835ff",
-          "sendCount": 1,
           "state": "canResend"
         },
         "requestCount": 1,
@@ -795,9 +798,8 @@
         "branch": "",
         "failureKind": "AVAILABILITY",
         "heartbeat": {
-          "attempt": 2,
+          "attempt": 1,
           "callId": "5675dac0-6a9e-548b-bc50-cacb732835ff",
-          "sendCount": 1,
           "state": "canResend"
         },
         "requestCount": 1,
@@ -844,9 +846,9 @@
         "branch": "",
         "failureKind": "TRANSPORT",
         "heartbeat": {
-          "attempt": 2,
+          "attempt": 1,
           "callId": "5675dac0-6a9e-548b-bc50-cacb732835ff",
-          "sendCount": 2,
+          "sendCount": 1,
           "state": "claimed"
         },
         "requestCount": 0,
@@ -1907,6 +1909,135 @@
       },
       "name": "updateSource-safe-unknown-contradictory-success",
       "operation": "updateSource"
+    },
+    {
+      "attempts": 3,
+      "callId": "5675dac0-6a9e-548b-bc50-cacb732835ff",
+      "exchanges": [
+        {
+          "body": "{\"message\":\"processing could not be confirmed\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/sources",
+          "requestBody": {
+            "enabled": true,
+            "metadataId": "meta123",
+            "slug": "my-source"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-segment-api-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 500
+        },
+        {
+          "body": "{\"message\":\"processing could not be confirmed\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/sources",
+          "requestBody": {
+            "enabled": true,
+            "metadataId": "meta123",
+            "slug": "my-source"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-segment-api-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 500
+        },
+        {
+          "body": "{\"message\":\"processing could not be confirmed\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/sources",
+          "requestBody": {
+            "enabled": true,
+            "metadataId": "meta123",
+            "slug": "my-source"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-segment-api-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 500
+        }
+      ],
+      "expected": {
+        "branch": "uncertain",
+        "failureKind": "TRANSPORT",
+        "heartbeat": {
+          "attempt": 3,
+          "callId": "5675dac0-6a9e-548b-bc50-cacb732835ff",
+          "sendCount": 3,
+          "state": "claimed"
+        },
+        "output": {
+          "id": "",
+          "name": "",
+          "slug": ""
+        },
+        "requestCount": 3,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": true
+      },
+      "idempotencyKey": "5675dac0-6a9e-548b-bc50-cacb732835ff",
+      "input": {
+        "enabled": true,
+        "metadataId": "meta123",
+        "slug": "my-source"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "TRANSPORT",
+          "heartbeat": {
+            "attempt": 1,
+            "callId": "5675dac0-6a9e-548b-bc50-cacb732835ff",
+            "sendCount": 1,
+            "state": "claimed"
+          },
+          "retryAfterMs": 0
+        },
+        {
+          "exchangeCount": 2,
+          "failureKind": "TRANSPORT",
+          "heartbeat": {
+            "attempt": 2,
+            "callId": "5675dac0-6a9e-548b-bc50-cacb732835ff",
+            "sendCount": 2,
+            "state": "claimed"
+          },
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "createSource-ambiguous-responses-stop-at-send-cap",
+      "operation": "createSource"
     }
   ],
   "schemaVersion": 1

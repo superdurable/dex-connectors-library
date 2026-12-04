@@ -26,7 +26,16 @@ from ._generated.config import Config as Config
 from ._generated.config import Credentials as Credentials
 
 if TYPE_CHECKING:
-    from .operations import ListAdAccountsOperation
+    from .operations import (
+        GetAdAccountOperation,
+        GetCampaignGroupOperation,
+        GetCampaignOperation,
+        GetCreativeOperation,
+        ListAdAccountsOperation,
+        ListCampaignGroupsOperation,
+        ListCampaignsOperation,
+        ListCreativesOperation,
+    )
 
 
 @dataclass(frozen=True, slots=True)
@@ -66,11 +75,53 @@ class Client:
 
         return ListAdAccountsOperation(self)
 
+    def list_campaign_groups(self) -> ListCampaignGroupsOperation:
+        """Read campaign groups by status."""
+        from .operations import ListCampaignGroupsOperation
+
+        return ListCampaignGroupsOperation(self)
+
+    def list_campaigns(self) -> ListCampaignsOperation:
+        """Read campaigns by status."""
+        from .operations import ListCampaignsOperation
+
+        return ListCampaignsOperation(self)
+
+    def list_creatives(self) -> ListCreativesOperation:
+        """Read creatives for one campaign."""
+        from .operations import ListCreativesOperation
+
+        return ListCreativesOperation(self)
+
+    def get_ad_account(self) -> GetAdAccountOperation:
+        """Read one advertising account."""
+        from .operations import GetAdAccountOperation
+
+        return GetAdAccountOperation(self)
+
+    def get_campaign_group(self) -> GetCampaignGroupOperation:
+        """Read one campaign group."""
+        from .operations import GetCampaignGroupOperation
+
+        return GetCampaignGroupOperation(self)
+
+    def get_campaign(self) -> GetCampaignOperation:
+        """Read one campaign."""
+        from .operations import GetCampaignOperation
+
+        return GetCampaignOperation(self)
+
+    def get_creative(self) -> GetCreativeOperation:
+        """Read one creative by its sponsored creative URN."""
+        from .operations import GetCreativeOperation
+
+        return GetCreativeOperation(self)
+
     async def aclose(self) -> None:
         """Close the transport after Worker shutdown."""
         await self.http_client.aclose()
 
-    async def get(self, call: Call, path: str) -> Exchange:
+    async def get(self, call: Call, path: str, *, finder: bool = False) -> Exchange:
         """Send one GET without returning provider error text or tokens."""
         try:
             credentials = await self.credentials.resolve(call)
@@ -90,6 +141,7 @@ class Client:
                     "Authorization": "Bearer " + token,
                     "Linkedin-Version": self.marketing_version,
                     "X-Restli-Protocol-Version": "2.0.0",
+                    **({"X-RestLi-Method": "FINDER"} if finder else {}),
                 },
             )
             response, _ = await send_traced(self.http_client, request)

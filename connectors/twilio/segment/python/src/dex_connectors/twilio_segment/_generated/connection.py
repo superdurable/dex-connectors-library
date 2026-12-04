@@ -5,33 +5,61 @@
 from typing import Any
 
 import httpx
-from dex_connectors.sdk import ConnectionRef, Query, Call, SecretString
+from dex_connectors.sdk import ConnectionRef, Mutation, Query, Call, SecretString
 from dex_connectors.sdk.projectconfig import ConnectionKey, LoadedProject
 
 from ..client import Client, Config, Credentials
-from .definitions import CONNECTOR_ID, GET_SOURCE_DEFINITION
-from ..models import GetSourceInput, SourceProfile
+from .definitions import CONNECTOR_ID, CREATE_SOURCE_DEFINITION, DELETE_SOURCE_DEFINITION, GET_SOURCE_DEFINITION, LIST_SOURCES_DEFINITION, UPDATE_SOURCE_DEFINITION
+from ..models import CreateSourceInput, DeleteSourceInput, DeletedSource, GetSourceInput, ListSourcesInput, SourcePage, SourceProfile, UpdateSourceInput
 
 class Connection:
 
-    __slots__ = ('_get_source', '_client', 'reference')
+    __slots__ = ('_create_source', '_delete_source', '_get_source', '_list_sources', '_update_source', '_client', 'reference')
 
     def __init__(self,
         reference: ConnectionRef,
+        create_source: Mutation[CreateSourceInput, SourceProfile],
+        delete_source: Mutation[DeleteSourceInput, DeletedSource],
         get_source: Query[GetSourceInput, SourceProfile],
+        list_sources: Query[ListSourcesInput, SourcePage],
+        update_source: Mutation[UpdateSourceInput, SourceProfile],
         client: Client | None = None,
     ) -> None:
         reference.validate()
-        if reference.provider != CONNECTOR_ID or get_source is None:
+        if reference.provider != CONNECTOR_ID or create_source is None or delete_source is None or get_source is None or list_sources is None or update_source is None:
             raise ValueError("Twilio Segment connection provider and operations are required")
+        if create_source.definition().operation != CREATE_SOURCE_DEFINITION.operation:
+            raise ValueError("Twilio Segment connection operation identity differs")
+        if delete_source.definition().operation != DELETE_SOURCE_DEFINITION.operation:
+            raise ValueError("Twilio Segment connection operation identity differs")
         if get_source.definition().operation != GET_SOURCE_DEFINITION.operation:
             raise ValueError("Twilio Segment connection operation identity differs")
+        if list_sources.definition().operation != LIST_SOURCES_DEFINITION.operation:
+            raise ValueError("Twilio Segment connection operation identity differs")
+        if update_source.definition().operation != UPDATE_SOURCE_DEFINITION.operation:
+            raise ValueError("Twilio Segment connection operation identity differs")
         self.reference = reference
+        self._create_source = create_source
+        self._delete_source = delete_source
         self._get_source = get_source
+        self._list_sources = list_sources
+        self._update_source = update_source
         self._client = client
+
+    def create_source(self) -> Mutation[CreateSourceInput, SourceProfile]:
+        return self._create_source
+
+    def delete_source(self) -> Mutation[DeleteSourceInput, DeletedSource]:
+        return self._delete_source
 
     def get_source(self) -> Query[GetSourceInput, SourceProfile]:
         return self._get_source
+
+    def list_sources(self) -> Query[ListSourcesInput, SourcePage]:
+        return self._list_sources
+
+    def update_source(self) -> Mutation[UpdateSourceInput, SourceProfile]:
+        return self._update_source
 
     async def aclose(self) -> None:
         if self._client is not None:
@@ -49,16 +77,20 @@ setattr(Connection, '__module__', 'dex_connectors.twilio_segment.connection')
 def new_connection(client: Client, reference: ConnectionRef) -> Connection:
     if client is None:
         raise ValueError("Twilio Segment client is required")
-    return Connection(reference, client.get_source(), client)
+    return Connection(reference, client.create_source(), client.delete_source(), client.get_source(), client.list_sources(), client.update_source(), client)
 
 setattr(new_connection, '__module__', 'dex_connectors.twilio_segment.connection')
 
 
 def new_connection_with_operations(
+    create_source: Mutation[CreateSourceInput, SourceProfile],
+    delete_source: Mutation[DeleteSourceInput, DeletedSource],
     get_source: Query[GetSourceInput, SourceProfile],
+    list_sources: Query[ListSourcesInput, SourcePage],
+    update_source: Mutation[UpdateSourceInput, SourceProfile],
     reference: ConnectionRef,
 ) -> Connection:
-    return Connection(reference, get_source)
+    return Connection(reference, create_source, delete_source, get_source, list_sources, update_source)
 
 setattr(new_connection_with_operations, '__module__', 'dex_connectors.twilio_segment.connection')
 

@@ -1,0 +1,42 @@
+{
+  "getDailyPushReport": {
+    "branches": [
+      {
+        "description": "Getui returned the daily push totals.",
+        "id": "found",
+        "optional": false
+      },
+      {
+        "description": "Getui rejected the request or credentials.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Getui returned malformed or oversized data.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "The local input or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "getui",
+      "operationId": "getDailyPushReport"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 2000000000,
+        "MaximumAttempts": 4,
+        "MaximumInterval": 30000000000,
+        "TotalDuration": 600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  }
+}

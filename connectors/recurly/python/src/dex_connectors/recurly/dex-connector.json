@@ -4,9 +4,754 @@
   "package": {
     "ecosystem": "pypi",
     "name": "dex-connector-recurly",
-    "version": "0.1.0"
+    "version": "0.2.0"
   },
   "factories": [
+    {
+      "name": "new_list_invoices_step",
+      "kind": "query",
+      "operationId": "listInvoices",
+      "inputType": "ListInvoicesInput",
+      "description": "List one bounded page of invoice states.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListInvoicesInput selects a page of 1 to 200 invoices.",
+        "properties": {
+          "limit": {
+            "description": "Limit is the requested page size from 1 to 200.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "limit"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_get_invoice_step",
+      "kind": "query",
+      "operationId": "getInvoice",
+      "inputType": "GetInvoiceInput",
+      "description": "Read one invoice state by ID.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetInvoiceInput selects one invoice by ID.",
+        "properties": {
+          "invoiceId": {
+            "description": "InvoiceID is the Recurly invoice ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "invoiceId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_list_plans_step",
+      "kind": "query",
+      "operationId": "listPlans",
+      "inputType": "ListPlansInput",
+      "description": "List one bounded page of plan identities.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListPlansInput selects 1 to 200 plans.",
+        "properties": {
+          "limit": {
+            "description": "Limit is the requested page size from 1 to 200.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "limit"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_get_plan_step",
+      "kind": "query",
+      "operationId": "getPlan",
+      "inputType": "GetPlanInput",
+      "description": "Read one plan identity by ID or code.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetPlanInput selects a plan by ID or code- prefixed code.",
+        "properties": {
+          "planId": {
+            "description": "PlanID is the plan ID or code- prefixed code.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "planId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_create_plan_step",
+      "kind": "mutation",
+      "operationId": "createPlan",
+      "inputType": "CreatePlanInput",
+      "description": "Create a fixed-price plan with a call-derived unique code.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreatePlanInput defines one fixed-price recurring plan.",
+        "properties": {
+          "codePrefix": {
+            "description": "CodePrefix is a lowercase 1 to 12 character prefix for the call-derived unique code.",
+            "type": "string"
+          },
+          "currencyCode": {
+            "description": "CurrencyCode is the uppercase ISO 4217 code.",
+            "type": "string"
+          },
+          "intervalLength": {
+            "description": "IntervalLength is the positive number of interval units.",
+            "type": "integer"
+          },
+          "intervalUnit": {
+            "description": "IntervalUnit is days or months.",
+            "type": "string"
+          },
+          "name": {
+            "description": "Name is the subscriber-facing name of at most 255 characters.",
+            "type": "string"
+          },
+          "unitAmount": {
+            "description": "UnitAmount is the price in major currency units from 0 to 1000000.",
+            "type": "number"
+          }
+        },
+        "required": [
+          "codePrefix",
+          "currencyCode",
+          "intervalLength",
+          "intervalUnit",
+          "name",
+          "unitAmount"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_rename_plan_step",
+      "kind": "mutation",
+      "operationId": "renamePlan",
+      "inputType": "RenamePlanInput",
+      "description": "Replace a plan's displayed name.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "renamed",
+          "field": "renamed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "RenamePlanInput replaces the displayed name of one plan.",
+        "properties": {
+          "name": {
+            "description": "Name is the new subscriber-facing name.",
+            "type": "string"
+          },
+          "planId": {
+            "description": "PlanID is the plan ID or code- prefixed code.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "planId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_delete_plan_step",
+      "kind": "mutation",
+      "operationId": "deletePlan",
+      "inputType": "DeletePlanInput",
+      "description": "Remove a plan from future use.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeletePlanInput selects a plan for removal.",
+        "properties": {
+          "planId": {
+            "description": "PlanID is the plan ID or code- prefixed code.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "planId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_list_subscriptions_step",
+      "kind": "query",
+      "operationId": "listSubscriptions",
+      "inputType": "ListSubscriptionsInput",
+      "description": "List one bounded page of subscription states.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListSubscriptionsInput selects a page of 1 to 200 subscriptions.",
+        "properties": {
+          "limit": {
+            "description": "Limit is the requested page size from 1 to 200.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "limit"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_get_subscription_step",
+      "kind": "query",
+      "operationId": "getSubscription",
+      "inputType": "GetSubscriptionInput",
+      "description": "Read one subscription state by ID.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetSubscriptionInput selects one subscription by ID.",
+        "properties": {
+          "subscriptionId": {
+            "description": "SubscriptionID is the Recurly subscription ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "subscriptionId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_cancel_subscription_step",
+      "kind": "mutation",
+      "operationId": "cancelSubscription",
+      "inputType": "CancelSubscriptionInput",
+      "description": "Cancel a subscription at its term end.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "cancelled",
+          "field": "cancelled",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CancelSubscriptionInput selects one subscription to cancel at term end.",
+        "properties": {
+          "subscriptionId": {
+            "description": "SubscriptionID is the active or future subscription to cancel.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "subscriptionId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_reactivate_subscription_step",
+      "kind": "mutation",
+      "operationId": "reactivateSubscription",
+      "inputType": "ReactivateSubscriptionInput",
+      "description": "Reactivate a cancelled subscription before expiration.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "reactivated",
+          "field": "reactivated",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ReactivateSubscriptionInput selects one canceled subscription to reactivate.",
+        "properties": {
+          "subscriptionId": {
+            "description": "SubscriptionID is the canceled subscription to reactivate.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "subscriptionId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_list_accounts_step",
+      "kind": "query",
+      "operationId": "listAccounts",
+      "inputType": "ListAccountsInput",
+      "description": "List one bounded page of account identities.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListAccountsInput selects one bounded page of account identities.",
+        "properties": {
+          "limit": {
+            "description": "Limit is the number of accounts from 1 to 200.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "limit"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_set_account_time_zone_step",
+      "kind": "mutation",
+      "operationId": "setAccountTimeZone",
+      "inputType": "SetAccountTimeZoneInput",
+      "description": "Replace an account's preferred IANA time zone.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "SetAccountTimeZoneInput replaces an account's preferred time zone.",
+        "properties": {
+          "accountId": {
+            "description": "AccountID is an account ID or code- prefixed code.",
+            "type": "string"
+          },
+          "timeZone": {
+            "description": "TimeZone is a supported IANA time zone such as America/Los_Angeles.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "accountId",
+          "timeZone"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_reactivate_account_step",
+      "kind": "mutation",
+      "operationId": "reactivateAccount",
+      "inputType": "ReactivateAccountInput",
+      "description": "Reactivate an inactive account without restoring deleted billing details.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "reactivated",
+          "field": "reactivated",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ReactivateAccountInput selects one inactive account.",
+        "properties": {
+          "accountId": {
+            "description": "AccountID is an account ID or code- prefixed code.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "accountId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_create_account_step",
+      "kind": "mutation",
+      "operationId": "createAccount",
+      "inputType": "CreateAccountInput",
+      "description": "Create an account with a call-derived unique code.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateAccountInput supplies a readable prefix for a unique call-derived account code.",
+        "properties": {
+          "codePrefix": {
+            "description": "CodePrefix is 1 to 12 URL-safe characters; the connector appends a unique Dex Call marker.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "codePrefix"
+        ],
+        "type": "object"
+      }
+    },
     {
       "name": "new_get_account_step",
       "kind": "query",

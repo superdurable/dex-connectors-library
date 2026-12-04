@@ -1694,7 +1694,7 @@
       "callId": "127dc4ff-a9d8-519c-9d16-49c98b32b896",
       "exchanges": [
         {
-          "body": "{\"objectID\":\"product-1\",\"taskID\":124}",
+          "body": "{\"deletedAt\":\"2023-06-27T14:42:38.831Z\",\"taskID\":124}",
           "headers": {},
           "keyMode": "absent",
           "method": "DELETE",
@@ -1969,6 +1969,193 @@
         "objectID": "product-1"
       },
       "name": "deleteObject-transport",
+      "operation": "deleteObject"
+    },
+    {
+      "callId": "127dc4ff-a9d8-519c-9d16-49c98b32b896",
+      "exchanges": [
+        {
+          "body": "{\"objectID\":\"other\",\"taskID\":124}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/indexes/products/product-1",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "X-Algolia-Api-Key": [
+              "algolia-test-key"
+            ],
+            "X-Algolia-Application-Id": [
+              "TESTAPP"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "127dc4ff-a9d8-519c-9d16-49c98b32b896",
+      "input": {
+        "indexName": "products",
+        "objectID": "product-1"
+      },
+      "name": "deleteObject-conflicting-object-id",
+      "operation": "deleteObject"
+    },
+    {
+      "callId": "127dc4ff-a9d8-519c-9d16-49c98b32b896",
+      "exchanges": [
+        {
+          "body": "{\"message\":\"forbidden\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/indexes/products/product-1",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "X-Algolia-Api-Key": [
+              "algolia-test-key"
+            ],
+            "X-Algolia-Application-Id": [
+              "TESTAPP"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "TRANSPORT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "127dc4ff-a9d8-519c-9d16-49c98b32b896",
+      "input": {
+        "indexName": "products",
+        "objectID": "product-1"
+      },
+      "name": "deleteObject-retries-error-without-status-evidence",
+      "operation": "deleteObject"
+    },
+    {
+      "attempts": 3,
+      "callId": "127dc4ff-a9d8-519c-9d16-49c98b32b896",
+      "exchanges": [
+        {
+          "body": "{\"objectID\":\"other\",\"taskID\":124}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/indexes/products/product-1",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "X-Algolia-Api-Key": [
+              "algolia-test-key"
+            ],
+            "X-Algolia-Application-Id": [
+              "TESTAPP"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"message\":\"forbidden\",\"status\":403}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/indexes/products/product-1",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "X-Algolia-Api-Key": [
+              "algolia-test-key"
+            ],
+            "X-Algolia-Application-Id": [
+              "TESTAPP"
+            ]
+          },
+          "status": 403
+        },
+        {
+          "body": "{\"deletedAt\":\"2023-06-27T14:42:38.831Z\",\"taskID\":124}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/indexes/products/product-1",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "X-Algolia-Api-Key": [
+              "algolia-test-key"
+            ],
+            "X-Algolia-Application-Id": [
+              "TESTAPP"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "deleted",
+        "failureKind": "",
+        "output": {
+          "objectID": "product-1",
+          "taskID": 124
+        },
+        "requestCount": 3,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "127dc4ff-a9d8-519c-9d16-49c98b32b896",
+      "input": {
+        "indexName": "products",
+        "objectID": "product-1"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "PROTOCOL",
+          "retryAfterMs": 0
+        },
+        {
+          "exchangeCount": 2,
+          "failureKind": "TRANSPORT",
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "deleteObject-retries-refusal-after-unknown-outcome",
       "operation": "deleteObject"
     }
   ],

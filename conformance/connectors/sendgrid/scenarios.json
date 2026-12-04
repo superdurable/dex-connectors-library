@@ -4255,6 +4255,238 @@
       },
       "name": "listContacts-limit",
       "operation": "listContacts"
+    },
+    {
+      "callId": "57e3daaa-15bf-5276-bcee-ac7712910082",
+      "exchanges": [
+        {
+          "body": "{\"errors\":[{\"message\":\"List not found\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PATCH",
+          "path": "/v3/marketing/lists/list-123",
+          "requestBody": {
+            "name": "Active Customers"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-key-123"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "notFound",
+        "failureKind": "NOT_FOUND",
+        "output": {
+          "contactCount": 0,
+          "id": "",
+          "name": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "57e3daaa-15bf-5276-bcee-ac7712910082",
+      "input": {
+        "id": "list-123",
+        "name": "Active Customers"
+      },
+      "name": "updateList-confirmed-not-found",
+      "operation": "updateList"
+    },
+    {
+      "callId": "d3c6559b-69e1-5cc0-93f3-084f83eda1f4",
+      "exchanges": [
+        {
+          "body": "{\"errors\":[{\"message\":\"List not found\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/v3/marketing/lists/list-123",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-key-123"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "notFound",
+        "failureKind": "NOT_FOUND",
+        "output": {
+          "id": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "d3c6559b-69e1-5cc0-93f3-084f83eda1f4",
+      "input": {
+        "id": "list-123"
+      },
+      "name": "deleteList-confirmed-not-found",
+      "operation": "deleteList"
+    },
+    {
+      "callId": "83c2802f-907e-5401-90b4-75f6c309d831",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"list-123\",\"name\":\"Customers\",\"contact_count\":3}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v3/marketing/lists/list-123",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-key-123"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "created",
+        "failureKind": "",
+        "output": {
+          "contactCount": 3,
+          "id": "list-123",
+          "name": "Customers"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "83c2802f-907e-5401-90b4-75f6c309d831",
+      "input": {
+        "name": "Customers"
+      },
+      "name": "createList-checkpoint-confirmed",
+      "operation": "createList",
+      "priorHeartbeat": {
+        "attempt": 1,
+        "callId": "83c2802f-907e-5401-90b4-75f6c309d831",
+        "providerId": "list-123",
+        "sendCount": 1,
+        "state": "claimed"
+      }
+    },
+    {
+      "callId": "83c2802f-907e-5401-90b4-75f6c309d831",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"list-123\",\"name\":\"Different list\",\"contact_count\":3}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v3/marketing/lists/list-123",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-key-123"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "uncertain",
+        "failureKind": "TRANSPORT",
+        "output": {
+          "contactCount": 0,
+          "id": "",
+          "name": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": true
+      },
+      "idempotencyKey": "83c2802f-907e-5401-90b4-75f6c309d831",
+      "input": {
+        "name": "Customers"
+      },
+      "name": "createList-checkpoint-mismatched",
+      "operation": "createList",
+      "priorHeartbeat": {
+        "attempt": 1,
+        "callId": "83c2802f-907e-5401-90b4-75f6c309d831",
+        "providerId": "list-123",
+        "sendCount": 1,
+        "state": "claimed"
+      }
+    },
+    {
+      "callId": "11111111-1111-5111-8111-111111111111",
+      "exchanges": [
+        {
+          "body": "{\"result\":[{\"id\":\"list-123\",\"name\":\"Customers\",\"contact_count\":9007199254740995}],\"_metadata\":{\"count\":9007199254740993}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v3/marketing/lists",
+          "query": {
+            "page_size": [
+              "25"
+            ],
+            "page_token": [
+              "page-2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-key-123"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "count": 9007199254740993,
+          "lists": [
+            {
+              "contactCount": 9007199254740995,
+              "id": "list-123",
+              "name": "Customers"
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageSize": 25,
+        "pageToken": "page-2"
+      },
+      "name": "listLists-exact-large-count",
+      "operation": "listLists"
     }
   ],
   "schemaVersion": 1

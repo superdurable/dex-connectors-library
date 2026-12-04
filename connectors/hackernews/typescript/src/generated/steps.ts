@@ -5,7 +5,97 @@
 import { goToBranch, newQueryStep, type Query, type QueryResult, type QueryStep, type QueryStepConfig } from '@superdurable/connectors-sdk';
 import type { StepTarget } from '@superdurable/dex';
 import type { Connection } from './connection.js';
-import type { ListStoryIDsInput, StoryIDs, GetItemInput, Item, SearchStoriesInput, StorySearchPage } from './models.js';
+import type { GetArticleThreadInput, ArticleThread, SearchItemsInput, ItemSearchPage, GetUserInput, User, ListStoryIDsInput, StoryIDs, GetItemInput, Item, SearchStoriesInput, StorySearchPage } from './models.js';
+
+/** Configuration for the getArticleThread connector Step. */
+export interface GetArticleThreadStepConfig<StepInput, OperationInput = GetArticleThreadInput, OperationOutput = ArticleThread> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getArticleThread(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** The article and its indexed comments were read. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** The article was not found. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Hacker News Search rejected the article read. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Hacker News Search returned malformed or oversized thread data. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** The article ID or connection configuration is invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getArticleThread Step from a named connection. */
+export function newGetArticleThreadStep<StepInput, OperationInput = GetArticleThreadInput, OperationOutput = ArticleThread>(configuration: GetArticleThreadStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getArticleThread(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the searchItems connector Step. */
+export interface SearchItemsStepConfig<StepInput, OperationInput = SearchItemsInput, OperationOutput = ItemSearchPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ searchItems(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** One page of public items was read; it can be empty. */
+  searched: StepTarget<QueryResult<OperationOutput>>;
+  /** Hacker News Search rejected the request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Hacker News Search returned malformed or oversized items. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Search filters or connection configuration are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the searchItems Step from a named connection. */
+export function newSearchItemsStep<StepInput, OperationInput = SearchItemsInput, OperationOutput = ItemSearchPage>(configuration: SearchItemsStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, searched, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.searchItems(), connection: connection.reference, branches: [
+    goToBranch("searched", searched),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getUser connector Step. */
+export interface GetUserStepConfig<StepInput, OperationInput = GetUserInput, OperationOutput = User> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getUser(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** The public user was read. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** The user has no public profile. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Hacker News rejected the request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Hacker News returned malformed or oversized user data. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** The username or connection configuration is invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getUser Step from a named connection. */
+export function newGetUserStep<StepInput, OperationInput = GetUserInput, OperationOutput = User>(configuration: GetUserStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getUser(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
 
 /** Configuration for the listStoryIDs connector Step. */
 export interface ListStoryIDsStepConfig<StepInput, OperationInput = ListStoryIDsInput, OperationOutput = StoryIDs> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {

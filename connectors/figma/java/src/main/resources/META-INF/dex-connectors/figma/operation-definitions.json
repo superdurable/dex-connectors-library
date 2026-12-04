@@ -1,0 +1,137 @@
+{
+  "getFile": {
+    "branches": [
+      {
+        "description": "Figma returned the requested data.",
+        "id": "found",
+        "optional": false
+      },
+      {
+        "description": "Figma does not have the requested resource.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Figma conclusively rejected the read.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Figma returned malformed or oversized JSON.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input or connection credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "figma",
+      "operationId": "getFile"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 45000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "getFileComments": {
+    "branches": [
+      {
+        "description": "Figma returned the requested data.",
+        "id": "listed",
+        "optional": false
+      },
+      {
+        "description": "Figma does not have the requested resource.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Figma conclusively rejected the read.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Figma returned malformed or oversized JSON.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input or connection credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "figma",
+      "operationId": "getFileComments"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 45000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "getFileNodes": {
+    "branches": [
+      {
+        "description": "Figma returned the selected nodes.",
+        "id": "found",
+        "optional": false
+      },
+      {
+        "description": "Figma did not find the file.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Figma conclusively rejected the read.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Figma returned malformed or oversized JSON.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input or connection credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "figma",
+      "operationId": "getFileNodes"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 45000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  }
+}

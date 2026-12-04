@@ -2,12 +2,154 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import type { QueryDefinition } from '@superdurable/connectors-sdk';
+import type { MutationDefinition, QueryDefinition } from '@superdurable/connectors-sdk';
 
 /** Stable connector identity. */
 export const ConnectorID = "amazon-sns";
 /** Provider identity for named connections. */
 export const ProviderID = "amazon-sns";
+
+/** Branch IDs for createTopic. */
+export const CreateTopicBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** AWS created or found the named topic. */
+export const CreateTopicBranchCreated = CreateTopicBranch.Created;
+/** AWS conclusively rejected the topic name or permissions. */
+export const CreateTopicBranchProviderRejected = CreateTopicBranch.ProviderRejected;
+/** The topic name or credentials are invalid. */
+export const CreateTopicBranchDefect = CreateTopicBranch.Defect;
+/** Manifest definition for createTopic. */
+export const CreateTopicDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createTopic" },
+  branches: [
+    { id: "created", description: "AWS created or found the named topic." },
+    { id: "providerRejected", description: "AWS conclusively rejected the topic name or permissions.", optional: true },
+    { id: "defect", description: "The topic name or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for createTopic. */
+export const CreateTopicMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for deleteTopic. */
+export const DeleteTopicBranch = {
+  Deleted: "deleted",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** AWS deleted the topic or it was already absent. */
+export const DeleteTopicBranchDeleted = DeleteTopicBranch.Deleted;
+/** AWS conclusively rejected the deletion. */
+export const DeleteTopicBranchProviderRejected = DeleteTopicBranch.ProviderRejected;
+/** The topic ARN or credentials are invalid. */
+export const DeleteTopicBranchDefect = DeleteTopicBranch.Defect;
+/** Manifest definition for deleteTopic. */
+export const DeleteTopicDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteTopic" },
+  branches: [
+    { id: "deleted", description: "AWS deleted the topic or it was already absent." },
+    { id: "providerRejected", description: "AWS conclusively rejected the deletion.", optional: true },
+    { id: "defect", description: "The topic ARN or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deleteTopic. */
+export const DeleteTopicMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for setTopicAttribute. */
+export const SetTopicAttributeBranch = {
+  Updated: "updated",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** AWS replaced the attribute. */
+export const SetTopicAttributeBranchUpdated = SetTopicAttributeBranch.Updated;
+/** AWS conclusively rejected the attribute update. */
+export const SetTopicAttributeBranchProviderRejected = SetTopicAttributeBranch.ProviderRejected;
+/** The topic ARN, attribute, or credentials are invalid. */
+export const SetTopicAttributeBranchDefect = SetTopicAttributeBranch.Defect;
+/** Manifest definition for setTopicAttribute. */
+export const SetTopicAttributeDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "setTopicAttribute" },
+  branches: [
+    { id: "updated", description: "AWS replaced the attribute." },
+    { id: "providerRejected", description: "AWS conclusively rejected the attribute update.", optional: true },
+    { id: "defect", description: "The topic ARN, attribute, or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for setTopicAttribute. */
+export const SetTopicAttributeMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for getTopicAttributes. */
+export const GetTopicAttributesBranch = {
+  Found: "found",
+  Missing: "missing",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** SNS returned the topic's attributes. */
+export const GetTopicAttributesBranchFound = GetTopicAttributesBranch.Found;
+/** The topic is absent. */
+export const GetTopicAttributesBranchMissing = GetTopicAttributesBranch.Missing;
+/** SNS refused the read. */
+export const GetTopicAttributesBranchProviderRejected = GetTopicAttributesBranch.ProviderRejected;
+/** SNS returned invalid attribute XML. */
+export const GetTopicAttributesBranchInvalidResponse = GetTopicAttributesBranch.InvalidResponse;
+/** The topic ARN or credentials are invalid. */
+export const GetTopicAttributesBranchDefect = GetTopicAttributesBranch.Defect;
+/** Manifest definition for getTopicAttributes. */
+export const GetTopicAttributesDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getTopicAttributes" },
+  branches: [
+    { id: "found", description: "SNS returned the topic's attributes." },
+    { id: "missing", description: "The topic is absent.", optional: true },
+    { id: "providerRejected", description: "SNS refused the read.", optional: true },
+    { id: "invalidResponse", description: "SNS returned invalid attribute XML.", optional: true },
+    { id: "defect", description: "The topic ARN or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getTopicAttributes. */
+export const GetTopicAttributesMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for publishMessage. */
+export const PublishMessageBranch = {
+  Published: "published",
+  ProviderRejected: "providerRejected",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** AWS accepted the message. */
+export const PublishMessageBranchPublished = PublishMessageBranch.Published;
+/** AWS conclusively rejected the message. */
+export const PublishMessageBranchProviderRejected = PublishMessageBranch.ProviderRejected;
+/** AWS may have accepted the message but did not return a usable ID. */
+export const PublishMessageBranchUncertain = PublishMessageBranch.Uncertain;
+/** The topic ARN, message, or credentials are invalid. */
+export const PublishMessageBranchDefect = PublishMessageBranch.Defect;
+/** Manifest definition for publishMessage. */
+export const PublishMessageDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "publishMessage" },
+  branches: [
+    { id: "published", description: "AWS accepted the message." },
+    { id: "providerRejected", description: "AWS conclusively rejected the message.", optional: true },
+    { id: "uncertain", description: "AWS may have accepted the message but did not return a usable ID.", optional: true },
+    { id: "defect", description: "The topic ARN, message, or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for publishMessage. */
+export const PublishMessageMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
 
 /** Branch IDs for listTopics. */
 export const ListTopicsBranch = {
@@ -37,3 +179,177 @@ export const ListTopicsDefinition: QueryDefinition = {
 };
 /** Manifest metadata for listTopics. */
 export const ListTopicsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for subscribeEndpoint. */
+export const SubscribeEndpointBranch = {
+  Subscribed: "subscribed",
+  ProviderRejected: "providerRejected",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** SNS accepted the subscription. */
+export const SubscribeEndpointBranchSubscribed = SubscribeEndpointBranch.Subscribed;
+/** SNS conclusively rejected the endpoint or topic. */
+export const SubscribeEndpointBranchProviderRejected = SubscribeEndpointBranch.ProviderRejected;
+/** The subscription may exist but the capped sends could not confirm it. */
+export const SubscribeEndpointBranchUncertain = SubscribeEndpointBranch.Uncertain;
+/** The topic, protocol, endpoint, or credentials are invalid. */
+export const SubscribeEndpointBranchDefect = SubscribeEndpointBranch.Defect;
+/** Manifest definition for subscribeEndpoint. */
+export const SubscribeEndpointDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "subscribeEndpoint" },
+  branches: [
+    { id: "subscribed", description: "SNS accepted the subscription." },
+    { id: "providerRejected", description: "SNS conclusively rejected the endpoint or topic.", optional: true },
+    { id: "uncertain", description: "The subscription may exist but the capped sends could not confirm it.", optional: true },
+    { id: "defect", description: "The topic, protocol, endpoint, or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for subscribeEndpoint. */
+export const SubscribeEndpointMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for listSubscriptionsByTopic. */
+export const ListSubscriptionsByTopicBranch = {
+  Page: "page",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** SNS returned one page of subscriptions. */
+export const ListSubscriptionsByTopicBranchPage = ListSubscriptionsByTopicBranch.Page;
+/** SNS refused the listing. */
+export const ListSubscriptionsByTopicBranchProviderRejected = ListSubscriptionsByTopicBranch.ProviderRejected;
+/** SNS returned malformed subscription XML. */
+export const ListSubscriptionsByTopicBranchInvalidResponse = ListSubscriptionsByTopicBranch.InvalidResponse;
+/** The topic ARN or token is invalid. */
+export const ListSubscriptionsByTopicBranchDefect = ListSubscriptionsByTopicBranch.Defect;
+/** Manifest definition for listSubscriptionsByTopic. */
+export const ListSubscriptionsByTopicDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listSubscriptionsByTopic" },
+  branches: [
+    { id: "page", description: "SNS returned one page of subscriptions." },
+    { id: "providerRejected", description: "SNS refused the listing.", optional: true },
+    { id: "invalidResponse", description: "SNS returned malformed subscription XML.", optional: true },
+    { id: "defect", description: "The topic ARN or token is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listSubscriptionsByTopic. */
+export const ListSubscriptionsByTopicMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listSubscriptions. */
+export const ListSubscriptionsBranch = {
+  Page: "page",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** SNS returned one page of account subscriptions. */
+export const ListSubscriptionsBranchPage = ListSubscriptionsBranch.Page;
+/** SNS refused the listing. */
+export const ListSubscriptionsBranchProviderRejected = ListSubscriptionsBranch.ProviderRejected;
+/** SNS returned malformed subscription XML. */
+export const ListSubscriptionsBranchInvalidResponse = ListSubscriptionsBranch.InvalidResponse;
+/** The token or credentials are invalid. */
+export const ListSubscriptionsBranchDefect = ListSubscriptionsBranch.Defect;
+/** Manifest definition for listSubscriptions. */
+export const ListSubscriptionsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listSubscriptions" },
+  branches: [
+    { id: "page", description: "SNS returned one page of account subscriptions." },
+    { id: "providerRejected", description: "SNS refused the listing.", optional: true },
+    { id: "invalidResponse", description: "SNS returned malformed subscription XML.", optional: true },
+    { id: "defect", description: "The token or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listSubscriptions. */
+export const ListSubscriptionsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getSubscriptionAttributes. */
+export const GetSubscriptionAttributesBranch = {
+  Found: "found",
+  Missing: "missing",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** SNS returned subscription attributes. */
+export const GetSubscriptionAttributesBranchFound = GetSubscriptionAttributesBranch.Found;
+/** The subscription is absent. */
+export const GetSubscriptionAttributesBranchMissing = GetSubscriptionAttributesBranch.Missing;
+/** SNS refused the read. */
+export const GetSubscriptionAttributesBranchProviderRejected = GetSubscriptionAttributesBranch.ProviderRejected;
+/** SNS returned invalid attributes. */
+export const GetSubscriptionAttributesBranchInvalidResponse = GetSubscriptionAttributesBranch.InvalidResponse;
+/** The subscription ARN or credentials are invalid. */
+export const GetSubscriptionAttributesBranchDefect = GetSubscriptionAttributesBranch.Defect;
+/** Manifest definition for getSubscriptionAttributes. */
+export const GetSubscriptionAttributesDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getSubscriptionAttributes" },
+  branches: [
+    { id: "found", description: "SNS returned subscription attributes." },
+    { id: "missing", description: "The subscription is absent.", optional: true },
+    { id: "providerRejected", description: "SNS refused the read.", optional: true },
+    { id: "invalidResponse", description: "SNS returned invalid attributes.", optional: true },
+    { id: "defect", description: "The subscription ARN or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getSubscriptionAttributes. */
+export const GetSubscriptionAttributesMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for setSubscriptionAttribute. */
+export const SetSubscriptionAttributeBranch = {
+  Updated: "updated",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** SNS accepted the absolute replacement. */
+export const SetSubscriptionAttributeBranchUpdated = SetSubscriptionAttributeBranch.Updated;
+/** SNS refused the update. */
+export const SetSubscriptionAttributeBranchProviderRejected = SetSubscriptionAttributeBranch.ProviderRejected;
+/** The subscription ARN or attribute is invalid. */
+export const SetSubscriptionAttributeBranchDefect = SetSubscriptionAttributeBranch.Defect;
+/** Manifest definition for setSubscriptionAttribute. */
+export const SetSubscriptionAttributeDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "setSubscriptionAttribute" },
+  branches: [
+    { id: "updated", description: "SNS accepted the absolute replacement." },
+    { id: "providerRejected", description: "SNS refused the update.", optional: true },
+    { id: "defect", description: "The subscription ARN or attribute is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for setSubscriptionAttribute. */
+export const SetSubscriptionAttributeMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for unsubscribeEndpoint. */
+export const UnsubscribeEndpointBranch = {
+  Unsubscribed: "unsubscribed",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** The subscription is absent. */
+export const UnsubscribeEndpointBranchUnsubscribed = UnsubscribeEndpointBranch.Unsubscribed;
+/** SNS refused the deletion. */
+export const UnsubscribeEndpointBranchProviderRejected = UnsubscribeEndpointBranch.ProviderRejected;
+/** The subscription ARN is invalid. */
+export const UnsubscribeEndpointBranchDefect = UnsubscribeEndpointBranch.Defect;
+/** Manifest definition for unsubscribeEndpoint. */
+export const UnsubscribeEndpointDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "unsubscribeEndpoint" },
+  branches: [
+    { id: "unsubscribed", description: "The subscription is absent." },
+    { id: "providerRejected", description: "SNS refused the deletion.", optional: true },
+    { id: "defect", description: "The subscription ARN is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for unsubscribeEndpoint. */
+export const UnsubscribeEndpointMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;

@@ -1,9 +1,11 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
+import { WebhookEndpoint } from '@superdurable/connectors-sdk/webhooktrigger';
+import { createCheckoutSessionEndpoint, type CheckoutSessionEvent } from './trigger.js';
 import { z } from 'zod';
 import { BodyTooLargeError, isHeaderSafeCredential, sendProviderRequest, validateBaseURL, type ProviderRequest, type ProviderResponse } from '@superdurable/connectors-sdk/providerhttp';
-import { ReauthorizationRequiredError, SecretString, type Call, type CredentialProvider, type Receipt } from '@superdurable/connectors-sdk';
+import { ReauthorizationRequiredError, SecretString, type Call, type ConnectionRef, type CredentialProvider, type Receipt, type TriggerLogger } from '@superdurable/connectors-sdk';
 import { ConnectionNotSelectedError, CredentialBrokerRejectedError, ObjectNotFoundError } from '@superdurable/connectors-sdk/projectconfig';
 import type { CheckoutSession, Config, Credentials, PaymentIntent, Refund } from './models.js';
 import { CreateACHCheckoutSessionOperation, CreateCardCheckoutSessionOperation, CreateRefundOperation, GetCheckoutSessionOperation, GetPaymentIntentOperation } from './operations.js';
@@ -26,13 +28,19 @@ export type StripeRequestSender = (request: ProviderRequest) => Promise<Provider
 /** Constructor dependencies for deterministic tests and private gateways. */
 export interface StripeClientOptions {
   /** Substitute a safe sender for tests; production should omit this. */ send?: StripeRequestSender;
-  /** Receipt clock, called after a provider response. */ now?: () => Date;
+  /** Receives delivery and retry records for this client’s webhook bindings. */ logger?: TriggerLogger;
+  /** Clock for request verification and provider receipts. */ now?: () => Date;
 }
 
 /** Authenticated Stripe API client. Secrets are resolved only at invocation time. */
 export class StripeClient {
   private readonly endpoint: string;
   private readonly maxResponseBytes: number;
+  /** Logger supplied when constructing this client. */
+  readonly triggerLogger: TriggerLogger | undefined;
+  private readonly webhookMaxBodyBytes: number;
+  private readonly webhookToleranceMs: number;
+  private readonly checkoutEndpoints = new Map<string, WebhookEndpoint<Credentials, CheckoutSessionEvent>>();
   private readonly credentials: CredentialProvider<Credentials>;
   private readonly send: StripeRequestSender;
   private readonly now: () => Date;
@@ -44,9 +52,27 @@ export class StripeClient {
     const size = config.maxResponseBytes || defaultMaxResponseBytes;
     if (!Number.isSafeInteger(size) || size < 0) throw new TypeError('configuration maxResponseBytes cannot be negative');
     this.maxResponseBytes = size;
+    this.triggerLogger = options.logger;
+    this.webhookMaxBodyBytes = config.webhookMaxBodyBytes === 0 ? 1_048_576 : config.webhookMaxBodyBytes ?? 1_048_576;
+    this.webhookToleranceMs = config.webhookSignatureToleranceMs === 0 ? 300_000 : config.webhookSignatureToleranceMs ?? 300_000;
+    if (!Number.isSafeInteger(this.webhookMaxBodyBytes) || this.webhookMaxBodyBytes <= 0 ||
+        !Number.isFinite(this.webhookToleranceMs) || this.webhookToleranceMs <= 0) {
+      throw new TypeError('Stripe webhook limits must be positive');
+    }
     this.credentials = credentials;
     this.send = options.send ?? sendProviderRequest;
     this.now = options.now ?? (() => new Date());
+  }
+
+  /** Return the shared signed webhook endpoint for a named Stripe connection. */
+  checkoutSessionWebhookEndpoint(reference: ConnectionRef): WebhookEndpoint<Credentials, CheckoutSessionEvent> {
+    if (reference.provider !== 'stripe' || !reference.name) throw new TypeError('Stripe webhook connection is required');
+    let endpoint = this.checkoutEndpoints.get(reference.name);
+    if (!endpoint) {
+      endpoint = createCheckoutSessionEndpoint(reference, this.credentials, this.webhookMaxBodyBytes, this.webhookToleranceMs, this.now, this.triggerLogger);
+      this.checkoutEndpoints.set(reference.name, endpoint);
+    }
+    return endpoint;
   }
 
   /** Bind the card Checkout mutation to this client. */

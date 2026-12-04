@@ -1,16 +1,20 @@
 # Airtable Connector
 
-Install the Go module with `go get github.com/superdurable/dex-connectors-library/connectors/airtable/go@v0.25.0`.
+Install the Go module with `go get github.com/superdurable/dex-connectors-library/connectors/airtable/go@v0.25.1`.
 
 The [TypeScript package](typescript/) is `@superdurable/connector-airtable`
-v0.2.1. It implements the four record operations and the `recordChanged`
-Trigger, and provides generated operation-specific Step factories and mocks.
+v0.3.0. Both the TypeScript and Python packages implement all six record operations and the
+`recordChanged` Trigger. The record creation examples in [TypeScript](typescript/examples/create-record/)
+and [Python](python/examples/create_record/) use bounded resends. The deletion examples in
+[TypeScript](typescript/examples/delete-record/) and [Python](python/examples/delete_record/) use record IDs.
 Its [runnable list example](typescript/examples/list-records/) uses a static
 `airtable-policies` Dex connection, and its
 [record-changed example](typescript/examples/record-changed-intake/) uses
 `airtable-intake`. Shared Go-recorded provider scenarios and a real Dex integration
 test cover the package. Live Airtable authorization, picker behavior, and
 provider requests remain unverified.
+
+The [Java](java/) and [Rust](rust/) packages implement the `listRecords` and `getRecord` Queries and the `createRecord`, `deleteRecord`, `updateRecords`, and `upsertRecords` Mutations, each with a runnable Flow. Java and Rust also support the `recordChanged` polling Trigger with a durable project cursor and inbox.
 
 Moved from `github.com/superdurable/dex-connectors-library/connectors/airtable`.
 

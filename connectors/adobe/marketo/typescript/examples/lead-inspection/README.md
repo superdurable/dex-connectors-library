@@ -9,3 +9,5 @@ Generate and lint the Flow Definition Graph 2.0 from the same directory:
 ```bash
 dexcli visualize examples/lead-inspection/flow.ts --language typescript --schema-version 2.0 --lint app --json --out /tmp/adobe-marketo-typescript-fdg --open=false
 ```
+
+The same Worker serves the [Marketo management Flows](operations.ts). Start `MarketoGetCompanyByExternalIDTypeScript` with `{"externalCompanyId":"source-123"}` to read one company. Each Flow uses the same static `adobe-marketo` connection.

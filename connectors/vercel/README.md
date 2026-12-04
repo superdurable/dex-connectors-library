@@ -4,7 +4,7 @@ Install the Go module with `go get github.com/superdurable/dex-connectors-librar
 
 Moved from `github.com/superdurable/dex-connectors-library/connectors/vercel`.
 
-The `vercel` Go module exposes typed Dex Steps for Vercel. Its [runnable lookup Flow](go/examples/vercel-lookup/README.md) uses the static connection name `vercel`.
+Go, Python, and TypeScript support all 15 Vercel connector operations. Its [runnable lookup Flow](go/examples/vercel-lookup/README.md) uses the static connection name `vercel`.
 
 The Python package is [`dex-connector-vercel`](python/README.md), imported as
 `dex_connectors.vercel`.
@@ -31,7 +31,7 @@ The TypeScript package is [`@superdurable/connector-vercel`](typescript/README.m
 | NewRemoveProjectDomainStep | DELETE /v9/projects/{idOrName}/domains/{domain} | project ID, domain, optional team ID | `RemovedProjectDomain` | `removed` | `providerRejected`, `defect` |
 | NewVerifyProjectDomainStep | POST /v9/projects/{idOrName}/domains/{domain}/verify | project ID, domain, optional team ID | `ProjectDomain` | `verified` | `notFound`, `providerRejected`, `invalidResponse`, `defect` |
 
-Deployment, project, and domain reads are safe Queries. Cancellation, deletion, absolute project rename, domain branch assignment, domain removal, and domain verification are safe Mutations. Deletion returns success on HTTP 200 or 204; an empty HTTP 404 retries because it does not confirm the write outcome. Project creation and domain assignment are limited to three possible sends per call. Vercel provides no request marker or idempotency key for these operations, so a lookup by project or domain name cannot establish which call created it. After an unknown result, the connector resends within the cap and selects `uncertain` when the cap is reached or a later conclusive response cannot establish the earlier outcome. Creating deployments requires file upload and is deferred as a binary-heavy operation. Environment variable operations are omitted because variable values may be secrets and the connector contract forbids placing secrets in Flow input or output.
+Deployment, project, and domain reads are safe Queries. Cancellation, deletion, absolute project rename, domain branch assignment, domain removal, and domain verification are safe Mutations. Deletion completes on HTTP 204 or a confirming HTTP 200 response. An empty HTTP 404 retries because it does not confirm the write outcome. Project creation and domain assignment are limited to three possible sends per call. Vercel provides no request marker or idempotency key for these operations, so a lookup by project or domain name cannot establish which call created it. After an unknown result, the connector resends within the cap and selects `uncertain` when the cap is reached or a later conclusive response cannot establish the earlier outcome. Creating deployments requires file upload and is deferred as a binary-heavy operation. Environment variable operations are omitted because variable values may be secrets and the connector contract forbids placing secrets in Flow input or output.
 
 ## Authorization
 
@@ -71,4 +71,4 @@ The [mock-backed example test](go/examples/vercel-lookup/flow/workflow_mock_inte
 
 ## Verification limits
 
-The provider calls have not been exercised with live account credentials. Real Dex execution, release compatibility, and provider authorization remain unverified locally. Unlisted response fields and undocumented status details are not asserted.
+Python and TypeScript replay Go-recorded scenarios for all 15 operations. Local integration runs the resource Flows through real Dex with a stand-in Vercel provider, including retries after 503 and exact 64-bit timestamps and cursors. Live account authorization and Vercel API calls remain unverified. [Python Flows](python/examples/vercel_lookup/README.md) · [TypeScript Flows](typescript/examples/vercel-lookup/README.md)

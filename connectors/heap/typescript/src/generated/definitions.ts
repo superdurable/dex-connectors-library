@@ -9,6 +9,64 @@ export const ConnectorID = "heap";
 /** Provider identity for named connections. */
 export const ProviderID = "heap";
 
+/** Branch IDs for trackEvent. */
+export const TrackEventBranch = {
+  Tracked: "tracked",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Heap accepted the event. */
+export const TrackEventBranchTracked = TrackEventBranch.Tracked;
+/** Heap conclusively rejected the event. */
+export const TrackEventBranchProviderRejected = TrackEventBranch.ProviderRejected;
+/** Heap returned an oversized or unreadable confirmation. */
+export const TrackEventBranchInvalidResponse = TrackEventBranch.InvalidResponse;
+/** Local event input or app ID is invalid. */
+export const TrackEventBranchDefect = TrackEventBranch.Defect;
+/** Manifest definition for trackEvent. */
+export const TrackEventDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "trackEvent" },
+  branches: [
+    { id: "tracked", description: "Heap accepted the event." },
+    { id: "providerRejected", description: "Heap conclusively rejected the event.", optional: true },
+    { id: "invalidResponse", description: "Heap returned an oversized or unreadable confirmation.", optional: true },
+    { id: "defect", description: "Local event input or app ID is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for trackEvent. */
+export const TrackEventMetadata = { kind: "mutation", idempotency: "required", authorization: "none" } as const;
+
+/** Branch IDs for setAccountProperties. */
+export const SetAccountPropertiesBranch = {
+  Accepted: "accepted",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Heap accepted the account properties. */
+export const SetAccountPropertiesBranchAccepted = SetAccountPropertiesBranch.Accepted;
+/** Heap conclusively rejected the account update. */
+export const SetAccountPropertiesBranchProviderRejected = SetAccountPropertiesBranch.ProviderRejected;
+/** Heap returned an oversized or unreadable confirmation. */
+export const SetAccountPropertiesBranchInvalidResponse = SetAccountPropertiesBranch.InvalidResponse;
+/** Local account input or app ID is invalid. */
+export const SetAccountPropertiesBranchDefect = SetAccountPropertiesBranch.Defect;
+/** Manifest definition for setAccountProperties. */
+export const SetAccountPropertiesDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "setAccountProperties" },
+  branches: [
+    { id: "accepted", description: "Heap accepted the account properties." },
+    { id: "providerRejected", description: "Heap conclusively rejected the account update.", optional: true },
+    { id: "invalidResponse", description: "Heap returned an oversized or unreadable confirmation.", optional: true },
+    { id: "defect", description: "Local account input or app ID is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for setAccountProperties. */
+export const SetAccountPropertiesMetadata = { kind: "mutation", idempotency: "required", authorization: "none" } as const;
+
 /** Branch IDs for setUserProperties. */
 export const SetUserPropertiesBranch = {
   Accepted: "accepted",

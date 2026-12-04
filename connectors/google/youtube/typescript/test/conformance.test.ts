@@ -6,9 +6,9 @@ import { RetryError, runMutation, SecretString, StaticCredentialProvider, type C
 import { BodyTooLargeError, ProviderTransportError, type ProviderRequest } from '@superdurable/connectors-sdk/providerhttp';
 import { answerRecordedRequest, ExchangeRecorder, invokeProductionMutation, loadScenarios, replay, scenarioCall, type HeartbeatContext, type Scenario } from '../../../../../conformance/runners/typescript/connector_scenarios.js';
 import { YouTubeClient } from '../src/client.js';
+import * as models from '../src/generated/models.js';
 
-const scenarios = loadScenarios(new URL('../../../../../conformance/connectors/google/youtube/scenarios.json', import.meta.url))
-  .filter(scenario => ['searchVideos', 'getVideo', 'getChannel', 'listPlaylistItems', 'addPlaylistItem'].includes(scenario.operation));
+const scenarios = loadScenarios(new URL('../../../../../conformance/connectors/google/youtube/scenarios.json', import.meta.url));
 const connection = { provider: 'google', name: 'youtube' };
 
 it.each(scenarios)('matches Go conformance: $name', scenario => replay(scenario, invokeYouTube));
@@ -33,6 +33,26 @@ async function invokeYouTube(scenario: Scenario, recorder: ExchangeRecorder, con
     case 'addPlaylistItem': return invokeProductionMutation(client.addPlaylistItem(), scenario.idempotencyKey!,
       recording => runMutation(recording as Mutation<{ playlistId: string; videoId: string }, unknown>, call,
         scenario.input as { playlistId: string; videoId: string }), error => error instanceof RetryError);
+    case 'listChannels': return client.listChannels().invoke(call, models.ListChannelsInputSchema.parse(scenario.input));
+    case 'updateChannel': return productionMutation(client.updateChannel(), call, models.UpdateChannelInputSchema.parse(scenario.input), scenario.idempotencyKey!);
+    case 'listVideos': return client.listVideos().invoke(call, models.ListVideosInputSchema.parse(scenario.input));
+    case 'listVideoCategories': return client.listVideoCategories().invoke(call, models.ListVideoCategoriesInputSchema.parse(scenario.input));
+    case 'rateVideo': return productionMutation(client.rateVideo(), call, models.RateVideoInputSchema.parse(scenario.input), scenario.idempotencyKey!);
+    case 'deleteVideo': return productionMutation(client.deleteVideo(), call, models.GetVideoInputSchema.parse(scenario.input), scenario.idempotencyKey!);
+    case 'updateVideo': return productionMutation(client.updateVideo(), call, models.UpdateVideoInputSchema.parse(scenario.input), scenario.idempotencyKey!);
+    case 'createPlaylist': return productionMutation(client.createPlaylist(), call, models.CreatePlaylistInputSchema.parse(scenario.input), scenario.idempotencyKey!);
+    case 'getPlaylistItem': return client.getPlaylistItem().invoke(call, models.PlaylistItemIDInputSchema.parse(scenario.input));
+    case 'deletePlaylistItem': return productionMutation(client.deletePlaylistItem(), call, models.PlaylistItemIDInputSchema.parse(scenario.input), scenario.idempotencyKey!);
+    case 'getPlaylist': return client.getPlaylist().invoke(call, models.GetPlaylistInputSchema.parse(scenario.input));
+    case 'listPlaylists': return client.listPlaylists().invoke(call, models.ListPlaylistsInputSchema.parse(scenario.input));
+    case 'updatePlaylist': return productionMutation(client.updatePlaylist(), call, models.UpdatePlaylistInputSchema.parse(scenario.input), scenario.idempotencyKey!);
+    case 'deletePlaylist': return productionMutation(client.deletePlaylist(), call, models.GetPlaylistInputSchema.parse(scenario.input), scenario.idempotencyKey!);
     default: throw new Error(`unknown YouTube operation ${scenario.operation}`);
   }
+}
+
+
+function productionMutation<Input, Output>(operation: Mutation<Input, Output>, call: Call, input: Input, key: string) {
+  return invokeProductionMutation(operation, key,
+    recording => runMutation(recording as Mutation<Input, Output>, call, input), error => error instanceof RetryError);
 }

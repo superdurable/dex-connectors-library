@@ -117,7 +117,16 @@ func (operation CreatePaymentOperation) Invoke(call sdkgo.Call, input CreatePaym
 		return paymentWriteDefect("createPayment", CreatePaymentBranchDefect)
 	}
 	body := map[string]any{"source_id": input.SourceID, "amount_money": input.AmountMoney, "idempotency_key": call.IdempotencyKey}
-	return executePaymentWrite(operation.client, call, paymentWriteRequest{"createPayment", http.MethodPost, "/payments", body, CreatePaymentBranchCreated, "", CreatePaymentBranchProviderRejected, CreatePaymentBranchInvalidResponse, CreatePaymentBranchDefect, ""})
+	return executePaymentWrite(operation.client, call, paymentWriteRequest{
+		operation:      "createPayment",
+		method:         http.MethodPost,
+		path:           "/payments",
+		body:           body,
+		successBranch:  CreatePaymentBranchCreated,
+		rejectedBranch: CreatePaymentBranchProviderRejected,
+		invalidBranch:  CreatePaymentBranchInvalidResponse,
+		defectBranch:   CreatePaymentBranchDefect,
+	})
 }
 
 // Invoke replaces the approved payment amount using the same provider key on every attempt.
@@ -126,7 +135,18 @@ func (operation UpdatePaymentOperation) Invoke(call sdkgo.Call, input UpdatePaym
 		return paymentWriteDefect("updatePayment", UpdatePaymentBranchDefect)
 	}
 	body := map[string]any{"payment": map[string]any{"amount_money": input.AmountMoney}, "idempotency_key": call.IdempotencyKey}
-	return executePaymentWrite(operation.client, call, paymentWriteRequest{"updatePayment", http.MethodPut, "/payments/" + url.PathEscape(input.PaymentID), body, UpdatePaymentBranchUpdated, UpdatePaymentBranchNotFound, UpdatePaymentBranchProviderRejected, UpdatePaymentBranchInvalidResponse, UpdatePaymentBranchDefect, ""})
+	return executePaymentWrite(operation.client, call, paymentWriteRequest{
+		operation:      "updatePayment",
+		method:         http.MethodPut,
+		path:           "/payments/" + url.PathEscape(input.PaymentID),
+		body:           body,
+		successBranch:  UpdatePaymentBranchUpdated,
+		rejectedBranch: UpdatePaymentBranchProviderRejected,
+		invalidBranch:  UpdatePaymentBranchInvalidResponse,
+		defectBranch:   UpdatePaymentBranchDefect,
+		notFoundBranch: UpdatePaymentBranchNotFound,
+		paymentID:      input.PaymentID,
+	})
 }
 
 // Invoke voids an approved payment and confirms a lost response by reading its state.
@@ -134,7 +154,18 @@ func (operation CancelPaymentOperation) Invoke(call sdkgo.Call, input CancelPaym
 	if !validPathSegment(input.PaymentID) {
 		return paymentWriteDefect("cancelPayment", CancelPaymentBranchDefect)
 	}
-	return executePaymentWrite(operation.client, call, paymentWriteRequest{"cancelPayment", http.MethodPost, "/payments/" + url.PathEscape(input.PaymentID) + "/cancel", nil, CancelPaymentBranchCanceled, CancelPaymentBranchNotFound, CancelPaymentBranchProviderRejected, CancelPaymentBranchInvalidResponse, CancelPaymentBranchDefect, "CANCELED"})
+	return executePaymentWrite(operation.client, call, paymentWriteRequest{
+		operation:          "cancelPayment",
+		method:             http.MethodPost,
+		path:               "/payments/" + url.PathEscape(input.PaymentID) + "/cancel",
+		successBranch:      CancelPaymentBranchCanceled,
+		rejectedBranch:     CancelPaymentBranchProviderRejected,
+		invalidBranch:      CancelPaymentBranchInvalidResponse,
+		defectBranch:       CancelPaymentBranchDefect,
+		notFoundBranch:     CancelPaymentBranchNotFound,
+		paymentID:          input.PaymentID,
+		confirmationStatus: "CANCELED",
+	})
 }
 
 // Invoke captures an approved payment and confirms a lost response by reading its state.
@@ -142,7 +173,19 @@ func (operation CompletePaymentOperation) Invoke(call sdkgo.Call, input Complete
 	if !validPathSegment(input.PaymentID) {
 		return paymentWriteDefect("completePayment", CompletePaymentBranchDefect)
 	}
-	return executePaymentWrite(operation.client, call, paymentWriteRequest{"completePayment", http.MethodPost, "/payments/" + url.PathEscape(input.PaymentID) + "/complete", map[string]any{}, CompletePaymentBranchCompleted, CompletePaymentBranchNotFound, CompletePaymentBranchProviderRejected, CompletePaymentBranchInvalidResponse, CompletePaymentBranchDefect, "COMPLETED"})
+	return executePaymentWrite(operation.client, call, paymentWriteRequest{
+		operation:          "completePayment",
+		method:             http.MethodPost,
+		path:               "/payments/" + url.PathEscape(input.PaymentID) + "/complete",
+		body:               map[string]any{},
+		successBranch:      CompletePaymentBranchCompleted,
+		rejectedBranch:     CompletePaymentBranchProviderRejected,
+		invalidBranch:      CompletePaymentBranchInvalidResponse,
+		defectBranch:       CompletePaymentBranchDefect,
+		notFoundBranch:     CompletePaymentBranchNotFound,
+		paymentID:          input.PaymentID,
+		confirmationStatus: "COMPLETED",
+	})
 }
 
 type paymentWriteRequest struct {
@@ -155,6 +198,7 @@ type paymentWriteRequest struct {
 	rejectedBranch     sdkgo.BranchID
 	invalidBranch      sdkgo.BranchID
 	defectBranch       sdkgo.BranchID
+	paymentID          string
 	confirmationStatus string
 }
 
@@ -181,6 +225,9 @@ func executePaymentWrite(client *Client, call sdkgo.Call, write paymentWriteRequ
 	}
 	authorization := client.authorize(call, write.operation, request, write.defectBranch, write.rejectedBranch, write.invalidBranch)
 	if authorization.failure != nil {
+		if write.hasPossibleEarlierSend(call) {
+			return sdkgo.NewMutationRetry[Payment](*failureFor(write.operation, authorization.failure.Kind, "credentials are unavailable after an earlier attempt may have applied the write"), 0)
+		}
 		return sdkgo.NewMutationBranch(authorization.branch, Payment{}, authorization.failure, sdkgo.Receipt{})
 	}
 	response, err := client.httpClient.Do(request)
@@ -197,22 +244,22 @@ func executePaymentWrite(client *Client, call sdkgo.Call, write paymentWriteRequ
 		return confirmPaymentWrite(client, call, write, "provider write outcome is unavailable")
 	case response.StatusCode == http.StatusNotFound && write.notFoundBranch != "":
 		if isDefiniteSquareWriteRefusal(response, client.maxResponseBytes) {
-			return sdkgo.NewMutationBranch(write.notFoundBranch, Payment{}, failureFor(write.operation, sdkgo.FailureNotFound, "payment was not found"), sdkgo.Receipt{})
+			return refusePaymentWrite(client, call, write, write.notFoundBranch, failureFor(write.operation, sdkgo.FailureNotFound, "payment was not found"))
 		}
 		return sdkgo.NewMutationRetry[Payment](*failureFor(write.operation, sdkgo.FailureAvailability, "provider write outcome is unknown"), 0)
 	case response.StatusCode == http.StatusUnauthorized:
 		if isDefiniteSquareWriteRefusal(response, client.maxResponseBytes) {
-			return sdkgo.NewMutationBranch(write.rejectedBranch, Payment{}, failureFor(write.operation, sdkgo.FailureAuthentication, "provider rejected credentials"), sdkgo.Receipt{})
+			return refusePaymentWrite(client, call, write, write.rejectedBranch, failureFor(write.operation, sdkgo.FailureAuthentication, "provider rejected credentials"))
 		}
 		return sdkgo.NewMutationRetry[Payment](*failureFor(write.operation, sdkgo.FailureAvailability, "provider write outcome is unknown"), 0)
 	case response.StatusCode == http.StatusForbidden:
 		if isDefiniteSquareWriteRefusal(response, client.maxResponseBytes) {
-			return sdkgo.NewMutationBranch(write.rejectedBranch, Payment{}, failureFor(write.operation, sdkgo.FailureAuthorization, "provider denied access"), sdkgo.Receipt{})
+			return refusePaymentWrite(client, call, write, write.rejectedBranch, failureFor(write.operation, sdkgo.FailureAuthorization, "provider denied access"))
 		}
 		return sdkgo.NewMutationRetry[Payment](*failureFor(write.operation, sdkgo.FailureAvailability, "provider write outcome is unknown"), 0)
 	case response.StatusCode < 200 || response.StatusCode >= 300:
 		if isDefiniteSquareWriteRefusal(response, client.maxResponseBytes) {
-			return sdkgo.NewMutationBranch(write.rejectedBranch, Payment{}, failureFor(write.operation, sdkgo.FailureProviderRejection, "provider rejected write with HTTP "+strconv.Itoa(response.StatusCode)), sdkgo.Receipt{})
+			return refusePaymentWrite(client, call, write, write.rejectedBranch, failureFor(write.operation, sdkgo.FailureProviderRejection, "provider rejected write with HTTP "+strconv.Itoa(response.StatusCode)))
 		}
 		return sdkgo.NewMutationRetry[Payment](*failureFor(write.operation, sdkgo.FailureAvailability, "provider write outcome is unknown"), 0)
 	}
@@ -223,48 +270,97 @@ func executePaymentWrite(client *Client, call sdkgo.Call, write paymentWriteRequ
 	if err != nil {
 		return confirmPaymentWrite(client, call, write, "provider response was interrupted")
 	}
-	payment, err := decodeGetPaymentResponse(body)
-	if err != nil {
-		return sdkgo.NewMutationRetry[Payment](*failureFor(write.operation, sdkgo.FailureProtocol, "provider returned invalid JSON"), 0)
+	decode := decodeGetPaymentResponse
+	if write.confirmationStatus != "" {
+		decode = decodeConfirmationPayment
+	}
+	payment, err := decode(body)
+	if err != nil || !write.confirmsPayment(payment) {
+		return sdkgo.NewMutationRetry[Payment](*failureFor(write.operation, sdkgo.FailureProtocol, "provider response did not confirm the requested payment"), 0)
 	}
 	return sdkgo.NewMutationBranch(write.successBranch, payment, nil, sdkgo.Receipt{})
 }
 
+// hasPossibleEarlierSend counts every later attempt, since async durability rules out the Fence.
+func (write paymentWriteRequest) hasPossibleEarlierSend(call sdkgo.Call) bool {
+	return write.confirmationStatus != "" && call.Context != nil && call.Context.Attempt() > 1
+}
+
 func confirmPaymentWrite(client *Client, call sdkgo.Call, write paymentWriteRequest, message string) sdkgo.MutationAttempt[Payment] {
 	if write.confirmationStatus != "" {
-		if confirmed, payment := readPaymentWriteConfirmation(client, call, write); confirmed {
+		if isConfirmed, payment := readPaymentWriteConfirmation(client, call, write); isConfirmed {
 			return sdkgo.NewMutationBranch(write.successBranch, payment, nil, sdkgo.Receipt{})
 		}
 	}
 	return sdkgo.NewMutationRetry[Payment](*failureFor(write.operation, sdkgo.FailureAvailability, message), 0)
 }
 
-func readPaymentWriteConfirmation(client *Client, call sdkgo.Call, write paymentWriteRequest) (bool, Payment) {
-	if write.confirmationStatus != "" {
-		paymentPath := write.path[:len(write.path)-len("/cancel")]
-		if write.confirmationStatus == "COMPLETED" {
-			paymentPath = write.path[:len(write.path)-len("/complete")]
-		}
-		request, err := http.NewRequestWithContext(call.Context, http.MethodGet, client.baseURL+paymentPath, nil)
-		if err != nil {
-			return false, Payment{}
-		}
-		request.Header.Set("Accept", "application/json")
-		if authorization := client.authorize(call, write.operation, request, write.defectBranch, write.rejectedBranch, write.invalidBranch); authorization.failure == nil {
-			response, err := client.httpClient.Do(request)
-			if err == nil {
-				defer func() { _ = response.Body.Close() }()
-				if response.StatusCode == http.StatusOK {
-					body, readError := providerhttp.ReadBoundedBody(response.Body, client.maxResponseBytes)
-					if readError == nil {
-						payment, decodeError := decodeGetPaymentResponse(body)
-						if decodeError == nil && payment.Status == write.confirmationStatus {
-							return true, payment
-						}
-					}
-				}
-			}
-		}
+// refusePaymentWrite never lets a refusal hide an earlier send; a first-attempt refusal is final.
+func refusePaymentWrite(client *Client, call sdkgo.Call, write paymentWriteRequest, branch sdkgo.BranchID, failure *sdkgo.Failure) sdkgo.MutationAttempt[Payment] {
+	if write.hasPossibleEarlierSend(call) {
+		return confirmPaymentWrite(client, call, write, "an earlier attempt may have applied the write, so the refusal is not final")
 	}
-	return false, Payment{}
+	return sdkgo.NewMutationBranch(branch, Payment{}, failure, sdkgo.Receipt{})
+}
+
+func readPaymentWriteConfirmation(client *Client, call sdkgo.Call, write paymentWriteRequest) (bool, Payment) {
+	paymentPath := "/payments/" + url.PathEscape(write.paymentID)
+	request, err := http.NewRequestWithContext(call.Context, http.MethodGet, client.baseURL+paymentPath, nil)
+	if err != nil {
+		return false, Payment{}
+	}
+	request.Header.Set("Accept", "application/json")
+	authorization := client.authorize(call, write.operation, request, write.defectBranch, write.rejectedBranch, write.invalidBranch)
+	if authorization.failure != nil {
+		return false, Payment{}
+	}
+	response, err := client.httpClient.Do(request)
+	if err != nil {
+		return false, Payment{}
+	}
+	defer func() { _ = response.Body.Close() }()
+	if response.StatusCode != http.StatusOK {
+		return false, Payment{}
+	}
+	body, err := providerhttp.ReadBoundedBody(response.Body, client.maxResponseBytes)
+	if err != nil {
+		return false, Payment{}
+	}
+	payment, err := decodeConfirmationPayment(body)
+	if err != nil || !write.confirmsPayment(payment) {
+		return false, Payment{}
+	}
+	return true, payment
+}
+
+// squarePaymentStatuses lists the statuses Square documents for a Payment.
+var squarePaymentStatuses = map[string]bool{"APPROVED": true, "PENDING": true, "COMPLETED": true, "CANCELED": true, "FAILED": true}
+
+// decodeConfirmationPayment accepts only an error-free envelope with a documented payment status.
+func decodeConfirmationPayment(body []byte) (Payment, error) {
+	var envelope struct {
+		Errors  json.RawMessage `json:"errors"`
+		Payment Payment         `json:"payment"`
+	}
+	if err := json.Unmarshal(body, &envelope); err != nil {
+		return Payment{}, err
+	}
+	if hasSquareResponseErrors(envelope.Errors) || envelope.Payment.ID == "" || !squarePaymentStatuses[envelope.Payment.Status] {
+		return Payment{}, errors.New("payment confirmation is not usable")
+	}
+	return envelope.Payment, nil
+}
+
+// hasSquareResponseErrors treats any errors value other than null or an empty list as reported errors.
+func hasSquareResponseErrors(raw json.RawMessage) bool {
+	if len(raw) == 0 {
+		return false
+	}
+	var entries []json.RawMessage
+	return json.Unmarshal(raw, &entries) != nil || len(entries) > 0
+}
+
+func (write paymentWriteRequest) confirmsPayment(payment Payment) bool {
+	return (write.paymentID == "" || payment.ID == write.paymentID) &&
+		(write.confirmationStatus == "" || payment.Status == write.confirmationStatus)
 }

@@ -1,10 +1,14 @@
 # Coda connector
 
-Install the Go module with `go get github.com/superdurable/dex-connectors-library/connectors/coda/go@v0.3.0`.
+Install the Go module with `go get github.com/superdurable/dex-connectors-library/connectors/coda/go@v0.3.1`.
 
 Moved from `github.com/superdurable/dex-connectors-library/connectors/coda`.
 
-This Dex connector exposes `listDocs`, `getDoc`, `listTables`, `getTable`, `listColumns`, `listRows`, and `getRow` in Go. The runnable [sample Flow](go/examples/sample-coda/flow/workflow.go) reads table metadata and rows with the static `coda` connection. Each operation uses the generated typed Step factory. The Python and TypeScript packages currently expose `listRows` and `getRow` only.
+This Dex connector exposes `listDocs`, `getDoc`, `listTables`, `getTable`, `listColumns`, `listRows`, and `getRow` in Go, Python, TypeScript, Java, and Rust. The runnable [sample Flow](go/examples/sample-coda/flow/workflow.go) reads table metadata and rows with the static `coda` connection. Each operation uses the generated typed Step factory.
+
+The [Python](python/examples/sample_coda/table_schema.py) and [TypeScript](typescript/examples/schema-discovery/flow.ts) schema discovery Flows use all five metadata queries. They select the first accessible document and table on the requested page, then return a page of columns. An empty document or table page completes with an empty column page.
+
+The [Java Worker](java/README.md) registers seven operation-specific Flows. The [Rust examples](rust/README.md) each run one of the seven Flows. Both clients resolve the API token on every provider attempt and preserve row cell values through Dex persistence.
 
 The Python package is [`dex-connector-coda`](python/README.md), imported as
 `dex_connectors.coda`.
@@ -56,4 +60,4 @@ The mock defaults represent the same Meridian example resource across the metada
 
 ## Verification limits
 
-The provider HTTP behavior is tested with local `httptest` servers, and the sample's mapping has a deterministic unit test. The TypeScript package also passes Go-recorded provider conformance and a real Dex integration test against a local HTTP fixture. Real Coda authorization, permissions, and response variants remain unverified. The Go mock-backed Dex integration remains CI coverage.
+The provider HTTP behavior is tested with local `httptest` servers, and the sample's mapping has a deterministic unit test. The TypeScript package also passes Go-recorded provider conformance and a real Dex integration test against a local HTTP fixture. Real Coda authorization, permissions, and response variants remain unverified. The Go mock-backed Flow and the Python and TypeScript schema discovery Flows also run against a local Dex service.

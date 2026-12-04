@@ -2,10 +2,38 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { goToBranch, newQueryStep, type Query, type QueryResult, type QueryStep, type QueryStepConfig } from '@superdurable/connectors-sdk';
+import { goToBranch, newMutationStep, type Mutation, type MutationResult, type MutationStep, type MutationStepConfig, newQueryStep, type Query, type QueryResult, type QueryStep, type QueryStepConfig } from '@superdurable/connectors-sdk';
 import type { StepTarget } from '@superdurable/dex';
 import type { Connection } from './connection.js';
-import type { ListContactsInput, ContactsPage, GetContactInput, ContactMetadata } from './models.js';
+import type { CreateContactInput, CreateContactOutput, ListContactsInput, ContactsPage, GetContactInput, ContactMetadata, UpdateContactInput, DeleteContactInput, DeleteContactOutput } from './models.js';
+
+/** Configuration for the createContact connector Step. */
+export interface CreateContactStepConfig<StepInput, OperationInput = CreateContactInput, OperationOutput = CreateContactOutput> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ createContact(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** GetResponse accepted the contact for processing. */
+  accepted: StepTarget<MutationResult<OperationOutput>>;
+  /** GetResponse definitively rejected the contact. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or connection credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** The contact may have been queued without confirmation. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the createContact Step from a named connection. */
+export function newCreateContactStep<StepInput, OperationInput = CreateContactInput, OperationOutput = CreateContactOutput>(configuration: CreateContactStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, accepted, providerRejected, defect, uncertain, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.createContact(), connection: connection.reference, branches: [
+    goToBranch("accepted", accepted),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
+  ] });
+}
 
 /** Configuration for the listContacts connector Step. */
 export interface ListContactsStepConfig<StepInput, OperationInput = ListContactsInput, OperationOutput = ContactsPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
@@ -62,6 +90,71 @@ export function newGetContactStep<StepInput, OperationInput = GetContactInput, O
     ...(notFound ? [goToBranch("notFound", notFound)] : []),
     ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
     ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the updateContact connector Step. */
+export interface UpdateContactStepConfig<StepInput, OperationInput = UpdateContactInput, OperationOutput = ContactMetadata> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ updateContact(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** GetResponse updated the contact. */
+  updated: StepTarget<MutationResult<OperationOutput>>;
+  /** No contact with this ID is visible. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** GetResponse definitively rejected the request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Kept for compatibility; damaged update responses now retry. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or connection credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the updateContact Step from a named connection. */
+export function newUpdateContactStep<StepInput, OperationInput = UpdateContactInput, OperationOutput = ContactMetadata>(configuration: UpdateContactStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, updated, notFound, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.updateContact(), connection: connection.reference, branches: [
+    goToBranch("updated", updated),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the deleteContact connector Step. */
+export interface DeleteContactStepConfig<StepInput, OperationInput = DeleteContactInput, OperationOutput = DeleteContactOutput> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ deleteContact(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** GetResponse deleted the contact. */
+  deleted: StepTarget<MutationResult<OperationOutput>>;
+  /** No contact with this ID is visible. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** GetResponse definitively rejected the request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or connection credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the deleteContact Step from a named connection. */
+export function newDeleteContactStep<StepInput, OperationInput = DeleteContactInput, OperationOutput = DeleteContactOutput>(configuration: DeleteContactStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, deleted, notFound, providerRejected, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.deleteContact(), connection: connection.reference, branches: [
+    goToBranch("deleted", deleted),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
     ...(defect ? [goToBranch("defect", defect)] : []),
   ] });
 }

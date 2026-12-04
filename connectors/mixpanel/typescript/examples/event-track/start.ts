@@ -7,13 +7,13 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { Client, Registry, openBlobCache, type BlobCache } from '@superdurable/dex';
 import { loadFromEnvironment } from '@superdurable/connectors-sdk/projectconfig';
-import { newProjectConnection, TrackEventInputSchema, type EventImportResult } from '@superdurable/connector-mixpanel';
+import { newProjectConnection, parseExactIntegerJSON, TrackEventInputSchema, type EventImportResult } from '@superdurable/connector-mixpanel';
 import { ConnectionName, EventTrackFlow } from './flow/workflow.js';
 
 async function startEvent(): Promise<void> {
   const inputFile = process.argv[2];
   if (!inputFile) throw new TypeError('Mixpanel event input JSON file is required');
-  const input = TrackEventInputSchema.parse(JSON.parse(await readFile(inputFile, 'utf8')));
+  const input = TrackEventInputSchema.parse(parseExactIntegerJSON(await readFile(inputFile, 'utf8')));
   const project = await loadFromEnvironment();
   const flow = new EventTrackFlow(newProjectConnection(project, ConnectionName));
   const directory = await mkdtemp(join(tmpdir(), 'dex-mixpanel-client-'));

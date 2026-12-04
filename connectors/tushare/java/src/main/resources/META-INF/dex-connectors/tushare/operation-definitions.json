@@ -1,0 +1,47 @@
+{
+  "getTradingDay": {
+    "branches": [
+      {
+        "description": "Tushare returned the requested trading date.",
+        "id": "found",
+        "optional": false
+      },
+      {
+        "description": "Tushare returned no matching calendar date.",
+        "id": "noData",
+        "optional": true
+      },
+      {
+        "description": "Tushare rejected the token, permission, or query.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Tushare returned malformed or oversized data.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "The local token, exchange, or date is invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "tushare",
+      "operationId": "getTradingDay"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 2000000000,
+        "MaximumAttempts": 3,
+        "MaximumInterval": 30000000000,
+        "TotalDuration": 300000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  }
+}

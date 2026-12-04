@@ -8,7 +8,7 @@ import ipaddress
 import json
 import re
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from typing import TYPE_CHECKING
 from urllib.parse import quote, urlsplit
@@ -29,12 +29,20 @@ from ._generated.config import Credentials as Credentials
 from ._generated.refresh import AUTHORIZATION, CREDENTIAL_FIELDS
 
 if TYPE_CHECKING:
+    from .discovery import (
+        CreateWorksheetOperation,
+        FindTableRowOperation,
+        ListTableColumnsOperation,
+        ListWorkbooksOperation,
+        ListWorksheetsOperation,
+    )
     from .operations import (
         AppendTableRowsOperation,
         GetTableRowsOperation,
         GetValuesOperation,
         UpdateValuesOperation,
     )
+
 
 class InvalidCredentialMaterialError(ValueError):
     """Resolved credential material fails the local checks a Graph request needs."""
@@ -81,6 +89,7 @@ class GraphResponse:
     body: bytes
     request_id: str
     is_body_too_large: bool = False
+    credential: Credentials | None = field(default=None, repr=False, compare=False)
 
 
 class GraphTransportError(OSError):
@@ -162,6 +171,36 @@ class Client:
         from .operations import AppendTableRowsOperation
 
         return AppendTableRowsOperation(self)
+
+    def list_table_columns(self) -> ListTableColumnsOperation:
+        """Bind the list table columns operation."""
+        from .discovery import ListTableColumnsOperation
+
+        return ListTableColumnsOperation(self)
+
+    def find_table_row(self) -> FindTableRowOperation:
+        """Bind the find table row operation."""
+        from .discovery import FindTableRowOperation
+
+        return FindTableRowOperation(self)
+
+    def list_worksheets(self) -> ListWorksheetsOperation:
+        """Bind the list worksheets operation."""
+        from .discovery import ListWorksheetsOperation
+
+        return ListWorksheetsOperation(self)
+
+    def list_workbooks(self) -> ListWorkbooksOperation:
+        """Bind the list workbooks operation."""
+        from .discovery import ListWorkbooksOperation
+
+        return ListWorkbooksOperation(self)
+
+    def create_worksheet(self) -> CreateWorksheetOperation:
+        """Bind the create worksheet operation."""
+        from .discovery import CreateWorksheetOperation
+
+        return CreateWorksheetOperation(self)
 
     async def resolve_credentials(self, call: Call) -> Credentials:
         """Resolve OAuth credentials through the generated refresh declaration."""
@@ -252,7 +291,9 @@ class Client:
                 content = b""
             if is_large:
                 content = b""
-            return GraphResponse(response.status_code, response.headers, content, request_id, is_large)
+            return GraphResponse(
+                response.status_code, response.headers, content, request_id, is_large, credential
+            )
         raise GraphTransportError()
 
 

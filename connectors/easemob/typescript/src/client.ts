@@ -4,8 +4,9 @@
 import { createHash } from 'node:crypto';
 import { SecretString, newQueryBranch, newQueryRetry, type Call, type CredentialProvider, type Failure, type Query, type QueryAttempt, type QueryDefinition } from '@superdurable/connectors-sdk';
 import { BodyTooLargeError, parseRetryAfter, sendProviderRequest, type ProviderRequest, type ProviderResponse } from '@superdurable/connectors-sdk/providerhttp';
+import { providerResponse } from './provider-response.js';
 import { GetUserDetailDefinition } from './generated/definitions.js';
-import type { Config, Credentials, GetUserDetailInput, UserDetail } from './generated/models.js';
+import type { Config, Credentials, GetUserDetailInput, SignedInteger, UserDetail } from './generated/models.js';
 
 const emptyUser: UserDetail = { userId: '', userUuid: '', createdAtMilliseconds: 0, modifiedAtMilliseconds: 0, activated: false, nickname: '' };
 type Exchange = { response?: ProviderResponse; error?: 'transport' | 'tooLarge'; retryAfterMs: number };
@@ -22,6 +23,7 @@ export class EasemobClient {
   private readonly timeoutMs: number;
   private readonly maxResponseBytes: number;
   private readonly send: (request: ProviderRequest) => Promise<ProviderResponse>;
+  private pendingTokenRequest = Promise.resolve();
   private cachedToken?: CachedToken;
 
   /** Validate local settings without contacting Easemob. */
@@ -41,6 +43,12 @@ export class EasemobClient {
 
   /** Acquire or refresh the short-lived App Token. */
   async appToken(call: Call, credentials: Credentials, organization: string, application: string, forceRefresh: boolean): Promise<{ token?: string; attempt?: QueryAttempt<UserDetail> }> {
+    const pending = this.pendingTokenRequest.then(() => this.resolveAppToken(call, credentials, organization, application, forceRefresh));
+    this.pendingTokenRequest = pending.then(() => undefined, () => undefined);
+    return pending;
+  }
+
+  private async resolveAppToken(call: Call, credentials: Credentials, organization: string, application: string, forceRefresh: boolean): Promise<{ token?: string; attempt?: QueryAttempt<UserDetail> }> {
     const credentialHash = createHash('sha256').update(credentials.appKey + '\0' + credentials.clientId + '\0' + credentials.clientSecret.reveal()).digest('hex');
     if (!forceRefresh && this.cachedToken?.credentialHash === credentialHash && Date.now() < this.cachedToken.expiresAt) return { token: this.cachedToken.value };
     const body = Buffer.from(JSON.stringify({ grant_type: 'client_credentials', client_id: credentials.clientId, client_secret: credentials.clientSecret.reveal() }), 'utf8');
@@ -48,8 +56,8 @@ export class EasemobClient {
     const classified = classifyExchange(exchange);
     if (classified) return { attempt: classified };
     let wire: unknown;
-    try { wire = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(exchange.response!.body)); } catch { return { attempt: branch('invalidResponse', 'PROTOCOL') }; }
-    if (!isRecord(wire) || typeof wire.access_token !== 'string' || !wire.access_token || /\s/.test(wire.access_token) || !Number.isSafeInteger(wire.expires_in) || (wire.expires_in as number) <= 0 || (wire.expires_in as number) > 365 * 24 * 3600) return { attempt: branch('invalidResponse', 'PROTOCOL') };
+    try { wire = providerResponse(exchange.response!.body, 'token'); } catch { return { attempt: branch('invalidResponse', 'PROTOCOL') }; }
+    if (!isRecord(wire) || typeof wire.access_token !== 'string' || !wire.access_token || /[ \t\r\n]/.test(wire.access_token) || !Number.isSafeInteger(wire.expires_in) || (wire.expires_in as number) <= 0 || (wire.expires_in as number) > 365 * 24 * 3600) return { attempt: branch('invalidResponse', 'PROTOCOL') };
     const lifetime = (wire.expires_in as number) * 1000;
     const safetyMargin = Math.min(30_000, lifetime / 10);
     this.cachedToken = { value: wire.access_token, expiresAt: Date.now() + lifetime - safetyMargin, credentialHash };
@@ -65,7 +73,7 @@ export class EasemobClient {
     let response: ProviderResponse;
     try { response = await this.send(request); }
     catch (error) {
-      if (error instanceof BodyTooLargeError && error.status !== undefined) return { response: { status: error.status, headers: error.headers ?? {}, body: new Uint8Array() }, error: 'tooLarge', retryAfterMs: 0 };
+      if (error instanceof BodyTooLargeError && error.status !== undefined) return { response: { status: error.status, headers: error.headers ?? {}, body: new Uint8Array() }, error: 'tooLarge', retryAfterMs: parseRetryAfter(header(error.headers ?? {}, 'retry-after')) };
       return { error: 'transport', retryAfterMs: 0 };
     }
     return { response, error: response.body.length > this.maxResponseBytes ? 'tooLarge' : undefined, retryAfterMs: parseRetryAfter(header(response.headers, 'retry-after')) };
@@ -82,7 +90,7 @@ export class GetUserDetailOperation implements Query<GetUserDetailInput, UserDet
     try { credentials = await this.client.credentials.resolve(call, call.context.cancellationSignal); } catch { return branch('defect', 'AUTHENTICATION'); }
     const appKey = credentials.appKey;
     const parts = typeof appKey === 'string' ? appKey.split('#') : [];
-    if (parts.length !== 2 || !parts.every(part => /^[a-z0-9_-]{1,128}$/.test(part)) || typeof credentials.clientId !== 'string' || !credentials.clientId || credentials.clientId.length > 256 || credentials.clientId.trim() !== credentials.clientId || /[\r\n]/.test(credentials.clientId) || !(credentials.clientSecret instanceof SecretString) || !credentials.clientSecret.reveal() || typeof input?.userId !== 'string' || !/^[a-z0-9_.-]{1,64}$/.test(input.userId)) return branch('defect', 'AUTHENTICATION');
+    if (parts.length !== 2 || !parts.every(part => /^[a-z0-9_-]{1,128}$/.test(part)) || typeof credentials.clientId !== 'string' || !credentials.clientId || Buffer.byteLength(credentials.clientId) > 256 || credentials.clientId.trim() !== credentials.clientId || /[\r\n]/.test(credentials.clientId) || !(credentials.clientSecret instanceof SecretString) || !credentials.clientSecret.reveal() || typeof input?.userId !== 'string' || !/^[a-z0-9_.-]{1,64}$/.test(input.userId)) return branch('defect', 'AUTHENTICATION');
     const [organization, application] = parts as [string, string];
     let token = await this.client.appToken(call, credentials, organization, application, false);
     if (token.attempt) return token.attempt;
@@ -95,12 +103,17 @@ export class GetUserDetailOperation implements Query<GetUserDetailInput, UserDet
     const classified = classifyExchange(exchange);
     if (classified) return classified;
     let wire: unknown;
-    try { wire = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(exchange.response!.body)); } catch { return branch('invalidResponse', 'PROTOCOL'); }
+    try { wire = providerResponse(exchange.response!.body, 'envelope'); } catch { return branch('invalidResponse', 'PROTOCOL'); }
     if (!isRecord(wire) || wire.count !== 1 || !Array.isArray(wire.entities) || wire.entities.length !== 1 || !isRecord(wire.entities[0])) return branch('invalidResponse', 'PROTOCOL');
     const entity = wire.entities[0];
-    if (entity.username !== input.userId || typeof entity.uuid !== 'string' || !entity.uuid || !Number.isSafeInteger(entity.created) || (entity.created as number) <= 0 || !Number.isSafeInteger(entity.modified) || (entity.modified as number) <= 0 || typeof entity.activated !== 'boolean') return branch('invalidResponse', 'PROTOCOL');
-    return newQueryBranch('found', { userId: entity.username as string, userUuid: entity.uuid, createdAtMilliseconds: entity.created as number, modifiedAtMilliseconds: entity.modified as number, activated: entity.activated, nickname: typeof entity.nickname === 'string' ? entity.nickname : '' }, {});
+    if (entity.username !== input.userId || typeof entity.uuid !== 'string' || !entity.uuid || !isPositiveTimestamp(entity.created) || !isPositiveTimestamp(entity.modified) || typeof entity.activated !== 'boolean') return branch('invalidResponse', 'PROTOCOL');
+    return newQueryBranch('found', { userId: entity.username as string, userUuid: entity.uuid, createdAtMilliseconds: entity.created, modifiedAtMilliseconds: entity.modified, activated: entity.activated, nickname: typeof entity.nickname === 'string' ? entity.nickname : '' }, {});
   }
+}
+
+function isPositiveTimestamp(value: unknown): value is SignedInteger {
+  if (typeof value === 'number') return value > 0;
+  return isRecord(value) && typeof value.rawJSON === 'string' && BigInt(value.rawJSON) > 0n;
 }
 
 function classifyExchange(exchange: Exchange): QueryAttempt<UserDetail> | undefined {

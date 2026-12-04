@@ -1,0 +1,42 @@
+{
+  "searchPolicies": {
+    "branches": [
+      {
+        "description": "Enlvon returned policy cards.",
+        "id": "found",
+        "optional": false
+      },
+      {
+        "description": "Enlvon rejected credentials or input.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Enlvon returned malformed or oversized data.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local credentials or query are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "enlvon",
+      "operationId": "searchPolicies"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 3,
+        "MaximumInterval": 60000000000,
+        "TotalDuration": 180000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  }
+}

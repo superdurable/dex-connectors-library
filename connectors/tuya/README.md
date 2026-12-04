@@ -15,3 +15,7 @@ The [device details example](go/examples/device-details/) runs a Worker with sta
 No live Tuya credentials are bundled. The mock example exercises the real Dex Worker and Server; a live provider call requires your own linked cloud project and connection.
 
 The [TypeScript package](typescript/README.md) implements `getDeviceDetails`, replays exact Go-signed token and device scenarios, and includes a real Dex Worker/Client example. Live Tuya authorization remains unverified without user-controlled project credentials.
+
+## Java and Rust
+
+Run the device details Flow with the [Java Worker](java/README.md) or [Rust Worker](rust/README.md). Both use the Tuya project connection and the same device ID input as Go.

@@ -4,7 +4,7 @@
   "package": {
     "ecosystem": "npm",
     "name": "@superdurable/connector-wave",
-    "version": "0.1.0"
+    "version": "0.2.0"
   },
   "factories": [
     {
@@ -62,6 +62,950 @@
         "required": [
           "businessId",
           "customerId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListCustomersStep",
+      "kind": "query",
+      "operationId": "listCustomers",
+      "inputType": "ListCustomersInput",
+      "description": "List one page of customers for a business.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListCustomersInput selects a business and one 1-based page.",
+        "properties": {
+          "businessId": {
+            "description": "BusinessID is the exact Wave business ID.",
+            "type": "string"
+          },
+          "page": {
+            "description": "Page is the 1-based page number.",
+            "type": "integer"
+          },
+          "pageSize": {
+            "description": "PageSize is the number of customers, from 1 to 100.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "businessId",
+          "page",
+          "pageSize"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newCreateCustomerStep",
+      "kind": "mutation",
+      "operationId": "createCustomer",
+      "inputType": "CreateCustomerInput",
+      "description": "Create a named customer in a business.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateCustomerInput names a customer within one business.",
+        "properties": {
+          "businessId": {
+            "description": "BusinessID is the exact Wave business ID.",
+            "type": "string"
+          },
+          "name": {
+            "description": "Name is the customer's display name.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "businessId",
+          "name"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newUpdateCustomerStep",
+      "kind": "mutation",
+      "operationId": "updateCustomer",
+      "inputType": "UpdateCustomerInput",
+      "description": "Replace a customer's name by ID.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateCustomerInput replaces a customer's display name.",
+        "properties": {
+          "businessId": {
+            "description": "BusinessID identifies the business for the returned profile.",
+            "type": "string"
+          },
+          "customerId": {
+            "description": "CustomerID is the exact Wave customer ID.",
+            "type": "string"
+          },
+          "name": {
+            "description": "Name is the replacement display name.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "businessId",
+          "customerId",
+          "name"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newDeleteCustomerStep",
+      "kind": "mutation",
+      "operationId": "deleteCustomer",
+      "inputType": "DeleteCustomerInput",
+      "description": "Delete a customer by ID.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteCustomerInput identifies a customer to delete.",
+        "properties": {
+          "customerId": {
+            "description": "CustomerID is the exact Wave customer ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "customerId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListProductsStep",
+      "kind": "query",
+      "operationId": "listProducts",
+      "inputType": "ListProductsInput",
+      "description": "List one page of products and services for a business.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListProductsInput selects one page of products in a business.",
+        "properties": {
+          "businessId": {
+            "description": "BusinessID is the exact Wave business ID.",
+            "type": "string"
+          },
+          "page": {
+            "description": "Page is the 1-based page number.",
+            "type": "integer"
+          },
+          "pageSize": {
+            "description": "PageSize is the number of products, from 1 to 100.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "businessId",
+          "page",
+          "pageSize"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetProductStep",
+      "kind": "query",
+      "operationId": "getProduct",
+      "inputType": "GetProductInput",
+      "description": "Read a product by business and product IDs.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetProductInput selects one product within a business.",
+        "properties": {
+          "businessId": {
+            "description": "BusinessID is the exact Wave business ID.",
+            "type": "string"
+          },
+          "productId": {
+            "description": "ProductID is the exact Wave product ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "businessId",
+          "productId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newCreateProductStep",
+      "kind": "mutation",
+      "operationId": "createProduct",
+      "inputType": "CreateProductInput",
+      "description": "Create a priced product in a business.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateProductInput defines a sold product and its income account.",
+        "properties": {
+          "businessId": {
+            "description": "BusinessID is the owning Wave business ID.",
+            "type": "string"
+          },
+          "description": {
+            "description": "Description is optional product text.",
+            "type": "string"
+          },
+          "incomeAccountId": {
+            "description": "IncomeAccountID is a Wave income account ID for a sold product.",
+            "type": "string"
+          },
+          "name": {
+            "description": "Name is the new product name.",
+            "type": "string"
+          },
+          "unitPrice": {
+            "description": "UnitPrice is a nonnegative decimal amount in the business's major currency unit, with at most five fractional digits.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "businessId",
+          "incomeAccountId",
+          "name",
+          "unitPrice"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newUpdateProductStep",
+      "kind": "mutation",
+      "operationId": "updateProduct",
+      "inputType": "UpdateProductInput",
+      "description": "Replace a product's name and unit price.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateProductInput replaces a product's name and unit price.",
+        "properties": {
+          "businessId": {
+            "description": "BusinessID identifies the business for the returned profile.",
+            "type": "string"
+          },
+          "name": {
+            "description": "Name is the replacement product name.",
+            "type": "string"
+          },
+          "productId": {
+            "description": "ProductID is the exact Wave product ID.",
+            "type": "string"
+          },
+          "unitPrice": {
+            "description": "UnitPrice is the replacement decimal price in the business's major currency unit.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "businessId",
+          "name",
+          "productId",
+          "unitPrice"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newArchiveProductStep",
+      "kind": "mutation",
+      "operationId": "archiveProduct",
+      "inputType": "ArchiveProductInput",
+      "description": "Archive a product by ID.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "archived",
+          "field": "archived",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ArchiveProductInput identifies a product to archive.",
+        "properties": {
+          "businessId": {
+            "description": "BusinessID identifies the business for the returned profile.",
+            "type": "string"
+          },
+          "productId": {
+            "description": "ProductID is the exact Wave product ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "businessId",
+          "productId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListInvoicesStep",
+      "kind": "query",
+      "operationId": "listInvoices",
+      "inputType": "ListInvoicesInput",
+      "description": "List one page of invoices for a business.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListInvoicesInput selects a business and one invoice page.",
+        "properties": {
+          "businessId": {
+            "description": "BusinessID is the exact Wave business ID.",
+            "type": "string"
+          },
+          "page": {
+            "description": "Page is the 1-based page number.",
+            "type": "integer"
+          },
+          "pageSize": {
+            "description": "PageSize is the number of invoices, from 1 to 100.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "businessId",
+          "page",
+          "pageSize"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetInvoiceStep",
+      "kind": "query",
+      "operationId": "getInvoice",
+      "inputType": "GetInvoiceInput",
+      "description": "Read an invoice by business and invoice IDs.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetInvoiceInput selects one invoice within a business.",
+        "properties": {
+          "businessId": {
+            "description": "BusinessID is the exact Wave business ID.",
+            "type": "string"
+          },
+          "invoiceId": {
+            "description": "InvoiceID is the exact Wave invoice ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "businessId",
+          "invoiceId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newCreateInvoiceStep",
+      "kind": "mutation",
+      "operationId": "createInvoice",
+      "inputType": "CreateInvoiceInput",
+      "description": "Create an invoice for one customer and one product.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateInvoiceInput creates one invoice line for a customer and product.",
+        "properties": {
+          "businessId": {
+            "description": "BusinessID is the owning Wave business ID.",
+            "type": "string"
+          },
+          "customerId": {
+            "description": "CustomerID is the Wave customer ID.",
+            "type": "string"
+          },
+          "productId": {
+            "description": "ProductID is the Wave product ID for the first line item.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "businessId",
+          "customerId",
+          "productId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newUpdateInvoiceStep",
+      "kind": "mutation",
+      "operationId": "updateInvoice",
+      "inputType": "UpdateInvoiceInput",
+      "description": "Replace an invoice title by ID.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateInvoiceInput replaces an invoice title.",
+        "properties": {
+          "businessId": {
+            "description": "BusinessID identifies the business for the returned profile.",
+            "type": "string"
+          },
+          "invoiceId": {
+            "description": "InvoiceID is the exact Wave invoice ID.",
+            "type": "string"
+          },
+          "title": {
+            "description": "Title is the replacement invoice title.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "businessId",
+          "invoiceId",
+          "title"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newApproveInvoiceStep",
+      "kind": "mutation",
+      "operationId": "approveInvoice",
+      "inputType": "ApproveInvoiceInput",
+      "description": "Approve an invoice by ID.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "approved",
+          "field": "approved",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ApproveInvoiceInput identifies an invoice to approve.",
+        "properties": {
+          "businessId": {
+            "description": "BusinessID identifies the business for the returned profile.",
+            "type": "string"
+          },
+          "invoiceId": {
+            "description": "InvoiceID is the exact Wave invoice ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "businessId",
+          "invoiceId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newDeleteInvoiceStep",
+      "kind": "mutation",
+      "operationId": "deleteInvoice",
+      "inputType": "DeleteInvoiceInput",
+      "description": "Delete an invoice by ID.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteInvoiceInput identifies an invoice to delete.",
+        "properties": {
+          "invoiceId": {
+            "description": "InvoiceID is the exact Wave invoice ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "invoiceId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newSendInvoiceStep",
+      "kind": "mutation",
+      "operationId": "sendInvoice",
+      "inputType": "SendInvoiceInput",
+      "description": "Email an approved invoice to a recipient.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "sent",
+          "field": "sent",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "SendInvoiceInput addresses an approved invoice email.",
+        "properties": {
+          "attachPDF": {
+            "description": "AttachPDF includes an invoice PDF in the email when true.",
+            "type": "boolean"
+          },
+          "invoiceId": {
+            "description": "InvoiceID is the exact approved Wave invoice ID.",
+            "type": "string"
+          },
+          "to": {
+            "description": "To contains recipient email addresses.",
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "attachPDF",
+          "invoiceId",
+          "to"
         ],
         "type": "object"
       }

@@ -5,34 +5,90 @@
 from typing import Any
 
 import httpx
-from dex_connectors.sdk import ConnectionRef, Query, Call, SecretString
+from dex_connectors.sdk import ConnectionRef, Mutation, Query, Call, SecretString
 from dex_connectors.sdk.projectconfig import ConnectionKey, LoadedProject
 
 from ..client import Client, Config, Credentials
-from .definitions import CONNECTOR_ID, GET_LEAD_DEFINITION, LIST_LEADS_DEFINITION
-from ..models import GetLeadInput, LeadMetadata, LeadsPage, ListLeadsInput
+from .definitions import CONNECTOR_ID, CREATE_LEAD_DEFINITION, CREATE_RECORD_DEFINITION, DELETE_LEAD_DEFINITION, DELETE_RECORD_DEFINITION, GET_LEAD_DEFINITION, GET_RECORD_DEFINITION, LIST_LEADS_DEFINITION, LIST_RECORDS_DEFINITION, UPDATE_LEAD_DEFINITION, UPDATE_RECORD_DEFINITION
+from ..models import CreateLeadInput, CreateRecordInput, DeleteLeadInput, DeleteLeadOutput, DeleteRecordInput, DeleteRecordOutput, GetLeadInput, GetRecordInput, LeadMetadata, LeadsPage, ListLeadsInput, ListRecordsInput, RecordsPage, SellRecord, UpdateLeadInput, UpdateRecordInput
 
 class Connection:
 
-    __slots__ = ('_list_leads', '_get_lead', '_client', 'reference')
+    __slots__ = ('_list_records', '_get_record', '_create_record', '_update_record', '_delete_record', '_create_lead', '_update_lead', '_delete_lead', '_list_leads', '_get_lead', '_client', 'reference')
 
     def __init__(self,
         reference: ConnectionRef,
+        list_records: Query[ListRecordsInput, RecordsPage],
+        get_record: Query[GetRecordInput, SellRecord],
+        create_record: Mutation[CreateRecordInput, SellRecord],
+        update_record: Mutation[UpdateRecordInput, SellRecord],
+        delete_record: Mutation[DeleteRecordInput, DeleteRecordOutput],
+        create_lead: Mutation[CreateLeadInput, LeadMetadata],
+        update_lead: Mutation[UpdateLeadInput, LeadMetadata],
+        delete_lead: Mutation[DeleteLeadInput, DeleteLeadOutput],
         list_leads: Query[ListLeadsInput, LeadsPage],
         get_lead: Query[GetLeadInput, LeadMetadata],
         client: Client | None = None,
     ) -> None:
         reference.validate()
-        if reference.provider != CONNECTOR_ID or list_leads is None or get_lead is None:
+        if reference.provider != CONNECTOR_ID or list_records is None or get_record is None or create_record is None or update_record is None or delete_record is None or create_lead is None or update_lead is None or delete_lead is None or list_leads is None or get_lead is None:
             raise ValueError("Zendesk Sell connection provider and operations are required")
+        if list_records.definition().operation != LIST_RECORDS_DEFINITION.operation:
+            raise ValueError("Zendesk Sell connection operation identity differs")
+        if get_record.definition().operation != GET_RECORD_DEFINITION.operation:
+            raise ValueError("Zendesk Sell connection operation identity differs")
+        if create_record.definition().operation != CREATE_RECORD_DEFINITION.operation:
+            raise ValueError("Zendesk Sell connection operation identity differs")
+        if update_record.definition().operation != UPDATE_RECORD_DEFINITION.operation:
+            raise ValueError("Zendesk Sell connection operation identity differs")
+        if delete_record.definition().operation != DELETE_RECORD_DEFINITION.operation:
+            raise ValueError("Zendesk Sell connection operation identity differs")
+        if create_lead.definition().operation != CREATE_LEAD_DEFINITION.operation:
+            raise ValueError("Zendesk Sell connection operation identity differs")
+        if update_lead.definition().operation != UPDATE_LEAD_DEFINITION.operation:
+            raise ValueError("Zendesk Sell connection operation identity differs")
+        if delete_lead.definition().operation != DELETE_LEAD_DEFINITION.operation:
+            raise ValueError("Zendesk Sell connection operation identity differs")
         if list_leads.definition().operation != LIST_LEADS_DEFINITION.operation:
             raise ValueError("Zendesk Sell connection operation identity differs")
         if get_lead.definition().operation != GET_LEAD_DEFINITION.operation:
             raise ValueError("Zendesk Sell connection operation identity differs")
         self.reference = reference
+        self._list_records = list_records
+        self._get_record = get_record
+        self._create_record = create_record
+        self._update_record = update_record
+        self._delete_record = delete_record
+        self._create_lead = create_lead
+        self._update_lead = update_lead
+        self._delete_lead = delete_lead
         self._list_leads = list_leads
         self._get_lead = get_lead
         self._client = client
+
+    def list_records(self) -> Query[ListRecordsInput, RecordsPage]:
+        return self._list_records
+
+    def get_record(self) -> Query[GetRecordInput, SellRecord]:
+        return self._get_record
+
+    def create_record(self) -> Mutation[CreateRecordInput, SellRecord]:
+        return self._create_record
+
+    def update_record(self) -> Mutation[UpdateRecordInput, SellRecord]:
+        return self._update_record
+
+    def delete_record(self) -> Mutation[DeleteRecordInput, DeleteRecordOutput]:
+        return self._delete_record
+
+    def create_lead(self) -> Mutation[CreateLeadInput, LeadMetadata]:
+        return self._create_lead
+
+    def update_lead(self) -> Mutation[UpdateLeadInput, LeadMetadata]:
+        return self._update_lead
+
+    def delete_lead(self) -> Mutation[DeleteLeadInput, DeleteLeadOutput]:
+        return self._delete_lead
 
     def list_leads(self) -> Query[ListLeadsInput, LeadsPage]:
         return self._list_leads
@@ -56,17 +112,25 @@ setattr(Connection, '__module__', 'dex_connectors.zendesk_sell.connection')
 def new_connection(client: Client, reference: ConnectionRef) -> Connection:
     if client is None:
         raise ValueError("Zendesk Sell client is required")
-    return Connection(reference, client.list_leads(), client.get_lead(), client)
+    return Connection(reference, client.list_records(), client.get_record(), client.create_record(), client.update_record(), client.delete_record(), client.create_lead(), client.update_lead(), client.delete_lead(), client.list_leads(), client.get_lead(), client)
 
 setattr(new_connection, '__module__', 'dex_connectors.zendesk_sell.connection')
 
 
 def new_connection_with_operations(
+    list_records: Query[ListRecordsInput, RecordsPage],
+    get_record: Query[GetRecordInput, SellRecord],
+    create_record: Mutation[CreateRecordInput, SellRecord],
+    update_record: Mutation[UpdateRecordInput, SellRecord],
+    delete_record: Mutation[DeleteRecordInput, DeleteRecordOutput],
+    create_lead: Mutation[CreateLeadInput, LeadMetadata],
+    update_lead: Mutation[UpdateLeadInput, LeadMetadata],
+    delete_lead: Mutation[DeleteLeadInput, DeleteLeadOutput],
     list_leads: Query[ListLeadsInput, LeadsPage],
     get_lead: Query[GetLeadInput, LeadMetadata],
     reference: ConnectionRef,
 ) -> Connection:
-    return Connection(reference, list_leads, get_lead)
+    return Connection(reference, list_records, get_record, create_record, update_record, delete_record, create_lead, update_lead, delete_lead, list_leads, get_lead)
 
 setattr(new_connection_with_operations, '__module__', 'dex_connectors.zendesk_sell.connection')
 

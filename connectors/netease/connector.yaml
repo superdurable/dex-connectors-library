@@ -10,8 +10,10 @@ metadata:
 spec:
   provider: netease
   languages:
-    python: {version: v0.1.0, operations: [getUserProfile], triggers: []}
-    typescript: {version: v0.1.0, operations: [getUserProfile], triggers: []}
+    java: {version: v0.1.0, operations: [getUserProfile], triggers: []}
+    rust: {version: v0.1.0, operations: [getUserProfile], triggers: []}
+    python: {version: v0.1.1, operations: [getUserProfile], triggers: []}
+    typescript: {version: v0.1.1, operations: [getUserProfile], triggers: []}
   codegen:
     go:
       package: netease

@@ -7,3 +7,5 @@ Get a Cloud API Key from [我的API > 我的KEY](https://x.threatbook.com/apiDoc
 Run the [example Flow](go/examples/check-ip-reputation/) with the generated mock or a user-controlled connection. Live verdicts, allowlist behavior, and quota use are unverified without a user-controlled Key.
 
 The [TypeScript package and runnable Flow](typescript/) replay the Go provider scenarios for `checkIPReputation`.
+
+The [Java](java/) and [Rust](rust/) packages provide an operation-specific Step and a runnable inbound-IP reputation Flow. The provider and Flow use the canonical IP address when matching a verdict.

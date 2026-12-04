@@ -9,3 +9,5 @@ The [runnable Dex example](go/examples/get-trading-day/) uses a synthetic mock b
 The [Python trading-day Flow](python/examples/get_trading_day/) runs against a real Dex Worker and Client with synthetic calendar data.
 
 The [TypeScript package](typescript/) implements `getTradingDay` with Go scenario replay. Its [runnable Flow](typescript/examples/basic/) persists the calendar result through a Dex Worker and Client. Live Tushare authorization remains unverified.
+
+The [Java](java/) and [Rust](rust/) packages include trading calendar Workers and replay the same Go-recorded scenarios. Their example tests exercise a retried request and the completed Flow output.

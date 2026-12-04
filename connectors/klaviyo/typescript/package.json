@@ -1,6 +1,6 @@
 {
   "name": "@superdurable/connector-klaviyo",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "Klaviyo profile and event operations for Dex Flows",
   "license": "MIT",
   "repository": {
@@ -43,7 +43,9 @@
     "test:integration": "npm run build && vitest run test/integration/*.integration.test.ts",
     "check": "npm test && npm run typecheck && npm run lint",
     "example:profile": "npm run build && tsx examples/profile-event/main.ts",
-    "example:profile:start": "npm run build && tsx examples/profile-event/start.ts"
+    "example:profile:start": "npm run build && tsx examples/profile-event/start.ts",
+    "example:directory": "npm run build && tsx examples/profile-directory/worker.ts",
+    "example:directory:start": "npm run build && tsx examples/profile-directory/start.ts"
   },
   "dependencies": {
     "@superdurable/connectors-sdk": "0.1.0",

@@ -7,12 +7,20 @@ import { Registry, Worker, openBlobCache } from '@superdurable/dex';
 import { loadFromEnvironment } from '@superdurable/connectors-sdk/projectconfig';
 import { newProjectConnection } from '../../src/index.js';
 import { ConnectionName, DocumentInspectionFlow } from './flow.js';
+import { ListDocumentsFlow, CreateDocumentFlow, UpdateDocumentFlow, SendDocumentFlow, DeleteDocumentFlow } from './documents.js';
 
 /** Serve the document inspection Flow with its static project connection. */
 export async function runPandaDocWorker(signal: AbortSignal): Promise<void> {
   const project = await loadFromEnvironment();
   const connection = newProjectConnection(project, ConnectionName);
-  const registry = new Registry([new DocumentInspectionFlow(connection)]);
+  const registry = new Registry([
+    new DocumentInspectionFlow(connection),
+    new ListDocumentsFlow(connection),
+    new CreateDocumentFlow(connection),
+    new UpdateDocumentFlow(connection),
+    new SendDocumentFlow(connection),
+    new DeleteDocumentFlow(connection),
+  ]);
   const blobCache = openBlobCache({ directory: process.env.DEX_BLOB_CACHE_DIR || join(tmpdir(), 'dex-pandadoc-ts-blobs'), maxBytes: 1 << 30 });
   const worker = new Worker(registry, blobCache, { serverAddress: process.env.DEX_FLOW_SERVICE_ADDRESS || '127.0.0.1:8801' });
   try {

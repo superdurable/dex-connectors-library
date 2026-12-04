@@ -6,9 +6,11 @@ metadata:
   description: Read today's OPPO Push sending quota for an application.
   company: OPPO
   categories: [developer-tools]
-  version: v0.1.0
+  version: v0.1.1
 spec:
   languages:
+    java: {version: v0.1.0, operations: [getPushQuota], triggers: []}
+    rust: {version: v0.1.0, operations: [getPushQuota], triggers: []}
     python: {version: v0.1.0, operations: [getPushQuota], triggers: []}
     typescript: {version: v0.1.0, package: "@superdurable/connector-oppo", operations: [getPushQuota], triggers: []}
   provider: oppo

@@ -29,7 +29,10 @@ from .flow import CONNECTION_NAME, GetHolidayStatusFlow
 async def test_get_holiday_status_through_dex(tmp_path: Path) -> None:
     """Run the checked-in Flow across Worker, Client, and persistence boundaries."""
     address = os.environ["DEX_FLOW_SERVICE_ADDRESS"]
-    responses = [(200, '{"code":200,"result":{"list":[{"date":"2021-01-01","daycode":1,"isnotwork":1}]}}')]
+    responses = [
+        (503, ""),
+        (200, '{"Code":200,"Result":{"List":[{"Date":"0000-02-29","DayCode":1,"IsNotWork":1}]}}'),
+    ]
     requests: list[httpx.Request] = []
 
     def answer(request: httpx.Request) -> httpx.Response:
@@ -51,12 +54,12 @@ async def test_get_holiday_status_through_dex(tmp_path: Path) -> None:
             await worker.wait_pull_registered(timeout=15)
             async with dex.AsyncClient(registry, cache, dex.ClientOptions(server_address=address)) as client:
                 flow_id = f"tianapi-python-{uuid4().hex}"
-                await client.start_flow(flow, flow_id, GetHolidayStatusInput(date="2021-01-01"))
+                await client.start_flow(flow, flow_id, GetHolidayStatusInput(date="0000-02-29"))
                 result = await asyncio.wait_for(client.wait_for_flow(flow_id, timedelta(seconds=40)), 45)
                 assert result.status == dex.FlowStatus.COMPLETED, result.error_message
                 output = result.single_output(GetHolidayStatusOutput)
-                assert output.date == "2021-01-01"
-                assert len(requests) == 1
+                assert output == GetHolidayStatusOutput(date="0000-02-29", day_code=1, is_not_work=1)
+                assert len(requests) == 2
         finally:
             await worker.stop()
             await worker_task

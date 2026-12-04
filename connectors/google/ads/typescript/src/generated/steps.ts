@@ -2,10 +2,159 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { goToBranch, newQueryStep, type Query, type QueryResult, type QueryStep, type QueryStepConfig } from '@superdurable/connectors-sdk';
+import { goToBranch, newMutationStep, type Mutation, type MutationResult, type MutationStep, type MutationStepConfig, newQueryStep, type Query, type QueryResult, type QueryStep, type QueryStepConfig } from '@superdurable/connectors-sdk';
 import type { StepTarget } from '@superdurable/dex';
 import type { Connection } from './connection.js';
-import type { ListAccessibleCustomersInput, AccessibleCustomers } from './models.js';
+import type { ListCampaignsInput, CampaignPage, GetCampaignInput, CampaignRow, CreateCampaignInput, CampaignMutationResult, UpdateCampaignStatusInput, ListAccessibleCustomersInput, AccessibleCustomers } from './models.js';
+
+/** Configuration for the listCampaigns connector Step. */
+export interface ListCampaignsStepConfig<StepInput, OperationInput = ListCampaignsInput, OperationOutput = CampaignPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listCampaigns(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Google Ads returned a campaign page. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** Google Ads rejected the campaign search. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Google Ads returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** The customer or manager ID is invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listCampaigns Step from a named connection. */
+export function newListCampaignsStep<StepInput, OperationInput = ListCampaignsInput, OperationOutput = CampaignPage>(configuration: ListCampaignsStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listCampaigns(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getCampaign connector Step. */
+export interface GetCampaignStepConfig<StepInput, OperationInput = GetCampaignInput, OperationOutput = CampaignRow> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getCampaign(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Google Ads returned the campaign. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** No matching campaign is visible. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Google Ads rejected the campaign search. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Google Ads returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** The customer, manager, or campaign ID is invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getCampaign Step from a named connection. */
+export function newGetCampaignStep<StepInput, OperationInput = GetCampaignInput, OperationOutput = CampaignRow>(configuration: GetCampaignStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getCampaign(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the createCampaign connector Step. */
+export interface CreateCampaignStepConfig<StepInput, OperationInput = CreateCampaignInput, OperationOutput = CampaignMutationResult> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ createCampaign(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Google Ads created the paused campaign. */
+  created: StepTarget<MutationResult<OperationOutput>>;
+  /** Google Ads rejected the create. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Required campaign fields or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** A prior create may have succeeded. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the createCampaign Step from a named connection. */
+export function newCreateCampaignStep<StepInput, OperationInput = CreateCampaignInput, OperationOutput = CampaignMutationResult>(configuration: CreateCampaignStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, created, providerRejected, defect, uncertain, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.createCampaign(), connection: connection.reference, branches: [
+    goToBranch("created", created),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
+  ] });
+}
+
+/** Configuration for the updateCampaignStatus connector Step. */
+export interface UpdateCampaignStatusStepConfig<StepInput, OperationInput = UpdateCampaignStatusInput, OperationOutput = CampaignMutationResult> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ updateCampaignStatus(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Google Ads set the campaign status. */
+  updated: StepTarget<MutationResult<OperationOutput>>;
+  /** Google Ads rejected the update. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Kept for compatibility; damaged update responses now retry. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Campaign identity, status, or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the updateCampaignStatus Step from a named connection. */
+export function newUpdateCampaignStatusStep<StepInput, OperationInput = UpdateCampaignStatusInput, OperationOutput = CampaignMutationResult>(configuration: UpdateCampaignStatusStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, updated, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.updateCampaignStatus(), connection: connection.reference, branches: [
+    goToBranch("updated", updated),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the removeCampaign connector Step. */
+export interface RemoveCampaignStepConfig<StepInput, OperationInput = GetCampaignInput, OperationOutput = CampaignMutationResult> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ removeCampaign(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Google Ads removed the campaign. */
+  removed: StepTarget<MutationResult<OperationOutput>>;
+  /** Google Ads rejected the removal. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Kept for compatibility; damaged removal responses now retry. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Campaign identity or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the removeCampaign Step from a named connection. */
+export function newRemoveCampaignStep<StepInput, OperationInput = GetCampaignInput, OperationOutput = CampaignMutationResult>(configuration: RemoveCampaignStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, removed, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.removeCampaign(), connection: connection.reference, branches: [
+    goToBranch("removed", removed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
 
 /** Configuration for the listAccessibleCustomers connector Step. */
 export interface ListAccessibleCustomersStepConfig<StepInput, OperationInput = ListAccessibleCustomersInput, OperationOutput = AccessibleCustomers> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {

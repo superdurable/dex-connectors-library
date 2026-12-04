@@ -9,3 +9,11 @@ Generate and lint the Flow Definition Graph 2.0 from the same directory:
 ```bash
 dexcli visualize examples/queue_inspection/flow.py --language python --schema-version 2.0 --lint app --json --out /tmp/rabbitmq-python-fdg --open=false --python .venv/bin/python
 ```
+
+## Publish a message
+
+The same Worker serves `RabbitMQPublishMessagePython`. Start it with a unique Flow ID and input `{"virtual_host":"/","exchange":"","routing_key":"work","payload":"hello"}`. Declare the destination queue first and grant the connection user write access to the exchange. The example allows two possible sends. A lost confirmation may cause a duplicate. The Flow completes with `{"routed":true}` when RabbitMQ confirms delivery to a queue.
+
+```bash
+dexcli visualize examples/queue_inspection/publish_flow.py --language python --schema-version 2.0 --lint app --json --out /tmp/rabbitmq-publish-python-fdg --open=false --python .venv/bin/python
+```

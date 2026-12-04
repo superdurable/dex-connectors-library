@@ -3,8 +3,74 @@
 // SPDX-License-Identifier: MIT
 
 import { z } from 'zod';
+import type { Codec } from '@superdurable/dex';
 import { SecretString } from '@superdurable/connectors-sdk';
 import type { RefreshingCredentialProvider } from '@superdurable/connectors-sdk';
+
+/** A signed 64-bit JSON integer. Values outside the safe number range retain their decimal token. */
+export type SignedInteger = number | Readonly<{ rawJSON: string }>;
+
+const nativeJSON = JSON as typeof JSON & {
+  rawJSON(source: string): Readonly<{ rawJSON: string }>;
+  isRawJSON(value: unknown): value is Readonly<{ rawJSON: string }>;
+};
+const signedIntegerToken = /^-?(?:0|[1-9][0-9]*)$/;
+const minimumSignedInteger = -(1n << 63n);
+const maximumSignedInteger = (1n << 63n) - 1n;
+
+/** Decode one signed Go integer from a safe number or a native raw JSON number token. */
+export function decodeSignedInteger(value: unknown): SignedInteger {
+  if (typeof value === 'number' && Number.isSafeInteger(value)) return value === 0 ? 0 : value;
+  if (!nativeJSON.isRawJSON(value) || value.rawJSON.length > 20 || !signedIntegerToken.test(value.rawJSON)) {
+    throw new TypeError('expected a signed 64-bit integer');
+  }
+  const integer = BigInt(value.rawJSON);
+  if (integer < minimumSignedInteger || integer > maximumSignedInteger) throw new RangeError('signed 64-bit integer out of range');
+  const number = Number(integer);
+  return Number.isSafeInteger(number) ? number : value;
+}
+
+const signedIntegerSchema = z.unknown().transform((value, context): SignedInteger => {
+  try { return decodeSignedInteger(value); } catch {
+    context.addIssue({ code: 'custom', message: 'expected a signed 64-bit integer' });
+    return z.NEVER;
+  }
+});
+
+/** Read provider JSON with the original syntax of every numeric token for typed field validation. */
+export function parseJSONNumberTokens(text: string): unknown {
+  return JSON.parse(text, (_key, value: unknown, context?: { source?: string }) =>
+    typeof value === 'number' && context?.source !== undefined ? nativeJSON.rawJSON(context.source) : value);
+}
+
+/** Decode JSON while retaining exact decimal tokens for integers outside JavaScript's safe range. */
+export function parseExactIntegerJSON(text: string): unknown {
+  return JSON.parse(text, (_key, field: unknown, context?: { source?: string }) =>
+    typeof field === 'number' && !Number.isSafeInteger(field) && context?.source && signedIntegerToken.test(context.source)
+      ? nativeJSON.rawJSON(context.source) : field);
+}
+
+/** JSON-wire codec for records with signed integer fields. An optional decoder validates the application type. */
+export function exactIntegerJSONCodec<T>(decode?: (value: unknown) => T): Codec<T> {
+  return {
+    typeName: 'json', wireKind: 'json',
+    encode(value) {
+      const data = JSON.stringify(value, (_key, field: unknown) => {
+        if (typeof field === 'number' && Number.isInteger(field) && !Number.isSafeInteger(field)) {
+          throw new RangeError('use a raw JSON token for integers outside the safe number range');
+        }
+        return field;
+      });
+      if (data === undefined) throw new TypeError('value cannot be encoded as JSON');
+      return { kind: 'json', data };
+    },
+    decode(wire) {
+      if (wire.kind !== 'json' || typeof wire.data !== 'string') throw new TypeError('expected Dex JSON wire data');
+      const value = parseExactIntegerJSON(wire.data);
+      return decode ? decode(value) : value as T;
+    },
+  };
+}
 
 /** Connector configuration; omitted fields use manifest defaults. */
 export interface Config {
@@ -105,6 +171,27 @@ export function decodeSharedCredentials(value: unknown): Credentials {
 /** Host-owned source of private connector credentials. */
 export type CredentialSource = RefreshingCredentialProvider<Credentials>;
 
+/** ListCustomersInput selects one page of customer records. */
+export interface ListCustomersInput {
+  /** Limit is the page size from 1 to 1000. */
+  "limit": SignedInteger;
+  /** Offset is the zero-based result offset. */
+  "offset": SignedInteger;
+}
+/** CustomerListItem identifies one customer in a list page. */
+export interface CustomerListItem {
+  /** ID is the numeric internal customer ID. */
+  "id": string;
+}
+/** CustomerList is a page of customer identities. */
+export interface CustomerList {
+  /** Items contains the identities returned on this page. */
+  "items": Array<CustomerListItem> | null;
+  /** TotalResults is the provider's total count. */
+  "totalResults": SignedInteger;
+  /** HasMore reports whether another page follows. */
+  "hasMore": boolean;
+}
 /** GetCustomerInput identifies a customer by its internal NetSuite ID. */
 export interface GetCustomerInput {
   /** CustomerID is the non-secret numeric internal ID shown on the customer record. */
@@ -117,6 +204,89 @@ export interface CustomerSummary {
   /** EntityID is the customer ID displayed by NetSuite. */
   "entityId": string;
 }
+/** CreateCustomerInput supplies a company customer and its subsidiary. */
+export interface CreateCustomerInput {
+  /** EntityID is the non-secret displayed customer identifier. */
+  "entityId": string;
+  /** CompanyName is the customer's company name. */
+  "companyName": string;
+  /** SubsidiaryID is the numeric internal ID of the subsidiary. */
+  "subsidiaryId": string;
+}
+/** UpdateCustomerInput replaces one customer's displayed ID. */
+export interface UpdateCustomerInput {
+  /** CustomerID is the numeric internal customer ID. */
+  "customerId": string;
+  /** EntityID is the new displayed customer identifier. */
+  "entityId": string;
+}
+/** ListVendorsInput selects one page of vendor records. */
+export interface ListVendorsInput {
+  /** Limit is the page size from 1 to 1000. */
+  "limit": SignedInteger;
+  /** Offset is the zero-based result offset. */
+  "offset": SignedInteger;
+}
+/** VendorListItem identifies one vendor in a list page. */
+export interface VendorListItem {
+  /** ID is the numeric internal vendor ID. */
+  "id": string;
+}
+/** VendorList is a page of vendor identities. */
+export interface VendorList {
+  /** Items contains the identities returned on this page. */
+  "items": Array<VendorListItem> | null;
+  /** TotalResults is the provider's total count. */
+  "totalResults": SignedInteger;
+  /** HasMore reports whether another page follows. */
+  "hasMore": boolean;
+}
+/** GetVendorInput identifies a vendor by its internal NetSuite ID. */
+export interface GetVendorInput {
+  /** VendorID is the non-secret numeric internal ID shown on the vendor record. */
+  "vendorId": string;
+}
+/** VendorSummary contains the vendor's internal and entity IDs. */
+export interface VendorSummary {
+  /** ID is the vendor's internal ID. */
+  "id": string;
+  /** EntityID is the vendor ID displayed by NetSuite. */
+  "entityId": string;
+}
+/** CreateVendorInput supplies a company vendor and its subsidiary. */
+export interface CreateVendorInput {
+  /** EntityID is the non-secret displayed vendor identifier. */
+  "entityId": string;
+  /** CompanyName is the vendor's company name. */
+  "companyName": string;
+  /** SubsidiaryID is the optional numeric subsidiary ID for OneWorld accounts. */
+  "subsidiaryId": string;
+}
+/** UpdateVendorInput replaces one vendor's displayed ID. */
+export interface UpdateVendorInput {
+  /** VendorID is the numeric internal vendor ID. */
+  "vendorId": string;
+  /** EntityID is the new displayed vendor identifier. */
+  "entityId": string;
+}
+
+/** Runtime validator for ListCustomersInput. */
+export const ListCustomersInputSchema = z.strictObject({
+  "limit": signedIntegerSchema,
+  "offset": signedIntegerSchema,
+}) satisfies z.ZodType<ListCustomersInput>;
+
+/** Runtime validator for CustomerListItem. */
+export const CustomerListItemSchema = z.strictObject({
+  "id": z.string(),
+}) satisfies z.ZodType<CustomerListItem>;
+
+/** Runtime validator for CustomerList. */
+export const CustomerListSchema = z.strictObject({
+  "items": z.array(CustomerListItemSchema).nullable(),
+  "totalResults": signedIntegerSchema,
+  "hasMore": z.boolean(),
+}) satisfies z.ZodType<CustomerList>;
 
 /** Runtime validator for GetCustomerInput. */
 export const GetCustomerInputSchema = z.strictObject({
@@ -128,3 +298,58 @@ export const CustomerSummarySchema = z.strictObject({
   "id": z.string(),
   "entityId": z.string(),
 }) satisfies z.ZodType<CustomerSummary>;
+
+/** Runtime validator for CreateCustomerInput. */
+export const CreateCustomerInputSchema = z.strictObject({
+  "entityId": z.string(),
+  "companyName": z.string(),
+  "subsidiaryId": z.string(),
+}) satisfies z.ZodType<CreateCustomerInput>;
+
+/** Runtime validator for UpdateCustomerInput. */
+export const UpdateCustomerInputSchema = z.strictObject({
+  "customerId": z.string(),
+  "entityId": z.string(),
+}) satisfies z.ZodType<UpdateCustomerInput>;
+
+/** Runtime validator for ListVendorsInput. */
+export const ListVendorsInputSchema = z.strictObject({
+  "limit": signedIntegerSchema,
+  "offset": signedIntegerSchema,
+}) satisfies z.ZodType<ListVendorsInput>;
+
+/** Runtime validator for VendorListItem. */
+export const VendorListItemSchema = z.strictObject({
+  "id": z.string(),
+}) satisfies z.ZodType<VendorListItem>;
+
+/** Runtime validator for VendorList. */
+export const VendorListSchema = z.strictObject({
+  "items": z.array(VendorListItemSchema).nullable(),
+  "totalResults": signedIntegerSchema,
+  "hasMore": z.boolean(),
+}) satisfies z.ZodType<VendorList>;
+
+/** Runtime validator for GetVendorInput. */
+export const GetVendorInputSchema = z.strictObject({
+  "vendorId": z.string(),
+}) satisfies z.ZodType<GetVendorInput>;
+
+/** Runtime validator for VendorSummary. */
+export const VendorSummarySchema = z.strictObject({
+  "id": z.string(),
+  "entityId": z.string(),
+}) satisfies z.ZodType<VendorSummary>;
+
+/** Runtime validator for CreateVendorInput. */
+export const CreateVendorInputSchema = z.strictObject({
+  "entityId": z.string(),
+  "companyName": z.string(),
+  "subsidiaryId": z.string(),
+}) satisfies z.ZodType<CreateVendorInput>;
+
+/** Runtime validator for UpdateVendorInput. */
+export const UpdateVendorInputSchema = z.strictObject({
+  "vendorId": z.string(),
+  "entityId": z.string(),
+}) satisfies z.ZodType<UpdateVendorInput>;

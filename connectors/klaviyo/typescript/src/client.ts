@@ -1,12 +1,12 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { isHeaderSafeCredential, sendProviderRequest, validateBaseURL, type ProviderRequest, type ProviderResponse } from '@superdurable/connectors-sdk/providerhttp';
+import { BodyTooLargeError, isHeaderSafeCredential, sendProviderRequest, validateBaseURL, type ProviderRequest, type ProviderResponse } from '@superdurable/connectors-sdk/providerhttp';
 import { ReauthorizationRequiredError, SecretString, type Call, type CredentialProvider } from '@superdurable/connectors-sdk';
 import { ConnectionNotSelectedError, CredentialBrokerRejectedError, ObjectNotFoundError } from '@superdurable/connectors-sdk/projectconfig';
 import { z } from 'zod';
 import { isCredentialMaterialError, type Config, type Credentials } from './generated/models.js';
-import { CreateEventOperation, GetProfileOperation } from './operations.js';
+import { CreateEventOperation, GetProfileOperation, ListProfilesOperation } from './operations.js';
 
 const defaultBaseUrl = 'https://a.klaviyo.com/api';
 
@@ -42,6 +42,8 @@ export class KlaviyoClient {
 
   /** Bind a profile lookup. */
   getProfile(): GetProfileOperation { return new GetProfileOperation(this); }
+  /** Bind a paginated profile lookup. */
+  listProfiles(): ListProfilesOperation { return new ListProfilesOperation(this); }
   /** Bind an event submission. */
   createEvent(): CreateEventOperation { return new CreateEventOperation(this); }
 
@@ -60,7 +62,9 @@ export class KlaviyoClient {
       signal: call.context.cancellationSignal,
       ...(body ? { body } : {}),
     };
-    return this.send(request);
+    const response = await this.send(request);
+    if (response.body.byteLength > this.maxResponseBytes) throw new BodyTooLargeError(response.status, response.headers);
+    return response;
   }
 }
 

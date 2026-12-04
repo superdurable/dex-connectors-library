@@ -2,11 +2,13 @@
 # SPDX-License-Identifier: MIT
 """Authenticated Nimble contact reads with Go-compatible decisions."""
 
+from __future__ import annotations
+
 import json
 import re
 from dataclasses import dataclass
 from datetime import UTC, datetime
-from typing import Any, TypeVar
+from typing import TYPE_CHECKING, Any, TypeVar
 
 import httpx
 from dex_connectors.sdk import (
@@ -33,6 +35,19 @@ from ._generated.config import Config as Config
 from ._generated.config import Credentials as Credentials
 from ._generated.definitions import GET_CONTACT_DEFINITION, LIST_CONTACT_IDS_DEFINITION
 from .models import ContactIDsPage, ContactMetadata, GetContactInput, ListContactIDsInput
+
+if TYPE_CHECKING:
+    from .resources import (
+        CreateContactNoteOperation,
+        CreateContactOperation,
+        DeleteContactNoteOperation,
+        DeleteContactOperation,
+        GetContactNoteOperation,
+        ListContactNotesOperation,
+        SearchContactIDsOperation,
+        UpdateContactNoteOperation,
+        UpdateContactOperation,
+    )
 
 Output = TypeVar("Output")
 USER_AGENT = "Dex Connector (https://superdurable.io)"
@@ -64,6 +79,10 @@ def _invalid(operation: str, empty: Output) -> QueryAttempt[Output]:
     ).with_empty(empty)
 
 
+class _CredentialError(Exception):
+    pass
+
+
 class Client:
     """Resolve the Nimble API key per call and bound provider responses."""
 
@@ -85,40 +104,103 @@ class Client:
         self.http_client = http_client or new_provider_http_client(config.timeout_seconds)
         self._owns_client = http_client is None
 
-    def list_contact_ids(self) -> "ListContactIDsOperation":
+    def list_contact_ids(self) -> ListContactIDsOperation:
         """Bind the contact page Query."""
         return ListContactIDsOperation(self)
 
-    def get_contact(self) -> "GetContactOperation":
+    def get_contact(self) -> GetContactOperation:
         """Bind the contact metadata Query."""
         return GetContactOperation(self)
+
+    def search_contact_ids(self) -> SearchContactIDsOperation:
+        """Search one page of Nimble contact IDs."""
+        from .resources import SearchContactIDsOperation
+
+        return SearchContactIDsOperation(self)
+
+    def create_contact(self) -> CreateContactOperation:
+        """Create a person contact in Nimble."""
+        from .resources import CreateContactOperation
+
+        return CreateContactOperation(self)
+
+    def update_contact(self) -> UpdateContactOperation:
+        """Replace the fields of a Nimble contact."""
+        from .resources import UpdateContactOperation
+
+        return UpdateContactOperation(self)
+
+    def delete_contact(self) -> DeleteContactOperation:
+        """Delete a contact without the force option."""
+        from .resources import DeleteContactOperation
+
+        return DeleteContactOperation(self)
+
+    def list_contact_notes(self) -> ListContactNotesOperation:
+        """List one page of notes attached to a contact."""
+        from .resources import ListContactNotesOperation
+
+        return ListContactNotesOperation(self)
+
+    def get_contact_note(self) -> GetContactNoteOperation:
+        """Read one Nimble contact note."""
+        from .resources import GetContactNoteOperation
+
+        return GetContactNoteOperation(self)
+
+    def create_contact_note(self) -> CreateContactNoteOperation:
+        """Write a note attached to one or more contacts."""
+        from .resources import CreateContactNoteOperation
+
+        return CreateContactNoteOperation(self)
+
+    def update_contact_note(self) -> UpdateContactNoteOperation:
+        """Replace a Nimble contact note and its associations."""
+        from .resources import UpdateContactNoteOperation
+
+        return UpdateContactNoteOperation(self)
+
+    def delete_contact_note(self) -> DeleteContactNoteOperation:
+        """Delete a Nimble contact note."""
+        from .resources import DeleteContactNoteOperation
+
+        return DeleteContactNoteOperation(self)
 
     async def aclose(self) -> None:
         """Close the transport when this client created it."""
         if self._owns_client:
             await self.http_client.aclose()
 
-    async def get(self, call: Call, operation: str, path: str, has_not_found: bool) -> Any:
-        """Fetch JSON or classify a provider failure without retaining its body."""
+    async def build_request(
+        self, call: Call, method: str, path: str, payload: dict[str, Any] | None = None
+    ) -> httpx.Request:
+        """Build a bounded provider request with current credentials."""
         try:
             credential = await self.credentials.resolve(call)
             api_key = credential.api_key.reveal()
             if not is_header_safe_credential(api_key):
                 raise ValueError("invalid Nimble API token")
-        except (ValueError, LookupError, OSError, AttributeError):
+        except (ValueError, LookupError, OSError, AttributeError) as error:
+            raise _CredentialError from error
+        return self.http_client.build_request(
+            method,
+            self.base_url + path,
+            headers={
+                "Accept": "application/json",
+                "Authorization": "Bearer " + api_key,
+                "User-Agent": USER_AGENT,
+            },
+            json=payload,
+        )
+
+    async def get(self, call: Call, operation: str, path: str, has_not_found: bool) -> Any:
+        """Fetch JSON or classify a provider failure without retaining its body."""
+        try:
+            request = await self.build_request(call, "GET", path)
+        except _CredentialError:
             return _failure(
                 operation, "defect", FailureKind.AUTHENTICATION,
                 "connection credentials are unavailable or invalid",
-            )
-        try:
-            request = self.http_client.build_request(
-                "GET",
-                self.base_url + path,
-                headers={
-                    "Accept": "application/json",
-                    "Authorization": "Bearer " + api_key,
-                    "User-Agent": USER_AGENT,
-                },
             )
         except (httpx.HTTPError, ValueError):
             return _Outcome(
@@ -202,23 +284,10 @@ class ListContactIDsOperation:
         )
         if isinstance(response, _Outcome):
             return response.with_empty(empty)
-        if not isinstance(response, dict) or not isinstance(response.get("meta"), dict):
+        try:
+            return QueryAttempt.branch_result("listed", _contact_ids_page(response), Receipt())
+        except ValueError:
             return _invalid("listContactIDs", empty)
-        metadata = response["meta"]
-        resources = response.get("resources")
-        if (
-            not isinstance(resources, list)
-            or any(not _valid_contact_id(contact_id) for contact_id in resources)
-            or type(metadata.get("page")) is not int or metadata["page"] < 1
-            or type(metadata.get("pages")) is not int or metadata["pages"] < 0
-            or type(metadata.get("per_page")) is not int or metadata["per_page"] < 1
-            or type(metadata.get("total")) is not int or metadata["total"] < 0
-        ):
-            return _invalid("listContactIDs", empty)
-        return QueryAttempt.branch_result(
-            "listed", ContactIDsPage(tuple(resources), metadata["page"], metadata["pages"],
-                                     metadata["per_page"], metadata["total"]), Receipt(),
-        )
 
 
 class GetContactOperation:
@@ -286,3 +355,29 @@ def _first_field_value(values: Any) -> str:
     if first is None:
         return ""
     return first.get("value") or ""
+
+def _contact_ids_page(document: Any) -> ContactIDsPage:
+    resources, metadata = _page_parts(document)
+    if any(not _valid_contact_id(item) for item in resources):
+        raise ValueError("Nimble returned an invalid contact ID")
+    return ContactIDsPage(tuple(resources), *metadata)
+
+
+def _page_parts(document: Any) -> tuple[list[Any], tuple[int, int, int, int]]:
+    if not isinstance(document, dict) or not isinstance(document.get("meta"), dict):
+        raise ValueError("Nimble returned a page without metadata")
+    metadata = document["meta"]
+    resources = document.get("resources")
+    page, pages, per_page, total = (
+        metadata.get("page", 0), metadata.get("pages", 0),
+        metadata.get("per_page", 0), metadata.get("total", 0),
+    )
+    if (
+        not isinstance(resources, list)
+        or type(page) is not int or page < 1
+        or type(pages) is not int or pages < 0
+        or type(per_page) is not int or per_page < 1
+        or type(total) is not int or total < 0
+    ):
+        raise ValueError("Nimble returned an invalid page")
+    return resources, (page, pages, per_page, total)

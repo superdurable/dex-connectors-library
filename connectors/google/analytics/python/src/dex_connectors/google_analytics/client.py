@@ -26,7 +26,14 @@ from ._generated.config import Config as Config
 from ._generated.config import Credentials as Credentials
 
 if TYPE_CHECKING:
-    from .operations import GetPropertyOperation, ListAudiencesOperation, RunReportOperation
+    from .operations import (
+        GetPropertyOperation,
+        ListAudiencesOperation,
+        ListDataStreamsOperation,
+        ListPropertiesOperation,
+        RunRealtimeReportOperation,
+        RunReportOperation,
+    )
 
 
 @dataclass(frozen=True, slots=True)
@@ -59,6 +66,12 @@ class Client:
         self.credentials = credentials
         self.http_client = http_client or new_provider_http_client(config.timeout_seconds)
 
+    def run_realtime_report(self) -> RunRealtimeReportOperation:
+        """Bind the realtime report Query."""
+        from .operations import RunRealtimeReportOperation
+
+        return RunRealtimeReportOperation(self)
+
     def run_report(self) -> RunReportOperation:
         """Bind the bounded report Query."""
         from .operations import RunReportOperation
@@ -76,6 +89,18 @@ class Client:
         from .operations import ListAudiencesOperation
 
         return ListAudiencesOperation(self)
+
+    def list_properties(self) -> ListPropertiesOperation:
+        """Bind the listProperties Query."""
+        from .operations import ListPropertiesOperation
+
+        return ListPropertiesOperation(self)
+
+    def list_data_streams(self) -> ListDataStreamsOperation:
+        """Bind the listDataStreams Query."""
+        from .operations import ListDataStreamsOperation
+
+        return ListDataStreamsOperation(self)
 
     async def aclose(self) -> None:
         """Close the transport after Worker shutdown."""

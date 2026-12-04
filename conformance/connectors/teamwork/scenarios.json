@@ -3631,6 +3631,229 @@
       },
       "name": "updateTask-safe-retry-503",
       "operation": "updateTask"
+    },
+    {
+      "attempts": 1,
+      "callId": "04ed99e5-6bbd-4e61-87d1-b73b31db67a9",
+      "exchanges": [
+        {
+          "body": "{\"STATUS\":\"ERROR\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/projects/api/v3/projects/123.json",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2FtcGxlLXRlYW13b3JrLWFwaS10b2tlbjo="
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "id": "",
+          "name": "",
+          "status": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "projectId": "123"
+      },
+      "name": "getProject-confirmed-refusal",
+      "operation": "getProject"
+    },
+    {
+      "attempts": 1,
+      "callId": "2e7f23b7-1478-5e80-b9f2-7a1140550e07",
+      "exchanges": [
+        {
+          "body": "{\"STATUS\":\"ERROR\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PATCH",
+          "path": "/projects/api/v3/tasks/12345.json",
+          "requestBody": {
+            "task": {
+              "name": "Renamed task"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2FtcGxlLXRlYW13b3JrLWFwaS10b2tlbjo="
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "id": "",
+          "name": "",
+          "status": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "2e7f23b7-1478-5e80-b9f2-7a1140550e07",
+      "input": {
+        "name": "Renamed task",
+        "taskId": "12345"
+      },
+      "name": "updateTask-confirmed-refusal",
+      "operation": "updateTask"
+    },
+    {
+      "attempts": 1,
+      "callId": "075b7a3e-2afa-57af-8cfc-77c5a21d4cd1",
+      "exchanges": [
+        {
+          "body": "{\"STATUS\":\"ERROR\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/projects/123.json",
+          "requestBody": {
+            "project": {
+              "name": "Launch 2"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2FtcGxlLXRlYW13b3JrLWFwaS10b2tlbjo="
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "id": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "075b7a3e-2afa-57af-8cfc-77c5a21d4cd1",
+      "input": {
+        "name": "Launch 2",
+        "projectId": "123"
+      },
+      "name": "updateProject-confirmed-refusal",
+      "operation": "updateProject"
+    },
+    {
+      "attempts": 1,
+      "callId": "04ed99e5-6bbd-4e61-87d1-b73b31db67a9",
+      "exchanges": [
+        {
+          "body": "{\"project\":{\"id\":123.0,\"name\":\"Launch\",\"status\":\"active\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/projects/api/v3/projects/123.json",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2FtcGxlLXRlYW13b3JrLWFwaS10b2tlbjo="
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "id": "",
+          "name": "",
+          "status": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "projectId": "123"
+      },
+      "name": "getProject-invalid-id-token",
+      "operation": "getProject"
+    },
+    {
+      "attempts": 1,
+      "callId": "2e7f23b7-1478-5e80-b9f2-7a1140550e07",
+      "exchanges": [
+        {
+          "body": "{\"STATUS\":\"ERROR\",\"status\":\"OK\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PATCH",
+          "path": "/projects/api/v3/tasks/12345.json",
+          "requestBody": {
+            "task": {
+              "name": "Renamed task"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2FtcGxlLXRlYW13b3JrLWFwaS10b2tlbjo="
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "2e7f23b7-1478-5e80-b9f2-7a1140550e07",
+      "input": {
+        "name": "Renamed task",
+        "taskId": "12345"
+      },
+      "name": "updateTask-status-conflict",
+      "operation": "updateTask"
     }
   ],
   "schemaVersion": 1

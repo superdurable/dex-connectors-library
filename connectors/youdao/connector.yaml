@@ -9,8 +9,10 @@ metadata:
   version: v0.1.0
 spec:
   languages:
-    python: {version: v0.1.0, operations: [translateText], triggers: []}
-    typescript: {version: v0.1.0, operations: [translateText], triggers: []}
+    java: {version: v0.1.0, operations: [translateText], triggers: []}
+    rust: {version: v0.1.0, operations: [translateText], triggers: []}
+    python: {version: v0.1.1, operations: [translateText], triggers: []}
+    typescript: {version: v0.1.1, operations: [translateText], triggers: []}
   provider: youdao
   codegen:
     go:

@@ -5,13 +5,14 @@
 
 use std::collections::BTreeMap;
 use std::fmt;
-use std::time::Duration;
+use std::time::{Duration, SystemTime};
 
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
 use crate::errors::{Failure, ValidationError};
 use crate::retry_policy::{RetryPolicy, duration_nanoseconds};
+use crate::singledispatch::markers::CheckpointHeartbeat;
 use crate::step_attempt::StepAttemptAccess;
 use crate::timestamps::Rfc3339NanoTimestamp;
 
@@ -358,6 +359,12 @@ impl<'attempt> Call<'attempt> {
         self.step_attempt.map(StepAttemptAccess::attempt_number)
     }
 
+    /// Returns the time Dex started the first attempt of this Step execution.
+    /// All retries share this timestamp. Calls outside a Step return `None`.
+    pub fn first_attempt_at(&self) -> Option<SystemTime> {
+        self.step_attempt.map(StepAttemptAccess::first_attempt_at)
+    }
+
     /// Returns the Dex Flow ID, or `None` outside a Step.
     pub fn flow_id(&self) -> Option<&str> {
         self.step_attempt.map(StepAttemptAccess::attempt_flow_id)
@@ -417,6 +424,60 @@ impl<'attempt> Call<'attempt> {
     pub fn has_text_stream(&self) -> bool {
         self.step_attempt
             .is_some_and(StepAttemptAccess::has_text_stream)
+    }
+
+    /// Reads the JSON checkpoint persisted by the previous regular Step attempt.
+    ///
+    /// A missing checkpoint returns `Ok(None)`. A persisted JSON null returns
+    /// `Ok(Some(Value::Null))`. The value belongs to the whole Step execution.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error when the Call was created outside a Step attempt or the
+    /// checkpoint could not be decoded.
+    pub fn last_heartbeat_value(&self) -> Result<Option<serde_json::Value>, String> {
+        self.step_attempt
+            .ok_or_else(|| "Connector heartbeat requires a Step attempt".to_owned())?
+            .last_heartbeat_value()
+    }
+
+    /// Writes a JSON checkpoint for a later attempt of a synchronous Step.
+    ///
+    /// This replaces the whole Step heartbeat. Use one checkpoint format per Step
+    /// and coordinate all Calls that share it. A Step that uses a single-dispatch
+    /// `Fence` uses the Fence's heartbeat format. Keep credentials and other
+    /// secrets out of checkpoint values.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error for a Call without a Step attempt or when the Worker
+    /// cannot record the heartbeat. A connector that needs this checkpoint to
+    /// authorize a provider write must stop before sending on error.
+    pub fn record_heartbeat_value(&self, value: serde_json::Value) -> Result<(), String> {
+        self.step_attempt
+            .ok_or_else(|| "Connector heartbeat requires a Step attempt".to_owned())?
+            .record_heartbeat_value(CheckpointHeartbeat::Connector(value))
+    }
+
+    /// Sends a heartbeat without a value, clearing the Step's persisted checkpoint.
+    ///
+    /// Use it after the provider provably applied nothing, so a later attempt does not
+    /// treat the earlier checkpoint as a possible send. Like
+    /// [`Self::record_heartbeat_value`], this replaces the whole Step heartbeat; do not
+    /// call it in a Step whose single-dispatch `Fence` owns the heartbeat. A later
+    /// attempt then sees no checkpoint from [`Self::last_heartbeat_value`].
+    ///
+    /// Success means only that the heartbeat was handed to the Worker's output queue,
+    /// not that Dex persisted the clear, so a retry can still see the earlier checkpoint.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error for a Call without a Step attempt or when the Worker cannot
+    /// record the heartbeat. A lost clear leaves the earlier checkpoint in place.
+    pub fn clear_heartbeat_value(&self) -> Result<(), String> {
+        self.step_attempt
+            .ok_or_else(|| "Connector heartbeat requires a Step attempt".to_owned())?
+            .clear_heartbeat_value()
     }
 
     /// Returns the persisted identity fields in sdkgo's `Call` JSON shape.

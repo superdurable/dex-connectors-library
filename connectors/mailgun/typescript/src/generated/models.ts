@@ -3,8 +3,74 @@
 // SPDX-License-Identifier: MIT
 
 import { z } from 'zod';
+import type { Codec } from '@superdurable/dex';
 import { SecretString } from '@superdurable/connectors-sdk';
 import type { CredentialProvider } from '@superdurable/connectors-sdk';
+
+/** A signed 64-bit JSON integer. Values outside the safe number range retain their decimal token. */
+export type SignedInteger = number | Readonly<{ rawJSON: string }>;
+
+const nativeJSON = JSON as typeof JSON & {
+  rawJSON(source: string): Readonly<{ rawJSON: string }>;
+  isRawJSON(value: unknown): value is Readonly<{ rawJSON: string }>;
+};
+const signedIntegerToken = /^-?(?:0|[1-9][0-9]*)$/;
+const minimumSignedInteger = -(1n << 63n);
+const maximumSignedInteger = (1n << 63n) - 1n;
+
+/** Decode one signed Go integer from a safe number or a native raw JSON number token. */
+export function decodeSignedInteger(value: unknown): SignedInteger {
+  if (typeof value === 'number' && Number.isSafeInteger(value)) return value === 0 ? 0 : value;
+  if (!nativeJSON.isRawJSON(value) || value.rawJSON.length > 20 || !signedIntegerToken.test(value.rawJSON)) {
+    throw new TypeError('expected a signed 64-bit integer');
+  }
+  const integer = BigInt(value.rawJSON);
+  if (integer < minimumSignedInteger || integer > maximumSignedInteger) throw new RangeError('signed 64-bit integer out of range');
+  const number = Number(integer);
+  return Number.isSafeInteger(number) ? number : value;
+}
+
+const signedIntegerSchema = z.unknown().transform((value, context): SignedInteger => {
+  try { return decodeSignedInteger(value); } catch {
+    context.addIssue({ code: 'custom', message: 'expected a signed 64-bit integer' });
+    return z.NEVER;
+  }
+});
+
+/** Read provider JSON with the original syntax of every numeric token for typed field validation. */
+export function parseJSONNumberTokens(text: string): unknown {
+  return JSON.parse(text, (_key, value: unknown, context?: { source?: string }) =>
+    typeof value === 'number' && context?.source !== undefined ? nativeJSON.rawJSON(context.source) : value);
+}
+
+/** Decode JSON while retaining exact decimal tokens for integers outside JavaScript's safe range. */
+export function parseExactIntegerJSON(text: string): unknown {
+  return JSON.parse(text, (_key, field: unknown, context?: { source?: string }) =>
+    typeof field === 'number' && !Number.isSafeInteger(field) && context?.source && signedIntegerToken.test(context.source)
+      ? nativeJSON.rawJSON(context.source) : field);
+}
+
+/** JSON-wire codec for records with signed integer fields. An optional decoder validates the application type. */
+export function exactIntegerJSONCodec<T>(decode?: (value: unknown) => T): Codec<T> {
+  return {
+    typeName: 'json', wireKind: 'json',
+    encode(value) {
+      const data = JSON.stringify(value, (_key, field: unknown) => {
+        if (typeof field === 'number' && Number.isInteger(field) && !Number.isSafeInteger(field)) {
+          throw new RangeError('use a raw JSON token for integers outside the safe number range');
+        }
+        return field;
+      });
+      if (data === undefined) throw new TypeError('value cannot be encoded as JSON');
+      return { kind: 'json', data };
+    },
+    decode(wire) {
+      if (wire.kind !== 'json' || typeof wire.data !== 'string') throw new TypeError('expected Dex JSON wire data');
+      const value = parseExactIntegerJSON(wire.data);
+      return decode ? decode(value) : value as T;
+    },
+  };
+}
 
 /** Connector configuration; omitted fields use manifest defaults. */
 export interface Config {
@@ -88,9 +154,9 @@ export interface EventsOutput {
 /** ListDomainsInput selects one account domains page. */
 export interface ListDomainsInput {
   /** Limit is at most 1000 domains; zero uses Mailgun's default. */
-  "limit"?: number | undefined;
+  "limit"?: SignedInteger | undefined;
   /** Skip is the zero-based offset into the account domain list. */
-  "skip"?: number | undefined;
+  "skip"?: SignedInteger | undefined;
 }
 /** Domain identifies one Mailgun sending domain. */
 export interface Domain {
@@ -104,7 +170,44 @@ export interface DomainsOutput {
   /** Domains is the page of sending domains. */
   "domains": Array<Domain> | null;
   /** TotalCount is the provider-reported account domain count. */
-  "totalCount": number;
+  "totalCount": SignedInteger;
+}
+/** MessageHeader is one validated name and value for an email header. */
+export interface MessageHeader {
+  /** Name is the header name without Mailgun's h: prefix. */
+  "name": string;
+  /** Value is the header value without line breaks. */
+  "value": string;
+}
+/** SendMessageInput selects a verified domain and email content for one send. */
+export interface SendMessageInput {
+  /** DomainName is the verified sending domain from Mailgun > Send > Domains. */
+  "domainName": string;
+  /** From is an authorized sender email address on that domain. */
+  "from": string;
+  /** To is a non-empty list of recipient email addresses. */
+  "to": Array<string> | null;
+  /** Cc lists optional visible copy recipients. */
+  "cc"?: Array<string> | undefined;
+  /** Bcc lists optional blind copy recipients. */
+  "bcc"?: Array<string> | undefined;
+  /** ReplyTo is an optional reply address. */
+  "replyTo"?: string | undefined;
+  /** Subject is the bounded email subject. */
+  "subject": string;
+  /** Text is the optional plain-text body; either Text or HTML is required. */
+  "text"?: string | undefined;
+  /** HTML is the optional HTML body; either Text or HTML is required. */
+  "html"?: string | undefined;
+  /** Tags are optional Mailgun analytics tags. */
+  "tags"?: Array<string> | undefined;
+  /** CustomHeaders are optional email headers sent with Mailgun's h: prefix. */
+  "customHeaders"?: Array<MessageHeader> | undefined;
+}
+/** SentMessage contains Mailgun's confirmed message ID. */
+export interface SentMessage {
+  /** ID identifies the queued Mailgun message. */
+  "id": string;
 }
 
 /** Runtime validator for GetEventsInput. */
@@ -127,8 +230,8 @@ export const EventsOutputSchema = z.strictObject({
 
 /** Runtime validator for ListDomainsInput. */
 export const ListDomainsInputSchema = z.strictObject({
-  "limit": z.number().int().optional(),
-  "skip": z.number().int().optional(),
+  "limit": signedIntegerSchema.optional(),
+  "skip": signedIntegerSchema.optional(),
 }) satisfies z.ZodType<ListDomainsInput>;
 
 /** Runtime validator for Domain. */
@@ -140,5 +243,31 @@ export const DomainSchema = z.strictObject({
 /** Runtime validator for DomainsOutput. */
 export const DomainsOutputSchema = z.strictObject({
   "domains": z.array(DomainSchema).nullable(),
-  "totalCount": z.number().int(),
+  "totalCount": signedIntegerSchema,
 }) satisfies z.ZodType<DomainsOutput>;
+
+/** Runtime validator for MessageHeader. */
+export const MessageHeaderSchema = z.strictObject({
+  "name": z.string(),
+  "value": z.string(),
+}) satisfies z.ZodType<MessageHeader>;
+
+/** Runtime validator for SendMessageInput. */
+export const SendMessageInputSchema = z.strictObject({
+  "domainName": z.string(),
+  "from": z.string(),
+  "to": z.array(z.string()).nullable(),
+  "cc": z.array(z.string()).optional(),
+  "bcc": z.array(z.string()).optional(),
+  "replyTo": z.string().optional(),
+  "subject": z.string(),
+  "text": z.string().optional(),
+  "html": z.string().optional(),
+  "tags": z.array(z.string()).optional(),
+  "customHeaders": z.array(MessageHeaderSchema).optional(),
+}) satisfies z.ZodType<SendMessageInput>;
+
+/** Runtime validator for SentMessage. */
+export const SentMessageSchema = z.strictObject({
+  "id": z.string(),
+}) satisfies z.ZodType<SentMessage>;

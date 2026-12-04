@@ -5,7 +5,7 @@
 import { branchCase, retryCase, type Case, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
 import type { GetRoomUserCountInput, GetRoomUserCountOutput } from './models.js';
-import { GetRoomUserCountInputSchema, GetRoomUserCountOutputSchema } from './models.js';
+import { parseExactIntegerJSON, GetRoomUserCountInputSchema, GetRoomUserCountOutputSchema } from './models.js';
 import { ProviderID, GetRoomUserCountDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
@@ -30,7 +30,7 @@ export function getRoomUserCountDefect(value: GetRoomUserCountOutput, failure?: 
 export function getRoomUserCountRetry(failure: Failure, retryAfterMs = 0): Case<GetRoomUserCountOutput> { return retryCase(failure, retryAfterMs); }
 /** Manifest scenario twoMembers for getRoomUserCount. */
 export function getRoomUserCountTwoMembers(): Case<GetRoomUserCountOutput> {
-  const value = GetRoomUserCountOutputSchema.parse({"count":2});
+  const value = GetRoomUserCountOutputSchema.parse(parseExactIntegerJSON("{\"count\":2}"));
   return branchCase("found", value);
 }
 /** Default getRoomUserCount scenario. */

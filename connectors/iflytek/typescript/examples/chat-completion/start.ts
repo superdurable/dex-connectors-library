@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { Client, Registry, openBlobCache } from '@superdurable/dex';
 import { loadFromEnvironment } from '@superdurable/connectors-sdk/projectconfig';
-import { newProjectConnection } from '../../src/index.js';
+import { exactIntegerJSONCodec, type ChatCompletion, newProjectConnection } from '@superdurable/connector-iflytek';
 import { ConnectionName, ChatCompletionFlow } from './flow.js';
 
 const project = await loadFromEnvironment();
@@ -17,5 +17,5 @@ try {
   const flowId = `iflytek-chat-${randomUUID()}`;
   await client.startFlow(flow, flowId, { prompt: '你好' });
   const result = await client.waitForFlow(flowId, 60_000);
-  console.log(JSON.stringify({ flowId, status: result.status, output: result.status === 'completed' ? result.singleOutput() : undefined }));
+  console.log(JSON.stringify({ flowId, status: result.status, output: result.status === 'completed' ? result.singleOutput(exactIntegerJSONCodec<ChatCompletion>()) : undefined }));
 } finally { await client.close(); blobCache.close(); }

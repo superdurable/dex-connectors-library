@@ -13,7 +13,7 @@ from dns.resolver import NXDOMAIN
 from pymongo.asynchronous import srv_resolver
 from pymongo.errors import ConnectionFailure, OperationFailure
 
-from dex_connectors.mongodb import Client, Config, Credentials, FindDocumentsInput
+from dex_connectors.mongodb import AggregateDocumentsInput, Client, Config, Credentials, FindDocumentsInput
 
 
 class CredentialSource:
@@ -56,6 +56,13 @@ class FakeCollection:
         self.documents = documents
         self.filter: dict[str, Any] | None = None
         self.limit = 0
+        self.pipeline: list[dict[str, Any]] | None = None
+
+    async def aggregate(self, pipeline: list[dict[str, Any]]) -> FakeCursor:
+        self.pipeline = pipeline
+        if isinstance(self.documents, Exception):
+            raise self.documents
+        return FakeCursor(self.documents)
 
     def find(self, filter: dict[str, Any], *, limit: int) -> FakeCursor:
         self.filter = filter
@@ -79,10 +86,10 @@ class FakeDriver:
         return self.collection if _name == "orders" else self
 
 
-def _call() -> Call:
+def _call(operation: str = "findDocuments") -> Call:
     reference = ConnectionRef("mongodb", "mongodb")
     call_id = CallID("mongodb-python-test")
-    return Call(call_id, reference, OperationRef("mongodb", "findDocuments"), IdempotencyKey(call_id))
+    return Call(call_id, reference, OperationRef("mongodb", operation), IdempotencyKey(call_id))
 
 
 def _client(collection: FakeCollection, max_documents: int = 100) -> Client:
@@ -177,3 +184,73 @@ async def test_malformed_connection_uri_selects_defect() -> None:
     client = Client(Config(database="example"), CredentialSource("mongodb://reader:secret@localhost:notaport"))
     result = await client.find_documents().invoke(_call(), FindDocumentsInput("orders", {}))
     assert result.branch == "defect"
+
+@pytest.mark.asyncio
+async def test_aggregation_preserves_stage_order_types_and_count_bound() -> None:
+    object_id = "507f1f77bcf86cd799439011"
+    collection = FakeCollection([{"count": 3}, {"count": 4}])
+    client = _client(collection, max_documents=1)
+    result = await client.aggregate_documents().invoke(
+        _call("aggregateDocuments"),
+        AggregateDocumentsInput("orders", ({"$match": {"_id": {"$oid": object_id}}}, {"$count": "count"})),
+    )
+    assert collection.pipeline == [
+        {"$match": {"_id": ObjectId(object_id)}}, {"$count": "count"}, {"$limit": 2},
+    ]
+    assert result.branch == "truncated"
+    assert result.value is not None and result.value.documents == ({"count": {"$numberInt": "3"}},)
+    assert result.failure is not None and result.failure.operation == "aggregateDocuments"
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("pipeline", [
+    (), (None,), ({"$sort": {}, "$count": "n"},), ({"$out": "copy"},), ({"$unknown": {}},),
+    ({"$facet": {"counts": [{"$merge": "other"}]}},),
+    ({"$lookup": {"pipeline": [{"$match": {"$where": "forbidden"}}]}},),
+    ({"$project": {"x": {"$function": {}}}},), ({"$group": {"x": {"$accumulator": {}}}},),
+    ({"$match": {"_id": {"$oid": "invalid"}}},), ({"$match": {"html": "<" * 11000}},),
+    ({"$limit": 1},) * 21, ({"$match": {"value": "x" * 65536}},),
+])
+async def test_invalid_aggregation_never_contacts_driver(pipeline: tuple[dict[str, Any] | None, ...]) -> None:
+    collection = FakeCollection([])
+    result = await _client(collection).aggregate_documents().invoke(
+        _call("aggregateDocuments"), AggregateDocumentsInput("orders", pipeline),
+    )
+    assert result.branch == "defect" and collection.pipeline is None
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(("documents", "branch", "failure"), [
+    ([{"status": "active"}], "aggregated", None),
+    ([{"value": object()}], "invalidResponse", "PROTOCOL"),
+    ([{"uri": "mongodb://reader:secret@localhost:27017"}], "defect", "AUTHENTICATION"),
+    (OperationFailure("unauthorized", code=13), "providerRejected", "PROVIDER_REJECTION"),
+    (OperationFailure("retry", code=91, details={"errorLabels": ["RetryableReadError"]}),
+     None, "AVAILABILITY"),
+    (OperationFailure("expired", code=50), None, "TRANSPORT"),
+    (OperationFailure("timeout", details={"errorLabels": ["NetworkTimeoutError"]}), None, "TRANSPORT"),
+    (ConnectionFailure("lost"), None, "TRANSPORT"),
+])
+async def test_aggregate_outcomes(
+    documents: list[dict[str, Any]] | Exception, branch: str | None, failure: str | None,
+) -> None:
+    result = await _client(FakeCollection(documents)).aggregate_documents().invoke(
+        _call("aggregateDocuments"), AggregateDocumentsInput("orders", ({"$match": {}},)),
+    )
+    if branch is None:
+        assert result.kind == "retry"
+    else:
+        assert result.branch == branch
+    if failure:
+        assert result.failure and result.failure.kind.value == failure
+        assert result.failure.operation == "aggregateDocuments"
+
+@pytest.mark.asyncio
+async def test_aggregate_compound_sort_uses_go_field_order() -> None:
+    collection = FakeCollection([])
+    await _client(collection).aggregate_documents().invoke(
+        _call("aggregateDocuments"),
+        AggregateDocumentsInput("orders", ({"$sort": {"z": 1, "a": -1, "2": 1, "10": -1}},)),
+    )
+    assert collection.pipeline is not None
+    assert list(collection.pipeline[0]["$sort"]) == ["10", "2", "a", "z"]

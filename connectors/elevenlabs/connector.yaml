@@ -11,13 +11,13 @@ spec:
   provider: elevenlabs
   languages:
     python:
-      version: v0.1.0
-      operations: [listVoices, createSpeech]
+      version: v0.2.0
+      operations: [listVoices, createSpeech, listModels, listHistoryItems, getHistoryItem, deleteHistoryItem, getVoice, editVoiceMetadata, deleteVoice, updateVoiceSettings]
       triggers: []
     typescript:
-      version: v0.1.0
+      version: v0.2.0
       package: "@superdurable/connector-elevenlabs"
-      operations: [listVoices, createSpeech]
+      operations: [listVoices, createSpeech, listModels, listHistoryItems, getHistoryItem, deleteHistoryItem, getVoice, editVoiceMetadata, deleteVoice, updateVoiceSettings]
       triggers: []
   codegen:
     go:

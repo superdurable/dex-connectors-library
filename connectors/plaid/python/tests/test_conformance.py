@@ -14,11 +14,7 @@ ROOT = Path(__file__).parents[4]
 sys.path.insert(0, str(ROOT / "conformance/runners/python"))
 import connector_scenarios as conformance  # type: ignore[import-not-found]  # noqa: E402
 
-SCENARIOS = [
-    scenario
-    for scenario in conformance.load_scenarios(ROOT / "conformance/connectors/plaid/scenarios.json")
-    if scenario["operation"] == "getAccounts"
-]
+SCENARIOS = conformance.load_scenarios(ROOT / "conformance/connectors/plaid/scenarios.json")
 CONNECTION = sdk.ConnectionRef("plaid", "plaid")
 TEST_CREDENTIALS = plaid.Credentials(
     sdk.SecretString("sample-plaid-client-id"),
@@ -29,9 +25,16 @@ ADAPTER = conformance.PythonOperationAdapter(
     "plaid",
     CONNECTION,
     plaid,
-    lambda http_client, _recorder: plaid.Client(
-        plaid.Config(base_url="http://127.0.0.1:8848/api"),
-        conformance.static_credentials(CONNECTION, TEST_CREDENTIALS),
+    lambda http_client, recorder: plaid.Client(
+        plaid.Config(
+            base_url="http://127.0.0.1:8848/api",
+            max_response_bytes=12 if recorder.scenario["name"].endswith("-over-limit") else 1048576,
+        ),
+        sdk.StaticCredentialProvider(
+            {}
+            if recorder.scenario["name"].endswith("-missing-credentials")
+            else {CONNECTION: TEST_CREDENTIALS}
+        ),
         http_client,
     ),
 )

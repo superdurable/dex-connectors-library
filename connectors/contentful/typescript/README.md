@@ -1,7 +1,6 @@
 # Contentful TypeScript connector
 
-`@superdurable/connector-contentful` implements the read-only `getEntry` and
-`listEntries` Dex Queries. The manifest generates models, Step factories,
+`@superdurable/connector-contentful` implements all eight read-only delivery Queries for entries, assets, content types, spaces, and locales. The manifest generates models, Step factories,
 branches, connection bindings, mock cases, and `dex-connector.json`; `src/client.ts`
 owns the provider HTTP behavior.
 
@@ -9,7 +8,7 @@ Import the mock entry point from `@superdurable/connector-contentful/mock`.
 
 ## Setup
 
-Install `@superdurable/connector-contentful@0.1.1` and the matching released
+Install `@superdurable/connector-contentful@0.2.0` and the matching released
 Connector SDK. In [Contentful](https://app.contentful.com), select a space,
 open **Settings → API keys**, and create or select a Content Delivery API key.
 Copy its access token into the secret `delivery_token` field in Dex Web
@@ -19,13 +18,13 @@ and `maxResponseBytes` blank for the manifest defaults. Tokens never belong in
 Flow input, Attributes, or logs.
 
 The [sample application](examples/sample-contentful/README.md) loads this
-connection from the Dex project and runs separate entry and page Flows. Its
+connection from the Dex project and runs entry and page Flows plus the delivery inspector. Its
 Worker entrypoint uses the static name:
 
 ```ts
 const project = await loadFromEnvironment();
 const connection = newProjectConnection(project, ConnectionName);
-const registry = new Registry([new GetEntryFlow(connection), new ListEntriesFlow(connection)]);
+const registry = new Registry([new GetEntryFlow(connection), new ListEntriesFlow(connection), new InspectDeliveryFlow(connection)]);
 ```
 
 This snippet comes from [worker.ts](examples/sample-contentful/worker.ts).
@@ -53,3 +52,10 @@ real Dex Worker and Client, including a retry and an unwired rejection. The
 conformance test replays the Go-recorded requests, branches, and outputs.
 Live Contentful authorization, permissions, and response variants have not been
 verified.
+
+
+The [delivery inspector](examples/sample-contentful/delivery.ts) wires the six
+asset, content-type, space, and locale queries. Successful responses preserve
+provider JSON in `data`. For pagination offsets outside JavaScript's safe
+integer range, use `parseExactIntegerJSON` and `exactIntegerJSONCodec` at Dex
+serialization boundaries. A rounded JavaScript number fails input validation.

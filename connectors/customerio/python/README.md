@@ -1,3 +1,3 @@
 # Customer.io Python connector
 
-Implements `getCustomersByEmail`, returning matching Customer.io profile IDs. Go-recorded conformance checks exact requests, branches, retries and outputs. Configure a secret App API private key using the [connection guide](../README.md). See the [runnable Dex Flow](examples/customer_lookup/README.md). Live provider authorization remains unverified.
+Use `getCustomersByEmail` to find matching profile IDs, `listCampaigns` to enumerate campaigns, `getCampaign` to look up a campaign, and `getCampaignMetrics` to fetch its time series. Configure an App API private key with read access using the [connection guide](../README.md). The [runnable Dex Flows](examples/customer_lookup/README.md) share the static `customerio` connection.

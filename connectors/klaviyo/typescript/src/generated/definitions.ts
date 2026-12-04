@@ -66,3 +66,32 @@ export const CreateEventDefinition: MutationDefinition = {
 };
 /** Manifest metadata for createEvent. */
 export const CreateEventMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for listProfiles. */
+export const ListProfilesBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Klaviyo returned a profile page. */
+export const ListProfilesBranchListed = ListProfilesBranch.Listed;
+/** Klaviyo conclusively rejected the request. */
+export const ListProfilesBranchProviderRejected = ListProfilesBranch.ProviderRejected;
+/** Klaviyo returned malformed or oversized JSON. */
+export const ListProfilesBranchInvalidResponse = ListProfilesBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const ListProfilesBranchDefect = ListProfilesBranch.Defect;
+/** Manifest definition for listProfiles. */
+export const ListProfilesDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listProfiles" },
+  branches: [
+    { id: "listed", description: "Klaviyo returned a profile page." },
+    { id: "providerRejected", description: "Klaviyo conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Klaviyo returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listProfiles. */
+export const ListProfilesMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;

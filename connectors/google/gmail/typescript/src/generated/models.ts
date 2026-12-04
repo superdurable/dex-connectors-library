@@ -185,10 +185,68 @@ export function decodeSharedCredentials(value: unknown): Credentials {
 /** Host-owned source of private connector credentials. */
 export type CredentialSource = RefreshingCredentialProvider<Credentials>;
 
-/** GetMessageInput identifies one Gmail message. */
-export interface GetMessageInput {
-  /** MessageID is the provider message identifier. */
-  "messageId": string;
+/** ListMessagesInput selects one page of Gmail message identities. */
+export interface ListMessagesInput {
+  /** Query uses Gmail search syntax, such as from:ada@example.com is:unread. */
+  "query"?: string | undefined;
+  /** LabelIDs requires every named label on a returned message. */
+  "labelIds"?: Array<string> | undefined;
+  /** MaxResults is 1 through 500; zero uses Gmail's default of 100. */
+  "maxResults"?: number | undefined;
+  /** PageToken is the cursor returned by the preceding page. */
+  "pageToken"?: string | undefined;
+  /** IncludeSpamTrash also searches Spam and Trash when true. */
+  "includeSpamTrash"?: boolean | undefined;
+}
+/** MessageIdentity contains the IDs returned by Gmail's message list. */
+export interface MessageIdentity {
+  /** ID is the Gmail message ID. */
+  "id": string;
+  /** ThreadID identifies the containing conversation. */
+  "threadId": string;
+}
+/** MessagesPage contains one message list page. */
+export interface MessagesPage {
+  /** Messages contains IDs; call getMessage to read bodies. */
+  "messages": Array<MessageIdentity> | null;
+  /** NextPageToken is blank on the last page. */
+  "nextPageToken"?: string | undefined;
+  /** ResultSizeEstimate is Gmail's approximate total match count. */
+  "resultSizeEstimate": number;
+}
+/** ListThreadsInput selects one page of Gmail thread identities. */
+export interface ListThreadsInput {
+  /** Query uses Gmail search syntax. */
+  "query"?: string | undefined;
+  /** LabelIDs requires each named label on a matching thread. */
+  "labelIds"?: Array<string> | undefined;
+  /** MaxResults is 1 through 500; zero uses Gmail's default. */
+  "maxResults"?: number | undefined;
+  /** PageToken is the cursor returned by a previous page. */
+  "pageToken"?: string | undefined;
+  /** IncludeSpamTrash also searches Spam and Trash when true. */
+  "includeSpamTrash"?: boolean | undefined;
+}
+/** ThreadIdentity contains the identity and snippet returned by a thread list. */
+export interface ThreadIdentity {
+  /** ID is the Gmail thread ID. */
+  "id": string;
+  /** Snippet is Gmail's short preview. */
+  "snippet"?: string | undefined;
+}
+/** ThreadsPage contains one thread list page. */
+export interface ThreadsPage {
+  /** Threads contains IDs; call getThread to read messages. */
+  "threads": Array<ThreadIdentity> | null;
+  /** NextPageToken is blank on the last page. */
+  "nextPageToken"?: string | undefined;
+  /** ResultSizeEstimate is Gmail's approximate total match count. */
+  "resultSizeEstimate": number;
+}
+/** GetThreadInput identifies one Gmail conversation. */
+export interface GetThreadInput {
+  /** ThreadID is the Gmail thread ID. */
+  "threadId": string;
 }
 /** Message is one decoded Gmail message. */
 export interface Message {
@@ -220,6 +278,50 @@ export interface Message {
   "receivedAt": string;
   /** LabelIDs lists the Gmail labels applied to the message. */
   "labelIds"?: Array<string> | undefined;
+}
+/** Thread contains the decoded messages in one Gmail conversation. */
+export interface Thread {
+  /** ID is the Gmail thread ID. */
+  "id": string;
+  /** Snippet is Gmail's short preview. */
+  "snippet"?: string | undefined;
+  /** Messages are decoded in Gmail's order. */
+  "messages": Array<Message> | null;
+}
+/** ListLabelsInput requests all labels visible to the connected account. */
+export interface ListLabelsInput {
+}
+/** Label is a Gmail label with its message and thread counts. */
+export interface Label {
+  /** ID is the immutable Gmail label ID. */
+  "id": string;
+  /** Name is the display name in Gmail. */
+  "name": string;
+  /** Type is system or user. */
+  "type"?: string | undefined;
+  /** MessagesTotal counts messages carrying the label. */
+  "messagesTotal"?: number | undefined;
+  /** MessagesUnread counts unread messages carrying the label. */
+  "messagesUnread"?: number | undefined;
+  /** ThreadsTotal counts threads carrying the label. */
+  "threadsTotal"?: number | undefined;
+  /** ThreadsUnread counts unread threads carrying the label. */
+  "threadsUnread"?: number | undefined;
+}
+/** LabelsList contains all labels returned by Gmail. */
+export interface LabelsList {
+  /** Labels contains system and user labels. */
+  "labels": Array<Label> | null;
+}
+/** GetLabelInput identifies one Gmail label. */
+export interface GetLabelInput {
+  /** LabelID is the immutable Gmail label ID. */
+  "labelId": string;
+}
+/** GetMessageInput identifies one Gmail message. */
+export interface GetMessageInput {
+  /** MessageID is the provider message identifier. */
+  "messageId": string;
 }
 /** SendMessageInput contains the provider request fields for send message. */
 export interface SendMessageInput {
@@ -261,10 +363,54 @@ export interface ReplyToMessageInput {
   "htmlBody"?: string | undefined;
 }
 
-/** Runtime validator for GetMessageInput. */
-export const GetMessageInputSchema = z.strictObject({
-  "messageId": z.string(),
-}) satisfies z.ZodType<GetMessageInput>;
+/** Runtime validator for ListMessagesInput. */
+export const ListMessagesInputSchema = z.strictObject({
+  "query": z.string().optional(),
+  "labelIds": z.array(z.string()).optional(),
+  "maxResults": z.number().int().optional(),
+  "pageToken": z.string().optional(),
+  "includeSpamTrash": z.boolean().optional(),
+}) satisfies z.ZodType<ListMessagesInput>;
+
+/** Runtime validator for MessageIdentity. */
+export const MessageIdentitySchema = z.strictObject({
+  "id": z.string(),
+  "threadId": z.string(),
+}) satisfies z.ZodType<MessageIdentity>;
+
+/** Runtime validator for MessagesPage. */
+export const MessagesPageSchema = z.strictObject({
+  "messages": z.array(MessageIdentitySchema).nullable(),
+  "nextPageToken": z.string().optional(),
+  "resultSizeEstimate": z.number().int(),
+}) satisfies z.ZodType<MessagesPage>;
+
+/** Runtime validator for ListThreadsInput. */
+export const ListThreadsInputSchema = z.strictObject({
+  "query": z.string().optional(),
+  "labelIds": z.array(z.string()).optional(),
+  "maxResults": z.number().int().optional(),
+  "pageToken": z.string().optional(),
+  "includeSpamTrash": z.boolean().optional(),
+}) satisfies z.ZodType<ListThreadsInput>;
+
+/** Runtime validator for ThreadIdentity. */
+export const ThreadIdentitySchema = z.strictObject({
+  "id": z.string(),
+  "snippet": z.string().optional(),
+}) satisfies z.ZodType<ThreadIdentity>;
+
+/** Runtime validator for ThreadsPage. */
+export const ThreadsPageSchema = z.strictObject({
+  "threads": z.array(ThreadIdentitySchema).nullable(),
+  "nextPageToken": z.string().optional(),
+  "resultSizeEstimate": z.number().int(),
+}) satisfies z.ZodType<ThreadsPage>;
+
+/** Runtime validator for GetThreadInput. */
+export const GetThreadInputSchema = z.strictObject({
+  "threadId": z.string(),
+}) satisfies z.ZodType<GetThreadInput>;
 
 /** Runtime validator for Message. */
 export const MessageSchema = z.strictObject({
@@ -283,6 +429,43 @@ export const MessageSchema = z.strictObject({
   "receivedAt": GoTimeJSONSchema,
   "labelIds": z.array(z.string()).optional(),
 }) satisfies z.ZodType<Message>;
+
+/** Runtime validator for Thread. */
+export const ThreadSchema = z.strictObject({
+  "id": z.string(),
+  "snippet": z.string().optional(),
+  "messages": z.array(MessageSchema).nullable(),
+}) satisfies z.ZodType<Thread>;
+
+/** Runtime validator for ListLabelsInput. */
+export const ListLabelsInputSchema = z.strictObject({
+}) satisfies z.ZodType<ListLabelsInput>;
+
+/** Runtime validator for Label. */
+export const LabelSchema = z.strictObject({
+  "id": z.string(),
+  "name": z.string(),
+  "type": z.string().optional(),
+  "messagesTotal": z.number().int().optional(),
+  "messagesUnread": z.number().int().optional(),
+  "threadsTotal": z.number().int().optional(),
+  "threadsUnread": z.number().int().optional(),
+}) satisfies z.ZodType<Label>;
+
+/** Runtime validator for LabelsList. */
+export const LabelsListSchema = z.strictObject({
+  "labels": z.array(LabelSchema).nullable(),
+}) satisfies z.ZodType<LabelsList>;
+
+/** Runtime validator for GetLabelInput. */
+export const GetLabelInputSchema = z.strictObject({
+  "labelId": z.string(),
+}) satisfies z.ZodType<GetLabelInput>;
+
+/** Runtime validator for GetMessageInput. */
+export const GetMessageInputSchema = z.strictObject({
+  "messageId": z.string(),
+}) satisfies z.ZodType<GetMessageInput>;
 
 /** Runtime validator for SendMessageInput. */
 export const SendMessageInputSchema = z.strictObject({

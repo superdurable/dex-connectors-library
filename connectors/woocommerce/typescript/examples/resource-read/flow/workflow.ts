@@ -3,7 +3,7 @@
 
 import { StepList, gracefulComplete, type Flow, type PersistenceSchema, type Step, type StepDecision } from '@superdurable/dex';
 import type { QueryResult } from '@superdurable/connectors-sdk';
-import { newListOrdersStep, type Connection, type ListOrdersInput, type OrderPage } from '@superdurable/connector-woocommerce';
+import { exactIntegerJSONCodec, newListOrdersStep, type Connection, type ListOrdersInput, type OrderPage } from '@superdurable/connector-woocommerce';
 
 /** Static Dex Web connection name. */
 export const ConnectionName = 'woocommerce';
@@ -20,6 +20,7 @@ export class ResourceReadFlow implements Flow<ListOrdersInput> {
   getSteps(): StepList<ListOrdersInput> {
     return StepList.startStep(newListOrdersStep<ListOrdersInput>({
       stepType: 'ReadWooCommerceOrderPage',
+      inputCodec: exactIntegerJSONCodec<ListOrdersInput>(),
       annotations: { groupId: 'woocommerce', groupLabel: 'WooCommerce', explanation: 'Read one page of store orders.' },
       connection: this.connection, connectionName: ConnectionName,
       mapToOperationInput: input => input, listed: this.complete,
@@ -32,6 +33,7 @@ export class ResourceReadFlow implements Flow<ListOrdersInput> {
 // dex:group group-id:woocommerce group-label:"WooCommerce"
 // dex:explanation text:"Return the bounded order page from the provider read."
 export class CompleteResourceRead implements Step<QueryResult<OrderPage>> {
+  readonly inputCodec = exactIntegerJSONCodec<QueryResult<OrderPage>>();
   /** Stable Step identity. */ getStepType(): string { return 'CompleteWooCommerceResourceRead'; }
   /** Return the query value. */ execute(_context: unknown, result: QueryResult<OrderPage>): StepDecision { return gracefulComplete(result.value); }
 }

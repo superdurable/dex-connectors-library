@@ -21,10 +21,10 @@ ADAPTER = conformance.PythonOperationAdapter(
     CONNECTION,
     ip138,
     lambda http_client, recorder: ip138.Client(
-        ip138.Config(),
-        conformance.static_credentials(
-            CONNECTION, ip138.Credentials(sdk.SecretString("test-secret"))
-        )
+        ip138.Config(max_response_bytes=16)
+        if recorder.scenario["name"].endswith(("-oversized", "-smallLimit"))
+        else ip138.Config(),
+        conformance.static_credentials(CONNECTION, ip138.Credentials(sdk.SecretString("test-secret")))
         if recorder.scenario["name"] != "getTokenUsage-defect"
         else sdk.StaticCredentialProvider({}),
         http_client,

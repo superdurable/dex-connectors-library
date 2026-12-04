@@ -6,4 +6,4 @@ export * from './generated/definitions.js';
 export * from './generated/steps.js';
 export { Connection, newConnection, newConnectionWithOperations } from './generated/connection.js';
 export { newProjectConnection } from './project.js';
-export { ShortcutClient, GetStoryOperation, type ShortcutClientOptions } from './client.js';
+export { ShortcutClient, CreateStoryOperation, DeleteStoryOperation, GetStoryOperation, SearchStoriesOperation, UpdateStoryOperation, type ShortcutClientOptions } from './client.js';

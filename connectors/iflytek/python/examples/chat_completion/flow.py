@@ -2,6 +2,8 @@
 # SPDX-License-Identifier: MIT
 """Runnable iFLYTEK Spark chat completion Flow."""
 
+from dataclasses import dataclass
+
 import dex
 from dex_connectors.sdk import QueryResult
 
@@ -16,6 +18,13 @@ CONNECTION_NAME = "iflytek"
 _RESULT = dex.Attribute("iflytek-chat-completion", ChatCompletion)
 
 
+@dataclass(frozen=True)
+class SparkRequest:
+    """A nonblank prompt for the configured Spark model."""
+
+    prompt: str
+
+
 def map_to_operation_input(request: CreateChatCompletionInput) -> CreateChatCompletionInput:
     """Forward the bounded chat prompt."""
     return request
@@ -23,12 +32,12 @@ def map_to_operation_input(request: CreateChatCompletionInput) -> CreateChatComp
 
 # dex:group group-id:iflytek group-label:"iFLYTEK Spark"
 # dex:explanation text:"Start one bounded Spark chat completion."
-class _StartChatCompletion(dex.Step[CreateChatCompletionInput]):
+class _StartChatCompletion(dex.Step[SparkRequest]):
     def get_step_type(self) -> str:
         return "StartIflytekChatCompletion"
 
-    def execute(self, context: dex.Context, input: CreateChatCompletionInput) -> dex.StepDecision:
-        return dex.go_to(dex.StepRef("CallIflytek"), input)
+    def execute(self, context: dex.Context, input: SparkRequest) -> dex.StepDecision:
+        return dex.go_to(dex.StepRef("CallIflytek"), CreateChatCompletionInput(prompt=input.prompt))
 
 
 # dex:group group-id:iflytek group-label:"iFLYTEK Spark"
@@ -42,7 +51,7 @@ class _CompleteChatCompletion(dex.Step[QueryResult[ChatCompletion]]):
         return dex.graceful_complete(input.value)
 
 
-class ChatCompletionFlow(dex.Flow[CreateChatCompletionInput]):
+class ChatCompletionFlow(dex.Flow[SparkRequest]):
     """Generate one answer through the static iFLYTEK connection."""
 
     def __init__(self, connection: Connection) -> None:
@@ -68,7 +77,7 @@ class ChatCompletionFlow(dex.Flow[CreateChatCompletionInput]):
         """Return the stable chat completion Flow identity."""
         return "IflytekChatCompletion"
 
-    def get_steps(self) -> dex.StepList[CreateChatCompletionInput]:
+    def get_steps(self) -> dex.StepList[SparkRequest]:
         """Register the chat completion Steps."""
         return dex.StepList.start_step(self._start).other_steps(self._call, self._complete)
 

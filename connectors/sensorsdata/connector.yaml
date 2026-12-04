@@ -9,9 +9,11 @@ metadata:
   version: v0.1.0
 spec:
   languages:
-    python: {version: v0.1.0, operations: [listCampaigns], triggers: []}
+    java: {version: v0.1.0, operations: [listCampaigns], triggers: []}
+    rust: {version: v0.1.0, operations: [listCampaigns], triggers: []}
+    python: {version: v0.1.1, operations: [listCampaigns], triggers: []}
     typescript:
-      version: v0.1.0
+      version: v0.1.1
       package: "@superdurable/connector-sensorsdata"
       operations: [listCampaigns]
       triggers: []

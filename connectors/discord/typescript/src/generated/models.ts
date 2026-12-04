@@ -95,10 +95,87 @@ export function decodeCredentials(value: unknown): Credentials {
 /** Host-owned source of private connector credentials. */
 export type CredentialSource = CredentialProvider<Credentials>;
 
-/** GetChannelInput identifies one channel. */
-export interface GetChannelInput {
-  /** ChannelID is the channel's snowflake ID, 17 to 20 digits, from Copy Channel ID in Discord's Developer Mode. */
-  "channelId": string;
+/** ListGuildMembersInput selects one bounded page of server members. */
+export interface ListGuildMembersInput {
+  /** GuildID is the server snowflake from Copy Server ID. */
+  "guildId": string;
+  /** Limit is the number of members, 1 to 1000; zero selects 100. */
+  "limit"?: number | undefined;
+  /** AfterUserID is the last user ID from a previous full page; blank starts at the beginning. */
+  "afterUserId"?: string | undefined;
+}
+/** GuildMember contains only the member fields used for routing and moderation. */
+export interface GuildMember {
+  /** UserID is the member's Discord snowflake. */
+  "userId": string;
+  /** Nickname is the server nickname, blank when unset. */
+  "nickname"?: string | undefined;
+  /** RoleIDs are the member's role snowflakes. */
+  "roleIds": Array<string> | null;
+  /** TimeoutUntil is the provider's ISO8601 communication timeout, blank when absent. */
+  "timeoutUntil"?: string | undefined;
+}
+/** GuildMemberPage is one page of server members. */
+export interface GuildMemberPage {
+  /** Members contains member summaries in Discord's order. */
+  "members": Array<GuildMember> | null;
+  /** NextAfter is the next cursor when the page is full; blank means the page ended early. */
+  "nextAfter"?: string | undefined;
+}
+/** BanGuildMemberInput identifies one user to ban without deleting previous messages. */
+export interface BanGuildMemberInput {
+  /** GuildID is the target server snowflake. */
+  "guildId": string;
+  /** UserID is the target user's snowflake. */
+  "userId": string;
+}
+/** GuildMemberChange identifies a completed member action without storing profile data. */
+export interface GuildMemberChange {
+  /** GuildID is the target server snowflake. */
+  "guildId": string;
+  /** UserID is the target member snowflake. */
+  "userId": string;
+  /** RoleID is the changed role when the action concerns one role. */
+  "roleId"?: string | undefined;
+  /** TimeoutUntil is the absolute timeout when the action sets one. */
+  "timeoutUntil"?: string | undefined;
+}
+/** KickGuildMemberInput identifies one server member to remove. */
+export interface KickGuildMemberInput {
+  /** GuildID is the target server snowflake. */
+  "guildId": string;
+  /** UserID is the member's snowflake. */
+  "userId": string;
+}
+/** GuildMemberRoleInput identifies one member and role to add or remove. */
+export interface GuildMemberRoleInput {
+  /** GuildID is the target server snowflake. */
+  "guildId": string;
+  /** UserID is the member's snowflake. */
+  "userId": string;
+  /** RoleID is the role snowflake to add or remove. */
+  "roleId": string;
+}
+/** TimeoutGuildMemberInput sets an absolute ISO8601 timeout no more than 28 days in the future. */
+export interface TimeoutGuildMemberInput {
+  /** GuildID is the target server snowflake. */
+  "guildId": string;
+  /** UserID is the member's snowflake. */
+  "userId": string;
+  /** TimeoutUntil is an absolute RFC3339 timestamp at most 28 days in the future. */
+  "timeoutUntil": string;
+}
+/** UnbanGuildMemberInput identifies one user whose ban should be removed. */
+export interface UnbanGuildMemberInput {
+  /** GuildID is the target server snowflake. */
+  "guildId": string;
+  /** UserID is the banned user's snowflake. */
+  "userId": string;
+}
+/** ListGuildChannelsInput identifies the server whose visible channels are listed. */
+export interface ListGuildChannelsInput {
+  /** GuildID is the server snowflake from Copy Server ID in Discord Developer Mode. */
+  "guildId": string;
 }
 /** Channel is the part of a Discord channel object that Flows route on.
    * Name and Topic are untrusted provider text: escape them before rendering HTML. */
@@ -116,20 +193,40 @@ export interface Channel {
   /** LastMessageID is the snowflake ID of the newest message, blank when unknown or empty. */
   "lastMessageId"?: string | undefined;
 }
-/** ListChannelMessagesInput selects one page of a channel's messages.
-   *
-   * Discord returns messages newest first. Set at most one of BeforeMessageID
-   * and AfterMessageID: blank both reads the newest page, BeforeMessageID pages
-   * toward older messages, and AfterMessageID reads messages newer than it. */
-export interface ListChannelMessagesInput {
-  /** ChannelID is the channel's snowflake ID, 17 to 20 digits. */
+/** GuildChannels contains one server's channels visible to the bot, excluding threads. */
+export interface GuildChannels {
+  /** Channels contains channel summaries in provider order. */
+  "channels": Array<Channel> | null;
+}
+/** CreateGuildChannelInput creates one text channel in a Discord server. */
+export interface CreateGuildChannelInput {
+  /** GuildID is the server snowflake from Copy Server ID. */
+  "guildId": string;
+  /** Name is the new channel name, 1 to 100 characters. */
+  "name": string;
+  /** Topic is the optional text-channel topic, at most 1024 characters. */
+  "topic"?: string | undefined;
+}
+/** UpdateChannelInput replaces a guild channel's name or topic; nil keeps that field. */
+export interface UpdateChannelInput {
+  /** ChannelID is the existing guild channel snowflake. */
   "channelId": string;
-  /** Limit is the most messages returned, 1 to 100; zero returns up to 50. */
-  "limit"?: number | undefined;
-  /** BeforeMessageID lists messages older than this message ID, such as the previous page's OldestMessageID. */
-  "beforeMessageId"?: string | undefined;
-  /** AfterMessageID lists messages newer than this message ID. */
-  "afterMessageId"?: string | undefined;
+  /** Name is a replacement channel name of 1 to 100 characters. */
+  "name"?: string | undefined;
+  /** Topic is a replacement text-channel topic of at most 1024 characters; empty clears it. */
+  "topic"?: string | undefined;
+}
+/** DeleteChannelInput identifies one guild channel to delete. */
+export interface DeleteChannelInput {
+  /** ChannelID is the guild channel snowflake from Copy Channel ID. */
+  "channelId": string;
+}
+/** GetMessageInput identifies one message in a Discord channel. */
+export interface GetMessageInput {
+  /** ChannelID is the channel snowflake copied from Discord Developer Mode. */
+  "channelId": string;
+  /** MessageID is the message snowflake copied from Discord Developer Mode. */
+  "messageId": string;
 }
 /** MessageAuthor identifies the sender of a message. */
 export interface MessageAuthor {
@@ -159,6 +256,40 @@ export interface Message {
   "editedTimestamp"?: string | null | undefined;
   /** Type is Discord's message type number, such as 0 for a default message or 19 for a reply. */
   "type": number;
+}
+/** DeleteMessageInput identifies the message to delete. */
+export interface DeleteMessageInput {
+  /** ChannelID is the channel snowflake copied from Discord Developer Mode. */
+  "channelId": string;
+  /** MessageID is the message snowflake copied from Discord Developer Mode. */
+  "messageId": string;
+}
+/** DeletedMessage identifies the message Discord deleted. */
+export interface DeletedMessage {
+  /** ChannelID is the message's channel snowflake. */
+  "channelId": string;
+  /** MessageID is the deleted message snowflake. */
+  "messageId": string;
+}
+/** GetChannelInput identifies one channel. */
+export interface GetChannelInput {
+  /** ChannelID is the channel's snowflake ID, 17 to 20 digits, from Copy Channel ID in Discord's Developer Mode. */
+  "channelId": string;
+}
+/** ListChannelMessagesInput selects one page of a channel's messages.
+   *
+   * Discord returns messages newest first. Set at most one of BeforeMessageID
+   * and AfterMessageID: blank both reads the newest page, BeforeMessageID pages
+   * toward older messages, and AfterMessageID reads messages newer than it. */
+export interface ListChannelMessagesInput {
+  /** ChannelID is the channel's snowflake ID, 17 to 20 digits. */
+  "channelId": string;
+  /** Limit is the most messages returned, 1 to 100; zero returns up to 50. */
+  "limit"?: number | undefined;
+  /** BeforeMessageID lists messages older than this message ID, such as the previous page's OldestMessageID. */
+  "beforeMessageId"?: string | undefined;
+  /** AfterMessageID lists messages newer than this message ID. */
+  "afterMessageId"?: string | undefined;
 }
 /** MessagePage is one page of listed messages, newest first. */
 export interface MessagePage {
@@ -200,10 +331,71 @@ export interface AddedReaction {
   "emoji": string;
 }
 
-/** Runtime validator for GetChannelInput. */
-export const GetChannelInputSchema = z.strictObject({
-  "channelId": z.string(),
-}) satisfies z.ZodType<GetChannelInput>;
+/** Runtime validator for ListGuildMembersInput. */
+export const ListGuildMembersInputSchema = z.strictObject({
+  "guildId": z.string(),
+  "limit": z.number().int().optional(),
+  "afterUserId": z.string().optional(),
+}) satisfies z.ZodType<ListGuildMembersInput>;
+
+/** Runtime validator for GuildMember. */
+export const GuildMemberSchema = z.strictObject({
+  "userId": z.string(),
+  "nickname": z.string().optional(),
+  "roleIds": z.array(z.string()).nullable(),
+  "timeoutUntil": z.string().optional(),
+}) satisfies z.ZodType<GuildMember>;
+
+/** Runtime validator for GuildMemberPage. */
+export const GuildMemberPageSchema = z.strictObject({
+  "members": z.array(GuildMemberSchema).nullable(),
+  "nextAfter": z.string().optional(),
+}) satisfies z.ZodType<GuildMemberPage>;
+
+/** Runtime validator for BanGuildMemberInput. */
+export const BanGuildMemberInputSchema = z.strictObject({
+  "guildId": z.string(),
+  "userId": z.string(),
+}) satisfies z.ZodType<BanGuildMemberInput>;
+
+/** Runtime validator for GuildMemberChange. */
+export const GuildMemberChangeSchema = z.strictObject({
+  "guildId": z.string(),
+  "userId": z.string(),
+  "roleId": z.string().optional(),
+  "timeoutUntil": z.string().optional(),
+}) satisfies z.ZodType<GuildMemberChange>;
+
+/** Runtime validator for KickGuildMemberInput. */
+export const KickGuildMemberInputSchema = z.strictObject({
+  "guildId": z.string(),
+  "userId": z.string(),
+}) satisfies z.ZodType<KickGuildMemberInput>;
+
+/** Runtime validator for GuildMemberRoleInput. */
+export const GuildMemberRoleInputSchema = z.strictObject({
+  "guildId": z.string(),
+  "userId": z.string(),
+  "roleId": z.string(),
+}) satisfies z.ZodType<GuildMemberRoleInput>;
+
+/** Runtime validator for TimeoutGuildMemberInput. */
+export const TimeoutGuildMemberInputSchema = z.strictObject({
+  "guildId": z.string(),
+  "userId": z.string(),
+  "timeoutUntil": z.string(),
+}) satisfies z.ZodType<TimeoutGuildMemberInput>;
+
+/** Runtime validator for UnbanGuildMemberInput. */
+export const UnbanGuildMemberInputSchema = z.strictObject({
+  "guildId": z.string(),
+  "userId": z.string(),
+}) satisfies z.ZodType<UnbanGuildMemberInput>;
+
+/** Runtime validator for ListGuildChannelsInput. */
+export const ListGuildChannelsInputSchema = z.strictObject({
+  "guildId": z.string(),
+}) satisfies z.ZodType<ListGuildChannelsInput>;
 
 /** Runtime validator for Channel. */
 export const ChannelSchema = z.strictObject({
@@ -215,13 +407,35 @@ export const ChannelSchema = z.strictObject({
   "lastMessageId": z.string().optional(),
 }) satisfies z.ZodType<Channel>;
 
-/** Runtime validator for ListChannelMessagesInput. */
-export const ListChannelMessagesInputSchema = z.strictObject({
+/** Runtime validator for GuildChannels. */
+export const GuildChannelsSchema = z.strictObject({
+  "channels": z.array(ChannelSchema).nullable(),
+}) satisfies z.ZodType<GuildChannels>;
+
+/** Runtime validator for CreateGuildChannelInput. */
+export const CreateGuildChannelInputSchema = z.strictObject({
+  "guildId": z.string(),
+  "name": z.string(),
+  "topic": z.string().optional(),
+}) satisfies z.ZodType<CreateGuildChannelInput>;
+
+/** Runtime validator for UpdateChannelInput. */
+export const UpdateChannelInputSchema = z.strictObject({
   "channelId": z.string(),
-  "limit": z.number().int().optional(),
-  "beforeMessageId": z.string().optional(),
-  "afterMessageId": z.string().optional(),
-}) satisfies z.ZodType<ListChannelMessagesInput>;
+  "name": z.string().optional(),
+  "topic": z.string().optional(),
+}) satisfies z.ZodType<UpdateChannelInput>;
+
+/** Runtime validator for DeleteChannelInput. */
+export const DeleteChannelInputSchema = z.strictObject({
+  "channelId": z.string(),
+}) satisfies z.ZodType<DeleteChannelInput>;
+
+/** Runtime validator for GetMessageInput. */
+export const GetMessageInputSchema = z.strictObject({
+  "channelId": z.string(),
+  "messageId": z.string(),
+}) satisfies z.ZodType<GetMessageInput>;
 
 /** Runtime validator for MessageAuthor. */
 export const MessageAuthorSchema = z.strictObject({
@@ -240,6 +454,31 @@ export const MessageSchema = z.strictObject({
   "editedTimestamp": GoTimeJSONSchema.nullable().optional(),
   "type": z.number().int(),
 }) satisfies z.ZodType<Message>;
+
+/** Runtime validator for DeleteMessageInput. */
+export const DeleteMessageInputSchema = z.strictObject({
+  "channelId": z.string(),
+  "messageId": z.string(),
+}) satisfies z.ZodType<DeleteMessageInput>;
+
+/** Runtime validator for DeletedMessage. */
+export const DeletedMessageSchema = z.strictObject({
+  "channelId": z.string(),
+  "messageId": z.string(),
+}) satisfies z.ZodType<DeletedMessage>;
+
+/** Runtime validator for GetChannelInput. */
+export const GetChannelInputSchema = z.strictObject({
+  "channelId": z.string(),
+}) satisfies z.ZodType<GetChannelInput>;
+
+/** Runtime validator for ListChannelMessagesInput. */
+export const ListChannelMessagesInputSchema = z.strictObject({
+  "channelId": z.string(),
+  "limit": z.number().int().optional(),
+  "beforeMessageId": z.string().optional(),
+  "afterMessageId": z.string().optional(),
+}) satisfies z.ZodType<ListChannelMessagesInput>;
 
 /** Runtime validator for MessagePage. */
 export const MessagePageSchema = z.strictObject({

@@ -206,6 +206,42 @@ class UpdateObjectInput:
 setattr(UpdateObjectInput, '__module__', 'dex_connectors.hubspot.models')
 
 
+# CreateObjectInput defines a new contact, company, or deal.
+@dataclass(frozen=True, slots=True)
+class CreateObjectInput:
+    # ObjectType selects the CRM record type.
+    object_type: str = _dataclass_field(metadata={'dex_json_name': 'objectType'})
+    # Properties are HubSpot internal property names and their values.
+    properties: dict[str, str] | None = None
+
+
+setattr(CreateObjectInput, '__module__', 'dex_connectors.hubspot.models')
+
+
+# DeleteObjectInput identifies a CRM record to archive.
+@dataclass(frozen=True, slots=True)
+class DeleteObjectInput:
+    # ObjectType selects the CRM record type.
+    object_type: str = _dataclass_field(metadata={'dex_json_name': 'objectType'})
+    # ObjectID is HubSpot's decimal record ID.
+    object_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'objectId'})
+
+
+setattr(DeleteObjectInput, '__module__', 'dex_connectors.hubspot.models')
+
+
+# DeletedObject reports the archived record identity.
+@dataclass(frozen=True, slots=True)
+class DeletedObject:
+    # ObjectType is the archived record type.
+    object_type: str = _dataclass_field(metadata={'dex_json_name': 'objectType'})
+    # ObjectID is the archived record ID.
+    object_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'objectId'})
+
+
+setattr(DeletedObject, '__module__', 'dex_connectors.hubspot.models')
+
+
 # CRMObjectChangedEvent is one created or changed HubSpot CRM record read through CRM search. Several
 # edits made between two polls arrive as one change carrying the record's latest values. Deleted,
 # archived, and merged-away records are not reported, because CRM search does not return them.

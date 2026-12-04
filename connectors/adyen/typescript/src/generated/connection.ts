@@ -2,13 +2,31 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { ConnectionRefSchema, type ConnectionRef, type Query } from '@superdurable/connectors-sdk';
+import { ConnectionRefSchema, type ConnectionRef, type Mutation, type Query } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
-import type { GetPaymentLinkInput, PaymentLinkStatus } from './models.js';
+import type { LookupCardBrandsByBINInput, CardBrands, PaymentModificationInput, PaymentModificationReceipt, PaymentReferenceModificationInput, ListPaymentMethodsInput, PaymentMethodPage, CreatePaymentLinkInput, CreatedPaymentLink, ExpirePaymentLinkInput, PaymentLinkStatus, GetPaymentLinkInput } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
 export interface Operations {
+  /** Invoke lookupCardBrandsByBIN through this connection. */
+  lookupCardBrandsByBIN(): Query<LookupCardBrandsByBINInput, CardBrands>;
+  /** Invoke capturePayment through this connection. */
+  capturePayment(): Mutation<PaymentModificationInput, PaymentModificationReceipt>;
+  /** Invoke cancelPayment through this connection. */
+  cancelPayment(): Mutation<PaymentReferenceModificationInput, PaymentModificationReceipt>;
+  /** Invoke refundPayment through this connection. */
+  refundPayment(): Mutation<PaymentModificationInput, PaymentModificationReceipt>;
+  /** Invoke reversePayment through this connection. */
+  reversePayment(): Mutation<PaymentReferenceModificationInput, PaymentModificationReceipt>;
+  /** Invoke updateAuthorisedAmount through this connection. */
+  updateAuthorisedAmount(): Mutation<PaymentModificationInput, PaymentModificationReceipt>;
+  /** Invoke listPaymentMethods through this connection. */
+  listPaymentMethods(): Query<ListPaymentMethodsInput, PaymentMethodPage>;
+  /** Invoke createPaymentLink through this connection. */
+  createPaymentLink(): Mutation<CreatePaymentLinkInput, CreatedPaymentLink>;
+  /** Invoke expirePaymentLink through this connection. */
+  expirePaymentLink(): Mutation<ExpirePaymentLinkInput, PaymentLinkStatus>;
   /** Invoke getPaymentLink through this connection. */
   getPaymentLink(): Query<GetPaymentLinkInput, PaymentLinkStatus>;
 }

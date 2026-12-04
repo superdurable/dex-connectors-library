@@ -11,7 +11,7 @@ import { comment, contact, conversation, decode, identifiers, message, page, req
 const zeroConversation: Conversation = { id: '', status: '', createdAt: '0001-01-01T00:00:00Z' };
 const zeroDetails = (): ConversationDetails => ({ conversation: zeroConversation, messages: [], comments: [] });
 const zeroUpdate = (): UpdateConversationOutput => ({ conversation: zeroConversation });
-const isRetry = (exchange: FrontExchange) => ['notSent', 'rateLimited', 'unconfirmed'].includes(exchange.outcome);
+export const isRetry = (exchange: FrontExchange) => ['notSent', 'rateLimited', 'unconfirmed'].includes(exchange.outcome);
 function fail(client: FrontClient, operation: string, kind: Failure['kind'], message: string): Failure { return client.failure(kind, operation, message); }
 function queryFailure<T>(client: FrontClient, operation: string, branch: string, output: T, receipt: ReceiptDraft, kind: Failure['kind'], message: string): QueryAttempt<T> { return newQueryBranch(branch, output, receipt, fail(client, operation, kind, message)); }
 function mutationFailure<T>(client: FrontClient, operation: string, branch: string, output: T, receipt: ReceiptDraft, kind: Failure['kind'], message: string): MutationAttempt<T> { return newMutationBranch(branch, output, receipt, fail(client, operation, kind, message)); }
@@ -254,7 +254,7 @@ export class ReplyToConversationOperation implements Mutation<ReplyToConversatio
 
 function errorMessage(error: unknown): string { return error instanceof Error ? error.message : 'invalid value'; }
 function goQueryEscape(value: string): string { return encodeURIComponent(value).replace(/[!'()*]/g, character => `%${character.charCodeAt(0).toString(16).toUpperCase()}`); }
-function goPathEscape(value: string): string { return encodeURIComponent(value).replace(/[!'()*]/g, character => `%${character.charCodeAt(0).toString(16).toUpperCase()}`).replace(/%(24|26|2B|3D|3A|40)/g, code => String.fromCharCode(parseInt(code.slice(1), 16))); }
+export function goPathEscape(value: string): string { return encodeURIComponent(value).replace(/[!'()*]/g, character => `%${character.charCodeAt(0).toString(16).toUpperCase()}`).replace(/%(24|26|2B|3D|3A|40)/g, code => String.fromCharCode(parseInt(code.slice(1), 16))); }
 function validateBareEmail(value: string): void { const match = /^([A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]{1,64})@([A-Za-z0-9.-]{1,253})$/.exec(value); if (!match || match[1]?.startsWith('.') || match[1]?.endsWith('.') || match[1]?.includes('..') || match[2]?.startsWith('.') || match[2]?.endsWith('.') || match[2]?.includes('..') || !match[2]?.split('.').every(label => /^[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?$/.test(label))) throw new Error('email must be one bare email address such as jane@acme.example.com'); }
 function validatePage(input: SearchConversationsInput): void { if ((input.pageSize ?? 0) < 0 || (input.pageSize ?? 0) > 100 || (input.pageToken && !identifiers.pageToken.test(input.pageToken))) throw new Error('pageSize or pageToken is invalid'); }
 /** Build the ordered search filters Front expects. */
@@ -280,7 +280,7 @@ interface ReplySendPermit {
 }
 
 /** Only these statuses prove Front applied nothing; any other non-2xx answer may have been applied. */
-const definiteRefusalStatuses = new Set([400, 401, 403, 404, 411, 413, 414, 415, 422]);
+export const definiteRefusalStatuses = new Set([400, 401, 403, 404, 411, 413, 414, 415, 422]);
 /** A failed read that proves nothing; a merged 301 and a readable listed refusal are definite. */
 function isUnknownConversationRead(result: FrontExchange): boolean {
   if (result.outcome === 'invalid') return true;
@@ -289,7 +289,7 @@ function isUnknownConversationRead(result: FrontExchange): boolean {
 }
 
 /** The Fence's own rule: a cap of 1 never resends, and otherwise an application override wins. */
-function effectiveMaxSends(call: Call, operationMaxSends: number): number {
+export function effectiveMaxSends(call: Call, operationMaxSends: number): number {
   return operationMaxSends >= 2 ? call.maxSendsOverride ?? operationMaxSends : 1;
 }
 

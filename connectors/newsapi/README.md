@@ -9,17 +9,67 @@ to collect the newest headlines that name one company.
 
 Its Go module is `github.com/superdurable/dex-connectors-library/connectors/newsapi/go`.
 The connector ID is `newsapi`.
+Go, Python, TypeScript, Java, and Rust implement all three read-only Queries. The publisher headlines
+examples list matching sources, then request a page of headlines using their IDs.
+See the [Python Flow](python/examples/publisher_headlines/flow.py) and the
+[TypeScript Flow](typescript/examples/publisher-headlines/flow.ts).
+
 The Python package is [`dex-connector-newsapi`](python/README.md), imported as
 `dex_connectors.newsapi`.
 
 ## TypeScript
 
-Install `@superdurable/connector-newsapi@0.1.1` for the typed
-`newSearchArticlesStep` Query factory, provider client, and scripted mock.
+Install `@superdurable/connector-newsapi@0.2.0` for the typed
+article, headline, and publisher Query factories, provider client, and scripted mock.
 The runnable [TypeScript company-news Flow](typescript/examples/company-news/README.md)
 uses the static `newsapi` connection and tests the Step through a real Dex
 Worker and Client. See the [TypeScript package README](typescript/README.md)
 for setup, provider behavior, and the Worker snippet.
+
+## Java and Rust
+
+Java applications use `io.superdurable:dex-connector-newsapi:0.1.0`. Bind a
+loaded Dex project with `NewsAPIClient.fromProject(project, "newsapi")`. The
+`NewsSteps` factories accept typed queries for historical article search,
+current headlines, and the publisher directory. The [example Worker](java/examples/io/superdurable/dexconnectors/newsapi/NewsAPIWorker.java)
+registers all three Flows. From `java/`, run `./gradlew newsAPIWorker` with
+`NEWSAPI_API_KEY` supplied in the Worker's environment and
+`DEX_FLOW_SERVICE_ADDRESS` pointing to Dex.
+
+Rust applications use `dex-connector-newsapi` version `0.1.0`. The
+[article search example](rust/examples/search_articles.rs) opens the named
+`newsapi` connection from the Dex project. From `rust/`, run
+`cargo run --example search_articles`, `cargo run --example get_top_headlines`,
+or `cargo run --example list_sources` to serve the corresponding Flow.
+
+| Query | Input for either example | Successful output |
+| --- | --- | --- |
+| `searchArticles` | `{"query":"space"}` | Article page on `searched` |
+| `getTopHeadlines` | `{"country":"us"}` | Article page on `found` |
+| `listSources` | `{"language":"en"}` | Publisher directory on `listed` |
+
+The public factories accept the complete operation input. Article search defaults to 100 articles per page and current headlines
+default to 20. Both return one-based page numbers and UTC publication times. All
+three queries resolve the API key for each HTTP attempt.
+
+With a local `dexcli dev -open=false` running, set `DEX_FLOW_SERVICE_ADDRESS`
+and run `./gradlew test dexDevTest` in `java/` and `cargo test --all-targets --locked`
+in `rust/`. The tests replay the Go recordings and run each Flow through a
+temporary provider outage. To inspect the Flow Definition Graphs, run these
+commands from this connector's directory.
+
+```sh
+for flow in SearchArticles GetTopHeadlines ListSources; do
+  dexcli visualize "java/examples/io/superdurable/dexconnectors/newsapi/${flow}Flow.java" --language java --schema-version 2.0 --lint app --open=false --json --out "/tmp/newsapi-java-$flow"
+done
+for flow in search_articles get_top_headlines list_sources; do
+  dexcli visualize "rust/examples/$flow.rs" --language rust --schema-version 2.0 --lint app --open=false --json --out "/tmp/newsapi-rust-$flow"
+done
+```
+
+The visualizer displays the SDK Query Step as external. The graphs also report the
+completion Step as unreachable. The real Worker tests exercise
+the selected branch and check the result of that completion Step.
 
 ## Operation
 

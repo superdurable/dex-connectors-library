@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { Client, Registry, openBlobCache } from '@superdurable/dex';
 import { loadFromEnvironment } from '@superdurable/connectors-sdk/projectconfig';
-import { ListOutboundMessagesInputSchema, newProjectConnection, type MessagePage } from '../../src/index.js';
+import { exactIntegerJSONCodec, ListOutboundMessagesInputSchema, newProjectConnection, type MessagePage } from '../../src/index.js';
 import { ConnectionName, OutboundLookupFlow } from './flow.js';
 
 try {
@@ -24,7 +24,7 @@ try {
     await client.startFlow(flow, flowID, input);
     const result = await client.waitForFlow(flowID, 90_000);
     if (result.status !== 'completed') throw new Error('Postmark outbound lookup did not complete');
-    process.stdout.write(`${JSON.stringify(result.singleOutput<MessagePage>())}\n`);
+    process.stdout.write(`${JSON.stringify(result.singleOutput(exactIntegerJSONCodec<MessagePage>()))}\n`);
   } finally {
     await client.close(); cache.close();
     await rm(directory, { recursive: true, force: true });

@@ -14,7 +14,7 @@ it.each(scenarios)('matches Go conformance: $name', scenario => replay(scenario,
 async function invokeTianapi(scenario: Scenario, recorder: ExchangeRecorder) {
   const apiKey = scenario.name.endsWith('defect') ? '' : 'test-secret';
   const credentials: Array<[typeof connection, { key: SecretString }]> = [[connection, { key: new SecretString(apiKey) }]];
-  const client = new TianapiClient({ maxResponseBytes: scenario.name.endsWith('oversized') ? 8 : 1048576 }, new StaticCredentialProvider(credentials), {
+  const client = new TianapiClient({ maxResponseBytes: scenario.name.endsWith('oversized') ? 16 : 1048576 }, new StaticCredentialProvider(credentials), {
     send: request => answerRecordedRequest(recorder, request, before => new ProviderTransportError(before)),
   });
   const call: Call = {

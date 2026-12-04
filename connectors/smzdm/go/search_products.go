@@ -101,6 +101,11 @@ func (operation SearchProductsOperation) Invoke(call sdkgo.Call, input SearchPro
 	if !status {
 		return productBranch(SearchProductsBranchProviderRejected, sdkgo.FailureProviderRejection, "SMZDM rejected product search")
 	}
+	for _, product := range page.Products {
+		if strings.Contains(product.Title, credentials.AppKey.Reveal()) || strings.Contains(product.Title, credentials.AppSecret.Reveal()) {
+			return productBranch(SearchProductsBranchDefect, sdkgo.FailureAuthentication, "SMZDM product contained a credential")
+		}
+	}
 	return sdkgo.NewQueryBranch(SearchProductsBranchListed, page, nil, sdkgo.Receipt{})
 }
 

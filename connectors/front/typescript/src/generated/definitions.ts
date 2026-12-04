@@ -176,3 +176,282 @@ export const FindContactByEmailDefinition: QueryDefinition = {
 };
 /** Manifest metadata for findContactByEmail. */
 export const FindContactByEmailMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getContact. */
+export const GetContactBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Front returned the requested contact. */
+export const GetContactBranchFound = GetContactBranch.Found;
+/** Front could not find the contact. */
+export const GetContactBranchNotFound = GetContactBranch.NotFound;
+/** Front denied contact read access. */
+export const GetContactBranchProviderRejected = GetContactBranch.ProviderRejected;
+/** Front returned an invalid contact. */
+export const GetContactBranchInvalidResponse = GetContactBranch.InvalidResponse;
+/** Contact ID or connection is invalid. */
+export const GetContactBranchDefect = GetContactBranch.Defect;
+/** Manifest definition for getContact. */
+export const GetContactDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getContact" },
+  branches: [
+    { id: "found", description: "Front returned the requested contact." },
+    { id: "notFound", description: "Front could not find the contact.", optional: true },
+    { id: "providerRejected", description: "Front denied contact read access.", optional: true },
+    { id: "invalidResponse", description: "Front returned an invalid contact.", optional: true },
+    { id: "defect", description: "Contact ID or connection is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getContact. */
+export const GetContactMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listContacts. */
+export const ListContactsBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Front returned one contact page, possibly empty. */
+export const ListContactsBranchListed = ListContactsBranch.Listed;
+/** Front denied contact listing. */
+export const ListContactsBranchProviderRejected = ListContactsBranch.ProviderRejected;
+/** Front returned an invalid contact page. */
+export const ListContactsBranchInvalidResponse = ListContactsBranch.InvalidResponse;
+/** Page input or connection is invalid. */
+export const ListContactsBranchDefect = ListContactsBranch.Defect;
+/** Manifest definition for listContacts. */
+export const ListContactsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listContacts" },
+  branches: [
+    { id: "listed", description: "Front returned one contact page, possibly empty." },
+    { id: "providerRejected", description: "Front denied contact listing.", optional: true },
+    { id: "invalidResponse", description: "Front returned an invalid contact page.", optional: true },
+    { id: "defect", description: "Page input or connection is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listContacts. */
+export const ListContactsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listInboxes. */
+export const ListInboxesBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Front returned the accessible resource list. */
+export const ListInboxesBranchListed = ListInboxesBranch.Listed;
+/** Front denied the resource read. */
+export const ListInboxesBranchProviderRejected = ListInboxesBranch.ProviderRejected;
+/** Front returned an invalid resource list. */
+export const ListInboxesBranchInvalidResponse = ListInboxesBranch.InvalidResponse;
+/** Input or connection is invalid. */
+export const ListInboxesBranchDefect = ListInboxesBranch.Defect;
+/** Manifest definition for listInboxes. */
+export const ListInboxesDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listInboxes" },
+  branches: [
+    { id: "listed", description: "Front returned the accessible resource list." },
+    { id: "providerRejected", description: "Front denied the resource read.", optional: true },
+    { id: "invalidResponse", description: "Front returned an invalid resource list.", optional: true },
+    { id: "defect", description: "Input or connection is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listInboxes. */
+export const ListInboxesMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listTags. */
+export const ListTagsBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Front returned the accessible resource list. */
+export const ListTagsBranchListed = ListTagsBranch.Listed;
+/** Front denied the resource read. */
+export const ListTagsBranchProviderRejected = ListTagsBranch.ProviderRejected;
+/** Front returned an invalid resource list. */
+export const ListTagsBranchInvalidResponse = ListTagsBranch.InvalidResponse;
+/** Input or connection is invalid. */
+export const ListTagsBranchDefect = ListTagsBranch.Defect;
+/** Manifest definition for listTags. */
+export const ListTagsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listTags" },
+  branches: [
+    { id: "listed", description: "Front returned the accessible resource list." },
+    { id: "providerRejected", description: "Front denied the resource read.", optional: true },
+    { id: "invalidResponse", description: "Front returned an invalid resource list.", optional: true },
+    { id: "defect", description: "Input or connection is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listTags. */
+export const ListTagsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listTeammates. */
+export const ListTeammatesBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Front returned the accessible resource list. */
+export const ListTeammatesBranchListed = ListTeammatesBranch.Listed;
+/** Front denied the resource read. */
+export const ListTeammatesBranchProviderRejected = ListTeammatesBranch.ProviderRejected;
+/** Front returned an invalid resource list. */
+export const ListTeammatesBranchInvalidResponse = ListTeammatesBranch.InvalidResponse;
+/** Input or connection is invalid. */
+export const ListTeammatesBranchDefect = ListTeammatesBranch.Defect;
+/** Manifest definition for listTeammates. */
+export const ListTeammatesDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listTeammates" },
+  branches: [
+    { id: "listed", description: "Front returned the accessible resource list." },
+    { id: "providerRejected", description: "Front denied the resource read.", optional: true },
+    { id: "invalidResponse", description: "Front returned an invalid resource list.", optional: true },
+    { id: "defect", description: "Input or connection is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listTeammates. */
+export const ListTeammatesMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getMessage. */
+export const GetMessageBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Front returned the requested message. */
+export const GetMessageBranchFound = GetMessageBranch.Found;
+/** Front could not find the message. */
+export const GetMessageBranchNotFound = GetMessageBranch.NotFound;
+/** Front denied message read access. */
+export const GetMessageBranchProviderRejected = GetMessageBranch.ProviderRejected;
+/** Front returned an invalid message. */
+export const GetMessageBranchInvalidResponse = GetMessageBranch.InvalidResponse;
+/** Message ID or connection is invalid. */
+export const GetMessageBranchDefect = GetMessageBranch.Defect;
+/** Manifest definition for getMessage. */
+export const GetMessageDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getMessage" },
+  branches: [
+    { id: "found", description: "Front returned the requested message." },
+    { id: "notFound", description: "Front could not find the message.", optional: true },
+    { id: "providerRejected", description: "Front denied message read access.", optional: true },
+    { id: "invalidResponse", description: "Front returned an invalid message.", optional: true },
+    { id: "defect", description: "Message ID or connection is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getMessage. */
+export const GetMessageMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listConversationMessages. */
+export const ListConversationMessagesBranch = {
+  Listed: "listed",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Front returned one message page, possibly empty. */
+export const ListConversationMessagesBranchListed = ListConversationMessagesBranch.Listed;
+/** Front could not find the conversation. */
+export const ListConversationMessagesBranchNotFound = ListConversationMessagesBranch.NotFound;
+/** Front denied message listing. */
+export const ListConversationMessagesBranchProviderRejected = ListConversationMessagesBranch.ProviderRejected;
+/** Front returned an invalid message page. */
+export const ListConversationMessagesBranchInvalidResponse = ListConversationMessagesBranch.InvalidResponse;
+/** Conversation ID, page input, or connection is invalid. */
+export const ListConversationMessagesBranchDefect = ListConversationMessagesBranch.Defect;
+/** Manifest definition for listConversationMessages. */
+export const ListConversationMessagesDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listConversationMessages" },
+  branches: [
+    { id: "listed", description: "Front returned one message page, possibly empty." },
+    { id: "notFound", description: "Front could not find the conversation.", optional: true },
+    { id: "providerRejected", description: "Front denied message listing.", optional: true },
+    { id: "invalidResponse", description: "Front returned an invalid message page.", optional: true },
+    { id: "defect", description: "Conversation ID, page input, or connection is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listConversationMessages. */
+export const ListConversationMessagesMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listConversationComments. */
+export const ListConversationCommentsBranch = {
+  Listed: "listed",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Front returned the internal comments, possibly empty. */
+export const ListConversationCommentsBranchListed = ListConversationCommentsBranch.Listed;
+/** Front could not find the conversation. */
+export const ListConversationCommentsBranchNotFound = ListConversationCommentsBranch.NotFound;
+/** Front denied comment listing. */
+export const ListConversationCommentsBranchProviderRejected = ListConversationCommentsBranch.ProviderRejected;
+/** Front returned an invalid comment list. */
+export const ListConversationCommentsBranchInvalidResponse = ListConversationCommentsBranch.InvalidResponse;
+/** Conversation ID or connection is invalid. */
+export const ListConversationCommentsBranchDefect = ListConversationCommentsBranch.Defect;
+/** Manifest definition for listConversationComments. */
+export const ListConversationCommentsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listConversationComments" },
+  branches: [
+    { id: "listed", description: "Front returned the internal comments, possibly empty." },
+    { id: "notFound", description: "Front could not find the conversation.", optional: true },
+    { id: "providerRejected", description: "Front denied comment listing.", optional: true },
+    { id: "invalidResponse", description: "Front returned an invalid comment list.", optional: true },
+    { id: "defect", description: "Conversation ID or connection is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listConversationComments. */
+export const ListConversationCommentsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for sendNewMessage. */
+export const SendNewMessageBranch = {
+  Sent: "sent",
+  ProviderRejected: "providerRejected",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** Front accepted the message and returned its message UID. */
+export const SendNewMessageBranchSent = SendNewMessageBranch.Sent;
+/** Front conclusively rejected the first send. */
+export const SendNewMessageBranchProviderRejected = SendNewMessageBranch.ProviderRejected;
+/** The message may exist, but read-back cannot confirm it after the send cap or a lost provider ID. */
+export const SendNewMessageBranchUncertain = SendNewMessageBranch.Uncertain;
+/** The channel address, recipient, text, or connection is invalid. */
+export const SendNewMessageBranchDefect = SendNewMessageBranch.Defect;
+/** Manifest definition for sendNewMessage. */
+export const SendNewMessageDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "sendNewMessage" },
+  branches: [
+    { id: "sent", description: "Front accepted the message and returned its message UID." },
+    { id: "providerRejected", description: "Front conclusively rejected the first send.", optional: true },
+    { id: "uncertain", description: "The message may exist, but read-back cannot confirm it after the send cap or a lost provider ID.", optional: true },
+    { id: "defect", description: "The channel address, recipient, text, or connection is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for sendNewMessage. */
+export const SendNewMessageMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;

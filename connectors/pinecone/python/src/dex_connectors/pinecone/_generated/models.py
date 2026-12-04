@@ -88,3 +88,163 @@ class QueryVectorsOutput:
 
 
 setattr(QueryVectorsOutput, '__module__', 'dex_connectors.pinecone.models')
+
+
+# FetchVectorsInput selects IDs from one index namespace.
+@dataclass(frozen=True, slots=True)
+class FetchVectorsInput:
+    # Namespace selects the index namespace; blank uses Pinecone's default.
+    namespace: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+    # IDs contains one or more vector IDs.
+    ids: tuple[str, ...] = ()
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, 'ids', _replace_nil_slices(self.ids, 1))
+
+
+FetchVectorsInput.__annotations__['ids'] = tuple[str, ...] | None
+FetchVectorsInput.__dataclass_fields__['ids'].type = tuple[str, ...] | None
+setattr(FetchVectorsInput, '__module__', 'dex_connectors.pinecone.models')
+
+
+# FetchedVector contains an ID and dense values, excluding stored metadata.
+@dataclass(frozen=True, slots=True)
+class FetchedVector:
+    # ID is the stable vector ID.
+    id: str = ''
+    # Values contains the dense coordinates.
+    values: tuple[float, ...] = ()
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, 'values', _replace_nil_slices(self.values, 1))
+
+
+FetchedVector.__annotations__['values'] = tuple[float, ...] | None
+FetchedVector.__dataclass_fields__['values'].type = tuple[float, ...] | None
+setattr(FetchedVector, '__module__', 'dex_connectors.pinecone.models')
+
+
+# FetchedVectors is the bounded set returned by Pinecone.
+@dataclass(frozen=True, slots=True)
+class FetchedVectors:
+    # Namespace is the requested index namespace.
+    namespace: str = ''
+    # Vectors contains matching IDs, sorted by ID.
+    vectors: tuple[FetchedVector, ...] = ()
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, 'vectors', _replace_nil_slices(self.vectors, 1))
+
+
+FetchedVectors.__annotations__['vectors'] = tuple[FetchedVector, ...] | None
+FetchedVectors.__dataclass_fields__['vectors'].type = tuple[FetchedVector, ...] | None
+setattr(FetchedVectors, '__module__', 'dex_connectors.pinecone.models')
+
+
+# ListVectorIDsInput selects a page in a serverless index namespace.
+@dataclass(frozen=True, slots=True)
+class ListVectorIDsInput:
+    # Namespace selects the index namespace; blank uses Pinecone's default.
+    namespace: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+    # Prefix restricts IDs to this prefix; blank includes all IDs.
+    prefix: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+    # Limit is a positive page size; zero uses Pinecone's default of 100.
+    limit: int = _dataclass_field(default=0, metadata={'dex_json_omit_default': True})
+    # PaginationToken continues a previous page; blank starts at the first page.
+    pagination_token: str = _dataclass_field(default='', metadata={'dex_json_name': 'paginationToken', 'dex_json_omit_default': True})
+
+
+setattr(ListVectorIDsInput, '__module__', 'dex_connectors.pinecone.models')
+
+
+# VectorIDPage is one sorted page of vector IDs.
+@dataclass(frozen=True, slots=True)
+class VectorIDPage:
+    # IDs contains the returned vector IDs.
+    ids: tuple[str, ...] = ()
+    # NextToken is blank at the end of the listing.
+    next_token: str = _dataclass_field(default='', metadata={'dex_json_name': 'nextToken'})
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, 'ids', _replace_nil_slices(self.ids, 1))
+
+
+VectorIDPage.__annotations__['ids'] = tuple[str, ...] | None
+VectorIDPage.__dataclass_fields__['ids'].type = tuple[str, ...] | None
+setattr(VectorIDPage, '__module__', 'dex_connectors.pinecone.models')
+
+
+# DescribeIndexStatsInput requests statistics for the configured index.
+@dataclass(frozen=True, slots=True)
+class DescribeIndexStatsInput:
+    pass
+
+
+setattr(DescribeIndexStatsInput, '__module__', 'dex_connectors.pinecone.models')
+
+
+# IndexStats summarizes index dimension and vector counts.
+@dataclass(frozen=True, slots=True)
+class IndexStats:
+    # Dimension is the configured dense-vector dimension.
+    dimension: int = 0
+    # TotalVectorCount is the sum of vectors across namespaces.
+    total_vector_count: int = _dataclass_field(default=0, metadata={'dex_json_name': 'totalVectorCount'})
+
+
+setattr(IndexStats, '__module__', 'dex_connectors.pinecone.models')
+
+
+# UpdateVectorInput sets dense values or selected metadata on one vector.
+@dataclass(frozen=True, slots=True)
+class UpdateVectorInput:
+    # Namespace selects the index namespace; blank uses Pinecone's default.
+    namespace: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+    # ID is the existing vector ID.
+    id: str = ''
+    # Values replace the vector coordinates when nonempty.
+    values: tuple[float, ...] = _dataclass_field(default=(), metadata={'dex_json_omit_default': True})
+    # SetMetadata adds or replaces these string-valued metadata fields.
+    set_metadata: dict[str, str] = _dataclass_field(default_factory=dict, metadata={'dex_json_name': 'setMetadata', 'dex_json_omit_default': True})
+
+
+setattr(UpdateVectorInput, '__module__', 'dex_connectors.pinecone.models')
+
+
+# VectorAction records the namespace and IDs affected by a write.
+@dataclass(frozen=True, slots=True)
+class VectorAction:
+    # Namespace is the target index namespace.
+    namespace: str = ''
+    # IDs contains targeted IDs; empty for a whole-namespace clear.
+    ids: tuple[str, ...] = _dataclass_field(default=(), metadata={'dex_json_omit_default': True})
+
+
+setattr(VectorAction, '__module__', 'dex_connectors.pinecone.models')
+
+
+# DeleteVectorsInput selects IDs to remove from one namespace.
+@dataclass(frozen=True, slots=True)
+class DeleteVectorsInput:
+    # Namespace selects the index namespace; blank uses Pinecone's default.
+    namespace: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+    # IDs contains one or more vector IDs.
+    ids: tuple[str, ...] = ()
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, 'ids', _replace_nil_slices(self.ids, 1))
+
+
+DeleteVectorsInput.__annotations__['ids'] = tuple[str, ...] | None
+DeleteVectorsInput.__dataclass_fields__['ids'].type = tuple[str, ...] | None
+setattr(DeleteVectorsInput, '__module__', 'dex_connectors.pinecone.models')
+
+
+# ClearNamespaceInput names the namespace to empty.
+@dataclass(frozen=True, slots=True)
+class ClearNamespaceInput:
+    # Namespace must be an explicit nonempty namespace.
+    namespace: str = ''
+
+
+setattr(ClearNamespaceInput, '__module__', 'dex_connectors.pinecone.models')

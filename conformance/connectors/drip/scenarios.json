@@ -4657,6 +4657,419 @@
           "state": "claimed"
         }
       }
+    },
+    {
+      "callId": "3fe0feca-43ef-59bc-b1ab-1057f8b89b36",
+      "exchanges": [
+        {
+          "body": "{\"errors\":[\"This request is forbidden\"]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/9999999/campaigns/123456/activate",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic dGVzdC10b2tlbjo="
+            ],
+            "User-Agent": [
+              "Dex Connector (https://superdurable.io)"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "id": "",
+          "status": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "3fe0feca-43ef-59bc-b1ab-1057f8b89b36",
+      "input": {
+        "accountId": "9999999",
+        "campaignId": "123456"
+      },
+      "name": "activateCampaign-definite-refusal",
+      "operation": "activateCampaign"
+    },
+    {
+      "callId": "cc6dc7f9-8951-5a28-9eba-abc09e91b999",
+      "exchanges": [
+        {
+          "body": "{\"errors\":[\"This request is forbidden\"]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/9999999/campaigns/123456/pause",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic dGVzdC10b2tlbjo="
+            ],
+            "User-Agent": [
+              "Dex Connector (https://superdurable.io)"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "id": "",
+          "status": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "cc6dc7f9-8951-5a28-9eba-abc09e91b999",
+      "input": {
+        "accountId": "9999999",
+        "campaignId": "123456"
+      },
+      "name": "pauseCampaign-definite-refusal",
+      "operation": "pauseCampaign"
+    },
+    {
+      "callId": "c53d00f7-bc90-55e5-9f0d-64d8aecc5954",
+      "exchanges": [
+        {
+          "body": "{\"errors\":[\"This request is forbidden\"]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/9999999/campaigns/123456/subscribers",
+          "requestBody": {
+            "subscribers": [
+              {
+                "email": "ada@example.com"
+              }
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic dGVzdC10b2tlbjo="
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (https://superdurable.io)"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "heartbeat": {
+          "attempt": 1,
+          "callId": "c53d00f7-bc90-55e5-9f0d-64d8aecc5954",
+          "state": "canResend"
+        },
+        "output": {
+          "email": "",
+          "firstName": "",
+          "id": "",
+          "lastName": "",
+          "status": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "c53d00f7-bc90-55e5-9f0d-64d8aecc5954",
+      "input": {
+        "accountId": "9999999",
+        "campaignId": "123456",
+        "email": "ada@example.com"
+      },
+      "name": "subscribeToCampaign-definite-refusal",
+      "operation": "subscribeToCampaign"
+    },
+    {
+      "callId": "0af5117f-1ae0-5980-86c1-d7cc4c4035db",
+      "exchanges": [
+        {
+          "body": "{\"errors\":[\"This request is forbidden\"]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/9999999/subscribers/sub-1/remove",
+          "query": {
+            "campaign_id": [
+              "123456"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic dGVzdC10b2tlbjo="
+            ],
+            "User-Agent": [
+              "Dex Connector (https://superdurable.io)"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "email": "",
+          "firstName": "",
+          "id": "",
+          "lastName": "",
+          "status": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "0af5117f-1ae0-5980-86c1-d7cc4c4035db",
+      "input": {
+        "accountId": "9999999",
+        "campaignId": "123456",
+        "subscriberIdOrEmail": "sub-1"
+      },
+      "name": "removeSubscriberFromCampaign-definite-refusal",
+      "operation": "removeSubscriberFromCampaign"
+    },
+    {
+      "callId": "e63a565a-728d-52b3-9319-31853fd22319",
+      "exchanges": [
+        {
+          "body": "{\"errors\":[\"This request is forbidden\"]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/9999999/subscribers/sub-1/unsubscribe_all",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic dGVzdC10b2tlbjo="
+            ],
+            "User-Agent": [
+              "Dex Connector (https://superdurable.io)"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "email": "",
+          "firstName": "",
+          "id": "",
+          "lastName": "",
+          "status": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "e63a565a-728d-52b3-9319-31853fd22319",
+      "input": {
+        "accountId": "9999999",
+        "subscriberIdOrEmail": "sub-1"
+      },
+      "name": "unsubscribeSubscriberFromAll-definite-refusal",
+      "operation": "unsubscribeSubscriberFromAll"
+    },
+    {
+      "callId": "42317e60-e79a-5d7e-862e-7fa4b6e9dd2c",
+      "exchanges": [
+        {
+          "body": "{\"errors\":[\"This request is forbidden\"]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/9999999/subscribers",
+          "requestBody": {
+            "subscribers": [
+              {
+                "email": "ada@example.com",
+                "first_name": "Ada",
+                "last_name": "Lovelace"
+              }
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic dGVzdC10b2tlbjo="
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (https://superdurable.io)"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "email": "",
+          "firstName": "",
+          "id": "",
+          "lastName": "",
+          "status": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "42317e60-e79a-5d7e-862e-7fa4b6e9dd2c",
+      "input": {
+        "accountId": "9999999",
+        "email": "ada@example.com",
+        "firstName": "Ada",
+        "lastName": "Lovelace"
+      },
+      "name": "upsertSubscriber-definite-refusal",
+      "operation": "upsertSubscriber"
+    },
+    {
+      "callId": "59c44ead-fc77-5aad-8f4e-5cb71f22858d",
+      "exchanges": [
+        {
+          "body": "{\"errors\":[\"This request is forbidden\"]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/9999999/subscribers/ada@example.com",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic dGVzdC10b2tlbjo="
+            ],
+            "User-Agent": [
+              "Dex Connector (https://superdurable.io)"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "deleted": false
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "59c44ead-fc77-5aad-8f4e-5cb71f22858d",
+      "input": {
+        "accountId": "9999999",
+        "subscriberIdOrEmail": "ada@example.com"
+      },
+      "name": "deleteSubscriber-definite-refusal",
+      "operation": "deleteSubscriber"
+    },
+    {
+      "callId": "00000000-0000-4000-8000-000000000101",
+      "exchanges": [
+        {
+          "body": "{\"meta\":{\"page\":9223372036854775807,\"count\":1,\"total_pages\":9223372036854775807,\"total_count\":9223372036854775807},\"subscribers\":[{\"id\":\"subscriber-1\",\"email\":\"ada@example.com\",\"first_name\":\"Ada\",\"last_name\":\"Lovelace\",\"status\":\"active\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/9999999/subscribers",
+          "query": {
+            "page": [
+              "9223372036854775807"
+            ],
+            "per_page": [
+              "2"
+            ],
+            "status": [
+              "all"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic dGVzdC10b2tlbjo="
+            ],
+            "User-Agent": [
+              "Dex Connector (https://superdurable.io)"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "page": 9223372036854775807,
+          "subscribers": [
+            {
+              "email": "ada@example.com",
+              "firstName": "Ada",
+              "id": "subscriber-1",
+              "lastName": "Lovelace",
+              "status": "active"
+            }
+          ],
+          "totalCount": 9223372036854775807,
+          "totalPages": 9223372036854775807
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "accountId": "9999999",
+        "page": 9223372036854775807,
+        "perPage": 2,
+        "status": "all"
+      },
+      "name": "listSubscribers-exact-pagination",
+      "operation": "listSubscribers"
     }
   ],
   "schemaVersion": 1

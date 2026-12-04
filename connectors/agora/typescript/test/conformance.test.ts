@@ -18,7 +18,7 @@ async function invokeAgora(scenario: Scenario, recorder: ExchangeRecorder) {
     const credentialEntries: Array<[typeof connection, Credentials]> = scenario.name === 'listRunningAgents-defect' ? [] : [[connection, {
       appId: '1234567890abcdef1234567890abcdef', customerId: 'customer-id', customerSecret: new SecretString('customer-secret'),
     }]];
-    const client = new AgoraClient({ baseUrl }, new StaticCredentialProvider<Credentials>(credentialEntries), {
+    const client = new AgoraClient({ baseUrl, maxResponseBytes: /-(oversized|smallLimit)$/.test(scenario.name) ? 16 : 65536 }, new StaticCredentialProvider<Credentials>(credentialEntries), {
       send: request => {
         if (scenario.exchanges[0]?.transportFailure) {
           recorder.record({ method: request.method, url: request.url, headers: request.headers ?? {}, body: request.body });

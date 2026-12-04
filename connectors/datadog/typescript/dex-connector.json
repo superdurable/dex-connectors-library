@@ -4,9 +4,68 @@
   "package": {
     "ecosystem": "npm",
     "name": "@superdurable/connector-datadog",
-    "version": "0.2.0"
+    "version": "0.3.0"
   },
   "factories": [
+    {
+      "name": "newCreateMonitorStep",
+      "kind": "mutation",
+      "operationId": "createMonitor",
+      "inputType": "CreateMonitorInput",
+      "description": "Create a Datadog metric alert monitor.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateMonitorInput creates one metric alert monitor.",
+        "properties": {
+          "message": {
+            "description": "Message is the alert notification text; omit recipient mentions to avoid notifying users.",
+            "type": "string"
+          },
+          "name": {
+            "description": "Name is the visible monitor name; open Monitors > New Monitor in Datadog to choose it.",
+            "type": "string"
+          },
+          "query": {
+            "description": "Query is a Datadog metric alert query, such as an average metric threshold expression.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "message",
+          "name",
+          "query"
+        ],
+        "type": "object"
+      }
+    },
     {
       "name": "newQueryMetricsStep",
       "kind": "query",
@@ -113,6 +172,180 @@
             "type": "integer"
           }
         },
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetMonitorStep",
+      "kind": "query",
+      "operationId": "getMonitor",
+      "inputType": "GetMonitorInput",
+      "description": "Read one Datadog monitor summary by numeric ID.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetMonitorInput selects a monitor by its numeric ID.",
+        "properties": {
+          "monitorId": {
+            "description": "MonitorID is the ID shown on the Datadog Monitors page.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "monitorId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newUpdateMonitorStep",
+      "kind": "mutation",
+      "operationId": "updateMonitor",
+      "inputType": "UpdateMonitorInput",
+      "description": "Replace a monitor's name and message with absolute values.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateMonitorInput replaces selected monitor fields with absolute values.",
+        "properties": {
+          "message": {
+            "description": "Message replaces the notification message when non-nil; an empty string clears it.",
+            "type": "string"
+          },
+          "monitorId": {
+            "description": "MonitorID identifies the monitor to edit.",
+            "type": "integer"
+          },
+          "name": {
+            "description": "Name replaces the monitor name when non-nil; it cannot be blank.",
+            "type": "string"
+          },
+          "query": {
+            "description": "Query replaces the monitor query when non-nil; it cannot be blank.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "monitorId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newDeleteMonitorStep",
+      "kind": "mutation",
+      "operationId": "deleteMonitor",
+      "inputType": "DeleteMonitorInput",
+      "description": "Delete a monitor by ID without forcing deletion of dependent resources.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteMonitorInput selects a monitor to delete without force.",
+        "properties": {
+          "monitorId": {
+            "description": "MonitorID is the monitor ID; dependent resources can cause provider rejection.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "monitorId"
+        ],
         "type": "object"
       }
     }

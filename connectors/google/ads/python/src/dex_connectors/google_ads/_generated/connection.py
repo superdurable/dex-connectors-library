@@ -5,36 +5,71 @@
 from typing import Any
 
 import httpx
-from dex_connectors.sdk import ConnectionRef, Query, Call, SecretString, CredentialRefreshDriver
+from dex_connectors.sdk import ConnectionRef, Mutation, Query, Call, SecretString, CredentialRefreshDriver
 from dex_connectors.sdk.projectconfig import ConnectionKey, LoadedProject
 from dex_connectors.sdk.projectconfig.provider import RefreshingCredentialProvider
 from dex_connectors.sdk.oauthtoken import ManifestCredentialRefreshDriver
 
 from ..client import Client, Config, Credentials
-from .definitions import CONNECTOR_ID, LIST_ACCESSIBLE_CUSTOMERS_DEFINITION
+from .definitions import CONNECTOR_ID, CREATE_CAMPAIGN_DEFINITION, GET_CAMPAIGN_DEFINITION, LIST_ACCESSIBLE_CUSTOMERS_DEFINITION, LIST_CAMPAIGNS_DEFINITION, REMOVE_CAMPAIGN_DEFINITION, UPDATE_CAMPAIGN_STATUS_DEFINITION
 from .refresh import AUTHORIZATION, CREDENTIAL_FIELDS
-from ..models import AccessibleCustomers, ListAccessibleCustomersInput
+from ..models import AccessibleCustomers, CampaignMutationResult, CampaignPage, CampaignRow, CreateCampaignInput, GetCampaignInput, ListAccessibleCustomersInput, ListCampaignsInput, UpdateCampaignStatusInput
 
 class Connection:
 
-    __slots__ = ('_list_accessible_customers', '_client', 'reference')
+    __slots__ = ('_list_accessible_customers', '_list_campaigns', '_get_campaign', '_create_campaign', '_update_campaign_status', '_remove_campaign', '_client', 'reference')
 
     def __init__(self,
         reference: ConnectionRef,
         list_accessible_customers: Query[ListAccessibleCustomersInput, AccessibleCustomers],
+        list_campaigns: Query[ListCampaignsInput, CampaignPage],
+        get_campaign: Query[GetCampaignInput, CampaignRow],
+        create_campaign: Mutation[CreateCampaignInput, CampaignMutationResult],
+        update_campaign_status: Mutation[UpdateCampaignStatusInput, CampaignMutationResult],
+        remove_campaign: Mutation[GetCampaignInput, CampaignMutationResult],
         client: Client | None = None,
     ) -> None:
         reference.validate()
-        if reference.provider != CONNECTOR_ID or list_accessible_customers is None:
+        if reference.provider != CONNECTOR_ID or list_accessible_customers is None or list_campaigns is None or get_campaign is None or create_campaign is None or update_campaign_status is None or remove_campaign is None:
             raise ValueError("Google Ads connection provider and operations are required")
         if list_accessible_customers.definition().operation != LIST_ACCESSIBLE_CUSTOMERS_DEFINITION.operation:
             raise ValueError("Google Ads connection operation identity differs")
+        if list_campaigns.definition().operation != LIST_CAMPAIGNS_DEFINITION.operation:
+            raise ValueError("Google Ads connection operation identity differs")
+        if get_campaign.definition().operation != GET_CAMPAIGN_DEFINITION.operation:
+            raise ValueError("Google Ads connection operation identity differs")
+        if create_campaign.definition().operation != CREATE_CAMPAIGN_DEFINITION.operation:
+            raise ValueError("Google Ads connection operation identity differs")
+        if update_campaign_status.definition().operation != UPDATE_CAMPAIGN_STATUS_DEFINITION.operation:
+            raise ValueError("Google Ads connection operation identity differs")
+        if remove_campaign.definition().operation != REMOVE_CAMPAIGN_DEFINITION.operation:
+            raise ValueError("Google Ads connection operation identity differs")
         self.reference = reference
         self._list_accessible_customers = list_accessible_customers
+        self._list_campaigns = list_campaigns
+        self._get_campaign = get_campaign
+        self._create_campaign = create_campaign
+        self._update_campaign_status = update_campaign_status
+        self._remove_campaign = remove_campaign
         self._client = client
 
     def list_accessible_customers(self) -> Query[ListAccessibleCustomersInput, AccessibleCustomers]:
         return self._list_accessible_customers
+
+    def list_campaigns(self) -> Query[ListCampaignsInput, CampaignPage]:
+        return self._list_campaigns
+
+    def get_campaign(self) -> Query[GetCampaignInput, CampaignRow]:
+        return self._get_campaign
+
+    def create_campaign(self) -> Mutation[CreateCampaignInput, CampaignMutationResult]:
+        return self._create_campaign
+
+    def update_campaign_status(self) -> Mutation[UpdateCampaignStatusInput, CampaignMutationResult]:
+        return self._update_campaign_status
+
+    def remove_campaign(self) -> Mutation[GetCampaignInput, CampaignMutationResult]:
+        return self._remove_campaign
 
     async def aclose(self) -> None:
         if self._client is not None:
@@ -52,16 +87,21 @@ setattr(Connection, '__module__', 'dex_connectors.google_ads.connection')
 def new_connection(client: Client, reference: ConnectionRef) -> Connection:
     if client is None:
         raise ValueError("Google Ads client is required")
-    return Connection(reference, client.list_accessible_customers(), client)
+    return Connection(reference, client.list_accessible_customers(), client.list_campaigns(), client.get_campaign(), client.create_campaign(), client.update_campaign_status(), client.remove_campaign(), client)
 
 setattr(new_connection, '__module__', 'dex_connectors.google_ads.connection')
 
 
 def new_connection_with_operations(
     list_accessible_customers: Query[ListAccessibleCustomersInput, AccessibleCustomers],
+    list_campaigns: Query[ListCampaignsInput, CampaignPage],
+    get_campaign: Query[GetCampaignInput, CampaignRow],
+    create_campaign: Mutation[CreateCampaignInput, CampaignMutationResult],
+    update_campaign_status: Mutation[UpdateCampaignStatusInput, CampaignMutationResult],
+    remove_campaign: Mutation[GetCampaignInput, CampaignMutationResult],
     reference: ConnectionRef,
 ) -> Connection:
-    return Connection(reference, list_accessible_customers)
+    return Connection(reference, list_accessible_customers, list_campaigns, get_campaign, create_campaign, update_campaign_status, remove_campaign)
 
 setattr(new_connection_with_operations, '__module__', 'dex_connectors.google_ads.connection')
 

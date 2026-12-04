@@ -59,33 +59,41 @@ def _request_id(value: bytes) -> str:
 
 
 def _digest_challenge(header: str) -> dict[str, str] | None:
-    if len(header) > 8192 or not header.lower().startswith("digest "):
+    if len(header.encode()) > 8192 or not header.lower().startswith("digest "):
         return None
     values: dict[str, str] = {}
-    content = header[7:]
-    pattern = re.compile(r'\s*([A-Za-z][A-Za-z0-9_-]*)\s*=\s*(?:"((?:\\.|[^"\\])*)"|([^,\s]+))\s*(?:,|$)')
-    position = 0
-    while position < len(content):
-        match = pattern.match(content, position)
-        if match is None:
+    rest = header[7:].strip()
+    while rest:
+        name, equals, rest = rest.partition("=")
+        name = name.strip().lower()
+        if not equals or not name or name in values:
             return None
-        name = match.group(1).lower()
-        if name in values:
-            return None
-        value = match.group(2) if match.group(2) is not None else match.group(3)
-        if value is None:
-            return None
-        value = re.sub(r"\\(.)", r"\1", value)
-        if not value or len(value) > 2048 or any(ord(char) < 32 or ord(char) == 127 for char in value):
+        rest = rest.strip()
+        if rest.startswith('"'):
+            quoted = re.match(r'^"((?:\\[\s\S]|[^"\\])*)"', rest)
+            if quoted is None:
+                return None
+            value = re.sub(r"\\([\s\S])", r"\1", quoted.group(1))
+            rest = rest[quoted.end():].strip()
+        else:
+            raw, comma, tail = rest.partition(",")
+            value = raw.strip()
+            rest = comma + tail
+        if not value or len(value.encode()) > 2048 or any(ord(c) < 32 or ord(c) == 127 for c in value):
             return None
         values[name] = value
-        position = match.end()
+        if rest:
+            if not rest.startswith(","):
+                return None
+            rest = rest[1:].strip()
+            if not rest:
+                return None
     algorithm = values.get("algorithm", "MD5")
     if not values.get("realm") or not values.get("nonce") or values.get("stale", "").lower() == "true":
         return None
     if algorithm.upper() not in {"MD5", "MD5-SESS", "SHA-256", "SHA-256-SESS"}:
         return None
-    if "auth" not in [item.strip() for item in values.get("qop", "").split(",")]:
+    if not any(qop.strip() == "auth" for qop in values.get("qop", "").split(",")):
         return None
     values["algorithm"] = algorithm
     return values

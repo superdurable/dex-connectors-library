@@ -2,10 +2,578 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { goToBranch, newQueryStep, type Query, type QueryResult, type QueryStep, type QueryStepConfig } from '@superdurable/connectors-sdk';
+import { goToBranch, newMutationStep, type Mutation, type MutationResult, type MutationStep, type MutationStepConfig, newQueryStep, type Query, type QueryResult, type QueryStep, type QueryStepConfig } from '@superdurable/connectors-sdk';
 import type { StepTarget } from '@superdurable/dex';
 import type { Connection } from './connection.js';
-import type { ListCampaignsInput, CampaignsPage } from './models.js';
+import type { ListAdsInput, AdsPage, GetAdInput, AdSummary, CreateResponsiveSearchAdInput, AdMutationResult, UpdateAdInput, DeleteAdInput, ListKeywordsInput, KeywordsPage, GetKeywordInput, KeywordSummary, CreateKeywordInput, KeywordMutationResult, UpdateKeywordInput, DeleteKeywordInput, ListAdGroupsInput, AdGroupsPage, GetAdGroupInput, AdGroupSummary, CreateAdGroupInput, AdGroupMutationResult, UpdateAdGroupInput, DeleteAdGroupInput, GetCampaignInput, CampaignSummary, CreateCampaignInput, CampaignMutationResult, UpdateCampaignInput, DeleteCampaignInput, ListCampaignsInput, CampaignsPage } from './models.js';
+
+/** Configuration for the listAds connector Step. */
+export interface ListAdsStepConfig<StepInput, OperationInput = ListAdsInput, OperationOutput = AdsPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listAds(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Microsoft Advertising returned the ads. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** Microsoft Advertising rejected the request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** The ad response was invalid. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** The account or ad group ID is invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listAds Step from a named connection. */
+export function newListAdsStep<StepInput, OperationInput = ListAdsInput, OperationOutput = AdsPage>(configuration: ListAdsStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listAds(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getAd connector Step. */
+export interface GetAdStepConfig<StepInput, OperationInput = GetAdInput, OperationOutput = AdSummary> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getAd(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Microsoft Advertising returned the ad. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** No ad has the requested ID. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Microsoft Advertising rejected the request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** The ad response was invalid. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** The account, ad group, or ad ID is invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getAd Step from a named connection. */
+export function newGetAdStep<StepInput, OperationInput = GetAdInput, OperationOutput = AdSummary>(configuration: GetAdStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getAd(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the createResponsiveSearchAd connector Step. */
+export interface CreateResponsiveSearchAdStepConfig<StepInput, OperationInput = CreateResponsiveSearchAdInput, OperationOutput = AdMutationResult> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ createResponsiveSearchAd(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Microsoft Advertising created the ad. */
+  created: StepTarget<MutationResult<OperationOutput>>;
+  /** Microsoft Advertising rejected the ad. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** The ad create outcome cannot be confirmed. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+  /** The account, ad group, URL, or copy is invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the createResponsiveSearchAd Step from a named connection. */
+export function newCreateResponsiveSearchAdStep<StepInput, OperationInput = CreateResponsiveSearchAdInput, OperationOutput = AdMutationResult>(configuration: CreateResponsiveSearchAdStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, created, providerRejected, uncertain, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.createResponsiveSearchAd(), connection: connection.reference, branches: [
+    goToBranch("created", created),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the updateAd connector Step. */
+export interface UpdateAdStepConfig<StepInput, OperationInput = UpdateAdInput, OperationOutput = AdMutationResult> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ updateAd(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Microsoft Advertising updated the ad. */
+  updated: StepTarget<MutationResult<OperationOutput>>;
+  /** Microsoft Advertising rejected the update. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** The update response was invalid. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** The account, ad group, ad, or status is invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the updateAd Step from a named connection. */
+export function newUpdateAdStep<StepInput, OperationInput = UpdateAdInput, OperationOutput = AdMutationResult>(configuration: UpdateAdStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, updated, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.updateAd(), connection: connection.reference, branches: [
+    goToBranch("updated", updated),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the deleteAd connector Step. */
+export interface DeleteAdStepConfig<StepInput, OperationInput = DeleteAdInput, OperationOutput = AdMutationResult> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ deleteAd(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Microsoft Advertising deleted the ad. */
+  deleted: StepTarget<MutationResult<OperationOutput>>;
+  /** Microsoft Advertising rejected the delete. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** The delete response was invalid. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** The account, ad group, or ad ID is invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the deleteAd Step from a named connection. */
+export function newDeleteAdStep<StepInput, OperationInput = DeleteAdInput, OperationOutput = AdMutationResult>(configuration: DeleteAdStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, deleted, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.deleteAd(), connection: connection.reference, branches: [
+    goToBranch("deleted", deleted),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listKeywords connector Step. */
+export interface ListKeywordsStepConfig<StepInput, OperationInput = ListKeywordsInput, OperationOutput = KeywordsPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listKeywords(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Microsoft Advertising returned the keywords. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** Microsoft Advertising rejected the request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** The keyword response was invalid. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** The account or ad group ID is invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listKeywords Step from a named connection. */
+export function newListKeywordsStep<StepInput, OperationInput = ListKeywordsInput, OperationOutput = KeywordsPage>(configuration: ListKeywordsStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listKeywords(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getKeyword connector Step. */
+export interface GetKeywordStepConfig<StepInput, OperationInput = GetKeywordInput, OperationOutput = KeywordSummary> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getKeyword(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Microsoft Advertising returned the keyword. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** No keyword has the requested ID. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Microsoft Advertising rejected the request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** The keyword response was invalid. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** The account, ad group, or keyword ID is invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getKeyword Step from a named connection. */
+export function newGetKeywordStep<StepInput, OperationInput = GetKeywordInput, OperationOutput = KeywordSummary>(configuration: GetKeywordStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getKeyword(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the createKeyword connector Step. */
+export interface CreateKeywordStepConfig<StepInput, OperationInput = CreateKeywordInput, OperationOutput = KeywordMutationResult> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ createKeyword(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Microsoft Advertising created the keyword. */
+  created: StepTarget<MutationResult<OperationOutput>>;
+  /** Microsoft Advertising rejected the create. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** The keyword create outcome cannot be confirmed. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+  /** The account, ad group, text, or match type is invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the createKeyword Step from a named connection. */
+export function newCreateKeywordStep<StepInput, OperationInput = CreateKeywordInput, OperationOutput = KeywordMutationResult>(configuration: CreateKeywordStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, created, providerRejected, uncertain, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.createKeyword(), connection: connection.reference, branches: [
+    goToBranch("created", created),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the updateKeyword connector Step. */
+export interface UpdateKeywordStepConfig<StepInput, OperationInput = UpdateKeywordInput, OperationOutput = KeywordMutationResult> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ updateKeyword(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Microsoft Advertising updated the keyword. */
+  updated: StepTarget<MutationResult<OperationOutput>>;
+  /** Microsoft Advertising rejected the update. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** The update response was invalid. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** The account, ad group, keyword, or status is invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the updateKeyword Step from a named connection. */
+export function newUpdateKeywordStep<StepInput, OperationInput = UpdateKeywordInput, OperationOutput = KeywordMutationResult>(configuration: UpdateKeywordStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, updated, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.updateKeyword(), connection: connection.reference, branches: [
+    goToBranch("updated", updated),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the deleteKeyword connector Step. */
+export interface DeleteKeywordStepConfig<StepInput, OperationInput = DeleteKeywordInput, OperationOutput = KeywordMutationResult> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ deleteKeyword(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Microsoft Advertising deleted the keyword. */
+  deleted: StepTarget<MutationResult<OperationOutput>>;
+  /** Microsoft Advertising rejected the delete. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** The delete response was invalid. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** The account, ad group, or keyword ID is invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the deleteKeyword Step from a named connection. */
+export function newDeleteKeywordStep<StepInput, OperationInput = DeleteKeywordInput, OperationOutput = KeywordMutationResult>(configuration: DeleteKeywordStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, deleted, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.deleteKeyword(), connection: connection.reference, branches: [
+    goToBranch("deleted", deleted),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listAdGroups connector Step. */
+export interface ListAdGroupsStepConfig<StepInput, OperationInput = ListAdGroupsInput, OperationOutput = AdGroupsPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listAdGroups(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Microsoft Advertising returned the ad groups. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** Microsoft Advertising rejected the request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** The ad group response was invalid. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** The account or campaign ID is invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listAdGroups Step from a named connection. */
+export function newListAdGroupsStep<StepInput, OperationInput = ListAdGroupsInput, OperationOutput = AdGroupsPage>(configuration: ListAdGroupsStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listAdGroups(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getAdGroup connector Step. */
+export interface GetAdGroupStepConfig<StepInput, OperationInput = GetAdGroupInput, OperationOutput = AdGroupSummary> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getAdGroup(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Microsoft Advertising returned the ad group. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** No ad group has the requested ID. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Microsoft Advertising rejected the request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** The ad group response was invalid. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** The account, campaign, or ad group ID is invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getAdGroup Step from a named connection. */
+export function newGetAdGroupStep<StepInput, OperationInput = GetAdGroupInput, OperationOutput = AdGroupSummary>(configuration: GetAdGroupStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getAdGroup(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the createAdGroup connector Step. */
+export interface CreateAdGroupStepConfig<StepInput, OperationInput = CreateAdGroupInput, OperationOutput = AdGroupMutationResult> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ createAdGroup(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Microsoft Advertising created the ad group. */
+  created: StepTarget<MutationResult<OperationOutput>>;
+  /** Microsoft Advertising rejected the create. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** The ad group create outcome cannot be confirmed. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+  /** The account, campaign, or name is invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the createAdGroup Step from a named connection. */
+export function newCreateAdGroupStep<StepInput, OperationInput = CreateAdGroupInput, OperationOutput = AdGroupMutationResult>(configuration: CreateAdGroupStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, created, providerRejected, uncertain, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.createAdGroup(), connection: connection.reference, branches: [
+    goToBranch("created", created),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the updateAdGroup connector Step. */
+export interface UpdateAdGroupStepConfig<StepInput, OperationInput = UpdateAdGroupInput, OperationOutput = AdGroupMutationResult> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ updateAdGroup(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Microsoft Advertising updated the ad group. */
+  updated: StepTarget<MutationResult<OperationOutput>>;
+  /** Microsoft Advertising rejected the update. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** The update response was invalid. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** The account, campaign, ad group, or replacement is invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the updateAdGroup Step from a named connection. */
+export function newUpdateAdGroupStep<StepInput, OperationInput = UpdateAdGroupInput, OperationOutput = AdGroupMutationResult>(configuration: UpdateAdGroupStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, updated, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.updateAdGroup(), connection: connection.reference, branches: [
+    goToBranch("updated", updated),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the deleteAdGroup connector Step. */
+export interface DeleteAdGroupStepConfig<StepInput, OperationInput = DeleteAdGroupInput, OperationOutput = AdGroupMutationResult> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ deleteAdGroup(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Microsoft Advertising deleted the ad group. */
+  deleted: StepTarget<MutationResult<OperationOutput>>;
+  /** Microsoft Advertising rejected the delete. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** The delete response was invalid. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** The account, campaign, or ad group ID is invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the deleteAdGroup Step from a named connection. */
+export function newDeleteAdGroupStep<StepInput, OperationInput = DeleteAdGroupInput, OperationOutput = AdGroupMutationResult>(configuration: DeleteAdGroupStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, deleted, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.deleteAdGroup(), connection: connection.reference, branches: [
+    goToBranch("deleted", deleted),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getCampaign connector Step. */
+export interface GetCampaignStepConfig<StepInput, OperationInput = GetCampaignInput, OperationOutput = CampaignSummary> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getCampaign(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Microsoft Advertising returned the campaign. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** The campaign is absent. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Microsoft Advertising rejected the lookup. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Microsoft Advertising returned invalid campaign JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** The ID or connection is invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getCampaign Step from a named connection. */
+export function newGetCampaignStep<StepInput, OperationInput = GetCampaignInput, OperationOutput = CampaignSummary>(configuration: GetCampaignStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getCampaign(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the createCampaign connector Step. */
+export interface CreateCampaignStepConfig<StepInput, OperationInput = CreateCampaignInput, OperationOutput = CampaignMutationResult> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ createCampaign(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Microsoft Advertising returned the new campaign ID. */
+  created: StepTarget<MutationResult<OperationOutput>>;
+  /** Microsoft Advertising rejected the campaign. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** The create outcome could not be confirmed. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+  /** The input or connection is invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the createCampaign Step from a named connection. */
+export function newCreateCampaignStep<StepInput, OperationInput = CreateCampaignInput, OperationOutput = CampaignMutationResult>(configuration: CreateCampaignStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, created, providerRejected, uncertain, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.createCampaign(), connection: connection.reference, branches: [
+    goToBranch("created", created),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the updateCampaign connector Step. */
+export interface UpdateCampaignStepConfig<StepInput, OperationInput = UpdateCampaignInput, OperationOutput = CampaignMutationResult> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ updateCampaign(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Microsoft Advertising accepted the campaign changes. */
+  updated: StepTarget<MutationResult<OperationOutput>>;
+  /** Microsoft Advertising rejected the changes. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Microsoft Advertising returned invalid update JSON. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** The input or connection is invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the updateCampaign Step from a named connection. */
+export function newUpdateCampaignStep<StepInput, OperationInput = UpdateCampaignInput, OperationOutput = CampaignMutationResult>(configuration: UpdateCampaignStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, updated, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.updateCampaign(), connection: connection.reference, branches: [
+    goToBranch("updated", updated),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the deleteCampaign connector Step. */
+export interface DeleteCampaignStepConfig<StepInput, OperationInput = DeleteCampaignInput, OperationOutput = CampaignMutationResult> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ deleteCampaign(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Microsoft Advertising accepted the deletion. */
+  deleted: StepTarget<MutationResult<OperationOutput>>;
+  /** Microsoft Advertising rejected the deletion. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Microsoft Advertising returned invalid deletion JSON. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** The input or connection is invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the deleteCampaign Step from a named connection. */
+export function newDeleteCampaignStep<StepInput, OperationInput = DeleteCampaignInput, OperationOutput = CampaignMutationResult>(configuration: DeleteCampaignStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, deleted, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.deleteCampaign(), connection: connection.reference, branches: [
+    goToBranch("deleted", deleted),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
 
 /** Configuration for the listCampaigns connector Step. */
 export interface ListCampaignsStepConfig<StepInput, OperationInput = ListCampaignsInput, OperationOutput = CampaignsPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {

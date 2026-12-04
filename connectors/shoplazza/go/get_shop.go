@@ -76,6 +76,10 @@ func (operation GetShopOperation) Invoke(call sdkgo.Call, _ GetShopInput) sdkgo.
 	if err != nil {
 		return shopBranch(GetShopBranchInvalidResponse, sdkgo.FailureProtocol, "Shoplazza returned an invalid response")
 	}
+	token := credentials.AccessToken.Reveal()
+	if strings.Contains(output.Name, token) || strings.Contains(output.Domain, token) || strings.Contains(output.Currency, token) {
+		return shopBranch(GetShopBranchDefect, sdkgo.FailureAuthentication, "Shoplazza returned the connection credential")
+	}
 	return sdkgo.NewQueryBranch(GetShopBranchFound, output, nil, sdkgo.Receipt{})
 }
 

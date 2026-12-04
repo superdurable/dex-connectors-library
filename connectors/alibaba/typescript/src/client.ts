@@ -93,7 +93,7 @@ export class DescribeRegionsOperation implements Query<DescribeRegionsInput, Des
           Authorization: authorization, Accept: 'application/json',
         },
         maxResponseBytes: this.client.maxResponseBytes, timeoutMs: this.client.timeoutMs,
-        addressPolicy: this.client.baseUrl === 'https://ecs.cn-hangzhou.aliyuncs.com' ? 'publicHTTPS' : 'privateNetworkHTTP',
+        addressPolicy: this.client.baseUrl.startsWith('http://') ? 'privateNetworkHTTP' : 'publicHTTPS',
         signal: call.context.cancellationSignal,
       });
     } catch (error) {
@@ -102,31 +102,48 @@ export class DescribeRegionsOperation implements Query<DescribeRegionsInput, Des
         if (response.status !== 429 && response.status !== 408 && response.status < 500) return branch('invalidResponse', 'RESPONSE_TOO_LARGE', 'ECS response exceeded the configured limit');
       } else return retry('AVAILABILITY', 'ECS request failed');
     }
-    const retryAfterHeader = response.headers['retry-after'];
+    const retryAfterHeader = Object.entries(response.headers).find(([name]) => name.toLowerCase() === 'retry-after')?.[1];
     const retryAfterMs = parseRetryAfter(Array.isArray(retryAfterHeader) ? retryAfterHeader[0] ?? '' : retryAfterHeader ?? '');
     if (response.status === 429) return retry('RATE_LIMIT', 'ECS rate limited the request', retryAfterMs);
     if (response.status === 408 || response.status >= 500) return retry('AVAILABILITY', 'ECS is temporarily unavailable', retryAfterMs);
-    let document: unknown;
-    try { document = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(response.body)) as unknown; }
-    catch { return branch('invalidResponse', 'PROTOCOL', 'ECS returned invalid JSON'); }
-    if (!isRecord(document) || (document.Code !== undefined && document.Code !== null && typeof document.Code !== 'string')) return branch('invalidResponse', 'PROTOCOL', 'ECS returned invalid JSON');
-    const code = typeof document.Code === 'string' ? document.Code : '';
+    if (response.body.length > this.client.maxResponseBytes) return branch('invalidResponse', 'RESPONSE_TOO_LARGE', 'ECS response exceeded the configured limit');
+    let code: string;
+    let entries: unknown;
+    const regions: ECSRegion[] = [];
+    try {
+      const document = objectFields(JSON.parse(new TextDecoder().decode(response.body)));
+      code = textField(document.code);
+      entries = objectFields(document.regions).region;
+      if (entries != null && !Array.isArray(entries)) throw new TypeError('Invalid ECS region list');
+      for (const entry of entries ?? []) {
+        const region = objectFields(entry);
+        regions.push({ regionId: textField(region.regionid), localName: textField(region.localname),
+          endpoint: textField(region.regionendpoint), status: textField(region.status) });
+      }
+    } catch {
+      return branch('invalidResponse', 'PROTOCOL', 'ECS returned an invalid region list');
+    }
     if (code.startsWith('Throttling')) return retry('RATE_LIMIT', 'ECS rate limited the request', retryAfterMs);
     if (code || response.status !== 200) return branch('providerRejected', 'PROVIDER_REJECTION', 'ECS rejected the regions request');
-    const regionsValue = document.Regions;
-    if (!isRecord(regionsValue) || !Array.isArray(regionsValue.Region)) return branch('invalidResponse', 'PROTOCOL', 'ECS omitted its regions list');
-    const regions: ECSRegion[] = [];
-    for (const row of regionsValue.Region) {
-      if (!isRecord(row) || typeof row.RegionId !== 'string' || !row.RegionId || typeof row.LocalName !== 'string' || !row.LocalName || typeof row.RegionEndpoint !== 'string' || !row.RegionEndpoint || (row.Status !== 'available' && row.Status !== 'soldOut')) {
-        return branch('invalidResponse', 'PROTOCOL', 'ECS returned an incomplete region');
-      }
-      regions.push({ regionId: row.RegionId, localName: row.LocalName, endpoint: row.RegionEndpoint, status: row.Status });
+    if (!Array.isArray(entries) || regions.some(region => !region.regionId || !region.localName || !region.endpoint || !['available','soldOut'].includes(region.status))) {
+      return branch('invalidResponse', 'PROTOCOL', 'ECS returned an incomplete region list');
     }
     return newQueryBranch('fetched', { regions });
   }
 }
 
-function isRecord(value: unknown): value is Record<string, unknown> { return typeof value === 'object' && value !== null && !Array.isArray(value); }
+
+function objectFields(value: unknown): Record<string, unknown> {
+  if (value == null) return {};
+  if (typeof value !== 'object' || Array.isArray(value)) throw new TypeError('Invalid ECS object');
+  return Object.fromEntries(Object.entries(value).map(([name, field]) => [name.toLowerCase(), field]));
+}
+
+function textField(value: unknown): string {
+  if (value == null) return '';
+  if (typeof value !== 'string') throw new TypeError('Invalid ECS string');
+  return value;
+}
 function isValidCredential(value: string): boolean { return /^[!-~]{1,512}$/.test(value); }
 function failure(kind: Failure['kind'], message: string): Failure { return { provider: 'alibaba', operation: 'describeRegions', kind, message }; }
 function branch(id: string, kind: Failure['kind'], message: string): QueryAttempt<DescribeRegionsOutput> { return newQueryBranch(id, emptyOutput, {}, failure(kind, message)); }

@@ -20,9 +20,9 @@ type CreateOrganizationInput struct {
 	// Name is the nonempty Zendesk organization name.
 	Name string `json:"name"`
 	// ExternalID is account-unique; blank derives one from the Dex call ID.
-	ExternalID string `json:"externalId"`
+	ExternalID string `json:"externalId,omitempty"`
 	// DomainNames are domains Zendesk uses for automatic organization matching.
-	DomainNames []string `json:"domainNames,omitempty"`
+	DomainNames []string `json:"domainNames,omitempty" connectorInputDefault:"absent"`
 }
 
 // CreateOrganizationOutput contains the created or confirmed organization.
@@ -38,9 +38,9 @@ type UpdateOrganizationInput struct {
 	// Name replaces the organization name when supplied.
 	Name *string `json:"name,omitempty"`
 	// DomainNames replaces domain matching rules when supplied.
-	DomainNames []string `json:"domainNames,omitempty"`
+	DomainNames []string `json:"domainNames,omitempty" connectorInputDefault:"absent"`
 	// Tags replaces organization tags when supplied.
-	Tags []string `json:"tags,omitempty"`
+	Tags []string `json:"tags,omitempty" connectorInputDefault:"absent"`
 	// GroupID replaces the default ticket group when supplied.
 	GroupID *int64 `json:"groupId,omitempty"`
 	// SharedTickets replaces the member ticket-sharing setting when supplied.

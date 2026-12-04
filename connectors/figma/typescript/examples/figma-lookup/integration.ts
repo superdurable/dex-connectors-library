@@ -7,7 +7,7 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { Client, Registry, Worker, openBlobCache } from '@superdurable/dex';
-import { GeneratedMock, getFileInvalidKey, getFileRetry, getFileDefaultAnswer } from '../../src/mock.js';
+import { GeneratedMock, getFileInvalidKey, getFileRetry, getFileDefaultAnswer } from '@superdurable/connector-figma/mock';
 import { ConnectionName, FigmaLookupFlow, type FigmaLookupOutcome } from './flow.js';
 
 /** Run the checked-in Flow through a real Dex Worker and Client. */
@@ -31,6 +31,7 @@ export async function verifyFigmaLookup(serverAddress: string): Promise<void> {
     assert.equal(outcome.name, 'Meridian Design');
     assert.equal(outcome.comments?.[0]?.message, 'Review the header.');
     assert.equal(mock.getFile().calls().length, 1);
+    assert.equal(mock.getFileNodes().calls().length, 1);
     assert.equal(mock.getFileComments().calls().length, 1);
 
     const retryId = `figma-retry-${randomUUID()}`;

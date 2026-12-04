@@ -70,6 +70,50 @@ export function decodeCredentials(value: unknown): Credentials {
 /** Host-owned source of private connector credentials. */
 export type CredentialSource = CredentialProvider<Credentials>;
 
+/** ListAccountsInput limits the number of accounts read. */
+export interface ListAccountsInput {
+  /** Top is a result count from 1 to 100. */
+  "top": number;
+}
+/** Account is the stable ID and name of a Dynamics 365 Sales account. */
+export interface Account {
+  /** AccountID is the Dataverse account UUID. */
+  "accountId": string;
+  /** Name is the account display name. */
+  "name": string;
+}
+/** Accounts contains one bounded account result set. */
+export interface Accounts {
+  /** Accounts are the returned account identities. */
+  "accounts": Array<Account> | null;
+}
+/** GetAccountInput identifies an account by UUID. */
+export interface GetAccountInput {
+  /** AccountID is the Dataverse account UUID. */
+  "accountId": string;
+}
+/** CreateAccountInput supplies the name for a new account. */
+export interface CreateAccountInput {
+  /** Name is the nonblank account display name. */
+  "name": string;
+}
+/** UpdateAccountInput replaces one account's display name. */
+export interface UpdateAccountInput {
+  /** AccountID is the Dataverse account UUID. */
+  "accountId": string;
+  /** Name is the replacement display name. */
+  "name": string;
+}
+/** DeleteAccountInput identifies one account to delete. */
+export interface DeleteAccountInput {
+  /** AccountID is the Dataverse account UUID. */
+  "accountId": string;
+}
+/** AccountDeletion reports that the account is absent. */
+export interface AccountDeletion {
+  /** Deleted is true after deletion or an already missing account. */
+  "deleted": boolean;
+}
 /** FindContactInput selects one contact by its primary email address. */
 export interface FindContactInput {
   /** EmailAddress is the contact's exact primary email address. */
@@ -84,6 +128,48 @@ export interface Contact {
   /** EmailAddress is the primary email returned by Dataverse. */
   "emailAddress": string;
 }
+
+/** Runtime validator for ListAccountsInput. */
+export const ListAccountsInputSchema = z.strictObject({
+  "top": z.number().int(),
+}) satisfies z.ZodType<ListAccountsInput>;
+
+/** Runtime validator for Account. */
+export const AccountSchema = z.strictObject({
+  "accountId": z.string(),
+  "name": z.string(),
+}) satisfies z.ZodType<Account>;
+
+/** Runtime validator for Accounts. */
+export const AccountsSchema = z.strictObject({
+  "accounts": z.array(AccountSchema).nullable(),
+}) satisfies z.ZodType<Accounts>;
+
+/** Runtime validator for GetAccountInput. */
+export const GetAccountInputSchema = z.strictObject({
+  "accountId": z.string(),
+}) satisfies z.ZodType<GetAccountInput>;
+
+/** Runtime validator for CreateAccountInput. */
+export const CreateAccountInputSchema = z.strictObject({
+  "name": z.string(),
+}) satisfies z.ZodType<CreateAccountInput>;
+
+/** Runtime validator for UpdateAccountInput. */
+export const UpdateAccountInputSchema = z.strictObject({
+  "accountId": z.string(),
+  "name": z.string(),
+}) satisfies z.ZodType<UpdateAccountInput>;
+
+/** Runtime validator for DeleteAccountInput. */
+export const DeleteAccountInputSchema = z.strictObject({
+  "accountId": z.string(),
+}) satisfies z.ZodType<DeleteAccountInput>;
+
+/** Runtime validator for AccountDeletion. */
+export const AccountDeletionSchema = z.strictObject({
+  "deleted": z.boolean(),
+}) satisfies z.ZodType<AccountDeletion>;
 
 /** Runtime validator for FindContactInput. */
 export const FindContactInputSchema = z.strictObject({

@@ -12,17 +12,57 @@ from dex_connectors.sdk.projectconfig import load_from_environment
 
 from dex_connectors.ashby import new_project_connection
 
+from . import bounded_writes, reads, writes
 from .flow import CONNECTION_NAME, CandidateInspectionFlow
 
 
 async def run_worker() -> None:
-    """Load the named Dex Web connection and serve Ashby reads."""
+    """Load the named Dex Web connection and serve Ashby operations."""
     project = await load_from_environment()
     connection = None
     cache = None
     try:
         connection = new_project_connection(project, CONNECTION_NAME)
-        registry = dex.Registry([CandidateInspectionFlow(connection)], allow_async_handlers=True)
+        registry = dex.Registry(
+            [
+                CandidateInspectionFlow(connection),
+                reads.ListApplicationFeedbackFlow(connection),
+                reads.ListInterviewsFlow(connection),
+                reads.GetInterviewFlow(connection),
+                reads.ListInterviewSchedulesFlow(connection),
+                reads.GetInterviewScheduleFlow(connection),
+                reads.ListApplicationsFlow(connection),
+                reads.GetApplicationFlow(connection),
+                reads.ListJobsFlow(connection),
+                reads.GetJobFlow(connection),
+                reads.SearchJobsFlow(connection),
+                reads.ListCandidateNotesFlow(connection),
+                reads.ListCandidateProjectsFlow(connection),
+                reads.SearchCandidatesFlow(connection),
+                reads.ListCandidatesFlow(connection),
+                writes.SubmitApplicationFeedbackFlow(connection),
+                writes.CancelInterviewScheduleFlow(connection),
+                writes.CancelInterviewEventFlow(connection),
+                writes.TransferApplicationFlow(connection),
+                writes.SetApplicationSourceFlow(connection),
+                writes.DeleteApplicationFlow(connection),
+                writes.UpdateJobTitleFlow(connection),
+                writes.SetJobStatusFlow(connection),
+                writes.AddCandidateProjectFlow(connection),
+                writes.RemoveCandidateProjectFlow(connection),
+                writes.AddCandidateTagFlow(connection),
+                writes.RemoveCandidateTagFlow(connection),
+                writes.UpdateCandidateFlow(connection),
+                bounded_writes.RequestApplicationFeedbackFlow(connection),
+                bounded_writes.CreateInterviewScheduleFlow(connection),
+                bounded_writes.CreateApplicationFlow(connection),
+                bounded_writes.ChangeApplicationStageFlow(connection),
+                bounded_writes.CreateJobFlow(connection),
+                bounded_writes.CreateCandidateNoteFlow(connection),
+                bounded_writes.CreateCandidateFlow(connection),
+            ],
+            allow_async_handlers=True,
+        )
         cache_directory = os.environ.get(
             "DEX_BLOB_CACHE_DIR",
             str(Path(tempfile.gettempdir()) / "dex-ashby-candidate-inspection-blobs"),

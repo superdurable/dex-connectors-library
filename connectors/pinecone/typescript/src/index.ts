@@ -6,5 +6,5 @@ export * from './generated/definitions.js';
 export * from './generated/steps.js';
 export { Connection, newConnection, newConnectionWithOperations } from './generated/connection.js';
 export { PineconeClient, type PineconeClientOptions, type PineconeRequestSender } from './client.js';
-export { UpsertVectorsOperation, QueryVectorsOperation } from './operations.js';
+export { UpsertVectorsOperation, QueryVectorsOperation, FetchVectorsOperation, ListVectorIDsOperation, DescribeIndexStatsOperation, UpdateVectorOperation, DeleteVectorsOperation, ClearNamespaceOperation } from './operations.js';
 export { newProjectConnection } from './project.js';

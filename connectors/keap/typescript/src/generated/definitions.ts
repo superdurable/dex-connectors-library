@@ -2,7 +2,7 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import type { QueryDefinition } from '@superdurable/connectors-sdk';
+import type { MutationDefinition, QueryDefinition } from '@superdurable/connectors-sdk';
 
 /** Stable connector identity. */
 export const ConnectorID = "keap";
@@ -41,3 +41,1033 @@ export const GetContactDefinition: QueryDefinition = {
 };
 /** Manifest metadata for getContact. */
 export const GetContactMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listContacts. */
+export const ListContactsBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Keap returned a contact page. */
+export const ListContactsBranchListed = ListContactsBranch.Listed;
+/** Keap conclusively rejected the list request. */
+export const ListContactsBranchProviderRejected = ListContactsBranch.ProviderRejected;
+/** Keap returned malformed or oversized JSON. */
+export const ListContactsBranchInvalidResponse = ListContactsBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const ListContactsBranchDefect = ListContactsBranch.Defect;
+/** Manifest definition for listContacts. */
+export const ListContactsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listContacts" },
+  branches: [
+    { id: "listed", description: "Keap returned a contact page." },
+    { id: "providerRejected", description: "Keap conclusively rejected the list request.", optional: true },
+    { id: "invalidResponse", description: "Keap returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listContacts. */
+export const ListContactsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for upsertContact. */
+export const UpsertContactBranch = {
+  Upserted: "upserted",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Keap returned the created or updated contact. */
+export const UpsertContactBranchUpserted = UpsertContactBranch.Upserted;
+/** Keap conclusively rejected the contact. */
+export const UpsertContactBranchProviderRejected = UpsertContactBranch.ProviderRejected;
+/** Retired; unconfirmed successful writes retry. */
+export const UpsertContactBranchInvalidResponse = UpsertContactBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const UpsertContactBranchDefect = UpsertContactBranch.Defect;
+/** Manifest definition for upsertContact. */
+export const UpsertContactDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "upsertContact" },
+  branches: [
+    { id: "upserted", description: "Keap returned the created or updated contact." },
+    { id: "providerRejected", description: "Keap conclusively rejected the contact.", optional: true },
+    { id: "invalidResponse", description: "Retired; unconfirmed successful writes retry.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for upsertContact. */
+export const UpsertContactMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for deleteContact. */
+export const DeleteContactBranch = {
+  Deleted: "deleted",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Keap accepted the deletion. */
+export const DeleteContactBranchDeleted = DeleteContactBranch.Deleted;
+/** Keap did not find the contact. */
+export const DeleteContactBranchNotFound = DeleteContactBranch.NotFound;
+/** Keap conclusively rejected the deletion. */
+export const DeleteContactBranchProviderRejected = DeleteContactBranch.ProviderRejected;
+/** Retired; unconfirmed successful writes retry. */
+export const DeleteContactBranchInvalidResponse = DeleteContactBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const DeleteContactBranchDefect = DeleteContactBranch.Defect;
+/** Manifest definition for deleteContact. */
+export const DeleteContactDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteContact" },
+  branches: [
+    { id: "deleted", description: "Keap accepted the deletion." },
+    { id: "notFound", description: "Keap did not find the contact.", optional: true },
+    { id: "providerRejected", description: "Keap conclusively rejected the deletion.", optional: true },
+    { id: "invalidResponse", description: "Retired; unconfirmed successful writes retry.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deleteContact. */
+export const DeleteContactMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for getCompany. */
+export const GetCompanyBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Keap returned the company. */
+export const GetCompanyBranchFound = GetCompanyBranch.Found;
+/** Keap did not find the company. */
+export const GetCompanyBranchNotFound = GetCompanyBranch.NotFound;
+/** Keap rejected the lookup. */
+export const GetCompanyBranchProviderRejected = GetCompanyBranch.ProviderRejected;
+/** Keap returned invalid company JSON. */
+export const GetCompanyBranchInvalidResponse = GetCompanyBranch.InvalidResponse;
+/** Input or credentials are invalid. */
+export const GetCompanyBranchDefect = GetCompanyBranch.Defect;
+/** Manifest definition for getCompany. */
+export const GetCompanyDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getCompany" },
+  branches: [
+    { id: "found", description: "Keap returned the company." },
+    { id: "notFound", description: "Keap did not find the company.", optional: true },
+    { id: "providerRejected", description: "Keap rejected the lookup.", optional: true },
+    { id: "invalidResponse", description: "Keap returned invalid company JSON.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getCompany. */
+export const GetCompanyMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listCompanies. */
+export const ListCompaniesBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Keap returned a company page. */
+export const ListCompaniesBranchListed = ListCompaniesBranch.Listed;
+/** Keap rejected the list request. */
+export const ListCompaniesBranchProviderRejected = ListCompaniesBranch.ProviderRejected;
+/** Keap returned invalid company list JSON. */
+export const ListCompaniesBranchInvalidResponse = ListCompaniesBranch.InvalidResponse;
+/** Input or credentials are invalid. */
+export const ListCompaniesBranchDefect = ListCompaniesBranch.Defect;
+/** Manifest definition for listCompanies. */
+export const ListCompaniesDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listCompanies" },
+  branches: [
+    { id: "listed", description: "Keap returned a company page." },
+    { id: "providerRejected", description: "Keap rejected the list request.", optional: true },
+    { id: "invalidResponse", description: "Keap returned invalid company list JSON.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listCompanies. */
+export const ListCompaniesMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for createCompany. */
+export const CreateCompanyBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** Keap created the company. */
+export const CreateCompanyBranchCreated = CreateCompanyBranch.Created;
+/** Keap rejected the create request. */
+export const CreateCompanyBranchProviderRejected = CreateCompanyBranch.ProviderRejected;
+/** The create outcome cannot be confirmed. */
+export const CreateCompanyBranchUncertain = CreateCompanyBranch.Uncertain;
+/** Input or credentials are invalid. */
+export const CreateCompanyBranchDefect = CreateCompanyBranch.Defect;
+/** Manifest definition for createCompany. */
+export const CreateCompanyDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createCompany" },
+  branches: [
+    { id: "created", description: "Keap created the company." },
+    { id: "providerRejected", description: "Keap rejected the create request.", optional: true },
+    { id: "uncertain", description: "The create outcome cannot be confirmed.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createCompany. */
+export const CreateCompanyMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for updateCompany. */
+export const UpdateCompanyBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Keap updated the company. */
+export const UpdateCompanyBranchUpdated = UpdateCompanyBranch.Updated;
+/** Keap did not find the company. */
+export const UpdateCompanyBranchNotFound = UpdateCompanyBranch.NotFound;
+/** Keap rejected the update. */
+export const UpdateCompanyBranchProviderRejected = UpdateCompanyBranch.ProviderRejected;
+/** Retired; unconfirmed successful writes retry. */
+export const UpdateCompanyBranchInvalidResponse = UpdateCompanyBranch.InvalidResponse;
+/** Input or credentials are invalid. */
+export const UpdateCompanyBranchDefect = UpdateCompanyBranch.Defect;
+/** Manifest definition for updateCompany. */
+export const UpdateCompanyDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateCompany" },
+  branches: [
+    { id: "updated", description: "Keap updated the company." },
+    { id: "notFound", description: "Keap did not find the company.", optional: true },
+    { id: "providerRejected", description: "Keap rejected the update.", optional: true },
+    { id: "invalidResponse", description: "Retired; unconfirmed successful writes retry.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updateCompany. */
+export const UpdateCompanyMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for deleteCompany. */
+export const DeleteCompanyBranch = {
+  Deleted: "deleted",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Keap accepted the deletion. */
+export const DeleteCompanyBranchDeleted = DeleteCompanyBranch.Deleted;
+/** Keap did not find the company. */
+export const DeleteCompanyBranchNotFound = DeleteCompanyBranch.NotFound;
+/** Keap rejected the deletion. */
+export const DeleteCompanyBranchProviderRejected = DeleteCompanyBranch.ProviderRejected;
+/** Retired; unconfirmed successful writes retry. */
+export const DeleteCompanyBranchInvalidResponse = DeleteCompanyBranch.InvalidResponse;
+/** Input or credentials are invalid. */
+export const DeleteCompanyBranchDefect = DeleteCompanyBranch.Defect;
+/** Manifest definition for deleteCompany. */
+export const DeleteCompanyDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteCompany" },
+  branches: [
+    { id: "deleted", description: "Keap accepted the deletion." },
+    { id: "notFound", description: "Keap did not find the company.", optional: true },
+    { id: "providerRejected", description: "Keap rejected the deletion.", optional: true },
+    { id: "invalidResponse", description: "Retired; unconfirmed successful writes retry.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deleteCompany. */
+export const DeleteCompanyMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for getContactNote. */
+export const GetContactNoteBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Keap returned the note. */
+export const GetContactNoteBranchFound = GetContactNoteBranch.Found;
+/** Keap did not find the note. */
+export const GetContactNoteBranchNotFound = GetContactNoteBranch.NotFound;
+/** Keap rejected the lookup. */
+export const GetContactNoteBranchProviderRejected = GetContactNoteBranch.ProviderRejected;
+/** Keap returned invalid note JSON. */
+export const GetContactNoteBranchInvalidResponse = GetContactNoteBranch.InvalidResponse;
+/** Input or credentials are invalid. */
+export const GetContactNoteBranchDefect = GetContactNoteBranch.Defect;
+/** Manifest definition for getContactNote. */
+export const GetContactNoteDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getContactNote" },
+  branches: [
+    { id: "found", description: "Keap returned the note." },
+    { id: "notFound", description: "Keap did not find the note.", optional: true },
+    { id: "providerRejected", description: "Keap rejected the lookup.", optional: true },
+    { id: "invalidResponse", description: "Keap returned invalid note JSON.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getContactNote. */
+export const GetContactNoteMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listContactNotes. */
+export const ListContactNotesBranch = {
+  Listed: "listed",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Keap returned a note page. */
+export const ListContactNotesBranchListed = ListContactNotesBranch.Listed;
+/** Keap did not find the contact. */
+export const ListContactNotesBranchNotFound = ListContactNotesBranch.NotFound;
+/** Keap rejected the list request. */
+export const ListContactNotesBranchProviderRejected = ListContactNotesBranch.ProviderRejected;
+/** Keap returned invalid note list JSON. */
+export const ListContactNotesBranchInvalidResponse = ListContactNotesBranch.InvalidResponse;
+/** Input or credentials are invalid. */
+export const ListContactNotesBranchDefect = ListContactNotesBranch.Defect;
+/** Manifest definition for listContactNotes. */
+export const ListContactNotesDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listContactNotes" },
+  branches: [
+    { id: "listed", description: "Keap returned a note page." },
+    { id: "notFound", description: "Keap did not find the contact.", optional: true },
+    { id: "providerRejected", description: "Keap rejected the list request.", optional: true },
+    { id: "invalidResponse", description: "Keap returned invalid note list JSON.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listContactNotes. */
+export const ListContactNotesMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for createContactNote. */
+export const CreateContactNoteBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** Keap created the note. */
+export const CreateContactNoteBranchCreated = CreateContactNoteBranch.Created;
+/** Keap rejected the note. */
+export const CreateContactNoteBranchProviderRejected = CreateContactNoteBranch.ProviderRejected;
+/** The note create outcome cannot be confirmed. */
+export const CreateContactNoteBranchUncertain = CreateContactNoteBranch.Uncertain;
+/** Input or credentials are invalid. */
+export const CreateContactNoteBranchDefect = CreateContactNoteBranch.Defect;
+/** Manifest definition for createContactNote. */
+export const CreateContactNoteDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createContactNote" },
+  branches: [
+    { id: "created", description: "Keap created the note." },
+    { id: "providerRejected", description: "Keap rejected the note.", optional: true },
+    { id: "uncertain", description: "The note create outcome cannot be confirmed.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createContactNote. */
+export const CreateContactNoteMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for updateContactNote. */
+export const UpdateContactNoteBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Keap updated the note. */
+export const UpdateContactNoteBranchUpdated = UpdateContactNoteBranch.Updated;
+/** Keap did not find the note. */
+export const UpdateContactNoteBranchNotFound = UpdateContactNoteBranch.NotFound;
+/** Keap rejected the update. */
+export const UpdateContactNoteBranchProviderRejected = UpdateContactNoteBranch.ProviderRejected;
+/** Retired; unconfirmed successful writes retry. */
+export const UpdateContactNoteBranchInvalidResponse = UpdateContactNoteBranch.InvalidResponse;
+/** Input or credentials are invalid. */
+export const UpdateContactNoteBranchDefect = UpdateContactNoteBranch.Defect;
+/** Manifest definition for updateContactNote. */
+export const UpdateContactNoteDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateContactNote" },
+  branches: [
+    { id: "updated", description: "Keap updated the note." },
+    { id: "notFound", description: "Keap did not find the note.", optional: true },
+    { id: "providerRejected", description: "Keap rejected the update.", optional: true },
+    { id: "invalidResponse", description: "Retired; unconfirmed successful writes retry.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updateContactNote. */
+export const UpdateContactNoteMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for deleteContactNote. */
+export const DeleteContactNoteBranch = {
+  Deleted: "deleted",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Keap accepted the note deletion. */
+export const DeleteContactNoteBranchDeleted = DeleteContactNoteBranch.Deleted;
+/** Keap did not find the note. */
+export const DeleteContactNoteBranchNotFound = DeleteContactNoteBranch.NotFound;
+/** Keap rejected the deletion. */
+export const DeleteContactNoteBranchProviderRejected = DeleteContactNoteBranch.ProviderRejected;
+/** Retired; unconfirmed successful writes retry. */
+export const DeleteContactNoteBranchInvalidResponse = DeleteContactNoteBranch.InvalidResponse;
+/** Input or credentials are invalid. */
+export const DeleteContactNoteBranchDefect = DeleteContactNoteBranch.Defect;
+/** Manifest definition for deleteContactNote. */
+export const DeleteContactNoteDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteContactNote" },
+  branches: [
+    { id: "deleted", description: "Keap accepted the note deletion." },
+    { id: "notFound", description: "Keap did not find the note.", optional: true },
+    { id: "providerRejected", description: "Keap rejected the deletion.", optional: true },
+    { id: "invalidResponse", description: "Retired; unconfirmed successful writes retry.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deleteContactNote. */
+export const DeleteContactNoteMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for listContactTags. */
+export const ListContactTagsBranch = {
+  Listed: "listed",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Keap returned a tag page. */
+export const ListContactTagsBranchListed = ListContactTagsBranch.Listed;
+/** Keap did not find the contact. */
+export const ListContactTagsBranchNotFound = ListContactTagsBranch.NotFound;
+/** Keap rejected the list request. */
+export const ListContactTagsBranchProviderRejected = ListContactTagsBranch.ProviderRejected;
+/** Keap returned invalid tag list JSON. */
+export const ListContactTagsBranchInvalidResponse = ListContactTagsBranch.InvalidResponse;
+/** Input or credentials are invalid. */
+export const ListContactTagsBranchDefect = ListContactTagsBranch.Defect;
+/** Manifest definition for listContactTags. */
+export const ListContactTagsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listContactTags" },
+  branches: [
+    { id: "listed", description: "Keap returned a tag page." },
+    { id: "notFound", description: "Keap did not find the contact.", optional: true },
+    { id: "providerRejected", description: "Keap rejected the list request.", optional: true },
+    { id: "invalidResponse", description: "Keap returned invalid tag list JSON.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listContactTags. */
+export const ListContactTagsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for applyContactTag. */
+export const ApplyContactTagBranch = {
+  Applied: "applied",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Keap accepted the tag application. */
+export const ApplyContactTagBranchApplied = ApplyContactTagBranch.Applied;
+/** Keap did not find the tag or contact. */
+export const ApplyContactTagBranchNotFound = ApplyContactTagBranch.NotFound;
+/** Keap rejected the tag application. */
+export const ApplyContactTagBranchProviderRejected = ApplyContactTagBranch.ProviderRejected;
+/** Retired; unconfirmed successful writes retry. */
+export const ApplyContactTagBranchInvalidResponse = ApplyContactTagBranch.InvalidResponse;
+/** Input or credentials are invalid. */
+export const ApplyContactTagBranchDefect = ApplyContactTagBranch.Defect;
+/** Manifest definition for applyContactTag. */
+export const ApplyContactTagDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "applyContactTag" },
+  branches: [
+    { id: "applied", description: "Keap accepted the tag application." },
+    { id: "notFound", description: "Keap did not find the tag or contact.", optional: true },
+    { id: "providerRejected", description: "Keap rejected the tag application.", optional: true },
+    { id: "invalidResponse", description: "Retired; unconfirmed successful writes retry.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for applyContactTag. */
+export const ApplyContactTagMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for removeContactTag. */
+export const RemoveContactTagBranch = {
+  Removed: "removed",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Keap accepted the tag removal. */
+export const RemoveContactTagBranchRemoved = RemoveContactTagBranch.Removed;
+/** Keap did not find the tag or contact. */
+export const RemoveContactTagBranchNotFound = RemoveContactTagBranch.NotFound;
+/** Keap rejected the tag removal. */
+export const RemoveContactTagBranchProviderRejected = RemoveContactTagBranch.ProviderRejected;
+/** Retired; unconfirmed successful writes retry. */
+export const RemoveContactTagBranchInvalidResponse = RemoveContactTagBranch.InvalidResponse;
+/** Input or credentials are invalid. */
+export const RemoveContactTagBranchDefect = RemoveContactTagBranch.Defect;
+/** Manifest definition for removeContactTag. */
+export const RemoveContactTagDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "removeContactTag" },
+  branches: [
+    { id: "removed", description: "Keap accepted the tag removal." },
+    { id: "notFound", description: "Keap did not find the tag or contact.", optional: true },
+    { id: "providerRejected", description: "Keap rejected the tag removal.", optional: true },
+    { id: "invalidResponse", description: "Retired; unconfirmed successful writes retry.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for removeContactTag. */
+export const RemoveContactTagMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for getOrder. */
+export const GetOrderBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Keap returned the order. */
+export const GetOrderBranchFound = GetOrderBranch.Found;
+/** Keap did not find the order. */
+export const GetOrderBranchNotFound = GetOrderBranch.NotFound;
+/** Keap rejected the lookup. */
+export const GetOrderBranchProviderRejected = GetOrderBranch.ProviderRejected;
+/** Keap returned invalid order JSON. */
+export const GetOrderBranchInvalidResponse = GetOrderBranch.InvalidResponse;
+/** Input or credentials are invalid. */
+export const GetOrderBranchDefect = GetOrderBranch.Defect;
+/** Manifest definition for getOrder. */
+export const GetOrderDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getOrder" },
+  branches: [
+    { id: "found", description: "Keap returned the order." },
+    { id: "notFound", description: "Keap did not find the order.", optional: true },
+    { id: "providerRejected", description: "Keap rejected the lookup.", optional: true },
+    { id: "invalidResponse", description: "Keap returned invalid order JSON.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getOrder. */
+export const GetOrderMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listOrders. */
+export const ListOrdersBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Keap returned an order page. */
+export const ListOrdersBranchListed = ListOrdersBranch.Listed;
+/** Keap rejected the list request. */
+export const ListOrdersBranchProviderRejected = ListOrdersBranch.ProviderRejected;
+/** Keap returned invalid order list JSON. */
+export const ListOrdersBranchInvalidResponse = ListOrdersBranch.InvalidResponse;
+/** Input or credentials are invalid. */
+export const ListOrdersBranchDefect = ListOrdersBranch.Defect;
+/** Manifest definition for listOrders. */
+export const ListOrdersDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listOrders" },
+  branches: [
+    { id: "listed", description: "Keap returned an order page." },
+    { id: "providerRejected", description: "Keap rejected the list request.", optional: true },
+    { id: "invalidResponse", description: "Keap returned invalid order list JSON.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listOrders. */
+export const ListOrdersMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for createOrder. */
+export const CreateOrderBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** Keap created the order. */
+export const CreateOrderBranchCreated = CreateOrderBranch.Created;
+/** Keap rejected the order. */
+export const CreateOrderBranchProviderRejected = CreateOrderBranch.ProviderRejected;
+/** The order create outcome cannot be confirmed. */
+export const CreateOrderBranchUncertain = CreateOrderBranch.Uncertain;
+/** Input or credentials are invalid. */
+export const CreateOrderBranchDefect = CreateOrderBranch.Defect;
+/** Manifest definition for createOrder. */
+export const CreateOrderDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createOrder" },
+  branches: [
+    { id: "created", description: "Keap created the order." },
+    { id: "providerRejected", description: "Keap rejected the order.", optional: true },
+    { id: "uncertain", description: "The order create outcome cannot be confirmed.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createOrder. */
+export const CreateOrderMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for updateOrderTitle. */
+export const UpdateOrderTitleBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Keap updated the order. */
+export const UpdateOrderTitleBranchUpdated = UpdateOrderTitleBranch.Updated;
+/** Keap did not find the order. */
+export const UpdateOrderTitleBranchNotFound = UpdateOrderTitleBranch.NotFound;
+/** Keap rejected the update. */
+export const UpdateOrderTitleBranchProviderRejected = UpdateOrderTitleBranch.ProviderRejected;
+/** Retired; unconfirmed successful writes retry. */
+export const UpdateOrderTitleBranchInvalidResponse = UpdateOrderTitleBranch.InvalidResponse;
+/** Input or credentials are invalid. */
+export const UpdateOrderTitleBranchDefect = UpdateOrderTitleBranch.Defect;
+/** Manifest definition for updateOrderTitle. */
+export const UpdateOrderTitleDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateOrderTitle" },
+  branches: [
+    { id: "updated", description: "Keap updated the order." },
+    { id: "notFound", description: "Keap did not find the order.", optional: true },
+    { id: "providerRejected", description: "Keap rejected the update.", optional: true },
+    { id: "invalidResponse", description: "Retired; unconfirmed successful writes retry.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updateOrderTitle. */
+export const UpdateOrderTitleMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for deleteOrder. */
+export const DeleteOrderBranch = {
+  Deleted: "deleted",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Keap accepted the order deletion. */
+export const DeleteOrderBranchDeleted = DeleteOrderBranch.Deleted;
+/** Keap did not find the order. */
+export const DeleteOrderBranchNotFound = DeleteOrderBranch.NotFound;
+/** Keap rejected the deletion. */
+export const DeleteOrderBranchProviderRejected = DeleteOrderBranch.ProviderRejected;
+/** Retired; unconfirmed successful writes retry. */
+export const DeleteOrderBranchInvalidResponse = DeleteOrderBranch.InvalidResponse;
+/** Input or credentials are invalid. */
+export const DeleteOrderBranchDefect = DeleteOrderBranch.Defect;
+/** Manifest definition for deleteOrder. */
+export const DeleteOrderDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteOrder" },
+  branches: [
+    { id: "deleted", description: "Keap accepted the order deletion." },
+    { id: "notFound", description: "Keap did not find the order.", optional: true },
+    { id: "providerRejected", description: "Keap rejected the deletion.", optional: true },
+    { id: "invalidResponse", description: "Retired; unconfirmed successful writes retry.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deleteOrder. */
+export const DeleteOrderMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for getProduct. */
+export const GetProductBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Keap returned the product. */
+export const GetProductBranchFound = GetProductBranch.Found;
+/** Keap did not find the product. */
+export const GetProductBranchNotFound = GetProductBranch.NotFound;
+/** Keap rejected the lookup. */
+export const GetProductBranchProviderRejected = GetProductBranch.ProviderRejected;
+/** Keap returned invalid product JSON. */
+export const GetProductBranchInvalidResponse = GetProductBranch.InvalidResponse;
+/** Input or credentials are invalid. */
+export const GetProductBranchDefect = GetProductBranch.Defect;
+/** Manifest definition for getProduct. */
+export const GetProductDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getProduct" },
+  branches: [
+    { id: "found", description: "Keap returned the product." },
+    { id: "notFound", description: "Keap did not find the product.", optional: true },
+    { id: "providerRejected", description: "Keap rejected the lookup.", optional: true },
+    { id: "invalidResponse", description: "Keap returned invalid product JSON.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getProduct. */
+export const GetProductMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listProducts. */
+export const ListProductsBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Keap returned a product page. */
+export const ListProductsBranchListed = ListProductsBranch.Listed;
+/** Keap rejected the list request. */
+export const ListProductsBranchProviderRejected = ListProductsBranch.ProviderRejected;
+/** Keap returned invalid product list JSON. */
+export const ListProductsBranchInvalidResponse = ListProductsBranch.InvalidResponse;
+/** Input or credentials are invalid. */
+export const ListProductsBranchDefect = ListProductsBranch.Defect;
+/** Manifest definition for listProducts. */
+export const ListProductsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listProducts" },
+  branches: [
+    { id: "listed", description: "Keap returned a product page." },
+    { id: "providerRejected", description: "Keap rejected the list request.", optional: true },
+    { id: "invalidResponse", description: "Keap returned invalid product list JSON.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listProducts. */
+export const ListProductsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for createProduct. */
+export const CreateProductBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** Keap created the product. */
+export const CreateProductBranchCreated = CreateProductBranch.Created;
+/** Keap rejected the product. */
+export const CreateProductBranchProviderRejected = CreateProductBranch.ProviderRejected;
+/** The product create outcome cannot be confirmed. */
+export const CreateProductBranchUncertain = CreateProductBranch.Uncertain;
+/** Input or credentials are invalid. */
+export const CreateProductBranchDefect = CreateProductBranch.Defect;
+/** Manifest definition for createProduct. */
+export const CreateProductDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createProduct" },
+  branches: [
+    { id: "created", description: "Keap created the product." },
+    { id: "providerRejected", description: "Keap rejected the product.", optional: true },
+    { id: "uncertain", description: "The product create outcome cannot be confirmed.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createProduct. */
+export const CreateProductMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for updateProduct. */
+export const UpdateProductBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Keap updated the product. */
+export const UpdateProductBranchUpdated = UpdateProductBranch.Updated;
+/** Keap did not find the product. */
+export const UpdateProductBranchNotFound = UpdateProductBranch.NotFound;
+/** Keap rejected the update. */
+export const UpdateProductBranchProviderRejected = UpdateProductBranch.ProviderRejected;
+/** Retired; unconfirmed successful writes retry. */
+export const UpdateProductBranchInvalidResponse = UpdateProductBranch.InvalidResponse;
+/** Input or credentials are invalid. */
+export const UpdateProductBranchDefect = UpdateProductBranch.Defect;
+/** Manifest definition for updateProduct. */
+export const UpdateProductDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateProduct" },
+  branches: [
+    { id: "updated", description: "Keap updated the product." },
+    { id: "notFound", description: "Keap did not find the product.", optional: true },
+    { id: "providerRejected", description: "Keap rejected the update.", optional: true },
+    { id: "invalidResponse", description: "Retired; unconfirmed successful writes retry.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updateProduct. */
+export const UpdateProductMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for deleteProduct. */
+export const DeleteProductBranch = {
+  Deleted: "deleted",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Keap accepted the product deletion. */
+export const DeleteProductBranchDeleted = DeleteProductBranch.Deleted;
+/** Keap did not find the product. */
+export const DeleteProductBranchNotFound = DeleteProductBranch.NotFound;
+/** Keap rejected the deletion. */
+export const DeleteProductBranchProviderRejected = DeleteProductBranch.ProviderRejected;
+/** Retired; unconfirmed successful writes retry. */
+export const DeleteProductBranchInvalidResponse = DeleteProductBranch.InvalidResponse;
+/** Input or credentials are invalid. */
+export const DeleteProductBranchDefect = DeleteProductBranch.Defect;
+/** Manifest definition for deleteProduct. */
+export const DeleteProductDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteProduct" },
+  branches: [
+    { id: "deleted", description: "Keap accepted the product deletion." },
+    { id: "notFound", description: "Keap did not find the product.", optional: true },
+    { id: "providerRejected", description: "Keap rejected the deletion.", optional: true },
+    { id: "invalidResponse", description: "Retired; unconfirmed successful writes retry.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deleteProduct. */
+export const DeleteProductMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for listEmails. */
+export const ListEmailsBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Keap returned an email page. */
+export const ListEmailsBranchListed = ListEmailsBranch.Listed;
+/** Keap rejected the list request. */
+export const ListEmailsBranchProviderRejected = ListEmailsBranch.ProviderRejected;
+/** Keap returned invalid email list JSON. */
+export const ListEmailsBranchInvalidResponse = ListEmailsBranch.InvalidResponse;
+/** Input or credentials are invalid. */
+export const ListEmailsBranchDefect = ListEmailsBranch.Defect;
+/** Manifest definition for listEmails. */
+export const ListEmailsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listEmails" },
+  branches: [
+    { id: "listed", description: "Keap returned an email page." },
+    { id: "providerRejected", description: "Keap rejected the list request.", optional: true },
+    { id: "invalidResponse", description: "Keap returned invalid email list JSON.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listEmails. */
+export const ListEmailsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for createEmailRecord. */
+export const CreateEmailRecordBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** Keap stored the sent-email record. */
+export const CreateEmailRecordBranchCreated = CreateEmailRecordBranch.Created;
+/** Keap rejected the record. */
+export const CreateEmailRecordBranchProviderRejected = CreateEmailRecordBranch.ProviderRejected;
+/** The record-create outcome cannot be confirmed. */
+export const CreateEmailRecordBranchUncertain = CreateEmailRecordBranch.Uncertain;
+/** Input or credentials are invalid. */
+export const CreateEmailRecordBranchDefect = CreateEmailRecordBranch.Defect;
+/** Manifest definition for createEmailRecord. */
+export const CreateEmailRecordDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createEmailRecord" },
+  branches: [
+    { id: "created", description: "Keap stored the sent-email record." },
+    { id: "providerRejected", description: "Keap rejected the record.", optional: true },
+    { id: "uncertain", description: "The record-create outcome cannot be confirmed.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createEmailRecord. */
+export const CreateEmailRecordMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for sendEmail. */
+export const SendEmailBranch = {
+  Sent: "sent",
+  ProviderRejected: "providerRejected",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** Keap accepted the email send. */
+export const SendEmailBranchSent = SendEmailBranch.Sent;
+/** Keap rejected the send. */
+export const SendEmailBranchProviderRejected = SendEmailBranch.ProviderRejected;
+/** The send outcome cannot be confirmed. */
+export const SendEmailBranchUncertain = SendEmailBranch.Uncertain;
+/** Input or credentials are invalid. */
+export const SendEmailBranchDefect = SendEmailBranch.Defect;
+/** Manifest definition for sendEmail. */
+export const SendEmailDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "sendEmail" },
+  branches: [
+    { id: "sent", description: "Keap accepted the email send." },
+    { id: "providerRejected", description: "Keap rejected the send.", optional: true },
+    { id: "uncertain", description: "The send outcome cannot be confirmed.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for sendEmail. */
+export const SendEmailMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for deleteEmailRecord. */
+export const DeleteEmailRecordBranch = {
+  Deleted: "deleted",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Keap accepted the record deletion. */
+export const DeleteEmailRecordBranchDeleted = DeleteEmailRecordBranch.Deleted;
+/** Keap did not find the record. */
+export const DeleteEmailRecordBranchNotFound = DeleteEmailRecordBranch.NotFound;
+/** Keap rejected the deletion. */
+export const DeleteEmailRecordBranchProviderRejected = DeleteEmailRecordBranch.ProviderRejected;
+/** Retired; unconfirmed successful writes retry. */
+export const DeleteEmailRecordBranchInvalidResponse = DeleteEmailRecordBranch.InvalidResponse;
+/** Input or credentials are invalid. */
+export const DeleteEmailRecordBranchDefect = DeleteEmailRecordBranch.Defect;
+/** Manifest definition for deleteEmailRecord. */
+export const DeleteEmailRecordDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteEmailRecord" },
+  branches: [
+    { id: "deleted", description: "Keap accepted the record deletion." },
+    { id: "notFound", description: "Keap did not find the record.", optional: true },
+    { id: "providerRejected", description: "Keap rejected the deletion.", optional: true },
+    { id: "invalidResponse", description: "Retired; unconfirmed successful writes retry.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deleteEmailRecord. */
+export const DeleteEmailRecordMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for listFiles. */
+export const ListFilesBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Keap returned a file page. */
+export const ListFilesBranchListed = ListFilesBranch.Listed;
+/** Keap rejected the list request. */
+export const ListFilesBranchProviderRejected = ListFilesBranch.ProviderRejected;
+/** Keap returned invalid file list JSON. */
+export const ListFilesBranchInvalidResponse = ListFilesBranch.InvalidResponse;
+/** Input or credentials are invalid. */
+export const ListFilesBranchDefect = ListFilesBranch.Defect;
+/** Manifest definition for listFiles. */
+export const ListFilesDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listFiles" },
+  branches: [
+    { id: "listed", description: "Keap returned a file page." },
+    { id: "providerRejected", description: "Keap rejected the list request.", optional: true },
+    { id: "invalidResponse", description: "Keap returned invalid file list JSON.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listFiles. */
+export const ListFilesMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for deleteFile. */
+export const DeleteFileBranch = {
+  Deleted: "deleted",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Keap accepted the file deletion. */
+export const DeleteFileBranchDeleted = DeleteFileBranch.Deleted;
+/** Keap did not find the file. */
+export const DeleteFileBranchNotFound = DeleteFileBranch.NotFound;
+/** Keap rejected the deletion. */
+export const DeleteFileBranchProviderRejected = DeleteFileBranch.ProviderRejected;
+/** Retired; unconfirmed successful writes retry. */
+export const DeleteFileBranchInvalidResponse = DeleteFileBranch.InvalidResponse;
+/** Input or credentials are invalid. */
+export const DeleteFileBranchDefect = DeleteFileBranch.Defect;
+/** Manifest definition for deleteFile. */
+export const DeleteFileDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteFile" },
+  branches: [
+    { id: "deleted", description: "Keap accepted the file deletion." },
+    { id: "notFound", description: "Keap did not find the file.", optional: true },
+    { id: "providerRejected", description: "Keap rejected the deletion.", optional: true },
+    { id: "invalidResponse", description: "Retired; unconfirmed successful writes retry.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deleteFile. */
+export const DeleteFileMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;

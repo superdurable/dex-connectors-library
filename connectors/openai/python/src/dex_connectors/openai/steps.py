@@ -1,6 +1,5 @@
 # Copyright (c) 2026 Super Durable
 # SPDX-License-Identifier: MIT
-# connectorctl: handwritten facade
 """Operation-specific Dex Step factories for OpenAI Responses."""
 
 from collections.abc import Callable, Mapping
@@ -20,6 +19,13 @@ from dex_connectors.sdk import (
     StepAnnotations,
 )
 
+from ._generated.steps import new_create_conversation_step as new_create_conversation_step
+from ._generated.steps import new_delete_conversation_step as new_delete_conversation_step
+from ._generated.steps import new_delete_file_step as new_delete_file_step
+from ._generated.steps import new_delete_response_step as new_delete_response_step
+from ._generated.steps import new_list_files_step as new_list_files_step
+from ._generated.steps import new_retrieve_conversation_step as new_retrieve_conversation_step
+from ._generated.steps import new_update_conversation_step as new_update_conversation_step
 from .connection import Connection
 from .models import CreateRequest, Response, RetrieveRequest
 

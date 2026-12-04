@@ -5,7 +5,66 @@
 import { goToBranch, newQueryStep, type Query, type QueryResult, type QueryStep, type QueryStepConfig } from '@superdurable/connectors-sdk';
 import type { StepTarget } from '@superdurable/dex';
 import type { Connection } from './connection.js';
-import type { GetPostInput, PostMetadata } from './models.js';
+import type { SearchRecentPostsInput, PostPage, GetUserInput, UserMetadata, GetPostInput, PostMetadata } from './models.js';
+
+/** Configuration for the searchRecentPosts connector Step. */
+export interface SearchRecentPostsStepConfig<StepInput, OperationInput = SearchRecentPostsInput, OperationOutput = PostPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ searchRecentPosts(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** X returned a search page. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** X conclusively rejected the search. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** X returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Search input or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the searchRecentPosts Step from a named connection. */
+export function newSearchRecentPostsStep<StepInput, OperationInput = SearchRecentPostsInput, OperationOutput = PostPage>(configuration: SearchRecentPostsStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.searchRecentPosts(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getUser connector Step. */
+export interface GetUserStepConfig<StepInput, OperationInput = GetUserInput, OperationOutput = UserMetadata> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getUser(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** X returned the user profile. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** X did not expose the user. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** X conclusively rejected the lookup. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** X returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Username or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getUser Step from a named connection. */
+export function newGetUserStep<StepInput, OperationInput = GetUserInput, OperationOutput = UserMetadata>(configuration: GetUserStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getUser(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
 
 /** Configuration for the getPost connector Step. */
 export interface GetPostStepConfig<StepInput, OperationInput = GetPostInput, OperationOutput = PostMetadata> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {

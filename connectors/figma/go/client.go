@@ -5,12 +5,14 @@
 package figma
 
 import (
+	"bytes"
 	"encoding/json"
 	"errors"
 	"fmt"
 	"net/http"
 	"regexp"
 	"strconv"
+	"strings"
 	"time"
 
 	"github.com/superdurable/dex-connectors-library/sdkgo"
@@ -196,6 +198,9 @@ func invokeGet[T any](client *Client, call sdkgo.Call, operationID, path string,
 	if err != nil {
 		return retryBranch[T](operationID, sdkgo.FailureAvailability, "provider response was interrupted", 0)
 	}
+	if containsAccessToken(body, credentials.APIKey.Reveal()) {
+		return failedBranch[T](operationID, "defect", sdkgo.FailureAuthentication, "provider returned the connection API key")
+	}
 	value, err := decode(body)
 	if err != nil {
 		return failedBranch[T](operationID, "invalidResponse", sdkgo.FailureProtocol, "provider returned unusable JSON")
@@ -210,4 +215,24 @@ func failedBranch[T any](operationID string, branch sdkgo.BranchID, kind sdkgo.F
 func retryBranch[T any](operationID string, kind sdkgo.FailureKind, message string, after time.Duration) sdkgo.QueryAttempt[T] {
 	failure := sdkgo.Failure{Kind: kind, Provider: "figma", Operation: operationID, Message: message}
 	return sdkgo.NewQueryRetry[T](failure, after)
+}
+
+func containsAccessToken(body []byte, token string) bool {
+	if bytes.Contains(body, []byte(token)) {
+		return true
+	}
+	if !bytes.ContainsRune(body, '\\') {
+		return false
+	}
+	decoder := json.NewDecoder(bytes.NewReader(body))
+	decoder.UseNumber()
+	for {
+		field, err := decoder.Token()
+		if err != nil {
+			return false
+		}
+		if text, ok := field.(string); ok && strings.Contains(text, token) {
+			return true
+		}
+	}
 }

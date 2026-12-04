@@ -66,3 +66,61 @@ export const ExportEventsDefinition: QueryDefinition = {
 };
 /** Manifest metadata for exportEvents. */
 export const ExportEventsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for queryProfiles. */
+export const QueryProfilesBranch = {
+  Queried: "queried",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Mixpanel returned matching profile identities. */
+export const QueryProfilesBranchQueried = QueryProfilesBranch.Queried;
+/** Mixpanel rejected the profile query. */
+export const QueryProfilesBranchProviderRejected = QueryProfilesBranch.ProviderRejected;
+/** Mixpanel returned malformed or oversized data. */
+export const QueryProfilesBranchInvalidResponse = QueryProfilesBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const QueryProfilesBranchDefect = QueryProfilesBranch.Defect;
+/** Manifest definition for queryProfiles. */
+export const QueryProfilesDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "queryProfiles" },
+  branches: [
+    { id: "queried", description: "Mixpanel returned matching profile identities." },
+    { id: "providerRejected", description: "Mixpanel rejected the profile query.", optional: true },
+    { id: "invalidResponse", description: "Mixpanel returned malformed or oversized data.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for queryProfiles. */
+export const QueryProfilesMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listSavedCohorts. */
+export const ListSavedCohortsBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Mixpanel returned saved cohorts. */
+export const ListSavedCohortsBranchListed = ListSavedCohortsBranch.Listed;
+/** Mixpanel rejected the cohort query. */
+export const ListSavedCohortsBranchProviderRejected = ListSavedCohortsBranch.ProviderRejected;
+/** Mixpanel returned malformed or oversized data. */
+export const ListSavedCohortsBranchInvalidResponse = ListSavedCohortsBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const ListSavedCohortsBranchDefect = ListSavedCohortsBranch.Defect;
+/** Manifest definition for listSavedCohorts. */
+export const ListSavedCohortsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listSavedCohorts" },
+  branches: [
+    { id: "listed", description: "Mixpanel returned saved cohorts." },
+    { id: "providerRejected", description: "Mixpanel rejected the cohort query.", optional: true },
+    { id: "invalidResponse", description: "Mixpanel returned malformed or oversized data.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listSavedCohorts. */
+export const ListSavedCohortsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;

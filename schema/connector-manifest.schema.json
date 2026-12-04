@@ -55,6 +55,22 @@
           "additionalProperties": false,
           "required": ["go"],
           "properties": {
+            "modelCatalog": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["endpoint", "providerLabel"],
+              "properties": {
+                "endpoint": { "type": "string", "format": "uri", "pattern": "^https://" },
+                "keyPrefix": { "type": "string", "pattern": "^[A-Za-z0-9._-]*$" },
+                "maxKeyBytes": { "type": "integer", "minimum": 0, "maximum": 8192 },
+                "readRejectedBody": { "type": "boolean" },
+                "validationStatuses": { "type": "array", "uniqueItems": true, "items": { "type": "integer", "minimum": 400, "maximum": 499, "not": { "enum": [401, 403, 408, 429] } } },
+                "jsonContentType": { "type": "boolean" },
+                "connectorResponse": { "type": "boolean" },
+                "objectTags": { "enum": ["lowercase", "uppercase", "absent"] },
+                "providerLabel": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9 ._-]*$" }
+              }
+            },
             "go": {
               "type": "object",
               "additionalProperties": false,
@@ -203,6 +219,7 @@
       "properties": {
         "version": { "type": "string", "pattern": "^v(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$" },
         "package": { "type": "string", "pattern": "^@[a-z][a-z0-9-]*/[a-z][a-z0-9-]*$" },
+        "exactIntegerModels": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string", "pattern": "^[A-Z][A-Za-z0-9]*$" } },
         "operations": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
         "triggers": { "type": "array", "items": { "type": "string" }, "uniqueItems": true }
       }

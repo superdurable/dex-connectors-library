@@ -5,7 +5,7 @@
 import { goToBranch, newQueryStep, type Query, type QueryResult, type QueryStep, type QueryStepConfig } from '@superdurable/connectors-sdk';
 import type { StepTarget } from '@superdurable/dex';
 import type { Connection } from './connection.js';
-import type { FindDocumentsInput, DocumentSet } from './models.js';
+import type { FindDocumentsInput, DocumentSet, AggregateDocumentsInput } from './models.js';
 
 /** Configuration for the findDocuments connector Step. */
 export interface FindDocumentsStepConfig<StepInput, OperationInput = FindDocumentsInput, OperationOutput = DocumentSet> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
@@ -31,6 +31,37 @@ export function newFindDocumentsStep<StepInput, OperationInput = FindDocumentsIn
   if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
   return newQueryStep({ ...stepConfiguration, operation: connection.operations.findDocuments(), connection: connection.reference, branches: [
     goToBranch("found", found),
+    ...(truncated ? [goToBranch("truncated", truncated)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the aggregateDocuments connector Step. */
+export interface AggregateDocumentsStepConfig<StepInput, OperationInput = AggregateDocumentsInput, OperationOutput = DocumentSet> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ aggregateDocuments(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** MongoDB returned bounded aggregation results. */
+  aggregated: StepTarget<QueryResult<OperationOutput>>;
+  /** More documents or bytes were available than configured bounds permit. */
+  truncated?: StepTarget<QueryResult<OperationOutput>>;
+  /** MongoDB conclusively rejected the aggregation. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** MongoDB returned a document the connector could not encode safely. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Collection, pipeline, connection URI, or settings are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the aggregateDocuments Step from a named connection. */
+export function newAggregateDocumentsStep<StepInput, OperationInput = AggregateDocumentsInput, OperationOutput = DocumentSet>(configuration: AggregateDocumentsStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, aggregated, truncated, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.aggregateDocuments(), connection: connection.reference, branches: [
+    goToBranch("aggregated", aggregated),
     ...(truncated ? [goToBranch("truncated", truncated)] : []),
     ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
     ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),

@@ -98,8 +98,12 @@ class ListStockCompaniesOperation:
         """Validate and classify one provider company response."""
         if (
             not isinstance(input, ListStockCompaniesInput)
+            or not isinstance(input.stock_codes, (list, tuple))
             or not 1 <= len(input.stock_codes) <= 100
-            or any(re.fullmatch(r"[0-9]{6}", code) is None for code in input.stock_codes)
+            or any(
+                not isinstance(code, str) or re.fullmatch(r"[0-9]{6}", code) is None
+                for code in input.stock_codes
+            )
             or len(set(input.stock_codes)) != len(input.stock_codes)
         ):
             return _branch("defect", FailureKind.VALIDATION, "stockCodes are invalid")
@@ -148,38 +152,78 @@ class ListStockCompaniesOperation:
                 )
                 return _branch("providerRejected", kind, f"Lixinger rejected HTTP {status}")
             try:
-                wire: Any = json.loads(body)
-                if not isinstance(wire, dict) or type(wire.get("code")) is not int:
+                wire = json.loads(body, object_hook=_provider_fields, parse_constant=_invalid_number)
+                if (
+                    not isinstance(wire, dict)
+                    or type(wire.get("code")) is not int
+                    or not -(1 << 63) <= wire["code"] < (1 << 63)
+                ):
                     raise ValueError("invalid company code")
+                items = wire.get("data")
+                if items is not None and not isinstance(items, list):
+                    raise ValueError("invalid company list")
+                companies = tuple(_stock_company(item) for item in items or ())
                 if wire["code"] != 1:
                     return _branch(
                         "providerRejected", FailureKind.PROVIDER_REJECTION, "Lixinger rejected the request"
                     )
-                items = wire.get("data")
-                if not isinstance(items, list) or len(items) > len(input.stock_codes):
+                if items is None or len(companies) > len(input.stock_codes):
                     raise ValueError("invalid company list")
-                companies = tuple(
-                    StockCompany(
-                        item["stockCode"], item["name"], item["exchange"], item.get("listingStatus", "")
-                    )
-                    for item in items
-                )
                 seen: set[str] = set()
                 for company in companies:
                     if (
                         company.stock_code not in input.stock_codes
                         or company.stock_code in seen
                         or not company.name
-                        or len(company.name) > 512
+                        or len(company.name.encode()) > 512
                         or company.exchange not in ("sh", "sz", "bj")
-                        or len(company.listing_status) > 128
+                        or len(company.listing_status.encode()) > 128
                     ):
                         raise ValueError("invalid company metadata")
+                    if any(
+                        token in field
+                        for field in (
+                            company.stock_code,
+                            company.name,
+                            company.exchange,
+                            company.listing_status,
+                        )
+                    ):
+                        return _branch(
+                            "defect",
+                            FailureKind.AUTHENTICATION,
+                            "Lixinger returned the connection credential",
+                        )
                     seen.add(company.stock_code)
-            except (KeyError, TypeError, ValueError, UnicodeDecodeError):
+            except (KeyError, TypeError, ValueError, RecursionError):
                 return _branch(
                     "invalidResponse", FailureKind.PROTOCOL, "Lixinger returned invalid company data"
                 )
             return QueryAttempt.branch_result("listed", ListStockCompaniesOutput(companies), Receipt())
         finally:
             await response.aclose()
+
+
+def _provider_fields(fields: dict[str, Any]) -> dict[str, Any]:
+    return {key.lower(): value for key, value in fields.items()}
+
+
+def _invalid_number(value: str) -> None:
+    raise ValueError("invalid provider number")
+
+
+def _stock_company(item: object) -> StockCompany:
+    if item is None:
+        return StockCompany("", "", "", "")
+    if not isinstance(item, dict):
+        raise ValueError("invalid company metadata")
+
+    def text(name: str) -> str:
+        value = item.get(name)
+        if value is None:
+            return ""
+        if not isinstance(value, str):
+            raise ValueError("invalid company field")
+        return value
+
+    return StockCompany(text("stockcode"), text("name"), text("exchange"), text("listingstatus"))

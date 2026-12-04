@@ -4,17 +4,43 @@
 
 import { ConnectionRefSchema, type ConnectionRef, type Mutation, type Query } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
-import type { GetProjectInput, Project, ListIssuesInput, IssuesPage, UpdateIssueLabelsInput, Issue } from './models.js';
+import type { CreateIssueInput, Issue, CreateIssueCommentInput, IssueComment, GetIssueInput, EditIssueInput, DeleteIssueOutput, GetProjectInput, Project, ListIssuesInput, IssuesPage, UpdateIssueLabelsInput, CreateReleaseInput, Release, GetReleaseInput, ListReleasesInput, ReleasesPage, UpdateReleaseInput, DeleteReleaseOutput, ListRepositoryTreeInput, RepositoryTreePage, ListUserProjectsInput, UserProjectsPage } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
 export interface Operations {
+  /** Invoke createIssue through this connection. */
+  createIssue(): Mutation<CreateIssueInput, Issue>;
+  /** Invoke createIssueComment through this connection. */
+  createIssueComment(): Mutation<CreateIssueCommentInput, IssueComment>;
+  /** Invoke getIssue through this connection. */
+  getIssue(): Query<GetIssueInput, Issue>;
+  /** Invoke editIssue through this connection. */
+  editIssue(): Mutation<EditIssueInput, Issue>;
+  /** Invoke lockIssue through this connection. */
+  lockIssue(): Mutation<GetIssueInput, Issue>;
+  /** Invoke deleteIssue through this connection. */
+  deleteIssue(): Mutation<GetIssueInput, DeleteIssueOutput>;
   /** Invoke getProject through this connection. */
   getProject(): Query<GetProjectInput, Project>;
   /** Invoke listIssues through this connection. */
   listIssues(): Query<ListIssuesInput, IssuesPage>;
   /** Invoke updateIssueLabels through this connection. */
   updateIssueLabels(): Mutation<UpdateIssueLabelsInput, Issue>;
+  /** Invoke createRelease through this connection. */
+  createRelease(): Mutation<CreateReleaseInput, Release>;
+  /** Invoke getRelease through this connection. */
+  getRelease(): Query<GetReleaseInput, Release>;
+  /** Invoke listReleases through this connection. */
+  listReleases(): Query<ListReleasesInput, ReleasesPage>;
+  /** Invoke updateRelease through this connection. */
+  updateRelease(): Mutation<UpdateReleaseInput, Release>;
+  /** Invoke deleteRelease through this connection. */
+  deleteRelease(): Mutation<GetReleaseInput, DeleteReleaseOutput>;
+  /** Invoke listRepositoryTree through this connection. */
+  listRepositoryTree(): Query<ListRepositoryTreeInput, RepositoryTreePage>;
+  /** Invoke listUserProjects through this connection. */
+  listUserProjects(): Query<ListUserProjectsInput, UserProjectsPage>;
 }
 
 /** Named connector connection kept outside Flow state. */

@@ -4,9 +4,455 @@
   "package": {
     "ecosystem": "npm",
     "name": "@superdurable/connector-elevenlabs",
-    "version": "0.1.0"
+    "version": "0.2.0"
   },
   "factories": [
+    {
+      "name": "newListModelsStep",
+      "kind": "query",
+      "operationId": "listModels",
+      "inputType": "ListModelsInput",
+      "description": "List available model IDs, names, text-to-speech support, and input limits.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListModelsInput selects the account's available model catalog.",
+        "properties": {},
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListHistoryItemsStep",
+      "kind": "query",
+      "operationId": "listHistoryItems",
+      "inputType": "ListHistoryItemsInput",
+      "description": "List generated item IDs and operational metadata without text or audio.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListHistoryItemsInput selects a bounded page of generated items.",
+        "properties": {
+          "modelId": {
+            "description": "ModelID optionally filters to one model and requires Source.",
+            "type": "string"
+          },
+          "pageSize": {
+            "description": "PageSize is from 1 to 1000; zero uses ElevenLabs' default.",
+            "type": "integer"
+          },
+          "source": {
+            "description": "Source is TTS, STS, or Flows; blank includes all sources.",
+            "type": "string"
+          },
+          "startAfterHistoryItemId": {
+            "description": "StartAfterHistoryItemID resumes after an ID from the preceding page.",
+            "type": "string"
+          },
+          "voiceId": {
+            "description": "VoiceID optionally filters history to one voice.",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetHistoryItemStep",
+      "kind": "query",
+      "operationId": "getHistoryItem",
+      "inputType": "HistoryItemIdentityInput",
+      "description": "Read one generated item's operational metadata without text or audio.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "HistoryItemIdentityInput selects one generated item by provider ID.",
+        "properties": {
+          "historyItemId": {
+            "description": "HistoryItemID is returned by ListHistoryItems.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "historyItemId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newDeleteHistoryItemStep",
+      "kind": "mutation",
+      "operationId": "deleteHistoryItem",
+      "inputType": "HistoryItemIdentityInput",
+      "description": "Permanently delete one generated history item by ID.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "HistoryItemIdentityInput selects one generated item by provider ID.",
+        "properties": {
+          "historyItemId": {
+            "description": "HistoryItemID is returned by ListHistoryItems.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "historyItemId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetVoiceStep",
+      "kind": "query",
+      "operationId": "getVoice",
+      "inputType": "GetVoiceInput",
+      "description": "Read one voice's stable ID and display name.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetVoiceInput identifies one provider voice.",
+        "properties": {
+          "voiceId": {
+            "description": "VoiceID is returned by listVoices or shown in the ElevenLabs voice library.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "voiceId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newEditVoiceMetadataStep",
+      "kind": "mutation",
+      "operationId": "editVoiceMetadata",
+      "inputType": "EditVoiceMetadataInput",
+      "description": "Replace a voice's display name and optionally its description without changing samples.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "edited",
+          "field": "edited",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "EditVoiceMetadataInput replaces a voice name and optionally its description.",
+        "properties": {
+          "description": {
+            "description": "Description replaces the description when nonempty; blank leaves it unchanged.",
+            "type": "string"
+          },
+          "name": {
+            "description": "Name is the replacement display name.",
+            "type": "string"
+          },
+          "voiceId": {
+            "description": "VoiceID is the owned voice returned by ListVoices.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "voiceId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newDeleteVoiceStep",
+      "kind": "mutation",
+      "operationId": "deleteVoice",
+      "inputType": "GetVoiceInput",
+      "description": "Permanently delete a voice by ID; a missing voice is already absent.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetVoiceInput identifies one provider voice.",
+        "properties": {
+          "voiceId": {
+            "description": "VoiceID is returned by listVoices or shown in the ElevenLabs voice library.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "voiceId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newUpdateVoiceSettingsStep",
+      "kind": "mutation",
+      "operationId": "updateVoiceSettings",
+      "inputType": "UpdateVoiceSettingsInput",
+      "description": "Replace a voice's five primary generation settings with absolute values.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateVoiceSettingsInput absolutely replaces five generation settings.",
+        "properties": {
+          "similarityBoost": {
+            "description": "SimilarityBoost is a value from zero to one.",
+            "type": "number"
+          },
+          "speed": {
+            "description": "Speed is a positive playback speed multiplier.",
+            "type": "number"
+          },
+          "stability": {
+            "description": "Stability is a value from zero to one.",
+            "type": "number"
+          },
+          "style": {
+            "description": "Style is a value from zero to one.",
+            "type": "number"
+          },
+          "useSpeakerBoost": {
+            "description": "UseSpeakerBoost enables extra speaker similarity processing.",
+            "type": "boolean"
+          },
+          "voiceId": {
+            "description": "VoiceID identifies the voice owned by the connection.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "similarityBoost",
+          "speed",
+          "stability",
+          "style",
+          "useSpeakerBoost",
+          "voiceId"
+        ],
+        "type": "object"
+      }
+    },
     {
       "name": "newListVoicesStep",
       "kind": "query",

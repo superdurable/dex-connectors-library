@@ -17,12 +17,11 @@ from dex_connectors.oceanbase import (
     Client,
     Config,
     Credentials,
-    ListInstancesInput,
     ListInstancesOutput,
     new_connection,
 )
 
-from .flow import CONNECTION_NAME, OceanbaseListInstancesFlow
+from .flow import CONNECTION_NAME, ListInstancesRequest, OceanbaseListInstancesFlow
 
 
 @pytest.mark.asyncio
@@ -58,7 +57,7 @@ async def test_query_retries_503_and_persists_result(tmp_path: Path) -> None:
                 registry, cache, dex.ClientOptions(server_address=server_address)
             ) as client:
                 flow_id = f"oceanbase-python-{uuid4().hex}"
-                await client.start_flow(flow, flow_id, ListInstancesInput(page_number=1, page_size=10))
+                await client.start_flow(flow, flow_id, ListInstancesRequest(page_number=1, page_size=10))
                 result = await asyncio.wait_for(client.wait_for_flow(flow_id, timedelta(seconds=25)), 30)
                 assert result.status == dex.FlowStatus.COMPLETED, result.error_message
                 assert isinstance(result.single_output(ListInstancesOutput), ListInstancesOutput)

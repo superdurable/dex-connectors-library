@@ -1,0 +1,42 @@
+{
+  "getStoreBasic": {
+    "branches": [
+      {
+        "description": "Weimob returned the authorized WOS store.",
+        "id": "found",
+        "optional": false
+      },
+      {
+        "description": "Weimob conclusively rejected token acquisition or the store query.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Weimob returned malformed or oversized token or store JSON.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local client credentials or store ID are missing or invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "weimob",
+      "operationId": "getStoreBasic"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  }
+}

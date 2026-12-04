@@ -16,7 +16,6 @@ from dex_connectors.atlassian_bitbucket import (
 
 FLOW_TYPE = "BitbucketResourceRead"
 CONNECTION_NAME = "bitbucket"
-_READ_STEP_TYPE = "ReadBitbucketResource"
 
 
 @dataclass(frozen=True, slots=True)
@@ -50,7 +49,7 @@ class _PrepareRequest(dex.Step[ResourceReadRequest]):
     def execute(self, context: dex.Context, input: ResourceReadRequest) -> dex.StepDecision:
         if not input.workspace:
             return dex.force_fail("Workspace is required")
-        return dex.go_to(dex.StepRef(_READ_STEP_TYPE), input)
+        return dex.go_to(dex.StepRef("ReadBitbucketResource"), input)
 
 
 # dex:group group-id:resource-read group-label:"Resource read"
@@ -74,7 +73,7 @@ class ResourceReadFlow(dex.Flow[ResourceReadRequest]):
         self._prepare = _PrepareRequest()
         self._complete = _CompleteRead()
         self._read = new_list_repositories_step(
-            step_type=_READ_STEP_TYPE,
+            step_type="ReadBitbucketResource",
             step_input_type=ResourceReadRequest,
             annotations={
                 "groupId": "bitbucket",
@@ -89,7 +88,7 @@ class ResourceReadFlow(dex.Flow[ResourceReadRequest]):
 
     def get_flow_type(self) -> str:
         """Return the stable Flow identity used in Dex Web."""
-        return FLOW_TYPE
+        return "BitbucketResourceRead"
 
     def get_steps(self) -> dex.StepList[ResourceReadRequest]:
         """Register request preparation, the Bitbucket read, and completion Steps."""

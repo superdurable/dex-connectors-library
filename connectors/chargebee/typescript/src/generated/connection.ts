@@ -4,11 +4,25 @@
 
 import { ConnectionRefSchema, type ConnectionRef, type Query } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
-import type { GetSubscriptionInput, SubscriptionStatus } from './models.js';
+import type { GetEventInput, EventSummary, ListEventsInput, EventPage, ListSubscriptionsInput, SubscriptionPage, GetCustomerInput, CustomerIdentity, ListCustomersInput, CustomerPage, GetInvoiceInput, InvoiceStatus, ListInvoicesInput, InvoicePage, GetSubscriptionInput, SubscriptionStatus } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
 export interface Operations {
+  /** Invoke getEvent through this connection. */
+  getEvent(): Query<GetEventInput, EventSummary>;
+  /** Invoke listEvents through this connection. */
+  listEvents(): Query<ListEventsInput, EventPage>;
+  /** Invoke listSubscriptions through this connection. */
+  listSubscriptions(): Query<ListSubscriptionsInput, SubscriptionPage>;
+  /** Invoke getCustomer through this connection. */
+  getCustomer(): Query<GetCustomerInput, CustomerIdentity>;
+  /** Invoke listCustomers through this connection. */
+  listCustomers(): Query<ListCustomersInput, CustomerPage>;
+  /** Invoke getInvoice through this connection. */
+  getInvoice(): Query<GetInvoiceInput, InvoiceStatus>;
+  /** Invoke listInvoices through this connection. */
+  listInvoices(): Query<ListInvoicesInput, InvoicePage>;
   /** Invoke getSubscription through this connection. */
   getSubscription(): Query<GetSubscriptionInput, SubscriptionStatus>;
 }

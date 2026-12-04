@@ -1,13 +1,13 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { Attribute, StepList, gracefulComplete, jsonCodec, type Context, type Flow, type PersistenceSchema, type Step, type StepDecision } from '@superdurable/dex';
+import { Attribute, StepList, gracefulComplete, type Context, type Flow, type PersistenceSchema, type Step, type StepDecision } from '@superdurable/dex';
 import type { QueryResult } from '@superdurable/connectors-sdk';
-import { newListOrganizationsStep, type Connection, type ListOrganizationsInput, type OrganizationsPage } from '@superdurable/connector-eventbrite';
+import { exactIntegerJSONCodec, newListOrganizationsStep, type Connection, type ListOrganizationsInput, type OrganizationsPage } from '@superdurable/connector-eventbrite';
 
 /** Static Dex Web connection for the Eventbrite example. */
 export const ConnectionName = 'eventbrite';
-const resultAttribute = new Attribute<OrganizationsPage>('eventbrite-organizations-page', jsonCodec<OrganizationsPage>());
+const resultAttribute = new Attribute<OrganizationsPage>('eventbrite-organizations-page', exactIntegerJSONCodec<OrganizationsPage>());
 
 /** List organizations visible to the connected Eventbrite account. */
 export class OrganizationInspectionFlow implements Flow<ListOrganizationsInput> {
@@ -32,7 +32,7 @@ export class OrganizationInspectionFlow implements Flow<ListOrganizationsInput> 
 // dex:group group-id:result group-label:"Result"
 // dex:explanation text:"Persist the organization page and complete the Flow."
 class CompleteOrganizationInspection implements Step<QueryResult<OrganizationsPage>> {
-  readonly inputCodec = jsonCodec<QueryResult<OrganizationsPage>>();
+  readonly inputCodec = exactIntegerJSONCodec<QueryResult<OrganizationsPage>>();
   getStepType(): string { return 'CompleteListOrganizations'; }
   execute(context: Context, result: QueryResult<OrganizationsPage>): StepDecision {
     resultAttribute.set(context, result.value);

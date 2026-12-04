@@ -7,8 +7,8 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { Client, Registry, Worker, openBlobCache } from '@superdurable/dex';
-import { getGlobalQuoteRetry, GeneratedMock } from '../../src/alphavantagemock.js';
-import type { GlobalQuoteOutput } from '../../src/index.js';
+import { getGlobalQuoteRetry, GeneratedMock } from '@superdurable/connector-alphavantage/alphavantagemock';
+import type { GlobalQuoteOutput } from '@superdurable/connector-alphavantage';
 import { AlphaVantageQuoteDemo, ConnectionName } from './flow.js';
 
 /** Exercise the checked-in Flow through a real Dex Worker, Client, and retry boundary. */

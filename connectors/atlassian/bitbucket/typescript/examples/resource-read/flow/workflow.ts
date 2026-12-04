@@ -1,15 +1,15 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { Attribute, StepList, gracefulComplete, jsonCodec, type Context, type Flow, type PersistenceSchema, type Step, type StepDecision } from '@superdurable/dex';
+import { Attribute, StepList, gracefulComplete, type Context, type Flow, type PersistenceSchema, type Step, type StepDecision } from '@superdurable/dex';
 import type { QueryResult } from '@superdurable/connectors-sdk';
-import { newListRepositoriesStep, type Connection, type ListRepositoriesInput, type RepositoryPage } from '@superdurable/connector-atlassian-bitbucket';
+import { exactIntegerJSONCodec, newListRepositoriesStep, type Connection, type ListRepositoriesInput, type RepositoryPage } from '@superdurable/connector-atlassian-bitbucket';
 
 /** Static Dex Web connection name shared by Worker and starter. */
 export const ConnectionName = 'bitbucket-resource-read';
 
 /** Safe repository page retained by the Flow. */
-export const repositoryPage = new Attribute<RepositoryPage>('bitbucket-repository-page', jsonCodec<RepositoryPage>());
+export const repositoryPage = new Attribute<RepositoryPage>('bitbucket-repository-page', exactIntegerJSONCodec<RepositoryPage>());
 
 /** One bounded Bitbucket repository listing through a provider Query Step. */
 export class ResourceReadFlow implements Flow<ListRepositoriesInput> {
@@ -39,6 +39,7 @@ export class ResourceReadFlow implements Flow<ListRepositoriesInput> {
 // dex:group group-id:bitbucket-resource-read group-label:"Bitbucket Resources"
 // dex:explanation text:"Retain the safe repository page and complete the read."
 class CompleteResourceRead implements Step<QueryResult<RepositoryPage>> {
+  readonly inputCodec = exactIntegerJSONCodec<QueryResult<RepositoryPage>>();
   /** Stable Dex Step identity. */ getStepType(): string { return 'CompleteBitbucketResourceRead'; }
   /** Store the safe page. */
   execute(context: Context, result: QueryResult<RepositoryPage>): StepDecision {

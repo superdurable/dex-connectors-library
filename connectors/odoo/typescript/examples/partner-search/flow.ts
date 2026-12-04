@@ -2,17 +2,17 @@
 // SPDX-License-Identifier: MIT
 
 import {
-  Attribute, StepList, StepRef, gracefulComplete, jsonCodec,
+  Attribute, StepList, StepRef, gracefulComplete,
   type Context, type Flow, type PersistenceSchema, type Step, type StepDecision,
 } from '@superdurable/dex';
 import type { QueryResult } from '@superdurable/connectors-sdk';
 import {
-  newSearchPartnersStep, type Connection, type PartnerSearchPage, type SearchPartnersInput,
+  exactIntegerJSONCodec, newSearchPartnersStep, type Connection, type PartnerSearchPage, type SearchPartnersInput,
 } from '@superdurable/connector-odoo';
 
 /** Static Dex Web connection for this example. */
 export const ConnectionName = 'odoo';
-const partnersAttribute = new Attribute<PartnerSearchPage>('odoo-partner-search', jsonCodec<PartnerSearchPage>());
+const partnersAttribute = new Attribute<PartnerSearchPage>('odoo-partner-search', exactIntegerJSONCodec<PartnerSearchPage>());
 
 /** Search company partners through a typed Odoo Query. */
 export class PartnerSearchFlow implements Flow<SearchPartnersInput> {
@@ -43,6 +43,8 @@ export class PartnerSearchFlow implements Flow<SearchPartnersInput> {
 // dex:group group-id:result group-label:"Result"
 // dex:explanation text:"Persist the partner search result and complete the Flow."
 class CompletePartnerSearch implements Step<QueryResult<PartnerSearchPage>> {
+  readonly inputCodec = exactIntegerJSONCodec<QueryResult<PartnerSearchPage>>();
+
   /** Return the stable Step identity. */ getStepType(): string { return 'CompleteOdoo'; }
   /** Persist and return the partner search result. */
   execute(context: Context, result: QueryResult<PartnerSearchPage>): StepDecision {

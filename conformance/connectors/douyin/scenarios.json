@@ -871,6 +871,1559 @@
       },
       "name": "getBehaviorSummary-missing-secret",
       "operation": "getBehaviorSummary"
+    },
+    {
+      "callId": "ad6b1860-9135-50c0-b325-5ce614d2655d",
+      "exchanges": [
+        {
+          "body": "{\"data\":{\"access_token\":\"test-token\",\"error_code\":0,\"expires_in\":7200},\"message\":\"private-auth\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/oauth/client_token/",
+          "requestBody": {
+            "client_key": "tt-test-app",
+            "client_secret": "test-client-secret",
+            "grant_type": "client_credential"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"ERR_NO\": 0, \"DATA\": {\"SUM\": {\"ACTIVE_USER_NUM\": 9223372036854775807, \"NEW_USER_NUM\": 9223372036854775806, \"TOTAL_USER_NUM\": 9223372036854775805, \"OPEN_TIME\": 9223372036854775804, \"SHARE_TIME\": 9223372036854775803}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/platform/v2/data_analysis/query_behavior_data/",
+          "query": {
+            "end_time": [
+              "1794671999"
+            ],
+            "start_time": [
+              "1794585600"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Access-Token": [
+              "test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "activeUserCount": 9223372036854775807,
+          "newUserCount": 9223372036854775806,
+          "openCount": 9223372036854775804,
+          "shareCount": 9223372036854775803,
+          "totalUserCount": 9223372036854775805
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "date": "2026-11-14"
+      },
+      "name": "getBehaviorSummary-int64-counts",
+      "operation": "getBehaviorSummary"
+    },
+    {
+      "callId": "df56fd33-224d-5984-b410-bc8011ac2b73",
+      "exchanges": [
+        {
+          "body": "{\"data\":{\"access_token\":\"test-token\",\"error_code\":0,\"expires_in\":7200},\"message\":\"private-auth\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/oauth/client_token/",
+          "requestBody": {
+            "client_key": "tt-test-app",
+            "client_secret": "test-client-secret",
+            "grant_type": "client_credential"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"err_no\": 0, \"err_msg\": \"private-error\", \"data\": {\"sum\": {\"active_user_num\": -1, \"new_user_num\": 74, \"total_user_num\": 285227, \"open_time\": 190, \"share_time\": 8}, \"behaviors\": [{\"private\": \"private-behavior\"}]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/platform/v2/data_analysis/query_behavior_data/",
+          "query": {
+            "end_time": [
+              "1794671999"
+            ],
+            "start_time": [
+              "1794585600"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Access-Token": [
+              "test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "activeUserCount": 0,
+          "newUserCount": 0,
+          "openCount": 0,
+          "shareCount": 0,
+          "totalUserCount": 0
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "date": "2026-11-14"
+      },
+      "name": "getBehaviorSummary-negative-count",
+      "operation": "getBehaviorSummary"
+    },
+    {
+      "callId": "3137af12-4bf9-590f-a207-c168d5c37a6f",
+      "exchanges": [
+        {
+          "body": "{\"data\":{\"access_token\":\"test-token\",\"error_code\":0,\"expires_in\":7200},\"message\":\"private-auth\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/oauth/client_token/",
+          "requestBody": {
+            "client_key": "tt-test-app",
+            "client_secret": "test-client-secret",
+            "grant_type": "client_credential"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"err_no\": 0, \"err_msg\": \"private-error\", \"data\": {\"sum\": {\"active_user_num\": 9223372036854775808, \"new_user_num\": 74, \"total_user_num\": 285227, \"open_time\": 190, \"share_time\": 8}, \"behaviors\": [{\"private\": \"private-behavior\"}]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/platform/v2/data_analysis/query_behavior_data/",
+          "query": {
+            "end_time": [
+              "1794671999"
+            ],
+            "start_time": [
+              "1794585600"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Access-Token": [
+              "test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "activeUserCount": 0,
+          "newUserCount": 0,
+          "openCount": 0,
+          "shareCount": 0,
+          "totalUserCount": 0
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "date": "2026-11-14"
+      },
+      "name": "getBehaviorSummary-overflow-count",
+      "operation": "getBehaviorSummary"
+    },
+    {
+      "callId": "364e0aed-bd0a-5a50-b8c0-03d04db4fe2a",
+      "exchanges": [
+        {
+          "body": "{\"data\":{\"access_token\":\"test-token\",\"error_code\":0,\"expires_in\":7200},\"message\":\"private-auth\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/oauth/client_token/",
+          "requestBody": {
+            "client_key": "tt-test-app",
+            "client_secret": "test-client-secret",
+            "grant_type": "client_credential"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"err_no\": 0, \"err_msg\": \"private-error\", \"data\": {\"sum\": {\"active_user_num\": 1.0, \"new_user_num\": 74, \"total_user_num\": 285227, \"open_time\": 190, \"share_time\": 8}, \"behaviors\": [{\"private\": \"private-behavior\"}]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/platform/v2/data_analysis/query_behavior_data/",
+          "query": {
+            "end_time": [
+              "1794671999"
+            ],
+            "start_time": [
+              "1794585600"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Access-Token": [
+              "test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "activeUserCount": 0,
+          "newUserCount": 0,
+          "openCount": 0,
+          "shareCount": 0,
+          "totalUserCount": 0
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "date": "2026-11-14"
+      },
+      "name": "getBehaviorSummary-fractional-count",
+      "operation": "getBehaviorSummary"
+    },
+    {
+      "callId": "11013453-d047-51a3-96d0-bc1710e07715",
+      "exchanges": [
+        {
+          "body": "{\"data\":{\"access_token\":\"test-token\",\"error_code\":0,\"expires_in\":7200},\"message\":\"private-auth\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/oauth/client_token/",
+          "requestBody": {
+            "client_key": "tt-test-app",
+            "client_secret": "test-client-secret",
+            "grant_type": "client_credential"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"err_no\": 0, \"err_msg\": \"private-error\", \"data\": {\"sum\": {\"active_user_num\": true, \"new_user_num\": 74, \"total_user_num\": 285227, \"open_time\": 190, \"share_time\": 8}, \"behaviors\": [{\"private\": \"private-behavior\"}]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/platform/v2/data_analysis/query_behavior_data/",
+          "query": {
+            "end_time": [
+              "1794671999"
+            ],
+            "start_time": [
+              "1794585600"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Access-Token": [
+              "test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "activeUserCount": 0,
+          "newUserCount": 0,
+          "openCount": 0,
+          "shareCount": 0,
+          "totalUserCount": 0
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "date": "2026-11-14"
+      },
+      "name": "getBehaviorSummary-boolean-count",
+      "operation": "getBehaviorSummary"
+    },
+    {
+      "callId": "9aa99d75-ebdc-50dd-9a8a-b92b1ccd9150",
+      "exchanges": [
+        {
+          "body": "{\"data\":{\"access_token\":\"test-token\",\"error_code\":0,\"expires_in\":7200},\"message\":\"private-auth\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/oauth/client_token/",
+          "requestBody": {
+            "client_key": "tt-test-app",
+            "client_secret": "test-client-secret",
+            "grant_type": "client_credential"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"err_no\": 0, \"err_msg\": \"private-error\", \"data\": {\"sum\": {\"active_user_num\": 0, \"new_user_num\": 74, \"total_user_num\": 285227, \"open_time\": 190, \"share_time\": 8}, \"behaviors\": [{\"private\": \"private-behavior\"}]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/platform/v2/data_analysis/query_behavior_data/",
+          "query": {
+            "end_time": [
+              "1794671999"
+            ],
+            "start_time": [
+              "1794585600"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Access-Token": [
+              "test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "activeUserCount": 0,
+          "newUserCount": 74,
+          "openCount": 190,
+          "shareCount": 8,
+          "totalUserCount": 285227
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "date": "2026-11-14"
+      },
+      "name": "getBehaviorSummary-zero-count",
+      "operation": "getBehaviorSummary"
+    },
+    {
+      "callId": "0252595c-41b3-5f28-87ff-2fe105ff2c0f",
+      "exchanges": [
+        {
+          "body": "{\"data\":{\"access_token\":\"test-token\",\"error_code\":0,\"expires_in\":7200},\"message\":\"private-auth\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/oauth/client_token/",
+          "requestBody": {
+            "client_key": "tt-test-app",
+            "client_secret": "test-client-secret",
+            "grant_type": "client_credential"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"err_no\": 88, \"data\": {\"sum\": {\"active_user_num\": false}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/platform/v2/data_analysis/query_behavior_data/",
+          "query": {
+            "end_time": [
+              "1794671999"
+            ],
+            "start_time": [
+              "1794585600"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Access-Token": [
+              "test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "activeUserCount": 0,
+          "newUserCount": 0,
+          "openCount": 0,
+          "shareCount": 0,
+          "totalUserCount": 0
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "date": "2026-11-14"
+      },
+      "name": "getBehaviorSummary-malformed-refusal",
+      "operation": "getBehaviorSummary"
+    },
+    {
+      "callId": "d0fe3d91-5daf-5761-8786-1baa1f8b814f",
+      "exchanges": [
+        {
+          "body": "{\"data\":{\"access_token\":\"test-token\",\"error_code\":0,\"expires_in\":7200},\"message\":\"private-auth\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/oauth/client_token/",
+          "requestBody": {
+            "client_key": "tt-test-app",
+            "client_secret": "test-client-secret",
+            "grant_type": "client_credential"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"err_no\": 28001008, \"data\": []}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/platform/v2/data_analysis/query_behavior_data/",
+          "query": {
+            "end_time": [
+              "1794671999"
+            ],
+            "start_time": [
+              "1794585600"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Access-Token": [
+              "test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "activeUserCount": 0,
+          "newUserCount": 0,
+          "openCount": 0,
+          "shareCount": 0,
+          "totalUserCount": 0
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "date": "2026-11-14"
+      },
+      "name": "getBehaviorSummary-malformed-expiry",
+      "operation": "getBehaviorSummary"
+    },
+    {
+      "callId": "ce32b57c-4e79-5b3c-a98d-d7527cfe494b",
+      "exchanges": [
+        {
+          "body": "{\"data\":{\"access_token\":\"test-token\",\"error_code\":0,\"expires_in\":7200},\"message\":\"private-auth\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/oauth/client_token/",
+          "requestBody": {
+            "client_key": "tt-test-app",
+            "client_secret": "test-client-secret",
+            "grant_type": "client_credential"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"err_no\": 9223372036854775808}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/platform/v2/data_analysis/query_behavior_data/",
+          "query": {
+            "end_time": [
+              "1794671999"
+            ],
+            "start_time": [
+              "1794585600"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Access-Token": [
+              "test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "activeUserCount": 0,
+          "newUserCount": 0,
+          "openCount": 0,
+          "shareCount": 0,
+          "totalUserCount": 0
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "date": "2026-11-14"
+      },
+      "name": "getBehaviorSummary-overflow-code",
+      "operation": "getBehaviorSummary"
+    },
+    {
+      "callId": "9a187adf-d715-5a83-b2df-d5f8b7bb59c5",
+      "exchanges": [
+        {
+          "body": "{\"data\":{\"access_token\":\"test-token\",\"error_code\":0,\"expires_in\":7200},\"message\":\"private-auth\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/oauth/client_token/",
+          "requestBody": {
+            "client_key": "tt-test-app",
+            "client_secret": "test-client-secret",
+            "grant_type": "client_credential"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"ERR_NO\": 9223372036854775807, \"DATA\": null}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/platform/v2/data_analysis/query_behavior_data/",
+          "query": {
+            "end_time": [
+              "1794671999"
+            ],
+            "start_time": [
+              "1794585600"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Access-Token": [
+              "test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "activeUserCount": 0,
+          "newUserCount": 0,
+          "openCount": 0,
+          "shareCount": 0,
+          "totalUserCount": 0
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "date": "2026-11-14"
+      },
+      "name": "getBehaviorSummary-known-refusal",
+      "operation": "getBehaviorSummary"
+    },
+    {
+      "callId": "46c15c08-a5e3-506a-9757-49e1eeab79a9",
+      "exchanges": [
+        {
+          "body": "{\"data\":{\"access_token\":\"test-token\",\"error_code\":0,\"expires_in\":7200},\"message\":\"private-auth\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/oauth/client_token/",
+          "requestBody": {
+            "client_key": "tt-test-app",
+            "client_secret": "test-client-secret",
+            "grant_type": "client_credential"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"err_no\": 0.0}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/platform/v2/data_analysis/query_behavior_data/",
+          "query": {
+            "end_time": [
+              "1794671999"
+            ],
+            "start_time": [
+              "1794585600"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Access-Token": [
+              "test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "activeUserCount": 0,
+          "newUserCount": 0,
+          "openCount": 0,
+          "shareCount": 0,
+          "totalUserCount": 0
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "date": "2026-11-14"
+      },
+      "name": "getBehaviorSummary-fractional-report-code",
+      "operation": "getBehaviorSummary"
+    },
+    {
+      "callId": "bfb641b0-c5a6-5947-8449-cdc8ba936869",
+      "exchanges": [
+        {
+          "body": "{\"data\": {\"access_token\": \"test-token\", \"error_code\": 9223372036854775808, \"expires_in\": 7200}, \"message\": \"private-auth\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/oauth/client_token/",
+          "requestBody": {
+            "client_key": "tt-test-app",
+            "client_secret": "test-client-secret",
+            "grant_type": "client_credential"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "activeUserCount": 0,
+          "newUserCount": 0,
+          "openCount": 0,
+          "shareCount": 0,
+          "totalUserCount": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "date": "2026-11-14"
+      },
+      "name": "getBehaviorSummary-overflow-auth-code",
+      "operation": "getBehaviorSummary"
+    },
+    {
+      "callId": "d0186a0e-f683-51f7-b2fe-a5b26c4be5ed",
+      "exchanges": [
+        {
+          "body": "{\"data\": {\"access_token\": \"test-token\", \"error_code\": 0.0, \"expires_in\": 7200}, \"message\": \"private-auth\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/oauth/client_token/",
+          "requestBody": {
+            "client_key": "tt-test-app",
+            "client_secret": "test-client-secret",
+            "grant_type": "client_credential"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "activeUserCount": 0,
+          "newUserCount": 0,
+          "openCount": 0,
+          "shareCount": 0,
+          "totalUserCount": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "date": "2026-11-14"
+      },
+      "name": "getBehaviorSummary-fractional-auth-code",
+      "operation": "getBehaviorSummary"
+    },
+    {
+      "callId": "378f9b9c-55b1-5526-8f40-995ca91f081e",
+      "exchanges": [
+        {
+          "body": "{\"data\": {\"access_token\": \"test-token\", \"error_code\": 0, \"expires_in\": 60}, \"message\": \"private-auth\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/oauth/client_token/",
+          "requestBody": {
+            "client_key": "tt-test-app",
+            "client_secret": "test-client-secret",
+            "grant_type": "client_credential"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "activeUserCount": 0,
+          "newUserCount": 0,
+          "openCount": 0,
+          "shareCount": 0,
+          "totalUserCount": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "date": "2026-11-14"
+      },
+      "name": "getBehaviorSummary-sixty-second-token",
+      "operation": "getBehaviorSummary"
+    },
+    {
+      "callId": "e2a6eb89-6966-555a-a9f8-c73f77b1eb08",
+      "exchanges": [
+        {
+          "body": "{\"data\": {\"access_token\": \"test-token\", \"error_code\": 0, \"expires_in\": 86401}, \"message\": \"private-auth\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/oauth/client_token/",
+          "requestBody": {
+            "client_key": "tt-test-app",
+            "client_secret": "test-client-secret",
+            "grant_type": "client_credential"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "activeUserCount": 0,
+          "newUserCount": 0,
+          "openCount": 0,
+          "shareCount": 0,
+          "totalUserCount": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "date": "2026-11-14"
+      },
+      "name": "getBehaviorSummary-overlong-lifetime",
+      "operation": "getBehaviorSummary"
+    },
+    {
+      "callId": "b2513998-a0ff-5af1-85b9-9a1771f4b438",
+      "exchanges": [
+        {
+          "body": "{\"data\": {\"access_token\": \"bad token\", \"error_code\": 0, \"expires_in\": 7200}, \"message\": \"private-auth\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/oauth/client_token/",
+          "requestBody": {
+            "client_key": "tt-test-app",
+            "client_secret": "test-client-secret",
+            "grant_type": "client_credential"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "activeUserCount": 0,
+          "newUserCount": 0,
+          "openCount": 0,
+          "shareCount": 0,
+          "totalUserCount": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "date": "2026-11-14"
+      },
+      "name": "getBehaviorSummary-invalid-token",
+      "operation": "getBehaviorSummary"
+    },
+    {
+      "callId": "5cbb6de6-3408-5226-805a-470e26993b8f",
+      "exchanges": [
+        {
+          "body": "{\"data\": {\"error_code\": 10020, \"expires_in\": 9223372036854775808}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/oauth/client_token/",
+          "requestBody": {
+            "client_key": "tt-test-app",
+            "client_secret": "test-client-secret",
+            "grant_type": "client_credential"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "activeUserCount": 0,
+          "newUserCount": 0,
+          "openCount": 0,
+          "shareCount": 0,
+          "totalUserCount": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "date": "2026-11-14"
+      },
+      "name": "getBehaviorSummary-malformed-auth-refusal",
+      "operation": "getBehaviorSummary"
+    },
+    {
+      "callId": "b285ba38-a0f0-5c8e-af45-d249a84a3305",
+      "exchanges": [
+        {
+          "body": "{\"DATA\": {\"ERROR_CODE\": 15, \"ACCESS_TOKEN\": null}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/oauth/client_token/",
+          "requestBody": {
+            "client_key": "tt-test-app",
+            "client_secret": "test-client-secret",
+            "grant_type": "client_credential"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "activeUserCount": 0,
+          "newUserCount": 0,
+          "openCount": 0,
+          "shareCount": 0,
+          "totalUserCount": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "date": "2026-11-14"
+      },
+      "name": "getBehaviorSummary-casefold-auth-refusal",
+      "operation": "getBehaviorSummary"
+    },
+    {
+      "callId": "fc6e6fde-7023-5dee-a778-a65ec5ca9ee2",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "activeUserCount": 0,
+          "newUserCount": 0,
+          "openCount": 0,
+          "shareCount": 0,
+          "totalUserCount": 0
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "date": "2026-11-15"
+      },
+      "name": "getBehaviorSummary-cutoff-before-ten",
+      "operation": "getBehaviorSummary"
+    },
+    {
+      "callId": "1b6b6be1-33af-58cb-9589-03ff5e73015f",
+      "exchanges": [
+        {
+          "body": "{\"data\":{\"access_token\":\"test-token\",\"error_code\":0,\"expires_in\":7200},\"message\":\"private-auth\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/oauth/client_token/",
+          "requestBody": {
+            "client_key": "tt-test-app",
+            "client_secret": "test-client-secret",
+            "grant_type": "client_credential"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"err_no\":0,\"err_msg\":\"private-error\",\"data\":{\"sum\":{\"active_user_num\":113,\"new_user_num\":74,\"total_user_num\":285227,\"open_time\":190,\"share_time\":8},\"behaviors\":[{\"private\":\"private-behavior\"}]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/platform/v2/data_analysis/query_behavior_data/",
+          "query": {
+            "end_time": [
+              "1794758399"
+            ],
+            "start_time": [
+              "1794672000"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Access-Token": [
+              "test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "activeUserCount": 113,
+          "newUserCount": 74,
+          "openCount": 190,
+          "shareCount": 8,
+          "totalUserCount": 285227
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "date": "2026-11-15"
+      },
+      "name": "getBehaviorSummary-cutoff-at-ten",
+      "operation": "getBehaviorSummary"
+    },
+    {
+      "callId": "ba17807a-1610-510f-89e6-dff79c2509bd",
+      "exchanges": [
+        {
+          "body": "{\"data\":{\"access_token\":\"test-token\",\"error_code\":0,\"expires_in\":7200},\"message\":\"private-auth\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/oauth/client_token/",
+          "requestBody": {
+            "client_key": "tt-test-app",
+            "client_secret": "test-client-secret",
+            "grant_type": "client_credential"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"err_no\":0,\"err_msg\":\"private-error\",\"data\":{\"sum\":{\"active_user_num\":113,\"new_user_num\":74,\"total_user_num\":285227,\"open_time\":190,\"share_time\":8},\"behaviors\":[{\"private\":\"private-behavior\"}]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/platform/v2/data_analysis/query_behavior_data/",
+          "query": {
+            "end_time": [
+              "1787068799"
+            ],
+            "start_time": [
+              "1786982400"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Access-Token": [
+              "test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "activeUserCount": 113,
+          "newUserCount": 74,
+          "openCount": 190,
+          "shareCount": 8,
+          "totalUserCount": 285227
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "date": "2026-08-18"
+      },
+      "name": "getBehaviorSummary-oldest-day",
+      "operation": "getBehaviorSummary"
+    },
+    {
+      "callId": "7b81c36d-27af-5521-a61e-31275d978af1",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "activeUserCount": 0,
+          "newUserCount": 0,
+          "openCount": 0,
+          "shareCount": 0,
+          "totalUserCount": 0
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "date": "2026-08-17"
+      },
+      "name": "getBehaviorSummary-outside-window",
+      "operation": "getBehaviorSummary"
+    },
+    {
+      "callId": "6dd9b09e-0c80-5b09-b248-b8dd3b140ee8",
+      "exchanges": [
+        {
+          "body": "{\"data\":{\"access_token\":\"test-token\",\"error_code\":0,\"expires_in\":7200},\"message\":\"private-auth\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/oauth/client_token/",
+          "requestBody": {
+            "client_key": "tt-test-app",
+            "client_secret": "test-client-secret",
+            "grant_type": "client_credential"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"err_no\": 0, \"err_msg\": \"private-error\", \"data\": {\"sum\": {\"active_user_num\": 113, \"new_user_num\": 74, \"total_user_num\": 285227, \"open_time\": 190, \"share_time\": 8}, \"behaviors\": [{\"private\": \"private-behavior\"}]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/platform/v2/data_analysis/query_behavior_data/",
+          "query": {
+            "end_time": [
+              "1794671999"
+            ],
+            "start_time": [
+              "1794585600"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Access-Token": [
+              "test-token"
+            ]
+          },
+          "status": 401
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "activeUserCount": 0,
+          "newUserCount": 0,
+          "openCount": 0,
+          "shareCount": 0,
+          "totalUserCount": 0
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "date": "2026-11-14"
+      },
+      "name": "getBehaviorSummary-http-authentication",
+      "operation": "getBehaviorSummary"
+    },
+    {
+      "callId": "fa56a3be-6651-51a9-8214-35de8304c4da",
+      "exchanges": [
+        {
+          "body": "{\"data\":{\"access_token\":\"test-token\",\"error_code\":0,\"expires_in\":7200},\"message\":\"private-auth\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/oauth/client_token/",
+          "requestBody": {
+            "client_key": "tt-test-app",
+            "client_secret": "test-client-secret",
+            "grant_type": "client_credential"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"err_no\": 0, \"err_msg\": \"private-error\", \"data\": {\"sum\": {\"active_user_num\": 113, \"new_user_num\": 74, \"total_user_num\": 285227, \"open_time\": 190, \"share_time\": 8}, \"behaviors\": [{\"private\": \"private-behavior\"}]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/platform/v2/data_analysis/query_behavior_data/",
+          "query": {
+            "end_time": [
+              "1794671999"
+            ],
+            "start_time": [
+              "1794585600"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Access-Token": [
+              "test-token"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHORIZATION",
+        "output": {
+          "activeUserCount": 0,
+          "newUserCount": 0,
+          "openCount": 0,
+          "shareCount": 0,
+          "totalUserCount": 0
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "date": "2026-11-14"
+      },
+      "name": "getBehaviorSummary-http-authorization",
+      "operation": "getBehaviorSummary"
+    },
+    {
+      "callId": "0d91383e-b871-527a-b2ad-4576cd11429d",
+      "exchanges": [
+        {
+          "body": "{\"data\":{\"access_token\":\"test-token\",\"error_code\":0,\"expires_in\":7200},\"message\":\"private-auth\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/oauth/client_token/",
+          "requestBody": {
+            "client_key": "tt-test-app",
+            "client_secret": "test-client-secret",
+            "grant_type": "client_credential"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"err_no\": 0, \"err_msg\": \"private-error\", \"data\": {\"sum\": {\"active_user_num\": 113, \"new_user_num\": 74, \"total_user_num\": 285227, \"open_time\": 190, \"share_time\": 8}, \"behaviors\": [{\"private\": \"private-behavior\"}]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/platform/v2/data_analysis/query_behavior_data/",
+          "query": {
+            "end_time": [
+              "1794671999"
+            ],
+            "start_time": [
+              "1794585600"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Access-Token": [
+              "test-token"
+            ]
+          },
+          "status": 408
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 2,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "date": "2026-11-14"
+      },
+      "name": "getBehaviorSummary-timeout",
+      "operation": "getBehaviorSummary"
+    },
+    {
+      "callId": "77899249-c306-5073-87aa-ead17e72c169",
+      "exchanges": [
+        {
+          "body": "{\"data\":{\"access_token\":\"test-token\",\"error_code\":0,\"expires_in\":7200},\"message\":\"private-auth\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/oauth/client_token/",
+          "requestBody": {
+            "client_key": "tt-test-app",
+            "client_secret": "test-client-secret",
+            "grant_type": "client_credential"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"err_no\": 0, \"err_msg\": \"private-error\", \"data\": {\"sum\": {\"active_user_num\": 113, \"new_user_num\": 74, \"total_user_num\": 285227, \"open_time\": 190, \"share_time\": 8}, \"behaviors\": [{\"private\": \"private-behavior\"}]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/platform/v2/data_analysis/query_behavior_data/",
+          "query": {
+            "end_time": [
+              "1794671999"
+            ],
+            "start_time": [
+              "1794585600"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Access-Token": [
+              "test-token"
+            ]
+          },
+          "status": 302
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "activeUserCount": 0,
+          "newUserCount": 0,
+          "openCount": 0,
+          "shareCount": 0,
+          "totalUserCount": 0
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "date": "2026-11-14"
+      },
+      "name": "getBehaviorSummary-redirect",
+      "operation": "getBehaviorSummary"
     }
   ],
   "schemaVersion": 1

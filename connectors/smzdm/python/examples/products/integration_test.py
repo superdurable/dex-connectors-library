@@ -32,18 +32,31 @@ async def test_products_retries_503(tmp_path: Path) -> None:
     requests: list[httpx.Request] = []
 
     def answer(request: httpx.Request) -> httpx.Response:
+        assert request.url.path == "/gateway/v1/searchapi/search/list"
         requests.append(request)
         if len(requests) == 1:
             return httpx.Response(503)
         return httpx.Response(
             200,
-            json={"status": True, "data": {"total_num": 1, "rows": [{"title": "Coffee", "pro_price": 12.5}]}},
+            json={
+                "status": True,
+                "data": {
+                    "total_num": 1,
+                    "rows": [{"title": "Coffee" if len(requests) == 2 else "88888888", "pro_price": 12.5}],
+                },
+            },
         )
 
     reference = ConnectionRef("smzdm", CONNECTION_NAME)
     credentials = Credentials(SecretString("123456789"), SecretString("88888888"))
     async with httpx.AsyncClient(transport=httpx.MockTransport(answer)) as http_client:
-        provider = Client(Config(), StaticCredentialProvider({reference: credentials}), http_client)
+        provider = Client(
+            Config(
+                base_url="http://127.0.0.1/gateway", timeout_seconds=0, max_response_bytes=0, request_from=""
+            ),
+            StaticCredentialProvider({reference: credentials}),
+            http_client,
+        )
         connection = new_connection(provider, reference)
         flow = ProductsFlow(connection)
         registry = dex.Registry([flow], allow_async_handlers=True)
@@ -59,6 +72,14 @@ async def test_products_retries_503(tmp_path: Path) -> None:
                 assert result.status == dex.FlowStatus.COMPLETED, result.error_message
                 assert result.single_output(ProductPage).total == 1
                 assert len(requests) == 2
+                rejected_id = f"smzdm-echo-{uuid4().hex}"
+                await client.start_flow(flow, rejected_id, SearchProductsInput(keyword="echo"))
+                rejected = await asyncio.wait_for(
+                    client.wait_for_flow(rejected_id, timedelta(seconds=25)), 30
+                )
+                assert rejected.status == dex.FlowStatus.FAILED
+                assert "88888888" not in rejected.error_message
+                assert len(requests) == 3
         finally:
             await worker.stop()
             await worker_task

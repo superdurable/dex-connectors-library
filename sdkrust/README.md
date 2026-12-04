@@ -69,6 +69,7 @@ Execute attempt.
 - When a result Attribute is configured, the Step writes it before routing.
 - `dex_retry_error` maps a `RetryError` to `HandlerError::retry_after`. A Step that calls
   `run_query` or `run_mutation` itself uses the same mapping.
+- `Call::first_attempt_at()` exposes the Dex start time shared by all attempts of a Step execution. Use it to bound resends when a provider deduplicates requests for a limited time. Replays can specify the original timestamp with `ReplayStepAttempt::new_with_first_attempt_at`.
 - `StepAttempt` holds one Execute attempt's Call occurrences and its Fence checkpoint. It also
   holds the progress Stream and the text Stream.
 - A Step that runs a Mutation itself calls `run_step_mutation`. It assigns the Call
@@ -213,12 +214,33 @@ attempt:
 Pass `Call::max_sends` as the Fence's cap. A `limited` Mutation Step sets it to the manifest's
 `maxSends`, or to the Step's `max_sends_override`.
 
+Connectors that previously decoded the entire heartbeat as an object can use
+`Fence::new_requiring_object_checkpoint`. A stored scalar or array yields
+`DecisionKind::FailClosed` before a send. JSON null and absent heartbeats use
+the existing rules for a missing checkpoint.
+
+Use `Fence::new_requiring_dispatch_checkpoint` for a Step that uses its
+heartbeat exclusively for dispatch markers. A malformed legacy marker or one
+from a different Call returns `FailClosed` before any provider request.
+Current checkpoint maps can hold other Calls' markers. A missing entry for
+the current Call retains the bounded resend decision.
+
 The checkpoint holds one entry per Call ID in the Step attempt, so several Fences in one Step
 keep each other's entries. These checkpoint values match `single-dispatch-markers.json` byte
 for byte.
 
 Python cancels a send that is still running at the write deadline. A synchronous send cannot be
 cancelled, so here `send` receives the deadline and must bound its own I/O by it.
+
+A connector that checkpoints provider-specific retry state on a synchronous
+Step uses `Call::last_heartbeat_value` to read the previous attempt and
+`Call::record_heartbeat_value` to persist the next JSON checkpoint. The
+checkpoint belongs to the whole Step. Use a single format for all Calls in
+the Step, with the single-dispatch Fence managing its own format. A connector
+that requires the checkpoint to authorize a provider write must stop before
+sending if the checkpoint write fails. `Call::clear_heartbeat_value` clears the
+checkpoint after the provider provably applied nothing; a lost clear leaves the
+earlier checkpoint, so the next attempt checks the provider before sending.
 
 ## Credentials
 
@@ -334,6 +356,22 @@ Trigger inbox.
 `webhooktrigger::WebhookEndpoint` handles one complete HTTP request inside the host's own
 server. Requests relayed through Dex are verified with `relaysignature`.
 
+A polling source opens a binding cursor with `LoadedProject::poll_cursor_store` or a
+shared feed cursor with `LoadedProject::poll_feed_cursor_store`. Read the current position,
+record the page's events in the durable inbox, and pass the observed revision to
+`replace_poll_cursor`. The token and optional keyed snapshot commit together. A competing
+revision requires a fresh read. After an ambiguous write, the store reads back the exact
+document before reporting success.
+
+A full-listing source uses `pollingtrigger::diff_keyed_snapshot` to identify added, changed
+and removed items by key and content hash. A delta source uses `apply_keyed_snapshot_changes`
+to combine removals and upserts. Both return UTF-8 key order. A delta source can cap its
+snapshot by evicting the least recently seen items.
+
+Local Dex Web projects persist binding and feed heads under `poll-cursors/` and
+`poll-feeds/` beside `connections.json`. Rust Workers lock the local cursor while committing and lock the inbox directory
+while recording or consuming events. Hosted projects use the configured object store and its conditional writes.
+
 ## Scope of the first version
 
 Version 0.1.0 is not feature-equivalent to the Go, Python, and TypeScript SDKs. It differs as
@@ -344,12 +382,11 @@ follows:
   so the SDK cannot deliver one RPC per event. It waits on
   [superdurable/dex#1864](https://github.com/superdurable/dex/issues/1864). Only the Flow-start
   Trigger target exists; `trigger_rpc_request_id` derives the same IDs as the other SDKs.
-- There is no text generation (`textgen`) module.
+- `textgen` supplies the portable request, response and usage types, model-ID selection, and structured-output schema and answer validation. Provider calls and response decoding belong to the connector.
 - There is no built-in S3 client. Hosted configuration takes an application-supplied
   `projectconfig::S3Client` through `load_from_environment_values`.
-- The polling feed toolkit is not ported. Its fetcher, poller, runner, snapshot, and poll-cursor
-  store are missing. The `pollingtrigger` module provides `new_trigger_credential_call` and
-  `PollSchedule`.
+- The `pollingtrigger` module provides `new_trigger_credential_call` and `PollSchedule`.
+  Provider fetch and poll scheduling loops still need a connector implementation.
 - A durable Trigger inbox document containing invalid UTF-8 or lone surrogate escapes is
   refused. Go reads such a document and replaces those characters with U+FFFD. No SDK writes
   such a document.
@@ -359,5 +396,5 @@ follows:
 ```sh
 cargo test
 dexcli dev -dex-port 19901 -web-port 19902 -open=false
-DEX_SERVER_ADDRESS=127.0.0.1:19901 cargo test --test dex_integration -- --ignored --test-threads 1
+DEX_SERVER_ADDRESS=127.0.0.1:19901 cargo test --test dex_integration --test trigger_dex_integration -- --ignored --test-threads 1
 ```

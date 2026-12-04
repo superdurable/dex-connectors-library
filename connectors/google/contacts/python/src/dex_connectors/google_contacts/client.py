@@ -30,7 +30,14 @@ from ._generated.config import Config as Config
 from ._generated.config import Credentials as Credentials
 
 if TYPE_CHECKING:
-    from .operations import CreateContactOperation, GetContactOperation, ListContactsOperation
+    from .operations import (
+        CreateContactOperation,
+        DeleteContactOperation,
+        GetContactOperation,
+        GetContactRevisionOperation,
+        ListContactsOperation,
+        UpdateContactOperation,
+    )
 
 # Credential failures that only reconnection repairs; any other resolve failure is transient.
 _TERMINAL_CREDENTIAL_ERRORS = (
@@ -95,6 +102,24 @@ class Client:
         from .operations import CreateContactOperation
 
         return CreateContactOperation(self)
+
+    def get_contact_revision(self) -> GetContactRevisionOperation:
+        """Bind the guarded-update prerequisite Query."""
+        from .operations import GetContactRevisionOperation
+
+        return GetContactRevisionOperation(self)
+
+    def update_contact(self) -> UpdateContactOperation:
+        """Bind the guarded contact replacement Mutation."""
+        from .operations import UpdateContactOperation
+
+        return UpdateContactOperation(self)
+
+    def delete_contact(self) -> DeleteContactOperation:
+        """Bind the repeat-safe contact deletion Mutation."""
+        from .operations import DeleteContactOperation
+
+        return DeleteContactOperation(self)
 
     async def aclose(self) -> None:
         """Close the transport after Worker shutdown."""

@@ -2,13 +2,35 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { ConnectionRefSchema, type ConnectionRef, type Query } from '@superdurable/connectors-sdk';
+import { ConnectionRefSchema, type ConnectionRef, type Mutation, type Query } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
-import type { ListCampaignsInput, CampaignsPage } from './models.js';
+import type { CreateAdInput, AdWriteResult, UpdateAdInput, CreateAdgroupInput, AdgroupWriteResult, UpdateAdgroupInput, CreateCampaignInput, CampaignWriteResult, UpdateCampaignInput, UpdateCampaignStatusInput, AdvertisingStatusResult, UpdateAdgroupStatusInput, UpdateAdStatusInput, ListAdgroupsInput, AdgroupsPage, ListAdsInput, AdsPage, ListCampaignsInput, CampaignsPage } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
 export interface Operations {
+  /** Invoke createAd through this connection. */
+  createAd(): Mutation<CreateAdInput, AdWriteResult>;
+  /** Invoke updateAd through this connection. */
+  updateAd(): Mutation<UpdateAdInput, AdWriteResult>;
+  /** Invoke createAdgroup through this connection. */
+  createAdgroup(): Mutation<CreateAdgroupInput, AdgroupWriteResult>;
+  /** Invoke updateAdgroup through this connection. */
+  updateAdgroup(): Mutation<UpdateAdgroupInput, AdgroupWriteResult>;
+  /** Invoke createCampaign through this connection. */
+  createCampaign(): Mutation<CreateCampaignInput, CampaignWriteResult>;
+  /** Invoke updateCampaign through this connection. */
+  updateCampaign(): Mutation<UpdateCampaignInput, CampaignWriteResult>;
+  /** Invoke updateCampaignStatus through this connection. */
+  updateCampaignStatus(): Mutation<UpdateCampaignStatusInput, AdvertisingStatusResult>;
+  /** Invoke updateAdgroupStatus through this connection. */
+  updateAdgroupStatus(): Mutation<UpdateAdgroupStatusInput, AdvertisingStatusResult>;
+  /** Invoke updateAdStatus through this connection. */
+  updateAdStatus(): Mutation<UpdateAdStatusInput, AdvertisingStatusResult>;
+  /** Invoke listAdgroups through this connection. */
+  listAdgroups(): Query<ListAdgroupsInput, AdgroupsPage>;
+  /** Invoke listAds through this connection. */
+  listAds(): Query<ListAdsInput, AdsPage>;
   /** Invoke listCampaigns through this connection. */
   listCampaigns(): Query<ListCampaignsInput, CampaignsPage>;
 }

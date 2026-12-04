@@ -4,14 +4,13 @@
 
 import { branchCase, retryCase, type Case, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
-import type { GetContractInput, ContractStatus } from './models.js';
-import { GetContractInputSchema, ContractStatusSchema } from './models.js';
-import { ProviderID, GetContractDefinition } from './definitions.js';
+import type { ListContractsInput, ContractStatus, ContractPage, ListContractTasksInput, ContractTask, ContractTaskList, ListContractAmendmentsInput, ContractAmendment, ContractAmendmentPage, ListTerminationReasonsInput, TerminationReason, TerminationReasonPage, GetContractInput } from './models.js';
+import { ListContractsInputSchema, ContractStatusSchema, ContractPageSchema, ListContractTasksInputSchema, ContractTaskSchema, ContractTaskListSchema, ListContractAmendmentsInputSchema, ContractAmendmentSchema, ContractAmendmentPageSchema, ListTerminationReasonsInputSchema, TerminationReasonSchema, TerminationReasonPageSchema, GetContractInputSchema } from './models.js';
+import { ProviderID, ListContractsDefinition, ListContractTasksDefinition, ListContractAmendmentsDefinition, ListTerminationReasonsDefinition, GetContractDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
-/** Go zero value for GetContractInput in scripted cases. */
-export const emptyGetContractInput: GetContractInput = GetContractInputSchema.parse({
-  "contractId": '',
+/** Go zero value for ListContractsInput in scripted cases. */
+export const emptyListContractsInput: ListContractsInput = ListContractsInputSchema.parse({
 });
 /** Go zero value for ContractStatus in scripted cases. */
 export const emptyContractStatus: ContractStatus = ContractStatusSchema.parse({
@@ -19,6 +18,133 @@ export const emptyContractStatus: ContractStatus = ContractStatusSchema.parse({
   "type": '',
   "status": '',
 });
+/** Go zero value for ContractPage in scripted cases. */
+export const emptyContractPage: ContractPage = ContractPageSchema.parse({
+  "contracts": [],
+  "nextCursor": '',
+});
+/** Go zero value for ListContractTasksInput in scripted cases. */
+export const emptyListContractTasksInput: ListContractTasksInput = ListContractTasksInputSchema.parse({
+  "contractId": '',
+});
+/** Go zero value for ContractTask in scripted cases. */
+export const emptyContractTask: ContractTask = ContractTaskSchema.parse({
+  "id": '',
+  "status": '',
+});
+/** Go zero value for ContractTaskList in scripted cases. */
+export const emptyContractTaskList: ContractTaskList = ContractTaskListSchema.parse({
+  "tasks": [],
+});
+/** Go zero value for ListContractAmendmentsInput in scripted cases. */
+export const emptyListContractAmendmentsInput: ListContractAmendmentsInput = ListContractAmendmentsInputSchema.parse({
+  "contractId": '',
+});
+/** Go zero value for ContractAmendment in scripted cases. */
+export const emptyContractAmendment: ContractAmendment = ContractAmendmentSchema.parse({
+  "id": '',
+  "status": '',
+  "signStatus": '',
+});
+/** Go zero value for ContractAmendmentPage in scripted cases. */
+export const emptyContractAmendmentPage: ContractAmendmentPage = ContractAmendmentPageSchema.parse({
+  "amendments": [],
+  "nextCursor": '',
+});
+/** Go zero value for ListTerminationReasonsInput in scripted cases. */
+export const emptyListTerminationReasonsInput: ListTerminationReasonsInput = ListTerminationReasonsInputSchema.parse({
+});
+/** Go zero value for TerminationReason in scripted cases. */
+export const emptyTerminationReason: TerminationReason = TerminationReasonSchema.parse({
+  "id": '',
+  "name": '',
+  "frequency": '',
+});
+/** Go zero value for TerminationReasonPage in scripted cases. */
+export const emptyTerminationReasonPage: TerminationReasonPage = TerminationReasonPageSchema.parse({
+  "reasons": [],
+  "nextCursor": '',
+});
+/** Go zero value for GetContractInput in scripted cases. */
+export const emptyGetContractInput: GetContractInput = GetContractInputSchema.parse({
+  "contractId": '',
+});
+
+/** Script the listed branch. */
+export function listContractsListed(value: ContractPage, failure?: Failure): Case<ContractPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listContractsProviderRejected(value: ContractPage, failure?: Failure): Case<ContractPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listContractsInvalidResponse(value: ContractPage, failure?: Failure): Case<ContractPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listContractsDefect(value: ContractPage, failure?: Failure): Case<ContractPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listContracts. */
+export function listContractsRetry(failure: Failure, retryAfterMs = 0): Case<ContractPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listContracts. */
+export function listContractsListedDefault(): Case<ContractPage> {
+  const value = ContractPageSchema.parse({"contracts":[{"id":"123e4567-e89b-12d3-a456-426614174000","status":"in_progress","type":"ongoing_time_based"}],"nextCursor":""});
+  return branchCase("listed", value);
+}
+/** Default listContracts scenario. */
+export function listContractsDefault(): Case<ContractPage> { return listContractsListedDefault(); }
+
+/** Script the listed branch. */
+export function listContractTasksListed(value: ContractTaskList, failure?: Failure): Case<ContractTaskList> { return branchCase("listed", value, failure); }
+/** Script the notFound branch. */
+export function listContractTasksNotFound(value: ContractTaskList, failure?: Failure): Case<ContractTaskList> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function listContractTasksProviderRejected(value: ContractTaskList, failure?: Failure): Case<ContractTaskList> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listContractTasksInvalidResponse(value: ContractTaskList, failure?: Failure): Case<ContractTaskList> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listContractTasksDefect(value: ContractTaskList, failure?: Failure): Case<ContractTaskList> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listContractTasks. */
+export function listContractTasksRetry(failure: Failure, retryAfterMs = 0): Case<ContractTaskList> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listContractTasks. */
+export function listContractTasksListedDefault(): Case<ContractTaskList> {
+  const value = ContractTaskListSchema.parse({"tasks":[{"id":"task-123","status":"approved"}]});
+  return branchCase("listed", value);
+}
+/** Default listContractTasks scenario. */
+export function listContractTasksDefault(): Case<ContractTaskList> { return listContractTasksListedDefault(); }
+
+/** Script the listed branch. */
+export function listContractAmendmentsListed(value: ContractAmendmentPage, failure?: Failure): Case<ContractAmendmentPage> { return branchCase("listed", value, failure); }
+/** Script the notFound branch. */
+export function listContractAmendmentsNotFound(value: ContractAmendmentPage, failure?: Failure): Case<ContractAmendmentPage> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function listContractAmendmentsProviderRejected(value: ContractAmendmentPage, failure?: Failure): Case<ContractAmendmentPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listContractAmendmentsInvalidResponse(value: ContractAmendmentPage, failure?: Failure): Case<ContractAmendmentPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listContractAmendmentsDefect(value: ContractAmendmentPage, failure?: Failure): Case<ContractAmendmentPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listContractAmendments. */
+export function listContractAmendmentsRetry(failure: Failure, retryAfterMs = 0): Case<ContractAmendmentPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listContractAmendments. */
+export function listContractAmendmentsListedDefault(): Case<ContractAmendmentPage> {
+  const value = ContractAmendmentPageSchema.parse({"amendments":[{"id":"amendment-123","signStatus":"APPROVED","status":"ACTIVE"}],"nextCursor":""});
+  return branchCase("listed", value);
+}
+/** Default listContractAmendments scenario. */
+export function listContractAmendmentsDefault(): Case<ContractAmendmentPage> { return listContractAmendmentsListedDefault(); }
+
+/** Script the listed branch. */
+export function listTerminationReasonsListed(value: TerminationReasonPage, failure?: Failure): Case<TerminationReasonPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listTerminationReasonsProviderRejected(value: TerminationReasonPage, failure?: Failure): Case<TerminationReasonPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listTerminationReasonsInvalidResponse(value: TerminationReasonPage, failure?: Failure): Case<TerminationReasonPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listTerminationReasonsDefect(value: TerminationReasonPage, failure?: Failure): Case<TerminationReasonPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listTerminationReasons. */
+export function listTerminationReasonsRetry(failure: Failure, retryAfterMs = 0): Case<TerminationReasonPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listTerminationReasons. */
+export function listTerminationReasonsListedDefault(): Case<TerminationReasonPage> {
+  const value = TerminationReasonPageSchema.parse({"nextCursor":"","reasons":[{"frequency":"MOST_COMMON","id":"reason-123","name":"Project has ended"}]});
+  return branchCase("listed", value);
+}
+/** Default listTerminationReasons scenario. */
+export function listTerminationReasonsDefault(): Case<TerminationReasonPage> { return listTerminationReasonsListedDefault(); }
 
 /** Script the found branch. */
 export function getContractFound(value: ContractStatus, failure?: Failure): Case<ContractStatus> { return branchCase("found", value, failure); }
@@ -42,17 +168,33 @@ export function getContractDefault(): Case<ContractStatus> { return getContractF
 
 /** Scripted operations and manifest defaults for this connector. */
 export class GeneratedMock implements Operations {
+  readonly #listContracts: MockQuery<ListContractsInput, ContractPage>;
+  readonly #listContractTasks: MockQuery<ListContractTasksInput, ContractTaskList>;
+  readonly #listContractAmendments: MockQuery<ListContractAmendmentsInput, ContractAmendmentPage>;
+  readonly #listTerminationReasons: MockQuery<ListTerminationReasonsInput, TerminationReasonPage>;
   readonly #getContract: MockQuery<GetContractInput, ContractStatus>;
   readonly #connection: Connection;
 
   constructor(connectionName: string) {
+    this.#listContracts = newQuery<ListContractsInput, ContractPage>(ListContractsDefinition).default(listContractsDefault());
+    this.#listContractTasks = newQuery<ListContractTasksInput, ContractTaskList>(ListContractTasksDefinition).default(listContractTasksDefault());
+    this.#listContractAmendments = newQuery<ListContractAmendmentsInput, ContractAmendmentPage>(ListContractAmendmentsDefinition).default(listContractAmendmentsDefault());
+    this.#listTerminationReasons = newQuery<ListTerminationReasonsInput, TerminationReasonPage>(ListTerminationReasonsDefinition).default(listTerminationReasonsDefault());
     this.#getContract = newQuery<GetContractInput, ContractStatus>(GetContractDefinition).default(getContractDefault());
     this.#connection = newConnectionWithOperations(this, { provider: ProviderID, name: connectionName });
   }
 
   connection(): Connection { return this.#connection; }
+  listContracts(): MockQuery<ListContractsInput, ContractPage> { return this.#listContracts; }
+  listContractTasks(): MockQuery<ListContractTasksInput, ContractTaskList> { return this.#listContractTasks; }
+  listContractAmendments(): MockQuery<ListContractAmendmentsInput, ContractAmendmentPage> { return this.#listContractAmendments; }
+  listTerminationReasons(): MockQuery<ListTerminationReasonsInput, TerminationReasonPage> { return this.#listTerminationReasons; }
   getContract(): MockQuery<GetContractInput, ContractStatus> { return this.#getContract; }
   assertNoFailures(): void {
+    this.#listContracts.assertNoFailures();
+    this.#listContractTasks.assertNoFailures();
+    this.#listContractAmendments.assertNoFailures();
+    this.#listTerminationReasons.assertNoFailures();
     this.#getContract.assertNoFailures();
   }
 }

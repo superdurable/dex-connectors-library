@@ -12,14 +12,14 @@ spec:
   languages:
     typescript:
       package: '@superdurable/connector-microsoft-teams'
-      version: v0.1.1
-      operations: [listThreadReplies, postChannelMessage, postThreadReply, postChatMessage]
+      version: v0.2.0
+      operations: [listThreadReplies, postChannelMessage, postThreadReply, postChatMessage, listChannels, getChannel, listChannelMessages, getChannelMessage, listChats, getChat]
       triggers: []
     python:
       package: dex-connector-microsoft-teams
-      version: v0.1.1
+      version: v0.2.0
       timestampFormat: rfc3339Nano
-      operations: [listThreadReplies, postChannelMessage, postThreadReply, postChatMessage]
+      operations: [listThreadReplies, postChannelMessage, postThreadReply, postChatMessage, listChannels, getChannel, listChannelMessages, getChannelMessage, listChats, getChat]
       triggers: []
   codegen:
     go:

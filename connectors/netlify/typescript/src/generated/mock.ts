@@ -2,11 +2,11 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { branchCase, retryCase, type Case, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
+import { branchCase, retryCase, type Case, newMutation, type MockMutation, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
-import type { ListSitesInput, Site, SitesPage, ListDeploysInput, Deploy, DeploysPage } from './models.js';
-import { ListSitesInputSchema, SiteSchema, SitesPageSchema, ListDeploysInputSchema, DeploySchema, DeploysPageSchema } from './models.js';
-import { ProviderID, ListSitesDefinition, ListDeploysDefinition } from './definitions.js';
+import type { ListSitesInput, Site, SitesPage, ListDeploysInput, Deploy, DeploysPage, GetSiteInput, GetDeployInput, DeleteSiteInput, DeletedSite, CancelDeployInput } from './models.js';
+import { ListSitesInputSchema, SiteSchema, SitesPageSchema, ListDeploysInputSchema, DeploySchema, DeploysPageSchema, GetSiteInputSchema, GetDeployInputSchema, DeleteSiteInputSchema, DeletedSiteSchema, CancelDeployInputSchema } from './models.js';
+import { ProviderID, ListSitesDefinition, ListDeploysDefinition, GetSiteDefinition, GetDeployDefinition, DeleteSiteDefinition, CancelDeployDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
 /** Go zero value for ListSitesInput in scripted cases. */
@@ -37,6 +37,27 @@ export const emptyDeploy: Deploy = DeploySchema.parse({
 /** Go zero value for DeploysPage in scripted cases. */
 export const emptyDeploysPage: DeploysPage = DeploysPageSchema.parse({
   "deploys": [],
+});
+/** Go zero value for GetSiteInput in scripted cases. */
+export const emptyGetSiteInput: GetSiteInput = GetSiteInputSchema.parse({
+  "siteId": '',
+});
+/** Go zero value for GetDeployInput in scripted cases. */
+export const emptyGetDeployInput: GetDeployInput = GetDeployInputSchema.parse({
+  "siteId": '',
+  "deployId": '',
+});
+/** Go zero value for DeleteSiteInput in scripted cases. */
+export const emptyDeleteSiteInput: DeleteSiteInput = DeleteSiteInputSchema.parse({
+  "siteId": '',
+});
+/** Go zero value for DeletedSite in scripted cases. */
+export const emptyDeletedSite: DeletedSite = DeletedSiteSchema.parse({
+  "siteId": '',
+});
+/** Go zero value for CancelDeployInput in scripted cases. */
+export const emptyCancelDeployInput: CancelDeployInput = CancelDeployInputSchema.parse({
+  "deployId": '',
 });
 
 /** Script the listed branch. */
@@ -77,23 +98,117 @@ export function listDeploysListedDefault(): Case<DeploysPage> {
 /** Default listDeploys scenario. */
 export function listDeploysDefault(): Case<DeploysPage> { return listDeploysListedDefault(); }
 
+/** Script the found branch. */
+export function getSiteFound(value: Site, failure?: Failure): Case<Site> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getSiteNotFound(value: Site, failure?: Failure): Case<Site> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getSiteProviderRejected(value: Site, failure?: Failure): Case<Site> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getSiteInvalidResponse(value: Site, failure?: Failure): Case<Site> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getSiteDefect(value: Site, failure?: Failure): Case<Site> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getSite. */
+export function getSiteRetry(failure: Failure, retryAfterMs = 0): Case<Site> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getSite. */
+export function getSiteFoundDefault(): Case<Site> {
+  const value = SiteSchema.parse({"admin_url":"","id":"site-meridian","name":"meridian-web","url":"https://meridian.netlify.app"});
+  return branchCase("found", value);
+}
+/** Default getSite scenario. */
+export function getSiteDefault(): Case<Site> { return getSiteFoundDefault(); }
+
+/** Script the found branch. */
+export function getDeployFound(value: Deploy, failure?: Failure): Case<Deploy> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getDeployNotFound(value: Deploy, failure?: Failure): Case<Deploy> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getDeployProviderRejected(value: Deploy, failure?: Failure): Case<Deploy> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getDeployInvalidResponse(value: Deploy, failure?: Failure): Case<Deploy> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getDeployDefect(value: Deploy, failure?: Failure): Case<Deploy> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getDeploy. */
+export function getDeployRetry(failure: Failure, retryAfterMs = 0): Case<Deploy> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getDeploy. */
+export function getDeployFoundDefault(): Case<Deploy> {
+  const value = DeploySchema.parse({"id":"deploy-meridian","site_id":"site-meridian","state":"ready","url":""});
+  return branchCase("found", value);
+}
+/** Default getDeploy scenario. */
+export function getDeployDefault(): Case<Deploy> { return getDeployFoundDefault(); }
+
+/** Script the deleted branch. */
+export function deleteSiteDeleted(value: DeletedSite, failure?: Failure): Case<DeletedSite> { return branchCase("deleted", value, failure); }
+/** Script the notFound branch. */
+export function deleteSiteNotFound(value: DeletedSite, failure?: Failure): Case<DeletedSite> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function deleteSiteProviderRejected(value: DeletedSite, failure?: Failure): Case<DeletedSite> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function deleteSiteDefect(value: DeletedSite, failure?: Failure): Case<DeletedSite> { return branchCase("defect", value, failure); }
+/** Script a safe retry of deleteSite. */
+export function deleteSiteRetry(failure: Failure, retryAfterMs = 0): Case<DeletedSite> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario deletedDefault for deleteSite. */
+export function deleteSiteDeletedDefault(): Case<DeletedSite> {
+  const value = DeletedSiteSchema.parse({"siteId":"site-meridian"});
+  return branchCase("deleted", value);
+}
+/** Default deleteSite scenario. */
+export function deleteSiteDefault(): Case<DeletedSite> { return deleteSiteDeletedDefault(); }
+
+/** Script the cancelled branch. */
+export function cancelDeployCancelled(value: Deploy, failure?: Failure): Case<Deploy> { return branchCase("cancelled", value, failure); }
+/** Script the notFound branch. */
+export function cancelDeployNotFound(value: Deploy, failure?: Failure): Case<Deploy> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function cancelDeployProviderRejected(value: Deploy, failure?: Failure): Case<Deploy> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function cancelDeployInvalidResponse(value: Deploy, failure?: Failure): Case<Deploy> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function cancelDeployDefect(value: Deploy, failure?: Failure): Case<Deploy> { return branchCase("defect", value, failure); }
+/** Script a safe retry of cancelDeploy. */
+export function cancelDeployRetry(failure: Failure, retryAfterMs = 0): Case<Deploy> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario cancelledDefault for cancelDeploy. */
+export function cancelDeployCancelledDefault(): Case<Deploy> {
+  const value = DeploySchema.parse({"id":"deploy-meridian","site_id":"site-meridian","state":"cancelled","url":""});
+  return branchCase("cancelled", value);
+}
+/** Default cancelDeploy scenario. */
+export function cancelDeployDefault(): Case<Deploy> { return cancelDeployCancelledDefault(); }
+
 /** Scripted operations and manifest defaults for this connector. */
 export class GeneratedMock implements Operations {
   readonly #listSites: MockQuery<ListSitesInput, SitesPage>;
   readonly #listDeploys: MockQuery<ListDeploysInput, DeploysPage>;
+  readonly #getSite: MockQuery<GetSiteInput, Site>;
+  readonly #getDeploy: MockQuery<GetDeployInput, Deploy>;
+  readonly #deleteSite: MockMutation<DeleteSiteInput, DeletedSite>;
+  readonly #cancelDeploy: MockMutation<CancelDeployInput, Deploy>;
   readonly #connection: Connection;
 
   constructor(connectionName: string) {
     this.#listSites = newQuery<ListSitesInput, SitesPage>(ListSitesDefinition).default(listSitesDefault());
     this.#listDeploys = newQuery<ListDeploysInput, DeploysPage>(ListDeploysDefinition).default(listDeploysDefault());
+    this.#getSite = newQuery<GetSiteInput, Site>(GetSiteDefinition).default(getSiteDefault());
+    this.#getDeploy = newQuery<GetDeployInput, Deploy>(GetDeployDefinition).default(getDeployDefault());
+    this.#deleteSite = newMutation<DeleteSiteInput, DeletedSite>(DeleteSiteDefinition).default(deleteSiteDefault());
+    this.#cancelDeploy = newMutation<CancelDeployInput, Deploy>(CancelDeployDefinition).default(cancelDeployDefault());
     this.#connection = newConnectionWithOperations(this, { provider: ProviderID, name: connectionName });
   }
 
   connection(): Connection { return this.#connection; }
   listSites(): MockQuery<ListSitesInput, SitesPage> { return this.#listSites; }
   listDeploys(): MockQuery<ListDeploysInput, DeploysPage> { return this.#listDeploys; }
+  getSite(): MockQuery<GetSiteInput, Site> { return this.#getSite; }
+  getDeploy(): MockQuery<GetDeployInput, Deploy> { return this.#getDeploy; }
+  deleteSite(): MockMutation<DeleteSiteInput, DeletedSite> { return this.#deleteSite; }
+  cancelDeploy(): MockMutation<CancelDeployInput, Deploy> { return this.#cancelDeploy; }
   assertNoFailures(): void {
     this.#listSites.assertNoFailures();
     this.#listDeploys.assertNoFailures();
+    this.#getSite.assertNoFailures();
+    this.#getDeploy.assertNoFailures();
+    this.#deleteSite.assertNoFailures();
+    this.#cancelDeploy.assertNoFailures();
   }
 }

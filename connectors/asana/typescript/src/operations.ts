@@ -3,7 +3,7 @@
 
 import { definitionMaxSends, newMutationBranch, newMutationRetry, newMutationUncertain, newQueryBranch, newQueryRetry, zeroReceipt, type Call, type Failure, type Mutation, type MutationAttempt, type MutationDefinition, type Query, type QueryAttempt, type ReceiptDraft } from '@superdurable/connectors-sdk';
 import { newFence, type Decision, type Fence } from '@superdurable/connectors-sdk/singledispatch';
-import { Client, dataObject, failure, rejection, type Exchange } from './client.js';
+import { Client, dataObject, failure, rejection, responseEnvelope, type Exchange } from './client.js';
 import { AddCommentDefinition, CreateTaskDefinition, GetTaskDefinition, ListTasksDefinition, UpdateTaskDefinition } from './generated/definitions.js';
 import type { AddCommentInput, AddCommentOutput, CreateTaskInput, CreateTaskOutput, GetTaskInput, ListTasksInput, ListTasksOutput, Task, UpdateTaskInput, UpdateTaskOutput } from './generated/models.js';
 import { assignee, createdStoryFields, createdTaskFields, customFieldValues, decodeTask, dueDate, gid, optionalGid, plainText, taskDetailFields, taskName, taskSummaryFields } from './task.js';
@@ -23,13 +23,16 @@ const parseTime = (value: unknown): string | undefined => {
 };
 const queryForFields = (fields: string): URLSearchParams => new URLSearchParams({ opt_fields: fields });
 
+const isProviderGid = (value: unknown): value is string => typeof value === 'string' && /^[0-9]{1,64}$/.test(value);
+const authorFields = (value: unknown): Record<string, unknown> =>
+  Object.fromEntries(Object.entries(record(value)).map(([key, field]) => [key.toLowerCase(), field]));
 const createdTaskStringFields = ['permalink_url', 'created_at'];
 /** Whether each field is absent, null, or a string, as the Go connector's typed decode requires. */
 const hasTypedFields = (resource: Record<string, unknown>, fields: string[]): boolean => fields.every(name => resource[name] === undefined || resource[name] === null || typeof resource[name] === 'string');
 /** Whether a story decodes as the Go connector's story: string fields and an object author. */
 const hasTypedStoryFields = (resource: Record<string, unknown>): boolean => {
   const author = resource.created_by;
-  const isAuthorTyped = author === undefined || author === null || (typeof author === 'object' && !Array.isArray(author) && hasTypedFields(author as Record<string, unknown>, ['gid', 'name']));
+  const isAuthorTyped = author === undefined || author === null || (typeof author === 'object' && !Array.isArray(author) && hasTypedFields(authorFields(author), ['gid', 'name']));
   return isAuthorTyped && hasTypedFields(resource, ['created_at']);
 };
 
@@ -179,10 +182,14 @@ export class ListTasksOperation implements Query<ListTasksInput, ListTasksOutput
     if (classified.kind !== 'success') return newQueryBranch(classified.kind, emptyList, receipt, classified.error);
     if (!('response' in exchange)) throw new TypeError('successful read requires a response');
     try {
-      const page = JSON.parse(Buffer.from(exchange.response.body).toString('utf8')) as Record<string, unknown>;
+      const page = responseEnvelope(exchange);
       if (!Array.isArray(page.data) || page.data.length > 100) throw new TypeError('response has no data array');
       const tasks = page.data.map(value => decodeTask(value, false));
-      const nextOffset = string(record(page.next_page).offset);
+      const next = page.next_page;
+      if (next != null && (typeof next !== 'object' || Array.isArray(next))) throw new TypeError('invalid Asana next page');
+      const cursor = Object.fromEntries(Object.entries(record(next)).map(([key, value]) => [key.toLowerCase(), value])).offset;
+      if (cursor != null && typeof cursor !== 'string') throw new TypeError('invalid Asana page token');
+      const nextOffset = string(cursor);
       if (nextOffset && !validOffset(nextOffset)) throw new TypeError('next page offset is invalid');
       return newQueryBranch('listed', { tasks, ...(nextOffset ? { nextOffset } : {}) }, receipt);
     } catch { return newQueryBranch('invalidResponse', emptyList, receipt, failure('listTasks', 'PROTOCOL', 'Asana returned an invalid task page')); }
@@ -226,6 +233,9 @@ export class CreateTaskOperation implements Mutation<CreateTaskInput, CreateTask
     if (!(write instanceof FencedWrite)) return newMutationRetry(write);
     const { fence, decision } = write;
     const taskId = decision.marker?.providerId;
+    if (taskId && !isProviderGid(taskId)) {
+      return newMutationUncertain(requested, failure('createTask', 'PROTOCOL', 'Asana checkpoint contains an invalid object ID'), this.client.receipt(call));
+    }
     if (decision.kind === 'readBackRequired' && !taskId) return newMutationUncertain(requested, failure('createTask', 'TRANSPORT', 'earlier attempts of this Step may have sent the task and the send cap is reached, so it is not sent again'), this.client.receipt(call));
     const resolved = await this.client.tokenOrFailure(call, 'createTask');
     if ('failure' in resolved) return write.credentialFailure(requested, resolved.failure);
@@ -239,7 +249,10 @@ export class CreateTaskOperation implements Mutation<CreateTaskInput, CreateTask
     const terminal = await write.attemptForWrite(classified, requested, receipt, 'providerRejected');
     if (terminal) return terminal;
     let resource: Record<string, unknown>;
-    try { resource = dataObject(exchange); gid(string(resource.gid), 'task gid'); }
+    try {
+      resource = dataObject(exchange);
+      if (!isProviderGid(resource.gid)) throw new TypeError('invalid Asana resource gid');
+    }
     catch { return write.acceptedWithoutIdentity(requested, 'Asana accepted the task but returned an unusable task reference', receipt); }
     const createdId = string(resource.gid);
     if (!hasTypedFields(resource, createdTaskStringFields)) return write.retryAcceptedReadBackOrSelectUncertain(createdId, requested, 'Asana accepted the task but returned an unusable task reference', receipt);
@@ -297,7 +310,8 @@ export class UpdateTaskOperation implements Mutation<UpdateTaskInput, UpdateTask
     const exchange = await this.client.exchange(call, token, 'GET', `/tasks/${taskId}`, queryForFields(taskDetailFields));
     const classified = readOutcome(this.client, 'updateTask', 'task', exchange);
     // The section move is safe to repeat, so an unusable read-back retries.
-    if (classified.kind === 'retry' || classified.kind === 'invalidResponse') return newMutationRetry(classified.error!, classified.delay);
+    if (classified.kind === 'retry') return newMutationRetry(classified.error!, classified.delay);
+    if (classified.kind === 'invalidResponse') return newMutationRetry(classified.error!);
     if (classified.kind !== 'success') return newMutationBranch(classified.kind, output, receipt, classified.error);
     try { return newMutationBranch('updated', { ...output, task: decodeTask(dataObject(exchange), true) }, receipt); }
     catch { return newMutationRetry(failure('updateTask', 'PROTOCOL', 'Asana returned an invalid task')); }
@@ -325,6 +339,9 @@ export class AddCommentOperation implements Mutation<AddCommentInput, AddComment
     if (!(write instanceof FencedWrite)) return newMutationRetry(write);
     const { fence, decision } = write;
     const storyId = decision.marker?.providerId;
+    if (storyId && !isProviderGid(storyId)) {
+      return newMutationUncertain(requested, failure('addComment', 'PROTOCOL', 'Asana checkpoint contains an invalid object ID'), this.client.receipt(call));
+    }
     if (decision.kind === 'readBackRequired' && !storyId) return newMutationUncertain(requested, failure('addComment', 'TRANSPORT', 'earlier attempts of this Step may have sent the comment and the send cap is reached, so it is not sent again'), this.client.receipt(call));
     const resolved = await this.client.tokenOrFailure(call, 'addComment');
     if ('failure' in resolved) return write.credentialFailure(requested, resolved.failure);
@@ -338,7 +355,10 @@ export class AddCommentOperation implements Mutation<AddCommentInput, AddComment
     const terminal = await write.attemptForWrite(classified, requested, receipt, 'notFound');
     if (terminal) return terminal;
     let resource: Record<string, unknown>;
-    try { resource = dataObject(exchange); gid(string(resource.gid), 'story gid'); }
+    try {
+      resource = dataObject(exchange);
+      if (!isProviderGid(resource.gid)) throw new TypeError('invalid Asana resource gid');
+    }
     catch { return write.acceptedWithoutIdentity(requested, 'Asana accepted the comment but returned an unusable story reference', receipt); }
     const createdId = string(resource.gid);
     if (!hasTypedStoryFields(resource)) return write.retryAcceptedReadBackOrSelectUncertain(createdId, requested, 'Asana accepted the comment but returned an unusable story reference', receipt);
@@ -360,8 +380,8 @@ export class AddCommentOperation implements Mutation<AddCommentInput, AddComment
 }
 
 function storyOutput(requested: AddCommentOutput, resource: Record<string, unknown>): AddCommentOutput {
-  const author = record(resource.created_by);
-  return { ...requested, commentId: string(resource.gid), ...(/^[0-9]{1,64}$/.test(string(author.gid)) ? { author: { id: string(author.gid), ...(string(author.name) ? { name: string(author.name) } : {}) } } : {}), ...(parseTime(resource.created_at) ? { createdAt: parseTime(resource.created_at) } : {}) };
+  const author = authorFields(resource.created_by);
+  return { ...requested, commentId: string(resource.gid), ...(isProviderGid(author.gid) ? { author: { id: string(author.gid), ...(string(author.name) ? { name: string(author.name) } : {}) } } : {}), ...(parseTime(resource.created_at) ? { createdAt: parseTime(resource.created_at) } : {}) };
 }
 
 function validOffset(value: string): boolean { return Buffer.byteLength(value) <= 4096 && /^[!-~]+$/.test(value); }

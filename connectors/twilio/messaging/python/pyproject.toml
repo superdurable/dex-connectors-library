@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "dex-connector-twilio-messaging"
-version = "0.2.1"
+version = "0.3.0"
 description = "Dex-native Twilio Programmable Messaging connector"
 readme = "README.md"
 requires-python = ">=3.11"

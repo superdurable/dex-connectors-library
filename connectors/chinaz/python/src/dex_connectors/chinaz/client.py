@@ -163,39 +163,42 @@ class GetSiteTDKOperation:
                 return _branch("providerRejected", kind, f"Chinaz rejected site TDK query with HTTP {status}")
         finally:
             await response.aclose()
-        return _decode_response(domain, body, delay)
+        return _decode_response(domain, body, delay, api_key)
 
 
-def _decode_response(domain: str, body: bytes, delay: float) -> QueryAttempt[SiteTDK]:
+def _decode_response(domain: str, body: bytes, delay: float, api_key: str) -> QueryAttempt[SiteTDK]:
     try:
-        document: Any = json.loads(body)
+        document: Any = json.loads(
+            body.decode("utf-8", errors="replace"),
+            object_pairs_hook=lambda fields: {name.lower(): value for name, value in fields},
+        )
     except (ValueError, UnicodeDecodeError):
         return _branch(
             "invalidResponse", FailureKind.PROTOCOL, "Chinaz returned an invalid site TDK response"
         )
-    if not isinstance(document, dict) or type(document.get("StateCode")) is not int:
+    if not isinstance(document, dict) or type(document.get("statecode")) is not int:
         return _branch(
             "invalidResponse", FailureKind.PROTOCOL, "Chinaz returned an invalid site TDK response"
         )
-    state = document["StateCode"]
-    if state == 1:
-        result = document.get("Result")
+    state = document["statecode"]
+    if not -(1 << 63) <= state < (1 << 63):
+        return _branch("invalidResponse", FailureKind.PROTOCOL, "Invalid Chinaz state code")
+    result = document.get("result")
+    site = None
+    if result is not None:
         if not isinstance(result, dict):
-            return _branch(
-                "invalidResponse", FailureKind.PROTOCOL, "Chinaz returned an invalid site TDK response"
-            )
+            return _branch("invalidResponse", FailureKind.PROTOCOL, "Invalid Chinaz site metadata")
         try:
-            site = SiteTDK(
-                domain,
-                _wire_string(result.get("Title")),
-                _wire_string(result.get("Keywords")),
-                _wire_string(result.get("Description")),
-                _wire_string(result.get("IP")),
-            )
+            site = SiteTDK(domain, _wire_string(result.get("title")), _wire_string(result.get("keywords")),
+                           _wire_string(result.get("description")), _wire_string(result.get("ip")))
         except ValueError:
-            return _branch(
-                "invalidResponse", FailureKind.PROTOCOL, "Chinaz returned an invalid site TDK response"
-            )
+            return _branch("invalidResponse", FailureKind.PROTOCOL, "Invalid Chinaz metadata field")
+    if state == 1:
+        if site is None:
+            return _branch("invalidResponse", FailureKind.PROTOCOL, "Missing Chinaz site metadata")
+        fields = (site.domain, site.title, site.keywords, site.description, site.ip_address)
+        if any(api_key in value for value in fields):
+            return _branch("defect", FailureKind.AUTHENTICATION, "Chinaz returned the connection credential")
         return QueryAttempt.branch_result("found", site, Receipt())
     if state == 10025:
         return _branch(

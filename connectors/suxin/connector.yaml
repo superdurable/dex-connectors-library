@@ -6,7 +6,7 @@ metadata:
   description: List organizations accessible to the Suxin API user without exposing company registration or signer details.
   company: Suxin
   categories: [files-documents]
-  version: v0.1.0
+  version: v0.1.1
 spec:
   provider: suxin
   codegen:
@@ -17,7 +17,7 @@ spec:
       - name: baseUrl
         goName: BaseURL
         type: url
-        description: Suxin HTTPS Open API origin documented at https://suxin365.com/. Leave blank for the displayed production default; override only for a provider-issued HTTPS origin.
+        description: Suxin HTTPS Open API origin documented at https://suxin365.com/. Leave blank for the displayed production default; only the documented production origin is accepted.
         default: https://pc.suxin365.com
       - name: timeout
         goName: Timeout
@@ -48,14 +48,16 @@ spec:
       steps:
         - Obtain the appId and paired apiKey issued for your Suxin Open API application, as specified in the documentation section 2.1, and copy them into the secret app_id and api_key fields. Both are required. Use credentials issued for this Open API integration.
         - The connector exchanges those credentials at POST /api/v1/auth/token, uses the returned userId to request GET /api/v1/org/list, and does not ask you to transcribe a user ID. The token is kept out of Flow state and results.
-        - Leave baseUrl, timeout, and maxResponseBytes blank for their displayed defaults unless Suxin assigned your organization another HTTPS origin or a larger response allowance. The result contains only organization ID, name, type, and certification status.
+        - Leave baseUrl, timeout, and maxResponseBytes blank for their displayed defaults to use the production origin and request limits. Increase the limits for slow or large responses. The result contains only organization ID, name, type, and certification status.
   languages:
+    java: {version: v0.1.0, operations: [listOrganizations], triggers: []}
+    rust: {version: v0.1.0, operations: [listOrganizations], triggers: []}
     typescript:
-      version: v0.1.0
+      version: v0.1.1
       package: "@superdurable/connector-suxin"
       operations: [listOrganizations]
       triggers: []
-    python: {version: v0.1.0, operations: [listOrganizations], triggers: []}
+    python: {version: v0.1.1, operations: [listOrganizations], triggers: []}
   operations:
     - name: listOrganizations
       goName: ListOrganizations

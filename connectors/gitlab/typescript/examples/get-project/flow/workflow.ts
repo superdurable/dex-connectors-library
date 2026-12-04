@@ -3,14 +3,14 @@
 
 import { Attribute, StepList, StepRef, forceFail, goTo, gracefulComplete, jsonCodec, type Context, type Flow, type PersistenceSchema, type Step, type StepDecision } from '@superdurable/dex';
 import type { QueryResult } from '@superdurable/connectors-sdk';
-import { newGetProjectStep, type Connection, type GetProjectInput, type Project } from '@superdurable/connector-gitlab';
+import { exactIntegerJSONCodec, newGetProjectStep, type Connection, type GetProjectInput, type Project } from '@superdurable/connector-gitlab';
 
 /** Static Dex Web connection name shared by the Worker and starter. */
 export const ConnectionName = 'gitlab';
 /** Safe project lookup input retained for flow inspection. */
 export const projectRequest = new Attribute<GetProjectInput>('gitlab-project-request', jsonCodec<GetProjectInput>());
 /** Safe project result retained for flow inspection. */
-export const projectResult = new Attribute<Project>('gitlab-project-result', jsonCodec<Project>());
+export const projectResult = new Attribute<Project>('gitlab-project-result', exactIntegerJSONCodec<Project>());
 
 /** Read one GitLab project through a Dex Worker. */
 export class GetProjectFlow implements Flow<GetProjectInput> {
@@ -51,6 +51,7 @@ export class PrepareGetProject implements Step<GetProjectInput> {
 // dex:explanation text:"Persist the project summary and complete the Flow."
 /** Complete the Flow with the safe project summary. */
 export class CompleteGetProject implements Step<QueryResult<Project>> {
+  readonly inputCodec = exactIntegerJSONCodec<QueryResult<Project>>();
   /** Stable Dex Step type. */ getStepType(): string { return 'CompleteGitLabGetProject'; }
   /** Persist and return the project. */
   execute(context: Context, result: QueryResult<Project>): StepDecision {

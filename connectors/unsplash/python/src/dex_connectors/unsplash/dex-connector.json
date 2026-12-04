@@ -4,7 +4,7 @@
   "package": {
     "ecosystem": "pypi",
     "name": "dex-connector-unsplash",
-    "version": "0.1.0"
+    "version": "0.2.0"
   },
   "factories": [
     {
@@ -109,6 +109,756 @@
         "properties": {
           "id": {
             "description": "ID is the Unsplash photo ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_list_photos_step",
+      "kind": "query",
+      "operationId": "listPhotos",
+      "inputType": "ListPhotosInput",
+      "description": "Read public Unsplash listPhotos data with the application Access Key.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListPhotosInput selects a page of the public editorial feed.",
+        "properties": {
+          "orderBy": {
+            "description": "OrderBy sorts the editorial feed by latest, oldest, or popular; blank uses the provider default.",
+            "type": "string"
+          },
+          "page": {
+            "description": "Page is the 1-based page; zero uses the first page.",
+            "type": "integer"
+          },
+          "perPage": {
+            "description": "PerPage is the page size from 1 to 30; zero uses the provider default.",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_get_random_photo_step",
+      "kind": "query",
+      "operationId": "getRandomPhoto",
+      "inputType": "GetRandomPhotoInput",
+      "description": "Read public Unsplash getRandomPhoto data with the application Access Key.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetRandomPhotoInput narrows the public pool for one random photo.",
+        "properties": {
+          "orientation": {
+            "description": "Orientation filters the random photo to landscape, portrait, or squarish; blank allows any.",
+            "type": "string"
+          },
+          "query": {
+            "description": "Query is the search text; required for searches and optional for a random photo.",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_search_collections_step",
+      "kind": "query",
+      "operationId": "searchCollections",
+      "inputType": "SearchCollectionsInput",
+      "description": "Read public Unsplash searchCollections data with the application Access Key.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "searched",
+          "field": "searched",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "SearchCollectionsInput searches public collections.",
+        "properties": {
+          "page": {
+            "description": "Page is the 1-based page; zero uses the first page.",
+            "type": "integer"
+          },
+          "perPage": {
+            "description": "PerPage is the page size from 1 to 30; zero uses the provider default.",
+            "type": "integer"
+          },
+          "query": {
+            "description": "Query is the search text; required for searches and optional for a random photo.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_list_collections_step",
+      "kind": "query",
+      "operationId": "listCollections",
+      "inputType": "ListCollectionsInput",
+      "description": "Read public Unsplash listCollections data with the application Access Key.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListCollectionsInput selects a page of public collections.",
+        "properties": {
+          "page": {
+            "description": "Page is the 1-based page; zero uses the first page.",
+            "type": "integer"
+          },
+          "perPage": {
+            "description": "PerPage is the page size from 1 to 30; zero uses the provider default.",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_get_collection_step",
+      "kind": "query",
+      "operationId": "getCollection",
+      "inputType": "GetCollectionInput",
+      "description": "Read public Unsplash getCollection data with the application Access Key.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetCollectionInput identifies one public collection.",
+        "properties": {
+          "id": {
+            "description": "ID identifies the public resource.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_list_collection_photos_step",
+      "kind": "query",
+      "operationId": "listCollectionPhotos",
+      "inputType": "ListCollectionPhotosInput",
+      "description": "Read public Unsplash listCollectionPhotos data with the application Access Key.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListCollectionPhotosInput selects a page of photos in a public collection.",
+        "properties": {
+          "id": {
+            "description": "ID identifies the public resource.",
+            "type": "string"
+          },
+          "page": {
+            "description": "Page is the 1-based page; zero uses the first page.",
+            "type": "integer"
+          },
+          "perPage": {
+            "description": "PerPage is the page size from 1 to 30; zero uses the provider default.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_get_user_step",
+      "kind": "query",
+      "operationId": "getUser",
+      "inputType": "GetUserInput",
+      "description": "Read public Unsplash getUser data with the application Access Key.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetUserInput identifies a public Unsplash profile.",
+        "properties": {
+          "username": {
+            "description": "Username identifies the public Unsplash profile.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "username"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_list_user_photos_step",
+      "kind": "query",
+      "operationId": "listUserPhotos",
+      "inputType": "ListUserPhotosInput",
+      "description": "Read public Unsplash listUserPhotos data with the application Access Key.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListUserPhotosInput selects a page of a user's public photos.",
+        "properties": {
+          "page": {
+            "description": "Page is the 1-based page; zero uses the first page.",
+            "type": "integer"
+          },
+          "perPage": {
+            "description": "PerPage is the page size from 1 to 30; zero uses the provider default.",
+            "type": "integer"
+          },
+          "username": {
+            "description": "Username identifies the public Unsplash profile.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "username"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_search_users_step",
+      "kind": "query",
+      "operationId": "searchUsers",
+      "inputType": "SearchUsersInput",
+      "description": "Read public Unsplash searchUsers data with the application Access Key.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "searched",
+          "field": "searched",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "SearchUsersInput searches public Unsplash profiles.",
+        "properties": {
+          "page": {
+            "description": "Page is the 1-based page; zero uses the first page.",
+            "type": "integer"
+          },
+          "perPage": {
+            "description": "PerPage is the page size from 1 to 30; zero uses the provider default.",
+            "type": "integer"
+          },
+          "query": {
+            "description": "Query is the search text; required for searches and optional for a random photo.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_list_topics_step",
+      "kind": "query",
+      "operationId": "listTopics",
+      "inputType": "ListTopicsInput",
+      "description": "Read public Unsplash listTopics data with the application Access Key.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListTopicsInput selects a page of public topics.",
+        "properties": {
+          "page": {
+            "description": "Page is the 1-based page; zero uses the first page.",
+            "type": "integer"
+          },
+          "perPage": {
+            "description": "PerPage is the page size from 1 to 30; zero uses the provider default.",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_get_topic_step",
+      "kind": "query",
+      "operationId": "getTopic",
+      "inputType": "GetTopicInput",
+      "description": "Read public Unsplash getTopic data with the application Access Key.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetTopicInput identifies one public topic by ID or slug.",
+        "properties": {
+          "id": {
+            "description": "ID identifies the public resource.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_list_topic_photos_step",
+      "kind": "query",
+      "operationId": "listTopicPhotos",
+      "inputType": "ListTopicPhotosInput",
+      "description": "Read public Unsplash listTopicPhotos data with the application Access Key.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListTopicPhotosInput selects a page of a topic's photos.",
+        "properties": {
+          "id": {
+            "description": "ID identifies the public resource.",
+            "type": "string"
+          },
+          "page": {
+            "description": "Page is the 1-based page; zero uses the first page.",
+            "type": "integer"
+          },
+          "perPage": {
+            "description": "PerPage is the page size from 1 to 30; zero uses the provider default.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_track_photo_download_step",
+      "kind": "mutation",
+      "operationId": "trackPhotoDownload",
+      "inputType": "TrackPhotoDownloadInput",
+      "description": "Record a download-like use of a public photo through Unsplash's event endpoint; a repeated event can increment the count again.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "tracked",
+          "field": "tracked",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "TrackPhotoDownloadInput identifies a photo chosen for a download-like action.",
+        "properties": {
+          "id": {
+            "description": "ID is the public photo ID returned by Unsplash.",
             "type": "string"
           }
         },

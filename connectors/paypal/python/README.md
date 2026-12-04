@@ -1,9 +1,8 @@
 # PayPal connector for Python
 
-Install with `pip install dex-connector-paypal==0.1.0`. The package requires
-`dex-connectors-sdk==0.1.0` and `dex-python-sdk>=1.28.0`, and implements the
-manifest Queries `getOrder` and `listTransactions` with the same branches,
-defaults, and failure classification as the Go module.
+Install with `pip install dex-connector-paypal==0.2.0`. The package requires
+`dex-connectors-sdk==0.12.0` and `dex-python-sdk>=1.28.0`, and implements the
+six manifest operations with the same branches, defaults, and failure classification as the Go module.
 
 ## Operations
 
@@ -40,5 +39,7 @@ after `dexcli dev` has loaded a project containing the `paypal` connection.
 
 ## Tests
 
-`paypalmock.Mock` scripts both operations and defaults to the manifest answers.
+`paypalmock.Mock` scripts all six operations and defaults to the manifest answers.
 Run `uv run pytest tests` for provider parity and manifest contract checks.
+
+The [payout examples](examples/resource_read/README.md) show batch and item reads, creation with a stable sender batch ID, and cancellation. Custom connection bindings must supply all six operations in v0.2.0. A generated mock connection provides defaults for each operation.

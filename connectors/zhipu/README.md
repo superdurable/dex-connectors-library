@@ -19,3 +19,9 @@ The [`python/`](python/) package implements the `generateText` Query. Its checke
 ## TypeScript
 
 The TypeScript package under [`typescript/`](typescript/) implements `generateText` with a runnable Dex Flow, Go-recorded conformance replay, and a real Dex integration test.
+
+## Java and Rust
+
+The [Java Worker](java/README.md) and [Rust Worker](rust/README.md) run the
+`generateText` Query on the static `zhipu` connection. The `generated`
+branch returns the text, model, response ID, finish reason, and reported token counts.

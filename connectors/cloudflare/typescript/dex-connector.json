@@ -4,9 +4,83 @@
   "package": {
     "ecosystem": "npm",
     "name": "@superdurable/connector-cloudflare",
-    "version": "0.1.2"
+    "version": "0.2.0"
   },
   "factories": [
+    {
+      "name": "newCreateDNSRecordStep",
+      "kind": "mutation",
+      "operationId": "createDNSRecord",
+      "inputType": "CreateDNSRecordInput",
+      "description": "Create an A, AAAA, CNAME, or TXT DNS record in one zone.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateDNSRecordInput supplies a new DNS record and its zone.",
+        "properties": {
+          "content": {
+            "description": "Content is the address, target, or text value.",
+            "type": "string"
+          },
+          "name": {
+            "description": "Name is the full DNS name.",
+            "type": "string"
+          },
+          "proxied": {
+            "description": "Proxied enables Cloudflare proxying for eligible records.",
+            "type": "boolean"
+          },
+          "ttl": {
+            "description": "TTL is seconds, or one for Cloudflare automatic TTL.",
+            "type": "integer"
+          },
+          "type": {
+            "description": "Type is A, AAAA, CNAME, or TXT.",
+            "type": "string"
+          },
+          "zoneId": {
+            "description": "ZoneID identifies the zone.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "content",
+          "name",
+          "proxied",
+          "ttl",
+          "type",
+          "zoneId"
+        ],
+        "type": "object"
+      }
+    },
     {
       "name": "newListZonesStep",
       "kind": "query",
@@ -108,6 +182,324 @@
         },
         "required": [
           "urls",
+          "zoneId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newPurgeEntireCacheStep",
+      "kind": "mutation",
+      "operationId": "purgeEntireCache",
+      "inputType": "PurgeEntireCacheInput",
+      "description": "Purge all cached assets in one zone.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "purged",
+          "field": "purged",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "PurgeEntireCacheInput identifies one zone whose complete cache should be purged.",
+        "properties": {
+          "zoneId": {
+            "description": "ZoneID is the Cloudflare zone identifier.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "zoneId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListDNSRecordsStep",
+      "kind": "query",
+      "operationId": "listDNSRecords",
+      "inputType": "ListDNSRecordsInput",
+      "description": "List a bounded page of DNS records in one zone.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListDNSRecordsInput selects one bounded DNS record page.",
+        "properties": {
+          "page": {
+            "description": "Page is the one-based page number; zero selects the first page.",
+            "type": "integer"
+          },
+          "perPage": {
+            "description": "PerPage limits records per page; zero uses 100.",
+            "type": "integer"
+          },
+          "zoneId": {
+            "description": "ZoneID is the Cloudflare zone identifier.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "zoneId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetDNSRecordStep",
+      "kind": "query",
+      "operationId": "getDNSRecord",
+      "inputType": "GetDNSRecordInput",
+      "description": "Fetch one DNS record in a zone.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetDNSRecordInput identifies one DNS record.",
+        "properties": {
+          "recordId": {
+            "description": "RecordID identifies the DNS record.",
+            "type": "string"
+          },
+          "zoneId": {
+            "description": "ZoneID identifies the zone.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "recordId",
+          "zoneId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newUpdateDNSRecordStep",
+      "kind": "mutation",
+      "operationId": "updateDNSRecord",
+      "inputType": "UpdateDNSRecordInput",
+      "description": "Overwrite an A, AAAA, CNAME, or TXT DNS record.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateDNSRecordInput overwrites one record with an absolute value.",
+        "properties": {
+          "content": {
+            "description": "Content is the address, target, or text value.",
+            "type": "string"
+          },
+          "name": {
+            "description": "Name is the full DNS name.",
+            "type": "string"
+          },
+          "proxied": {
+            "description": "Proxied enables Cloudflare proxying for eligible records.",
+            "type": "boolean"
+          },
+          "recordId": {
+            "description": "RecordID identifies the DNS record.",
+            "type": "string"
+          },
+          "ttl": {
+            "description": "TTL is seconds, or one for Cloudflare automatic TTL.",
+            "type": "integer"
+          },
+          "type": {
+            "description": "Type is A, AAAA, CNAME, or TXT.",
+            "type": "string"
+          },
+          "zoneId": {
+            "description": "ZoneID identifies the zone.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "content",
+          "name",
+          "proxied",
+          "recordId",
+          "ttl",
+          "type",
+          "zoneId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newDeleteDNSRecordStep",
+      "kind": "mutation",
+      "operationId": "deleteDNSRecord",
+      "inputType": "DeleteDNSRecordInput",
+      "description": "Delete one DNS record in a zone.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteDNSRecordInput identifies one record to remove.",
+        "properties": {
+          "recordId": {
+            "description": "RecordID identifies the DNS record.",
+            "type": "string"
+          },
+          "zoneId": {
+            "description": "ZoneID identifies the zone.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "recordId",
           "zoneId"
         ],
         "type": "object"

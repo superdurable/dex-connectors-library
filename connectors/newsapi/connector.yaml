@@ -10,13 +10,15 @@ metadata:
 spec:
   provider: newsapi
   languages:
+    java: {version: v0.1.0, operations: [searchArticles, getTopHeadlines, listSources], triggers: []}
+    rust: {version: v0.1.0, operations: [searchArticles, getTopHeadlines, listSources], triggers: []}
     python:
-      version: v0.1.0
-      operations: [searchArticles]
+      version: v0.2.0
+      operations: [searchArticles, getTopHeadlines, listSources]
       triggers: []
     typescript:
-      version: v0.1.1
-      operations: [searchArticles]
+      version: v0.2.0
+      operations: [searchArticles, getTopHeadlines, listSources]
       triggers: []
   codegen:
     go:

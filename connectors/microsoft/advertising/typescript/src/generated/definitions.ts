@@ -2,12 +2,595 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import type { QueryDefinition } from '@superdurable/connectors-sdk';
+import type { MutationDefinition, QueryDefinition } from '@superdurable/connectors-sdk';
 
 /** Stable connector identity. */
 export const ConnectorID = "microsoft-advertising";
 /** Provider identity for named connections. */
 export const ProviderID = "microsoft-advertising";
+
+/** Branch IDs for listAds. */
+export const ListAdsBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Microsoft Advertising returned the ads. */
+export const ListAdsBranchListed = ListAdsBranch.Listed;
+/** Microsoft Advertising rejected the request. */
+export const ListAdsBranchProviderRejected = ListAdsBranch.ProviderRejected;
+/** The ad response was invalid. */
+export const ListAdsBranchInvalidResponse = ListAdsBranch.InvalidResponse;
+/** The account or ad group ID is invalid. */
+export const ListAdsBranchDefect = ListAdsBranch.Defect;
+/** Manifest definition for listAds. */
+export const ListAdsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listAds" },
+  branches: [
+    { id: "listed", description: "Microsoft Advertising returned the ads." },
+    { id: "providerRejected", description: "Microsoft Advertising rejected the request.", optional: true },
+    { id: "invalidResponse", description: "The ad response was invalid.", optional: true },
+    { id: "defect", description: "The account or ad group ID is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listAds. */
+export const ListAdsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getAd. */
+export const GetAdBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Microsoft Advertising returned the ad. */
+export const GetAdBranchFound = GetAdBranch.Found;
+/** No ad has the requested ID. */
+export const GetAdBranchNotFound = GetAdBranch.NotFound;
+/** Microsoft Advertising rejected the request. */
+export const GetAdBranchProviderRejected = GetAdBranch.ProviderRejected;
+/** The ad response was invalid. */
+export const GetAdBranchInvalidResponse = GetAdBranch.InvalidResponse;
+/** The account, ad group, or ad ID is invalid. */
+export const GetAdBranchDefect = GetAdBranch.Defect;
+/** Manifest definition for getAd. */
+export const GetAdDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getAd" },
+  branches: [
+    { id: "found", description: "Microsoft Advertising returned the ad." },
+    { id: "notFound", description: "No ad has the requested ID.", optional: true },
+    { id: "providerRejected", description: "Microsoft Advertising rejected the request.", optional: true },
+    { id: "invalidResponse", description: "The ad response was invalid.", optional: true },
+    { id: "defect", description: "The account, ad group, or ad ID is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getAd. */
+export const GetAdMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for createResponsiveSearchAd. */
+export const CreateResponsiveSearchAdBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** Microsoft Advertising created the ad. */
+export const CreateResponsiveSearchAdBranchCreated = CreateResponsiveSearchAdBranch.Created;
+/** Microsoft Advertising rejected the ad. */
+export const CreateResponsiveSearchAdBranchProviderRejected = CreateResponsiveSearchAdBranch.ProviderRejected;
+/** The ad create outcome cannot be confirmed. */
+export const CreateResponsiveSearchAdBranchUncertain = CreateResponsiveSearchAdBranch.Uncertain;
+/** The account, ad group, URL, or copy is invalid. */
+export const CreateResponsiveSearchAdBranchDefect = CreateResponsiveSearchAdBranch.Defect;
+/** Manifest definition for createResponsiveSearchAd. */
+export const CreateResponsiveSearchAdDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createResponsiveSearchAd" },
+  branches: [
+    { id: "created", description: "Microsoft Advertising created the ad." },
+    { id: "providerRejected", description: "Microsoft Advertising rejected the ad.", optional: true },
+    { id: "uncertain", description: "The ad create outcome cannot be confirmed.", optional: true },
+    { id: "defect", description: "The account, ad group, URL, or copy is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createResponsiveSearchAd. */
+export const CreateResponsiveSearchAdMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for updateAd. */
+export const UpdateAdBranch = {
+  Updated: "updated",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Microsoft Advertising updated the ad. */
+export const UpdateAdBranchUpdated = UpdateAdBranch.Updated;
+/** Microsoft Advertising rejected the update. */
+export const UpdateAdBranchProviderRejected = UpdateAdBranch.ProviderRejected;
+/** The update response was invalid. */
+export const UpdateAdBranchInvalidResponse = UpdateAdBranch.InvalidResponse;
+/** The account, ad group, ad, or status is invalid. */
+export const UpdateAdBranchDefect = UpdateAdBranch.Defect;
+/** Manifest definition for updateAd. */
+export const UpdateAdDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateAd" },
+  branches: [
+    { id: "updated", description: "Microsoft Advertising updated the ad." },
+    { id: "providerRejected", description: "Microsoft Advertising rejected the update.", optional: true },
+    { id: "invalidResponse", description: "The update response was invalid.", optional: true },
+    { id: "defect", description: "The account, ad group, ad, or status is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updateAd. */
+export const UpdateAdMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for deleteAd. */
+export const DeleteAdBranch = {
+  Deleted: "deleted",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Microsoft Advertising deleted the ad. */
+export const DeleteAdBranchDeleted = DeleteAdBranch.Deleted;
+/** Microsoft Advertising rejected the delete. */
+export const DeleteAdBranchProviderRejected = DeleteAdBranch.ProviderRejected;
+/** The delete response was invalid. */
+export const DeleteAdBranchInvalidResponse = DeleteAdBranch.InvalidResponse;
+/** The account, ad group, or ad ID is invalid. */
+export const DeleteAdBranchDefect = DeleteAdBranch.Defect;
+/** Manifest definition for deleteAd. */
+export const DeleteAdDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteAd" },
+  branches: [
+    { id: "deleted", description: "Microsoft Advertising deleted the ad." },
+    { id: "providerRejected", description: "Microsoft Advertising rejected the delete.", optional: true },
+    { id: "invalidResponse", description: "The delete response was invalid.", optional: true },
+    { id: "defect", description: "The account, ad group, or ad ID is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deleteAd. */
+export const DeleteAdMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for listKeywords. */
+export const ListKeywordsBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Microsoft Advertising returned the keywords. */
+export const ListKeywordsBranchListed = ListKeywordsBranch.Listed;
+/** Microsoft Advertising rejected the request. */
+export const ListKeywordsBranchProviderRejected = ListKeywordsBranch.ProviderRejected;
+/** The keyword response was invalid. */
+export const ListKeywordsBranchInvalidResponse = ListKeywordsBranch.InvalidResponse;
+/** The account or ad group ID is invalid. */
+export const ListKeywordsBranchDefect = ListKeywordsBranch.Defect;
+/** Manifest definition for listKeywords. */
+export const ListKeywordsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listKeywords" },
+  branches: [
+    { id: "listed", description: "Microsoft Advertising returned the keywords." },
+    { id: "providerRejected", description: "Microsoft Advertising rejected the request.", optional: true },
+    { id: "invalidResponse", description: "The keyword response was invalid.", optional: true },
+    { id: "defect", description: "The account or ad group ID is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listKeywords. */
+export const ListKeywordsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getKeyword. */
+export const GetKeywordBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Microsoft Advertising returned the keyword. */
+export const GetKeywordBranchFound = GetKeywordBranch.Found;
+/** No keyword has the requested ID. */
+export const GetKeywordBranchNotFound = GetKeywordBranch.NotFound;
+/** Microsoft Advertising rejected the request. */
+export const GetKeywordBranchProviderRejected = GetKeywordBranch.ProviderRejected;
+/** The keyword response was invalid. */
+export const GetKeywordBranchInvalidResponse = GetKeywordBranch.InvalidResponse;
+/** The account, ad group, or keyword ID is invalid. */
+export const GetKeywordBranchDefect = GetKeywordBranch.Defect;
+/** Manifest definition for getKeyword. */
+export const GetKeywordDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getKeyword" },
+  branches: [
+    { id: "found", description: "Microsoft Advertising returned the keyword." },
+    { id: "notFound", description: "No keyword has the requested ID.", optional: true },
+    { id: "providerRejected", description: "Microsoft Advertising rejected the request.", optional: true },
+    { id: "invalidResponse", description: "The keyword response was invalid.", optional: true },
+    { id: "defect", description: "The account, ad group, or keyword ID is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getKeyword. */
+export const GetKeywordMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for createKeyword. */
+export const CreateKeywordBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** Microsoft Advertising created the keyword. */
+export const CreateKeywordBranchCreated = CreateKeywordBranch.Created;
+/** Microsoft Advertising rejected the create. */
+export const CreateKeywordBranchProviderRejected = CreateKeywordBranch.ProviderRejected;
+/** The keyword create outcome cannot be confirmed. */
+export const CreateKeywordBranchUncertain = CreateKeywordBranch.Uncertain;
+/** The account, ad group, text, or match type is invalid. */
+export const CreateKeywordBranchDefect = CreateKeywordBranch.Defect;
+/** Manifest definition for createKeyword. */
+export const CreateKeywordDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createKeyword" },
+  branches: [
+    { id: "created", description: "Microsoft Advertising created the keyword." },
+    { id: "providerRejected", description: "Microsoft Advertising rejected the create.", optional: true },
+    { id: "uncertain", description: "The keyword create outcome cannot be confirmed.", optional: true },
+    { id: "defect", description: "The account, ad group, text, or match type is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createKeyword. */
+export const CreateKeywordMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for updateKeyword. */
+export const UpdateKeywordBranch = {
+  Updated: "updated",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Microsoft Advertising updated the keyword. */
+export const UpdateKeywordBranchUpdated = UpdateKeywordBranch.Updated;
+/** Microsoft Advertising rejected the update. */
+export const UpdateKeywordBranchProviderRejected = UpdateKeywordBranch.ProviderRejected;
+/** The update response was invalid. */
+export const UpdateKeywordBranchInvalidResponse = UpdateKeywordBranch.InvalidResponse;
+/** The account, ad group, keyword, or status is invalid. */
+export const UpdateKeywordBranchDefect = UpdateKeywordBranch.Defect;
+/** Manifest definition for updateKeyword. */
+export const UpdateKeywordDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateKeyword" },
+  branches: [
+    { id: "updated", description: "Microsoft Advertising updated the keyword." },
+    { id: "providerRejected", description: "Microsoft Advertising rejected the update.", optional: true },
+    { id: "invalidResponse", description: "The update response was invalid.", optional: true },
+    { id: "defect", description: "The account, ad group, keyword, or status is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updateKeyword. */
+export const UpdateKeywordMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for deleteKeyword. */
+export const DeleteKeywordBranch = {
+  Deleted: "deleted",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Microsoft Advertising deleted the keyword. */
+export const DeleteKeywordBranchDeleted = DeleteKeywordBranch.Deleted;
+/** Microsoft Advertising rejected the delete. */
+export const DeleteKeywordBranchProviderRejected = DeleteKeywordBranch.ProviderRejected;
+/** The delete response was invalid. */
+export const DeleteKeywordBranchInvalidResponse = DeleteKeywordBranch.InvalidResponse;
+/** The account, ad group, or keyword ID is invalid. */
+export const DeleteKeywordBranchDefect = DeleteKeywordBranch.Defect;
+/** Manifest definition for deleteKeyword. */
+export const DeleteKeywordDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteKeyword" },
+  branches: [
+    { id: "deleted", description: "Microsoft Advertising deleted the keyword." },
+    { id: "providerRejected", description: "Microsoft Advertising rejected the delete.", optional: true },
+    { id: "invalidResponse", description: "The delete response was invalid.", optional: true },
+    { id: "defect", description: "The account, ad group, or keyword ID is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deleteKeyword. */
+export const DeleteKeywordMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for listAdGroups. */
+export const ListAdGroupsBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Microsoft Advertising returned the ad groups. */
+export const ListAdGroupsBranchListed = ListAdGroupsBranch.Listed;
+/** Microsoft Advertising rejected the request. */
+export const ListAdGroupsBranchProviderRejected = ListAdGroupsBranch.ProviderRejected;
+/** The ad group response was invalid. */
+export const ListAdGroupsBranchInvalidResponse = ListAdGroupsBranch.InvalidResponse;
+/** The account or campaign ID is invalid. */
+export const ListAdGroupsBranchDefect = ListAdGroupsBranch.Defect;
+/** Manifest definition for listAdGroups. */
+export const ListAdGroupsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listAdGroups" },
+  branches: [
+    { id: "listed", description: "Microsoft Advertising returned the ad groups." },
+    { id: "providerRejected", description: "Microsoft Advertising rejected the request.", optional: true },
+    { id: "invalidResponse", description: "The ad group response was invalid.", optional: true },
+    { id: "defect", description: "The account or campaign ID is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listAdGroups. */
+export const ListAdGroupsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getAdGroup. */
+export const GetAdGroupBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Microsoft Advertising returned the ad group. */
+export const GetAdGroupBranchFound = GetAdGroupBranch.Found;
+/** No ad group has the requested ID. */
+export const GetAdGroupBranchNotFound = GetAdGroupBranch.NotFound;
+/** Microsoft Advertising rejected the request. */
+export const GetAdGroupBranchProviderRejected = GetAdGroupBranch.ProviderRejected;
+/** The ad group response was invalid. */
+export const GetAdGroupBranchInvalidResponse = GetAdGroupBranch.InvalidResponse;
+/** The account, campaign, or ad group ID is invalid. */
+export const GetAdGroupBranchDefect = GetAdGroupBranch.Defect;
+/** Manifest definition for getAdGroup. */
+export const GetAdGroupDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getAdGroup" },
+  branches: [
+    { id: "found", description: "Microsoft Advertising returned the ad group." },
+    { id: "notFound", description: "No ad group has the requested ID.", optional: true },
+    { id: "providerRejected", description: "Microsoft Advertising rejected the request.", optional: true },
+    { id: "invalidResponse", description: "The ad group response was invalid.", optional: true },
+    { id: "defect", description: "The account, campaign, or ad group ID is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getAdGroup. */
+export const GetAdGroupMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for createAdGroup. */
+export const CreateAdGroupBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** Microsoft Advertising created the ad group. */
+export const CreateAdGroupBranchCreated = CreateAdGroupBranch.Created;
+/** Microsoft Advertising rejected the create. */
+export const CreateAdGroupBranchProviderRejected = CreateAdGroupBranch.ProviderRejected;
+/** The ad group create outcome cannot be confirmed. */
+export const CreateAdGroupBranchUncertain = CreateAdGroupBranch.Uncertain;
+/** The account, campaign, or name is invalid. */
+export const CreateAdGroupBranchDefect = CreateAdGroupBranch.Defect;
+/** Manifest definition for createAdGroup. */
+export const CreateAdGroupDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createAdGroup" },
+  branches: [
+    { id: "created", description: "Microsoft Advertising created the ad group." },
+    { id: "providerRejected", description: "Microsoft Advertising rejected the create.", optional: true },
+    { id: "uncertain", description: "The ad group create outcome cannot be confirmed.", optional: true },
+    { id: "defect", description: "The account, campaign, or name is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createAdGroup. */
+export const CreateAdGroupMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for updateAdGroup. */
+export const UpdateAdGroupBranch = {
+  Updated: "updated",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Microsoft Advertising updated the ad group. */
+export const UpdateAdGroupBranchUpdated = UpdateAdGroupBranch.Updated;
+/** Microsoft Advertising rejected the update. */
+export const UpdateAdGroupBranchProviderRejected = UpdateAdGroupBranch.ProviderRejected;
+/** The update response was invalid. */
+export const UpdateAdGroupBranchInvalidResponse = UpdateAdGroupBranch.InvalidResponse;
+/** The account, campaign, ad group, or replacement is invalid. */
+export const UpdateAdGroupBranchDefect = UpdateAdGroupBranch.Defect;
+/** Manifest definition for updateAdGroup. */
+export const UpdateAdGroupDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateAdGroup" },
+  branches: [
+    { id: "updated", description: "Microsoft Advertising updated the ad group." },
+    { id: "providerRejected", description: "Microsoft Advertising rejected the update.", optional: true },
+    { id: "invalidResponse", description: "The update response was invalid.", optional: true },
+    { id: "defect", description: "The account, campaign, ad group, or replacement is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updateAdGroup. */
+export const UpdateAdGroupMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for deleteAdGroup. */
+export const DeleteAdGroupBranch = {
+  Deleted: "deleted",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Microsoft Advertising deleted the ad group. */
+export const DeleteAdGroupBranchDeleted = DeleteAdGroupBranch.Deleted;
+/** Microsoft Advertising rejected the delete. */
+export const DeleteAdGroupBranchProviderRejected = DeleteAdGroupBranch.ProviderRejected;
+/** The delete response was invalid. */
+export const DeleteAdGroupBranchInvalidResponse = DeleteAdGroupBranch.InvalidResponse;
+/** The account, campaign, or ad group ID is invalid. */
+export const DeleteAdGroupBranchDefect = DeleteAdGroupBranch.Defect;
+/** Manifest definition for deleteAdGroup. */
+export const DeleteAdGroupDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteAdGroup" },
+  branches: [
+    { id: "deleted", description: "Microsoft Advertising deleted the ad group." },
+    { id: "providerRejected", description: "Microsoft Advertising rejected the delete.", optional: true },
+    { id: "invalidResponse", description: "The delete response was invalid.", optional: true },
+    { id: "defect", description: "The account, campaign, or ad group ID is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deleteAdGroup. */
+export const DeleteAdGroupMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for getCampaign. */
+export const GetCampaignBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Microsoft Advertising returned the campaign. */
+export const GetCampaignBranchFound = GetCampaignBranch.Found;
+/** The campaign is absent. */
+export const GetCampaignBranchNotFound = GetCampaignBranch.NotFound;
+/** Microsoft Advertising rejected the lookup. */
+export const GetCampaignBranchProviderRejected = GetCampaignBranch.ProviderRejected;
+/** Microsoft Advertising returned invalid campaign JSON. */
+export const GetCampaignBranchInvalidResponse = GetCampaignBranch.InvalidResponse;
+/** The ID or connection is invalid. */
+export const GetCampaignBranchDefect = GetCampaignBranch.Defect;
+/** Manifest definition for getCampaign. */
+export const GetCampaignDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getCampaign" },
+  branches: [
+    { id: "found", description: "Microsoft Advertising returned the campaign." },
+    { id: "notFound", description: "The campaign is absent.", optional: true },
+    { id: "providerRejected", description: "Microsoft Advertising rejected the lookup.", optional: true },
+    { id: "invalidResponse", description: "Microsoft Advertising returned invalid campaign JSON.", optional: true },
+    { id: "defect", description: "The ID or connection is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getCampaign. */
+export const GetCampaignMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for createCampaign. */
+export const CreateCampaignBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** Microsoft Advertising returned the new campaign ID. */
+export const CreateCampaignBranchCreated = CreateCampaignBranch.Created;
+/** Microsoft Advertising rejected the campaign. */
+export const CreateCampaignBranchProviderRejected = CreateCampaignBranch.ProviderRejected;
+/** The create outcome could not be confirmed. */
+export const CreateCampaignBranchUncertain = CreateCampaignBranch.Uncertain;
+/** The input or connection is invalid. */
+export const CreateCampaignBranchDefect = CreateCampaignBranch.Defect;
+/** Manifest definition for createCampaign. */
+export const CreateCampaignDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createCampaign" },
+  branches: [
+    { id: "created", description: "Microsoft Advertising returned the new campaign ID." },
+    { id: "providerRejected", description: "Microsoft Advertising rejected the campaign.", optional: true },
+    { id: "uncertain", description: "The create outcome could not be confirmed.", optional: true },
+    { id: "defect", description: "The input or connection is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createCampaign. */
+export const CreateCampaignMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for updateCampaign. */
+export const UpdateCampaignBranch = {
+  Updated: "updated",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Microsoft Advertising accepted the campaign changes. */
+export const UpdateCampaignBranchUpdated = UpdateCampaignBranch.Updated;
+/** Microsoft Advertising rejected the changes. */
+export const UpdateCampaignBranchProviderRejected = UpdateCampaignBranch.ProviderRejected;
+/** Microsoft Advertising returned invalid update JSON. */
+export const UpdateCampaignBranchInvalidResponse = UpdateCampaignBranch.InvalidResponse;
+/** The input or connection is invalid. */
+export const UpdateCampaignBranchDefect = UpdateCampaignBranch.Defect;
+/** Manifest definition for updateCampaign. */
+export const UpdateCampaignDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateCampaign" },
+  branches: [
+    { id: "updated", description: "Microsoft Advertising accepted the campaign changes." },
+    { id: "providerRejected", description: "Microsoft Advertising rejected the changes.", optional: true },
+    { id: "invalidResponse", description: "Microsoft Advertising returned invalid update JSON.", optional: true },
+    { id: "defect", description: "The input or connection is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updateCampaign. */
+export const UpdateCampaignMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for deleteCampaign. */
+export const DeleteCampaignBranch = {
+  Deleted: "deleted",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Microsoft Advertising accepted the deletion. */
+export const DeleteCampaignBranchDeleted = DeleteCampaignBranch.Deleted;
+/** Microsoft Advertising rejected the deletion. */
+export const DeleteCampaignBranchProviderRejected = DeleteCampaignBranch.ProviderRejected;
+/** Microsoft Advertising returned invalid deletion JSON. */
+export const DeleteCampaignBranchInvalidResponse = DeleteCampaignBranch.InvalidResponse;
+/** The input or connection is invalid. */
+export const DeleteCampaignBranchDefect = DeleteCampaignBranch.Defect;
+/** Manifest definition for deleteCampaign. */
+export const DeleteCampaignDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteCampaign" },
+  branches: [
+    { id: "deleted", description: "Microsoft Advertising accepted the deletion." },
+    { id: "providerRejected", description: "Microsoft Advertising rejected the deletion.", optional: true },
+    { id: "invalidResponse", description: "Microsoft Advertising returned invalid deletion JSON.", optional: true },
+    { id: "defect", description: "The input or connection is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deleteCampaign. */
+export const DeleteCampaignMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
 
 /** Branch IDs for listCampaigns. */
 export const ListCampaignsBranch = {

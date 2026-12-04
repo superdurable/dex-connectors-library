@@ -23,7 +23,7 @@ ADAPTER = conformance.PythonOperationAdapter(
     lambda http_client, recorder: connector.Client(
         connector.Config(
             base_url="http://127.0.0.1:8848",
-            max_response_bytes=5 if recorder.scenario["name"] == "listApplicationTags-oversize" else 65536,
+            max_response_bytes=5 if recorder.scenario["name"].endswith("-oversize") else 65536,
         ),
         conformance.static_credentials(
             CONNECTION,

@@ -15,11 +15,7 @@ sys.path.insert(0, str(ROOT / "conformance/runners/python"))
 import connector_scenarios as conformance  # type: ignore[import-not-found]  # noqa: E402
 
 SCENARIO_PATH = ROOT / "conformance/connectors/microsoft/azure-devops/scenarios.json"
-SCENARIOS = [
-    scenario
-    for scenario in conformance.load_scenarios(SCENARIO_PATH)
-    if scenario["operation"] in {"listProjects", "getWorkItem"}
-]
+SCENARIOS = conformance.load_scenarios(SCENARIO_PATH)
 CONNECTION = sdk.ConnectionRef("azure-devops", "azure-devops")
 TEST_CREDENTIALS = microsoft_azure_devops.Credentials(sdk.SecretString("test-token"))
 ADAPTER = conformance.PythonOperationAdapter(

@@ -4,9 +4,1074 @@
   "package": {
     "ecosystem": "npm",
     "name": "@superdurable/connector-creatio",
-    "version": "0.1.0"
+    "version": "0.2.0"
   },
   "factories": [
+    {
+      "name": "newGetLeadStep",
+      "kind": "query",
+      "operationId": "getLead",
+      "inputType": "GetLeadInput",
+      "description": "Read one lead's UUID and name through OData 4.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetLeadInput identifies one Creatio lead by UUID.",
+        "properties": {
+          "leadId": {
+            "description": "LeadID is the Lead.Id UUID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "leadId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListLeadsStep",
+      "kind": "query",
+      "operationId": "listLeads",
+      "inputType": "ListLeadsInput",
+      "description": "Read one bounded page of lead IDs and names.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListLeadsInput selects one bounded page of Creatio leads.",
+        "properties": {
+          "pageNumber": {
+            "description": "PageNumber starts at one; zero selects the first page.",
+            "type": "integer"
+          },
+          "pageSize": {
+            "description": "PageSize is 1 through 200; zero selects 20 records.",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "newCreateLeadStep",
+      "kind": "mutation",
+      "operationId": "createLead",
+      "inputType": "CreateLeadInput",
+      "description": "Create one lead with a bounded send count.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateLeadInput supplies a name for a new lead.",
+        "properties": {
+          "name": {
+            "description": "Name is the required full name.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newUpdateLeadStep",
+      "kind": "mutation",
+      "operationId": "updateLead",
+      "inputType": "UpdateLeadInput",
+      "description": "Patch selected Lead fields while preserving other fields.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateLeadInput replaces selected lead fields.",
+        "properties": {
+          "leadId": {
+            "description": "LeadID identifies an existing lead.",
+            "type": "string"
+          },
+          "name": {
+            "description": "Name replaces the full name when set.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "leadId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newDeleteLeadStep",
+      "kind": "mutation",
+      "operationId": "deleteLead",
+      "inputType": "DeleteLeadInput",
+      "description": "Permanently delete one Lead by UUID.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteLeadInput identifies a lead to delete.",
+        "properties": {
+          "leadId": {
+            "description": "LeadID is the Lead.Id UUID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "leadId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetAccountStep",
+      "kind": "query",
+      "operationId": "getAccount",
+      "inputType": "GetAccountInput",
+      "description": "Read one account's UUID and name through OData 4.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetAccountInput identifies one Creatio account by UUID.",
+        "properties": {
+          "accountId": {
+            "description": "AccountID is the Account.Id UUID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "accountId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListAccountsStep",
+      "kind": "query",
+      "operationId": "listAccounts",
+      "inputType": "ListAccountsInput",
+      "description": "Read one bounded page of account IDs and names.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListAccountsInput selects one bounded page of Creatio accounts.",
+        "properties": {
+          "pageNumber": {
+            "description": "PageNumber starts at one; zero selects the first page.",
+            "type": "integer"
+          },
+          "pageSize": {
+            "description": "PageSize is 1 through 200; zero selects 20 records.",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "newCreateAccountStep",
+      "kind": "mutation",
+      "operationId": "createAccount",
+      "inputType": "CreateAccountInput",
+      "description": "Create one account with a bounded send count.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateAccountInput supplies a name for a new account.",
+        "properties": {
+          "name": {
+            "description": "Name is the required full name.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newUpdateAccountStep",
+      "kind": "mutation",
+      "operationId": "updateAccount",
+      "inputType": "UpdateAccountInput",
+      "description": "Patch selected Account fields while preserving other fields.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateAccountInput replaces selected account fields.",
+        "properties": {
+          "accountId": {
+            "description": "AccountID identifies an existing account.",
+            "type": "string"
+          },
+          "name": {
+            "description": "Name replaces the full name when set.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "accountId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newDeleteAccountStep",
+      "kind": "mutation",
+      "operationId": "deleteAccount",
+      "inputType": "DeleteAccountInput",
+      "description": "Permanently delete one Account by UUID.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteAccountInput identifies a account to delete.",
+        "properties": {
+          "accountId": {
+            "description": "AccountID is the Account.Id UUID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "accountId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetOpportunityStep",
+      "kind": "query",
+      "operationId": "getOpportunity",
+      "inputType": "GetOpportunityInput",
+      "description": "Read one opportunity's UUID and name through OData 4.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetOpportunityInput identifies one Creatio opportunity by UUID.",
+        "properties": {
+          "opportunityId": {
+            "description": "OpportunityID is the Opportunity.Id UUID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "opportunityId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListOpportunitiesStep",
+      "kind": "query",
+      "operationId": "listOpportunities",
+      "inputType": "ListOpportunitiesInput",
+      "description": "Read one bounded page of opportunity IDs and names.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListOpportunitiesInput selects one bounded page of Creatio opportunities.",
+        "properties": {
+          "pageNumber": {
+            "description": "PageNumber starts at one; zero selects the first page.",
+            "type": "integer"
+          },
+          "pageSize": {
+            "description": "PageSize is 1 through 200; zero selects 20 records.",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "newCreateOpportunityStep",
+      "kind": "mutation",
+      "operationId": "createOpportunity",
+      "inputType": "CreateOpportunityInput",
+      "description": "Create one opportunity with a bounded send count.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateOpportunityInput supplies the required deal and relationship fields.",
+        "properties": {
+          "accountId": {
+            "description": "AccountID is the buyer Account.Id UUID.",
+            "type": "string"
+          },
+          "contactId": {
+            "description": "ContactID is the buyer Contact.Id UUID.",
+            "type": "string"
+          },
+          "name": {
+            "description": "Name is the required full name.",
+            "type": "string"
+          },
+          "ownerId": {
+            "description": "OwnerID is the responsible Contact.Id UUID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "accountId",
+          "contactId",
+          "name",
+          "ownerId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newUpdateOpportunityStep",
+      "kind": "mutation",
+      "operationId": "updateOpportunity",
+      "inputType": "UpdateOpportunityInput",
+      "description": "Patch selected Opportunity fields while preserving other fields.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateOpportunityInput replaces selected opportunity fields.",
+        "properties": {
+          "accountId": {
+            "description": "AccountID replaces the buyer account UUID when set.",
+            "type": "string"
+          },
+          "contactId": {
+            "description": "ContactID replaces the buyer contact UUID when set.",
+            "type": "string"
+          },
+          "name": {
+            "description": "Name replaces the full name when set.",
+            "type": "string"
+          },
+          "opportunityId": {
+            "description": "OpportunityID identifies an existing opportunity.",
+            "type": "string"
+          },
+          "ownerId": {
+            "description": "OwnerID replaces the responsible contact UUID when set.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "opportunityId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newDeleteOpportunityStep",
+      "kind": "mutation",
+      "operationId": "deleteOpportunity",
+      "inputType": "DeleteOpportunityInput",
+      "description": "Permanently delete one Opportunity by UUID.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteOpportunityInput identifies a opportunity to delete.",
+        "properties": {
+          "opportunityId": {
+            "description": "OpportunityID is the Opportunity.Id UUID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "opportunityId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetActivityStep",
+      "kind": "query",
+      "operationId": "getActivity",
+      "inputType": "GetActivityInput",
+      "description": "Read one activity's UUID and title through OData 4.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetActivityInput identifies one Creatio activity by UUID.",
+        "properties": {
+          "activityId": {
+            "description": "ActivityID is the Activity.Id UUID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "activityId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListActivitiesStep",
+      "kind": "query",
+      "operationId": "listActivities",
+      "inputType": "ListActivitiesInput",
+      "description": "Read one bounded page of activity IDs and titles.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListActivitiesInput selects one bounded page of Creatio activities.",
+        "properties": {
+          "pageNumber": {
+            "description": "PageNumber starts at one; zero selects the first page.",
+            "type": "integer"
+          },
+          "pageSize": {
+            "description": "PageSize is 1 through 200; zero selects 20 records.",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "newCreateActivityStep",
+      "kind": "mutation",
+      "operationId": "createActivity",
+      "inputType": "CreateActivityInput",
+      "description": "Create one activity with a bounded send count.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateActivityInput supplies a title and schedule for a new activity.",
+        "properties": {
+          "due": {
+            "description": "Due is the RFC3339 end time, later than Start.",
+            "type": "string"
+          },
+          "start": {
+            "description": "Start is the RFC3339 start time.",
+            "type": "string"
+          },
+          "title": {
+            "description": "Title is the required full title.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "due",
+          "start",
+          "title"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newUpdateActivityStep",
+      "kind": "mutation",
+      "operationId": "updateActivity",
+      "inputType": "UpdateActivityInput",
+      "description": "Patch selected Activity fields while preserving other fields.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateActivityInput replaces selected activity fields.",
+        "properties": {
+          "activityId": {
+            "description": "ActivityID identifies an existing activity.",
+            "type": "string"
+          },
+          "due": {
+            "description": "Due replaces the RFC3339 end time when set.",
+            "type": "string"
+          },
+          "start": {
+            "description": "Start replaces the RFC3339 start time when set.",
+            "type": "string"
+          },
+          "title": {
+            "description": "Title replaces the full title when set.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "activityId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newDeleteActivityStep",
+      "kind": "mutation",
+      "operationId": "deleteActivity",
+      "inputType": "DeleteActivityInput",
+      "description": "Permanently delete one Activity by UUID.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteActivityInput identifies an activity to delete.",
+        "properties": {
+          "activityId": {
+            "description": "ActivityID is the Activity.Id UUID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "activityId"
+        ],
+        "type": "object"
+      }
+    },
     {
       "name": "newGetContactStep",
       "kind": "query",
@@ -52,6 +1117,215 @@
         "properties": {
           "contactId": {
             "description": "ContactID is the Contact.Id value from the Creatio Contacts page or OData.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "contactId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListContactsStep",
+      "kind": "query",
+      "operationId": "listContacts",
+      "inputType": "ListContactsInput",
+      "description": "Read one bounded page of contact IDs, names, and emails.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListContactsInput selects one bounded page of Creatio contacts.",
+        "properties": {
+          "pageNumber": {
+            "description": "PageNumber starts at one; zero selects the first page.",
+            "type": "integer"
+          },
+          "pageSize": {
+            "description": "PageSize is 1 through 200; zero selects 20 records.",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "newCreateContactStep",
+      "kind": "mutation",
+      "operationId": "createContact",
+      "inputType": "CreateContactInput",
+      "description": "Create one contact with a bounded send count.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateContactInput supplies a name and email for a new contact.",
+        "properties": {
+          "email": {
+            "description": "Email is an optional address used for read-back after an unknown outcome.",
+            "type": "string"
+          },
+          "name": {
+            "description": "Name is the required full name.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newUpdateContactStep",
+      "kind": "mutation",
+      "operationId": "updateContact",
+      "inputType": "UpdateContactInput",
+      "description": "Patch selected Contact fields while preserving other fields.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateContactInput replaces selected contact fields.",
+        "properties": {
+          "contactId": {
+            "description": "ContactID identifies an existing contact.",
+            "type": "string"
+          },
+          "email": {
+            "description": "Email replaces the email when set; an empty string clears it.",
+            "type": "string"
+          },
+          "name": {
+            "description": "Name replaces the full name when set.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "contactId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newDeleteContactStep",
+      "kind": "mutation",
+      "operationId": "deleteContact",
+      "inputType": "DeleteContactInput",
+      "description": "Permanently delete one Contact by UUID.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteContactInput identifies a contact to delete.",
+        "properties": {
+          "contactId": {
+            "description": "ContactID is the Contact.Id UUID.",
             "type": "string"
           }
         },

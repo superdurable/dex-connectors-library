@@ -1,5 +1,8 @@
 # Drip TypeScript account discovery
 
+The same Worker registers the [campaign and subscriber Flows](operations.ts)
+under the static `drip` connection.
+
 This Flow calls `listAccounts` with the static `drip` Dex Web connection. It stores account IDs and names in a Dex Attribute and completes with the typed result. Copy the personal API Token from [your Drip user profile](https://www.getdrip.com/user/edit) into the secret `api_key` field. Leave `baseUrl` blank for the API v2 default.
 
 With `DEX_PROJECT_*` and `DEX_FLOW_SERVICE_ADDRESS` set for a running Dex development environment, run from this package:

@@ -12,18 +12,17 @@ ROOT = Path(__file__).parents[4]
 sys.path.insert(0, str(ROOT / "conformance/runners/python"))
 import connector_scenarios as conformance  # noqa: E402
 
-SCENARIOS = [
-    scenario
-    for scenario in conformance.load_scenarios(ROOT / "conformance/connectors/newsapi/scenarios.json")
-    if scenario["operation"] == "searchArticles"
-]
+SCENARIOS = conformance.load_scenarios(ROOT / "conformance/connectors/newsapi/scenarios.json")
 CONNECTION = sdk.ConnectionRef("newsapi", "newsapi")
 ADAPTER = conformance.PythonOperationAdapter(
     "newsapi",
     CONNECTION,
     newsapi,
-    lambda client, _: newsapi.Client(
-        newsapi.Config(base_url="http://127.0.0.1:8848/v2"),
+    lambda client, recorder: newsapi.Client(
+        newsapi.Config(
+            base_url="http://127.0.0.1:8848/v2",
+            max_response_bytes=16 if recorder.scenario["name"].endswith("-smallLimit") else 2_097_152,
+        ),
         conformance.static_credentials(
             CONNECTION, newsapi.Credentials(sdk.SecretString("0123456789abcdef0123456789abcdef"))
         ),

@@ -1,6 +1,6 @@
 {
   "connectorId": "oppo",
-  "releaseTag": "connectors/oppo/go/v0.1.0",
+  "releaseTag": "connectors/oppo/go/v0.1.1",
   "package": {
     "ecosystem": "npm",
     "name": "@superdurable/connector-oppo",

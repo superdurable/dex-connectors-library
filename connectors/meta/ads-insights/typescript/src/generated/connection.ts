@@ -4,11 +4,19 @@
 
 import { ConnectionRefSchema, type ConnectionRef, type Query } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
-import type { GetAdInput, AdMetadata } from './models.js';
+import type { ListMarketingObjectsInput, MarketingObjectsPage, GetInsightsInput, InsightsPage, GetAdInput, AdMetadata } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
 export interface Operations {
+  /** Invoke listAds through this connection. */
+  listAds(): Query<ListMarketingObjectsInput, MarketingObjectsPage>;
+  /** Invoke listAdSets through this connection. */
+  listAdSets(): Query<ListMarketingObjectsInput, MarketingObjectsPage>;
+  /** Invoke listCampaigns through this connection. */
+  listCampaigns(): Query<ListMarketingObjectsInput, MarketingObjectsPage>;
+  /** Invoke getInsights through this connection. */
+  getInsights(): Query<GetInsightsInput, InsightsPage>;
   /** Invoke getAd through this connection. */
   getAd(): Query<GetAdInput, AdMetadata>;
 }

@@ -54,21 +54,26 @@ from ._generated.definitions import (
 from ._generated.definitions import (
     FOUND as FOUND,
 )
+from ._generated.definitions import GET_DOC_DEFINITION as GET_DOC_DEFINITION
 from ._generated.definitions import (
     GET_ROW_DEFINITION as GET_ROW_DEFINITION,
 )
 from ._generated.definitions import (
     GET_ROW_OPERATION_ID as GET_ROW_OPERATION_ID,
 )
+from ._generated.definitions import GET_TABLE_DEFINITION as GET_TABLE_DEFINITION
 from ._generated.definitions import (
     INVALID_RESPONSE as INVALID_RESPONSE,
 )
+from ._generated.definitions import LIST_COLUMNS_DEFINITION as LIST_COLUMNS_DEFINITION
+from ._generated.definitions import LIST_DOCS_DEFINITION as LIST_DOCS_DEFINITION
 from ._generated.definitions import (
     LIST_ROWS_DEFINITION as LIST_ROWS_DEFINITION,
 )
 from ._generated.definitions import (
     LIST_ROWS_OPERATION_ID as LIST_ROWS_OPERATION_ID,
 )
+from ._generated.definitions import LIST_TABLES_DEFINITION as LIST_TABLES_DEFINITION
 from ._generated.definitions import (
     LISTED as LISTED,
 )
@@ -78,7 +83,23 @@ from ._generated.definitions import (
 from ._generated.definitions import (
     PROVIDER_REJECTED as PROVIDER_REJECTED,
 )
-from .models import GetRowInput, GetRowOutput, ListRowsInput, ListRowsOutput
+from .models import (
+    Column,
+    ColumnsPage,
+    Doc,
+    DocsPage,
+    GetDocInput,
+    GetRowInput,
+    GetRowOutput,
+    GetTableInput,
+    ListColumnsInput,
+    ListDocsInput,
+    ListRowsInput,
+    ListRowsOutput,
+    ListTablesInput,
+    Table,
+    TablesPage,
+)
 
 _IDENTIFIER = re.compile(r"[A-Za-z0-9_-]+")
 _DEFAULT_BASE_URL = "https://coda.io/apis/v1"
@@ -138,6 +159,26 @@ class Client:
     def get_row(self) -> "GetRowOperation":
         """Bind the getRow Query to this client."""
         return GetRowOperation(self)
+
+    def list_docs(self) -> "ListDocsOperation":
+        """Bind the listDocs Query to this client."""
+        return ListDocsOperation(self)
+
+    def get_doc(self) -> "GetDocOperation":
+        """Bind the getDoc Query to this client."""
+        return GetDocOperation(self)
+
+    def list_tables(self) -> "ListTablesOperation":
+        """Bind the listTables Query to this client."""
+        return ListTablesOperation(self)
+
+    def get_table(self) -> "GetTableOperation":
+        """Bind the getTable Query to this client."""
+        return GetTableOperation(self)
+
+    def list_columns(self) -> "ListColumnsOperation":
+        """Bind the listColumns Query to this client."""
+        return ListColumnsOperation(self)
 
     async def aclose(self) -> None:
         """Close the owned provider HTTP client after application shutdown."""
@@ -209,8 +250,16 @@ class Client:
                     is_retry=True,
                 )
             try:
-                return json.loads(body)
-            except (ValueError, UnicodeDecodeError):
+                document = json.loads(body, parse_constant=_invalid_number)
+                if _contains_access_token(body, token):
+                    return _outcome(
+                        DEFECT,
+                        operation,
+                        FailureKind.AUTHENTICATION,
+                        "provider returned the connection credential",
+                    )
+                return document
+            except (ValueError, RecursionError):
                 return _outcome(
                     INVALID_RESPONSE, operation, FailureKind.PROTOCOL, "provider returned malformed JSON"
                 )
@@ -347,3 +396,253 @@ def _is_id(value: object) -> bool:
 
 Config.__doc__ = "Coda HTTP settings; zero or blank values use manifest defaults."
 Credentials.__doc__ = "Coda API token, resolved anew for every provider attempt."
+
+
+def _metadata_fields(value: object) -> dict[str, Any]:
+    if not isinstance(value, dict):
+        raise ValueError("missing metadata fields")
+    return {name.lower(): field for name, field in value.items()}
+
+
+def _metadata_identity(value: object) -> tuple[str, str]:
+    fields = _metadata_fields(value)
+    identifier, name = fields.get("id"), fields.get("name")
+    if not isinstance(identifier, str) or not identifier or not isinstance(name, str) or not name:
+        raise ValueError("missing metadata identity")
+    return identifier, name
+
+
+def _page_fields(value: object) -> tuple[list[Any], str]:
+    fields = _metadata_fields(value)
+    items = fields.get("items")
+    token = fields.get("nextpagetoken")
+    if not isinstance(items, list) or (token is not None and not isinstance(token, str)):
+        raise ValueError("invalid metadata page")
+    return items, token or ""
+
+
+def _metadata_pagination(limit: int, token: str) -> dict[str, str]:
+    if (
+        type(limit) is not int
+        or not 0 <= limit <= 500
+        or not isinstance(token, str)
+        or len(token.encode()) > 2048
+    ):
+        raise ValueError("limit or pageToken is invalid")
+    query = {}
+    if limit:
+        query["limit"] = str(limit)
+    if token:
+        query["pageToken"] = token
+    return query
+
+
+class ListDocsOperation:
+    """Read one page of doc metadata from Coda."""
+
+    def __init__(self, client: Client) -> None:
+        if client is None:
+            raise ValueError("Coda client is required")
+        self.client = client
+
+    def definition(self) -> QueryDefinition:
+        """Return the manifest definition and retry policy."""
+        return LIST_DOCS_DEFINITION
+
+    async def invoke(self, call: Call, input: ListDocsInput) -> QueryAttempt[DocsPage]:
+        """Validate the request and return the provider outcome."""
+        operation = "listDocs"
+        if not isinstance(input, ListDocsInput):
+            return _failed(operation, DEFECT, DocsPage(), FailureKind.VALIDATION, "invalid listDocs input")
+        try:
+            query = _metadata_pagination(input.limit, input.page_token)
+        except ValueError as error:
+            return _failed(operation, DEFECT, DocsPage(), FailureKind.VALIDATION, str(error))
+        response = await self.client.send(call, operation, "/docs", query, False)
+        if isinstance(response, _Outcome):
+            return response.with_empty(DocsPage())
+        try:
+            items, token = _page_fields(response)
+            result = DocsPage(tuple(Doc(*_metadata_identity(item)) for item in items), token)
+        except ValueError:
+            return _failed(
+                operation,
+                INVALID_RESPONSE,
+                DocsPage(),
+                FailureKind.PROTOCOL,
+                "provider returned incomplete metadata",
+            )
+        return QueryAttempt.branch_result(LISTED, result, Receipt())
+
+
+class GetDocOperation:
+    """Read one doc from Coda."""
+
+    def __init__(self, client: Client) -> None:
+        if client is None:
+            raise ValueError("Coda client is required")
+        self.client = client
+
+    def definition(self) -> QueryDefinition:
+        """Return the manifest definition and retry policy."""
+        return GET_DOC_DEFINITION
+
+    async def invoke(self, call: Call, input: GetDocInput) -> QueryAttempt[Doc]:
+        """Validate the request and return the provider outcome."""
+        operation = "getDoc"
+        if not isinstance(input, GetDocInput) or not _is_id(input.doc_id):
+            return _failed(operation, DEFECT, Doc(), FailureKind.VALIDATION, "invalid getDoc input")
+        response = await self.client.send(call, operation, f"/docs/{input.doc_id}", {}, True)
+        if isinstance(response, _Outcome):
+            return response.with_empty(Doc())
+        try:
+            result = Doc(*_metadata_identity(response))
+        except ValueError:
+            return _failed(
+                operation,
+                INVALID_RESPONSE,
+                Doc(),
+                FailureKind.PROTOCOL,
+                "provider returned incomplete metadata",
+            )
+        return QueryAttempt.branch_result(FOUND, result, Receipt())
+
+
+class ListTablesOperation:
+    """Read one page of table metadata from Coda."""
+
+    def __init__(self, client: Client) -> None:
+        if client is None:
+            raise ValueError("Coda client is required")
+        self.client = client
+
+    def definition(self) -> QueryDefinition:
+        """Return the manifest definition and retry policy."""
+        return LIST_TABLES_DEFINITION
+
+    async def invoke(self, call: Call, input: ListTablesInput) -> QueryAttempt[TablesPage]:
+        """Validate the request and return the provider outcome."""
+        operation = "listTables"
+        if not isinstance(input, ListTablesInput) or not _is_id(input.doc_id):
+            return _failed(
+                operation, DEFECT, TablesPage(), FailureKind.VALIDATION, "invalid listTables input"
+            )
+        try:
+            query = _metadata_pagination(input.limit, input.page_token)
+        except ValueError as error:
+            return _failed(operation, DEFECT, TablesPage(), FailureKind.VALIDATION, str(error))
+        response = await self.client.send(call, operation, f"/docs/{input.doc_id}/tables", query, True)
+        if isinstance(response, _Outcome):
+            return response.with_empty(TablesPage())
+        try:
+            items, token = _page_fields(response)
+            result = TablesPage(tuple(Table(*_metadata_identity(item)) for item in items), token)
+        except ValueError:
+            return _failed(
+                operation,
+                INVALID_RESPONSE,
+                TablesPage(),
+                FailureKind.PROTOCOL,
+                "provider returned incomplete metadata",
+            )
+        return QueryAttempt.branch_result(LISTED, result, Receipt())
+
+
+class GetTableOperation:
+    """Read one table from Coda."""
+
+    def __init__(self, client: Client) -> None:
+        if client is None:
+            raise ValueError("Coda client is required")
+        self.client = client
+
+    def definition(self) -> QueryDefinition:
+        """Return the manifest definition and retry policy."""
+        return GET_TABLE_DEFINITION
+
+    async def invoke(self, call: Call, input: GetTableInput) -> QueryAttempt[Table]:
+        """Validate the request and return the provider outcome."""
+        operation = "getTable"
+        if not isinstance(input, GetTableInput) or not _is_id(input.doc_id) or not _is_id(input.table_id):
+            return _failed(operation, DEFECT, Table(), FailureKind.VALIDATION, "invalid getTable input")
+        response = await self.client.send(
+            call, operation, f"/docs/{input.doc_id}/tables/{input.table_id}", {}, True
+        )
+        if isinstance(response, _Outcome):
+            return response.with_empty(Table())
+        try:
+            result = Table(*_metadata_identity(response))
+        except ValueError:
+            return _failed(
+                operation,
+                INVALID_RESPONSE,
+                Table(),
+                FailureKind.PROTOCOL,
+                "provider returned incomplete metadata",
+            )
+        return QueryAttempt.branch_result(FOUND, result, Receipt())
+
+
+class ListColumnsOperation:
+    """Read one page of column metadata from Coda."""
+
+    def __init__(self, client: Client) -> None:
+        if client is None:
+            raise ValueError("Coda client is required")
+        self.client = client
+
+    def definition(self) -> QueryDefinition:
+        """Return the manifest definition and retry policy."""
+        return LIST_COLUMNS_DEFINITION
+
+    async def invoke(self, call: Call, input: ListColumnsInput) -> QueryAttempt[ColumnsPage]:
+        """Validate the request and return the provider outcome."""
+        operation = "listColumns"
+        if not isinstance(input, ListColumnsInput) or not _is_id(input.doc_id) or not _is_id(input.table_id):
+            return _failed(
+                operation, DEFECT, ColumnsPage(), FailureKind.VALIDATION, "invalid listColumns input"
+            )
+        try:
+            query = _metadata_pagination(input.limit, input.page_token)
+        except ValueError as error:
+            return _failed(operation, DEFECT, ColumnsPage(), FailureKind.VALIDATION, str(error))
+        response = await self.client.send(
+            call, operation, f"/docs/{input.doc_id}/tables/{input.table_id}/columns", query, True
+        )
+        if isinstance(response, _Outcome):
+            return response.with_empty(ColumnsPage())
+        try:
+            items, token = _page_fields(response)
+            result = ColumnsPage(tuple(Column(*_metadata_identity(item)) for item in items), token)
+        except ValueError:
+            return _failed(
+                operation,
+                INVALID_RESPONSE,
+                ColumnsPage(),
+                FailureKind.PROTOCOL,
+                "provider returned incomplete metadata",
+            )
+        return QueryAttempt.branch_result(LISTED, result, Receipt())
+
+
+def _contains_access_token(body: bytes, token: str) -> bool:
+    if token.encode() in body:
+        return True
+    if b"\\" not in body:
+        return False
+    text = body.decode("utf-8", errors="replace")
+    decoder = json.JSONDecoder()
+    position = text.find('"')
+    while position >= 0:
+        try:
+            field, end = decoder.raw_decode(text, position)
+        except ValueError:
+            return False
+        if token in field:
+            return True
+        position = text.find('"', end)
+    return False
+
+
+def _invalid_number(value: str) -> None:
+    raise ValueError("Coda returned a non-JSON number")

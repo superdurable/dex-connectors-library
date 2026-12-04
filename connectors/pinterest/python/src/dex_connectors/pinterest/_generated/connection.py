@@ -11,27 +11,69 @@ from dex_connectors.sdk.projectconfig.provider import RefreshingCredentialProvid
 from dex_connectors.sdk.oauthtoken import ManifestCredentialRefreshDriver
 
 from ..client import Client, Config, Credentials
-from .definitions import CONNECTOR_ID, LIST_PINS_DEFINITION
+from .definitions import CONNECTOR_ID, GET_BOARD_DEFINITION, GET_PIN_DEFINITION, LIST_BOARDS_DEFINITION, LIST_BOARD_PINS_DEFINITION, LIST_BOARD_SECTIONS_DEFINITION, LIST_BOARD_SECTION_PINS_DEFINITION, LIST_PINS_DEFINITION
 from .refresh import AUTHORIZATION, CREDENTIAL_FIELDS
-from ..models import ListPinsInput, PinsPage
+from ..models import Board, BoardSectionsPage, BoardsPage, GetBoardInput, GetPinInput, ListBoardPinsInput, ListBoardSectionPinsInput, ListBoardSectionsInput, ListBoardsInput, ListPinsInput, Pin, PinsPage
 
 class Connection:
 
-    __slots__ = ('_list_pins', '_client', 'reference')
+    __slots__ = ('_get_board', '_get_pin', '_list_boards', '_list_board_pins', '_list_board_sections', '_list_board_section_pins', '_list_pins', '_client', 'reference')
 
     def __init__(self,
         reference: ConnectionRef,
+        get_board: Query[GetBoardInput, Board],
+        get_pin: Query[GetPinInput, Pin],
+        list_boards: Query[ListBoardsInput, BoardsPage],
+        list_board_pins: Query[ListBoardPinsInput, PinsPage],
+        list_board_sections: Query[ListBoardSectionsInput, BoardSectionsPage],
+        list_board_section_pins: Query[ListBoardSectionPinsInput, PinsPage],
         list_pins: Query[ListPinsInput, PinsPage],
         client: Client | None = None,
     ) -> None:
         reference.validate()
-        if reference.provider != CONNECTOR_ID or list_pins is None:
+        if reference.provider != CONNECTOR_ID or get_board is None or get_pin is None or list_boards is None or list_board_pins is None or list_board_sections is None or list_board_section_pins is None or list_pins is None:
             raise ValueError("Pinterest connection provider and operations are required")
+        if get_board.definition().operation != GET_BOARD_DEFINITION.operation:
+            raise ValueError("Pinterest connection operation identity differs")
+        if get_pin.definition().operation != GET_PIN_DEFINITION.operation:
+            raise ValueError("Pinterest connection operation identity differs")
+        if list_boards.definition().operation != LIST_BOARDS_DEFINITION.operation:
+            raise ValueError("Pinterest connection operation identity differs")
+        if list_board_pins.definition().operation != LIST_BOARD_PINS_DEFINITION.operation:
+            raise ValueError("Pinterest connection operation identity differs")
+        if list_board_sections.definition().operation != LIST_BOARD_SECTIONS_DEFINITION.operation:
+            raise ValueError("Pinterest connection operation identity differs")
+        if list_board_section_pins.definition().operation != LIST_BOARD_SECTION_PINS_DEFINITION.operation:
+            raise ValueError("Pinterest connection operation identity differs")
         if list_pins.definition().operation != LIST_PINS_DEFINITION.operation:
             raise ValueError("Pinterest connection operation identity differs")
         self.reference = reference
+        self._get_board = get_board
+        self._get_pin = get_pin
+        self._list_boards = list_boards
+        self._list_board_pins = list_board_pins
+        self._list_board_sections = list_board_sections
+        self._list_board_section_pins = list_board_section_pins
         self._list_pins = list_pins
         self._client = client
+
+    def get_board(self) -> Query[GetBoardInput, Board]:
+        return self._get_board
+
+    def get_pin(self) -> Query[GetPinInput, Pin]:
+        return self._get_pin
+
+    def list_boards(self) -> Query[ListBoardsInput, BoardsPage]:
+        return self._list_boards
+
+    def list_board_pins(self) -> Query[ListBoardPinsInput, PinsPage]:
+        return self._list_board_pins
+
+    def list_board_sections(self) -> Query[ListBoardSectionsInput, BoardSectionsPage]:
+        return self._list_board_sections
+
+    def list_board_section_pins(self) -> Query[ListBoardSectionPinsInput, PinsPage]:
+        return self._list_board_section_pins
 
     def list_pins(self) -> Query[ListPinsInput, PinsPage]:
         return self._list_pins
@@ -52,16 +94,22 @@ setattr(Connection, '__module__', 'dex_connectors.pinterest.connection')
 def new_connection(client: Client, reference: ConnectionRef) -> Connection:
     if client is None:
         raise ValueError("Pinterest client is required")
-    return Connection(reference, client.list_pins(), client)
+    return Connection(reference, client.get_board(), client.get_pin(), client.list_boards(), client.list_board_pins(), client.list_board_sections(), client.list_board_section_pins(), client.list_pins(), client)
 
 setattr(new_connection, '__module__', 'dex_connectors.pinterest.connection')
 
 
 def new_connection_with_operations(
+    get_board: Query[GetBoardInput, Board],
+    get_pin: Query[GetPinInput, Pin],
+    list_boards: Query[ListBoardsInput, BoardsPage],
+    list_board_pins: Query[ListBoardPinsInput, PinsPage],
+    list_board_sections: Query[ListBoardSectionsInput, BoardSectionsPage],
+    list_board_section_pins: Query[ListBoardSectionPinsInput, PinsPage],
     list_pins: Query[ListPinsInput, PinsPage],
     reference: ConnectionRef,
 ) -> Connection:
-    return Connection(reference, list_pins)
+    return Connection(reference, get_board, get_pin, list_boards, list_board_pins, list_board_sections, list_board_section_pins, list_pins)
 
 setattr(new_connection_with_operations, '__module__', 'dex_connectors.pinterest.connection')
 

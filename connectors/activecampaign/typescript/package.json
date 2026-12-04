@@ -1,6 +1,6 @@
 {
   "name": "@superdurable/connector-activecampaign",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "license": "MIT",
   "description": "ActiveCampaign connector for Dex TypeScript applications",
   "repository": {
@@ -40,10 +40,10 @@
     "test:integration": "vitest run test/integration/*.integration.test.ts",
     "example:worker": "tsx examples/contact-inspection/worker.ts",
     "example:start": "tsx examples/contact-inspection/start.ts",
-    "check": "npm run typecheck && npm run lint && npm test && npm run build"
+    "check": "npm run typecheck && npm run lint && npm run build && npm test"
   },
   "dependencies": {
-    "@superdurable/connectors-sdk": "0.1.1",
+    "@superdurable/connectors-sdk": "0.13.0",
     "@superdurable/dex": ">=1.28.0",
     "zod": "^4.1.0"
   },

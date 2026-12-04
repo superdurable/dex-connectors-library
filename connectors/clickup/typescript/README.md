@@ -1,10 +1,10 @@
 # ClickUp TypeScript connector
 
-`@superdurable/connector-clickup` provides all seven ClickUp task operations to Dex TypeScript Flows: `searchTasks`, `getTask`, `createTask`, `updateTask`, `updateTaskTags`, `addComment`, and `findMemberByEmail`. The `taskEvent` webhook Trigger remains Go only. Operation specific Step factories, model validators, connection contracts, and mock cases are generated from the [manifest](../connector.yaml) and Go model types.
+`@superdurable/connector-clickup` provides seven ClickUp task operations and the signed `taskEvent` webhook Trigger to Dex TypeScript Flows. Operation specific Step factories, model validators, connection contracts, and mock cases are generated from the [manifest](../connector.yaml) and Go model types. The [task event example](examples/task-event/) mounts the durable Trigger endpoint and starts a real Flow for each status change.
 
 ## Connect
 
-Install Node.js 22 or 24 and Dex TypeScript SDK 1.28.0 or later. Create a personal API token at [ClickUp Settings > Apps](https://app.clickup.com/settings/apps) and save it as the private `api_token` in a Dex Web Connection named `clickup-workspace`. Keep it out of Flow input, Attributes, results, and logs. The [runnable example](examples/get-task/) loads that connection at Worker startup. The client resolves the current token before each provider request and sends it as the raw Authorization header.
+Install Node.js 22 or 24 and Dex TypeScript SDK 1.45.4 or later. Create a personal API token at [ClickUp Settings > Apps](https://app.clickup.com/settings/apps) and save it as the private `api_token` in a Dex Web Connection named `clickup-workspace`. Keep it out of Flow input, Attributes, results, and logs. The [runnable example](examples/get-task/) loads that connection at Worker startup. The client resolves the current token before each provider request and sends it as the raw Authorization header.
 
 | Step factory | ClickUp API request | Happy branch |
 | --- | --- | --- |
@@ -27,4 +27,6 @@ npm ci
 npm run check
 ```
 
-Run `npm run test:integration` against a local `dexcli dev` with `DEX_FLOW_SERVICE_ADDRESS` set. The integration test runs the example through a real Dex Worker and Client against a local HTTP fixture. The Go recorded conformance suite checks 89 scenarios covering each operation's branches, retries, transport failure, request shape, idempotency key, unsafe tag paths, input validation, read-back by ID and by name, resends below the send cap, and uncertainty at the cap. Live ClickUp authorization and provider behavior have not been verified.
+Run `npm run test:integration` against a local `dexcli dev` with `DEX_FLOW_SERVICE_ADDRESS` set. The integration tests run the operation example and signed Trigger example through a real Dex Worker and Client. The Go recorded conformance suite checks the provider operation scenarios. Live ClickUp authorization, provider operations, and webhook delivery have not been verified.
+
+The `taskEvent` Trigger preserves the spelling of numeric task and history IDs. A positive history user ID outside JavaScript’s safe integer range is represented by a native raw JSON token, including after inbox replay.

@@ -3,8 +3,74 @@
 // SPDX-License-Identifier: MIT
 
 import { z } from 'zod';
+import type { Codec } from '@superdurable/dex';
 import { SecretString } from '@superdurable/connectors-sdk';
 import type { RefreshingCredentialProvider } from '@superdurable/connectors-sdk';
+
+/** A signed 64-bit JSON integer. Values outside the safe number range retain their decimal token. */
+export type SignedInteger = number | Readonly<{ rawJSON: string }>;
+
+const nativeJSON = JSON as typeof JSON & {
+  rawJSON(source: string): Readonly<{ rawJSON: string }>;
+  isRawJSON(value: unknown): value is Readonly<{ rawJSON: string }>;
+};
+const signedIntegerToken = /^-?(?:0|[1-9][0-9]*)$/;
+const minimumSignedInteger = -(1n << 63n);
+const maximumSignedInteger = (1n << 63n) - 1n;
+
+/** Decode one signed Go integer from a safe number or a native raw JSON number token. */
+export function decodeSignedInteger(value: unknown): SignedInteger {
+  if (typeof value === 'number' && Number.isSafeInteger(value)) return value === 0 ? 0 : value;
+  if (!nativeJSON.isRawJSON(value) || value.rawJSON.length > 20 || !signedIntegerToken.test(value.rawJSON)) {
+    throw new TypeError('expected a signed 64-bit integer');
+  }
+  const integer = BigInt(value.rawJSON);
+  if (integer < minimumSignedInteger || integer > maximumSignedInteger) throw new RangeError('signed 64-bit integer out of range');
+  const number = Number(integer);
+  return Number.isSafeInteger(number) ? number : value;
+}
+
+const signedIntegerSchema = z.unknown().transform((value, context): SignedInteger => {
+  try { return decodeSignedInteger(value); } catch {
+    context.addIssue({ code: 'custom', message: 'expected a signed 64-bit integer' });
+    return z.NEVER;
+  }
+});
+
+/** Read provider JSON with the original syntax of every numeric token for typed field validation. */
+export function parseJSONNumberTokens(text: string): unknown {
+  return JSON.parse(text, (_key, value: unknown, context?: { source?: string }) =>
+    typeof value === 'number' && context?.source !== undefined ? nativeJSON.rawJSON(context.source) : value);
+}
+
+/** Decode JSON while retaining exact decimal tokens for integers outside JavaScript's safe range. */
+export function parseExactIntegerJSON(text: string): unknown {
+  return JSON.parse(text, (_key, field: unknown, context?: { source?: string }) =>
+    typeof field === 'number' && !Number.isSafeInteger(field) && context?.source && signedIntegerToken.test(context.source)
+      ? nativeJSON.rawJSON(context.source) : field);
+}
+
+/** JSON-wire codec for records with signed integer fields. An optional decoder validates the application type. */
+export function exactIntegerJSONCodec<T>(decode?: (value: unknown) => T): Codec<T> {
+  return {
+    typeName: 'json', wireKind: 'json',
+    encode(value) {
+      const data = JSON.stringify(value, (_key, field: unknown) => {
+        if (typeof field === 'number' && Number.isInteger(field) && !Number.isSafeInteger(field)) {
+          throw new RangeError('use a raw JSON token for integers outside the safe number range');
+        }
+        return field;
+      });
+      if (data === undefined) throw new TypeError('value cannot be encoded as JSON');
+      return { kind: 'json', data };
+    },
+    decode(wire) {
+      if (wire.kind !== 'json' || typeof wire.data !== 'string') throw new TypeError('expected Dex JSON wire data');
+      const value = parseExactIntegerJSON(wire.data);
+      return decode ? decode(value) : value as T;
+    },
+  };
+}
 
 /** Connector configuration; omitted fields use manifest defaults. */
 export interface Config {
@@ -102,10 +168,14 @@ export function decodeSharedCredentials(value: unknown): Credentials {
 /** Host-owned source of private connector credentials. */
 export type CredentialSource = RefreshingCredentialProvider<Credentials>;
 
-/** GetEmployeeInput identifies one employee in the authorized company. */
-export interface GetEmployeeInput {
-  /** EmployeeID is the employee UUID from Gusto's employee list or webhook. */
-  "employeeId": string;
+/** ListEmployeesInput selects one bounded page from an authorized company. */
+export interface ListEmployeesInput {
+  /** CompanyID is the company UUID from Gusto's authorized company. */
+  "companyId": string;
+  /** Page is a positive one-based page number. */
+  "page": SignedInteger;
+  /** PerPage is the number of employees per page, from 1 to 100. */
+  "perPage": SignedInteger;
 }
 /** Employee projects safe identity and contact fields from one Gusto employee. */
 export interface Employee {
@@ -120,11 +190,23 @@ export interface Employee {
   /** CompanyID is the employing company's UUID. */
   "companyId": string;
 }
+/** EmployeesPage contains selected employee fields for one company page. */
+export interface EmployeesPage {
+  /** Employees excludes compensation, tax, address, and job details. */
+  "employees": Array<Employee> | null;
+}
+/** GetEmployeeInput identifies one employee in the authorized company. */
+export interface GetEmployeeInput {
+  /** EmployeeID is the employee UUID from Gusto's employee list or webhook. */
+  "employeeId": string;
+}
 
-/** Runtime validator for GetEmployeeInput. */
-export const GetEmployeeInputSchema = z.strictObject({
-  "employeeId": z.string(),
-}) satisfies z.ZodType<GetEmployeeInput>;
+/** Runtime validator for ListEmployeesInput. */
+export const ListEmployeesInputSchema = z.strictObject({
+  "companyId": z.string(),
+  "page": signedIntegerSchema,
+  "perPage": signedIntegerSchema,
+}) satisfies z.ZodType<ListEmployeesInput>;
 
 /** Runtime validator for Employee. */
 export const EmployeeSchema = z.strictObject({
@@ -134,3 +216,13 @@ export const EmployeeSchema = z.strictObject({
   "email": z.string(),
   "companyId": z.string(),
 }) satisfies z.ZodType<Employee>;
+
+/** Runtime validator for EmployeesPage. */
+export const EmployeesPageSchema = z.strictObject({
+  "employees": z.array(EmployeeSchema).nullable(),
+}) satisfies z.ZodType<EmployeesPage>;
+
+/** Runtime validator for GetEmployeeInput. */
+export const GetEmployeeInputSchema = z.strictObject({
+  "employeeId": z.string(),
+}) satisfies z.ZodType<GetEmployeeInput>;

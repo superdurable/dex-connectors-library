@@ -5,7 +5,7 @@
 import { branchCase, retryCase, type Case, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
 import type { GetRegionInput, RegionInfo, GetRegionOutput } from './models.js';
-import { GetRegionInputSchema, RegionInfoSchema, GetRegionOutputSchema } from './models.js';
+import { parseExactIntegerJSON, GetRegionInputSchema, RegionInfoSchema, GetRegionOutputSchema } from './models.js';
 import { ProviderID, GetRegionDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
@@ -38,7 +38,7 @@ export function getRegionDefect(value: GetRegionOutput, failure?: Failure): Case
 export function getRegionRetry(failure: Failure, retryAfterMs = 0): Case<GetRegionOutput> { return retryCase(failure, retryAfterMs); }
 /** Manifest scenario oneRegion for getRegion. */
 export function getRegionOneRegion(): Case<GetRegionOutput> {
-  const value = GetRegionOutputSchema.parse({"regions":[{"bitMaps":"1","isDefault":true,"region":"cn-bj","regionId":1,"regionName":"Beijing","zone":"cn-bj-01"}]});
+  const value = GetRegionOutputSchema.parse(parseExactIntegerJSON("{\"regions\":[{\"bitMaps\":\"1\",\"isDefault\":true,\"region\":\"cn-bj\",\"regionId\":1,\"regionName\":\"Beijing\",\"zone\":\"cn-bj-01\"}]}"));
   return branchCase("found", value);
 }
 /** Default getRegion scenario. */

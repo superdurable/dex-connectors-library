@@ -6,4 +6,4 @@ export * from './generated/definitions.js';
 export * from './generated/steps.js';
 export { Connection, newConnection, newConnectionWithOperations } from './generated/connection.js';
 export { newProjectConnection } from './project.js';
-export { TeamworkClient, GetTaskOperation, type TeamworkClientOptions } from './client.js';
+export { TeamworkClient, GetTaskOperation, ListTasksOperation, CreateTaskOperation, UpdateTaskOperation, DeleteTaskOperation, ListProjectsOperation, GetProjectOperation, CreateProjectOperation, UpdateProjectOperation, type TeamworkClientOptions } from './client.js';

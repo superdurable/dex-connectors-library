@@ -12,6 +12,7 @@ from dex_connectors.sdk.projectconfig import load_from_environment
 
 from dex_connectors.newsapi import new_project_connection
 
+from ..publisher_headlines.flow import PublisherHeadlinesFlow
 from .flow import CompanyNewsFlow
 from .request import CONNECTION_NAME
 
@@ -23,7 +24,9 @@ async def run_worker() -> None:
     cache = None
     try:
         connection = new_project_connection(project, CONNECTION_NAME)
-        registry = dex.Registry([CompanyNewsFlow(connection)], allow_async_handlers=True)
+        registry = dex.Registry(
+            [CompanyNewsFlow(connection), PublisherHeadlinesFlow(connection)], allow_async_handlers=True
+        )
         cache_directory = os.environ.get(
             "DEX_BLOB_CACHE_DIR", str(Path(tempfile.gettempdir()) / "dex-newsapi-company-news-blobs")
         )

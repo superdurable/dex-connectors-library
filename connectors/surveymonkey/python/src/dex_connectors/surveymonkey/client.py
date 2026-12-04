@@ -6,7 +6,7 @@ import json
 import re
 from dataclasses import dataclass
 from datetime import UTC, datetime
-from typing import Any, TypeVar
+from typing import TYPE_CHECKING, Any, TypeVar
 
 import httpx
 from dex_connectors.sdk import (
@@ -33,6 +33,21 @@ from ._generated.config import Config as Config
 from ._generated.config import Credentials as Credentials
 from ._generated.definitions import GET_RESPONSE_DEFINITION, LIST_SURVEYS_DEFINITION
 from .models import GetResponseInput, ListSurveysInput, ResponseMetadata, SurveyMetadata, SurveysPage
+
+if TYPE_CHECKING:
+    from .resources import (
+        CreateCollectorOperation,
+        CreateSurveyOperation,
+        DeleteCollectorOperation,
+        DeleteResponseOperation,
+        DeleteSurveyOperation,
+        GetCollectorOperation,
+        GetSurveyOperation,
+        ListCollectorsOperation,
+        ListResponsesOperation,
+        UpdateCollectorOperation,
+        UpdateSurveyOperation,
+    )
 
 _NUMERIC_ID = re.compile(r"[0-9]{1,24}\Z")
 Output = TypeVar("Output")
@@ -104,6 +119,72 @@ class Client:
     def get_response(self) -> "GetResponseOperation":
         """Bind the response metadata Query."""
         return GetResponseOperation(self)
+
+    def get_survey(self) -> "GetSurveyOperation":
+        """Read one survey's metadata."""
+        from .resources import GetSurveyOperation
+
+        return GetSurveyOperation(self)
+
+    def create_survey(self) -> "CreateSurveyOperation":
+        """Create an empty survey with a title."""
+        from .resources import CreateSurveyOperation
+
+        return CreateSurveyOperation(self)
+
+    def update_survey(self) -> "UpdateSurveyOperation":
+        """Replace the survey title."""
+        from .resources import UpdateSurveyOperation
+
+        return UpdateSurveyOperation(self)
+
+    def delete_survey(self) -> "DeleteSurveyOperation":
+        """Delete a survey by ID."""
+        from .resources import DeleteSurveyOperation
+
+        return DeleteSurveyOperation(self)
+
+    def list_collectors(self) -> "ListCollectorsOperation":
+        """List one page of a survey's collectors."""
+        from .resources import ListCollectorsOperation
+
+        return ListCollectorsOperation(self)
+
+    def get_collector(self) -> "GetCollectorOperation":
+        """Read a collector's metadata."""
+        from .resources import GetCollectorOperation
+
+        return GetCollectorOperation(self)
+
+    def create_collector(self) -> "CreateCollectorOperation":
+        """Create a named weblink collector."""
+        from .resources import CreateCollectorOperation
+
+        return CreateCollectorOperation(self)
+
+    def update_collector(self) -> "UpdateCollectorOperation":
+        """Replace the collector name."""
+        from .resources import UpdateCollectorOperation
+
+        return UpdateCollectorOperation(self)
+
+    def delete_collector(self) -> "DeleteCollectorOperation":
+        """Delete a collector by ID."""
+        from .resources import DeleteCollectorOperation
+
+        return DeleteCollectorOperation(self)
+
+    def list_responses(self) -> "ListResponsesOperation":
+        """List one page of response IDs."""
+        from .resources import ListResponsesOperation
+
+        return ListResponsesOperation(self)
+
+    def delete_response(self) -> "DeleteResponseOperation":
+        """Delete a response from its collector."""
+        from .resources import DeleteResponseOperation
+
+        return DeleteResponseOperation(self)
 
     async def aclose(self) -> None:
         """Close the provider transport when this client created it."""

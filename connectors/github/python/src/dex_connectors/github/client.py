@@ -16,6 +16,8 @@ from dex_connectors.sdk import (
     CredentialProvider,
     Failure,
     FailureKind,
+    Mutation,
+    Query,
     QueryAttempt,
     ReauthorizationRequiredError,
     Receipt,
@@ -37,6 +39,18 @@ from dex_connectors.sdk.providerhttp import (
 from ._generated import definitions as definitions
 from ._generated.config import Config as Config
 from ._generated.config import Credentials as Credentials
+from .models import (
+    CreatedIssue,
+    CreatedIssueComment,
+    CreateIssueCommentInput,
+    CreateIssueInput,
+    IssuePage,
+    ListIssuesInput,
+    ReplacedIssueLabels,
+    ReplaceIssueLabelsInput,
+    SetIssueStateInput,
+    UpdatedIssueState,
+)
 
 _LOGIN = re.compile(r"[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?\Z")
 _REPOSITORY = re.compile(r"[A-Za-z0-9._-]{1,100}\Z")
@@ -98,17 +112,31 @@ class _Response:
         return Receipt(provider_request_id=self.request_id, metadata=metadata or {})
 
 
+def _reject_json_constant(value: str) -> None:
+    raise ValueError("GitHub response contains an invalid JSON number")
+
+
 def _decode(body: bytes, expected: type) -> Any:
-    value = json.loads(body)
+    value = json.loads(body.decode("utf-8", errors="replace"), parse_constant=_reject_json_constant)
     if not isinstance(value, expected):
         raise ValueError("GitHub response type differs")
     return value
 
 
-def _scopes_match(response: _Response) -> bool:
-    return {
+def _scopes_match(response: _Response, method: str = "github-oauth") -> bool:
+    scopes = {
         scope.strip() for scope in response.headers.get("X-OAuth-Scopes", "").split(",") if scope.strip()
-    } == {"read:user", "user:email"}
+    }
+    if method == "github-oauth-repository":
+        return scopes == {"repo"}
+    if method == "github-oauth-projects":
+        return scopes == {"project", "repo"}
+    return method in ("", "github-oauth") and scopes == {"read:user", "user:email"}
+
+
+def _can_write_issues(method: str) -> bool:
+    """Report whether the connection's method grants repo, which the issue writes require."""
+    return method in ("github-oauth-repository", "github-oauth-projects")
 
 
 def _access_token(credential: Credentials) -> str:
@@ -197,7 +225,7 @@ class Client:
         try:
             credential = await self._credentials.resolve(call)
         except Exception as error:
-            if not _is_terminal_credential_error(error):
+            if operation != "listIssues" and not _is_terminal_credential_error(error):
                 # Nothing reached GitHub, so a transient credential failure retries.
                 return None, QueryAttempt.retry(
                     _failure(
@@ -215,30 +243,19 @@ class Client:
             "GitHub authorization is unavailable or revoked",
         )
 
-    async def _get(
-        self, call: Call, credential: _CredentialState, path: str, query: dict[str, str] | None = None
+    async def _send(
+        self,
+        call: Call,
+        credential: _CredentialState,
+        method: str,
+        path: str,
+        query: dict[str, str] | None = None,
+        payload: dict[str, Any] | None = None,
     ) -> _Response:
-        target = self._base_url + path + (("?" + _query(query)) if query else "")
         for attempt in range(2):
-            request = self._http_client.build_request(
-                "GET",
-                target,
-                headers={
-                    "Accept": "application/vnd.github+json",
-                    "Authorization": "Bearer " + _access_token(credential.value),
-                    "User-Agent": "superdurable-dex-github-connector/0.1",
-                    "X-GitHub-Api-Version": self.config.api_version,
-                },
-                timeout=self.config.timeout_seconds,
-            )
-            response, _ = await send_traced(self._http_client, request)
-            try:
-                body = await read_bounded_body(response, self.config.max_response_bytes)
-            except BodyTooLargeError:
-                raise _Oversized(_Response(response, b"")) from None
-            result = _Response(response, body)
+            result = await self._send_once(credential, method, path, query, payload)
             if (
-                response.status_code != 401
+                result.status != 401
                 or attempt == 1
                 or not hasattr(self._credentials, "resolve_after_rejection")
             ):
@@ -249,8 +266,40 @@ class Client:
                 return result
             if not isinstance(replacement, Credentials) or not _access_token(replacement):
                 return result
+            if method != "GET" and replacement.auth_method_id != credential.value.auth_method_id:
+                return result
             credential.value = replacement
         raise AssertionError("request attempt exhausted")
+
+    async def _send_once(
+        self,
+        credential: _CredentialState,
+        method: str,
+        path: str,
+        query: dict[str, str] | None = None,
+        payload: dict[str, Any] | None = None,
+    ) -> _Response:
+        target = self._base_url + path + (("?" + _query(query)) if query else "")
+        request = self._http_client.build_request(
+            method,
+            target,
+            json=payload,
+            headers={
+                "Accept": "application/vnd.github+json",
+                "Authorization": "Bearer " + _access_token(credential.value),
+                "User-Agent": "superdurable-dex-github-connector/0.1",
+                "X-GitHub-Api-Version": self.config.api_version,
+            },
+            timeout=self.config.timeout_seconds,
+        )
+        response, _ = await send_traced(self._http_client, request)
+        try:
+            body = await read_bounded_body(response, self.config.max_response_bytes)
+        except BodyTooLargeError:
+            raise _Oversized(_Response(response, b"")) from None
+        except httpx.HTTPError:
+            raise ProviderTransportError(False, response.status_code, response.headers) from None
+        return _Response(response, body)
 
     def _branch(
         self,
@@ -333,8 +382,9 @@ class Client:
         empty: Any,
         oversized_message: str,
     ) -> tuple[_Response | None, QueryAttempt[Any] | None]:
+        method = credential.value.auth_method_id if operation == "listIssues" else "github-oauth"
         try:
-            response = await self._get(call, credential, path, query)
+            response = await self._send(call, credential, "GET", path, query)
         except _Oversized as error:
             return None, self._branch(
                 operation,
@@ -355,7 +405,7 @@ class Client:
         )
         if classified is not None:
             return response, classified
-        if not _scopes_match(response):
+        if not _scopes_match(response, method):
             return response, self._branch(
                 operation,
                 "insufficientScope",
@@ -401,6 +451,36 @@ class Client:
         from .operations import ListCommitsOperation
 
         return ListCommitsOperation(self)
+
+    def list_issues(self) -> Query[ListIssuesInput, IssuePage]:
+        """Return the paginated issue Query for either GitHub connection method."""
+        from .issues import ListIssuesOperation
+
+        return ListIssuesOperation(self)
+
+    def set_issue_state(self) -> Mutation[SetIssueStateInput, UpdatedIssueState]:
+        """Set the absolute state and optional state reason of one issue."""
+        from .issue_updates import SetIssueStateOperation
+
+        return SetIssueStateOperation(self)
+
+    def replace_issue_labels(self) -> Mutation[ReplaceIssueLabelsInput, ReplacedIssueLabels]:
+        """Replace every label on an issue, including clearing all labels."""
+        from .issue_updates import ReplaceIssueLabelsOperation
+
+        return ReplaceIssueLabelsOperation(self)
+
+    def create_issue(self) -> Mutation[CreateIssueInput, CreatedIssue]:
+        """Create a GitHub issue using bounded sends and marker read-back."""
+        from .issue_creation import CreateIssueOperation
+
+        return CreateIssueOperation(self)
+
+    def create_issue_comment(self) -> Mutation[CreateIssueCommentInput, CreatedIssueComment]:
+        """Create a GitHub issue comment using bounded sends and marker read-back."""
+        from .issue_creation import CreateIssueCommentOperation
+
+        return CreateIssueCommentOperation(self)
 
 
 class _Oversized(Exception):

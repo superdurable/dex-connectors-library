@@ -12,6 +12,7 @@ from dex_connectors.sdk.projectconfig import load_from_environment
 
 from dex_connectors.smartsheet import new_project_connection
 
+from . import operations, write_flows
 from .flow import CONNECTION_NAME, SmartsheetLookupFlow
 
 
@@ -22,7 +23,35 @@ async def run_worker() -> None:
     cache = None
     try:
         connection = new_project_connection(project, CONNECTION_NAME)
-        registry = dex.Registry([SmartsheetLookupFlow(connection)], allow_async_handlers=True)
+        registry = dex.Registry(
+            [
+                SmartsheetLookupFlow(connection),
+                operations.GetRowFlow(connection),
+                operations.ListColumnsFlow(connection),
+                operations.GetColumnFlow(connection),
+                operations.GetFolderFlow(connection),
+                operations.ListWorkspacesFlow(connection),
+                operations.GetWorkspaceFlow(connection),
+                write_flows.AddRowFlow(connection),
+                write_flows.UpdateRowFlow(connection),
+                write_flows.DeleteRowFlow(connection),
+                write_flows.CreateSheetInWorkspaceFlow(connection),
+                write_flows.CreateSheetInFolderFlow(connection),
+                write_flows.UpdateSheetFlow(connection),
+                write_flows.DeleteSheetFlow(connection),
+                write_flows.AddColumnFlow(connection),
+                write_flows.UpdateColumnFlow(connection),
+                write_flows.DeleteColumnFlow(connection),
+                write_flows.CreateFolderInWorkspaceFlow(connection),
+                write_flows.CreateFolderInFolderFlow(connection),
+                write_flows.UpdateFolderFlow(connection),
+                write_flows.DeleteFolderFlow(connection),
+                write_flows.CreateWorkspaceFlow(connection),
+                write_flows.UpdateWorkspaceFlow(connection),
+                write_flows.DeleteWorkspaceFlow(connection),
+            ],
+            allow_async_handlers=True,
+        )
         cache_directory = os.environ.get(
             "DEX_BLOB_CACHE_DIR", str(Path(tempfile.gettempdir()) / "dex-smartsheet-lookup-blobs")
         )

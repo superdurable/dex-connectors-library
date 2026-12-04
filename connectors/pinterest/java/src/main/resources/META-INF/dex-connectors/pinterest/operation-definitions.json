@@ -1,0 +1,292 @@
+{
+  "getBoard": {
+    "branches": [
+      {
+        "description": "Pinterest returned the board.",
+        "id": "found",
+        "optional": false
+      },
+      {
+        "description": "Pinterest did not find the board.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Pinterest conclusively rejected the read.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Pinterest returned malformed or oversized board JSON.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local board ID or connection credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "pinterest",
+      "operationId": "getBoard"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "getPin": {
+    "branches": [
+      {
+        "description": "Pinterest returned the Pin.",
+        "id": "found",
+        "optional": false
+      },
+      {
+        "description": "Pinterest did not find the Pin.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Pinterest conclusively rejected the read.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Pinterest returned malformed or oversized Pin JSON.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local Pin ID or connection credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "pinterest",
+      "operationId": "getPin"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "listBoardPins": {
+    "branches": [
+      {
+        "description": "Pinterest returned the selected board Pin page.",
+        "id": "listed",
+        "optional": false
+      },
+      {
+        "description": "Pinterest conclusively rejected the read.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Pinterest returned malformed or oversized Pin JSON.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local board ID or page input or connection credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "pinterest",
+      "operationId": "listBoardPins"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "listBoardSectionPins": {
+    "branches": [
+      {
+        "description": "Pinterest returned the selected section Pin page.",
+        "id": "listed",
+        "optional": false
+      },
+      {
+        "description": "Pinterest conclusively rejected the read.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Pinterest returned malformed or oversized Pin JSON.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local board or section ID or page input or connection credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "pinterest",
+      "operationId": "listBoardSectionPins"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "listBoardSections": {
+    "branches": [
+      {
+        "description": "Pinterest returned the selected board section page.",
+        "id": "listed",
+        "optional": false
+      },
+      {
+        "description": "Pinterest conclusively rejected the read.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Pinterest returned malformed or oversized section JSON.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local board ID or page input or connection credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "pinterest",
+      "operationId": "listBoardSections"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "listBoards": {
+    "branches": [
+      {
+        "description": "Pinterest returned the selected board page.",
+        "id": "listed",
+        "optional": false
+      },
+      {
+        "description": "Pinterest conclusively rejected the read.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Pinterest returned malformed or oversized board JSON.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local page input or connection credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "pinterest",
+      "operationId": "listBoards"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "listPins": {
+    "branches": [
+      {
+        "description": "Pinterest returned the selected Pin page.",
+        "id": "listed",
+        "optional": false
+      },
+      {
+        "description": "Pinterest conclusively rejected the read.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Pinterest returned malformed or oversized Pin JSON.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local page input or connection credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "pinterest",
+      "operationId": "listPins"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  }
+}

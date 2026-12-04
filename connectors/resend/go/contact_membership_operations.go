@@ -46,7 +46,7 @@ type UpdateContactTopicsInput struct {
 	// ContactID is the contact ID or email address.
 	ContactID string `json:"contactId"`
 	// Topics contains topic IDs and opt_in or opt_out subscription choices.
-	Topics []ContactTopicSubscription `json:"topics"`
+	Topics []ContactTopicSubscription `json:"topics" connectorInputDefault:"null"`
 }
 
 // ContactSegmentReference identifies an added segment membership.

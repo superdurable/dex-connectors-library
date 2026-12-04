@@ -4,6 +4,7 @@
 
 import json
 from datetime import UTC, datetime
+from typing import Any
 
 import httpx
 from dex_connectors.sdk import (
@@ -48,6 +49,22 @@ def _valid_api_key(value: str) -> bool:
         and len(value.encode()) <= 1024
         and value.strip() == value
         and all(0x20 < ord(c) < 0x7F for c in value)
+    )
+
+
+def _provider_object(pairs: list[tuple[str, object]]) -> dict[str, object]:
+    return {name.lower(): value for name, value in pairs}
+
+
+def _reject_constant(value: str) -> None:
+    raise ValueError("invalid JSON constant")
+
+
+def _read_document(body: bytes) -> Any:
+    return json.loads(
+        body.decode("utf-8", errors="replace"),
+        object_pairs_hook=_provider_object,
+        parse_constant=_reject_constant,
     )
 
 
@@ -97,7 +114,9 @@ class GetTaskStatusOperation:
     async def invoke(self, call: Call, input: GetTaskStatusInput) -> QueryAttempt[GetTaskStatusOutput]:
         """Classify one model-list response and safe retry outcomes."""
         if (
-            not input.task_id
+            not isinstance(input, GetTaskStatusInput)
+            or not isinstance(input.task_id, str)
+            or not input.task_id
             or len(input.task_id) > 128
             or any(not (c.isascii() and (c.isalnum() or c in "-_")) for c in input.task_id)
         ):
@@ -152,7 +171,7 @@ class GetTaskStatusOperation:
         finally:
             await response.aclose()
         try:
-            wire = json.loads(body, parse_constant=lambda _: (_ for _ in ()).throw(ValueError()))
+            wire = _read_document(body)
             if (
                 not isinstance(wire, dict)
                 or wire.get("id") != input.task_id
@@ -160,9 +179,14 @@ class GetTaskStatusOperation:
             ):
                 raise ValueError("invalid task")
             credits = wire.get("credits")
-            if type(credits) is not int or credits < 0:
+            if type(credits) is not int or not 0 <= credits <= (1 << 63) - 1:
                 raise ValueError("invalid credits")
-            creations = wire.get("creations") or []
+            error_code = wire.get("err_code")
+            if error_code is not None and not isinstance(error_code, str):
+                raise ValueError("invalid error code")
+            creations = wire.get("creations")
+            if creations is None:
+                creations = []
             if not isinstance(creations, list):
                 raise ValueError("invalid creations")
             creation_ids: list[str] = []
@@ -173,7 +197,7 @@ class GetTaskStatusOperation:
             output = GetTaskStatusOutput(
                 task_id=input.task_id,
                 state=wire["state"],
-                error_code=wire.get("err_code") or "",
+                error_code=error_code or "",
                 credits=credits,
                 creation_ids=tuple(creation_ids),
             )

@@ -163,27 +163,47 @@ test-typescript-connectors: download-root-go-modules
 		python3 script/release/component_release.py validate-language-package --component-path "$$module/typescript" --language typescript --allow-pending-go-release || exit 1; \
 		npm ci --prefix "$$module/typescript" && npm run typecheck --prefix "$$module/typescript" && \
 		python3 script/typescript_first_release_example_imports.py "$$module/typescript" && \
-		npm run lint --prefix "$$module/typescript" && npm test --prefix "$$module/typescript" && \
-		"$$module/typescript/node_modules/.bin/tsx" script/typescript_input_schema_test.mts "$$module/typescript" && \
-		npm run build --prefix "$$module/typescript" || exit 1; \
+		npm run lint --prefix "$$module/typescript" && npm run build --prefix "$$module/typescript" && \
+		npm test --prefix "$$module/typescript" && \
+		"$$module/typescript/node_modules/.bin/tsx" script/typescript_input_schema_test.mts "$$module/typescript" || exit 1; \
 	done
 
 .PHONY: test-java-connectors test-rust-connectors
 
+# Validation prints the SDK build mode: registry, or in-repository-sdk while the SDK release or Rust lock is pending.
 test-java-connectors: download-root-go-modules
 	@directories="$$(GOWORK=off go run ./cmd/connectorctl test-matrix $(CONNECTOR_SELECTION_ARGUMENTS))" || exit 1; \
+	sdk_directory="$$(pwd)/sdkjava"; \
 	for module in $$directories; do \
 		if [ ! -f "$$module/java/gradle.properties" ]; then continue; fi; \
-		python3 script/release/component_release.py validate-language-package --component-path "$$module/java" --language java --allow-pending-go-release || exit 1; \
-		(cd "$$module/java" && ./gradlew --no-daemon check) || exit 1; \
+		sdk_build_mode="$$(python3 script/release/component_release.py validate-language-package --component-path "$$module/java" --language java --allow-pending-go-release --allow-pending-sdk-release --print-sdk-build-mode)" || exit 1; \
+		case "$$sdk_build_mode" in \
+			registry) (cd "$$module/java" && ./gradlew --no-daemon check) || exit 1 ;; \
+			in-repository-sdk) (cd "$$module/java" && ./gradlew --include-build "$$sdk_directory" --no-daemon check) || exit 1 ;; \
+			*) echo "$$module/java: unknown SDK build mode: $$sdk_build_mode" >&2; exit 1 ;; \
+		esac; \
 	done
 
+# Each package builds in a temporary target directory, deleted after it, so about 1 GiB builds never accumulate.
 test-rust-connectors: download-root-go-modules
 	@directories="$$(GOWORK=off go run ./cmd/connectorctl test-matrix $(CONNECTOR_SELECTION_ARGUMENTS))" || exit 1; \
+	cargo_sdk_patch_config="$$(python3 script/release/component_release.py cargo-sdk-patch-config --sdk-directory sdkrust)" || exit 1; \
 	for module in $$directories; do \
 		if [ ! -f "$$module/rust/Cargo.toml" ]; then continue; fi; \
-		python3 script/release/component_release.py validate-language-package --component-path "$$module/rust" --language rust --allow-pending-go-release || exit 1; \
-		cargo test --locked --manifest-path "$$module/rust/Cargo.toml" || exit 1; \
+		sdk_build_mode="$$(python3 script/release/component_release.py validate-language-package --component-path "$$module/rust" --language rust --allow-pending-go-release --allow-pending-sdk-release --print-sdk-build-mode)" || exit 1; \
+		case "$$sdk_build_mode" in \
+			registry|in-repository-sdk) ;; \
+			*) echo "$$module/rust: unknown SDK build mode: $$sdk_build_mode" >&2; exit 1 ;; \
+		esac; \
+		( \
+			cargo_target_directory="$$(mktemp -d "$${TMPDIR:-/tmp}/rust-connector-target.XXXXXX")" || exit 1; \
+			trap 'rm -rf "$$cargo_target_directory"' EXIT; \
+			if [ "$$sdk_build_mode" = in-repository-sdk ]; then \
+				cargo test --locked --manifest-path "$$module/rust/Cargo.toml" --target-dir "$$cargo_target_directory" --config "$$cargo_sdk_patch_config"; \
+			else \
+				cargo test --locked --manifest-path "$$module/rust/Cargo.toml" --target-dir "$$cargo_target_directory"; \
+			fi \
+		) || exit $$?; \
 	done
 
 catalog-check:

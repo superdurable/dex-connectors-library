@@ -4,9 +4,466 @@
   "package": {
     "ecosystem": "pypi",
     "name": "dex-connector-jotform",
-    "version": "0.2.0"
+    "version": "0.3.0"
   },
   "factories": [
+    {
+      "name": "new_create_form_step",
+      "kind": "mutation",
+      "operationId": "createForm",
+      "inputType": "CreateFormInput",
+      "description": "Create a form with a title and one header question.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateFormInput supplies a non-secret title for a simple text-response form.",
+        "properties": {
+          "title": {
+            "description": "Title is the non-empty display title of the new form.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_update_form_title_step",
+      "kind": "mutation",
+      "operationId": "updateFormTitle",
+      "inputType": "UpdateFormTitleInput",
+      "description": "Set a form's title to a selected value.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateFormTitleInput selects a form and a non-secret display title.",
+        "properties": {
+          "formId": {
+            "description": "FormID is the numeric form ID.",
+            "type": "string"
+          },
+          "title": {
+            "description": "Title is the new non-empty form title.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "formId",
+          "title"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_delete_form_step",
+      "kind": "mutation",
+      "operationId": "deleteForm",
+      "inputType": "GetFormInput",
+      "description": "Delete one form by ID.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetFormInput selects one numeric Jotform form ID.",
+        "properties": {
+          "formId": {
+            "description": "FormID is the numeric ID in the form URL or API.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "formId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_create_submission_step",
+      "kind": "mutation",
+      "operationId": "createSubmission",
+      "inputType": "CreateSubmissionInput",
+      "description": "Submit non-secret answers to one form.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateSubmissionInput supplies non-secret answers to one form.",
+        "properties": {
+          "answers": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Answers maps numeric question IDs to non-secret answer text.",
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "formId": {
+            "description": "FormID is the numeric ID of the target form.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "answers",
+          "formId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_update_submission_step",
+      "kind": "mutation",
+      "operationId": "updateSubmission",
+      "inputType": "UpdateSubmissionInput",
+      "description": "Set selected answers on an existing submission.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateSubmissionInput selects a submission and non-secret answers to set.",
+        "properties": {
+          "answers": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Answers maps numeric question IDs to non-secret answer text.",
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "submissionId": {
+            "description": "SubmissionID is the numeric submission ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "answers",
+          "submissionId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_delete_submission_step",
+      "kind": "mutation",
+      "operationId": "deleteSubmission",
+      "inputType": "GetSubmissionInput",
+      "description": "Delete one submission by ID.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetSubmissionInput selects one numeric Jotform submission ID.",
+        "properties": {
+          "submissionId": {
+            "description": "SubmissionID is the numeric ID from Jotform's submission URL or API.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "submissionId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_get_form_step",
+      "kind": "query",
+      "operationId": "getForm",
+      "inputType": "GetFormInput",
+      "description": "Read one form's identity, title, and status.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetFormInput selects one numeric Jotform form ID.",
+        "properties": {
+          "formId": {
+            "description": "FormID is the numeric ID in the form URL or API.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "formId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_list_form_submissions_step",
+      "kind": "query",
+      "operationId": "listFormSubmissions",
+      "inputType": "ListFormSubmissionsInput",
+      "description": "List one bounded page of submission metadata for a form.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListFormSubmissionsInput selects a bounded submission page for one form.",
+        "properties": {
+          "formId": {
+            "description": "FormID is the numeric ID in the form URL or API.",
+            "type": "string"
+          },
+          "limit": {
+            "description": "Limit is the maximum submission count; zero defaults to 20.",
+            "type": "integer"
+          },
+          "offset": {
+            "description": "Offset is the zero-based submission offset.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "formId"
+        ],
+        "type": "object"
+      }
+    },
     {
       "name": "new_list_forms_step",
       "kind": "query",

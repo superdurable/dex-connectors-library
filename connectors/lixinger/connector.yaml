@@ -6,12 +6,14 @@ metadata:
   description: Read basic A-share company identifiers and listing metadata.
   company: Lixinger
   categories: [data-search]
-  version: v0.1.0
+  version: v0.1.1
 spec:
   provider: lixinger
   languages:
-    python: {version: v0.1.0, operations: [listStockCompanies], triggers: []}
-    typescript: {version: v0.1.0, operations: [listStockCompanies], triggers: []}
+    java: {version: v0.1.0, operations: [listStockCompanies], triggers: []}
+    rust: {version: v0.1.0, operations: [listStockCompanies], triggers: []}
+    python: {version: v0.1.1, operations: [listStockCompanies], triggers: []}
+    typescript: {version: v0.1.1, operations: [listStockCompanies], triggers: []}
   codegen:
     go:
       package: lixinger

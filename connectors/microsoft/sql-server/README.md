@@ -49,6 +49,22 @@ typed base64, sums trigger row counts, and verifies certificate DNS and IP Subje
 Names before login. Its mandatory TLS mode uses a system CA file or `certifi` fallback;
 `SQLSERVER_SSL_CA` can select a private CA file on the Worker.
 
+## Java package
+
+The [Java package](java/README.md) provides `query`, `execute`, and
+`executeNonIdempotent`, with runnable refund Flows. It uses the Microsoft
+JDBC driver for typed bind values, bounded results, and transactional writes.
+The examples exercise these operations on real Dex with an encrypted scripted
+TDS server. CI also runs the examples against a SQL Server service container.
+
+## Rust crate
+
+The [Rust crate](rust/README.md) provides `query`, `execute`, and
+`executeNonIdempotent` using Microsoft's TDS driver. Its refund lookup,
+repeat-safe insert, and fenced adjustment examples run on real Dex with
+an encrypted scripted TDS server. CI also runs them against a SQL Server
+service container.
+
 ## Company directory
 
 The connector lives at `connectors/microsoft/sql-server` with company `Microsoft`, beside the other

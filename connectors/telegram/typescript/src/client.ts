@@ -15,11 +15,15 @@ import { CheckpointError, DispatchNotAllowedError, InsufficientTimeError, newFen
 import { GetChatDefinition, SendMessageDefinition } from './generated/definitions.js';
 import { isCredentialMaterialError, type Chat, type Config, type Credentials, type GetChatInput, type SendMessageInput, type SentMessage } from './generated/models.js';
 
+import * as managed from './management.js';
+import { decodeSignedInteger, parseJSONNumberTokens } from './generated/models.js';
+
 const tokenPattern = /^[0-9]+:[A-Za-z0-9_-]+$/;
 const usernamePattern = /^@[A-Za-z0-9_]{5,32}$/;
 const chatTypes = new Set(['private', 'group', 'supergroup', 'channel']);
 // Only these statuses prove Telegram refused a send; other 4xx statuses leave the outcome unknown.
-const definiteRefusalStatuses = new Set([400, 401, 403, 404, 411, 413, 414, 415, 422]);
+/** Statuses eligible for definite refusal when the Bot API supplies matching evidence. */
+export const definiteRefusalStatuses = new Set([400, 401, 403, 404, 411, 413, 414, 415, 422]);
 const emptyMessage: SentMessage = { chatId: 0, messageId: 0, date: 0 };
 const emptyChat: Chat = { id: 0, type: '', title: '', username: '' };
 
@@ -34,6 +38,7 @@ export interface TelegramClientOptions {
 /** One provider exchange, retaining only safe status and transport evidence. */
 export interface TelegramExchange {
   /** HTTP status, or zero when no response arrived. */ status: number;
+  /** Retry-After header delay before considering Bot API parameters. */ headerRetryAfterMs?: number;
   /** Complete bounded response body. */ body: Uint8Array;
   /** Retry-After delay in milliseconds. */ retryAfterMs: number;
   /** Safe transport classification without URL or token. */ error?: 'request' | 'tooLarge' | 'read';
@@ -70,6 +75,49 @@ export class TelegramClient {
     return new GetChatOperation(this);
   }
 
+  /** Bind the edit message text operation. */
+  editMessageText(): managed.EditMessageTextOperation { return new managed.EditMessageTextOperation(this); }
+  /** Bind the delete message operation. */
+  deleteMessage(): managed.DeleteMessageOperation { return new managed.DeleteMessageOperation(this); }
+  /** Bind the pin chat message operation. */
+  pinChatMessage(): managed.PinChatMessageOperation { return new managed.PinChatMessageOperation(this); }
+  /** Bind the unpin chat message operation. */
+  unpinChatMessage(): managed.UnpinChatMessageOperation { return new managed.UnpinChatMessageOperation(this); }
+  /** Bind the send chat action operation. */
+  sendChatAction(): managed.SendChatActionOperation { return new managed.SendChatActionOperation(this); }
+  /** Bind the answer callback query operation. */
+  answerCallbackQuery(): managed.AnswerCallbackQueryOperation { return new managed.AnswerCallbackQueryOperation(this); }
+  /** Bind the answer inline query operation. */
+  answerInlineQuery(): managed.AnswerInlineQueryOperation { return new managed.AnswerInlineQueryOperation(this); }
+  /** Bind the get file operation. */
+  getFile(): managed.GetFileOperation { return new managed.GetFileOperation(this); }
+  /** Bind the get chat administrators operation. */
+  getChatAdministrators(): managed.GetChatAdministratorsOperation { return new managed.GetChatAdministratorsOperation(this); }
+  /** Bind the get chat member operation. */
+  getChatMember(): managed.GetChatMemberOperation { return new managed.GetChatMemberOperation(this); }
+  /** Bind the leave chat operation. */
+  leaveChat(): managed.LeaveChatOperation { return new managed.LeaveChatOperation(this); }
+  /** Bind the set chat description operation. */
+  setChatDescription(): managed.SetChatDescriptionOperation { return new managed.SetChatDescriptionOperation(this); }
+  /** Bind the set chat title operation. */
+  setChatTitle(): managed.SetChatTitleOperation { return new managed.SetChatTitleOperation(this); }
+  /** Bind the send animation operation. */
+  sendAnimation(): managed.SendAnimationOperation { return new managed.SendAnimationOperation(this); }
+  /** Bind the send audio operation. */
+  sendAudio(): managed.SendAudioOperation { return new managed.SendAudioOperation(this); }
+  /** Bind the send document operation. */
+  sendDocument(): managed.SendDocumentOperation { return new managed.SendDocumentOperation(this); }
+  /** Bind the send photo operation. */
+  sendPhoto(): managed.SendPhotoOperation { return new managed.SendPhotoOperation(this); }
+  /** Bind the send sticker operation. */
+  sendSticker(): managed.SendStickerOperation { return new managed.SendStickerOperation(this); }
+  /** Bind the send video operation. */
+  sendVideo(): managed.SendVideoOperation { return new managed.SendVideoOperation(this); }
+  /** Bind the send location operation. */
+  sendLocation(): managed.SendLocationOperation { return new managed.SendLocationOperation(this); }
+  /** Bind the send media group operation. */
+  sendMediaGroup(): managed.SendMediaGroupOperation { return new managed.SendMediaGroupOperation(this); }
+
   /** Resolve and validate the current bot token without returning it in failures. */
   async botToken(call: Call): Promise<string | undefined> {
     const resolution = await this.botTokenWithReason(call);
@@ -101,8 +149,9 @@ export class TelegramClient {
     };
     try {
       const response = await this.send(request);
-      return { status: response.status, body: response.body,
-        retryAfterMs: this.retryAfter(response.headers) || this.bodyRetryAfter(response.body), requestSent: true };
+      const headerRetryAfterMs = this.retryAfter(response.headers);
+      return { status: response.status, body: response.body, headerRetryAfterMs,
+        retryAfterMs: headerRetryAfterMs || this.bodyRetryAfter(response.body), requestSent: true };
     } catch (error) {
       if (error instanceof BodyTooLargeError && error.status !== undefined)
         return { status: error.status, body: new Uint8Array(),
@@ -203,7 +252,7 @@ export class SendMessageOperation implements Mutation<SendMessageInput, SentMess
     }
     const isSuccessStatus = exchange.status >= 200 && exchange.status < 300;
     const isBodyReadable = !exchange.error;
-    const envelope = isBodyReadable ? parseJSON(exchange.body) : undefined;
+    const envelope = isBodyReadable ? parseJSON(exchange.body, true) : undefined;
     // Telegram refuses with an error status, so ok:true or a 2xx means it created the message.
     const isAccepted = isRecord(envelope) && envelope.ok === true;
     if (isSuccessStatus && !isBodyReadable) return sendUncertain('TRANSPORT', 'Telegram accepted the message, but its response could not be read');
@@ -220,16 +269,20 @@ export class SendMessageOperation implements Mutation<SendMessageInput, SentMess
     }
     if (!isRecord(envelope)) return sendUncertain('PROTOCOL', 'Telegram accepted the message, but its response is malformed');
     const result = envelope.result;
-    const chat = isRecord(result) ? result.chat : undefined;
-    // Telegram reported acceptance, so an incomplete response is never resent.
-    if (!isRecord(result) || !Number.isSafeInteger(result.message_id) || (result.message_id as number) <= 0 ||
-      !Number.isSafeInteger(result.date) || (result.date as number) <= 0 ||
-      !isRecord(chat) || !Number.isSafeInteger(chat.id) || chat.id === 0)
-      return sendUncertain('PROTOCOL', 'Telegram send response is incomplete');
-    const messageId = result.message_id as number;
-    try { await fence.recordProviderId(String(messageId)); }
+    let message: SentMessage;
+    try {
+      const chat = isRecord(result) ? result.chat : undefined;
+      if (!isRecord(result) || !isRecord(chat)) throw new Error('missing message identity');
+      const messageId = decodeSignedInteger(result.message_id), date = decodeSignedInteger(result.date);
+      const chatId = decodeSignedInteger(chat.id);
+      if (BigInt(exactIntegerText(messageId)) <= 0n || BigInt(exactIntegerText(date)) <= 0n || chatId === 0) {
+        throw new Error('invalid message identity');
+      }
+      message = { chatId, messageId, date };
+    } catch { return sendUncertain('PROTOCOL', 'Telegram send response is incomplete'); }
+    try { await fence.recordProviderId(exactIntegerText(message.messageId)); }
     catch { /* A lost provider-ID checkpoint leaves the claim, which still counts this send. */ }
-    return newMutationBranch('sent', { chatId: chat.id as number, messageId, date: result.date as number });
+    return newMutationBranch('sent', message);
   }
 }
 
@@ -296,17 +349,17 @@ export class GetChatOperation implements Query<GetChatInput, Chat> {
     if (exchange.error === 'tooLarge')
       return chatFailure('invalidResponse', 'RESPONSE_TOO_LARGE', 'Telegram response exceeded the configured limit');
     if (exchange.error) return chatRetry('AVAILABILITY', 'Telegram response was interrupted');
-    const envelope = parseJSON(exchange.body);
+    const envelope = parseJSON(exchange.body, true);
     if (!isRecord(envelope)) return chatFailure('invalidResponse', 'PROTOCOL', 'Telegram returned invalid JSON');
     const isOK = envelope.ok === true;
-    const errorCode = Number.isSafeInteger(envelope.error_code) ? envelope.error_code as number : 0;
+    const errorCode = optionalSafeInteger(envelope.error_code);
     if (exchange.status === 200 && !isOK && errorCode === 0)
       return chatFailure('invalidResponse', 'PROTOCOL', 'Telegram returned an incomplete response');
     if (!isOK) {
       const status = errorCode || exchange.status;
       if (status === 429) {
         const parameters = isRecord(envelope.parameters) ? envelope.parameters : {};
-        const seconds = Number.isSafeInteger(parameters.retry_after) ? parameters.retry_after as number : 0;
+        const seconds = optionalSafeInteger(parameters.retry_after);
         return chatRetry('RATE_LIMIT', 'Telegram rate limited the request', Math.max(seconds, 0) * 1000);
       }
       if (status >= 500) return chatRetry('AVAILABILITY', 'Telegram is temporarily unavailable');
@@ -320,11 +373,14 @@ export class GetChatOperation implements Query<GetChatInput, Chat> {
     const result = envelope.result;
     if (exchange.status !== 200 || !isRecord(result))
       return chatFailure('invalidResponse', 'PROTOCOL', 'Telegram returned an inconsistent response');
-    if (!Number.isSafeInteger(result.id) || result.id === 0 || typeof result.type !== 'string' ||
-      !chatTypes.has(result.type) || (result.title !== undefined && typeof result.title !== 'string') ||
-      (result.username !== undefined && typeof result.username !== 'string'))
+    let id: Chat['id'];
+    try { id = decodeSignedInteger(result.id); }
+    catch { return chatFailure('invalidResponse', 'PROTOCOL', 'Telegram returned unusable chat data'); }
+    if (id === 0 || typeof result.type !== 'string' ||
+      !chatTypes.has(result.type) || (result.title != null && typeof result.title !== 'string') ||
+      (result.username != null && typeof result.username !== 'string'))
       return chatFailure('invalidResponse', 'PROTOCOL', 'Telegram returned unusable chat data');
-    return newQueryBranch('found', { id: result.id as number, type: result.type,
+    return newQueryBranch('found', { id, type: result.type,
       title: result.title ?? '' as string, username: result.username ?? '' as string });
   }
 }
@@ -339,7 +395,8 @@ function isTerminalCredentialError(error: unknown): boolean {
   return error instanceof ReauthorizationRequiredError || error instanceof ObjectNotFoundError ||
     error instanceof ConnectionNotSelectedError || error instanceof CredentialBrokerRejectedError || isCredentialMaterialError(error);
 }
-function validChatID(value: unknown): boolean {
+/** Validate a decimal chat ID or a public Telegram username. */
+export function validChatID(value: unknown): boolean {
   if (typeof value !== 'string') return false;
   if (usernamePattern.test(value)) return true;
   if (!/^-?[0-9]+$/.test(value)) return false;
@@ -351,11 +408,23 @@ function validChatID(value: unknown): boolean {
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
-function parseJSON(body: Uint8Array): unknown {
-  try { return JSON.parse(Buffer.from(body).toString('utf8')) as unknown; }
-  catch { return undefined; }
+function parseJSON(body: Uint8Array, keepNumericTokens = false): unknown {
+  try {
+    const text = Buffer.from(body).toString('utf8');
+    return keepNumericTokens ? parseJSONNumberTokens(text) : JSON.parse(text) as unknown;
+  } catch { return undefined; }
 }
-function rejectionKind(status: number): Failure['kind'] {
+function exactIntegerText(value: SentMessage['messageId']): string {
+  return typeof value === 'number' ? String(value) : value.rawJSON;
+}
+function optionalSafeInteger(value: unknown): number {
+  try {
+    const parsed = decodeSignedInteger(value);
+    return typeof parsed === 'number' ? parsed : 0;
+  } catch { return 0; }
+}
+/** Map Telegram authentication and authorization statuses to SDK failure kinds. */
+export function rejectionKind(status: number): Failure['kind'] {
   return status === 401 ? 'AUTHENTICATION' : status === 403 ? 'AUTHORIZATION' : 'PROVIDER_REJECTION';
 }
 function failure(operation: string, kind: Failure['kind'], message: string): Failure {

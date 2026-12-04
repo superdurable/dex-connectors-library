@@ -4,7 +4,7 @@
   "package": {
     "ecosystem": "npm",
     "name": "@superdurable/connector-mongodb",
-    "version": "0.1.0"
+    "version": "0.2.0"
   },
   "factories": [
     {
@@ -66,6 +66,75 @@
         "required": [
           "collection",
           "filter"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newAggregateDocumentsStep",
+      "kind": "query",
+      "operationId": "aggregateDocuments",
+      "inputType": "AggregateDocumentsInput",
+      "description": "Run a bounded read-only aggregation pipeline in one collection.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "aggregated",
+          "field": "aggregated",
+          "optional": false
+        },
+        {
+          "id": "truncated",
+          "field": "truncated",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "AggregateDocumentsInput selects one collection and a read-only aggregation pipeline.",
+        "properties": {
+          "collection": {
+            "description": "Collection is the collection in the configured database.",
+            "type": "string"
+          },
+          "pipeline": {
+            "description": "Pipeline contains read-only aggregation stages.",
+            "items": {
+              "additionalProperties": {},
+              "type": [
+                "object",
+                "null"
+              ]
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "collection",
+          "pipeline"
         ],
         "type": "object"
       }

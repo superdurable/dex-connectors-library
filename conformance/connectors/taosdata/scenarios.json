@@ -241,6 +241,1786 @@
       "input": {},
       "name": "listDatabases-defect",
       "operation": "listDatabases"
+    },
+    {
+      "callId": "54bfaf8d-4a3c-48f2-a758-b12546125b45",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"column_meta\":[[\"name\",\"VARCHAR\",64],[\"ntables\",\"BIGINT\",8],[\"status\",\"VARCHAR\",10]],\"data\":[[\"information_schema\",16,\"ready\"]],\"rows\":2}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/rest/sql",
+          "query": {
+            "token": [
+              "secret-cloud-token"
+            ]
+          },
+          "requestBody": "select name, ntables, status from information_schema.ins_databases;",
+          "requestHeaders": {
+            "Content-Type": [
+              "text/plain"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "databases": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listDatabases-row-count",
+      "operation": "listDatabases"
+    },
+    {
+      "callId": "54bfaf8d-4a3c-48f2-a758-b12546125b45",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"column_meta\":[[\"name\",\"VARCHAR\",64],[\"ntables\",\"BIGINT\",8],[\"status\",\"VARCHAR\",10]],\"data\":[[\"a\",-1,\"ready\"]],\"rows\":1}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/rest/sql",
+          "query": {
+            "token": [
+              "secret-cloud-token"
+            ]
+          },
+          "requestBody": "select name, ntables, status from information_schema.ins_databases;",
+          "requestHeaders": {
+            "Content-Type": [
+              "text/plain"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "databases": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listDatabases-negative-count",
+      "operation": "listDatabases"
+    },
+    {
+      "callId": "54bfaf8d-4a3c-48f2-a758-b12546125b45",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"column_meta\":[[\"name\",\"VARCHAR\",64],[\"ntables\",\"BIGINT\",8],[\"status\",\"VARCHAR\",10]],\"data\":[[\"a\",null,\"ready\"]],\"rows\":1}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/rest/sql",
+          "query": {
+            "token": [
+              "secret-cloud-token"
+            ]
+          },
+          "requestBody": "select name, ntables, status from information_schema.ins_databases;",
+          "requestHeaders": {
+            "Content-Type": [
+              "text/plain"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "databases": [
+            {
+              "name": "a",
+              "status": "ready",
+              "tableCount": 0
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listDatabases-null-count",
+      "operation": "listDatabases"
+    },
+    {
+      "callId": "54bfaf8d-4a3c-48f2-a758-b12546125b45",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"column_meta\":[[\"name\",\"VARCHAR\",64],[\"ntables\",\"BIGINT\",8],[\"status\",\"VARCHAR\",10]],\"data\":[[\"prefix-secret-cloud-token\",0,\"ready\"]],\"rows\":1}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/rest/sql",
+          "query": {
+            "token": [
+              "secret-cloud-token"
+            ]
+          },
+          "requestBody": "select name, ntables, status from information_schema.ins_databases;",
+          "requestHeaders": {
+            "Content-Type": [
+              "text/plain"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "databases": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listDatabases-token-name",
+      "operation": "listDatabases"
+    },
+    {
+      "callId": "54bfaf8d-4a3c-48f2-a758-b12546125b45",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"column_meta\":[[\"name\",\"VARCHAR\",64],[\"ntables\",\"BIGINT\",8],[\"status\",\"VARCHAR\",10]],\"data\":[[\"a\",0,\"secret-cloud-token\"]],\"rows\":1}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/rest/sql",
+          "query": {
+            "token": [
+              "secret-cloud-token"
+            ]
+          },
+          "requestBody": "select name, ntables, status from information_schema.ins_databases;",
+          "requestHeaders": {
+            "Content-Type": [
+              "text/plain"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "databases": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listDatabases-token-status",
+      "operation": "listDatabases"
+    },
+    {
+      "callId": "54bfaf8d-4a3c-48f2-a758-b12546125b45",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"column_meta\":[[\"name\",\"VARCHAR\",64],[\"ntables\",\"BIGINT\",8],[\"status\",\"VARCHAR\",10]],\"data\":[[\"a\",0]],\"rows\":1}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/rest/sql",
+          "query": {
+            "token": [
+              "secret-cloud-token"
+            ]
+          },
+          "requestBody": "select name, ntables, status from information_schema.ins_databases;",
+          "requestHeaders": {
+            "Content-Type": [
+              "text/plain"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "databases": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listDatabases-missing-status",
+      "operation": "listDatabases"
+    },
+    {
+      "callId": "54bfaf8d-4a3c-48f2-a758-b12546125b45",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"column_meta\":[[\"status\",\"VARCHAR\",10],[\"ntables\",\"BIGINT\",8],[\"name\",\"VARCHAR\",64]],\"data\":[[\"information_schema\",16,\"ready\"]],\"rows\":1}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/rest/sql",
+          "query": {
+            "token": [
+              "secret-cloud-token"
+            ]
+          },
+          "requestBody": "select name, ntables, status from information_schema.ins_databases;",
+          "requestHeaders": {
+            "Content-Type": [
+              "text/plain"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "databases": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listDatabases-column-order",
+      "operation": "listDatabases"
+    },
+    {
+      "callId": "54bfaf8d-4a3c-48f2-a758-b12546125b45",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"column_meta\":[[],[\"ntables\",\"BIGINT\",8],[\"status\",\"VARCHAR\",10]],\"data\":[[\"information_schema\",16,\"ready\"]],\"rows\":1}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/rest/sql",
+          "query": {
+            "token": [
+              "secret-cloud-token"
+            ]
+          },
+          "requestBody": "select name, ntables, status from information_schema.ins_databases;",
+          "requestHeaders": {
+            "Content-Type": [
+              "text/plain"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "databases": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listDatabases-empty-column",
+      "operation": "listDatabases"
+    },
+    {
+      "callId": "54bfaf8d-4a3c-48f2-a758-b12546125b45",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"column_meta\":[[\"name\",\"VARCHAR\",64],[\"ntables\",\"BIGINT\",8],[\"status\",\"VARCHAR\",10]],\"data\":[[\"雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪x\",1,\"ready\"]],\"rows\":1}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/rest/sql",
+          "query": {
+            "token": [
+              "secret-cloud-token"
+            ]
+          },
+          "requestBody": "select name, ntables, status from information_schema.ins_databases;",
+          "requestHeaders": {
+            "Content-Type": [
+              "text/plain"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "databases": [
+            {
+              "name": "雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪x",
+              "status": "ready",
+              "tableCount": 1
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listDatabases-name-utf8-bound",
+      "operation": "listDatabases"
+    },
+    {
+      "callId": "54bfaf8d-4a3c-48f2-a758-b12546125b45",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"column_meta\":[[\"name\",\"VARCHAR\",64],[\"ntables\",\"BIGINT\",8],[\"status\",\"VARCHAR\",10]],\"data\":[[\"雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪\",1,\"ready\"]],\"rows\":1}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/rest/sql",
+          "query": {
+            "token": [
+              "secret-cloud-token"
+            ]
+          },
+          "requestBody": "select name, ntables, status from information_schema.ins_databases;",
+          "requestHeaders": {
+            "Content-Type": [
+              "text/plain"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "databases": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listDatabases-name-too-long",
+      "operation": "listDatabases"
+    },
+    {
+      "callId": "54bfaf8d-4a3c-48f2-a758-b12546125b45",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"column_meta\":[[\"name\",\"VARCHAR\",64],[\"ntables\",\"BIGINT\",8],[\"status\",\"VARCHAR\",10]],\"data\":[[\"a\",1,\"雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪x\"]],\"rows\":1}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/rest/sql",
+          "query": {
+            "token": [
+              "secret-cloud-token"
+            ]
+          },
+          "requestBody": "select name, ntables, status from information_schema.ins_databases;",
+          "requestHeaders": {
+            "Content-Type": [
+              "text/plain"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "databases": [
+            {
+              "name": "a",
+              "status": "雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪x",
+              "tableCount": 1
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listDatabases-status-bound",
+      "operation": "listDatabases"
+    },
+    {
+      "callId": "54bfaf8d-4a3c-48f2-a758-b12546125b45",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"column_meta\":[[\"name\",\"VARCHAR\",64],[\"ntables\",\"BIGINT\",8],[\"status\",\"VARCHAR\",10]],\"data\":[[\"a\",1,\"雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪\"]],\"rows\":1}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/rest/sql",
+          "query": {
+            "token": [
+              "secret-cloud-token"
+            ]
+          },
+          "requestBody": "select name, ntables, status from information_schema.ins_databases;",
+          "requestHeaders": {
+            "Content-Type": [
+              "text/plain"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "databases": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listDatabases-status-too-long",
+      "operation": "listDatabases"
+    },
+    {
+      "callId": "54bfaf8d-4a3c-48f2-a758-b12546125b45",
+      "exchanges": [
+        {
+          "body": "{\"code\":19,\"column_meta\":[[\"name\",\"VARCHAR\",64],[\"ntables\",\"BIGINT\",8],[\"status\",\"VARCHAR\",10]],\"data\":[[\"information_schema\",16,\"ready\"]],\"rows\":1,\"desc\":\"secret-cloud-token\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/rest/sql",
+          "query": {
+            "token": [
+              "secret-cloud-token"
+            ]
+          },
+          "requestBody": "select name, ntables, status from information_schema.ins_databases;",
+          "requestHeaders": {
+            "Content-Type": [
+              "text/plain"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "databases": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listDatabases-provider-code",
+      "operation": "listDatabases"
+    },
+    {
+      "callId": "54bfaf8d-4a3c-48f2-a758-b12546125b45",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"column_meta\":[[\"name\",\"VARCHAR\",64],[\"ntables\",\"BIGINT\",8],[\"status\",\"VARCHAR\",10]],\"data\":[[\"information_schema\",16,\"ready\"]],\"rows\":1,\"desc\":23}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/rest/sql",
+          "query": {
+            "token": [
+              "secret-cloud-token"
+            ]
+          },
+          "requestBody": "select name, ntables, status from information_schema.ins_databases;",
+          "requestHeaders": {
+            "Content-Type": [
+              "text/plain"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "databases": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listDatabases-wrong-description",
+      "operation": "listDatabases"
+    },
+    {
+      "callId": "54bfaf8d-4a3c-48f2-a758-b12546125b45",
+      "exchanges": [
+        {
+          "body": "{\"code\":\"0\",\"column_meta\":[[\"name\",\"VARCHAR\",64],[\"ntables\",\"BIGINT\",8],[\"status\",\"VARCHAR\",10]],\"data\":[[\"information_schema\",16,\"ready\"]],\"rows\":1}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/rest/sql",
+          "query": {
+            "token": [
+              "secret-cloud-token"
+            ]
+          },
+          "requestBody": "select name, ntables, status from information_schema.ins_databases;",
+          "requestHeaders": {
+            "Content-Type": [
+              "text/plain"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "databases": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listDatabases-wrong-code",
+      "operation": "listDatabases"
+    },
+    {
+      "callId": "54bfaf8d-4a3c-48f2-a758-b12546125b45",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"column_meta\":[[\"name\",\"VARCHAR\",64],[\"ntables\",\"BIGINT\",8],[\"status\",\"VARCHAR\",10]],\"data\":[[\"a\",9007199254740991,\"ready\"]],\"rows\":1}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/rest/sql",
+          "query": {
+            "token": [
+              "secret-cloud-token"
+            ]
+          },
+          "requestBody": "select name, ntables, status from information_schema.ins_databases;",
+          "requestHeaders": {
+            "Content-Type": [
+              "text/plain"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "databases": [
+            {
+              "name": "a",
+              "status": "ready",
+              "tableCount": 9007199254740991
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listDatabases-large-count",
+      "operation": "listDatabases"
+    },
+    {
+      "callId": "54bfaf8d-4a3c-48f2-a758-b12546125b45",
+      "exchanges": [
+        {
+          "body": "{\"code\":null,\"column_meta\":[[\"name\",\"VARCHAR\",64],[\"ntables\",\"BIGINT\",8],[\"status\",\"VARCHAR\",10]],\"data\":[[\"information_schema\",16,\"ready\"]],\"rows\":1}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/rest/sql",
+          "query": {
+            "token": [
+              "secret-cloud-token"
+            ]
+          },
+          "requestBody": "select name, ntables, status from information_schema.ins_databases;",
+          "requestHeaders": {
+            "Content-Type": [
+              "text/plain"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "databases": [
+            {
+              "name": "information_schema",
+              "status": "ready",
+              "tableCount": 16
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listDatabases-null-code",
+      "operation": "listDatabases"
+    },
+    {
+      "callId": "54bfaf8d-4a3c-48f2-a758-b12546125b45",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"column_meta\":[[\"name\",\"VARCHAR\",64],[\"ntables\",\"BIGINT\",8],[\"status\",\"VARCHAR\",10]],\"data\":[],\"rows\":0}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/rest/sql",
+          "query": {
+            "token": [
+              "secret-cloud-token"
+            ]
+          },
+          "requestBody": "select name, ntables, status from information_schema.ins_databases;",
+          "requestHeaders": {
+            "Content-Type": [
+              "text/plain"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "databases": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listDatabases-empty-result",
+      "operation": "listDatabases"
+    },
+    {
+      "callId": "54bfaf8d-4a3c-48f2-a758-b12546125b45",
+      "exchanges": [
+        {
+          "body": "{\"code\":21,\"column_meta\":[[\"name\",\"VARCHAR\",64],[\"ntables\",\"BIGINT\",8],[\"status\",\"VARCHAR\",10]],\"data\":{},\"rows\":1}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/rest/sql",
+          "query": {
+            "token": [
+              "secret-cloud-token"
+            ]
+          },
+          "requestBody": "select name, ntables, status from information_schema.ins_databases;",
+          "requestHeaders": {
+            "Content-Type": [
+              "text/plain"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "databases": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listDatabases-provider-code-malformed",
+      "operation": "listDatabases"
+    },
+    {
+      "callId": "54bfaf8d-4a3c-48f2-a758-b12546125b45",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"column_meta\":[[\"name\",\"VARCHAR\",64],[\"ntables\",\"BIGINT\",8],[\"status\",\"VARCHAR\",10]],\"data\":[[\"information_schema\",16,\"ready\"],[\"db2\",0,\"idle\"]],\"rows\":2}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/rest/sql",
+          "query": {
+            "token": [
+              "secret-cloud-token"
+            ]
+          },
+          "requestBody": "select name, ntables, status from information_schema.ins_databases;",
+          "requestHeaders": {
+            "Content-Type": [
+              "text/plain"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "databases": [
+            {
+              "name": "information_schema",
+              "status": "ready",
+              "tableCount": 16
+            },
+            {
+              "name": "db2",
+              "status": "idle",
+              "tableCount": 0
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listDatabases-two-rows",
+      "operation": "listDatabases"
+    },
+    {
+      "callId": "54bfaf8d-4a3c-48f2-a758-b12546125b45",
+      "exchanges": [
+        {
+          "body": "{\"column_meta\":[[\"name\",\"VARCHAR\",64],[\"ntables\",\"BIGINT\",8],[\"status\",\"VARCHAR\",10]],\"data\":[[\"information_schema\",16,\"ready\"]],\"rows\":1}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/rest/sql",
+          "query": {
+            "token": [
+              "secret-cloud-token"
+            ]
+          },
+          "requestBody": "select name, ntables, status from information_schema.ins_databases;",
+          "requestHeaders": {
+            "Content-Type": [
+              "text/plain"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "databases": [
+            {
+              "name": "information_schema",
+              "status": "ready",
+              "tableCount": 16
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listDatabases-omitted-code",
+      "operation": "listDatabases"
+    },
+    {
+      "callId": "54bfaf8d-4a3c-48f2-a758-b12546125b45",
+      "exchanges": [
+        {
+          "body": "{\"column_meta\":[[\"name\",\"VARCHAR\",64],[\"ntables\",\"BIGINT\",8],[\"status\",\"VARCHAR\",10]]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/rest/sql",
+          "query": {
+            "token": [
+              "secret-cloud-token"
+            ]
+          },
+          "requestBody": "select name, ntables, status from information_schema.ins_databases;",
+          "requestHeaders": {
+            "Content-Type": [
+              "text/plain"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "databases": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listDatabases-no-rows",
+      "operation": "listDatabases"
+    },
+    {
+      "callId": "54bfaf8d-4a3c-48f2-a758-b12546125b45",
+      "exchanges": [
+        {
+          "body": "{\"column_meta\":[[\"name\",\"VARCHAR\",64],[\"ntables\",\"BIGINT\",8],[\"status\",\"VARCHAR\",10]],\"data\":null,\"rows\":null}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/rest/sql",
+          "query": {
+            "token": [
+              "secret-cloud-token"
+            ]
+          },
+          "requestBody": "select name, ntables, status from information_schema.ins_databases;",
+          "requestHeaders": {
+            "Content-Type": [
+              "text/plain"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "databases": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listDatabases-null-rows",
+      "operation": "listDatabases"
+    },
+    {
+      "callId": "54bfaf8d-4a3c-48f2-a758-b12546125b45",
+      "exchanges": [
+        {
+          "body": "{\"CODE\":0,\"COLUMN_META\":[[\"name\",\"VARCHAR\",64],[\"ntables\",\"BIGINT\",8],[\"status\",\"VARCHAR\",10]],\"DATA\":[[\"information_schema\",16,\"ready\"]],\"ROWS\":1}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/rest/sql",
+          "query": {
+            "token": [
+              "secret-cloud-token"
+            ]
+          },
+          "requestBody": "select name, ntables, status from information_schema.ins_databases;",
+          "requestHeaders": {
+            "Content-Type": [
+              "text/plain"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "databases": [
+            {
+              "name": "information_schema",
+              "status": "ready",
+              "tableCount": 16
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listDatabases-case-insensitive",
+      "operation": "listDatabases"
+    },
+    {
+      "callId": "54bfaf8d-4a3c-48f2-a758-b12546125b45",
+      "exchanges": [
+        {
+          "body": "{\"code\": 0, \"column_meta\": [[\"name\", \"VARCHAR\", 64], [\"ntables\", \"BIGINT\", 8], [\"status\", \"VARCHAR\", 10]], \"data\": [[\"information_schema\", 16, \"ready\"]], \"rows\": 1} {}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/rest/sql",
+          "query": {
+            "token": [
+              "secret-cloud-token"
+            ]
+          },
+          "requestBody": "select name, ntables, status from information_schema.ins_databases;",
+          "requestHeaders": {
+            "Content-Type": [
+              "text/plain"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "databases": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listDatabases-trailing-json",
+      "operation": "listDatabases"
+    },
+    {
+      "callId": "54bfaf8d-4a3c-48f2-a758-b12546125b45",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {
+            "Retry-After": "4"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/rest/sql",
+          "query": {
+            "token": [
+              "secret-cloud-token"
+            ]
+          },
+          "requestBody": "select name, ntables, status from information_schema.ins_databases;",
+          "requestHeaders": {
+            "Content-Type": [
+              "text/plain"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHORIZATION",
+        "output": {
+          "databases": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listDatabases-forbidden",
+      "operation": "listDatabases"
+    },
+    {
+      "callId": "54bfaf8d-4a3c-48f2-a758-b12546125b45",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {
+            "Retry-After": "4"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/rest/sql",
+          "query": {
+            "token": [
+              "secret-cloud-token"
+            ]
+          },
+          "requestBody": "select name, ntables, status from information_schema.ins_databases;",
+          "requestHeaders": {
+            "Content-Type": [
+              "text/plain"
+            ]
+          },
+          "status": 302
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "databases": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listDatabases-redirect",
+      "operation": "listDatabases"
+    },
+    {
+      "callId": "54bfaf8d-4a3c-48f2-a758-b12546125b45",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {
+            "Retry-After": "4"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/rest/sql",
+          "query": {
+            "token": [
+              "secret-cloud-token"
+            ]
+          },
+          "requestBody": "select name, ntables, status from information_schema.ins_databases;",
+          "requestHeaders": {
+            "Content-Type": [
+              "text/plain"
+            ]
+          },
+          "status": 204
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "databases": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listDatabases-no-content",
+      "operation": "listDatabases"
+    },
+    {
+      "callId": "54bfaf8d-4a3c-48f2-a758-b12546125b45",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {
+            "Retry-After": "4"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/rest/sql",
+          "query": {
+            "token": [
+              "secret-cloud-token"
+            ]
+          },
+          "requestBody": "select name, ntables, status from information_schema.ins_databases;",
+          "requestHeaders": {
+            "Content-Type": [
+              "text/plain"
+            ]
+          },
+          "status": 408
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 4000,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listDatabases-timeout",
+      "operation": "listDatabases"
+    },
+    {
+      "callId": "54bfaf8d-4a3c-48f2-a758-b12546125b45",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {
+            "Retry-After": "4"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/rest/sql",
+          "query": {
+            "token": [
+              "secret-cloud-token"
+            ]
+          },
+          "requestBody": "select name, ntables, status from information_schema.ins_databases;",
+          "requestHeaders": {
+            "Content-Type": [
+              "text/plain"
+            ]
+          },
+          "status": 500
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 4000,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listDatabases-retry-500",
+      "operation": "listDatabases"
+    },
+    {
+      "callId": "54bfaf8d-4a3c-48f2-a758-b12546125b45",
+      "exchanges": [
+        {
+          "body": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/rest/sql",
+          "query": {
+            "token": [
+              "secret-cloud-token"
+            ]
+          },
+          "requestBody": "select name, ntables, status from information_schema.ins_databases;",
+          "requestHeaders": {
+            "Content-Type": [
+              "text/plain"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "RESPONSE_TOO_LARGE",
+        "output": {
+          "databases": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listDatabases-oversized-small-limit",
+      "operation": "listDatabases"
+    },
+    {
+      "callId": "54bfaf8d-4a3c-48f2-a758-b12546125b45",
+      "exchanges": [
+        {
+          "body": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/rest/sql",
+          "query": {
+            "token": [
+              "secret-cloud-token"
+            ]
+          },
+          "requestBody": "select name, ntables, status from information_schema.ins_databases;",
+          "requestHeaders": {
+            "Content-Type": [
+              "text/plain"
+            ]
+          },
+          "status": 401
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "RESPONSE_TOO_LARGE",
+        "output": {
+          "databases": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listDatabases-unauthorized-small-limit",
+      "operation": "listDatabases"
+    },
+    {
+      "callId": "54bfaf8d-4a3c-48f2-a758-b12546125b45",
+      "exchanges": [
+        {
+          "body": "ccccccccccccccccccccccccccccccccc",
+          "headers": {
+            "Retry-After": "3"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/rest/sql",
+          "query": {
+            "token": [
+              "secret-cloud-token"
+            ]
+          },
+          "requestBody": "select name, ntables, status from information_schema.ins_databases;",
+          "requestHeaders": {
+            "Content-Type": [
+              "text/plain"
+            ]
+          },
+          "status": 429
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 3000,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listDatabases-throttled-small-limit",
+      "operation": "listDatabases"
+    },
+    {
+      "callId": "54bfaf8d-4a3c-48f2-a758-b12546125b45",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "databases": []
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listDatabases-origin-other-host",
+      "operation": "listDatabases"
+    },
+    {
+      "callId": "54bfaf8d-4a3c-48f2-a758-b12546125b45",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "databases": []
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listDatabases-origin-http",
+      "operation": "listDatabases"
+    },
+    {
+      "callId": "54bfaf8d-4a3c-48f2-a758-b12546125b45",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "databases": []
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listDatabases-origin-port",
+      "operation": "listDatabases"
+    },
+    {
+      "callId": "54bfaf8d-4a3c-48f2-a758-b12546125b45",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "databases": []
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listDatabases-origin-userinfo",
+      "operation": "listDatabases"
+    },
+    {
+      "callId": "54bfaf8d-4a3c-48f2-a758-b12546125b45",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "databases": []
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listDatabases-origin-suffix",
+      "operation": "listDatabases"
+    },
+    {
+      "callId": "54bfaf8d-4a3c-48f2-a758-b12546125b45",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "databases": []
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listDatabases-origin-path",
+      "operation": "listDatabases"
+    },
+    {
+      "callId": "54bfaf8d-4a3c-48f2-a758-b12546125b45",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "databases": []
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listDatabases-origin-query",
+      "operation": "listDatabases"
+    },
+    {
+      "callId": "54bfaf8d-4a3c-48f2-a758-b12546125b45",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "databases": []
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listDatabases-origin-fragment",
+      "operation": "listDatabases"
+    },
+    {
+      "callId": "54bfaf8d-4a3c-48f2-a758-b12546125b45",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "databases": []
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listDatabases-origin-trailing-slash",
+      "operation": "listDatabases"
+    },
+    {
+      "callId": "54bfaf8d-4a3c-48f2-a758-b12546125b45",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "databases": []
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listDatabases-origin-uppercase",
+      "operation": "listDatabases"
+    },
+    {
+      "callId": "54bfaf8d-4a3c-48f2-a758-b12546125b45",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "databases": []
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listDatabases-origin-invalid-label",
+      "operation": "listDatabases"
+    },
+    {
+      "callId": "54bfaf8d-4a3c-48f2-a758-b12546125b45",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "databases": []
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listDatabases-origin-empty-label",
+      "operation": "listDatabases"
+    },
+    {
+      "callId": "54bfaf8d-4a3c-48f2-a758-b12546125b45",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "databases": []
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listDatabases-origin-long-label",
+      "operation": "listDatabases"
+    },
+    {
+      "callId": "54bfaf8d-4a3c-48f2-a758-b12546125b45",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"column_meta\":[[\"name\",\"VARCHAR\",64],[\"ntables\",\"BIGINT\",8],[\"status\",\"VARCHAR\",10]],\"data\":[[\"information_schema\",16,\"ready\"]],\"rows\":1}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/rest/sql",
+          "query": {
+            "token": [
+              "secret-cloud-token"
+            ]
+          },
+          "requestBody": "select name, ntables, status from information_schema.ins_databases;",
+          "requestHeaders": {
+            "Content-Type": [
+              "text/plain"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "databases": [
+            {
+              "name": "information_schema",
+              "status": "ready",
+              "tableCount": 16
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listDatabases-origin-alternate-domain",
+      "operation": "listDatabases"
+    },
+    {
+      "callId": "54bfaf8d-4a3c-48f2-a758-b12546125b45",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "databases": []
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listDatabases-token-with-space",
+      "operation": "listDatabases"
+    },
+    {
+      "callId": "54bfaf8d-4a3c-48f2-a758-b12546125b45",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "databases": []
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listDatabases-token-control",
+      "operation": "listDatabases"
+    },
+    {
+      "callId": "54bfaf8d-4a3c-48f2-a758-b12546125b45",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "databases": []
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listDatabases-token-non-ascii",
+      "operation": "listDatabases"
+    },
+    {
+      "callId": "54bfaf8d-4a3c-48f2-a758-b12546125b45",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "databases": []
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listDatabases-token-too-long",
+      "operation": "listDatabases"
+    },
+    {
+      "callId": "54bfaf8d-4a3c-48f2-a758-b12546125b45",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"column_meta\":[[\"name\",\"VARCHAR\",64],[\"ntables\",\"BIGINT\",8],[\"status\",\"VARCHAR\",10]],\"data\":[[\"information_schema\",16,\"ready\"]],\"rows\":1}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/rest/sql",
+          "query": {
+            "token": [
+              "sample+/-.*~!?"
+            ]
+          },
+          "requestBody": "select name, ntables, status from information_schema.ins_databases;",
+          "requestHeaders": {
+            "Content-Type": [
+              "text/plain"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "databases": [
+            {
+              "name": "information_schema",
+              "status": "ready",
+              "tableCount": 16
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listDatabases-token-punctuation",
+      "operation": "listDatabases"
+    },
+    {
+      "callId": "54bfaf8d-4a3c-48f2-a758-b12546125b45",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"column_meta\":[[\"name\",\"VARCHAR\",64],[\"ntables\",\"BIGINT\",8],[\"status\",\"VARCHAR\",10]],\"data\":[[\"db:https://gw.us-central-1.gcp.cloud.tdengine.com\",1,\"ready\"]],\"rows\":1}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/rest/sql",
+          "query": {
+            "token": [
+              "secret-cloud-token"
+            ]
+          },
+          "requestBody": "select name, ntables, status from information_schema.ins_databases;",
+          "requestHeaders": {
+            "Content-Type": [
+              "text/plain"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "databases": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listDatabases-name-contains-origin",
+      "operation": "listDatabases"
+    },
+    {
+      "callId": "54bfaf8d-4a3c-48f2-a758-b12546125b45",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"column_meta\":[[\"name\",\"VARCHAR\",64],[\"ntables\",\"BIGINT\",8],[\"status\",\"VARCHAR\",10]],\"data\":[[\"db\",1,\"see https://gw.us-central-1.gcp.cloud.tdengine.com\"]],\"rows\":1}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/rest/sql",
+          "query": {
+            "token": [
+              "secret-cloud-token"
+            ]
+          },
+          "requestBody": "select name, ntables, status from information_schema.ins_databases;",
+          "requestHeaders": {
+            "Content-Type": [
+              "text/plain"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "databases": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listDatabases-status-contains-origin",
+      "operation": "listDatabases"
     }
   ],
   "schemaVersion": 1

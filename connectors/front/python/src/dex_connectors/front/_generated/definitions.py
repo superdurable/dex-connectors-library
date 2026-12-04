@@ -22,14 +22,25 @@ GET_CONVERSATION_OPERATION_ID = "getConversation"
 REPLY_TO_CONVERSATION_OPERATION_ID = "replyToConversation"
 UPDATE_CONVERSATION_OPERATION_ID = "updateConversation"
 FIND_CONTACT_BY_EMAIL_OPERATION_ID = "findContactByEmail"
+GET_CONTACT_OPERATION_ID = "getContact"
+LIST_CONTACTS_OPERATION_ID = "listContacts"
+LIST_INBOXES_OPERATION_ID = "listInboxes"
+LIST_TAGS_OPERATION_ID = "listTags"
+LIST_TEAMMATES_OPERATION_ID = "listTeammates"
+GET_MESSAGE_OPERATION_ID = "getMessage"
+LIST_CONVERSATION_MESSAGES_OPERATION_ID = "listConversationMessages"
+LIST_CONVERSATION_COMMENTS_OPERATION_ID = "listConversationComments"
+SEND_NEW_MESSAGE_OPERATION_ID = "sendNewMessage"
 DEFECT = "defect"
 FOUND = "found"
 INVALID_RESPONSE = "invalidResponse"
+LISTED = "listed"
 MERGED = "merged"
 NOT_FOUND = "notFound"
 PROVIDER_REJECTED = "providerRejected"
 REPLIED = "replied"
 SEARCHED = "searched"
+SENT = "sent"
 UNCERTAIN = "uncertain"
 UPDATED = "updated"
 
@@ -114,4 +125,145 @@ FIND_CONTACT_BY_EMAIL_DEFINITION = QueryDefinition(
         2,
         execute_retry=default_connector_step_execute_retry_policy(),
     ),
+)
+
+GET_CONTACT_DEFINITION = QueryDefinition(
+    OperationRef(CONNECTOR_ID, GET_CONTACT_OPERATION_ID),
+    (
+        BranchDefinition(FOUND, "Front returned the requested contact.", False),
+        BranchDefinition(NOT_FOUND, "Front could not find the contact.", True),
+        BranchDefinition(PROVIDER_REJECTED, "Front denied contact read access.", True),
+        BranchDefinition(INVALID_RESPONSE, "Front returned an invalid contact.", True),
+        BranchDefinition(DEFECT, "Contact ID or connection is invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+LIST_CONTACTS_DEFINITION = QueryDefinition(
+    OperationRef(CONNECTOR_ID, LIST_CONTACTS_OPERATION_ID),
+    (
+        BranchDefinition(LISTED, "Front returned one contact page, possibly empty.", False),
+        BranchDefinition(PROVIDER_REJECTED, "Front denied contact listing.", True),
+        BranchDefinition(INVALID_RESPONSE, "Front returned an invalid contact page.", True),
+        BranchDefinition(DEFECT, "Page input or connection is invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+LIST_INBOXES_DEFINITION = QueryDefinition(
+    OperationRef(CONNECTOR_ID, LIST_INBOXES_OPERATION_ID),
+    (
+        BranchDefinition(LISTED, "Front returned the accessible resource list.", False),
+        BranchDefinition(PROVIDER_REJECTED, "Front denied the resource read.", True),
+        BranchDefinition(INVALID_RESPONSE, "Front returned an invalid resource list.", True),
+        BranchDefinition(DEFECT, "Input or connection is invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+LIST_TAGS_DEFINITION = QueryDefinition(
+    OperationRef(CONNECTOR_ID, LIST_TAGS_OPERATION_ID),
+    (
+        BranchDefinition(LISTED, "Front returned the accessible resource list.", False),
+        BranchDefinition(PROVIDER_REJECTED, "Front denied the resource read.", True),
+        BranchDefinition(INVALID_RESPONSE, "Front returned an invalid resource list.", True),
+        BranchDefinition(DEFECT, "Input or connection is invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+LIST_TEAMMATES_DEFINITION = QueryDefinition(
+    OperationRef(CONNECTOR_ID, LIST_TEAMMATES_OPERATION_ID),
+    (
+        BranchDefinition(LISTED, "Front returned the accessible resource list.", False),
+        BranchDefinition(PROVIDER_REJECTED, "Front denied the resource read.", True),
+        BranchDefinition(INVALID_RESPONSE, "Front returned an invalid resource list.", True),
+        BranchDefinition(DEFECT, "Input or connection is invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+GET_MESSAGE_DEFINITION = QueryDefinition(
+    OperationRef(CONNECTOR_ID, GET_MESSAGE_OPERATION_ID),
+    (
+        BranchDefinition(FOUND, "Front returned the requested message.", False),
+        BranchDefinition(NOT_FOUND, "Front could not find the message.", True),
+        BranchDefinition(PROVIDER_REJECTED, "Front denied message read access.", True),
+        BranchDefinition(INVALID_RESPONSE, "Front returned an invalid message.", True),
+        BranchDefinition(DEFECT, "Message ID or connection is invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+LIST_CONVERSATION_MESSAGES_DEFINITION = QueryDefinition(
+    OperationRef(CONNECTOR_ID, LIST_CONVERSATION_MESSAGES_OPERATION_ID),
+    (
+        BranchDefinition(LISTED, "Front returned one message page, possibly empty.", False),
+        BranchDefinition(NOT_FOUND, "Front could not find the conversation.", True),
+        BranchDefinition(PROVIDER_REJECTED, "Front denied message listing.", True),
+        BranchDefinition(INVALID_RESPONSE, "Front returned an invalid message page.", True),
+        BranchDefinition(DEFECT, "Conversation ID, page input, or connection is invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+LIST_CONVERSATION_COMMENTS_DEFINITION = QueryDefinition(
+    OperationRef(CONNECTOR_ID, LIST_CONVERSATION_COMMENTS_OPERATION_ID),
+    (
+        BranchDefinition(LISTED, "Front returned the internal comments, possibly empty.", False),
+        BranchDefinition(NOT_FOUND, "Front could not find the conversation.", True),
+        BranchDefinition(PROVIDER_REJECTED, "Front denied comment listing.", True),
+        BranchDefinition(INVALID_RESPONSE, "Front returned an invalid comment list.", True),
+        BranchDefinition(DEFECT, "Conversation ID or connection is invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+SEND_NEW_MESSAGE_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, SEND_NEW_MESSAGE_OPERATION_ID),
+    (
+        BranchDefinition(SENT, "Front accepted the message and returned its message UID.", False),
+        BranchDefinition(PROVIDER_REJECTED, "Front conclusively rejected the first send.", True),
+        BranchDefinition(UNCERTAIN, "The message may exist, but read-back cannot confirm it after the send cap or a lost provider ID.", True),
+        BranchDefinition(DEFECT, "The channel address, recipient, text, or connection is invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        1,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+    repeat_on_unknown=RepeatOnUnknown.LIMITED,
+    max_sends=3,
 )

@@ -97,14 +97,6 @@ class TranslateTextOperation:
     def _request(
         self, input: TranslateTextInput, credentials: Credentials
     ) -> httpx.Request | QueryAttempt[TranslateTextOutput]:
-        if (
-            not input.text.strip()
-            or len(input.text) > 1000
-            or not re.fullmatch(r"[A-Za-z][A-Za-z-]{1,11}", input.from_)
-            or not re.fullmatch(r"[A-Za-z][A-Za-z-]{1,11}", input.to)
-            or input.from_ == input.to
-        ):
-            return self._branch("defect", FailureKind.VALIDATION)
         token = credentials.api_key.reveal()
         if not _opaque(token, 512):
             return self._branch("defect", FailureKind.AUTHENTICATION)
@@ -116,19 +108,21 @@ class TranslateTextOperation:
             headers={"Content-Type": "application/x-www-form-urlencoded", "Accept": "application/json"},
         )
 
-    def _decode(
-        self, wire: object, input: TranslateTextInput, credentials: Credentials
-    ) -> TranslateTextOutput | QueryAttempt[TranslateTextOutput] | None:
+    def _decode(self, wire: object) -> TranslateTextOutput | QueryAttempt[TranslateTextOutput] | None:
         if not isinstance(wire, dict):
             return None
-        error_code = wire.get("error_code", "")
+        error_code = wire.get("error_code")
+        translated = wire.get("tgt_text")
+        if (error_code is not None and not isinstance(error_code, str)) or (
+            translated is not None and not isinstance(translated, str)
+        ):
+            return None
         if error_code:
             if error_code == "10001":
                 return self._retry(FailureKind.RATE_LIMIT)
             if error_code == "13008":
                 return self._retry(FailureKind.AVAILABILITY)
             return self._branch("providerRejected", FailureKind.PROVIDER_REJECTION)
-        translated = wire.get("tgt_text")
         if (
             not isinstance(translated, str)
             or not translated
@@ -140,6 +134,15 @@ class TranslateTextOperation:
     async def invoke(self, call: Call, input: TranslateTextInput) -> QueryAttempt[TranslateTextOutput]:
         """Read one bounded provider response without persisting secrets."""
         if not isinstance(input, TranslateTextInput):
+            return self._branch("defect", FailureKind.VALIDATION)
+        if (
+            not any(not ch.isspace() or "\x1c" <= ch <= "\x1f" for ch in input.text)
+            or any(0xD800 <= ord(ch) <= 0xDFFF for ch in input.text)
+            or len(input.text) > 1000
+            or not re.fullmatch(r"[A-Za-z][A-Za-z-]{1,11}", input.from_)
+            or not re.fullmatch(r"[A-Za-z][A-Za-z-]{1,11}", input.to)
+            or input.from_ == input.to
+        ):
             return self._branch("defect", FailureKind.VALIDATION)
         try:
             credentials = await self.client.credentials.resolve(call)
@@ -159,28 +162,31 @@ class TranslateTextOperation:
                 return self._retry(FailureKind.RATE_LIMIT, delay)
             if status == 408 or status >= 500:
                 return self._retry(FailureKind.AVAILABILITY, delay)
-            if status != 200:
-                kind = (
-                    FailureKind.AUTHENTICATION
-                    if status == 401
-                    else FailureKind.AUTHORIZATION
-                    if status == 403
-                    else FailureKind.PROVIDER_REJECTION
-                )
-                return self._branch("providerRejected", kind)
             try:
                 body = await read_bounded_body(response, self.client.config.max_response_bytes)
             except BodyTooLargeError:
                 return self._branch("invalidResponse", FailureKind.RESPONSE_TOO_LARGE)
             except ProviderTransportError:
                 return self._retry(FailureKind.AVAILABILITY)
+            if status != 200:
+                kind = (
+                    FailureKind.AUTHENTICATION
+                    if status in (401, 403)
+                    else FailureKind.VALIDATION
+                    if status == 400
+                    else FailureKind.PROVIDER_REJECTION
+                )
+                return self._branch("providerRejected", kind)
         finally:
             await response.aclose()
         try:
-            wire = json.loads(body)
+            wire = json.loads(
+                body.decode("utf-8", errors="replace"),
+                object_pairs_hook=lambda pairs: {key.lower(): value for key, value in pairs},
+            )
         except (ValueError, UnicodeDecodeError):
             return self._branch("invalidResponse", FailureKind.PROTOCOL)
-        result = self._decode(wire, input, credentials)
+        result = self._decode(wire)
         if isinstance(result, QueryAttempt):
             return result
         if result is None:

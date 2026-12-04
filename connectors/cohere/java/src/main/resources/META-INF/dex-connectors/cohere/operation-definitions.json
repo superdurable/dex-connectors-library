@@ -1,0 +1,122 @@
+{
+  "chat": {
+    "branches": [
+      {
+        "description": "Cohere returned a complete text reply.",
+        "id": "answered",
+        "optional": false
+      },
+      {
+        "description": "Cohere conclusively rejected the chat request.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Cohere returned malformed or oversized chat data.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input or connection credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "cohere",
+      "operationId": "chat"
+    },
+    "stepDefaults": {
+      "executeDurability": 1,
+      "executeMethodTimeout": 45000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 2000000000,
+        "MaximumAttempts": 3,
+        "MaximumInterval": 30000000000,
+        "TotalDuration": 300000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "embed": {
+    "branches": [
+      {
+        "description": "Cohere returned one float vector per text.",
+        "id": "embedded",
+        "optional": false
+      },
+      {
+        "description": "Cohere conclusively rejected the embedding request.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Cohere returned malformed or oversized embedding data.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input or connection credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "cohere",
+      "operationId": "embed"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 45000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 2000000000,
+        "MaximumAttempts": 3,
+        "MaximumInterval": 30000000000,
+        "TotalDuration": 300000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "rerank": {
+    "branches": [
+      {
+        "description": "Cohere returned ranked document indices and scores.",
+        "id": "ranked",
+        "optional": false
+      },
+      {
+        "description": "Cohere conclusively rejected the rerank request.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Cohere returned malformed or oversized rerank data.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input or connection credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "cohere",
+      "operationId": "rerank"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 45000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 2000000000,
+        "MaximumAttempts": 3,
+        "MaximumInterval": 30000000000,
+        "TotalDuration": 300000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  }
+}

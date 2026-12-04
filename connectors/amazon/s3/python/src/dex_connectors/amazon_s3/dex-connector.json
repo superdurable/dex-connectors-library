@@ -4,9 +4,317 @@
   "package": {
     "ecosystem": "pypi",
     "name": "dex-connector-amazon-s3",
-    "version": "0.1.1"
+    "version": "0.2.0"
   },
   "factories": [
+    {
+      "name": "new_list_buckets_step",
+      "kind": "query",
+      "operationId": "listBuckets",
+      "inputType": "ListBucketsInput",
+      "description": "List one bounded page of buckets owned by the signing account.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListBucketsInput selects one bounded page of bucket names.",
+        "properties": {
+          "continuationToken": {
+            "description": "ContinuationToken is the opaque token from an earlier page; blank starts at the beginning.",
+            "type": "string"
+          },
+          "maxBuckets": {
+            "description": "MaxBuckets is the page size from 1 to 10000; zero uses 100.",
+            "type": "integer"
+          },
+          "prefix": {
+            "description": "Prefix filters names by their leading characters; blank lists all names.",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_create_bucket_step",
+      "kind": "mutation",
+      "operationId": "createBucket",
+      "inputType": "CreateBucketInput",
+      "description": "Create a general purpose bucket in the connection Region with bounded sends after an unknown outcome.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateBucketInput names a new general purpose bucket in the connection's Region.",
+        "properties": {
+          "bucket": {
+            "description": "Bucket is a globally unique bucket name.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "bucket"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_delete_bucket_step",
+      "kind": "mutation",
+      "operationId": "deleteBucket",
+      "inputType": "DeleteBucketInput",
+      "description": "Delete an empty bucket; an already absent bucket is considered deleted.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteBucketInput names an empty bucket to delete.",
+        "properties": {
+          "bucket": {
+            "description": "Bucket is the bucket name; blank uses the connection default.",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_create_folder_step",
+      "kind": "mutation",
+      "operationId": "createFolder",
+      "inputType": "CreateFolderInput",
+      "description": "Create or replace a zero-byte folder marker at a key ending in a slash.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateFolderInput names a zero-byte folder marker.",
+        "properties": {
+          "bucket": {
+            "description": "Bucket is the bucket; blank uses the connection default.",
+            "type": "string"
+          },
+          "prefix": {
+            "description": "Prefix is the folder path; the connector adds a trailing slash when absent.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "prefix"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_delete_folder_step",
+      "kind": "mutation",
+      "operationId": "deleteFolder",
+      "inputType": "DeleteFolderInput",
+      "description": "Repeatedly list and delete all current objects under a folder prefix in bounded pages.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteFolderInput names a prefix whose current objects should be removed.",
+        "properties": {
+          "bucket": {
+            "description": "Bucket is the bucket; blank uses the connection default.",
+            "type": "string"
+          },
+          "prefix": {
+            "description": "Prefix is the folder path; the connector adds a trailing slash when absent.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "prefix"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_list_folders_step",
+      "kind": "query",
+      "operationId": "listFolders",
+      "inputType": "ListFoldersInput",
+      "description": "List one bounded page of immediate child folder prefixes beneath a parent prefix.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListFoldersInput selects one page of immediate child prefixes in a bucket.",
+        "properties": {
+          "bucket": {
+            "description": "Bucket is the bucket; blank uses the connection default.",
+            "type": "string"
+          },
+          "continuationToken": {
+            "description": "ContinuationToken resumes a prior page; blank begins at the start.",
+            "type": "string"
+          },
+          "maxKeys": {
+            "description": "MaxKeys is 1 to 1000; zero uses the connection listPageSize.",
+            "type": "integer"
+          },
+          "parentPrefix": {
+            "description": "ParentPrefix is the parent folder path, ending in a slash; blank lists the root.",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
     {
       "name": "new_list_objects_step",
       "kind": "query",
@@ -205,6 +513,69 @@
       }
     },
     {
+      "name": "new_get_object_bytes_step",
+      "kind": "query",
+      "operationId": "getObjectBytes",
+      "inputType": "GetObjectBytesInput",
+      "description": "Read one complete bounded object as bytes, including non-text media types, storing base64-encoded bytes in Flow state.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "read",
+          "field": "read",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "tooLarge",
+          "field": "too_large",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetObjectBytesInput identifies an object whose complete bytes fit the connection response limit.",
+        "properties": {
+          "bucket": {
+            "description": "Bucket is the bucket; blank uses the connection default.",
+            "type": "string"
+          },
+          "key": {
+            "description": "Key is the object key.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key"
+        ],
+        "type": "object"
+      }
+    },
+    {
       "name": "new_put_object_step",
       "kind": "mutation",
       "operationId": "putObject",
@@ -277,6 +648,132 @@
         },
         "required": [
           "contentType",
+          "key"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_copy_object_step",
+      "kind": "mutation",
+      "operationId": "copyObject",
+      "inputType": "CopyObjectInput",
+      "description": "Copy an object to a destination key with bounded sends, replacement metadata, and read-back by a Dex marker after an unknown result.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "copied",
+          "field": "copied",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CopyObjectInput copies one source object to a destination key, replacing its metadata.",
+        "properties": {
+          "contentType": {
+            "description": "ContentType is the media type of the copied object; other source metadata is not retained.",
+            "type": "string"
+          },
+          "destinationBucket": {
+            "description": "DestinationBucket is the destination bucket; blank uses the connection default.",
+            "type": "string"
+          },
+          "destinationKey": {
+            "description": "DestinationKey is the key that receives the copy.",
+            "type": "string"
+          },
+          "metadata": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Metadata replaces source user metadata; the connector also adds its idempotency marker.",
+            "type": "object"
+          },
+          "sourceBucket": {
+            "description": "SourceBucket is the source bucket; blank uses the connection default.",
+            "type": "string"
+          },
+          "sourceETag": {
+            "description": "SourceETag, when set, makes S3 copy only the source version with that ETag.",
+            "type": "string"
+          },
+          "sourceKey": {
+            "description": "SourceKey is the source object key.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "contentType",
+          "destinationKey",
+          "sourceKey"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_delete_object_step",
+      "kind": "mutation",
+      "operationId": "deleteObject",
+      "inputType": "DeleteObjectInput",
+      "description": "Delete the current object at a key; repeating the same deletion leaves the key absent.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteObjectInput identifies the current object to remove.",
+        "properties": {
+          "bucket": {
+            "description": "Bucket is the bucket name; blank uses the connection's defaultBucket.",
+            "type": "string"
+          },
+          "key": {
+            "description": "Key is the object key to remove.",
+            "type": "string"
+          }
+        },
+        "required": [
           "key"
         ],
         "type": "object"

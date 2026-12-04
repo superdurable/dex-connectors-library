@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { newMutationBranch, newMutationRetry, newQueryBranch, newQueryRetry, ReauthorizationRequiredError, SecretString, type Call, type CredentialProvider, type Failure, type MutationAttempt, type QueryAttempt, type ReceiptDraft } from '@superdurable/connectors-sdk';
+import { defaultTriggerLogger, type TriggerLogger, newMutationBranch, newMutationRetry, newQueryBranch, newQueryRetry, ReauthorizationRequiredError, SecretString, type Call, type CredentialProvider, type Failure, type MutationAttempt, type QueryAttempt, type ReceiptDraft } from '@superdurable/connectors-sdk';
 import { BodyTooLargeError, isHeaderSafeCredential, parseRetryAfter, sendProviderRequest, type ProviderRequest, type ProviderResponse } from '@superdurable/connectors-sdk/providerhttp';
 import { ConnectionNotSelectedError, CredentialBrokerRejectedError, ObjectNotFoundError } from '@superdurable/connectors-sdk/projectconfig';
 import { isCredentialMaterialError, type Config, type Credentials } from './generated/models.js';
@@ -25,7 +25,7 @@ function isDefiniteRefusal(status: number, body: Uint8Array): boolean {
     return id === undefined || id === null || id === '';
   } catch { return true; }
 }
-import { GetFormOperation, ListFormsOperation, ListResponsesOperation, UpsertWebhookOperation } from './operations.js';
+import { DeleteWebhookOperation, GetWebhookOperation, ListWebhooksOperation, GetFormOperation, ListFormsOperation, ListResponsesOperation, UpsertWebhookOperation } from './operations.js';
 
 const hosts: Record<string, string> = { us: 'https://api.typeform.com', eu: 'https://api.eu.typeform.com', newEu: 'https://api.typeform.eu' };
 
@@ -35,12 +35,16 @@ export type TypeformRequestSender = (request: ProviderRequest) => Promise<Provid
 export interface TypeformClientOptions {
   /** HTTP sender; omitted uses the SDK transport. */ send?: TypeformRequestSender;
   /** Receipt and Retry-After clock. */ now?: () => Date;
+  /** Destination of secret-safe Trigger records. */ logger?: TriggerLogger;
 }
 /** One Typeform API client with live credentials. */
 export class TypeformClient {
   private readonly baseURL: string;
   private readonly maxResponseBytes: number;
-  private readonly credentials: CredentialProvider<Credentials>;
+  /** Provider credentials, resolved for each webhook. */ readonly credentials: CredentialProvider<Credentials>;
+  /** Maximum accepted webhook body in bytes. */ readonly webhookMaxBodyBytes: number;
+  /** Destination of Trigger records. */ readonly triggerLogger: TriggerLogger;
+  /** Webhook receipt clock. */ readonly triggerNow: () => Date;
   private readonly send: TypeformRequestSender;
   private readonly now: () => Date;
 
@@ -51,10 +55,22 @@ export class TypeformClient {
     if (!this.baseURL) throw new TypeError('Typeform dataCenter is invalid');
     this.maxResponseBytes = config.maxResponseBytes || 1_048_576;
     if (!Number.isSafeInteger(this.maxResponseBytes) || this.maxResponseBytes <= 0) throw new TypeError('Typeform maxResponseBytes must be positive');
-    if (config.webhookMaxBodyBytes !== undefined && (!Number.isSafeInteger(config.webhookMaxBodyBytes) || config.webhookMaxBodyBytes <= 0)) throw new TypeError('Typeform webhookMaxBodyBytes must be positive');
+    this.webhookMaxBodyBytes = config.webhookMaxBodyBytes ?? 1_048_576;
+    if (!Number.isSafeInteger(this.webhookMaxBodyBytes) || this.webhookMaxBodyBytes <= 0) throw new TypeError('Typeform webhookMaxBodyBytes must be positive');
+    this.triggerLogger = options.logger ?? defaultTriggerLogger;
+    this.triggerNow = options.now ?? (() => new Date());
     this.credentials = credentials;
     this.send = options.send ?? sendProviderRequest;
     this.now = options.now ?? (() => new Date());
+  }
+  /** List a form’s webhook registrations. */ listWebhooks(): ListWebhooksOperation {
+    return new ListWebhooksOperation(this);
+  }
+  /** Read a form webhook by tag. */ getWebhook(): GetWebhookOperation {
+    return new GetWebhookOperation(this);
+  }
+  /** Remove a form webhook by tag. */ deleteWebhook(): DeleteWebhookOperation {
+    return new DeleteWebhookOperation(this);
   }
   /** Bind form listing. */ listForms(): ListFormsOperation { return new ListFormsOperation(this); }
   /** Bind one form read. */ getForm(): GetFormOperation { return new GetFormOperation(this); }
@@ -101,14 +117,78 @@ export class TypeformClient {
         ...(encoded ? { body: encoded } : {}), maxResponseBytes: this.maxResponseBytes, timeoutMs: 25_000,
         addressPolicy: 'publicHTTPS', signal: call.context.cancellationSignal });
     } catch (error) {
-      if (error instanceof BodyTooLargeError) {
+      if (
+        error instanceof BodyTooLargeError &&
+        method === 'DELETE' &&
+        error.status !== undefined &&
+        (error.status < 200 || error.status >= 300)
+      ) {
+        return this.classifyDelete(operation, {
+          status: error.status,
+          headers: error.headers ?? {},
+          body: new Uint8Array(),
+        });
+      }
+      if (error instanceof BodyTooLargeError && method !== 'DELETE') {
         if (error.status !== undefined && (error.status < 200 || error.status >= 300)) return { outcome: this.classifyStatus(operation, error.status, error.headers ?? {}) };
         return { outcome: { branch: 'invalidResponse', receipt: true, failure: this.failure(operation, 'RESPONSE_TOO_LARGE', 'Typeform response exceeds the configured maxResponseBytes') } };
       }
       return { outcome: { retry: true, failure: this.failure(operation, 'TRANSPORT', 'Typeform could not be reached or its answer was lost') } };
     }
+    if (method === 'DELETE') return this.classifyDelete(operation, response);
     if (response.status >= 200 && response.status < 300) return { response };
     return { outcome: this.classifyStatus(operation, response.status, response.headers, response.body), isDefiniteRefusal: isDefiniteRefusal(response.status, response.body) };
+  }
+  private classifyDelete(
+    operation: string,
+    response: ProviderResponse,
+  ): { response: ProviderResponse } | { outcome: ExchangeFailure } {
+    if (response.status === 204 && response.body.length === 0) return { response };
+    if (response.status === 429 || response.status === 503) {
+      const value = response.headers['retry-after'] ?? response.headers['Retry-After'];
+      return {
+        outcome: {
+          retry: true,
+          retryAfterMs: parseRetryAfter(Array.isArray(value) ? (value[0] ?? '') : (value ?? ''), this.now()),
+          failure: this.failure(operation, 'AVAILABILITY', 'Typeform temporarily refused the webhook delete'),
+        },
+      };
+    }
+    if (
+      [400, 401, 403, 404, 411, 413, 414, 415, 422].includes(response.status) &&
+      response.body.length <= 65536
+    ) {
+      let body: unknown;
+      try {
+        body = JSON.parse(Buffer.from(response.body).toString());
+      } catch {
+        body = null;
+      }
+      if (body && typeof body === 'object') {
+        const fields = Object.entries(body);
+        if (
+          fields.length === 1 &&
+          fields[0]![0].toLowerCase() === 'code' &&
+          typeof fields[0]![1] === 'string' &&
+          fields[0]![1]
+        ) {
+          if (response.status === 404 && fields[0]![1] === 'NOT_EXISTING_ID') return { response };
+          return {
+            outcome: {
+              branch: 'providerRejected',
+              receipt: true,
+              failure: this.failure(operation, 'PROVIDER_REJECTION', 'Typeform rejected the webhook delete'),
+            },
+          };
+        }
+      }
+    }
+    return {
+      outcome: {
+        retry: true,
+        failure: this.failure(operation, 'AVAILABILITY', 'Typeform webhook delete outcome is unknown'),
+      },
+    };
   }
   /** Produce the same provider object receipt as Go after a provider answer. */
   receipt(call: Call, objectID: string): ReceiptDraft {

@@ -2,10 +2,215 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { goToBranch, newQueryStep, type Query, type QueryResult, type QueryStep, type QueryStepConfig } from '@superdurable/connectors-sdk';
+import { goToBranch, newMutationStep, type Mutation, type MutationResult, type MutationStep, type MutationStepConfig, newQueryStep, type Query, type QueryResult, type QueryStep, type QueryStepConfig } from '@superdurable/connectors-sdk';
 import type { StepTarget } from '@superdurable/dex';
 import type { Connection } from './connection.js';
-import type { ListDocumentsInput, DocumentsPage } from './models.js';
+import type { ListDocumentsInput, DocumentDetailsPage, GetDocumentInput, FirestoreDocument, WriteDocumentInput, RunDocumentQueryInput, QueriedDocuments, ListRootCollectionsInput, CollectionsPage, DocumentsPage } from './models.js';
+
+/** Configuration for the listDocumentDetails connector Step. */
+export interface ListDocumentDetailsStepConfig<StepInput, OperationInput = ListDocumentsInput, OperationOutput = DocumentDetailsPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listDocumentDetails(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Firestore returned a document content page. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** Firestore rejected the listing. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Firestore returned invalid JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** The page input or connection is invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listDocumentDetails Step from a named connection. */
+export function newListDocumentDetailsStep<StepInput, OperationInput = ListDocumentsInput, OperationOutput = DocumentDetailsPage>(configuration: ListDocumentDetailsStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listDocumentDetails(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getDocument connector Step. */
+export interface GetDocumentStepConfig<StepInput, OperationInput = GetDocumentInput, OperationOutput = FirestoreDocument> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getDocument(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Firestore returned the document. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** The document does not exist. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Firestore rejected the read. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Firestore returned invalid JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** The document identity or connection is invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getDocument Step from a named connection. */
+export function newGetDocumentStep<StepInput, OperationInput = GetDocumentInput, OperationOutput = FirestoreDocument>(configuration: GetDocumentStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getDocument(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the createDocument connector Step. */
+export interface CreateDocumentStepConfig<StepInput, OperationInput = WriteDocumentInput, OperationOutput = FirestoreDocument> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ createDocument(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Firestore created the document. */
+  created: StepTarget<MutationResult<OperationOutput>>;
+  /** Kept for compatibility; an unconfirmed conflict repeats or becomes uncertain. */
+  alreadyExists?: StepTarget<MutationResult<OperationOutput>>;
+  /** Firestore rejected the create. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** A prior create could not be confirmed after the send cap. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+  /** The document input or connection is invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the createDocument Step from a named connection. */
+export function newCreateDocumentStep<StepInput, OperationInput = WriteDocumentInput, OperationOutput = FirestoreDocument>(configuration: CreateDocumentStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, created, alreadyExists, providerRejected, uncertain, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.createDocument(), connection: connection.reference, branches: [
+    goToBranch("created", created),
+    ...(alreadyExists ? [goToBranch("alreadyExists", alreadyExists)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the putDocument connector Step. */
+export interface PutDocumentStepConfig<StepInput, OperationInput = WriteDocumentInput, OperationOutput = FirestoreDocument> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ putDocument(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Firestore replaced or created the document. */
+  written: StepTarget<MutationResult<OperationOutput>>;
+  /** Firestore rejected the write. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Kept for compatibility; damaged write responses now retry. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** The document input or connection is invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the putDocument Step from a named connection. */
+export function newPutDocumentStep<StepInput, OperationInput = WriteDocumentInput, OperationOutput = FirestoreDocument>(configuration: PutDocumentStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, written, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.putDocument(), connection: connection.reference, branches: [
+    goToBranch("written", written),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the deleteDocument connector Step. */
+export interface DeleteDocumentStepConfig<StepInput, OperationInput = GetDocumentInput, OperationOutput = FirestoreDocument> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ deleteDocument(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** The document is absent. */
+  deleted: StepTarget<MutationResult<OperationOutput>>;
+  /** Firestore rejected the deletion. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** The document identity or connection is invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the deleteDocument Step from a named connection. */
+export function newDeleteDocumentStep<StepInput, OperationInput = GetDocumentInput, OperationOutput = FirestoreDocument>(configuration: DeleteDocumentStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, deleted, providerRejected, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.deleteDocument(), connection: connection.reference, branches: [
+    goToBranch("deleted", deleted),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the runDocumentQuery connector Step. */
+export interface RunDocumentQueryStepConfig<StepInput, OperationInput = RunDocumentQueryInput, OperationOutput = QueriedDocuments> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ runDocumentQuery(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Firestore returned query results. */
+  queried: StepTarget<QueryResult<OperationOutput>>;
+  /** Firestore rejected the query. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Firestore returned invalid JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** The query input or connection is invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the runDocumentQuery Step from a named connection. */
+export function newRunDocumentQueryStep<StepInput, OperationInput = RunDocumentQueryInput, OperationOutput = QueriedDocuments>(configuration: RunDocumentQueryStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, queried, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.runDocumentQuery(), connection: connection.reference, branches: [
+    goToBranch("queried", queried),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listRootCollections connector Step. */
+export interface ListRootCollectionsStepConfig<StepInput, OperationInput = ListRootCollectionsInput, OperationOutput = CollectionsPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listRootCollections(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Firestore returned collection IDs. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** Firestore rejected the listing. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Firestore returned invalid JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** The project input or connection is invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listRootCollections Step from a named connection. */
+export function newListRootCollectionsStep<StepInput, OperationInput = ListRootCollectionsInput, OperationOutput = CollectionsPage>(configuration: ListRootCollectionsStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listRootCollections(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
 
 /** Configuration for the listDocuments connector Step. */
 export interface ListDocumentsStepConfig<StepInput, OperationInput = ListDocumentsInput, OperationOutput = DocumentsPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {

@@ -12,17 +12,50 @@ from dex_connectors.sdk.projectconfig import load_from_environment
 
 from dex_connectors.sentry import new_project_connection
 
+from . import operations
 from .flow import CONNECTION_NAME, IssueReviewFlow
 
 
 async def run_worker() -> None:
-    """Load the named Dex Web connection and serve issue reviews."""
+    """Load the named Dex Web connection and serve Sentry Flows."""
     project = await load_from_environment()
     connection = None
     cache = None
     try:
         connection = new_project_connection(project, CONNECTION_NAME)
-        registry = dex.Registry([IssueReviewFlow(connection)], allow_async_handlers=True)
+        registry = dex.Registry(
+            [
+                IssueReviewFlow(connection),
+                operations.CreateTeamFlow(connection),
+                operations.GetTeamFlow(connection),
+                operations.ListTeamsFlow(connection),
+                operations.UpdateTeamFlow(connection),
+                operations.DeleteTeamFlow(connection),
+                operations.CreateReleaseFlow(connection),
+                operations.GetReleaseFlow(connection),
+                operations.ListReleasesFlow(connection),
+                operations.UpdateReleaseFlow(connection),
+                operations.DeleteReleaseFlow(connection),
+                operations.CreateProjectFlow(connection),
+                operations.AssignIssueFlow(connection),
+                operations.DeleteIssueFlow(connection),
+                operations.RenameProjectFlow(connection),
+                operations.DeleteProjectFlow(connection),
+                operations.ListIssueEventsFlow(connection),
+                operations.GetIssueEventFlow(connection),
+                operations.ListProjectsFlow(connection),
+                operations.GetProjectFlow(connection),
+                operations.ListOrganizationsFlow(connection),
+                operations.CreateOrganizationFlow(connection),
+                operations.GetOrganizationFlow(connection),
+                operations.UpdateOrganizationFlow(connection),
+                operations.UpdateIssueFlow(connection),
+                operations.UpdateProjectFlow(connection),
+                operations.ListProjectEventsFlow(connection),
+                operations.GetProjectEventFlow(connection),
+            ],
+            allow_async_handlers=True,
+        )
         cache_directory = os.environ.get(
             "DEX_BLOB_CACHE_DIR", str(Path(tempfile.gettempdir()) / "dex-sentry-issue-review-blobs")
         )

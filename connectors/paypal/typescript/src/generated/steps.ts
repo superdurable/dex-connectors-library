@@ -2,10 +2,137 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { goToBranch, newQueryStep, type Query, type QueryResult, type QueryStep, type QueryStepConfig } from '@superdurable/connectors-sdk';
+import { goToBranch, newMutationStep, type Mutation, type MutationResult, type MutationStep, type MutationStepConfig, newQueryStep, type Query, type QueryResult, type QueryStep, type QueryStepConfig } from '@superdurable/connectors-sdk';
 import type { StepTarget } from '@superdurable/dex';
 import type { Connection } from './connection.js';
-import type { GetOrderInput, Order, ListTransactionsInput, TransactionPage } from './models.js';
+import type { GetPayoutBatchInput, PayoutBatch, GetPayoutItemInput, PayoutItem, CreatePayoutBatchInput, CancelPayoutItemInput, GetOrderInput, Order, ListTransactionsInput, TransactionPage } from './models.js';
+
+/** Configuration for the getPayoutBatch connector Step. */
+export interface GetPayoutBatchStepConfig<StepInput, OperationInput = GetPayoutBatchInput, OperationOutput = PayoutBatch> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getPayoutBatch(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Payout batch details were read. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** The payout batch does not exist. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** PayPal rejected the request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** PayPal returned invalid JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getPayoutBatch Step from a named connection. */
+export function newGetPayoutBatchStep<StepInput, OperationInput = GetPayoutBatchInput, OperationOutput = PayoutBatch>(configuration: GetPayoutBatchStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getPayoutBatch(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getPayoutItem connector Step. */
+export interface GetPayoutItemStepConfig<StepInput, OperationInput = GetPayoutItemInput, OperationOutput = PayoutItem> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getPayoutItem(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Payout item details were read. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** The payout item does not exist. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** PayPal rejected the request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** PayPal returned invalid JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getPayoutItem Step from a named connection. */
+export function newGetPayoutItemStep<StepInput, OperationInput = GetPayoutItemInput, OperationOutput = PayoutItem>(configuration: GetPayoutItemStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getPayoutItem(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the createPayoutBatch connector Step. */
+export interface CreatePayoutBatchStepConfig<StepInput, OperationInput = CreatePayoutBatchInput, OperationOutput = PayoutBatch> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ createPayoutBatch(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** PayPal accepted the payout batch. */
+  created: StepTarget<MutationResult<OperationOutput>>;
+  /** PayPal rejected the payout batch. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** PayPal returned invalid JSON. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the createPayoutBatch Step from a named connection. */
+export function newCreatePayoutBatchStep<StepInput, OperationInput = CreatePayoutBatchInput, OperationOutput = PayoutBatch>(configuration: CreatePayoutBatchStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, created, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.createPayoutBatch(), connection: connection.reference, branches: [
+    goToBranch("created", created),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the cancelPayoutItem connector Step. */
+export interface CancelPayoutItemStepConfig<StepInput, OperationInput = CancelPayoutItemInput, OperationOutput = PayoutItem> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ cancelPayoutItem(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** The unclaimed payout item was canceled. */
+  canceled: StepTarget<MutationResult<OperationOutput>>;
+  /** The payout item does not exist. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** PayPal rejected the cancellation. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** PayPal returned invalid JSON. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the cancelPayoutItem Step from a named connection. */
+export function newCancelPayoutItemStep<StepInput, OperationInput = CancelPayoutItemInput, OperationOutput = PayoutItem>(configuration: CancelPayoutItemStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, canceled, notFound, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.cancelPayoutItem(), connection: connection.reference, branches: [
+    goToBranch("canceled", canceled),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
 
 /** Configuration for the getOrder connector Step. */
 export interface GetOrderStepConfig<StepInput, OperationInput = GetOrderInput, OperationOutput = Order> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {

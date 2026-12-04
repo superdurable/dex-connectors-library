@@ -69,6 +69,16 @@ export function decodeCredentials(value: unknown): Credentials {
 /** Host-owned source of private connector credentials. */
 export type CredentialSource = CredentialProvider<Credentials>;
 
+/** ListDatabasesInput requests the first bounded metadata page. */
+export interface ListDatabasesInput {
+}
+/** DatabasesPage contains at most 100 sorted database names. */
+export interface DatabasesPage {
+  /** Names contains the first 100 database names. */
+  "names": Array<string> | null;
+  /** HasMore indicates that another database exists after this page. */
+  "hasMore": boolean;
+}
 /** ListTablesInput selects the non-secret ClickHouse database to inspect. */
 export interface ListTablesInput {
   /** Database is the exact database name shown by SHOW DATABASES. */
@@ -83,6 +93,41 @@ export interface TablesPage {
   /** HasMore reports whether another table was present after the first 100. */
   "hasMore": boolean;
 }
+/** ListColumnsInput identifies one ClickHouse table without exposing SQL. */
+export interface ListColumnsInput {
+  /** Database is the exact database name shown by SHOW DATABASES. */
+  "database": string;
+  /** Table is the exact table name shown by SHOW TABLES. */
+  "table": string;
+}
+/** Column describes one table column. */
+export interface Column {
+  /** Name is the provider column name. */
+  "name": string;
+  /** Type is the provider column type expression. */
+  "type": string;
+}
+/** ColumnsPage contains at most 100 columns in table position order. */
+export interface ColumnsPage {
+  /** Database is the inspected database. */
+  "database": string;
+  /** Table is the inspected table. */
+  "table": string;
+  /** Columns are the first 100 column definitions. */
+  "columns": Array<Column> | null;
+  /** HasMore indicates that another column exists after this page. */
+  "hasMore": boolean;
+}
+
+/** Runtime validator for ListDatabasesInput. */
+export const ListDatabasesInputSchema = z.strictObject({
+}) satisfies z.ZodType<ListDatabasesInput>;
+
+/** Runtime validator for DatabasesPage. */
+export const DatabasesPageSchema = z.strictObject({
+  "names": z.array(z.string()).nullable(),
+  "hasMore": z.boolean(),
+}) satisfies z.ZodType<DatabasesPage>;
 
 /** Runtime validator for ListTablesInput. */
 export const ListTablesInputSchema = z.strictObject({
@@ -95,3 +140,23 @@ export const TablesPageSchema = z.strictObject({
   "names": z.array(z.string()).nullable(),
   "hasMore": z.boolean(),
 }) satisfies z.ZodType<TablesPage>;
+
+/** Runtime validator for ListColumnsInput. */
+export const ListColumnsInputSchema = z.strictObject({
+  "database": z.string(),
+  "table": z.string(),
+}) satisfies z.ZodType<ListColumnsInput>;
+
+/** Runtime validator for Column. */
+export const ColumnSchema = z.strictObject({
+  "name": z.string(),
+  "type": z.string(),
+}) satisfies z.ZodType<Column>;
+
+/** Runtime validator for ColumnsPage. */
+export const ColumnsPageSchema = z.strictObject({
+  "database": z.string(),
+  "table": z.string(),
+  "columns": z.array(ColumnSchema).nullable(),
+  "hasMore": z.boolean(),
+}) satisfies z.ZodType<ColumnsPage>;

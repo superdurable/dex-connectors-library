@@ -11,14 +11,14 @@ spec:
   provider: google
   languages:
     python:
-      version: v0.2.1
+      version: v0.3.0
       package: dex-connector-google-spreadsheet
-      operations: [getValues, findRow, upsertRow]
+      operations: [getValues, findRow, upsertRow, getSpreadsheet, createSpreadsheet, deleteSpreadsheet, createSheet, deleteSheet, clearValues, appendRow, updateRow]
       triggers: [rowAdded]
     typescript:
-      version: v0.2.1
+      version: v0.3.0
       package: '@superdurable/connector-google-sheets'
-      operations: [getValues, findRow, upsertRow]
+      operations: [getValues, findRow, upsertRow, getSpreadsheet, createSpreadsheet, deleteSpreadsheet, createSheet, deleteSheet, clearValues, appendRow, updateRow]
       triggers: [rowAdded]
   codegen:
     go:
@@ -351,7 +351,7 @@ spec:
         - {id: appended, goName: Appended, description: Google appended the row.}
         - {id: notFound, goName: NotFound, description: The spreadsheet or sheet does not exist., optional: true}
         - {id: providerRejected, goName: ProviderRejected, description: Google rejected the append., optional: true}
-        - {id: invalidResponse, goName: InvalidResponse, description: Google returned malformed append metadata., optional: true}
+        - {id: invalidResponse, goName: InvalidResponse, description: "Retired. Malformed append metadata leaves the write unconfirmed.", optional: true, retired: true, retiredReason: "Malformed append metadata leads to Retry while sends remain and selects uncertain when the send cap is reached."}
         - {id: uncertain, goName: Uncertain, description: The bounded send cap ended without confirmation., optional: true}
         - {id: defect, goName: Defect, description: "Local spreadsheet ID, tab, or values are invalid.", optional: true}
       mocks:

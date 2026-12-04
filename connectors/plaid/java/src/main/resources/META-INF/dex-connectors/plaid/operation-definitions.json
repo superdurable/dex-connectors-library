@@ -1,0 +1,129 @@
+{
+  "getAccounts": {
+    "branches": [
+      {
+        "description": "Plaid returned the Item's accounts.",
+        "id": "found",
+        "optional": false
+      },
+      {
+        "description": "Plaid did not expose the Item.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Plaid conclusively rejected the lookup.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Plaid returned malformed or oversized JSON.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input or connection credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "plaid",
+      "operationId": "getAccounts"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "getItem": {
+    "branches": [
+      {
+        "description": "Plaid returned the linked Item.",
+        "id": "found",
+        "optional": false
+      },
+      {
+        "description": "Plaid did not expose the Item.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Plaid conclusively rejected the lookup.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Plaid returned malformed or oversized Item JSON.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Connection credentials are unavailable or invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "plaid",
+      "operationId": "getItem"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "removeItem": {
+    "branches": [
+      {
+        "description": "Plaid removed the Item or confirmed it was already absent.",
+        "id": "removed",
+        "optional": false
+      },
+      {
+        "description": "Plaid conclusively rejected the removal.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Connection credentials are unavailable or invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "maxSends": 0,
+    "operation": {
+      "connectorId": "plaid",
+      "operationId": "removeItem"
+    },
+    "repeatOnUnknown": "safe",
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  }
+}

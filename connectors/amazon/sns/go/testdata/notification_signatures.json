@@ -1,0 +1,391 @@
+{
+  "verifiedAt": "2026-11-29T22:55:07.773848+00:00",
+  "rootPEM": "-----BEGIN CERTIFICATE-----\nMIIC6TCCAdGgAwIBAgIUe8WdDpGO6H/BIP2K8lHb7crI2RAwDQYJKoZIhvcNAQEL\nBQAwJDEiMCAGA1UEAwwZU05TIGludGVncmF0aW9uIHRlc3Qgcm9vdDAeFw0yNjEx\nMjkyMTU1MDdaFw0yNjExMjkyMzU1MDdaMCQxIjAgBgNVBAMMGVNOUyBpbnRlZ3Jh\ndGlvbiB0ZXN0IHJvb3QwggEiMA0GCSqGSIb3DQEBAQUAA4IBDwAwggEKAoIBAQDw\nE7ZybyywWKqO0hx0kHYfa/lWe2NcIMmtHnApW9G7dQg6CbRxReDZBVy+CSDfmyXe\n3XDbF2aMumbMSNPLt03gbl84Ld8ED9l+xrfcvkOL0fdgEYLamKTI7vPkjCM06lTR\naNGmXb+dbTUPY0nNtM6Ja+KBEDA07pyiADjLi1aRKJqdBpLgDkU+MAKbwxdnPisk\nvyFE/tAFheCrQHS3Kj/6bU3CwfGvFtG+I4MBUkN18tDtfIQGyW6gV83Zm/AVh1eI\nCYpqehz8YdcvpfXBvapXtJQkmc+TMKmheRJ6XmBrEcM2VUCOteWWEjfUX0XZgx4g\nlIOV2f6JTYNJUAB6Fz7TAgMBAAGjEzARMA8GA1UdEwEB/wQFMAMBAf8wDQYJKoZI\nhvcNAQELBQADggEBAOABdS3u8/7id2oe1yI4MPISVq8aTEhih5H5WaUCGYb899Cz\njwV0DeyNNNLPRp5T1PftDgfWDNwdQbEIZYkbNcG/lAZRbJWiWc3qYKzGriHk6SDI\nga8ohXRaIxb+EcPHMtL3vVpdJwfuUY19gJJPocbQLdjMiOqHv69LJQMLvKPUryZA\nSVQm2WRbO7xJxp1RNSNxDA8jZTLi8c1t9M4LDERzBK69hEafhEURl3yhWSKoX8SI\ngLZcLV685d/oYUO5UGkDoW/tVrmUVHimiijqtVkZcl3GOtuxZikbF4Fi4Gl2ANOO\nWCR91t8V+vVLRtcOLuPzNT2mOCPknk0Ep05u8x8=\n-----END CERTIFICATE-----\n",
+  "certificatePEM": "-----BEGIN CERTIFICATE-----\nMIIC3DCCAcSgAwIBAgIUaHX+KNg5Pk89qyPCvcXEE3LCFfowDQYJKoZIhvcNAQEL\nBQAwJDEiMCAGA1UEAwwZU05TIGludGVncmF0aW9uIHRlc3Qgcm9vdDAeFw0yNjEx\nMjkyMTU1MDdaFw0yNjExMjkyMzU1MDdaMBoxGDAWBgNVBAoMD0FtYXpvbiBTTlMg\ndGVzdDCCASIwDQYJKoZIhvcNAQEBBQADggEPADCCAQoCggEBAKHiaT9EReHa2uK1\neKpM2Ty+3pUe7Lw8pN8IaVWQqX2MAJwZ8K8ve87ZMPcFL0CBZBRV3qHtt7PXmERL\nkqf7vtIW9mr0VhfDYk4OKofrgEEP1D9jOd124cfWzYG6ChroGEgL+W8mvmNMwso6\nZ28rXtTT1VuI6W3XwRbnWVPebdP2QagJz+sKaz6T+Wu6VvyGqnxawOh0/bVC/Z/5\nt0YLQMQpYERYfwqbNFtO7fcAwf7YI8vlEPMSekhhRGHxNBL38GfnqGuvtMzh9tHa\n6SkXSIlvnrlBcEluHbvnPOh50yelbq4cXg5F8/mOfK9rJCtOcSRvYLq/b9g0cRA1\nXEWkksECAwEAAaMQMA4wDAYDVR0TAQH/BAIwADANBgkqhkiG9w0BAQsFAAOCAQEA\nOVgL6/5ghx4+2HEd5lazMhK6UY86L8GmthKflQBsIlUAlF4wPWaKYxWuGHDWkzZW\nZ10zxZlEucW/QYRMqwzSjj0oFYx21Per3uXtkIrpeJxcC+y/uWJYTP+nvTut88j6\nzYXKgy+0imV1LbAwBVLDfSbNUzSBvyD2R8EAce8nsuxCEyIDsyLpD+aNpZchDeTE\nn0g1i3SzHUP8XuNgbaeuh+lPF4t79UzC2vZ/9APthIYuMUWP1KY1E7qgTyMBFaUO\nac+YRlds4PosFpeeP//LmFkyo8SXtwDvDkLM3x6eN2/zLXHZ/e/pnjOX7MhQwx4C\ncb0esgzYRq5wkGCZeTpUvA==\n-----END CERTIFICATE-----\n",
+  "messages": {
+    "notice": {
+      "MessageId": "00000000-0000-4000-8000-000000000123",
+      "TopicArn": "arn:aws:sns:eu-west-1:123456789012:alerts",
+      "Type": "Notification",
+      "Message": "Report ready\n第二行",
+      "Timestamp": "2026-01-02T03:04:05.123456789+01:00",
+      "SigningCertURL": "https://sns.eu-west-1.amazonaws.com/SimpleNotificationService-11111111111111111111111111111111.pem",
+      "SignatureVersion": "2",
+      "Signature": "b4OauU8W/3UxFzvMRO9Cit21Fp8aA2lETKT8GLD3UgsrikuD0Tzk0f5GcMqvR50M0RyNe/8Zpq0WRHrRebUKzJsO+EgCzVjYOJlOUC1X4TN10aYoebZd2LKtZ6sYAZlnXUEHenaH1nW8SIVbHW6m0mJmAluNKxnnv6EAge7ZCicIkBR52iYqR4Sk2DrPzFHeKLO5ZIsBLN+lNz9cmPb1fBIJotSXwtQAfuYSCKZjqsQcuxknTQgCVIawVQxxTURNQ8dN53ps62osIMAassWDof0yx4kiWaMemru4QQJn/rNgHy6qVxkqNAsrzzVITkEOfAzh92EUzK8ThTWeR9upqw=="
+    },
+    "subject": {
+      "MessageId": "00000000-0000-4000-8000-000000000123",
+      "TopicArn": "arn:aws:sns:eu-west-1:123456789012:alerts",
+      "Type": "Notification",
+      "Message": "Report ready\n第二行",
+      "Timestamp": "2026-01-02T03:04:05.123456789+01:00",
+      "SigningCertURL": "https://sns.eu-west-1.amazonaws.com/SimpleNotificationService-11111111111111111111111111111111.pem",
+      "SignatureVersion": "2",
+      "Subject": "Status",
+      "Signature": "O7LsXiuuKEt8G1sNsOWVd/sFD/S3DggNMAreXtguWqkIaRDhS8NY1jlMtWjuIPMUBfHLzgJwne3xMUxt2Y5qkgWqnaqu9m//hmD7Kzf1tGgS+0Ux8SBPmxoRhUEqQDLRvCsra6z7w26BUwfbYBDyvIpQShg1oQihhyqV/mRFqKwHVl4JbCziTEU2qVBUe2rxpE02fVhcy70t1ZYsvvB/VpYPXBZ+zsQAWZ7znaUXK5CVzMJWTqm5Ca3pUyIdLq4guOmxqurC+URhjTl10BZVKRATW/0UlLF6Xn3VyA1vTRBgMDDYPe+Wca67tMcyOcIaDHNxB9Bb5MQ4cH/JPbUIsg=="
+    },
+    "emptySubject": {
+      "MessageId": "00000000-0000-4000-8000-000000000123",
+      "TopicArn": "arn:aws:sns:eu-west-1:123456789012:alerts",
+      "Type": "Notification",
+      "Message": "Report ready\n第二行",
+      "Timestamp": "2026-01-02T03:04:05.123456789+01:00",
+      "SigningCertURL": "https://sns.eu-west-1.amazonaws.com/SimpleNotificationService-11111111111111111111111111111111.pem",
+      "SignatureVersion": "1",
+      "Subject": "",
+      "Signature": "gVRYwr/u0pEgEIAsiZdg44NRX8hY38ipQuZbAjpu2XZ0Ssq1quXLRgo14qIBsNlQaZafpetzpC3a3mO2nZuj1mGMVcQGnJwdKL9dn+4+i+xtPJzBpx/jkS4G0Iy4G48Ynh3OPvSuO7xWzgiM13m8pQYr3ob/YrVIOO10jLg/lTKqdz4F3HF6WJyRss6Lpl5S0n8IX7i43guQn6/5Iv46RzIi5rOFz91ioe4zV+tE2oagK4u50yF5mqUiby+YpMBGIXyKap9dMx6g3p1KmjKoE2H0QwDgOsA8OerFwgiQ0N5TkbJ/X3eivSJbQj1tovqh2/J/4GzfDflX8DHILBCTzA=="
+    },
+    "confirm": {
+      "MessageId": "00000000-0000-4000-8000-000000000123",
+      "TopicArn": "arn:aws:sns:eu-west-1:123456789012:alerts",
+      "Type": "SubscriptionConfirmation",
+      "Message": "Report ready\n第二行",
+      "Timestamp": "2026-01-02T03:04:05.123456789+01:00",
+      "SigningCertURL": "https://sns.eu-west-1.amazonaws.com/SimpleNotificationService-11111111111111111111111111111111.pem",
+      "SignatureVersion": "2",
+      "Token": "inert",
+      "SubscribeURL": "https://sns.eu-west-1.amazonaws.com/?Action=ConfirmSubscription&TopicArn=arn:aws:sns:eu-west-1:123456789012:alerts&Token=inert",
+      "Signature": "TZ5tUqR6v4VWrNEU2yG6eNwltOxIAYAMIkqqnVqkAgO877NgAaiEOhsJzav9KIukDN1y9uI8bSZOjZ/gfv7YJPMnM2uMo05VFm6K+2sjde9AR/CRkhgZ0kHNSWHgk8QkGoHg+pMrGRZp12k+RIWqaOZB2RiYEtZj2ytoHjJRc/pfPwtf79ls+JyO2j244PbwtOS1mCWczNmtBO8pFfxGTdKTHz53EZASWh0bjbThil529p+ANo6Fy3SQS5158qDkeziEByB3frAkuD4uw15XmspqzEebk0yxIOhUtDWu4uNRSPobeREPYv2ydvND1rWUU4YCQIgIWHsxkFEyB9jyLw=="
+    },
+    "unsubscribe": {
+      "MessageId": "00000000-0000-4000-8000-000000000123",
+      "TopicArn": "arn:aws:sns:eu-west-1:123456789012:alerts",
+      "Type": "UnsubscribeConfirmation",
+      "Message": "Report ready\n第二行",
+      "Timestamp": "2026-01-02T03:04:05.123456789+01:00",
+      "SigningCertURL": "https://sns.eu-west-1.amazonaws.com/SimpleNotificationService-11111111111111111111111111111111.pem",
+      "SignatureVersion": "2",
+      "Token": "inert",
+      "SubscribeURL": "https://sns.eu-west-1.amazonaws.com/?Action=ConfirmSubscription&TopicArn=arn:aws:sns:eu-west-1:123456789012:alerts&Token=inert",
+      "Signature": "TPeKewE+WokB+x91zpt64N98h4sLOtIblvULcAW7Fk4OL/zWMRL/XgFRGRjbI7+eWlWIdnq+BGoc0BSQvoQowWixBljkld+MdNXtC6+V7kb3q2sRWIZLuyVLcNX3JBytC3otrNTOoX4YxrGvvVbFIs2BhPELCDn3+OapqYVsc1XT8WUYe0vf/WdztU+bAO+8LNymtMsVgQKCMisstB1iw5rpVU5OoX8q2aOHlQpHRplJblCRu+NMVM8fh1ONNNa4gz/EQXfu++zVrBGNrZ5lJ0xYOaHxv2bMmd5xQnHaRqg2eUeDw6zvXCBZ5XCUhKURiAUaKKs5DxGMT4beErb7Iw=="
+    },
+    "badToken": {
+      "MessageId": "00000000-0000-4000-8000-000000000123",
+      "TopicArn": "arn:aws:sns:eu-west-1:123456789012:alerts",
+      "Type": "SubscriptionConfirmation",
+      "Message": "Report ready\n第二行",
+      "Timestamp": "2026-01-02T03:04:05.123456789+01:00",
+      "SigningCertURL": "https://sns.eu-west-1.amazonaws.com/SimpleNotificationService-11111111111111111111111111111111.pem",
+      "SignatureVersion": "2",
+      "Token": "different",
+      "SubscribeURL": "https://sns.eu-west-1.amazonaws.com/?Action=ConfirmSubscription&TopicArn=arn:aws:sns:eu-west-1:123456789012:alerts&Token=inert",
+      "Signature": "ESJW+cPus8oKS9XWDjIJVkigKpXE4HTAWcX1h/LnTvXgeVYk7IB5KOQTlPbueUBvQGTvUtcFn4Nof9L2Mrrxtbkq+Dn9xaWBKSWWOUGqyuOd0XotkP/5dI0uJ8stnorxBUWXY1d1L6swUaHqyPRxI/zY18WGiRvgHJ2oWr/0JNUwRsqf0qLgi90tk7Z9JOHfZqeWDta3+0NebpFJ9PgtVy85k6+/jNJOoTDidoOJALssubaZznUcit0u2A7ZDc0yvsaCPfMVGcKeGNAOiDjCtj4AF7L/+ItbLPsoRvxInSAxUfK5aOeDpjD3Rij2Qnq0XQe/5MOOtUmPOBhtn2BnFg=="
+    },
+    "badHost": {
+      "MessageId": "00000000-0000-4000-8000-000000000123",
+      "TopicArn": "arn:aws:sns:eu-west-1:123456789012:alerts",
+      "Type": "SubscriptionConfirmation",
+      "Message": "Report ready\n第二行",
+      "Timestamp": "2026-01-02T03:04:05.123456789+01:00",
+      "SigningCertURL": "https://sns.eu-west-1.amazonaws.com/SimpleNotificationService-11111111111111111111111111111111.pem",
+      "SignatureVersion": "2",
+      "Token": "inert",
+      "SubscribeURL": "https://example.invalid/?Action=ConfirmSubscription",
+      "Signature": "RxbQwgkYx5lemLxNpIgKi/d9Yj35vM/SWz/3S/pUJu4gg7eiUtgga6T/Sx+5IXvWkqJACLmW40bgcf4eDmRLZrErJSjx/OtYOn7GwCGnYQ/OoWW6ih0O0IsI14DZq9AcDph19EsxI538Wuogv/y/DZtanzqP/r8qwhTWhYuwr8NMz3ice0CUdyU2akmwEsFiL/+uBKbh6YzabimeojWigqb265A1241EVu6OeseK7q84QNoIsUmQQGuUbNY8URAyTzdfy1WV5r2pdeTXkOlE20rdbNfoGLah0DOb0sjOukKdxR6dBqRIbfEFJoT6eJbVk258j6TEtJlK2ZL9HWRg/A=="
+    },
+    "china": {
+      "MessageId": "00000000-0000-4000-8000-000000000123",
+      "TopicArn": "arn:aws-cn:sns:cn-north-1:123456789012:alerts",
+      "Type": "Notification",
+      "Message": "Report ready\n第二行",
+      "Timestamp": "2026-01-02T03:04:05.123456789+01:00",
+      "SigningCertURL": "https://sns.cn-north-1.amazonaws.com.cn/SimpleNotificationService-11111111111111111111111111111111.pem",
+      "SignatureVersion": "2",
+      "Signature": "Ox3fed/1votLN4APxpvAzUikPC6oXHtph801DpAzmmQk43ZW9FC5baXVpYLBJPhWzBWymKO5Nv2eo75Y2x6gR3en4U0CJpMUNVRIF4jltgfMniHzS4Vsk4Xga5FLkEMQY8BNjsWSgMR5RHd6YHyNvNE7dAFTr05KA6Htt16EcKSqZxDRDXFvuUKK+BdtQmT5dme5QyjzwF4EjbKORHWHlWcxaMt6aJgb0S83V+CmQlL2N3rWioTNW2gLhVxSZ50xB7EDVxL5zReA8EBbAsQDBbrcoF0+F8UMROPosfXBjZjnWHLF5xh/Pyl6nHRZYLGK2uLkJ8XtEvSCywd1JvuVoQ=="
+    }
+  },
+  "cases": [
+    {
+      "name": "notification with multiline UTF-8 body",
+      "message": "notice",
+      "status": 200,
+      "requests": [
+        "certificate"
+      ],
+      "outcome": "notification"
+    },
+    {
+      "name": "optional subject",
+      "message": "subject",
+      "status": 200,
+      "requests": [
+        "certificate"
+      ],
+      "outcome": "notification"
+    },
+    {
+      "name": "SHA1 with empty signed subject",
+      "message": "emptySubject",
+      "status": 200,
+      "requests": [
+        "certificate"
+      ],
+      "outcome": "notification"
+    },
+    {
+      "name": "verify China partition certificate",
+      "message": "china",
+      "status": 200,
+      "requests": [
+        "certificate"
+      ],
+      "outcome": "notification",
+      "region": "cn-north-1"
+    },
+    {
+      "name": "signed subscription confirmation",
+      "message": "confirm",
+      "status": 200,
+      "requests": [
+        "certificate",
+        "confirmation"
+      ],
+      "outcome": "ignored"
+    },
+    {
+      "name": "unsubscribe confirmation is not followed",
+      "message": "unsubscribe",
+      "status": 200,
+      "requests": [
+        "certificate"
+      ],
+      "outcome": "ignored"
+    },
+    {
+      "name": "confirmation token differs from signed token",
+      "message": "badToken",
+      "status": 400,
+      "requests": [
+        "certificate"
+      ],
+      "outcome": "rejected"
+    },
+    {
+      "name": "confirmation outside SNS",
+      "message": "badHost",
+      "status": 400,
+      "requests": [
+        "certificate"
+      ],
+      "outcome": "rejected"
+    },
+    {
+      "name": "failed subscription confirmation",
+      "message": "confirm",
+      "status": 503,
+      "requests": [
+        "certificate",
+        "confirmation"
+      ],
+      "outcome": "rejected",
+      "confirmationStatus": 429
+    },
+    {
+      "name": "signature mismatch",
+      "message": "notice",
+      "status": 400,
+      "requests": [
+        "certificate"
+      ],
+      "outcome": "rejected",
+      "fields": {
+        "Message": "other"
+      }
+    },
+    {
+      "name": "changed subject presence",
+      "message": "notice",
+      "status": 400,
+      "requests": [
+        "certificate"
+      ],
+      "outcome": "rejected",
+      "fields": {
+        "Subject": ""
+      }
+    },
+    {
+      "name": "header differs from signed message",
+      "message": "notice",
+      "status": 400,
+      "requests": [],
+      "outcome": "rejected",
+      "headers": {
+        "X-Amz-Sns-Message-Id": "wrong"
+      }
+    },
+    {
+      "name": "inactive signed topic",
+      "message": "notice",
+      "status": 400,
+      "requests": [],
+      "outcome": "rejected",
+      "inactive": true
+    },
+    {
+      "name": "region mismatch",
+      "message": "notice",
+      "status": 400,
+      "requests": [],
+      "outcome": "rejected",
+      "region": "us-west-1"
+    },
+    {
+      "name": "reject certificate host",
+      "message": "notice",
+      "status": 400,
+      "requests": [],
+      "outcome": "rejected",
+      "fields": {
+        "SigningCertURL": "https://example.invalid/cert.pem"
+      }
+    },
+    {
+      "name": "reject certificate scheme",
+      "message": "notice",
+      "status": 400,
+      "requests": [],
+      "outcome": "rejected",
+      "fields": {
+        "SigningCertURL": "http://sns.eu-west-1.amazonaws.com/SimpleNotificationService-11111111111111111111111111111111.pem"
+      }
+    },
+    {
+      "name": "reject certificate query",
+      "message": "notice",
+      "status": 400,
+      "requests": [],
+      "outcome": "rejected",
+      "fields": {
+        "SigningCertURL": "https://sns.eu-west-1.amazonaws.com/SimpleNotificationService-11111111111111111111111111111111.pem?x=1"
+      }
+    },
+    {
+      "name": "reject certificate path",
+      "message": "notice",
+      "status": 400,
+      "requests": [],
+      "outcome": "rejected",
+      "fields": {
+        "SigningCertURL": "https://sns.eu-west-1.amazonaws.com/certificate.pem"
+      }
+    },
+    {
+      "name": "no certificate redirects",
+      "message": "notice",
+      "status": 503,
+      "requests": [
+        "certificate"
+      ],
+      "outcome": "rejected",
+      "certificateStatus": 302
+    },
+    {
+      "name": "certificate service unavailable",
+      "message": "notice",
+      "status": 503,
+      "requests": [
+        "certificate"
+      ],
+      "outcome": "rejected",
+      "certificateStatus": 500
+    },
+    {
+      "name": "untrusted certificate",
+      "message": "notice",
+      "status": 503,
+      "requests": [
+        "certificate"
+      ],
+      "outcome": "rejected",
+      "untrusted": true
+    },
+    {
+      "name": "expired certificate",
+      "message": "notice",
+      "status": 503,
+      "requests": [
+        "certificate"
+      ],
+      "outcome": "rejected",
+      "expired": true
+    },
+    {
+      "name": "invalid certificate",
+      "message": "notice",
+      "status": 503,
+      "requests": [
+        "certificate"
+      ],
+      "outcome": "rejected",
+      "certificateBody": "invalid"
+    },
+    {
+      "name": "oversized certificate",
+      "message": "notice",
+      "status": 503,
+      "requests": [
+        "certificate"
+      ],
+      "outcome": "rejected",
+      "certificateBody": "oversized"
+    },
+    {
+      "name": "unsupported signature version",
+      "message": "notice",
+      "status": 400,
+      "requests": [],
+      "outcome": "rejected",
+      "fields": {
+        "SignatureVersion": "3"
+      }
+    },
+    {
+      "name": "invalid signature encoding",
+      "message": "notice",
+      "status": 400,
+      "requests": [
+        "certificate"
+      ],
+      "outcome": "rejected",
+      "fields": {
+        "Signature": "?"
+      }
+    },
+    {
+      "name": "invalid signed timestamp",
+      "message": "notice",
+      "status": 400,
+      "requests": [],
+      "outcome": "rejected",
+      "fields": {
+        "Timestamp": "tomorrow"
+      }
+    },
+    {
+      "name": "reject foreignOrganization signing certificate",
+      "message": "notice",
+      "status": 503,
+      "requests": [
+        "certificate"
+      ],
+      "outcome": "rejected",
+      "certificateBody": "foreignOrganization"
+    },
+    {
+      "name": "reject nonRSA signing certificate",
+      "message": "notice",
+      "status": 400,
+      "requests": [
+        "certificate"
+      ],
+      "outcome": "rejected",
+      "certificateBody": "nonRSA"
+    }
+  ],
+  "alternateRootPEM": "-----BEGIN CERTIFICATE-----\nMIIC2zCCAcOgAwIBAgIUJy6+iPINEWdduRQpjrfHYsjZhSwwDQYJKoZIhvcNAQEL\nBQAwHTEbMBkGA1UECgwSU05TIHRlc3QgYXV0aG9yaXR5MB4XDTI2MTEyOTIxNTUw\nN1oXDTI2MTEyOTIzNTUwN1owHTEbMBkGA1UECgwSU05TIHRlc3QgYXV0aG9yaXR5\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAp7cECF4fMdLAlAz3jlp9\nYITz5Oonggz6G2PcRfODwqJCCo9nHvdB4In2IYTowkdC79BaqVw8zeXl5lx9Otxt\nwzU11vsRp/l2T2AOzvVh6pFZ8WBvtmvZhkY7x1Dj4KdOg5p1eKHtTHm13PnVXSR7\nAnqhDRvyeqELYGGep6mYT5GNJuqnAw5umxW/qd0Rsre6vL65hZ8xqX3h6g4Q+Vu1\nQhFVuaA10ZMB9i89sxj5eK8q08UMXzSYO9H46lwKkfPYp6RAQwqNRoLNUxlTyTg2\nVllss3bhjf28IN7vj+Rjyaou/KtdOdshUOB+t6LKirO+1EtN81TOUO9LwH+shA0B\nhwIDAQABoxMwETAPBgNVHRMBAf8EBTADAQH/MA0GCSqGSIb3DQEBCwUAA4IBAQAe\niqr6Y3gje1+ZFGecFFgeGefpALSjro46NScaSLpX+2/WunbGLhflveG5FsIZjEr+\nKeUyju16t+1SuqT6xGqJ+XcOyvJbWqtJWkxo8hPiqmRuaL+Kuk4z8nAu0TaEcY6q\nalpDeVa6ckx5i9vb3HX20z5Qz3vfsLxYtkOSqPGxAEJ/vuFTL6/oLh86pFMvrcGt\nqkKJWCYfYcrGb6tkH2ZNEAXNQx5rSbWANLUZjCOSSlOC0T9j/S2H87t2Nau8ZQPp\nlMPwN3cuELF7quj0JAPi72WKJaM6+/azkvdTOTLFN/ZMHMHJb6naIJYVij0wXkzd\nomfA2p1Vi+/Vazy1xoJh\n-----END CERTIFICATE-----\n",
+  "alternateCertificates": {
+    "foreignOrganization": "-----BEGIN CERTIFICATE-----\nMIIC2DCCAcCgAwIBAgIURljyqatGhEsAzpTMigl9G4kSK8AwDQYJKoZIhvcNAQEL\nBQAwHTEbMBkGA1UECgwSU05TIHRlc3QgYXV0aG9yaXR5MB4XDTI2MTEyOTIxNTUw\nN1oXDTI2MTEyOTIzNTUwN1owHTEbMBkGA1UECgwST3RoZXIgb3JnYW5pemF0aW9u\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAp7cECF4fMdLAlAz3jlp9\nYITz5Oonggz6G2PcRfODwqJCCo9nHvdB4In2IYTowkdC79BaqVw8zeXl5lx9Otxt\nwzU11vsRp/l2T2AOzvVh6pFZ8WBvtmvZhkY7x1Dj4KdOg5p1eKHtTHm13PnVXSR7\nAnqhDRvyeqELYGGep6mYT5GNJuqnAw5umxW/qd0Rsre6vL65hZ8xqX3h6g4Q+Vu1\nQhFVuaA10ZMB9i89sxj5eK8q08UMXzSYO9H46lwKkfPYp6RAQwqNRoLNUxlTyTg2\nVllss3bhjf28IN7vj+Rjyaou/KtdOdshUOB+t6LKirO+1EtN81TOUO9LwH+shA0B\nhwIDAQABoxAwDjAMBgNVHRMBAf8EAjAAMA0GCSqGSIb3DQEBCwUAA4IBAQAPz6bV\nwBif3DWDqbTiY4caJlfjLGW31bUOAfGXLhlidlcK5t5f95r4vyoXSYMFspRUSdJ3\nusKhNPmJSLL88vzh3LfAcEnxFBKAPKM7Q3ErjHnn+vGPYJiXLybIY3ion9a5XAue\nx7z3Fdh40+mc1IucxTmLYCbYMmIKC/isnBCX/RqN8+IBrUMLUVSjDoF0lKwUeS6M\nz8C24jJvY9bz62nQZbpdPLRNHrvIHfMCYvAAaI+DhtYr93jvqNWKvtlO3kd3qGJp\nBFS1UNPTliRWCHKteiYfvxWCW1OJjYY4DYUNhn6ppYEK1q56v2p7Ddxb47T6itSr\nuPLs9HUIOePtSLhD\n-----END CERTIFICATE-----\n",
+    "nonRSA": "-----BEGIN CERTIFICATE-----\nMIICCTCB8qADAgECAhQmaf+TJnIUEFYb/cVjGBN/3FsUFTANBgkqhkiG9w0BAQsF\nADAdMRswGQYDVQQKDBJTTlMgdGVzdCBhdXRob3JpdHkwHhcNMjYxMTI5MjE1NTA3\nWhcNMjYxMTI5MjM1NTA3WjAaMRgwFgYDVQQKDA9BbWF6b24gU05TIFRlc3QwWTAT\nBgcqhkjOPQIBBggqhkjOPQMBBwNCAATMCw79disBhaNyNnboBq0r4VdXhYjTcADs\njPGR7nKg24RFhflf/KQiKxYxc1RiJdqbcfPm7hSbZzi07ARQkL8xoxAwDjAMBgNV\nHRMBAf8EAjAAMA0GCSqGSIb3DQEBCwUAA4IBAQBU7rtz7VVt6SW29irqGUKD3AJ/\nMX6xQl0/U9CJPx9KkSpoYeEYyQfCSBT3bsM374mwz3oNiq5xVOmw5eZiHkDSuvZC\nqhJwgqZwlgQmXpQQ70X/XUNYwSExBCkX2w3bwy9lXTVTod5bZo2AwluwovGPUISI\nxb04LYodgXlX5HFBNrRPvikbwc8uoGyVPCCdx2kQnc2quUzdsta8XwpgqFfJYEV3\nDYGw5KZgEVnS7S+YxY6POMANCPVC/U2dn6Uig0OlRhYsBFA2r3O7LBxjHS1EGSPA\nIIRCYLrzvxfk8oWQ5t3iCP5WNwriVCo1bLojCSPDMoVO0eZNzKy/HGLokmnZ\n-----END CERTIFICATE-----\n"
+  }
+}

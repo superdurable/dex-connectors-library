@@ -14,11 +14,7 @@ ROOT = Path(__file__).parents[4]
 sys.path.insert(0, str(ROOT / "conformance/runners/python"))
 import connector_scenarios as conformance  # noqa: E402
 
-SCENARIOS = [
-    scenario
-    for scenario in conformance.load_scenarios(ROOT / "conformance/connectors/netlify/scenarios.json")
-    if scenario["operation"] in {"listSites", "listDeploys"}
-]
+SCENARIOS = conformance.load_scenarios(ROOT / "conformance/connectors/netlify/scenarios.json")
 CONNECTION = sdk.ConnectionRef("netlify", "netlify")
 ADAPTER = conformance.PythonOperationAdapter(
     "netlify",
@@ -34,7 +30,7 @@ ADAPTER = conformance.PythonOperationAdapter(
 
 @pytest.mark.parametrize("scenario", SCENARIOS, ids=lambda scenario: scenario["name"])
 async def test_connector_conformance(scenario: dict[str, object]) -> None:
-    """Match Go requests and outcomes for both queries."""
+    """Match Go requests and outcomes for all Netlify operations."""
     await conformance.replay(scenario, ADAPTER.invoke)
 
 

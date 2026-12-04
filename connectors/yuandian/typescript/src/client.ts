@@ -54,19 +54,43 @@ export class GetCompanyProfileOperation implements Query<GetCompanyProfileInput,
     if (response.status === 408 || response.status >= 500) return retry('AVAILABILITY', retryAfterMs);
     if (response.status !== 200) return branch('providerRejected', response.status === 401 ? 'AUTHENTICATION' : response.status === 403 ? 'AUTHORIZATION' : 'PROVIDER_REJECTION');
     if (tooLarge || response.body.length > this.client.maxResponseBytes) return branch('invalidResponse', 'RESPONSE_TOO_LARGE');
-    let document: unknown;
-    try { document = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(response.body)) as unknown; } catch { return branch('invalidResponse', 'PROTOCOL'); }
-    if (!isRecord(document) || typeof document.code !== 'number' || !Number.isInteger(document.code)) return branch('invalidResponse', 'PROTOCOL');
-    if (document.code === 429) return retry('RATE_LIMIT', retryAfterMs);
-    if (document.code >= 500) return retry('AVAILABILITY', retryAfterMs);
-    if (document.code !== 200) return branch('providerRejected', document.code === 401 ? 'AUTHENTICATION' : document.code === 403 ? 'AUTHORIZATION' : 'PROVIDER_REJECTION');
-    if (!isRecord(document.data)) return typeof document.message === 'string' && document.message.includes('未查询到') ? branch('noData', 'NOT_FOUND') : branch('invalidResponse', 'PROTOCOL');
-    const data = document.data;
-    if (typeof data['企业ID'] !== 'string' || !data['企业ID'] || Buffer.byteLength(data['企业ID'], 'utf8') > 255 || typeof data['企业名称'] !== 'string' || !data['企业名称'] || Buffer.byteLength(data['企业名称'], 'utf8') > 255 || data['统一社会信用代码'] !== input.creditCode || typeof data['经营状态'] !== 'string' || Buffer.byteLength(data['经营状态'], 'utf8') > 100 || typeof data['行业'] !== 'string' || Buffer.byteLength(data['行业'], 'utf8') > 255 || typeof data['企业类型'] !== 'string' || Buffer.byteLength(data['企业类型'], 'utf8') > 255) return branch('invalidResponse', 'PROTOCOL');
-    return newQueryBranch('found', { companyID: data['企业ID'], name: data['企业名称'], creditCode: input.creditCode, registrationStatus: data['经营状态'], industry: data['行业'], companyType: data['企业类型'] });
+    try {
+      const document: unknown = JSON.parse(new TextDecoder().decode(response.body), (_key, value: unknown) =>
+        isRecord(value) ? Object.fromEntries(Object.entries(value).map(([key, field]) => [key.toLowerCase(), field])) : value);
+      if (!isRecord(document) || typeof document.code !== 'number' || !Number.isSafeInteger(document.code)) return branch('invalidResponse', 'PROTOCOL');
+      const code = document.code;
+      const data = document.data;
+      if (data != null && !isRecord(data)) return branch('invalidResponse', 'PROTOCOL');
+      const message = textField(document, 'message');
+      const profile: GetCompanyProfileOutput | undefined = data == null ? undefined : {
+        name: textField(data, '企业名称'),
+        creditCode: textField(data, '统一社会信用代码'),
+        registrationStatus: textField(data, '经营状态'),
+        industry: textField(data, '行业'),
+        companyType: textField(data, '企业类型'),
+        companyID: textField(data, '企业id'),
+      };
+      if (code === 429) return retry('RATE_LIMIT', retryAfterMs);
+      if (code >= 500) return retry('AVAILABILITY', retryAfterMs);
+      if (code !== 200) return branch('providerRejected', code === 401 ? 'AUTHENTICATION' : code === 403 ? 'AUTHORIZATION' : 'PROVIDER_REJECTION');
+      if (!profile && message.includes('未查询到')) return branch('noData', 'NOT_FOUND');
+      if (!profile || !profile.name || !profile.companyID || profile.creditCode !== input.creditCode ||
+          Buffer.byteLength(profile.name) > 255 ||
+          Buffer.byteLength(profile.registrationStatus) > 100 ||
+          Buffer.byteLength(profile.industry) > 255 ||
+          Buffer.byteLength(profile.companyType) > 255 ||
+          Buffer.byteLength(profile.companyID) > 255) return branch('invalidResponse', 'PROTOCOL');
+      return newQueryBranch('found', profile);
+    } catch { return branch('invalidResponse', 'PROTOCOL'); }
   }
 }
 
+function textField(fields: Record<string, unknown>, name: string): string {
+  const value = fields[name];
+  if (value == null) return '';
+  if (typeof value !== 'string') throw new TypeError('Invalid company registration field');
+  return value;
+}
 function isRecord(value: unknown): value is Record<string, unknown> { return typeof value === 'object' && value !== null && !Array.isArray(value); }
 function failure(kind: Failure['kind']): Failure { return { provider: 'yuandian', operation: 'getCompanyProfile', kind, message: 'Yuandian company profile failed' }; }
 function branch(name: string, kind: Failure['kind']): QueryAttempt<GetCompanyProfileOutput> { return newQueryBranch(name, emptyOutput, {}, failure(kind)); }

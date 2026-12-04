@@ -46,6 +46,7 @@ connection_definitions = "CONNECTOR_ID, PROVIDER" if connection_provider == "PRO
 package_name = payload["packageName"]
 mock_package_name = payload["mockPackageName"]
 model_aliases = payload.get("modelAliases") or {}
+compatibility_models = set(payload.get("compatibilityModels") or ())
 triggers = payload.get("triggers") or []
 # Resolved Mutation tiers, present only when the package's SDK floor carries them.
 repeat_on_unknown_tiers = payload.get("repeatOnUnknownTiers") or {}
@@ -66,6 +67,8 @@ models = [
                 "jsonName": field_info["Name"],
                 "omitEmpty": field_info["Optional"],
                 "hasPresence": field_info.get("HasPresence", False),
+                "defaultsToNull": field_info.get("DefaultsToNullOnInput", False),
+                "defaultsToAbsent": field_info.get("DefaultsToAbsentOnInput", False),
                 "description": field_info.get("Comment", ""),
                 "irType": field_info["Type"],
             }
@@ -142,11 +145,13 @@ def python_type(
     kind = type_info["Kind"]
     if kind == "ref":
         name = type_info["Ref"]
-        annotation = name if name in defined_models else quoted(name)
+        constructor = f"_Public{name}" if name in compatibility_models else name
+        available = name in defined_models or name in compatibility_models
+        annotation = constructor if available else quoted(name)
         if name in required_models:
             default = None
-        elif name in defined_models:
-            default = f"_dataclass_field(default_factory={name})"
+        elif available:
+            default = f"_dataclass_field(default_factory={constructor})"
         else:
             default = f"_dataclass_field(default_factory=lambda: {name}())"
     elif kind == "list":
@@ -184,12 +189,18 @@ def python_type(
         or (optional and kind in ("enum", "ref"))
     ):
         if kind != "unknown":
-            if kind == "ref" and type_info["Ref"] not in defined_models:
+            if kind == "ref" and type_info["Ref"] not in defined_models | compatibility_models:
                 annotation = f"Optional[{annotation}]"
             else:
                 annotation += " | None"
         default = "None"
     return annotation, default
+
+
+def requires_tuple_conversion(field):
+    return (field["irType"]["Kind"] == "list"
+            and (field["irType"]["Nullable"] or field["defaultsToAbsent"])
+            and not field["hasPresence"])
 
 
 def codec_list_type(type_info, defined_models, required_models):
@@ -248,9 +259,12 @@ def render_models():
         dependency_order.visit(model)
     lines = []
     if any(
-        field_info["irType"]["Kind"] == "list"
-        and field_info["irType"]["Nullable"]
-        and not field_info["hasPresence"]
+        field["defaultsToAbsent"] and field["irType"]["Kind"] == "unknown"
+        for model in models for field in model["fields"]
+    ):
+        lines.extend(["_ABSENT_JSON = object()", "", ""])
+    if any(
+        requires_tuple_conversion(field_info)
         for model in models
         for field_info in model["fields"]
     ):
@@ -286,11 +300,21 @@ def render_models():
                 field_info["omitEmpty"],
                 field_info["hasPresence"],
             )
+            if field_info["defaultsToNull"] and field_info["irType"]["Kind"] == "list":
+                field_type += " | None"
+                default = "None"
+            if field_info["defaultsToAbsent"]:
+                if field_info["irType"]["Kind"] in ("list", "map"):
+                    if not field_type.endswith(" | None"):
+                        field_type += " | None"
+                    default = "None"
+                else:
+                    default = "_ABSENT_JSON"
             wire_name = field_info["jsonName"]
             metadata = {}
             if wire_name != python_name:
                 metadata["dex_json_name"] = wire_name
-            if field_info["omitEmpty"]:
+            if field_info["omitEmpty"] or field_info["defaultsToAbsent"]:
                 metadata["dex_json_omit_default"] = True
             if field_info["irType"]["Kind"] == "time" and not nanosecond_timestamps:
                 metadata["dex_json_format"] = "rfc3339"
@@ -324,12 +348,9 @@ def render_models():
                 lines.append(f"    {python_name}: {field_type} = {default}")
             if default is not None:
                 has_default_field = True
-            if (
-                field_info["irType"]["Kind"] == "list"
-                and field_info["irType"]["Nullable"]
-                and not field_info["hasPresence"]
-            ):
-                nullable_list_fields.append((python_name, field_info["irType"]))
+            if requires_tuple_conversion(field_info):
+                preserve_null = field_info["defaultsToNull"] or field_info["defaultsToAbsent"]
+                nullable_list_fields.append((python_name, field_info["irType"], preserve_null))
         if nullable_list_fields or timestamp_fields:
             lines.extend(["", "    def __post_init__(self) -> None:"])
             for python_name in timestamp_fields:
@@ -347,16 +368,21 @@ def render_models():
                         f"        elif self.{python_name} is not None:",
                         f"            validate_go_datetime(self.{python_name}, {python_name!r})",
                     ])
-            for python_name, type_info in nullable_list_fields:
+            for python_name, type_info, preserve_null in nullable_list_fields:
+                indent = "            " if preserve_null else "        "
+                if preserve_null:
+                    lines.append(f"        if self.{python_name} is not None:")
                 lines.append(
-                    f"        object.__setattr__(self, {python_name!r}, "
+                    f"{indent}object.__setattr__(self, {python_name!r}, "
                     f"_replace_nil_slices(self.{python_name}, {list_depth(type_info)}))"
                 )
         lines += ["", ""]
-        for python_name, type_info in nullable_list_fields:
+        for python_name, type_info, preserve_null in nullable_list_fields:
             codec_annotation = codec_list_type(
                 type_info, defined_models, required_models
             )
+            if preserve_null and not type_info["Nullable"]:
+                codec_annotation += " | None"
             lines.append(
                 f"{model['name']}.__annotations__[{python_name!r}] = {codec_annotation}"
             )
@@ -381,6 +407,9 @@ def render_models():
     typing_imports = [name for name in ("Any", "Literal", "Optional") if name in body]
     if typing_imports:
         header.append("from typing import " + ", ".join(typing_imports))
+    for name in sorted(compatibility_models):
+        if re.search(rf"\b_Public{re.escape(name)}\b", body):
+            header += [f"from .._compatibility_models import {name} as _Public{name}"]
     if "SecretString" in body:
         header += ["", "from dex_connectors.sdk import SecretString"]
     if nanosecond_timestamps and "format_rfc3339_nano(" in body:
@@ -804,11 +833,17 @@ def render_steps():
             "    if connection is None or connection.reference.name != connection_name:",
             f"        raise ValueError({quoted(metadata['displayName'] + ' Step connection name must match its connection reference')})",
         ]
+        # The set branch shadows the built-in function in its generated factory.
+        annotation_keys = (
+            "{*annotations}"
+            if any(snake(branch["id"]) == "set" for branch in operation["branches"])
+            else "set(annotations)"
+        )
         lines += [
             "    if isinstance(annotations, StepAnnotations):",
             "        step_annotations = annotations",
             "    else:",
-            '        if not isinstance(annotations, Mapping) or set(annotations) != {"groupId", "groupLabel", "explanation"}:',
+            f'        if not isinstance(annotations, Mapping) or {annotation_keys} != {{"groupId", "groupLabel", "explanation"}}:',
             f"            raise ValueError({quoted(metadata['displayName'] + ' Step annotations require groupId, groupLabel, and explanation')})",
             "        if any(not isinstance(value, str) for value in annotations.values()):",
             f"            raise ValueError({quoted(metadata['displayName'] + ' Step annotations must be strings')})",

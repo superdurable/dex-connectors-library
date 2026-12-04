@@ -9,29 +9,53 @@ from dex_connectors.sdk import ConnectionRef, Mutation, Query, Call, SecretStrin
 from dex_connectors.sdk.projectconfig import ConnectionKey, LoadedProject
 
 from ..client import Client, Config, Credentials
-from .definitions import CONNECTOR_ID, QUERY_VECTORS_DEFINITION, UPSERT_VECTORS_DEFINITION
-from ..models import QueryVectorsInput, QueryVectorsOutput, UpsertVectorsInput, UpsertVectorsOutput
+from .definitions import CONNECTOR_ID, CLEAR_NAMESPACE_DEFINITION, DELETE_VECTORS_DEFINITION, DESCRIBE_INDEX_STATS_DEFINITION, FETCH_VECTORS_DEFINITION, LIST_VECTOR_IDS_DEFINITION, QUERY_VECTORS_DEFINITION, UPDATE_VECTOR_DEFINITION, UPSERT_VECTORS_DEFINITION
+from ..models import ClearNamespaceInput, DeleteVectorsInput, DescribeIndexStatsInput, FetchVectorsInput, FetchedVectors, IndexStats, ListVectorIDsInput, QueryVectorsInput, QueryVectorsOutput, UpdateVectorInput, UpsertVectorsInput, UpsertVectorsOutput, VectorAction, VectorIDPage
 
 class Connection:
 
-    __slots__ = ('_upsert_vectors', '_query_vectors', '_client', 'reference')
+    __slots__ = ('_upsert_vectors', '_query_vectors', '_fetch_vectors', '_list_vector_ids', '_describe_index_stats', '_update_vector', '_delete_vectors', '_clear_namespace', '_client', 'reference')
 
     def __init__(self,
         reference: ConnectionRef,
         upsert_vectors: Mutation[UpsertVectorsInput, UpsertVectorsOutput],
         query_vectors: Query[QueryVectorsInput, QueryVectorsOutput],
+        fetch_vectors: Query[FetchVectorsInput, FetchedVectors],
+        list_vector_ids: Query[ListVectorIDsInput, VectorIDPage],
+        describe_index_stats: Query[DescribeIndexStatsInput, IndexStats],
+        update_vector: Mutation[UpdateVectorInput, VectorAction],
+        delete_vectors: Mutation[DeleteVectorsInput, VectorAction],
+        clear_namespace: Mutation[ClearNamespaceInput, VectorAction],
         client: Client | None = None,
     ) -> None:
         reference.validate()
-        if reference.provider != CONNECTOR_ID or upsert_vectors is None or query_vectors is None:
+        if reference.provider != CONNECTOR_ID or upsert_vectors is None or query_vectors is None or fetch_vectors is None or list_vector_ids is None or describe_index_stats is None or update_vector is None or delete_vectors is None or clear_namespace is None:
             raise ValueError("Pinecone connection provider and operations are required")
         if upsert_vectors.definition().operation != UPSERT_VECTORS_DEFINITION.operation:
             raise ValueError("Pinecone connection operation identity differs")
         if query_vectors.definition().operation != QUERY_VECTORS_DEFINITION.operation:
             raise ValueError("Pinecone connection operation identity differs")
+        if fetch_vectors.definition().operation != FETCH_VECTORS_DEFINITION.operation:
+            raise ValueError("Pinecone connection operation identity differs")
+        if list_vector_ids.definition().operation != LIST_VECTOR_IDS_DEFINITION.operation:
+            raise ValueError("Pinecone connection operation identity differs")
+        if describe_index_stats.definition().operation != DESCRIBE_INDEX_STATS_DEFINITION.operation:
+            raise ValueError("Pinecone connection operation identity differs")
+        if update_vector.definition().operation != UPDATE_VECTOR_DEFINITION.operation:
+            raise ValueError("Pinecone connection operation identity differs")
+        if delete_vectors.definition().operation != DELETE_VECTORS_DEFINITION.operation:
+            raise ValueError("Pinecone connection operation identity differs")
+        if clear_namespace.definition().operation != CLEAR_NAMESPACE_DEFINITION.operation:
+            raise ValueError("Pinecone connection operation identity differs")
         self.reference = reference
         self._upsert_vectors = upsert_vectors
         self._query_vectors = query_vectors
+        self._fetch_vectors = fetch_vectors
+        self._list_vector_ids = list_vector_ids
+        self._describe_index_stats = describe_index_stats
+        self._update_vector = update_vector
+        self._delete_vectors = delete_vectors
+        self._clear_namespace = clear_namespace
         self._client = client
 
     def upsert_vectors(self) -> Mutation[UpsertVectorsInput, UpsertVectorsOutput]:
@@ -39,6 +63,24 @@ class Connection:
 
     def query_vectors(self) -> Query[QueryVectorsInput, QueryVectorsOutput]:
         return self._query_vectors
+
+    def fetch_vectors(self) -> Query[FetchVectorsInput, FetchedVectors]:
+        return self._fetch_vectors
+
+    def list_vector_ids(self) -> Query[ListVectorIDsInput, VectorIDPage]:
+        return self._list_vector_ids
+
+    def describe_index_stats(self) -> Query[DescribeIndexStatsInput, IndexStats]:
+        return self._describe_index_stats
+
+    def update_vector(self) -> Mutation[UpdateVectorInput, VectorAction]:
+        return self._update_vector
+
+    def delete_vectors(self) -> Mutation[DeleteVectorsInput, VectorAction]:
+        return self._delete_vectors
+
+    def clear_namespace(self) -> Mutation[ClearNamespaceInput, VectorAction]:
+        return self._clear_namespace
 
     async def aclose(self) -> None:
         if self._client is not None:
@@ -56,7 +98,7 @@ setattr(Connection, '__module__', 'dex_connectors.pinecone.connection')
 def new_connection(client: Client, reference: ConnectionRef) -> Connection:
     if client is None:
         raise ValueError("Pinecone client is required")
-    return Connection(reference, client.upsert_vectors(), client.query_vectors(), client)
+    return Connection(reference, client.upsert_vectors(), client.query_vectors(), client.fetch_vectors(), client.list_vector_ids(), client.describe_index_stats(), client.update_vector(), client.delete_vectors(), client.clear_namespace(), client)
 
 setattr(new_connection, '__module__', 'dex_connectors.pinecone.connection')
 
@@ -64,9 +106,15 @@ setattr(new_connection, '__module__', 'dex_connectors.pinecone.connection')
 def new_connection_with_operations(
     upsert_vectors: Mutation[UpsertVectorsInput, UpsertVectorsOutput],
     query_vectors: Query[QueryVectorsInput, QueryVectorsOutput],
+    fetch_vectors: Query[FetchVectorsInput, FetchedVectors],
+    list_vector_ids: Query[ListVectorIDsInput, VectorIDPage],
+    describe_index_stats: Query[DescribeIndexStatsInput, IndexStats],
+    update_vector: Mutation[UpdateVectorInput, VectorAction],
+    delete_vectors: Mutation[DeleteVectorsInput, VectorAction],
+    clear_namespace: Mutation[ClearNamespaceInput, VectorAction],
     reference: ConnectionRef,
 ) -> Connection:
-    return Connection(reference, upsert_vectors, query_vectors)
+    return Connection(reference, upsert_vectors, query_vectors, fetch_vectors, list_vector_ids, describe_index_stats, update_vector, delete_vectors, clear_namespace)
 
 setattr(new_connection_with_operations, '__module__', 'dex_connectors.pinecone.connection')
 

@@ -3,6 +3,8 @@
 """Generated operation-specific HubSpot Step factories."""
 
 from ._generated.steps import (
+    new_create_object_step,
+    new_delete_object_step,
     new_get_object_step,
     new_search_objects_step,
     new_update_object_step,
@@ -10,6 +12,8 @@ from ._generated.steps import (
 )
 
 __all__ = [
+    "new_create_object_step",
+    "new_delete_object_step",
     "new_get_object_step",
     "new_search_objects_step",
     "new_update_object_step",

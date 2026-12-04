@@ -2,10 +2,72 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { goToBranch, newQueryStep, type Query, type QueryResult, type QueryStep, type QueryStepConfig } from '@superdurable/connectors-sdk';
+import { goToBranch, newMutationStep, type Mutation, type MutationResult, type MutationStep, type MutationStepConfig, newQueryStep, type Query, type QueryResult, type QueryStep, type QueryStepConfig } from '@superdurable/connectors-sdk';
 import type { StepTarget } from '@superdurable/dex';
 import type { Connection } from './connection.js';
-import type { GetAgreementInput, AgreementStatus } from './models.js';
+import type { CreateAgreementReminderInput, CreatedAgreementReminder, CancelAgreementInput, CancelledAgreement, GetAgreementInput, AgreementStatus, ListAgreementsInput, AgreementPage, UpdateAgreementVisibilityInput, AgreementVisibility } from './models.js';
+
+/** Configuration for the createAgreementReminder connector Step. */
+export interface CreateAgreementReminderStepConfig<StepInput, OperationInput = CreateAgreementReminderInput, OperationOutput = CreatedAgreementReminder> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ createAgreementReminder(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Acrobat Sign created the reminder. */
+  created: StepTarget<MutationResult<OperationOutput>>;
+  /** Acrobat Sign conclusively rejected the reminder. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** The reminder may have been created but could not be confirmed. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+  /** The agreement or participant IDs are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the createAgreementReminder Step from a named connection. */
+export function newCreateAgreementReminderStep<StepInput, OperationInput = CreateAgreementReminderInput, OperationOutput = CreatedAgreementReminder>(configuration: CreateAgreementReminderStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, created, providerRejected, uncertain, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.createAgreementReminder(), connection: connection.reference, branches: [
+    goToBranch("created", created),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the cancelAgreement connector Step. */
+export interface CancelAgreementStepConfig<StepInput, OperationInput = CancelAgreementInput, OperationOutput = CancelledAgreement> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ cancelAgreement(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** The agreement is cancelled or was already cancelled. */
+  cancelled: StepTarget<MutationResult<OperationOutput>>;
+  /** Acrobat Sign did not expose the agreement. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Acrobat Sign refused cancellation of this agreement. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Acrobat Sign returned malformed or unsafe metadata. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** The agreement ID or connection is invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the cancelAgreement Step from a named connection. */
+export function newCancelAgreementStep<StepInput, OperationInput = CancelAgreementInput, OperationOutput = CancelledAgreement>(configuration: CancelAgreementStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, cancelled, notFound, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.cancelAgreement(), connection: connection.reference, branches: [
+    goToBranch("cancelled", cancelled),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
 
 /** Configuration for the getAgreement connector Step. */
 export interface GetAgreementStepConfig<StepInput, OperationInput = GetAgreementInput, OperationOutput = AgreementStatus> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
@@ -31,6 +93,68 @@ export function newGetAgreementStep<StepInput, OperationInput = GetAgreementInpu
   if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
   return newQueryStep({ ...stepConfiguration, operation: connection.operations.getAgreement(), connection: connection.reference, branches: [
     goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listAgreements connector Step. */
+export interface ListAgreementsStepConfig<StepInput, OperationInput = ListAgreementsInput, OperationOutput = AgreementPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listAgreements(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Acrobat Sign returned the agreement page. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** Acrobat Sign conclusively rejected discovery or listing. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Acrobat Sign returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or connection credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listAgreements Step from a named connection. */
+export function newListAgreementsStep<StepInput, OperationInput = ListAgreementsInput, OperationOutput = AgreementPage>(configuration: ListAgreementsStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listAgreements(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the updateAgreementVisibility connector Step. */
+export interface UpdateAgreementVisibilityStepConfig<StepInput, OperationInput = UpdateAgreementVisibilityInput, OperationOutput = AgreementVisibility> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ updateAgreementVisibility(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Acrobat Sign set the requested agreement visibility. */
+  updated: StepTarget<MutationResult<OperationOutput>>;
+  /** Acrobat Sign did not expose the agreement. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Acrobat Sign conclusively rejected the visibility change. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Acrobat Sign returned an unsafe discovery response. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or connection credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the updateAgreementVisibility Step from a named connection. */
+export function newUpdateAgreementVisibilityStep<StepInput, OperationInput = UpdateAgreementVisibilityInput, OperationOutput = AgreementVisibility>(configuration: UpdateAgreementVisibilityStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, updated, notFound, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.updateAgreementVisibility(), connection: connection.reference, branches: [
+    goToBranch("updated", updated),
     ...(notFound ? [goToBranch("notFound", notFound)] : []),
     ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
     ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),

@@ -13,13 +13,14 @@ export function newProjectConnection(project: LoadedProject, connectionName: str
   return generatedProjectConnection(project, connectionName, (loadedProject, name) => {
     const selected = loadedProject.configuration.connections.find(entry => entry.connectorId === 'microsoft-azure-blob' && entry.connectionName === name);
     if (!selected) throw new TypeError('Azure Blob Storage project connection is not configured');
-    const fields = z.strictObject({ accountName: z.string(), endpoint: z.string().optional(), timeout: z.union([z.string(), z.number().int()]).optional(), maxResponseBytes: z.number().int().optional() }).parse(selected.configuration);
+    const fields = z.strictObject({ accountName: z.string(), endpoint: z.string().optional(), timeout: z.union([z.string(), z.number().int()]).optional(), maxResponseBytes: z.number().int().optional(), listPageSize: z.number().int().optional() }).parse(selected.configuration);
     const timeoutMs = typeof fields.timeout === 'number' ? Math.ceil(fields.timeout / 1_000_000) : fields.timeout ? parseDurationMilliseconds(fields.timeout) : undefined;
     const config: Config = {
       accountName: fields.accountName,
       ...(fields.endpoint ? { endpoint: fields.endpoint } : {}),
       ...(timeoutMs !== undefined ? { timeoutMs } : {}),
       ...(fields.maxResponseBytes !== undefined ? { maxResponseBytes: fields.maxResponseBytes } : {}),
+      ...(fields.listPageSize !== undefined ? { listPageSize: fields.listPageSize } : {}),
     };
     const credentials: CredentialProvider<Credentials> = {
       async resolve(_call, signal) {

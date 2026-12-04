@@ -2,9 +2,9 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { ConnectionRefSchema, type ConnectionRef, type Query } from '@superdurable/connectors-sdk';
+import { ConnectionRefSchema, type ConnectionRef, type Mutation, type Query } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
-import type { ListOrganizationsInput, OrganizationsPage, ListEventsInput, EventsPage, GetAttendeeInput, AttendeeMetadata } from './models.js';
+import type { ListOrganizationsInput, OrganizationsPage, ListEventsInput, EventsPage, GetAttendeeInput, AttendeeMetadata, GetEventInput, EventMetadata, PublishEventInput, CreateEventInput, CopyEventInput, UpdateEventInput, UnpublishEventInput, CancelEventInput, DeleteEventInput, DeletedEvent, ListAttendeesByEventInput, AttendeesPage, ListAttendeesByOrganizationInput, GetOrderInput, OrderMetadata, ListOrdersByEventInput, OrdersPage, ListOrdersByOrganizationInput, GetTicketClassInput, TicketClassMetadata, ListTicketClassesInput, TicketClassesPage, UpdateTicketClassInput, CreateTicketClassInput } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
@@ -15,6 +15,40 @@ export interface Operations {
   listEvents(): Query<ListEventsInput, EventsPage>;
   /** Invoke getAttendee through this connection. */
   getAttendee(): Query<GetAttendeeInput, AttendeeMetadata>;
+  /** Invoke getEvent through this connection. */
+  getEvent(): Query<GetEventInput, EventMetadata>;
+  /** Invoke publishEvent through this connection. */
+  publishEvent(): Mutation<PublishEventInput, EventMetadata>;
+  /** Invoke createEvent through this connection. */
+  createEvent(): Mutation<CreateEventInput, EventMetadata>;
+  /** Invoke copyEvent through this connection. */
+  copyEvent(): Mutation<CopyEventInput, EventMetadata>;
+  /** Invoke updateEvent through this connection. */
+  updateEvent(): Mutation<UpdateEventInput, EventMetadata>;
+  /** Invoke unpublishEvent through this connection. */
+  unpublishEvent(): Mutation<UnpublishEventInput, EventMetadata>;
+  /** Invoke cancelEvent through this connection. */
+  cancelEvent(): Mutation<CancelEventInput, EventMetadata>;
+  /** Invoke deleteEvent through this connection. */
+  deleteEvent(): Mutation<DeleteEventInput, DeletedEvent>;
+  /** Invoke listAttendeesByEvent through this connection. */
+  listAttendeesByEvent(): Query<ListAttendeesByEventInput, AttendeesPage>;
+  /** Invoke listAttendeesByOrganization through this connection. */
+  listAttendeesByOrganization(): Query<ListAttendeesByOrganizationInput, AttendeesPage>;
+  /** Invoke getOrder through this connection. */
+  getOrder(): Query<GetOrderInput, OrderMetadata>;
+  /** Invoke listOrdersByEvent through this connection. */
+  listOrdersByEvent(): Query<ListOrdersByEventInput, OrdersPage>;
+  /** Invoke listOrdersByOrganization through this connection. */
+  listOrdersByOrganization(): Query<ListOrdersByOrganizationInput, OrdersPage>;
+  /** Invoke getTicketClass through this connection. */
+  getTicketClass(): Query<GetTicketClassInput, TicketClassMetadata>;
+  /** Invoke listTicketClasses through this connection. */
+  listTicketClasses(): Query<ListTicketClassesInput, TicketClassesPage>;
+  /** Invoke updateTicketClass through this connection. */
+  updateTicketClass(): Mutation<UpdateTicketClassInput, TicketClassMetadata>;
+  /** Invoke createTicketClass through this connection. */
+  createTicketClass(): Mutation<CreateTicketClassInput, TicketClassMetadata>;
 }
 
 /** Named connector connection kept outside Flow state. */

@@ -4,9 +4,2226 @@
   "package": {
     "ecosystem": "pypi",
     "name": "dex-connector-harvest",
-    "version": "0.1.0"
+    "version": "0.2.0"
   },
   "factories": [
+    {
+      "name": "new_get_company_step",
+      "kind": "query",
+      "operationId": "getCompany",
+      "inputType": "GetCompanyInput",
+      "description": "Read the connected Harvest account's company settings.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetCompanyInput selects the company for the connected Harvest account.",
+        "properties": {},
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_update_company_step",
+      "kind": "mutation",
+      "operationId": "updateCompany",
+      "inputType": "UpdateCompanyInput",
+      "description": "Set the account's timer style or weekly capacity.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateCompanyInput changes the two mutable Harvest company settings.",
+        "properties": {
+          "wantsTimestampTimers": {
+            "description": "WantsTimestampTimers selects start-and-end tracking when true, or duration tracking when false.",
+            "type": "boolean"
+          },
+          "weeklyCapacitySeconds": {
+            "description": "WeeklyCapacitySeconds is the positive number of working seconds per week.",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_list_clients_step",
+      "kind": "query",
+      "operationId": "listClients",
+      "inputType": "ListClientsInput",
+      "description": "List Harvest clients with cursor pagination.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListClientsInput selects one cursor-paginated page of Harvest clients.",
+        "properties": {
+          "cursor": {
+            "description": "Cursor is the opaque cursor from the previous page; blank starts a listing.",
+            "type": "string"
+          },
+          "perPage": {
+            "description": "PerPage is the page size, from 1 through 2000; zero uses 100.",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_get_client_step",
+      "kind": "query",
+      "operationId": "getClient",
+      "inputType": "GetClientInput",
+      "description": "Retrieve one Harvest client by ID.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetClientInput identifies a client by its positive Harvest ID.",
+        "properties": {
+          "id": {
+            "description": "ID is the client ID in Harvest.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_create_client_step",
+      "kind": "mutation",
+      "operationId": "createClient",
+      "inputType": "CreateClientInput",
+      "description": "Create a Harvest client; a lost response may need confirmation in Harvest before another send.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateClientInput contains the required name and optional client details.",
+        "properties": {
+          "address": {
+            "description": "Address is the optional physical or mailing address.",
+            "type": "string"
+          },
+          "currency": {
+            "description": "Currency is an optional ISO 4217 currency code.",
+            "type": "string"
+          },
+          "isActive": {
+            "description": "IsActive sets the active state; nil lets Harvest use its default.",
+            "type": "boolean"
+          },
+          "name": {
+            "description": "Name is the new client's nonempty display name.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_update_client_step",
+      "kind": "mutation",
+      "operationId": "updateClient",
+      "inputType": "UpdateClientInput",
+      "description": "Set selected Harvest client fields with an idempotent PATCH.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateClientInput identifies a client and the absolute values to set.",
+        "properties": {
+          "address": {
+            "description": "Address replaces the address when supplied; empty clears it.",
+            "type": "string"
+          },
+          "currency": {
+            "description": "Currency replaces the ISO 4217 currency when supplied.",
+            "type": "string"
+          },
+          "id": {
+            "description": "ID is the positive Harvest client ID.",
+            "type": "integer"
+          },
+          "isActive": {
+            "description": "IsActive sets the active or archived state when supplied.",
+            "type": "boolean"
+          },
+          "name": {
+            "description": "Name replaces the display name when supplied.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_delete_client_step",
+      "kind": "mutation",
+      "operationId": "deleteClient",
+      "inputType": "DeleteClientInput",
+      "description": "Delete a Harvest client without related projects, invoices, or estimates.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteClientInput identifies the client to delete.",
+        "properties": {
+          "id": {
+            "description": "ID is the positive Harvest client ID.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_list_contacts_step",
+      "kind": "query",
+      "operationId": "listContacts",
+      "inputType": "ListContactsInput",
+      "description": "List contacts through the Harvest Client Contacts API.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListContactsInput selects a page of Harvest client contacts.",
+        "properties": {
+          "clientId": {
+            "description": "ClientID optionally restricts results to one client.",
+            "type": "integer"
+          },
+          "cursor": {
+            "description": "Cursor is the opaque cursor returned by the prior page.",
+            "type": "string"
+          },
+          "perPage": {
+            "description": "PerPage is from 1 to 2000; zero uses 100.",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_get_contact_step",
+      "kind": "query",
+      "operationId": "getContact",
+      "inputType": "GetContactInput",
+      "description": "Get contact through the Harvest Client Contacts API.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetContactInput identifies a Harvest contact.",
+        "properties": {
+          "id": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_create_contact_step",
+      "kind": "mutation",
+      "operationId": "createContact",
+      "inputType": "CreateContactInput",
+      "description": "Create contact through the Harvest Client Contacts API.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateContactInput creates a contact under a Harvest client.",
+        "properties": {
+          "clientId": {
+            "description": "ClientID is the positive owner client ID.",
+            "type": "integer"
+          },
+          "email": {
+            "description": "Email is an optional email address.",
+            "type": "string"
+          },
+          "firstName": {
+            "description": "FirstName is the contact's given name.",
+            "type": "string"
+          },
+          "lastName": {
+            "description": "LastName is the contact's family name.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "clientId",
+          "firstName",
+          "lastName"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_update_contact_step",
+      "kind": "mutation",
+      "operationId": "updateContact",
+      "inputType": "UpdateContactInput",
+      "description": "Update contact through the Harvest Client Contacts API.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateContactInput replaces supplied contact fields.",
+        "properties": {
+          "email": {
+            "description": "Email replaces the email when supplied; blank clears it.",
+            "type": "string"
+          },
+          "firstName": {
+            "description": "FirstName replaces the given name when supplied.",
+            "type": "string"
+          },
+          "id": {
+            "description": "ID is the positive contact ID.",
+            "type": "integer"
+          },
+          "lastName": {
+            "description": "LastName replaces the family name when supplied.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_delete_contact_step",
+      "kind": "mutation",
+      "operationId": "deleteContact",
+      "inputType": "DeleteContactInput",
+      "description": "Delete contact through the Harvest Client Contacts API.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteContactInput identifies a contact to delete.",
+        "properties": {
+          "id": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_list_tasks_step",
+      "kind": "query",
+      "operationId": "listTasks",
+      "inputType": "ListTasksInput",
+      "description": "List Harvest tasks.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListTasksInput selects one cursor-paginated page of tasks.",
+        "properties": {
+          "cursor": {
+            "description": "Cursor is the opaque cursor returned by the prior page.",
+            "type": "string"
+          },
+          "isActive": {
+            "description": "IsActive optionally filters by active state.",
+            "type": "boolean"
+          },
+          "perPage": {
+            "description": "PerPage is from 1 to 2000; zero uses 100.",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_get_task_step",
+      "kind": "query",
+      "operationId": "getTask",
+      "inputType": "GetTaskInput",
+      "description": "Get a Harvest task by ID.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetTaskInput identifies a task by its Harvest ID.",
+        "properties": {
+          "id": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_create_task_step",
+      "kind": "mutation",
+      "operationId": "createTask",
+      "inputType": "CreateTaskInput",
+      "description": "Create a Harvest task.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateTaskInput creates a Harvest task with optional defaults.",
+        "properties": {
+          "billableByDefault": {
+            "description": "BillableByDefault optionally sets the billable state for new projects.",
+            "type": "boolean"
+          },
+          "defaultHourlyRate": {
+            "description": "DefaultHourlyRate optionally sets a nonnegative rate in the account currency.",
+            "type": "number"
+          },
+          "isActive": {
+            "description": "IsActive optionally selects active or archived state.",
+            "type": "boolean"
+          },
+          "isDefault": {
+            "description": "IsDefault optionally adds this task to new projects.",
+            "type": "boolean"
+          },
+          "name": {
+            "description": "Name is the task label.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_update_task_step",
+      "kind": "mutation",
+      "operationId": "updateTask",
+      "inputType": "UpdateTaskInput",
+      "description": "Update a Harvest task.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateTaskInput replaces supplied task fields.",
+        "properties": {
+          "billableByDefault": {
+            "description": "BillableByDefault replaces the default billable state.",
+            "type": "boolean"
+          },
+          "defaultHourlyRate": {
+            "description": "DefaultHourlyRate replaces the nonnegative rate in the account currency.",
+            "type": "number"
+          },
+          "id": {
+            "description": "ID is the positive Harvest task ID.",
+            "type": "integer"
+          },
+          "isActive": {
+            "description": "IsActive archives or restores the task.",
+            "type": "boolean"
+          },
+          "isDefault": {
+            "description": "IsDefault replaces the automatic assignment setting.",
+            "type": "boolean"
+          },
+          "name": {
+            "description": "Name replaces the task label when supplied.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_delete_task_step",
+      "kind": "mutation",
+      "operationId": "deleteTask",
+      "inputType": "DeleteTaskInput",
+      "description": "Delete a Harvest task without time entries.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteTaskInput identifies a task to delete.",
+        "properties": {
+          "id": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_list_invoices_step",
+      "kind": "query",
+      "operationId": "listInvoices",
+      "inputType": "ListInvoicesInput",
+      "description": "List Harvest invoices.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListInvoicesInput selects one cursor-paginated invoice page.",
+        "properties": {
+          "clientId": {
+            "description": "ClientID optionally restricts invoices to one client.",
+            "type": "integer"
+          },
+          "cursor": {
+            "description": "Cursor is the opaque cursor returned by the prior page.",
+            "type": "string"
+          },
+          "perPage": {
+            "description": "PerPage is from 1 to 2000; zero uses 100.",
+            "type": "integer"
+          },
+          "state": {
+            "description": "State optionally selects draft, open, paid, or closed invoices.",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_get_invoice_step",
+      "kind": "query",
+      "operationId": "getInvoice",
+      "inputType": "GetInvoiceInput",
+      "description": "Get a Harvest invoice by ID.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetInvoiceInput identifies an invoice by its Harvest ID.",
+        "properties": {
+          "id": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_create_invoice_step",
+      "kind": "mutation",
+      "operationId": "createInvoice",
+      "inputType": "CreateInvoiceInput",
+      "description": "Create a free-form Harvest invoice.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "$defs": {
+          "InvoiceLineItemInput": {
+            "additionalProperties": false,
+            "description": "InvoiceLineItemInput describes one free-form invoice line item.",
+            "properties": {
+              "description": {
+                "description": "Description describes the billed work or item.",
+                "type": "string"
+              },
+              "kind": {
+                "description": "Kind is a configured Harvest invoice item category.",
+                "type": "string"
+              },
+              "quantity": {
+                "description": "Quantity is a positive item count or duration.",
+                "type": "number"
+              },
+              "taxed": {
+                "description": "Taxed applies the invoice's first tax percentage.",
+                "type": "boolean"
+              },
+              "unitPrice": {
+                "description": "UnitPrice is a nonnegative amount in the invoice currency.",
+                "type": "number"
+              }
+            },
+            "required": [
+              "kind",
+              "quantity",
+              "taxed",
+              "unitPrice"
+            ],
+            "type": "object"
+          }
+        },
+        "additionalProperties": false,
+        "description": "CreateInvoiceInput creates a free-form invoice for a client.",
+        "properties": {
+          "clientId": {
+            "description": "ClientID identifies the billed client.",
+            "type": "integer"
+          },
+          "dueDate": {
+            "description": "DueDate is an ISO calendar date; blank uses the payment term.",
+            "type": "string"
+          },
+          "lineItems": {
+            "description": "LineItems are the items to bill.",
+            "items": {
+              "$ref": "#/$defs/InvoiceLineItemInput"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "notes": {
+            "description": "Notes appear on the invoice.",
+            "type": "string"
+          },
+          "number": {
+            "description": "Number optionally sets the invoice number; blank lets Harvest assign one.",
+            "type": "string"
+          },
+          "paymentTerm": {
+            "description": "PaymentTerm is one of Harvest's supported terms; blank uses its default.",
+            "type": "string"
+          },
+          "subject": {
+            "description": "Subject is the invoice subject.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "clientId",
+          "lineItems"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_update_invoice_step",
+      "kind": "mutation",
+      "operationId": "updateInvoice",
+      "inputType": "UpdateInvoiceInput",
+      "description": "Update a Harvest invoice.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateInvoiceInput sets absolute invoice header fields.",
+        "properties": {
+          "dueDate": {
+            "description": "DueDate replaces the due date as an ISO calendar date.",
+            "type": "string"
+          },
+          "id": {
+            "description": "ID is the positive Harvest invoice ID.",
+            "type": "integer"
+          },
+          "notes": {
+            "description": "Notes replaces the notes when supplied; blank clears them.",
+            "type": "string"
+          },
+          "number": {
+            "description": "Number replaces the invoice number when supplied.",
+            "type": "string"
+          },
+          "paymentTerm": {
+            "description": "PaymentTerm replaces the payment term.",
+            "type": "string"
+          },
+          "subject": {
+            "description": "Subject replaces the subject when supplied.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_delete_invoice_step",
+      "kind": "mutation",
+      "operationId": "deleteInvoice",
+      "inputType": "DeleteInvoiceInput",
+      "description": "Delete a Harvest invoice.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteInvoiceInput identifies an invoice to delete.",
+        "properties": {
+          "id": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_list_expenses_step",
+      "kind": "query",
+      "operationId": "listExpenses",
+      "inputType": "ListExpensesInput",
+      "description": "List Harvest expenses.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListExpensesInput selects one cursor-paginated expense page.",
+        "properties": {
+          "cursor": {
+            "description": "Cursor is the opaque cursor returned by the prior page.",
+            "type": "string"
+          },
+          "perPage": {
+            "description": "PerPage is from 1 to 2000; zero uses 100.",
+            "type": "integer"
+          },
+          "projectId": {
+            "description": "ProjectID optionally filters by project.",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_get_expense_step",
+      "kind": "query",
+      "operationId": "getExpense",
+      "inputType": "GetExpenseInput",
+      "description": "Get a Harvest expense by ID.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetExpenseInput identifies an expense by Harvest ID.",
+        "properties": {
+          "id": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_create_expense_step",
+      "kind": "mutation",
+      "operationId": "createExpense",
+      "inputType": "CreateExpenseInput",
+      "description": "Create a Harvest expense.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateExpenseInput creates a non-receipt expense.",
+        "properties": {
+          "billable": {
+            "description": "Billable optionally sets whether the expense is billed to the client.",
+            "type": "boolean"
+          },
+          "categoryId": {
+            "description": "CategoryID identifies the expense category.",
+            "type": "integer"
+          },
+          "notes": {
+            "description": "Notes describe the expense.",
+            "type": "string"
+          },
+          "projectId": {
+            "description": "ProjectID identifies the project charged.",
+            "type": "integer"
+          },
+          "spentDate": {
+            "description": "SpentDate is the ISO date when the expense occurred.",
+            "type": "string"
+          },
+          "totalCost": {
+            "description": "TotalCost is a positive amount in the client's currency.",
+            "type": "number"
+          }
+        },
+        "required": [
+          "categoryId",
+          "projectId",
+          "spentDate",
+          "totalCost"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_update_expense_step",
+      "kind": "mutation",
+      "operationId": "updateExpense",
+      "inputType": "UpdateExpenseInput",
+      "description": "Update a Harvest expense.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateExpenseInput replaces supplied expense fields.",
+        "properties": {
+          "billable": {
+            "description": "Billable replaces whether the expense is billed.",
+            "type": "boolean"
+          },
+          "id": {
+            "description": "ID is the positive Harvest expense ID.",
+            "type": "integer"
+          },
+          "notes": {
+            "description": "Notes replaces the description; blank clears it.",
+            "type": "string"
+          },
+          "spentDate": {
+            "description": "SpentDate replaces the occurrence date in ISO form.",
+            "type": "string"
+          },
+          "totalCost": {
+            "description": "TotalCost replaces the positive cost in client currency.",
+            "type": "number"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_delete_expense_step",
+      "kind": "mutation",
+      "operationId": "deleteExpense",
+      "inputType": "DeleteExpenseInput",
+      "description": "Delete a Harvest expense.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteExpenseInput identifies an expense to delete.",
+        "properties": {
+          "id": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_list_estimates_step",
+      "kind": "query",
+      "operationId": "listEstimates",
+      "inputType": "ListEstimatesInput",
+      "description": "List Harvest estimates.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListEstimatesInput selects one cursor-paginated estimate page.",
+        "properties": {
+          "clientId": {
+            "description": "ClientID optionally restricts estimates to one client.",
+            "type": "integer"
+          },
+          "cursor": {
+            "description": "Cursor is the opaque cursor returned by the prior page.",
+            "type": "string"
+          },
+          "perPage": {
+            "description": "PerPage is from 1 to 2000; zero uses 100.",
+            "type": "integer"
+          },
+          "state": {
+            "description": "State optionally selects draft, sent, accepted, or declined estimates.",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_get_estimate_step",
+      "kind": "query",
+      "operationId": "getEstimate",
+      "inputType": "GetEstimateInput",
+      "description": "Get a Harvest estimate by ID.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetEstimateInput identifies an estimate by Harvest ID.",
+        "properties": {
+          "id": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_create_estimate_step",
+      "kind": "mutation",
+      "operationId": "createEstimate",
+      "inputType": "CreateEstimateInput",
+      "description": "Create a Harvest estimate.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "$defs": {
+          "EstimateLineItemInput": {
+            "additionalProperties": false,
+            "description": "EstimateLineItemInput describes one estimate item.",
+            "properties": {
+              "description": {
+                "description": "Description describes the quoted work.",
+                "type": "string"
+              },
+              "kind": {
+                "description": "Kind is a configured Harvest estimate item category.",
+                "type": "string"
+              },
+              "quantity": {
+                "description": "Quantity is a positive item count or duration.",
+                "type": "number"
+              },
+              "taxed": {
+                "description": "Taxed applies the estimate's first tax percentage.",
+                "type": "boolean"
+              },
+              "unitPrice": {
+                "description": "UnitPrice is a nonnegative amount in the estimate currency.",
+                "type": "number"
+              }
+            },
+            "required": [
+              "kind",
+              "quantity",
+              "taxed",
+              "unitPrice"
+            ],
+            "type": "object"
+          }
+        },
+        "additionalProperties": false,
+        "description": "CreateEstimateInput creates a draft estimate.",
+        "properties": {
+          "clientId": {
+            "description": "ClientID identifies the quoted client.",
+            "type": "integer"
+          },
+          "lineItems": {
+            "description": "LineItems are the quoted items.",
+            "items": {
+              "$ref": "#/$defs/EstimateLineItemInput"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "notes": {
+            "description": "Notes appear on the estimate.",
+            "type": "string"
+          },
+          "number": {
+            "description": "Number optionally sets the estimate number; blank lets Harvest assign one.",
+            "type": "string"
+          },
+          "subject": {
+            "description": "Subject is the estimate subject.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "clientId",
+          "lineItems"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_update_estimate_step",
+      "kind": "mutation",
+      "operationId": "updateEstimate",
+      "inputType": "UpdateEstimateInput",
+      "description": "Update a Harvest estimate.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateEstimateInput replaces supplied estimate header fields.",
+        "properties": {
+          "id": {
+            "description": "ID is the positive Harvest estimate ID.",
+            "type": "integer"
+          },
+          "notes": {
+            "description": "Notes replaces the notes when supplied; blank clears them.",
+            "type": "string"
+          },
+          "number": {
+            "description": "Number replaces the estimate number when supplied.",
+            "type": "string"
+          },
+          "subject": {
+            "description": "Subject replaces the subject when supplied.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_delete_estimate_step",
+      "kind": "mutation",
+      "operationId": "deleteEstimate",
+      "inputType": "DeleteEstimateInput",
+      "description": "Delete a Harvest estimate.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteEstimateInput identifies an estimate to delete.",
+        "properties": {
+          "id": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_list_users_step",
+      "kind": "query",
+      "operationId": "listUsers",
+      "inputType": "ListUsersInput",
+      "description": "List users through the Harvest Users API.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListUsersInput selects one cursor-paginated page of Harvest users.",
+        "properties": {
+          "cursor": {
+            "description": "Cursor is the opaque cursor from the previous page; blank starts a listing.",
+            "type": "string"
+          },
+          "perPage": {
+            "description": "PerPage is the page size, from 1 through 2000; zero uses 100.",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_get_user_step",
+      "kind": "query",
+      "operationId": "getUser",
+      "inputType": "GetUserInput",
+      "description": "Get user through the Harvest Users API.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetUserInput identifies one Harvest user.",
+        "properties": {
+          "id": {
+            "description": "ID is the positive Harvest user ID.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_get_current_user_step",
+      "kind": "query",
+      "operationId": "getCurrentUser",
+      "inputType": "GetCurrentUserInput",
+      "description": "Get current user through the Harvest Users API.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetCurrentUserInput selects the user who owns the connection.",
+        "properties": {},
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_create_user_step",
+      "kind": "mutation",
+      "operationId": "createUser",
+      "inputType": "CreateUserInput",
+      "description": "Create user through the Harvest Users API.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateUserInput invites a teammate to the Harvest account.",
+        "properties": {
+          "email": {
+            "description": "Email is the invited user's email address.",
+            "type": "string"
+          },
+          "firstName": {
+            "description": "FirstName is the invited user's first name.",
+            "type": "string"
+          },
+          "isContractor": {
+            "description": "IsContractor optionally marks the teammate as a contractor.",
+            "type": "boolean"
+          },
+          "lastName": {
+            "description": "LastName is the invited user's last name.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "email",
+          "firstName",
+          "lastName"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_update_user_step",
+      "kind": "mutation",
+      "operationId": "updateUser",
+      "inputType": "UpdateUserInput",
+      "description": "Update user through the Harvest Users API.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateUserInput sets absolute user details.",
+        "properties": {
+          "firstName": {
+            "description": "FirstName replaces the first name when supplied.",
+            "type": "string"
+          },
+          "id": {
+            "description": "ID is the positive Harvest user ID.",
+            "type": "integer"
+          },
+          "isActive": {
+            "description": "IsActive archives or restores the user when supplied.",
+            "type": "boolean"
+          },
+          "isContractor": {
+            "description": "IsContractor sets contractor status when supplied.",
+            "type": "boolean"
+          },
+          "lastName": {
+            "description": "LastName replaces the last name when supplied.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_delete_user_step",
+      "kind": "mutation",
+      "operationId": "deleteUser",
+      "inputType": "DeleteUserInput",
+      "description": "Delete user through the Harvest Users API.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteUserInput identifies one user for deletion.",
+        "properties": {
+          "id": {
+            "description": "ID is the positive Harvest user ID.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      }
+    },
     {
       "name": "new_list_projects_step",
       "kind": "query",
@@ -54,6 +2271,662 @@
             "type": "integer"
           }
         },
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_get_time_entry_step",
+      "kind": "query",
+      "operationId": "getTimeEntry",
+      "inputType": "GetTimeEntryInput",
+      "description": "Get time entry through the documented Harvest Time Entries API.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetTimeEntryInput identifies one Harvest time entry.",
+        "properties": {
+          "id": {
+            "description": "ID is the positive time-entry ID.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_create_time_entry_by_duration_step",
+      "kind": "mutation",
+      "operationId": "createTimeEntryByDuration",
+      "inputType": "CreateTimeEntryByDurationInput",
+      "description": "Create time entry by duration through the documented Harvest Time Entries API.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateTimeEntryByDurationInput logs a completed duration against a project task.",
+        "properties": {
+          "hours": {
+            "description": "Hours is a positive duration in decimal hours; a completed entry does not start a timer.",
+            "type": "number"
+          },
+          "notes": {
+            "description": "Notes are optional text attached to the entry.",
+            "type": "string"
+          },
+          "projectId": {
+            "description": "ProjectID identifies the project.",
+            "type": "integer"
+          },
+          "spentDate": {
+            "description": "SpentDate is the ISO calendar date YYYY-MM-DD.",
+            "type": "string"
+          },
+          "taskId": {
+            "description": "TaskID identifies a task assigned to that project.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "hours",
+          "projectId",
+          "spentDate",
+          "taskId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_create_time_entry_by_start_end_step",
+      "kind": "mutation",
+      "operationId": "createTimeEntryByStartEnd",
+      "inputType": "CreateTimeEntryByStartEndInput",
+      "description": "Create time entry by start end through the documented Harvest Time Entries API.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateTimeEntryByStartEndInput logs a completed clock-time interval.",
+        "properties": {
+          "endedTime": {
+            "description": "EndedTime is a local 24-hour HH:MM time after StartedTime.",
+            "type": "string"
+          },
+          "notes": {
+            "description": "Notes are optional text attached to the entry.",
+            "type": "string"
+          },
+          "projectId": {
+            "description": "ProjectID identifies the project.",
+            "type": "integer"
+          },
+          "spentDate": {
+            "description": "SpentDate is the ISO calendar date YYYY-MM-DD.",
+            "type": "string"
+          },
+          "startedTime": {
+            "description": "StartedTime is a local 24-hour HH:MM time.",
+            "type": "string"
+          },
+          "taskId": {
+            "description": "TaskID identifies a task assigned to that project.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "endedTime",
+          "projectId",
+          "spentDate",
+          "startedTime",
+          "taskId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_update_time_entry_step",
+      "kind": "mutation",
+      "operationId": "updateTimeEntry",
+      "inputType": "UpdateTimeEntryInput",
+      "description": "Update time entry through the documented Harvest Time Entries API.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateTimeEntryInput sets absolute values on a logged time entry.",
+        "properties": {
+          "hours": {
+            "description": "Hours replaces the decimal duration when supplied.",
+            "type": "number"
+          },
+          "id": {
+            "description": "ID is the positive time-entry ID.",
+            "type": "integer"
+          },
+          "notes": {
+            "description": "Notes replace the text when supplied; empty clears it.",
+            "type": "string"
+          },
+          "projectId": {
+            "description": "ProjectID replaces the project when supplied.",
+            "type": "integer"
+          },
+          "spentDate": {
+            "description": "SpentDate replaces the YYYY-MM-DD calendar date when supplied.",
+            "type": "string"
+          },
+          "taskId": {
+            "description": "TaskID replaces the task when supplied.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_delete_time_entry_step",
+      "kind": "mutation",
+      "operationId": "deleteTimeEntry",
+      "inputType": "DeleteTimeEntryInput",
+      "description": "Delete time entry through the documented Harvest Time Entries API.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteTimeEntryInput identifies one time entry for deletion.",
+        "properties": {
+          "id": {
+            "description": "ID is the positive time-entry ID.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_delete_time_entry_external_reference_step",
+      "kind": "mutation",
+      "operationId": "deleteTimeEntryExternalReference",
+      "inputType": "DeleteTimeEntryInput",
+      "description": "Delete time entry external reference through the documented Harvest Time Entries API.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteTimeEntryInput identifies one time entry for deletion.",
+        "properties": {
+          "id": {
+            "description": "ID is the positive time-entry ID.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_stop_time_entry_step",
+      "kind": "mutation",
+      "operationId": "stopTimeEntry",
+      "inputType": "TimeEntryActionInput",
+      "description": "Stop time entry through the documented Harvest Time Entries API.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "stopped",
+          "field": "stopped",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "TimeEntryActionInput identifies a running time entry for a state change.",
+        "properties": {
+          "id": {
+            "description": "ID is the positive time-entry ID.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_get_project_step",
+      "kind": "query",
+      "operationId": "getProject",
+      "inputType": "GetProjectInput",
+      "description": "Retrieve a Harvest project by ID.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetProjectInput identifies one Harvest project.",
+        "properties": {
+          "id": {
+            "description": "ID is the positive Harvest project ID.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_create_project_step",
+      "kind": "mutation",
+      "operationId": "createProject",
+      "inputType": "CreateProjectInput",
+      "description": "Create a Harvest project with a bounded resend on unknown outcomes.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateProjectInput supplies the fields required by Harvest project creation.",
+        "properties": {
+          "billBy": {
+            "description": "BillBy is Project, Tasks, People, or none.",
+            "type": "string"
+          },
+          "budgetBy": {
+            "description": "BudgetBy is project, project_cost, task, task_fees, person, or none.",
+            "type": "string"
+          },
+          "clientId": {
+            "description": "ClientID identifies the owning Harvest client.",
+            "type": "integer"
+          },
+          "code": {
+            "description": "Code is an optional project code.",
+            "type": "string"
+          },
+          "isBillable": {
+            "description": "IsBillable selects whether work can be invoiced.",
+            "type": "boolean"
+          },
+          "name": {
+            "description": "Name is the nonempty project name.",
+            "type": "string"
+          },
+          "notes": {
+            "description": "Notes are optional project notes.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "billBy",
+          "budgetBy",
+          "clientId",
+          "isBillable",
+          "name"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_update_project_step",
+      "kind": "mutation",
+      "operationId": "updateProject",
+      "inputType": "UpdateProjectInput",
+      "description": "Set absolute fields on a Harvest project.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateProjectInput identifies a project and absolute fields to set.",
+        "properties": {
+          "code": {
+            "description": "Code replaces the project code when supplied.",
+            "type": "string"
+          },
+          "id": {
+            "description": "ID is the positive Harvest project ID.",
+            "type": "integer"
+          },
+          "isActive": {
+            "description": "IsActive sets whether the project is active or archived.",
+            "type": "boolean"
+          },
+          "name": {
+            "description": "Name replaces the project name when supplied.",
+            "type": "string"
+          },
+          "notes": {
+            "description": "Notes replace project notes when supplied.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_delete_project_step",
+      "kind": "mutation",
+      "operationId": "deleteProject",
+      "inputType": "DeleteProjectInput",
+      "description": "Delete a Harvest project without tracked time or expenses.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteProjectInput identifies one project for deletion.",
+        "properties": {
+          "id": {
+            "description": "ID is the positive Harvest project ID.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id"
+        ],
         "type": "object"
       }
     },

@@ -3,7 +3,7 @@
 
 import { createHmac } from 'node:crypto';
 import { SecretString, newQueryBranch, newQueryRetry, type Call, type CredentialProvider, type Failure, type Query, type QueryAttempt, type QueryDefinition } from '@superdurable/connectors-sdk';
-import { BodyTooLargeError, parseRetryAfter, sendProviderRequest, type ProviderRequest, type ProviderResponse } from '@superdurable/connectors-sdk/providerhttp';
+import { BodyTooLargeError, parseRetryAfter, sendProviderRequest, validateBaseURL, type ProviderRequest, type ProviderResponse } from '@superdurable/connectors-sdk/providerhttp';
 import { ListBucketsDefinition } from './generated/definitions.js';
 import type { Config, Credentials, ListBucketsInput, ListBucketsOutput } from './generated/models.js';
 
@@ -24,12 +24,10 @@ export class QiniuClient {
   /** Validate configuration without contacting the provider. */
   constructor(config: Config, private readonly credentials: CredentialProvider<Credentials>, options: QiniuClientOptions = {}) {
     if (!config || !credentials) throw new TypeError('Qiniu configuration and credentials are required');
-    this.baseUrl = config.baseUrl || 'https://uc.qiniuapi.com';
-    const parsed = new URL(this.baseUrl);
-    if (!(parsed.protocol === 'https:' || (options.send && parsed.protocol === 'http:' && parsed.hostname === '127.0.0.1')) || parsed.username || parsed.password || parsed.search || parsed.hash || parsed.pathname !== '/') throw new TypeError('Qiniu baseUrl must be an HTTPS origin');
+    this.baseUrl = validateBaseURL(config.baseUrl || 'https://uc.qiniuapi.com');
     this.timeoutMs = config.timeoutMs || 10_000;
     this.maxResponseBytes = config.maxResponseBytes || 262_144;
-    if (!Number.isSafeInteger(this.timeoutMs) || this.timeoutMs <= 0 || !Number.isSafeInteger(this.maxResponseBytes) || this.maxResponseBytes <= 0 || this.maxResponseBytes > (16 << 20)) throw new TypeError('Qiniu request limits are invalid');
+    if (!Number.isSafeInteger(this.timeoutMs) || this.timeoutMs <= 0 || !Number.isSafeInteger(this.maxResponseBytes) || this.maxResponseBytes <= 0) throw new TypeError('Qiniu request limits are invalid');
     this.send = options.send ?? sendProviderRequest;
     this.now = options.now ?? (() => new Date());
   }
@@ -47,14 +45,14 @@ export class QiniuClient {
     } catch { return { error: 'credential', retryAfterMs: 0 }; }
     if (!validCredential(accessKey) || !validCredential(secretKey)) return { error: 'credential', retryAfterMs: 0 };
     const date = this.now().toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z');
-    const origin = new URL(this.baseUrl).host;
-    const canonical = `GET /buckets\nHost: ${origin}\nX-Qiniu-Date: ${date}\n\n`;
+    const endpoint = new URL(this.baseUrl + '/buckets');
+    const canonical = `GET ${endpoint.pathname}\nHost: ${endpoint.host}\nX-Qiniu-Date: ${date}\n\n`;
     const signature = createHmac('sha1', secretKey).update(canonical).digest('base64url') + '=';
-    const request: ProviderRequest = { url: this.baseUrl.replace(/\/$/, '') + '/buckets', method: 'GET', headers: { Accept: 'application/json', 'X-Qiniu-Date': date, Authorization: `Qiniu ${accessKey}:${signature}` }, timeoutMs: this.timeoutMs, maxResponseBytes: this.maxResponseBytes, addressPolicy: 'publicHTTPS', signal: call.context.cancellationSignal };
+    const request: ProviderRequest = { url: endpoint.toString(), method: 'GET', headers: { Accept: 'application/json', 'X-Qiniu-Date': date, Authorization: `Qiniu ${accessKey}:${signature}` }, timeoutMs: this.timeoutMs, maxResponseBytes: this.maxResponseBytes, addressPolicy: endpoint.protocol === 'http:' ? 'privateNetworkHTTP' : 'publicHTTPS', signal: call.context.cancellationSignal };
     let response: ProviderResponse;
     try { response = await this.send(request); }
     catch (error) {
-      if (error instanceof BodyTooLargeError && error.status !== undefined) return { response: { status: error.status, headers: error.headers ?? {}, body: new Uint8Array() }, error: 'tooLarge', retryAfterMs: 0 };
+      if (error instanceof BodyTooLargeError && error.status !== undefined) return { response: { status: error.status, headers: error.headers ?? {}, body: new Uint8Array() }, error: 'tooLarge', retryAfterMs: parseRetryAfter(header(error.headers ?? {}, 'retry-after')) };
       return { error: 'transport', retryAfterMs: 0 };
     }
     return { response, error: response.body.length > this.maxResponseBytes ? 'tooLarge' : undefined, retryAfterMs: parseRetryAfter(header(response.headers, 'retry-after')) };
@@ -76,13 +74,13 @@ export class ListBucketsOperation implements Query<ListBucketsInput, ListBuckets
     if (status !== 200) return branch('providerRejected', status === 401 ? 'AUTHENTICATION' : status === 403 ? 'AUTHORIZATION' : 'PROVIDER_REJECTION');
     if (exchange.error === 'tooLarge') return branch('invalidResponse', 'RESPONSE_TOO_LARGE');
     let names: unknown;
-    try { names = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(body)) as unknown; } catch { names = undefined; }
+    try { names = JSON.parse(Buffer.from(body).toString('utf8')) as unknown; } catch { names = undefined; }
     if (!Array.isArray(names) || names.some(name => typeof name !== 'string' || !name || Buffer.byteLength(name, 'utf8') > 255)) return branch('invalidResponse', 'PROTOCOL');
-    return newQueryBranch('listed', { buckets: names as string[] });
+    return newQueryBranch('listed', { buckets: (names as string[]).map(name => Buffer.from(name, 'utf8').toString('utf8')) });
   }
 }
 
-function validCredential(value: string): boolean { return !!value && Buffer.byteLength(value, 'utf8') <= 256 && /^[!-~]+$/.test(value) && !value.includes(':'); }
+function validCredential(value: string): boolean { return !!value && Buffer.byteLength(value, 'utf8') <= 256 && !/[^!-~]|:/.test(value); }
 function header(headers: ProviderResponse['headers'], name: string): string { const value = Object.entries(headers).find(([key]) => key.toLowerCase() === name)?.[1]; return Array.isArray(value) ? value[0] ?? '' : value ?? ''; }
 function failure(kind: Failure['kind']): Failure { return { provider: 'qiniu', operation: 'listBuckets', kind, message: 'Qiniu bucket lookup failed' }; }
 function branch(name: string, kind: Failure['kind']): QueryAttempt<ListBucketsOutput> { return newQueryBranch(name, { buckets: [] }, {}, failure(kind)); }

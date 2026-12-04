@@ -13,3 +13,7 @@ See the runnable [`go/examples/device-read`](go/examples/device-read). Tests use
 ## Python
 
 The `dex-connector-onenet` Python package implements `queryDeviceDetail` with the same signed request and provider decisions as Go. See [its runnable Flow](python/examples/device_detail/). Live provider authorization has not been verified.
+
+## Java and Rust
+
+The [Java Worker](java/README.md) and [Rust Worker](rust/README.md) run the same device detail query on the static `onenet` connection.

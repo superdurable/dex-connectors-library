@@ -10,12 +10,12 @@ metadata:
 spec:
   languages:
     python:
-      version: v0.1.0
-      operations: [listContactIDs, getContact]
+      version: v0.2.0
+      operations: [listContactIDs, getContact, searchContactIDs, createContact, updateContact, deleteContact, listContactNotes, getContactNote, createContactNote, updateContactNote, deleteContactNote]
       triggers: []
     typescript:
-      version: v0.1.0
-      operations: [listContactIDs, getContact]
+      version: v0.2.0
+      operations: [listContactIDs, getContact, searchContactIDs, createContact, updateContact, deleteContact, listContactNotes, getContactNote, createContactNote, updateContactNote, deleteContactNote]
       triggers: []
   provider: nimble
   codegen:

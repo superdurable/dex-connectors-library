@@ -468,7 +468,11 @@ pending PyPI workflow summarizes its own uploads and deferrals, including
 A published tag with
 reason `already_complete` was complete before its publish job ran. A deferred tag has no complete GitHub release yet,
 with a reason such as `github_release_cap`, `go_release_deferred`,
-`registry_lookup_failure`, or `matrix_limit`. To recover
+`sdk_release_pending`, `sdk_release_incomplete`, `sdk_registry_pending`,
+`sdk_release_lookup_failure`, `rust_registry_lock_pending`,
+`registry_lookup_failure`, or `matrix_limit`. A failed tag with a reason such
+as `sdk_requirement_invalid` was rejected before its build; see
+[Pending Java and Rust SDK releases](#pending-java-and-rust-sdk-releases). To recover
 manually, run `Upload Pending PyPI Releases` on `main` with the affected
 `connector_directory`, or leave it empty for the whole backlog. Its plan
 summary lists queued tags and deferred tags with reasons. For Go or new
@@ -541,6 +545,81 @@ Local and PR language package checks accept a pending Go `releaseTag` only when
 it exactly matches the connector's current `metadata.version`. The release
 workflow still requires that Go tag to be reachable from `main` with
 `connector-release.complete` before publishing a language package.
+
+### Pending Java and Rust SDK releases
+
+Java and Rust connector packages may merge before their SDK version's first
+release. `make test-java-connectors` and `make test-rust-connectors` pass
+`--allow-pending-sdk-release` to `validate-language-package`. That flag accepts
+a missing `sdkjava/vX.Y.Z` or `sdkrust/vX.Y.Z` tag only when `X.Y.Z` is the
+version the in-repository SDK releases next: the `X.Y.Z-SNAPSHOT`
+`releaseVersion` default in `sdkjava/build.gradle`, or the package version in
+`sdkrust/Cargo.toml`. A missing tag for any other version fails. An existing
+tag keeps every check: it must be reachable from `main`, its GitHub release
+must have `language-release.json`, and the registry must serve the version.
+Every other package check, build, and test still runs.
+
+With `--print-sdk-build-mode`, validation prints `registry` or
+`in-repository-sdk`, and the targets build as it says. A Java package uses
+`in-repository-sdk` only while its SDK release is pending; Gradle then runs
+with `--include-build <repository>/sdkjava`. A Rust package follows its
+`Cargo.lock`: a lockfile that records `dex-connectors-sdk` without a registry
+`source`, as one written against the pending SDK does, uses
+`in-repository-sdk`, and cargo runs with the `--config` value that
+`component_release.py cargo-sdk-patch-config --sdk-directory sdkrust` prints,
+a `patch.crates-io.dex-connectors-sdk.path` override. A pending SDK locked
+from a registry fails validation. The database integration jobs choose the
+Rust override from the lockfile with `component_release.py rust-sdk-build-mode`.
+The committed `build.gradle`, `gradle.properties`, and `Cargo.toml` keep the
+released-version form, and validation still rejects committed path, git,
+workspace, or patch dependencies. After the SDK release, a pull request
+regenerates the Rust lockfiles so they lock the crates.io release; until then
+CI keeps building those packages against the in-repository SDK.
+
+The release workflow never publishes against a pending SDK and always builds
+Rust packages with `cargo test --locked` and `cargo package --locked` against
+crates.io. Its plan job reads each Java or Rust package from the source its
+build uses: the language tag when it exists, as in a repair, else the
+planned commit. "In-repository SDK version" always means the planned
+commit's `sdkjava` or `sdkrust`, also for a package read from an older tag,
+so an SDK version that `main` moved past without releasing it is never
+pending. Before any registry lookup, the plan checks each required SDK tag
+once per run and holds its packages as follows. A tagged Rust repair whose
+tagged `Cargo.lock` locks a path SDK is rejected first, whatever its SDK's
+state, because no SDK release can change a tag's lockfile.
+
+| State | Outcome |
+| --- | --- |
+| The tag does not exist and names the in-repository SDK version. | Deferred, `sdk_release_pending`. |
+| The tag exists, but its GitHub release has no `language-release.json`. | Deferred, `sdk_release_incomplete`. |
+| The release is complete, but Maven Central or crates.io does not serve the version. | Deferred, `sdk_registry_pending`. |
+| A tag, ancestry, GitHub, or registry lookup failed after its retries. | Deferred, `sdk_release_lookup_failure`, with a warning; the run fails at the end. |
+| The SDK is ready, and an untagged Rust package's `Cargo.lock` still locks a path SDK. | Deferred, `rust_registry_lock_pending`. |
+| The tag does not exist and names another version, or the package or lockfile cannot be read or has the wrong TOML types, including a non-string SDK `source`, or its lockfile locks the SDK from a source other than crates.io or a path. | Rejected, `sdk_requirement_invalid`. |
+| The tag exists but is not reachable from `main`. | Rejected, `sdk_release_not_on_main`. |
+| A tagged Rust repair's tagged `Cargo.lock` locks a path SDK. | Rejected, `rust_tagged_path_lock`. |
+
+A rejected package is never built. The plan logs an error in its `Build
+pending or targeted repair matrix` step, and the language summary of a
+non-dry run lists it as failed with its reason. The plan outputs
+`rejected_count` and `sdk_lookup_failure_count`; after every publication and
+the catalog deploy, the `check-rejected-language-releases` job fails the run
+when either is nonzero. An SDK that is simply not ready keeps the run green,
+and a later run whose lookup succeeds counts no failure.
+A tag's source never changes, so `rust_tagged_path_lock` never clears by
+itself: commit a `Cargo.lock` that locks the crates.io SDK and release a new
+connector version. A run that starts after the SDK release and lockfile
+migration selects deferred packages again, as the hourly run or a manual
+`Release Connectors and Catalog` run with `drain_first_publishes` or the
+connector's `connector_directory`. Neither deferral nor rejection blocks Go,
+Python, or TypeScript releases or the catalog, and the build job keeps its
+strict SDK validation.
+
+Tag lookups use `git show-ref --exists`, which requires Git 2.43 or later. A
+failed lookup, including an older Git, is an error, never a missing tag.
+Likewise, `git merge-base --is-ancestor` exit status 1 means a tag is not
+reachable from `main`; any other failure, such as a tag whose object is
+missing, is a lookup error.
 
 An SDK API change is merged and released before any connector consumes it. A
 later connector pull request requires that exact published SDK version in its

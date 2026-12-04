@@ -12,17 +12,52 @@ from dex_connectors.sdk.projectconfig import load_from_environment
 
 from dex_connectors.freshworks_freshsales import new_project_connection
 
+from . import creates, reads, writes
 from .flow import CONNECTION_NAME, ContactViewDiscoveryFlow
 
 
 async def run_worker() -> None:
-    """Load the named Dex Web connection and serve Freshsales reads."""
+    """Load the named Dex Web connection and serve Freshsales operations."""
     project = await load_from_environment()
     connection = None
     cache = None
     try:
         connection = new_project_connection(project, CONNECTION_NAME)
-        registry = dex.Registry([ContactViewDiscoveryFlow(connection)], allow_async_handlers=True)
+        registry = dex.Registry(
+            [
+                ContactViewDiscoveryFlow(connection),
+                reads.ListContactsFlow(connection),
+                reads.ListAccountViewsFlow(connection),
+                reads.GetAccountFlow(connection),
+                reads.ListAccountsFlow(connection),
+                reads.ListDealViewsFlow(connection),
+                reads.GetDealFlow(connection),
+                reads.ListDealsFlow(connection),
+                reads.GetAppointmentFlow(connection),
+                reads.ListAppointmentsFlow(connection),
+                reads.GetSalesActivityFlow(connection),
+                reads.ListSalesActivitiesFlow(connection),
+                writes.UpdateContactFlow(connection),
+                writes.DeleteContactFlow(connection),
+                writes.UpdateAccountFlow(connection),
+                writes.DeleteAccountFlow(connection),
+                writes.UpdateDealFlow(connection),
+                writes.DeleteDealFlow(connection),
+                writes.UpdateNoteFlow(connection),
+                writes.DeleteNoteFlow(connection),
+                writes.UpdateAppointmentFlow(connection),
+                writes.DeleteAppointmentFlow(connection),
+                writes.UpdateSalesActivityFlow(connection),
+                writes.DeleteSalesActivityFlow(connection),
+                creates.CreateContactFlow(connection),
+                creates.CreateAccountFlow(connection),
+                creates.CreateDealFlow(connection),
+                creates.CreateNoteFlow(connection),
+                creates.CreateAppointmentFlow(connection),
+                creates.CreateSalesActivityFlow(connection),
+            ],
+            allow_async_handlers=True,
+        )
         cache_directory = os.environ.get(
             "DEX_BLOB_CACHE_DIR",
             str(Path(tempfile.gettempdir()) / "dex-freshsales-contact-view-discovery-blobs"),

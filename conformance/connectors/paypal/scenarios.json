@@ -4013,6 +4013,382 @@
       },
       "name": "createPayoutBatch-contradictory-success-retry",
       "operation": "createPayoutBatch"
+    },
+    {
+      "attempts": 2,
+      "callId": "d548249e-df43-5925-b1c7-82791a60e4fd",
+      "exchanges": [
+        {
+          "body": "{\"access_token\":\"short-lived-token\",\"token_type\":\"Bearer\",\"expires_in\":0}",
+          "form": {
+            "grant_type": [
+              "client_credentials"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v1/oauth2/token",
+          "requestHeaders": {
+            "Authorization": [
+              "Basic Y2xpZW50LXRlc3Q6c2VjcmV0LXRlc3Q="
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v1/payments/payouts",
+          "requestBody": {
+            "items": [
+              {
+                "amount": {
+                  "currency": "USD",
+                  "value": "10.00"
+                },
+                "receiver": "recipient@example.com",
+                "recipient_type": "EMAIL",
+                "sender_item_id": "ITEM-REF-101"
+              }
+            ],
+            "sender_batch_header": {
+              "email_subject": "Payment",
+              "sender_batch_id": "d548249e-df43-5925-b1c7-82791a60e4fd"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer short-lived-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 503
+        },
+        {
+          "body": "{\"access_token\":\"short-lived-token\",\"token_type\":\"Bearer\",\"expires_in\":0}",
+          "form": {
+            "grant_type": [
+              "client_credentials"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v1/oauth2/token",
+          "requestHeaders": {
+            "Authorization": [
+              "Basic Y2xpZW50LXRlc3Q6c2VjcmV0LXRlc3Q="
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"batch_header\":{\"payout_batch_id\":\"BATCH101\",\"batch_status\":\"PENDING\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v1/payments/payouts",
+          "requestBody": {
+            "items": [
+              {
+                "amount": {
+                  "currency": "USD",
+                  "value": "10.00"
+                },
+                "receiver": "recipient@example.com",
+                "recipient_type": "EMAIL",
+                "sender_item_id": "ITEM-REF-101"
+              }
+            ],
+            "sender_batch_header": {
+              "email_subject": "Payment",
+              "sender_batch_id": "d548249e-df43-5925-b1c7-82791a60e4fd"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer short-lived-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 201
+        }
+      ],
+      "expected": {
+        "branch": "created",
+        "failureKind": "",
+        "output": {
+          "batch_header": {
+            "batch_status": "PENDING",
+            "payout_batch_id": "BATCH101"
+          }
+        },
+        "requestCount": 4,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "d548249e-df43-5925-b1c7-82791a60e4fd",
+      "input": {
+        "emailSubject": "Payment",
+        "items": [
+          {
+            "amount": {
+              "currency": "USD",
+              "value": "10.00"
+            },
+            "receiver": "recipient@example.com",
+            "recipient_type": "EMAIL",
+            "sender_item_id": "ITEM-REF-101"
+          }
+        ]
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 2,
+          "failureKind": "AVAILABILITY",
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "createPayoutBatch-retries-with-same-sender-id",
+      "operation": "createPayoutBatch"
+    },
+    {
+      "callId": "e423b3a0-66f8-5a13-a124-ec6e032f56c3",
+      "exchanges": [
+        {
+          "body": "{\"access_token\":\"short-lived-token\",\"token_type\":\"Bearer\",\"expires_in\":3600}",
+          "form": {
+            "grant_type": [
+              "client_credentials"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v1/oauth2/token",
+          "requestHeaders": {
+            "Authorization": [
+              "Basic Y2xpZW50LXRlc3Q6c2VjcmV0LXRlc3Q="
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v1/payments/payouts-item/ITEM101/cancel",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer short-lived-token"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "TRANSPORT",
+        "requestCount": 2,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "e423b3a0-66f8-5a13-a124-ec6e032f56c3",
+      "input": {
+        "itemId": "ITEM101"
+      },
+      "name": "cancelPayoutItem-unconfirmed-refusal-retries",
+      "operation": "cancelPayoutItem"
+    },
+    {
+      "callId": "d548249e-df43-5925-b1c7-82791a60e4fd",
+      "exchanges": [
+        {
+          "body": "{\"access_token\":\"short-lived-token\",\"token_type\":\"Bearer\",\"expires_in\":3600}",
+          "form": {
+            "grant_type": [
+              "client_credentials"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v1/oauth2/token",
+          "requestHeaders": {
+            "Authorization": [
+              "Basic Y2xpZW50LXRlc3Q6c2VjcmV0LXRlc3Q="
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"name\":\"ERROR\",\"message\":\"contradictory\",\"batch_header\":null}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v1/payments/payouts",
+          "requestBody": {
+            "items": [
+              {
+                "amount": {
+                  "currency": "USD",
+                  "value": "10.00"
+                },
+                "receiver": "recipient@example.com",
+                "recipient_type": "EMAIL",
+                "sender_item_id": "ITEM-REF-101"
+              }
+            ],
+            "sender_batch_header": {
+              "email_subject": "Payment",
+              "sender_batch_id": "d548249e-df43-5925-b1c7-82791a60e4fd"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer short-lived-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 400
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "TRANSPORT",
+        "requestCount": 2,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "d548249e-df43-5925-b1c7-82791a60e4fd",
+      "input": {
+        "emailSubject": "Payment",
+        "items": [
+          {
+            "amount": {
+              "currency": "USD",
+              "value": "10.00"
+            },
+            "receiver": "recipient@example.com",
+            "recipient_type": "EMAIL",
+            "sender_item_id": "ITEM-REF-101"
+          }
+        ]
+      },
+      "name": "createPayoutBatch-unconfirmed-refusal-retries",
+      "operation": "createPayoutBatch"
+    },
+    {
+      "callId": "11111111-1111-5111-8111-000000000001",
+      "exchanges": [
+        {
+          "body": "{\"access_token\":\"short-lived-token\",\"token_type\":\"Bearer\",\"expires_in\":3600}",
+          "form": {
+            "grant_type": [
+              "client_credentials"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v1/oauth2/token",
+          "requestHeaders": {
+            "Authorization": [
+              "Basic Y2xpZW50LXRlc3Q6c2VjcmV0LXRlc3Q="
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"batch_header\":{\"payout_batch_id\":\"BATCH101\",\"batch_status\":\"PENDING\"},\"items\":[{\"payout_item_id\":\"ITEM101\",\"transaction_status\":\"UNCLAIMED\",\"payout_batch_id\":\"BATCH101\",\"receiver\":\"private@example.invalid\"}],\"total_pages\":3}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/payments/payouts/BATCH101",
+          "query": {
+            "page": [
+              "2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer short-lived-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "batch_header": {
+            "batch_status": "PENDING",
+            "payout_batch_id": "BATCH101"
+          },
+          "items": [
+            {
+              "payout_batch_id": "BATCH101",
+              "payout_item_id": "ITEM101",
+              "transaction_status": "UNCLAIMED"
+            }
+          ],
+          "total_pages": 3
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "batchId": "BATCH101",
+        "page": 2
+      },
+      "name": "getPayoutBatch-returns-item-page",
+      "operation": "getPayoutBatch"
     }
   ],
   "schemaVersion": 1

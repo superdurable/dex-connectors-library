@@ -38,3 +38,9 @@ provider tests.
 The [TypeScript package](typescript/README.md) implements `geocodeAddress` and includes a [runnable Dex Flow](typescript/examples/address-lookup/README.md). Its provider scenarios replay the Go-recorded contract; live provider authorization remains unverified without user-controlled credentials.
 
 The [Python package](python/README.md) implements the same Query and has a checked-in Dex Flow and Worker.
+
+## Java and Rust
+
+The [Java Worker](java/README.md) and [Rust Worker](rust/README.md) each run
+`geocodeAddress` on the static `amap` connection. Both complete on
+`geocoded` and return Amap's ordered list of location candidates.

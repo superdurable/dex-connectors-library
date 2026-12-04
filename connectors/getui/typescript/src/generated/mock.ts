@@ -5,7 +5,7 @@
 import { branchCase, retryCase, type Case, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
 import type { GetDailyPushReportInput, GetDailyPushReportOutput } from './models.js';
-import { GetDailyPushReportInputSchema, GetDailyPushReportOutputSchema } from './models.js';
+import { parseExactIntegerJSON, GetDailyPushReportInputSchema, GetDailyPushReportOutputSchema } from './models.js';
 import { ProviderID, GetDailyPushReportDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
@@ -36,7 +36,7 @@ export function getDailyPushReportDefect(value: GetDailyPushReportOutput, failur
 export function getDailyPushReportRetry(failure: Failure, retryAfterMs = 0): Case<GetDailyPushReportOutput> { return retryCase(failure, retryAfterMs); }
 /** Manifest scenario dailyTotals for getDailyPushReport. */
 export function getDailyPushReportDailyTotals(): Case<GetDailyPushReportOutput> {
-  const value = GetDailyPushReportOutputSchema.parse({"clickedCount":2,"date":"2021-01-01","displayedCount":2,"eligibleMessageCount":4,"receivedCount":4,"requestCount":10,"sentCount":4});
+  const value = GetDailyPushReportOutputSchema.parse(parseExactIntegerJSON("{\"clickedCount\":2,\"date\":\"2021-01-01\",\"displayedCount\":2,\"eligibleMessageCount\":4,\"receivedCount\":4,\"requestCount\":10,\"sentCount\":4}"));
   return branchCase("found", value);
 }
 /** Default getDailyPushReport scenario. */

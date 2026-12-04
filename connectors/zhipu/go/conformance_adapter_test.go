@@ -5,6 +5,7 @@ package zhipu
 
 import (
 	"net/http"
+	"strings"
 	"testing"
 
 	"github.com/stretchr/testify/require"
@@ -21,7 +22,7 @@ func newConformanceInvoker(t *testing.T, scenario conformanceScenario, endpoint 
 		credentials = Credentials{}
 	}
 	configuration := Config{}
-	if scenario.Name == "generateText-oversized" {
+	if strings.HasSuffix(scenario.Name, "-oversized") {
 		configuration.MaxResponseBytes = 64
 	}
 	client, err := New(configuration, sdkgo.StaticCredentialProvider[Credentials]{testConnection: credentials}, WithHTTPClient(transport))

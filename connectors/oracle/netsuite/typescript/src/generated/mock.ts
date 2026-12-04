@@ -2,13 +2,28 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { branchCase, retryCase, type Case, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
+import { branchCase, retryCase, uncertainCase, type Case, newMutation, type MockMutation, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
-import type { GetCustomerInput, CustomerSummary } from './models.js';
-import { GetCustomerInputSchema, CustomerSummarySchema } from './models.js';
-import { ProviderID, GetCustomerDefinition } from './definitions.js';
+import type { ListCustomersInput, CustomerListItem, CustomerList, GetCustomerInput, CustomerSummary, CreateCustomerInput, UpdateCustomerInput, ListVendorsInput, VendorListItem, VendorList, GetVendorInput, VendorSummary, CreateVendorInput, UpdateVendorInput } from './models.js';
+import { parseExactIntegerJSON, ListCustomersInputSchema, CustomerListItemSchema, CustomerListSchema, GetCustomerInputSchema, CustomerSummarySchema, CreateCustomerInputSchema, UpdateCustomerInputSchema, ListVendorsInputSchema, VendorListItemSchema, VendorListSchema, GetVendorInputSchema, VendorSummarySchema, CreateVendorInputSchema, UpdateVendorInputSchema } from './models.js';
+import { ProviderID, ListCustomersDefinition, GetCustomerDefinition, CreateCustomerDefinition, UpdateCustomerDefinition, DeleteCustomerDefinition, ListVendorsDefinition, GetVendorDefinition, CreateVendorDefinition, UpdateVendorDefinition, DeleteVendorDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
+/** Go zero value for ListCustomersInput in scripted cases. */
+export const emptyListCustomersInput: ListCustomersInput = ListCustomersInputSchema.parse({
+  "limit": 0,
+  "offset": 0,
+});
+/** Go zero value for CustomerListItem in scripted cases. */
+export const emptyCustomerListItem: CustomerListItem = CustomerListItemSchema.parse({
+  "id": '',
+});
+/** Go zero value for CustomerList in scripted cases. */
+export const emptyCustomerList: CustomerList = CustomerListSchema.parse({
+  "items": [],
+  "totalResults": 0,
+  "hasMore": false,
+});
 /** Go zero value for GetCustomerInput in scripted cases. */
 export const emptyGetCustomerInput: GetCustomerInput = GetCustomerInputSchema.parse({
   "customerId": '',
@@ -18,6 +33,70 @@ export const emptyCustomerSummary: CustomerSummary = CustomerSummarySchema.parse
   "id": '',
   "entityId": '',
 });
+/** Go zero value for CreateCustomerInput in scripted cases. */
+export const emptyCreateCustomerInput: CreateCustomerInput = CreateCustomerInputSchema.parse({
+  "entityId": '',
+  "companyName": '',
+  "subsidiaryId": '',
+});
+/** Go zero value for UpdateCustomerInput in scripted cases. */
+export const emptyUpdateCustomerInput: UpdateCustomerInput = UpdateCustomerInputSchema.parse({
+  "customerId": '',
+  "entityId": '',
+});
+/** Go zero value for ListVendorsInput in scripted cases. */
+export const emptyListVendorsInput: ListVendorsInput = ListVendorsInputSchema.parse({
+  "limit": 0,
+  "offset": 0,
+});
+/** Go zero value for VendorListItem in scripted cases. */
+export const emptyVendorListItem: VendorListItem = VendorListItemSchema.parse({
+  "id": '',
+});
+/** Go zero value for VendorList in scripted cases. */
+export const emptyVendorList: VendorList = VendorListSchema.parse({
+  "items": [],
+  "totalResults": 0,
+  "hasMore": false,
+});
+/** Go zero value for GetVendorInput in scripted cases. */
+export const emptyGetVendorInput: GetVendorInput = GetVendorInputSchema.parse({
+  "vendorId": '',
+});
+/** Go zero value for VendorSummary in scripted cases. */
+export const emptyVendorSummary: VendorSummary = VendorSummarySchema.parse({
+  "id": '',
+  "entityId": '',
+});
+/** Go zero value for CreateVendorInput in scripted cases. */
+export const emptyCreateVendorInput: CreateVendorInput = CreateVendorInputSchema.parse({
+  "entityId": '',
+  "companyName": '',
+  "subsidiaryId": '',
+});
+/** Go zero value for UpdateVendorInput in scripted cases. */
+export const emptyUpdateVendorInput: UpdateVendorInput = UpdateVendorInputSchema.parse({
+  "vendorId": '',
+  "entityId": '',
+});
+
+/** Script the listed branch. */
+export function listCustomersListed(value: CustomerList, failure?: Failure): Case<CustomerList> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listCustomersProviderRejected(value: CustomerList, failure?: Failure): Case<CustomerList> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listCustomersInvalidResponse(value: CustomerList, failure?: Failure): Case<CustomerList> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listCustomersDefect(value: CustomerList, failure?: Failure): Case<CustomerList> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listCustomers. */
+export function listCustomersRetry(failure: Failure, retryAfterMs = 0): Case<CustomerList> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listCustomers. */
+export function listCustomersListedDefault(): Case<CustomerList> {
+  const value = CustomerListSchema.parse(parseExactIntegerJSON("{\"hasMore\":false,\"items\":[{\"id\":\"107\"}],\"totalResults\":1}"));
+  return branchCase("listed", value);
+}
+/** Default listCustomers scenario. */
+export function listCustomersDefault(): Case<CustomerList> { return listCustomersListedDefault(); }
 
 /** Script the found branch. */
 export function getCustomerFound(value: CustomerSummary, failure?: Failure): Case<CustomerSummary> { return branchCase("found", value, failure); }
@@ -33,25 +112,207 @@ export function getCustomerDefect(value: CustomerSummary, failure?: Failure): Ca
 export function getCustomerRetry(failure: Failure, retryAfterMs = 0): Case<CustomerSummary> { return retryCase(failure, retryAfterMs); }
 /** Manifest scenario foundDefault for getCustomer. */
 export function getCustomerFoundDefault(): Case<CustomerSummary> {
-  const value = CustomerSummarySchema.parse({"entityId":"CUST107","id":"107"});
+  const value = CustomerSummarySchema.parse(parseExactIntegerJSON("{\"entityId\":\"CUST107\",\"id\":\"107\"}"));
   return branchCase("found", value);
 }
 /** Default getCustomer scenario. */
 export function getCustomerDefault(): Case<CustomerSummary> { return getCustomerFoundDefault(); }
 
+/** Script the created branch. */
+export function createCustomerCreated(value: CustomerSummary, failure?: Failure): Case<CustomerSummary> { return branchCase("created", value, failure); }
+/** Script the providerRejected branch. */
+export function createCustomerProviderRejected(value: CustomerSummary, failure?: Failure): Case<CustomerSummary> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function createCustomerDefect(value: CustomerSummary, failure?: Failure): Case<CustomerSummary> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createCustomer. */
+export function createCustomerRetry(failure: Failure, retryAfterMs = 0): Case<CustomerSummary> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain createCustomer attempt. */
+export function createCustomerUncertain(value: CustomerSummary, failure: Failure): Case<CustomerSummary> { return uncertainCase(value, failure); }
+/** Manifest scenario createdDefault for createCustomer. */
+export function createCustomerCreatedDefault(): Case<CustomerSummary> {
+  const value = CustomerSummarySchema.parse(parseExactIntegerJSON("{\"entityId\":\"CUST107\",\"id\":\"107\"}"));
+  return branchCase("created", value);
+}
+/** Default createCustomer scenario. */
+export function createCustomerDefault(): Case<CustomerSummary> { return createCustomerCreatedDefault(); }
+
+/** Script the updated branch. */
+export function updateCustomerUpdated(value: CustomerSummary, failure?: Failure): Case<CustomerSummary> { return branchCase("updated", value, failure); }
+/** Script the notFound branch. */
+export function updateCustomerNotFound(value: CustomerSummary, failure?: Failure): Case<CustomerSummary> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function updateCustomerProviderRejected(value: CustomerSummary, failure?: Failure): Case<CustomerSummary> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function updateCustomerDefect(value: CustomerSummary, failure?: Failure): Case<CustomerSummary> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updateCustomer. */
+export function updateCustomerRetry(failure: Failure, retryAfterMs = 0): Case<CustomerSummary> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario updatedDefault for updateCustomer. */
+export function updateCustomerUpdatedDefault(): Case<CustomerSummary> {
+  const value = CustomerSummarySchema.parse(parseExactIntegerJSON("{\"entityId\":\"CUST107\",\"id\":\"107\"}"));
+  return branchCase("updated", value);
+}
+/** Default updateCustomer scenario. */
+export function updateCustomerDefault(): Case<CustomerSummary> { return updateCustomerUpdatedDefault(); }
+
+/** Script the deleted branch. */
+export function deleteCustomerDeleted(value: CustomerSummary, failure?: Failure): Case<CustomerSummary> { return branchCase("deleted", value, failure); }
+/** Script the notFound branch. */
+export function deleteCustomerNotFound(value: CustomerSummary, failure?: Failure): Case<CustomerSummary> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function deleteCustomerProviderRejected(value: CustomerSummary, failure?: Failure): Case<CustomerSummary> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function deleteCustomerDefect(value: CustomerSummary, failure?: Failure): Case<CustomerSummary> { return branchCase("defect", value, failure); }
+/** Script a safe retry of deleteCustomer. */
+export function deleteCustomerRetry(failure: Failure, retryAfterMs = 0): Case<CustomerSummary> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario deletedDefault for deleteCustomer. */
+export function deleteCustomerDeletedDefault(): Case<CustomerSummary> {
+  const value = CustomerSummarySchema.parse(parseExactIntegerJSON("{\"entityId\":\"CUST107\",\"id\":\"107\"}"));
+  return branchCase("deleted", value);
+}
+/** Default deleteCustomer scenario. */
+export function deleteCustomerDefault(): Case<CustomerSummary> { return deleteCustomerDeletedDefault(); }
+
+/** Script the listed branch. */
+export function listVendorsListed(value: VendorList, failure?: Failure): Case<VendorList> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listVendorsProviderRejected(value: VendorList, failure?: Failure): Case<VendorList> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listVendorsInvalidResponse(value: VendorList, failure?: Failure): Case<VendorList> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listVendorsDefect(value: VendorList, failure?: Failure): Case<VendorList> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listVendors. */
+export function listVendorsRetry(failure: Failure, retryAfterMs = 0): Case<VendorList> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listVendors. */
+export function listVendorsListedDefault(): Case<VendorList> {
+  const value = VendorListSchema.parse(parseExactIntegerJSON("{\"hasMore\":false,\"items\":[{\"id\":\"107\"}],\"totalResults\":1}"));
+  return branchCase("listed", value);
+}
+/** Default listVendors scenario. */
+export function listVendorsDefault(): Case<VendorList> { return listVendorsListedDefault(); }
+
+/** Script the found branch. */
+export function getVendorFound(value: VendorSummary, failure?: Failure): Case<VendorSummary> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getVendorNotFound(value: VendorSummary, failure?: Failure): Case<VendorSummary> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getVendorProviderRejected(value: VendorSummary, failure?: Failure): Case<VendorSummary> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getVendorInvalidResponse(value: VendorSummary, failure?: Failure): Case<VendorSummary> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getVendorDefect(value: VendorSummary, failure?: Failure): Case<VendorSummary> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getVendor. */
+export function getVendorRetry(failure: Failure, retryAfterMs = 0): Case<VendorSummary> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getVendor. */
+export function getVendorFoundDefault(): Case<VendorSummary> {
+  const value = VendorSummarySchema.parse(parseExactIntegerJSON("{\"entityId\":\"VEND107\",\"id\":\"107\"}"));
+  return branchCase("found", value);
+}
+/** Default getVendor scenario. */
+export function getVendorDefault(): Case<VendorSummary> { return getVendorFoundDefault(); }
+
+/** Script the created branch. */
+export function createVendorCreated(value: VendorSummary, failure?: Failure): Case<VendorSummary> { return branchCase("created", value, failure); }
+/** Script the providerRejected branch. */
+export function createVendorProviderRejected(value: VendorSummary, failure?: Failure): Case<VendorSummary> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function createVendorDefect(value: VendorSummary, failure?: Failure): Case<VendorSummary> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createVendor. */
+export function createVendorRetry(failure: Failure, retryAfterMs = 0): Case<VendorSummary> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain createVendor attempt. */
+export function createVendorUncertain(value: VendorSummary, failure: Failure): Case<VendorSummary> { return uncertainCase(value, failure); }
+/** Manifest scenario createdDefault for createVendor. */
+export function createVendorCreatedDefault(): Case<VendorSummary> {
+  const value = VendorSummarySchema.parse(parseExactIntegerJSON("{\"entityId\":\"VEND107\",\"id\":\"107\"}"));
+  return branchCase("created", value);
+}
+/** Default createVendor scenario. */
+export function createVendorDefault(): Case<VendorSummary> { return createVendorCreatedDefault(); }
+
+/** Script the updated branch. */
+export function updateVendorUpdated(value: VendorSummary, failure?: Failure): Case<VendorSummary> { return branchCase("updated", value, failure); }
+/** Script the notFound branch. */
+export function updateVendorNotFound(value: VendorSummary, failure?: Failure): Case<VendorSummary> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function updateVendorProviderRejected(value: VendorSummary, failure?: Failure): Case<VendorSummary> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function updateVendorDefect(value: VendorSummary, failure?: Failure): Case<VendorSummary> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updateVendor. */
+export function updateVendorRetry(failure: Failure, retryAfterMs = 0): Case<VendorSummary> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario updatedDefault for updateVendor. */
+export function updateVendorUpdatedDefault(): Case<VendorSummary> {
+  const value = VendorSummarySchema.parse(parseExactIntegerJSON("{\"entityId\":\"VEND107\",\"id\":\"107\"}"));
+  return branchCase("updated", value);
+}
+/** Default updateVendor scenario. */
+export function updateVendorDefault(): Case<VendorSummary> { return updateVendorUpdatedDefault(); }
+
+/** Script the deleted branch. */
+export function deleteVendorDeleted(value: VendorSummary, failure?: Failure): Case<VendorSummary> { return branchCase("deleted", value, failure); }
+/** Script the notFound branch. */
+export function deleteVendorNotFound(value: VendorSummary, failure?: Failure): Case<VendorSummary> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function deleteVendorProviderRejected(value: VendorSummary, failure?: Failure): Case<VendorSummary> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function deleteVendorDefect(value: VendorSummary, failure?: Failure): Case<VendorSummary> { return branchCase("defect", value, failure); }
+/** Script a safe retry of deleteVendor. */
+export function deleteVendorRetry(failure: Failure, retryAfterMs = 0): Case<VendorSummary> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario deletedDefault for deleteVendor. */
+export function deleteVendorDeletedDefault(): Case<VendorSummary> {
+  const value = VendorSummarySchema.parse(parseExactIntegerJSON("{\"entityId\":\"VEND107\",\"id\":\"107\"}"));
+  return branchCase("deleted", value);
+}
+/** Default deleteVendor scenario. */
+export function deleteVendorDefault(): Case<VendorSummary> { return deleteVendorDeletedDefault(); }
+
 /** Scripted operations and manifest defaults for this connector. */
 export class GeneratedMock implements Operations {
+  readonly #listCustomers: MockQuery<ListCustomersInput, CustomerList>;
   readonly #getCustomer: MockQuery<GetCustomerInput, CustomerSummary>;
+  readonly #createCustomer: MockMutation<CreateCustomerInput, CustomerSummary>;
+  readonly #updateCustomer: MockMutation<UpdateCustomerInput, CustomerSummary>;
+  readonly #deleteCustomer: MockMutation<GetCustomerInput, CustomerSummary>;
+  readonly #listVendors: MockQuery<ListVendorsInput, VendorList>;
+  readonly #getVendor: MockQuery<GetVendorInput, VendorSummary>;
+  readonly #createVendor: MockMutation<CreateVendorInput, VendorSummary>;
+  readonly #updateVendor: MockMutation<UpdateVendorInput, VendorSummary>;
+  readonly #deleteVendor: MockMutation<GetVendorInput, VendorSummary>;
   readonly #connection: Connection;
 
   constructor(connectionName: string) {
+    this.#listCustomers = newQuery<ListCustomersInput, CustomerList>(ListCustomersDefinition).default(listCustomersDefault());
     this.#getCustomer = newQuery<GetCustomerInput, CustomerSummary>(GetCustomerDefinition).default(getCustomerDefault());
+    this.#createCustomer = newMutation<CreateCustomerInput, CustomerSummary>(CreateCustomerDefinition).default(createCustomerDefault());
+    this.#updateCustomer = newMutation<UpdateCustomerInput, CustomerSummary>(UpdateCustomerDefinition).default(updateCustomerDefault());
+    this.#deleteCustomer = newMutation<GetCustomerInput, CustomerSummary>(DeleteCustomerDefinition).default(deleteCustomerDefault());
+    this.#listVendors = newQuery<ListVendorsInput, VendorList>(ListVendorsDefinition).default(listVendorsDefault());
+    this.#getVendor = newQuery<GetVendorInput, VendorSummary>(GetVendorDefinition).default(getVendorDefault());
+    this.#createVendor = newMutation<CreateVendorInput, VendorSummary>(CreateVendorDefinition).default(createVendorDefault());
+    this.#updateVendor = newMutation<UpdateVendorInput, VendorSummary>(UpdateVendorDefinition).default(updateVendorDefault());
+    this.#deleteVendor = newMutation<GetVendorInput, VendorSummary>(DeleteVendorDefinition).default(deleteVendorDefault());
     this.#connection = newConnectionWithOperations(this, { provider: ProviderID, name: connectionName });
   }
 
   connection(): Connection { return this.#connection; }
+  listCustomers(): MockQuery<ListCustomersInput, CustomerList> { return this.#listCustomers; }
   getCustomer(): MockQuery<GetCustomerInput, CustomerSummary> { return this.#getCustomer; }
+  createCustomer(): MockMutation<CreateCustomerInput, CustomerSummary> { return this.#createCustomer; }
+  updateCustomer(): MockMutation<UpdateCustomerInput, CustomerSummary> { return this.#updateCustomer; }
+  deleteCustomer(): MockMutation<GetCustomerInput, CustomerSummary> { return this.#deleteCustomer; }
+  listVendors(): MockQuery<ListVendorsInput, VendorList> { return this.#listVendors; }
+  getVendor(): MockQuery<GetVendorInput, VendorSummary> { return this.#getVendor; }
+  createVendor(): MockMutation<CreateVendorInput, VendorSummary> { return this.#createVendor; }
+  updateVendor(): MockMutation<UpdateVendorInput, VendorSummary> { return this.#updateVendor; }
+  deleteVendor(): MockMutation<GetVendorInput, VendorSummary> { return this.#deleteVendor; }
   assertNoFailures(): void {
+    this.#listCustomers.assertNoFailures();
     this.#getCustomer.assertNoFailures();
+    this.#createCustomer.assertNoFailures();
+    this.#updateCustomer.assertNoFailures();
+    this.#deleteCustomer.assertNoFailures();
+    this.#listVendors.assertNoFailures();
+    this.#getVendor.assertNoFailures();
+    this.#createVendor.assertNoFailures();
+    this.#updateVendor.assertNoFailures();
+    this.#deleteVendor.assertNoFailures();
   }
 }

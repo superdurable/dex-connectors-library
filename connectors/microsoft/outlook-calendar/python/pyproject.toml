@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "dex-connector-microsoft-outlook-calendar"
-version = "0.2.0"
+version = "0.3.0"
 description = "Dex-native Python connector for Microsoft Outlook Calendar"
 readme = "README.md"
 requires-python = ">=3.11"

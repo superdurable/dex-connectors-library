@@ -8,11 +8,23 @@ import { loadFromEnvironment } from '@superdurable/connectors-sdk/projectconfig'
 import { newProjectConnection } from '../../src/index.js';
 import { ConnectionName, SitesFlow } from './flow.js';
 
+import { GetSitemapFlow } from './getSitemap.js';
+import { ListSitemapsFlow } from './listSitemaps.js';
+import { GetSiteFlow } from './getSite.js';
+import { QuerySearchAnalyticsFlow } from './querySearchAnalytics.js';
+import { InspectURLFlow } from './inspectURL.js';
+
 /** Run the Search Console example with its static project connection. */
 export async function runSearchConsoleWorker(signal: AbortSignal): Promise<void> {
   const project = await loadFromEnvironment();
   const connection = newProjectConnection(project, ConnectionName);
-  const registry = new Registry([new SitesFlow(connection)]);
+  const registry = new Registry([new SitesFlow(connection),
+    new GetSitemapFlow(connection),
+    new ListSitemapsFlow(connection),
+    new GetSiteFlow(connection),
+    new QuerySearchAnalyticsFlow(connection),
+    new InspectURLFlow(connection),
+  ]);
   const blobCache = openBlobCache({ directory: process.env.DEX_BLOB_CACHE_DIR || join(tmpdir(), 'dex-google-search-console-ts-blobs'), maxBytes: 1 << 30 });
   const worker = new Worker(registry, blobCache, { serverAddress: process.env.DEX_FLOW_SERVICE_ADDRESS || '127.0.0.1:8801' });
   try {

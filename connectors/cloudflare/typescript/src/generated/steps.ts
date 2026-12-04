@@ -5,7 +5,35 @@
 import { goToBranch, newMutationStep, type Mutation, type MutationResult, type MutationStep, type MutationStepConfig, newQueryStep, type Query, type QueryResult, type QueryStep, type QueryStepConfig } from '@superdurable/connectors-sdk';
 import type { StepTarget } from '@superdurable/dex';
 import type { Connection } from './connection.js';
-import type { ListZonesInput, ZonesPage, PurgeCacheByURLsInput, CachePurge } from './models.js';
+import type { CreateDNSRecordInput, DNSRecord, ListZonesInput, ZonesPage, PurgeCacheByURLsInput, CachePurge, PurgeEntireCacheInput, ListDNSRecordsInput, DNSRecordsPage, GetDNSRecordInput, UpdateDNSRecordInput, DeleteDNSRecordInput, DeletedDNSRecord } from './models.js';
+
+/** Configuration for the createDNSRecord connector Step. */
+export interface CreateDNSRecordStepConfig<StepInput, OperationInput = CreateDNSRecordInput, OperationOutput = DNSRecord> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ createDNSRecord(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Cloudflare returned the created DNS record. */
+  created: StepTarget<MutationResult<OperationOutput>>;
+  /** Cloudflare conclusively rejected creation. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** The record may exist but its identity cannot be confirmed. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or connection credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the createDNSRecord Step from a named connection. */
+export function newCreateDNSRecordStep<StepInput, OperationInput = CreateDNSRecordInput, OperationOutput = DNSRecord>(configuration: CreateDNSRecordStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, created, providerRejected, uncertain, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.createDNSRecord(), connection: connection.reference, branches: [
+    goToBranch("created", created),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
 
 /** Configuration for the listZones connector Step. */
 export interface ListZonesStepConfig<StepInput, OperationInput = ListZonesInput, OperationOutput = ZonesPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
@@ -51,14 +79,181 @@ export interface PurgeCacheByURLsStepConfig<StepInput, OperationInput = PurgeCac
   invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
   /** Local input or connection credentials are invalid. */
   defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
 }
 
 /** Build the purgeCacheByURLs Step from a named connection. */
 export function newPurgeCacheByURLsStep<StepInput, OperationInput = PurgeCacheByURLsInput, OperationOutput = CachePurge>(configuration: PurgeCacheByURLsStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
-  const { connection, connectionName, purged, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, purged, notFound, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
   if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
   return newMutationStep({ ...stepConfiguration, operation: connection.operations.purgeCacheByURLs(), connection: connection.reference, branches: [
     goToBranch("purged", purged),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the purgeEntireCache connector Step. */
+export interface PurgeEntireCacheStepConfig<StepInput, OperationInput = PurgeEntireCacheInput, OperationOutput = CachePurge> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ purgeEntireCache(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Cloudflare accepted the zone-wide purge. */
+  purged: StepTarget<MutationResult<OperationOutput>>;
+  /** The zone does not exist or is inaccessible. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Cloudflare conclusively rejected the purge. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Cloudflare returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or connection credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the purgeEntireCache Step from a named connection. */
+export function newPurgeEntireCacheStep<StepInput, OperationInput = PurgeEntireCacheInput, OperationOutput = CachePurge>(configuration: PurgeEntireCacheStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, purged, notFound, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.purgeEntireCache(), connection: connection.reference, branches: [
+    goToBranch("purged", purged),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listDNSRecords connector Step. */
+export interface ListDNSRecordsStepConfig<StepInput, OperationInput = ListDNSRecordsInput, OperationOutput = DNSRecordsPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listDNSRecords(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Cloudflare returned the DNS record page. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** The zone does not exist or is inaccessible. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Cloudflare conclusively rejected the read. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Cloudflare returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or connection credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listDNSRecords Step from a named connection. */
+export function newListDNSRecordsStep<StepInput, OperationInput = ListDNSRecordsInput, OperationOutput = DNSRecordsPage>(configuration: ListDNSRecordsStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listDNSRecords(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getDNSRecord connector Step. */
+export interface GetDNSRecordStepConfig<StepInput, OperationInput = GetDNSRecordInput, OperationOutput = DNSRecord> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getDNSRecord(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Cloudflare returned the DNS record. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** The DNS record does not exist. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Cloudflare conclusively rejected the read. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Cloudflare returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or connection credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getDNSRecord Step from a named connection. */
+export function newGetDNSRecordStep<StepInput, OperationInput = GetDNSRecordInput, OperationOutput = DNSRecord>(configuration: GetDNSRecordStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getDNSRecord(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the updateDNSRecord connector Step. */
+export interface UpdateDNSRecordStepConfig<StepInput, OperationInput = UpdateDNSRecordInput, OperationOutput = DNSRecord> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ updateDNSRecord(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Cloudflare returned the updated DNS record. */
+  updated: StepTarget<MutationResult<OperationOutput>>;
+  /** The DNS record does not exist. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Cloudflare conclusively rejected the update. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Cloudflare returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or connection credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the updateDNSRecord Step from a named connection. */
+export function newUpdateDNSRecordStep<StepInput, OperationInput = UpdateDNSRecordInput, OperationOutput = DNSRecord>(configuration: UpdateDNSRecordStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, updated, notFound, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.updateDNSRecord(), connection: connection.reference, branches: [
+    goToBranch("updated", updated),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the deleteDNSRecord connector Step. */
+export interface DeleteDNSRecordStepConfig<StepInput, OperationInput = DeleteDNSRecordInput, OperationOutput = DeletedDNSRecord> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ deleteDNSRecord(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Cloudflare confirmed the DNS record is absent. */
+  deleted: StepTarget<MutationResult<OperationOutput>>;
+  /** The DNS record was already absent. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Cloudflare conclusively rejected the deletion. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Cloudflare returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or connection credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the deleteDNSRecord Step from a named connection. */
+export function newDeleteDNSRecordStep<StepInput, OperationInput = DeleteDNSRecordInput, OperationOutput = DeletedDNSRecord>(configuration: DeleteDNSRecordStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, deleted, notFound, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.deleteDNSRecord(), connection: connection.reference, branches: [
+    goToBranch("deleted", deleted),
     ...(notFound ? [goToBranch("notFound", notFound)] : []),
     ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
     ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),

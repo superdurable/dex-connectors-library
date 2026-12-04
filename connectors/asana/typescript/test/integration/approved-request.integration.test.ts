@@ -30,6 +30,11 @@ it('runs the checked-in Asana Flow through a real Dex Worker, retry, and optiona
     expect(request.headers.authorization).toBe('Bearer inert-asana-token');
     response.setHeader('Content-Type', 'application/json');
     if (path === '/api/1.0/tasks' && request.method === 'GET') {
+      const project = new URL(request.url!, 'http://localhost').searchParams.get('project');
+      if (project === '1201000000000998') {
+        response.end(JSON.stringify({ data: [{ gid: taskId, completed: 'false' }] }));
+        return;
+      }
       if (firstList) { firstList = false; response.writeHead(429, { 'Retry-After': '1' }).end('{}'); return; }
       response.end(JSON.stringify({ data: [] })); return;
     }
@@ -82,6 +87,11 @@ it('runs the checked-in Asana Flow through a real Dex Worker, retry, and optiona
     const rejected = await client.waitForFlow(rejectedId, 60_000);
     expect(rejected.status).toBe('failed');
     expect(rejected.errorMessage).toContain('providerRejected');
+    const malformedId = `asana-malformed-${randomUUID()}`;
+    await client.startFlow(flow, malformedId, { projectId: '1201000000000998', name: 'Review', comment: 'Review.' });
+    const malformed = await client.waitForFlow(malformedId, 60_000);
+    expect(malformed.status).toBe('failed');
+    expect(malformed.errorMessage).toContain('invalidResponse');
   } finally {
     await client.close();
     await worker.close();

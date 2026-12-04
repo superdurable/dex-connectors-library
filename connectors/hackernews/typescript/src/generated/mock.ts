@@ -4,11 +4,57 @@
 
 import { branchCase, retryCase, type Case, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
-import type { ListStoryIDsInput, StoryIDs, GetItemInput, Item, SearchStoriesInput, StorySearchHit, StorySearchPage } from './models.js';
-import { ListStoryIDsInputSchema, StoryIDsSchema, GetItemInputSchema, ItemSchema, SearchStoriesInputSchema, StorySearchHitSchema, StorySearchPageSchema } from './models.js';
-import { ProviderID, ConnectorID, ListStoryIDsDefinition, GetItemDefinition, SearchStoriesDefinition } from './definitions.js';
+import type { GetArticleThreadInput, ArticleComment, ArticleThread, SearchItemsInput, ItemSearchHit, ItemSearchPage, GetUserInput, User, ListStoryIDsInput, StoryIDs, GetItemInput, Item, SearchStoriesInput, StorySearchHit, StorySearchPage } from './models.js';
+import { GetArticleThreadInputSchema, ArticleCommentSchema, ArticleThreadSchema, SearchItemsInputSchema, ItemSearchHitSchema, ItemSearchPageSchema, GetUserInputSchema, UserSchema, ListStoryIDsInputSchema, StoryIDsSchema, GetItemInputSchema, ItemSchema, SearchStoriesInputSchema, StorySearchHitSchema, StorySearchPageSchema } from './models.js';
+import { ProviderID, ConnectorID, GetArticleThreadDefinition, SearchItemsDefinition, GetUserDefinition, ListStoryIDsDefinition, GetItemDefinition, SearchStoriesDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
+/** Go zero value for GetArticleThreadInput in scripted cases. */
+export const emptyGetArticleThreadInput: GetArticleThreadInput = GetArticleThreadInputSchema.parse({
+  "id": 0,
+});
+/** Go zero value for ArticleComment in scripted cases. */
+export const emptyArticleComment: ArticleComment = ArticleCommentSchema.parse({
+  "id": 0,
+  "discussionUrl": '',
+});
+/** Go zero value for ArticleThread in scripted cases. */
+export const emptyArticleThread: ArticleThread = ArticleThreadSchema.parse({
+  "id": 0,
+  "title": '',
+  "discussionUrl": '',
+  "comments": [],
+});
+/** Go zero value for SearchItemsInput in scripted cases. */
+export const emptySearchItemsInput: SearchItemsInput = SearchItemsInputSchema.parse({
+});
+/** Go zero value for ItemSearchHit in scripted cases. */
+export const emptyItemSearchHit: ItemSearchHit = ItemSearchHitSchema.parse({
+  "id": 0,
+  "type": '',
+  "createdAt": '0001-01-01T00:00:00Z',
+  "discussionUrl": '',
+});
+/** Go zero value for ItemSearchPage in scripted cases. */
+export const emptyItemSearchPage: ItemSearchPage = ItemSearchPageSchema.parse({
+  "items": [],
+  "page": 0,
+  "pages": 0,
+  "totalHits": 0,
+  "hitsPerPage": 0,
+  "nextPage": 0,
+});
+/** Go zero value for GetUserInput in scripted cases. */
+export const emptyGetUserInput: GetUserInput = GetUserInputSchema.parse({
+  "id": '',
+});
+/** Go zero value for User in scripted cases. */
+export const emptyUser: User = UserSchema.parse({
+  "id": '',
+  "created": 0,
+  "karma": 0,
+  "profileUrl": '',
+});
 /** Go zero value for ListStoryIDsInput in scripted cases. */
 export const emptyListStoryIDsInput: ListStoryIDsInput = ListStoryIDsInputSchema.parse({
 });
@@ -51,6 +97,64 @@ export const emptyStorySearchPage: StorySearchPage = StorySearchPageSchema.parse
   "hitsPerPage": 0,
   "nextPage": 0,
 });
+
+/** Script the found branch. */
+export function getArticleThreadFound(value: ArticleThread, failure?: Failure): Case<ArticleThread> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getArticleThreadNotFound(value: ArticleThread, failure?: Failure): Case<ArticleThread> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getArticleThreadProviderRejected(value: ArticleThread, failure?: Failure): Case<ArticleThread> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getArticleThreadInvalidResponse(value: ArticleThread, failure?: Failure): Case<ArticleThread> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getArticleThreadDefect(value: ArticleThread, failure?: Failure): Case<ArticleThread> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getArticleThread. */
+export function getArticleThreadRetry(failure: Failure, retryAfterMs = 0): Case<ArticleThread> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario compilerThread for getArticleThread. */
+export function getArticleThreadCompilerThread(): Case<ArticleThread> {
+  const value = ArticleThreadSchema.parse({"author":"langtools","comments":[{"author":"reviewer","discussionUrl":"https://news.ycombinator.com/item?id=42004","id":42004,"textHtml":"Useful explorer."}],"discussionUrl":"https://news.ycombinator.com/item?id=42003","id":42003,"title":"Show HN: A compiler explorer for small languages"});
+  return branchCase("found", value);
+}
+/** Default getArticleThread scenario. */
+export function getArticleThreadDefault(): Case<ArticleThread> { return getArticleThreadCompilerThread(); }
+
+/** Script the searched branch. */
+export function searchItemsSearched(value: ItemSearchPage, failure?: Failure): Case<ItemSearchPage> { return branchCase("searched", value, failure); }
+/** Script the providerRejected branch. */
+export function searchItemsProviderRejected(value: ItemSearchPage, failure?: Failure): Case<ItemSearchPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function searchItemsInvalidResponse(value: ItemSearchPage, failure?: Failure): Case<ItemSearchPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function searchItemsDefect(value: ItemSearchPage, failure?: Failure): Case<ItemSearchPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of searchItems. */
+export function searchItemsRetry(failure: Failure, retryAfterMs = 0): Case<ItemSearchPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario publicItems for searchItems. */
+export function searchItemsPublicItems(): Case<ItemSearchPage> {
+  const value = emptyItemSearchPage;
+  return branchCase("searched", value);
+}
+/** Default searchItems scenario. */
+export function searchItemsDefault(): Case<ItemSearchPage> { return searchItemsPublicItems(); }
+
+/** Script the found branch. */
+export function getUserFound(value: User, failure?: Failure): Case<User> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getUserNotFound(value: User, failure?: Failure): Case<User> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getUserProviderRejected(value: User, failure?: Failure): Case<User> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getUserInvalidResponse(value: User, failure?: Failure): Case<User> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getUserDefect(value: User, failure?: Failure): Case<User> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getUser. */
+export function getUserRetry(failure: Failure, retryAfterMs = 0): Case<User> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario publicUser for getUser. */
+export function getUserPublicUser(): Case<User> {
+  const value = UserSchema.parse({"created":1700000000,"id":"langtools","karma":100,"profileUrl":"https://news.ycombinator.com/user?id=langtools","submitted":[42003]});
+  return branchCase("found", value);
+}
+/** Default getUser scenario. */
+export function getUserDefault(): Case<User> { return getUserPublicUser(); }
 
 /** Script the listed branch. */
 export function listStoryIDsListed(value: StoryIDs, failure?: Failure): Case<StoryIDs> { return branchCase("listed", value, failure); }
@@ -130,12 +234,18 @@ export function searchStoriesSearchRejected(): Case<StorySearchPage> {
 
 /** Scripted operations and manifest defaults for this connector. */
 export class GeneratedMock implements Operations {
+  readonly #getArticleThread: MockQuery<GetArticleThreadInput, ArticleThread>;
+  readonly #searchItems: MockQuery<SearchItemsInput, ItemSearchPage>;
+  readonly #getUser: MockQuery<GetUserInput, User>;
   readonly #listStoryIDs: MockQuery<ListStoryIDsInput, StoryIDs>;
   readonly #getItem: MockQuery<GetItemInput, Item>;
   readonly #searchStories: MockQuery<SearchStoriesInput, StorySearchPage>;
   readonly #connection: Connection;
 
   constructor(connectionName: string) {
+    this.#getArticleThread = newQuery<GetArticleThreadInput, ArticleThread>(GetArticleThreadDefinition).default(getArticleThreadDefault());
+    this.#searchItems = newQuery<SearchItemsInput, ItemSearchPage>(SearchItemsDefinition).default(searchItemsDefault());
+    this.#getUser = newQuery<GetUserInput, User>(GetUserDefinition).default(getUserDefault());
     this.#listStoryIDs = newQuery<ListStoryIDsInput, StoryIDs>(ListStoryIDsDefinition).default(listStoryIDsDefault());
     this.#getItem = newQuery<GetItemInput, Item>(GetItemDefinition).default(getItemDefault());
     this.#searchStories = newQuery<SearchStoriesInput, StorySearchPage>(SearchStoriesDefinition).default(searchStoriesDefault());
@@ -143,10 +253,16 @@ export class GeneratedMock implements Operations {
   }
 
   connection(): Connection { return this.#connection; }
+  getArticleThread(): MockQuery<GetArticleThreadInput, ArticleThread> { return this.#getArticleThread; }
+  searchItems(): MockQuery<SearchItemsInput, ItemSearchPage> { return this.#searchItems; }
+  getUser(): MockQuery<GetUserInput, User> { return this.#getUser; }
   listStoryIDs(): MockQuery<ListStoryIDsInput, StoryIDs> { return this.#listStoryIDs; }
   getItem(): MockQuery<GetItemInput, Item> { return this.#getItem; }
   searchStories(): MockQuery<SearchStoriesInput, StorySearchPage> { return this.#searchStories; }
   assertNoFailures(): void {
+    this.#getArticleThread.assertNoFailures();
+    this.#searchItems.assertNoFailures();
+    this.#getUser.assertNoFailures();
     this.#listStoryIDs.assertNoFailures();
     this.#getItem.assertNoFailures();
     this.#searchStories.assertNoFailures();

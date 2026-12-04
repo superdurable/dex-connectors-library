@@ -2,6 +2,14 @@
 # SPDX-License-Identifier: MIT
 """Contentful Queries for Dex connector Steps."""
 
+from ._generated.definitions import (
+    GET_ASSET_DEFINITION,
+    GET_CONTENT_TYPE_DEFINITION,
+    GET_SPACE_DEFINITION,
+    LIST_ASSETS_DEFINITION,
+    LIST_CONTENT_TYPES_DEFINITION,
+    LIST_LOCALES_DEFINITION,
+)
 from .client import (
     CONNECTOR_ID,
     DEFECT,
@@ -15,14 +23,62 @@ from .client import (
     Client,
     Config,
     Credentials,
+    GetAssetOperation,
+    GetContentTypeOperation,
     GetEntryOperation,
+    GetSpaceOperation,
+    ListAssetsOperation,
+    ListContentTypesOperation,
     ListEntriesOperation,
+    ListLocalesOperation,
 )
 from .connection import Connection, new_connection, new_connection_with_operations, new_project_connection
-from .models import GetEntryInput, GetEntryOutput, ListEntriesInput, ListEntriesOutput
-from .steps import new_get_entry_step, new_list_entries_step
+from .models import (
+    ContentfulPageInput,
+    ContentfulReadOutput,
+    GetAssetInput,
+    GetContentTypeInput,
+    GetEntryInput,
+    GetEntryOutput,
+    GetSpaceInput,
+    ListEntriesInput,
+    ListEntriesOutput,
+)
+from .steps import (
+    new_get_asset_step,
+    new_get_content_type_step,
+    new_get_entry_step,
+    new_get_space_step,
+    new_list_assets_step,
+    new_list_content_types_step,
+    new_list_entries_step,
+    new_list_locales_step,
+)
 
 __all__ = [
+    "GetAssetOperation",
+    "ListAssetsOperation",
+    "GetContentTypeOperation",
+    "ListContentTypesOperation",
+    "GetSpaceOperation",
+    "ListLocalesOperation",
+    "new_get_asset_step",
+    "new_list_assets_step",
+    "new_get_content_type_step",
+    "new_list_content_types_step",
+    "new_get_space_step",
+    "new_list_locales_step",
+    "ContentfulPageInput",
+    "ContentfulReadOutput",
+    "GetAssetInput",
+    "GetContentTypeInput",
+    "GetSpaceInput",
+    "GET_ASSET_DEFINITION",
+    "LIST_ASSETS_DEFINITION",
+    "GET_CONTENT_TYPE_DEFINITION",
+    "LIST_CONTENT_TYPES_DEFINITION",
+    "GET_SPACE_DEFINITION",
+    "LIST_LOCALES_DEFINITION",
     "Client",
     "Config",
     "Connection",

@@ -2,11 +2,11 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { branchCase, retryCase, type Case, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
+import { branchCase, retryCase, type Case, newMutation, type MockMutation, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
-import type { GetFunctionInput, FunctionDetails } from './models.js';
-import { GetFunctionInputSchema, FunctionDetailsSchema } from './models.js';
-import { ProviderID, GetFunctionDefinition } from './definitions.js';
+import type { GetFunctionInput, FunctionDetails, ListFunctionsInput, FunctionPage, UpdateFunctionDescriptionInput, DeleteFunctionInput, FunctionWriteResult } from './models.js';
+import { GetFunctionInputSchema, FunctionDetailsSchema, ListFunctionsInputSchema, FunctionPageSchema, UpdateFunctionDescriptionInputSchema, DeleteFunctionInputSchema, FunctionWriteResultSchema } from './models.js';
+import { ProviderID, GetFunctionDefinition, ListFunctionsDefinition, UpdateFunctionDescriptionDefinition, DeleteFunctionDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
 /** Go zero value for GetFunctionInput in scripted cases. */
@@ -17,6 +17,29 @@ export const emptyGetFunctionInput: GetFunctionInput = GetFunctionInputSchema.pa
 export const emptyFunctionDetails: FunctionDetails = FunctionDetailsSchema.parse({
   "name": '',
   "arn": '',
+});
+/** Go zero value for ListFunctionsInput in scripted cases. */
+export const emptyListFunctionsInput: ListFunctionsInput = ListFunctionsInputSchema.parse({
+  "marker": '',
+  "maxItems": 0,
+});
+/** Go zero value for FunctionPage in scripted cases. */
+export const emptyFunctionPage: FunctionPage = FunctionPageSchema.parse({
+  "functions": [],
+  "nextMarker": '',
+});
+/** Go zero value for UpdateFunctionDescriptionInput in scripted cases. */
+export const emptyUpdateFunctionDescriptionInput: UpdateFunctionDescriptionInput = UpdateFunctionDescriptionInputSchema.parse({
+  "functionName": '',
+  "description": '',
+});
+/** Go zero value for DeleteFunctionInput in scripted cases. */
+export const emptyDeleteFunctionInput: DeleteFunctionInput = DeleteFunctionInputSchema.parse({
+  "functionName": '',
+});
+/** Go zero value for FunctionWriteResult in scripted cases. */
+export const emptyFunctionWriteResult: FunctionWriteResult = FunctionWriteResultSchema.parse({
+  "applied": false,
 });
 
 /** Script the found branch. */
@@ -39,19 +62,85 @@ export function getFunctionFoundDefault(): Case<FunctionDetails> {
 /** Default getFunction scenario. */
 export function getFunctionDefault(): Case<FunctionDetails> { return getFunctionFoundDefault(); }
 
+/** Script the listed branch. */
+export function listFunctionsListed(value: FunctionPage, failure?: Failure): Case<FunctionPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listFunctionsProviderRejected(value: FunctionPage, failure?: Failure): Case<FunctionPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listFunctionsInvalidResponse(value: FunctionPage, failure?: Failure): Case<FunctionPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listFunctionsDefect(value: FunctionPage, failure?: Failure): Case<FunctionPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listFunctions. */
+export function listFunctionsRetry(failure: Failure, retryAfterMs = 0): Case<FunctionPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listFunctions. */
+export function listFunctionsListedDefault(): Case<FunctionPage> {
+  const value = FunctionPageSchema.parse({"functions":[{"arn":"arn:aws:lambda:us-east-1:123456789012:function:example-function","name":"example-function"}],"nextMarker":""});
+  return branchCase("listed", value);
+}
+/** Default listFunctions scenario. */
+export function listFunctionsDefault(): Case<FunctionPage> { return listFunctionsListedDefault(); }
+
+/** Script the updated branch. */
+export function updateFunctionDescriptionUpdated(value: FunctionDetails, failure?: Failure): Case<FunctionDetails> { return branchCase("updated", value, failure); }
+/** Script the missing branch. */
+export function updateFunctionDescriptionMissing(value: FunctionDetails, failure?: Failure): Case<FunctionDetails> { return branchCase("missing", value, failure); }
+/** Script the providerRejected branch. */
+export function updateFunctionDescriptionProviderRejected(value: FunctionDetails, failure?: Failure): Case<FunctionDetails> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function updateFunctionDescriptionInvalidResponse(value: FunctionDetails, failure?: Failure): Case<FunctionDetails> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function updateFunctionDescriptionDefect(value: FunctionDetails, failure?: Failure): Case<FunctionDetails> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updateFunctionDescription. */
+export function updateFunctionDescriptionRetry(failure: Failure, retryAfterMs = 0): Case<FunctionDetails> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario updatedDefault for updateFunctionDescription. */
+export function updateFunctionDescriptionUpdatedDefault(): Case<FunctionDetails> {
+  const value = FunctionDetailsSchema.parse({"arn":"arn:aws:lambda:us-east-1:123456789012:function:example-function","name":"example-function"});
+  return branchCase("updated", value);
+}
+/** Default updateFunctionDescription scenario. */
+export function updateFunctionDescriptionDefault(): Case<FunctionDetails> { return updateFunctionDescriptionUpdatedDefault(); }
+
+/** Script the deleted branch. */
+export function deleteFunctionDeleted(value: FunctionWriteResult, failure?: Failure): Case<FunctionWriteResult> { return branchCase("deleted", value, failure); }
+/** Script the providerRejected branch. */
+export function deleteFunctionProviderRejected(value: FunctionWriteResult, failure?: Failure): Case<FunctionWriteResult> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function deleteFunctionDefect(value: FunctionWriteResult, failure?: Failure): Case<FunctionWriteResult> { return branchCase("defect", value, failure); }
+/** Script a safe retry of deleteFunction. */
+export function deleteFunctionRetry(failure: Failure, retryAfterMs = 0): Case<FunctionWriteResult> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario deletedDefault for deleteFunction. */
+export function deleteFunctionDeletedDefault(): Case<FunctionWriteResult> {
+  const value = FunctionWriteResultSchema.parse({"applied":true});
+  return branchCase("deleted", value);
+}
+/** Default deleteFunction scenario. */
+export function deleteFunctionDefault(): Case<FunctionWriteResult> { return deleteFunctionDeletedDefault(); }
+
 /** Scripted operations and manifest defaults for this connector. */
 export class GeneratedMock implements Operations {
   readonly #getFunction: MockQuery<GetFunctionInput, FunctionDetails>;
+  readonly #listFunctions: MockQuery<ListFunctionsInput, FunctionPage>;
+  readonly #updateFunctionDescription: MockMutation<UpdateFunctionDescriptionInput, FunctionDetails>;
+  readonly #deleteFunction: MockMutation<DeleteFunctionInput, FunctionWriteResult>;
   readonly #connection: Connection;
 
   constructor(connectionName: string) {
     this.#getFunction = newQuery<GetFunctionInput, FunctionDetails>(GetFunctionDefinition).default(getFunctionDefault());
+    this.#listFunctions = newQuery<ListFunctionsInput, FunctionPage>(ListFunctionsDefinition).default(listFunctionsDefault());
+    this.#updateFunctionDescription = newMutation<UpdateFunctionDescriptionInput, FunctionDetails>(UpdateFunctionDescriptionDefinition).default(updateFunctionDescriptionDefault());
+    this.#deleteFunction = newMutation<DeleteFunctionInput, FunctionWriteResult>(DeleteFunctionDefinition).default(deleteFunctionDefault());
     this.#connection = newConnectionWithOperations(this, { provider: ProviderID, name: connectionName });
   }
 
   connection(): Connection { return this.#connection; }
   getFunction(): MockQuery<GetFunctionInput, FunctionDetails> { return this.#getFunction; }
+  listFunctions(): MockQuery<ListFunctionsInput, FunctionPage> { return this.#listFunctions; }
+  updateFunctionDescription(): MockMutation<UpdateFunctionDescriptionInput, FunctionDetails> { return this.#updateFunctionDescription; }
+  deleteFunction(): MockMutation<DeleteFunctionInput, FunctionWriteResult> { return this.#deleteFunction; }
   assertNoFailures(): void {
     this.#getFunction.assertNoFailures();
+    this.#listFunctions.assertNoFailures();
+    this.#updateFunctionDescription.assertNoFailures();
+    this.#deleteFunction.assertNoFailures();
   }
 }

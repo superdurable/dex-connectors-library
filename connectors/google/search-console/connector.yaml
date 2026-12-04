@@ -11,12 +11,21 @@ spec:
   provider: google-search-console
   languages:
     python:
+      version: v0.2.0
+      operations: [getSite, querySearchAnalytics, listSitemaps, getSitemap, inspectURL, listSites]
+      triggers: []
+    java:
       version: v0.1.0
-      operations: [listSites]
+      operations: [listSites, getSite, querySearchAnalytics, listSitemaps, getSitemap, inspectURL]
+      triggers: []
+    rust:
+      version: v0.1.0
+      operations: [listSites, getSite, querySearchAnalytics, listSitemaps, getSitemap, inspectURL]
       triggers: []
     typescript:
-      version: v0.1.0
-      operations: [listSites]
+      version: v0.2.0
+      exactIntegerModels: [Sitemap]
+      operations: [getSite, querySearchAnalytics, listSitemaps, getSitemap, inspectURL, listSites]
       triggers: []
   codegen:
     go:

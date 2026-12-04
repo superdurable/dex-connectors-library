@@ -18,7 +18,6 @@ from connector_scenarios import PythonOperationAdapter, load_scenarios, replay, 
 SCENARIOS = [
     scenario
     for scenario in load_scenarios(ROOT / "conformance/connectors/google/search-console/scenarios.json")
-    if scenario["operation"] == "listSites"
 ]
 CONNECTION = sdk.ConnectionRef("google-search-console", "google-search-console")
 
@@ -36,7 +35,7 @@ def create_client(http_client: httpx.AsyncClient, recorder: object) -> google_se
         sdk.SecretString("test-refresh-token"),
     )
     return google_search_console.Client(
-        google_search_console.Config(base_url="http://127.0.0.1:12345"),
+        google_search_console.Config(base_url="http://127.0.0.1:12345",inspection_base_url="http://127.0.0.1:9876"),
         static_credentials(CONNECTION, credentials),
         http_client,
     )

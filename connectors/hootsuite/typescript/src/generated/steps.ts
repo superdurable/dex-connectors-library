@@ -5,7 +5,66 @@
 import { goToBranch, newMutationStep, type Mutation, type MutationResult, type MutationStep, type MutationStepConfig, newQueryStep, type Query, type QueryResult, type QueryStep, type QueryStepConfig } from '@superdurable/connectors-sdk';
 import type { StepTarget } from '@superdurable/dex';
 import type { Connection } from './connection.js';
-import type { ListSocialProfilesInput, SocialProfilesPage, ListScheduledPostsInput, ScheduledPostsPage, SchedulePostInput, ScheduledPostReceipt } from './models.js';
+import type { GetMessageInput, OutboundMessage, DeleteMessageInput, DeletedMessage, ListSocialProfilesInput, SocialProfilesPage, ListScheduledPostsInput, ScheduledPostsPage, SchedulePostInput, ScheduledPostReceipt } from './models.js';
+
+/** Configuration for the getMessage connector Step. */
+export interface GetMessageStepConfig<StepInput, OperationInput = GetMessageInput, OperationOutput = OutboundMessage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getMessage(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Hootsuite returned the outbound message. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** The message ID does not exist. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Hootsuite rejected the lookup. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Hootsuite returned unusable message JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local message ID or connection credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getMessage Step from a named connection. */
+export function newGetMessageStep<StepInput, OperationInput = GetMessageInput, OperationOutput = OutboundMessage>(configuration: GetMessageStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getMessage(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the deleteMessage connector Step. */
+export interface DeleteMessageStepConfig<StepInput, OperationInput = DeleteMessageInput, OperationOutput = DeletedMessage> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ deleteMessage(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** The message is absent after the delete request. */
+  deleted: StepTarget<MutationResult<OperationOutput>>;
+  /** Hootsuite refused deletion in the current message state. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local message ID or connection credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the deleteMessage Step from a named connection. */
+export function newDeleteMessageStep<StepInput, OperationInput = DeleteMessageInput, OperationOutput = DeletedMessage>(configuration: DeleteMessageStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, deleted, providerRejected, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.deleteMessage(), connection: connection.reference, branches: [
+    goToBranch("deleted", deleted),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
 
 /** Configuration for the listSocialProfiles connector Step. */
 export interface ListSocialProfilesStepConfig<StepInput, OperationInput = ListSocialProfilesInput, OperationOutput = SocialProfilesPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {

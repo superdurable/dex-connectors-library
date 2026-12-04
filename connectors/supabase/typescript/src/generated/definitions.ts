@@ -63,6 +63,131 @@ export const UpsertRowsDefinition: MutationDefinition = {
     { id: "defect", description: "Local input, configuration, or credentials are invalid.", optional: true },
   ],
   stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
 };
 /** Manifest metadata for upsertRows. */
 export const UpsertRowsMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for getRow. */
+export const GetRowBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** The matching row was returned. */
+export const GetRowBranchFound = GetRowBranch.Found;
+/** No row matched the equality filter. */
+export const GetRowBranchNotFound = GetRowBranch.NotFound;
+/** The provider conclusively rejected the request. */
+export const GetRowBranchProviderRejected = GetRowBranch.ProviderRejected;
+/** The provider returned malformed or oversized JSON. */
+export const GetRowBranchInvalidResponse = GetRowBranch.InvalidResponse;
+/** Local input, configuration, or credentials are invalid. */
+export const GetRowBranchDefect = GetRowBranch.Defect;
+/** Manifest definition for getRow. */
+export const GetRowDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getRow" },
+  branches: [
+    { id: "found", description: "The matching row was returned." },
+    { id: "notFound", description: "No row matched the equality filter.", optional: true },
+    { id: "providerRejected", description: "The provider conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "The provider returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input, configuration, or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getRow. */
+export const GetRowMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for updateRow. */
+export const UpdateRowBranch = {
+  Updated: "updated",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Matching rows were updated. */
+export const UpdateRowBranchUpdated = UpdateRowBranch.Updated;
+/** The provider conclusively rejected the request. */
+export const UpdateRowBranchProviderRejected = UpdateRowBranch.ProviderRejected;
+/** The provider returned malformed or oversized JSON. */
+export const UpdateRowBranchInvalidResponse = UpdateRowBranch.InvalidResponse;
+/** Local input, configuration, or credentials are invalid. */
+export const UpdateRowBranchDefect = UpdateRowBranch.Defect;
+/** Manifest definition for updateRow. */
+export const UpdateRowDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateRow" },
+  branches: [
+    { id: "updated", description: "Matching rows were updated." },
+    { id: "providerRejected", description: "The provider conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "The provider returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input, configuration, or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updateRow. */
+export const UpdateRowMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for deleteRow. */
+export const DeleteRowBranch = {
+  Deleted: "deleted",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Matching rows were deleted, or were already absent. */
+export const DeleteRowBranchDeleted = DeleteRowBranch.Deleted;
+/** The provider conclusively rejected the request. */
+export const DeleteRowBranchProviderRejected = DeleteRowBranch.ProviderRejected;
+/** The provider returned malformed or oversized JSON. */
+export const DeleteRowBranchInvalidResponse = DeleteRowBranch.InvalidResponse;
+/** Local input, configuration, or credentials are invalid. */
+export const DeleteRowBranchDefect = DeleteRowBranch.Defect;
+/** Manifest definition for deleteRow. */
+export const DeleteRowDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteRow" },
+  branches: [
+    { id: "deleted", description: "Matching rows were deleted, or were already absent." },
+    { id: "providerRejected", description: "The provider conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "The provider returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input, configuration, or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deleteRow. */
+export const DeleteRowMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for createRow. */
+export const CreateRowBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+  Uncertain: "uncertain",
+} as const;
+/** The row was inserted or confirmed by its unique key. */
+export const CreateRowBranchCreated = CreateRowBranch.Created;
+/** The provider conclusively rejected the insert. */
+export const CreateRowBranchProviderRejected = CreateRowBranch.ProviderRejected;
+/** Local input, configuration, or credentials are invalid. */
+export const CreateRowBranchDefect = CreateRowBranch.Defect;
+/** The insert may have succeeded but could not be confirmed. */
+export const CreateRowBranchUncertain = CreateRowBranch.Uncertain;
+/** Manifest definition for createRow. */
+export const CreateRowDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createRow" },
+  branches: [
+    { id: "created", description: "The row was inserted or confirmed by its unique key." },
+    { id: "providerRejected", description: "The provider conclusively rejected the insert.", optional: true },
+    { id: "defect", description: "Local input, configuration, or credentials are invalid.", optional: true },
+    { id: "uncertain", description: "The insert may have succeeded but could not be confirmed.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createRow. */
+export const CreateRowMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;

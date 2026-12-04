@@ -1,0 +1,52 @@
+{
+  "generateText": {
+    "branches": [
+      {
+        "description": "The model finished normally and returned text.",
+        "id": "generated",
+        "optional": false
+      },
+      {
+        "description": "The model stopped at the output token limit or the context window and returned any partial text.",
+        "id": "truncated",
+        "optional": true
+      },
+      {
+        "description": "The provider stopped the request or response for a content policy, or the model refused.",
+        "id": "blocked",
+        "optional": true
+      },
+      {
+        "description": "The provider conclusively rejected the request, such as an invalid key, an unknown model, or exhausted quota or balance.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "The provider returned a malformed, oversized, or unusable response, including structured output that does not match its schema.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input, a request field the model does not accept, connection configuration, or connector definition is invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "llm",
+      "operationId": "generateText"
+    },
+    "stepDefaults": {
+      "executeDurability": 1,
+      "executeMethodTimeout": 1200000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 2000000000,
+        "MaximumAttempts": 3,
+        "MaximumInterval": 60000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 60000000000
+    }
+  }
+}

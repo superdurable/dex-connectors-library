@@ -4,11 +4,27 @@
 
 import { branchCase, retryCase, uncertainCase, type Case, newMutation, type MockMutation, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
-import type { GetTaskInput, Task, UpdateTaskInput, ListTasksInput, TaskPage, CreateTaskInput, DeleteTaskInput, DeleteTaskOutcome } from './models.js';
-import { GetTaskInputSchema, TaskSchema, UpdateTaskInputSchema, ListTasksInputSchema, TaskPageSchema, CreateTaskInputSchema, DeleteTaskInputSchema, DeleteTaskOutcomeSchema } from './models.js';
-import { ProviderID, ConnectorID, GetTaskDefinition, UpdateTaskDefinition, ListTasksDefinition, CreateTaskDefinition, DeleteTaskDefinition } from './definitions.js';
+import type { CloseTaskInput, ClosedTask, ReopenTaskInput, ReopenedTask, GetTaskInput, Task, UpdateTaskInput, ListTasksInput, TaskPage, CreateTaskInput, DeleteTaskInput, DeleteTaskOutcome } from './models.js';
+import { CloseTaskInputSchema, ClosedTaskSchema, ReopenTaskInputSchema, ReopenedTaskSchema, GetTaskInputSchema, TaskSchema, UpdateTaskInputSchema, ListTasksInputSchema, TaskPageSchema, CreateTaskInputSchema, DeleteTaskInputSchema, DeleteTaskOutcomeSchema } from './models.js';
+import { ProviderID, ConnectorID, CloseTaskDefinition, ReopenTaskDefinition, GetTaskDefinition, UpdateTaskDefinition, ListTasksDefinition, CreateTaskDefinition, DeleteTaskDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
+/** Go zero value for CloseTaskInput in scripted cases. */
+export const emptyCloseTaskInput: CloseTaskInput = CloseTaskInputSchema.parse({
+  "taskId": '',
+});
+/** Go zero value for ClosedTask in scripted cases. */
+export const emptyClosedTask: ClosedTask = ClosedTaskSchema.parse({
+  "taskId": '',
+});
+/** Go zero value for ReopenTaskInput in scripted cases. */
+export const emptyReopenTaskInput: ReopenTaskInput = ReopenTaskInputSchema.parse({
+  "taskId": '',
+});
+/** Go zero value for ReopenedTask in scripted cases. */
+export const emptyReopenedTask: ReopenedTask = ReopenedTaskSchema.parse({
+  "taskId": '',
+});
 /** Go zero value for GetTaskInput in scripted cases. */
 export const emptyGetTaskInput: GetTaskInput = GetTaskInputSchema.parse({
   "taskId": '',
@@ -44,6 +60,47 @@ export const emptyDeleteTaskInput: DeleteTaskInput = DeleteTaskInputSchema.parse
 export const emptyDeleteTaskOutcome: DeleteTaskOutcome = DeleteTaskOutcomeSchema.parse({
   "taskId": '',
 });
+
+/** Script the closed branch. */
+export function closeTaskClosed(value: ClosedTask, failure?: Failure): Case<ClosedTask> { return branchCase("closed", value, failure); }
+/** Script the notFound branch. */
+export function closeTaskNotFound(value: ClosedTask, failure?: Failure): Case<ClosedTask> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function closeTaskProviderRejected(value: ClosedTask, failure?: Failure): Case<ClosedTask> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function closeTaskDefect(value: ClosedTask, failure?: Failure): Case<ClosedTask> { return branchCase("defect", value, failure); }
+/** Script a safe retry of closeTask. */
+export function closeTaskRetry(failure: Failure, retryAfterMs = 0): Case<ClosedTask> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario activeTaskClosed for closeTask. */
+export function closeTaskActiveTaskClosed(): Case<ClosedTask> {
+  const value = ClosedTaskSchema.parse({"taskId":"created-task"});
+  return branchCase("closed", value);
+}
+/** Default closeTask scenario. */
+export function closeTaskDefault(): Case<ClosedTask> { return closeTaskActiveTaskClosed(); }
+
+/** Script the reopened branch. */
+export function reopenTaskReopened(value: ReopenedTask, failure?: Failure): Case<ReopenedTask> { return branchCase("reopened", value, failure); }
+/** Script the notFound branch. */
+export function reopenTaskNotFound(value: ReopenedTask, failure?: Failure): Case<ReopenedTask> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function reopenTaskProviderRejected(value: ReopenedTask, failure?: Failure): Case<ReopenedTask> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function reopenTaskDefect(value: ReopenedTask, failure?: Failure): Case<ReopenedTask> { return branchCase("defect", value, failure); }
+/** Script a safe retry of reopenTask. */
+export function reopenTaskRetry(failure: Failure, retryAfterMs = 0): Case<ReopenedTask> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario completedTaskReopened for reopenTask. */
+export function reopenTaskCompletedTaskReopened(): Case<ReopenedTask> {
+  const value = ReopenedTaskSchema.parse({"taskId":"completed-task"});
+  return branchCase("reopened", value);
+}
+/** Default reopenTask scenario. */
+export function reopenTaskDefault(): Case<ReopenedTask> { return reopenTaskCompletedTaskReopened(); }
+/** Manifest scenario missingTask for reopenTask. */
+export function reopenTaskMissingTask(): Case<ReopenedTask> {
+  const value = emptyReopenedTask;
+  return branchCase("notFound", value, { kind: "NOT_FOUND", provider: ConnectorID, operation: "reopenTask", message: "Todoist found no task with that ID." });
+}
 
 /** Script the found branch. */
 export function getTaskFound(value: Task, failure?: Failure): Case<Task> { return branchCase("found", value, failure); }
@@ -179,6 +236,8 @@ export function deleteTaskTaskDeletionDenied(): Case<DeleteTaskOutcome> {
 
 /** Scripted operations and manifest defaults for this connector. */
 export class GeneratedMock implements Operations {
+  readonly #closeTask: MockMutation<CloseTaskInput, ClosedTask>;
+  readonly #reopenTask: MockMutation<ReopenTaskInput, ReopenedTask>;
   readonly #getTask: MockQuery<GetTaskInput, Task>;
   readonly #updateTaskContent: MockMutation<UpdateTaskInput, Task>;
   readonly #listTasks: MockQuery<ListTasksInput, TaskPage>;
@@ -187,6 +246,8 @@ export class GeneratedMock implements Operations {
   readonly #connection: Connection;
 
   constructor(connectionName: string) {
+    this.#closeTask = newMutation<CloseTaskInput, ClosedTask>(CloseTaskDefinition).default(closeTaskDefault());
+    this.#reopenTask = newMutation<ReopenTaskInput, ReopenedTask>(ReopenTaskDefinition).default(reopenTaskDefault());
     this.#getTask = newQuery<GetTaskInput, Task>(GetTaskDefinition).default(getTaskDefault());
     this.#updateTaskContent = newMutation<UpdateTaskInput, Task>(UpdateTaskDefinition).default(updateTaskContentDefault());
     this.#listTasks = newQuery<ListTasksInput, TaskPage>(ListTasksDefinition).default(listTasksDefault());
@@ -196,12 +257,16 @@ export class GeneratedMock implements Operations {
   }
 
   connection(): Connection { return this.#connection; }
+  closeTask(): MockMutation<CloseTaskInput, ClosedTask> { return this.#closeTask; }
+  reopenTask(): MockMutation<ReopenTaskInput, ReopenedTask> { return this.#reopenTask; }
   getTask(): MockQuery<GetTaskInput, Task> { return this.#getTask; }
   updateTaskContent(): MockMutation<UpdateTaskInput, Task> { return this.#updateTaskContent; }
   listTasks(): MockQuery<ListTasksInput, TaskPage> { return this.#listTasks; }
   createTask(): MockMutation<CreateTaskInput, Task> { return this.#createTask; }
   deleteTask(): MockMutation<DeleteTaskInput, DeleteTaskOutcome> { return this.#deleteTask; }
   assertNoFailures(): void {
+    this.#closeTask.assertNoFailures();
+    this.#reopenTask.assertNoFailures();
     this.#getTask.assertNoFailures();
     this.#updateTaskContent.assertNoFailures();
     this.#listTasks.assertNoFailures();

@@ -1848,6 +1848,122 @@
       "operation": "createCustomer"
     },
     {
+      "attempts": 2,
+      "callId": "3eb2adef-ead7-5e22-b1c4-c9b4f837bce7",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/graphql",
+          "requestBody": {
+            "query": "mutation CreateCustomer($input: CreateCustomerInput!) { createCustomer(input: $input) { customer { id firstName lastName email } } }",
+            "variables": {
+              "input": {
+                "clientMutationId": "3eb2adef-ead7-5e22-b1c4-c9b4f837bce7",
+                "customer": {
+                  "email": "ada@example.com",
+                  "firstName": "Ada",
+                  "lastName": "Lovelace"
+                }
+              }
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2FtcGxlLXB1YmxpYy1rZXk6c2FtcGxlLXByaXZhdGUta2V5"
+            ],
+            "Braintree-Version": [
+              "2019-01-01"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 503
+        },
+        {
+          "body": "{\"data\":{\"createCustomer\":{\"customer\":{\"id\":\"customer-1\",\"firstName\":\"Ada\",\"lastName\":\"Lovelace\",\"email\":\"ada@example.com\"}}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/graphql",
+          "requestBody": {
+            "query": "mutation CreateCustomer($input: CreateCustomerInput!) { createCustomer(input: $input) { customer { id firstName lastName email } } }",
+            "variables": {
+              "input": {
+                "clientMutationId": "3eb2adef-ead7-5e22-b1c4-c9b4f837bce7",
+                "customer": {
+                  "email": "ada@example.com",
+                  "firstName": "Ada",
+                  "lastName": "Lovelace"
+                }
+              }
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2FtcGxlLXB1YmxpYy1rZXk6c2FtcGxlLXByaXZhdGUta2V5"
+            ],
+            "Braintree-Version": [
+              "2019-01-01"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "created",
+        "failureKind": "",
+        "heartbeat": {
+          "attempt": 2,
+          "callId": "3eb2adef-ead7-5e22-b1c4-c9b4f837bce7",
+          "sendCount": 1,
+          "state": "claimed"
+        },
+        "output": {
+          "email": "ada@example.com",
+          "firstName": "Ada",
+          "id": "customer-1",
+          "lastName": "Lovelace"
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "3eb2adef-ead7-5e22-b1c4-c9b4f837bce7",
+      "input": {
+        "email": "ada@example.com",
+        "firstName": "Ada",
+        "lastName": "Lovelace"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "AVAILABILITY",
+          "heartbeat": {
+            "attempt": 1,
+            "callId": "3eb2adef-ead7-5e22-b1c4-c9b4f837bce7",
+            "state": "canResend"
+          },
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "createCustomer-unavailableThenSuccess",
+      "operation": "createCustomer"
+    },
+    {
       "callId": "3eb2adef-ead7-5e22-b1c4-c9b4f837bce7",
       "exchanges": [
         {
@@ -2247,6 +2363,70 @@
         "lastName": "Byron"
       },
       "name": "updateCustomer-success",
+      "operation": "updateCustomer"
+    },
+    {
+      "callId": "9f155955-5f06-5af5-8813-93002f27dfa5",
+      "exchanges": [
+        {
+          "body": "{\"data\":{\"updateCustomer\":{\"customer\":{\"id\":\"customer-1\",\"firstName\":null,\"lastName\":null,\"email\":null}}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/graphql",
+          "requestBody": {
+            "query": "mutation UpdateCustomer($input: UpdateCustomerInput!) { updateCustomer(input: $input) { customer { id firstName lastName email } } }",
+            "variables": {
+              "input": {
+                "clientMutationId": "9f155955-5f06-5af5-8813-93002f27dfa5",
+                "customer": {
+                  "email": "",
+                  "firstName": "",
+                  "lastName": ""
+                },
+                "customerId": "customer-1"
+              }
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2FtcGxlLXB1YmxpYy1rZXk6c2FtcGxlLXByaXZhdGUta2V5"
+            ],
+            "Braintree-Version": [
+              "2019-01-01"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "updated",
+        "failureKind": "",
+        "output": {
+          "email": "",
+          "firstName": "",
+          "id": "customer-1",
+          "lastName": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "9f155955-5f06-5af5-8813-93002f27dfa5",
+      "input": {
+        "customerId": "customer-1",
+        "email": "",
+        "firstName": "",
+        "lastName": ""
+      },
+      "name": "updateCustomer-clears-contact-fields",
       "operation": "updateCustomer"
     },
     {
@@ -5475,6 +5655,130 @@
       "callId": "01f3d12a-9b68-5e0a-9d44-6aac18603ea6",
       "exchanges": [
         {
+          "body": "{\"data\":{\"transactions\":{\"edges\":[],\"pageInfo\":{\"hasNextPage\":true,\"endCursor\":null}}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/graphql",
+          "requestBody": {
+            "query": "query SearchTransactions($input: TransactionSearchInput!, $first: Int!, $after: String) { transactions(input: $input, first: $first, after: $after) { edges { node { id status } } pageInfo { hasNextPage endCursor } } }",
+            "variables": {
+              "after": "cursor-0",
+              "first": 2,
+              "input": {
+                "id": {
+                  "is": "txn-1"
+                },
+                "orderId": {
+                  "is": "order-1"
+                }
+              }
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2FtcGxlLXB1YmxpYy1rZXk6c2FtcGxlLXByaXZhdGUta2V5"
+            ],
+            "Braintree-Version": [
+              "2019-01-01"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "hasNextPage": false,
+          "transactions": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "after": "cursor-0",
+        "first": 2,
+        "orderId": "order-1",
+        "transactionId": "txn-1"
+      },
+      "name": "searchTransactions-rejects-missing-cursor",
+      "operation": "searchTransactions"
+    },
+    {
+      "callId": "01f3d12a-9b68-5e0a-9d44-6aac18603ea6",
+      "exchanges": [
+        {
+          "body": "{\"data\":{\"transactions\":{\"edges\":null,\"pageInfo\":{\"hasNextPage\":false,\"endCursor\":null}}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/graphql",
+          "requestBody": {
+            "query": "query SearchTransactions($input: TransactionSearchInput!, $first: Int!, $after: String) { transactions(input: $input, first: $first, after: $after) { edges { node { id status } } pageInfo { hasNextPage endCursor } } }",
+            "variables": {
+              "after": "cursor-0",
+              "first": 2,
+              "input": {
+                "id": {
+                  "is": "txn-1"
+                },
+                "orderId": {
+                  "is": "order-1"
+                }
+              }
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2FtcGxlLXB1YmxpYy1rZXk6c2FtcGxlLXByaXZhdGUta2V5"
+            ],
+            "Braintree-Version": [
+              "2019-01-01"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "searched",
+        "failureKind": "",
+        "output": {
+          "hasNextPage": false,
+          "transactions": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "after": "cursor-0",
+        "first": 2,
+        "orderId": "order-1",
+        "transactionId": "txn-1"
+      },
+      "name": "searchTransactions-empty-last-page",
+      "operation": "searchTransactions"
+    },
+    {
+      "callId": "01f3d12a-9b68-5e0a-9d44-6aac18603ea6",
+      "exchanges": [
+        {
           "body": "{\"errors\":[{\"extensions\":{\"errorClass\":\"VALIDATION\"},\"message\":\"synthetic\"}]}",
           "headers": {},
           "keyMode": "absent",
@@ -5914,6 +6218,65 @@
         "paymentMethodId": "payment-method-1"
       },
       "name": "chargePaymentMethod-success",
+      "operation": "chargePaymentMethod"
+    },
+    {
+      "callId": "def33b0a-55f8-5588-b784-5c49c7098b97",
+      "exchanges": [
+        {
+          "body": "{\"error\":\"refused\",\"data\":{ }}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/graphql",
+          "requestBody": {
+            "query": "mutation ChargePaymentMethod($input: ChargePaymentMethodInput!) { chargePaymentMethod(input: $input) { transaction { id status } } }",
+            "variables": {
+              "input": {
+                "apiRequestKey": "def33b0a-55f8-5588-b784-5c49c7098b97",
+                "clientMutationId": "def33b0a-55f8-5588-b784-5c49c7098b97",
+                "paymentMethodId": "payment-method-1",
+                "transaction": {
+                  "amount": "10.00",
+                  "merchantAccountId": "merchant-1",
+                  "orderId": "order-1"
+                }
+              }
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2FtcGxlLXB1YmxpYy1rZXk6c2FtcGxlLXByaXZhdGUta2V5"
+            ],
+            "Braintree-Version": [
+              "2019-01-01"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "TRANSPORT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "def33b0a-55f8-5588-b784-5c49c7098b97",
+      "input": {
+        "amount": "10.00",
+        "merchantAccountId": "merchant-1",
+        "orderId": "order-1",
+        "paymentMethodId": "payment-method-1"
+      },
+      "name": "chargePaymentMethod-ambiguous-refusal-with-data",
       "operation": "chargePaymentMethod"
     },
     {
@@ -6410,6 +6773,110 @@
       "operation": "chargePaymentMethod"
     },
     {
+      "attempts": 2,
+      "callId": "def33b0a-55f8-5588-b784-5c49c7098b97",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/graphql",
+          "requestBody": {
+            "query": "mutation ChargePaymentMethod($input: ChargePaymentMethodInput!) { chargePaymentMethod(input: $input) { transaction { id status } } }",
+            "variables": {
+              "input": {
+                "apiRequestKey": "def33b0a-55f8-5588-b784-5c49c7098b97",
+                "clientMutationId": "def33b0a-55f8-5588-b784-5c49c7098b97",
+                "paymentMethodId": "payment-method-1",
+                "transaction": {
+                  "amount": "10.00",
+                  "merchantAccountId": "merchant-1",
+                  "orderId": "order-1"
+                }
+              }
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2FtcGxlLXB1YmxpYy1rZXk6c2FtcGxlLXByaXZhdGUta2V5"
+            ],
+            "Braintree-Version": [
+              "2019-01-01"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 500
+        },
+        {
+          "body": "{\"error\":\"refused\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/graphql",
+          "requestBody": {
+            "query": "mutation ChargePaymentMethod($input: ChargePaymentMethodInput!) { chargePaymentMethod(input: $input) { transaction { id status } } }",
+            "variables": {
+              "input": {
+                "apiRequestKey": "def33b0a-55f8-5588-b784-5c49c7098b97",
+                "clientMutationId": "def33b0a-55f8-5588-b784-5c49c7098b97",
+                "paymentMethodId": "payment-method-1",
+                "transaction": {
+                  "amount": "10.00",
+                  "merchantAccountId": "merchant-1",
+                  "orderId": "order-1"
+                }
+              }
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2FtcGxlLXB1YmxpYy1rZXk6c2FtcGxlLXByaXZhdGUta2V5"
+            ],
+            "Braintree-Version": [
+              "2019-01-01"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "TRANSPORT",
+        "requestCount": 2,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "def33b0a-55f8-5588-b784-5c49c7098b97",
+      "input": {
+        "amount": "10.00",
+        "merchantAccountId": "merchant-1",
+        "orderId": "order-1",
+        "paymentMethodId": "payment-method-1"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "AVAILABILITY",
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "chargePaymentMethod-later-refusal-keeps-retrying",
+      "operation": "chargePaymentMethod"
+    },
+    {
       "callId": "ce98a7df-1e82-516f-9682-fbe9ed5601a6",
       "exchanges": [
         {
@@ -6466,6 +6933,61 @@
         "transactionId": "txn-1"
       },
       "name": "captureTransaction-success",
+      "operation": "captureTransaction"
+    },
+    {
+      "callId": "ce98a7df-1e82-516f-9682-fbe9ed5601a6",
+      "exchanges": [
+        {
+          "body": "{\"data\":{\"captureTransaction\":{\"transaction\":{\"id\":\"txn-1\",\"status\":\"SUBMITTED_FOR_SETTLEMENT\"}}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/graphql",
+          "requestBody": {
+            "query": "mutation CaptureTransaction($input: CaptureTransactionInput!) { captureTransaction(input: $input) { transaction { id status } } }",
+            "variables": {
+              "input": {
+                "apiRequestKey": "ce98a7df-1e82-516f-9682-fbe9ed5601a6",
+                "clientMutationId": "ce98a7df-1e82-516f-9682-fbe9ed5601a6",
+                "transactionId": "txn-1"
+              }
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2FtcGxlLXB1YmxpYy1rZXk6c2FtcGxlLXByaXZhdGUta2V5"
+            ],
+            "Braintree-Version": [
+              "2019-01-01"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "captured",
+        "failureKind": "",
+        "output": {
+          "id": "txn-1",
+          "status": "SUBMITTED_FOR_SETTLEMENT"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "ce98a7df-1e82-516f-9682-fbe9ed5601a6",
+      "input": {
+        "transactionId": "txn-1"
+      },
+      "name": "captureTransaction-full-amount",
       "operation": "captureTransaction"
     },
     {
@@ -7478,6 +8000,61 @@
       "callId": "cbbee798-3708-59c4-9e56-aeac9b0e4d0b",
       "exchanges": [
         {
+          "body": "{\"data\":{\"refundTransaction\":{\"refund\":{\"id\":\"refund-1\",\"status\":\"SUBMITTED_FOR_SETTLEMENT\"}}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/graphql",
+          "requestBody": {
+            "query": "mutation RefundTransaction($input: RefundTransactionInput!) { refundTransaction(input: $input) { refund { id status } } }",
+            "variables": {
+              "input": {
+                "apiRequestKey": "cbbee798-3708-59c4-9e56-aeac9b0e4d0b",
+                "clientMutationId": "cbbee798-3708-59c4-9e56-aeac9b0e4d0b",
+                "transactionId": "txn-1"
+              }
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2FtcGxlLXB1YmxpYy1rZXk6c2FtcGxlLXByaXZhdGUta2V5"
+            ],
+            "Braintree-Version": [
+              "2019-01-01"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "refunded",
+        "failureKind": "",
+        "output": {
+          "id": "refund-1",
+          "status": "SUBMITTED_FOR_SETTLEMENT"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "cbbee798-3708-59c4-9e56-aeac9b0e4d0b",
+      "input": {
+        "transactionId": "txn-1"
+      },
+      "name": "refundTransaction-full-amount",
+      "operation": "refundTransaction"
+    },
+    {
+      "callId": "cbbee798-3708-59c4-9e56-aeac9b0e4d0b",
+      "exchanges": [
+        {
           "body": "{\"errors\":[{\"extensions\":{\"errorClass\":\"VALIDATION\"},\"message\":\"synthetic\"}]}",
           "headers": {},
           "keyMode": "absent",
@@ -8013,6 +8590,56 @@
       "callId": "01f3d12a-9b68-5e0a-9d44-6aac18603ea6",
       "exchanges": [
         {
+          "body": "{\"data\":{\"node\":{\"__typename\":\"Dispute\",\"id\":\"dispute-1\",\"status\":\"OPEN\",\"evidence\":[],\"replyByDate\":null}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/graphql",
+          "requestBody": {
+            "query": "query GetDispute($id: ID!) { node(id: $id) { __typename ... on Dispute { id status replyByDate evidence { id category ... on DisputeTextEvidence { content } } } } }",
+            "variables": {
+              "id": "dispute-1"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2FtcGxlLXB1YmxpYy1rZXk6c2FtcGxlLXByaXZhdGUta2V5"
+            ],
+            "Braintree-Version": [
+              "2019-01-01"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "id": "dispute-1",
+          "status": "OPEN"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "disputeId": "dispute-1"
+      },
+      "name": "getDispute-omits-empty-evidence",
+      "operation": "getDispute"
+    },
+    {
+      "callId": "01f3d12a-9b68-5e0a-9d44-6aac18603ea6",
+      "exchanges": [
+        {
           "body": "{\"errors\":[{\"extensions\":{\"errorClass\":\"VALIDATION\"},\"message\":\"synthetic\"}]}",
           "headers": {},
           "keyMode": "absent",
@@ -8383,6 +9010,64 @@
         "status": "OPEN"
       },
       "name": "searchDisputes-success",
+      "operation": "searchDisputes"
+    },
+    {
+      "callId": "01f3d12a-9b68-5e0a-9d44-6aac18603ea6",
+      "exchanges": [
+        {
+          "body": "{\"data\":null,\"errors\":[{\"message\":\"Unrelated node absent\",\"extensions\":{\"errorClass\":\"NOT_FOUND\"}},{\"message\":\"Quota\",\"extensions\":{\"errorClass\":\"RESOURCE_LIMIT\"}},{\"message\":\"Service stalled\",\"extensions\":{\"errorClass\":\"SERVICE_AVAILABILITY\"}}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/graphql",
+          "requestBody": {
+            "query": "query SearchDisputes($input: DisputeSearchInput!, $first: Int!, $after: String) { disputes(input: $input, first: $first, after: $after) { edges { node { id status replyByDate } } pageInfo { hasNextPage endCursor } } }",
+            "variables": {
+              "after": "cursor-0",
+              "first": 2,
+              "input": {
+                "id": {
+                  "is": "dispute-1"
+                },
+                "status": {
+                  "is": "OPEN"
+                }
+              }
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2FtcGxlLXB1YmxpYy1rZXk6c2FtcGxlLXByaXZhdGUta2V5"
+            ],
+            "Braintree-Version": [
+              "2019-01-01"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "after": "cursor-0",
+        "disputeId": "dispute-1",
+        "first": 2,
+        "status": "OPEN"
+      },
+      "name": "searchDisputes-mixed-retryable-errors",
       "operation": "searchDisputes"
     },
     {
@@ -9310,6 +9995,103 @@
           "state": "claimed"
         }
       }
+    },
+    {
+      "attempts": 2,
+      "callId": "c28d09a4-6c5e-5032-a199-748242bd3c12",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/graphql",
+          "requestBody": {
+            "query": "mutation AcceptDispute($input: AcceptDisputeInput!) { acceptDispute(input: $input) { dispute { id status replyByDate } } }",
+            "variables": {
+              "input": {
+                "clientMutationId": "c28d09a4-6c5e-5032-a199-748242bd3c12",
+                "disputeId": "dispute-1"
+              }
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2FtcGxlLXB1YmxpYy1rZXk6c2FtcGxlLXByaXZhdGUta2V5"
+            ],
+            "Braintree-Version": [
+              "2019-01-01"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"data\":{\"node\":{\"__typename\":\"Dispute\",\"id\":\"dispute-1\",\"status\":\"ACCEPTED\",\"replyByDate\":\"2026-12-01\",\"evidence\":[]}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/graphql",
+          "requestBody": {
+            "query": "query GetDispute($id: ID!) { node(id: $id) { __typename ... on Dispute { id status replyByDate evidence { id category ... on DisputeTextEvidence { content } } } } }",
+            "variables": {
+              "id": "dispute-1"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2FtcGxlLXB1YmxpYy1rZXk6c2FtcGxlLXByaXZhdGUta2V5"
+            ],
+            "Braintree-Version": [
+              "2019-01-01"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "accepted",
+        "failureKind": "",
+        "output": {
+          "id": "dispute-1",
+          "replyByDate": "2026-12-01",
+          "status": "ACCEPTED"
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "c28d09a4-6c5e-5032-a199-748242bd3c12",
+      "input": {
+        "disputeId": "dispute-1"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "PROTOCOL",
+          "heartbeat": {
+            "attempt": 1,
+            "callId": "c28d09a4-6c5e-5032-a199-748242bd3c12",
+            "sendCount": 1,
+            "state": "claimed"
+          },
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "acceptDispute-unknownThenConfirmed",
+      "operation": "acceptDispute"
     },
     {
       "callId": "5928050b-f0e4-5686-8d9c-3f949a04e215",
@@ -11445,6 +12227,54 @@
         "fileName": "../sample.pdf"
       },
       "name": "createDisputeFileEvidence-defect",
+      "operation": "createDisputeFileEvidence"
+    },
+    {
+      "callId": "f116fdfd-f0f8-5a18-b678-417ed26561d3",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "id": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "f116fdfd-f0f8-5a18-b678-417ed26561d3",
+      "input": {
+        "category": "GENERAL",
+        "disputeId": "dispute-1",
+        "expectedSha256": "a580a4a92ef8d5c28ba07d43410bd8bdd0ea470461593dc7e5fbb354174098b9",
+        "fileName": "missing.pdf"
+      },
+      "name": "createDisputeFileEvidence-missingFile",
+      "operation": "createDisputeFileEvidence"
+    },
+    {
+      "callId": "f116fdfd-f0f8-5a18-b678-417ed26561d3",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "id": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "f116fdfd-f0f8-5a18-b678-417ed26561d3",
+      "input": {
+        "category": "GENERAL",
+        "disputeId": "dispute-1",
+        "expectedSha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "fileName": "sample.pdf"
+      },
+      "name": "createDisputeFileEvidence-digestMismatch",
       "operation": "createDisputeFileEvidence"
     },
     {

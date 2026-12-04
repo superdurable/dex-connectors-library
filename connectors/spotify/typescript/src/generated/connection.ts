@@ -5,11 +5,33 @@
 import { ConnectionRefSchema, type ConnectionRef, type Query } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
 import { newRefreshingCredentialProvider, type CredentialDecoder, type CredentialEncoder, type SharedCredentialDecoder } from '@superdurable/connectors-sdk/projectconfig';
-import type { ListPlaylistTracksInput, PlaylistTrackPage } from './models.js';
+import type { GetTrackInput, TrackSummary, SearchTracksInput, TrackSummaryPage, GetArtistInput, ArtistSummary, ListArtistAlbumsInput, AlbumSummaryPage, SearchArtistsInput, ArtistSummaryPage, GetAlbumInput, AlbumSummary, ListAlbumTracksInput, AlbumTrackPage, SearchAlbumsInput, ListUserPlaylistsInput, PlaylistSummaryPage, SearchPlaylistsInput, GetPlaylistInput, PlaylistSummary, ListPlaylistTracksInput, PlaylistTrackPage } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
 export interface Operations {
+  /** Invoke getTrack through this connection. */
+  getTrack(): Query<GetTrackInput, TrackSummary>;
+  /** Invoke searchTracks through this connection. */
+  searchTracks(): Query<SearchTracksInput, TrackSummaryPage>;
+  /** Invoke getArtist through this connection. */
+  getArtist(): Query<GetArtistInput, ArtistSummary>;
+  /** Invoke listArtistAlbums through this connection. */
+  listArtistAlbums(): Query<ListArtistAlbumsInput, AlbumSummaryPage>;
+  /** Invoke searchArtists through this connection. */
+  searchArtists(): Query<SearchArtistsInput, ArtistSummaryPage>;
+  /** Invoke getAlbum through this connection. */
+  getAlbum(): Query<GetAlbumInput, AlbumSummary>;
+  /** Invoke listAlbumTracks through this connection. */
+  listAlbumTracks(): Query<ListAlbumTracksInput, AlbumTrackPage>;
+  /** Invoke searchAlbums through this connection. */
+  searchAlbums(): Query<SearchAlbumsInput, AlbumSummaryPage>;
+  /** Invoke listUserPlaylists through this connection. */
+  listUserPlaylists(): Query<ListUserPlaylistsInput, PlaylistSummaryPage>;
+  /** Invoke searchPlaylists through this connection. */
+  searchPlaylists(): Query<SearchPlaylistsInput, PlaylistSummaryPage>;
+  /** Invoke getPlaylist through this connection. */
+  getPlaylist(): Query<GetPlaylistInput, PlaylistSummary>;
   /** Invoke listPlaylistTracks through this connection. */
   listPlaylistTracks(): Query<ListPlaylistTracksInput, PlaylistTrackPage>;
 }

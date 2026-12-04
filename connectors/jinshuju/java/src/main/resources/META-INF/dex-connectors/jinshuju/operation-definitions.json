@@ -1,0 +1,42 @@
+{
+  "listFormsPage": {
+    "branches": [
+      {
+        "description": "Jinshuju returned form metadata and pagination.",
+        "id": "listed",
+        "optional": false
+      },
+      {
+        "description": "Jinshuju rejected authentication, access, or billing.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Jinshuju returned malformed or oversized metadata.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local cursor, credentials or settings are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "jinshuju",
+      "operationId": "listFormsPage"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  }
+}

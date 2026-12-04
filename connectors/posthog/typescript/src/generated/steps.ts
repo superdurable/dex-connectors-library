@@ -5,7 +5,119 @@
 import { goToBranch, newMutationStep, type Mutation, type MutationResult, type MutationStep, type MutationStepConfig, newQueryStep, type Query, type QueryResult, type QueryStep, type QueryStepConfig } from '@superdurable/connectors-sdk';
 import type { StepTarget } from '@superdurable/dex';
 import type { Connection } from './connection.js';
-import type { CaptureEventInput, CapturedEvent, ListInsightsInput, InsightsPage } from './models.js';
+import type { CreateAliasInput, CapturedEvent, IdentifyPersonInput, TrackPageViewInput, TrackScreenViewInput, CaptureEventInput, ListInsightsInput, InsightsPage } from './models.js';
+
+/** Configuration for the createAlias connector Step. */
+export interface CreateAliasStepConfig<StepInput, OperationInput = CreateAliasInput, OperationOutput = CapturedEvent> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ createAlias(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** PostHog accepted the alias event for processing. */
+  accepted: StepTarget<MutationResult<OperationOutput>>;
+  /** PostHog reported an event quota limit. */
+  quotaLimited?: StepTarget<MutationResult<OperationOutput>>;
+  /** PostHog conclusively rejected the alias event. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Alias input or project token is invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the createAlias Step from a named connection. */
+export function newCreateAliasStep<StepInput, OperationInput = CreateAliasInput, OperationOutput = CapturedEvent>(configuration: CreateAliasStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, accepted, quotaLimited, providerRejected, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.createAlias(), connection: connection.reference, branches: [
+    goToBranch("accepted", accepted),
+    ...(quotaLimited ? [goToBranch("quotaLimited", quotaLimited)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the identifyPerson connector Step. */
+export interface IdentifyPersonStepConfig<StepInput, OperationInput = IdentifyPersonInput, OperationOutput = CapturedEvent> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ identifyPerson(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** PostHog accepted the identify event for processing. */
+  accepted: StepTarget<MutationResult<OperationOutput>>;
+  /** PostHog reported an event quota limit. */
+  quotaLimited?: StepTarget<MutationResult<OperationOutput>>;
+  /** PostHog conclusively rejected the identify event. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Person input or project token is invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the identifyPerson Step from a named connection. */
+export function newIdentifyPersonStep<StepInput, OperationInput = IdentifyPersonInput, OperationOutput = CapturedEvent>(configuration: IdentifyPersonStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, accepted, quotaLimited, providerRejected, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.identifyPerson(), connection: connection.reference, branches: [
+    goToBranch("accepted", accepted),
+    ...(quotaLimited ? [goToBranch("quotaLimited", quotaLimited)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the trackPageView connector Step. */
+export interface TrackPageViewStepConfig<StepInput, OperationInput = TrackPageViewInput, OperationOutput = CapturedEvent> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ trackPageView(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** PostHog accepted the page view for processing. */
+  accepted: StepTarget<MutationResult<OperationOutput>>;
+  /** PostHog reported an event quota limit. */
+  quotaLimited?: StepTarget<MutationResult<OperationOutput>>;
+  /** PostHog conclusively rejected the page view. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Page view input or project token is invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the trackPageView Step from a named connection. */
+export function newTrackPageViewStep<StepInput, OperationInput = TrackPageViewInput, OperationOutput = CapturedEvent>(configuration: TrackPageViewStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, accepted, quotaLimited, providerRejected, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.trackPageView(), connection: connection.reference, branches: [
+    goToBranch("accepted", accepted),
+    ...(quotaLimited ? [goToBranch("quotaLimited", quotaLimited)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the trackScreenView connector Step. */
+export interface TrackScreenViewStepConfig<StepInput, OperationInput = TrackScreenViewInput, OperationOutput = CapturedEvent> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ trackScreenView(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** PostHog accepted the screen view for processing. */
+  accepted: StepTarget<MutationResult<OperationOutput>>;
+  /** PostHog reported an event quota limit. */
+  quotaLimited?: StepTarget<MutationResult<OperationOutput>>;
+  /** PostHog conclusively rejected the screen view. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Screen view input or project token is invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the trackScreenView Step from a named connection. */
+export function newTrackScreenViewStep<StepInput, OperationInput = TrackScreenViewInput, OperationOutput = CapturedEvent>(configuration: TrackScreenViewStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, accepted, quotaLimited, providerRejected, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.trackScreenView(), connection: connection.reference, branches: [
+    goToBranch("accepted", accepted),
+    ...(quotaLimited ? [goToBranch("quotaLimited", quotaLimited)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
 
 /** Configuration for the captureEvent connector Step. */
 export interface CaptureEventStepConfig<StepInput, OperationInput = CaptureEventInput, OperationOutput = CapturedEvent> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {

@@ -8,3 +8,5 @@ export { Connection, newConnection, newConnectionWithOperations } from './genera
 export { BitbucketClient, type BitbucketClientOptions, type BitbucketRequestSender } from './client.js';
 export { ListPullRequestsOperation, ListRepositoriesOperation } from './operations.js';
 export { newProjectConnection } from './project.js';
+export * from './trigger.js';
+export * from './management.js';

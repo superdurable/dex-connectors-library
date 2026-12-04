@@ -5,17 +5,33 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { Registry, Worker, openBlobCache } from '@superdurable/dex';
 import { loadFromEnvironment } from '@superdurable/connectors-sdk/projectconfig';
-import { newProjectConnection } from '../../src/index.js';
+import { newProjectConnection } from '@superdurable/connector-elasticsearch';
 import { ConnectionName, DocumentIndexFlow } from './document-index-flow.js';
 import { DocumentDeleteFlow } from './document-delete-flow.js';
 import { DocumentSearchFlow } from './document-search-flow.js';
 
-/** Run three Elasticsearch post Flows with one Dex Web connection. */
+import { CreateIndexFlow } from './create-index-flow.js';
+import { DeleteIndexFlow } from './delete-index-flow.js';
+import { GetIndexFlow } from './get-index-flow.js';
+import { ListIndicesFlow } from './list-indices-flow.js';
+import { GetDocumentFlow } from './get-document-flow.js';
+import { CreateDocumentFlow } from './create-document-flow.js';
+import { UpdateDocumentFlow } from './update-document-flow.js';
+
+/** Run ten Elasticsearch Flows with one Dex Web connection. */
 export async function runElasticsearchWorker(signal: AbortSignal): Promise<void> {
   const project = await loadFromEnvironment();
   const connection = newProjectConnection(project, ConnectionName);
   const registry = new Registry([
     new DocumentIndexFlow(connection), new DocumentDeleteFlow(connection), new DocumentSearchFlow(connection),
+    new CreateIndexFlow(connection),
+    new DeleteIndexFlow(connection),
+    new GetIndexFlow(connection),
+    new ListIndicesFlow(connection),
+    new GetDocumentFlow(connection),
+    new CreateDocumentFlow(connection),
+    new UpdateDocumentFlow(connection),
+
   ]);
   const cache = openBlobCache({
     directory: process.env.DEX_BLOB_CACHE_DIR || join(tmpdir(), 'dex-elasticsearch-ts-blobs'),

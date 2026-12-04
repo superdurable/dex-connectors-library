@@ -370,7 +370,7 @@
           "body": "{\"routed\":true}",
           "headers": {},
           "keyMode": "absent",
-          "method": "PUT",
+          "method": "POST",
           "path": "/api/exchanges///amq.direct/publish",
           "requestBody": {
             "payload": "hello",
@@ -426,7 +426,7 @@
           "body": "{\"routed\":false}",
           "headers": {},
           "keyMode": "absent",
-          "method": "PUT",
+          "method": "POST",
           "path": "/api/exchanges///amq.direct/publish",
           "requestBody": {
             "payload": "hello",
@@ -482,7 +482,7 @@
           "body": "{\"error\":\"forbidden\"}",
           "headers": {},
           "keyMode": "absent",
-          "method": "PUT",
+          "method": "POST",
           "path": "/api/exchanges///amq.direct/publish",
           "requestBody": {
             "payload": "hello",
@@ -537,7 +537,7 @@
           "body": "{}",
           "headers": {},
           "keyMode": "absent",
-          "method": "PUT",
+          "method": "POST",
           "path": "/api/exchanges///amq.direct/publish",
           "requestBody": {
             "payload": "hello",
@@ -622,7 +622,7 @@
           "body": "{}",
           "headers": {},
           "keyMode": "absent",
-          "method": "PUT",
+          "method": "POST",
           "path": "/api/exchanges///amq.direct/publish",
           "requestBody": {
             "payload": "hello",
@@ -674,7 +674,7 @@
           "body": "{}",
           "headers": {},
           "keyMode": "absent",
-          "method": "PUT",
+          "method": "POST",
           "path": "/api/exchanges///amq.direct/publish",
           "requestBody": {
             "payload": "hello",
@@ -726,7 +726,7 @@
           "body": "{}",
           "headers": {},
           "keyMode": "absent",
-          "method": "PUT",
+          "method": "POST",
           "path": "/api/exchanges///amq.direct/publish",
           "requestBody": {
             "payload": "hello",
@@ -777,7 +777,7 @@
       "exchanges": [
         {
           "keyMode": "absent",
-          "method": "PUT",
+          "method": "POST",
           "path": "/api/exchanges///amq.direct/publish",
           "requestBody": {
             "payload": "hello",
@@ -820,6 +820,732 @@
         "virtualHost": "/"
       },
       "name": "publishMessage-transportFailure",
+      "operation": "publishMessage"
+    },
+    {
+      "callId": "deab991b-ac68-5109-8f2a-d153b0665421",
+      "exchanges": [
+        {
+          "body": "{\"error\":\"unexpected\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/exchanges///amq.direct/publish",
+          "requestBody": {
+            "payload": "hello",
+            "payload_encoding": "string",
+            "properties": {},
+            "routing_key": "work"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic b2JzZXJ2ZXI6c2FtcGxlLXBhc3N3b3Jk"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 405
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "TRANSPORT",
+        "heartbeat": {
+          "attempt": 1,
+          "callId": "deab991b-ac68-5109-8f2a-d153b0665421",
+          "sendCount": 1,
+          "state": "claimed"
+        },
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "deab991b-ac68-5109-8f2a-d153b0665421",
+      "input": {
+        "exchange": "amq.direct",
+        "payload": "hello",
+        "routingKey": "work",
+        "virtualHost": "/"
+      },
+      "name": "publishMessage-ambiguous-405",
+      "operation": "publishMessage"
+    },
+    {
+      "callId": "deab991b-ac68-5109-8f2a-d153b0665421",
+      "exchanges": [
+        {
+          "body": "{\"error\":\"unexpected\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/exchanges///amq.direct/publish",
+          "requestBody": {
+            "payload": "hello",
+            "payload_encoding": "string",
+            "properties": {},
+            "routing_key": "work"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic b2JzZXJ2ZXI6c2FtcGxlLXBhc3N3b3Jk"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 409
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "TRANSPORT",
+        "heartbeat": {
+          "attempt": 1,
+          "callId": "deab991b-ac68-5109-8f2a-d153b0665421",
+          "sendCount": 1,
+          "state": "claimed"
+        },
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "deab991b-ac68-5109-8f2a-d153b0665421",
+      "input": {
+        "exchange": "amq.direct",
+        "payload": "hello",
+        "routingKey": "work",
+        "virtualHost": "/"
+      },
+      "name": "publishMessage-ambiguous-409",
+      "operation": "publishMessage"
+    },
+    {
+      "callId": "deab991b-ac68-5109-8f2a-d153b0665421",
+      "exchanges": [
+        {
+          "body": "{\"error\":\"unexpected\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/exchanges///amq.direct/publish",
+          "requestBody": {
+            "payload": "hello",
+            "payload_encoding": "string",
+            "properties": {},
+            "routing_key": "work"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic b2JzZXJ2ZXI6c2FtcGxlLXBhc3N3b3Jk"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 408
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "TRANSPORT",
+        "heartbeat": {
+          "attempt": 1,
+          "callId": "deab991b-ac68-5109-8f2a-d153b0665421",
+          "sendCount": 1,
+          "state": "claimed"
+        },
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "deab991b-ac68-5109-8f2a-d153b0665421",
+      "input": {
+        "exchange": "amq.direct",
+        "payload": "hello",
+        "routingKey": "work",
+        "virtualHost": "/"
+      },
+      "name": "publishMessage-ambiguous-408",
+      "operation": "publishMessage"
+    },
+    {
+      "callId": "deab991b-ac68-5109-8f2a-d153b0665421",
+      "exchanges": [
+        {
+          "body": "{\"error\":\"unexpected\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/exchanges///amq.direct/publish",
+          "requestBody": {
+            "payload": "hello",
+            "payload_encoding": "string",
+            "properties": {},
+            "routing_key": "work"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic b2JzZXJ2ZXI6c2FtcGxlLXBhc3N3b3Jk"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 502
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "TRANSPORT",
+        "heartbeat": {
+          "attempt": 1,
+          "callId": "deab991b-ac68-5109-8f2a-d153b0665421",
+          "sendCount": 1,
+          "state": "claimed"
+        },
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "deab991b-ac68-5109-8f2a-d153b0665421",
+      "input": {
+        "exchange": "amq.direct",
+        "payload": "hello",
+        "routingKey": "work",
+        "virtualHost": "/"
+      },
+      "name": "publishMessage-ambiguous-502",
+      "operation": "publishMessage"
+    },
+    {
+      "callId": "deab991b-ac68-5109-8f2a-d153b0665421",
+      "exchanges": [
+        {
+          "body": "{\"routed\":\"yes\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/exchanges///amq.direct/publish",
+          "requestBody": {
+            "payload": "hello",
+            "payload_encoding": "string",
+            "properties": {},
+            "routing_key": "work"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic b2JzZXJ2ZXI6c2FtcGxlLXBhc3N3b3Jk"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "TRANSPORT",
+        "heartbeat": {
+          "attempt": 1,
+          "callId": "deab991b-ac68-5109-8f2a-d153b0665421",
+          "sendCount": 1,
+          "state": "claimed"
+        },
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "deab991b-ac68-5109-8f2a-d153b0665421",
+      "input": {
+        "exchange": "amq.direct",
+        "payload": "hello",
+        "routingKey": "work",
+        "virtualHost": "/"
+      },
+      "name": "publishMessage-malformed-routing",
+      "operation": "publishMessage"
+    },
+    {
+      "callId": "deab991b-ac68-5109-8f2a-d153b0665421",
+      "exchanges": [
+        {
+          "body": "{\"reason\":\"refused\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/exchanges///amq.direct/publish",
+          "requestBody": {
+            "payload": "hello",
+            "payload_encoding": "string",
+            "properties": {},
+            "routing_key": "work"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic b2JzZXJ2ZXI6c2FtcGxlLXBhc3N3b3Jk"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "TRANSPORT",
+        "heartbeat": {
+          "attempt": 1,
+          "callId": "deab991b-ac68-5109-8f2a-d153b0665421",
+          "sendCount": 1,
+          "state": "claimed"
+        },
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "deab991b-ac68-5109-8f2a-d153b0665421",
+      "input": {
+        "exchange": "amq.direct",
+        "payload": "hello",
+        "routingKey": "work",
+        "virtualHost": "/"
+      },
+      "name": "publishMessage-malformed-refusal",
+      "operation": "publishMessage"
+    },
+    {
+      "callId": "deab991b-ac68-5109-8f2a-d153b0665421",
+      "exchanges": [
+        {
+          "body": "{\"routed\":false}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/exchanges///amq.direct/publish",
+          "requestBody": {
+            "payload": "hello",
+            "payload_encoding": "string",
+            "properties": {},
+            "routing_key": "work"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic b2JzZXJ2ZXI6c2FtcGxlLXBhc3N3b3Jk"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "uncertain",
+        "failureKind": "TRANSPORT",
+        "heartbeat": {
+          "attempt": 3,
+          "callId": "deab991b-ac68-5109-8f2a-d153b0665421",
+          "sendCount": 3,
+          "state": "claimed"
+        },
+        "output": {
+          "routed": false
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": true
+      },
+      "idempotencyKey": "deab991b-ac68-5109-8f2a-d153b0665421",
+      "input": {
+        "exchange": "amq.direct",
+        "payload": "hello",
+        "routingKey": "work",
+        "virtualHost": "/"
+      },
+      "name": "publishMessage-prior-send-unroutable",
+      "operation": "publishMessage",
+      "priorHeartbeat": {
+        "attempt": 2,
+        "callId": "deab991b-ac68-5109-8f2a-d153b0665421",
+        "sendCount": 2,
+        "state": "claimed"
+      }
+    },
+    {
+      "callId": "deab991b-ac68-5109-8f2a-d153b0665421",
+      "exchanges": [
+        {
+          "body": "{\"error\":\"forbidden\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/exchanges///amq.direct/publish",
+          "requestBody": {
+            "payload": "hello",
+            "payload_encoding": "string",
+            "properties": {},
+            "routing_key": "work"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic b2JzZXJ2ZXI6c2FtcGxlLXBhc3N3b3Jk"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "uncertain",
+        "failureKind": "TRANSPORT",
+        "heartbeat": {
+          "attempt": 3,
+          "callId": "deab991b-ac68-5109-8f2a-d153b0665421",
+          "sendCount": 2,
+          "state": "canResend"
+        },
+        "output": {
+          "routed": false
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": true
+      },
+      "idempotencyKey": "deab991b-ac68-5109-8f2a-d153b0665421",
+      "input": {
+        "exchange": "amq.direct",
+        "payload": "hello",
+        "routingKey": "work",
+        "virtualHost": "/"
+      },
+      "name": "publishMessage-prior-send-refused",
+      "operation": "publishMessage",
+      "priorHeartbeat": {
+        "attempt": 2,
+        "callId": "deab991b-ac68-5109-8f2a-d153b0665421",
+        "sendCount": 2,
+        "state": "claimed"
+      }
+    },
+    {
+      "callId": "deab991b-ac68-5109-8f2a-d153b0665421",
+      "exchanges": [],
+      "expected": {
+        "branch": "uncertain",
+        "failureKind": "TRANSPORT",
+        "output": {
+          "routed": false
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": true
+      },
+      "idempotencyKey": "deab991b-ac68-5109-8f2a-d153b0665421",
+      "input": {
+        "exchange": "amq.direct",
+        "payload": "hello",
+        "routingKey": "work",
+        "virtualHost": "/"
+      },
+      "name": "publishMessage-cap-exhausted",
+      "operation": "publishMessage",
+      "priorHeartbeat": {
+        "attempt": 3,
+        "callId": "deab991b-ac68-5109-8f2a-d153b0665421",
+        "sendCount": 3,
+        "state": "claimed"
+      }
+    },
+    {
+      "callId": "deab991b-ac68-5109-8f2a-d153b0665421",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "routed": false
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "deab991b-ac68-5109-8f2a-d153b0665421",
+      "input": {
+        "exchange": "amq.direct",
+        "payload": "hello",
+        "routingKey": "work",
+        "virtualHost": "/"
+      },
+      "name": "publishMessage-initial-credentials-unavailable",
+      "operation": "publishMessage"
+    },
+    {
+      "callId": "deab991b-ac68-5109-8f2a-d153b0665421",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/exchanges///amq.direct/publish",
+          "requestBody": {
+            "payload": "hello",
+            "payload_encoding": "string",
+            "properties": {},
+            "routing_key": "work"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic b2JzZXJ2ZXI6c2FtcGxlLXBhc3N3b3Jk"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 429
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RATE_LIMIT",
+        "heartbeat": {
+          "attempt": 3,
+          "callId": "deab991b-ac68-5109-8f2a-d153b0665421",
+          "sendCount": 2,
+          "state": "canResend"
+        },
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "deab991b-ac68-5109-8f2a-d153b0665421",
+      "input": {
+        "exchange": "amq.direct",
+        "payload": "hello",
+        "routingKey": "work",
+        "virtualHost": "/"
+      },
+      "name": "publishMessage-final-rate-limited",
+      "operation": "publishMessage",
+      "priorHeartbeat": {
+        "attempt": 2,
+        "callId": "deab991b-ac68-5109-8f2a-d153b0665421",
+        "sendCount": 2,
+        "state": "claimed"
+      }
+    },
+    {
+      "callId": "deab991b-ac68-5109-8f2a-d153b0665421",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/exchanges///amq.direct/publish",
+          "requestBody": {
+            "payload": "hello",
+            "payload_encoding": "string",
+            "properties": {},
+            "routing_key": "work"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic b2JzZXJ2ZXI6c2FtcGxlLXBhc3N3b3Jk"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 503
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "heartbeat": {
+          "attempt": 3,
+          "callId": "deab991b-ac68-5109-8f2a-d153b0665421",
+          "sendCount": 2,
+          "state": "canResend"
+        },
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "deab991b-ac68-5109-8f2a-d153b0665421",
+      "input": {
+        "exchange": "amq.direct",
+        "payload": "hello",
+        "routingKey": "work",
+        "virtualHost": "/"
+      },
+      "name": "publishMessage-final-unavailable",
+      "operation": "publishMessage",
+      "priorHeartbeat": {
+        "attempt": 2,
+        "callId": "deab991b-ac68-5109-8f2a-d153b0665421",
+        "sendCount": 2,
+        "state": "claimed"
+      }
+    },
+    {
+      "callId": "deab991b-ac68-5109-8f2a-d153b0665421",
+      "exchanges": [
+        {
+          "body": "{\"routed\":true}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/exchanges////publish",
+          "requestBody": {
+            "payload": "🐇",
+            "payload_encoding": "string",
+            "properties": {},
+            "routing_key": "work"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic b2JzZXJ2ZXI6c2FtcGxlLXBhc3N3b3Jk"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "published",
+        "failureKind": "",
+        "heartbeat": {
+          "attempt": 1,
+          "callId": "deab991b-ac68-5109-8f2a-d153b0665421",
+          "sendCount": 1,
+          "state": "claimed"
+        },
+        "output": {
+          "routed": true
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "deab991b-ac68-5109-8f2a-d153b0665421",
+      "input": {
+        "exchange": "",
+        "payload": "🐇",
+        "routingKey": "work",
+        "virtualHost": "/"
+      },
+      "name": "publishMessage-default-exchange",
+      "operation": "publishMessage"
+    },
+    {
+      "callId": "deab991b-ac68-5109-8f2a-d153b0665421",
+      "exchanges": [
+        {
+          "body": "{\"routed\":true}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/exchanges/a/b/work!()@\u0026+$/publish",
+          "requestBody": {
+            "payload": "hello",
+            "payload_encoding": "string",
+            "properties": {},
+            "routing_key": "work"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic b2JzZXJ2ZXI6c2FtcGxlLXBhc3N3b3Jk"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "published",
+        "failureKind": "",
+        "heartbeat": {
+          "attempt": 1,
+          "callId": "deab991b-ac68-5109-8f2a-d153b0665421",
+          "sendCount": 1,
+          "state": "claimed"
+        },
+        "output": {
+          "routed": true
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "deab991b-ac68-5109-8f2a-d153b0665421",
+      "input": {
+        "exchange": "work!()@\u0026+$",
+        "payload": "hello",
+        "routingKey": "work",
+        "virtualHost": "a/b"
+      },
+      "name": "publishMessage-escaped-exchange",
       "operation": "publishMessage"
     }
   ],

@@ -7,12 +7,25 @@ import { Registry, Worker, openBlobCache } from '@superdurable/dex';
 import { loadFromEnvironment } from '@superdurable/connectors-sdk/projectconfig';
 import { newProjectConnection } from '../../src/index.js';
 import { ConnectionName, PackageInspectionFlow } from './flow.js';
+import { ListPackagesFlow, CreateDraftPackageFlow, UpdatePackageNameFlow, SendPackageFlow, TrashPackageFlow, DeletePackageFlow, ListSignerRolesFlow, GetSignerRoleFlow, AddSignerFlow, UpdateSignerFlow, RemoveSignerFlow } from './operations.js';
 
 /** Serve the transaction inspection Flow with its static project connection. */
 export async function runOneSpanSignWorker(signal: AbortSignal): Promise<void> {
   const project = await loadFromEnvironment();
   const connection = newProjectConnection(project, ConnectionName);
-  const registry = new Registry([new PackageInspectionFlow(connection)]);
+  const registry = new Registry([new PackageInspectionFlow(connection),
+    new ListPackagesFlow(connection),
+    new CreateDraftPackageFlow(connection),
+    new UpdatePackageNameFlow(connection),
+    new SendPackageFlow(connection),
+    new TrashPackageFlow(connection),
+    new DeletePackageFlow(connection),
+    new ListSignerRolesFlow(connection),
+    new GetSignerRoleFlow(connection),
+    new AddSignerFlow(connection),
+    new UpdateSignerFlow(connection),
+    new RemoveSignerFlow(connection)
+  ]);
   const blobCache = openBlobCache({ directory: process.env.DEX_BLOB_CACHE_DIR || join(tmpdir(), 'dex-onespan-sign-ts-blobs'), maxBytes: 1 << 30 });
   const worker = new Worker(registry, blobCache, { serverAddress: process.env.DEX_FLOW_SERVICE_ADDRESS || '127.0.0.1:8801' });
   try {

@@ -13,6 +13,10 @@ from dex_connectors.sdk.projectconfig import load_from_environment
 from dex_connectors.miro import new_project_connection
 
 from .flow import CONNECTION_NAME, BoardInspectionFlow
+from .get_board_item import GetBoardItemFlow
+from .list_board_items import ListBoardItemsFlow
+from .list_board_members import ListBoardMembersFlow
+from .list_boards import ListBoardsFlow
 
 
 async def run_worker() -> None:
@@ -22,7 +26,16 @@ async def run_worker() -> None:
     cache = None
     try:
         connection = new_project_connection(project, CONNECTION_NAME)
-        registry = dex.Registry([BoardInspectionFlow(connection)], allow_async_handlers=True)
+        registry = dex.Registry(
+            [
+                BoardInspectionFlow(connection),
+                ListBoardsFlow(connection),
+                ListBoardItemsFlow(connection),
+                GetBoardItemFlow(connection),
+                ListBoardMembersFlow(connection),
+            ],
+            allow_async_handlers=True,
+        )
         cache_directory = os.environ.get(
             "DEX_BLOB_CACHE_DIR",
             str(Path(tempfile.gettempdir()) / "dex-miro-board-inspection-blobs"),

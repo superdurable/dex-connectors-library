@@ -4,7 +4,7 @@
   "package": {
     "ecosystem": "pypi",
     "name": "dex-connector-shopify",
-    "version": "0.1.0"
+    "version": "0.2.0"
   },
   "factories": [
     {
@@ -161,6 +161,584 @@
             "type": "string"
           }
         },
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_count_orders_step",
+      "kind": "query",
+      "operationId": "countOrders",
+      "inputType": "CountOrdersInput",
+      "description": "Count Shopify orders with an optional status filter.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "counted",
+          "field": "counted",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CountOrdersInput selects the order status to count.",
+        "properties": {
+          "status": {
+            "description": "Status filters open, closed, cancelled, or any orders; blank means any.",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_create_order_step",
+      "kind": "mutation",
+      "operationId": "createOrder",
+      "inputType": "CreateOrderInput",
+      "description": "Create an order without charging payment or sending a receipt. Requires write_orders.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "$defs": {
+          "OrderLineItem": {
+            "additionalProperties": false,
+            "description": "OrderLineItem specifies one product title, quantity, and decimal price.",
+            "properties": {
+              "price": {
+                "description": "Price is a nonnegative decimal amount in the shop currency.",
+                "type": "string"
+              },
+              "quantity": {
+                "description": "Quantity is a positive number of items.",
+                "type": "integer"
+              },
+              "title": {
+                "description": "Title is the item label shown on the order.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "price",
+              "quantity",
+              "title"
+            ],
+            "type": "object"
+          }
+        },
+        "additionalProperties": false,
+        "description": "CreateOrderInput creates one unpaid order without inventory claims or receipts.",
+        "properties": {
+          "lineItems": {
+            "description": "LineItems must contain at least one item.",
+            "items": {
+              "$ref": "#/$defs/OrderLineItem"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "note": {
+            "description": "Note is optional non-secret order text.",
+            "type": "string"
+          },
+          "tags": {
+            "description": "Tags is an optional comma-separated tag list.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "lineItems"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_update_order_step",
+      "kind": "mutation",
+      "operationId": "updateOrder",
+      "inputType": "UpdateOrderInput",
+      "description": "Replace an order note and tags. Requires write_orders.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateOrderInput replaces an order's note and tags with supplied values.",
+        "properties": {
+          "note": {
+            "description": "Note replaces the existing note; blank clears it.",
+            "type": "string"
+          },
+          "orderId": {
+            "description": "OrderID is the numeric Shopify order ID.",
+            "type": "integer"
+          },
+          "tags": {
+            "description": "Tags replaces the existing comma-separated tags; blank clears them.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "note",
+          "orderId",
+          "tags"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_delete_order_step",
+      "kind": "mutation",
+      "operationId": "deleteOrder",
+      "inputType": "DeleteOrderInput",
+      "description": "Delete one order. Requires write_orders.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteOrderInput identifies the order to delete.",
+        "properties": {
+          "orderId": {
+            "description": "OrderID is the numeric Shopify order ID.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "orderId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_get_product_step",
+      "kind": "query",
+      "operationId": "getProduct",
+      "inputType": "GetProductInput",
+      "description": "Read one Shopify product. Requires read_products or write_products.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetProductInput identifies one product.",
+        "properties": {
+          "productId": {
+            "description": "ProductID is the numeric Shopify product ID.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "productId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_list_products_step",
+      "kind": "query",
+      "operationId": "listProducts",
+      "inputType": "ListProductsInput",
+      "description": "List one filtered page of Shopify products. Requires read_products or write_products.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListProductsInput chooses a product page and optional first-page filters.",
+        "properties": {
+          "ids": {
+            "description": "IDs is a comma-separated list of numeric product IDs.",
+            "type": "string"
+          },
+          "limit": {
+            "description": "Limit bounds a page from 1 through 250; zero uses Shopify's default.",
+            "type": "integer"
+          },
+          "pageInfo": {
+            "description": "PageInfo is an opaque cursor from the previous page.",
+            "type": "string"
+          },
+          "productType": {
+            "description": "ProductType filters by the merchant's product type label.",
+            "type": "string"
+          },
+          "status": {
+            "description": "Status is active, draft, or archived; blank omits the filter.",
+            "type": "string"
+          },
+          "title": {
+            "description": "Title filters by product title.",
+            "type": "string"
+          },
+          "vendor": {
+            "description": "Vendor filters by the merchant's vendor label.",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_create_product_step",
+      "kind": "mutation",
+      "operationId": "createProduct",
+      "inputType": "CreateProductInput",
+      "description": "Create a Shopify product. Requires write_products.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateProductInput defines the first version of a product.",
+        "properties": {
+          "bodyHtml": {
+            "description": "BodyHTML is optional product description HTML.",
+            "type": "string"
+          },
+          "productType": {
+            "description": "ProductType is an optional product type label.",
+            "type": "string"
+          },
+          "status": {
+            "description": "Status is active, draft, or archived; blank uses Shopify's default.",
+            "type": "string"
+          },
+          "tags": {
+            "description": "Tags is an optional comma-separated tag list.",
+            "type": "string"
+          },
+          "title": {
+            "description": "Title is the required nonblank product title.",
+            "type": "string"
+          },
+          "vendor": {
+            "description": "Vendor is an optional vendor label.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_update_product_step",
+      "kind": "mutation",
+      "operationId": "updateProduct",
+      "inputType": "UpdateProductInput",
+      "description": "Replace selected Shopify product fields. Requires write_products.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateProductInput replaces only the product fields whose pointers are set.",
+        "properties": {
+          "bodyHtml": {
+            "description": "BodyHTML replaces the product description when set; blank clears it.",
+            "type": "string"
+          },
+          "productId": {
+            "description": "ProductID is the numeric Shopify product ID.",
+            "type": "integer"
+          },
+          "productType": {
+            "description": "ProductType replaces the product type when set; blank clears it.",
+            "type": "string"
+          },
+          "status": {
+            "description": "Status replaces the product status when set.",
+            "type": "string"
+          },
+          "tags": {
+            "description": "Tags replaces the tag list when set; blank clears it.",
+            "type": "string"
+          },
+          "title": {
+            "description": "Title replaces the product title when set.",
+            "type": "string"
+          },
+          "vendor": {
+            "description": "Vendor replaces the vendor label when set; blank clears it.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "productId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_delete_product_step",
+      "kind": "mutation",
+      "operationId": "deleteProduct",
+      "inputType": "DeleteProductInput",
+      "description": "Delete one Shopify product. Requires write_products.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteProductInput identifies the product to delete.",
+        "properties": {
+          "productId": {
+            "description": "ProductID is the numeric Shopify product ID.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "productId"
+        ],
         "type": "object"
       }
     }

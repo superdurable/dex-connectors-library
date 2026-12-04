@@ -8,6 +8,8 @@ import { ListSitesDefinition } from './generated/definitions.js';
 import { Authorization, CredentialFields } from './generated/refresh.js';
 import type { Config, Credentials, ListSitesInput, Site, SitesPage } from './generated/models.js';
 
+import { GetSitemapOperation, ListSitemapsOperation, GetSiteOperation, QuerySearchAnalyticsOperation, InspectURLOperation } from "./reads.js";
+
 const emptySites = (): SitesPage => ({ sites: [] });
 const validPermissions = new Set(['siteOwner', 'siteFullUser', 'siteRestrictedUser', 'siteUnverifiedUser']);
 
@@ -29,6 +31,7 @@ export interface SearchConsoleExchange {
 /** Search Console client with call-time OAuth resolution and bounded responses. */
 export class SearchConsoleClient {
   private readonly baseURL: string;
+  private readonly inspectionURL:string;
   private readonly timeoutMs: number;
   private readonly maxResponseBytes: number;
   private readonly refreshDriver: CredentialRefreshDriver<Credentials>;
@@ -39,6 +42,7 @@ export class SearchConsoleClient {
   constructor(config: Config, private readonly credentials: CredentialProvider<Credentials>, options: SearchConsoleClientOptions = {}) {
     if (!config || !credentials) throw new TypeError('Search Console configuration and credentials are required');
     this.baseURL = validateBaseURL(config.baseUrl || 'https://www.googleapis.com');
+    this.inspectionURL=validateBaseURL(config.inspectionBaseUrl || "https://searchconsole.googleapis.com");
     this.timeoutMs = config.timeoutMs || 15_000;
     this.maxResponseBytes = config.maxResponseBytes || 1_048_576;
     if (!Number.isSafeInteger(this.timeoutMs) || this.timeoutMs <= 0 || !Number.isSafeInteger(this.maxResponseBytes) || this.maxResponseBytes <= 0) throw new TypeError('Search Console request limits are invalid');
@@ -51,21 +55,45 @@ export class SearchConsoleClient {
 
   /** Bind the site listing Query. */ listSites(): ListSitesOperation { return new ListSitesOperation(this); }
 
+  /** Get the permission level for one property. */
+  getSite():GetSiteOperation {return new GetSiteOperation(this);}
+
+  /** Read search traffic grouped by the requested dimensions. */
+  querySearchAnalytics():QuerySearchAnalyticsOperation {return new QuerySearchAnalyticsOperation(this);}
+
+  /** Read the processing metadata for one sitemap. */
+  getSitemap(): GetSitemapOperation { return new GetSitemapOperation(this); }
+
+  /** List submitted sitemaps for a property or index. */
+  listSitemaps(): ListSitemapsOperation { return new ListSitemapsOperation(this); }
+
+  /** Read the indexing status of a page. */
+  inspectURL():InspectURLOperation {return new InspectURLOperation(this);}
+
   /** Read one bounded provider response for a Query. */
   async get(call: Call, path: string): Promise<SearchConsoleExchange> {
+    return this.request(call,path);
+  }
+
+  /** Send one bounded API read, selecting the inspection origin only for URL inspection. */
+  async request(call:Call,path:string,payload?:Record<string,unknown>,inspection=false):Promise<SearchConsoleExchange>{
+    const origin=inspection?this.inspectionURL:this.baseURL;
     let token: string;
+    let secrets:string[];
     try {
       const resolved = await resolveCredential(this.credentials, call, this.refreshDriver, call.context.cancellationSignal);
       token = resolved.accessToken instanceof SecretString ? resolved.accessToken.reveal() : '';
+      secrets=[token,resolved.oauthClientSecret.reveal(),resolved.refreshToken.reveal()].filter(Boolean);
       if (!token || !isHeaderSafeCredential(token)) return failedExchange('credential');
     } catch (error) {
       return failedExchange(error instanceof ReauthorizationRequiredError ? 'credential' : 'refresh');
     }
     const request: ProviderRequest = {
-      url: this.baseURL + path, method: 'GET',
-      headers: { Accept: 'application/json', Authorization: `Bearer ${token}`, 'User-Agent': 'Dex Connector (https://superdurable.io)' },
+      url: origin + path, method: payload?'POST':'GET',
+      ...(payload?{body:Buffer.from(JSON.stringify(payload))}:{}),
+      headers: { ...(payload?{'Content-Type':'application/json'}:{}), Accept: 'application/json', Authorization: `Bearer ${token}`, 'User-Agent': 'Dex Connector (https://superdurable.io)' },
       maxResponseBytes: this.maxResponseBytes, timeoutMs: this.timeoutMs,
-      addressPolicy: this.baseURL.startsWith('https://') ? 'publicHTTPS' : 'privateNetworkHTTP',
+      addressPolicy: origin.startsWith('https://') ? 'publicHTTPS' : 'privateNetworkHTTP',
       signal: call.context.cancellationSignal,
     };
     let response: ProviderResponse;
@@ -76,7 +104,7 @@ export class SearchConsoleClient {
       return failedExchange('request');
     }
     const retryAfterMs = parseRetryAfter(header(response.headers, 'retry-after'), this.now());
-    if (Buffer.from(response.body).includes(token)) return { ...failedExchange('credential'), status: response.status, retryAfterMs };
+    if (containsCredential(response.body,secrets)) return { ...failedExchange('credential'), status: response.status, retryAfterMs };
     return { status: response.status, body: response.body, retryAfterMs };
   }
 }
@@ -115,3 +143,16 @@ function failedExchange(error: NonNullable<SearchConsoleExchange['error']>): Sea
 function isObject(value: unknown): value is Record<string, unknown> { return typeof value === 'object' && value !== null && !Array.isArray(value); }
 function parseJSON(body: Uint8Array): unknown { try { return JSON.parse(Buffer.from(body).toString('utf8')) as unknown; } catch { return undefined; } }
 function header(headers: ProviderResponse['headers'], name: string): string { const value = Object.entries(headers).find(([key]) => key.toLowerCase() === name.toLowerCase())?.[1]; return Array.isArray(value) ? value[0] ?? '' : value ?? ''; }
+
+function containsCredential(body:Uint8Array,secrets:string[]):boolean{
+  const bytes=Buffer.from(body);
+  if(secrets.some(secret=>bytes.includes(secret)))return true;
+  if(!bytes.includes(92))return false;
+  const pending:unknown[]=[parseJSON(body)];
+  while(pending.length){
+    const value=pending.pop();
+    if(typeof value==="string"&&secrets.some(secret=>value.includes(secret)))return true;
+    if(value && typeof value==="object")for(const item of Object.values(value))pending.push(item);
+  }
+  return false;
+}

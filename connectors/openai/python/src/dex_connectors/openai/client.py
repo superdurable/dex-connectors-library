@@ -8,7 +8,7 @@ import time
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from datetime import timedelta as timedelta
-from typing import Any
+from typing import TYPE_CHECKING, Any
 from urllib.parse import quote, urlsplit
 
 import httpx
@@ -98,6 +98,17 @@ from ._generated.definitions import (
 from .models import CreateRequest, Response, RetrieveRequest
 from .stream import ResponseStreamReader
 from .wire import decode_wire_response, is_safe_response_id
+
+if TYPE_CHECKING:
+    from .resources import (
+        CreateConversationOperation,
+        DeleteConversationOperation,
+        DeleteFileOperation,
+        DeleteResponseOperation,
+        ListFilesOperation,
+        RetrieveConversationOperation,
+        UpdateConversationOperation,
+    )
 
 UI_UNIT_MODEL_PICKER = "modelPicker"
 UI_MODEL_PICKER_PORT_MODEL = "model"
@@ -222,6 +233,48 @@ class Client:
     def retrieve_response(self) -> "RetrieveResponseOperation":
         """Bind the stored response Query to this client."""
         return RetrieveResponseOperation(self)
+
+    def delete_response(self) -> "DeleteResponseOperation":
+        """Delete a stored OpenAI response."""
+        from .resources import DeleteResponseOperation
+
+        return DeleteResponseOperation(self)
+
+    def create_conversation(self) -> "CreateConversationOperation":
+        """Create an OpenAI conversation with optional messages and labels."""
+        from .resources import CreateConversationOperation
+
+        return CreateConversationOperation(self)
+
+    def retrieve_conversation(self) -> "RetrieveConversationOperation":
+        """Read one stored OpenAI conversation."""
+        from .resources import RetrieveConversationOperation
+
+        return RetrieveConversationOperation(self)
+
+    def update_conversation(self) -> "UpdateConversationOperation":
+        """Replace the labels on a stored OpenAI conversation."""
+        from .resources import UpdateConversationOperation
+
+        return UpdateConversationOperation(self)
+
+    def delete_conversation(self) -> "DeleteConversationOperation":
+        """Delete a stored OpenAI conversation."""
+        from .resources import DeleteConversationOperation
+
+        return DeleteConversationOperation(self)
+
+    def list_files(self) -> "ListFilesOperation":
+        """List one bounded page of OpenAI file metadata."""
+        from .resources import ListFilesOperation
+
+        return ListFilesOperation(self)
+
+    def delete_file(self) -> "DeleteFileOperation":
+        """Delete a stored OpenAI file."""
+        from .resources import DeleteFileOperation
+
+        return DeleteFileOperation(self)
 
     async def aclose(self) -> None:
         """Close the owned provider HTTP client after application shutdown."""

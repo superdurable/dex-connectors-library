@@ -9,6 +9,428 @@ export const ConnectorID = "brevo";
 /** Provider identity for named connections. */
 export const ProviderID = "brevo";
 
+/** Branch IDs for createContact. */
+export const CreateContactBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+  Uncertain: "uncertain",
+} as const;
+/** Brevo created the contact. */
+export const CreateContactBranchCreated = CreateContactBranch.Created;
+/** Brevo conclusively rejected the contact. */
+export const CreateContactBranchProviderRejected = CreateContactBranch.ProviderRejected;
+/** Local input or credentials are invalid. */
+export const CreateContactBranchDefect = CreateContactBranch.Defect;
+/** The contact may have been created after the send cap. */
+export const CreateContactBranchUncertain = CreateContactBranch.Uncertain;
+/** Manifest definition for createContact. */
+export const CreateContactDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createContact" },
+  branches: [
+    { id: "created", description: "Brevo created the contact." },
+    { id: "providerRejected", description: "Brevo conclusively rejected the contact.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+    { id: "uncertain", description: "The contact may have been created after the send cap.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createContact. */
+export const CreateContactMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for listContacts. */
+export const ListContactsBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Brevo completed the operation. */
+export const ListContactsBranchListed = ListContactsBranch.Listed;
+/** Brevo conclusively rejected the request. */
+export const ListContactsBranchProviderRejected = ListContactsBranch.ProviderRejected;
+/** Brevo returned malformed or oversized data. */
+export const ListContactsBranchInvalidResponse = ListContactsBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const ListContactsBranchDefect = ListContactsBranch.Defect;
+/** Manifest definition for listContacts. */
+export const ListContactsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listContacts" },
+  branches: [
+    { id: "listed", description: "Brevo completed the operation." },
+    { id: "providerRejected", description: "Brevo conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Brevo returned malformed or oversized data.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listContacts. */
+export const ListContactsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for updateContact. */
+export const UpdateContactBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** Brevo completed the operation. */
+export const UpdateContactBranchUpdated = UpdateContactBranch.Updated;
+/** Brevo did not find the contact. */
+export const UpdateContactBranchNotFound = UpdateContactBranch.NotFound;
+/** Brevo conclusively rejected the request. */
+export const UpdateContactBranchProviderRejected = UpdateContactBranch.ProviderRejected;
+/** Local input or credentials are invalid. */
+export const UpdateContactBranchDefect = UpdateContactBranch.Defect;
+/** Manifest definition for updateContact. */
+export const UpdateContactDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateContact" },
+  branches: [
+    { id: "updated", description: "Brevo completed the operation." },
+    { id: "notFound", description: "Brevo did not find the contact.", optional: true },
+    { id: "providerRejected", description: "Brevo conclusively rejected the request.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updateContact. */
+export const UpdateContactMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for deleteContact. */
+export const DeleteContactBranch = {
+  Deleted: "deleted",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** Brevo completed the operation. */
+export const DeleteContactBranchDeleted = DeleteContactBranch.Deleted;
+/** Brevo did not find the contact. */
+export const DeleteContactBranchNotFound = DeleteContactBranch.NotFound;
+/** Brevo conclusively rejected the request. */
+export const DeleteContactBranchProviderRejected = DeleteContactBranch.ProviderRejected;
+/** Local input or credentials are invalid. */
+export const DeleteContactBranchDefect = DeleteContactBranch.Defect;
+/** Manifest definition for deleteContact. */
+export const DeleteContactDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteContact" },
+  branches: [
+    { id: "deleted", description: "Brevo completed the operation." },
+    { id: "notFound", description: "Brevo did not find the contact.", optional: true },
+    { id: "providerRejected", description: "Brevo conclusively rejected the request.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deleteContact. */
+export const DeleteContactMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for listAttributes. */
+export const ListAttributesBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Brevo completed the operation. */
+export const ListAttributesBranchListed = ListAttributesBranch.Listed;
+/** Brevo conclusively rejected the request. */
+export const ListAttributesBranchProviderRejected = ListAttributesBranch.ProviderRejected;
+/** Brevo returned malformed or oversized data. */
+export const ListAttributesBranchInvalidResponse = ListAttributesBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const ListAttributesBranchDefect = ListAttributesBranch.Defect;
+/** Manifest definition for listAttributes. */
+export const ListAttributesDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listAttributes" },
+  branches: [
+    { id: "listed", description: "Brevo completed the operation." },
+    { id: "providerRejected", description: "Brevo conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Brevo returned malformed or oversized data.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listAttributes. */
+export const ListAttributesMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for createAttribute. */
+export const CreateAttributeBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+  Uncertain: "uncertain",
+} as const;
+/** Brevo created the attribute. */
+export const CreateAttributeBranchCreated = CreateAttributeBranch.Created;
+/** Brevo conclusively rejected the attribute. */
+export const CreateAttributeBranchProviderRejected = CreateAttributeBranch.ProviderRejected;
+/** Local input or credentials are invalid. */
+export const CreateAttributeBranchDefect = CreateAttributeBranch.Defect;
+/** The attribute may have been created after the send cap. */
+export const CreateAttributeBranchUncertain = CreateAttributeBranch.Uncertain;
+/** Manifest definition for createAttribute. */
+export const CreateAttributeDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createAttribute" },
+  branches: [
+    { id: "created", description: "Brevo created the attribute." },
+    { id: "providerRejected", description: "Brevo conclusively rejected the attribute.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+    { id: "uncertain", description: "The attribute may have been created after the send cap.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createAttribute. */
+export const CreateAttributeMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for updateAttribute. */
+export const UpdateAttributeBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** Brevo updated the attribute. */
+export const UpdateAttributeBranchUpdated = UpdateAttributeBranch.Updated;
+/** Brevo did not find the attribute. */
+export const UpdateAttributeBranchNotFound = UpdateAttributeBranch.NotFound;
+/** Brevo conclusively rejected the request. */
+export const UpdateAttributeBranchProviderRejected = UpdateAttributeBranch.ProviderRejected;
+/** Local input or credentials are invalid. */
+export const UpdateAttributeBranchDefect = UpdateAttributeBranch.Defect;
+/** Manifest definition for updateAttribute. */
+export const UpdateAttributeDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateAttribute" },
+  branches: [
+    { id: "updated", description: "Brevo updated the attribute." },
+    { id: "notFound", description: "Brevo did not find the attribute.", optional: true },
+    { id: "providerRejected", description: "Brevo conclusively rejected the request.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updateAttribute. */
+export const UpdateAttributeMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for deleteAttribute. */
+export const DeleteAttributeBranch = {
+  Deleted: "deleted",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** Brevo deleted the attribute. */
+export const DeleteAttributeBranchDeleted = DeleteAttributeBranch.Deleted;
+/** Brevo did not find the attribute. */
+export const DeleteAttributeBranchNotFound = DeleteAttributeBranch.NotFound;
+/** Brevo conclusively rejected the request. */
+export const DeleteAttributeBranchProviderRejected = DeleteAttributeBranch.ProviderRejected;
+/** Local input or credentials are invalid. */
+export const DeleteAttributeBranchDefect = DeleteAttributeBranch.Defect;
+/** Manifest definition for deleteAttribute. */
+export const DeleteAttributeDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteAttribute" },
+  branches: [
+    { id: "deleted", description: "Brevo deleted the attribute." },
+    { id: "notFound", description: "Brevo did not find the attribute.", optional: true },
+    { id: "providerRejected", description: "Brevo conclusively rejected the request.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deleteAttribute. */
+export const DeleteAttributeMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for listSenders. */
+export const ListSendersBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Brevo completed the operation. */
+export const ListSendersBranchListed = ListSendersBranch.Listed;
+/** Brevo conclusively rejected the request. */
+export const ListSendersBranchProviderRejected = ListSendersBranch.ProviderRejected;
+/** Brevo returned malformed or oversized data. */
+export const ListSendersBranchInvalidResponse = ListSendersBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const ListSendersBranchDefect = ListSendersBranch.Defect;
+/** Manifest definition for listSenders. */
+export const ListSendersDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listSenders" },
+  branches: [
+    { id: "listed", description: "Brevo completed the operation." },
+    { id: "providerRejected", description: "Brevo conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Brevo returned malformed or oversized data.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listSenders. */
+export const ListSendersMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for createSender. */
+export const CreateSenderBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+  Uncertain: "uncertain",
+} as const;
+/** Brevo created the sender. */
+export const CreateSenderBranchCreated = CreateSenderBranch.Created;
+/** Brevo conclusively rejected the sender. */
+export const CreateSenderBranchProviderRejected = CreateSenderBranch.ProviderRejected;
+/** Local input or credentials are invalid. */
+export const CreateSenderBranchDefect = CreateSenderBranch.Defect;
+/** The sender may have been created after the send cap. */
+export const CreateSenderBranchUncertain = CreateSenderBranch.Uncertain;
+/** Manifest definition for createSender. */
+export const CreateSenderDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createSender" },
+  branches: [
+    { id: "created", description: "Brevo created the sender." },
+    { id: "providerRejected", description: "Brevo conclusively rejected the sender.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+    { id: "uncertain", description: "The sender may have been created after the send cap.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createSender. */
+export const CreateSenderMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for updateSender. */
+export const UpdateSenderBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** Brevo updated the sender. */
+export const UpdateSenderBranchUpdated = UpdateSenderBranch.Updated;
+/** Brevo did not find the sender. */
+export const UpdateSenderBranchNotFound = UpdateSenderBranch.NotFound;
+/** Brevo conclusively rejected the request. */
+export const UpdateSenderBranchProviderRejected = UpdateSenderBranch.ProviderRejected;
+/** Local input or credentials are invalid. */
+export const UpdateSenderBranchDefect = UpdateSenderBranch.Defect;
+/** Manifest definition for updateSender. */
+export const UpdateSenderDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateSender" },
+  branches: [
+    { id: "updated", description: "Brevo updated the sender." },
+    { id: "notFound", description: "Brevo did not find the sender.", optional: true },
+    { id: "providerRejected", description: "Brevo conclusively rejected the request.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updateSender. */
+export const UpdateSenderMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for deleteSender. */
+export const DeleteSenderBranch = {
+  Deleted: "deleted",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** Brevo deleted the sender. */
+export const DeleteSenderBranchDeleted = DeleteSenderBranch.Deleted;
+/** Brevo did not find the sender. */
+export const DeleteSenderBranchNotFound = DeleteSenderBranch.NotFound;
+/** Brevo conclusively rejected the request. */
+export const DeleteSenderBranchProviderRejected = DeleteSenderBranch.ProviderRejected;
+/** Local input or credentials are invalid. */
+export const DeleteSenderBranchDefect = DeleteSenderBranch.Defect;
+/** Manifest definition for deleteSender. */
+export const DeleteSenderDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteSender" },
+  branches: [
+    { id: "deleted", description: "Brevo deleted the sender." },
+    { id: "notFound", description: "Brevo did not find the sender.", optional: true },
+    { id: "providerRejected", description: "Brevo conclusively rejected the request.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deleteSender. */
+export const DeleteSenderMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for sendEmail. */
+export const SendEmailBranch = {
+  Sent: "sent",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+  Uncertain: "uncertain",
+} as const;
+/** Brevo accepted the transactional email. */
+export const SendEmailBranchSent = SendEmailBranch.Sent;
+/** Brevo conclusively rejected the email. */
+export const SendEmailBranchProviderRejected = SendEmailBranch.ProviderRejected;
+/** Local input or credentials are invalid. */
+export const SendEmailBranchDefect = SendEmailBranch.Defect;
+/** The email may have been sent after the send cap. */
+export const SendEmailBranchUncertain = SendEmailBranch.Uncertain;
+/** Manifest definition for sendEmail. */
+export const SendEmailDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "sendEmail" },
+  branches: [
+    { id: "sent", description: "Brevo accepted the transactional email." },
+    { id: "providerRejected", description: "Brevo conclusively rejected the email.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+    { id: "uncertain", description: "The email may have been sent after the send cap.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for sendEmail. */
+export const SendEmailMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for sendTemplateEmail. */
+export const SendTemplateEmailBranch = {
+  Sent: "sent",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+  Uncertain: "uncertain",
+} as const;
+/** Brevo accepted the template email. */
+export const SendTemplateEmailBranchSent = SendTemplateEmailBranch.Sent;
+/** Brevo conclusively rejected the email. */
+export const SendTemplateEmailBranchProviderRejected = SendTemplateEmailBranch.ProviderRejected;
+/** Local input or credentials are invalid. */
+export const SendTemplateEmailBranchDefect = SendTemplateEmailBranch.Defect;
+/** The email may have been sent after the send cap. */
+export const SendTemplateEmailBranchUncertain = SendTemplateEmailBranch.Uncertain;
+/** Manifest definition for sendTemplateEmail. */
+export const SendTemplateEmailDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "sendTemplateEmail" },
+  branches: [
+    { id: "sent", description: "Brevo accepted the template email." },
+    { id: "providerRejected", description: "Brevo conclusively rejected the email.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+    { id: "uncertain", description: "The email may have been sent after the send cap.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for sendTemplateEmail. */
+export const SendTemplateEmailMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
 /** Branch IDs for createOrUpdateContact. */
 export const CreateOrUpdateContactBranch = {
   Saved: "saved",
@@ -34,6 +456,7 @@ export const CreateOrUpdateContactDefinition: MutationDefinition = {
     { id: "defect", description: "Local input or credentials are invalid.", optional: true },
   ],
   stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
 };
 /** Manifest metadata for createOrUpdateContact. */
 export const CreateOrUpdateContactMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;

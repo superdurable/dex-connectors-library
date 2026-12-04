@@ -7,4 +7,4 @@ export * from './generated/steps.js';
 export { Connection, newConnection, newConnectionWithOperations } from './generated/connection.js';
 export { newProjectConnection } from './project.js';
 export { AdsClient, type AdsClientOptions } from './client.js';
-export { ListAdAccountsOperation } from './operations.js';
+export { ListAdAccountsOperation, ListCampaignGroupsOperation, ListCampaignsOperation, ListCreativesOperation, GetAdAccountOperation, GetCampaignGroupOperation, GetCampaignOperation, GetCreativeOperation } from './operations.js';

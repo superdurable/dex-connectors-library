@@ -2,12 +2,1029 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import type { QueryDefinition } from '@superdurable/connectors-sdk';
+import type { MutationDefinition, QueryDefinition } from '@superdurable/connectors-sdk';
 
 /** Stable connector identity. */
 export const ConnectorID = "ashby";
 /** Provider identity for named connections. */
 export const ProviderID = "ashby";
+
+/** Branch IDs for listApplicationFeedback. */
+export const ListApplicationFeedbackBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Ashby returned the feedback result. */
+export const ListApplicationFeedbackBranchListed = ListApplicationFeedbackBranch.Listed;
+/** Ashby conclusively rejected the feedback request. */
+export const ListApplicationFeedbackBranchProviderRejected = ListApplicationFeedbackBranch.ProviderRejected;
+/** Ashby returned malformed or oversized JSON. */
+export const ListApplicationFeedbackBranchInvalidResponse = ListApplicationFeedbackBranch.InvalidResponse;
+/** Local feedback input or credentials are invalid. */
+export const ListApplicationFeedbackBranchDefect = ListApplicationFeedbackBranch.Defect;
+/** Manifest definition for listApplicationFeedback. */
+export const ListApplicationFeedbackDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listApplicationFeedback" },
+  branches: [
+    { id: "listed", description: "Ashby returned the feedback result." },
+    { id: "providerRejected", description: "Ashby conclusively rejected the feedback request.", optional: true },
+    { id: "invalidResponse", description: "Ashby returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local feedback input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listApplicationFeedback. */
+export const ListApplicationFeedbackMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for requestApplicationFeedback. */
+export const RequestApplicationFeedbackBranch = {
+  Requested: "requested",
+  ProviderRejected: "providerRejected",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** Ashby returned the feedback result. */
+export const RequestApplicationFeedbackBranchRequested = RequestApplicationFeedbackBranch.Requested;
+/** Ashby conclusively rejected the feedback request. */
+export const RequestApplicationFeedbackBranchProviderRejected = RequestApplicationFeedbackBranch.ProviderRejected;
+/** The feedback request may have been created but the send cap was reached. */
+export const RequestApplicationFeedbackBranchUncertain = RequestApplicationFeedbackBranch.Uncertain;
+/** Local feedback input or credentials are invalid. */
+export const RequestApplicationFeedbackBranchDefect = RequestApplicationFeedbackBranch.Defect;
+/** Manifest definition for requestApplicationFeedback. */
+export const RequestApplicationFeedbackDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "requestApplicationFeedback" },
+  branches: [
+    { id: "requested", description: "Ashby returned the feedback result." },
+    { id: "providerRejected", description: "Ashby conclusively rejected the feedback request.", optional: true },
+    { id: "uncertain", description: "The feedback request may have been created but the send cap was reached.", optional: true },
+    { id: "defect", description: "Local feedback input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for requestApplicationFeedback. */
+export const RequestApplicationFeedbackMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for submitApplicationFeedback. */
+export const SubmitApplicationFeedbackBranch = {
+  Submitted: "submitted",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Ashby returned the feedback result. */
+export const SubmitApplicationFeedbackBranchSubmitted = SubmitApplicationFeedbackBranch.Submitted;
+/** Ashby conclusively rejected the feedback request. */
+export const SubmitApplicationFeedbackBranchProviderRejected = SubmitApplicationFeedbackBranch.ProviderRejected;
+/** Ashby returned malformed or oversized JSON. */
+export const SubmitApplicationFeedbackBranchInvalidResponse = SubmitApplicationFeedbackBranch.InvalidResponse;
+/** Local feedback input or credentials are invalid. */
+export const SubmitApplicationFeedbackBranchDefect = SubmitApplicationFeedbackBranch.Defect;
+/** Manifest definition for submitApplicationFeedback. */
+export const SubmitApplicationFeedbackDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "submitApplicationFeedback" },
+  branches: [
+    { id: "submitted", description: "Ashby returned the feedback result." },
+    { id: "providerRejected", description: "Ashby conclusively rejected the feedback request.", optional: true },
+    { id: "invalidResponse", description: "Ashby returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local feedback input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for submitApplicationFeedback. */
+export const SubmitApplicationFeedbackMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for listInterviews. */
+export const ListInterviewsBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Ashby returned the interview result. */
+export const ListInterviewsBranchListed = ListInterviewsBranch.Listed;
+/** Ashby conclusively rejected the interview request. */
+export const ListInterviewsBranchProviderRejected = ListInterviewsBranch.ProviderRejected;
+/** Ashby returned malformed or oversized JSON. */
+export const ListInterviewsBranchInvalidResponse = ListInterviewsBranch.InvalidResponse;
+/** Local interview input or credentials are invalid. */
+export const ListInterviewsBranchDefect = ListInterviewsBranch.Defect;
+/** Manifest definition for listInterviews. */
+export const ListInterviewsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listInterviews" },
+  branches: [
+    { id: "listed", description: "Ashby returned the interview result." },
+    { id: "providerRejected", description: "Ashby conclusively rejected the interview request.", optional: true },
+    { id: "invalidResponse", description: "Ashby returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local interview input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listInterviews. */
+export const ListInterviewsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getInterview. */
+export const GetInterviewBranch = {
+  Found: "found",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Ashby returned the interview result. */
+export const GetInterviewBranchFound = GetInterviewBranch.Found;
+/** Ashby conclusively rejected the interview request. */
+export const GetInterviewBranchProviderRejected = GetInterviewBranch.ProviderRejected;
+/** Ashby returned malformed or oversized JSON. */
+export const GetInterviewBranchInvalidResponse = GetInterviewBranch.InvalidResponse;
+/** Local interview input or credentials are invalid. */
+export const GetInterviewBranchDefect = GetInterviewBranch.Defect;
+/** Manifest definition for getInterview. */
+export const GetInterviewDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getInterview" },
+  branches: [
+    { id: "found", description: "Ashby returned the interview result." },
+    { id: "providerRejected", description: "Ashby conclusively rejected the interview request.", optional: true },
+    { id: "invalidResponse", description: "Ashby returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local interview input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getInterview. */
+export const GetInterviewMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listInterviewSchedules. */
+export const ListInterviewSchedulesBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Ashby returned the interview result. */
+export const ListInterviewSchedulesBranchListed = ListInterviewSchedulesBranch.Listed;
+/** Ashby conclusively rejected the interview request. */
+export const ListInterviewSchedulesBranchProviderRejected = ListInterviewSchedulesBranch.ProviderRejected;
+/** Ashby returned malformed or oversized JSON. */
+export const ListInterviewSchedulesBranchInvalidResponse = ListInterviewSchedulesBranch.InvalidResponse;
+/** Local interview input or credentials are invalid. */
+export const ListInterviewSchedulesBranchDefect = ListInterviewSchedulesBranch.Defect;
+/** Manifest definition for listInterviewSchedules. */
+export const ListInterviewSchedulesDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listInterviewSchedules" },
+  branches: [
+    { id: "listed", description: "Ashby returned the interview result." },
+    { id: "providerRejected", description: "Ashby conclusively rejected the interview request.", optional: true },
+    { id: "invalidResponse", description: "Ashby returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local interview input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listInterviewSchedules. */
+export const ListInterviewSchedulesMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getInterviewSchedule. */
+export const GetInterviewScheduleBranch = {
+  Found: "found",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Ashby returned the interview result. */
+export const GetInterviewScheduleBranchFound = GetInterviewScheduleBranch.Found;
+/** Ashby conclusively rejected the interview request. */
+export const GetInterviewScheduleBranchProviderRejected = GetInterviewScheduleBranch.ProviderRejected;
+/** Ashby returned malformed or oversized JSON. */
+export const GetInterviewScheduleBranchInvalidResponse = GetInterviewScheduleBranch.InvalidResponse;
+/** Local interview input or credentials are invalid. */
+export const GetInterviewScheduleBranchDefect = GetInterviewScheduleBranch.Defect;
+/** Manifest definition for getInterviewSchedule. */
+export const GetInterviewScheduleDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getInterviewSchedule" },
+  branches: [
+    { id: "found", description: "Ashby returned the interview result." },
+    { id: "providerRejected", description: "Ashby conclusively rejected the interview request.", optional: true },
+    { id: "invalidResponse", description: "Ashby returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local interview input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getInterviewSchedule. */
+export const GetInterviewScheduleMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for createInterviewSchedule. */
+export const CreateInterviewScheduleBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** Ashby returned the interview result. */
+export const CreateInterviewScheduleBranchCreated = CreateInterviewScheduleBranch.Created;
+/** Ashby conclusively rejected the interview request. */
+export const CreateInterviewScheduleBranchProviderRejected = CreateInterviewScheduleBranch.ProviderRejected;
+/** The interview may have been scheduled but the send cap was reached. */
+export const CreateInterviewScheduleBranchUncertain = CreateInterviewScheduleBranch.Uncertain;
+/** Local interview input or credentials are invalid. */
+export const CreateInterviewScheduleBranchDefect = CreateInterviewScheduleBranch.Defect;
+/** Manifest definition for createInterviewSchedule. */
+export const CreateInterviewScheduleDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createInterviewSchedule" },
+  branches: [
+    { id: "created", description: "Ashby returned the interview result." },
+    { id: "providerRejected", description: "Ashby conclusively rejected the interview request.", optional: true },
+    { id: "uncertain", description: "The interview may have been scheduled but the send cap was reached.", optional: true },
+    { id: "defect", description: "Local interview input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createInterviewSchedule. */
+export const CreateInterviewScheduleMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for cancelInterviewSchedule. */
+export const CancelInterviewScheduleBranch = {
+  Cancelled: "cancelled",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Ashby returned the interview result. */
+export const CancelInterviewScheduleBranchCancelled = CancelInterviewScheduleBranch.Cancelled;
+/** Ashby conclusively rejected the interview request. */
+export const CancelInterviewScheduleBranchProviderRejected = CancelInterviewScheduleBranch.ProviderRejected;
+/** Ashby returned malformed or oversized JSON. */
+export const CancelInterviewScheduleBranchInvalidResponse = CancelInterviewScheduleBranch.InvalidResponse;
+/** Local interview input or credentials are invalid. */
+export const CancelInterviewScheduleBranchDefect = CancelInterviewScheduleBranch.Defect;
+/** Manifest definition for cancelInterviewSchedule. */
+export const CancelInterviewScheduleDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "cancelInterviewSchedule" },
+  branches: [
+    { id: "cancelled", description: "Ashby returned the interview result." },
+    { id: "providerRejected", description: "Ashby conclusively rejected the interview request.", optional: true },
+    { id: "invalidResponse", description: "Ashby returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local interview input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for cancelInterviewSchedule. */
+export const CancelInterviewScheduleMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for cancelInterviewEvent. */
+export const CancelInterviewEventBranch = {
+  Cancelled: "cancelled",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Ashby returned the interview result. */
+export const CancelInterviewEventBranchCancelled = CancelInterviewEventBranch.Cancelled;
+/** Ashby conclusively rejected the interview request. */
+export const CancelInterviewEventBranchProviderRejected = CancelInterviewEventBranch.ProviderRejected;
+/** Ashby returned malformed or oversized JSON. */
+export const CancelInterviewEventBranchInvalidResponse = CancelInterviewEventBranch.InvalidResponse;
+/** Local interview input or credentials are invalid. */
+export const CancelInterviewEventBranchDefect = CancelInterviewEventBranch.Defect;
+/** Manifest definition for cancelInterviewEvent. */
+export const CancelInterviewEventDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "cancelInterviewEvent" },
+  branches: [
+    { id: "cancelled", description: "Ashby returned the interview result." },
+    { id: "providerRejected", description: "Ashby conclusively rejected the interview request.", optional: true },
+    { id: "invalidResponse", description: "Ashby returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local interview input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for cancelInterviewEvent. */
+export const CancelInterviewEventMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for listApplications. */
+export const ListApplicationsBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Ashby returned the application result. */
+export const ListApplicationsBranchListed = ListApplicationsBranch.Listed;
+/** Ashby conclusively rejected the application request. */
+export const ListApplicationsBranchProviderRejected = ListApplicationsBranch.ProviderRejected;
+/** Ashby returned malformed or oversized JSON. */
+export const ListApplicationsBranchInvalidResponse = ListApplicationsBranch.InvalidResponse;
+/** Local application input or credentials are invalid. */
+export const ListApplicationsBranchDefect = ListApplicationsBranch.Defect;
+/** Manifest definition for listApplications. */
+export const ListApplicationsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listApplications" },
+  branches: [
+    { id: "listed", description: "Ashby returned the application result." },
+    { id: "providerRejected", description: "Ashby conclusively rejected the application request.", optional: true },
+    { id: "invalidResponse", description: "Ashby returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local application input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listApplications. */
+export const ListApplicationsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getApplication. */
+export const GetApplicationBranch = {
+  Found: "found",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Ashby returned the application result. */
+export const GetApplicationBranchFound = GetApplicationBranch.Found;
+/** Ashby conclusively rejected the application request. */
+export const GetApplicationBranchProviderRejected = GetApplicationBranch.ProviderRejected;
+/** Ashby returned malformed or oversized JSON. */
+export const GetApplicationBranchInvalidResponse = GetApplicationBranch.InvalidResponse;
+/** Local application input or credentials are invalid. */
+export const GetApplicationBranchDefect = GetApplicationBranch.Defect;
+/** Manifest definition for getApplication. */
+export const GetApplicationDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getApplication" },
+  branches: [
+    { id: "found", description: "Ashby returned the application result." },
+    { id: "providerRejected", description: "Ashby conclusively rejected the application request.", optional: true },
+    { id: "invalidResponse", description: "Ashby returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local application input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getApplication. */
+export const GetApplicationMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for createApplication. */
+export const CreateApplicationBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** Ashby returned the application result. */
+export const CreateApplicationBranchCreated = CreateApplicationBranch.Created;
+/** Ashby conclusively rejected the application request. */
+export const CreateApplicationBranchProviderRejected = CreateApplicationBranch.ProviderRejected;
+/** The application may have been created but the bounded send cap was reached. */
+export const CreateApplicationBranchUncertain = CreateApplicationBranch.Uncertain;
+/** Local application input or credentials are invalid. */
+export const CreateApplicationBranchDefect = CreateApplicationBranch.Defect;
+/** Manifest definition for createApplication. */
+export const CreateApplicationDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createApplication" },
+  branches: [
+    { id: "created", description: "Ashby returned the application result." },
+    { id: "providerRejected", description: "Ashby conclusively rejected the application request.", optional: true },
+    { id: "uncertain", description: "The application may have been created but the bounded send cap was reached.", optional: true },
+    { id: "defect", description: "Local application input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createApplication. */
+export const CreateApplicationMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for changeApplicationStage. */
+export const ChangeApplicationStageBranch = {
+  Changed: "changed",
+  ProviderRejected: "providerRejected",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** Ashby returned the application result. */
+export const ChangeApplicationStageBranchChanged = ChangeApplicationStageBranch.Changed;
+/** Ashby conclusively rejected the application request. */
+export const ChangeApplicationStageBranchProviderRejected = ChangeApplicationStageBranch.ProviderRejected;
+/** A stage automation may have run but the application stage could not be confirmed. */
+export const ChangeApplicationStageBranchUncertain = ChangeApplicationStageBranch.Uncertain;
+/** Local application input or credentials are invalid. */
+export const ChangeApplicationStageBranchDefect = ChangeApplicationStageBranch.Defect;
+/** Manifest definition for changeApplicationStage. */
+export const ChangeApplicationStageDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "changeApplicationStage" },
+  branches: [
+    { id: "changed", description: "Ashby returned the application result." },
+    { id: "providerRejected", description: "Ashby conclusively rejected the application request.", optional: true },
+    { id: "uncertain", description: "A stage automation may have run but the application stage could not be confirmed.", optional: true },
+    { id: "defect", description: "Local application input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for changeApplicationStage. */
+export const ChangeApplicationStageMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for transferApplication. */
+export const TransferApplicationBranch = {
+  Transferred: "transferred",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Ashby returned the application result. */
+export const TransferApplicationBranchTransferred = TransferApplicationBranch.Transferred;
+/** Ashby conclusively rejected the application request. */
+export const TransferApplicationBranchProviderRejected = TransferApplicationBranch.ProviderRejected;
+/** Ashby returned malformed or oversized JSON. */
+export const TransferApplicationBranchInvalidResponse = TransferApplicationBranch.InvalidResponse;
+/** Local application input or credentials are invalid. */
+export const TransferApplicationBranchDefect = TransferApplicationBranch.Defect;
+/** Manifest definition for transferApplication. */
+export const TransferApplicationDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "transferApplication" },
+  branches: [
+    { id: "transferred", description: "Ashby returned the application result." },
+    { id: "providerRejected", description: "Ashby conclusively rejected the application request.", optional: true },
+    { id: "invalidResponse", description: "Ashby returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local application input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for transferApplication. */
+export const TransferApplicationMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for setApplicationSource. */
+export const SetApplicationSourceBranch = {
+  Set: "set",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Ashby returned the application result. */
+export const SetApplicationSourceBranchSet = SetApplicationSourceBranch.Set;
+/** Ashby conclusively rejected the application request. */
+export const SetApplicationSourceBranchProviderRejected = SetApplicationSourceBranch.ProviderRejected;
+/** Ashby returned malformed or oversized JSON. */
+export const SetApplicationSourceBranchInvalidResponse = SetApplicationSourceBranch.InvalidResponse;
+/** Local application input or credentials are invalid. */
+export const SetApplicationSourceBranchDefect = SetApplicationSourceBranch.Defect;
+/** Manifest definition for setApplicationSource. */
+export const SetApplicationSourceDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "setApplicationSource" },
+  branches: [
+    { id: "set", description: "Ashby returned the application result." },
+    { id: "providerRejected", description: "Ashby conclusively rejected the application request.", optional: true },
+    { id: "invalidResponse", description: "Ashby returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local application input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for setApplicationSource. */
+export const SetApplicationSourceMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for deleteApplication. */
+export const DeleteApplicationBranch = {
+  Deleted: "deleted",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Ashby returned the application result. */
+export const DeleteApplicationBranchDeleted = DeleteApplicationBranch.Deleted;
+/** Ashby conclusively rejected the application request. */
+export const DeleteApplicationBranchProviderRejected = DeleteApplicationBranch.ProviderRejected;
+/** Ashby returned malformed or oversized JSON. */
+export const DeleteApplicationBranchInvalidResponse = DeleteApplicationBranch.InvalidResponse;
+/** Local application input or credentials are invalid. */
+export const DeleteApplicationBranchDefect = DeleteApplicationBranch.Defect;
+/** Manifest definition for deleteApplication. */
+export const DeleteApplicationDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteApplication" },
+  branches: [
+    { id: "deleted", description: "Ashby returned the application result." },
+    { id: "providerRejected", description: "Ashby conclusively rejected the application request.", optional: true },
+    { id: "invalidResponse", description: "Ashby returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local application input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deleteApplication. */
+export const DeleteApplicationMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for listJobs. */
+export const ListJobsBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Ashby returned the job result. */
+export const ListJobsBranchListed = ListJobsBranch.Listed;
+/** Ashby conclusively rejected the job request. */
+export const ListJobsBranchProviderRejected = ListJobsBranch.ProviderRejected;
+/** Ashby returned malformed or oversized JSON. */
+export const ListJobsBranchInvalidResponse = ListJobsBranch.InvalidResponse;
+/** Local job input or credentials are invalid. */
+export const ListJobsBranchDefect = ListJobsBranch.Defect;
+/** Manifest definition for listJobs. */
+export const ListJobsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listJobs" },
+  branches: [
+    { id: "listed", description: "Ashby returned the job result." },
+    { id: "providerRejected", description: "Ashby conclusively rejected the job request.", optional: true },
+    { id: "invalidResponse", description: "Ashby returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local job input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listJobs. */
+export const ListJobsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getJob. */
+export const GetJobBranch = {
+  Found: "found",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Ashby returned the job result. */
+export const GetJobBranchFound = GetJobBranch.Found;
+/** Ashby conclusively rejected the job request. */
+export const GetJobBranchProviderRejected = GetJobBranch.ProviderRejected;
+/** Ashby returned malformed or oversized JSON. */
+export const GetJobBranchInvalidResponse = GetJobBranch.InvalidResponse;
+/** Local job input or credentials are invalid. */
+export const GetJobBranchDefect = GetJobBranch.Defect;
+/** Manifest definition for getJob. */
+export const GetJobDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getJob" },
+  branches: [
+    { id: "found", description: "Ashby returned the job result." },
+    { id: "providerRejected", description: "Ashby conclusively rejected the job request.", optional: true },
+    { id: "invalidResponse", description: "Ashby returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local job input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getJob. */
+export const GetJobMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for searchJobs. */
+export const SearchJobsBranch = {
+  Found: "found",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Ashby returned the job result. */
+export const SearchJobsBranchFound = SearchJobsBranch.Found;
+/** Ashby conclusively rejected the job request. */
+export const SearchJobsBranchProviderRejected = SearchJobsBranch.ProviderRejected;
+/** Ashby returned malformed or oversized JSON. */
+export const SearchJobsBranchInvalidResponse = SearchJobsBranch.InvalidResponse;
+/** Local job input or credentials are invalid. */
+export const SearchJobsBranchDefect = SearchJobsBranch.Defect;
+/** Manifest definition for searchJobs. */
+export const SearchJobsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "searchJobs" },
+  branches: [
+    { id: "found", description: "Ashby returned the job result." },
+    { id: "providerRejected", description: "Ashby conclusively rejected the job request.", optional: true },
+    { id: "invalidResponse", description: "Ashby returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local job input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for searchJobs. */
+export const SearchJobsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for createJob. */
+export const CreateJobBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** Ashby returned the job result. */
+export const CreateJobBranchCreated = CreateJobBranch.Created;
+/** Ashby conclusively rejected the job request. */
+export const CreateJobBranchProviderRejected = CreateJobBranch.ProviderRejected;
+/** The job may have been created but the bounded send cap was reached. */
+export const CreateJobBranchUncertain = CreateJobBranch.Uncertain;
+/** Local job input or credentials are invalid. */
+export const CreateJobBranchDefect = CreateJobBranch.Defect;
+/** Manifest definition for createJob. */
+export const CreateJobDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createJob" },
+  branches: [
+    { id: "created", description: "Ashby returned the job result." },
+    { id: "providerRejected", description: "Ashby conclusively rejected the job request.", optional: true },
+    { id: "uncertain", description: "The job may have been created but the bounded send cap was reached.", optional: true },
+    { id: "defect", description: "Local job input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createJob. */
+export const CreateJobMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for updateJobTitle. */
+export const UpdateJobTitleBranch = {
+  Updated: "updated",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Ashby returned the job result. */
+export const UpdateJobTitleBranchUpdated = UpdateJobTitleBranch.Updated;
+/** Ashby conclusively rejected the job request. */
+export const UpdateJobTitleBranchProviderRejected = UpdateJobTitleBranch.ProviderRejected;
+/** Ashby returned malformed or oversized JSON. */
+export const UpdateJobTitleBranchInvalidResponse = UpdateJobTitleBranch.InvalidResponse;
+/** Local job input or credentials are invalid. */
+export const UpdateJobTitleBranchDefect = UpdateJobTitleBranch.Defect;
+/** Manifest definition for updateJobTitle. */
+export const UpdateJobTitleDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateJobTitle" },
+  branches: [
+    { id: "updated", description: "Ashby returned the job result." },
+    { id: "providerRejected", description: "Ashby conclusively rejected the job request.", optional: true },
+    { id: "invalidResponse", description: "Ashby returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local job input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updateJobTitle. */
+export const UpdateJobTitleMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for setJobStatus. */
+export const SetJobStatusBranch = {
+  Set: "set",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Ashby returned the job result. */
+export const SetJobStatusBranchSet = SetJobStatusBranch.Set;
+/** Ashby conclusively rejected the job request. */
+export const SetJobStatusBranchProviderRejected = SetJobStatusBranch.ProviderRejected;
+/** Ashby returned malformed or oversized JSON. */
+export const SetJobStatusBranchInvalidResponse = SetJobStatusBranch.InvalidResponse;
+/** Local job input or credentials are invalid. */
+export const SetJobStatusBranchDefect = SetJobStatusBranch.Defect;
+/** Manifest definition for setJobStatus. */
+export const SetJobStatusDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "setJobStatus" },
+  branches: [
+    { id: "set", description: "Ashby returned the job result." },
+    { id: "providerRejected", description: "Ashby conclusively rejected the job request.", optional: true },
+    { id: "invalidResponse", description: "Ashby returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local job input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for setJobStatus. */
+export const SetJobStatusMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for listCandidateNotes. */
+export const ListCandidateNotesBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Ashby returned the candidate's note page. */
+export const ListCandidateNotesBranchListed = ListCandidateNotesBranch.Listed;
+/** Ashby conclusively rejected the note list. */
+export const ListCandidateNotesBranchProviderRejected = ListCandidateNotesBranch.ProviderRejected;
+/** Ashby returned malformed or oversized JSON. */
+export const ListCandidateNotesBranchInvalidResponse = ListCandidateNotesBranch.InvalidResponse;
+/** Candidate ID or pagination fields or credentials are invalid. */
+export const ListCandidateNotesBranchDefect = ListCandidateNotesBranch.Defect;
+/** Manifest definition for listCandidateNotes. */
+export const ListCandidateNotesDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listCandidateNotes" },
+  branches: [
+    { id: "listed", description: "Ashby returned the candidate's note page." },
+    { id: "providerRejected", description: "Ashby conclusively rejected the note list.", optional: true },
+    { id: "invalidResponse", description: "Ashby returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Candidate ID or pagination fields or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listCandidateNotes. */
+export const ListCandidateNotesMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for createCandidateNote. */
+export const CreateCandidateNoteBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** Ashby returned the new note identity. */
+export const CreateCandidateNoteBranchCreated = CreateCandidateNoteBranch.Created;
+/** Ashby definitively rejected the note. */
+export const CreateCandidateNoteBranchProviderRejected = CreateCandidateNoteBranch.ProviderRejected;
+/** The note may have been created but the bounded send cap was reached. */
+export const CreateCandidateNoteBranchUncertain = CreateCandidateNoteBranch.Uncertain;
+/** Candidate ID, note content, or credentials are invalid. */
+export const CreateCandidateNoteBranchDefect = CreateCandidateNoteBranch.Defect;
+/** Manifest definition for createCandidateNote. */
+export const CreateCandidateNoteDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createCandidateNote" },
+  branches: [
+    { id: "created", description: "Ashby returned the new note identity." },
+    { id: "providerRejected", description: "Ashby definitively rejected the note.", optional: true },
+    { id: "uncertain", description: "The note may have been created but the bounded send cap was reached.", optional: true },
+    { id: "defect", description: "Candidate ID, note content, or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createCandidateNote. */
+export const CreateCandidateNoteMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for listCandidateProjects. */
+export const ListCandidateProjectsBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Ashby returned the candidate's projects. */
+export const ListCandidateProjectsBranchListed = ListCandidateProjectsBranch.Listed;
+/** Ashby conclusively rejected the project list. */
+export const ListCandidateProjectsBranchProviderRejected = ListCandidateProjectsBranch.ProviderRejected;
+/** Ashby returned malformed or oversized JSON. */
+export const ListCandidateProjectsBranchInvalidResponse = ListCandidateProjectsBranch.InvalidResponse;
+/** Candidate ID or page fields or credentials are invalid. */
+export const ListCandidateProjectsBranchDefect = ListCandidateProjectsBranch.Defect;
+/** Manifest definition for listCandidateProjects. */
+export const ListCandidateProjectsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listCandidateProjects" },
+  branches: [
+    { id: "listed", description: "Ashby returned the candidate's projects." },
+    { id: "providerRejected", description: "Ashby conclusively rejected the project list.", optional: true },
+    { id: "invalidResponse", description: "Ashby returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Candidate ID or page fields or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listCandidateProjects. */
+export const ListCandidateProjectsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for addCandidateProject. */
+export const AddCandidateProjectBranch = {
+  Added: "added",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Ashby returned the candidate after project association. */
+export const AddCandidateProjectBranchAdded = AddCandidateProjectBranch.Added;
+/** Ashby definitively rejected the project association. */
+export const AddCandidateProjectBranchProviderRejected = AddCandidateProjectBranch.ProviderRejected;
+/** Ashby returned malformed or oversized JSON. */
+export const AddCandidateProjectBranchInvalidResponse = AddCandidateProjectBranch.InvalidResponse;
+/** Candidate or project ID or credentials are invalid. */
+export const AddCandidateProjectBranchDefect = AddCandidateProjectBranch.Defect;
+/** Manifest definition for addCandidateProject. */
+export const AddCandidateProjectDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "addCandidateProject" },
+  branches: [
+    { id: "added", description: "Ashby returned the candidate after project association." },
+    { id: "providerRejected", description: "Ashby definitively rejected the project association.", optional: true },
+    { id: "invalidResponse", description: "Ashby returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Candidate or project ID or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for addCandidateProject. */
+export const AddCandidateProjectMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for removeCandidateProject. */
+export const RemoveCandidateProjectBranch = {
+  Removed: "removed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Ashby returned the candidate after removal. */
+export const RemoveCandidateProjectBranchRemoved = RemoveCandidateProjectBranch.Removed;
+/** Ashby definitively rejected the project removal. */
+export const RemoveCandidateProjectBranchProviderRejected = RemoveCandidateProjectBranch.ProviderRejected;
+/** Ashby returned malformed or oversized JSON. */
+export const RemoveCandidateProjectBranchInvalidResponse = RemoveCandidateProjectBranch.InvalidResponse;
+/** Candidate or project ID or credentials are invalid. */
+export const RemoveCandidateProjectBranchDefect = RemoveCandidateProjectBranch.Defect;
+/** Manifest definition for removeCandidateProject. */
+export const RemoveCandidateProjectDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "removeCandidateProject" },
+  branches: [
+    { id: "removed", description: "Ashby returned the candidate after removal." },
+    { id: "providerRejected", description: "Ashby definitively rejected the project removal.", optional: true },
+    { id: "invalidResponse", description: "Ashby returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Candidate or project ID or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for removeCandidateProject. */
+export const RemoveCandidateProjectMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for searchCandidates. */
+export const SearchCandidatesBranch = {
+  Found: "found",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Ashby returned matching candidates. */
+export const SearchCandidatesBranchFound = SearchCandidatesBranch.Found;
+/** Ashby definitively rejected the search. */
+export const SearchCandidatesBranchProviderRejected = SearchCandidatesBranch.ProviderRejected;
+/** Ashby returned malformed or oversized JSON. */
+export const SearchCandidatesBranchInvalidResponse = SearchCandidatesBranch.InvalidResponse;
+/** Search fields or credentials are invalid. */
+export const SearchCandidatesBranchDefect = SearchCandidatesBranch.Defect;
+/** Manifest definition for searchCandidates. */
+export const SearchCandidatesDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "searchCandidates" },
+  branches: [
+    { id: "found", description: "Ashby returned matching candidates." },
+    { id: "providerRejected", description: "Ashby definitively rejected the search.", optional: true },
+    { id: "invalidResponse", description: "Ashby returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Search fields or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for searchCandidates. */
+export const SearchCandidatesMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for createCandidate. */
+export const CreateCandidateBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** Ashby returned the new candidate. */
+export const CreateCandidateBranchCreated = CreateCandidateBranch.Created;
+/** Ashby definitively rejected the create request. */
+export const CreateCandidateBranchProviderRejected = CreateCandidateBranch.ProviderRejected;
+/** Ashby may have created a candidate but the bounded send cap was reached. */
+export const CreateCandidateBranchUncertain = CreateCandidateBranch.Uncertain;
+/** Candidate name or credentials are invalid. */
+export const CreateCandidateBranchDefect = CreateCandidateBranch.Defect;
+/** Manifest definition for createCandidate. */
+export const CreateCandidateDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createCandidate" },
+  branches: [
+    { id: "created", description: "Ashby returned the new candidate." },
+    { id: "providerRejected", description: "Ashby definitively rejected the create request.", optional: true },
+    { id: "uncertain", description: "Ashby may have created a candidate but the bounded send cap was reached.", optional: true },
+    { id: "defect", description: "Candidate name or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createCandidate. */
+export const CreateCandidateMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for addCandidateTag. */
+export const AddCandidateTagBranch = {
+  Added: "added",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Ashby returned the tagged candidate. */
+export const AddCandidateTagBranchAdded = AddCandidateTagBranch.Added;
+/** Ashby definitively rejected the tag addition. */
+export const AddCandidateTagBranchProviderRejected = AddCandidateTagBranch.ProviderRejected;
+/** Ashby returned malformed or oversized JSON. */
+export const AddCandidateTagBranchInvalidResponse = AddCandidateTagBranch.InvalidResponse;
+/** Candidate or tag ID or credentials are invalid. */
+export const AddCandidateTagBranchDefect = AddCandidateTagBranch.Defect;
+/** Manifest definition for addCandidateTag. */
+export const AddCandidateTagDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "addCandidateTag" },
+  branches: [
+    { id: "added", description: "Ashby returned the tagged candidate." },
+    { id: "providerRejected", description: "Ashby definitively rejected the tag addition.", optional: true },
+    { id: "invalidResponse", description: "Ashby returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Candidate or tag ID or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for addCandidateTag. */
+export const AddCandidateTagMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for removeCandidateTag. */
+export const RemoveCandidateTagBranch = {
+  Removed: "removed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Ashby returned the untagged candidate. */
+export const RemoveCandidateTagBranchRemoved = RemoveCandidateTagBranch.Removed;
+/** Ashby definitively rejected the tag removal. */
+export const RemoveCandidateTagBranchProviderRejected = RemoveCandidateTagBranch.ProviderRejected;
+/** Ashby returned malformed or oversized JSON. */
+export const RemoveCandidateTagBranchInvalidResponse = RemoveCandidateTagBranch.InvalidResponse;
+/** Candidate or tag ID or credentials are invalid. */
+export const RemoveCandidateTagBranchDefect = RemoveCandidateTagBranch.Defect;
+/** Manifest definition for removeCandidateTag. */
+export const RemoveCandidateTagDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "removeCandidateTag" },
+  branches: [
+    { id: "removed", description: "Ashby returned the untagged candidate." },
+    { id: "providerRejected", description: "Ashby definitively rejected the tag removal.", optional: true },
+    { id: "invalidResponse", description: "Ashby returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Candidate or tag ID or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for removeCandidateTag. */
+export const RemoveCandidateTagMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for listCandidates. */
+export const ListCandidatesBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Ashby returned the candidate page. */
+export const ListCandidatesBranchListed = ListCandidatesBranch.Listed;
+/** Ashby conclusively rejected the list request. */
+export const ListCandidatesBranchProviderRejected = ListCandidatesBranch.ProviderRejected;
+/** Ashby returned malformed or oversized JSON. */
+export const ListCandidatesBranchInvalidResponse = ListCandidatesBranch.InvalidResponse;
+/** Local page input or credentials are invalid. */
+export const ListCandidatesBranchDefect = ListCandidatesBranch.Defect;
+/** Manifest definition for listCandidates. */
+export const ListCandidatesDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listCandidates" },
+  branches: [
+    { id: "listed", description: "Ashby returned the candidate page." },
+    { id: "providerRejected", description: "Ashby conclusively rejected the list request.", optional: true },
+    { id: "invalidResponse", description: "Ashby returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local page input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listCandidates. */
+export const ListCandidatesMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for updateCandidate. */
+export const UpdateCandidateBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Ashby returned the updated candidate. */
+export const UpdateCandidateBranchUpdated = UpdateCandidateBranch.Updated;
+/** Ashby did not expose the candidate. */
+export const UpdateCandidateBranchNotFound = UpdateCandidateBranch.NotFound;
+/** Ashby conclusively rejected the update. */
+export const UpdateCandidateBranchProviderRejected = UpdateCandidateBranch.ProviderRejected;
+/** Ashby returned malformed or oversized JSON. */
+export const UpdateCandidateBranchInvalidResponse = UpdateCandidateBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const UpdateCandidateBranchDefect = UpdateCandidateBranch.Defect;
+/** Manifest definition for updateCandidate. */
+export const UpdateCandidateDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateCandidate" },
+  branches: [
+    { id: "updated", description: "Ashby returned the updated candidate." },
+    { id: "notFound", description: "Ashby did not expose the candidate.", optional: true },
+    { id: "providerRejected", description: "Ashby conclusively rejected the update.", optional: true },
+    { id: "invalidResponse", description: "Ashby returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updateCandidate. */
+export const UpdateCandidateMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
 
 /** Branch IDs for getCandidate. */
 export const GetCandidateBranch = {

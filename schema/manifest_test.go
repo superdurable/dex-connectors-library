@@ -549,6 +549,42 @@ func TestLanguageManifestVersionAndPackageValidation(t *testing.T) {
 	}
 }
 
+func TestModelCatalogCredentialAndRejectionLimits(t *testing.T) {
+	manifest, err := schema.Decode(strings.NewReader(readManifestFixture(t, "testdata/google-oauth.yaml")))
+	require.NoError(t, err)
+	for _, testCase := range []struct {
+		name     string
+		limit    int
+		statuses []int
+		problem  string
+	}{
+		{"default", 0, nil, ""},
+		{"definitive responses", 2048, []int{400, 404}, ""},
+		{"negative credential length", -1, nil, "maxKeyBytes"},
+		{"excessive credential length", 8193, nil, "maxKeyBytes"},
+		{"invalid HTTP status", 512, []int{399}, "validationStatuses"},
+		{"authentication", 512, []int{401}, "validationStatuses"},
+		{"authorization", 512, []int{403}, "validationStatuses"},
+		{"timeout", 512, []int{408}, "validationStatuses"},
+		{"rate limit", 512, []int{429}, "validationStatuses"},
+		{"server error", 512, []int{500}, "validationStatuses"},
+		{"duplicate", 512, []int{400, 400}, "validationStatuses"},
+	} {
+		t.Run(testCase.name, func(t *testing.T) {
+			manifest.Spec.Codegen.ModelCatalog = &schema.ModelCatalogCodegen{
+				Endpoint: "https://example.com/v1/models", ProviderLabel: "Example",
+				MaxKeyBytes: testCase.limit, ValidationStatuses: testCase.statuses,
+			}
+			err := manifest.Validate()
+			if testCase.problem == "" {
+				require.NoError(t, err)
+			} else {
+				require.ErrorContains(t, err, testCase.problem)
+			}
+		})
+	}
+}
+
 func TestJavaAndRustLanguageManifestValidation(t *testing.T) {
 	fixture, err := os.ReadFile("testdata/google-oauth.yaml")
 	require.NoError(t, err)
@@ -582,6 +618,27 @@ func TestJavaAndRustLanguageManifestValidation(t *testing.T) {
 			require.Equal(t, "v0.3.0", manifest.Spec.Languages.DeclarationOfLanguage("rust").Version)
 			require.True(t, manifest.Spec.Languages.HasAnyPackage())
 		})
+	}
+}
+
+func TestExactIntegerModelsRequireDistinctTypeScriptModelNames(t *testing.T) {
+	fixture, err := os.ReadFile("testdata/google-oauth.yaml")
+	require.NoError(t, err)
+	for _, testCase := range []struct{ language, models, expectedError string }{
+		{"typescript", "[Counters]", ""},
+		{"typescript", "[]", "nonempty TypeScript model selection"},
+		{"typescript", "[Counters, Counters]", "duplicate exactIntegerModels entry"},
+		{"typescript", "[bad-name]", "invalid or duplicate exactIntegerModels entry"},
+		{"python", "[Counters]", "nonempty TypeScript model selection"},
+	} {
+		block := "\n  languages:\n    %s: {version: v0.1.0, operations: [appendRows], triggers: [], exactIntegerModels: %s}\n"
+		source := strings.Replace(string(fixture), "spec:\n", "spec:"+fmt.Sprintf(block, testCase.language, testCase.models), 1)
+		_, err := schema.Decode(strings.NewReader(source))
+		if testCase.expectedError == "" {
+			require.NoError(t, err)
+		} else {
+			require.ErrorContains(t, err, testCase.expectedError)
+		}
 	}
 }
 

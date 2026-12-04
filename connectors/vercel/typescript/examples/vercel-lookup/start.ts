@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { Client, Registry, openBlobCache } from '@superdurable/dex';
 import { loadFromEnvironment } from '@superdurable/connectors-sdk/projectconfig';
-import { GetDeploymentInputSchema, newProjectConnection, type Deployment } from '@superdurable/connector-vercel';
+import { exactIntegerJSONCodec, GetDeploymentInputSchema, newProjectConnection, type Deployment } from '@superdurable/connector-vercel';
 import { ConnectionName, VercelLookupFlow } from './flow/workflow.js';
 
 async function startLookup(): Promise<void> {
@@ -24,7 +24,7 @@ async function startLookup(): Promise<void> {
     await client.startFlow(flow, flowId, input);
     const result = await client.waitForFlow(flowId, 90_000);
     if (result.status !== 'completed') throw new Error('Vercel lookup Flow did not complete');
-    process.stdout.write(`${JSON.stringify(result.singleOutput<Deployment>())}\n`);
+    process.stdout.write(`${JSON.stringify(result.singleOutput(exactIntegerJSONCodec<Deployment>()))}\n`);
   } finally { await client.close(); cache.close(); await rm(directory, { recursive: true, force: true }); }
 }
 try { await startLookup(); } catch { console.error('Vercel lookup Flow could not start or complete.'); process.exitCode = 1; }

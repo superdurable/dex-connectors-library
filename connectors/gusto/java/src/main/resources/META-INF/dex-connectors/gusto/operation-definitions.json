@@ -1,0 +1,92 @@
+{
+  "getEmployee": {
+    "branches": [
+      {
+        "description": "Gusto returned the selected employee.",
+        "id": "found",
+        "optional": false
+      },
+      {
+        "description": "Gusto returned no employee for this UUID.",
+        "id": "missing",
+        "optional": true
+      },
+      {
+        "description": "Gusto conclusively rejected the read.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Gusto returned malformed or oversized employee JSON.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "The employee UUID or OAuth credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "gusto",
+      "operationId": "getEmployee"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "listEmployees": {
+    "branches": [
+      {
+        "description": "Gusto returned the requested employee page.",
+        "id": "listed",
+        "optional": false
+      },
+      {
+        "description": "The company is not visible to this connection.",
+        "id": "missing",
+        "optional": true
+      },
+      {
+        "description": "Gusto conclusively rejected the list request.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Gusto returned malformed or oversized employee data.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Page settings, company UUID, or OAuth credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "gusto",
+      "operationId": "listEmployees"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  }
+}

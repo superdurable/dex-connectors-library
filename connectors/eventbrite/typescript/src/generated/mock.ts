@@ -2,11 +2,11 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { branchCase, retryCase, type Case, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
+import { branchCase, retryCase, uncertainCase, type Case, newMutation, type MockMutation, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
-import type { ListOrganizationsInput, OrganizationMetadata, OrganizationsPage, ListEventsInput, EventMetadata, EventsPage, GetAttendeeInput, AttendeeMetadata } from './models.js';
-import { ListOrganizationsInputSchema, OrganizationMetadataSchema, OrganizationsPageSchema, ListEventsInputSchema, EventMetadataSchema, EventsPageSchema, GetAttendeeInputSchema, AttendeeMetadataSchema } from './models.js';
-import { ProviderID, ListOrganizationsDefinition, ListEventsDefinition, GetAttendeeDefinition } from './definitions.js';
+import type { ListOrganizationsInput, OrganizationMetadata, OrganizationsPage, ListEventsInput, EventMetadata, EventsPage, GetAttendeeInput, AttendeeMetadata, GetEventInput, PublishEventInput, CreateEventInput, CopyEventInput, UpdateEventInput, UnpublishEventInput, CancelEventInput, DeleteEventInput, DeletedEvent, ListAttendeesByEventInput, AttendeesPage, ListAttendeesByOrganizationInput, GetOrderInput, OrderMetadata, ListOrdersByEventInput, OrdersPage, ListOrdersByOrganizationInput, GetTicketClassInput, TicketClassMetadata, ListTicketClassesInput, TicketClassesPage, UpdateTicketClassInput, CreateTicketClassInput } from './models.js';
+import { parseExactIntegerJSON, ListOrganizationsInputSchema, OrganizationMetadataSchema, OrganizationsPageSchema, ListEventsInputSchema, EventMetadataSchema, EventsPageSchema, GetAttendeeInputSchema, AttendeeMetadataSchema, GetEventInputSchema, PublishEventInputSchema, CreateEventInputSchema, CopyEventInputSchema, UpdateEventInputSchema, UnpublishEventInputSchema, CancelEventInputSchema, DeleteEventInputSchema, DeletedEventSchema, ListAttendeesByEventInputSchema, AttendeesPageSchema, ListAttendeesByOrganizationInputSchema, GetOrderInputSchema, OrderMetadataSchema, ListOrdersByEventInputSchema, OrdersPageSchema, ListOrdersByOrganizationInputSchema, GetTicketClassInputSchema, TicketClassMetadataSchema, ListTicketClassesInputSchema, TicketClassesPageSchema, UpdateTicketClassInputSchema, CreateTicketClassInputSchema } from './models.js';
+import { ProviderID, ListOrganizationsDefinition, ListEventsDefinition, GetAttendeeDefinition, GetEventDefinition, PublishEventDefinition, CreateEventDefinition, CopyEventDefinition, UpdateEventDefinition, UnpublishEventDefinition, CancelEventDefinition, DeleteEventDefinition, ListAttendeesByEventDefinition, ListAttendeesByOrganizationDefinition, GetOrderDefinition, ListOrdersByEventDefinition, ListOrdersByOrganizationDefinition, GetTicketClassDefinition, ListTicketClassesDefinition, UpdateTicketClassDefinition, CreateTicketClassDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
 /** Go zero value for ListOrganizationsInput in scripted cases. */
@@ -51,6 +51,122 @@ export const emptyAttendeeMetadata: AttendeeMetadata = AttendeeMetadataSchema.pa
   "status": '',
   "createdAt": '',
 });
+/** Go zero value for GetEventInput in scripted cases. */
+export const emptyGetEventInput: GetEventInput = GetEventInputSchema.parse({
+  "eventId": '',
+});
+/** Go zero value for PublishEventInput in scripted cases. */
+export const emptyPublishEventInput: PublishEventInput = PublishEventInputSchema.parse({
+  "eventId": '',
+});
+/** Go zero value for CreateEventInput in scripted cases. */
+export const emptyCreateEventInput: CreateEventInput = CreateEventInputSchema.parse({
+  "organizationId": '',
+  "name": '',
+  "startUtc": '',
+  "endUtc": '',
+  "timezone": '',
+  "currency": '',
+});
+/** Go zero value for CopyEventInput in scripted cases. */
+export const emptyCopyEventInput: CopyEventInput = CopyEventInputSchema.parse({
+  "eventId": '',
+});
+/** Go zero value for UpdateEventInput in scripted cases. */
+export const emptyUpdateEventInput: UpdateEventInput = UpdateEventInputSchema.parse({
+  "eventId": '',
+  "name": '',
+});
+/** Go zero value for UnpublishEventInput in scripted cases. */
+export const emptyUnpublishEventInput: UnpublishEventInput = UnpublishEventInputSchema.parse({
+  "eventId": '',
+});
+/** Go zero value for CancelEventInput in scripted cases. */
+export const emptyCancelEventInput: CancelEventInput = CancelEventInputSchema.parse({
+  "eventId": '',
+});
+/** Go zero value for DeleteEventInput in scripted cases. */
+export const emptyDeleteEventInput: DeleteEventInput = DeleteEventInputSchema.parse({
+  "eventId": '',
+});
+/** Go zero value for DeletedEvent in scripted cases. */
+export const emptyDeletedEvent: DeletedEvent = DeletedEventSchema.parse({
+  "eventId": '',
+  "deleted": false,
+});
+/** Go zero value for ListAttendeesByEventInput in scripted cases. */
+export const emptyListAttendeesByEventInput: ListAttendeesByEventInput = ListAttendeesByEventInputSchema.parse({
+  "eventId": '',
+});
+/** Go zero value for AttendeesPage in scripted cases. */
+export const emptyAttendeesPage: AttendeesPage = AttendeesPageSchema.parse({
+  "attendees": [],
+  "pageNumber": 0,
+  "pageCount": 0,
+});
+/** Go zero value for ListAttendeesByOrganizationInput in scripted cases. */
+export const emptyListAttendeesByOrganizationInput: ListAttendeesByOrganizationInput = ListAttendeesByOrganizationInputSchema.parse({
+  "organizationId": '',
+});
+/** Go zero value for GetOrderInput in scripted cases. */
+export const emptyGetOrderInput: GetOrderInput = GetOrderInputSchema.parse({
+  "orderId": '',
+});
+/** Go zero value for OrderMetadata in scripted cases. */
+export const emptyOrderMetadata: OrderMetadata = OrderMetadataSchema.parse({
+  "id": '',
+  "eventId": '',
+  "status": '',
+  "createdAt": '',
+});
+/** Go zero value for ListOrdersByEventInput in scripted cases. */
+export const emptyListOrdersByEventInput: ListOrdersByEventInput = ListOrdersByEventInputSchema.parse({
+  "eventId": '',
+});
+/** Go zero value for OrdersPage in scripted cases. */
+export const emptyOrdersPage: OrdersPage = OrdersPageSchema.parse({
+  "orders": [],
+  "pageNumber": 0,
+  "pageCount": 0,
+});
+/** Go zero value for ListOrdersByOrganizationInput in scripted cases. */
+export const emptyListOrdersByOrganizationInput: ListOrdersByOrganizationInput = ListOrdersByOrganizationInputSchema.parse({
+  "organizationId": '',
+});
+/** Go zero value for GetTicketClassInput in scripted cases. */
+export const emptyGetTicketClassInput: GetTicketClassInput = GetTicketClassInputSchema.parse({
+  "eventId": '',
+  "ticketClassId": '',
+});
+/** Go zero value for TicketClassMetadata in scripted cases. */
+export const emptyTicketClassMetadata: TicketClassMetadata = TicketClassMetadataSchema.parse({
+  "id": '',
+  "eventId": '',
+  "name": '',
+  "quantityTotal": 0,
+});
+/** Go zero value for ListTicketClassesInput in scripted cases. */
+export const emptyListTicketClassesInput: ListTicketClassesInput = ListTicketClassesInputSchema.parse({
+  "eventId": '',
+});
+/** Go zero value for TicketClassesPage in scripted cases. */
+export const emptyTicketClassesPage: TicketClassesPage = TicketClassesPageSchema.parse({
+  "ticketClasses": [],
+  "pageNumber": 0,
+  "pageCount": 0,
+});
+/** Go zero value for UpdateTicketClassInput in scripted cases. */
+export const emptyUpdateTicketClassInput: UpdateTicketClassInput = UpdateTicketClassInputSchema.parse({
+  "eventId": '',
+  "ticketClassId": '',
+  "name": '',
+});
+/** Go zero value for CreateTicketClassInput in scripted cases. */
+export const emptyCreateTicketClassInput: CreateTicketClassInput = CreateTicketClassInputSchema.parse({
+  "eventId": '',
+  "name": '',
+  "quantityTotal": 0,
+});
 
 /** Script the listed branch. */
 export function listOrganizationsListed(value: OrganizationsPage, failure?: Failure): Case<OrganizationsPage> { return branchCase("listed", value, failure); }
@@ -64,7 +180,7 @@ export function listOrganizationsDefect(value: OrganizationsPage, failure?: Fail
 export function listOrganizationsRetry(failure: Failure, retryAfterMs = 0): Case<OrganizationsPage> { return retryCase(failure, retryAfterMs); }
 /** Manifest scenario listedDefault for listOrganizations. */
 export function listOrganizationsListedDefault(): Case<OrganizationsPage> {
-  const value = OrganizationsPageSchema.parse({"organizations":[{"id":"12345","name":"Example organization"}],"pageCount":1,"pageNumber":1});
+  const value = OrganizationsPageSchema.parse(parseExactIntegerJSON("{\"organizations\":[{\"id\":\"12345\",\"name\":\"Example organization\"}],\"pageCount\":1,\"pageNumber\":1}"));
   return branchCase("listed", value);
 }
 /** Default listOrganizations scenario. */
@@ -84,7 +200,7 @@ export function listEventsDefect(value: EventsPage, failure?: Failure): Case<Eve
 export function listEventsRetry(failure: Failure, retryAfterMs = 0): Case<EventsPage> { return retryCase(failure, retryAfterMs); }
 /** Manifest scenario listedDefault for listEvents. */
 export function listEventsListedDefault(): Case<EventsPage> {
-  const value = EventsPageSchema.parse({"events":[{"id":"67890","name":"Example event","status":"live"}],"pageCount":1,"pageNumber":1});
+  const value = EventsPageSchema.parse(parseExactIntegerJSON("{\"events\":[{\"id\":\"67890\",\"name\":\"Example event\",\"status\":\"live\"}],\"pageCount\":1,\"pageNumber\":1}"));
   return branchCase("listed", value);
 }
 /** Default listEvents scenario. */
@@ -104,23 +220,389 @@ export function getAttendeeDefect(value: AttendeeMetadata, failure?: Failure): C
 export function getAttendeeRetry(failure: Failure, retryAfterMs = 0): Case<AttendeeMetadata> { return retryCase(failure, retryAfterMs); }
 /** Manifest scenario foundDefault for getAttendee. */
 export function getAttendeeFoundDefault(): Case<AttendeeMetadata> {
-  const value = AttendeeMetadataSchema.parse({"createdAt":"2026-11-07T10:00:00Z","eventId":"67890","id":"13579","status":"attending"});
+  const value = AttendeeMetadataSchema.parse(parseExactIntegerJSON("{\"createdAt\":\"2026-11-07T10:00:00Z\",\"eventId\":\"67890\",\"id\":\"13579\",\"status\":\"attending\"}"));
   return branchCase("found", value);
 }
 /** Default getAttendee scenario. */
 export function getAttendeeDefault(): Case<AttendeeMetadata> { return getAttendeeFoundDefault(); }
+
+/** Script the found branch. */
+export function getEventFound(value: EventMetadata, failure?: Failure): Case<EventMetadata> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getEventNotFound(value: EventMetadata, failure?: Failure): Case<EventMetadata> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getEventProviderRejected(value: EventMetadata, failure?: Failure): Case<EventMetadata> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getEventInvalidResponse(value: EventMetadata, failure?: Failure): Case<EventMetadata> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getEventDefect(value: EventMetadata, failure?: Failure): Case<EventMetadata> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getEvent. */
+export function getEventRetry(failure: Failure, retryAfterMs = 0): Case<EventMetadata> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getEvent. */
+export function getEventFoundDefault(): Case<EventMetadata> {
+  const value = EventMetadataSchema.parse(parseExactIntegerJSON("{\"id\":\"67890\",\"name\":\"Example event\",\"status\":\"live\"}"));
+  return branchCase("found", value);
+}
+/** Default getEvent scenario. */
+export function getEventDefault(): Case<EventMetadata> { return getEventFoundDefault(); }
+
+/** Script the published branch. */
+export function publishEventPublished(value: EventMetadata, failure?: Failure): Case<EventMetadata> { return branchCase("published", value, failure); }
+/** Script the notFound branch. */
+export function publishEventNotFound(value: EventMetadata, failure?: Failure): Case<EventMetadata> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function publishEventProviderRejected(value: EventMetadata, failure?: Failure): Case<EventMetadata> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function publishEventInvalidResponse(value: EventMetadata, failure?: Failure): Case<EventMetadata> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function publishEventDefect(value: EventMetadata, failure?: Failure): Case<EventMetadata> { return branchCase("defect", value, failure); }
+/** Script a safe retry of publishEvent. */
+export function publishEventRetry(failure: Failure, retryAfterMs = 0): Case<EventMetadata> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario publishedDefault for publishEvent. */
+export function publishEventPublishedDefault(): Case<EventMetadata> {
+  const value = EventMetadataSchema.parse(parseExactIntegerJSON("{\"id\":\"67890\",\"name\":\"Example event\",\"status\":\"live\"}"));
+  return branchCase("published", value);
+}
+/** Default publishEvent scenario. */
+export function publishEventDefault(): Case<EventMetadata> { return publishEventPublishedDefault(); }
+
+/** Script the created branch. */
+export function createEventCreated(value: EventMetadata, failure?: Failure): Case<EventMetadata> { return branchCase("created", value, failure); }
+/** Script the providerRejected branch. */
+export function createEventProviderRejected(value: EventMetadata, failure?: Failure): Case<EventMetadata> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function createEventDefect(value: EventMetadata, failure?: Failure): Case<EventMetadata> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createEvent. */
+export function createEventRetry(failure: Failure, retryAfterMs = 0): Case<EventMetadata> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain createEvent attempt. */
+export function createEventUncertain(value: EventMetadata, failure: Failure): Case<EventMetadata> { return uncertainCase(value, failure); }
+/** Manifest scenario createdDefault for createEvent. */
+export function createEventCreatedDefault(): Case<EventMetadata> {
+  const value = EventMetadataSchema.parse(parseExactIntegerJSON("{\"id\":\"67890\",\"name\":\"Example event\",\"status\":\"draft\"}"));
+  return branchCase("created", value);
+}
+/** Default createEvent scenario. */
+export function createEventDefault(): Case<EventMetadata> { return createEventCreatedDefault(); }
+
+/** Script the copied branch. */
+export function copyEventCopied(value: EventMetadata, failure?: Failure): Case<EventMetadata> { return branchCase("copied", value, failure); }
+/** Script the notFound branch. */
+export function copyEventNotFound(value: EventMetadata, failure?: Failure): Case<EventMetadata> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function copyEventProviderRejected(value: EventMetadata, failure?: Failure): Case<EventMetadata> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function copyEventDefect(value: EventMetadata, failure?: Failure): Case<EventMetadata> { return branchCase("defect", value, failure); }
+/** Script a safe retry of copyEvent. */
+export function copyEventRetry(failure: Failure, retryAfterMs = 0): Case<EventMetadata> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain copyEvent attempt. */
+export function copyEventUncertain(value: EventMetadata, failure: Failure): Case<EventMetadata> { return uncertainCase(value, failure); }
+/** Manifest scenario copiedDefault for copyEvent. */
+export function copyEventCopiedDefault(): Case<EventMetadata> {
+  const value = EventMetadataSchema.parse(parseExactIntegerJSON("{\"id\":\"67891\",\"name\":\"Example event copy\",\"status\":\"draft\"}"));
+  return branchCase("copied", value);
+}
+/** Default copyEvent scenario. */
+export function copyEventDefault(): Case<EventMetadata> { return copyEventCopiedDefault(); }
+
+/** Script the updated branch. */
+export function updateEventUpdated(value: EventMetadata, failure?: Failure): Case<EventMetadata> { return branchCase("updated", value, failure); }
+/** Script the notFound branch. */
+export function updateEventNotFound(value: EventMetadata, failure?: Failure): Case<EventMetadata> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function updateEventProviderRejected(value: EventMetadata, failure?: Failure): Case<EventMetadata> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function updateEventInvalidResponse(value: EventMetadata, failure?: Failure): Case<EventMetadata> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function updateEventDefect(value: EventMetadata, failure?: Failure): Case<EventMetadata> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updateEvent. */
+export function updateEventRetry(failure: Failure, retryAfterMs = 0): Case<EventMetadata> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario updatedDefault for updateEvent. */
+export function updateEventUpdatedDefault(): Case<EventMetadata> {
+  const value = EventMetadataSchema.parse(parseExactIntegerJSON("{\"id\":\"67890\",\"name\":\"New event name\",\"status\":\"draft\"}"));
+  return branchCase("updated", value);
+}
+/** Default updateEvent scenario. */
+export function updateEventDefault(): Case<EventMetadata> { return updateEventUpdatedDefault(); }
+
+/** Script the unpublished branch. */
+export function unpublishEventUnpublished(value: EventMetadata, failure?: Failure): Case<EventMetadata> { return branchCase("unpublished", value, failure); }
+/** Script the notFound branch. */
+export function unpublishEventNotFound(value: EventMetadata, failure?: Failure): Case<EventMetadata> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function unpublishEventProviderRejected(value: EventMetadata, failure?: Failure): Case<EventMetadata> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function unpublishEventInvalidResponse(value: EventMetadata, failure?: Failure): Case<EventMetadata> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function unpublishEventDefect(value: EventMetadata, failure?: Failure): Case<EventMetadata> { return branchCase("defect", value, failure); }
+/** Script a safe retry of unpublishEvent. */
+export function unpublishEventRetry(failure: Failure, retryAfterMs = 0): Case<EventMetadata> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario unpublishedDefault for unpublishEvent. */
+export function unpublishEventUnpublishedDefault(): Case<EventMetadata> {
+  const value = EventMetadataSchema.parse(parseExactIntegerJSON("{\"id\":\"67890\",\"name\":\"Example event\",\"status\":\"draft\"}"));
+  return branchCase("unpublished", value);
+}
+/** Default unpublishEvent scenario. */
+export function unpublishEventDefault(): Case<EventMetadata> { return unpublishEventUnpublishedDefault(); }
+
+/** Script the canceled branch. */
+export function cancelEventCanceled(value: EventMetadata, failure?: Failure): Case<EventMetadata> { return branchCase("canceled", value, failure); }
+/** Script the notFound branch. */
+export function cancelEventNotFound(value: EventMetadata, failure?: Failure): Case<EventMetadata> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function cancelEventProviderRejected(value: EventMetadata, failure?: Failure): Case<EventMetadata> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function cancelEventInvalidResponse(value: EventMetadata, failure?: Failure): Case<EventMetadata> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function cancelEventDefect(value: EventMetadata, failure?: Failure): Case<EventMetadata> { return branchCase("defect", value, failure); }
+/** Script a safe retry of cancelEvent. */
+export function cancelEventRetry(failure: Failure, retryAfterMs = 0): Case<EventMetadata> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario canceledDefault for cancelEvent. */
+export function cancelEventCanceledDefault(): Case<EventMetadata> {
+  const value = EventMetadataSchema.parse(parseExactIntegerJSON("{\"id\":\"67890\",\"name\":\"Example event\",\"status\":\"canceled\"}"));
+  return branchCase("canceled", value);
+}
+/** Default cancelEvent scenario. */
+export function cancelEventDefault(): Case<EventMetadata> { return cancelEventCanceledDefault(); }
+
+/** Script the deleted branch. */
+export function deleteEventDeleted(value: DeletedEvent, failure?: Failure): Case<DeletedEvent> { return branchCase("deleted", value, failure); }
+/** Script the providerRejected branch. */
+export function deleteEventProviderRejected(value: DeletedEvent, failure?: Failure): Case<DeletedEvent> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function deleteEventDefect(value: DeletedEvent, failure?: Failure): Case<DeletedEvent> { return branchCase("defect", value, failure); }
+/** Script a safe retry of deleteEvent. */
+export function deleteEventRetry(failure: Failure, retryAfterMs = 0): Case<DeletedEvent> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario deletedDefault for deleteEvent. */
+export function deleteEventDeletedDefault(): Case<DeletedEvent> {
+  const value = DeletedEventSchema.parse(parseExactIntegerJSON("{\"deleted\":true,\"eventId\":\"67890\"}"));
+  return branchCase("deleted", value);
+}
+/** Default deleteEvent scenario. */
+export function deleteEventDefault(): Case<DeletedEvent> { return deleteEventDeletedDefault(); }
+
+/** Script the listed branch. */
+export function listAttendeesByEventListed(value: AttendeesPage, failure?: Failure): Case<AttendeesPage> { return branchCase("listed", value, failure); }
+/** Script the notFound branch. */
+export function listAttendeesByEventNotFound(value: AttendeesPage, failure?: Failure): Case<AttendeesPage> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function listAttendeesByEventProviderRejected(value: AttendeesPage, failure?: Failure): Case<AttendeesPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listAttendeesByEventInvalidResponse(value: AttendeesPage, failure?: Failure): Case<AttendeesPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listAttendeesByEventDefect(value: AttendeesPage, failure?: Failure): Case<AttendeesPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listAttendeesByEvent. */
+export function listAttendeesByEventRetry(failure: Failure, retryAfterMs = 0): Case<AttendeesPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listAttendeesByEvent. */
+export function listAttendeesByEventListedDefault(): Case<AttendeesPage> {
+  const value = AttendeesPageSchema.parse(parseExactIntegerJSON("{\"attendees\":[{\"createdAt\":\"2026-11-07T10:00:00Z\",\"eventId\":\"67890\",\"id\":\"13579\",\"status\":\"attending\"}],\"pageCount\":1,\"pageNumber\":1}"));
+  return branchCase("listed", value);
+}
+/** Default listAttendeesByEvent scenario. */
+export function listAttendeesByEventDefault(): Case<AttendeesPage> { return listAttendeesByEventListedDefault(); }
+
+/** Script the listed branch. */
+export function listAttendeesByOrganizationListed(value: AttendeesPage, failure?: Failure): Case<AttendeesPage> { return branchCase("listed", value, failure); }
+/** Script the notFound branch. */
+export function listAttendeesByOrganizationNotFound(value: AttendeesPage, failure?: Failure): Case<AttendeesPage> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function listAttendeesByOrganizationProviderRejected(value: AttendeesPage, failure?: Failure): Case<AttendeesPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listAttendeesByOrganizationInvalidResponse(value: AttendeesPage, failure?: Failure): Case<AttendeesPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listAttendeesByOrganizationDefect(value: AttendeesPage, failure?: Failure): Case<AttendeesPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listAttendeesByOrganization. */
+export function listAttendeesByOrganizationRetry(failure: Failure, retryAfterMs = 0): Case<AttendeesPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listAttendeesByOrganization. */
+export function listAttendeesByOrganizationListedDefault(): Case<AttendeesPage> {
+  const value = AttendeesPageSchema.parse(parseExactIntegerJSON("{\"attendees\":[{\"createdAt\":\"2026-11-07T10:00:00Z\",\"eventId\":\"67890\",\"id\":\"13579\",\"status\":\"attending\"}],\"pageCount\":1,\"pageNumber\":1}"));
+  return branchCase("listed", value);
+}
+/** Default listAttendeesByOrganization scenario. */
+export function listAttendeesByOrganizationDefault(): Case<AttendeesPage> { return listAttendeesByOrganizationListedDefault(); }
+
+/** Script the found branch. */
+export function getOrderFound(value: OrderMetadata, failure?: Failure): Case<OrderMetadata> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getOrderNotFound(value: OrderMetadata, failure?: Failure): Case<OrderMetadata> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getOrderProviderRejected(value: OrderMetadata, failure?: Failure): Case<OrderMetadata> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getOrderInvalidResponse(value: OrderMetadata, failure?: Failure): Case<OrderMetadata> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getOrderDefect(value: OrderMetadata, failure?: Failure): Case<OrderMetadata> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getOrder. */
+export function getOrderRetry(failure: Failure, retryAfterMs = 0): Case<OrderMetadata> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getOrder. */
+export function getOrderFoundDefault(): Case<OrderMetadata> {
+  const value = OrderMetadataSchema.parse(parseExactIntegerJSON("{\"createdAt\":\"2026-11-07T10:00:00Z\",\"eventId\":\"67890\",\"id\":\"24680\",\"status\":\"placed\"}"));
+  return branchCase("found", value);
+}
+/** Default getOrder scenario. */
+export function getOrderDefault(): Case<OrderMetadata> { return getOrderFoundDefault(); }
+
+/** Script the listed branch. */
+export function listOrdersByEventListed(value: OrdersPage, failure?: Failure): Case<OrdersPage> { return branchCase("listed", value, failure); }
+/** Script the notFound branch. */
+export function listOrdersByEventNotFound(value: OrdersPage, failure?: Failure): Case<OrdersPage> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function listOrdersByEventProviderRejected(value: OrdersPage, failure?: Failure): Case<OrdersPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listOrdersByEventInvalidResponse(value: OrdersPage, failure?: Failure): Case<OrdersPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listOrdersByEventDefect(value: OrdersPage, failure?: Failure): Case<OrdersPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listOrdersByEvent. */
+export function listOrdersByEventRetry(failure: Failure, retryAfterMs = 0): Case<OrdersPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listOrdersByEvent. */
+export function listOrdersByEventListedDefault(): Case<OrdersPage> {
+  const value = OrdersPageSchema.parse(parseExactIntegerJSON("{\"orders\":[{\"createdAt\":\"2026-11-07T10:00:00Z\",\"eventId\":\"67890\",\"id\":\"24680\",\"status\":\"placed\"}],\"pageCount\":1,\"pageNumber\":1}"));
+  return branchCase("listed", value);
+}
+/** Default listOrdersByEvent scenario. */
+export function listOrdersByEventDefault(): Case<OrdersPage> { return listOrdersByEventListedDefault(); }
+
+/** Script the listed branch. */
+export function listOrdersByOrganizationListed(value: OrdersPage, failure?: Failure): Case<OrdersPage> { return branchCase("listed", value, failure); }
+/** Script the notFound branch. */
+export function listOrdersByOrganizationNotFound(value: OrdersPage, failure?: Failure): Case<OrdersPage> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function listOrdersByOrganizationProviderRejected(value: OrdersPage, failure?: Failure): Case<OrdersPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listOrdersByOrganizationInvalidResponse(value: OrdersPage, failure?: Failure): Case<OrdersPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listOrdersByOrganizationDefect(value: OrdersPage, failure?: Failure): Case<OrdersPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listOrdersByOrganization. */
+export function listOrdersByOrganizationRetry(failure: Failure, retryAfterMs = 0): Case<OrdersPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listOrdersByOrganization. */
+export function listOrdersByOrganizationListedDefault(): Case<OrdersPage> {
+  const value = OrdersPageSchema.parse(parseExactIntegerJSON("{\"orders\":[{\"createdAt\":\"2026-11-07T10:00:00Z\",\"eventId\":\"67890\",\"id\":\"24680\",\"status\":\"placed\"}],\"pageCount\":1,\"pageNumber\":1}"));
+  return branchCase("listed", value);
+}
+/** Default listOrdersByOrganization scenario. */
+export function listOrdersByOrganizationDefault(): Case<OrdersPage> { return listOrdersByOrganizationListedDefault(); }
+
+/** Script the found branch. */
+export function getTicketClassFound(value: TicketClassMetadata, failure?: Failure): Case<TicketClassMetadata> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getTicketClassNotFound(value: TicketClassMetadata, failure?: Failure): Case<TicketClassMetadata> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getTicketClassProviderRejected(value: TicketClassMetadata, failure?: Failure): Case<TicketClassMetadata> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getTicketClassInvalidResponse(value: TicketClassMetadata, failure?: Failure): Case<TicketClassMetadata> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getTicketClassDefect(value: TicketClassMetadata, failure?: Failure): Case<TicketClassMetadata> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getTicketClass. */
+export function getTicketClassRetry(failure: Failure, retryAfterMs = 0): Case<TicketClassMetadata> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getTicketClass. */
+export function getTicketClassFoundDefault(): Case<TicketClassMetadata> {
+  const value = TicketClassMetadataSchema.parse(parseExactIntegerJSON("{\"eventId\":\"67890\",\"id\":\"13579\",\"name\":\"General Admission\",\"quantityTotal\":100}"));
+  return branchCase("found", value);
+}
+/** Default getTicketClass scenario. */
+export function getTicketClassDefault(): Case<TicketClassMetadata> { return getTicketClassFoundDefault(); }
+
+/** Script the listed branch. */
+export function listTicketClassesListed(value: TicketClassesPage, failure?: Failure): Case<TicketClassesPage> { return branchCase("listed", value, failure); }
+/** Script the notFound branch. */
+export function listTicketClassesNotFound(value: TicketClassesPage, failure?: Failure): Case<TicketClassesPage> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function listTicketClassesProviderRejected(value: TicketClassesPage, failure?: Failure): Case<TicketClassesPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listTicketClassesInvalidResponse(value: TicketClassesPage, failure?: Failure): Case<TicketClassesPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listTicketClassesDefect(value: TicketClassesPage, failure?: Failure): Case<TicketClassesPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listTicketClasses. */
+export function listTicketClassesRetry(failure: Failure, retryAfterMs = 0): Case<TicketClassesPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listTicketClasses. */
+export function listTicketClassesListedDefault(): Case<TicketClassesPage> {
+  const value = TicketClassesPageSchema.parse(parseExactIntegerJSON("{\"pageCount\":1,\"pageNumber\":1,\"ticketClasses\":[{\"eventId\":\"67890\",\"id\":\"13579\",\"name\":\"General Admission\",\"quantityTotal\":100}]}"));
+  return branchCase("listed", value);
+}
+/** Default listTicketClasses scenario. */
+export function listTicketClassesDefault(): Case<TicketClassesPage> { return listTicketClassesListedDefault(); }
+
+/** Script the updated branch. */
+export function updateTicketClassUpdated(value: TicketClassMetadata, failure?: Failure): Case<TicketClassMetadata> { return branchCase("updated", value, failure); }
+/** Script the notFound branch. */
+export function updateTicketClassNotFound(value: TicketClassMetadata, failure?: Failure): Case<TicketClassMetadata> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function updateTicketClassProviderRejected(value: TicketClassMetadata, failure?: Failure): Case<TicketClassMetadata> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function updateTicketClassInvalidResponse(value: TicketClassMetadata, failure?: Failure): Case<TicketClassMetadata> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function updateTicketClassDefect(value: TicketClassMetadata, failure?: Failure): Case<TicketClassMetadata> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updateTicketClass. */
+export function updateTicketClassRetry(failure: Failure, retryAfterMs = 0): Case<TicketClassMetadata> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario updatedDefault for updateTicketClass. */
+export function updateTicketClassUpdatedDefault(): Case<TicketClassMetadata> {
+  const value = TicketClassMetadataSchema.parse(parseExactIntegerJSON("{\"eventId\":\"67890\",\"id\":\"13579\",\"name\":\"VIP Admission\",\"quantityTotal\":100}"));
+  return branchCase("updated", value);
+}
+/** Default updateTicketClass scenario. */
+export function updateTicketClassDefault(): Case<TicketClassMetadata> { return updateTicketClassUpdatedDefault(); }
+
+/** Script the created branch. */
+export function createTicketClassCreated(value: TicketClassMetadata, failure?: Failure): Case<TicketClassMetadata> { return branchCase("created", value, failure); }
+/** Script the providerRejected branch. */
+export function createTicketClassProviderRejected(value: TicketClassMetadata, failure?: Failure): Case<TicketClassMetadata> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function createTicketClassDefect(value: TicketClassMetadata, failure?: Failure): Case<TicketClassMetadata> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createTicketClass. */
+export function createTicketClassRetry(failure: Failure, retryAfterMs = 0): Case<TicketClassMetadata> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain createTicketClass attempt. */
+export function createTicketClassUncertain(value: TicketClassMetadata, failure: Failure): Case<TicketClassMetadata> { return uncertainCase(value, failure); }
+/** Manifest scenario createdDefault for createTicketClass. */
+export function createTicketClassCreatedDefault(): Case<TicketClassMetadata> {
+  const value = TicketClassMetadataSchema.parse(parseExactIntegerJSON("{\"eventId\":\"67890\",\"id\":\"13579\",\"name\":\"General Admission\",\"quantityTotal\":100}"));
+  return branchCase("created", value);
+}
+/** Default createTicketClass scenario. */
+export function createTicketClassDefault(): Case<TicketClassMetadata> { return createTicketClassCreatedDefault(); }
 
 /** Scripted operations and manifest defaults for this connector. */
 export class GeneratedMock implements Operations {
   readonly #listOrganizations: MockQuery<ListOrganizationsInput, OrganizationsPage>;
   readonly #listEvents: MockQuery<ListEventsInput, EventsPage>;
   readonly #getAttendee: MockQuery<GetAttendeeInput, AttendeeMetadata>;
+  readonly #getEvent: MockQuery<GetEventInput, EventMetadata>;
+  readonly #publishEvent: MockMutation<PublishEventInput, EventMetadata>;
+  readonly #createEvent: MockMutation<CreateEventInput, EventMetadata>;
+  readonly #copyEvent: MockMutation<CopyEventInput, EventMetadata>;
+  readonly #updateEvent: MockMutation<UpdateEventInput, EventMetadata>;
+  readonly #unpublishEvent: MockMutation<UnpublishEventInput, EventMetadata>;
+  readonly #cancelEvent: MockMutation<CancelEventInput, EventMetadata>;
+  readonly #deleteEvent: MockMutation<DeleteEventInput, DeletedEvent>;
+  readonly #listAttendeesByEvent: MockQuery<ListAttendeesByEventInput, AttendeesPage>;
+  readonly #listAttendeesByOrganization: MockQuery<ListAttendeesByOrganizationInput, AttendeesPage>;
+  readonly #getOrder: MockQuery<GetOrderInput, OrderMetadata>;
+  readonly #listOrdersByEvent: MockQuery<ListOrdersByEventInput, OrdersPage>;
+  readonly #listOrdersByOrganization: MockQuery<ListOrdersByOrganizationInput, OrdersPage>;
+  readonly #getTicketClass: MockQuery<GetTicketClassInput, TicketClassMetadata>;
+  readonly #listTicketClasses: MockQuery<ListTicketClassesInput, TicketClassesPage>;
+  readonly #updateTicketClass: MockMutation<UpdateTicketClassInput, TicketClassMetadata>;
+  readonly #createTicketClass: MockMutation<CreateTicketClassInput, TicketClassMetadata>;
   readonly #connection: Connection;
 
   constructor(connectionName: string) {
     this.#listOrganizations = newQuery<ListOrganizationsInput, OrganizationsPage>(ListOrganizationsDefinition).default(listOrganizationsDefault());
     this.#listEvents = newQuery<ListEventsInput, EventsPage>(ListEventsDefinition).default(listEventsDefault());
     this.#getAttendee = newQuery<GetAttendeeInput, AttendeeMetadata>(GetAttendeeDefinition).default(getAttendeeDefault());
+    this.#getEvent = newQuery<GetEventInput, EventMetadata>(GetEventDefinition).default(getEventDefault());
+    this.#publishEvent = newMutation<PublishEventInput, EventMetadata>(PublishEventDefinition).default(publishEventDefault());
+    this.#createEvent = newMutation<CreateEventInput, EventMetadata>(CreateEventDefinition).default(createEventDefault());
+    this.#copyEvent = newMutation<CopyEventInput, EventMetadata>(CopyEventDefinition).default(copyEventDefault());
+    this.#updateEvent = newMutation<UpdateEventInput, EventMetadata>(UpdateEventDefinition).default(updateEventDefault());
+    this.#unpublishEvent = newMutation<UnpublishEventInput, EventMetadata>(UnpublishEventDefinition).default(unpublishEventDefault());
+    this.#cancelEvent = newMutation<CancelEventInput, EventMetadata>(CancelEventDefinition).default(cancelEventDefault());
+    this.#deleteEvent = newMutation<DeleteEventInput, DeletedEvent>(DeleteEventDefinition).default(deleteEventDefault());
+    this.#listAttendeesByEvent = newQuery<ListAttendeesByEventInput, AttendeesPage>(ListAttendeesByEventDefinition).default(listAttendeesByEventDefault());
+    this.#listAttendeesByOrganization = newQuery<ListAttendeesByOrganizationInput, AttendeesPage>(ListAttendeesByOrganizationDefinition).default(listAttendeesByOrganizationDefault());
+    this.#getOrder = newQuery<GetOrderInput, OrderMetadata>(GetOrderDefinition).default(getOrderDefault());
+    this.#listOrdersByEvent = newQuery<ListOrdersByEventInput, OrdersPage>(ListOrdersByEventDefinition).default(listOrdersByEventDefault());
+    this.#listOrdersByOrganization = newQuery<ListOrdersByOrganizationInput, OrdersPage>(ListOrdersByOrganizationDefinition).default(listOrdersByOrganizationDefault());
+    this.#getTicketClass = newQuery<GetTicketClassInput, TicketClassMetadata>(GetTicketClassDefinition).default(getTicketClassDefault());
+    this.#listTicketClasses = newQuery<ListTicketClassesInput, TicketClassesPage>(ListTicketClassesDefinition).default(listTicketClassesDefault());
+    this.#updateTicketClass = newMutation<UpdateTicketClassInput, TicketClassMetadata>(UpdateTicketClassDefinition).default(updateTicketClassDefault());
+    this.#createTicketClass = newMutation<CreateTicketClassInput, TicketClassMetadata>(CreateTicketClassDefinition).default(createTicketClassDefault());
     this.#connection = newConnectionWithOperations(this, { provider: ProviderID, name: connectionName });
   }
 
@@ -128,9 +610,43 @@ export class GeneratedMock implements Operations {
   listOrganizations(): MockQuery<ListOrganizationsInput, OrganizationsPage> { return this.#listOrganizations; }
   listEvents(): MockQuery<ListEventsInput, EventsPage> { return this.#listEvents; }
   getAttendee(): MockQuery<GetAttendeeInput, AttendeeMetadata> { return this.#getAttendee; }
+  getEvent(): MockQuery<GetEventInput, EventMetadata> { return this.#getEvent; }
+  publishEvent(): MockMutation<PublishEventInput, EventMetadata> { return this.#publishEvent; }
+  createEvent(): MockMutation<CreateEventInput, EventMetadata> { return this.#createEvent; }
+  copyEvent(): MockMutation<CopyEventInput, EventMetadata> { return this.#copyEvent; }
+  updateEvent(): MockMutation<UpdateEventInput, EventMetadata> { return this.#updateEvent; }
+  unpublishEvent(): MockMutation<UnpublishEventInput, EventMetadata> { return this.#unpublishEvent; }
+  cancelEvent(): MockMutation<CancelEventInput, EventMetadata> { return this.#cancelEvent; }
+  deleteEvent(): MockMutation<DeleteEventInput, DeletedEvent> { return this.#deleteEvent; }
+  listAttendeesByEvent(): MockQuery<ListAttendeesByEventInput, AttendeesPage> { return this.#listAttendeesByEvent; }
+  listAttendeesByOrganization(): MockQuery<ListAttendeesByOrganizationInput, AttendeesPage> { return this.#listAttendeesByOrganization; }
+  getOrder(): MockQuery<GetOrderInput, OrderMetadata> { return this.#getOrder; }
+  listOrdersByEvent(): MockQuery<ListOrdersByEventInput, OrdersPage> { return this.#listOrdersByEvent; }
+  listOrdersByOrganization(): MockQuery<ListOrdersByOrganizationInput, OrdersPage> { return this.#listOrdersByOrganization; }
+  getTicketClass(): MockQuery<GetTicketClassInput, TicketClassMetadata> { return this.#getTicketClass; }
+  listTicketClasses(): MockQuery<ListTicketClassesInput, TicketClassesPage> { return this.#listTicketClasses; }
+  updateTicketClass(): MockMutation<UpdateTicketClassInput, TicketClassMetadata> { return this.#updateTicketClass; }
+  createTicketClass(): MockMutation<CreateTicketClassInput, TicketClassMetadata> { return this.#createTicketClass; }
   assertNoFailures(): void {
     this.#listOrganizations.assertNoFailures();
     this.#listEvents.assertNoFailures();
     this.#getAttendee.assertNoFailures();
+    this.#getEvent.assertNoFailures();
+    this.#publishEvent.assertNoFailures();
+    this.#createEvent.assertNoFailures();
+    this.#copyEvent.assertNoFailures();
+    this.#updateEvent.assertNoFailures();
+    this.#unpublishEvent.assertNoFailures();
+    this.#cancelEvent.assertNoFailures();
+    this.#deleteEvent.assertNoFailures();
+    this.#listAttendeesByEvent.assertNoFailures();
+    this.#listAttendeesByOrganization.assertNoFailures();
+    this.#getOrder.assertNoFailures();
+    this.#listOrdersByEvent.assertNoFailures();
+    this.#listOrdersByOrganization.assertNoFailures();
+    this.#getTicketClass.assertNoFailures();
+    this.#listTicketClasses.assertNoFailures();
+    this.#updateTicketClass.assertNoFailures();
+    this.#createTicketClass.assertNoFailures();
   }
 }

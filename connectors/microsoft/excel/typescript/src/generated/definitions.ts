@@ -9,6 +9,193 @@ export const ConnectorID = "microsoft-excel";
 /** Provider identity for named connections. */
 export const ProviderID = "microsoft";
 
+/** Branch IDs for listTableColumns. */
+export const ListTableColumnsBranch = {
+  Listed: "listed",
+  NotFound: "notFound",
+  TooLarge: "tooLarge",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** The table columns were listed. */
+export const ListTableColumnsBranchListed = ListTableColumnsBranch.Listed;
+/** The workbook or table was not found. */
+export const ListTableColumnsBranchNotFound = ListTableColumnsBranch.NotFound;
+/** The response exceeds the configured limit. */
+export const ListTableColumnsBranchTooLarge = ListTableColumnsBranch.TooLarge;
+/** Graph rejected the column read. */
+export const ListTableColumnsBranchProviderRejected = ListTableColumnsBranch.ProviderRejected;
+/** Graph returned invalid table columns. */
+export const ListTableColumnsBranchInvalidResponse = ListTableColumnsBranch.InvalidResponse;
+/** The input or connection is invalid. */
+export const ListTableColumnsBranchDefect = ListTableColumnsBranch.Defect;
+/** Manifest definition for listTableColumns. */
+export const ListTableColumnsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listTableColumns" },
+  branches: [
+    { id: "listed", description: "The table columns were listed." },
+    { id: "notFound", description: "The workbook or table was not found.", optional: true },
+    { id: "tooLarge", description: "The response exceeds the configured limit.", optional: true },
+    { id: "providerRejected", description: "Graph rejected the column read.", optional: true },
+    { id: "invalidResponse", description: "Graph returned invalid table columns.", optional: true },
+    { id: "defect", description: "The input or connection is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listTableColumns. */
+export const ListTableColumnsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for findTableRow. */
+export const FindTableRowBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  TooLarge: "tooLarge",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** A matching row was found. */
+export const FindTableRowBranchFound = FindTableRowBranch.Found;
+/** The workbook, table, or row was not found. */
+export const FindTableRowBranchNotFound = FindTableRowBranch.NotFound;
+/** The table exceeds the configured limit. */
+export const FindTableRowBranchTooLarge = FindTableRowBranch.TooLarge;
+/** Graph rejected the table read. */
+export const FindTableRowBranchProviderRejected = FindTableRowBranch.ProviderRejected;
+/** Graph returned an invalid table response. */
+export const FindTableRowBranchInvalidResponse = FindTableRowBranch.InvalidResponse;
+/** The input or connection is invalid. */
+export const FindTableRowBranchDefect = FindTableRowBranch.Defect;
+/** Manifest definition for findTableRow. */
+export const FindTableRowDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "findTableRow" },
+  branches: [
+    { id: "found", description: "A matching row was found." },
+    { id: "notFound", description: "The workbook, table, or row was not found.", optional: true },
+    { id: "tooLarge", description: "The table exceeds the configured limit.", optional: true },
+    { id: "providerRejected", description: "Graph rejected the table read.", optional: true },
+    { id: "invalidResponse", description: "Graph returned an invalid table response.", optional: true },
+    { id: "defect", description: "The input or connection is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for findTableRow. */
+export const FindTableRowMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listWorksheets. */
+export const ListWorksheetsBranch = {
+  Listed: "listed",
+  NotFound: "notFound",
+  TooLarge: "tooLarge",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** The workbook worksheets were listed. */
+export const ListWorksheetsBranchListed = ListWorksheetsBranch.Listed;
+/** The workbook was not found. */
+export const ListWorksheetsBranchNotFound = ListWorksheetsBranch.NotFound;
+/** The response exceeds the configured limit. */
+export const ListWorksheetsBranchTooLarge = ListWorksheetsBranch.TooLarge;
+/** Graph rejected the worksheet read. */
+export const ListWorksheetsBranchProviderRejected = ListWorksheetsBranch.ProviderRejected;
+/** Graph returned an invalid worksheet list. */
+export const ListWorksheetsBranchInvalidResponse = ListWorksheetsBranch.InvalidResponse;
+/** The input or connection is invalid. */
+export const ListWorksheetsBranchDefect = ListWorksheetsBranch.Defect;
+/** Manifest definition for listWorksheets. */
+export const ListWorksheetsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listWorksheets" },
+  branches: [
+    { id: "listed", description: "The workbook worksheets were listed." },
+    { id: "notFound", description: "The workbook was not found.", optional: true },
+    { id: "tooLarge", description: "The response exceeds the configured limit.", optional: true },
+    { id: "providerRejected", description: "Graph rejected the worksheet read.", optional: true },
+    { id: "invalidResponse", description: "Graph returned an invalid worksheet list.", optional: true },
+    { id: "defect", description: "The input or connection is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listWorksheets. */
+export const ListWorksheetsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listWorkbooks. */
+export const ListWorkbooksBranch = {
+  Listed: "listed",
+  NotFound: "notFound",
+  TooLarge: "tooLarge",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** One page of workbooks was listed. */
+export const ListWorkbooksBranchListed = ListWorkbooksBranch.Listed;
+/** The drive was not found. */
+export const ListWorkbooksBranchNotFound = ListWorkbooksBranch.NotFound;
+/** The response exceeds the configured limit. */
+export const ListWorkbooksBranchTooLarge = ListWorkbooksBranch.TooLarge;
+/** Graph rejected the drive search. */
+export const ListWorkbooksBranchProviderRejected = ListWorkbooksBranch.ProviderRejected;
+/** Graph returned an invalid workbook page. */
+export const ListWorkbooksBranchInvalidResponse = ListWorkbooksBranch.InvalidResponse;
+/** The input or connection is invalid. */
+export const ListWorkbooksBranchDefect = ListWorkbooksBranch.Defect;
+/** Manifest definition for listWorkbooks. */
+export const ListWorkbooksDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listWorkbooks" },
+  branches: [
+    { id: "listed", description: "One page of workbooks was listed." },
+    { id: "notFound", description: "The drive was not found.", optional: true },
+    { id: "tooLarge", description: "The response exceeds the configured limit.", optional: true },
+    { id: "providerRejected", description: "Graph rejected the drive search.", optional: true },
+    { id: "invalidResponse", description: "Graph returned an invalid workbook page.", optional: true },
+    { id: "defect", description: "The input or connection is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listWorkbooks. */
+export const ListWorkbooksMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for createWorksheet. */
+export const CreateWorksheetBranch = {
+  Created: "created",
+  NameConflict: "nameConflict",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** Excel confirmed the newly created worksheet. */
+export const CreateWorksheetBranchCreated = CreateWorksheetBranch.Created;
+/** A worksheet already held that name before the first send. */
+export const CreateWorksheetBranchNameConflict = CreateWorksheetBranch.NameConflict;
+/** Graph rejected the worksheet creation. */
+export const CreateWorksheetBranchProviderRejected = CreateWorksheetBranch.ProviderRejected;
+/** Graph returned an invalid worksheet. */
+export const CreateWorksheetBranchInvalidResponse = CreateWorksheetBranch.InvalidResponse;
+/** The send cap was reached and the worksheet creation cannot be uniquely confirmed. */
+export const CreateWorksheetBranchUncertain = CreateWorksheetBranch.Uncertain;
+/** The input or connection is invalid. */
+export const CreateWorksheetBranchDefect = CreateWorksheetBranch.Defect;
+/** Manifest definition for createWorksheet. */
+export const CreateWorksheetDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createWorksheet" },
+  branches: [
+    { id: "created", description: "Excel confirmed the newly created worksheet." },
+    { id: "nameConflict", description: "A worksheet already held that name before the first send.", optional: true },
+    { id: "providerRejected", description: "Graph rejected the worksheet creation.", optional: true },
+    { id: "invalidResponse", description: "Graph returned an invalid worksheet.", optional: true },
+    { id: "uncertain", description: "The send cap was reached and the worksheet creation cannot be uniquely confirmed.", optional: true },
+    { id: "defect", description: "The input or connection is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createWorksheet. */
+export const CreateWorksheetMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
 /** Branch IDs for getTableRows. */
 export const GetTableRowsBranch = {
   Read: "read",

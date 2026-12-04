@@ -1,0 +1,47 @@
+{
+  "checkIPReputation": {
+    "branches": [
+      {
+        "description": "ThreatBook returned an IP risk verdict.",
+        "id": "found",
+        "optional": false
+      },
+      {
+        "description": "ThreatBook has no intelligence for this IP.",
+        "id": "noData",
+        "optional": true
+      },
+      {
+        "description": "ThreatBook rejected the Key or query.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "ThreatBook returned malformed or oversized data.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "The local Key or IP address is invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "threatbook",
+      "operationId": "checkIPReputation"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 2000000000,
+        "MaximumAttempts": 3,
+        "MaximumInterval": 30000000000,
+        "TotalDuration": 300000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  }
+}

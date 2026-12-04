@@ -12,17 +12,55 @@ from dex_connectors.sdk.projectconfig import load_from_environment
 
 from dex_connectors.keap import new_project_connection
 
+from . import bounded_writes, reads, writes
 from .flow import CONNECTION_NAME, ContactReadFlow
 
 
 async def run_worker() -> None:
-    """Load the named Dex Web connection and serve Keap reads."""
+    """Load the named Dex Web connection and serve Keap operations."""
     project = await load_from_environment()
     connection = None
     cache = None
     try:
         connection = new_project_connection(project, CONNECTION_NAME)
-        registry = dex.Registry([ContactReadFlow(connection)], allow_async_handlers=True)
+        registry = dex.Registry(
+            [
+                ContactReadFlow(connection),
+                reads.ListContactsFlow(connection),
+                reads.GetCompanyFlow(connection),
+                reads.ListCompaniesFlow(connection),
+                reads.GetContactNoteFlow(connection),
+                reads.ListContactNotesFlow(connection),
+                reads.ListContactTagsFlow(connection),
+                reads.GetOrderFlow(connection),
+                reads.ListOrdersFlow(connection),
+                reads.GetProductFlow(connection),
+                reads.ListProductsFlow(connection),
+                reads.ListEmailsFlow(connection),
+                reads.ListFilesFlow(connection),
+                writes.UpsertContactFlow(connection),
+                writes.DeleteContactFlow(connection),
+                writes.UpdateCompanyFlow(connection),
+                writes.DeleteCompanyFlow(connection),
+                writes.UpdateContactNoteFlow(connection),
+                writes.DeleteContactNoteFlow(connection),
+                writes.ApplyContactTagFlow(connection),
+                writes.RemoveContactTagFlow(connection),
+                writes.UpdateOrderTitleFlow(connection),
+                writes.DeleteOrderFlow(connection),
+                writes.UpdateProductFlow(connection),
+                writes.DeleteProductFlow(connection),
+                writes.DeleteEmailRecordFlow(connection),
+                writes.DeleteFileFlow(connection),
+                bounded_writes.CreateCompanyFlow(connection),
+                bounded_writes.CreateContactNoteFlow(connection),
+                bounded_writes.CreateOrderFlow(connection),
+                bounded_writes.CreateProductFlow(connection),
+                bounded_writes.CreateEmailRecordFlow(connection),
+                bounded_writes.SendEmailFlow(connection),
+            ],
+            allow_async_handlers=True,
+        )
         cache_directory = os.environ.get(
             "DEX_BLOB_CACHE_DIR",
             str(Path(tempfile.gettempdir()) / "dex-keap-worker-inspection-blobs"),

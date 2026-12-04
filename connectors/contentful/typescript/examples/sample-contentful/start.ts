@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { Client, Registry, openBlobCache } from '@superdurable/dex';
 import { loadFromEnvironment } from '@superdurable/connectors-sdk/projectconfig';
-import { newProjectConnection } from '../../src/index.js';
+import { exactIntegerJSONCodec, newProjectConnection, type GetEntryOutput } from '../../src/index.js';
 import { ConnectionName, GetEntryFlow, ListEntriesFlow } from './flow.js';
 
 const spaceId = process.argv[2];
@@ -23,5 +23,5 @@ try {
   const flowId = `contentful-get-${randomUUID()}`;
   await client.startFlow(getEntryFlow, flowId, { spaceId, environmentId, entryId });
   const result = await client.waitForFlow(flowId, 60_000);
-  console.log(JSON.stringify({ flowId, status: result.status, output: result.status === 'completed' ? result.singleOutput() : undefined }));
+  console.log(JSON.stringify({ flowId, status: result.status, output: result.status === 'completed' ? result.singleOutput(exactIntegerJSONCodec<GetEntryOutput>()) : undefined }));
 } finally { await client.close(); blobCache.close(); }

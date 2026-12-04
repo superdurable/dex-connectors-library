@@ -12,6 +12,11 @@ from ._generated.models import ExportedEvents as ExportedEvents
 from ._generated.models import (
     ExportEventsInput as ExportEventsInput,
 )
+from ._generated.models import ListSavedCohortsInput as ListSavedCohortsInput
+from ._generated.models import QueriedProfiles as QueriedProfiles
+from ._generated.models import QueryProfilesInput as QueryProfilesInput
+from ._generated.models import SavedCohort as SavedCohort
+from ._generated.models import SavedCohorts as SavedCohorts
 from ._generated.models import (
     TrackEventInput as TrackEventInput,
 )

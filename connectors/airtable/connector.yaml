@@ -6,17 +6,25 @@ metadata:
   description: List, read, create, upsert, update, and delete typed Airtable records, and start Flows when records are created or changed, with base, table, and field pickers.
   company: Airtable
   categories: [productivity, databases-storage]
-  version: v0.25.0
+  version: v0.25.1
 spec:
   provider: airtable
   languages:
+    java:
+      version: v0.1.0
+      operations: [listRecords, getRecord, upsertRecords, deleteRecord, updateRecords, createRecord]
+      triggers: [recordChanged]
+    rust:
+      version: v0.1.0
+      operations: [listRecords, getRecord, upsertRecords, deleteRecord, updateRecords, createRecord]
+      triggers: [recordChanged]
     python:
-      version: v0.2.1
-      operations: [listRecords, getRecord, upsertRecords, updateRecords]
+      version: v0.3.0
+      operations: [listRecords, getRecord, upsertRecords, updateRecords, deleteRecord, createRecord]
       triggers: [recordChanged]
     typescript:
-      version: v0.2.1
-      operations: [listRecords, getRecord, upsertRecords, updateRecords]
+      version: v0.3.0
+      operations: [listRecords, getRecord, upsertRecords, updateRecords, deleteRecord, createRecord]
       triggers: [recordChanged]
   codegen:
     go:

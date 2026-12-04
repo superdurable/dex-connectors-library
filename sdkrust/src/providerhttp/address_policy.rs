@@ -6,7 +6,7 @@
 use std::fmt;
 use std::net::{IpAddr, Ipv4Addr, Ipv6Addr, SocketAddr};
 
-/// Selects public HTTPS, private-network HTTP, or unrestricted dialing.
+/// Selects public HTTPS, private-network HTTP, loopback-only, or unrestricted dialing.
 #[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
 pub enum AddressPolicy {
     /// Only HTTPS to public unicast addresses (`publicHTTPS`).
@@ -14,6 +14,8 @@ pub enum AddressPolicy {
     /// HTTPS anywhere unicast, and plain HTTP only when every address is loopback or private
     /// (`privateNetworkHTTP`).
     PrivateNetworkHttp,
+    /// Only HTTP or HTTPS to addresses on the local loopback interface.
+    LoopbackOnly,
     /// The caller owns network policy; no address check (`unrestricted`).
     Unrestricted,
 }
@@ -24,6 +26,7 @@ impl AddressPolicy {
         match value {
             "publicHTTPS" => Some(AddressPolicy::PublicHttps),
             "privateNetworkHTTP" => Some(AddressPolicy::PrivateNetworkHttp),
+            "loopbackOnly" => Some(AddressPolicy::LoopbackOnly),
             "unrestricted" => Some(AddressPolicy::Unrestricted),
             _ => None,
         }
@@ -34,6 +37,7 @@ impl AddressPolicy {
         match self {
             AddressPolicy::PublicHttps => "publicHTTPS",
             AddressPolicy::PrivateNetworkHttp => "privateNetworkHTTP",
+            AddressPolicy::LoopbackOnly => "loopbackOnly",
             AddressPolicy::Unrestricted => "unrestricted",
         }
     }
@@ -112,6 +116,10 @@ pub fn address_refusal_reason(
         return None;
     }
     let address = unmapped(address);
+    if policy == AddressPolicy::LoopbackOnly {
+        return (!(address.is_loopback() && matches!(scheme, "http" | "https")))
+            .then_some("only HTTP or HTTPS loopback addresses are allowed");
+    }
     if is_link_local(address) {
         return Some(
             "link-local addresses, which include the cloud metadata address, are never allowed",

@@ -9,6 +9,37 @@ export const ConnectorID = "cloudflare";
 /** Provider identity for named connections. */
 export const ProviderID = "cloudflare";
 
+/** Branch IDs for createDNSRecord. */
+export const CreateDNSRecordBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** Cloudflare returned the created DNS record. */
+export const CreateDNSRecordBranchCreated = CreateDNSRecordBranch.Created;
+/** Cloudflare conclusively rejected creation. */
+export const CreateDNSRecordBranchProviderRejected = CreateDNSRecordBranch.ProviderRejected;
+/** The record may exist but its identity cannot be confirmed. */
+export const CreateDNSRecordBranchUncertain = CreateDNSRecordBranch.Uncertain;
+/** Local input or connection credentials are invalid. */
+export const CreateDNSRecordBranchDefect = CreateDNSRecordBranch.Defect;
+/** Manifest definition for createDNSRecord. */
+export const CreateDNSRecordDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createDNSRecord" },
+  branches: [
+    { id: "created", description: "Cloudflare returned the created DNS record." },
+    { id: "providerRejected", description: "Cloudflare conclusively rejected creation.", optional: true },
+    { id: "uncertain", description: "The record may exist but its identity cannot be confirmed.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createDNSRecord. */
+export const CreateDNSRecordMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
 /** Branch IDs for listZones. */
 export const ListZonesBranch = {
   Listed: "listed",
@@ -67,6 +98,175 @@ export const PurgeCacheByURLsDefinition: MutationDefinition = {
     { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
   ],
   stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
 };
 /** Manifest metadata for purgeCacheByURLs. */
 export const PurgeCacheByURLsMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for purgeEntireCache. */
+export const PurgeEntireCacheBranch = {
+  Purged: "purged",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Cloudflare accepted the zone-wide purge. */
+export const PurgeEntireCacheBranchPurged = PurgeEntireCacheBranch.Purged;
+/** The zone does not exist or is inaccessible. */
+export const PurgeEntireCacheBranchNotFound = PurgeEntireCacheBranch.NotFound;
+/** Cloudflare conclusively rejected the purge. */
+export const PurgeEntireCacheBranchProviderRejected = PurgeEntireCacheBranch.ProviderRejected;
+/** Cloudflare returned malformed or oversized JSON. */
+export const PurgeEntireCacheBranchInvalidResponse = PurgeEntireCacheBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const PurgeEntireCacheBranchDefect = PurgeEntireCacheBranch.Defect;
+/** Manifest definition for purgeEntireCache. */
+export const PurgeEntireCacheDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "purgeEntireCache" },
+  branches: [
+    { id: "purged", description: "Cloudflare accepted the zone-wide purge." },
+    { id: "notFound", description: "The zone does not exist or is inaccessible.", optional: true },
+    { id: "providerRejected", description: "Cloudflare conclusively rejected the purge.", optional: true },
+    { id: "invalidResponse", description: "Cloudflare returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for purgeEntireCache. */
+export const PurgeEntireCacheMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for listDNSRecords. */
+export const ListDNSRecordsBranch = {
+  Listed: "listed",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Cloudflare returned the DNS record page. */
+export const ListDNSRecordsBranchListed = ListDNSRecordsBranch.Listed;
+/** The zone does not exist or is inaccessible. */
+export const ListDNSRecordsBranchNotFound = ListDNSRecordsBranch.NotFound;
+/** Cloudflare conclusively rejected the read. */
+export const ListDNSRecordsBranchProviderRejected = ListDNSRecordsBranch.ProviderRejected;
+/** Cloudflare returned malformed or oversized JSON. */
+export const ListDNSRecordsBranchInvalidResponse = ListDNSRecordsBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const ListDNSRecordsBranchDefect = ListDNSRecordsBranch.Defect;
+/** Manifest definition for listDNSRecords. */
+export const ListDNSRecordsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listDNSRecords" },
+  branches: [
+    { id: "listed", description: "Cloudflare returned the DNS record page." },
+    { id: "notFound", description: "The zone does not exist or is inaccessible.", optional: true },
+    { id: "providerRejected", description: "Cloudflare conclusively rejected the read.", optional: true },
+    { id: "invalidResponse", description: "Cloudflare returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listDNSRecords. */
+export const ListDNSRecordsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getDNSRecord. */
+export const GetDNSRecordBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Cloudflare returned the DNS record. */
+export const GetDNSRecordBranchFound = GetDNSRecordBranch.Found;
+/** The DNS record does not exist. */
+export const GetDNSRecordBranchNotFound = GetDNSRecordBranch.NotFound;
+/** Cloudflare conclusively rejected the read. */
+export const GetDNSRecordBranchProviderRejected = GetDNSRecordBranch.ProviderRejected;
+/** Cloudflare returned malformed or oversized JSON. */
+export const GetDNSRecordBranchInvalidResponse = GetDNSRecordBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const GetDNSRecordBranchDefect = GetDNSRecordBranch.Defect;
+/** Manifest definition for getDNSRecord. */
+export const GetDNSRecordDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getDNSRecord" },
+  branches: [
+    { id: "found", description: "Cloudflare returned the DNS record." },
+    { id: "notFound", description: "The DNS record does not exist.", optional: true },
+    { id: "providerRejected", description: "Cloudflare conclusively rejected the read.", optional: true },
+    { id: "invalidResponse", description: "Cloudflare returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getDNSRecord. */
+export const GetDNSRecordMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for updateDNSRecord. */
+export const UpdateDNSRecordBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Cloudflare returned the updated DNS record. */
+export const UpdateDNSRecordBranchUpdated = UpdateDNSRecordBranch.Updated;
+/** The DNS record does not exist. */
+export const UpdateDNSRecordBranchNotFound = UpdateDNSRecordBranch.NotFound;
+/** Cloudflare conclusively rejected the update. */
+export const UpdateDNSRecordBranchProviderRejected = UpdateDNSRecordBranch.ProviderRejected;
+/** Cloudflare returned malformed or oversized JSON. */
+export const UpdateDNSRecordBranchInvalidResponse = UpdateDNSRecordBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const UpdateDNSRecordBranchDefect = UpdateDNSRecordBranch.Defect;
+/** Manifest definition for updateDNSRecord. */
+export const UpdateDNSRecordDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateDNSRecord" },
+  branches: [
+    { id: "updated", description: "Cloudflare returned the updated DNS record." },
+    { id: "notFound", description: "The DNS record does not exist.", optional: true },
+    { id: "providerRejected", description: "Cloudflare conclusively rejected the update.", optional: true },
+    { id: "invalidResponse", description: "Cloudflare returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updateDNSRecord. */
+export const UpdateDNSRecordMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for deleteDNSRecord. */
+export const DeleteDNSRecordBranch = {
+  Deleted: "deleted",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Cloudflare confirmed the DNS record is absent. */
+export const DeleteDNSRecordBranchDeleted = DeleteDNSRecordBranch.Deleted;
+/** The DNS record was already absent. */
+export const DeleteDNSRecordBranchNotFound = DeleteDNSRecordBranch.NotFound;
+/** Cloudflare conclusively rejected the deletion. */
+export const DeleteDNSRecordBranchProviderRejected = DeleteDNSRecordBranch.ProviderRejected;
+/** Cloudflare returned malformed or oversized JSON. */
+export const DeleteDNSRecordBranchInvalidResponse = DeleteDNSRecordBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const DeleteDNSRecordBranchDefect = DeleteDNSRecordBranch.Defect;
+/** Manifest definition for deleteDNSRecord. */
+export const DeleteDNSRecordDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteDNSRecord" },
+  branches: [
+    { id: "deleted", description: "Cloudflare confirmed the DNS record is absent." },
+    { id: "notFound", description: "The DNS record was already absent.", optional: true },
+    { id: "providerRejected", description: "Cloudflare conclusively rejected the deletion.", optional: true },
+    { id: "invalidResponse", description: "Cloudflare returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deleteDNSRecord. */
+export const DeleteDNSRecordMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;

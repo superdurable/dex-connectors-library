@@ -15,11 +15,7 @@ ROOT = Path(__file__).parents[5]
 sys.path.insert(0, str(ROOT / "conformance/runners/python"))
 import connector_scenarios as conformance  # noqa: E402
 
-SCENARIOS = [
-    scenario
-    for scenario in conformance.load_scenarios(ROOT / "conformance/connectors/microsoft/excel/scenarios.json")
-    if scenario["operation"] in {"getTableRows", "getValues", "updateValues", "appendTableRows"}
-]
+SCENARIOS = conformance.load_scenarios(ROOT / "conformance/connectors/microsoft/excel/scenarios.json")
 CONNECTION = sdk.ConnectionRef("microsoft", "approvals")
 ADAPTER = conformance.PythonOperationAdapter(
     "microsoft-excel",

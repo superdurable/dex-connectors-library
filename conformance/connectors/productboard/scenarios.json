@@ -1977,6 +1977,104 @@
       "callId": "11111111-1111-4111-8111-111111111111",
       "exchanges": [
         {
+          "body": "{\"data\":[{\"id\":\"323e4567-e89b-12d3-a456-426614174000\",\"type\":\"textNote\",\"fields\":{\"name\":\"Example note\"}}],\"links\":{\"next\":\"https://api.productboard.com/v2/notes?pageCursor=cursor-4\u0026pageCursor=\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/notes",
+          "query": {
+            "fields[]": [
+              "name"
+            ],
+            "pageCursor": [
+              "cursor-1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-productboard-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "nextCursor": "",
+          "notes": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageCursor": "cursor-1"
+      },
+      "name": "listNotes-duplicateCursor",
+      "operation": "listNotes"
+    },
+    {
+      "callId": "11111111-1111-4111-8111-111111111111",
+      "exchanges": [
+        {
+          "body": "{\"data\":[{\"id\":\"323e4567-e89b-12d3-a456-426614174000\",\"type\":\"textNote\",\"fields\":{\"name\":\"Example note\"}}],\"links\":{\"next\":\"http://127.0.0.1:12345/v2/notes?pageCursor=cursor-4\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/notes",
+          "query": {
+            "fields[]": [
+              "name"
+            ],
+            "pageCursor": [
+              "cursor-1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-productboard-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "nextCursor": "cursor-4",
+          "notes": [
+            {
+              "id": "323e4567-e89b-12d3-a456-426614174000",
+              "name": "Example note",
+              "type": "textNote"
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageCursor": "cursor-1"
+      },
+      "name": "listNotes-nextLinkBelowConfiguredBase",
+      "operation": "listNotes"
+    },
+    {
+      "callId": "11111111-1111-4111-8111-111111111111",
+      "exchanges": [
+        {
           "body": "{\"message\":\"test response\"}",
           "headers": {},
           "keyMode": "absent",
@@ -4082,6 +4180,228 @@
       },
       "name": "deleteNote-transportFailure",
       "operation": "deleteNote"
+    },
+    {
+      "callId": "ec396915-184d-58a1-8628-21b70d6e8677",
+      "exchanges": [
+        {
+          "body": "{\"data\":{\"id\":\"123e4567-e89b-12d3-a456-426614174000\",\"type\":\"feature\",\"fields\":{\"name\":\"Roadmap\"}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/entities/123e4567-e89b-12d3-a456-426614174000",
+          "query": {
+            "fields[]": [
+              "name"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-productboard-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "created",
+        "failureKind": "",
+        "output": {
+          "id": "123e4567-e89b-12d3-a456-426614174000",
+          "name": "Roadmap"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "ec396915-184d-58a1-8628-21b70d6e8677",
+      "input": {
+        "name": "Roadmap",
+        "parentComponentId": "223e4567-e89b-12d3-a456-426614174000"
+      },
+      "name": "createFeature-readBack",
+      "operation": "createFeature",
+      "priorHeartbeat": {
+        "attempt": 1,
+        "value": {
+          "attempt": 1,
+          "callId": "ec396915-184d-58a1-8628-21b70d6e8677",
+          "providerId": "123e4567-e89b-12d3-a456-426614174000",
+          "sendCount": 1,
+          "state": "claimed"
+        }
+      }
+    },
+    {
+      "callId": "ec396915-184d-58a1-8628-21b70d6e8677",
+      "exchanges": [
+        {
+          "body": "{\"data\":{\"id\":\"123e4567-e89b-12d3-a456-426614174000\",\"type\":\"feature\",\"fields\":{\"name\":\"Unexpected title\"}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/entities/123e4567-e89b-12d3-a456-426614174000",
+          "query": {
+            "fields[]": [
+              "name"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-productboard-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "uncertain",
+        "failureKind": "TRANSPORT",
+        "output": {
+          "id": "",
+          "name": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": true
+      },
+      "idempotencyKey": "ec396915-184d-58a1-8628-21b70d6e8677",
+      "input": {
+        "name": "Roadmap",
+        "parentComponentId": "223e4567-e89b-12d3-a456-426614174000"
+      },
+      "name": "createFeature-readBackMismatchAtCap",
+      "operation": "createFeature",
+      "priorHeartbeat": {
+        "attempt": 3,
+        "value": {
+          "attempt": 3,
+          "callId": "ec396915-184d-58a1-8628-21b70d6e8677",
+          "providerId": "123e4567-e89b-12d3-a456-426614174000",
+          "sendCount": 3,
+          "state": "claimed"
+        }
+      }
+    },
+    {
+      "callId": "3f00bd07-d241-595b-b3f3-115f8aba4302",
+      "exchanges": [
+        {
+          "body": "{\"data\":{\"id\":\"323e4567-e89b-12d3-a456-426614174000\",\"type\":\"textNote\",\"fields\":{\"name\":\"Example note\"}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/notes/323e4567-e89b-12d3-a456-426614174000",
+          "query": {
+            "fields": [
+              "name"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-productboard-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "created",
+        "failureKind": "",
+        "output": {
+          "id": "323e4567-e89b-12d3-a456-426614174000",
+          "name": "Example note",
+          "type": "textNote"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "3f00bd07-d241-595b-b3f3-115f8aba4302",
+      "input": {
+        "content": "\u003cp\u003eFeedback.\u003c/p\u003e",
+        "name": "Example note"
+      },
+      "name": "createTextNote-readBack",
+      "operation": "createTextNote",
+      "priorHeartbeat": {
+        "attempt": 1,
+        "value": {
+          "attempt": 1,
+          "callId": "3f00bd07-d241-595b-b3f3-115f8aba4302",
+          "providerId": "323e4567-e89b-12d3-a456-426614174000",
+          "sendCount": 1,
+          "state": "claimed"
+        }
+      }
+    },
+    {
+      "callId": "3f00bd07-d241-595b-b3f3-115f8aba4302",
+      "exchanges": [
+        {
+          "body": "{\"data\":{\"id\":\"323e4567-e89b-12d3-a456-426614174000\",\"type\":\"textNote\",\"fields\":{\"name\":\"Unexpected title\"}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/notes/323e4567-e89b-12d3-a456-426614174000",
+          "query": {
+            "fields": [
+              "name"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-productboard-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "uncertain",
+        "failureKind": "TRANSPORT",
+        "output": {
+          "id": "",
+          "name": "",
+          "type": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": true
+      },
+      "idempotencyKey": "3f00bd07-d241-595b-b3f3-115f8aba4302",
+      "input": {
+        "content": "\u003cp\u003eFeedback.\u003c/p\u003e",
+        "name": "Example note"
+      },
+      "name": "createTextNote-readBackMismatchAtCap",
+      "operation": "createTextNote",
+      "priorHeartbeat": {
+        "attempt": 3,
+        "value": {
+          "attempt": 3,
+          "callId": "3f00bd07-d241-595b-b3f3-115f8aba4302",
+          "providerId": "323e4567-e89b-12d3-a456-426614174000",
+          "sendCount": 3,
+          "state": "claimed"
+        }
+      }
     }
   ],
   "schemaVersion": 1

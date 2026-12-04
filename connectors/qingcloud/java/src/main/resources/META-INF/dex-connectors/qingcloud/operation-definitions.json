@@ -1,0 +1,42 @@
+{
+  "describeZones": {
+    "branches": [
+      {
+        "description": "QingCloud returned accessible zones.",
+        "id": "listed",
+        "optional": false
+      },
+      {
+        "description": "QingCloud conclusively rejected the query.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "QingCloud returned malformed or oversized zones JSON.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "The local access key is missing or invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "qingcloud",
+      "operationId": "describeZones"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "getTicket": {
+    "branches": [
+      {
+        "description": "KF5 returned ticket status metadata.",
+        "id": "found",
+        "optional": false
+      },
+      {
+        "description": "KF5 did not find the ticket.",
+        "id": "noData",
+        "optional": true
+      },
+      {
+        "description": "KF5 rejected authorization, permission, or the request.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "KF5 returned malformed or oversized data.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "The local tenant, credentials, or ticket ID is invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "kf5",
+      "operationId": "getTicket"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  }
+}

@@ -1,6 +1,6 @@
 # Copyright (c) 2026 Super Durable
 # SPDX-License-Identifier: MIT
-"""Signed Amazon Lambda function reads with Go-compatible outcomes."""
+"""Signed Amazon Lambda function operations with Go-compatible outcomes."""
 
 from __future__ import annotations
 
@@ -9,13 +9,19 @@ import re
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime
+from typing import Any
+from urllib.parse import quote, urlencode
 
 import httpx
 from dex_connectors.sdk import (
     Call,
+    CallID,
     CredentialProvider,
     Failure,
     FailureKind,
+    IdempotencyKey,
+    MutationAttempt,
+    MutationDefinition,
     QueryAttempt,
     QueryDefinition,
     Receipt,
@@ -33,8 +39,21 @@ from dex_connectors.sdk.providerhttp import (
 
 from ._generated.config import Config as Config
 from ._generated.config import Credentials as Credentials
-from ._generated.definitions import GET_FUNCTION_DEFINITION
-from .models import FunctionDetails, GetFunctionInput
+from ._generated.definitions import (
+    DELETE_FUNCTION_DEFINITION,
+    GET_FUNCTION_DEFINITION,
+    LIST_FUNCTIONS_DEFINITION,
+    UPDATE_FUNCTION_DESCRIPTION_DEFINITION,
+)
+from .models import (
+    DeleteFunctionInput,
+    FunctionDetails,
+    FunctionPage,
+    FunctionWriteResult,
+    GetFunctionInput,
+    ListFunctionsInput,
+    UpdateFunctionDescriptionInput,
+)
 from .sigv4 import sign_headers
 
 _FUNCTION_NAME = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
@@ -64,7 +83,7 @@ def _retry(kind: FailureKind, message: str, delay: float = 0) -> QueryAttempt[Fu
 
 
 class Client:
-    """Resolve AWS credentials and sign each GetFunction request."""
+    """Resolve AWS credentials and sign each Lambda request."""
 
     def __init__(
         self,
@@ -94,12 +113,24 @@ class Client:
         """Bind the getFunction Query to this client."""
         return GetFunctionOperation(self)
 
+    def list_functions(self) -> ListFunctionsOperation:
+        """Bind the ListFunctions operation."""
+        return ListFunctionsOperation(self)
+
+    def update_function_description(self) -> UpdateFunctionDescriptionOperation:
+        """Bind the UpdateFunctionDescription operation."""
+        return UpdateFunctionDescriptionOperation(self)
+
+    def delete_function(self) -> DeleteFunctionOperation:
+        """Bind the DeleteFunction operation."""
+        return DeleteFunctionOperation(self)
+
     async def aclose(self) -> None:
         """Close an owned transport after Worker shutdown."""
         if self._owns_client:
             await self.http_client.aclose()
 
-    async def _get_function(self, call: Call, name: str) -> _Exchange:
+    async def _send(self, call: Call, method: str, path: str, payload: bytes = b"") -> _Exchange:
         try:
             credentials = await self.credentials.resolve(call)
             access_key = credentials.access_key_id.reveal()
@@ -111,12 +142,12 @@ class Client:
             session_token and not is_header_safe_credential(session_token)
         ):
             return _Exchange(error="credential")
-        url = self.endpoint + "/2015-03-31/functions/" + name
+        url = self.endpoint + path
         headers = sign_headers(
-            method="GET",
+            method=method,
             url=url,
-            headers={},
-            body=b"",
+            headers={"Content-Type": "application/json"} if payload else {},
+            body=payload,
             access_key_id=access_key,
             secret_access_key=secret_key,
             session_token=session_token,
@@ -125,7 +156,7 @@ class Client:
             signing_time=self.now(),
         )
         try:
-            request = self.http_client.build_request("GET", url, headers=headers)
+            request = self.http_client.build_request(method, url, headers=headers, content=payload)
             response, _ = await send_traced(self.http_client, request)
         except (ProviderTransportError, httpx.HTTPError, ValueError):
             return _Exchange(error="request")
@@ -158,7 +189,7 @@ class GetFunctionOperation:
         """Classify signed provider outcomes and bounded metadata."""
         if not isinstance(input, GetFunctionInput) or not _FUNCTION_NAME.fullmatch(input.function_name):
             return _branch("defect", FailureKind.VALIDATION, "Lambda function name is invalid")
-        exchange = await self.client._get_function(call, input.function_name)
+        exchange = await self.client._send(call, "GET", "/2015-03-31/functions/" + input.function_name)
         if exchange.error == "credential":
             return _branch(
                 "defect", FailureKind.AUTHENTICATION, "Lambda credentials are unavailable or invalid"
@@ -195,3 +226,257 @@ class GetFunctionOperation:
         if name != input.function_name or not isinstance(arn, str) or not arn:
             return _branch("invalidResponse", FailureKind.PROTOCOL, "Lambda returned invalid function JSON")
         return QueryAttempt.branch_result("found", FunctionDetails(name, arn), Receipt())
+
+
+def _fields(value: Any) -> dict[str, Any]:
+    if not isinstance(value, dict):
+        raise ValueError("expected Lambda response object")
+    return {key.lower(): field for key, field in value.items()}
+
+
+def _identity(value: Any) -> FunctionDetails:
+    fields = _fields(value)
+    name, arn = fields.get("functionname"), fields.get("functionarn")
+    if not isinstance(name, str) or not name or not isinstance(arn, str) or not arn:
+        raise ValueError("invalid Lambda identity")
+    return FunctionDetails(name, arn)
+
+
+class ListFunctionsOperation:
+    """Read one page of function identities in the configured Region."""
+
+    def __init__(self, client: Client) -> None:
+        self.client = client
+
+    def definition(self) -> QueryDefinition:
+        """Return the generated Query definition."""
+        return LIST_FUNCTIONS_DEFINITION
+
+    async def invoke(self, call: Call, input: ListFunctionsInput) -> QueryAttempt[FunctionPage]:
+        """Return public function names, ARNs and the continuation marker."""
+
+        def failure(kind: FailureKind) -> Failure:
+            return Failure(kind, "amazon-lambda", "listFunctions", "Lambda function page could not be read")
+
+        if (
+            not isinstance(input.marker, str)
+            or len(input.marker.encode()) > 2048
+            or "\r" in input.marker
+            or "\n" in input.marker
+            or type(input.max_items) is not int
+            or not 0 <= input.max_items <= 50
+        ):
+            return QueryAttempt.branch_result(
+                "defect", FunctionPage(), Receipt(), failure(FailureKind.VALIDATION)
+            )
+        parameters = {}
+        if input.marker:
+            parameters["Marker"] = input.marker
+        if input.max_items:
+            parameters["MaxItems"] = str(input.max_items)
+        path = "/2015-03-31/functions"
+        if parameters:
+            path += "?" + urlencode(parameters, quote_via=quote)
+        exchange = await self.client._send(call, "GET", path)
+        if exchange.error == "credential":
+            return QueryAttempt.branch_result(
+                "defect", FunctionPage(), Receipt(), failure(FailureKind.AUTHENTICATION)
+            )
+        if exchange.error == "request":
+            return QueryAttempt.retry(failure(FailureKind.TRANSPORT))
+        if exchange.status == 429:
+            return QueryAttempt.retry(failure(FailureKind.RATE_LIMIT), exchange.retry_after)
+        if exchange.status == 408 or exchange.status >= 500:
+            return QueryAttempt.retry(failure(FailureKind.AVAILABILITY), exchange.retry_after)
+        if exchange.status != 200:
+            return QueryAttempt.branch_result(
+                "providerRejected", FunctionPage(), Receipt(), failure(FailureKind.PROVIDER_REJECTION)
+            )
+        if exchange.error == "too_large":
+            return QueryAttempt.branch_result(
+                "invalidResponse", FunctionPage(), Receipt(), failure(FailureKind.RESPONSE_TOO_LARGE)
+            )
+        if exchange.error:
+            return QueryAttempt.retry(failure(FailureKind.TRANSPORT))
+        try:
+            fields = _fields(json.loads(exchange.body))
+            rows = fields.get("functions")
+            marker = fields.get("nextmarker")
+            if marker is None:
+                marker = ""
+            if (
+                not isinstance(rows, list)
+                or len(rows) > 50
+                or not isinstance(marker, str)
+                or len(marker.encode()) > 2048
+            ):
+                raise ValueError("invalid Lambda page")
+            page = FunctionPage(tuple(_identity(row) for row in rows), marker)
+        except (ValueError, TypeError):
+            return QueryAttempt.branch_result(
+                "invalidResponse", FunctionPage(), Receipt(), failure(FailureKind.PROTOCOL)
+            )
+        return QueryAttempt.branch_result("listed", page, Receipt())
+
+
+def _definite_refusal(call: Call, exchange: _Exchange) -> bool:
+    if (call.context and call.context.attempt > 1) or exchange.status not in (
+        400,
+        401,
+        403,
+        404,
+        411,
+        413,
+        414,
+        415,
+        422,
+    ):
+        return False
+    try:
+        fields = _fields(json.loads(exchange.body))
+    except (ValueError, TypeError):
+        return False
+    return (
+        isinstance(fields.get("message"), str)
+        and bool(fields["message"])
+        and fields.get("functionarn") in (None, "")
+    )
+
+
+def _write_failure(call: Call, exchange: _Exchange, operation: str) -> tuple[str, Failure, float] | None:
+    branch = "retry"
+    delay = 0.0
+    if exchange.error == "credential":
+        kind = FailureKind.AUTHENTICATION
+        if not call.context or call.context.attempt <= 1:
+            branch = "defect"
+    elif exchange.error == "request":
+        kind = FailureKind.TRANSPORT
+    elif exchange.status == 429 or (exchange.status == 409 and operation == "updateFunctionDescription"):
+        kind, delay = FailureKind.RATE_LIMIT, exchange.retry_after
+    elif exchange.status == 408 or exchange.status >= 500:
+        kind, delay = FailureKind.AVAILABILITY, exchange.retry_after
+    else:
+        return None
+    return (
+        branch,
+        Failure(kind, "amazon-lambda", operation, "Lambda function write could not be confirmed"),
+        delay,
+    )
+
+
+class UpdateFunctionDescriptionOperation:
+    """Replace the entire function description."""
+
+    def __init__(self, client: Client) -> None:
+        self.client = client
+
+    def definition(self) -> MutationDefinition:
+        """Return the generated Mutation definition."""
+        return UPDATE_FUNCTION_DESCRIPTION_DEFINITION
+
+    def idempotency_key(self, call_id: CallID, input: UpdateFunctionDescriptionInput) -> IdempotencyKey:
+        """Use the Dex Call ID for this idempotent operation."""
+        return IdempotencyKey(str(call_id))
+
+    async def invoke(
+        self, call: Call, input: UpdateFunctionDescriptionInput
+    ) -> MutationAttempt[FunctionDetails]:
+        """Classify one signed Lambda write attempt."""
+
+        def failure(kind: FailureKind) -> Failure:
+            return Failure(
+                kind,
+                "amazon-lambda",
+                "updateFunctionDescription",
+                "Lambda function write could not be confirmed",
+            )
+
+        if (
+            not isinstance(input.function_name, str)
+            or not _FUNCTION_NAME.fullmatch(input.function_name)
+            or not isinstance(input.description, str)
+            or len(input.description.encode()) > 256
+        ):
+            return MutationAttempt.branch_result(
+                "defect", FunctionDetails(), Receipt(), failure(FailureKind.VALIDATION)
+            )
+        body = json.dumps({"Description": input.description}, ensure_ascii=False, separators=(",", ":"))
+        for char in ("<", ">", "&", "\u2028", "\u2029"):
+            body = body.replace(char, f"\\u{ord(char):04x}")
+        exchange = await self.client._send(
+            call, "PUT", "/2015-03-31/functions/" + input.function_name + "/configuration", body.encode()
+        )
+        failed = _write_failure(call, exchange, "updateFunctionDescription")
+        if failed:
+            branch, why, delay = failed
+            if branch == "retry":
+                return MutationAttempt.retry(why, delay)
+            return MutationAttempt.branch_result(branch, FunctionDetails(), Receipt(), why)
+        if exchange.status == 200:
+            if exchange.error:
+                return MutationAttempt.retry(
+                    failure(
+                        FailureKind.RESPONSE_TOO_LARGE
+                        if exchange.error == "too_large"
+                        else FailureKind.TRANSPORT
+                    )
+                )
+            try:
+                details = _identity(json.loads(exchange.body))
+                if details.name != input.function_name:
+                    raise ValueError("unexpected function")
+            except (ValueError, TypeError):
+                return MutationAttempt.retry(failure(FailureKind.PROTOCOL))
+            return MutationAttempt.branch_result("updated", details, Receipt())
+        if _definite_refusal(call, exchange):
+            if exchange.status == 404:
+                return MutationAttempt.branch_result("missing", FunctionDetails(), Receipt())
+            return MutationAttempt.branch_result(
+                "providerRejected", FunctionDetails(), Receipt(), failure(FailureKind.PROVIDER_REJECTION)
+            )
+        return MutationAttempt.retry(failure(FailureKind.TRANSPORT))
+
+
+class DeleteFunctionOperation:
+    """Delete the function and all of its versions and aliases."""
+
+    def __init__(self, client: Client) -> None:
+        self.client = client
+
+    def definition(self) -> MutationDefinition:
+        """Return the generated Mutation definition."""
+        return DELETE_FUNCTION_DEFINITION
+
+    def idempotency_key(self, call_id: CallID, input: DeleteFunctionInput) -> IdempotencyKey:
+        """Use the Dex Call ID for this idempotent operation."""
+        return IdempotencyKey(str(call_id))
+
+    async def invoke(self, call: Call, input: DeleteFunctionInput) -> MutationAttempt[FunctionWriteResult]:
+        """Classify one signed Lambda write attempt."""
+
+        def failure(kind: FailureKind) -> Failure:
+            return Failure(
+                kind, "amazon-lambda", "deleteFunction", "Lambda function write could not be confirmed"
+            )
+
+        if not isinstance(input.function_name, str) or not _FUNCTION_NAME.fullmatch(input.function_name):
+            return MutationAttempt.branch_result(
+                "defect", FunctionWriteResult(), Receipt(), failure(FailureKind.VALIDATION)
+            )
+        exchange = await self.client._send(call, "DELETE", "/2015-03-31/functions/" + input.function_name)
+        failed = _write_failure(call, exchange, "deleteFunction")
+        if failed:
+            branch, why, delay = failed
+            if branch == "retry":
+                return MutationAttempt.retry(why, delay)
+            return MutationAttempt.branch_result(branch, FunctionWriteResult(), Receipt(), why)
+        if exchange.status == 204:
+            return MutationAttempt.branch_result("deleted", FunctionWriteResult(True), Receipt())
+        if _definite_refusal(call, exchange):
+            if exchange.status == 404:
+                return MutationAttempt.branch_result("deleted", FunctionWriteResult(True), Receipt())
+            return MutationAttempt.branch_result(
+                "providerRejected", FunctionWriteResult(), Receipt(), failure(FailureKind.PROVIDER_REJECTION)
+            )
+        return MutationAttempt.retry(failure(FailureKind.TRANSPORT))

@@ -26,7 +26,9 @@ def make_client(http_client: object, recorder: object) -> connector.Client:
     if scenario["name"] == "listIndustries-defect":
         credentials = connector.Credentials(sdk.SecretString(""), sdk.SecretString(""))
     return connector.Client(
-        connector.Config(),
+        connector.Config(max_response_bytes=16)
+        if scenario["name"] == "listIndustries-oversized"
+        else connector.Config(),
         conformance.static_credentials(CONNECTION, credentials),
         http_client,  # type: ignore[arg-type]
         clock=lambda: datetime.fromtimestamp(1731510000, UTC),

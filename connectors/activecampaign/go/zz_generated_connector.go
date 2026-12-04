@@ -2956,7 +2956,7 @@ var CreateDealNoteDefinition = sdkgo.MutationDefinition{
 		{ID: CreateDealNoteBranchCreated, Description: "ActiveCampaign completed the note operation."},
 		{ID: CreateDealNoteBranchUncertain, Description: "A bounded note create could not be confirmed.", Optional: true},
 		{ID: CreateDealNoteBranchProviderRejected, Description: "ActiveCampaign conclusively rejected the request.", Optional: true},
-		{ID: CreateDealNoteBranchInvalidResponse, Description: "ActiveCampaign returned malformed or oversized JSON.", Optional: true},
+		{ID: CreateDealNoteBranchInvalidResponse, Description: "Retained for existing Flow wiring. A malformed write confirmation follows the bounded retry policy.", Optional: true},
 		{ID: CreateDealNoteBranchDefect, Description: "Local input or connection credentials are invalid.", Optional: true},
 	},
 	StepDefaults: sdkgo.StepDefaults{
@@ -3266,7 +3266,7 @@ var CreateDealDefinition = sdkgo.MutationDefinition{
 		{ID: CreateDealBranchCreated, Description: "ActiveCampaign completed the deal operation."},
 		{ID: CreateDealBranchUncertain, Description: "A bounded deal create could not be confirmed.", Optional: true},
 		{ID: CreateDealBranchProviderRejected, Description: "ActiveCampaign conclusively rejected the request.", Optional: true},
-		{ID: CreateDealBranchInvalidResponse, Description: "ActiveCampaign returned malformed or oversized JSON.", Optional: true},
+		{ID: CreateDealBranchInvalidResponse, Description: "Retained for existing Flow wiring. A malformed write confirmation follows the bounded retry policy.", Optional: true},
 		{ID: CreateDealBranchDefect, Description: "Local input or connection credentials are invalid.", Optional: true},
 	},
 	StepDefaults: sdkgo.StepDefaults{
@@ -3650,7 +3650,7 @@ var CreateTagDefinition = sdkgo.MutationDefinition{
 		{ID: CreateTagBranchCreated, Description: "ActiveCampaign completed the tag operation."},
 		{ID: CreateTagBranchUncertain, Description: "A prior tag create may have succeeded but cannot be confirmed.", Optional: true},
 		{ID: CreateTagBranchProviderRejected, Description: "ActiveCampaign conclusively rejected the request.", Optional: true},
-		{ID: CreateTagBranchInvalidResponse, Description: "ActiveCampaign returned malformed or oversized JSON.", Optional: true},
+		{ID: CreateTagBranchInvalidResponse, Description: "Retained for existing Flow wiring. A malformed write confirmation follows the bounded retry policy.", Optional: true},
 		{ID: CreateTagBranchDefect, Description: "Local input or connection credentials are invalid.", Optional: true},
 	},
 	StepDefaults: sdkgo.StepDefaults{

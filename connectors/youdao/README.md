@@ -11,3 +11,5 @@ The operation accepts `text`, `sourceLanguage`, and `targetLanguage`. Use Youdao
 Run the [Text Translation example](go/examples/text-translation) with its static `youdao` connection. Provider tests use a local HTTP server. Live Youdao credentials and a real provider translation remain unverified.
 
 The [Python Flow example](python/examples/translate_text/) exercises this Query through Dex. Live provider authorization remains unverified.
+
+The [Java](java/README.md) and [Rust](rust/README.md) packages also implement `translateText`. All four language ports replay Go-recorded forms, provider responses, and retry decisions.

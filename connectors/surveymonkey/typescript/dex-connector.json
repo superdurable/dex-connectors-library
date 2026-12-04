@@ -4,7 +4,7 @@
   "package": {
     "ecosystem": "npm",
     "name": "@superdurable/connector-surveymonkey",
-    "version": "0.1.0"
+    "version": "0.2.0"
   },
   "factories": [
     {
@@ -112,6 +112,596 @@
         "required": [
           "responseId",
           "surveyId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetSurveyStep",
+      "kind": "query",
+      "operationId": "getSurvey",
+      "inputType": "GetSurveyInput",
+      "description": "Read one survey's ID and title.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetSurveyInput identifies a survey to read.",
+        "properties": {
+          "surveyId": {
+            "description": "SurveyID is the numeric SurveyMonkey survey ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "surveyId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newCreateSurveyStep",
+      "kind": "mutation",
+      "operationId": "createSurvey",
+      "inputType": "CreateSurveyInput",
+      "description": "Create an empty survey with a title.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateSurveyInput names an empty survey to create.",
+        "properties": {
+          "title": {
+            "description": "Title is the nonempty survey title; it is not a unique identity.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newUpdateSurveyStep",
+      "kind": "mutation",
+      "operationId": "updateSurvey",
+      "inputType": "UpdateSurveyInput",
+      "description": "Replace a survey title.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateSurveyInput replaces the title of an existing survey.",
+        "properties": {
+          "surveyId": {
+            "description": "SurveyID is the numeric SurveyMonkey survey ID.",
+            "type": "string"
+          },
+          "title": {
+            "description": "Title is the replacement title.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "surveyId",
+          "title"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newDeleteSurveyStep",
+      "kind": "mutation",
+      "operationId": "deleteSurvey",
+      "inputType": "DeleteSurveyInput",
+      "description": "Delete one survey by ID.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteSurveyInput identifies a survey to delete.",
+        "properties": {
+          "surveyId": {
+            "description": "SurveyID is the numeric SurveyMonkey survey ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "surveyId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListCollectorsStep",
+      "kind": "query",
+      "operationId": "listCollectors",
+      "inputType": "ListCollectorsInput",
+      "description": "List one page of collector IDs and names for a survey.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListCollectorsInput selects one collector page for a survey.",
+        "properties": {
+          "page": {
+            "description": "Page is one-based; zero defaults to page one.",
+            "type": "integer"
+          },
+          "perPage": {
+            "description": "PerPage is from 1 through 100; zero defaults to 50.",
+            "type": "integer"
+          },
+          "surveyId": {
+            "description": "SurveyID is the numeric survey ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "surveyId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetCollectorStep",
+      "kind": "query",
+      "operationId": "getCollector",
+      "inputType": "GetCollectorInput",
+      "description": "Read one collector's identity and safe display metadata.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetCollectorInput identifies a collector to read.",
+        "properties": {
+          "collectorId": {
+            "description": "CollectorID is the numeric collector ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "collectorId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newCreateCollectorStep",
+      "kind": "mutation",
+      "operationId": "createCollector",
+      "inputType": "CreateCollectorInput",
+      "description": "Create a named weblink collector for a survey.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateCollectorInput creates one weblink collector.",
+        "properties": {
+          "name": {
+            "description": "Name is the nonempty collector display name; it is not a unique identity.",
+            "type": "string"
+          },
+          "surveyId": {
+            "description": "SurveyID is the numeric owning survey ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "surveyId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newUpdateCollectorStep",
+      "kind": "mutation",
+      "operationId": "updateCollector",
+      "inputType": "UpdateCollectorInput",
+      "description": "Replace a collector's name.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateCollectorInput replaces a collector name.",
+        "properties": {
+          "collectorId": {
+            "description": "CollectorID is the numeric collector ID.",
+            "type": "string"
+          },
+          "name": {
+            "description": "Name is the nonempty replacement name.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "collectorId",
+          "name"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newDeleteCollectorStep",
+      "kind": "mutation",
+      "operationId": "deleteCollector",
+      "inputType": "DeleteCollectorInput",
+      "description": "Delete one collector by ID.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteCollectorInput identifies a collector to delete.",
+        "properties": {
+          "collectorId": {
+            "description": "CollectorID is the numeric collector ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "collectorId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListResponsesStep",
+      "kind": "query",
+      "operationId": "listResponses",
+      "inputType": "ListResponsesInput",
+      "description": "List response IDs for one survey without answers or respondent data.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListResponsesInput selects a bounded page of response IDs for one survey.",
+        "properties": {
+          "page": {
+            "description": "Page is one-based; zero defaults to the first page.",
+            "type": "integer"
+          },
+          "perPage": {
+            "description": "PerPage is from 1 through 100; zero defaults to 50.",
+            "type": "integer"
+          },
+          "surveyId": {
+            "description": "SurveyID is the numeric survey ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "surveyId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newDeleteResponseStep",
+      "kind": "mutation",
+      "operationId": "deleteResponse",
+      "inputType": "DeleteResponseInput",
+      "description": "Delete one response through its collector and response IDs.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteResponseInput identifies a response through its collector.",
+        "properties": {
+          "collectorId": {
+            "description": "CollectorID is the numeric collector ID.",
+            "type": "string"
+          },
+          "responseId": {
+            "description": "ResponseID is the numeric response ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "collectorId",
+          "responseId"
         ],
         "type": "object"
       }

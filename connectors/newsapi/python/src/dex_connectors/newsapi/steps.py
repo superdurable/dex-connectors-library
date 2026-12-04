@@ -15,6 +15,8 @@ from dex_connectors.sdk import StepAnnotations as StepAnnotations
 from ._generated.steps import (
     StepInput as StepInput,
 )
+from ._generated.steps import new_get_top_headlines_step as new_get_top_headlines_step
+from ._generated.steps import new_list_sources_step as new_list_sources_step
 from ._generated.steps import (
     new_search_articles_step as new_search_articles_step,
 )

@@ -107,7 +107,7 @@ func (operation GetBehaviorSummaryOperation) Invoke(call sdkgo.Call, input GetBe
 	case -1:
 		return behaviorRetry(sdkgo.FailureAvailability, "Douyin analytics is temporarily unavailable", 0)
 	case 28001008:
-		operation.client.forgetToken(credentials)
+		operation.client.forgetToken(credentials, token)
 		return behaviorRetry(sdkgo.FailureAuthentication, "Douyin token expired; renew authentication", 0)
 	default:
 		return behaviorBranch(GetBehaviorSummaryBranchProviderRejected, sdkgo.FailureProviderRejection, "Douyin rejected behavior query with code "+strconv.FormatInt(*wire.ErrorNumber, 10))
@@ -125,7 +125,7 @@ func (client *Client) tokenFor(call sdkgo.Call, credentials Credentials) (string
 	client.tokenMu.Lock()
 	defer client.tokenMu.Unlock()
 	cached, exists := client.tokens[cacheKey]
-	if exists && time.Now().Add(time.Minute).Before(cached.expiresAt) {
+	if exists && client.clock().Add(time.Minute).Before(cached.expiresAt) {
 		return cached.value, nil
 	}
 	payload, err := json.Marshal(map[string]string{"grant_type": "client_credential", "client_key": credentials.ClientKey, "client_secret": credentials.ClientSecret.Reveal()})
@@ -181,7 +181,7 @@ func (client *Client) tokenFor(call sdkgo.Call, credentials Credentials) (string
 		result := behaviorBranch(GetBehaviorSummaryBranchInvalidResponse, sdkgo.FailureProtocol, "Douyin returned incomplete token data")
 		return "", &result
 	}
-	client.tokens[cacheKey] = cachedToken{value: wire.Data.AccessToken, expiresAt: time.Now().Add(time.Duration(*wire.Data.ExpiresIn) * time.Second)}
+	client.tokens[cacheKey] = cachedToken{value: wire.Data.AccessToken, expiresAt: client.clock().Add(time.Duration(*wire.Data.ExpiresIn) * time.Second)}
 	return wire.Data.AccessToken, nil
 }
 func latestAvailableBehaviorDate(now time.Time) time.Time {
@@ -192,9 +192,12 @@ func latestAvailableBehaviorDate(now time.Time) time.Time {
 	}
 	return today.AddDate(0, 0, -1)
 }
-func (client *Client) forgetToken(credentials Credentials) {
+func (client *Client) forgetToken(credentials Credentials, rejected string) {
 	client.tokenMu.Lock()
-	delete(client.tokens, tokenCacheKey(credentials))
+	key := tokenCacheKey(credentials)
+	if client.tokens[key].value == rejected {
+		delete(client.tokens, key)
+	}
 	client.tokenMu.Unlock()
 }
 func tokenCacheKey(credentials Credentials) string {

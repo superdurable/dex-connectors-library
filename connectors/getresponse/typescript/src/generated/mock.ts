@@ -2,13 +2,23 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { branchCase, retryCase, type Case, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
+import { branchCase, retryCase, uncertainCase, type Case, newMutation, type MockMutation, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
-import type { ListContactsInput, ContactMetadata, ContactsPage, GetContactInput } from './models.js';
-import { ListContactsInputSchema, ContactMetadataSchema, ContactsPageSchema, GetContactInputSchema } from './models.js';
-import { ProviderID, ListContactsDefinition, GetContactDefinition } from './definitions.js';
+import type { CreateContactInput, CreateContactOutput, ListContactsInput, ContactMetadata, ContactsPage, GetContactInput, UpdateContactInput, DeleteContactInput, DeleteContactOutput } from './models.js';
+import { CreateContactInputSchema, CreateContactOutputSchema, ListContactsInputSchema, ContactMetadataSchema, ContactsPageSchema, GetContactInputSchema, UpdateContactInputSchema, DeleteContactInputSchema, DeleteContactOutputSchema } from './models.js';
+import { ProviderID, CreateContactDefinition, ListContactsDefinition, GetContactDefinition, UpdateContactDefinition, DeleteContactDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
+/** Go zero value for CreateContactInput in scripted cases. */
+export const emptyCreateContactInput: CreateContactInput = CreateContactInputSchema.parse({
+  "email": '',
+  "campaignId": '',
+});
+/** Go zero value for CreateContactOutput in scripted cases. */
+export const emptyCreateContactOutput: CreateContactOutput = CreateContactOutputSchema.parse({
+  "email": '',
+  "campaignId": '',
+});
 /** Go zero value for ListContactsInput in scripted cases. */
 export const emptyListContactsInput: ListContactsInput = ListContactsInputSchema.parse({
 });
@@ -28,6 +38,36 @@ export const emptyContactsPage: ContactsPage = ContactsPageSchema.parse({
 export const emptyGetContactInput: GetContactInput = GetContactInputSchema.parse({
   "contactId": '',
 });
+/** Go zero value for UpdateContactInput in scripted cases. */
+export const emptyUpdateContactInput: UpdateContactInput = UpdateContactInputSchema.parse({
+  "contactId": '',
+});
+/** Go zero value for DeleteContactInput in scripted cases. */
+export const emptyDeleteContactInput: DeleteContactInput = DeleteContactInputSchema.parse({
+  "contactId": '',
+});
+/** Go zero value for DeleteContactOutput in scripted cases. */
+export const emptyDeleteContactOutput: DeleteContactOutput = DeleteContactOutputSchema.parse({
+  "contactId": '',
+});
+
+/** Script the accepted branch. */
+export function createContactAccepted(value: CreateContactOutput, failure?: Failure): Case<CreateContactOutput> { return branchCase("accepted", value, failure); }
+/** Script the providerRejected branch. */
+export function createContactProviderRejected(value: CreateContactOutput, failure?: Failure): Case<CreateContactOutput> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function createContactDefect(value: CreateContactOutput, failure?: Failure): Case<CreateContactOutput> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createContact. */
+export function createContactRetry(failure: Failure, retryAfterMs = 0): Case<CreateContactOutput> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain createContact attempt. */
+export function createContactUncertain(value: CreateContactOutput, failure: Failure): Case<CreateContactOutput> { return uncertainCase(value, failure); }
+/** Manifest scenario acceptedDefault for createContact. */
+export function createContactAcceptedDefault(): Case<CreateContactOutput> {
+  const value = CreateContactOutputSchema.parse({"campaignId":"abc123","email":"ada@example.com"});
+  return branchCase("accepted", value);
+}
+/** Default createContact scenario. */
+export function createContactDefault(): Case<CreateContactOutput> { return createContactAcceptedDefault(); }
 
 /** Script the listed branch. */
 export function listContactsListed(value: ContactsPage, failure?: Failure): Case<ContactsPage> { return branchCase("listed", value, failure); }
@@ -67,23 +107,73 @@ export function getContactFoundDefault(): Case<ContactMetadata> {
 /** Default getContact scenario. */
 export function getContactDefault(): Case<ContactMetadata> { return getContactFoundDefault(); }
 
+/** Script the updated branch. */
+export function updateContactUpdated(value: ContactMetadata, failure?: Failure): Case<ContactMetadata> { return branchCase("updated", value, failure); }
+/** Script the notFound branch. */
+export function updateContactNotFound(value: ContactMetadata, failure?: Failure): Case<ContactMetadata> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function updateContactProviderRejected(value: ContactMetadata, failure?: Failure): Case<ContactMetadata> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function updateContactInvalidResponse(value: ContactMetadata, failure?: Failure): Case<ContactMetadata> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function updateContactDefect(value: ContactMetadata, failure?: Failure): Case<ContactMetadata> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updateContact. */
+export function updateContactRetry(failure: Failure, retryAfterMs = 0): Case<ContactMetadata> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario updatedDefault for updateContact. */
+export function updateContactUpdatedDefault(): Case<ContactMetadata> {
+  const value = ContactMetadataSchema.parse({"contactId":"abc123","email":"ada@example.com","name":"Ada Byron"});
+  return branchCase("updated", value);
+}
+/** Default updateContact scenario. */
+export function updateContactDefault(): Case<ContactMetadata> { return updateContactUpdatedDefault(); }
+
+/** Script the deleted branch. */
+export function deleteContactDeleted(value: DeleteContactOutput, failure?: Failure): Case<DeleteContactOutput> { return branchCase("deleted", value, failure); }
+/** Script the notFound branch. */
+export function deleteContactNotFound(value: DeleteContactOutput, failure?: Failure): Case<DeleteContactOutput> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function deleteContactProviderRejected(value: DeleteContactOutput, failure?: Failure): Case<DeleteContactOutput> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function deleteContactDefect(value: DeleteContactOutput, failure?: Failure): Case<DeleteContactOutput> { return branchCase("defect", value, failure); }
+/** Script a safe retry of deleteContact. */
+export function deleteContactRetry(failure: Failure, retryAfterMs = 0): Case<DeleteContactOutput> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario deletedDefault for deleteContact. */
+export function deleteContactDeletedDefault(): Case<DeleteContactOutput> {
+  const value = DeleteContactOutputSchema.parse({"contactId":"abc123"});
+  return branchCase("deleted", value);
+}
+/** Default deleteContact scenario. */
+export function deleteContactDefault(): Case<DeleteContactOutput> { return deleteContactDeletedDefault(); }
+
 /** Scripted operations and manifest defaults for this connector. */
 export class GeneratedMock implements Operations {
+  readonly #createContact: MockMutation<CreateContactInput, CreateContactOutput>;
   readonly #listContacts: MockQuery<ListContactsInput, ContactsPage>;
   readonly #getContact: MockQuery<GetContactInput, ContactMetadata>;
+  readonly #updateContact: MockMutation<UpdateContactInput, ContactMetadata>;
+  readonly #deleteContact: MockMutation<DeleteContactInput, DeleteContactOutput>;
   readonly #connection: Connection;
 
   constructor(connectionName: string) {
+    this.#createContact = newMutation<CreateContactInput, CreateContactOutput>(CreateContactDefinition).default(createContactDefault());
     this.#listContacts = newQuery<ListContactsInput, ContactsPage>(ListContactsDefinition).default(listContactsDefault());
     this.#getContact = newQuery<GetContactInput, ContactMetadata>(GetContactDefinition).default(getContactDefault());
+    this.#updateContact = newMutation<UpdateContactInput, ContactMetadata>(UpdateContactDefinition).default(updateContactDefault());
+    this.#deleteContact = newMutation<DeleteContactInput, DeleteContactOutput>(DeleteContactDefinition).default(deleteContactDefault());
     this.#connection = newConnectionWithOperations(this, { provider: ProviderID, name: connectionName });
   }
 
   connection(): Connection { return this.#connection; }
+  createContact(): MockMutation<CreateContactInput, CreateContactOutput> { return this.#createContact; }
   listContacts(): MockQuery<ListContactsInput, ContactsPage> { return this.#listContacts; }
   getContact(): MockQuery<GetContactInput, ContactMetadata> { return this.#getContact; }
+  updateContact(): MockMutation<UpdateContactInput, ContactMetadata> { return this.#updateContact; }
+  deleteContact(): MockMutation<DeleteContactInput, DeleteContactOutput> { return this.#deleteContact; }
   assertNoFailures(): void {
+    this.#createContact.assertNoFailures();
     this.#listContacts.assertNoFailures();
     this.#getContact.assertNoFailures();
+    this.#updateContact.assertNoFailures();
+    this.#deleteContact.assertNoFailures();
   }
 }

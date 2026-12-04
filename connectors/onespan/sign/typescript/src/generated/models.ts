@@ -3,8 +3,74 @@
 // SPDX-License-Identifier: MIT
 
 import { z } from 'zod';
+import type { Codec } from '@superdurable/dex';
 import { SecretString } from '@superdurable/connectors-sdk';
 import type { CredentialProvider } from '@superdurable/connectors-sdk';
+
+/** A signed 64-bit JSON integer. Values outside the safe number range retain their decimal token. */
+export type SignedInteger = number | Readonly<{ rawJSON: string }>;
+
+const nativeJSON = JSON as typeof JSON & {
+  rawJSON(source: string): Readonly<{ rawJSON: string }>;
+  isRawJSON(value: unknown): value is Readonly<{ rawJSON: string }>;
+};
+const signedIntegerToken = /^-?(?:0|[1-9][0-9]*)$/;
+const minimumSignedInteger = -(1n << 63n);
+const maximumSignedInteger = (1n << 63n) - 1n;
+
+/** Decode one signed Go integer from a safe number or a native raw JSON number token. */
+export function decodeSignedInteger(value: unknown): SignedInteger {
+  if (typeof value === 'number' && Number.isSafeInteger(value)) return value === 0 ? 0 : value;
+  if (!nativeJSON.isRawJSON(value) || value.rawJSON.length > 20 || !signedIntegerToken.test(value.rawJSON)) {
+    throw new TypeError('expected a signed 64-bit integer');
+  }
+  const integer = BigInt(value.rawJSON);
+  if (integer < minimumSignedInteger || integer > maximumSignedInteger) throw new RangeError('signed 64-bit integer out of range');
+  const number = Number(integer);
+  return Number.isSafeInteger(number) ? number : value;
+}
+
+const signedIntegerSchema = z.unknown().transform((value, context): SignedInteger => {
+  try { return decodeSignedInteger(value); } catch {
+    context.addIssue({ code: 'custom', message: 'expected a signed 64-bit integer' });
+    return z.NEVER;
+  }
+});
+
+/** Read provider JSON with the original syntax of every numeric token for typed field validation. */
+export function parseJSONNumberTokens(text: string): unknown {
+  return JSON.parse(text, (_key, value: unknown, context?: { source?: string }) =>
+    typeof value === 'number' && context?.source !== undefined ? nativeJSON.rawJSON(context.source) : value);
+}
+
+/** Decode JSON while retaining exact decimal tokens for integers outside JavaScript's safe range. */
+export function parseExactIntegerJSON(text: string): unknown {
+  return JSON.parse(text, (_key, field: unknown, context?: { source?: string }) =>
+    typeof field === 'number' && !Number.isSafeInteger(field) && context?.source && signedIntegerToken.test(context.source)
+      ? nativeJSON.rawJSON(context.source) : field);
+}
+
+/** JSON-wire codec for records with signed integer fields. An optional decoder validates the application type. */
+export function exactIntegerJSONCodec<T>(decode?: (value: unknown) => T): Codec<T> {
+  return {
+    typeName: 'json', wireKind: 'json',
+    encode(value) {
+      const data = JSON.stringify(value, (_key, field: unknown) => {
+        if (typeof field === 'number' && Number.isInteger(field) && !Number.isSafeInteger(field)) {
+          throw new RangeError('use a raw JSON token for integers outside the safe number range');
+        }
+        return field;
+      });
+      if (data === undefined) throw new TypeError('value cannot be encoded as JSON');
+      return { kind: 'json', data };
+    },
+    decode(wire) {
+      if (wire.kind !== 'json' || typeof wire.data !== 'string') throw new TypeError('expected Dex JSON wire data');
+      const value = parseExactIntegerJSON(wire.data);
+      return decode ? decode(value) : value as T;
+    },
+  };
+}
 
 /** Connector configuration; omitted fields use manifest defaults. */
 export interface Config {
@@ -78,6 +144,133 @@ export interface PackageStatus {
   /** Status is a OneSpan Sign package state such as COMPLETED. */
   "status": string;
 }
+/** ListPackagesInput selects an inclusive package page and status. */
+export interface ListPackagesInput {
+  /** From is the one-based first package position. */
+  "from": SignedInteger;
+  /** To is the inclusive last position, at most one hundred items after From. */
+  "to": SignedInteger;
+  /** Status is DRAFT, SENT, COMPLETED, DECLINED, EXPIRED, or ARCHIVED. */
+  "status": string;
+}
+/** PackagesPage contains bounded transaction identities and the matching count. */
+export interface PackagesPage {
+  /** Packages omit signer identities and document contents. */
+  "packages": Array<PackageStatus> | null;
+  /** Count is the provider's total count for the status query. */
+  "count": SignedInteger;
+}
+/** CreateDraftPackageInput names a new draft transaction. */
+export interface CreateDraftPackageInput {
+  /** Name is the non-empty transaction title. */
+  "name": string;
+}
+/** CreatedPackage identifies the new draft transaction. */
+export interface CreatedPackage {
+  /** ID is the returned package ID. */
+  "id": string;
+}
+/** UpdatePackageNameInput selects a draft and its new title. */
+export interface UpdatePackageNameInput {
+  /** PackageID is the package to update. */
+  "packageId": string;
+  /** Name is the new non-empty title. */
+  "name": string;
+}
+/** UpdatedPackage identifies a package after a title update. */
+export interface UpdatedPackage {
+  /** ID is the package ID. */
+  "id": string;
+  /** Name is the requested title. */
+  "name": string;
+}
+/** SendPackageInput selects a prepared draft for delivery. */
+export interface SendPackageInput {
+  /** PackageID is the transaction to send. */
+  "packageId": string;
+}
+/** SentPackage identifies the transaction sent for signing. */
+export interface SentPackage {
+  /** ID is the package ID. */
+  "id": string;
+  /** Status is SENT. */
+  "status": string;
+}
+/** TrashPackageInput selects a transaction to move to Trash. */
+export interface TrashPackageInput {
+  /** PackageID is the transaction ID. */
+  "packageId": string;
+}
+/** TrashedPackage identifies the transaction moved to Trash. */
+export interface TrashedPackage {
+  /** ID is the package ID. */
+  "id": string;
+}
+/** DeletePackageInput selects a transaction for permanent deletion. */
+export interface DeletePackageInput {
+  /** PackageID is the transaction ID. */
+  "packageId": string;
+}
+/** DeletedPackage identifies the permanently deleted transaction. */
+export interface DeletedPackage {
+  /** ID is the package ID. */
+  "id": string;
+}
+/** ListSignerRolesInput selects one transaction's roles. */
+export interface ListSignerRolesInput {
+  /** PackageID is the transaction ID. */
+  "packageId": string;
+}
+/** SignerRoleIDsPage lists signer roles without identity details. */
+export interface SignerRoleIDsPage {
+  /** RoleIDs are the package's signer role identifiers. */
+  "roleIds": Array<string> | null;
+}
+/** GetSignerRoleInput selects one role in a transaction. */
+export interface GetSignerRoleInput {
+  /** PackageID is the transaction ID. */
+  "packageId": string;
+  /** RoleID is the signer role ID. */
+  "roleId": string;
+}
+/** SignerRoleID identifies a signer role without exposing signer identity. */
+export interface SignerRoleID {
+  /** RoleID is the role identifier within one package. */
+  "roleId": string;
+}
+/** AddSignerInput supplies one signer role for a draft transaction. */
+export interface AddSignerInput {
+  /** PackageID is the draft transaction ID. */
+  "packageId": string;
+  /** RoleID is a stable role identifier chosen by the application. */
+  "roleId": string;
+  /** Email is the signer's delivery address; it is not returned or logged. */
+  "email": string;
+  /** FirstName is the signer's given name. */
+  "firstName": string;
+  /** LastName is the signer's family name. */
+  "lastName": string;
+}
+/** UpdateSignerInput replaces one draft signer role's identity. */
+export interface UpdateSignerInput {
+  /** PackageID is the draft transaction ID. */
+  "packageId": string;
+  /** RoleID is the signer role ID. */
+  "roleId": string;
+  /** Email is the new delivery address. */
+  "email": string;
+  /** FirstName is the new given name. */
+  "firstName": string;
+  /** LastName is the new family name. */
+  "lastName": string;
+}
+/** RemoveSignerInput selects one draft signer role to remove. */
+export interface RemoveSignerInput {
+  /** PackageID is the draft transaction ID. */
+  "packageId": string;
+  /** RoleID is the signer role ID. */
+  "roleId": string;
+}
 
 /** Runtime validator for GetPackageInput. */
 export const GetPackageInputSchema = z.strictObject({
@@ -90,3 +283,114 @@ export const PackageStatusSchema = z.strictObject({
   "name": z.string(),
   "status": z.string(),
 }) satisfies z.ZodType<PackageStatus>;
+
+/** Runtime validator for ListPackagesInput. */
+export const ListPackagesInputSchema = z.strictObject({
+  "from": signedIntegerSchema,
+  "to": signedIntegerSchema,
+  "status": z.string(),
+}) satisfies z.ZodType<ListPackagesInput>;
+
+/** Runtime validator for PackagesPage. */
+export const PackagesPageSchema = z.strictObject({
+  "packages": z.array(PackageStatusSchema).nullable(),
+  "count": signedIntegerSchema,
+}) satisfies z.ZodType<PackagesPage>;
+
+/** Runtime validator for CreateDraftPackageInput. */
+export const CreateDraftPackageInputSchema = z.strictObject({
+  "name": z.string(),
+}) satisfies z.ZodType<CreateDraftPackageInput>;
+
+/** Runtime validator for CreatedPackage. */
+export const CreatedPackageSchema = z.strictObject({
+  "id": z.string(),
+}) satisfies z.ZodType<CreatedPackage>;
+
+/** Runtime validator for UpdatePackageNameInput. */
+export const UpdatePackageNameInputSchema = z.strictObject({
+  "packageId": z.string(),
+  "name": z.string(),
+}) satisfies z.ZodType<UpdatePackageNameInput>;
+
+/** Runtime validator for UpdatedPackage. */
+export const UpdatedPackageSchema = z.strictObject({
+  "id": z.string(),
+  "name": z.string(),
+}) satisfies z.ZodType<UpdatedPackage>;
+
+/** Runtime validator for SendPackageInput. */
+export const SendPackageInputSchema = z.strictObject({
+  "packageId": z.string(),
+}) satisfies z.ZodType<SendPackageInput>;
+
+/** Runtime validator for SentPackage. */
+export const SentPackageSchema = z.strictObject({
+  "id": z.string(),
+  "status": z.string(),
+}) satisfies z.ZodType<SentPackage>;
+
+/** Runtime validator for TrashPackageInput. */
+export const TrashPackageInputSchema = z.strictObject({
+  "packageId": z.string(),
+}) satisfies z.ZodType<TrashPackageInput>;
+
+/** Runtime validator for TrashedPackage. */
+export const TrashedPackageSchema = z.strictObject({
+  "id": z.string(),
+}) satisfies z.ZodType<TrashedPackage>;
+
+/** Runtime validator for DeletePackageInput. */
+export const DeletePackageInputSchema = z.strictObject({
+  "packageId": z.string(),
+}) satisfies z.ZodType<DeletePackageInput>;
+
+/** Runtime validator for DeletedPackage. */
+export const DeletedPackageSchema = z.strictObject({
+  "id": z.string(),
+}) satisfies z.ZodType<DeletedPackage>;
+
+/** Runtime validator for ListSignerRolesInput. */
+export const ListSignerRolesInputSchema = z.strictObject({
+  "packageId": z.string(),
+}) satisfies z.ZodType<ListSignerRolesInput>;
+
+/** Runtime validator for SignerRoleIDsPage. */
+export const SignerRoleIDsPageSchema = z.strictObject({
+  "roleIds": z.array(z.string()).nullable(),
+}) satisfies z.ZodType<SignerRoleIDsPage>;
+
+/** Runtime validator for GetSignerRoleInput. */
+export const GetSignerRoleInputSchema = z.strictObject({
+  "packageId": z.string(),
+  "roleId": z.string(),
+}) satisfies z.ZodType<GetSignerRoleInput>;
+
+/** Runtime validator for SignerRoleID. */
+export const SignerRoleIDSchema = z.strictObject({
+  "roleId": z.string(),
+}) satisfies z.ZodType<SignerRoleID>;
+
+/** Runtime validator for AddSignerInput. */
+export const AddSignerInputSchema = z.strictObject({
+  "packageId": z.string(),
+  "roleId": z.string(),
+  "email": z.string(),
+  "firstName": z.string(),
+  "lastName": z.string(),
+}) satisfies z.ZodType<AddSignerInput>;
+
+/** Runtime validator for UpdateSignerInput. */
+export const UpdateSignerInputSchema = z.strictObject({
+  "packageId": z.string(),
+  "roleId": z.string(),
+  "email": z.string(),
+  "firstName": z.string(),
+  "lastName": z.string(),
+}) satisfies z.ZodType<UpdateSignerInput>;
+
+/** Runtime validator for RemoveSignerInput. */
+export const RemoveSignerInputSchema = z.strictObject({
+  "packageId": z.string(),
+  "roleId": z.string(),
+}) satisfies z.ZodType<RemoveSignerInput>;

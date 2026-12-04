@@ -1,18 +1,30 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { SecretString, type Call, type CredentialProvider } from '@superdurable/connectors-sdk';
+import { SecretString, type Call, type ConnectionRef, type CredentialProvider } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
 import { z } from 'zod';
 import { Client, ListProjectsOperation, ListTimeEntriesOperation } from './client.js';
-import { newProjectConnection as newGeneratedProjectConnection } from './generated/connection.js';
+import { Connection, type Operations, newProjectConnection as newGeneratedProjectConnection } from './generated/connection.js';
 import type { Config, Credentials } from './generated/models.js';
 
 export * from './generated/models.js';
 export * from './generated/definitions.js';
 export * from './generated/steps.js';
-export { Connection, newConnection, newConnectionWithOperations } from './generated/connection.js';
-export { GeneratedMock, listProjectsDefault, listProjectsInvalidKey, listProjectsRetry, listTimeEntriesDefault, listTimeEntriesInvalidKey, listTimeEntriesRetry } from './generated/mock.js';
+export { Connection };
+type LookupOperations = Pick<Operations, 'listProjects' | 'listTimeEntries'>;
+
+/** Bind the supplied Harvest client, preserving its operation types and instance. */
+export function newConnection<T extends LookupOperations>(client: T, reference: ConnectionRef): Connection<T> {
+  if (!client) throw new TypeError('Harvest client is required');
+  return new Connection(reference, client);
+}
+
+/** Bind custom operations to a named connection. */
+export function newConnectionWithOperations<T extends LookupOperations>(operations: T, reference: ConnectionRef): Connection<T> {
+  return new Connection(reference, operations);
+}
+export * from './generated/mock.js';
 export { Client, ListProjectsOperation, ListTimeEntriesOperation };
 
 /** Bind the declared Harvest connection and resolve its current secret per call. */

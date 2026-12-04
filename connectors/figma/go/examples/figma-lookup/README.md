@@ -4,12 +4,12 @@ This Worker registers `FigmaLookup` with static connection name `figma`. It call
 
 ## Generate and run
 
-From `connectors/figma`, generate strict FDG 2.0 from the checked-in Flow source:
+From `connectors/figma/go`, generate strict FDG 2.0 from the checked-in Flow source:
 
 ```bash
 mkdir -p /tmp/figma-lookup-fdg
 dexcli visualize ./examples/figma-lookup/flow/workflow.go \
-  --schema-version 2.0 --json --out /tmp/figma-lookup-fdg
+  --open=false --schema-version 2.0 --json --out /tmp/figma-lookup-fdg
 ```
 
 The command must report `valid: true`. A local module may also report `connector_release_required` until the first release. From the repository root, create local release metadata for Dex Web Connections:
@@ -19,11 +19,11 @@ mkdir -p /tmp/figma-release
 go run ./cmd/connectorctl release-artifact \
   --manifest connectors/figma/connector.yaml \
   --module-path github.com/superdurable/dex-connectors-library/connectors/figma/go \
-  --version v0.3.0 --tag connectors/figma/go/v0.3.0 \
+  --version v0.3.1 --tag connectors/figma/go/v0.3.1 \
   --source-sha "$(git rev-parse HEAD)" \
   --output /tmp/figma-release/connector-release.json \
   --digest-output /tmp/figma-release/connector-release.json.sha256
-dexcli dev \
+dexcli dev -open=false \
   --flow-rendering-dir /tmp/figma-lookup-fdg \
   --connector-release-override figma=/tmp/figma-release
 ```

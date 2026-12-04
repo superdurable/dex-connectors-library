@@ -4,9 +4,9 @@
 
 import { branchCase, retryCase, type Case, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
-import type { ListRowsInput, ListRowsOutput, GetRowInput, GetRowOutput } from './models.js';
-import { ListRowsInputSchema, ListRowsOutputSchema, GetRowInputSchema, GetRowOutputSchema } from './models.js';
-import { ProviderID, ListRowsDefinition, GetRowDefinition } from './definitions.js';
+import type { ListRowsInput, ListRowsOutput, GetRowInput, GetRowOutput, ListDocsInput, Doc, DocsPage, GetDocInput, ListTablesInput, Table, TablesPage, GetTableInput, ListColumnsInput, Column, ColumnsPage } from './models.js';
+import { ListRowsInputSchema, ListRowsOutputSchema, GetRowInputSchema, GetRowOutputSchema, ListDocsInputSchema, DocSchema, DocsPageSchema, GetDocInputSchema, ListTablesInputSchema, TableSchema, TablesPageSchema, GetTableInputSchema, ListColumnsInputSchema, ColumnSchema, ColumnsPageSchema } from './models.js';
+import { ProviderID, ListRowsDefinition, GetRowDefinition, ListDocsDefinition, GetDocDefinition, ListTablesDefinition, GetTableDefinition, ListColumnsDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
 /** Go zero value for ListRowsInput in scripted cases. */
@@ -27,6 +27,57 @@ export const emptyGetRowInput: GetRowInput = GetRowInputSchema.parse({
 /** Go zero value for GetRowOutput in scripted cases. */
 export const emptyGetRowOutput: GetRowOutput = GetRowOutputSchema.parse({
   "data": null,
+});
+/** Go zero value for ListDocsInput in scripted cases. */
+export const emptyListDocsInput: ListDocsInput = ListDocsInputSchema.parse({
+});
+/** Go zero value for Doc in scripted cases. */
+export const emptyDoc: Doc = DocSchema.parse({
+  "id": '',
+  "name": '',
+});
+/** Go zero value for DocsPage in scripted cases. */
+export const emptyDocsPage: DocsPage = DocsPageSchema.parse({
+  "items": [],
+  "nextPageToken": '',
+});
+/** Go zero value for GetDocInput in scripted cases. */
+export const emptyGetDocInput: GetDocInput = GetDocInputSchema.parse({
+  "docId": '',
+});
+/** Go zero value for ListTablesInput in scripted cases. */
+export const emptyListTablesInput: ListTablesInput = ListTablesInputSchema.parse({
+  "docId": '',
+});
+/** Go zero value for Table in scripted cases. */
+export const emptyTable: Table = TableSchema.parse({
+  "id": '',
+  "name": '',
+});
+/** Go zero value for TablesPage in scripted cases. */
+export const emptyTablesPage: TablesPage = TablesPageSchema.parse({
+  "items": [],
+  "nextPageToken": '',
+});
+/** Go zero value for GetTableInput in scripted cases. */
+export const emptyGetTableInput: GetTableInput = GetTableInputSchema.parse({
+  "docId": '',
+  "tableId": '',
+});
+/** Go zero value for ListColumnsInput in scripted cases. */
+export const emptyListColumnsInput: ListColumnsInput = ListColumnsInputSchema.parse({
+  "docId": '',
+  "tableId": '',
+});
+/** Go zero value for Column in scripted cases. */
+export const emptyColumn: Column = ColumnSchema.parse({
+  "id": '',
+  "name": '',
+});
+/** Go zero value for ColumnsPage in scripted cases. */
+export const emptyColumnsPage: ColumnsPage = ColumnsPageSchema.parse({
+  "items": [],
+  "nextPageToken": '',
 });
 
 /** Script the listed branch. */
@@ -67,23 +118,141 @@ export function getRowDefaultGetRow(): Case<GetRowOutput> {
 /** Default getRow scenario. */
 export function getRowDefault(): Case<GetRowOutput> { return getRowDefaultGetRow(); }
 
+/** Script the listed branch. */
+export function listDocsListed(value: DocsPage, failure?: Failure): Case<DocsPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listDocsProviderRejected(value: DocsPage, failure?: Failure): Case<DocsPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listDocsInvalidResponse(value: DocsPage, failure?: Failure): Case<DocsPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listDocsDefect(value: DocsPage, failure?: Failure): Case<DocsPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listDocs. */
+export function listDocsRetry(failure: Failure, retryAfterMs = 0): Case<DocsPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listDocs. */
+export function listDocsListedDefault(): Case<DocsPage> {
+  const value = DocsPageSchema.parse({"items":[{"id":"AbCDeFGH","name":"Meridian"}],"nextPageToken":""});
+  return branchCase("listed", value);
+}
+/** Default listDocs scenario. */
+export function listDocsDefault(): Case<DocsPage> { return listDocsListedDefault(); }
+
+/** Script the found branch. */
+export function getDocFound(value: Doc, failure?: Failure): Case<Doc> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getDocNotFound(value: Doc, failure?: Failure): Case<Doc> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getDocProviderRejected(value: Doc, failure?: Failure): Case<Doc> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getDocInvalidResponse(value: Doc, failure?: Failure): Case<Doc> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getDocDefect(value: Doc, failure?: Failure): Case<Doc> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getDoc. */
+export function getDocRetry(failure: Failure, retryAfterMs = 0): Case<Doc> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getDoc. */
+export function getDocFoundDefault(): Case<Doc> {
+  const value = DocSchema.parse({"id":"AbCDeFGH","name":"Meridian"});
+  return branchCase("found", value);
+}
+/** Default getDoc scenario. */
+export function getDocDefault(): Case<Doc> { return getDocFoundDefault(); }
+
+/** Script the listed branch. */
+export function listTablesListed(value: TablesPage, failure?: Failure): Case<TablesPage> { return branchCase("listed", value, failure); }
+/** Script the notFound branch. */
+export function listTablesNotFound(value: TablesPage, failure?: Failure): Case<TablesPage> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function listTablesProviderRejected(value: TablesPage, failure?: Failure): Case<TablesPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listTablesInvalidResponse(value: TablesPage, failure?: Failure): Case<TablesPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listTablesDefect(value: TablesPage, failure?: Failure): Case<TablesPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listTables. */
+export function listTablesRetry(failure: Failure, retryAfterMs = 0): Case<TablesPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listTables. */
+export function listTablesListedDefault(): Case<TablesPage> {
+  const value = TablesPageSchema.parse({"items":[{"id":"grid-pqRst-U","name":"Accounts"}],"nextPageToken":""});
+  return branchCase("listed", value);
+}
+/** Default listTables scenario. */
+export function listTablesDefault(): Case<TablesPage> { return listTablesListedDefault(); }
+
+/** Script the found branch. */
+export function getTableFound(value: Table, failure?: Failure): Case<Table> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getTableNotFound(value: Table, failure?: Failure): Case<Table> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getTableProviderRejected(value: Table, failure?: Failure): Case<Table> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getTableInvalidResponse(value: Table, failure?: Failure): Case<Table> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getTableDefect(value: Table, failure?: Failure): Case<Table> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getTable. */
+export function getTableRetry(failure: Failure, retryAfterMs = 0): Case<Table> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getTable. */
+export function getTableFoundDefault(): Case<Table> {
+  const value = TableSchema.parse({"id":"grid-pqRst-U","name":"Accounts"});
+  return branchCase("found", value);
+}
+/** Default getTable scenario. */
+export function getTableDefault(): Case<Table> { return getTableFoundDefault(); }
+
+/** Script the listed branch. */
+export function listColumnsListed(value: ColumnsPage, failure?: Failure): Case<ColumnsPage> { return branchCase("listed", value, failure); }
+/** Script the notFound branch. */
+export function listColumnsNotFound(value: ColumnsPage, failure?: Failure): Case<ColumnsPage> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function listColumnsProviderRejected(value: ColumnsPage, failure?: Failure): Case<ColumnsPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listColumnsInvalidResponse(value: ColumnsPage, failure?: Failure): Case<ColumnsPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listColumnsDefect(value: ColumnsPage, failure?: Failure): Case<ColumnsPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listColumns. */
+export function listColumnsRetry(failure: Failure, retryAfterMs = 0): Case<ColumnsPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listColumns. */
+export function listColumnsListedDefault(): Case<ColumnsPage> {
+  const value = ColumnsPageSchema.parse({"items":[{"id":"c-Name","name":"Name"}],"nextPageToken":""});
+  return branchCase("listed", value);
+}
+/** Default listColumns scenario. */
+export function listColumnsDefault(): Case<ColumnsPage> { return listColumnsListedDefault(); }
+
 /** Scripted operations and manifest defaults for this connector. */
 export class GeneratedMock implements Operations {
   readonly #listRows: MockQuery<ListRowsInput, ListRowsOutput>;
   readonly #getRow: MockQuery<GetRowInput, GetRowOutput>;
+  readonly #listDocs: MockQuery<ListDocsInput, DocsPage>;
+  readonly #getDoc: MockQuery<GetDocInput, Doc>;
+  readonly #listTables: MockQuery<ListTablesInput, TablesPage>;
+  readonly #getTable: MockQuery<GetTableInput, Table>;
+  readonly #listColumns: MockQuery<ListColumnsInput, ColumnsPage>;
   readonly #connection: Connection;
 
   constructor(connectionName: string) {
     this.#listRows = newQuery<ListRowsInput, ListRowsOutput>(ListRowsDefinition).default(listRowsDefault());
     this.#getRow = newQuery<GetRowInput, GetRowOutput>(GetRowDefinition).default(getRowDefault());
+    this.#listDocs = newQuery<ListDocsInput, DocsPage>(ListDocsDefinition).default(listDocsDefault());
+    this.#getDoc = newQuery<GetDocInput, Doc>(GetDocDefinition).default(getDocDefault());
+    this.#listTables = newQuery<ListTablesInput, TablesPage>(ListTablesDefinition).default(listTablesDefault());
+    this.#getTable = newQuery<GetTableInput, Table>(GetTableDefinition).default(getTableDefault());
+    this.#listColumns = newQuery<ListColumnsInput, ColumnsPage>(ListColumnsDefinition).default(listColumnsDefault());
     this.#connection = newConnectionWithOperations(this, { provider: ProviderID, name: connectionName });
   }
 
   connection(): Connection { return this.#connection; }
   listRows(): MockQuery<ListRowsInput, ListRowsOutput> { return this.#listRows; }
   getRow(): MockQuery<GetRowInput, GetRowOutput> { return this.#getRow; }
+  listDocs(): MockQuery<ListDocsInput, DocsPage> { return this.#listDocs; }
+  getDoc(): MockQuery<GetDocInput, Doc> { return this.#getDoc; }
+  listTables(): MockQuery<ListTablesInput, TablesPage> { return this.#listTables; }
+  getTable(): MockQuery<GetTableInput, Table> { return this.#getTable; }
+  listColumns(): MockQuery<ListColumnsInput, ColumnsPage> { return this.#listColumns; }
   assertNoFailures(): void {
     this.#listRows.assertNoFailures();
     this.#getRow.assertNoFailures();
+    this.#listDocs.assertNoFailures();
+    this.#getDoc.assertNoFailures();
+    this.#listTables.assertNoFailures();
+    this.#getTable.assertNoFailures();
+    this.#listColumns.assertNoFailures();
   }
 }

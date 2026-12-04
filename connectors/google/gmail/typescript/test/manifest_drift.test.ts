@@ -5,7 +5,7 @@ import { readFile } from 'node:fs/promises';
 import { describe, expect, it } from 'vitest';
 import { parse } from 'yaml';
 import { z } from 'zod';
-import { GetMessageDefinition, ReplyToMessageDefinition, SendMessageDefinition } from '../src/definitions.js';
+import { GetMessageDefinition, ReplyToMessageDefinition, SendMessageDefinition, ListMessagesDefinition, ListThreadsDefinition, GetThreadDefinition, ListLabelsDefinition, GetLabelDefinition } from '../src/definitions.js';
 import { GoogleOAuthAuthMethodID, WorkspaceDomainDelegationAuthMethodID } from '../src/models.js';
 import * as gmailmock from '../src/mock/index.js';
 
@@ -37,11 +37,21 @@ const ManifestSchema = z.object({
 
 const definitionByOperation = {
   getMessage: GetMessageDefinition,
+  listMessages: ListMessagesDefinition,
+  listThreads: ListThreadsDefinition,
+  getThread: GetThreadDefinition,
+  listLabels: ListLabelsDefinition,
+  getLabel: GetLabelDefinition,
   sendMessage: SendMessageDefinition,
   replyToMessage: ReplyToMessageDefinition,
 };
 
 const cases = [
+  { operation: 'listMessages', name: 'listedDefault', create: gmailmock.listMessagesListedDefault },
+  { operation: 'listThreads', name: 'listedDefault', create: gmailmock.listThreadsListedDefault },
+  { operation: 'getThread', name: 'foundDefault', create: gmailmock.getThreadFoundDefault },
+  { operation: 'listLabels', name: 'listedDefault', create: gmailmock.listLabelsListedDefault },
+  { operation: 'getLabel', name: 'foundDefault', create: gmailmock.getLabelFoundDefault },
   { operation: 'getMessage', name: 'customerQuestion', create: gmailmock.getMessageCustomerQuestion },
   { operation: 'getMessage', name: 'deletedMessage', create: gmailmock.getMessageDeletedMessage },
   { operation: 'getMessage', name: 'revokedGrant', create: gmailmock.getMessageRevokedGrant },
@@ -71,12 +81,14 @@ function durationMs(value: string): number {
 describe('connector.yaml remains the source of Gmail TypeScript definitions and mocks', () => {
   it('matches every operation identity, branch, and Execute default', async () => {
     const manifest = ManifestSchema.parse(parse(await readFile(new URL('../../connector.yaml', import.meta.url), 'utf8')) as unknown);
-    expect(manifest.spec.languages.typescript.version).toBe('v0.6.0');
+    const packageMetadata = z.object({ version: z.string() }).parse(JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8')));
+    expect(manifest.spec.languages.typescript.version).toBe(`v${packageMetadata.version}`);
     const typescriptOperations = manifest.spec.languages.typescript.operations;
     expect(typescriptOperations.slice().sort()).toEqual(Object.keys(definitionByOperation).sort());
     for (const operation of manifest.spec.operations.filter(operation => typescriptOperations.includes(operation.name))) {
-      expect(operation.kind).toBe(operation.name === 'getMessage' ? 'query' : 'mutation');
-      expect(operation.idempotency).toBe(operation.name === 'getMessage' ? 'none' : 'required');
+      const isWrite = operation.name === 'sendMessage' || operation.name === 'replyToMessage';
+      expect(operation.kind).toBe(isWrite ? 'mutation' : 'query');
+      expect(operation.idempotency).toBe(isWrite ? 'required' : 'none');
       const definition = definitionByOperation[operation.name as keyof typeof definitionByOperation];
       expect(definition.operation).toEqual({ connectorId: 'gmail', operationId: operation.name });
       expect(definition.branches).toEqual(operation.branches);

@@ -4,9 +4,374 @@
   "package": {
     "ecosystem": "pypi",
     "name": "dex-connector-braze",
-    "version": "0.1.0"
+    "version": "0.2.0"
   },
   "factories": [
+    {
+      "name": "new_trigger_campaign_send_step",
+      "kind": "mutation",
+      "operationId": "triggerCampaignSend",
+      "inputType": "TriggerCampaignSendInput",
+      "description": "Trigger an API-enabled campaign for one existing external user ID.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "sent",
+          "field": "sent",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "TriggerCampaignSendInput targets one existing user in an API-triggered campaign.",
+        "properties": {
+          "campaignId": {
+            "description": "CampaignID comes from a campaign configured for API-triggered delivery.",
+            "type": "string"
+          },
+          "externalId": {
+            "description": "ExternalID is the existing user's external ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "campaignId",
+          "externalId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_trigger_canvas_send_step",
+      "kind": "mutation",
+      "operationId": "triggerCanvasSend",
+      "inputType": "TriggerCanvasSendInput",
+      "description": "Trigger an API-enabled Canvas for one existing external user ID.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "sent",
+          "field": "sent",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "TriggerCanvasSendInput targets one existing user in an API-triggered Canvas.",
+        "properties": {
+          "canvasId": {
+            "description": "CanvasID comes from a Canvas configured for API-triggered delivery.",
+            "type": "string"
+          },
+          "externalId": {
+            "description": "ExternalID is the existing user's external ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "canvasId",
+          "externalId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_update_user_profile_step",
+      "kind": "mutation",
+      "operationId": "updateUserProfile",
+      "inputType": "UpdateUserProfileInput",
+      "description": "Set selected absolute profile attributes for an external user ID.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "accepted",
+          "field": "accepted",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateUserProfileInput sets only supplied absolute attributes on one external user.",
+        "properties": {
+          "email": {
+            "description": "Email replaces the contact email when supplied.",
+            "type": "string"
+          },
+          "externalId": {
+            "description": "ExternalID identifies the profile and may create it when absent.",
+            "type": "string"
+          },
+          "firstName": {
+            "description": "FirstName replaces the given name when supplied.",
+            "type": "string"
+          },
+          "lastName": {
+            "description": "LastName replaces the family name when supplied.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "externalId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_delete_user_profile_step",
+      "kind": "mutation",
+      "operationId": "deleteUserProfile",
+      "inputType": "DeleteUserProfileInput",
+      "description": "Queue deletion of one profile by external user ID.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteUserProfileInput selects one user profile for permanent deletion.",
+        "properties": {
+          "externalId": {
+            "description": "ExternalID is the application's user ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "externalId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_list_campaigns_step",
+      "kind": "query",
+      "operationId": "listCampaigns",
+      "inputType": "ListCampaignsInput",
+      "description": "List one page of campaign IDs and names.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListCampaignsInput selects one page of up to 100 campaigns, beginning at zero.",
+        "properties": {
+          "page": {
+            "description": "Page is a non-negative zero-based page number.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "page"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_list_canvases_step",
+      "kind": "query",
+      "operationId": "listCanvases",
+      "inputType": "ListCanvasesInput",
+      "description": "List one page of Canvas IDs and names.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListCanvasesInput selects one page of up to 100 Canvases, beginning at zero.",
+        "properties": {
+          "page": {
+            "description": "Page is a non-negative zero-based page number.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "page"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_list_segments_step",
+      "kind": "query",
+      "operationId": "listSegments",
+      "inputType": "ListSegmentsInput",
+      "description": "List one page of segment IDs, names, and analytics tracking settings.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListSegmentsInput selects one page of up to 100 segments, beginning at zero.",
+        "properties": {
+          "page": {
+            "description": "Page is a non-negative zero-based page number.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "page"
+        ],
+        "type": "object"
+      }
+    },
     {
       "name": "new_get_user_profile_step",
       "kind": "query",

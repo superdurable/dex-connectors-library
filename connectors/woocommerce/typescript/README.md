@@ -1,11 +1,24 @@
-# WooCommerce TypeScript connector
+# WooCommerce connector for TypeScript
 
-Install `@superdurable/connector-woocommerce` and `@superdurable/dex`. The package provides `newListOrdersStep` and `newGetOrderStep` with the same operation IDs and branches as the Go connector. `listOrders` returns a page of order summaries; `getOrder` returns one order. The `listed` and `found` branches are the happy paths. Unwired `notFound`, `providerRejected`, `invalidResponse`, and `defect` branches fail the Flow.
+Install `@superdurable/connector-woocommerce@0.2.0`. The package requires
+`@superdurable/connectors-sdk@0.12.0` and `@superdurable/dex>=1.28.0`.
 
-The [resource read example](examples/resource-read/README.md) uses a static `woocommerce` connection. Its real Dex integration test runs the same Flow with a local provider fixture.
+| Resource | Step factories |
+| --- | --- |
+| Order | `newListOrdersStep`, `newGetOrderStep`, `newCreateOrderStep`, `newUpdateOrderStep`, `newDeleteOrderStep` |
+| Customer | `newListCustomersStep`, `newGetCustomerStep`, `newCreateCustomerStep`, `newUpdateCustomerStep`, `newDeleteCustomerStep` |
+| Product | `newListProductsStep`, `newGetProductStep`, `newCreateProductStep`, `newUpdateProductStep`, `newDeleteProductStep` |
 
-Configure `storeUrl` with the HTTPS WordPress Site Address from Settings > General, including any site path and excluding `/wp-json/wc/v3`; the connector appends that API path. `timeout` is a positive Go duration for one request, and `maxResponseBytes` is a positive byte limit for a successful JSON response. Blank or zero optional values use the displayed defaults. In WooCommerce > Settings > Advanced > REST API, create a Read permission key. Store `consumer_key` and `consumer_secret` as Dex credentials. The connector resolves both on every call and sends them only in the Basic Authorization header.
+Set `maxSends` to override a create Step's send cap. Creation reads back any
+WooCommerce ID already saved by the Step. See the [operation contract](../README.md).
+IDs, page numbers, and line-item quantities preserve signed 64-bit integers.
+Use `parseExactIntegerJSON` and `exactIntegerJSONCodec` to carry values outside
+the JavaScript safe integer range. Supply all 15 operation bindings if you
+call `newConnectionWithOperations` directly. Generated mocks supply manifest defaults.
 
-A 404 routes to `notFound`; 401 and 403 route to `providerRejected` with their respective authentication and authorization failure kinds. Other definite 4xx statuses also route to `providerRejected`. A 408, 429, 5xx, or transport failure retries. Malformed or oversized successful JSON routes to `invalidResponse`; invalid input or unavailable credentials routes to `defect`. The provider error body is never copied into a failure.
-
-Live WooCommerce authorization and provider responses have not been verified with a user-controlled connection.
+Configure the private `woocommerce` connection in [Dex Web](../README.md#authentication-and-configuration)
+and start the [example Worker](examples/resource-read/README.md). Run
+`npm ci && npm run check` for package checks and Go-recorded provider conformance.
+Set `DEX_FLOW_SERVICE_ADDRESS` to the gRPC address of a running `dexcli dev`
+and run `npm run test:integration` for real Dex integration with synthetic
+WooCommerce responses.

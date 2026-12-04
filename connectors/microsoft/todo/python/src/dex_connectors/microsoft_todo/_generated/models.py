@@ -13,13 +13,14 @@ def _replace_nil_slices(value: Any, depth: int) -> Any:
     return tuple(_replace_nil_slices(item, depth - 1) for item in value)
 
 
-# ListTaskListsInput requests the signed-in person's task lists.
+# GetTaskListInput selects a list by the ID returned by ListTaskLists.
 @dataclass(frozen=True, slots=True)
-class ListTaskListsInput:
-    pass
+class GetTaskListInput:
+    # ListID is a stable non-secret Graph list ID.
+    list_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'listId'})
 
 
-setattr(ListTaskListsInput, '__module__', 'dex_connectors.microsoft_todo.models')
+setattr(GetTaskListInput, '__module__', 'dex_connectors.microsoft_todo.models')
 
 
 # TaskList identifies one To Do list.
@@ -32,6 +33,100 @@ class TaskList:
 
 
 setattr(TaskList, '__module__', 'dex_connectors.microsoft_todo.models')
+
+
+# GetTaskInput selects a task within one list.
+@dataclass(frozen=True, slots=True)
+class GetTaskInput:
+    # ListID is a stable non-secret Graph list ID.
+    list_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'listId'})
+    # TaskID is a stable non-secret Graph task ID.
+    task_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'taskId'})
+
+
+setattr(GetTaskInput, '__module__', 'dex_connectors.microsoft_todo.models')
+
+
+# Task describes one selected To Do task.
+@dataclass(frozen=True, slots=True)
+class Task:
+    # ID is the stable Graph task ID.
+    id: str = ''
+    # Title is the task title entered in To Do.
+    title: str = ''
+    # Status is the Graph task status, such as notStarted or completed.
+    status: str = ''
+
+
+setattr(Task, '__module__', 'dex_connectors.microsoft_todo.models')
+
+
+# ListLinkedResourcesInput selects a task's linked resources.
+@dataclass(frozen=True, slots=True)
+class ListLinkedResourcesInput:
+    # ListID is a stable non-secret Graph list ID.
+    list_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'listId'})
+    # TaskID is a stable non-secret Graph task ID.
+    task_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'taskId'})
+
+
+setattr(ListLinkedResourcesInput, '__module__', 'dex_connectors.microsoft_todo.models')
+
+
+# LinkedResource describes a source item associated with a To Do task.
+@dataclass(frozen=True, slots=True)
+class LinkedResource:
+    # ID is the server-generated linked-resource ID.
+    id: str = ''
+    # DisplayName is the source item's title.
+    display_name: str = _dataclass_field(default='', metadata={'dex_json_name': 'displayName'})
+    # ApplicationName is the source application's name.
+    application_name: str = _dataclass_field(default='', metadata={'dex_json_name': 'applicationName'})
+    # ExternalID identifies the source item in its application.
+    external_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'externalId'})
+    # WebURL is the source application's deep link, if provided.
+    web_url: str = _dataclass_field(default='', metadata={'dex_json_name': 'webUrl'})
+
+
+setattr(LinkedResource, '__module__', 'dex_connectors.microsoft_todo.models')
+
+
+# LinkedResourcesPage contains a complete bounded resource collection.
+@dataclass(frozen=True, slots=True)
+class LinkedResourcesPage:
+    # Resources contains every fetched linked resource within the safety limit.
+    resources: tuple[LinkedResource, ...] = ()
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, 'resources', _replace_nil_slices(self.resources, 1))
+
+
+LinkedResourcesPage.__annotations__['resources'] = tuple[LinkedResource, ...] | None
+LinkedResourcesPage.__dataclass_fields__['resources'].type = tuple[LinkedResource, ...] | None
+setattr(LinkedResourcesPage, '__module__', 'dex_connectors.microsoft_todo.models')
+
+
+# GetLinkedResourceInput selects one linked resource within a task.
+@dataclass(frozen=True, slots=True)
+class GetLinkedResourceInput:
+    # ListID is a stable non-secret Graph list ID.
+    list_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'listId'})
+    # TaskID is a stable non-secret Graph task ID.
+    task_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'taskId'})
+    # ResourceID is a stable non-secret Graph linked-resource ID.
+    resource_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'resourceId'})
+
+
+setattr(GetLinkedResourceInput, '__module__', 'dex_connectors.microsoft_todo.models')
+
+
+# ListTaskListsInput requests the signed-in person's task lists.
+@dataclass(frozen=True, slots=True)
+class ListTaskListsInput:
+    pass
+
+
+setattr(ListTaskListsInput, '__module__', 'dex_connectors.microsoft_todo.models')
 
 
 # TaskListsPage contains a complete bounded collection of task lists.
@@ -57,20 +152,6 @@ class ListTasksInput:
 
 
 setattr(ListTasksInput, '__module__', 'dex_connectors.microsoft_todo.models')
-
-
-# Task describes one selected To Do task.
-@dataclass(frozen=True, slots=True)
-class Task:
-    # ID is the stable Graph task ID.
-    id: str = ''
-    # Title is the task title entered in To Do.
-    title: str = ''
-    # Status is the Graph task status, such as notStarted or completed.
-    status: str = ''
-
-
-setattr(Task, '__module__', 'dex_connectors.microsoft_todo.models')
 
 
 # TasksPage contains a complete bounded collection of tasks.

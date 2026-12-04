@@ -11,7 +11,7 @@ import { Client, Registry, Worker, openBlobCache } from '@superdurable/dex';
 import { SecretString } from '@superdurable/connectors-sdk';
 import { expect, it } from 'vitest';
 import { UCloudClient } from '../../src/client.js';
-import { newConnection, type Credentials } from '../../src/index.js';
+import { exactIntegerJSONCodec, parseExactIntegerJSON, newConnection, type Credentials } from '../../src/index.js';
 import { ConnectionName, UCloudInspectionFlow } from '../../examples/basic/flow.js';
 
 it('retries a provider 503 and persists the result through real Dex', async () => {
@@ -21,7 +21,7 @@ it('retries a provider 503 and persists the result through real Dex', async () =
   const server = createServer((_request, response) => {
     attempts++;
     if (attempts === 1) { response.writeHead(503).end(); return; }
-    response.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify({ Action: 'GetRegionResponse', RetCode: 0, Regions: [{ RegionId: 1, RegionName: 'Beijing', IsDefault: true, BitMaps: '1', Region: 'cn-bj', Zone: 'cn-bj-01' }] }));
+    response.writeHead(200, { 'Content-Type': 'application/json' }).end('{"Action":"GetRegionResponse","RetCode":0,"Regions":[{"RegionId":9223372036854775807,"RegionName":"Beijing","IsDefault":true,"BitMaps":"1","Region":"cn-bj","Zone":"cn-bj-01"}]}');
   });
   server.listen(0, '127.0.0.1');
   await once(server, 'listening');
@@ -47,7 +47,7 @@ it('retries a provider 503 and persists the result through real Dex', async () =
     await client.startFlow(flow, flowId, {});
     const result = await client.waitForFlow(flowId, 60_000);
     expect(result.status, result.errorMessage).toBe('completed');
-    expect(result.singleOutput()).toEqual({ regions: [{ regionId: 1, regionName: 'Beijing', isDefault: true, bitMaps: '1', region: 'cn-bj', zone: 'cn-bj-01' }] });
+    expect(result.singleOutput(exactIntegerJSONCodec())).toEqual({ regions: [{ regionId: parseExactIntegerJSON('9223372036854775807'), regionName: 'Beijing', isDefault: true, bitMaps: '1', region: 'cn-bj', zone: 'cn-bj-01' }] });
     expect(attempts).toBe(2);
   } finally {
     await client.close(); await worker.close(); cache.close();

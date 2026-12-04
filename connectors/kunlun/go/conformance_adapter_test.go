@@ -5,6 +5,7 @@ package kunlun
 
 import (
 	"net/http"
+	"strings"
 	"testing"
 
 	"github.com/stretchr/testify/require"
@@ -17,7 +18,14 @@ const conformanceFixturePathPrefix = ""
 func newConformanceInvoker(t *testing.T, scenario conformanceScenario, endpoint string, transport *http.Client) conformanceInvoker {
 	t.Helper()
 	credentials := Credentials{APIKey: sdkgo.NewSecretString("secret-api-key")}
-	client, err := New(Config{}, sdkgo.StaticCredentialProvider[Credentials]{testConnection: credentials}, WithHTTPClient(transport))
+	config := Config{}
+	if strings.HasSuffix(scenario.Name, "-credential-unavailable") {
+		credentials.APIKey = sdkgo.NewSecretString("")
+	}
+	if strings.HasSuffix(scenario.Name, "-oversize") {
+		config.MaxResponseBytes = 16
+	}
+	client, err := New(config, sdkgo.StaticCredentialProvider[Credentials]{testConnection: credentials}, WithHTTPClient(transport))
 	require.NoError(t, err)
 	return &conformanceMappedInvoker{t: t, scenario: scenario, actions: map[string]conformanceOperationInvocation{
 		"getTaskStatus": newConformanceQueryInvocation(t, scenario.Input, queryContext{}, client.GetTaskStatus(), testConnection),

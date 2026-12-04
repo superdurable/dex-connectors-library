@@ -2,6 +2,8 @@
 # SPDX-License-Identifier: MIT
 """Read kuaishou data through the static Dex connection."""
 
+from dataclasses import dataclass
+
 import dex
 from dex_connectors.sdk import QueryResult
 
@@ -11,18 +13,25 @@ CONNECTION_NAME = "kuaishou"
 _OUTCOME = dex.Attribute("kuaishou-list_user_videos-result", UserVideosPage)
 
 
-def map_to_operation_input(input: ListUserVideosInput) -> ListUserVideosInput:
-    """Pass the typed request to the provider Query."""
-    return input
+@dataclass(frozen=True, slots=True)
+class VideoPageRequest:
+    """Select a page using the last photo ID, or begin with an empty cursor."""
+
+    cursor: str = ""
+
+
+def map_to_operation_input(request: VideoPageRequest) -> ListUserVideosInput:
+    """Pass the requested continuation cursor to the connector."""
+    return ListUserVideosInput(cursor=request.cursor)
 
 
 # dex:group group-id:list-user-videos group-label:"ListUserVideos"
 # dex:explanation text:"Start the kuaishou Query."
-class _StartRequest(dex.Step[ListUserVideosInput]):
+class _StartRequest(dex.Step[VideoPageRequest]):
     def get_step_type(self) -> str:
         return "StartListUserVideos"
 
-    def execute(self, context: dex.Context, input: ListUserVideosInput) -> dex.StepDecision:
+    def execute(self, context: dex.Context, input: VideoPageRequest) -> dex.StepDecision:
         return dex.go_to(dex.StepRef("CallListUserVideos"), input)
 
 
@@ -37,7 +46,7 @@ class _CompleteResult(dex.Step[QueryResult[UserVideosPage]]):
         return dex.graceful_complete(input.value)
 
 
-class ListUserVideosFlow(dex.Flow[ListUserVideosInput]):
+class ListUserVideosFlow(dex.Flow[VideoPageRequest]):
     """Run listUserVideos using the static `kuaishou` connection."""
 
     def __init__(self, connection: Connection) -> None:
@@ -47,7 +56,7 @@ class ListUserVideosFlow(dex.Flow[ListUserVideosInput]):
         self._complete = _CompleteResult()
         self._query = new_list_user_videos_step(
             step_type="CallListUserVideos",
-            step_input_type=ListUserVideosInput,
+            step_input_type=VideoPageRequest,
             annotations={
                 "groupId": "provider",
                 "groupLabel": "kuaishou",
@@ -63,7 +72,7 @@ class ListUserVideosFlow(dex.Flow[ListUserVideosInput]):
         """Return the stable Flow identity."""
         return "KuaishouListUserVideos"
 
-    def get_steps(self) -> dex.StepList[ListUserVideosInput]:
+    def get_steps(self) -> dex.StepList[VideoPageRequest]:
         """Register the start, provider, and completion Steps."""
         return dex.StepList.start_step(self._start).other_steps(self._query, self._complete)
 

@@ -17,18 +17,37 @@ ROOT = Path(__file__).parents[4]
 sys.path.insert(0, str(ROOT / "conformance/runners/python"))
 import connector_scenarios as conformance  # type: ignore[import-not-found]  # noqa: E402
 
-SCENARIOS = [
-    scenario
-    for scenario in conformance.load_scenarios(ROOT / "conformance/connectors/openai/scenarios.json")
-    if scenario["operation"] in {"createResponse", "retrieveResponse"}
-]
+SCENARIOS = conformance.load_scenarios(ROOT / "conformance/connectors/openai/scenarios.json")
 CONNECTION = sdk.ConnectionRef("openai", "openai")
+RESOURCE_ADAPTER = conformance.PythonOperationAdapter(
+    "openai",
+    CONNECTION,
+    openai,
+    lambda http_client, _recorder: openai.Client(
+        openai.Config(endpoint="http://127.0.0.1:12345/v1"),
+        conformance.static_credentials(CONNECTION, openai.Credentials(sdk.SecretString("test-secret-key"))),
+        http_client,
+    ),
+    with_context=True,
+    decode_input_with_dex=True,
+    input_types={
+        "deleteResponse": openai.DeleteResponseRequest,
+        "createConversation": openai.CreateConversationRequest,
+        "retrieveConversation": openai.ConversationIDRequest,
+        "updateConversation": openai.UpdateConversationRequest,
+        "deleteConversation": openai.ConversationIDRequest,
+        "listFiles": openai.ListFilesRequest,
+        "deleteFile": openai.FileIDRequest,
+    },
+)
 
 
 async def invoke_openai(
     scenario: dict[str, Any], recorder: conformance.ExchangeRecorder, context: conformance.HeartbeatContext
 ) -> object:
     """Construct a real operation and use the SDK mutation path."""
+    if scenario["operation"] not in {"createResponse", "retrieveResponse"}:
+        return await RESOURCE_ADAPTER.invoke(scenario, recorder, context)
     async with httpx.AsyncClient(transport=httpx.MockTransport(recorder.answer)) as http_client:
         client = openai.Client(
             openai.Config(endpoint="http://127.0.0.1:12345/v1"),
@@ -81,26 +100,9 @@ async def invoke_openai(
 @pytest.mark.parametrize("scenario", SCENARIOS, ids=lambda scenario: scenario["name"])
 async def test_connector_conformance(scenario: dict[str, Any]) -> None:
     """Compare provider requests, checkpoints, and outcomes to the Go recording."""
-    recorder = conformance.ExchangeRecorder(scenario, scenario["callId"], "/v1")
     context = conformance.HeartbeatContext(
-        scenario.get("priorHeartbeat"), scenario_name=scenario["name"], call_id=scenario["callId"]
+        scenario.get("priorHeartbeat"), scenario.get("fixedClock"), scenario["name"], scenario["callId"]
     )
     if scenario["name"].endswith("-deadline"):
         context.deadline = datetime.now(UTC) + timedelta(seconds=6)
-    for intermediate in scenario.get("intermediate", []):
-        context.has_written_heartbeat = False
-        attempt = await invoke_openai(scenario, recorder, context)
-        conformance.assert_attempt(attempt, {"retry": True, "uncertain": False, "branch": "", **intermediate})
-        assert recorder.request_count == intermediate["exchangeCount"]
-        assert context.has_written_heartbeat == ("heartbeat" in intermediate)
-        if "heartbeat" in intermediate:
-            conformance.assert_recorded_heartbeat(scenario["name"], context, intermediate["heartbeat"])
-        context.attempt += 1
-    context.has_written_heartbeat = False
-    attempt = await invoke_openai(scenario, recorder, context)
-    recorder.assert_complete()
-    conformance.assert_attempt(attempt, scenario["expected"])
-    expected = scenario["expected"]
-    assert context.has_written_heartbeat == ("heartbeat" in expected)
-    if "heartbeat" in expected:
-        conformance.assert_recorded_heartbeat(scenario["name"], context, expected["heartbeat"])
+    await conformance.replay(scenario, invoke_openai, "/v1", context)

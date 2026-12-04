@@ -14,19 +14,17 @@ ROOT = Path(__file__).parents[5]
 sys.path.insert(0, str(ROOT / "conformance/runners/python"))
 from connector_scenarios import PythonOperationAdapter, load_scenarios, replay, static_credentials  # type: ignore[import-not-found]  # noqa: E402
 
-SCENARIOS = [
-    scenario
-    for scenario in load_scenarios(ROOT / "conformance/connectors/zendesk/support/scenarios.json")
-    if scenario["operation"] in {"searchTickets", "getTicket", "createTicket", "updateTicket"}
-]
+SCENARIOS = load_scenarios(ROOT / "conformance/connectors/zendesk/support/scenarios.json")
 CONNECTION = sdk.ConnectionRef("zendesk", "zendesk-support-test")
 ADAPTER = PythonOperationAdapter(
     "zendesk-support",
     CONNECTION,
     support,
-    lambda http_client, _: support.Client(
+    lambda http_client, recorder: support.Client(
         support.Config(subdomain="acme"),
-        static_credentials(
+        sdk.StaticCredentialProvider({})
+        if recorder.scenario["name"] == "countOrganizations-missing-credentials"
+        else static_credentials(
             CONNECTION,
             support.Credentials(
                 "agent@acme.example.com", sdk.SecretString("zendeskTestToken0123456789abcdef")

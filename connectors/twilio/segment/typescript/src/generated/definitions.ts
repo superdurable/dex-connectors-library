@@ -2,7 +2,7 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import type { QueryDefinition } from '@superdurable/connectors-sdk';
+import type { MutationDefinition, QueryDefinition } from '@superdurable/connectors-sdk';
 
 /** Stable connector identity. */
 export const ConnectorID = "segment";
@@ -41,3 +41,119 @@ export const GetSourceDefinition: QueryDefinition = {
 };
 /** Manifest metadata for getSource. */
 export const GetSourceMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listSources. */
+export const ListSourcesBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Segment returned a page of Sources. */
+export const ListSourcesBranchListed = ListSourcesBranch.Listed;
+/** Segment definitively rejected the list request. */
+export const ListSourcesBranchProviderRejected = ListSourcesBranch.ProviderRejected;
+/** Segment returned malformed or oversized list JSON. */
+export const ListSourcesBranchInvalidResponse = ListSourcesBranch.InvalidResponse;
+/** Pagination or connection credentials are invalid. */
+export const ListSourcesBranchDefect = ListSourcesBranch.Defect;
+/** Manifest definition for listSources. */
+export const ListSourcesDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listSources" },
+  branches: [
+    { id: "listed", description: "Segment returned a page of Sources." },
+    { id: "providerRejected", description: "Segment definitively rejected the list request.", optional: true },
+    { id: "invalidResponse", description: "Segment returned malformed or oversized list JSON.", optional: true },
+    { id: "defect", description: "Pagination or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listSources. */
+export const ListSourcesMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for createSource. */
+export const CreateSourceBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** Segment created the Source and returned its identity. */
+export const CreateSourceBranchCreated = CreateSourceBranch.Created;
+/** Segment definitively rejected the first create request. */
+export const CreateSourceBranchProviderRejected = CreateSourceBranch.ProviderRejected;
+/** The create may have succeeded but no Source ID was confirmed. */
+export const CreateSourceBranchUncertain = CreateSourceBranch.Uncertain;
+/** Source input or connection credentials are invalid. */
+export const CreateSourceBranchDefect = CreateSourceBranch.Defect;
+/** Manifest definition for createSource. */
+export const CreateSourceDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createSource" },
+  branches: [
+    { id: "created", description: "Segment created the Source and returned its identity." },
+    { id: "providerRejected", description: "Segment definitively rejected the first create request.", optional: true },
+    { id: "uncertain", description: "The create may have succeeded but no Source ID was confirmed.", optional: true },
+    { id: "defect", description: "Source input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createSource. */
+export const CreateSourceMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for updateSource. */
+export const UpdateSourceBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** Segment updated the Source. */
+export const UpdateSourceBranchUpdated = UpdateSourceBranch.Updated;
+/** Segment did not expose the Source. */
+export const UpdateSourceBranchNotFound = UpdateSourceBranch.NotFound;
+/** Segment definitively rejected the update. */
+export const UpdateSourceBranchProviderRejected = UpdateSourceBranch.ProviderRejected;
+/** Source input or connection credentials are invalid. */
+export const UpdateSourceBranchDefect = UpdateSourceBranch.Defect;
+/** Manifest definition for updateSource. */
+export const UpdateSourceDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateSource" },
+  branches: [
+    { id: "updated", description: "Segment updated the Source." },
+    { id: "notFound", description: "Segment did not expose the Source.", optional: true },
+    { id: "providerRejected", description: "Segment definitively rejected the update.", optional: true },
+    { id: "defect", description: "Source input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updateSource. */
+export const UpdateSourceMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for deleteSource. */
+export const DeleteSourceBranch = {
+  Deleted: "deleted",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** Segment deleted the Source or it was already absent. */
+export const DeleteSourceBranchDeleted = DeleteSourceBranch.Deleted;
+/** Segment definitively rejected the deletion. */
+export const DeleteSourceBranchProviderRejected = DeleteSourceBranch.ProviderRejected;
+/** Source ID or connection credentials are invalid. */
+export const DeleteSourceBranchDefect = DeleteSourceBranch.Defect;
+/** Manifest definition for deleteSource. */
+export const DeleteSourceDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteSource" },
+  branches: [
+    { id: "deleted", description: "Segment deleted the Source or it was already absent." },
+    { id: "providerRejected", description: "Segment definitively rejected the deletion.", optional: true },
+    { id: "defect", description: "Source ID or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deleteSource. */
+export const DeleteSourceMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;

@@ -3,6 +3,10 @@
 """Generated Salesforce operation models."""
 
 from ._generated.models import (
+    CreateRecordInput,
+    CreateRecordOutput,
+    DeleteRecordInput,
+    DeleteRecordOutput,
     GetRecordInput,
     ProviderError,
     QueryRecordsInput,
@@ -18,6 +22,10 @@ from ._generated.models import (
 )
 
 __all__ = [
+    "CreateRecordInput",
+    "CreateRecordOutput",
+    "DeleteRecordInput",
+    "DeleteRecordOutput",
     "GetRecordInput",
     "ProviderError",
     "QueryRecordsInput",

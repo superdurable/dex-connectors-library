@@ -516,7 +516,8 @@ func runMutation[T any](client *Client, call sdkgo.Call, operation, method, path
 		return sdkgo.NewMutationRetry[T](newFailure(operation, sdkgo.FailureRateLimit, "provider rate limited the request"), providerhttp.ParseRetryAfter(response.Header.Get("Retry-After"), time.Now()))
 	case response.StatusCode == http.StatusRequestTimeout || response.StatusCode >= 500:
 		return sdkgo.NewMutationRetry[T](newFailure(operation, sdkgo.FailureAvailability, "provider is temporarily unavailable"), providerhttp.ParseRetryAfter(response.Header.Get("Retry-After"), time.Now()))
-	case response.StatusCode != http.StatusOK && response.StatusCode != http.StatusCreated && response.StatusCode != http.StatusAccepted:
+	case response.StatusCode != http.StatusOK && response.StatusCode != http.StatusCreated && response.StatusCode != http.StatusAccepted &&
+		(method != http.MethodDelete || response.StatusCode != http.StatusNoContent):
 		content, readErr := providerhttp.ReadBoundedBody(response.Body, client.maxResponseBytes)
 		if readErr == nil && isDefiniteRefusalStatus(response.StatusCode) && hasSentryRefusalDetail(content) {
 			if response.StatusCode == http.StatusNotFound && notFound != "" {

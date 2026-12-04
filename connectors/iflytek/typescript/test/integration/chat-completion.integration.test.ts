@@ -13,7 +13,7 @@ import { Client, Registry, Worker, openBlobCache } from '@superdurable/dex';
 import { expect, it } from 'vitest';
 import { ConnectionName, ChatCompletionFlow } from '../../examples/chat-completion/flow.js';
 import { IFLYTEKClient } from '../../src/client.js';
-import { newConnection, type ChatCompletion } from '../../src/index.js';
+import { newConnection, exactIntegerJSONCodec, parseExactIntegerJSON, type ChatCompletion } from '../../src/index.js';
 
 it('retries Spark 503 through a real Dex Worker and persists the answer', async () => {
   const dexAddress = process.env.DEX_FLOW_SERVICE_ADDRESS;
@@ -25,7 +25,7 @@ it('retries Spark 503 through a real Dex Worker and persists the answer', async 
       response.writeHead(400).end(); return;
     }
     if (requests === 1) { response.writeHead(503).end(); return; }
-    response.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify({ code: 0, choices: [{ message: { role: 'assistant', content: '你好！' } }], usage: { prompt_tokens: 4, completion_tokens: 3, total_tokens: 7 } }));
+    response.writeHead(200, { 'Content-Type': 'application/json' }).end('{"code":0,"choices":[{"message":{"role":"assistant","content":"你好！"}}],"usage":{"prompt_tokens":9007199254740993,"completion_tokens":3,"total_tokens":9223372036854775807}}');
   });
   server.listen(0, '127.0.0.1');
   await once(server, 'listening');
@@ -47,7 +47,7 @@ it('retries Spark 503 through a real Dex Worker and persists the answer', async 
     await client.startFlow(flow, flowId, { prompt: '你好' });
     const result = await client.waitForFlow(flowId, 60_000);
     expect(result.status, result.errorMessage).toBe('completed');
-    expect(result.singleOutput<ChatCompletion>()).toEqual({ content: '你好！', model: 'lite', promptTokens: 4, completionTokens: 3, totalTokens: 7 });
+    expect(result.singleOutput(exactIntegerJSONCodec<ChatCompletion>())).toEqual({ content: '你好！', model: 'lite', promptTokens: parseExactIntegerJSON('9007199254740993'), completionTokens: 3, totalTokens: parseExactIntegerJSON('9223372036854775807') });
     expect(requests).toBe(2);
   } finally {
     await client.close(); await worker.close(); cache.close();

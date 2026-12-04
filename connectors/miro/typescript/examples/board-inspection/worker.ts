@@ -7,12 +7,22 @@ import { Registry, Worker, openBlobCache } from '@superdurable/dex';
 import { loadFromEnvironment } from '@superdurable/connectors-sdk/projectconfig';
 import { newProjectConnection } from '../../src/index.js';
 import { ConnectionName, BoardInspectionFlow } from './flow.js';
+import { ListBoardsFlow } from './list-boards.js';
+import { ListBoardItemsFlow } from './list-board-items.js';
+import { GetBoardItemFlow } from './get-board-item.js';
+import { ListBoardMembersFlow } from './list-board-members.js';
 
 /** Serve the board inspection Flow with its static project connection. */
 export async function runMiroWorker(signal: AbortSignal): Promise<void> {
   const project = await loadFromEnvironment();
   const connection = newProjectConnection(project, ConnectionName);
-  const registry = new Registry([new BoardInspectionFlow(connection)]);
+  const registry = new Registry([
+    new BoardInspectionFlow(connection),
+    new ListBoardsFlow(connection),
+    new ListBoardItemsFlow(connection),
+    new GetBoardItemFlow(connection),
+    new ListBoardMembersFlow(connection),
+  ]);
   const blobCache = openBlobCache({ directory: process.env.DEX_BLOB_CACHE_DIR || join(tmpdir(), 'dex-miro-ts-blobs'), maxBytes: 1 << 30 });
   const worker = new Worker(registry, blobCache, { serverAddress: process.env.DEX_FLOW_SERVICE_ADDRESS || '127.0.0.1:8801' });
   try {

@@ -2,19 +2,33 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { ConnectionRefSchema, type ConnectionRef, type Mutation } from '@superdurable/connectors-sdk';
+import { ConnectionRefSchema, type ConnectionRef, type Mutation, type Query } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
-import type { ReceiveMessagesInput, ReceivedMessages, DeleteMessageInput, DeletedMessage, ChangeMessageVisibilityInput, ChangedMessageVisibility } from './models.js';
+import type { SendMessageInput, SentMessage, ReceiveMessagesInput, ReceivedMessages, DeleteMessageInput, DeletedMessage, ChangeMessageVisibilityInput, ChangedMessageVisibility, ListQueuesInput, QueuePage, CreateQueueInput, QueueIdentity, QueueNameInput, QueueURLInput, QueueAttributes, SetQueueAttributeInput } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
 export interface Operations {
+  /** Invoke sendMessage through this connection. */
+  sendMessage(): Mutation<SendMessageInput, SentMessage>;
   /** Invoke receiveMessages through this connection. */
   receiveMessages(): Mutation<ReceiveMessagesInput, ReceivedMessages>;
   /** Invoke deleteMessage through this connection. */
   deleteMessage(): Mutation<DeleteMessageInput, DeletedMessage>;
   /** Invoke changeMessageVisibility through this connection. */
   changeMessageVisibility(): Mutation<ChangeMessageVisibilityInput, ChangedMessageVisibility>;
+  /** Invoke listQueues through this connection. */
+  listQueues(): Query<ListQueuesInput, QueuePage>;
+  /** Invoke createQueue through this connection. */
+  createQueue(): Mutation<CreateQueueInput, QueueIdentity>;
+  /** Invoke getQueueURL through this connection. */
+  getQueueURL(): Query<QueueNameInput, QueueIdentity>;
+  /** Invoke getQueueAttributes through this connection. */
+  getQueueAttributes(): Query<QueueURLInput, QueueAttributes>;
+  /** Invoke setQueueAttribute through this connection. */
+  setQueueAttribute(): Mutation<SetQueueAttributeInput, QueueIdentity>;
+  /** Invoke deleteQueue through this connection. */
+  deleteQueue(): Mutation<QueueURLInput, QueueIdentity>;
 }
 
 /** Named connector connection kept outside Flow state. */

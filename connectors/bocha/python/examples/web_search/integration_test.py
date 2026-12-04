@@ -41,9 +41,20 @@ async def test_web_search_retries_503(tmp_path: Path) -> None:
             return httpx.Response(503)
         return httpx.Response(
             200,
-            json={"code": 200, "data": {"webPages": {"value": [
-                {"name": "Example", "url": "https://example.com/a", "snippet": "Public excerpt"}
-            ]}}},
+            json={
+                "code": 200,
+                "data": {
+                    "webPages": {
+                        "value": [
+                            {
+                                "name": "Example",
+                                "url": "https://example.com/a",
+                                "snippet": "test-bocha-key" if len(requests) == 3 else "Public excerpt",
+                            }
+                        ]
+                    }
+                },
+            },
         )
 
     reference = ConnectionRef("bocha", CONNECTION_NAME)
@@ -73,6 +84,15 @@ async def test_web_search_retries_503(tmp_path: Path) -> None:
                 assert len(output.results) == 1
                 assert output.results[0].url == "https://example.com/a"
                 assert len(requests) == 2
+
+                rejected_id = "bocha-reflected-" + uuid4().hex
+                await client.start_flow(flow, rejected_id, SearchWebInput("public web query"))
+                rejected = await client.wait_for_flow(rejected_id, timedelta(seconds=30))
+                assert rejected.status == dex.FlowStatus.FAILED
+                assert rejected.error_message is not None
+                assert "defect" in rejected.error_message
+                assert "test-bocha-key" not in rejected.error_message
+                assert len(requests) == 3
         finally:
             await worker.stop()
             await worker_task

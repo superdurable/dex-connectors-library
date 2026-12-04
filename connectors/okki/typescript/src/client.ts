@@ -41,20 +41,47 @@ export class OkkiClient {
       if (!token || token.length > 8192 || /[^\x21-\x7e]/.test(token)) return { error: 'credential', retryAfterMs: 0 };
       const request: ProviderRequest = { url: `${this.baseUrl}/v1/company/fields?type=company`, method: 'GET', headers: { Accept: 'application/json', Authorization: token }, timeoutMs: this.timeoutMs, maxResponseBytes: this.maxResponseBytes, addressPolicy: 'publicHTTPS', signal: call.context.cancellationSignal };
       let response: ProviderResponse;
+      let oversized = false;
       try { response = await this.send(request); }
       catch (error) {
-        if (error instanceof BodyTooLargeError && error.status !== undefined) return { response: { status: error.status, headers: error.headers ?? {}, body: new Uint8Array() }, error: 'tooLarge', retryAfterMs: 0 };
-        return { error: 'transport', retryAfterMs: 0 };
+        if (!(error instanceof BodyTooLargeError) || error.status === undefined) return { error: 'transport', retryAfterMs: 0 };
+        response = { status: error.status, headers: error.headers ?? {}, body: new Uint8Array() };
+        oversized = true;
       }
-      if (response.status === 401 && attempt === 0) {
+      if (response.status === 401 && attempt === 0 && 'resolveAfterRejection' in this.credentials && typeof this.credentials.resolveAfterRejection === 'function') {
         try { resolved = await resolveCredentialAfterRejection(this.credentials, call, this.refreshDriver, call.context.cancellationSignal); continue; }
         catch (error) { if (!(error instanceof ReauthorizationRequiredError)) return { error: 'transport', retryAfterMs: 0 }; }
       }
-      return { response, error: response.body.length > this.maxResponseBytes ? 'tooLarge' : undefined, retryAfterMs: parseRetryAfter(header(response.headers, 'retry-after')) };
+      return { response, error: oversized || response.body.length > this.maxResponseBytes ? 'tooLarge' : undefined, retryAfterMs: parseRetryAfter(header(response.headers, 'retry-after')) };
     }
     return { error: 'transport', retryAfterMs: 0 };
   }
 }
+function decodeFieldProperty(key: string, value: unknown, context?: { source?: string }): unknown {
+  if (typeof value === 'number') {
+    const name = key.toLowerCase();
+    const token = context?.source;
+    if (name === 'id') return token;
+    if ((name === 'code' || name === 'field_type') && token !== undefined) {
+      if (token.length > 20 || !/^-?[0-9]+$/.test(token)) return false;
+      const integer = BigInt(token);
+      if (integer < -(1n << 63n) || integer >= (1n << 63n)) return false;
+    }
+  }
+  if (value && typeof value === 'object' && !Array.isArray(value)) {
+    return Object.fromEntries(Object.entries(value).map(([name, field]) => [name.toLowerCase(), field]));
+  }
+  return value;
+}
+
+function validWireRow(item: unknown): boolean {
+  if (item === null) return true;
+  if (typeof item !== 'object' || Array.isArray(item)) return false;
+  const value = item as Record<string, unknown>;
+  return (value.name == null || typeof value.name === 'string') &&
+    (value.field_type == null || Number.isInteger(value.field_type));
+}
+
 /** List bounded customer field definitions. */
 export class ListCustomerFieldsOperation implements Query<ListCustomerFieldsInput, CustomerFields> {
   /** Bind the provider client. */ constructor(private readonly client: OkkiClient) {}
@@ -71,10 +98,11 @@ export class ListCustomerFieldsOperation implements Query<ListCustomerFieldsInpu
     if (exchange.error === 'tooLarge') return branch('invalidResponse', 'RESPONSE_TOO_LARGE');
     if (status !== 200) return branch('providerRejected', 'PROVIDER_REJECTION');
     let wire: unknown;
-    try { wire = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(body)) as unknown; } catch { return branch('invalidResponse', 'PROTOCOL'); }
+    try { wire = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(body), decodeFieldProperty) as unknown; } catch { return branch('invalidResponse', 'PROTOCOL'); }
     if (!wire || typeof wire !== 'object' || Array.isArray(wire)) return branch('invalidResponse', 'PROTOCOL');
     const record = wire as Record<string, unknown>;
     if (!Number.isInteger(record.code)) return branch('invalidResponse', 'PROTOCOL');
+    if (record.data != null && (!Array.isArray(record.data) || !record.data.every(validWireRow))) return branch('invalidResponse', 'PROTOCOL');
     if (Number(record.code) >= 500) return retry('AVAILABILITY');
     if (record.code !== 200) return branch('providerRejected', 'PROVIDER_REJECTION');
     if (!Array.isArray(record.data) || record.data.length > 500) return branch('invalidResponse', 'PROTOCOL');
@@ -82,10 +110,10 @@ export class ListCustomerFieldsOperation implements Query<ListCustomerFieldsInpu
     for (const item of record.data) {
       if (!item || typeof item !== 'object' || Array.isArray(item)) return branch('invalidResponse', 'PROTOCOL');
       const value = item as Record<string, unknown>;
-      const id = typeof value.id === 'string' ? value.id : Number.isSafeInteger(value.id) ? String(value.id) : undefined;
-      if (id === undefined) return branch('invalidResponse', 'PROTOCOL');
-      if (!id) continue;
-      if (id.length > 128 || typeof value.name !== 'string' || !value.name || value.name.length > 512 || !Number.isInteger(value.field_type) || Number(value.field_type) <= 0) return branch('invalidResponse', 'PROTOCOL');
+      const id = value.id;
+      if (id === null || id === '') continue;
+      if (typeof id !== 'string') return branch('invalidResponse', 'PROTOCOL');
+      if (Buffer.byteLength(id) > 128 || typeof value.name !== 'string' || !value.name || Buffer.byteLength(value.name) > 512 || !Number.isInteger(value.field_type) || Number(value.field_type) <= 0) return branch('invalidResponse', 'PROTOCOL');
       fields.push({ id, name: value.name, fieldType: Number(value.field_type) });
     }
     return newQueryBranch('listed', { fields });

@@ -366,6 +366,1664 @@
       },
       "name": "listMemberProjects-transport",
       "operation": "listMemberProjects"
+    },
+    {
+      "callId": "9c9f3c5f-5aa2-5c32-8614-a518e1674b60",
+      "exchanges": [
+        {
+          "body": "[{\"id\":42,\"name\":\"Example Project\",\"path_with_namespace\":\"example-group/example-project\"}]",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v4/projects",
+          "query": {
+            "membership": [
+              "true"
+            ],
+            "page": [
+              "1"
+            ],
+            "per_page": [
+              "20"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Private-Token": [
+              "private-test-key"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "nextPage": 0,
+          "projects": [
+            {
+              "id": 42,
+              "name": "Example Project",
+              "path": "example-group/example-project"
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "page": 0,
+        "perPage": 0
+      },
+      "name": "listMemberProjects-defaultPage",
+      "operation": "listMemberProjects"
+    },
+    {
+      "callId": "cd92664c-a6e0-5824-8c63-774d224fa2df",
+      "exchanges": [
+        {
+          "body": "[]",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v4/projects",
+          "query": {
+            "membership": [
+              "true"
+            ],
+            "page": [
+              "50000"
+            ],
+            "per_page": [
+              "100"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Private-Token": [
+              "private-test-key"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "nextPage": 0,
+          "projects": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "page": 50000,
+        "perPage": 100
+      },
+      "name": "listMemberProjects-lastAllowedPage",
+      "operation": "listMemberProjects"
+    },
+    {
+      "callId": "db7f0e43-1150-56fb-b6cd-83ebd1559230",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "nextPage": 0,
+          "projects": []
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "page": 1,
+        "perPage": 101
+      },
+      "name": "listMemberProjects-tooManyPerPage",
+      "operation": "listMemberProjects"
+    },
+    {
+      "callId": "2ec9e0e2-c9a0-5ec1-9836-f794f2bf7a0f",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "nextPage": 0,
+          "projects": []
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "page": 50001,
+        "perPage": 20
+      },
+      "name": "listMemberProjects-pageTooLarge",
+      "operation": "listMemberProjects"
+    },
+    {
+      "callId": "f2a61509-50e3-54b2-8113-262045ceb2d9",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "nextPage": 0,
+          "projects": []
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "page": -1,
+        "perPage": 2
+      },
+      "name": "listMemberProjects-invalidKey",
+      "operation": "listMemberProjects"
+    },
+    {
+      "callId": "07d6ce90-437e-5183-b448-5e9f0436ddf1",
+      "exchanges": [
+        {
+          "body": "[{\"id\":42,\"name\":\"Example Project\",\"path_with_namespace\":\"example-group/example-project\"}]",
+          "headers": {
+            "Retry-After": "13"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v4/projects",
+          "query": {
+            "membership": [
+              "true"
+            ],
+            "page": [
+              "2"
+            ],
+            "per_page": [
+              "10"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Private-Token": [
+              "private-test-key"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHORIZATION",
+        "output": {
+          "nextPage": 0,
+          "projects": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "page": 2,
+        "perPage": 10
+      },
+      "name": "listMemberProjects-denied",
+      "operation": "listMemberProjects"
+    },
+    {
+      "callId": "dc993052-1a0a-5472-9799-0cf8dc25a518",
+      "exchanges": [
+        {
+          "body": "[{\"id\":42,\"name\":\"Example Project\",\"path_with_namespace\":\"example-group/example-project\"}]",
+          "headers": {
+            "Retry-After": "13"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v4/projects",
+          "query": {
+            "membership": [
+              "true"
+            ],
+            "page": [
+              "2"
+            ],
+            "per_page": [
+              "10"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Private-Token": [
+              "private-test-key"
+            ]
+          },
+          "status": 400
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "nextPage": 0,
+          "projects": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "page": 2,
+        "perPage": 10
+      },
+      "name": "listMemberProjects-badRequest",
+      "operation": "listMemberProjects"
+    },
+    {
+      "callId": "2e904157-fbbd-5262-a792-23b817dbb2c1",
+      "exchanges": [
+        {
+          "body": "[{\"id\":42,\"name\":\"Example Project\",\"path_with_namespace\":\"example-group/example-project\"}]",
+          "headers": {
+            "Retry-After": "13"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v4/projects",
+          "query": {
+            "membership": [
+              "true"
+            ],
+            "page": [
+              "2"
+            ],
+            "per_page": [
+              "10"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Private-Token": [
+              "private-test-key"
+            ]
+          },
+          "status": 408
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 13000,
+        "uncertain": false
+      },
+      "input": {
+        "page": 2,
+        "perPage": 10
+      },
+      "name": "listMemberProjects-timeoutWithDelay",
+      "operation": "listMemberProjects"
+    },
+    {
+      "callId": "9562d57a-853d-5399-8fdf-54004a323f77",
+      "exchanges": [
+        {
+          "body": "[{\"id\":42,\"name\":\"Example Project\",\"path_with_namespace\":\"example-group/example-project\"}]",
+          "headers": {
+            "Retry-After": "13"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v4/projects",
+          "query": {
+            "membership": [
+              "true"
+            ],
+            "page": [
+              "2"
+            ],
+            "per_page": [
+              "10"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Private-Token": [
+              "private-test-key"
+            ]
+          },
+          "status": 503
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 13000,
+        "uncertain": false
+      },
+      "input": {
+        "page": 2,
+        "perPage": 10
+      },
+      "name": "listMemberProjects-unavailableWithDelay",
+      "operation": "listMemberProjects"
+    },
+    {
+      "callId": "85459578-1839-5fc4-b138-f9b2c7d1fd66",
+      "exchanges": [
+        {
+          "body": "[{\"id\":42,\"name\":\"Example Project\",\"path_with_namespace\":\"example-group/example-project\"}]",
+          "headers": {
+            "Retry-After": "13"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v4/projects",
+          "query": {
+            "membership": [
+              "true"
+            ],
+            "page": [
+              "2"
+            ],
+            "per_page": [
+              "10"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Private-Token": [
+              "private-test-key"
+            ]
+          },
+          "status": 429
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RATE_LIMIT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 13000,
+        "uncertain": false
+      },
+      "input": {
+        "page": 2,
+        "perPage": 10
+      },
+      "name": "listMemberProjects-rateLimitWithDelay",
+      "operation": "listMemberProjects"
+    },
+    {
+      "callId": "7c332e11-5550-53dc-9e03-0b25aa60e496",
+      "exchanges": [
+        {
+          "body": "[{\"id\":42,\"name\":\"Example Project\",\"path_with_namespace\":\"example-group/example-project\"}]",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v4/projects",
+          "query": {
+            "membership": [
+              "true"
+            ],
+            "page": [
+              "2"
+            ],
+            "per_page": [
+              "10"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Private-Token": [
+              "private-test-key"
+            ]
+          },
+          "status": 401
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "RESPONSE_TOO_LARGE",
+        "output": {
+          "nextPage": 0,
+          "projects": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "page": 2,
+        "perPage": 10
+      },
+      "name": "listMemberProjects-oversized",
+      "operation": "listMemberProjects"
+    },
+    {
+      "callId": "ef645c22-777d-5f20-893c-719a873e96ce",
+      "exchanges": [
+        {
+          "body": "[{\"id\": 9223372036854775807, \"name\": \"Project\", \"path_with_namespace\": \"team/repo\"}]",
+          "headers": {
+            "X-Next-Page": "+003"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v4/projects",
+          "query": {
+            "membership": [
+              "true"
+            ],
+            "page": [
+              "2"
+            ],
+            "per_page": [
+              "10"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Private-Token": [
+              "private-test-key"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "nextPage": 3,
+          "projects": [
+            {
+              "id": 9223372036854775807,
+              "name": "Project",
+              "path": "team/repo"
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "page": 2,
+        "perPage": 10
+      },
+      "name": "listMemberProjects-signedId",
+      "operation": "listMemberProjects"
+    },
+    {
+      "callId": "0bcb316b-b12a-5b64-b22e-8c7b4cb30fad",
+      "exchanges": [
+        {
+          "body": "null",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v4/projects",
+          "query": {
+            "membership": [
+              "true"
+            ],
+            "page": [
+              "2"
+            ],
+            "per_page": [
+              "10"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Private-Token": [
+              "private-test-key"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "nextPage": 0,
+          "projects": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "page": 2,
+        "perPage": 10
+      },
+      "name": "listMemberProjects-null",
+      "operation": "listMemberProjects"
+    },
+    {
+      "callId": "4e20f779-e002-570d-8c83-774ed990e33f",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v4/projects",
+          "query": {
+            "membership": [
+              "true"
+            ],
+            "page": [
+              "2"
+            ],
+            "per_page": [
+              "10"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Private-Token": [
+              "private-test-key"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "nextPage": 0,
+          "projects": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "page": 2,
+        "perPage": 10
+      },
+      "name": "listMemberProjects-object",
+      "operation": "listMemberProjects"
+    },
+    {
+      "callId": "1023e124-298a-57ec-a105-8e8f24b35a5d",
+      "exchanges": [
+        {
+          "body": "[{\"id\": 9223372036854775808, \"name\": \"Project\", \"path_with_namespace\": \"team/repo\"}]",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v4/projects",
+          "query": {
+            "membership": [
+              "true"
+            ],
+            "page": [
+              "2"
+            ],
+            "per_page": [
+              "10"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Private-Token": [
+              "private-test-key"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "nextPage": 0,
+          "projects": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "page": 2,
+        "perPage": 10
+      },
+      "name": "listMemberProjects-idOverflow",
+      "operation": "listMemberProjects"
+    },
+    {
+      "callId": "12518da1-5399-593f-b22d-b2e980f37783",
+      "exchanges": [
+        {
+          "body": "[{\"id\": 42.0, \"name\": \"Project\", \"path_with_namespace\": \"team/repo\"}]",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v4/projects",
+          "query": {
+            "membership": [
+              "true"
+            ],
+            "page": [
+              "2"
+            ],
+            "per_page": [
+              "10"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Private-Token": [
+              "private-test-key"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "nextPage": 0,
+          "projects": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "page": 2,
+        "perPage": 10
+      },
+      "name": "listMemberProjects-floatId",
+      "operation": "listMemberProjects"
+    },
+    {
+      "callId": "b64b5bce-24b9-5360-8a00-109fe940ef98",
+      "exchanges": [
+        {
+          "body": "[{\"id\": 42e0, \"name\": \"Project\", \"path_with_namespace\": \"team/repo\"}]",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v4/projects",
+          "query": {
+            "membership": [
+              "true"
+            ],
+            "page": [
+              "2"
+            ],
+            "per_page": [
+              "10"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Private-Token": [
+              "private-test-key"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "nextPage": 0,
+          "projects": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "page": 2,
+        "perPage": 10
+      },
+      "name": "listMemberProjects-exponentId",
+      "operation": "listMemberProjects"
+    },
+    {
+      "callId": "b0229243-656b-5c34-a4d8-f93aaf92cfad",
+      "exchanges": [
+        {
+          "body": "[{\"id\": 0, \"name\": \"Project\", \"path_with_namespace\": \"team/repo\"}]",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v4/projects",
+          "query": {
+            "membership": [
+              "true"
+            ],
+            "page": [
+              "2"
+            ],
+            "per_page": [
+              "10"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Private-Token": [
+              "private-test-key"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "nextPage": 0,
+          "projects": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "page": 2,
+        "perPage": 10
+      },
+      "name": "listMemberProjects-zeroId",
+      "operation": "listMemberProjects"
+    },
+    {
+      "callId": "3d4d7593-a57f-5aa6-b272-80721e67bdec",
+      "exchanges": [
+        {
+          "body": "[{\"id\": -1, \"name\": \"Project\", \"path_with_namespace\": \"team/repo\"}]",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v4/projects",
+          "query": {
+            "membership": [
+              "true"
+            ],
+            "page": [
+              "2"
+            ],
+            "per_page": [
+              "10"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Private-Token": [
+              "private-test-key"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "nextPage": 0,
+          "projects": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "page": 2,
+        "perPage": 10
+      },
+      "name": "listMemberProjects-negativeId",
+      "operation": "listMemberProjects"
+    },
+    {
+      "callId": "26f4844c-735f-53e2-aaa9-0b720aa71b54",
+      "exchanges": [
+        {
+          "body": "[{\"id\": \"42\", \"name\": \"Project\", \"path_with_namespace\": \"team/repo\"}]",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v4/projects",
+          "query": {
+            "membership": [
+              "true"
+            ],
+            "page": [
+              "2"
+            ],
+            "per_page": [
+              "10"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Private-Token": [
+              "private-test-key"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "nextPage": 0,
+          "projects": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "page": 2,
+        "perPage": 10
+      },
+      "name": "listMemberProjects-stringId",
+      "operation": "listMemberProjects"
+    },
+    {
+      "callId": "89931586-b103-5732-90cb-9a6a2a03647b",
+      "exchanges": [
+        {
+          "body": "[{\"Id\":7,\"NAME\":\"Project\",\"PATH_WITH_NAMESPACE\":\"group/name\",\"extra\":false}]",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v4/projects",
+          "query": {
+            "membership": [
+              "true"
+            ],
+            "page": [
+              "2"
+            ],
+            "per_page": [
+              "10"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Private-Token": [
+              "private-test-key"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "nextPage": 0,
+          "projects": [
+            {
+              "id": 7,
+              "name": "Project",
+              "path": "group/name"
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "page": 2,
+        "perPage": 10
+      },
+      "name": "listMemberProjects-caseFold",
+      "operation": "listMemberProjects"
+    },
+    {
+      "callId": "18fbb88e-1995-5f6d-8149-17b6fa5f301b",
+      "exchanges": [
+        {
+          "body": "[{\"id\": 42, \"name\": \"测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测\", \"path_with_namespace\": \"team/repo\"}]",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v4/projects",
+          "query": {
+            "membership": [
+              "true"
+            ],
+            "page": [
+              "2"
+            ],
+            "per_page": [
+              "10"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Private-Token": [
+              "private-test-key"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "nextPage": 0,
+          "projects": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "page": 2,
+        "perPage": 10
+      },
+      "name": "listMemberProjects-longUTF8Name",
+      "operation": "listMemberProjects"
+    },
+    {
+      "callId": "7964fb17-c2d0-5ef8-983b-c733094c5aa8",
+      "exchanges": [
+        {
+          "body": "[{\"id\": 42, \"name\": \"Project\", \"path_with_namespace\": \"测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测\"}]",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v4/projects",
+          "query": {
+            "membership": [
+              "true"
+            ],
+            "page": [
+              "2"
+            ],
+            "per_page": [
+              "10"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Private-Token": [
+              "private-test-key"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "nextPage": 0,
+          "projects": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "page": 2,
+        "perPage": 10
+      },
+      "name": "listMemberProjects-longUTF8Path",
+      "operation": "listMemberProjects"
+    },
+    {
+      "callId": "40b55387-7e86-5034-9f2d-e192ed68e167",
+      "exchanges": [
+        {
+          "body": "[{\"id\": 42, \"name\": \"Project\", \"path_with_namespace\": \"name\"}]",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v4/projects",
+          "query": {
+            "membership": [
+              "true"
+            ],
+            "page": [
+              "2"
+            ],
+            "per_page": [
+              "10"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Private-Token": [
+              "private-test-key"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "nextPage": 0,
+          "projects": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "page": 2,
+        "perPage": 10
+      },
+      "name": "listMemberProjects-unicodePathEdge",
+      "operation": "listMemberProjects"
+    },
+    {
+      "callId": "feb39559-8c38-5912-a29f-a3a0531ebe36",
+      "exchanges": [
+        {
+          "body": "[{\"id\": 42, \"name\": \"Project\", \"path_with_namespace\": \"\\u001fpath\"}]",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v4/projects",
+          "query": {
+            "membership": [
+              "true"
+            ],
+            "page": [
+              "2"
+            ],
+            "per_page": [
+              "10"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Private-Token": [
+              "private-test-key"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "nextPage": 0,
+          "projects": [
+            {
+              "id": 42,
+              "name": "Project",
+              "path": "\u001fpath"
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "page": 2,
+        "perPage": 10
+      },
+      "name": "listMemberProjects-allowedControlEdge",
+      "operation": "listMemberProjects"
+    },
+    {
+      "callId": "25b5ec33-7ca3-583c-9c5f-9a2bfeaeeca2",
+      "exchanges": [
+        {
+          "body": "[{\"id\": 42, \"name\": \"pre:private-test-key\", \"path_with_namespace\": \"team/repo\"}]",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v4/projects",
+          "query": {
+            "membership": [
+              "true"
+            ],
+            "page": [
+              "2"
+            ],
+            "per_page": [
+              "10"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Private-Token": [
+              "private-test-key"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "nextPage": 0,
+          "projects": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "page": 2,
+        "perPage": 10
+      },
+      "name": "listMemberProjects-credentialEchoName",
+      "operation": "listMemberProjects"
+    },
+    {
+      "callId": "2ac7e25f-ad2c-5bdc-b18c-e6dcd608955a",
+      "exchanges": [
+        {
+          "body": "[{\"id\": 42, \"name\": \"Project\", \"path_with_namespace\": \"group/pri\\u0076ate-test-key\"}]",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v4/projects",
+          "query": {
+            "membership": [
+              "true"
+            ],
+            "page": [
+              "2"
+            ],
+            "per_page": [
+              "10"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Private-Token": [
+              "private-test-key"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "nextPage": 0,
+          "projects": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "page": 2,
+        "perPage": 10
+      },
+      "name": "listMemberProjects-credentialEchoEscapedPath",
+      "operation": "listMemberProjects"
+    },
+    {
+      "callId": "0e990207-673c-5965-82a9-6af53422b27d",
+      "exchanges": [
+        {
+          "body": "[{\"id\": 42, \"name\": \"Project\", \"path_with_namespace\": \"team/repo\"},{\"id\": 42, \"name\": \"Project\", \"path_with_namespace\": \"team/repo\"}]",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v4/projects",
+          "query": {
+            "membership": [
+              "true"
+            ],
+            "page": [
+              "2"
+            ],
+            "per_page": [
+              "1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Private-Token": [
+              "private-test-key"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "nextPage": 0,
+          "projects": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "page": 2,
+        "perPage": 1
+      },
+      "name": "listMemberProjects-tooManyProjects",
+      "operation": "listMemberProjects"
+    },
+    {
+      "callId": "a4a395da-3583-5dd1-a115-f084de24e2aa",
+      "exchanges": [
+        {
+          "body": "[{\"id\":42,\"name\":\"Example Project\",\"path_with_namespace\":\"example-group/example-project\"}]",
+          "headers": {
+            "X-Next-Page": "003"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v4/projects",
+          "query": {
+            "membership": [
+              "true"
+            ],
+            "page": [
+              "2"
+            ],
+            "per_page": [
+              "10"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Private-Token": [
+              "private-test-key"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "nextPage": 3,
+          "projects": [
+            {
+              "id": 42,
+              "name": "Example Project",
+              "path": "example-group/example-project"
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "page": 2,
+        "perPage": 10
+      },
+      "name": "listMemberProjects-paddedNext",
+      "operation": "listMemberProjects"
+    },
+    {
+      "callId": "e0286ee4-e3d7-5fb8-986c-2958a9e2ba75",
+      "exchanges": [
+        {
+          "body": "[{\"id\":42,\"name\":\"Example Project\",\"path_with_namespace\":\"example-group/example-project\"}]",
+          "headers": {
+            "X-Next-Page": "2"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v4/projects",
+          "query": {
+            "membership": [
+              "true"
+            ],
+            "page": [
+              "2"
+            ],
+            "per_page": [
+              "10"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Private-Token": [
+              "private-test-key"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "nextPage": 0,
+          "projects": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "page": 2,
+        "perPage": 10
+      },
+      "name": "listMemberProjects-equalPage",
+      "operation": "listMemberProjects"
+    },
+    {
+      "callId": "d57f4a89-f810-5338-ad2b-d4e9172af5c8",
+      "exchanges": [
+        {
+          "body": "[{\"id\":42,\"name\":\"Example Project\",\"path_with_namespace\":\"example-group/example-project\"}]",
+          "headers": {
+            "X-Next-Page": "50001"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v4/projects",
+          "query": {
+            "membership": [
+              "true"
+            ],
+            "page": [
+              "2"
+            ],
+            "per_page": [
+              "10"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Private-Token": [
+              "private-test-key"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "nextPage": 0,
+          "projects": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "page": 2,
+        "perPage": 10
+      },
+      "name": "listMemberProjects-outOfRangePage",
+      "operation": "listMemberProjects"
+    },
+    {
+      "callId": "fb2445bb-4aa4-5d7a-9cfa-6adf720d1075",
+      "exchanges": [
+        {
+          "body": "[{\"id\":42,\"name\":\"Example Project\",\"path_with_namespace\":\"example-group/example-project\"}]",
+          "headers": {
+            "X-Next-Page": " 3"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v4/projects",
+          "query": {
+            "membership": [
+              "true"
+            ],
+            "page": [
+              "2"
+            ],
+            "per_page": [
+              "10"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Private-Token": [
+              "private-test-key"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "nextPage": 0,
+          "projects": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "page": 2,
+        "perPage": 10
+      },
+      "name": "listMemberProjects-whitespacePage",
+      "operation": "listMemberProjects"
+    },
+    {
+      "callId": "d7a60f62-7586-5a93-8008-025a78a07bef",
+      "exchanges": [
+        {
+          "body": "[{\"id\":42,\"name\":\"Example Project\",\"path_with_namespace\":\"example-group/example-project\"}]",
+          "headers": {
+            "X-Next-Page": "3e0"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v4/projects",
+          "query": {
+            "membership": [
+              "true"
+            ],
+            "page": [
+              "2"
+            ],
+            "per_page": [
+              "10"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Private-Token": [
+              "private-test-key"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "nextPage": 0,
+          "projects": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "page": 2,
+        "perPage": 10
+      },
+      "name": "listMemberProjects-exponentPage",
+      "operation": "listMemberProjects"
+    },
+    {
+      "callId": "cfd717ec-b7a2-599a-a513-48642434c33e",
+      "exchanges": [
+        {
+          "body": "[{\"id\":42,\"name\":\"Example Project\",\"path_with_namespace\":\"example-group/example-project\"}]",
+          "headers": {
+            "X-Next-Page": "3.0"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v4/projects",
+          "query": {
+            "membership": [
+              "true"
+            ],
+            "page": [
+              "2"
+            ],
+            "per_page": [
+              "10"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Private-Token": [
+              "private-test-key"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "nextPage": 0,
+          "projects": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "page": 2,
+        "perPage": 10
+      },
+      "name": "listMemberProjects-decimalPage",
+      "operation": "listMemberProjects"
     }
   ],
   "schemaVersion": 1

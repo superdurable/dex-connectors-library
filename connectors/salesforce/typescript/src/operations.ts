@@ -3,17 +3,18 @@
 
 import { Buffer } from 'node:buffer';
 import {
-  newMutationBranch, newMutationRetry, newQueryBranch, newQueryRetry,
+  definitionMaxSends, newMutationBranch, newMutationRetry, newMutationUncertain, newQueryBranch, newQueryRetry,
   type Call, type MutationAttempt, type MutationDefinition, type QueryAttempt,
   type QueryDefinition,
 } from '@superdurable/connectors-sdk';
+import { CheckpointError, InsufficientTimeError, newFence } from '@superdurable/connectors-sdk/singledispatch';
 import { SalesforceClient, goQuery, isAPIName, isRecordID, salesforceFailure, type SalesforceOutcome } from './client.js';
 import {
-  GetRecordDefinition, QueryRecordsDefinition, UpdateRecordDefinition,
+  CreateRecordDefinition, DeleteRecordDefinition, GetRecordDefinition, QueryRecordsDefinition, UpdateRecordDefinition,
   UpsertRecordByExternalIDDefinition,
 } from './definitions.js';
 import type {
-  GetRecordInput, QueryRecordsInput, QueryRecordsOutput, Record as SalesforceRecord,
+  CreateRecordInput, CreateRecordOutput, Credentials, DeleteRecordInput, DeleteRecordOutput, GetRecordInput, QueryRecordsInput, QueryRecordsOutput, Record as SalesforceRecord,
   UpdateRecordInput, UpdateRecordOutput, UpsertRecordByExternalIDInput,
   UpsertRecordByExternalIDOutput,
 } from './models.js';
@@ -285,4 +286,151 @@ export class UpdateRecordOperation {
     if (response.status === 300) return newMutationRetry(salesforceFailure('updateRecord', 'PROTOCOL', 'Salesforce returned multiple choices for a record ID'));
     return newMutationBranch('updated', { id: input.recordId }, receipt);
   }
+}
+
+/** Create one Salesforce record with a durable send cap and ID-based recovery. */
+export class CreateRecordOperation {
+  /** Bind the shared Salesforce REST client. */
+  constructor(private readonly client: SalesforceClient) {}
+  /** Return the manifest create definition. */
+  definition(): MutationDefinition { return CreateRecordDefinition; }
+  /** Use the stable call ID for the create receipt. */
+  idempotencyKey(callId: string): string { return callId; }
+
+  /** Validate fields, recover a saved record ID, or send a bounded POST. */
+  async invoke(call: Call, input: CreateRecordInput): Promise<MutationAttempt<CreateRecordOutput>> {
+    const operation = 'createRecord';
+    let body: Uint8Array;
+    try {
+      if (!isAPIName(input.sObjectType) || !input.fields || !Object.keys(input.fields).length)
+        throw new TypeError('sObjectType and nonempty fields are required');
+      body = encodeFields(input.fields);
+    } catch (error) {
+      return newMutationBranch('defect', {}, {}, salesforceFailure(operation, 'VALIDATION', error instanceof Error ? error.message : 'invalid fields'));
+    }
+    const maxSends = definitionMaxSends(CreateRecordDefinition);
+    let fence: ReturnType<typeof newFence>;
+    try {
+      fence = newFence(call, CreateRecordDefinition.stepDefaults.executeMethodTimeoutMs ?? 30_000, { maxSends });
+    } catch {
+      return newMutationBranch('defect', {}, {}, salesforceFailure(operation, 'LOCAL_DEFECT', 'Salesforce dispatch fence could not be built'));
+    }
+    const decision = fence.decide();
+    if (decision.kind === 'failClosed') return createRetry('AVAILABILITY', 'Salesforce create checkpoint could not be trusted');
+    const priorSends = decision.priorSendUpperBound ?? 0;
+    const credentials = await this.client.resolve(call, operation);
+    if ('route' in credentials) {
+      if (priorSends) return this.uncertain(call, 'an earlier Salesforce create may have succeeded; credentials are unavailable');
+      if (decision.kind === 'sendAllowed') {
+        try { await fence.recordNotSent(); }
+        catch { return createRetry('AVAILABILITY', 'Salesforce no-send checkpoint could not be recorded'); }
+      }
+      return mutationOutcome(this.client, call, credentials, {});
+    }
+    const savedId = decision.marker?.providerId;
+    if (savedId) return this.readBack(call, credentials, input.sObjectType, savedId);
+    if (decision.kind === 'readBackRequired') return this.uncertain(call, 'an earlier Salesforce create may have succeeded');
+
+    const canResend = priorSends + 1 < (call.maxSendsOverride ?? maxSends);
+    const path = this.client.dataPath('sobjects', input.sObjectType);
+    let result: Awaited<ReturnType<SalesforceClient['exchange']>>;
+    try {
+      result = await fence.dispatch(dispatchSignal => this.client.exchange(
+        call, credentials, operation, { method: 'POST', path, body, oversizedRoute: 'retry', dispatchSignal },
+      ));
+    } catch (error) {
+      if (error instanceof CheckpointError || error instanceof InsufficientTimeError ||
+          error instanceof AggregateError && error.errors.some(cause => cause instanceof InsufficientTimeError)) {
+        return createRetry('AVAILABILITY', 'Salesforce create was not sent before its deadline');
+      }
+      return this.unknownCreate(call, canResend);
+    }
+    if ('route' in result) {
+      if (result.status === 429 || result.status === 503 || result.isProvablyNotSent) {
+        try { await fence.recordCanResend(); }
+        catch { return createRetry('AVAILABILITY', 'Salesforce resend checkpoint could not be recorded'); }
+        return newMutationRetry(result.failure, result.retryAfterMs);
+      }
+      if (!result.status || !definiteRefusalStatuses.has(result.status) || !result.providerErrors.length)
+        return this.unknownCreate(call, canResend);
+      try { await fence.recordCanResend(); }
+      catch { return createRetry('AVAILABILITY', 'Salesforce refusal checkpoint could not be recorded'); }
+      if (priorSends) return createRetry('TRANSPORT', 'an earlier Salesforce create may have succeeded');
+      return mutationOutcome(this.client, call, result, { providerErrors: result.providerErrors }, {
+        requestRejected: 'recordRejected', notFound: 'providerRejected',
+      });
+    }
+    if (result.status < 200 || result.status >= 300) return this.unknownCreate(call, canResend);
+    let recordId: string;
+    try {
+      const record = parseExactJSON(result.body);
+      if (result.status !== 201 || !isObject(record) || record.success !== true || typeof record.id !== 'string' || !isRecordID(record.id))
+        throw new TypeError('invalid create response');
+      recordId = record.id;
+    } catch {
+      const message = 'Salesforce returned an invalid create response';
+      return canResend ? createRetry('PROTOCOL', message) : this.uncertain(call, message);
+    }
+    try { await fence.recordProviderId(recordId); }
+    catch { return createRetry('AVAILABILITY', 'Salesforce created a record but its checkpoint was unavailable'); }
+    return newMutationBranch('created', { id: recordId }, this.client.receipt(call, recordId, result.apiUsage));
+  }
+
+  private async readBack(call: Call, credentials: Credentials, objectType: string, recordId: string): Promise<MutationAttempt<CreateRecordOutput>> {
+    const response = await this.client.exchange(call, credentials, 'createRecord', {
+      method: 'GET', path: this.client.dataPath('sobjects', objectType, recordId), query: { fields: 'Id' },
+    });
+    if ('route' in response || response.status !== 200)
+      return this.uncertain(call, 'Salesforce could not confirm the previously created record');
+    try {
+      const record = decodeRecord(parseExactJSON(response.body));
+      if (!record.id || record.id.slice(0, 15) !== recordId.slice(0, 15)) throw new TypeError('record identity differs');
+    } catch {
+      return this.uncertain(call, 'Salesforce returned an invalid created record');
+    }
+    return newMutationBranch('created', { id: recordId }, this.client.receipt(call, recordId, response.apiUsage));
+  }
+
+  private unknownCreate(call: Call, canResend: boolean): MutationAttempt<CreateRecordOutput> {
+    return canResend
+      ? createRetry('TRANSPORT', 'Salesforce create outcome is unknown')
+      : this.uncertain(call, 'Salesforce create outcome could not be confirmed after bounded sends');
+  }
+
+  private uncertain(call: Call, message: string): MutationAttempt<CreateRecordOutput> {
+    return newMutationUncertain({}, salesforceFailure('createRecord', 'TRANSPORT', message), this.client.receipt(call));
+  }
+}
+
+/** Remove one Salesforce record by object type and record ID. */
+export class DeleteRecordOperation {
+  /** Bind the shared Salesforce REST client. */
+  constructor(private readonly client: SalesforceClient) {}
+  /** Return the manifest deletion definition. */
+  definition(): MutationDefinition { return DeleteRecordDefinition; }
+  /** Use the stable call ID for the deletion receipt. */
+  idempotencyKey(callId: string): string { return callId; }
+
+  /** Delete the record and confirm the 204 response. */
+  async invoke(call: Call, input: DeleteRecordInput): Promise<MutationAttempt<DeleteRecordOutput>> {
+    const operation = 'deleteRecord';
+    if (!isAPIName(input.sObjectType) || !isRecordID(input.recordId))
+      return newMutationBranch('defect', {}, {}, salesforceFailure(operation, 'VALIDATION', 'sObjectType or recordId is invalid'));
+    const credentials = await this.client.resolve(call, operation);
+    if ('route' in credentials) return mutationOutcome(this.client, call, credentials, {});
+    const result = await this.client.exchange(call, credentials, operation, {
+      method: 'DELETE', path: this.client.dataPath('sobjects', input.sObjectType, input.recordId), oversizedRoute: 'retry',
+    });
+    if ('route' in result) {
+      if (result.status && !result.providerErrors.length) return newMutationRetry(result.failure, result.retryAfterMs);
+      const output = result.providerErrors.length ? { providerErrors: result.providerErrors } : {};
+      return mutationOutcome(this.client, call, result, output, { requestRejected: 'recordRejected' });
+    }
+    if (result.status !== 204) return newMutationRetry(salesforceFailure(operation, 'PROTOCOL', 'Salesforce returned an unexpected delete response'));
+    return newMutationBranch('deleted', { id: input.recordId }, this.client.receipt(call, input.recordId, result.apiUsage));
+  }
+}
+
+function createRetry(kind: Parameters<typeof salesforceFailure>[1], message: string): MutationAttempt<CreateRecordOutput> {
+  return newMutationRetry(salesforceFailure('createRecord', kind, message));
 }

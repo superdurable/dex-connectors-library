@@ -72,9 +72,9 @@
             "a": 100000000000000000000,
             "nested": {
               "first": 1,
-              "later": 2
+              "later": 2.00
             },
-            "z": 1
+            "z": 1.0
           },
           "lastModified": "",
           "name": "Numeric Design"
@@ -1082,6 +1082,717 @@
         ]
       },
       "name": "getFileNodes-defect",
+      "operation": "getFileNodes"
+    },
+    {
+      "callId": "a2605379-5031-59ba-8f89-f2d22afccedf",
+      "exchanges": [
+        {
+          "body": "{\"name\":\"example\",\"document\":{\"note\":\"part test-secret-\\u006bey end\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/files/fileA",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-Figma-Token": [
+              "test-secret-key"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "document": null,
+          "lastModified": "",
+          "name": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "fileKey": "fileA"
+      },
+      "name": "getFile-credential-echo",
+      "operation": "getFile"
+    },
+    {
+      "callId": "b351e09a-b307-5722-b85a-c2dd04f1bc11",
+      "exchanges": [
+        {
+          "body": "{\"comments\":[{\"message\":\"test-secret-key\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/files/fileA/comments",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-Figma-Token": [
+              "test-secret-key"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "comments": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "fileKey": "fileA"
+      },
+      "name": "getFileComments-token-echo",
+      "operation": "getFileComments"
+    },
+    {
+      "callId": "74cbe7fb-a792-5187-a5fb-b3b1b45684fe",
+      "exchanges": [
+        {
+          "body": "{\"name\":\"example\",\"nodes\":{\"1:2\":{\"document\":{\"test-secret-\\u006bey\":false}}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/files/fileA/nodes",
+          "query": {
+            "ids": [
+              "0:1,1:2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-Figma-Token": [
+              "test-secret-key"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "lastModified": "",
+          "name": "",
+          "nodes": {}
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "fileKey": "fileA",
+        "nodeIds": [
+          "0:1",
+          "1:2"
+        ]
+      },
+      "name": "getFileNodes-token-echo",
+      "operation": "getFileNodes"
+    },
+    {
+      "callId": "5e311de9-f65f-5fef-bd23-e6c0e99c692a",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "document": null,
+          "lastModified": "",
+          "name": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "fileKey": "fileA"
+      },
+      "name": "getFile-missing-token",
+      "operation": "getFile"
+    },
+    {
+      "callId": "d6c6944a-c2db-5bc6-a251-4a4448dad8b4",
+      "exchanges": [
+        {
+          "body": "{\"comments\":[{\"message\":\"a long comment\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/files/fileA/comments",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-Figma-Token": [
+              "test-secret-key"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "RESPONSE_TOO_LARGE",
+        "output": {
+          "comments": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "fileKey": "fileA"
+      },
+      "name": "getFileComments-oversized",
+      "operation": "getFileComments"
+    },
+    {
+      "callId": "27c6d7e5-8733-5f26-9e22-0dd22c09a734",
+      "exchanges": [
+        {
+          "body": "{\"name\":\"Example\",\"document\":false}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/files/fileA",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-Figma-Token": [
+              "test-secret-key"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "document": false,
+          "lastModified": "",
+          "name": "Example"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "fileKey": "fileA"
+      },
+      "name": "getFile-primitive-document",
+      "operation": "getFile"
+    },
+    {
+      "callId": "f631a786-dde5-5c0f-b516-d624b8c8a5f7",
+      "exchanges": [
+        {
+          "body": "{\"NAME\":\"Example\",\"DOCUMENT\":{\"OriginalCase\":1},\"LASTMODIFIED\":\"now\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/files/fileA",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-Figma-Token": [
+              "test-secret-key"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "document": {
+            "OriginalCase": 1
+          },
+          "lastModified": "now",
+          "name": "Example"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "fileKey": "fileA"
+      },
+      "name": "getFile-provider-casing",
+      "operation": "getFile"
+    },
+    {
+      "callId": "1827f0fb-aec3-54f4-ae8d-8d239ec0b446",
+      "exchanges": [
+        {
+          "body": "{\"COMMENTS\":[null,{\"ID\":\"01\",\"MESSAGE\":\"Note\"},{}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/files/fileA/comments",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-Figma-Token": [
+              "test-secret-key"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "comments": [
+            {
+              "id": "",
+              "message": ""
+            },
+            {
+              "id": "01",
+              "message": "Note"
+            },
+            {
+              "id": "",
+              "message": ""
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "fileKey": "fileA"
+      },
+      "name": "getFileComments-null-row",
+      "operation": "getFileComments"
+    },
+    {
+      "callId": "9eff2db7-76c0-5c0c-920a-d65f935ab7f2",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/files/fileA/comments",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-Figma-Token": [
+              "test-secret-key"
+            ]
+          },
+          "status": 409
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "fileKey": "fileA"
+      },
+      "name": "getFileComments-conflict",
+      "operation": "getFileComments"
+    },
+    {
+      "callId": "2a6bf05a-18a9-528c-bf48-2b3f44e3227f",
+      "exchanges": [
+        {
+          "body": "{\"name\":\"Numeric design\",\"nodes\":{\"0:1\":{\"document\":{\"coordinate\":0.125,\"wide\":9007199254740993,\"nested\":[true,\"42\"]}},\"2:3\":{\"document\":false}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/files/Meridian_Design-1/nodes",
+          "query": {
+            "ids": [
+              "0:1,2:3,0:1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-Figma-Token": [
+              "test-secret-key"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "lastModified": "",
+          "name": "Numeric design",
+          "nodes": {
+            "0:1": {
+              "document": {
+                "coordinate": 0.125,
+                "nested": [
+                  true,
+                  "42"
+                ],
+                "wide": 9007199254740993
+              }
+            },
+            "2:3": {
+              "document": false
+            }
+          }
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "fileKey": "Meridian_Design-1",
+        "nodeIds": [
+          "0:1",
+          "2:3",
+          "0:1"
+        ]
+      },
+      "name": "getFileNodes-document-numbers",
+      "operation": "getFileNodes"
+    },
+    {
+      "callId": "e1aa68ea-137b-5981-ae3f-b04f1db48fb0",
+      "exchanges": [
+        {
+          "body": "{\"name\":\"Example\",\"nodes\":{}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/files/fileA/nodes",
+          "query": {
+            "ids": [
+              "0:1,1:2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-Figma-Token": [
+              "test-secret-key"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "lastModified": "",
+          "name": "Example",
+          "nodes": {}
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "fileKey": "fileA",
+        "nodeIds": [
+          "0:1",
+          "1:2"
+        ]
+      },
+      "name": "getFileNodes-empty-map",
+      "operation": "getFileNodes"
+    },
+    {
+      "callId": "2281b08b-5071-5fd3-8d41-330b49f8a367",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "lastModified": "",
+          "name": "",
+          "nodes": {}
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "fileKey": "fileA",
+        "nodeIds": [
+          "1:2",
+          "1:a"
+        ]
+      },
+      "name": "getFileNodes-bad-node-id",
+      "operation": "getFileNodes"
+    },
+    {
+      "callId": "fbf9e70d-d4ee-5970-92eb-0a78437e17d1",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "lastModified": "",
+          "name": "",
+          "nodes": {}
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "fileKey": "fileA",
+        "nodeIds": [
+          "0:0",
+          "0:1",
+          "0:2",
+          "0:3",
+          "0:4",
+          "0:5",
+          "0:6",
+          "0:7",
+          "0:8",
+          "0:9",
+          "0:10",
+          "0:11",
+          "0:12",
+          "0:13",
+          "0:14",
+          "0:15",
+          "0:16",
+          "0:17",
+          "0:18",
+          "0:19",
+          "0:20",
+          "0:21",
+          "0:22",
+          "0:23",
+          "0:24",
+          "0:25",
+          "0:26",
+          "0:27",
+          "0:28",
+          "0:29",
+          "0:30",
+          "0:31",
+          "0:32",
+          "0:33",
+          "0:34",
+          "0:35",
+          "0:36",
+          "0:37",
+          "0:38",
+          "0:39",
+          "0:40",
+          "0:41",
+          "0:42",
+          "0:43",
+          "0:44",
+          "0:45",
+          "0:46",
+          "0:47",
+          "0:48",
+          "0:49",
+          "0:50",
+          "0:51",
+          "0:52",
+          "0:53",
+          "0:54",
+          "0:55",
+          "0:56",
+          "0:57",
+          "0:58",
+          "0:59",
+          "0:60",
+          "0:61",
+          "0:62",
+          "0:63",
+          "0:64",
+          "0:65",
+          "0:66",
+          "0:67",
+          "0:68",
+          "0:69",
+          "0:70",
+          "0:71",
+          "0:72",
+          "0:73",
+          "0:74",
+          "0:75",
+          "0:76",
+          "0:77",
+          "0:78",
+          "0:79",
+          "0:80",
+          "0:81",
+          "0:82",
+          "0:83",
+          "0:84",
+          "0:85",
+          "0:86",
+          "0:87",
+          "0:88",
+          "0:89",
+          "0:90",
+          "0:91",
+          "0:92",
+          "0:93",
+          "0:94",
+          "0:95",
+          "0:96",
+          "0:97",
+          "0:98",
+          "0:99",
+          "0:100"
+        ]
+      },
+      "name": "getFileNodes-over-100",
+      "operation": "getFileNodes"
+    },
+    {
+      "callId": "b4c8ef07-b5c8-5249-8e8f-d3325116a57b",
+      "exchanges": [
+        {
+          "body": "{\"name\":\"Example\",\"nodes\":{\"1:1\":{\"document\":null}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/files/fileA/nodes",
+          "query": {
+            "ids": [
+              "0:1,1:2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-Figma-Token": [
+              "test-secret-key"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "lastModified": "",
+          "name": "",
+          "nodes": {}
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "fileKey": "fileA",
+        "nodeIds": [
+          "0:1",
+          "1:2"
+        ]
+      },
+      "name": "getFileNodes-invalid-null-document",
+      "operation": "getFileNodes"
+    },
+    {
+      "callId": "15e79259-72f4-578e-8fa4-2e8513e5c6d6",
+      "exchanges": [
+        {
+          "body": "{\"NAME\":\"Example\",\"NODES\":{\"1:1\":{\"DOCUMENT\":{\"ChildCase\":false}}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/files/fileA/nodes",
+          "query": {
+            "ids": [
+              "0:1,1:2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-Figma-Token": [
+              "test-secret-key"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "lastModified": "",
+          "name": "Example",
+          "nodes": {
+            "1:1": {
+              "document": {
+                "ChildCase": false
+              }
+            }
+          }
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "fileKey": "fileA",
+        "nodeIds": [
+          "0:1",
+          "1:2"
+        ]
+      },
+      "name": "getFileNodes-provider-casing",
       "operation": "getFileNodes"
     }
   ],

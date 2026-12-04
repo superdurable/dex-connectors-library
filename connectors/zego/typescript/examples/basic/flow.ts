@@ -1,13 +1,13 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { Attribute, StepList, StepRef, gracefulComplete, jsonCodec, type Context, type Flow, type PersistenceSchema, type Step, type StepDecision } from '@superdurable/dex';
+import { Attribute, StepList, StepRef, gracefulComplete, type Context, type Flow, type PersistenceSchema, type Step, type StepDecision } from '@superdurable/dex';
 import type { QueryResult } from '@superdurable/connectors-sdk';
-import { newGetRoomUserCountStep, type Connection, type GetRoomUserCountInput, type GetRoomUserCountOutput } from '../../src/index.js';
+import { exactIntegerJSONCodec, newGetRoomUserCountStep, type Connection, type GetRoomUserCountInput, type GetRoomUserCountOutput } from '../../src/index.js';
 
 /** Static Dex Web connection for this example. */
 export const ConnectionName = 'zego';
-const resultAttribute = new Attribute<GetRoomUserCountOutput>('zego-result', jsonCodec<GetRoomUserCountOutput>());
+const resultAttribute = new Attribute<GetRoomUserCountOutput>('zego-result', exactIntegerJSONCodec<GetRoomUserCountOutput>());
 
 /** Query ZEGO through a typed connector Step. */
 export class ZEGOInspectionFlow implements Flow<GetRoomUserCountInput> {
@@ -34,6 +34,8 @@ export class ZEGOInspectionFlow implements Flow<GetRoomUserCountInput> {
 // dex:group group-id:result group-label:"Result"
 // dex:explanation text:"Persist the selected provider result and complete the Flow."
 class CompleteInspection implements Step<QueryResult<GetRoomUserCountOutput>> {
+  /** Preserve signed 64-bit counts across the Step transition. */
+  readonly inputCodec = exactIntegerJSONCodec<QueryResult<GetRoomUserCountOutput>>();
   /** Return the stable Step identity. */ getStepType(): string { return 'CompleteZEGO'; }
   /** Persist the Query result. */
   execute(context: Context, result: QueryResult<GetRoomUserCountOutput>): StepDecision {

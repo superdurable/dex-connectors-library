@@ -11,13 +11,13 @@ spec:
   provider: amazon-sqs
   languages:
     python:
-      version: v0.1.1
+      version: v0.2.0
       package: dex-connector-amazon-sqs
-      operations: [receiveMessages, deleteMessage, changeMessageVisibility]
+      operations: [receiveMessages, deleteMessage, changeMessageVisibility, sendMessage, listQueues, createQueue, getQueueURL, getQueueAttributes, setQueueAttribute, deleteQueue]
       triggers: []
     typescript:
-      version: v0.1.2
-      operations: [receiveMessages, deleteMessage, changeMessageVisibility]
+      version: v0.2.0
+      operations: [receiveMessages, deleteMessage, changeMessageVisibility, sendMessage, listQueues, createQueue, getQueueURL, getQueueAttributes, setQueueAttribute, deleteQueue]
       triggers: []
   codegen:
     go:

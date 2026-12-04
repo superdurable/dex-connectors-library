@@ -607,6 +607,475 @@
       },
       "name": "countClassObjects-transportFailure",
       "operation": "countClassObjects"
+    },
+    {
+      "callId": "5b0330b3-e62c-5794-9490-8674fee49a5e",
+      "exchanges": [
+        {
+          "body": "{\"COUNT\":0,\"Results\":[],\"private\":\"ignored\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/1/classes/GameScore",
+          "query": {
+            "count": [
+              "1"
+            ],
+            "limit": [
+              "0"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-Bmob-Application-Id": [
+              "test-bmob-app"
+            ],
+            "X-Bmob-Rest-Api-Key": [
+              "test-bmob-rest-key"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "counted",
+        "failureKind": "",
+        "output": {
+          "count": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "className": "GameScore"
+      },
+      "name": "countClassObjects-caseFold",
+      "operation": "countClassObjects"
+    },
+    {
+      "callId": "95c99bfd-9aba-553f-82d9-ea93e01c50c7",
+      "exchanges": [
+        {
+          "body": "{\"count\":2.0,\"results\":[]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/1/classes/GameScore",
+          "query": {
+            "count": [
+              "1"
+            ],
+            "limit": [
+              "0"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-Bmob-Application-Id": [
+              "test-bmob-app"
+            ],
+            "X-Bmob-Rest-Api-Key": [
+              "test-bmob-rest-key"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "count": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "className": "GameScore"
+      },
+      "name": "countClassObjects-fraction",
+      "operation": "countClassObjects"
+    },
+    {
+      "callId": "12ff24d2-3ac5-5bbd-8995-470e5c8fcea9",
+      "exchanges": [
+        {
+          "body": "{\"count\":9223372036854775808,\"results\":[]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/1/classes/GameScore",
+          "query": {
+            "count": [
+              "1"
+            ],
+            "limit": [
+              "0"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-Bmob-Application-Id": [
+              "test-bmob-app"
+            ],
+            "X-Bmob-Rest-Api-Key": [
+              "test-bmob-rest-key"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "count": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "className": "GameScore"
+      },
+      "name": "countClassObjects-overflow",
+      "operation": "countClassObjects"
+    },
+    {
+      "callId": "3da91cc1-de70-5ba5-a628-3283cb1ff4ee",
+      "exchanges": [
+        {
+          "body": "{\"count\":1,\"results\":null}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/1/classes/GameScore",
+          "query": {
+            "count": [
+              "1"
+            ],
+            "limit": [
+              "0"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-Bmob-Application-Id": [
+              "test-bmob-app"
+            ],
+            "X-Bmob-Rest-Api-Key": [
+              "test-bmob-rest-key"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "count": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "className": "GameScore"
+      },
+      "name": "countClassObjects-nullRows",
+      "operation": "countClassObjects"
+    },
+    {
+      "callId": "8dc0e9f9-7cae-5eee-8af7-6fe8aef44a7d",
+      "exchanges": [
+        {
+          "body": "{\"count\":1,\"results\":{}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/1/classes/GameScore",
+          "query": {
+            "count": [
+              "1"
+            ],
+            "limit": [
+              "0"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-Bmob-Application-Id": [
+              "test-bmob-app"
+            ],
+            "X-Bmob-Rest-Api-Key": [
+              "test-bmob-rest-key"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "count": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "className": "GameScore"
+      },
+      "name": "countClassObjects-wrongRows",
+      "operation": "countClassObjects"
+    },
+    {
+      "callId": "0e574eec-7afd-58f8-86a6-df2813da00a7",
+      "exchanges": [
+        {
+          "body": "{\"count\":9007199254740991,\"results\":[]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/1/classes/GameScore",
+          "query": {
+            "count": [
+              "1"
+            ],
+            "limit": [
+              "0"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-Bmob-Application-Id": [
+              "test-bmob-app"
+            ],
+            "X-Bmob-Rest-Api-Key": [
+              "test-bmob-rest-key"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "counted",
+        "failureKind": "",
+        "output": {
+          "count": 9007199254740991
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "className": "GameScore"
+      },
+      "name": "countClassObjects-safeMaximum",
+      "operation": "countClassObjects"
+    },
+    {
+      "callId": "7b6b75b0-3a9a-52b9-97d1-1de312d29b5f",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "count": 0
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "className": "1Class"
+      },
+      "name": "countClassObjects-leadingDigit",
+      "operation": "countClassObjects"
+    },
+    {
+      "callId": "c92bfc25-9415-58e6-9b69-e8df4ce05eda",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "count": 0
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "className": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+      },
+      "name": "countClassObjects-tooLong",
+      "operation": "countClassObjects"
+    },
+    {
+      "callId": "d4acc8c1-9f0d-5063-902e-a946f0ff76af",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/1/classes/GameScore",
+          "query": {
+            "count": [
+              "1"
+            ],
+            "limit": [
+              "0"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-Bmob-Application-Id": [
+              "test-bmob-app"
+            ],
+            "X-Bmob-Rest-Api-Key": [
+              "test-bmob-rest-key"
+            ]
+          },
+          "status": 400
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "VALIDATION",
+        "output": {
+          "count": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "className": "GameScore"
+      },
+      "name": "countClassObjects-http400",
+      "operation": "countClassObjects"
+    },
+    {
+      "callId": "9660895a-fe05-5b05-9294-beee70e9d344",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/1/classes/GameScore",
+          "query": {
+            "count": [
+              "1"
+            ],
+            "limit": [
+              "0"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-Bmob-Application-Id": [
+              "test-bmob-app"
+            ],
+            "X-Bmob-Rest-Api-Key": [
+              "test-bmob-rest-key"
+            ]
+          },
+          "status": 408
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "className": "GameScore"
+      },
+      "name": "countClassObjects-http408",
+      "operation": "countClassObjects"
+    },
+    {
+      "callId": "393e7a10-afcc-5279-a40b-a315a33c8ed4",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/1/classes/GameScore",
+          "query": {
+            "count": [
+              "1"
+            ],
+            "limit": [
+              "0"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-Bmob-Application-Id": [
+              "test-bmob-app"
+            ],
+            "X-Bmob-Rest-Api-Key": [
+              "test-bmob-rest-key"
+            ]
+          },
+          "status": 409
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "count": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "className": "GameScore"
+      },
+      "name": "countClassObjects-http409",
+      "operation": "countClassObjects"
     }
   ],
   "schemaVersion": 1

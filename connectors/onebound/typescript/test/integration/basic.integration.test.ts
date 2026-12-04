@@ -20,11 +20,18 @@ it('retries provider 503 and persists the result through real Dex', async () => 
   const scenarios = JSON.parse(await readFile(new URL('../../../../../conformance/connectors/onebound/scenarios.json', import.meta.url), 'utf8')) as { scenarios: Array<{ name: string; input: object; exchanges: Array<{ status?: number; headers?: Record<string, string>; body?: string }>; expected: { output: unknown } }> };
   const fixture = scenarios.scenarios.find(scenario => scenario.name === 'searchProducts-listed');
   if (!fixture) throw new Error('missing Go-recorded happy-path fixture');
+  const echoed = scenarios.scenarios.find(scenario => scenario.name === 'searchProducts-escapedSigningSecret');
+  if (!echoed) throw new Error('Missing credential echo fixture');
   let attempts = 0;
-  const server = createServer((_request, response) => {
+  const server = createServer((request, response) => {
+    const incoming = new URL(request.url ?? '', 'http://127.0.0.1');
+    if (request.method !== 'GET' || incoming.pathname !== '/gateway/1688/item_search/'
+      || incoming.searchParams.get('sign') !== "a19de45eb020c5cf5d62f823883e17ca") {
+      response.writeHead(400).end(); return;
+    }
     attempts++;
     if (attempts === 1) { response.writeHead(503).end(); return; }
-    const exchange = fixture.exchanges.at(-1)!;
+    const exchange = (attempts === 2 ? fixture : echoed).exchanges.at(-1)!;
     response.writeHead(exchange.status ?? 200, exchange.headers ?? {}).end(exchange.body ?? '');
   });
   server.listen(0, '127.0.0.1');
@@ -34,11 +41,7 @@ it('retries provider 503 and persists the result through real Dex', async () => 
   const directory = await mkdtemp(join(tmpdir(), 'dex-onebound-ts-integration-'));
   const cache = openBlobCache({ directory, maxBytes: 64 * 1024 * 1024 });
   const credentials: Credentials = { apiKey: new SecretString('testKey'), apiSecret: new SecretString('testSecret') };
-  const provider = new OneboundClient({}, { resolve: async () => credentials }, { send: async request => {
-    const target = new URL(request.url);
-    const reply = await fetch(`http://127.0.0.1:${address.port}${target.pathname}${target.search}`, { method: request.method, headers: request.headers, body: request.body ? Buffer.from(request.body) : undefined });
-    return { status: reply.status, headers: Object.fromEntries(reply.headers), body: new Uint8Array(await reply.arrayBuffer()) };
-  } });
+  const provider = new OneboundClient({baseUrl: `http://127.0.0.1:${address.port}/gateway`, timeoutMs: 0, maxResponseBytes: 0}, {resolve: async () => credentials}, {now: () => new Date(1767225600000)});
   const connection = newConnection(provider, { provider: 'onebound', name: ConnectionName });
   const flow = new OneboundInspectionFlow(connection);
   const registry = new Registry([flow]);
@@ -53,6 +56,12 @@ it('retries provider 503 and persists the result through real Dex', async () => 
     expect(result.status, result.errorMessage).toBe('completed');
     expect(result.singleOutput()).toEqual(fixture.expected.output);
     expect(attempts).toBe(2);
+    const rejectedId = `onebound-echo-${randomUUID()}`;
+    await client.startFlow(flow, rejectedId, SearchProductsInputSchema.parse(echoed.input));
+    const rejected = await client.waitForFlow(rejectedId, 60_000);
+    expect(rejected.status).toBe('failed');
+    expect(rejected.errorMessage).not.toContain("testSecret");
+    expect(attempts).toBe(3);
   } finally {
     await client.close(); await worker.close(); cache.close();
     await rm(directory, { recursive: true, force: true });

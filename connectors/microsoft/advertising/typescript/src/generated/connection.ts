@@ -2,14 +2,52 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { ConnectionRefSchema, type ConnectionRef, type Query } from '@superdurable/connectors-sdk';
+import { ConnectionRefSchema, type ConnectionRef, type Mutation, type Query } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
 import { newRefreshingCredentialProvider, type CredentialDecoder, type CredentialEncoder, type SharedCredentialDecoder } from '@superdurable/connectors-sdk/projectconfig';
-import type { ListCampaignsInput, CampaignsPage } from './models.js';
+import type { ListAdsInput, AdsPage, GetAdInput, AdSummary, CreateResponsiveSearchAdInput, AdMutationResult, UpdateAdInput, DeleteAdInput, ListKeywordsInput, KeywordsPage, GetKeywordInput, KeywordSummary, CreateKeywordInput, KeywordMutationResult, UpdateKeywordInput, DeleteKeywordInput, ListAdGroupsInput, AdGroupsPage, GetAdGroupInput, AdGroupSummary, CreateAdGroupInput, AdGroupMutationResult, UpdateAdGroupInput, DeleteAdGroupInput, GetCampaignInput, CampaignSummary, CreateCampaignInput, CampaignMutationResult, UpdateCampaignInput, DeleteCampaignInput, ListCampaignsInput, CampaignsPage } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
 export interface Operations {
+  /** Invoke listAds through this connection. */
+  listAds(): Query<ListAdsInput, AdsPage>;
+  /** Invoke getAd through this connection. */
+  getAd(): Query<GetAdInput, AdSummary>;
+  /** Invoke createResponsiveSearchAd through this connection. */
+  createResponsiveSearchAd(): Mutation<CreateResponsiveSearchAdInput, AdMutationResult>;
+  /** Invoke updateAd through this connection. */
+  updateAd(): Mutation<UpdateAdInput, AdMutationResult>;
+  /** Invoke deleteAd through this connection. */
+  deleteAd(): Mutation<DeleteAdInput, AdMutationResult>;
+  /** Invoke listKeywords through this connection. */
+  listKeywords(): Query<ListKeywordsInput, KeywordsPage>;
+  /** Invoke getKeyword through this connection. */
+  getKeyword(): Query<GetKeywordInput, KeywordSummary>;
+  /** Invoke createKeyword through this connection. */
+  createKeyword(): Mutation<CreateKeywordInput, KeywordMutationResult>;
+  /** Invoke updateKeyword through this connection. */
+  updateKeyword(): Mutation<UpdateKeywordInput, KeywordMutationResult>;
+  /** Invoke deleteKeyword through this connection. */
+  deleteKeyword(): Mutation<DeleteKeywordInput, KeywordMutationResult>;
+  /** Invoke listAdGroups through this connection. */
+  listAdGroups(): Query<ListAdGroupsInput, AdGroupsPage>;
+  /** Invoke getAdGroup through this connection. */
+  getAdGroup(): Query<GetAdGroupInput, AdGroupSummary>;
+  /** Invoke createAdGroup through this connection. */
+  createAdGroup(): Mutation<CreateAdGroupInput, AdGroupMutationResult>;
+  /** Invoke updateAdGroup through this connection. */
+  updateAdGroup(): Mutation<UpdateAdGroupInput, AdGroupMutationResult>;
+  /** Invoke deleteAdGroup through this connection. */
+  deleteAdGroup(): Mutation<DeleteAdGroupInput, AdGroupMutationResult>;
+  /** Invoke getCampaign through this connection. */
+  getCampaign(): Query<GetCampaignInput, CampaignSummary>;
+  /** Invoke createCampaign through this connection. */
+  createCampaign(): Mutation<CreateCampaignInput, CampaignMutationResult>;
+  /** Invoke updateCampaign through this connection. */
+  updateCampaign(): Mutation<UpdateCampaignInput, CampaignMutationResult>;
+  /** Invoke deleteCampaign through this connection. */
+  deleteCampaign(): Mutation<DeleteCampaignInput, CampaignMutationResult>;
   /** Invoke listCampaigns through this connection. */
   listCampaigns(): Query<ListCampaignsInput, CampaignsPage>;
 }

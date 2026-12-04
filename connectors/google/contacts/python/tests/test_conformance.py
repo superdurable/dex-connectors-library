@@ -15,11 +15,7 @@ ROOT = Path(__file__).parents[5]
 sys.path.insert(0, str(ROOT / "conformance/runners/python"))
 from connector_scenarios import PythonOperationAdapter, load_scenarios, replay, static_credentials  # type: ignore[import-not-found]  # noqa: E402
 
-SCENARIOS = [
-    scenario
-    for scenario in load_scenarios(ROOT / "conformance/connectors/google/contacts/scenarios.json")
-    if scenario["operation"] in {"listContacts", "getContact", "createContact"}
-]
+SCENARIOS = load_scenarios(ROOT / "conformance/connectors/google/contacts/scenarios.json")
 CONNECTION = sdk.ConnectionRef("google-contacts", "google-contacts")
 
 
@@ -38,7 +34,14 @@ def create_client(http_client: httpx.AsyncClient, recorder: object) -> contacts.
     )
 
 
-ADAPTER = PythonOperationAdapter("google-contacts", CONNECTION, contacts, create_client, with_context=True)
+ADAPTER = PythonOperationAdapter(
+    "google-contacts",
+    CONNECTION,
+    contacts,
+    create_client,
+    with_context=True,
+    input_types={"getContactRevision": contacts.GetContactInput},
+)
 
 
 @pytest.mark.parametrize("scenario", SCENARIOS, ids=lambda scenario: scenario["name"])

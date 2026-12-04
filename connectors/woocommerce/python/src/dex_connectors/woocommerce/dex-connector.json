@@ -4,7 +4,7 @@
   "package": {
     "ecosystem": "pypi",
     "name": "dex-connector-woocommerce",
-    "version": "0.1.0"
+    "version": "0.2.0"
   },
   "factories": [
     {
@@ -107,6 +107,798 @@
         "properties": {
           "orderId": {
             "description": "OrderID is the numeric WooCommerce order ID.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "orderId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_create_order_step",
+      "kind": "mutation",
+      "operationId": "createOrder",
+      "inputType": "CreateOrderInput",
+      "description": "Create an order with product line items.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "$defs": {
+          "OrderLineItem": {
+            "additionalProperties": false,
+            "description": "OrderLineItem identifies a product and quantity in an order request.",
+            "properties": {
+              "product_id": {
+                "description": "ProductID is the WooCommerce product ID.",
+                "type": "integer"
+              },
+              "quantity": {
+                "description": "Quantity is the number of units ordered.",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "product_id",
+              "quantity"
+            ],
+            "type": "object"
+          }
+        },
+        "additionalProperties": false,
+        "description": "CreateOrderInput describes a new WooCommerce order.",
+        "properties": {
+          "customerId": {
+            "description": "CustomerID is an existing customer ID; zero creates a guest order.",
+            "type": "integer"
+          },
+          "lineItems": {
+            "description": "LineItems contains at least one product with a positive quantity.",
+            "items": {
+              "$ref": "#/$defs/OrderLineItem"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "status": {
+            "description": "Status is a provider order status; blank uses the provider default.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "lineItems"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_update_order_step",
+      "kind": "mutation",
+      "operationId": "updateOrder",
+      "inputType": "UpdateOrderInput",
+      "description": "Replace an order status.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateOrderInput replaces the status of an existing order.",
+        "properties": {
+          "orderId": {
+            "description": "OrderID identifies the order.",
+            "type": "integer"
+          },
+          "status": {
+            "description": "Status is the replacement provider order status.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "orderId",
+          "status"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_list_customers_step",
+      "kind": "query",
+      "operationId": "listCustomers",
+      "inputType": "ListCustomersInput",
+      "description": "ListCustomers in WooCommerce.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListCustomersInput selects a customer page.",
+        "properties": {
+          "page": {
+            "description": "Page is one-based; zero uses the provider default.",
+            "type": "integer"
+          },
+          "perPage": {
+            "description": "PerPage is at most 100; zero uses the provider default.",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_get_customer_step",
+      "kind": "query",
+      "operationId": "getCustomer",
+      "inputType": "GetCustomerInput",
+      "description": "GetCustomer in WooCommerce.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetCustomerInput identifies one customer.",
+        "properties": {
+          "customerId": {
+            "description": "CustomerID is the numeric provider ID.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "customerId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_create_customer_step",
+      "kind": "mutation",
+      "operationId": "createCustomer",
+      "inputType": "CreateCustomerInput",
+      "description": "CreateCustomer in WooCommerce.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateCustomerInput describes a new customer.",
+        "properties": {
+          "email": {
+            "description": "Email is the new customer's email address.",
+            "type": "string"
+          },
+          "firstName": {
+            "description": "FirstName is the optional first name.",
+            "type": "string"
+          },
+          "lastName": {
+            "description": "LastName is the optional last name.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "email"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_update_customer_step",
+      "kind": "mutation",
+      "operationId": "updateCustomer",
+      "inputType": "UpdateCustomerInput",
+      "description": "UpdateCustomer in WooCommerce.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateCustomerInput replaces one customer's name fields.",
+        "properties": {
+          "customerId": {
+            "description": "CustomerID identifies the customer.",
+            "type": "integer"
+          },
+          "firstName": {
+            "description": "FirstName replaces the first name.",
+            "type": "string"
+          },
+          "lastName": {
+            "description": "LastName replaces the last name.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "customerId",
+          "firstName",
+          "lastName"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_delete_customer_step",
+      "kind": "mutation",
+      "operationId": "deleteCustomer",
+      "inputType": "DeleteCustomerInput",
+      "description": "DeleteCustomer in WooCommerce.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteCustomerInput identifies one customer to permanently delete.",
+        "properties": {
+          "customerId": {
+            "description": "CustomerID identifies the customer.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "customerId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_list_products_step",
+      "kind": "query",
+      "operationId": "listProducts",
+      "inputType": "ListProductsInput",
+      "description": "ListProducts in WooCommerce.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListProductsInput selects one product page.",
+        "properties": {
+          "page": {
+            "description": "Page is one-based; zero uses the provider default.",
+            "type": "integer"
+          },
+          "perPage": {
+            "description": "PerPage is at most 100; zero uses the provider default.",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_get_product_step",
+      "kind": "query",
+      "operationId": "getProduct",
+      "inputType": "GetProductInput",
+      "description": "GetProduct in WooCommerce.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetProductInput identifies one product.",
+        "properties": {
+          "productId": {
+            "description": "ProductID is the numeric provider ID.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "productId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_create_product_step",
+      "kind": "mutation",
+      "operationId": "createProduct",
+      "inputType": "CreateProductInput",
+      "description": "CreateProduct in WooCommerce.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateProductInput describes a new simple product.",
+        "properties": {
+          "name": {
+            "description": "Name is the displayed product name.",
+            "type": "string"
+          },
+          "regularPrice": {
+            "description": "RegularPrice is a decimal amount in the store currency.",
+            "type": "string"
+          },
+          "sku": {
+            "description": "SKU is a merchant-unique stock-keeping unit.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "regularPrice",
+          "sku"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_update_product_step",
+      "kind": "mutation",
+      "operationId": "updateProduct",
+      "inputType": "UpdateProductInput",
+      "description": "UpdateProduct in WooCommerce.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateProductInput replaces product display and price fields.",
+        "properties": {
+          "name": {
+            "description": "Name is the replacement displayed name.",
+            "type": "string"
+          },
+          "productId": {
+            "description": "ProductID identifies the product.",
+            "type": "integer"
+          },
+          "regularPrice": {
+            "description": "RegularPrice is a decimal amount in the store currency.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "productId",
+          "regularPrice"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_delete_product_step",
+      "kind": "mutation",
+      "operationId": "deleteProduct",
+      "inputType": "DeleteProductInput",
+      "description": "DeleteProduct in WooCommerce.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteProductInput identifies one product to permanently delete.",
+        "properties": {
+          "productId": {
+            "description": "ProductID identifies the product.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "productId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_delete_order_step",
+      "kind": "mutation",
+      "operationId": "deleteOrder",
+      "inputType": "DeleteOrderInput",
+      "description": "Permanently delete an order.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteOrderInput identifies an order to permanently delete.",
+        "properties": {
+          "orderId": {
+            "description": "OrderID identifies the order.",
             "type": "integer"
           }
         },

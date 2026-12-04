@@ -9,6 +9,495 @@ export const ConnectorID = "sentry";
 /** Provider identity for named connections. */
 export const ProviderID = "sentry";
 
+/** Branch IDs for createTeam. */
+export const CreateTeamBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+  Uncertain: "uncertain",
+} as const;
+/** Sentry created or confirmed the team. */
+export const CreateTeamBranchCreated = CreateTeamBranch.Created;
+/** Sentry definitively rejected creation. */
+export const CreateTeamBranchProviderRejected = CreateTeamBranch.ProviderRejected;
+/** Local input or credentials are invalid. */
+export const CreateTeamBranchDefect = CreateTeamBranch.Defect;
+/** The send cap was reached without confirming creation. */
+export const CreateTeamBranchUncertain = CreateTeamBranch.Uncertain;
+/** Manifest definition for createTeam. */
+export const CreateTeamDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createTeam" },
+  branches: [
+    { id: "created", description: "Sentry created or confirmed the team." },
+    { id: "providerRejected", description: "Sentry definitively rejected creation.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+    { id: "uncertain", description: "The send cap was reached without confirming creation.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createTeam. */
+export const CreateTeamMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for getTeam. */
+export const GetTeamBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Sentry returned the team. */
+export const GetTeamBranchFound = GetTeamBranch.Found;
+/** The team does not exist. */
+export const GetTeamBranchNotFound = GetTeamBranch.NotFound;
+/** Sentry definitively rejected retrieval. */
+export const GetTeamBranchProviderRejected = GetTeamBranch.ProviderRejected;
+/** Sentry returned malformed or oversized JSON. */
+export const GetTeamBranchInvalidResponse = GetTeamBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const GetTeamBranchDefect = GetTeamBranch.Defect;
+/** Manifest definition for getTeam. */
+export const GetTeamDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getTeam" },
+  branches: [
+    { id: "found", description: "Sentry returned the team." },
+    { id: "notFound", description: "The team does not exist.", optional: true },
+    { id: "providerRejected", description: "Sentry definitively rejected retrieval.", optional: true },
+    { id: "invalidResponse", description: "Sentry returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getTeam. */
+export const GetTeamMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listTeams. */
+export const ListTeamsBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Sentry returned the team page. */
+export const ListTeamsBranchListed = ListTeamsBranch.Listed;
+/** Sentry definitively rejected listing. */
+export const ListTeamsBranchProviderRejected = ListTeamsBranch.ProviderRejected;
+/** Sentry returned malformed or oversized JSON. */
+export const ListTeamsBranchInvalidResponse = ListTeamsBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const ListTeamsBranchDefect = ListTeamsBranch.Defect;
+/** Manifest definition for listTeams. */
+export const ListTeamsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listTeams" },
+  branches: [
+    { id: "listed", description: "Sentry returned the team page." },
+    { id: "providerRejected", description: "Sentry definitively rejected listing.", optional: true },
+    { id: "invalidResponse", description: "Sentry returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listTeams. */
+export const ListTeamsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for updateTeam. */
+export const UpdateTeamBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Sentry updated the team. */
+export const UpdateTeamBranchUpdated = UpdateTeamBranch.Updated;
+/** The team does not exist. */
+export const UpdateTeamBranchNotFound = UpdateTeamBranch.NotFound;
+/** Sentry definitively rejected the update. */
+export const UpdateTeamBranchProviderRejected = UpdateTeamBranch.ProviderRejected;
+/** Sentry returned malformed or oversized JSON. */
+export const UpdateTeamBranchInvalidResponse = UpdateTeamBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const UpdateTeamBranchDefect = UpdateTeamBranch.Defect;
+/** Manifest definition for updateTeam. */
+export const UpdateTeamDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateTeam" },
+  branches: [
+    { id: "updated", description: "Sentry updated the team." },
+    { id: "notFound", description: "The team does not exist.", optional: true },
+    { id: "providerRejected", description: "Sentry definitively rejected the update.", optional: true },
+    { id: "invalidResponse", description: "Sentry returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updateTeam. */
+export const UpdateTeamMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for deleteTeam. */
+export const DeleteTeamBranch = {
+  Deleted: "deleted",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Sentry accepted team deletion. */
+export const DeleteTeamBranchDeleted = DeleteTeamBranch.Deleted;
+/** The team does not exist. */
+export const DeleteTeamBranchNotFound = DeleteTeamBranch.NotFound;
+/** Sentry definitively rejected deletion. */
+export const DeleteTeamBranchProviderRejected = DeleteTeamBranch.ProviderRejected;
+/** Sentry returned unexpected deletion content. */
+export const DeleteTeamBranchInvalidResponse = DeleteTeamBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const DeleteTeamBranchDefect = DeleteTeamBranch.Defect;
+/** Manifest definition for deleteTeam. */
+export const DeleteTeamDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteTeam" },
+  branches: [
+    { id: "deleted", description: "Sentry accepted team deletion." },
+    { id: "notFound", description: "The team does not exist.", optional: true },
+    { id: "providerRejected", description: "Sentry definitively rejected deletion.", optional: true },
+    { id: "invalidResponse", description: "Sentry returned unexpected deletion content.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deleteTeam. */
+export const DeleteTeamMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for createRelease. */
+export const CreateReleaseBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+  Uncertain: "uncertain",
+} as const;
+/** Sentry created or confirmed the release. */
+export const CreateReleaseBranchCreated = CreateReleaseBranch.Created;
+/** Sentry definitively rejected creation. */
+export const CreateReleaseBranchProviderRejected = CreateReleaseBranch.ProviderRejected;
+/** Local input or credentials are invalid. */
+export const CreateReleaseBranchDefect = CreateReleaseBranch.Defect;
+/** The send cap was reached without confirming creation. */
+export const CreateReleaseBranchUncertain = CreateReleaseBranch.Uncertain;
+/** Manifest definition for createRelease. */
+export const CreateReleaseDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createRelease" },
+  branches: [
+    { id: "created", description: "Sentry created or confirmed the release." },
+    { id: "providerRejected", description: "Sentry definitively rejected creation.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+    { id: "uncertain", description: "The send cap was reached without confirming creation.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createRelease. */
+export const CreateReleaseMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for getRelease. */
+export const GetReleaseBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Sentry returned the release. */
+export const GetReleaseBranchFound = GetReleaseBranch.Found;
+/** The release does not exist. */
+export const GetReleaseBranchNotFound = GetReleaseBranch.NotFound;
+/** Sentry definitively rejected retrieval. */
+export const GetReleaseBranchProviderRejected = GetReleaseBranch.ProviderRejected;
+/** Sentry returned malformed or oversized JSON. */
+export const GetReleaseBranchInvalidResponse = GetReleaseBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const GetReleaseBranchDefect = GetReleaseBranch.Defect;
+/** Manifest definition for getRelease. */
+export const GetReleaseDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getRelease" },
+  branches: [
+    { id: "found", description: "Sentry returned the release." },
+    { id: "notFound", description: "The release does not exist.", optional: true },
+    { id: "providerRejected", description: "Sentry definitively rejected retrieval.", optional: true },
+    { id: "invalidResponse", description: "Sentry returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getRelease. */
+export const GetReleaseMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listReleases. */
+export const ListReleasesBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Sentry returned the release page. */
+export const ListReleasesBranchListed = ListReleasesBranch.Listed;
+/** Sentry definitively rejected listing. */
+export const ListReleasesBranchProviderRejected = ListReleasesBranch.ProviderRejected;
+/** Sentry returned malformed or oversized JSON. */
+export const ListReleasesBranchInvalidResponse = ListReleasesBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const ListReleasesBranchDefect = ListReleasesBranch.Defect;
+/** Manifest definition for listReleases. */
+export const ListReleasesDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listReleases" },
+  branches: [
+    { id: "listed", description: "Sentry returned the release page." },
+    { id: "providerRejected", description: "Sentry definitively rejected listing.", optional: true },
+    { id: "invalidResponse", description: "Sentry returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listReleases. */
+export const ListReleasesMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for updateRelease. */
+export const UpdateReleaseBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Sentry updated the release. */
+export const UpdateReleaseBranchUpdated = UpdateReleaseBranch.Updated;
+/** The release does not exist. */
+export const UpdateReleaseBranchNotFound = UpdateReleaseBranch.NotFound;
+/** Sentry definitively rejected the update. */
+export const UpdateReleaseBranchProviderRejected = UpdateReleaseBranch.ProviderRejected;
+/** Sentry returned malformed or oversized JSON. */
+export const UpdateReleaseBranchInvalidResponse = UpdateReleaseBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const UpdateReleaseBranchDefect = UpdateReleaseBranch.Defect;
+/** Manifest definition for updateRelease. */
+export const UpdateReleaseDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateRelease" },
+  branches: [
+    { id: "updated", description: "Sentry updated the release." },
+    { id: "notFound", description: "The release does not exist.", optional: true },
+    { id: "providerRejected", description: "Sentry definitively rejected the update.", optional: true },
+    { id: "invalidResponse", description: "Sentry returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updateRelease. */
+export const UpdateReleaseMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for deleteRelease. */
+export const DeleteReleaseBranch = {
+  Deleted: "deleted",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Sentry accepted release deletion. */
+export const DeleteReleaseBranchDeleted = DeleteReleaseBranch.Deleted;
+/** The release does not exist. */
+export const DeleteReleaseBranchNotFound = DeleteReleaseBranch.NotFound;
+/** Sentry definitively rejected deletion. */
+export const DeleteReleaseBranchProviderRejected = DeleteReleaseBranch.ProviderRejected;
+/** Sentry returned unexpected deletion content. */
+export const DeleteReleaseBranchInvalidResponse = DeleteReleaseBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const DeleteReleaseBranchDefect = DeleteReleaseBranch.Defect;
+/** Manifest definition for deleteRelease. */
+export const DeleteReleaseDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteRelease" },
+  branches: [
+    { id: "deleted", description: "Sentry accepted release deletion." },
+    { id: "notFound", description: "The release does not exist.", optional: true },
+    { id: "providerRejected", description: "Sentry definitively rejected deletion.", optional: true },
+    { id: "invalidResponse", description: "Sentry returned unexpected deletion content.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deleteRelease. */
+export const DeleteReleaseMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for createProject. */
+export const CreateProjectBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+  Uncertain: "uncertain",
+} as const;
+/** Sentry created or confirmed the project. */
+export const CreateProjectBranchCreated = CreateProjectBranch.Created;
+/** Sentry definitively rejected creation. */
+export const CreateProjectBranchProviderRejected = CreateProjectBranch.ProviderRejected;
+/** Local input or credentials are invalid. */
+export const CreateProjectBranchDefect = CreateProjectBranch.Defect;
+/** The send cap was reached without confirming creation. */
+export const CreateProjectBranchUncertain = CreateProjectBranch.Uncertain;
+/** Manifest definition for createProject. */
+export const CreateProjectDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createProject" },
+  branches: [
+    { id: "created", description: "Sentry created or confirmed the project." },
+    { id: "providerRejected", description: "Sentry definitively rejected creation.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+    { id: "uncertain", description: "The send cap was reached without confirming creation.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createProject. */
+export const CreateProjectMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for assignIssue. */
+export const AssignIssueBranch = {
+  Assigned: "assigned",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Sentry assigned the issue. */
+export const AssignIssueBranchAssigned = AssignIssueBranch.Assigned;
+/** The issue does not exist. */
+export const AssignIssueBranchNotFound = AssignIssueBranch.NotFound;
+/** Sentry definitively rejected assignment. */
+export const AssignIssueBranchProviderRejected = AssignIssueBranch.ProviderRejected;
+/** Sentry returned malformed or oversized JSON. */
+export const AssignIssueBranchInvalidResponse = AssignIssueBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const AssignIssueBranchDefect = AssignIssueBranch.Defect;
+/** Manifest definition for assignIssue. */
+export const AssignIssueDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "assignIssue" },
+  branches: [
+    { id: "assigned", description: "Sentry assigned the issue." },
+    { id: "notFound", description: "The issue does not exist.", optional: true },
+    { id: "providerRejected", description: "Sentry definitively rejected assignment.", optional: true },
+    { id: "invalidResponse", description: "Sentry returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for assignIssue. */
+export const AssignIssueMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for deleteIssue. */
+export const DeleteIssueBranch = {
+  Deleted: "deleted",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Sentry queued issue deletion. */
+export const DeleteIssueBranchDeleted = DeleteIssueBranch.Deleted;
+/** The issue does not exist. */
+export const DeleteIssueBranchNotFound = DeleteIssueBranch.NotFound;
+/** Sentry definitively rejected deletion. */
+export const DeleteIssueBranchProviderRejected = DeleteIssueBranch.ProviderRejected;
+/** Sentry returned unexpected response content. */
+export const DeleteIssueBranchInvalidResponse = DeleteIssueBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const DeleteIssueBranchDefect = DeleteIssueBranch.Defect;
+/** Manifest definition for deleteIssue. */
+export const DeleteIssueDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteIssue" },
+  branches: [
+    { id: "deleted", description: "Sentry queued issue deletion." },
+    { id: "notFound", description: "The issue does not exist.", optional: true },
+    { id: "providerRejected", description: "Sentry definitively rejected deletion.", optional: true },
+    { id: "invalidResponse", description: "Sentry returned unexpected response content.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deleteIssue. */
+export const DeleteIssueMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for renameProject. */
+export const RenameProjectBranch = {
+  Renamed: "renamed",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Sentry renamed the project. */
+export const RenameProjectBranchRenamed = RenameProjectBranch.Renamed;
+/** The project does not exist. */
+export const RenameProjectBranchNotFound = RenameProjectBranch.NotFound;
+/** Sentry definitively rejected the rename. */
+export const RenameProjectBranchProviderRejected = RenameProjectBranch.ProviderRejected;
+/** Sentry returned malformed or oversized JSON. */
+export const RenameProjectBranchInvalidResponse = RenameProjectBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const RenameProjectBranchDefect = RenameProjectBranch.Defect;
+/** Manifest definition for renameProject. */
+export const RenameProjectDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "renameProject" },
+  branches: [
+    { id: "renamed", description: "Sentry renamed the project." },
+    { id: "notFound", description: "The project does not exist.", optional: true },
+    { id: "providerRejected", description: "Sentry definitively rejected the rename.", optional: true },
+    { id: "invalidResponse", description: "Sentry returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for renameProject. */
+export const RenameProjectMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for deleteProject. */
+export const DeleteProjectBranch = {
+  Deleted: "deleted",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Sentry queued project deletion. */
+export const DeleteProjectBranchDeleted = DeleteProjectBranch.Deleted;
+/** The project does not exist. */
+export const DeleteProjectBranchNotFound = DeleteProjectBranch.NotFound;
+/** Sentry definitively rejected deletion. */
+export const DeleteProjectBranchProviderRejected = DeleteProjectBranch.ProviderRejected;
+/** Sentry returned unexpected response content. */
+export const DeleteProjectBranchInvalidResponse = DeleteProjectBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const DeleteProjectBranchDefect = DeleteProjectBranch.Defect;
+/** Manifest definition for deleteProject. */
+export const DeleteProjectDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteProject" },
+  branches: [
+    { id: "deleted", description: "Sentry queued project deletion." },
+    { id: "notFound", description: "The project does not exist.", optional: true },
+    { id: "providerRejected", description: "Sentry definitively rejected deletion.", optional: true },
+    { id: "invalidResponse", description: "Sentry returned unexpected response content.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deleteProject. */
+export const DeleteProjectMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
 /** Branch IDs for listIssues. */
 export const ListIssuesBranch = {
   Listed: "listed",
@@ -100,6 +589,388 @@ export const UpdateIssueStatusDefinition: MutationDefinition = {
     { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
   ],
   stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
 };
 /** Manifest metadata for updateIssueStatus. */
 export const UpdateIssueStatusMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for listIssueEvents. */
+export const ListIssueEventsBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Sentry returned the requested result. */
+export const ListIssueEventsBranchListed = ListIssueEventsBranch.Listed;
+/** Sentry definitively rejected the request. */
+export const ListIssueEventsBranchProviderRejected = ListIssueEventsBranch.ProviderRejected;
+/** Sentry returned malformed or oversized JSON. */
+export const ListIssueEventsBranchInvalidResponse = ListIssueEventsBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const ListIssueEventsBranchDefect = ListIssueEventsBranch.Defect;
+/** Manifest definition for listIssueEvents. */
+export const ListIssueEventsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listIssueEvents" },
+  branches: [
+    { id: "listed", description: "Sentry returned the requested result." },
+    { id: "providerRejected", description: "Sentry definitively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Sentry returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listIssueEvents. */
+export const ListIssueEventsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getIssueEvent. */
+export const GetIssueEventBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Sentry returned the requested result. */
+export const GetIssueEventBranchFound = GetIssueEventBranch.Found;
+/** Sentry did not find the requested resource. */
+export const GetIssueEventBranchNotFound = GetIssueEventBranch.NotFound;
+/** Sentry definitively rejected the request. */
+export const GetIssueEventBranchProviderRejected = GetIssueEventBranch.ProviderRejected;
+/** Sentry returned malformed or oversized JSON. */
+export const GetIssueEventBranchInvalidResponse = GetIssueEventBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const GetIssueEventBranchDefect = GetIssueEventBranch.Defect;
+/** Manifest definition for getIssueEvent. */
+export const GetIssueEventDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getIssueEvent" },
+  branches: [
+    { id: "found", description: "Sentry returned the requested result." },
+    { id: "notFound", description: "Sentry did not find the requested resource.", optional: true },
+    { id: "providerRejected", description: "Sentry definitively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Sentry returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getIssueEvent. */
+export const GetIssueEventMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listProjects. */
+export const ListProjectsBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Sentry returned the requested result. */
+export const ListProjectsBranchListed = ListProjectsBranch.Listed;
+/** Sentry definitively rejected the request. */
+export const ListProjectsBranchProviderRejected = ListProjectsBranch.ProviderRejected;
+/** Sentry returned malformed or oversized JSON. */
+export const ListProjectsBranchInvalidResponse = ListProjectsBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const ListProjectsBranchDefect = ListProjectsBranch.Defect;
+/** Manifest definition for listProjects. */
+export const ListProjectsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listProjects" },
+  branches: [
+    { id: "listed", description: "Sentry returned the requested result." },
+    { id: "providerRejected", description: "Sentry definitively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Sentry returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listProjects. */
+export const ListProjectsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getProject. */
+export const GetProjectBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Sentry returned the requested result. */
+export const GetProjectBranchFound = GetProjectBranch.Found;
+/** Sentry did not find the requested resource. */
+export const GetProjectBranchNotFound = GetProjectBranch.NotFound;
+/** Sentry definitively rejected the request. */
+export const GetProjectBranchProviderRejected = GetProjectBranch.ProviderRejected;
+/** Sentry returned malformed or oversized JSON. */
+export const GetProjectBranchInvalidResponse = GetProjectBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const GetProjectBranchDefect = GetProjectBranch.Defect;
+/** Manifest definition for getProject. */
+export const GetProjectDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getProject" },
+  branches: [
+    { id: "found", description: "Sentry returned the requested result." },
+    { id: "notFound", description: "Sentry did not find the requested resource.", optional: true },
+    { id: "providerRejected", description: "Sentry definitively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Sentry returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getProject. */
+export const GetProjectMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listOrganizations. */
+export const ListOrganizationsBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Sentry returned the requested result. */
+export const ListOrganizationsBranchListed = ListOrganizationsBranch.Listed;
+/** Sentry definitively rejected the request. */
+export const ListOrganizationsBranchProviderRejected = ListOrganizationsBranch.ProviderRejected;
+/** Sentry returned malformed or oversized JSON. */
+export const ListOrganizationsBranchInvalidResponse = ListOrganizationsBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const ListOrganizationsBranchDefect = ListOrganizationsBranch.Defect;
+/** Manifest definition for listOrganizations. */
+export const ListOrganizationsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listOrganizations" },
+  branches: [
+    { id: "listed", description: "Sentry returned the requested result." },
+    { id: "providerRejected", description: "Sentry definitively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Sentry returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listOrganizations. */
+export const ListOrganizationsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for createOrganization. */
+export const CreateOrganizationBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+  Uncertain: "uncertain",
+} as const;
+/** Sentry created or confirmed the organization. */
+export const CreateOrganizationBranchCreated = CreateOrganizationBranch.Created;
+/** Sentry definitively rejected creation. */
+export const CreateOrganizationBranchProviderRejected = CreateOrganizationBranch.ProviderRejected;
+/** Local input or credentials are invalid. */
+export const CreateOrganizationBranchDefect = CreateOrganizationBranch.Defect;
+/** The send cap was reached without confirming creation. */
+export const CreateOrganizationBranchUncertain = CreateOrganizationBranch.Uncertain;
+/** Manifest definition for createOrganization. */
+export const CreateOrganizationDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createOrganization" },
+  branches: [
+    { id: "created", description: "Sentry created or confirmed the organization." },
+    { id: "providerRejected", description: "Sentry definitively rejected creation.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+    { id: "uncertain", description: "The send cap was reached without confirming creation.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createOrganization. */
+export const CreateOrganizationMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for getOrganization. */
+export const GetOrganizationBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Sentry returned the organization. */
+export const GetOrganizationBranchFound = GetOrganizationBranch.Found;
+/** The organization does not exist. */
+export const GetOrganizationBranchNotFound = GetOrganizationBranch.NotFound;
+/** Sentry definitively rejected the request. */
+export const GetOrganizationBranchProviderRejected = GetOrganizationBranch.ProviderRejected;
+/** Sentry returned malformed or oversized JSON. */
+export const GetOrganizationBranchInvalidResponse = GetOrganizationBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const GetOrganizationBranchDefect = GetOrganizationBranch.Defect;
+/** Manifest definition for getOrganization. */
+export const GetOrganizationDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getOrganization" },
+  branches: [
+    { id: "found", description: "Sentry returned the organization." },
+    { id: "notFound", description: "The organization does not exist.", optional: true },
+    { id: "providerRejected", description: "Sentry definitively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Sentry returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getOrganization. */
+export const GetOrganizationMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for updateOrganization. */
+export const UpdateOrganizationBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Sentry updated the organization. */
+export const UpdateOrganizationBranchUpdated = UpdateOrganizationBranch.Updated;
+/** The organization does not exist. */
+export const UpdateOrganizationBranchNotFound = UpdateOrganizationBranch.NotFound;
+/** Sentry definitively rejected the update. */
+export const UpdateOrganizationBranchProviderRejected = UpdateOrganizationBranch.ProviderRejected;
+/** Sentry returned malformed or oversized JSON. */
+export const UpdateOrganizationBranchInvalidResponse = UpdateOrganizationBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const UpdateOrganizationBranchDefect = UpdateOrganizationBranch.Defect;
+/** Manifest definition for updateOrganization. */
+export const UpdateOrganizationDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateOrganization" },
+  branches: [
+    { id: "updated", description: "Sentry updated the organization." },
+    { id: "notFound", description: "The organization does not exist.", optional: true },
+    { id: "providerRejected", description: "Sentry definitively rejected the update.", optional: true },
+    { id: "invalidResponse", description: "Sentry returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updateOrganization. */
+export const UpdateOrganizationMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for updateIssue. */
+export const UpdateIssueBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Sentry updated the issue. */
+export const UpdateIssueBranchUpdated = UpdateIssueBranch.Updated;
+/** The issue does not exist. */
+export const UpdateIssueBranchNotFound = UpdateIssueBranch.NotFound;
+/** Sentry definitively rejected the update. */
+export const UpdateIssueBranchProviderRejected = UpdateIssueBranch.ProviderRejected;
+/** Sentry returned malformed or oversized JSON. */
+export const UpdateIssueBranchInvalidResponse = UpdateIssueBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const UpdateIssueBranchDefect = UpdateIssueBranch.Defect;
+/** Manifest definition for updateIssue. */
+export const UpdateIssueDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateIssue" },
+  branches: [
+    { id: "updated", description: "Sentry updated the issue." },
+    { id: "notFound", description: "The issue does not exist.", optional: true },
+    { id: "providerRejected", description: "Sentry definitively rejected the update.", optional: true },
+    { id: "invalidResponse", description: "Sentry returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updateIssue. */
+export const UpdateIssueMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for updateProject. */
+export const UpdateProjectBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Sentry updated the project. */
+export const UpdateProjectBranchUpdated = UpdateProjectBranch.Updated;
+/** The project does not exist. */
+export const UpdateProjectBranchNotFound = UpdateProjectBranch.NotFound;
+/** Sentry definitively rejected the update. */
+export const UpdateProjectBranchProviderRejected = UpdateProjectBranch.ProviderRejected;
+/** Sentry returned malformed or oversized JSON. */
+export const UpdateProjectBranchInvalidResponse = UpdateProjectBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const UpdateProjectBranchDefect = UpdateProjectBranch.Defect;
+/** Manifest definition for updateProject. */
+export const UpdateProjectDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateProject" },
+  branches: [
+    { id: "updated", description: "Sentry updated the project." },
+    { id: "notFound", description: "The project does not exist.", optional: true },
+    { id: "providerRejected", description: "Sentry definitively rejected the update.", optional: true },
+    { id: "invalidResponse", description: "Sentry returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updateProject. */
+export const UpdateProjectMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for listProjectEvents. */
+export const ListProjectEventsBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Sentry returned events. */
+export const ListProjectEventsBranchListed = ListProjectEventsBranch.Listed;
+/** Sentry definitively rejected the request. */
+export const ListProjectEventsBranchProviderRejected = ListProjectEventsBranch.ProviderRejected;
+/** Sentry returned malformed or oversized JSON. */
+export const ListProjectEventsBranchInvalidResponse = ListProjectEventsBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const ListProjectEventsBranchDefect = ListProjectEventsBranch.Defect;
+/** Manifest definition for listProjectEvents. */
+export const ListProjectEventsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listProjectEvents" },
+  branches: [
+    { id: "listed", description: "Sentry returned events." },
+    { id: "providerRejected", description: "Sentry definitively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Sentry returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listProjectEvents. */
+export const ListProjectEventsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getProjectEvent. */
+export const GetProjectEventBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Sentry returned the event. */
+export const GetProjectEventBranchFound = GetProjectEventBranch.Found;
+/** The event does not exist. */
+export const GetProjectEventBranchNotFound = GetProjectEventBranch.NotFound;
+/** Sentry definitively rejected the request. */
+export const GetProjectEventBranchProviderRejected = GetProjectEventBranch.ProviderRejected;
+/** Sentry returned malformed or oversized JSON. */
+export const GetProjectEventBranchInvalidResponse = GetProjectEventBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const GetProjectEventBranchDefect = GetProjectEventBranch.Defect;
+/** Manifest definition for getProjectEvent. */
+export const GetProjectEventDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getProjectEvent" },
+  branches: [
+    { id: "found", description: "Sentry returned the event." },
+    { id: "notFound", description: "The event does not exist.", optional: true },
+    { id: "providerRejected", description: "Sentry definitively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Sentry returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getProjectEvent. */
+export const GetProjectEventMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;

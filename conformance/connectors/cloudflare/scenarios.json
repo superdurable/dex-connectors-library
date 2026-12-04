@@ -1487,6 +1487,42 @@
       "callId": "9fd0aa99-dcd6-5f95-ab50-081792800b77",
       "exchanges": [
         {
+          "body": "{\"success\":true,\"result\":{\"id\":\"dnsmrdn1\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/zones/zonemrdn1/dns_records/dnsmrdn1",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-apitoken"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "9fd0aa99-dcd6-5f95-ab50-081792800b77",
+      "input": {
+        "recordId": "dnsmrdn1",
+        "zoneId": "zonemrdn1"
+      },
+      "name": "deleteDNSRecord-ambiguous404",
+      "operation": "deleteDNSRecord"
+    },
+    {
+      "callId": "9fd0aa99-dcd6-5f95-ab50-081792800b77",
+      "exchanges": [
+        {
           "body": "{\"success\":false,\"errors\":[{\"message\":\"SENTINEL\"}]}",
           "headers": {},
           "keyMode": "absent",
@@ -2915,6 +2951,102 @@
         }
       ],
       "name": "createDNSRecord-uncertain",
+      "operation": "createDNSRecord"
+    },
+    {
+      "attempts": 2,
+      "callId": "5fc8f6e7-645a-509f-bd71-1c84c1c5303e",
+      "exchanges": [
+        {
+          "body": "unavailable",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/zones/zonemrdn1/dns_records",
+          "requestBody": {
+            "content": "192.0.2.30",
+            "name": "new.meridian.example",
+            "proxied": false,
+            "ttl": 3600,
+            "type": "A"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-apitoken"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 500
+        },
+        {
+          "body": "{\"success\":false}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/zones/zonemrdn1/dns_records",
+          "requestBody": {
+            "content": "192.0.2.30",
+            "name": "new.meridian.example",
+            "proxied": false,
+            "ttl": 3600,
+            "type": "A"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-apitoken"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 400
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "TRANSPORT",
+        "heartbeat": {
+          "attempt": 2,
+          "callId": "5fc8f6e7-645a-509f-bd71-1c84c1c5303e",
+          "sendCount": 2,
+          "state": "claimed"
+        },
+        "requestCount": 2,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "5fc8f6e7-645a-509f-bd71-1c84c1c5303e",
+      "input": {
+        "content": "192.0.2.30",
+        "name": "new.meridian.example",
+        "proxied": false,
+        "ttl": 3600,
+        "type": "A",
+        "zoneId": "zonemrdn1"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "AVAILABILITY",
+          "heartbeat": {
+            "attempt": 1,
+            "callId": "5fc8f6e7-645a-509f-bd71-1c84c1c5303e",
+            "sendCount": 1,
+            "state": "claimed"
+          },
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "createDNSRecord-refusalAfterUnknown",
       "operation": "createDNSRecord"
     },
     {

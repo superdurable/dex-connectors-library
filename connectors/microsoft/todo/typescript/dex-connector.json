@@ -4,9 +4,245 @@
   "package": {
     "ecosystem": "npm",
     "name": "@superdurable/connector-microsoft-todo",
-    "version": "0.1.0"
+    "version": "0.2.0"
   },
   "factories": [
+    {
+      "name": "newGetTaskListStep",
+      "kind": "query",
+      "operationId": "getTaskList",
+      "inputType": "GetTaskListInput",
+      "description": "Read one To Do task list by its stable Graph ID.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "retrieved",
+          "field": "retrieved",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetTaskListInput selects a list by the ID returned by ListTaskLists.",
+        "properties": {
+          "listId": {
+            "description": "ListID is a stable non-secret Graph list ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "listId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetTaskStep",
+      "kind": "query",
+      "operationId": "getTask",
+      "inputType": "GetTaskInput",
+      "description": "Read one To Do task by its list and task IDs.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "retrieved",
+          "field": "retrieved",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetTaskInput selects a task within one list.",
+        "properties": {
+          "listId": {
+            "description": "ListID is a stable non-secret Graph list ID.",
+            "type": "string"
+          },
+          "taskId": {
+            "description": "TaskID is a stable non-secret Graph task ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "listId",
+          "taskId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListLinkedResourcesStep",
+      "kind": "query",
+      "operationId": "listLinkedResources",
+      "inputType": "ListLinkedResourcesInput",
+      "description": "Read the linked resources attached to one To Do task.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListLinkedResourcesInput selects a task's linked resources.",
+        "properties": {
+          "listId": {
+            "description": "ListID is a stable non-secret Graph list ID.",
+            "type": "string"
+          },
+          "taskId": {
+            "description": "TaskID is a stable non-secret Graph task ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "listId",
+          "taskId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetLinkedResourceStep",
+      "kind": "query",
+      "operationId": "getLinkedResource",
+      "inputType": "GetLinkedResourceInput",
+      "description": "Read one linked resource attached to a To Do task.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "retrieved",
+          "field": "retrieved",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetLinkedResourceInput selects one linked resource within a task.",
+        "properties": {
+          "listId": {
+            "description": "ListID is a stable non-secret Graph list ID.",
+            "type": "string"
+          },
+          "resourceId": {
+            "description": "ResourceID is a stable non-secret Graph linked-resource ID.",
+            "type": "string"
+          },
+          "taskId": {
+            "description": "TaskID is a stable non-secret Graph task ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "listId",
+          "resourceId",
+          "taskId"
+        ],
+        "type": "object"
+      }
+    },
     {
       "name": "newListTaskListsStep",
       "kind": "query",

@@ -1,0 +1,454 @@
+// Copyright (c) 2026 Super Durable
+// SPDX-License-Identifier: MIT
+
+use crate::{
+    CardChangedEvent, CardChangedTrigger, CardChangedTriggerConfiguration, Client,
+    card_actions::{CardActionFetcher, FetchError},
+};
+use dex_connectors_sdk::{
+    ConnectionRef,
+    pollingtrigger::PollSchedule,
+    projectconfig::{
+        InMemoryObjectStore, LoadedProject, ProjectConfigError, Scope,
+        poll_cursor::PollCursorStore,
+        trigger_inbox::{
+            TriggerInboxKey, decode_trigger_configuration, new_durable_trigger_target,
+        },
+    },
+    trigger::*,
+};
+use std::{
+    error::Error,
+    sync::{Arc, Mutex},
+    time::{Duration, Instant, SystemTime, UNIX_EPOCH},
+};
+
+/// Create a cardChanged runner using a process-local cursor and the connection’s poll interval.
+/// Starting a fresh runner seeds a baseline without emitting existing actions.
+pub fn new_card_changed_trigger(
+    client: Arc<Client>,
+    connection_name: &str,
+    binding_name: &str,
+    configuration: CardChangedTriggerConfiguration,
+    target: Arc<dyn TriggerTarget<CardChangedEvent>>,
+) -> Result<Arc<dyn TriggerRunner>, Box<dyn Error>> {
+    let key = TriggerInboxKey::new("trello", connection_name, "cardChanged", binding_name);
+    let cursor = PollCursorStore::new(
+        Arc::new(InMemoryObjectStore::new()),
+        &Scope::new("memory", "live"),
+        &key,
+    )?;
+    let interval = client.poll_interval;
+    CardChangeSource::bind(client, &key, configuration, cursor, interval, target)
+}
+
+/// Open a cardChanged runner from a configured Dex Web binding. It restores the project cursor
+/// and any pending deliveries before requesting new events. An invalid cursor reseeds the baseline.
+pub fn new_project_card_changed_trigger(
+    project: &LoadedProject,
+    connection_name: &str,
+    binding_name: &str,
+    target: Arc<dyn TriggerTarget<CardChangedEvent>>,
+) -> Result<Arc<dyn TriggerRunner>, Box<dyn Error>> {
+    let client = Client::from_project(project, connection_name)?;
+    let interval = client.poll_interval;
+    project_binding(
+        project,
+        Arc::new(client),
+        connection_name,
+        binding_name,
+        interval,
+        target,
+    )
+}
+
+fn project_binding(
+    project: &LoadedProject,
+    client: Arc<Client>,
+    connection_name: &str,
+    binding_name: &str,
+    interval: Duration,
+    target: Arc<dyn TriggerTarget<CardChangedEvent>>,
+) -> Result<Arc<dyn TriggerRunner>, Box<dyn Error>> {
+    let key = TriggerInboxKey::new("trello", connection_name, "cardChanged", binding_name);
+    let configuration = decode_trigger_configuration(project.configuration(), &key)?;
+    let cursor = project.poll_cursor_store(&key)?;
+    let inbox = Arc::new(project.trigger_inbox(key.clone())?);
+    CardChangeSource::bind(
+        client,
+        &key,
+        configuration,
+        cursor,
+        interval,
+        new_durable_trigger_target(inbox, target, None),
+    )
+}
+
+struct CardChangeSource {
+    fetcher: CardActionFetcher,
+    cursor: PollCursorStore,
+    schedule: PollSchedule,
+}
+enum PollFailure {
+    Provider(FetchError),
+    Storage(ProjectConfigError),
+    Delivery(TriggerError),
+}
+impl From<FetchError> for PollFailure {
+    fn from(e: FetchError) -> Self {
+        Self::Provider(e)
+    }
+}
+impl From<ProjectConfigError> for PollFailure {
+    fn from(e: ProjectConfigError) -> Self {
+        Self::Storage(e)
+    }
+}
+impl From<TriggerError> for PollFailure {
+    fn from(e: TriggerError) -> Self {
+        Self::Delivery(e)
+    }
+}
+
+impl CardChangeSource {
+    fn bind(
+        client: Arc<Client>,
+        key: &TriggerInboxKey,
+        configuration: CardChangedTriggerConfiguration,
+        cursor: PollCursorStore,
+        interval: Duration,
+        target: Arc<dyn TriggerTarget<CardChangedEvent>>,
+    ) -> Result<Arc<dyn TriggerRunner>, Box<dyn Error>> {
+        configuration.validate()?;
+        let definition = CardChangedTrigger::definition();
+        let connection = ConnectionRef::new("trello", &key.connection_name);
+        let binding = TriggerBindingRef {
+            connection: connection.clone(),
+            trigger: definition.trigger.clone(),
+            name: key.binding_name.clone(),
+        };
+        Ok(new_trigger(TriggerConfig {
+            definition,
+            binding,
+            source: Arc::new(Self {
+                fetcher: CardActionFetcher::new(client, &connection, configuration)?,
+                cursor,
+                schedule: PollSchedule::new(interval).resolve()?,
+            }),
+            target,
+            logger: None,
+        })?)
+    }
+
+    fn poll_page(
+        &self,
+        context: &TriggerContext,
+        target: &dyn TriggerTarget<CardChangedEvent>,
+    ) -> Result<bool, PollFailure> {
+        let record = self.cursor.read_poll_cursor()?;
+        let previous = record.state.as_ref();
+        let mut seed = previous.is_none();
+        let was_seeded = previous.is_some();
+        let page = match self
+            .fetcher
+            .fetch(context, previous.map(|state| state.token.as_str()))
+        {
+            Err(FetchError::InvalidCursor) => {
+                log_trigger_record(
+                    None,
+                    context,
+                    TriggerLogLevel::Warn,
+                    "Trello change cursor invalid; reseeding",
+                    Default::default(),
+                );
+                seed = true;
+                self.fetcher.fetch(context, None)?
+            }
+            other => other?,
+        };
+        context
+            .cancellation()
+            .check_cancelled()
+            .map_err(|e| PollFailure::Delivery(Box::new(e)))?;
+        if page.events.is_empty() && previous.is_some_and(|s| s.token == page.token) && !seed {
+            return Ok(page.more);
+        }
+        let now = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .unwrap_or_default()
+            .as_millis() as i64;
+        let mut state = record.state.unwrap_or_default();
+        state.commit_count = state
+            .commit_count
+            .checked_add(1)
+            .ok_or(ProjectConfigError::PollCursorDocumentInvalid)?;
+        state.committed_at_unix_ms = now;
+        state.token = page.token;
+        state.snapshot = None;
+        if seed {
+            if was_seeded {
+                state.reset_count = state
+                    .reset_count
+                    .checked_add(1)
+                    .ok_or(ProjectConfigError::PollCursorDocumentInvalid)?;
+                state.last_reset_at_unix_ms = Some(now);
+            }
+            state.seeded_at_unix_ms = now;
+        }
+        state.validate()?;
+        let durable = has_durable_trigger_inbox(target);
+        for event in &page.events {
+            self.retry_storage_or_delivery(context, || {
+                prepare_trigger_delivery(context, target, event)
+            })?;
+            if !durable {
+                deliver_trigger(context, target, event, None)
+                    .map_err(|e| PollFailure::Delivery(Box::new(e)))?;
+            }
+        }
+        // Retain the exact write and precondition across a transport error.
+        let commit = self.retry_storage_or_delivery(context, || {
+            match self
+                .cursor
+                .replace_poll_cursor(&record.revision, state.clone())
+            {
+                Ok(_) => Ok(true),
+                Err(ProjectConfigError::ObjectConflict(_)) => Ok(false),
+                Err(e) => Err(Box::new(e) as TriggerError),
+            }
+        })?;
+        if durable {
+            for event in &page.events {
+                deliver_trigger(context, target, event, None)
+                    .map_err(|e| PollFailure::Delivery(Box::new(e)))?;
+            }
+        }
+        Ok(commit && page.more)
+    }
+
+    fn retry_storage_or_delivery<T>(
+        &self,
+        context: &TriggerContext,
+        mut operation: impl FnMut() -> Result<T, TriggerError>,
+    ) -> Result<T, PollFailure> {
+        let mut failures = 0u32;
+        loop {
+            context
+                .cancellation()
+                .check_cancelled()
+                .map_err(|e| PollFailure::Delivery(Box::new(e)))?;
+            match operation() {
+                Ok(value) => return Ok(value),
+                Err(e)
+                    if e.downcast_ref::<ProjectConfigError>()
+                        .is_some_and(permanent_store_failure) =>
+                {
+                    return Err(PollFailure::Storage(
+                        *e.downcast::<ProjectConfigError>()
+                            .expect("checked project storage error"),
+                    ));
+                }
+                Err(e) if is_trigger_delivery_aborted(e.as_ref()) => {
+                    return Err(PollFailure::Delivery(e));
+                }
+                Err(_) => {
+                    failures = failures.saturating_add(1);
+                    log_trigger_record(
+                        None,
+                        context,
+                        TriggerLogLevel::Warn,
+                        "Trello Trigger storage unavailable; retrying",
+                        Default::default(),
+                    );
+                    wait_for_trigger_delay(context.cancellation(), self.schedule.backoff(failures))
+                        .map_err(|e| PollFailure::Delivery(Box::new(e)))?;
+                }
+            }
+        }
+    }
+}
+fn permanent_store_failure(e: &ProjectConfigError) -> bool {
+    matches!(
+        e,
+        ProjectConfigError::PollCursorDocumentInvalid
+            | ProjectConfigError::PollCursorTooLarge
+            | ProjectConfigError::Invalid(_)
+    )
+}
+
+impl TriggerSource<CardChangedEvent> for CardChangeSource {
+    fn run(
+        &self,
+        context: &TriggerContext,
+        target: Arc<dyn TriggerTarget<CardChangedEvent>>,
+    ) -> Result<(), TriggerError> {
+        if let Err(e @ ProjectConfigError::PollCursorDocumentInvalid) =
+            self.cursor.read_poll_cursor()
+        {
+            return Err(Box::new(e));
+        }
+        let schedule = &self.schedule;
+        let jitter = |duration| schedule.jittered(duration, fastrand::f64());
+        let mut delay = schedule
+            .interval
+            .mul_f64(schedule.jitter_fraction.unwrap_or(0.0) * fastrand::f64());
+        let mut failures = 0u32;
+        let mut pages = 0u32;
+        loop {
+            wait_for_trigger_delay(context.cancellation(), delay)?;
+            match self.poll_page(context, target.as_ref()) {
+                Ok(more) => {
+                    failures = 0;
+                    pages += 1;
+                    delay = if more {
+                        Duration::ZERO
+                    } else {
+                        jitter(schedule.interval)
+                    };
+                    if !more || pages >= schedule.maximum_pages_per_poll {
+                        pages = 0;
+                        std::thread::yield_now();
+                    }
+                }
+                Err(PollFailure::Delivery(e)) => return Err(e),
+                Err(PollFailure::Storage(e)) if permanent_store_failure(&e) => {
+                    delay = schedule.maximum_backoff;
+                    log_trigger_record(
+                        None,
+                        context,
+                        TriggerLogLevel::Error,
+                        "Trello polling paused for an invalid cursor",
+                        Default::default(),
+                    );
+                }
+                Err(PollFailure::Provider(FetchError::RateLimited(after))) => {
+                    delay = self.fetcher.client.poll_quota.rate_limited(after);
+                    pages = 0;
+                    log_trigger_record(
+                        None,
+                        context,
+                        TriggerLogLevel::Warn,
+                        "Trello rate limited the connection",
+                        Default::default(),
+                    );
+                }
+                Err(_) => {
+                    failures = failures.saturating_add(1);
+                    pages = 0;
+                    delay = jitter(schedule.backoff(failures));
+                    log_trigger_record(
+                        None,
+                        context,
+                        TriggerLogLevel::Warn,
+                        "Trello card poll failed; retrying",
+                        Default::default(),
+                    );
+                }
+            }
+        }
+    }
+}
+
+#[derive(Default)]
+pub(super) struct PollQuota(Mutex<Option<Instant>>);
+
+impl PollQuota {
+    pub(super) fn wait(&self, context: &TriggerContext) -> Result<(), TriggerDeliveryAbortedError> {
+        loop {
+            context.cancellation().check_cancelled()?;
+            let deadline = *self.0.lock().unwrap_or_else(|error| error.into_inner());
+            let delay = deadline
+                .map(|until| until.saturating_duration_since(Instant::now()))
+                .unwrap_or_default();
+            if delay.is_zero() {
+                return Ok(());
+            }
+            wait_for_trigger_delay(context.cancellation(), delay)?;
+        }
+    }
+
+    fn rate_limited(&self, delay: Duration) -> Duration {
+        let now = Instant::now();
+        let until = now + delay;
+        let mut deadline = self.0.lock().unwrap_or_else(|error| error.into_inner());
+        let pause = deadline.map_or(until, |old| old.max(until));
+        *deadline = Some(pause);
+        pause.saturating_duration_since(now)
+    }
+}
+
+/// A named project binding and its application delivery target.
+pub struct ProjectCardChangedRoute {
+    /// Stable Dex Web binding name.
+    pub binding_name: String,
+    /// Flow-start or application target consuming this binding's card changes.
+    pub target: Arc<dyn TriggerTarget<CardChangedEvent>>,
+}
+
+/// Runs one or more Trello project bindings with a shared per-connection rate-limit pause.
+pub struct ProjectCardChangedTriggerRunner {
+    bindings: Vec<Arc<dyn TriggerRunner>>,
+}
+
+impl ProjectCardChangedTriggerRunner {
+    /// Start the configured bindings and join them on cancellation or a terminal failure.
+    pub fn run(&self, context: &TriggerContext) -> Result<(), TriggerError> {
+        let cancellation = TriggerCancellation::new_child(context.cancellation());
+        let shared = TriggerContext::with_cancellation(cancellation.clone());
+        std::thread::scope(|scope| {
+            let (finished, results) = std::sync::mpsc::channel();
+            for binding in &self.bindings {
+                let finished = finished.clone();
+                let shared = &shared;
+                scope.spawn(move || {
+                    // A panicking application target must also wake the other polling threads.
+                    let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                        binding.run(shared)
+                    }))
+                    .unwrap_or_else(|_| Err("Trello Trigger binding panicked".into()));
+                    finished
+                        .send(result)
+                        .expect("group waits for binding completion");
+                });
+            }
+            drop(finished);
+            let first = results
+                .recv()
+                .map_err(|_| "Trello Trigger workers stopped")?;
+            cancellation.cancel();
+            for _ in results {}
+            first
+        })
+    }
+}
+
+/// Open multiple project cardChanged bindings on one Trello connection. Each binding owns its
+/// durable cursor and inbox. A provider quota response pauses requests across all of them.
+pub fn new_project_card_changed_trigger_runner(
+    project: &LoadedProject,
+    connection_name: &str,
+    routes: Vec<ProjectCardChangedRoute>,
+) -> Result<ProjectCardChangedTriggerRunner, Box<dyn Error>> {
+    if routes.is_empty() {
+        return Err("Trello requires at least one cardChanged binding".into());
+    }
+    let client = Client::from_project(project, connection_name)?;
+    let interval = client.poll_interval;
+    let client = Arc::new(client);
+    let mut names = std::collections::HashSet::new();
+    let mut bindings = Vec::with_capacity(routes.len());
+    for route in routes {
+        if !names.insert(route.binding_name.clone()) {
+            return Err("duplicate Trello cardChanged binding".into());
+        }
+        bindings.push(project_binding(
+            project,
+            client.clone(),
+            connection_name,
+            &route.binding_name,
+            interval,
+            route.target,
+        )?);
+    }
+    Ok(ProjectCardChangedTriggerRunner { bindings })
+}

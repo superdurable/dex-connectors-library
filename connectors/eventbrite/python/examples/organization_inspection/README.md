@@ -9,3 +9,5 @@ uv run python -m examples.organization_inspection.worker
 ```
 
 Start Flow type `EventbriteOrganizationInspection` with a unique Flow ID and input `{"page":1}`. The Worker has no inbound listener. Optional outcome branches are unwired and fail the Flow when selected.
+
+The Worker also registers the Flows in [operations.py](operations.py). Start `EventbriteGetEventPython` in Dex Web with an event ID from your organization, or start `EventbriteListTicketClassesPython` with an event ID and a page. A sample input is `{"eventId":"67890","page":1}`. Write Flows use the same connection and require permission for the target event.

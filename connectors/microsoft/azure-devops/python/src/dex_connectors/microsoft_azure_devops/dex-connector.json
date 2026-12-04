@@ -1,12 +1,71 @@
 {
   "connectorId": "azure-devops",
-  "releaseTag": "connectors/microsoft/azure-devops/go/v0.3.0",
+  "releaseTag": "connectors/microsoft/azure-devops/go/v0.3.1",
   "package": {
     "ecosystem": "pypi",
     "name": "dex-connector-microsoft-azure-devops",
-    "version": "0.2.0"
+    "version": "0.3.0"
   },
   "factories": [
+    {
+      "name": "new_query_work_items_step",
+      "kind": "query",
+      "operationId": "queryWorkItems",
+      "inputType": "QueryWorkItemsInput",
+      "description": "Query a bounded set of work item IDs in one project.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "QueryWorkItemsInput searches one project with read-only WIQL.",
+        "properties": {
+          "project": {
+            "description": "Project is the project name or ID from Azure DevOps Projects.",
+            "type": "string"
+          },
+          "top": {
+            "description": "Top limits returned IDs from 1 to 200.",
+            "type": "integer"
+          },
+          "wiql": {
+            "description": "WIQL is a SELECT query using Azure DevOps Work Item Query Language.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "project",
+          "top",
+          "wiql"
+        ],
+        "type": "object"
+      }
+    },
     {
       "name": "new_list_projects_step",
       "kind": "query",

@@ -6,8 +6,8 @@ import sys
 from pathlib import Path
 
 import dex_connectors.sdk as sdk
+import httpx
 import pytest
-from dex_connectors.sdk import SecretString
 
 import dex_connectors.kf5 as connector
 
@@ -17,19 +17,25 @@ import connector_scenarios as conformance  # type: ignore[import-not-found]  # n
 
 SCENARIOS = conformance.load_scenarios(ROOT / "conformance/connectors/kf5/scenarios.json")
 CONNECTION = sdk.ConnectionRef("kf5", "kf5")
-ADAPTER = conformance.PythonOperationAdapter(
-    "kf5",
-    CONNECTION,
-    connector,
-    lambda http_client, recorder: connector.Client(
-        connector.Config(),
-        conformance.static_credentials(
-            CONNECTION,
-            connector.Credentials("agent", SecretString("agent@example.com"), SecretString("private-token")),
-        ),
+
+
+def create_client(http_client: httpx.AsyncClient, recorder: conformance.ExchangeRecorder) -> connector.Client:
+    """Bind the per-scenario credentials and response limit."""
+    name = recorder.scenario["name"]
+    token = {"getTicket-missing-token": "", "getTicket-bad-token": "invalid token"}.get(name, "private-token")
+    credentials = connector.Credentials(
+        "a.b" if name == "getTicket-invalid-tenant" else "sample",
+        sdk.SecretString("x@y@z" if name == "getTicket-invalid-email" else "agent@example.com"),
+        sdk.SecretString(token),
+    )
+    return connector.Client(
+        connector.Config(max_response_bytes=16 if name == "getTicket-oversized" else 262144),
+        conformance.static_credentials(CONNECTION, credentials),
         http_client,
-    ),
-)
+    )
+
+
+ADAPTER = conformance.PythonOperationAdapter("kf5", CONNECTION, connector, create_client)
 
 
 @pytest.mark.parametrize("scenario", SCENARIOS, ids=lambda scenario: scenario["name"])

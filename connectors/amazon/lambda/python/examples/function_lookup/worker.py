@@ -12,7 +12,10 @@ from dex_connectors.sdk.projectconfig import load_from_environment
 
 from dex_connectors.amazon_lambda import new_project_connection
 
+from .delete_function import DeleteFunctionFlow
 from .flow import CONNECTION_NAME, FunctionLookupFlow
+from .list_functions import ListFunctionsFlow
+from .update_function_description import UpdateFunctionDescriptionFlow
 
 
 async def run_worker() -> None:
@@ -22,7 +25,15 @@ async def run_worker() -> None:
     cache = None
     try:
         connection = new_project_connection(project, CONNECTION_NAME)
-        registry = dex.Registry([FunctionLookupFlow(connection)], allow_async_handlers=True)
+        registry = dex.Registry(
+            [
+                FunctionLookupFlow(connection),
+                ListFunctionsFlow(connection),
+                UpdateFunctionDescriptionFlow(connection),
+                DeleteFunctionFlow(connection),
+            ],
+            allow_async_handlers=True,
+        )
         cache_directory = os.environ.get(
             "DEX_BLOB_CACHE_DIR",
             str(Path(tempfile.gettempdir()) / "dex-lambda-function-lookup-blobs"),

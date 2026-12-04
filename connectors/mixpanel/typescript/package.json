@@ -1,6 +1,6 @@
 {
   "name": "@superdurable/connector-mixpanel",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "license": "MIT",
   "description": "Mixpanel event import and raw export operations for Dex Flows",
   "repository": {

@@ -11,3 +11,5 @@ dexcli visualize examples/profile_inspection/flow.py --language python --python 
 ```
 
 The integration test exercises a real Dex Worker and Client against a local provider fake and retries a 503 before persisting the response.
+
+The Worker also registers [Flows for the other seven operations](operations.py). Each starts with its typed operation input and returns the successful provider response. The integration suite runs all seven against a controlled provider and verifies a targeted campaign send retries after HTTP 503.

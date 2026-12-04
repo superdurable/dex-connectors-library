@@ -104,6 +104,174 @@ export interface GetPhotoInput {
   /** ID is the Unsplash photo ID. */
   "id": string;
 }
+/** ListPhotosInput selects a page of the public editorial feed. */
+export interface ListPhotosInput {
+  /** Page is the 1-based page; zero uses the first page. */
+  "page"?: number | undefined;
+  /** PerPage is the page size from 1 to 30; zero uses the provider default. */
+  "perPage"?: number | undefined;
+  /** OrderBy sorts the editorial feed by latest, oldest, or popular; blank uses the provider default. */
+  "orderBy"?: string | undefined;
+}
+/** PhotoList contains one page of public photos. */
+export interface PhotoList {
+  /** Photos contains the public photos in this page. */
+  "photos": Array<Photo> | null;
+}
+/** GetRandomPhotoInput narrows the public pool for one random photo. */
+export interface GetRandomPhotoInput {
+  /** Query is the search text; required for searches and optional for a random photo. */
+  "query"?: string | undefined;
+  /** Orientation filters the random photo to landscape, portrait, or squarish; blank allows any. */
+  "orientation"?: string | undefined;
+}
+/** SearchCollectionsInput searches public collections. */
+export interface SearchCollectionsInput {
+  /** Query is the search text; required for searches and optional for a random photo. */
+  "query": string;
+  /** Page is the 1-based page; zero uses the first page. */
+  "page"?: number | undefined;
+  /** PerPage is the page size from 1 to 30; zero uses the provider default. */
+  "perPage"?: number | undefined;
+}
+/** Collection describes one public Unsplash photo collection. */
+export interface Collection {
+  /** ID identifies the public resource. */
+  "id": string;
+  /** Title is the public collection or topic title. */
+  "title": string;
+  /** Description is the optional public collection description. */
+  "description"?: string | undefined;
+  /** HTMLURL is the Unsplash page used for attribution. */
+  "htmlUrl": string;
+  /** TotalPhotos is the provider's count of collection photos. */
+  "totalPhotos": number;
+}
+/** CollectionPage contains a search page and its provider counts. */
+export interface CollectionPage {
+  /** Total is the total number of search matches. */
+  "total": number;
+  /** TotalPages is the total number of search pages. */
+  "totalPages": number;
+  /** Collections contains the public collections in this page. */
+  "collections": Array<Collection> | null;
+}
+/** ListCollectionsInput selects a page of public collections. */
+export interface ListCollectionsInput {
+  /** Page is the 1-based page; zero uses the first page. */
+  "page"?: number | undefined;
+  /** PerPage is the page size from 1 to 30; zero uses the provider default. */
+  "perPage"?: number | undefined;
+}
+/** CollectionList contains one page of public collections. */
+export interface CollectionList {
+  /** Collections contains the public collections in this page. */
+  "collections": Array<Collection> | null;
+}
+/** GetCollectionInput identifies one public collection. */
+export interface GetCollectionInput {
+  /** ID identifies the public resource. */
+  "id": string;
+}
+/** ListCollectionPhotosInput selects a page of photos in a public collection. */
+export interface ListCollectionPhotosInput {
+  /** ID identifies the public resource. */
+  "id": string;
+  /** Page is the 1-based page; zero uses the first page. */
+  "page"?: number | undefined;
+  /** PerPage is the page size from 1 to 30; zero uses the provider default. */
+  "perPage"?: number | undefined;
+}
+/** GetUserInput identifies a public Unsplash profile. */
+export interface GetUserInput {
+  /** Username identifies the public Unsplash profile. */
+  "username": string;
+}
+/** User describes one public Unsplash profile. */
+export interface User {
+  /** ID identifies the public resource. */
+  "id": string;
+  /** Username identifies the public Unsplash profile. */
+  "username": string;
+  /** Name is the user's public display name. */
+  "name": string;
+  /** HTMLURL is the Unsplash page used for attribution. */
+  "htmlUrl": string;
+}
+/** ListUserPhotosInput selects a page of a user's public photos. */
+export interface ListUserPhotosInput {
+  /** Username identifies the public Unsplash profile. */
+  "username": string;
+  /** Page is the 1-based page; zero uses the first page. */
+  "page"?: number | undefined;
+  /** PerPage is the page size from 1 to 30; zero uses the provider default. */
+  "perPage"?: number | undefined;
+}
+/** SearchUsersInput searches public Unsplash profiles. */
+export interface SearchUsersInput {
+  /** Query is the search text; required for searches and optional for a random photo. */
+  "query": string;
+  /** Page is the 1-based page; zero uses the first page. */
+  "page"?: number | undefined;
+  /** PerPage is the page size from 1 to 30; zero uses the provider default. */
+  "perPage"?: number | undefined;
+}
+/** UserPage contains a profile search page and its provider counts. */
+export interface UserPage {
+  /** Total is the total number of search matches. */
+  "total": number;
+  /** TotalPages is the total number of search pages. */
+  "totalPages": number;
+  /** Users contains the public profiles in this page. */
+  "users": Array<User> | null;
+}
+/** ListTopicsInput selects a page of public topics. */
+export interface ListTopicsInput {
+  /** Page is the 1-based page; zero uses the first page. */
+  "page"?: number | undefined;
+  /** PerPage is the page size from 1 to 30; zero uses the provider default. */
+  "perPage"?: number | undefined;
+}
+/** Topic describes one public Unsplash topic. */
+export interface Topic {
+  /** ID identifies the public resource. */
+  "id": string;
+  /** Slug is the topic's readable URL identifier. */
+  "slug": string;
+  /** Title is the public collection or topic title. */
+  "title": string;
+  /** HTMLURL is the Unsplash page used for attribution. */
+  "htmlUrl": string;
+}
+/** TopicList contains one page of public topics. */
+export interface TopicList {
+  /** Topics contains the public topics in this page. */
+  "topics": Array<Topic> | null;
+}
+/** GetTopicInput identifies one public topic by ID or slug. */
+export interface GetTopicInput {
+  /** ID identifies the public resource. */
+  "id": string;
+}
+/** ListTopicPhotosInput selects a page of a topic's photos. */
+export interface ListTopicPhotosInput {
+  /** ID identifies the public resource. */
+  "id": string;
+  /** Page is the 1-based page; zero uses the first page. */
+  "page"?: number | undefined;
+  /** PerPage is the page size from 1 to 30; zero uses the provider default. */
+  "perPage"?: number | undefined;
+}
+/** TrackPhotoDownloadInput identifies a photo chosen for a download-like action. */
+export interface TrackPhotoDownloadInput {
+  /** ID is the public photo ID returned by Unsplash. */
+  "id": string;
+}
+/** TrackedPhotoDownload carries Unsplash's response URL for the chosen photo. */
+export interface TrackedPhotoDownload {
+  /** URL is the provider's image URL returned after recording the download. */
+  "url": string;
+}
 
 /** Runtime validator for SearchPhotosInput. */
 export const SearchPhotosInputSchema = z.strictObject({
@@ -134,3 +302,142 @@ export const PhotoPageSchema = z.strictObject({
 export const GetPhotoInputSchema = z.strictObject({
   "id": z.string(),
 }) satisfies z.ZodType<GetPhotoInput>;
+
+/** Runtime validator for ListPhotosInput. */
+export const ListPhotosInputSchema = z.strictObject({
+  "page": z.number().int().optional(),
+  "perPage": z.number().int().optional(),
+  "orderBy": z.string().optional(),
+}) satisfies z.ZodType<ListPhotosInput>;
+
+/** Runtime validator for PhotoList. */
+export const PhotoListSchema = z.strictObject({
+  "photos": z.array(PhotoSchema).nullable(),
+}) satisfies z.ZodType<PhotoList>;
+
+/** Runtime validator for GetRandomPhotoInput. */
+export const GetRandomPhotoInputSchema = z.strictObject({
+  "query": z.string().optional(),
+  "orientation": z.string().optional(),
+}) satisfies z.ZodType<GetRandomPhotoInput>;
+
+/** Runtime validator for SearchCollectionsInput. */
+export const SearchCollectionsInputSchema = z.strictObject({
+  "query": z.string(),
+  "page": z.number().int().optional(),
+  "perPage": z.number().int().optional(),
+}) satisfies z.ZodType<SearchCollectionsInput>;
+
+/** Runtime validator for Collection. */
+export const CollectionSchema = z.strictObject({
+  "id": z.string(),
+  "title": z.string(),
+  "description": z.string().optional(),
+  "htmlUrl": z.string(),
+  "totalPhotos": z.number().int(),
+}) satisfies z.ZodType<Collection>;
+
+/** Runtime validator for CollectionPage. */
+export const CollectionPageSchema = z.strictObject({
+  "total": z.number().int(),
+  "totalPages": z.number().int(),
+  "collections": z.array(CollectionSchema).nullable(),
+}) satisfies z.ZodType<CollectionPage>;
+
+/** Runtime validator for ListCollectionsInput. */
+export const ListCollectionsInputSchema = z.strictObject({
+  "page": z.number().int().optional(),
+  "perPage": z.number().int().optional(),
+}) satisfies z.ZodType<ListCollectionsInput>;
+
+/** Runtime validator for CollectionList. */
+export const CollectionListSchema = z.strictObject({
+  "collections": z.array(CollectionSchema).nullable(),
+}) satisfies z.ZodType<CollectionList>;
+
+/** Runtime validator for GetCollectionInput. */
+export const GetCollectionInputSchema = z.strictObject({
+  "id": z.string(),
+}) satisfies z.ZodType<GetCollectionInput>;
+
+/** Runtime validator for ListCollectionPhotosInput. */
+export const ListCollectionPhotosInputSchema = z.strictObject({
+  "id": z.string(),
+  "page": z.number().int().optional(),
+  "perPage": z.number().int().optional(),
+}) satisfies z.ZodType<ListCollectionPhotosInput>;
+
+/** Runtime validator for GetUserInput. */
+export const GetUserInputSchema = z.strictObject({
+  "username": z.string(),
+}) satisfies z.ZodType<GetUserInput>;
+
+/** Runtime validator for User. */
+export const UserSchema = z.strictObject({
+  "id": z.string(),
+  "username": z.string(),
+  "name": z.string(),
+  "htmlUrl": z.string(),
+}) satisfies z.ZodType<User>;
+
+/** Runtime validator for ListUserPhotosInput. */
+export const ListUserPhotosInputSchema = z.strictObject({
+  "username": z.string(),
+  "page": z.number().int().optional(),
+  "perPage": z.number().int().optional(),
+}) satisfies z.ZodType<ListUserPhotosInput>;
+
+/** Runtime validator for SearchUsersInput. */
+export const SearchUsersInputSchema = z.strictObject({
+  "query": z.string(),
+  "page": z.number().int().optional(),
+  "perPage": z.number().int().optional(),
+}) satisfies z.ZodType<SearchUsersInput>;
+
+/** Runtime validator for UserPage. */
+export const UserPageSchema = z.strictObject({
+  "total": z.number().int(),
+  "totalPages": z.number().int(),
+  "users": z.array(UserSchema).nullable(),
+}) satisfies z.ZodType<UserPage>;
+
+/** Runtime validator for ListTopicsInput. */
+export const ListTopicsInputSchema = z.strictObject({
+  "page": z.number().int().optional(),
+  "perPage": z.number().int().optional(),
+}) satisfies z.ZodType<ListTopicsInput>;
+
+/** Runtime validator for Topic. */
+export const TopicSchema = z.strictObject({
+  "id": z.string(),
+  "slug": z.string(),
+  "title": z.string(),
+  "htmlUrl": z.string(),
+}) satisfies z.ZodType<Topic>;
+
+/** Runtime validator for TopicList. */
+export const TopicListSchema = z.strictObject({
+  "topics": z.array(TopicSchema).nullable(),
+}) satisfies z.ZodType<TopicList>;
+
+/** Runtime validator for GetTopicInput. */
+export const GetTopicInputSchema = z.strictObject({
+  "id": z.string(),
+}) satisfies z.ZodType<GetTopicInput>;
+
+/** Runtime validator for ListTopicPhotosInput. */
+export const ListTopicPhotosInputSchema = z.strictObject({
+  "id": z.string(),
+  "page": z.number().int().optional(),
+  "perPage": z.number().int().optional(),
+}) satisfies z.ZodType<ListTopicPhotosInput>;
+
+/** Runtime validator for TrackPhotoDownloadInput. */
+export const TrackPhotoDownloadInputSchema = z.strictObject({
+  "id": z.string(),
+}) satisfies z.ZodType<TrackPhotoDownloadInput>;
+
+/** Runtime validator for TrackedPhotoDownload. */
+export const TrackedPhotoDownloadSchema = z.strictObject({
+  "url": z.string(),
+}) satisfies z.ZodType<TrackedPhotoDownload>;

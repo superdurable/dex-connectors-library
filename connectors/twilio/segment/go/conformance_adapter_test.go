@@ -53,7 +53,7 @@ func newConformanceInvoker(t *testing.T, scenario conformanceScenario, endpoint 
 		require.NoError(t, json.Unmarshal(scenario.PriorHeartbeat, &prior))
 		priorAttempt = prior.Attempt
 	}
-	return &conformanceMappedInvoker{t: t, scenario: scenario, before: func(attempt int) { context.attempt = int32(attempt+1) + priorAttempt }, actions: map[string]conformanceOperationInvocation{
+	return &conformanceMappedInvoker{t: t, scenario: scenario, before: func(attempt int) { context.attempt = int32(attempt) + priorAttempt }, actions: map[string]conformanceOperationInvocation{
 		"getSource":    newConformanceQueryInvocation(t, scenario.Input, queryContext{}, client.GetSource(), reference),
 		"listSources":  newConformanceQueryInvocation(t, scenario.Input, context, client.ListSources(), reference),
 		"createSource": newConformanceMutationInvocation(t, scenario.Input, context, client.CreateSource(), reference, scenario.CallID),

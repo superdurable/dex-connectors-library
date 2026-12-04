@@ -1,5 +1,10 @@
 # OAuth 2.0 HTTP Connector
 
+The [Java package](java/README.md) and [Rust crate](rust/README.md) implement
+`sendRequest` and `postNonIdempotent` with the SDK's address policy,
+coordinated project credential refresh, and durable single-dispatch checkpoint.
+Their Worker examples use a local OAuth and API fixture.
+
 The TypeScript package `@superdurable/connector-superdurable-oauth2-http` implements
 `sendRequest` and `postNonIdempotent` with generated OAuth refresh and shared
 credential decoding.

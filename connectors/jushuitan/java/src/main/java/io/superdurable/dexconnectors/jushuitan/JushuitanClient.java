@@ -1,0 +1,154 @@
+// Copyright (c) 2026 Super Durable
+// SPDX-License-Identifier: MIT
+
+package io.superdurable.dexconnectors.jushuitan;
+
+import com.fasterxml.jackson.databind.*;
+
+import io.superdurable.dexconnectors.sdk.*;
+import io.superdurable.dexconnectors.sdk.projectconfig.*;
+import io.superdurable.dexconnectors.sdk.providerhttp.*;
+
+import java.io.*;
+import java.time.*;
+import java.util.*;
+
+/** Shared binding for Jushuitan read-only queries. */
+public final class JushuitanClient {
+    static final ObjectMapper JSON =
+            new ObjectMapper().enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS);
+    private static final String DEFAULT_BASE_URL = "https://openapi.jushuitan.com";
+    private static final JsonNode DEFINITIONS = readResource("operation-definitions.json");
+    private final CredentialProvider<Credentials> credentials;
+    private final ProviderHttpTransport transport;
+    private final int byteLimit;
+
+    /** Bind the default provider endpoint and resolve credentials for each read. */
+    public JushuitanClient(CredentialProvider<Credentials> credentials) {
+        this(
+                credentials,
+                new ProviderHttpClient(Duration.ofSeconds(10), AddressPolicy.PUBLIC_HTTPS),
+                1048576);
+    }
+
+    JushuitanClient(
+            CredentialProvider<Credentials> credentials,
+            ProviderHttpTransport transport,
+            int maxResponseBytes) {
+        this.credentials = Objects.requireNonNull(credentials);
+        this.transport = Objects.requireNonNull(transport);
+        if (maxResponseBytes <= 0 || maxResponseBytes > (16 << 20))
+            throw new IllegalArgumentException("Invalid shop response size");
+        this.byteLimit = maxResponseBytes;
+    }
+
+    /** Load the connection's settings and bind its project credential provider. */
+    public static JushuitanClient fromProject(LoadedProject project, String connectionName) {
+        return fromProject(project, connectionName, null);
+    }
+
+    static JushuitanClient fromProject(
+            LoadedProject project, String connectionName, ProviderHttpTransport transport) {
+        ConnectionConfiguration selected =
+                project.getConfiguration().getConnections().stream()
+                        .filter(entry ->
+                                "jushuitan".equals(entry.getConnectorId())
+                                        && connectionName.equals(entry.getConnectionName()))
+                        .findFirst()
+                        .orElseThrow(() ->
+                                new IllegalArgumentException("Jushuitan connection is missing"));
+        if (!"jushuitan".equals(selected.getProvider()))
+            throw new IllegalArgumentException("Jushuitan connection provider differs");
+        long timeout = 10000000000L;
+        int limit = 1048576;
+        Iterator<Map.Entry<String, JsonNode>> fields = selected.getConfiguration().fields();
+        while (fields.hasNext()) {
+            Map.Entry<String, JsonNode> field = fields.next();
+            JsonNode value = field.getValue();
+            switch (field.getKey()) {
+                case "timeout":
+                    if (value.isTextual() && value.textValue().isEmpty()) break;
+                    if (!value.isIntegralNumber()
+                            || !value.canConvertToLong()
+                            || value.longValue() < 0)
+                        throw new IllegalArgumentException("Invalid Jushuitan timeout setting");
+                    if (value.longValue() != 0) timeout = value.longValue();
+                    break;
+                case "maxResponseBytes":
+                    if (value.isTextual() && value.textValue().isEmpty()) break;
+                    if (!value.isIntegralNumber() || !value.canConvertToInt())
+                        throw new IllegalArgumentException("Invalid Jushuitan response limit");
+                    if (value.intValue() != 0) limit = value.intValue();
+                    break;
+                default:
+                    throw new IllegalArgumentException("Unknown Jushuitan configuration field");
+            }
+        }
+        ProjectCredentialProvider<Credentials> provider =
+                new ProjectCredentialProvider<>(
+                        project.getConnections(),
+                        new ConnectionKey("jushuitan", connectionName),
+                        material -> {
+                            if (material.size() != 3
+                                    || !material.path("app_key").isTextual()
+                                    || !material.path("app_secret").isTextual()
+                                    || !material.path("access_token").isTextual())
+                                throw new IllegalArgumentException("Invalid credential fields");
+                            return new Credentials(
+                                    new SecretString(material.get("app_key").textValue()),
+                                    new SecretString(material.get("app_secret").textValue()),
+                                    new SecretString(material.get("access_token").textValue()));
+                        },
+                        null);
+        return new JushuitanClient(
+                provider,
+                transport == null
+                        ? new ProviderHttpClient(
+                                Duration.ofNanos(timeout), AddressPolicy.PUBLIC_HTTPS)
+                        : transport,
+                limit);
+    }
+
+    /** List one page of enabled shops. */
+    public Query<ListShopsInput, ListShopsOutput> listShops() {
+        return new ListShopsQuery(this);
+    }
+
+    static <T> T definition(String name, Class<T> type) {
+        try {
+            return JSON.treeToValue(DEFINITIONS.required(name), type);
+        } catch (IOException error) {
+            throw new IllegalStateException("Invalid Jushuitan operation definition", error);
+        }
+    }
+
+    Credentials resolveCredentials(Call call) throws IOException, InterruptedException {
+        return credentials.resolve(call);
+    }
+
+    ProviderHttpResponse listShops(Map<String, List<String>> fields)
+            throws IOException, InterruptedException {
+        return transport.send(
+                ProviderHttpRequest.newBuilder("POST", DEFAULT_BASE_URL + "/open/shops/query")
+                        .header("Accept", "application/json")
+                        .header("Content-Type", "application/x-www-form-urlencoded;charset=UTF-8")
+                        .body(
+                                ProviderHttp.encodeQueryValues(fields)
+                                        .getBytes(java.nio.charset.StandardCharsets.UTF_8))
+                        .build());
+    }
+
+    int byteLimit() {
+        return byteLimit;
+    }
+
+    private static JsonNode readResource(String name) {
+        try (InputStream in =
+                JushuitanClient.class.getResourceAsStream(
+                        "/META-INF/dex-connectors/jushuitan/" + name)) {
+            return JSON.readTree(Objects.requireNonNull(in));
+        } catch (IOException e) {
+            throw new IllegalStateException("Invalid Jushuitan resource", e);
+        }
+    }
+}

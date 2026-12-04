@@ -435,6 +435,671 @@
       "input": {},
       "name": "getShipmentStatusCounts-transportAfter",
       "operation": "getShipmentStatusCounts"
+    },
+    {
+      "callId": "9018c61d-3f49-55d4-9c12-c78dc6fdde24",
+      "exchanges": [
+        {
+          "body": "{\"CODE\":200,\"Data\":{\"PENDING\":1,\"NOTFOUND\":2,\"TRANSIT\":3,\"PICKUP\":4,\"DELIVERED\":5,\"EXPIRED\":6,\"UNDELIVERED\":7,\"EXCEPTION\":8,\"PRIVATE\":\"discard\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v3/trackings/status",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Tracking-Api-Key": [
+              "secretTestKey"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "counted",
+        "failureKind": "",
+        "output": {
+          "delivered": 5,
+          "exception": 8,
+          "expired": 6,
+          "inTransit": 3,
+          "notFound": 2,
+          "pending": 1,
+          "pickup": 4,
+          "undelivered": 7
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getShipmentStatusCounts-caseFold",
+      "operation": "getShipmentStatusCounts"
+    },
+    {
+      "callId": "c54188c4-1844-5268-9de7-d5a77d553f5a",
+      "exchanges": [
+        {
+          "body": "{\"code\":403,\"data\":{\"pending\":\"3\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v3/trackings/status",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Tracking-Api-Key": [
+              "secretTestKey"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "delivered": 0,
+          "exception": 0,
+          "expired": 0,
+          "inTransit": 0,
+          "notFound": 0,
+          "pending": 0,
+          "pickup": 0,
+          "undelivered": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getShipmentStatusCounts-invalidRejectedData",
+      "operation": "getShipmentStatusCounts"
+    },
+    {
+      "callId": "dabd80b9-ff79-52ff-9c50-280a3739ee25",
+      "exchanges": [
+        {
+          "body": "{\"code\":403,\"data\":{\"pickup\":null}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v3/trackings/status",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Tracking-Api-Key": [
+              "secretTestKey"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "delivered": 0,
+          "exception": 0,
+          "expired": 0,
+          "inTransit": 0,
+          "notFound": 0,
+          "pending": 0,
+          "pickup": 0,
+          "undelivered": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getShipmentStatusCounts-refusalWithNull",
+      "operation": "getShipmentStatusCounts"
+    },
+    {
+      "callId": "a4ffcdb2-6a10-5fe1-a4ab-3fa111908d95",
+      "exchanges": [
+        {
+          "body": "{\"code\":200.0,\"data\":{\"pending\":1,\"notfound\":2,\"transit\":3,\"pickup\":4,\"delivered\":5,\"expired\":6,\"undelivered\":7,\"exception\":8,\"private\":\"discard\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v3/trackings/status",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Tracking-Api-Key": [
+              "secretTestKey"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "delivered": 0,
+          "exception": 0,
+          "expired": 0,
+          "inTransit": 0,
+          "notFound": 0,
+          "pending": 0,
+          "pickup": 0,
+          "undelivered": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getShipmentStatusCounts-fractionalCode",
+      "operation": "getShipmentStatusCounts"
+    },
+    {
+      "callId": "0c3c4292-4314-5305-b09a-1c58802c5a94",
+      "exchanges": [
+        {
+          "body": "{\"code\":200,\"data\":{\"pending\":1.0,\"notfound\":2,\"transit\":3,\"pickup\":4,\"delivered\":5,\"expired\":6,\"undelivered\":7,\"exception\":8,\"private\":\"discard\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v3/trackings/status",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Tracking-Api-Key": [
+              "secretTestKey"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "delivered": 0,
+          "exception": 0,
+          "expired": 0,
+          "inTransit": 0,
+          "notFound": 0,
+          "pending": 0,
+          "pickup": 0,
+          "undelivered": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getShipmentStatusCounts-fraction",
+      "operation": "getShipmentStatusCounts"
+    },
+    {
+      "callId": "03a684a4-9b89-5847-8271-a22c75748a05",
+      "exchanges": [
+        {
+          "body": "{\"code\":200,\"data\":{\"pending\":1,\"notfound\":2,\"transit\":9223372036854775808,\"pickup\":4,\"delivered\":5,\"expired\":6,\"undelivered\":7,\"exception\":8,\"private\":\"discard\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v3/trackings/status",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Tracking-Api-Key": [
+              "secretTestKey"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "delivered": 0,
+          "exception": 0,
+          "expired": 0,
+          "inTransit": 0,
+          "notFound": 0,
+          "pending": 0,
+          "pickup": 0,
+          "undelivered": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getShipmentStatusCounts-overflow",
+      "operation": "getShipmentStatusCounts"
+    },
+    {
+      "callId": "4edca7a0-2a79-5755-8f08-0e47a0215636",
+      "exchanges": [
+        {
+          "body": "{\"code\":200,\"data\":{\"pending\":1,\"notfound\":2,\"transit\":3,\"pickup\":-1,\"delivered\":5,\"expired\":6,\"undelivered\":7,\"exception\":8,\"private\":\"discard\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v3/trackings/status",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Tracking-Api-Key": [
+              "secretTestKey"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "delivered": 0,
+          "exception": 0,
+          "expired": 0,
+          "inTransit": 0,
+          "notFound": 0,
+          "pending": 0,
+          "pickup": 0,
+          "undelivered": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getShipmentStatusCounts-negative",
+      "operation": "getShipmentStatusCounts"
+    },
+    {
+      "callId": "fd5695f6-7b50-5754-bb26-e6a83d88dc29",
+      "exchanges": [
+        {
+          "body": "{\"code\":200,\"data\":{\"pending\":1,\"notfound\":2,\"transit\":3,\"pickup\":4,\"delivered\":5,\"expired\":6,\"exception\":8,\"private\":\"discard\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v3/trackings/status",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Tracking-Api-Key": [
+              "secretTestKey"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "delivered": 0,
+          "exception": 0,
+          "expired": 0,
+          "inTransit": 0,
+          "notFound": 0,
+          "pending": 0,
+          "pickup": 0,
+          "undelivered": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getShipmentStatusCounts-missingCount",
+      "operation": "getShipmentStatusCounts"
+    },
+    {
+      "callId": "ff20987c-4b57-5e20-afff-0a30a0e7ca73",
+      "exchanges": [
+        {
+          "body": "{\"code\":200,\"data\":{\"pending\":9007199254740991,\"notfound\":2,\"transit\":3,\"pickup\":4,\"delivered\":5,\"expired\":6,\"undelivered\":7,\"exception\":8,\"private\":\"discard\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v3/trackings/status",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Tracking-Api-Key": [
+              "secretTestKey"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "counted",
+        "failureKind": "",
+        "output": {
+          "delivered": 5,
+          "exception": 8,
+          "expired": 6,
+          "inTransit": 3,
+          "notFound": 2,
+          "pending": 9007199254740991,
+          "pickup": 4,
+          "undelivered": 7
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getShipmentStatusCounts-safeMaximum",
+      "operation": "getShipmentStatusCounts"
+    },
+    {
+      "callId": "bf4c1d61-a192-52bc-8620-1b3eaee26afa",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v3/trackings/status",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Tracking-Api-Key": [
+              "secretTestKey"
+            ]
+          },
+          "status": 400
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "VALIDATION",
+        "output": {
+          "delivered": 0,
+          "exception": 0,
+          "expired": 0,
+          "inTransit": 0,
+          "notFound": 0,
+          "pending": 0,
+          "pickup": 0,
+          "undelivered": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getShipmentStatusCounts-http400",
+      "operation": "getShipmentStatusCounts"
+    },
+    {
+      "callId": "ea3bc926-b289-57da-a356-2e01e03b8437",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v3/trackings/status",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Tracking-Api-Key": [
+              "secretTestKey"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHORIZATION",
+        "output": {
+          "delivered": 0,
+          "exception": 0,
+          "expired": 0,
+          "inTransit": 0,
+          "notFound": 0,
+          "pending": 0,
+          "pickup": 0,
+          "undelivered": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getShipmentStatusCounts-http403",
+      "operation": "getShipmentStatusCounts"
+    },
+    {
+      "callId": "370a373a-d7a6-56ab-ae96-88e23336f2cf",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v3/trackings/status",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Tracking-Api-Key": [
+              "secretTestKey"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "VALIDATION",
+        "output": {
+          "delivered": 0,
+          "exception": 0,
+          "expired": 0,
+          "inTransit": 0,
+          "notFound": 0,
+          "pending": 0,
+          "pickup": 0,
+          "undelivered": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getShipmentStatusCounts-http404",
+      "operation": "getShipmentStatusCounts"
+    },
+    {
+      "callId": "8910f342-01ca-51ca-9769-13c84c9a32ab",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v3/trackings/status",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Tracking-Api-Key": [
+              "secretTestKey"
+            ]
+          },
+          "status": 408
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getShipmentStatusCounts-http408",
+      "operation": "getShipmentStatusCounts"
+    },
+    {
+      "callId": "895a8c3c-87d9-5261-9b1f-0283eb849cbd",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v3/trackings/status",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Tracking-Api-Key": [
+              "secretTestKey"
+            ]
+          },
+          "status": 412
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "VALIDATION",
+        "output": {
+          "delivered": 0,
+          "exception": 0,
+          "expired": 0,
+          "inTransit": 0,
+          "notFound": 0,
+          "pending": 0,
+          "pickup": 0,
+          "undelivered": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getShipmentStatusCounts-http412",
+      "operation": "getShipmentStatusCounts"
+    },
+    {
+      "callId": "18b1c575-ff5e-5b85-bd1c-ed8975538ab2",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v3/trackings/status",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Tracking-Api-Key": [
+              "secretTestKey"
+            ]
+          },
+          "status": 418
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "delivered": 0,
+          "exception": 0,
+          "expired": 0,
+          "inTransit": 0,
+          "notFound": 0,
+          "pending": 0,
+          "pickup": 0,
+          "undelivered": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getShipmentStatusCounts-http418",
+      "operation": "getShipmentStatusCounts"
     }
   ],
   "schemaVersion": 1

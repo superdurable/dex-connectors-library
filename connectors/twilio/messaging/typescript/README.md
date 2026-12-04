@@ -6,8 +6,10 @@ TypeScript applications. The package ships
 manifest-generated contracts and Step factories; `src/client.ts` and
 `src/operations.ts` implement the Twilio Messages HTTP behavior.
 
-Install with `npm install @superdurable/connector-twilio-messaging@0.2.1`.
+Install with `npm install @superdurable/connector-twilio-messaging@0.3.0`.
 Use Node.js 22 or 24 and the released Connector SDK version in `package.json`.
+
+Version 0.3.0 adds `listMessages`, `redactMessage`, and `deleteMessage`. The list returns metadata without message bodies. The [test-message examples](examples/text-message-delivery/README.md#list-or-remove-a-test-message) use the same static connection for a filtered list and for redaction and deletion.
 
 ## Connection
 

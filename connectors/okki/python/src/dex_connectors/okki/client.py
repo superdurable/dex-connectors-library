@@ -43,6 +43,25 @@ def _opaque(value: str, limit: int) -> bool:
     )
 
 
+class _NumberToken(str):
+    """Preserve the spelling of numeric IDs through JSON decoding."""
+
+
+def _wire_object(fields: dict[str, object]) -> dict[str, object]:
+    decoded: dict[str, object] = {}
+    for key, value in fields.items():
+        name = key.lower()
+        if isinstance(value, _NumberToken):
+            if name == "id":
+                value = str(value)
+            elif name in ("code", "field_type") and len(value) <= 20 and value.lstrip("-").isdigit():
+                integer = int(value)
+                if -(1 << 63) <= integer < 1 << 63:
+                    value = integer
+        decoded[name] = value
+    return decoded
+
+
 class Client:
     """Resolve credentials for each listCustomerFields request."""
 
@@ -102,10 +121,10 @@ class ListCustomerFieldsOperation:
     def _request(
         self, input: ListCustomerFieldsInput, credentials: Credentials
     ) -> httpx.Request | QueryAttempt[CustomerFields]:
-        if not credentials.client_id or not _opaque(credentials.client_secret.reveal(), 1024):
+        if not credentials.client_id or not credentials.client_secret.reveal():
             return self._branch("defect", FailureKind.AUTHENTICATION)
         token = credentials.access_token.reveal()
-        if not _opaque(token, 2048):
+        if not _opaque(token, 8192):
             return self._branch("defect", FailureKind.AUTHENTICATION)
         return self.client.http_client.build_request(
             "GET",
@@ -122,11 +141,23 @@ class ListCustomerFieldsOperation:
         code = wire.get("code")
         if type(code) is not int:
             return None
+        fields = wire.get("data")
+        if fields is not None:
+            if not isinstance(fields, list):
+                return None
+            for field in fields:
+                if field is None:
+                    continue
+                if not isinstance(field, dict):
+                    return None
+                if field.get("name") is not None and type(field["name"]) is not str:
+                    return None
+                if field.get("field_type") is not None and type(field["field_type"]) is not int:
+                    return None
         if code >= 500:
             return self._retry(FailureKind.AVAILABILITY)
         if code != 200:
             return self._branch("providerRejected", FailureKind.PROVIDER_REJECTION)
-        fields = wire.get("data")
         if not isinstance(fields, list) or len(fields) > 500:
             return None
         values = []
@@ -134,17 +165,15 @@ class ListCustomerFieldsOperation:
             if not isinstance(item, dict):
                 return None
             field_id, name, field_type = item.get("id"), item.get("name"), item.get("field_type")
-            if type(field_id) is int:
-                field_id = str(field_id)
-            if field_id == "":
+            if field_id == "" or ("id" in item and field_id is None):
                 continue
             if (
                 not isinstance(field_id, str)
                 or not isinstance(name, str)
                 or not name
                 or type(field_type) is not int
-                or len(field_id) > 128
-                or len(name) > 512
+                or len(field_id.encode("utf-8")) > 128
+                or len(name.encode("utf-8")) > 512
                 or field_type <= 0
             ):
                 return None
@@ -193,18 +222,23 @@ class ListCustomerFieldsOperation:
                     return self._retry(FailureKind.RATE_LIMIT, delay)
                 if status == 408 or status >= 500:
                     return self._retry(FailureKind.AVAILABILITY, delay)
-                if status != 200:
-                    return self._branch("providerRejected", FailureKind.PROVIDER_REJECTION)
                 try:
                     body = await read_bounded_body(response, self.client.config.max_response_bytes)
                 except BodyTooLargeError:
                     return self._branch("invalidResponse", FailureKind.RESPONSE_TOO_LARGE)
                 except ProviderTransportError:
                     return self._retry(FailureKind.TRANSPORT)
+                if status != 200:
+                    return self._branch("providerRejected", FailureKind.PROVIDER_REJECTION)
             finally:
                 await response.aclose()
             try:
-                wire = json.loads(body)
+                wire = json.loads(
+                    body.decode("utf-8"),
+                    parse_int=_NumberToken,
+                    parse_float=_NumberToken,
+                    object_hook=_wire_object,
+                )
             except (ValueError, UnicodeDecodeError):
                 return self._branch("invalidResponse", FailureKind.PROTOCOL)
             result = self._decode(wire, input, credentials)

@@ -7,3 +7,7 @@ In the [Open Platform console](https://openweb.jushuitan.com/user/login), comple
 [Jushuitan's API rules](https://openweb.jushuitan.com/doc?docId=30) require HTTPS POST with form fields, a lowercase MD5 signature, and limit calls to 5 concurrent requests per second and 100 per minute per merchant. Provider rate limits and temporary failures retry; rejected credentials and permissions select `providerRejected`.
 
 The runnable [shop-list example](go/examples/list-shops/README.md) demonstrates the generated operation-specific Step and static `jushuitan` connection. Real Jushuitan authorization remains to be tested with a user-controlled Dex Web Connection.
+
+## Java and Rust
+
+The [Java package](java/README.md) and [Rust crate](rust/README.md) implement `listShops`. Both include a runnable Dex Worker that lists a page from the named `jushuitan` connection. Their tests replay signed Go requests and run the retry path against a local provider fixture.

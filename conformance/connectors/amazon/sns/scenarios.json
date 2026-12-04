@@ -4529,6 +4529,121 @@
           "state": "claimed"
         }
       }
+    },
+    {
+      "attempts": 2,
+      "callId": "1275871d-d315-5d81-9e75-e3df50a87f85",
+      "exchanges": [
+        {
+          "body": "\u003cErrorResponse/\u003e",
+          "form": {
+            "Action": [
+              "Publish"
+            ],
+            "Message": [
+              "Report ready"
+            ],
+            "Subject": [
+              "Operations"
+            ],
+            "TopicArn": [
+              "arn:aws:sns:eu-west-1:123456789012:alerts"
+            ],
+            "Version": [
+              "2010-03-31"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/",
+          "requestHeaders": {
+            "Authorization": [
+              "AWS4-HMAC-SHA256 Credential=AKIASNSCONNECTOR/20261030/eu-west-1/sns/aws4_request, SignedHeaders=content-length;content-type;host;x-amz-date, Signature=d70ab0f837c8cc81330831693fb4c2272f74752377ec542ec008fc147d12772f"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ],
+            "X-Amz-Date": [
+              "20261030T000000Z"
+            ]
+          },
+          "status": 503
+        },
+        {
+          "body": "\u003cPublishResponse xmlns=\"https://sns.amazonaws.com/doc/2010-03-31/\"\u003e\u003cPublishResult\u003e\u003cMessageId\u003emessage-123\u003c/MessageId\u003e\u003c/PublishResult\u003e\u003c/PublishResponse\u003e",
+          "form": {
+            "Action": [
+              "Publish"
+            ],
+            "Message": [
+              "Report ready"
+            ],
+            "Subject": [
+              "Operations"
+            ],
+            "TopicArn": [
+              "arn:aws:sns:eu-west-1:123456789012:alerts"
+            ],
+            "Version": [
+              "2010-03-31"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/",
+          "requestHeaders": {
+            "Authorization": [
+              "AWS4-HMAC-SHA256 Credential=AKIASNSCONNECTOR/20261030/eu-west-1/sns/aws4_request, SignedHeaders=content-length;content-type;host;x-amz-date, Signature=d70ab0f837c8cc81330831693fb4c2272f74752377ec542ec008fc147d12772f"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ],
+            "X-Amz-Date": [
+              "20261030T000000Z"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "published",
+        "failureKind": "",
+        "heartbeat": {
+          "attempt": 2,
+          "callId": "1275871d-d315-5d81-9e75-e3df50a87f85",
+          "sendCount": 1,
+          "state": "claimed"
+        },
+        "output": {
+          "messageID": "message-123"
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "1275871d-d315-5d81-9e75-e3df50a87f85",
+      "input": {
+        "message": "Report ready",
+        "subject": "Operations",
+        "topicARN": "arn:aws:sns:eu-west-1:123456789012:alerts"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "AVAILABILITY",
+          "heartbeat": {
+            "attempt": 1,
+            "callId": "1275871d-d315-5d81-9e75-e3df50a87f85",
+            "state": "canResend"
+          },
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "publishMessage-retry-503-then-acknowledged",
+      "operation": "publishMessage"
     }
   ],
   "schemaVersion": 1

@@ -2,6 +2,8 @@
 # SPDX-License-Identifier: MIT
 """Runnable PingCAP project-list Flow."""
 
+from dataclasses import dataclass, field
+
 import dex
 from dex_connectors.sdk import QueryResult
 
@@ -16,18 +18,26 @@ CONNECTION_NAME = "pingcap"
 _RESULT = dex.Attribute("pingcap-project-list", ListProjectsOutput)
 
 
-def map_to_operation_input(request: ListProjectsInput) -> ListProjectsInput:
-    """Forward the project page request to PingCAP."""
-    return request
+@dataclass(frozen=True, slots=True)
+class ListProjectsRequest:
+    """Select the catalog page to return to this Flow."""
+
+    page: int = 0
+    page_size: int = field(default=0, metadata={"dex_json_name":"pageSize"})
+
+
+def map_to_operation_input(request: ListProjectsRequest) -> ListProjectsInput:
+    """Pass the requested page and page size to the provider Query."""
+    return ListProjectsInput(page=request.page, page_size=request.page_size)
 
 
 # dex:group group-id:pingcap group-label:"PingCAP"
 # dex:explanation text:"Start the PingCAP project-list request."
-class _StartProfile(dex.Step[ListProjectsInput]):
+class _StartProfile(dex.Step[ListProjectsRequest]):
     def get_step_type(self) -> str:
         return "StartPingCAPListProjectsOutput"
 
-    def execute(self, context: dex.Context, input: ListProjectsInput) -> dex.StepDecision:
+    def execute(self, context: dex.Context, input: ListProjectsRequest) -> dex.StepDecision:
         return dex.go_to(dex.StepRef("CallPingCAP"), input)
 
 
@@ -42,7 +52,7 @@ class _CompleteProfile(dex.Step[QueryResult[ListProjectsOutput]]):
         return dex.graceful_complete(input.value)
 
 
-class ListProjectsOutputFlow(dex.Flow[ListProjectsInput]):
+class ListProjectsOutputFlow(dex.Flow[ListProjectsRequest]):
     """Read one project page through the static PingCAP connection."""
 
     def __init__(self, connection: Connection) -> None:
@@ -52,7 +62,7 @@ class ListProjectsOutputFlow(dex.Flow[ListProjectsInput]):
         self._complete = _CompleteProfile()
         self._call = new_list_projects_step(
             step_type="CallPingCAP",
-            step_input_type=ListProjectsInput,
+            step_input_type=ListProjectsRequest,
             annotations={
                 "groupId": "pingcap",
                 "groupLabel": "PingCAP",
@@ -68,7 +78,7 @@ class ListProjectsOutputFlow(dex.Flow[ListProjectsInput]):
         """Return the stable project-list Flow identity."""
         return "PingCAPListProjectsOutput"
 
-    def get_steps(self) -> dex.StepList[ListProjectsInput]:
+    def get_steps(self) -> dex.StepList[ListProjectsRequest]:
         """Register the project list Steps."""
         return dex.StepList.start_step(self._start).other_steps(self._call, self._complete)
 

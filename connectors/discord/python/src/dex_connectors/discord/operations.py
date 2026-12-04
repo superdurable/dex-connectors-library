@@ -86,7 +86,7 @@ def _failure(operation: str, kind: FailureKind, message: str) -> Failure:
     return Failure(kind, "discord", operation, message)
 
 
-def _snowflake(name: str, value: str) -> None:
+def _snowflake(name: str, value: object) -> None:
     if not isinstance(value, str) or _SNOWFLAKE.fullmatch(value) is None:
         raise ValueError(f"{name} must be a Discord snowflake ID of 17 to 20 digits")
 
@@ -101,12 +101,21 @@ def _decode_json(body: bytes) -> object:
 
 
 def _channel(body: bytes, channel_id: str) -> Channel:
-    item = _decode_json(body)
-    if not isinstance(item, dict) or item.get("id") != channel_id or type(item.get("type")) is not int:
+    return _channel_item(_decode_json(body), channel_id)
+
+
+def _channel_item(item: object, channel_id: str | None = None) -> Channel:
+    if not isinstance(item, dict) or type(item.get("type")) is not int:
+        raise ValueError("Discord returned an invalid channel")
+    identity = item.get("id")
+    _snowflake("channelId", identity)
+    if channel_id is not None and identity != channel_id:
         raise ValueError("Discord returned an invalid channel")
     for name in ("guild_id", "last_message_id"):
-        value = item.get(name) or ""
-        if not isinstance(value, str) or (value and _SNOWFLAKE.fullmatch(value) is None):
+        value = item.get(name)
+        if value is not None and (
+            not isinstance(value, str) or (value and _SNOWFLAKE.fullmatch(value) is None)
+        ):
             raise ValueError("Discord returned a channel with an invalid snowflake ID")
     for name in ("name", "topic"):
         if item.get(name) is not None and not isinstance(item[name], str):
@@ -322,8 +331,29 @@ async def _invoke(
         )
     if not 200 <= response.status_code < 300:
         branch, failure, delay = _classify(response, operation, client.now())
+        if method != "GET" and branch != "retry" and not _definite_write_refusal(response.body):
+            return (
+                "retry",
+                response,
+                _failure(operation, FailureKind.AVAILABILITY, "Discord write outcome is unknown"),
+                0,
+                receipt,
+            )
         return branch, response, failure, delay, receipt
     return "", response, None, 0, receipt
+
+
+def _definite_write_refusal(body: bytes) -> bool:
+    codes = read_error_tokens(body, ("/code",))
+    if len(codes) != 1 or codes[0] not in _DOCUMENTED_CODES:
+        return False
+    try:
+        fields = _decode_json(body)
+    except ValueError:
+        return False
+    return isinstance(fields, dict) and not any(
+        key in fields for key in ("id", "message_id", "channel_id", "guild_id")
+    )
 
 
 def _query_outcome(

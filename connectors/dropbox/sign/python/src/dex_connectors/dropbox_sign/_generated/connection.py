@@ -5,33 +5,96 @@
 from typing import Any
 
 import httpx
-from dex_connectors.sdk import ConnectionRef, Query, Call, SecretString
+from dex_connectors.sdk import ConnectionRef, Mutation, Query, Call, SecretString
 from dex_connectors.sdk.projectconfig import ConnectionKey, LoadedProject
 
 from ..client import Client, Config, Credentials
-from .definitions import CONNECTOR_ID, GET_SIGNATURE_REQUEST_DEFINITION
-from ..models import GetSignatureRequestInput, SignatureRequestStatus
+from .definitions import CONNECTOR_ID, CANCEL_INCOMPLETE_SIGNATURE_REQUEST_DEFINITION, DELETE_TEMPLATE_DEFINITION, GET_SIGNATURE_REQUEST_DEFINITION, GET_TEMPLATE_DEFINITION, LIST_SIGNATURE_REQUESTS_DEFINITION, LIST_TEMPLATES_DEFINITION, REMIND_SIGNATURE_REQUEST_DEFINITION, SEND_SIGNATURE_REQUEST_DEFINITION, SEND_SIGNATURE_REQUEST_WITH_TEMPLATE_DEFINITION, UPDATE_SIGNER_NAME_DEFINITION
+from ..models import CancellationQueued, DeletedTemplate, GetSignatureRequestInput, ListSignatureRequestsInput, ListTemplatesInput, RemindSignatureRequestInput, SendSignatureRequestInput, SendSignatureRequestWithTemplateInput, SignatureRequestPage, SignatureRequestStatus, TemplateIdentityInput, TemplateMetadata, TemplatesPage, UpdateSignerNameInput, UpdatedSignerName
 
 class Connection:
 
-    __slots__ = ('_get_signature_request', '_client', 'reference')
+    __slots__ = ('_get_signature_request', '_list_signature_requests', '_send_signature_request', '_send_signature_request_with_template', '_cancel_incomplete_signature_request', '_remind_signature_request', '_update_signer_name', '_list_templates', '_get_template', '_delete_template', '_client', 'reference')
 
     def __init__(self,
         reference: ConnectionRef,
         get_signature_request: Query[GetSignatureRequestInput, SignatureRequestStatus],
+        list_signature_requests: Query[ListSignatureRequestsInput, SignatureRequestPage],
+        send_signature_request: Mutation[SendSignatureRequestInput, SignatureRequestStatus],
+        send_signature_request_with_template: Mutation[SendSignatureRequestWithTemplateInput, SignatureRequestStatus],
+        cancel_incomplete_signature_request: Mutation[GetSignatureRequestInput, CancellationQueued],
+        remind_signature_request: Mutation[RemindSignatureRequestInput, SignatureRequestStatus],
+        update_signer_name: Mutation[UpdateSignerNameInput, UpdatedSignerName],
+        list_templates: Query[ListTemplatesInput, TemplatesPage],
+        get_template: Query[TemplateIdentityInput, TemplateMetadata],
+        delete_template: Mutation[TemplateIdentityInput, DeletedTemplate],
         client: Client | None = None,
     ) -> None:
         reference.validate()
-        if reference.provider != CONNECTOR_ID or get_signature_request is None:
+        if reference.provider != CONNECTOR_ID or get_signature_request is None or list_signature_requests is None or send_signature_request is None or send_signature_request_with_template is None or cancel_incomplete_signature_request is None or remind_signature_request is None or update_signer_name is None or list_templates is None or get_template is None or delete_template is None:
             raise ValueError("Dropbox Sign connection provider and operations are required")
         if get_signature_request.definition().operation != GET_SIGNATURE_REQUEST_DEFINITION.operation:
             raise ValueError("Dropbox Sign connection operation identity differs")
+        if list_signature_requests.definition().operation != LIST_SIGNATURE_REQUESTS_DEFINITION.operation:
+            raise ValueError("Dropbox Sign connection operation identity differs")
+        if send_signature_request.definition().operation != SEND_SIGNATURE_REQUEST_DEFINITION.operation:
+            raise ValueError("Dropbox Sign connection operation identity differs")
+        if send_signature_request_with_template.definition().operation != SEND_SIGNATURE_REQUEST_WITH_TEMPLATE_DEFINITION.operation:
+            raise ValueError("Dropbox Sign connection operation identity differs")
+        if cancel_incomplete_signature_request.definition().operation != CANCEL_INCOMPLETE_SIGNATURE_REQUEST_DEFINITION.operation:
+            raise ValueError("Dropbox Sign connection operation identity differs")
+        if remind_signature_request.definition().operation != REMIND_SIGNATURE_REQUEST_DEFINITION.operation:
+            raise ValueError("Dropbox Sign connection operation identity differs")
+        if update_signer_name.definition().operation != UPDATE_SIGNER_NAME_DEFINITION.operation:
+            raise ValueError("Dropbox Sign connection operation identity differs")
+        if list_templates.definition().operation != LIST_TEMPLATES_DEFINITION.operation:
+            raise ValueError("Dropbox Sign connection operation identity differs")
+        if get_template.definition().operation != GET_TEMPLATE_DEFINITION.operation:
+            raise ValueError("Dropbox Sign connection operation identity differs")
+        if delete_template.definition().operation != DELETE_TEMPLATE_DEFINITION.operation:
+            raise ValueError("Dropbox Sign connection operation identity differs")
         self.reference = reference
         self._get_signature_request = get_signature_request
+        self._list_signature_requests = list_signature_requests
+        self._send_signature_request = send_signature_request
+        self._send_signature_request_with_template = send_signature_request_with_template
+        self._cancel_incomplete_signature_request = cancel_incomplete_signature_request
+        self._remind_signature_request = remind_signature_request
+        self._update_signer_name = update_signer_name
+        self._list_templates = list_templates
+        self._get_template = get_template
+        self._delete_template = delete_template
         self._client = client
 
     def get_signature_request(self) -> Query[GetSignatureRequestInput, SignatureRequestStatus]:
         return self._get_signature_request
+
+    def list_signature_requests(self) -> Query[ListSignatureRequestsInput, SignatureRequestPage]:
+        return self._list_signature_requests
+
+    def send_signature_request(self) -> Mutation[SendSignatureRequestInput, SignatureRequestStatus]:
+        return self._send_signature_request
+
+    def send_signature_request_with_template(self) -> Mutation[SendSignatureRequestWithTemplateInput, SignatureRequestStatus]:
+        return self._send_signature_request_with_template
+
+    def cancel_incomplete_signature_request(self) -> Mutation[GetSignatureRequestInput, CancellationQueued]:
+        return self._cancel_incomplete_signature_request
+
+    def remind_signature_request(self) -> Mutation[RemindSignatureRequestInput, SignatureRequestStatus]:
+        return self._remind_signature_request
+
+    def update_signer_name(self) -> Mutation[UpdateSignerNameInput, UpdatedSignerName]:
+        return self._update_signer_name
+
+    def list_templates(self) -> Query[ListTemplatesInput, TemplatesPage]:
+        return self._list_templates
+
+    def get_template(self) -> Query[TemplateIdentityInput, TemplateMetadata]:
+        return self._get_template
+
+    def delete_template(self) -> Mutation[TemplateIdentityInput, DeletedTemplate]:
+        return self._delete_template
 
     async def aclose(self) -> None:
         if self._client is not None:
@@ -49,16 +112,25 @@ setattr(Connection, '__module__', 'dex_connectors.dropbox_sign.connection')
 def new_connection(client: Client, reference: ConnectionRef) -> Connection:
     if client is None:
         raise ValueError("Dropbox Sign client is required")
-    return Connection(reference, client.get_signature_request(), client)
+    return Connection(reference, client.get_signature_request(), client.list_signature_requests(), client.send_signature_request(), client.send_signature_request_with_template(), client.cancel_incomplete_signature_request(), client.remind_signature_request(), client.update_signer_name(), client.list_templates(), client.get_template(), client.delete_template(), client)
 
 setattr(new_connection, '__module__', 'dex_connectors.dropbox_sign.connection')
 
 
 def new_connection_with_operations(
     get_signature_request: Query[GetSignatureRequestInput, SignatureRequestStatus],
+    list_signature_requests: Query[ListSignatureRequestsInput, SignatureRequestPage],
+    send_signature_request: Mutation[SendSignatureRequestInput, SignatureRequestStatus],
+    send_signature_request_with_template: Mutation[SendSignatureRequestWithTemplateInput, SignatureRequestStatus],
+    cancel_incomplete_signature_request: Mutation[GetSignatureRequestInput, CancellationQueued],
+    remind_signature_request: Mutation[RemindSignatureRequestInput, SignatureRequestStatus],
+    update_signer_name: Mutation[UpdateSignerNameInput, UpdatedSignerName],
+    list_templates: Query[ListTemplatesInput, TemplatesPage],
+    get_template: Query[TemplateIdentityInput, TemplateMetadata],
+    delete_template: Mutation[TemplateIdentityInput, DeletedTemplate],
     reference: ConnectionRef,
 ) -> Connection:
-    return Connection(reference, get_signature_request)
+    return Connection(reference, get_signature_request, list_signature_requests, send_signature_request, send_signature_request_with_template, cancel_incomplete_signature_request, remind_signature_request, update_signer_name, list_templates, get_template, delete_template)
 
 setattr(new_connection_with_operations, '__module__', 'dex_connectors.dropbox_sign.connection')
 

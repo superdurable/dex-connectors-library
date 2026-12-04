@@ -94,6 +94,8 @@ const (
 	RejectCommitWithNoTransaction
 	// RejectCommitWithServerError replies with error 3999 (severity 17), after which the outcome is unknown to the client.
 	RejectCommitWithServerError
+	// RejectCommitWithDeadlock rolls back the transaction and replies with error 1205.
+	RejectCommitWithDeadlock
 )
 
 // Event kinds recorded by the server.
@@ -182,6 +184,8 @@ type Execution struct {
 	DropConnection bool
 	// Delay holds the reply; an attention that arrives meanwhile cancels the statement.
 	Delay time.Duration
+	// CommitAction overrides the next COMMIT response on this transaction when nonzero.
+	CommitAction CommitAction
 	// OnCommit runs when the enclosing transaction commits.
 	OnCommit func()
 	// OnRollback runs when the statement is canceled or its transaction ends any other way.
@@ -349,6 +353,7 @@ type session struct {
 	writeMu     sync.Mutex
 
 	transactionDescriptor uint64
+	commitAction          CommitAction
 	pendingCommits        []func()
 	pendingRollbacks      []func()
 }
@@ -501,6 +506,12 @@ func (session *session) handle(message clientMessage) error {
 		if err != nil {
 			return err
 		}
+		switch strings.ToUpper(strings.TrimSpace(statement.SQL)) {
+		case "BEGIN TRANSACTION":
+			return session.handleTransaction(transactionBegin)
+		case "COMMIT TRANSACTION":
+			return session.handleTransaction(transactionCommit)
+		}
 		if strings.HasPrefix(statement.SQL, sessionSettingsPrefix) {
 			session.server.record(Event{Connection: session.number, Kind: EventSessionSettings, Text: statement.SQL, IsEncrypted: session.isEncrypted, Statement: statement})
 			return session.writeMessage(session.sessionSettingsReply(statement.SQL))
@@ -604,6 +615,9 @@ func (session *session) track(execution Execution) {
 		runIfSet(execution.OnCommit)
 		return
 	}
+	if execution.CommitAction != CommitAndReply {
+		session.commitAction = execution.CommitAction
+	}
 	if execution.OnCommit != nil {
 		session.pendingCommits = append(session.pendingCommits, execution.OnCommit)
 	}
@@ -621,6 +635,10 @@ func (session *session) handleTransactionRequest(payload []byte) error {
 	if err != nil {
 		return err
 	}
+	return session.handleTransaction(requestType)
+}
+
+func (session *session) handleTransaction(requestType uint16) error {
 	reply := tokenWriter{}
 	switch requestType {
 	case transactionBegin:
@@ -629,8 +647,8 @@ func (session *session) handleTransactionRequest(payload []byte) error {
 		session.server.record(Event{Connection: session.number, Kind: EventBeginTransaction, IsEncrypted: session.isEncrypted})
 		reply.environmentChange(environmentBegin, binary.LittleEndian.AppendUint64(nil, session.transactionDescriptor), nil)
 	case transactionCommit:
-		action := CommitAndReply
-		if session.server.script.Commit != nil {
+		action := session.commitAction
+		if action == CommitAndReply && session.server.script.Commit != nil {
 			action = session.server.script.Commit()
 		}
 		session.server.record(Event{Connection: session.number, Kind: EventCommit, Text: describeCommitAction(action), IsEncrypted: session.isEncrypted})
@@ -644,6 +662,11 @@ func (session *session) handleTransactionRequest(payload []byte) error {
 		case RejectCommitWithNoTransaction:
 			session.endTransaction(false)
 			reply.message(tokenError, ServerError{Number: 3902, State: 1, Severity: 16, Message: "The COMMIT TRANSACTION request has no corresponding BEGIN TRANSACTION."})
+			reply.done(tokenDone, doneError, 0, 0)
+			return session.writeMessage(reply.buffer)
+		case RejectCommitWithDeadlock:
+			session.endTransaction(false)
+			reply.message(tokenError, ServerError{Number: 1205, State: 1, Severity: 13, Message: "Transaction was chosen as the deadlock victim."})
 			reply.done(tokenDone, doneError, 0, 0)
 			return session.writeMessage(reply.buffer)
 		case RejectCommitWithServerError:
@@ -687,6 +710,7 @@ func (session *session) endTransaction(isCommitted bool) {
 		hooks = session.pendingCommits
 	}
 	session.pendingCommits, session.pendingRollbacks, session.transactionDescriptor = nil, nil, 0
+	session.commitAction = CommitAndReply
 	for _, hook := range hooks {
 		hook()
 	}
@@ -1029,6 +1053,8 @@ func describeCommitAction(action CommitAction) string {
 		return "rejectCommitWithNoTransaction"
 	case RejectCommitWithServerError:
 		return "rejectCommitWithServerError"
+	case RejectCommitWithDeadlock:
+		return "rejectCommitWithDeadlock"
 	default:
 		return "commitAndReply"
 	}

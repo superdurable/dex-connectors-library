@@ -6,19 +6,19 @@ metadata:
   description: Manage Keap CRM v2 contacts, companies, notes, tags, orders, and products.
   company: Keap
   categories: [crm-sales, marketing]
-  version: v0.2.0
+  version: v0.2.1
 spec:
   provider: keap
   languages:
     python:
-      version: v0.1.0
+      version: v0.2.0
       package: dex-connector-keap
-      operations: [getContact]
+      operations: [getContact, listContacts, upsertContact, deleteContact, getCompany, listCompanies, createCompany, updateCompany, deleteCompany, getContactNote, listContactNotes, createContactNote, updateContactNote, deleteContactNote, listContactTags, applyContactTag, removeContactTag, getOrder, listOrders, createOrder, updateOrderTitle, deleteOrder, getProduct, listProducts, createProduct, updateProduct, deleteProduct, listEmails, createEmailRecord, sendEmail, deleteEmailRecord, listFiles, deleteFile]
       triggers: []
     typescript:
-      version: v0.1.0
+      version: v0.2.0
       package: '@superdurable/connector-keap'
-      operations: [getContact]
+      operations: [getContact, listContacts, upsertContact, deleteContact, getCompany, listCompanies, createCompany, updateCompany, deleteCompany, getContactNote, listContactNotes, createContactNote, updateContactNote, deleteContactNote, listContactTags, applyContactTag, removeContactTag, getOrder, listOrders, createOrder, updateOrderTitle, deleteOrder, getProduct, listProducts, createProduct, updateProduct, deleteProduct, listEmails, createEmailRecord, sendEmail, deleteEmailRecord, listFiles, deleteFile]
       triggers: []
   codegen:
     go:

@@ -9,7 +9,7 @@ Dex Query and Mutation Steps for WooCommerce orders, customers, and products. Th
 The Python package is [`dex-connector-woocommerce`](python/README.md), imported as
 `dex_connectors.woocommerce`.
 
-The TypeScript package is [`@superdurable/connector-woocommerce`](typescript/README.md), with a [runnable resource-read Flow](typescript/examples/resource-read/README.md).
+The TypeScript package is [`@superdurable/connector-woocommerce`](typescript/README.md), with [runnable order, customer, and product Flows](typescript/examples/resource-read/README.md). All 15 operations are available in Go, Python, and TypeScript.
 
 ## Operations
 
@@ -41,18 +41,20 @@ If the store returns HTTP 401 despite valid keys, check whether the web server f
 
 ## Failure handling
 
-| Provider response | Result |
-| --- | --- |
-| HTTP 200 with valid JSON | Happy branch |
-| HTTP 404 | `notFound` |
-| HTTP 401, 403, or other definite 4xx (except 408/429) | `providerRejected` |
-| HTTP 408, 429, or 5xx; transport interruption | Retry |
-| Malformed or oversized JSON | `invalidResponse` |
-| Invalid local input or unavailable credentials | `defect` |
+Reads select the happy branch for a valid HTTP 200. HTTP 404 selects
+`notFound`. Authentication and authorization errors select `providerRejected`.
+HTTP 408, 429, 5xx, and transport interruptions retry. Malformed or oversized
+successful read responses select `invalidResponse`.
 
-Provider error text is never copied into a Failure. Responses are bounded and redirects are not followed. A create with an unknown outcome may be resent within its cap; a saved order ID is read back before any resend.
+Writes retry malformed or oversized confirmations. A definite refusal
+requires a nonempty error code and message, and a matching `data.status`
+when error data is present. A response that may contain evidence of acceptance
+cannot establish a refusal. A limited create retries a refusal after a
+possible earlier send. A saved WooCommerce resource ID is read back before
+any resend. An unconfirmed create selects `uncertain` at the send cap.
 
-New writes accept a matching `data.status` as a definite refusal only with a nonempty error code and message and no resource identity or acceptance marker. Empty, malformed, contradictory, or oversized responses retry; a limited create cannot select a refusal after a possible earlier send.
+The client bounds responses and keeps provider error text and credentials out
+of failures.
 
 ## Mocks
 
@@ -67,6 +69,9 @@ flow := resourceread.NewFlow(mock.Connection())
 
 - [https://woocommerce.github.io/woocommerce-rest-api-docs/](https://woocommerce.github.io/woocommerce-rest-api-docs/)
 
-## Unverified live behavior
+## Verification
 
-No real WooCommerce account or Dex Web connection was available in this dispatch. Live credential creation, access scope selection, store configuration, provider data shapes beyond the documented fields, and response behavior remain unverified. GitHub Actions runs real Dex integration coverage; a user-controlled connection is needed for a live provider check.
+Python and TypeScript replay the Go-recorded provider scenarios and run the
+example Flows on a real Dex Worker with synthetic WooCommerce responses.
+Dex Web key setup and permissions, and actual store reads and writes, still
+need verification with a user-controlled WooCommerce connection.

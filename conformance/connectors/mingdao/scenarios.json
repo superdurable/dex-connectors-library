@@ -320,6 +320,972 @@
       "input": {},
       "name": "listWorksheets-transport",
       "operation": "listWorksheets"
+    },
+    {
+      "callId": "e6382b98-3e6f-5390-9f6a-c1f7a9072e25",
+      "exchanges": [
+        {
+          "body": "{\"success\":true,\"error_code\":1,\"data\":[{\"id\":\"sheet-123\",\"name\":\"客户表\",\"remark\":\"private remark\",\"privateRow\":\"private customer\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v3/app/worksheets/list",
+          "requestBody": {
+            "responseFormat": "json"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Hap-Appkey": [
+              "app-secret"
+            ],
+            "Hap-Sign": [
+              "sign-secret"
+            ]
+          },
+          "status": 401
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "worksheets": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listWorksheets-unauthorized",
+      "operation": "listWorksheets"
+    },
+    {
+      "callId": "e6382b98-3e6f-5390-9f6a-c1f7a9072e25",
+      "exchanges": [
+        {
+          "body": "{\"success\":true,\"error_code\":1,\"data\":[{\"id\":\"sheet-123\",\"name\":\"客户表\",\"remark\":\"private remark\",\"privateRow\":\"private customer\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v3/app/worksheets/list",
+          "requestBody": {
+            "responseFormat": "json"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Hap-Appkey": [
+              "app-secret"
+            ],
+            "Hap-Sign": [
+              "sign-secret"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHORIZATION",
+        "output": {
+          "worksheets": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listWorksheets-forbidden",
+      "operation": "listWorksheets"
+    },
+    {
+      "callId": "e6382b98-3e6f-5390-9f6a-c1f7a9072e25",
+      "exchanges": [
+        {
+          "body": "{\"success\":true,\"error_code\":1,\"data\":[{\"id\":\"sheet-123\",\"name\":\"客户表\",\"remark\":\"private remark\",\"privateRow\":\"private customer\"}]}",
+          "headers": {
+            "Retry-After": "12"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v3/app/worksheets/list",
+          "requestBody": {
+            "responseFormat": "json"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Hap-Appkey": [
+              "app-secret"
+            ],
+            "Hap-Sign": [
+              "sign-secret"
+            ]
+          },
+          "status": 408
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 12000,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listWorksheets-timeoutDelay",
+      "operation": "listWorksheets"
+    },
+    {
+      "callId": "e6382b98-3e6f-5390-9f6a-c1f7a9072e25",
+      "exchanges": [
+        {
+          "body": "{\"success\":true,\"error_code\":1,\"data\":[{\"id\":\"sheet-123\",\"name\":\"客户表\",\"remark\":\"private remark\",\"privateRow\":\"private customer\"}]}",
+          "headers": {
+            "Retry-After": "6"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v3/app/worksheets/list",
+          "requestBody": {
+            "responseFormat": "json"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Hap-Appkey": [
+              "app-secret"
+            ],
+            "Hap-Sign": [
+              "sign-secret"
+            ]
+          },
+          "status": 429
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RATE_LIMIT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 6000,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listWorksheets-rateDelay",
+      "operation": "listWorksheets"
+    },
+    {
+      "callId": "e6382b98-3e6f-5390-9f6a-c1f7a9072e25",
+      "exchanges": [
+        {
+          "body": "{\"success\":true,\"error_code\":1,\"data\":[{\"id\":\"sheet-123\",\"name\":\"客户表\",\"remark\":\"private remark\",\"privateRow\":\"private customer\"}]}",
+          "headers": {
+            "Retry-After": "9"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v3/app/worksheets/list",
+          "requestBody": {
+            "responseFormat": "json"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Hap-Appkey": [
+              "app-secret"
+            ],
+            "Hap-Sign": [
+              "sign-secret"
+            ]
+          },
+          "status": 503
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 9000,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listWorksheets-unavailableDelay",
+      "operation": "listWorksheets"
+    },
+    {
+      "callId": "e6382b98-3e6f-5390-9f6a-c1f7a9072e25",
+      "exchanges": [
+        {
+          "body": "{",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v3/app/worksheets/list",
+          "requestBody": {
+            "responseFormat": "json"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Hap-Appkey": [
+              "app-secret"
+            ],
+            "Hap-Sign": [
+              "sign-secret"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "worksheets": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listWorksheets-malformed",
+      "operation": "listWorksheets"
+    },
+    {
+      "callId": "e6382b98-3e6f-5390-9f6a-c1f7a9072e25",
+      "exchanges": [
+        {
+          "body": "{\"success\":true,\"error_code\":1,\"data\":{}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v3/app/worksheets/list",
+          "requestBody": {
+            "responseFormat": "json"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Hap-Appkey": [
+              "app-secret"
+            ],
+            "Hap-Sign": [
+              "sign-secret"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "worksheets": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listWorksheets-wrongCollection",
+      "operation": "listWorksheets"
+    },
+    {
+      "callId": "e6382b98-3e6f-5390-9f6a-c1f7a9072e25",
+      "exchanges": [
+        {
+          "body": "{\"success\":true,\"error_code\":1,\"data\":[null]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v3/app/worksheets/list",
+          "requestBody": {
+            "responseFormat": "json"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Hap-Appkey": [
+              "app-secret"
+            ],
+            "Hap-Sign": [
+              "sign-secret"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "worksheets": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listWorksheets-nullRecord",
+      "operation": "listWorksheets"
+    },
+    {
+      "callId": "e6382b98-3e6f-5390-9f6a-c1f7a9072e25",
+      "exchanges": [
+        {
+          "body": "{\"success\":true,\"error_code\":1,\"data\":[{\"id\":\"sheet-123\",\"name\":\"客户表\",\"remark\":\"private remark\",\"privateRow\":\"private customer\"}]}{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v3/app/worksheets/list",
+          "requestBody": {
+            "responseFormat": "json"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Hap-Appkey": [
+              "app-secret"
+            ],
+            "Hap-Sign": [
+              "sign-secret"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "worksheets": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listWorksheets-trailingDocument",
+      "operation": "listWorksheets"
+    },
+    {
+      "callId": "e6382b98-3e6f-5390-9f6a-c1f7a9072e25",
+      "exchanges": [
+        {
+          "body": "{\"success\":false,\"error_code\":51,\"data\":[]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v3/app/worksheets/list",
+          "requestBody": {
+            "responseFormat": "json"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Hap-Appkey": [
+              "app-secret"
+            ],
+            "Hap-Sign": [
+              "sign-secret"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RATE_LIMIT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listWorksheets-rateCode",
+      "operation": "listWorksheets"
+    },
+    {
+      "callId": "e6382b98-3e6f-5390-9f6a-c1f7a9072e25",
+      "exchanges": [
+        {
+          "body": "{\"success\":false,\"error_code\":90000,\"data\":[]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v3/app/worksheets/list",
+          "requestBody": {
+            "responseFormat": "json"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Hap-Appkey": [
+              "app-secret"
+            ],
+            "Hap-Sign": [
+              "sign-secret"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RATE_LIMIT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listWorksheets-longRateCode",
+      "operation": "listWorksheets"
+    },
+    {
+      "callId": "e6382b98-3e6f-5390-9f6a-c1f7a9072e25",
+      "exchanges": [
+        {
+          "body": "{\"success\":false,\"error_code\":99999,\"data\":[]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v3/app/worksheets/list",
+          "requestBody": {
+            "responseFormat": "json"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Hap-Appkey": [
+              "app-secret"
+            ],
+            "Hap-Sign": [
+              "sign-secret"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listWorksheets-unavailableCode",
+      "operation": "listWorksheets"
+    },
+    {
+      "callId": "e6382b98-3e6f-5390-9f6a-c1f7a9072e25",
+      "exchanges": [
+        {
+          "body": "{\"success\":false,\"error_code\":7,\"data\":[]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v3/app/worksheets/list",
+          "requestBody": {
+            "responseFormat": "json"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Hap-Appkey": [
+              "app-secret"
+            ],
+            "Hap-Sign": [
+              "sign-secret"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "worksheets": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listWorksheets-otherCode",
+      "operation": "listWorksheets"
+    },
+    {
+      "callId": "e6382b98-3e6f-5390-9f6a-c1f7a9072e25",
+      "exchanges": [
+        {
+          "body": "{\"success\":false,\"error_code\":null,\"data\":[]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v3/app/worksheets/list",
+          "requestBody": {
+            "responseFormat": "json"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Hap-Appkey": [
+              "app-secret"
+            ],
+            "Hap-Sign": [
+              "sign-secret"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "worksheets": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listWorksheets-noCode",
+      "operation": "listWorksheets"
+    },
+    {
+      "callId": "e6382b98-3e6f-5390-9f6a-c1f7a9072e25",
+      "exchanges": [
+        {
+          "body": "{\"success\":false,\"error_code\":\"51\",\"data\":[]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v3/app/worksheets/list",
+          "requestBody": {
+            "responseFormat": "json"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Hap-Appkey": [
+              "app-secret"
+            ],
+            "Hap-Sign": [
+              "sign-secret"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "worksheets": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listWorksheets-stringCode",
+      "operation": "listWorksheets"
+    },
+    {
+      "callId": "e6382b98-3e6f-5390-9f6a-c1f7a9072e25",
+      "exchanges": [
+        {
+          "body": "{\"success\":false,\"error_code\":51.0,\"data\":[]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v3/app/worksheets/list",
+          "requestBody": {
+            "responseFormat": "json"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Hap-Appkey": [
+              "app-secret"
+            ],
+            "Hap-Sign": [
+              "sign-secret"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "worksheets": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listWorksheets-fractionCode",
+      "operation": "listWorksheets"
+    },
+    {
+      "callId": "e6382b98-3e6f-5390-9f6a-c1f7a9072e25",
+      "exchanges": [
+        {
+          "body": "{\"success\":false,\"error_code\":51,\"data\":[{\"id\":123}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v3/app/worksheets/list",
+          "requestBody": {
+            "responseFormat": "json"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Hap-Appkey": [
+              "app-secret"
+            ],
+            "Hap-Sign": [
+              "sign-secret"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "worksheets": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listWorksheets-failedWithInvalidData",
+      "operation": "listWorksheets"
+    },
+    {
+      "callId": "e6382b98-3e6f-5390-9f6a-c1f7a9072e25",
+      "exchanges": [
+        {
+          "body": "{\"success\":true,\"error_code\":2,\"data\":[{\"id\":\"sheet-123\",\"name\":\"客户表\",\"remark\":\"private remark\",\"privateRow\":\"private customer\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v3/app/worksheets/list",
+          "requestBody": {
+            "responseFormat": "json"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Hap-Appkey": [
+              "app-secret"
+            ],
+            "Hap-Sign": [
+              "sign-secret"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "worksheets": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listWorksheets-successWithWrongCode",
+      "operation": "listWorksheets"
+    },
+    {
+      "callId": "e6382b98-3e6f-5390-9f6a-c1f7a9072e25",
+      "exchanges": [
+        {
+          "body": "{\"success\":true,\"error_code\":null,\"data\":[{\"id\":\"sheet-123\",\"name\":\"客户表\",\"remark\":\"private remark\",\"privateRow\":\"private customer\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v3/app/worksheets/list",
+          "requestBody": {
+            "responseFormat": "json"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Hap-Appkey": [
+              "app-secret"
+            ],
+            "Hap-Sign": [
+              "sign-secret"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "worksheets": [
+            {
+              "id": "sheet-123",
+              "name": "客户表"
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listWorksheets-successWithNullCode",
+      "operation": "listWorksheets"
+    },
+    {
+      "callId": "e6382b98-3e6f-5390-9f6a-c1f7a9072e25",
+      "exchanges": [
+        {
+          "body": "{\"SUCCESS\":true,\"DATA\":[{\"ID\":\"sheet-1\",\"NAME\":\"数据表\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v3/app/worksheets/list",
+          "requestBody": {
+            "responseFormat": "json"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Hap-Appkey": [
+              "app-secret"
+            ],
+            "Hap-Sign": [
+              "sign-secret"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "worksheets": [
+            {
+              "id": "sheet-1",
+              "name": "数据表"
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listWorksheets-caseInsensitive",
+      "operation": "listWorksheets"
+    },
+    {
+      "callId": "e6382b98-3e6f-5390-9f6a-c1f7a9072e25",
+      "exchanges": [
+        {
+          "body": "{\"success\":true,\"error_code\":1,\"data\":[{\"id\":\"returned app-secret\",\"name\":\"客户表\",\"remark\":\"private remark\",\"privateRow\":\"private customer\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v3/app/worksheets/list",
+          "requestBody": {
+            "responseFormat": "json"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Hap-Appkey": [
+              "app-secret"
+            ],
+            "Hap-Sign": [
+              "sign-secret"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "worksheets": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listWorksheets-echoKey",
+      "operation": "listWorksheets"
+    },
+    {
+      "callId": "e6382b98-3e6f-5390-9f6a-c1f7a9072e25",
+      "exchanges": [
+        {
+          "body": "{\"success\":true,\"error_code\":1,\"data\":[{\"id\":\"sheet-123\",\"name\":\"returned sign-secret\",\"remark\":\"private remark\",\"privateRow\":\"private customer\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v3/app/worksheets/list",
+          "requestBody": {
+            "responseFormat": "json"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Hap-Appkey": [
+              "app-secret"
+            ],
+            "Hap-Sign": [
+              "sign-secret"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "worksheets": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listWorksheets-echoSign",
+      "operation": "listWorksheets"
     }
   ],
   "schemaVersion": 1

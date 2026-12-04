@@ -217,10 +217,19 @@ class ListContractsOperation:
                 return self._branch("invalidResponse", FailureKind.PROTOCOL)
             identifier, state = item.get("id"), item.get("status")
             if (
+                isinstance(identifier, str)
+                and 1 <= len(identifier) <= 19
+                and identifier.isascii()
+                and identifier.isdecimal()
+                and not identifier.startswith("0")
+            ):
+                identifier = int(identifier)
+            if (
                 not isinstance(identifier, int)
                 or isinstance(identifier, bool)
                 or identifier <= 0
                 or identifier > 9223372036854775807
+                or not isinstance(state, str)
                 or state not in _STATUSES
             ):
                 return self._branch("invalidResponse", FailureKind.PROTOCOL)

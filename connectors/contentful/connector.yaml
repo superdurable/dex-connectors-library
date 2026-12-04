@@ -6,18 +6,21 @@ metadata:
   description: Read published Contentful entries, assets, content types, spaces, and locales.
   company: Contentful
   categories: [marketing, developer-tools]
-  version: v0.3.0
+  version: v0.3.1
 spec:
   provider: contentful
   languages:
+    java: {version: v0.1.0, operations: [getEntry, listEntries, getAsset, listAssets, getContentType, listContentTypes, getSpace, listLocales], triggers: []}
+    rust: {version: v0.1.0, operations: [getEntry, listEntries, getAsset, listAssets, getContentType, listContentTypes, getSpace, listLocales], triggers: []}
     python:
-      version: v0.1.0
-      operations: [getEntry, listEntries]
+      version: v0.2.0
+      operations: [getEntry, listEntries, getAsset, listAssets, getContentType, listContentTypes, getSpace, listLocales]
       triggers: []
     typescript:
-      version: v0.1.1
+      version: v0.2.0
+      exactIntegerModels: [ListEntriesInput, ContentfulPageInput]
       package: '@superdurable/connector-contentful'
-      operations: [getEntry, listEntries]
+      operations: [getEntry, listEntries, getAsset, listAssets, getContentType, listContentTypes, getSpace, listLocales]
       triggers: []
   codegen:
     go:

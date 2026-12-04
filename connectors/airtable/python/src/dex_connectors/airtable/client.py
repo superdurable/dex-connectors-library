@@ -53,12 +53,23 @@ from dex_connectors.sdk.providerhttp import (
     send_traced,
     validate_base_url,
 )
+from dex_connectors.sdk.singledispatch import (
+    CheckpointError,
+    DecisionKind,
+    Fence,
+    InsufficientAttemptTimeError,
+)
 
 from ._generated.config import Config as Config
 from ._generated.config import Credentials as Credentials
 from ._generated.definitions import (
+    ALREADY_ABSENT,
     CONNECTOR_ID,
+    CREATE_RECORD_DEFINITION,
+    CREATED,
     DEFECT,
+    DELETE_RECORD_DEFINITION,
+    DELETED,
     FOUND,
     GET_RECORD_DEFINITION,
     GET_RECORD_OPERATION_ID,
@@ -77,6 +88,9 @@ from ._generated.definitions import (
     UPSERTED,
 )
 from .models import (
+    CreateRecordInput,
+    DeletedRecord,
+    DeleteRecordInput,
     FieldEqualityFilter,
     GetRecordInput,
     ListRecordsInput,
@@ -148,6 +162,7 @@ class _Outcome:
     retry_after_seconds: float = 0
     receipt: Receipt = Receipt()
     status: int = 0
+    has_provider_error: bool = False
 
     def branch(self, not_found: str, offset_expired: str, invalid_response: str) -> str:
         if self.disposition is _Disposition.NOT_FOUND:
@@ -260,6 +275,14 @@ class Client:
         """Bind the upsertRecords Mutation to this client."""
         return UpsertRecordsOperation(self)
 
+    def create_record(self) -> "CreateRecordOperation":
+        """Bind a limited-repeat record creation to this client."""
+        return CreateRecordOperation(self)
+
+    def delete_record(self) -> "DeleteRecordOperation":
+        """Bind a repeat-safe record deletion to this client."""
+        return DeleteRecordOperation(self)
+
     def update_records(self) -> "UpdateRecordsOperation":
         """Bind the updateRecords Mutation to this client."""
         return UpdateRecordsOperation(self)
@@ -337,8 +360,8 @@ class Client:
             )
         try:
             response, _ = await send_traced(self.http_client, request)
-        except ProviderTransportError:
-            return _transport_outcome(operation, receipt)
+        except ProviderTransportError as error:
+            return _transport_outcome(operation, Receipt() if error.provably_not_sent else receipt)
         try:
             try:
                 response_body = await read_bounded_body(response, self.max_response_bytes)
@@ -362,7 +385,12 @@ class Client:
                 self.pacer.hold_after_rate_limit(base_id)
             outcome = _classify_error_response(operation, status, response.headers, response_body)
             return _Outcome(
-                outcome.disposition, outcome.failure, outcome.retry_after_seconds, receipt, status
+                outcome.disposition,
+                outcome.failure,
+                outcome.retry_after_seconds,
+                receipt,
+                status,
+                bool(_read_error_type(response_body)),
             )
         finally:
             await response.aclose()
@@ -559,6 +587,186 @@ class UpdateRecordsOperation:
             # The update may have applied; repeating absolute values leaves the same records.
             return MutationAttempt.retry(_failure(operation, FailureKind.PROTOCOL, str(error)))
         return MutationAttempt.branch_result(UPDATED, updated, receipt)
+
+
+class CreateRecordOperation:
+    """Append a record with bounded resend and recovery by the last confirmed record ID."""
+
+    def __init__(self, client: Client) -> None:
+        self.client = client
+
+    def definition(self) -> MutationDefinition:
+        """Return createRecord's limited-repeat definition."""
+        return CREATE_RECORD_DEFINITION
+
+    def idempotency_key(self, call_id: CallID, input: CreateRecordInput) -> IdempotencyKey:
+        """Correlate possible sends with one durable call ID."""
+        return IdempotencyKey(call_id)
+
+    async def invoke(self, call: Call, input: CreateRecordInput) -> MutationAttempt[Record]:
+        """Read back a known record before considering another create request."""
+        operation = "createRecord"
+        try:
+            _validate_base_and_table(input.base_id, input.table_id_or_name)
+            request: dict[str, Any] = {"fields": _validate_written_fields("record", input.fields)}
+            if input.typecast:
+                request["typecast"] = True
+            body = _dump_json(request)
+        except _ValidationError as error:
+            return _mutation_failure(operation, _empty_record(), str(error))
+        except (ValueError, TypeError, UnicodeError):
+            return MutationAttempt.branch_result(
+                DEFECT,
+                _empty_record(),
+                Receipt(),
+                _failure(operation, FailureKind.LOCAL_DEFECT, "Airtable create request could not be encoded"),
+            )
+        try:
+            fence = Fence(
+                call, CREATE_RECORD_DEFINITION.step_defaults.execute_method_timeout, max_sends=call.max_sends
+            )
+        except ValueError:
+            return MutationAttempt.branch_result(
+                DEFECT,
+                _empty_record(),
+                Receipt(),
+                _failure(
+                    operation, FailureKind.LOCAL_DEFECT, "Airtable create checkpoint could not be initialized"
+                ),
+            )
+        checkpoint_failure = _failure(
+            operation, FailureKind.AVAILABILITY, "Airtable create checkpoint is unavailable"
+        )
+        decision = await fence.decide()
+        if decision.kind == DecisionKind.FAIL_CLOSED:
+            return MutationAttempt.retry(checkpoint_failure)
+        path = _record_path(input.base_id, input.table_id_or_name)
+        saved_id = decision.marker.provider_id if decision.marker else ""
+        if saved_id:
+            response = await self.client.exchange(
+                call, operation, "GET", path + "/" + _escape(saved_id), input.base_id, None, saved_id
+            )
+            if isinstance(response, _Outcome):
+                if response.disposition != _Disposition.NOT_FOUND:
+                    return MutationAttempt.retry(response.failure, response.retry_after_seconds)
+            else:
+                try:
+                    record = _convert_provider_record(_decode_json(response))
+                    if record.id != saved_id:
+                        raise _DecodeError("Airtable returned a different record ID")
+                except _DecodeError as error:
+                    return MutationAttempt.retry(_failure(operation, FailureKind.PROTOCOL, str(error)))
+                return MutationAttempt.branch_result(CREATED, record, self.client.receipt(call, saved_id))
+        if decision.kind == DecisionKind.READ_BACK_REQUIRED:
+            return MutationAttempt.uncertain(
+                _empty_record(),
+                _failure(operation, FailureKind.TRANSPORT, "An earlier Airtable create may have succeeded"),
+                self.client.receipt(call, saved_id),
+            )
+        try:
+            result = await fence.dispatch(
+                lambda deadline: self.client.exchange(call, operation, "POST", path, input.base_id, body, "")
+            )
+        except (InsufficientAttemptTimeError, CheckpointError):
+            return MutationAttempt.retry(checkpoint_failure)
+        except TimeoutError:
+            result = _transport_outcome(operation, self.client.receipt(call, ""))
+        prior = decision.prior_send_upper_bound
+        if isinstance(result, _Outcome):
+            failure = result.failure
+            receipt = result.receipt
+            can_retry = result.disposition == _Disposition.RETRY and (
+                failure.kind == FailureKind.RATE_LIMIT or result.status == 503 or not receipt.call_id
+            )
+            local_defect = prior == 0 and result.disposition == _Disposition.DEFECT and not receipt.call_id
+            refused = prior == 0 and result.has_provider_error and result.status in _DEFINITE_REFUSAL_STATUSES
+            if can_retry or local_defect or refused:
+                try:
+                    await fence.record_can_resend()
+                except Exception:
+                    return MutationAttempt.retry(checkpoint_failure)
+                if can_retry:
+                    return MutationAttempt.retry(failure, result.retry_after_seconds)
+                return MutationAttempt.branch_result(
+                    DEFECT if local_defect else PROVIDER_REJECTED, _empty_record(), receipt, failure
+                )
+        else:
+            receipt = self.client.receipt(call, "")
+            try:
+                record = _convert_provider_record(_decode_json(result))
+            except _DecodeError:
+                failure = _failure(operation, FailureKind.PROTOCOL, "Airtable create response was invalid")
+            else:
+                try:
+                    await fence.record_provider_id(record.id)
+                except Exception:
+                    pass  # The successful response already confirms this attempt.
+                return MutationAttempt.branch_result(CREATED, record, self.client.receipt(call, record.id))
+        if prior + 1 >= call.max_sends:
+            return MutationAttempt.uncertain(_empty_record(), failure, receipt)
+        return MutationAttempt.retry(failure)
+
+
+class DeleteRecordOperation:
+    """Delete a single Airtable record by its stable ID."""
+
+    def __init__(self, client: Client) -> None:
+        if client is None:
+            raise ValueError("Airtable client is required")
+        self.client = client
+
+    def definition(self) -> MutationDefinition:
+        """Return the manifest definition for record deletion."""
+        return DELETE_RECORD_DEFINITION
+
+    def idempotency_key(self, call_id: CallID, input: DeleteRecordInput) -> IdempotencyKey:
+        """Correlate retries with the Dex call ID."""
+        return IdempotencyKey(str(call_id))
+
+    async def invoke(self, call: Call, input: DeleteRecordInput) -> MutationAttempt[DeletedRecord]:
+        """Delete the selected record and validate Airtable's confirmation."""
+        operation = "deleteRecord"
+        try:
+            _validate_base_and_table(input.base_id, input.table_id_or_name)
+            if not _matches(_RECORD_ID, input.record_id):
+                raise _ValidationError("recordId must be an Airtable record ID")
+        except _ValidationError as error:
+            return _mutation_failure(operation, DeletedRecord(), str(error))
+        path = _record_path(input.base_id, input.table_id_or_name) + "/" + _escape(input.record_id)
+        response = await self.client.exchange(
+            call, operation, "DELETE", path, input.base_id, None, input.record_id
+        )
+        deleted = DeletedRecord(record_id=input.record_id)
+        if isinstance(response, _Outcome):
+            repeated = call.context is not None and call.context.attempt > 1
+            if (
+                response.disposition is _Disposition.NOT_FOUND
+                and response.has_provider_error
+                and not repeated
+            ):
+                return MutationAttempt.branch_result(
+                    ALREADY_ABSENT, deleted, response.receipt, response.failure
+                )
+            if (response.status and (repeated or not response.has_provider_error)) or (
+                repeated and response.disposition is _Disposition.DEFECT
+            ):
+                return MutationAttempt.retry(response.failure, response.retry_after_seconds)
+            return response.as_mutation(DeletedRecord())
+        try:
+            confirmation = _decode_json(response)
+        except _DecodeError:
+            confirmation = None
+        if (
+            not isinstance(confirmation, dict)
+            or confirmation.get("id") != input.record_id
+            or confirmation.get("deleted") is not True
+        ):
+            return MutationAttempt.retry(
+                _failure(
+                    operation, FailureKind.PROTOCOL, "Airtable returned an invalid deletion confirmation"
+                )
+            )
+        return MutationAttempt.branch_result(DELETED, deleted, self.client.receipt(call, input.record_id))
 
 
 class _ValidationError(ValueError):
@@ -921,8 +1129,8 @@ def _decode_updated_records(body: bytes, requested_record_ids: list[str]) -> Upd
     converted = tuple(_convert_provider_record(record) for record in records)
     if len(converted) != len(requested_record_ids):
         raise _DecodeError("Airtable returned a different number of records than the update wrote")
-    if any(record.id not in requested_record_ids for record in converted):
-        raise _DecodeError("Airtable returned a record the update did not name")
+    if {record.id for record in converted} != set(requested_record_ids):
+        raise _DecodeError("Airtable returned an unexpected or repeated record ID")
     return UpdatedRecords(converted, _known_partial_success_reasons(document.get("details")))
 
 

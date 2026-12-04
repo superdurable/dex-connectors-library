@@ -2,11 +2,11 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { branchCase, retryCase, type Case, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
+import { branchCase, retryCase, type Case, newMutation, type MockMutation, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
-import type { ListPaymentsInput, Money, Payment, PaymentPage, GetPaymentInput } from './models.js';
-import { ListPaymentsInputSchema, MoneySchema, PaymentSchema, PaymentPageSchema, GetPaymentInputSchema } from './models.js';
-import { ProviderID, ListPaymentsDefinition, GetPaymentDefinition } from './definitions.js';
+import type { ListPaymentsInput, Money, Payment, PaymentPage, GetPaymentInput, CreatePaymentInput, UpdatePaymentInput, CancelPaymentInput, CompletePaymentInput, ListRefundsInput, Refund, RefundPage, GetRefundInput, RefundPaymentInput, ListCustomersInput, Customer, CustomerPage, SearchCustomersInput, GetCustomerInput, CreateCustomerInput, UpdateCustomerInput, DeleteCustomerInput, DeletedCustomer, SearchOrdersInput, Order, OrderPage, GetOrderInput, CreateOrderInput, UpdateOrderInput, ListCatalogObjectsInput, CatalogPage, SearchCatalogObjectsInput, GetCatalogObjectInput, CatalogObject, UpsertCatalogObjectInput, DeleteCatalogObjectInput, DeletedCatalogObjects, RetrieveInventoryCountInput, InventoryCount, InventoryCounts, ListInvoicesInput, InvoicePage, GetInvoiceInput, Invoice, CreateInvoiceInput, UpdateInvoiceInput, PublishInvoiceInput, CancelInvoiceInput, DeleteInvoiceInput, DeletedInvoice, SetInventoryPhysicalCountInput, ListLocationsInput, LocationList, GetLocationInput, Location } from './models.js';
+import { ListPaymentsInputSchema, MoneySchema, PaymentSchema, PaymentPageSchema, GetPaymentInputSchema, CreatePaymentInputSchema, UpdatePaymentInputSchema, CancelPaymentInputSchema, CompletePaymentInputSchema, ListRefundsInputSchema, RefundSchema, RefundPageSchema, GetRefundInputSchema, RefundPaymentInputSchema, ListCustomersInputSchema, CustomerSchema, CustomerPageSchema, SearchCustomersInputSchema, GetCustomerInputSchema, CreateCustomerInputSchema, UpdateCustomerInputSchema, DeleteCustomerInputSchema, DeletedCustomerSchema, SearchOrdersInputSchema, OrderSchema, OrderPageSchema, GetOrderInputSchema, CreateOrderInputSchema, UpdateOrderInputSchema, ListCatalogObjectsInputSchema, CatalogPageSchema, SearchCatalogObjectsInputSchema, GetCatalogObjectInputSchema, CatalogObjectSchema, UpsertCatalogObjectInputSchema, DeleteCatalogObjectInputSchema, DeletedCatalogObjectsSchema, RetrieveInventoryCountInputSchema, InventoryCountSchema, InventoryCountsSchema, ListInvoicesInputSchema, InvoicePageSchema, GetInvoiceInputSchema, InvoiceSchema, CreateInvoiceInputSchema, UpdateInvoiceInputSchema, PublishInvoiceInputSchema, CancelInvoiceInputSchema, DeleteInvoiceInputSchema, DeletedInvoiceSchema, SetInventoryPhysicalCountInputSchema, ListLocationsInputSchema, LocationListSchema, GetLocationInputSchema, LocationSchema } from './models.js';
+import { ProviderID, ListPaymentsDefinition, GetPaymentDefinition, CreatePaymentDefinition, UpdatePaymentDefinition, CancelPaymentDefinition, CompletePaymentDefinition, ListRefundsDefinition, GetRefundDefinition, RefundPaymentDefinition, ListCustomersDefinition, SearchCustomersDefinition, GetCustomerDefinition, CreateCustomerDefinition, UpdateCustomerDefinition, DeleteCustomerDefinition, SearchOrdersDefinition, GetOrderDefinition, CreateOrderDefinition, UpdateOrderDefinition, ListCatalogObjectsDefinition, SearchCatalogObjectsDefinition, GetCatalogObjectDefinition, UpsertCatalogObjectDefinition, DeleteCatalogObjectDefinition, RetrieveInventoryCountDefinition, ListInvoicesDefinition, GetInvoiceDefinition, CreateInvoiceDefinition, UpdateInvoiceDefinition, PublishInvoiceDefinition, CancelInvoiceDefinition, DeleteInvoiceDefinition, SetInventoryPhysicalCountDefinition, ListLocationsDefinition, GetLocationDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
 /** Go zero value for ListPaymentsInput in scripted cases. */
@@ -31,6 +31,234 @@ export const emptyPaymentPage: PaymentPage = PaymentPageSchema.parse({
 /** Go zero value for GetPaymentInput in scripted cases. */
 export const emptyGetPaymentInput: GetPaymentInput = GetPaymentInputSchema.parse({
   "paymentId": '',
+});
+/** Go zero value for CreatePaymentInput in scripted cases. */
+export const emptyCreatePaymentInput: CreatePaymentInput = CreatePaymentInputSchema.parse({
+  "sourceId": '',
+  "amountMoney": emptyMoney,
+});
+/** Go zero value for UpdatePaymentInput in scripted cases. */
+export const emptyUpdatePaymentInput: UpdatePaymentInput = UpdatePaymentInputSchema.parse({
+  "paymentId": '',
+  "amountMoney": emptyMoney,
+});
+/** Go zero value for CancelPaymentInput in scripted cases. */
+export const emptyCancelPaymentInput: CancelPaymentInput = CancelPaymentInputSchema.parse({
+  "paymentId": '',
+});
+/** Go zero value for CompletePaymentInput in scripted cases. */
+export const emptyCompletePaymentInput: CompletePaymentInput = CompletePaymentInputSchema.parse({
+  "paymentId": '',
+});
+/** Go zero value for ListRefundsInput in scripted cases. */
+export const emptyListRefundsInput: ListRefundsInput = ListRefundsInputSchema.parse({
+});
+/** Go zero value for Refund in scripted cases. */
+export const emptyRefund: Refund = RefundSchema.parse({
+  "id": '',
+  "payment_id": '',
+  "status": '',
+  "amount_money": emptyMoney,
+});
+/** Go zero value for RefundPage in scripted cases. */
+export const emptyRefundPage: RefundPage = RefundPageSchema.parse({
+  "refunds": [],
+  "cursor": '',
+});
+/** Go zero value for GetRefundInput in scripted cases. */
+export const emptyGetRefundInput: GetRefundInput = GetRefundInputSchema.parse({
+  "refundId": '',
+});
+/** Go zero value for RefundPaymentInput in scripted cases. */
+export const emptyRefundPaymentInput: RefundPaymentInput = RefundPaymentInputSchema.parse({
+  "paymentId": '',
+  "amountMoney": emptyMoney,
+});
+/** Go zero value for ListCustomersInput in scripted cases. */
+export const emptyListCustomersInput: ListCustomersInput = ListCustomersInputSchema.parse({
+});
+/** Go zero value for Customer in scripted cases. */
+export const emptyCustomer: Customer = CustomerSchema.parse({
+  "id": '',
+});
+/** Go zero value for CustomerPage in scripted cases. */
+export const emptyCustomerPage: CustomerPage = CustomerPageSchema.parse({
+  "customers": [],
+  "cursor": '',
+});
+/** Go zero value for SearchCustomersInput in scripted cases. */
+export const emptySearchCustomersInput: SearchCustomersInput = SearchCustomersInputSchema.parse({
+});
+/** Go zero value for GetCustomerInput in scripted cases. */
+export const emptyGetCustomerInput: GetCustomerInput = GetCustomerInputSchema.parse({
+  "customerId": '',
+});
+/** Go zero value for CreateCustomerInput in scripted cases. */
+export const emptyCreateCustomerInput: CreateCustomerInput = CreateCustomerInputSchema.parse({
+});
+/** Go zero value for UpdateCustomerInput in scripted cases. */
+export const emptyUpdateCustomerInput: UpdateCustomerInput = UpdateCustomerInputSchema.parse({
+  "customerId": '',
+});
+/** Go zero value for DeleteCustomerInput in scripted cases. */
+export const emptyDeleteCustomerInput: DeleteCustomerInput = DeleteCustomerInputSchema.parse({
+  "customerId": '',
+});
+/** Go zero value for DeletedCustomer in scripted cases. */
+export const emptyDeletedCustomer: DeletedCustomer = DeletedCustomerSchema.parse({
+  "customerId": '',
+});
+/** Go zero value for SearchOrdersInput in scripted cases. */
+export const emptySearchOrdersInput: SearchOrdersInput = SearchOrdersInputSchema.parse({
+  "locationId": '',
+});
+/** Go zero value for Order in scripted cases. */
+export const emptyOrder: Order = OrderSchema.parse({
+  "id": '',
+  "location_id": '',
+  "state": '',
+  "version": 0,
+});
+/** Go zero value for OrderPage in scripted cases. */
+export const emptyOrderPage: OrderPage = OrderPageSchema.parse({
+  "orders": [],
+  "cursor": '',
+});
+/** Go zero value for GetOrderInput in scripted cases. */
+export const emptyGetOrderInput: GetOrderInput = GetOrderInputSchema.parse({
+  "orderId": '',
+});
+/** Go zero value for CreateOrderInput in scripted cases. */
+export const emptyCreateOrderInput: CreateOrderInput = CreateOrderInputSchema.parse({
+  "locationId": '',
+  "lineItemName": '',
+  "quantity": '',
+  "basePriceMoney": emptyMoney,
+});
+/** Go zero value for UpdateOrderInput in scripted cases. */
+export const emptyUpdateOrderInput: UpdateOrderInput = UpdateOrderInputSchema.parse({
+  "orderId": '',
+  "version": 0,
+  "referenceId": '',
+});
+/** Go zero value for ListCatalogObjectsInput in scripted cases. */
+export const emptyListCatalogObjectsInput: ListCatalogObjectsInput = ListCatalogObjectsInputSchema.parse({
+});
+/** Go zero value for CatalogPage in scripted cases. */
+export const emptyCatalogPage: CatalogPage = CatalogPageSchema.parse({
+  "objects": [],
+  "cursor": '',
+});
+/** Go zero value for SearchCatalogObjectsInput in scripted cases. */
+export const emptySearchCatalogObjectsInput: SearchCatalogObjectsInput = SearchCatalogObjectsInputSchema.parse({
+  "keyword": '',
+});
+/** Go zero value for GetCatalogObjectInput in scripted cases. */
+export const emptyGetCatalogObjectInput: GetCatalogObjectInput = GetCatalogObjectInputSchema.parse({
+  "objectId": '',
+});
+/** Go zero value for CatalogObject in scripted cases. */
+export const emptyCatalogObject: CatalogObject = CatalogObjectSchema.parse({
+  "object": {},
+});
+/** Go zero value for UpsertCatalogObjectInput in scripted cases. */
+export const emptyUpsertCatalogObjectInput: UpsertCatalogObjectInput = UpsertCatalogObjectInputSchema.parse({
+  "object": {},
+});
+/** Go zero value for DeleteCatalogObjectInput in scripted cases. */
+export const emptyDeleteCatalogObjectInput: DeleteCatalogObjectInput = DeleteCatalogObjectInputSchema.parse({
+  "objectId": '',
+});
+/** Go zero value for DeletedCatalogObjects in scripted cases. */
+export const emptyDeletedCatalogObjects: DeletedCatalogObjects = DeletedCatalogObjectsSchema.parse({
+  "deletedObjectIds": [],
+});
+/** Go zero value for RetrieveInventoryCountInput in scripted cases. */
+export const emptyRetrieveInventoryCountInput: RetrieveInventoryCountInput = RetrieveInventoryCountInputSchema.parse({
+  "catalogObjectId": '',
+});
+/** Go zero value for InventoryCount in scripted cases. */
+export const emptyInventoryCount: InventoryCount = InventoryCountSchema.parse({
+  "catalog_object_id": '',
+  "location_id": '',
+  "state": '',
+  "quantity": '',
+});
+/** Go zero value for InventoryCounts in scripted cases. */
+export const emptyInventoryCounts: InventoryCounts = InventoryCountsSchema.parse({
+  "counts": [],
+  "cursor": '',
+});
+/** Go zero value for ListInvoicesInput in scripted cases. */
+export const emptyListInvoicesInput: ListInvoicesInput = ListInvoicesInputSchema.parse({
+  "locationId": '',
+});
+/** Go zero value for InvoicePage in scripted cases. */
+export const emptyInvoicePage: InvoicePage = InvoicePageSchema.parse({
+  "invoices": [],
+  "cursor": '',
+});
+/** Go zero value for GetInvoiceInput in scripted cases. */
+export const emptyGetInvoiceInput: GetInvoiceInput = GetInvoiceInputSchema.parse({
+  "invoiceId": '',
+});
+/** Go zero value for Invoice in scripted cases. */
+export const emptyInvoice: Invoice = InvoiceSchema.parse({
+  "invoice": {},
+});
+/** Go zero value for CreateInvoiceInput in scripted cases. */
+export const emptyCreateInvoiceInput: CreateInvoiceInput = CreateInvoiceInputSchema.parse({
+  "orderId": '',
+  "locationId": '',
+  "customerId": '',
+  "dueDate": '',
+});
+/** Go zero value for UpdateInvoiceInput in scripted cases. */
+export const emptyUpdateInvoiceInput: UpdateInvoiceInput = UpdateInvoiceInputSchema.parse({
+  "invoiceId": '',
+  "version": 0,
+  "description": '',
+});
+/** Go zero value for PublishInvoiceInput in scripted cases. */
+export const emptyPublishInvoiceInput: PublishInvoiceInput = PublishInvoiceInputSchema.parse({
+  "invoiceId": '',
+  "version": 0,
+});
+/** Go zero value for CancelInvoiceInput in scripted cases. */
+export const emptyCancelInvoiceInput: CancelInvoiceInput = CancelInvoiceInputSchema.parse({
+  "invoiceId": '',
+  "version": 0,
+});
+/** Go zero value for DeleteInvoiceInput in scripted cases. */
+export const emptyDeleteInvoiceInput: DeleteInvoiceInput = DeleteInvoiceInputSchema.parse({
+  "invoiceId": '',
+  "version": 0,
+});
+/** Go zero value for DeletedInvoice in scripted cases. */
+export const emptyDeletedInvoice: DeletedInvoice = DeletedInvoiceSchema.parse({
+  "invoiceId": '',
+});
+/** Go zero value for SetInventoryPhysicalCountInput in scripted cases. */
+export const emptySetInventoryPhysicalCountInput: SetInventoryPhysicalCountInput = SetInventoryPhysicalCountInputSchema.parse({
+  "catalogObjectId": '',
+  "locationId": '',
+  "quantity": '',
+  "occurredAt": '',
+});
+/** Go zero value for ListLocationsInput in scripted cases. */
+export const emptyListLocationsInput: ListLocationsInput = ListLocationsInputSchema.parse({
+});
+/** Go zero value for LocationList in scripted cases. */
+export const emptyLocationList: LocationList = LocationListSchema.parse({
+  "locations": [],
+});
+/** Go zero value for GetLocationInput in scripted cases. */
+export const emptyGetLocationInput: GetLocationInput = GetLocationInputSchema.parse({
+  "locationId": '',
+});
+/** Go zero value for Location in scripted cases. */
+export const emptyLocation: Location = LocationSchema.parse({
+  "location": {},
 });
 
 /** Script the listed branch. */
@@ -73,23 +301,779 @@ export function getPaymentDefaultAnswer(): Case<Payment> {
 /** Default getPayment scenario. */
 export function getPaymentDefault(): Case<Payment> { return getPaymentDefaultAnswer(); }
 
+/** Script the created branch. */
+export function createPaymentCreated(value: Payment, failure?: Failure): Case<Payment> { return branchCase("created", value, failure); }
+/** Script the providerRejected branch. */
+export function createPaymentProviderRejected(value: Payment, failure?: Failure): Case<Payment> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function createPaymentInvalidResponse(value: Payment, failure?: Failure): Case<Payment> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function createPaymentDefect(value: Payment, failure?: Failure): Case<Payment> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createPayment. */
+export function createPaymentRetry(failure: Failure, retryAfterMs = 0): Case<Payment> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario defaultAnswer for createPayment. */
+export function createPaymentDefaultAnswer(): Case<Payment> {
+  const value = PaymentSchema.parse({"amount_money":{"amount":2900,"currency":"USD"},"id":"pay_102","status":"COMPLETED"});
+  return branchCase("created", value);
+}
+/** Default createPayment scenario. */
+export function createPaymentDefault(): Case<Payment> { return createPaymentDefaultAnswer(); }
+
+/** Script the updated branch. */
+export function updatePaymentUpdated(value: Payment, failure?: Failure): Case<Payment> { return branchCase("updated", value, failure); }
+/** Script the notFound branch. */
+export function updatePaymentNotFound(value: Payment, failure?: Failure): Case<Payment> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function updatePaymentProviderRejected(value: Payment, failure?: Failure): Case<Payment> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function updatePaymentInvalidResponse(value: Payment, failure?: Failure): Case<Payment> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function updatePaymentDefect(value: Payment, failure?: Failure): Case<Payment> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updatePayment. */
+export function updatePaymentRetry(failure: Failure, retryAfterMs = 0): Case<Payment> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario defaultAnswer for updatePayment. */
+export function updatePaymentDefaultAnswer(): Case<Payment> {
+  const value = PaymentSchema.parse({"amount_money":{"amount":3000,"currency":"USD"},"id":"pay_101","status":"APPROVED"});
+  return branchCase("updated", value);
+}
+/** Default updatePayment scenario. */
+export function updatePaymentDefault(): Case<Payment> { return updatePaymentDefaultAnswer(); }
+
+/** Script the canceled branch. */
+export function cancelPaymentCanceled(value: Payment, failure?: Failure): Case<Payment> { return branchCase("canceled", value, failure); }
+/** Script the notFound branch. */
+export function cancelPaymentNotFound(value: Payment, failure?: Failure): Case<Payment> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function cancelPaymentProviderRejected(value: Payment, failure?: Failure): Case<Payment> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function cancelPaymentInvalidResponse(value: Payment, failure?: Failure): Case<Payment> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function cancelPaymentDefect(value: Payment, failure?: Failure): Case<Payment> { return branchCase("defect", value, failure); }
+/** Script a safe retry of cancelPayment. */
+export function cancelPaymentRetry(failure: Failure, retryAfterMs = 0): Case<Payment> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario defaultAnswer for cancelPayment. */
+export function cancelPaymentDefaultAnswer(): Case<Payment> {
+  const value = PaymentSchema.parse({"amount_money":{"amount":2900,"currency":"USD"},"id":"pay_101","status":"CANCELED"});
+  return branchCase("canceled", value);
+}
+/** Default cancelPayment scenario. */
+export function cancelPaymentDefault(): Case<Payment> { return cancelPaymentDefaultAnswer(); }
+
+/** Script the completed branch. */
+export function completePaymentCompleted(value: Payment, failure?: Failure): Case<Payment> { return branchCase("completed", value, failure); }
+/** Script the notFound branch. */
+export function completePaymentNotFound(value: Payment, failure?: Failure): Case<Payment> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function completePaymentProviderRejected(value: Payment, failure?: Failure): Case<Payment> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function completePaymentInvalidResponse(value: Payment, failure?: Failure): Case<Payment> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function completePaymentDefect(value: Payment, failure?: Failure): Case<Payment> { return branchCase("defect", value, failure); }
+/** Script a safe retry of completePayment. */
+export function completePaymentRetry(failure: Failure, retryAfterMs = 0): Case<Payment> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario defaultAnswer for completePayment. */
+export function completePaymentDefaultAnswer(): Case<Payment> {
+  const value = PaymentSchema.parse({"amount_money":{"amount":2900,"currency":"USD"},"id":"pay_101","status":"COMPLETED"});
+  return branchCase("completed", value);
+}
+/** Default completePayment scenario. */
+export function completePaymentDefault(): Case<Payment> { return completePaymentDefaultAnswer(); }
+
+/** Script the listed branch. */
+export function listRefundsListed(value: RefundPage, failure?: Failure): Case<RefundPage> { return branchCase("listed", value, failure); }
+/** Script the notFound branch. */
+export function listRefundsNotFound(value: RefundPage, failure?: Failure): Case<RefundPage> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function listRefundsProviderRejected(value: RefundPage, failure?: Failure): Case<RefundPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listRefundsInvalidResponse(value: RefundPage, failure?: Failure): Case<RefundPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listRefundsDefect(value: RefundPage, failure?: Failure): Case<RefundPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listRefunds. */
+export function listRefundsRetry(failure: Failure, retryAfterMs = 0): Case<RefundPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario defaultAnswer for listRefunds. */
+export function listRefundsDefaultAnswer(): Case<RefundPage> {
+  const value = RefundPageSchema.parse({"cursor":"","refunds":[{"amount_money":{"amount":1000,"currency":"USD"},"id":"refund_101","payment_id":"pay_101","status":"COMPLETED"}]});
+  return branchCase("listed", value);
+}
+/** Default listRefunds scenario. */
+export function listRefundsDefault(): Case<RefundPage> { return listRefundsDefaultAnswer(); }
+
+/** Script the found branch. */
+export function getRefundFound(value: Refund, failure?: Failure): Case<Refund> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getRefundNotFound(value: Refund, failure?: Failure): Case<Refund> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getRefundProviderRejected(value: Refund, failure?: Failure): Case<Refund> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getRefundInvalidResponse(value: Refund, failure?: Failure): Case<Refund> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getRefundDefect(value: Refund, failure?: Failure): Case<Refund> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getRefund. */
+export function getRefundRetry(failure: Failure, retryAfterMs = 0): Case<Refund> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario defaultAnswer for getRefund. */
+export function getRefundDefaultAnswer(): Case<Refund> {
+  const value = RefundSchema.parse({"amount_money":{"amount":1000,"currency":"USD"},"id":"refund_101","payment_id":"pay_101","status":"COMPLETED"});
+  return branchCase("found", value);
+}
+/** Default getRefund scenario. */
+export function getRefundDefault(): Case<Refund> { return getRefundDefaultAnswer(); }
+
+/** Script the refunded branch. */
+export function refundPaymentRefunded(value: Refund, failure?: Failure): Case<Refund> { return branchCase("refunded", value, failure); }
+/** Script the providerRejected branch. */
+export function refundPaymentProviderRejected(value: Refund, failure?: Failure): Case<Refund> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function refundPaymentInvalidResponse(value: Refund, failure?: Failure): Case<Refund> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function refundPaymentDefect(value: Refund, failure?: Failure): Case<Refund> { return branchCase("defect", value, failure); }
+/** Script a safe retry of refundPayment. */
+export function refundPaymentRetry(failure: Failure, retryAfterMs = 0): Case<Refund> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario defaultAnswer for refundPayment. */
+export function refundPaymentDefaultAnswer(): Case<Refund> {
+  const value = RefundSchema.parse({"amount_money":{"amount":1000,"currency":"USD"},"id":"refund_101","payment_id":"pay_101","status":"PENDING"});
+  return branchCase("refunded", value);
+}
+/** Default refundPayment scenario. */
+export function refundPaymentDefault(): Case<Refund> { return refundPaymentDefaultAnswer(); }
+
+/** Script the listed branch. */
+export function listCustomersListed(value: CustomerPage, failure?: Failure): Case<CustomerPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listCustomersProviderRejected(value: CustomerPage, failure?: Failure): Case<CustomerPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listCustomersInvalidResponse(value: CustomerPage, failure?: Failure): Case<CustomerPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listCustomersDefect(value: CustomerPage, failure?: Failure): Case<CustomerPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listCustomers. */
+export function listCustomersRetry(failure: Failure, retryAfterMs = 0): Case<CustomerPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario defaultAnswer for listCustomers. */
+export function listCustomersDefaultAnswer(): Case<CustomerPage> {
+  const value = CustomerPageSchema.parse({"cursor":"","customers":[{"email_address":"ada@example.com","family_name":"Lovelace","given_name":"Ada","id":"customer_101"}]});
+  return branchCase("listed", value);
+}
+/** Default listCustomers scenario. */
+export function listCustomersDefault(): Case<CustomerPage> { return listCustomersDefaultAnswer(); }
+
+/** Script the listed branch. */
+export function searchCustomersListed(value: CustomerPage, failure?: Failure): Case<CustomerPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function searchCustomersProviderRejected(value: CustomerPage, failure?: Failure): Case<CustomerPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function searchCustomersInvalidResponse(value: CustomerPage, failure?: Failure): Case<CustomerPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function searchCustomersDefect(value: CustomerPage, failure?: Failure): Case<CustomerPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of searchCustomers. */
+export function searchCustomersRetry(failure: Failure, retryAfterMs = 0): Case<CustomerPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario defaultAnswer for searchCustomers. */
+export function searchCustomersDefaultAnswer(): Case<CustomerPage> {
+  const value = CustomerPageSchema.parse({"cursor":"","customers":[{"email_address":"ada@example.com","family_name":"Lovelace","given_name":"Ada","id":"customer_101"}]});
+  return branchCase("listed", value);
+}
+/** Default searchCustomers scenario. */
+export function searchCustomersDefault(): Case<CustomerPage> { return searchCustomersDefaultAnswer(); }
+
+/** Script the found branch. */
+export function getCustomerFound(value: Customer, failure?: Failure): Case<Customer> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getCustomerNotFound(value: Customer, failure?: Failure): Case<Customer> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getCustomerProviderRejected(value: Customer, failure?: Failure): Case<Customer> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getCustomerInvalidResponse(value: Customer, failure?: Failure): Case<Customer> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getCustomerDefect(value: Customer, failure?: Failure): Case<Customer> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getCustomer. */
+export function getCustomerRetry(failure: Failure, retryAfterMs = 0): Case<Customer> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario defaultAnswer for getCustomer. */
+export function getCustomerDefaultAnswer(): Case<Customer> {
+  const value = CustomerSchema.parse({"email_address":"ada@example.com","family_name":"Lovelace","given_name":"Ada","id":"customer_101"});
+  return branchCase("found", value);
+}
+/** Default getCustomer scenario. */
+export function getCustomerDefault(): Case<Customer> { return getCustomerDefaultAnswer(); }
+
+/** Script the created branch. */
+export function createCustomerCreated(value: Customer, failure?: Failure): Case<Customer> { return branchCase("created", value, failure); }
+/** Script the providerRejected branch. */
+export function createCustomerProviderRejected(value: Customer, failure?: Failure): Case<Customer> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function createCustomerInvalidResponse(value: Customer, failure?: Failure): Case<Customer> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function createCustomerDefect(value: Customer, failure?: Failure): Case<Customer> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createCustomer. */
+export function createCustomerRetry(failure: Failure, retryAfterMs = 0): Case<Customer> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario defaultAnswer for createCustomer. */
+export function createCustomerDefaultAnswer(): Case<Customer> {
+  const value = CustomerSchema.parse({"email_address":"ada@example.com","family_name":"Lovelace","given_name":"Ada","id":"customer_101"});
+  return branchCase("created", value);
+}
+/** Default createCustomer scenario. */
+export function createCustomerDefault(): Case<Customer> { return createCustomerDefaultAnswer(); }
+
+/** Script the updated branch. */
+export function updateCustomerUpdated(value: Customer, failure?: Failure): Case<Customer> { return branchCase("updated", value, failure); }
+/** Script the notFound branch. */
+export function updateCustomerNotFound(value: Customer, failure?: Failure): Case<Customer> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function updateCustomerProviderRejected(value: Customer, failure?: Failure): Case<Customer> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function updateCustomerInvalidResponse(value: Customer, failure?: Failure): Case<Customer> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function updateCustomerDefect(value: Customer, failure?: Failure): Case<Customer> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updateCustomer. */
+export function updateCustomerRetry(failure: Failure, retryAfterMs = 0): Case<Customer> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario defaultAnswer for updateCustomer. */
+export function updateCustomerDefaultAnswer(): Case<Customer> {
+  const value = CustomerSchema.parse({"email_address":"ada@example.com","family_name":"Lovelace","given_name":"Ada","id":"customer_101"});
+  return branchCase("updated", value);
+}
+/** Default updateCustomer scenario. */
+export function updateCustomerDefault(): Case<Customer> { return updateCustomerDefaultAnswer(); }
+
+/** Script the deleted branch. */
+export function deleteCustomerDeleted(value: DeletedCustomer, failure?: Failure): Case<DeletedCustomer> { return branchCase("deleted", value, failure); }
+/** Script the notFound branch. */
+export function deleteCustomerNotFound(value: DeletedCustomer, failure?: Failure): Case<DeletedCustomer> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function deleteCustomerProviderRejected(value: DeletedCustomer, failure?: Failure): Case<DeletedCustomer> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function deleteCustomerDefect(value: DeletedCustomer, failure?: Failure): Case<DeletedCustomer> { return branchCase("defect", value, failure); }
+/** Script a safe retry of deleteCustomer. */
+export function deleteCustomerRetry(failure: Failure, retryAfterMs = 0): Case<DeletedCustomer> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario defaultAnswer for deleteCustomer. */
+export function deleteCustomerDefaultAnswer(): Case<DeletedCustomer> {
+  const value = DeletedCustomerSchema.parse({"customerId":"customer_101"});
+  return branchCase("deleted", value);
+}
+/** Default deleteCustomer scenario. */
+export function deleteCustomerDefault(): Case<DeletedCustomer> { return deleteCustomerDefaultAnswer(); }
+
+/** Script the listed branch. */
+export function searchOrdersListed(value: OrderPage, failure?: Failure): Case<OrderPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function searchOrdersProviderRejected(value: OrderPage, failure?: Failure): Case<OrderPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function searchOrdersInvalidResponse(value: OrderPage, failure?: Failure): Case<OrderPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function searchOrdersDefect(value: OrderPage, failure?: Failure): Case<OrderPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of searchOrders. */
+export function searchOrdersRetry(failure: Failure, retryAfterMs = 0): Case<OrderPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario defaultAnswer for searchOrders. */
+export function searchOrdersDefaultAnswer(): Case<OrderPage> {
+  const value = OrderPageSchema.parse({"cursor":"","orders":[{"id":"order_101","location_id":"loc_101","state":"OPEN","version":1}]});
+  return branchCase("listed", value);
+}
+/** Default searchOrders scenario. */
+export function searchOrdersDefault(): Case<OrderPage> { return searchOrdersDefaultAnswer(); }
+
+/** Script the found branch. */
+export function getOrderFound(value: Order, failure?: Failure): Case<Order> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getOrderNotFound(value: Order, failure?: Failure): Case<Order> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getOrderProviderRejected(value: Order, failure?: Failure): Case<Order> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getOrderInvalidResponse(value: Order, failure?: Failure): Case<Order> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getOrderDefect(value: Order, failure?: Failure): Case<Order> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getOrder. */
+export function getOrderRetry(failure: Failure, retryAfterMs = 0): Case<Order> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario defaultAnswer for getOrder. */
+export function getOrderDefaultAnswer(): Case<Order> {
+  const value = OrderSchema.parse({"id":"order_101","location_id":"loc_101","state":"OPEN","version":1});
+  return branchCase("found", value);
+}
+/** Default getOrder scenario. */
+export function getOrderDefault(): Case<Order> { return getOrderDefaultAnswer(); }
+
+/** Script the created branch. */
+export function createOrderCreated(value: Order, failure?: Failure): Case<Order> { return branchCase("created", value, failure); }
+/** Script the providerRejected branch. */
+export function createOrderProviderRejected(value: Order, failure?: Failure): Case<Order> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function createOrderInvalidResponse(value: Order, failure?: Failure): Case<Order> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function createOrderDefect(value: Order, failure?: Failure): Case<Order> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createOrder. */
+export function createOrderRetry(failure: Failure, retryAfterMs = 0): Case<Order> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario defaultAnswer for createOrder. */
+export function createOrderDefaultAnswer(): Case<Order> {
+  const value = OrderSchema.parse({"id":"order_101","location_id":"loc_101","state":"OPEN","version":1});
+  return branchCase("created", value);
+}
+/** Default createOrder scenario. */
+export function createOrderDefault(): Case<Order> { return createOrderDefaultAnswer(); }
+
+/** Script the updated branch. */
+export function updateOrderUpdated(value: Order, failure?: Failure): Case<Order> { return branchCase("updated", value, failure); }
+/** Script the notFound branch. */
+export function updateOrderNotFound(value: Order, failure?: Failure): Case<Order> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function updateOrderProviderRejected(value: Order, failure?: Failure): Case<Order> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function updateOrderInvalidResponse(value: Order, failure?: Failure): Case<Order> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function updateOrderDefect(value: Order, failure?: Failure): Case<Order> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updateOrder. */
+export function updateOrderRetry(failure: Failure, retryAfterMs = 0): Case<Order> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario defaultAnswer for updateOrder. */
+export function updateOrderDefaultAnswer(): Case<Order> {
+  const value = OrderSchema.parse({"id":"order_101","location_id":"loc_101","state":"OPEN","version":1});
+  return branchCase("updated", value);
+}
+/** Default updateOrder scenario. */
+export function updateOrderDefault(): Case<Order> { return updateOrderDefaultAnswer(); }
+
+/** Script the listed branch. */
+export function listCatalogObjectsListed(value: CatalogPage, failure?: Failure): Case<CatalogPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listCatalogObjectsProviderRejected(value: CatalogPage, failure?: Failure): Case<CatalogPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listCatalogObjectsInvalidResponse(value: CatalogPage, failure?: Failure): Case<CatalogPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listCatalogObjectsDefect(value: CatalogPage, failure?: Failure): Case<CatalogPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listCatalogObjects. */
+export function listCatalogObjectsRetry(failure: Failure, retryAfterMs = 0): Case<CatalogPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario defaultAnswer for listCatalogObjects. */
+export function listCatalogObjectsDefaultAnswer(): Case<CatalogPage> {
+  const value = CatalogPageSchema.parse({"cursor":"","objects":[{"id":"item_101","item_data":{"name":"Coffee"},"type":"ITEM","version":1}]});
+  return branchCase("listed", value);
+}
+/** Default listCatalogObjects scenario. */
+export function listCatalogObjectsDefault(): Case<CatalogPage> { return listCatalogObjectsDefaultAnswer(); }
+
+/** Script the listed branch. */
+export function searchCatalogObjectsListed(value: CatalogPage, failure?: Failure): Case<CatalogPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function searchCatalogObjectsProviderRejected(value: CatalogPage, failure?: Failure): Case<CatalogPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function searchCatalogObjectsInvalidResponse(value: CatalogPage, failure?: Failure): Case<CatalogPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function searchCatalogObjectsDefect(value: CatalogPage, failure?: Failure): Case<CatalogPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of searchCatalogObjects. */
+export function searchCatalogObjectsRetry(failure: Failure, retryAfterMs = 0): Case<CatalogPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario defaultAnswer for searchCatalogObjects. */
+export function searchCatalogObjectsDefaultAnswer(): Case<CatalogPage> {
+  const value = CatalogPageSchema.parse({"cursor":"","objects":[{"id":"item_101","item_data":{"name":"Coffee"},"type":"ITEM","version":1}]});
+  return branchCase("listed", value);
+}
+/** Default searchCatalogObjects scenario. */
+export function searchCatalogObjectsDefault(): Case<CatalogPage> { return searchCatalogObjectsDefaultAnswer(); }
+
+/** Script the found branch. */
+export function getCatalogObjectFound(value: CatalogObject, failure?: Failure): Case<CatalogObject> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getCatalogObjectNotFound(value: CatalogObject, failure?: Failure): Case<CatalogObject> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getCatalogObjectProviderRejected(value: CatalogObject, failure?: Failure): Case<CatalogObject> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getCatalogObjectInvalidResponse(value: CatalogObject, failure?: Failure): Case<CatalogObject> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getCatalogObjectDefect(value: CatalogObject, failure?: Failure): Case<CatalogObject> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getCatalogObject. */
+export function getCatalogObjectRetry(failure: Failure, retryAfterMs = 0): Case<CatalogObject> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario defaultAnswer for getCatalogObject. */
+export function getCatalogObjectDefaultAnswer(): Case<CatalogObject> {
+  const value = CatalogObjectSchema.parse({"object":{"id":"item_101","item_data":{"name":"Coffee"},"type":"ITEM","version":1}});
+  return branchCase("found", value);
+}
+/** Default getCatalogObject scenario. */
+export function getCatalogObjectDefault(): Case<CatalogObject> { return getCatalogObjectDefaultAnswer(); }
+
+/** Script the upserted branch. */
+export function upsertCatalogObjectUpserted(value: CatalogObject, failure?: Failure): Case<CatalogObject> { return branchCase("upserted", value, failure); }
+/** Script the providerRejected branch. */
+export function upsertCatalogObjectProviderRejected(value: CatalogObject, failure?: Failure): Case<CatalogObject> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function upsertCatalogObjectInvalidResponse(value: CatalogObject, failure?: Failure): Case<CatalogObject> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function upsertCatalogObjectDefect(value: CatalogObject, failure?: Failure): Case<CatalogObject> { return branchCase("defect", value, failure); }
+/** Script a safe retry of upsertCatalogObject. */
+export function upsertCatalogObjectRetry(failure: Failure, retryAfterMs = 0): Case<CatalogObject> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario defaultAnswer for upsertCatalogObject. */
+export function upsertCatalogObjectDefaultAnswer(): Case<CatalogObject> {
+  const value = CatalogObjectSchema.parse({"object":{"id":"item_101","item_data":{"name":"Coffee"},"type":"ITEM","version":1}});
+  return branchCase("upserted", value);
+}
+/** Default upsertCatalogObject scenario. */
+export function upsertCatalogObjectDefault(): Case<CatalogObject> { return upsertCatalogObjectDefaultAnswer(); }
+
+/** Script the deleted branch. */
+export function deleteCatalogObjectDeleted(value: DeletedCatalogObjects, failure?: Failure): Case<DeletedCatalogObjects> { return branchCase("deleted", value, failure); }
+/** Script the notFound branch. */
+export function deleteCatalogObjectNotFound(value: DeletedCatalogObjects, failure?: Failure): Case<DeletedCatalogObjects> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function deleteCatalogObjectProviderRejected(value: DeletedCatalogObjects, failure?: Failure): Case<DeletedCatalogObjects> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function deleteCatalogObjectInvalidResponse(value: DeletedCatalogObjects, failure?: Failure): Case<DeletedCatalogObjects> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function deleteCatalogObjectDefect(value: DeletedCatalogObjects, failure?: Failure): Case<DeletedCatalogObjects> { return branchCase("defect", value, failure); }
+/** Script a safe retry of deleteCatalogObject. */
+export function deleteCatalogObjectRetry(failure: Failure, retryAfterMs = 0): Case<DeletedCatalogObjects> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario defaultAnswer for deleteCatalogObject. */
+export function deleteCatalogObjectDefaultAnswer(): Case<DeletedCatalogObjects> {
+  const value = DeletedCatalogObjectsSchema.parse({"deletedObjectIds":["item_101"]});
+  return branchCase("deleted", value);
+}
+/** Default deleteCatalogObject scenario. */
+export function deleteCatalogObjectDefault(): Case<DeletedCatalogObjects> { return deleteCatalogObjectDefaultAnswer(); }
+
+/** Script the found branch. */
+export function retrieveInventoryCountFound(value: InventoryCounts, failure?: Failure): Case<InventoryCounts> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function retrieveInventoryCountNotFound(value: InventoryCounts, failure?: Failure): Case<InventoryCounts> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function retrieveInventoryCountProviderRejected(value: InventoryCounts, failure?: Failure): Case<InventoryCounts> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function retrieveInventoryCountInvalidResponse(value: InventoryCounts, failure?: Failure): Case<InventoryCounts> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function retrieveInventoryCountDefect(value: InventoryCounts, failure?: Failure): Case<InventoryCounts> { return branchCase("defect", value, failure); }
+/** Script a safe retry of retrieveInventoryCount. */
+export function retrieveInventoryCountRetry(failure: Failure, retryAfterMs = 0): Case<InventoryCounts> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario defaultAnswer for retrieveInventoryCount. */
+export function retrieveInventoryCountDefaultAnswer(): Case<InventoryCounts> {
+  const value = InventoryCountsSchema.parse({"counts":[{"catalog_object_id":"variation_101","location_id":"loc_101","quantity":"5","state":"IN_STOCK"}],"cursor":""});
+  return branchCase("found", value);
+}
+/** Default retrieveInventoryCount scenario. */
+export function retrieveInventoryCountDefault(): Case<InventoryCounts> { return retrieveInventoryCountDefaultAnswer(); }
+
+/** Script the listed branch. */
+export function listInvoicesListed(value: InvoicePage, failure?: Failure): Case<InvoicePage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listInvoicesProviderRejected(value: InvoicePage, failure?: Failure): Case<InvoicePage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listInvoicesInvalidResponse(value: InvoicePage, failure?: Failure): Case<InvoicePage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listInvoicesDefect(value: InvoicePage, failure?: Failure): Case<InvoicePage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listInvoices. */
+export function listInvoicesRetry(failure: Failure, retryAfterMs = 0): Case<InvoicePage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario defaultAnswer for listInvoices. */
+export function listInvoicesDefaultAnswer(): Case<InvoicePage> {
+  const value = InvoicePageSchema.parse({"cursor":"","invoices":[{"id":"invoice_101","location_id":"loc_101","order_id":"order_101","status":"DRAFT","version":0}]});
+  return branchCase("listed", value);
+}
+/** Default listInvoices scenario. */
+export function listInvoicesDefault(): Case<InvoicePage> { return listInvoicesDefaultAnswer(); }
+
+/** Script the found branch. */
+export function getInvoiceFound(value: Invoice, failure?: Failure): Case<Invoice> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getInvoiceNotFound(value: Invoice, failure?: Failure): Case<Invoice> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getInvoiceProviderRejected(value: Invoice, failure?: Failure): Case<Invoice> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getInvoiceInvalidResponse(value: Invoice, failure?: Failure): Case<Invoice> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getInvoiceDefect(value: Invoice, failure?: Failure): Case<Invoice> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getInvoice. */
+export function getInvoiceRetry(failure: Failure, retryAfterMs = 0): Case<Invoice> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario defaultAnswer for getInvoice. */
+export function getInvoiceDefaultAnswer(): Case<Invoice> {
+  const value = InvoiceSchema.parse({"invoice":{"id":"invoice_101","location_id":"loc_101","order_id":"order_101","status":"DRAFT","version":0}});
+  return branchCase("found", value);
+}
+/** Default getInvoice scenario. */
+export function getInvoiceDefault(): Case<Invoice> { return getInvoiceDefaultAnswer(); }
+
+/** Script the created branch. */
+export function createInvoiceCreated(value: Invoice, failure?: Failure): Case<Invoice> { return branchCase("created", value, failure); }
+/** Script the providerRejected branch. */
+export function createInvoiceProviderRejected(value: Invoice, failure?: Failure): Case<Invoice> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function createInvoiceInvalidResponse(value: Invoice, failure?: Failure): Case<Invoice> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function createInvoiceDefect(value: Invoice, failure?: Failure): Case<Invoice> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createInvoice. */
+export function createInvoiceRetry(failure: Failure, retryAfterMs = 0): Case<Invoice> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario defaultAnswer for createInvoice. */
+export function createInvoiceDefaultAnswer(): Case<Invoice> {
+  const value = InvoiceSchema.parse({"invoice":{"id":"invoice_101","location_id":"loc_101","order_id":"order_101","status":"DRAFT","version":0}});
+  return branchCase("created", value);
+}
+/** Default createInvoice scenario. */
+export function createInvoiceDefault(): Case<Invoice> { return createInvoiceDefaultAnswer(); }
+
+/** Script the updated branch. */
+export function updateInvoiceUpdated(value: Invoice, failure?: Failure): Case<Invoice> { return branchCase("updated", value, failure); }
+/** Script the providerRejected branch. */
+export function updateInvoiceProviderRejected(value: Invoice, failure?: Failure): Case<Invoice> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function updateInvoiceInvalidResponse(value: Invoice, failure?: Failure): Case<Invoice> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function updateInvoiceDefect(value: Invoice, failure?: Failure): Case<Invoice> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updateInvoice. */
+export function updateInvoiceRetry(failure: Failure, retryAfterMs = 0): Case<Invoice> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario defaultAnswer for updateInvoice. */
+export function updateInvoiceDefaultAnswer(): Case<Invoice> {
+  const value = InvoiceSchema.parse({"invoice":{"id":"invoice_101","location_id":"loc_101","order_id":"order_101","status":"DRAFT","version":0}});
+  return branchCase("updated", value);
+}
+/** Default updateInvoice scenario. */
+export function updateInvoiceDefault(): Case<Invoice> { return updateInvoiceDefaultAnswer(); }
+
+/** Script the published branch. */
+export function publishInvoicePublished(value: Invoice, failure?: Failure): Case<Invoice> { return branchCase("published", value, failure); }
+/** Script the providerRejected branch. */
+export function publishInvoiceProviderRejected(value: Invoice, failure?: Failure): Case<Invoice> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function publishInvoiceInvalidResponse(value: Invoice, failure?: Failure): Case<Invoice> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function publishInvoiceDefect(value: Invoice, failure?: Failure): Case<Invoice> { return branchCase("defect", value, failure); }
+/** Script a safe retry of publishInvoice. */
+export function publishInvoiceRetry(failure: Failure, retryAfterMs = 0): Case<Invoice> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario defaultAnswer for publishInvoice. */
+export function publishInvoiceDefaultAnswer(): Case<Invoice> {
+  const value = InvoiceSchema.parse({"invoice":{"id":"invoice_101","location_id":"loc_101","order_id":"order_101","status":"DRAFT","version":0}});
+  return branchCase("published", value);
+}
+/** Default publishInvoice scenario. */
+export function publishInvoiceDefault(): Case<Invoice> { return publishInvoiceDefaultAnswer(); }
+
+/** Script the canceled branch. */
+export function cancelInvoiceCanceled(value: Invoice, failure?: Failure): Case<Invoice> { return branchCase("canceled", value, failure); }
+/** Script the providerRejected branch. */
+export function cancelInvoiceProviderRejected(value: Invoice, failure?: Failure): Case<Invoice> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function cancelInvoiceInvalidResponse(value: Invoice, failure?: Failure): Case<Invoice> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function cancelInvoiceDefect(value: Invoice, failure?: Failure): Case<Invoice> { return branchCase("defect", value, failure); }
+/** Script a safe retry of cancelInvoice. */
+export function cancelInvoiceRetry(failure: Failure, retryAfterMs = 0): Case<Invoice> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario defaultAnswer for cancelInvoice. */
+export function cancelInvoiceDefaultAnswer(): Case<Invoice> {
+  const value = InvoiceSchema.parse({"invoice":{"id":"invoice_101","location_id":"loc_101","order_id":"order_101","status":"DRAFT","version":0}});
+  return branchCase("canceled", value);
+}
+/** Default cancelInvoice scenario. */
+export function cancelInvoiceDefault(): Case<Invoice> { return cancelInvoiceDefaultAnswer(); }
+
+/** Script the deleted branch. */
+export function deleteInvoiceDeleted(value: DeletedInvoice, failure?: Failure): Case<DeletedInvoice> { return branchCase("deleted", value, failure); }
+/** Script the notFound branch. */
+export function deleteInvoiceNotFound(value: DeletedInvoice, failure?: Failure): Case<DeletedInvoice> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function deleteInvoiceProviderRejected(value: DeletedInvoice, failure?: Failure): Case<DeletedInvoice> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function deleteInvoiceInvalidResponse(value: DeletedInvoice, failure?: Failure): Case<DeletedInvoice> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function deleteInvoiceDefect(value: DeletedInvoice, failure?: Failure): Case<DeletedInvoice> { return branchCase("defect", value, failure); }
+/** Script a safe retry of deleteInvoice. */
+export function deleteInvoiceRetry(failure: Failure, retryAfterMs = 0): Case<DeletedInvoice> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario defaultAnswer for deleteInvoice. */
+export function deleteInvoiceDefaultAnswer(): Case<DeletedInvoice> {
+  const value = DeletedInvoiceSchema.parse({"invoiceId":"invoice_101"});
+  return branchCase("deleted", value);
+}
+/** Default deleteInvoice scenario. */
+export function deleteInvoiceDefault(): Case<DeletedInvoice> { return deleteInvoiceDefaultAnswer(); }
+
+/** Script the reconciled branch. */
+export function setInventoryPhysicalCountReconciled(value: InventoryCounts, failure?: Failure): Case<InventoryCounts> { return branchCase("reconciled", value, failure); }
+/** Script the providerRejected branch. */
+export function setInventoryPhysicalCountProviderRejected(value: InventoryCounts, failure?: Failure): Case<InventoryCounts> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function setInventoryPhysicalCountInvalidResponse(value: InventoryCounts, failure?: Failure): Case<InventoryCounts> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function setInventoryPhysicalCountDefect(value: InventoryCounts, failure?: Failure): Case<InventoryCounts> { return branchCase("defect", value, failure); }
+/** Script a safe retry of setInventoryPhysicalCount. */
+export function setInventoryPhysicalCountRetry(failure: Failure, retryAfterMs = 0): Case<InventoryCounts> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario defaultAnswer for setInventoryPhysicalCount. */
+export function setInventoryPhysicalCountDefaultAnswer(): Case<InventoryCounts> {
+  const value = InventoryCountsSchema.parse({"counts":[{"catalog_object_id":"variation_101","location_id":"loc_101","quantity":"5","state":"IN_STOCK"}],"cursor":""});
+  return branchCase("reconciled", value);
+}
+/** Default setInventoryPhysicalCount scenario. */
+export function setInventoryPhysicalCountDefault(): Case<InventoryCounts> { return setInventoryPhysicalCountDefaultAnswer(); }
+
+/** Script the listed branch. */
+export function listLocationsListed(value: LocationList, failure?: Failure): Case<LocationList> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listLocationsProviderRejected(value: LocationList, failure?: Failure): Case<LocationList> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listLocationsInvalidResponse(value: LocationList, failure?: Failure): Case<LocationList> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listLocationsDefect(value: LocationList, failure?: Failure): Case<LocationList> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listLocations. */
+export function listLocationsRetry(failure: Failure, retryAfterMs = 0): Case<LocationList> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario defaultAnswer for listLocations. */
+export function listLocationsDefaultAnswer(): Case<LocationList> {
+  const value = LocationListSchema.parse({"locations":[{"currency":"USD","id":"loc_101","name":"Main","status":"ACTIVE"}]});
+  return branchCase("listed", value);
+}
+/** Default listLocations scenario. */
+export function listLocationsDefault(): Case<LocationList> { return listLocationsDefaultAnswer(); }
+
+/** Script the found branch. */
+export function getLocationFound(value: Location, failure?: Failure): Case<Location> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getLocationNotFound(value: Location, failure?: Failure): Case<Location> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getLocationProviderRejected(value: Location, failure?: Failure): Case<Location> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getLocationInvalidResponse(value: Location, failure?: Failure): Case<Location> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getLocationDefect(value: Location, failure?: Failure): Case<Location> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getLocation. */
+export function getLocationRetry(failure: Failure, retryAfterMs = 0): Case<Location> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario defaultAnswer for getLocation. */
+export function getLocationDefaultAnswer(): Case<Location> {
+  const value = LocationSchema.parse({"location":{"currency":"USD","id":"loc_101","name":"Main","status":"ACTIVE"}});
+  return branchCase("found", value);
+}
+/** Default getLocation scenario. */
+export function getLocationDefault(): Case<Location> { return getLocationDefaultAnswer(); }
+
 /** Scripted operations and manifest defaults for this connector. */
 export class GeneratedMock implements Operations {
   readonly #listPayments: MockQuery<ListPaymentsInput, PaymentPage>;
   readonly #getPayment: MockQuery<GetPaymentInput, Payment>;
+  readonly #createPayment: MockMutation<CreatePaymentInput, Payment>;
+  readonly #updatePayment: MockMutation<UpdatePaymentInput, Payment>;
+  readonly #cancelPayment: MockMutation<CancelPaymentInput, Payment>;
+  readonly #completePayment: MockMutation<CompletePaymentInput, Payment>;
+  readonly #listRefunds: MockQuery<ListRefundsInput, RefundPage>;
+  readonly #getRefund: MockQuery<GetRefundInput, Refund>;
+  readonly #refundPayment: MockMutation<RefundPaymentInput, Refund>;
+  readonly #listCustomers: MockQuery<ListCustomersInput, CustomerPage>;
+  readonly #searchCustomers: MockQuery<SearchCustomersInput, CustomerPage>;
+  readonly #getCustomer: MockQuery<GetCustomerInput, Customer>;
+  readonly #createCustomer: MockMutation<CreateCustomerInput, Customer>;
+  readonly #updateCustomer: MockMutation<UpdateCustomerInput, Customer>;
+  readonly #deleteCustomer: MockMutation<DeleteCustomerInput, DeletedCustomer>;
+  readonly #searchOrders: MockQuery<SearchOrdersInput, OrderPage>;
+  readonly #getOrder: MockQuery<GetOrderInput, Order>;
+  readonly #createOrder: MockMutation<CreateOrderInput, Order>;
+  readonly #updateOrder: MockMutation<UpdateOrderInput, Order>;
+  readonly #listCatalogObjects: MockQuery<ListCatalogObjectsInput, CatalogPage>;
+  readonly #searchCatalogObjects: MockQuery<SearchCatalogObjectsInput, CatalogPage>;
+  readonly #getCatalogObject: MockQuery<GetCatalogObjectInput, CatalogObject>;
+  readonly #upsertCatalogObject: MockMutation<UpsertCatalogObjectInput, CatalogObject>;
+  readonly #deleteCatalogObject: MockMutation<DeleteCatalogObjectInput, DeletedCatalogObjects>;
+  readonly #retrieveInventoryCount: MockQuery<RetrieveInventoryCountInput, InventoryCounts>;
+  readonly #listInvoices: MockQuery<ListInvoicesInput, InvoicePage>;
+  readonly #getInvoice: MockQuery<GetInvoiceInput, Invoice>;
+  readonly #createInvoice: MockMutation<CreateInvoiceInput, Invoice>;
+  readonly #updateInvoice: MockMutation<UpdateInvoiceInput, Invoice>;
+  readonly #publishInvoice: MockMutation<PublishInvoiceInput, Invoice>;
+  readonly #cancelInvoice: MockMutation<CancelInvoiceInput, Invoice>;
+  readonly #deleteInvoice: MockMutation<DeleteInvoiceInput, DeletedInvoice>;
+  readonly #setInventoryPhysicalCount: MockMutation<SetInventoryPhysicalCountInput, InventoryCounts>;
+  readonly #listLocations: MockQuery<ListLocationsInput, LocationList>;
+  readonly #getLocation: MockQuery<GetLocationInput, Location>;
   readonly #connection: Connection;
 
   constructor(connectionName: string) {
     this.#listPayments = newQuery<ListPaymentsInput, PaymentPage>(ListPaymentsDefinition).default(listPaymentsDefault());
     this.#getPayment = newQuery<GetPaymentInput, Payment>(GetPaymentDefinition).default(getPaymentDefault());
+    this.#createPayment = newMutation<CreatePaymentInput, Payment>(CreatePaymentDefinition).default(createPaymentDefault());
+    this.#updatePayment = newMutation<UpdatePaymentInput, Payment>(UpdatePaymentDefinition).default(updatePaymentDefault());
+    this.#cancelPayment = newMutation<CancelPaymentInput, Payment>(CancelPaymentDefinition).default(cancelPaymentDefault());
+    this.#completePayment = newMutation<CompletePaymentInput, Payment>(CompletePaymentDefinition).default(completePaymentDefault());
+    this.#listRefunds = newQuery<ListRefundsInput, RefundPage>(ListRefundsDefinition).default(listRefundsDefault());
+    this.#getRefund = newQuery<GetRefundInput, Refund>(GetRefundDefinition).default(getRefundDefault());
+    this.#refundPayment = newMutation<RefundPaymentInput, Refund>(RefundPaymentDefinition).default(refundPaymentDefault());
+    this.#listCustomers = newQuery<ListCustomersInput, CustomerPage>(ListCustomersDefinition).default(listCustomersDefault());
+    this.#searchCustomers = newQuery<SearchCustomersInput, CustomerPage>(SearchCustomersDefinition).default(searchCustomersDefault());
+    this.#getCustomer = newQuery<GetCustomerInput, Customer>(GetCustomerDefinition).default(getCustomerDefault());
+    this.#createCustomer = newMutation<CreateCustomerInput, Customer>(CreateCustomerDefinition).default(createCustomerDefault());
+    this.#updateCustomer = newMutation<UpdateCustomerInput, Customer>(UpdateCustomerDefinition).default(updateCustomerDefault());
+    this.#deleteCustomer = newMutation<DeleteCustomerInput, DeletedCustomer>(DeleteCustomerDefinition).default(deleteCustomerDefault());
+    this.#searchOrders = newQuery<SearchOrdersInput, OrderPage>(SearchOrdersDefinition).default(searchOrdersDefault());
+    this.#getOrder = newQuery<GetOrderInput, Order>(GetOrderDefinition).default(getOrderDefault());
+    this.#createOrder = newMutation<CreateOrderInput, Order>(CreateOrderDefinition).default(createOrderDefault());
+    this.#updateOrder = newMutation<UpdateOrderInput, Order>(UpdateOrderDefinition).default(updateOrderDefault());
+    this.#listCatalogObjects = newQuery<ListCatalogObjectsInput, CatalogPage>(ListCatalogObjectsDefinition).default(listCatalogObjectsDefault());
+    this.#searchCatalogObjects = newQuery<SearchCatalogObjectsInput, CatalogPage>(SearchCatalogObjectsDefinition).default(searchCatalogObjectsDefault());
+    this.#getCatalogObject = newQuery<GetCatalogObjectInput, CatalogObject>(GetCatalogObjectDefinition).default(getCatalogObjectDefault());
+    this.#upsertCatalogObject = newMutation<UpsertCatalogObjectInput, CatalogObject>(UpsertCatalogObjectDefinition).default(upsertCatalogObjectDefault());
+    this.#deleteCatalogObject = newMutation<DeleteCatalogObjectInput, DeletedCatalogObjects>(DeleteCatalogObjectDefinition).default(deleteCatalogObjectDefault());
+    this.#retrieveInventoryCount = newQuery<RetrieveInventoryCountInput, InventoryCounts>(RetrieveInventoryCountDefinition).default(retrieveInventoryCountDefault());
+    this.#listInvoices = newQuery<ListInvoicesInput, InvoicePage>(ListInvoicesDefinition).default(listInvoicesDefault());
+    this.#getInvoice = newQuery<GetInvoiceInput, Invoice>(GetInvoiceDefinition).default(getInvoiceDefault());
+    this.#createInvoice = newMutation<CreateInvoiceInput, Invoice>(CreateInvoiceDefinition).default(createInvoiceDefault());
+    this.#updateInvoice = newMutation<UpdateInvoiceInput, Invoice>(UpdateInvoiceDefinition).default(updateInvoiceDefault());
+    this.#publishInvoice = newMutation<PublishInvoiceInput, Invoice>(PublishInvoiceDefinition).default(publishInvoiceDefault());
+    this.#cancelInvoice = newMutation<CancelInvoiceInput, Invoice>(CancelInvoiceDefinition).default(cancelInvoiceDefault());
+    this.#deleteInvoice = newMutation<DeleteInvoiceInput, DeletedInvoice>(DeleteInvoiceDefinition).default(deleteInvoiceDefault());
+    this.#setInventoryPhysicalCount = newMutation<SetInventoryPhysicalCountInput, InventoryCounts>(SetInventoryPhysicalCountDefinition).default(setInventoryPhysicalCountDefault());
+    this.#listLocations = newQuery<ListLocationsInput, LocationList>(ListLocationsDefinition).default(listLocationsDefault());
+    this.#getLocation = newQuery<GetLocationInput, Location>(GetLocationDefinition).default(getLocationDefault());
     this.#connection = newConnectionWithOperations(this, { provider: ProviderID, name: connectionName });
   }
 
   connection(): Connection { return this.#connection; }
   listPayments(): MockQuery<ListPaymentsInput, PaymentPage> { return this.#listPayments; }
   getPayment(): MockQuery<GetPaymentInput, Payment> { return this.#getPayment; }
+  createPayment(): MockMutation<CreatePaymentInput, Payment> { return this.#createPayment; }
+  updatePayment(): MockMutation<UpdatePaymentInput, Payment> { return this.#updatePayment; }
+  cancelPayment(): MockMutation<CancelPaymentInput, Payment> { return this.#cancelPayment; }
+  completePayment(): MockMutation<CompletePaymentInput, Payment> { return this.#completePayment; }
+  listRefunds(): MockQuery<ListRefundsInput, RefundPage> { return this.#listRefunds; }
+  getRefund(): MockQuery<GetRefundInput, Refund> { return this.#getRefund; }
+  refundPayment(): MockMutation<RefundPaymentInput, Refund> { return this.#refundPayment; }
+  listCustomers(): MockQuery<ListCustomersInput, CustomerPage> { return this.#listCustomers; }
+  searchCustomers(): MockQuery<SearchCustomersInput, CustomerPage> { return this.#searchCustomers; }
+  getCustomer(): MockQuery<GetCustomerInput, Customer> { return this.#getCustomer; }
+  createCustomer(): MockMutation<CreateCustomerInput, Customer> { return this.#createCustomer; }
+  updateCustomer(): MockMutation<UpdateCustomerInput, Customer> { return this.#updateCustomer; }
+  deleteCustomer(): MockMutation<DeleteCustomerInput, DeletedCustomer> { return this.#deleteCustomer; }
+  searchOrders(): MockQuery<SearchOrdersInput, OrderPage> { return this.#searchOrders; }
+  getOrder(): MockQuery<GetOrderInput, Order> { return this.#getOrder; }
+  createOrder(): MockMutation<CreateOrderInput, Order> { return this.#createOrder; }
+  updateOrder(): MockMutation<UpdateOrderInput, Order> { return this.#updateOrder; }
+  listCatalogObjects(): MockQuery<ListCatalogObjectsInput, CatalogPage> { return this.#listCatalogObjects; }
+  searchCatalogObjects(): MockQuery<SearchCatalogObjectsInput, CatalogPage> { return this.#searchCatalogObjects; }
+  getCatalogObject(): MockQuery<GetCatalogObjectInput, CatalogObject> { return this.#getCatalogObject; }
+  upsertCatalogObject(): MockMutation<UpsertCatalogObjectInput, CatalogObject> { return this.#upsertCatalogObject; }
+  deleteCatalogObject(): MockMutation<DeleteCatalogObjectInput, DeletedCatalogObjects> { return this.#deleteCatalogObject; }
+  retrieveInventoryCount(): MockQuery<RetrieveInventoryCountInput, InventoryCounts> { return this.#retrieveInventoryCount; }
+  listInvoices(): MockQuery<ListInvoicesInput, InvoicePage> { return this.#listInvoices; }
+  getInvoice(): MockQuery<GetInvoiceInput, Invoice> { return this.#getInvoice; }
+  createInvoice(): MockMutation<CreateInvoiceInput, Invoice> { return this.#createInvoice; }
+  updateInvoice(): MockMutation<UpdateInvoiceInput, Invoice> { return this.#updateInvoice; }
+  publishInvoice(): MockMutation<PublishInvoiceInput, Invoice> { return this.#publishInvoice; }
+  cancelInvoice(): MockMutation<CancelInvoiceInput, Invoice> { return this.#cancelInvoice; }
+  deleteInvoice(): MockMutation<DeleteInvoiceInput, DeletedInvoice> { return this.#deleteInvoice; }
+  setInventoryPhysicalCount(): MockMutation<SetInventoryPhysicalCountInput, InventoryCounts> { return this.#setInventoryPhysicalCount; }
+  listLocations(): MockQuery<ListLocationsInput, LocationList> { return this.#listLocations; }
+  getLocation(): MockQuery<GetLocationInput, Location> { return this.#getLocation; }
   assertNoFailures(): void {
     this.#listPayments.assertNoFailures();
     this.#getPayment.assertNoFailures();
+    this.#createPayment.assertNoFailures();
+    this.#updatePayment.assertNoFailures();
+    this.#cancelPayment.assertNoFailures();
+    this.#completePayment.assertNoFailures();
+    this.#listRefunds.assertNoFailures();
+    this.#getRefund.assertNoFailures();
+    this.#refundPayment.assertNoFailures();
+    this.#listCustomers.assertNoFailures();
+    this.#searchCustomers.assertNoFailures();
+    this.#getCustomer.assertNoFailures();
+    this.#createCustomer.assertNoFailures();
+    this.#updateCustomer.assertNoFailures();
+    this.#deleteCustomer.assertNoFailures();
+    this.#searchOrders.assertNoFailures();
+    this.#getOrder.assertNoFailures();
+    this.#createOrder.assertNoFailures();
+    this.#updateOrder.assertNoFailures();
+    this.#listCatalogObjects.assertNoFailures();
+    this.#searchCatalogObjects.assertNoFailures();
+    this.#getCatalogObject.assertNoFailures();
+    this.#upsertCatalogObject.assertNoFailures();
+    this.#deleteCatalogObject.assertNoFailures();
+    this.#retrieveInventoryCount.assertNoFailures();
+    this.#listInvoices.assertNoFailures();
+    this.#getInvoice.assertNoFailures();
+    this.#createInvoice.assertNoFailures();
+    this.#updateInvoice.assertNoFailures();
+    this.#publishInvoice.assertNoFailures();
+    this.#cancelInvoice.assertNoFailures();
+    this.#deleteInvoice.assertNoFailures();
+    this.#setInventoryPhysicalCount.assertNoFailures();
+    this.#listLocations.assertNoFailures();
+    this.#getLocation.assertNoFailures();
   }
 }

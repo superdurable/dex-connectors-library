@@ -39,7 +39,7 @@ async def test_user_profile_retries_503(tmp_path: Path) -> None:
             200,
             json={
                 "code": 200,
-                "data": {"account_id": "sample-user", "name": "Sample User", "mobile": "private"},
+                "data": {"account_id": "明 +%@", "name": "Sample User", "mobile": "private"},
             },
         )
 
@@ -57,11 +57,12 @@ async def test_user_profile_retries_503(tmp_path: Path) -> None:
             await worker.wait_pull_registered(timeout=15)
             async with dex.AsyncClient(registry, cache, dex.ClientOptions(server_address=address)) as client:
                 flow_id = f"netease-python-{uuid4().hex}"
-                await client.start_flow(flow, flow_id, GetUserProfileInput(account_id="sample-user"))
+                await client.start_flow(flow, flow_id, GetUserProfileInput(account_id="明 +%@"))
                 result = await asyncio.wait_for(client.wait_for_flow(flow_id, timedelta(seconds=25)), 30)
                 assert result.status == dex.FlowStatus.COMPLETED, result.error_message
                 assert result.single_output(GetUserProfileOutput).name == "Sample User"
-                assert len(requests) == 2
+                expected_path = b"/im/v2/users/%E6%98%8E%20+%25@"
+                assert [request.url.raw_path for request in requests] == [expected_path, expected_path]
         finally:
             await worker.stop()
             await worker_task

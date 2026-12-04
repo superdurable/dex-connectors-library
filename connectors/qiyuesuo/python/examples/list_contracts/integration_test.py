@@ -32,7 +32,7 @@ async def test_list_contracts_retries_503(tmp_path: Path) -> None:
     requests: list[httpx.Request] = []
     response_body = (
         '{"responseCode":"00000000","result":{"totalCount":1,'
-        '"list":[{"id":2966583458579853505,"status":"SIGNING"}]}}'
+        '"list":[{"id":"9223372036854775807","status":"SIGNING"}]}}'
     )
 
     def answer(request: httpx.Request) -> httpx.Response:
@@ -57,7 +57,9 @@ async def test_list_contracts_retries_503(tmp_path: Path) -> None:
                 result = await asyncio.wait_for(client.wait_for_flow(flow_id, timedelta(seconds=40)), 45)
                 assert result.status == dex.FlowStatus.COMPLETED, result.error_message
                 output = result.single_output(ListContractsOutput)
-                assert output != ListContractsOutput()
+                assert output is not None
+                assert [(c.id, c.status) for c in output.contracts] == [("9223372036854775807", "SIGNING")]
+                assert output.total_count == 1 and output.next_offset == 0
                 assert len(requests) == 2
         finally:
             await worker.stop()

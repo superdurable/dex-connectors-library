@@ -7,7 +7,7 @@ from __future__ import annotations
 import json
 from dataclasses import dataclass
 from datetime import UTC, datetime
-from typing import Any
+from typing import TYPE_CHECKING, Any
 from urllib.parse import quote
 
 import httpx
@@ -36,6 +36,9 @@ from ._generated.config import Credentials as Credentials
 from ._generated.definitions import GET_TASK_DEFINITION
 from .models import GetTaskInput, TaskSummary
 
+if TYPE_CHECKING:
+    from . import limited, mutations, queries
+
 
 @dataclass(frozen=True, slots=True)
 class _Exchange:
@@ -45,6 +48,7 @@ class _Exchange:
     body: bytes = b""
     retry_after: float = 0
     error: str = ""
+    provably_not_sent: bool = False
 
 
 def _failure(kind: FailureKind, message: str) -> Failure:
@@ -112,27 +116,223 @@ class Client:
         """Bind the getTask Query to this client."""
         return GetTaskOperation(self)
 
+    def list_checklist_items(self) -> queries.ListChecklistItemsOperation:
+        """Bind the listChecklistItems Query to this client."""
+        from .queries import ListChecklistItemsOperation
+
+        return ListChecklistItemsOperation(self)
+
+    def get_checklist_item(self) -> queries.GetChecklistItemOperation:
+        """Bind the getChecklistItem Query to this client."""
+        from .queries import GetChecklistItemOperation
+
+        return GetChecklistItemOperation(self)
+
+    def list_task_checklists(self) -> queries.ListTaskChecklistsOperation:
+        """Bind the listTaskChecklists Query to this client."""
+        from .queries import ListTaskChecklistsOperation
+
+        return ListTaskChecklistsOperation(self)
+
+    def get_checklist(self) -> queries.GetChecklistOperation:
+        """Bind the getChecklist Query to this client."""
+        from .queries import GetChecklistOperation
+
+        return GetChecklistOperation(self)
+
+    def list_project_labels(self) -> queries.ListProjectLabelsOperation:
+        """Bind the listProjectLabels Query to this client."""
+        from .queries import ListProjectLabelsOperation
+
+        return ListProjectLabelsOperation(self)
+
+    def list_task_labels(self) -> queries.ListTaskLabelsOperation:
+        """Bind the listTaskLabels Query to this client."""
+        from .queries import ListTaskLabelsOperation
+
+        return ListTaskLabelsOperation(self)
+
+    def list_comments(self) -> queries.ListCommentsOperation:
+        """Bind the listComments Query to this client."""
+        from .queries import ListCommentsOperation
+
+        return ListCommentsOperation(self)
+
+    def get_comment(self) -> queries.GetCommentOperation:
+        """Bind the getComment Query to this client."""
+        from .queries import GetCommentOperation
+
+        return GetCommentOperation(self)
+
+    def list_sections(self) -> queries.ListSectionsOperation:
+        """Bind the listSections Query to this client."""
+        from .queries import ListSectionsOperation
+
+        return ListSectionsOperation(self)
+
+    def get_section(self) -> queries.GetSectionOperation:
+        """Bind the getSection Query to this client."""
+        from .queries import GetSectionOperation
+
+        return GetSectionOperation(self)
+
+    def list_projects(self) -> queries.ListProjectsOperation:
+        """Bind the listProjects Query to this client."""
+        from .queries import ListProjectsOperation
+
+        return ListProjectsOperation(self)
+
+    def get_project(self) -> queries.GetProjectOperation:
+        """Bind the getProject Query to this client."""
+        from .queries import GetProjectOperation
+
+        return GetProjectOperation(self)
+
+    def list_tasks(self) -> queries.ListTasksOperation:
+        """Bind the listTasks Query to this client."""
+        from .queries import ListTasksOperation
+
+        return ListTasksOperation(self)
+
+    def update_checklist_item(self) -> mutations.UpdateChecklistItemOperation:
+        """Bind the updateChecklistItem Mutation to this client."""
+        from .mutations import UpdateChecklistItemOperation
+
+        return UpdateChecklistItemOperation(self)
+
+    def delete_checklist_item(self) -> mutations.DeleteChecklistItemOperation:
+        """Bind the deleteChecklistItem Mutation to this client."""
+        from .mutations import DeleteChecklistItemOperation
+
+        return DeleteChecklistItemOperation(self)
+
+    def update_checklist(self) -> mutations.UpdateChecklistOperation:
+        """Bind the updateChecklist Mutation to this client."""
+        from .mutations import UpdateChecklistOperation
+
+        return UpdateChecklistOperation(self)
+
+    def delete_checklist(self) -> mutations.DeleteChecklistOperation:
+        """Bind the deleteChecklist Mutation to this client."""
+        from .mutations import DeleteChecklistOperation
+
+        return DeleteChecklistOperation(self)
+
+    def remove_task_label(self) -> mutations.RemoveTaskLabelOperation:
+        """Bind the removeTaskLabel Mutation to this client."""
+        from .mutations import RemoveTaskLabelOperation
+
+        return RemoveTaskLabelOperation(self)
+
+    def delete_comment(self) -> mutations.DeleteCommentOperation:
+        """Bind the deleteComment Mutation to this client."""
+        from .mutations import DeleteCommentOperation
+
+        return DeleteCommentOperation(self)
+
+    def update_section(self) -> mutations.UpdateSectionOperation:
+        """Bind the updateSection Mutation to this client."""
+        from .mutations import UpdateSectionOperation
+
+        return UpdateSectionOperation(self)
+
+    def update_project(self) -> mutations.UpdateProjectOperation:
+        """Bind the updateProject Mutation to this client."""
+        from .mutations import UpdateProjectOperation
+
+        return UpdateProjectOperation(self)
+
+    def update_task(self) -> mutations.UpdateTaskOperation:
+        """Bind the updateTask Mutation to this client."""
+        from .mutations import UpdateTaskOperation
+
+        return UpdateTaskOperation(self)
+
+    def create_checklist_item(self) -> limited.CreateChecklistItemOperation:
+        """Bind the createChecklistItem Mutation to this client."""
+        from .limited import CreateChecklistItemOperation
+
+        return CreateChecklistItemOperation(self)
+
+    def create_task_checklist(self) -> limited.CreateTaskChecklistOperation:
+        """Bind the createTaskChecklist Mutation to this client."""
+        from .limited import CreateTaskChecklistOperation
+
+        return CreateTaskChecklistOperation(self)
+
+    def add_task_label(self) -> limited.AddTaskLabelOperation:
+        """Bind the addTaskLabel Mutation to this client."""
+        from .limited import AddTaskLabelOperation
+
+        return AddTaskLabelOperation(self)
+
+    def create_comment(self) -> limited.CreateCommentOperation:
+        """Bind the createComment Mutation to this client."""
+        from .limited import CreateCommentOperation
+
+        return CreateCommentOperation(self)
+
+    def create_section(self) -> limited.CreateSectionOperation:
+        """Bind the createSection Mutation to this client."""
+        from .limited import CreateSectionOperation
+
+        return CreateSectionOperation(self)
+
+    def create_project(self) -> limited.CreateProjectOperation:
+        """Bind the createProject Mutation to this client."""
+        from .limited import CreateProjectOperation
+
+        return CreateProjectOperation(self)
+
+    def create_task(self) -> limited.CreateTaskOperation:
+        """Bind the createTask Mutation to this client."""
+        from .limited import CreateTaskOperation
+
+        return CreateTaskOperation(self)
+
     async def aclose(self) -> None:
         """Close the HTTP client when this client created it."""
         if self._owns_client:
             await self.http_client.aclose()
 
     async def _get(self, call: Call, task_id: str) -> _Exchange:
+        return await self._get_path(call, "/tasks/" + quote(task_id, safe=""))
+
+    async def _get_path(self, call: Call, path: str) -> _Exchange:
+        return await self._request(call, "GET", path)
+
+    async def _resolve_token(self, call: Call) -> str | None:
         try:
             credential = await self.credentials.resolve(call)
-            api_token = credential.api_token.reveal()
+            token = credential.api_token.reveal()
         except (ValueError, LookupError, OSError, AttributeError):
-            return _Exchange(error="credential")
-        if not is_header_safe_credential(api_token):
+            return None
+        return token or None
+
+    async def _request(
+        self,
+        call: Call,
+        method: str,
+        path: str,
+        payload: dict[str, str | int] | None = None,
+        *,
+        api_token: str | None = None,
+    ) -> _Exchange:
+        if api_token is None:
+            api_token = await self._resolve_token(call)
+        if api_token is None or not is_header_safe_credential(api_token):
             return _Exchange(error="credential")
         try:
             request = self.http_client.build_request(
-                "GET",
-                self.base_url + "/tasks/" + quote(task_id, safe=""),
+                method,
+                self.base_url + path,
+                json=payload,
                 headers={"Accept": "application/json", "Authorization": "Bearer " + api_token},
             )
             response, _ = await send_traced(self.http_client, request)
-        except (ProviderTransportError, httpx.HTTPError, ValueError):
+        except ProviderTransportError as error:
+            return _Exchange(error="request", provably_not_sent=error.provably_not_sent)
+        except (httpx.HTTPError, ValueError):
             return _Exchange(error="request")
         try:
             retry_after = parse_retry_after(response.headers.get("Retry-After", ""), datetime.now(UTC))

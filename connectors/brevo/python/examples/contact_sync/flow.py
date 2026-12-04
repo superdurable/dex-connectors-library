@@ -43,7 +43,7 @@ class _Start(dex.Step[ContactSyncRequest]):
         request = ContactSyncRequest(input.email.strip(), input.first_name.strip())
         if not request.email or not request.first_name:
             return dex.force_fail("email and firstName are required")
-        return dex.go_to(dex.StepRef(_UPSERT_STEP_TYPE), request)
+        return dex.go_to(dex.StepRef("UpsertBrevoContact"), request)
 
 
 # dex:group group-id:contact-sync group-label:"Contact sync"
@@ -81,7 +81,7 @@ class ContactSyncFlow(dex.Flow[ContactSyncRequest]):
 
     def get_flow_type(self) -> str:
         """Return the stable Flow identity used in Dex Web."""
-        return FLOW_TYPE
+        return "BrevoContactSync"
 
     def get_steps(self) -> dex.StepList[ContactSyncRequest]:
         """Register the start, contact upsert, and saved Steps."""

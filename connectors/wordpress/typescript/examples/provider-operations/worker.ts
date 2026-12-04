@@ -9,13 +9,35 @@ import { newProjectConnection } from '../../src/index.js';
 import { ConnectionName, PostCreationFlow } from './post-creation-flow.js';
 import { PostLookupFlow } from './post-lookup-flow.js';
 import { PostListFlow } from './post-list-flow.js';
+import {
+  UpdatePostFlow,
+  DeletePostFlow,
+  CreatePageFlow,
+  GetPageFlow,
+  ListPagesFlow,
+  UpdatePageFlow,
+  DeletePageFlow,
+  GetUserFlow,
+  ListUsersFlow,
+  UpdateUserFlow,
+} from './operations.js';
 
-/** Run three WordPress post Flows with one Dex Web connection. */
+/** Run the WordPress examples with one Dex Web connection. */
 export async function runWordPressWorker(signal: AbortSignal): Promise<void> {
   const project = await loadFromEnvironment();
   const connection = newProjectConnection(project, ConnectionName);
   const registry = new Registry([
     new PostCreationFlow(connection), new PostLookupFlow(connection), new PostListFlow(connection),
+    new UpdatePostFlow(connection),
+    new DeletePostFlow(connection),
+    new CreatePageFlow(connection),
+    new GetPageFlow(connection),
+    new ListPagesFlow(connection),
+    new UpdatePageFlow(connection),
+    new DeletePageFlow(connection),
+    new GetUserFlow(connection),
+    new ListUsersFlow(connection),
+    new UpdateUserFlow(connection),
   ]);
   const cache = openBlobCache({
     directory: process.env.DEX_BLOB_CACHE_DIR || join(tmpdir(), 'dex-wordpress-ts-blobs'),

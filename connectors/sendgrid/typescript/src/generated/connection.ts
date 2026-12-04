@@ -2,9 +2,9 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { ConnectionRefSchema, type ConnectionRef, type Query } from '@superdurable/connectors-sdk';
+import { ConnectionRefSchema, type ConnectionRef, type Mutation, type Query } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
-import type { GetStatsInput, StatsOutput, ListTemplatesInput, TemplatesOutput } from './models.js';
+import type { GetStatsInput, StatsOutput, ListTemplatesInput, TemplatesOutput, ContactIDInput, Contact, SearchContactsInput, SearchContactsOutput, ListContactsInput, UpsertContactInput, ContactJobOutput, ListIDInput, MarketingList, ListListsInput, ListListsOutput, UpdateListInput, DeletedListOutput, CreateListInput, SendMailInput, SendMailOutput } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
@@ -13,6 +13,28 @@ export interface Operations {
   getStats(): Query<GetStatsInput, StatsOutput>;
   /** Invoke listTemplates through this connection. */
   listTemplates(): Query<ListTemplatesInput, TemplatesOutput>;
+  /** Invoke getContact through this connection. */
+  getContact(): Query<ContactIDInput, Contact>;
+  /** Invoke searchContacts through this connection. */
+  searchContacts(): Query<SearchContactsInput, SearchContactsOutput>;
+  /** Invoke listContacts through this connection. */
+  listContacts(): Query<ListContactsInput, SearchContactsOutput>;
+  /** Invoke upsertContact through this connection. */
+  upsertContact(): Mutation<UpsertContactInput, ContactJobOutput>;
+  /** Invoke deleteContact through this connection. */
+  deleteContact(): Mutation<ContactIDInput, ContactJobOutput>;
+  /** Invoke getList through this connection. */
+  getList(): Query<ListIDInput, MarketingList>;
+  /** Invoke listLists through this connection. */
+  listLists(): Query<ListListsInput, ListListsOutput>;
+  /** Invoke updateList through this connection. */
+  updateList(): Mutation<UpdateListInput, MarketingList>;
+  /** Invoke deleteList through this connection. */
+  deleteList(): Mutation<ListIDInput, DeletedListOutput>;
+  /** Invoke createList through this connection. */
+  createList(): Mutation<CreateListInput, MarketingList>;
+  /** Invoke sendMail through this connection. */
+  sendMail(): Mutation<SendMailInput, SendMailOutput>;
 }
 
 /** Named connector connection kept outside Flow state. */

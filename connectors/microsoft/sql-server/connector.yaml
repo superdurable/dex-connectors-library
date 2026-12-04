@@ -10,11 +10,13 @@ metadata:
 spec:
   provider: microsoft-sql-server
   languages:
+    java: {version: v0.1.0, operations: [query, execute, executeNonIdempotent], triggers: []}
     python:
       version: v0.2.0
       package: dex-connector-microsoft-sql-server
       operations: [query, execute, executeNonIdempotent]
       triggers: []
+    rust: {version: v0.1.0, operations: [query, execute, executeNonIdempotent], triggers: []}
     typescript:
       version: v0.2.0
       package: '@superdurable/connector-microsoft-sql-server'

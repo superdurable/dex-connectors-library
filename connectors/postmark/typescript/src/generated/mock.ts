@@ -2,11 +2,11 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { branchCase, retryCase, type Case, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
+import { branchCase, retryCase, uncertainCase, type Case, newMutation, type MockMutation, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
-import type { ListOutboundMessagesInput, MessageDetails, MessagePage, GetMessageDetailsInput } from './models.js';
-import { ListOutboundMessagesInputSchema, MessageDetailsSchema, MessagePageSchema, GetMessageDetailsInputSchema } from './models.js';
-import { ProviderID, ListOutboundMessagesDefinition, GetMessageDetailsDefinition } from './definitions.js';
+import type { ListOutboundMessagesInput, MessageDetails, MessagePage, GetMessageDetailsInput, SendEmailInput, SentEmail, ListTemplatesInput, Template, TemplatePage, GetTemplateInput, CreateTemplateInput, UpdateTemplateInput, DeleteTemplateInput, DeletedTemplate, ListBouncesInput, Bounce, BouncePage, GetBounceInput, ActivateBounceInput, ListSuppressionsInput, Suppression, SuppressionPage, CreateSuppressionInput, SuppressionAction, DeleteSuppressionInput, SendEmailWithTemplateInput, ListInboundMessagesInput, InboundMessage, InboundMessagePage, GetInboundMessageDetailsInput, InboundMessageActionInput, InboundMessageAction } from './models.js';
+import { parseExactIntegerJSON, ListOutboundMessagesInputSchema, MessageDetailsSchema, MessagePageSchema, GetMessageDetailsInputSchema, SendEmailInputSchema, SentEmailSchema, ListTemplatesInputSchema, TemplateSchema, TemplatePageSchema, GetTemplateInputSchema, CreateTemplateInputSchema, UpdateTemplateInputSchema, DeleteTemplateInputSchema, DeletedTemplateSchema, ListBouncesInputSchema, BounceSchema, BouncePageSchema, GetBounceInputSchema, ActivateBounceInputSchema, ListSuppressionsInputSchema, SuppressionSchema, SuppressionPageSchema, CreateSuppressionInputSchema, SuppressionActionSchema, DeleteSuppressionInputSchema, SendEmailWithTemplateInputSchema, ListInboundMessagesInputSchema, InboundMessageSchema, InboundMessagePageSchema, GetInboundMessageDetailsInputSchema, InboundMessageActionInputSchema, InboundMessageActionSchema } from './models.js';
+import { ProviderID, ListOutboundMessagesDefinition, GetMessageDetailsDefinition, SendEmailDefinition, ListTemplatesDefinition, GetTemplateDefinition, CreateTemplateDefinition, UpdateTemplateDefinition, DeleteTemplateDefinition, ListBouncesDefinition, GetBounceDefinition, ActivateBounceDefinition, ListSuppressionsDefinition, CreateSuppressionDefinition, DeleteSuppressionDefinition, SendEmailWithTemplateDefinition, ListInboundMessagesDefinition, GetInboundMessageDetailsDefinition, BypassInboundMessageDefinition, RetryInboundMessageDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
 /** Go zero value for ListOutboundMessagesInput in scripted cases. */
@@ -27,6 +27,145 @@ export const emptyMessagePage: MessagePage = MessagePageSchema.parse({
 export const emptyGetMessageDetailsInput: GetMessageDetailsInput = GetMessageDetailsInputSchema.parse({
   "messageId": '',
 });
+/** Go zero value for SendEmailInput in scripted cases. */
+export const emptySendEmailInput: SendEmailInput = SendEmailInputSchema.parse({
+  "from": '',
+  "to": '',
+  "subject": '',
+  "textBody": '',
+});
+/** Go zero value for SentEmail in scripted cases. */
+export const emptySentEmail: SentEmail = SentEmailSchema.parse({
+  "MessageID": '',
+  "To": '',
+});
+/** Go zero value for ListTemplatesInput in scripted cases. */
+export const emptyListTemplatesInput: ListTemplatesInput = ListTemplatesInputSchema.parse({
+});
+/** Go zero value for Template in scripted cases. */
+export const emptyTemplate: Template = TemplateSchema.parse({
+  "TemplateId": 0,
+  "Name": '',
+  "Alias": '',
+  "Active": false,
+});
+/** Go zero value for TemplatePage in scripted cases. */
+export const emptyTemplatePage: TemplatePage = TemplatePageSchema.parse({
+  "TotalCount": 0,
+  "Templates": [],
+});
+/** Go zero value for GetTemplateInput in scripted cases. */
+export const emptyGetTemplateInput: GetTemplateInput = GetTemplateInputSchema.parse({
+  "templateIdOrAlias": '',
+});
+/** Go zero value for CreateTemplateInput in scripted cases. */
+export const emptyCreateTemplateInput: CreateTemplateInput = CreateTemplateInputSchema.parse({
+  "name": '',
+  "subject": '',
+});
+/** Go zero value for UpdateTemplateInput in scripted cases. */
+export const emptyUpdateTemplateInput: UpdateTemplateInput = UpdateTemplateInputSchema.parse({
+  "templateIdOrAlias": '',
+  "name": '',
+  "subject": '',
+});
+/** Go zero value for DeleteTemplateInput in scripted cases. */
+export const emptyDeleteTemplateInput: DeleteTemplateInput = DeleteTemplateInputSchema.parse({
+  "templateIdOrAlias": '',
+});
+/** Go zero value for DeletedTemplate in scripted cases. */
+export const emptyDeletedTemplate: DeletedTemplate = DeletedTemplateSchema.parse({
+  "deleted": false,
+});
+/** Go zero value for ListBouncesInput in scripted cases. */
+export const emptyListBouncesInput: ListBouncesInput = ListBouncesInputSchema.parse({
+});
+/** Go zero value for Bounce in scripted cases. */
+export const emptyBounce: Bounce = BounceSchema.parse({
+  "ID": 0,
+  "Type": '',
+  "Email": '',
+  "Inactive": false,
+  "CanActivate": false,
+});
+/** Go zero value for BouncePage in scripted cases. */
+export const emptyBouncePage: BouncePage = BouncePageSchema.parse({
+  "TotalCount": 0,
+  "Bounces": [],
+});
+/** Go zero value for GetBounceInput in scripted cases. */
+export const emptyGetBounceInput: GetBounceInput = GetBounceInputSchema.parse({
+  "bounceId": 0,
+});
+/** Go zero value for ActivateBounceInput in scripted cases. */
+export const emptyActivateBounceInput: ActivateBounceInput = ActivateBounceInputSchema.parse({
+  "bounceId": 0,
+});
+/** Go zero value for ListSuppressionsInput in scripted cases. */
+export const emptyListSuppressionsInput: ListSuppressionsInput = ListSuppressionsInputSchema.parse({
+  "streamId": '',
+});
+/** Go zero value for Suppression in scripted cases. */
+export const emptySuppression: Suppression = SuppressionSchema.parse({
+  "EmailAddress": '',
+  "SuppressionReason": '',
+  "Origin": '',
+});
+/** Go zero value for SuppressionPage in scripted cases. */
+export const emptySuppressionPage: SuppressionPage = SuppressionPageSchema.parse({
+  "Suppressions": [],
+});
+/** Go zero value for CreateSuppressionInput in scripted cases. */
+export const emptyCreateSuppressionInput: CreateSuppressionInput = CreateSuppressionInputSchema.parse({
+  "streamId": '',
+  "emailAddress": '',
+});
+/** Go zero value for SuppressionAction in scripted cases. */
+export const emptySuppressionAction: SuppressionAction = SuppressionActionSchema.parse({
+  "EmailAddress": '',
+  "Status": '',
+});
+/** Go zero value for DeleteSuppressionInput in scripted cases. */
+export const emptyDeleteSuppressionInput: DeleteSuppressionInput = DeleteSuppressionInputSchema.parse({
+  "streamId": '',
+  "emailAddress": '',
+});
+/** Go zero value for SendEmailWithTemplateInput in scripted cases. */
+export const emptySendEmailWithTemplateInput: SendEmailWithTemplateInput = SendEmailWithTemplateInputSchema.parse({
+  "from": '',
+  "to": '',
+  "templateAlias": '',
+  "templateModel": {},
+});
+/** Go zero value for ListInboundMessagesInput in scripted cases. */
+export const emptyListInboundMessagesInput: ListInboundMessagesInput = ListInboundMessagesInputSchema.parse({
+});
+/** Go zero value for InboundMessage in scripted cases. */
+export const emptyInboundMessage: InboundMessage = InboundMessageSchema.parse({
+  "MessageID": '',
+  "From": '',
+  "To": '',
+  "Subject": '',
+  "Status": '',
+});
+/** Go zero value for InboundMessagePage in scripted cases. */
+export const emptyInboundMessagePage: InboundMessagePage = InboundMessagePageSchema.parse({
+  "TotalCount": 0,
+  "InboundMessages": [],
+});
+/** Go zero value for GetInboundMessageDetailsInput in scripted cases. */
+export const emptyGetInboundMessageDetailsInput: GetInboundMessageDetailsInput = GetInboundMessageDetailsInputSchema.parse({
+  "messageId": '',
+});
+/** Go zero value for InboundMessageActionInput in scripted cases. */
+export const emptyInboundMessageActionInput: InboundMessageActionInput = InboundMessageActionInputSchema.parse({
+  "messageId": '',
+});
+/** Go zero value for InboundMessageAction in scripted cases. */
+export const emptyInboundMessageAction: InboundMessageAction = InboundMessageActionSchema.parse({
+  "messageId": '',
+  "accepted": false,
+});
 
 /** Script the listed branch. */
 export function listOutboundMessagesListed(value: MessagePage, failure?: Failure): Case<MessagePage> { return branchCase("listed", value, failure); }
@@ -40,7 +179,7 @@ export function listOutboundMessagesDefect(value: MessagePage, failure?: Failure
 export function listOutboundMessagesRetry(failure: Failure, retryAfterMs = 0): Case<MessagePage> { return retryCase(failure, retryAfterMs); }
 /** Manifest scenario listOutboundMessagesDefault for listOutboundMessages. */
 export function listOutboundMessagesListOutboundMessagesDefault(): Case<MessagePage> {
-  const value = MessagePageSchema.parse({"Messages":[{"MessageID":"0ac29aee-e1cd-480d-b08d-4f48548ff48d","Status":"Sent","Subject":"Welcome"}],"TotalCount":1});
+  const value = MessagePageSchema.parse(parseExactIntegerJSON("{\"Messages\":[{\"MessageID\":\"0ac29aee-e1cd-480d-b08d-4f48548ff48d\",\"Status\":\"Sent\",\"Subject\":\"Welcome\"}],\"TotalCount\":1}"));
   return branchCase("listed", value);
 }
 /** Default listOutboundMessages scenario. */
@@ -60,29 +199,403 @@ export function getMessageDetailsDefect(value: MessageDetails, failure?: Failure
 export function getMessageDetailsRetry(failure: Failure, retryAfterMs = 0): Case<MessageDetails> { return retryCase(failure, retryAfterMs); }
 /** Manifest scenario getMessageDetailsDefault for getMessageDetails. */
 export function getMessageDetailsGetMessageDetailsDefault(): Case<MessageDetails> {
-  const value = MessageDetailsSchema.parse({"MessageID":"0ac29aee-e1cd-480d-b08d-4f48548ff48d","Status":"Sent","Subject":"Welcome"});
+  const value = MessageDetailsSchema.parse(parseExactIntegerJSON("{\"MessageID\":\"0ac29aee-e1cd-480d-b08d-4f48548ff48d\",\"Status\":\"Sent\",\"Subject\":\"Welcome\"}"));
   return branchCase("found", value);
 }
 /** Default getMessageDetails scenario. */
 export function getMessageDetailsDefault(): Case<MessageDetails> { return getMessageDetailsGetMessageDetailsDefault(); }
 
+/** Script the sent branch. */
+export function sendEmailSent(value: SentEmail, failure?: Failure): Case<SentEmail> { return branchCase("sent", value, failure); }
+/** Script the providerRejected branch. */
+export function sendEmailProviderRejected(value: SentEmail, failure?: Failure): Case<SentEmail> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function sendEmailDefect(value: SentEmail, failure?: Failure): Case<SentEmail> { return branchCase("defect", value, failure); }
+/** Script a safe retry of sendEmail. */
+export function sendEmailRetry(failure: Failure, retryAfterMs = 0): Case<SentEmail> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain sendEmail attempt. */
+export function sendEmailUncertain(value: SentEmail, failure: Failure): Case<SentEmail> { return uncertainCase(value, failure); }
+/** Manifest scenario sendEmailDefault for sendEmail. */
+export function sendEmailSendEmailDefault(): Case<SentEmail> {
+  const value = SentEmailSchema.parse(parseExactIntegerJSON("{\"MessageID\":\"0ac29aee-e1cd-480d-b08d-4f48548ff48d\",\"To\":\"recipient@example.com\"}"));
+  return branchCase("sent", value);
+}
+/** Default sendEmail scenario. */
+export function sendEmailDefault(): Case<SentEmail> { return sendEmailSendEmailDefault(); }
+
+/** Script the listed branch. */
+export function listTemplatesListed(value: TemplatePage, failure?: Failure): Case<TemplatePage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listTemplatesProviderRejected(value: TemplatePage, failure?: Failure): Case<TemplatePage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listTemplatesInvalidResponse(value: TemplatePage, failure?: Failure): Case<TemplatePage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listTemplatesDefect(value: TemplatePage, failure?: Failure): Case<TemplatePage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listTemplates. */
+export function listTemplatesRetry(failure: Failure, retryAfterMs = 0): Case<TemplatePage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listTemplatesDefault for listTemplates. */
+export function listTemplatesListTemplatesDefault(): Case<TemplatePage> {
+  const value = TemplatePageSchema.parse(parseExactIntegerJSON("{\"Templates\":[{\"Active\":true,\"Alias\":\"welcome-v1\",\"Name\":\"Welcome\",\"TemplateId\":1234}],\"TotalCount\":1}"));
+  return branchCase("listed", value);
+}
+/** Default listTemplates scenario. */
+export function listTemplatesDefault(): Case<TemplatePage> { return listTemplatesListTemplatesDefault(); }
+
+/** Script the found branch. */
+export function getTemplateFound(value: Template, failure?: Failure): Case<Template> { return branchCase("found", value, failure); }
+/** Script the providerRejected branch. */
+export function getTemplateProviderRejected(value: Template, failure?: Failure): Case<Template> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getTemplateInvalidResponse(value: Template, failure?: Failure): Case<Template> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getTemplateDefect(value: Template, failure?: Failure): Case<Template> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getTemplate. */
+export function getTemplateRetry(failure: Failure, retryAfterMs = 0): Case<Template> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario getTemplateDefault for getTemplate. */
+export function getTemplateGetTemplateDefault(): Case<Template> {
+  const value = TemplateSchema.parse(parseExactIntegerJSON("{\"Active\":true,\"Alias\":\"welcome-v1\",\"Name\":\"Welcome\",\"TemplateId\":1234}"));
+  return branchCase("found", value);
+}
+/** Default getTemplate scenario. */
+export function getTemplateDefault(): Case<Template> { return getTemplateGetTemplateDefault(); }
+
+/** Script the created branch. */
+export function createTemplateCreated(value: Template, failure?: Failure): Case<Template> { return branchCase("created", value, failure); }
+/** Script the providerRejected branch. */
+export function createTemplateProviderRejected(value: Template, failure?: Failure): Case<Template> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function createTemplateDefect(value: Template, failure?: Failure): Case<Template> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createTemplate. */
+export function createTemplateRetry(failure: Failure, retryAfterMs = 0): Case<Template> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain createTemplate attempt. */
+export function createTemplateUncertain(value: Template, failure: Failure): Case<Template> { return uncertainCase(value, failure); }
+/** Manifest scenario createTemplateDefault for createTemplate. */
+export function createTemplateCreateTemplateDefault(): Case<Template> {
+  const value = TemplateSchema.parse(parseExactIntegerJSON("{\"Active\":true,\"Alias\":\"dex-1234\",\"Name\":\"Welcome\",\"TemplateId\":1234}"));
+  return branchCase("created", value);
+}
+/** Default createTemplate scenario. */
+export function createTemplateDefault(): Case<Template> { return createTemplateCreateTemplateDefault(); }
+
+/** Script the updated branch. */
+export function updateTemplateUpdated(value: Template, failure?: Failure): Case<Template> { return branchCase("updated", value, failure); }
+/** Script the providerRejected branch. */
+export function updateTemplateProviderRejected(value: Template, failure?: Failure): Case<Template> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function updateTemplateInvalidResponse(value: Template, failure?: Failure): Case<Template> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function updateTemplateDefect(value: Template, failure?: Failure): Case<Template> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updateTemplate. */
+export function updateTemplateRetry(failure: Failure, retryAfterMs = 0): Case<Template> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario updateTemplateDefault for updateTemplate. */
+export function updateTemplateUpdateTemplateDefault(): Case<Template> {
+  const value = TemplateSchema.parse(parseExactIntegerJSON("{\"Active\":true,\"Alias\":\"welcome-v1\",\"Name\":\"Welcome revised\",\"TemplateId\":1234}"));
+  return branchCase("updated", value);
+}
+/** Default updateTemplate scenario. */
+export function updateTemplateDefault(): Case<Template> { return updateTemplateUpdateTemplateDefault(); }
+
+/** Script the deleted branch. */
+export function deleteTemplateDeleted(value: DeletedTemplate, failure?: Failure): Case<DeletedTemplate> { return branchCase("deleted", value, failure); }
+/** Script the providerRejected branch. */
+export function deleteTemplateProviderRejected(value: DeletedTemplate, failure?: Failure): Case<DeletedTemplate> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function deleteTemplateDefect(value: DeletedTemplate, failure?: Failure): Case<DeletedTemplate> { return branchCase("defect", value, failure); }
+/** Script a safe retry of deleteTemplate. */
+export function deleteTemplateRetry(failure: Failure, retryAfterMs = 0): Case<DeletedTemplate> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario deleteTemplateDefault for deleteTemplate. */
+export function deleteTemplateDeleteTemplateDefault(): Case<DeletedTemplate> {
+  const value = DeletedTemplateSchema.parse(parseExactIntegerJSON("{\"deleted\":true}"));
+  return branchCase("deleted", value);
+}
+/** Default deleteTemplate scenario. */
+export function deleteTemplateDefault(): Case<DeletedTemplate> { return deleteTemplateDeleteTemplateDefault(); }
+
+/** Script the listed branch. */
+export function listBouncesListed(value: BouncePage, failure?: Failure): Case<BouncePage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listBouncesProviderRejected(value: BouncePage, failure?: Failure): Case<BouncePage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listBouncesInvalidResponse(value: BouncePage, failure?: Failure): Case<BouncePage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listBouncesDefect(value: BouncePage, failure?: Failure): Case<BouncePage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listBounces. */
+export function listBouncesRetry(failure: Failure, retryAfterMs = 0): Case<BouncePage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listBouncesDefault for listBounces. */
+export function listBouncesListBouncesDefault(): Case<BouncePage> {
+  const value = BouncePageSchema.parse(parseExactIntegerJSON("{\"Bounces\":[{\"CanActivate\":true,\"Email\":\"recipient@example.com\",\"ID\":692560173,\"Inactive\":true,\"Type\":\"HardBounce\"}],\"TotalCount\":1}"));
+  return branchCase("listed", value);
+}
+/** Default listBounces scenario. */
+export function listBouncesDefault(): Case<BouncePage> { return listBouncesListBouncesDefault(); }
+
+/** Script the found branch. */
+export function getBounceFound(value: Bounce, failure?: Failure): Case<Bounce> { return branchCase("found", value, failure); }
+/** Script the providerRejected branch. */
+export function getBounceProviderRejected(value: Bounce, failure?: Failure): Case<Bounce> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getBounceInvalidResponse(value: Bounce, failure?: Failure): Case<Bounce> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getBounceDefect(value: Bounce, failure?: Failure): Case<Bounce> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getBounce. */
+export function getBounceRetry(failure: Failure, retryAfterMs = 0): Case<Bounce> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario getBounceDefault for getBounce. */
+export function getBounceGetBounceDefault(): Case<Bounce> {
+  const value = BounceSchema.parse(parseExactIntegerJSON("{\"CanActivate\":true,\"Email\":\"recipient@example.com\",\"ID\":692560173,\"Inactive\":true,\"Type\":\"HardBounce\"}"));
+  return branchCase("found", value);
+}
+/** Default getBounce scenario. */
+export function getBounceDefault(): Case<Bounce> { return getBounceGetBounceDefault(); }
+
+/** Script the activated branch. */
+export function activateBounceActivated(value: Bounce, failure?: Failure): Case<Bounce> { return branchCase("activated", value, failure); }
+/** Script the providerRejected branch. */
+export function activateBounceProviderRejected(value: Bounce, failure?: Failure): Case<Bounce> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function activateBounceInvalidResponse(value: Bounce, failure?: Failure): Case<Bounce> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function activateBounceDefect(value: Bounce, failure?: Failure): Case<Bounce> { return branchCase("defect", value, failure); }
+/** Script a safe retry of activateBounce. */
+export function activateBounceRetry(failure: Failure, retryAfterMs = 0): Case<Bounce> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario activateBounceDefault for activateBounce. */
+export function activateBounceActivateBounceDefault(): Case<Bounce> {
+  const value = BounceSchema.parse(parseExactIntegerJSON("{\"CanActivate\":true,\"Email\":\"recipient@example.com\",\"ID\":692560173,\"Inactive\":false,\"Type\":\"HardBounce\"}"));
+  return branchCase("activated", value);
+}
+/** Default activateBounce scenario. */
+export function activateBounceDefault(): Case<Bounce> { return activateBounceActivateBounceDefault(); }
+
+/** Script the listed branch. */
+export function listSuppressionsListed(value: SuppressionPage, failure?: Failure): Case<SuppressionPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listSuppressionsProviderRejected(value: SuppressionPage, failure?: Failure): Case<SuppressionPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listSuppressionsInvalidResponse(value: SuppressionPage, failure?: Failure): Case<SuppressionPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listSuppressionsDefect(value: SuppressionPage, failure?: Failure): Case<SuppressionPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listSuppressions. */
+export function listSuppressionsRetry(failure: Failure, retryAfterMs = 0): Case<SuppressionPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listSuppressionsDefault for listSuppressions. */
+export function listSuppressionsListSuppressionsDefault(): Case<SuppressionPage> {
+  const value = SuppressionPageSchema.parse(parseExactIntegerJSON("{\"Suppressions\":[{\"EmailAddress\":\"recipient@example.com\",\"Origin\":\"Customer\",\"SuppressionReason\":\"ManualSuppression\"}]}"));
+  return branchCase("listed", value);
+}
+/** Default listSuppressions scenario. */
+export function listSuppressionsDefault(): Case<SuppressionPage> { return listSuppressionsListSuppressionsDefault(); }
+
+/** Script the suppressed branch. */
+export function createSuppressionSuppressed(value: SuppressionAction, failure?: Failure): Case<SuppressionAction> { return branchCase("suppressed", value, failure); }
+/** Script the providerRejected branch. */
+export function createSuppressionProviderRejected(value: SuppressionAction, failure?: Failure): Case<SuppressionAction> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function createSuppressionInvalidResponse(value: SuppressionAction, failure?: Failure): Case<SuppressionAction> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function createSuppressionDefect(value: SuppressionAction, failure?: Failure): Case<SuppressionAction> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createSuppression. */
+export function createSuppressionRetry(failure: Failure, retryAfterMs = 0): Case<SuppressionAction> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario createSuppressionDefault for createSuppression. */
+export function createSuppressionCreateSuppressionDefault(): Case<SuppressionAction> {
+  const value = SuppressionActionSchema.parse(parseExactIntegerJSON("{\"EmailAddress\":\"recipient@example.com\",\"Status\":\"Suppressed\"}"));
+  return branchCase("suppressed", value);
+}
+/** Default createSuppression scenario. */
+export function createSuppressionDefault(): Case<SuppressionAction> { return createSuppressionCreateSuppressionDefault(); }
+
+/** Script the deleted branch. */
+export function deleteSuppressionDeleted(value: SuppressionAction, failure?: Failure): Case<SuppressionAction> { return branchCase("deleted", value, failure); }
+/** Script the providerRejected branch. */
+export function deleteSuppressionProviderRejected(value: SuppressionAction, failure?: Failure): Case<SuppressionAction> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function deleteSuppressionInvalidResponse(value: SuppressionAction, failure?: Failure): Case<SuppressionAction> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function deleteSuppressionDefect(value: SuppressionAction, failure?: Failure): Case<SuppressionAction> { return branchCase("defect", value, failure); }
+/** Script a safe retry of deleteSuppression. */
+export function deleteSuppressionRetry(failure: Failure, retryAfterMs = 0): Case<SuppressionAction> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario deleteSuppressionDefault for deleteSuppression. */
+export function deleteSuppressionDeleteSuppressionDefault(): Case<SuppressionAction> {
+  const value = SuppressionActionSchema.parse(parseExactIntegerJSON("{\"EmailAddress\":\"recipient@example.com\",\"Status\":\"Deleted\"}"));
+  return branchCase("deleted", value);
+}
+/** Default deleteSuppression scenario. */
+export function deleteSuppressionDefault(): Case<SuppressionAction> { return deleteSuppressionDeleteSuppressionDefault(); }
+
+/** Script the sent branch. */
+export function sendEmailWithTemplateSent(value: SentEmail, failure?: Failure): Case<SentEmail> { return branchCase("sent", value, failure); }
+/** Script the providerRejected branch. */
+export function sendEmailWithTemplateProviderRejected(value: SentEmail, failure?: Failure): Case<SentEmail> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function sendEmailWithTemplateDefect(value: SentEmail, failure?: Failure): Case<SentEmail> { return branchCase("defect", value, failure); }
+/** Script a safe retry of sendEmailWithTemplate. */
+export function sendEmailWithTemplateRetry(failure: Failure, retryAfterMs = 0): Case<SentEmail> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain sendEmailWithTemplate attempt. */
+export function sendEmailWithTemplateUncertain(value: SentEmail, failure: Failure): Case<SentEmail> { return uncertainCase(value, failure); }
+/** Manifest scenario sendEmailWithTemplateDefault for sendEmailWithTemplate. */
+export function sendEmailWithTemplateSendEmailWithTemplateDefault(): Case<SentEmail> {
+  const value = SentEmailSchema.parse(parseExactIntegerJSON("{\"MessageID\":\"0ac29aee-e1cd-480d-b08d-4f48548ff48d\",\"To\":\"recipient@example.com\"}"));
+  return branchCase("sent", value);
+}
+/** Default sendEmailWithTemplate scenario. */
+export function sendEmailWithTemplateDefault(): Case<SentEmail> { return sendEmailWithTemplateSendEmailWithTemplateDefault(); }
+
+/** Script the listed branch. */
+export function listInboundMessagesListed(value: InboundMessagePage, failure?: Failure): Case<InboundMessagePage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listInboundMessagesProviderRejected(value: InboundMessagePage, failure?: Failure): Case<InboundMessagePage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listInboundMessagesInvalidResponse(value: InboundMessagePage, failure?: Failure): Case<InboundMessagePage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listInboundMessagesDefect(value: InboundMessagePage, failure?: Failure): Case<InboundMessagePage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listInboundMessages. */
+export function listInboundMessagesRetry(failure: Failure, retryAfterMs = 0): Case<InboundMessagePage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listInboundMessagesDefault for listInboundMessages. */
+export function listInboundMessagesListInboundMessagesDefault(): Case<InboundMessagePage> {
+  const value = InboundMessagePageSchema.parse(parseExactIntegerJSON("{\"InboundMessages\":[{\"From\":\"sender@example.com\",\"MessageID\":\"cc5727a0-ea30-4e79-baea-aa43c9628ac4\",\"Status\":\"Processed\",\"Subject\":\"Request\",\"To\":\"inbox@example.com\"}],\"TotalCount\":1}"));
+  return branchCase("listed", value);
+}
+/** Default listInboundMessages scenario. */
+export function listInboundMessagesDefault(): Case<InboundMessagePage> { return listInboundMessagesListInboundMessagesDefault(); }
+
+/** Script the found branch. */
+export function getInboundMessageDetailsFound(value: InboundMessage, failure?: Failure): Case<InboundMessage> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getInboundMessageDetailsNotFound(value: InboundMessage, failure?: Failure): Case<InboundMessage> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getInboundMessageDetailsProviderRejected(value: InboundMessage, failure?: Failure): Case<InboundMessage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getInboundMessageDetailsInvalidResponse(value: InboundMessage, failure?: Failure): Case<InboundMessage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getInboundMessageDetailsDefect(value: InboundMessage, failure?: Failure): Case<InboundMessage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getInboundMessageDetails. */
+export function getInboundMessageDetailsRetry(failure: Failure, retryAfterMs = 0): Case<InboundMessage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario getInboundMessageDetailsDefault for getInboundMessageDetails. */
+export function getInboundMessageDetailsGetInboundMessageDetailsDefault(): Case<InboundMessage> {
+  const value = InboundMessageSchema.parse(parseExactIntegerJSON("{\"From\":\"sender@example.com\",\"MessageID\":\"cc5727a0-ea30-4e79-baea-aa43c9628ac4\",\"Status\":\"Processed\",\"Subject\":\"Request\",\"To\":\"inbox@example.com\"}"));
+  return branchCase("found", value);
+}
+/** Default getInboundMessageDetails scenario. */
+export function getInboundMessageDetailsDefault(): Case<InboundMessage> { return getInboundMessageDetailsGetInboundMessageDetailsDefault(); }
+
+/** Script the bypassed branch. */
+export function bypassInboundMessageBypassed(value: InboundMessageAction, failure?: Failure): Case<InboundMessageAction> { return branchCase("bypassed", value, failure); }
+/** Script the providerRejected branch. */
+export function bypassInboundMessageProviderRejected(value: InboundMessageAction, failure?: Failure): Case<InboundMessageAction> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function bypassInboundMessageDefect(value: InboundMessageAction, failure?: Failure): Case<InboundMessageAction> { return branchCase("defect", value, failure); }
+/** Script a safe retry of bypassInboundMessage. */
+export function bypassInboundMessageRetry(failure: Failure, retryAfterMs = 0): Case<InboundMessageAction> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain bypassInboundMessage attempt. */
+export function bypassInboundMessageUncertain(value: InboundMessageAction, failure: Failure): Case<InboundMessageAction> { return uncertainCase(value, failure); }
+/** Manifest scenario bypassInboundMessageDefault for bypassInboundMessage. */
+export function bypassInboundMessageBypassInboundMessageDefault(): Case<InboundMessageAction> {
+  const value = InboundMessageActionSchema.parse(parseExactIntegerJSON("{\"accepted\":true,\"messageId\":\"cc5727a0-ea30-4e79-baea-aa43c9628ac4\"}"));
+  return branchCase("bypassed", value);
+}
+/** Default bypassInboundMessage scenario. */
+export function bypassInboundMessageDefault(): Case<InboundMessageAction> { return bypassInboundMessageBypassInboundMessageDefault(); }
+
+/** Script the retried branch. */
+export function retryInboundMessageRetried(value: InboundMessageAction, failure?: Failure): Case<InboundMessageAction> { return branchCase("retried", value, failure); }
+/** Script the providerRejected branch. */
+export function retryInboundMessageProviderRejected(value: InboundMessageAction, failure?: Failure): Case<InboundMessageAction> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function retryInboundMessageDefect(value: InboundMessageAction, failure?: Failure): Case<InboundMessageAction> { return branchCase("defect", value, failure); }
+/** Script a safe retry of retryInboundMessage. */
+export function retryInboundMessageRetry(failure: Failure, retryAfterMs = 0): Case<InboundMessageAction> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain retryInboundMessage attempt. */
+export function retryInboundMessageUncertain(value: InboundMessageAction, failure: Failure): Case<InboundMessageAction> { return uncertainCase(value, failure); }
+/** Manifest scenario retryInboundMessageDefault for retryInboundMessage. */
+export function retryInboundMessageRetryInboundMessageDefault(): Case<InboundMessageAction> {
+  const value = InboundMessageActionSchema.parse(parseExactIntegerJSON("{\"accepted\":true,\"messageId\":\"cc5727a0-ea30-4e79-baea-aa43c9628ac4\"}"));
+  return branchCase("retried", value);
+}
+/** Default retryInboundMessage scenario. */
+export function retryInboundMessageDefault(): Case<InboundMessageAction> { return retryInboundMessageRetryInboundMessageDefault(); }
+
 /** Scripted operations and manifest defaults for this connector. */
 export class GeneratedMock implements Operations {
   readonly #listOutboundMessages: MockQuery<ListOutboundMessagesInput, MessagePage>;
   readonly #getMessageDetails: MockQuery<GetMessageDetailsInput, MessageDetails>;
+  readonly #sendEmail: MockMutation<SendEmailInput, SentEmail>;
+  readonly #listTemplates: MockQuery<ListTemplatesInput, TemplatePage>;
+  readonly #getTemplate: MockQuery<GetTemplateInput, Template>;
+  readonly #createTemplate: MockMutation<CreateTemplateInput, Template>;
+  readonly #updateTemplate: MockMutation<UpdateTemplateInput, Template>;
+  readonly #deleteTemplate: MockMutation<DeleteTemplateInput, DeletedTemplate>;
+  readonly #listBounces: MockQuery<ListBouncesInput, BouncePage>;
+  readonly #getBounce: MockQuery<GetBounceInput, Bounce>;
+  readonly #activateBounce: MockMutation<ActivateBounceInput, Bounce>;
+  readonly #listSuppressions: MockQuery<ListSuppressionsInput, SuppressionPage>;
+  readonly #createSuppression: MockMutation<CreateSuppressionInput, SuppressionAction>;
+  readonly #deleteSuppression: MockMutation<DeleteSuppressionInput, SuppressionAction>;
+  readonly #sendEmailWithTemplate: MockMutation<SendEmailWithTemplateInput, SentEmail>;
+  readonly #listInboundMessages: MockQuery<ListInboundMessagesInput, InboundMessagePage>;
+  readonly #getInboundMessageDetails: MockQuery<GetInboundMessageDetailsInput, InboundMessage>;
+  readonly #bypassInboundMessage: MockMutation<InboundMessageActionInput, InboundMessageAction>;
+  readonly #retryInboundMessage: MockMutation<InboundMessageActionInput, InboundMessageAction>;
   readonly #connection: Connection;
 
   constructor(connectionName: string) {
     this.#listOutboundMessages = newQuery<ListOutboundMessagesInput, MessagePage>(ListOutboundMessagesDefinition).default(listOutboundMessagesDefault());
     this.#getMessageDetails = newQuery<GetMessageDetailsInput, MessageDetails>(GetMessageDetailsDefinition).default(getMessageDetailsDefault());
+    this.#sendEmail = newMutation<SendEmailInput, SentEmail>(SendEmailDefinition).default(sendEmailDefault());
+    this.#listTemplates = newQuery<ListTemplatesInput, TemplatePage>(ListTemplatesDefinition).default(listTemplatesDefault());
+    this.#getTemplate = newQuery<GetTemplateInput, Template>(GetTemplateDefinition).default(getTemplateDefault());
+    this.#createTemplate = newMutation<CreateTemplateInput, Template>(CreateTemplateDefinition).default(createTemplateDefault());
+    this.#updateTemplate = newMutation<UpdateTemplateInput, Template>(UpdateTemplateDefinition).default(updateTemplateDefault());
+    this.#deleteTemplate = newMutation<DeleteTemplateInput, DeletedTemplate>(DeleteTemplateDefinition).default(deleteTemplateDefault());
+    this.#listBounces = newQuery<ListBouncesInput, BouncePage>(ListBouncesDefinition).default(listBouncesDefault());
+    this.#getBounce = newQuery<GetBounceInput, Bounce>(GetBounceDefinition).default(getBounceDefault());
+    this.#activateBounce = newMutation<ActivateBounceInput, Bounce>(ActivateBounceDefinition).default(activateBounceDefault());
+    this.#listSuppressions = newQuery<ListSuppressionsInput, SuppressionPage>(ListSuppressionsDefinition).default(listSuppressionsDefault());
+    this.#createSuppression = newMutation<CreateSuppressionInput, SuppressionAction>(CreateSuppressionDefinition).default(createSuppressionDefault());
+    this.#deleteSuppression = newMutation<DeleteSuppressionInput, SuppressionAction>(DeleteSuppressionDefinition).default(deleteSuppressionDefault());
+    this.#sendEmailWithTemplate = newMutation<SendEmailWithTemplateInput, SentEmail>(SendEmailWithTemplateDefinition).default(sendEmailWithTemplateDefault());
+    this.#listInboundMessages = newQuery<ListInboundMessagesInput, InboundMessagePage>(ListInboundMessagesDefinition).default(listInboundMessagesDefault());
+    this.#getInboundMessageDetails = newQuery<GetInboundMessageDetailsInput, InboundMessage>(GetInboundMessageDetailsDefinition).default(getInboundMessageDetailsDefault());
+    this.#bypassInboundMessage = newMutation<InboundMessageActionInput, InboundMessageAction>(BypassInboundMessageDefinition).default(bypassInboundMessageDefault());
+    this.#retryInboundMessage = newMutation<InboundMessageActionInput, InboundMessageAction>(RetryInboundMessageDefinition).default(retryInboundMessageDefault());
     this.#connection = newConnectionWithOperations(this, { provider: ProviderID, name: connectionName });
   }
 
   connection(): Connection { return this.#connection; }
   listOutboundMessages(): MockQuery<ListOutboundMessagesInput, MessagePage> { return this.#listOutboundMessages; }
   getMessageDetails(): MockQuery<GetMessageDetailsInput, MessageDetails> { return this.#getMessageDetails; }
+  sendEmail(): MockMutation<SendEmailInput, SentEmail> { return this.#sendEmail; }
+  listTemplates(): MockQuery<ListTemplatesInput, TemplatePage> { return this.#listTemplates; }
+  getTemplate(): MockQuery<GetTemplateInput, Template> { return this.#getTemplate; }
+  createTemplate(): MockMutation<CreateTemplateInput, Template> { return this.#createTemplate; }
+  updateTemplate(): MockMutation<UpdateTemplateInput, Template> { return this.#updateTemplate; }
+  deleteTemplate(): MockMutation<DeleteTemplateInput, DeletedTemplate> { return this.#deleteTemplate; }
+  listBounces(): MockQuery<ListBouncesInput, BouncePage> { return this.#listBounces; }
+  getBounce(): MockQuery<GetBounceInput, Bounce> { return this.#getBounce; }
+  activateBounce(): MockMutation<ActivateBounceInput, Bounce> { return this.#activateBounce; }
+  listSuppressions(): MockQuery<ListSuppressionsInput, SuppressionPage> { return this.#listSuppressions; }
+  createSuppression(): MockMutation<CreateSuppressionInput, SuppressionAction> { return this.#createSuppression; }
+  deleteSuppression(): MockMutation<DeleteSuppressionInput, SuppressionAction> { return this.#deleteSuppression; }
+  sendEmailWithTemplate(): MockMutation<SendEmailWithTemplateInput, SentEmail> { return this.#sendEmailWithTemplate; }
+  listInboundMessages(): MockQuery<ListInboundMessagesInput, InboundMessagePage> { return this.#listInboundMessages; }
+  getInboundMessageDetails(): MockQuery<GetInboundMessageDetailsInput, InboundMessage> { return this.#getInboundMessageDetails; }
+  bypassInboundMessage(): MockMutation<InboundMessageActionInput, InboundMessageAction> { return this.#bypassInboundMessage; }
+  retryInboundMessage(): MockMutation<InboundMessageActionInput, InboundMessageAction> { return this.#retryInboundMessage; }
   assertNoFailures(): void {
     this.#listOutboundMessages.assertNoFailures();
     this.#getMessageDetails.assertNoFailures();
+    this.#sendEmail.assertNoFailures();
+    this.#listTemplates.assertNoFailures();
+    this.#getTemplate.assertNoFailures();
+    this.#createTemplate.assertNoFailures();
+    this.#updateTemplate.assertNoFailures();
+    this.#deleteTemplate.assertNoFailures();
+    this.#listBounces.assertNoFailures();
+    this.#getBounce.assertNoFailures();
+    this.#activateBounce.assertNoFailures();
+    this.#listSuppressions.assertNoFailures();
+    this.#createSuppression.assertNoFailures();
+    this.#deleteSuppression.assertNoFailures();
+    this.#sendEmailWithTemplate.assertNoFailures();
+    this.#listInboundMessages.assertNoFailures();
+    this.#getInboundMessageDetails.assertNoFailures();
+    this.#bypassInboundMessage.assertNoFailures();
+    this.#retryInboundMessage.assertNoFailures();
   }
 }

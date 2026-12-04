@@ -1,0 +1,1756 @@
+{
+  "archiveProject": {
+    "branches": [
+      {
+        "description": "Basecamp archived the project.",
+        "id": "archived",
+        "optional": false
+      },
+      {
+        "description": "The project does not exist.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Basecamp conclusively rejected archiving.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "IDs or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "maxSends": 0,
+    "operation": {
+      "connectorId": "basecamp",
+      "operationId": "archiveProject"
+    },
+    "repeatOnUnknown": "safe",
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "completeTodo": {
+    "branches": [
+      {
+        "description": "Basecamp applied the request.",
+        "id": "completed",
+        "optional": false
+      },
+      {
+        "description": "The to-do does not exist.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Basecamp rejected completion.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Input or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "maxSends": 0,
+    "operation": {
+      "connectorId": "basecamp",
+      "operationId": "completeTodo"
+    },
+    "repeatOnUnknown": "safe",
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "createMessage": {
+    "branches": [
+      {
+        "description": "Basecamp returned the requested result.",
+        "id": "created",
+        "optional": false
+      },
+      {
+        "description": "Basecamp rejected the request.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Input or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      },
+      {
+        "description": "Creation cannot be confirmed after the send cap.",
+        "id": "uncertain",
+        "optional": true
+      }
+    ],
+    "maxSends": 3,
+    "operation": {
+      "connectorId": "basecamp",
+      "operationId": "createMessage"
+    },
+    "repeatOnUnknown": "limited",
+    "stepDefaults": {
+      "executeDurability": 1,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "createProject": {
+    "branches": [
+      {
+        "description": "Basecamp created the project.",
+        "id": "created",
+        "optional": false
+      },
+      {
+        "description": "Basecamp conclusively rejected creation.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Project input or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      },
+      {
+        "description": "The outcome cannot be confirmed after the send cap.",
+        "id": "uncertain",
+        "optional": true
+      }
+    ],
+    "maxSends": 3,
+    "operation": {
+      "connectorId": "basecamp",
+      "operationId": "createProject"
+    },
+    "repeatOnUnknown": "limited",
+    "stepDefaults": {
+      "executeDurability": 1,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "createScheduleEntry": {
+    "branches": [
+      {
+        "description": "Basecamp returned the requested result.",
+        "id": "created",
+        "optional": false
+      },
+      {
+        "description": "Basecamp rejected the request.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Input or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      },
+      {
+        "description": "Creation cannot be confirmed after the send cap.",
+        "id": "uncertain",
+        "optional": true
+      }
+    ],
+    "maxSends": 3,
+    "operation": {
+      "connectorId": "basecamp",
+      "operationId": "createScheduleEntry"
+    },
+    "repeatOnUnknown": "limited",
+    "stepDefaults": {
+      "executeDurability": 1,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "createTodo": {
+    "branches": [
+      {
+        "description": "Basecamp applied the request.",
+        "id": "created",
+        "optional": false
+      },
+      {
+        "description": "Basecamp rejected creation.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Input or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      },
+      {
+        "description": "Creation cannot be confirmed after the send cap.",
+        "id": "uncertain",
+        "optional": true
+      }
+    ],
+    "maxSends": 3,
+    "operation": {
+      "connectorId": "basecamp",
+      "operationId": "createTodo"
+    },
+    "repeatOnUnknown": "limited",
+    "stepDefaults": {
+      "executeDurability": 1,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "createTodoList": {
+    "branches": [
+      {
+        "description": "Basecamp returned the requested result.",
+        "id": "created",
+        "optional": false
+      },
+      {
+        "description": "Basecamp rejected the request.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Input or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      },
+      {
+        "description": "Creation cannot be confirmed after the send cap.",
+        "id": "uncertain",
+        "optional": true
+      }
+    ],
+    "maxSends": 3,
+    "operation": {
+      "connectorId": "basecamp",
+      "operationId": "createTodoList"
+    },
+    "repeatOnUnknown": "limited",
+    "stepDefaults": {
+      "executeDurability": 1,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "enrollPerson": {
+    "branches": [
+      {
+        "description": "Basecamp returned the requested result.",
+        "id": "enrolled",
+        "optional": false
+      },
+      {
+        "description": "Basecamp rejected the request.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Input or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      },
+      {
+        "description": "Enrollment cannot be confirmed after the send cap.",
+        "id": "uncertain",
+        "optional": true
+      }
+    ],
+    "maxSends": 3,
+    "operation": {
+      "connectorId": "basecamp",
+      "operationId": "enrollPerson"
+    },
+    "repeatOnUnknown": "limited",
+    "stepDefaults": {
+      "executeDurability": 1,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "getMessage": {
+    "branches": [
+      {
+        "description": "Basecamp returned the requested result.",
+        "id": "found",
+        "optional": false
+      },
+      {
+        "description": "The message does not exist.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Basecamp rejected the request.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Basecamp returned invalid message JSON.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Input or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "basecamp",
+      "operationId": "getMessage"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "getPerson": {
+    "branches": [
+      {
+        "description": "Basecamp returned the requested result.",
+        "id": "found",
+        "optional": false
+      },
+      {
+        "description": "The requested person or project does not exist.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Basecamp rejected the request.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Basecamp returned invalid person JSON.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Input or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "basecamp",
+      "operationId": "getPerson"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "getProject": {
+    "branches": [
+      {
+        "description": "Basecamp returned the project.",
+        "id": "found",
+        "optional": false
+      },
+      {
+        "description": "The project does not exist.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Basecamp conclusively rejected the read.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Basecamp returned malformed or oversized project JSON.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "IDs or connection credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "basecamp",
+      "operationId": "getProject"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "getScheduleEntry": {
+    "branches": [
+      {
+        "description": "Basecamp returned the requested result.",
+        "id": "found",
+        "optional": false
+      },
+      {
+        "description": "The schedule entry does not exist.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Basecamp rejected the request.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Basecamp returned invalid schedule JSON.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Input or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "basecamp",
+      "operationId": "getScheduleEntry"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "getTodo": {
+    "branches": [
+      {
+        "description": "Basecamp returned the to-do.",
+        "id": "found",
+        "optional": false
+      },
+      {
+        "description": "The to-do does not exist.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Basecamp conclusively rejected the read.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Basecamp returned malformed or oversized to-do JSON.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "IDs or connection credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "basecamp",
+      "operationId": "getTodo"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "getTodoList": {
+    "branches": [
+      {
+        "description": "Basecamp returned the requested result.",
+        "id": "found",
+        "optional": false
+      },
+      {
+        "description": "The to-do list does not exist.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Basecamp rejected the request.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Basecamp returned invalid to-do list JSON.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Input or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "basecamp",
+      "operationId": "getTodoList"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "grantProjectAccess": {
+    "branches": [
+      {
+        "description": "Basecamp returned the requested result.",
+        "id": "granted",
+        "optional": false
+      },
+      {
+        "description": "The requested person or project does not exist.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Basecamp rejected the request.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Input or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "maxSends": 0,
+    "operation": {
+      "connectorId": "basecamp",
+      "operationId": "grantProjectAccess"
+    },
+    "repeatOnUnknown": "safe",
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "listAccounts": {
+    "branches": [
+      {
+        "description": "Basecamp returned accessible account identities.",
+        "id": "listed",
+        "optional": false
+      },
+      {
+        "description": "Basecamp conclusively rejected the read.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Basecamp returned malformed or oversized account JSON.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local page input or connection credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "basecamp",
+      "operationId": "listAccounts"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "listMessages": {
+    "branches": [
+      {
+        "description": "Basecamp returned the requested result.",
+        "id": "listed",
+        "optional": false
+      },
+      {
+        "description": "Basecamp rejected the request.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Basecamp returned invalid message JSON.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Input or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "basecamp",
+      "operationId": "listMessages"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "listPeople": {
+    "branches": [
+      {
+        "description": "Basecamp returned the requested result.",
+        "id": "listed",
+        "optional": false
+      },
+      {
+        "description": "Basecamp rejected the request.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Basecamp returned invalid person JSON.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Input or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "basecamp",
+      "operationId": "listPeople"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "listProjectPeople": {
+    "branches": [
+      {
+        "description": "Basecamp returned the requested result.",
+        "id": "listed",
+        "optional": false
+      },
+      {
+        "description": "Basecamp rejected the request.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Basecamp returned invalid person JSON.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Input or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "basecamp",
+      "operationId": "listProjectPeople"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "listProjects": {
+    "branches": [
+      {
+        "description": "Basecamp returned the projects.",
+        "id": "listed",
+        "optional": false
+      },
+      {
+        "description": "Basecamp conclusively rejected the read.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Basecamp returned malformed or oversized project JSON.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Account ID or connection credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "basecamp",
+      "operationId": "listProjects"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "listScheduleEntries": {
+    "branches": [
+      {
+        "description": "Basecamp returned the requested result.",
+        "id": "listed",
+        "optional": false
+      },
+      {
+        "description": "Basecamp rejected the request.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Basecamp returned invalid schedule JSON.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Input or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "basecamp",
+      "operationId": "listScheduleEntries"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "listTodoLists": {
+    "branches": [
+      {
+        "description": "Basecamp returned the requested result.",
+        "id": "listed",
+        "optional": false
+      },
+      {
+        "description": "Basecamp rejected the request.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Basecamp returned invalid to-do list JSON.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Input or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "basecamp",
+      "operationId": "listTodoLists"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "listTodos": {
+    "branches": [
+      {
+        "description": "Basecamp returned the to-dos.",
+        "id": "listed",
+        "optional": false
+      },
+      {
+        "description": "Basecamp conclusively rejected the read.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Basecamp returned malformed or oversized to-do JSON.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "IDs or connection credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "basecamp",
+      "operationId": "listTodos"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "pinMessage": {
+    "branches": [
+      {
+        "description": "Basecamp returned the requested result.",
+        "id": "pinned",
+        "optional": false
+      },
+      {
+        "description": "The message does not exist.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Basecamp rejected the request.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Input or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "maxSends": 0,
+    "operation": {
+      "connectorId": "basecamp",
+      "operationId": "pinMessage"
+    },
+    "repeatOnUnknown": "safe",
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "publishMessage": {
+    "branches": [
+      {
+        "description": "Basecamp returned the requested result.",
+        "id": "published",
+        "optional": false
+      },
+      {
+        "description": "The message does not exist.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Basecamp rejected the request.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Basecamp returned invalid message JSON.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Input or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "maxSends": 0,
+    "operation": {
+      "connectorId": "basecamp",
+      "operationId": "publishMessage"
+    },
+    "repeatOnUnknown": "safe",
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "repositionTodo": {
+    "branches": [
+      {
+        "description": "Basecamp applied the request.",
+        "id": "repositioned",
+        "optional": false
+      },
+      {
+        "description": "The to-do does not exist.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Basecamp rejected repositioning.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Input or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "maxSends": 0,
+    "operation": {
+      "connectorId": "basecamp",
+      "operationId": "repositionTodo"
+    },
+    "repeatOnUnknown": "safe",
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "repositionTodoList": {
+    "branches": [
+      {
+        "description": "Basecamp returned the requested result.",
+        "id": "repositioned",
+        "optional": false
+      },
+      {
+        "description": "The to-do list does not exist.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Basecamp rejected the request.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Input or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "maxSends": 0,
+    "operation": {
+      "connectorId": "basecamp",
+      "operationId": "repositionTodoList"
+    },
+    "repeatOnUnknown": "safe",
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "revokeProjectAccess": {
+    "branches": [
+      {
+        "description": "Basecamp returned the requested result.",
+        "id": "revoked",
+        "optional": false
+      },
+      {
+        "description": "The requested person or project does not exist.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Basecamp rejected the request.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Input or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "maxSends": 0,
+    "operation": {
+      "connectorId": "basecamp",
+      "operationId": "revokeProjectAccess"
+    },
+    "repeatOnUnknown": "safe",
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "trashMessage": {
+    "branches": [
+      {
+        "description": "Basecamp returned the requested result.",
+        "id": "trashed",
+        "optional": false
+      },
+      {
+        "description": "The message does not exist.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Basecamp rejected the request.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Input or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "maxSends": 0,
+    "operation": {
+      "connectorId": "basecamp",
+      "operationId": "trashMessage"
+    },
+    "repeatOnUnknown": "safe",
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "trashProject": {
+    "branches": [
+      {
+        "description": "Basecamp trashed the project.",
+        "id": "trashed",
+        "optional": false
+      },
+      {
+        "description": "The project does not exist.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Basecamp conclusively rejected trashing.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "IDs or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "maxSends": 0,
+    "operation": {
+      "connectorId": "basecamp",
+      "operationId": "trashProject"
+    },
+    "repeatOnUnknown": "safe",
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "trashScheduleEntry": {
+    "branches": [
+      {
+        "description": "Basecamp returned the requested result.",
+        "id": "trashed",
+        "optional": false
+      },
+      {
+        "description": "The schedule entry does not exist.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Basecamp rejected the request.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Input or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "maxSends": 0,
+    "operation": {
+      "connectorId": "basecamp",
+      "operationId": "trashScheduleEntry"
+    },
+    "repeatOnUnknown": "safe",
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "trashTodo": {
+    "branches": [
+      {
+        "description": "Basecamp applied the request.",
+        "id": "trashed",
+        "optional": false
+      },
+      {
+        "description": "The to-do does not exist.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Basecamp rejected trashing.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Input or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "maxSends": 0,
+    "operation": {
+      "connectorId": "basecamp",
+      "operationId": "trashTodo"
+    },
+    "repeatOnUnknown": "safe",
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "trashTodoList": {
+    "branches": [
+      {
+        "description": "Basecamp returned the requested result.",
+        "id": "trashed",
+        "optional": false
+      },
+      {
+        "description": "The to-do list does not exist.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Basecamp rejected the request.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Input or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "maxSends": 0,
+    "operation": {
+      "connectorId": "basecamp",
+      "operationId": "trashTodoList"
+    },
+    "repeatOnUnknown": "safe",
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "unarchiveProject": {
+    "branches": [
+      {
+        "description": "Basecamp restored the project.",
+        "id": "active",
+        "optional": false
+      },
+      {
+        "description": "The project does not exist.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Basecamp conclusively rejected restoring.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "IDs or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "maxSends": 0,
+    "operation": {
+      "connectorId": "basecamp",
+      "operationId": "unarchiveProject"
+    },
+    "repeatOnUnknown": "safe",
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "uncompleteTodo": {
+    "branches": [
+      {
+        "description": "Basecamp applied the request.",
+        "id": "active",
+        "optional": false
+      },
+      {
+        "description": "The to-do does not exist.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Basecamp rejected reopening.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Input or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "maxSends": 0,
+    "operation": {
+      "connectorId": "basecamp",
+      "operationId": "uncompleteTodo"
+    },
+    "repeatOnUnknown": "safe",
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "unpinMessage": {
+    "branches": [
+      {
+        "description": "Basecamp returned the requested result.",
+        "id": "unpinned",
+        "optional": false
+      },
+      {
+        "description": "The message does not exist.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Basecamp rejected the request.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Input or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "maxSends": 0,
+    "operation": {
+      "connectorId": "basecamp",
+      "operationId": "unpinMessage"
+    },
+    "repeatOnUnknown": "safe",
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "updateMessage": {
+    "branches": [
+      {
+        "description": "Basecamp returned the requested result.",
+        "id": "updated",
+        "optional": false
+      },
+      {
+        "description": "The message does not exist.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Basecamp rejected the request.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Basecamp returned invalid message JSON.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Input or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "maxSends": 0,
+    "operation": {
+      "connectorId": "basecamp",
+      "operationId": "updateMessage"
+    },
+    "repeatOnUnknown": "safe",
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "updateProject": {
+    "branches": [
+      {
+        "description": "Basecamp updated the project.",
+        "id": "updated",
+        "optional": false
+      },
+      {
+        "description": "The project does not exist.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Basecamp conclusively rejected the update.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Basecamp returned unusable project JSON.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Project input or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "maxSends": 0,
+    "operation": {
+      "connectorId": "basecamp",
+      "operationId": "updateProject"
+    },
+    "repeatOnUnknown": "safe",
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "updateScheduleEntry": {
+    "branches": [
+      {
+        "description": "Basecamp returned the requested result.",
+        "id": "updated",
+        "optional": false
+      },
+      {
+        "description": "The schedule entry does not exist.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Basecamp rejected the request.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Basecamp returned invalid schedule JSON.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Input or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "maxSends": 0,
+    "operation": {
+      "connectorId": "basecamp",
+      "operationId": "updateScheduleEntry"
+    },
+    "repeatOnUnknown": "safe",
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "updateTodo": {
+    "branches": [
+      {
+        "description": "Basecamp applied the request.",
+        "id": "updated",
+        "optional": false
+      },
+      {
+        "description": "The to-do does not exist.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Basecamp rejected replacement.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Basecamp returned invalid to-do JSON.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Input or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "maxSends": 0,
+    "operation": {
+      "connectorId": "basecamp",
+      "operationId": "updateTodo"
+    },
+    "repeatOnUnknown": "safe",
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "updateTodoList": {
+    "branches": [
+      {
+        "description": "Basecamp returned the requested result.",
+        "id": "updated",
+        "optional": false
+      },
+      {
+        "description": "The to-do list does not exist.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Basecamp rejected the request.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Basecamp returned invalid to-do list JSON.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Input or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "maxSends": 0,
+    "operation": {
+      "connectorId": "basecamp",
+      "operationId": "updateTodoList"
+    },
+    "repeatOnUnknown": "safe",
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  }
+}

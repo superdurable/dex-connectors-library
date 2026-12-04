@@ -2,6 +2,8 @@
 # SPDX-License-Identifier: MIT
 """Runnable Qihoo360 generateText Flow."""
 
+from dataclasses import dataclass
+
 import dex
 from dex_connectors.sdk import QueryResult
 
@@ -16,6 +18,15 @@ CONNECTION_NAME = "qihoo360"
 _RESULT = dex.Attribute("qihoo360-result", GenerateTextOutput)
 
 
+@dataclass(frozen=True, slots=True)
+class GenerationRequest:
+    """Start one completion with an optional output token limit."""
+
+    prompt: str
+    # Dex Web reads the Python field name for the start form.
+    maxOutputTokens: int = 0
+
+
 def map_to_operation_input(request: GenerateTextInput) -> GenerateTextInput:
     """Forward the provider request."""
     return request
@@ -23,9 +34,9 @@ def map_to_operation_input(request: GenerateTextInput) -> GenerateTextInput:
 
 # dex:group group-id:qihoo360 group-label:"Qihoo360"
 # dex:explanation text:"Start the Qihoo360 query."
-class _StartQuery(dex.Step[GenerateTextInput]):
-    def execute(self, context: dex.Context, input: GenerateTextInput) -> dex.StepDecision:
-        return dex.go_to(dex.StepRef("CallProvider"), input)
+class _StartQuery(dex.Step[GenerationRequest]):
+    def execute(self, context: dex.Context, input: GenerationRequest) -> dex.StepDecision:
+        return dex.go_to(dex.StepRef("CallProvider"), GenerateTextInput(input.prompt, input.maxOutputTokens))
 
 
 # dex:group group-id:qihoo360 group-label:"Qihoo360"
@@ -36,7 +47,7 @@ class _CompleteQuery(dex.Step[QueryResult[GenerateTextOutput]]):
         return dex.graceful_complete(input.value)
 
 
-class GenerateTextFlow(dex.Flow[GenerateTextInput]):
+class GenerateTextFlow(dex.Flow[GenerationRequest]):
     """Run one Qihoo360 query through the static connection."""
 
     def __init__(self, connection: Connection) -> None:
@@ -62,7 +73,7 @@ class GenerateTextFlow(dex.Flow[GenerateTextInput]):
         """Return this example's stable Flow identity."""
         return "GenerateTextQihoo360"
 
-    def get_steps(self) -> dex.StepList[GenerateTextInput]:
+    def get_steps(self) -> dex.StepList[GenerationRequest]:
         """Register the provider and persistence Steps."""
         return dex.StepList.start_step(self._start).other_steps(self._call, self._complete)
 

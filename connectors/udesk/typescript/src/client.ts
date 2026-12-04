@@ -5,7 +5,7 @@ import { createHash, randomBytes } from 'node:crypto';
 import { SecretString, newQueryBranch, newQueryRetry, type Call, type CredentialProvider, type Failure, type Query, type QueryAttempt, type QueryDefinition } from '@superdurable/connectors-sdk';
 import { BodyTooLargeError, parseRetryAfter, sendProviderRequest, type ProviderRequest, type ProviderResponse } from '@superdurable/connectors-sdk/providerhttp';
 import { ListTicketStatusesDefinition } from './generated/definitions.js';
-import type { Config, Credentials, ListTicketStatusesInput, ListTicketStatusesOutput } from './generated/models.js';
+import { decodeSignedInteger, parseJSONNumberTokens, type Config, type Credentials, type ListTicketStatusesInput, type ListTicketStatusesOutput, type TicketStatus } from './generated/models.js';
 
 const empty: ListTicketStatusesOutput = { statuses: [] };
 /** Optional provider transport, clock, and nonce source for deterministic verification. */
@@ -69,18 +69,17 @@ export class UdeskClient {
     if (response.status === 408 || response.status >= 500) return retry('AVAILABILITY', delay);
     if (response.status !== 200) return branch('providerRejected', response.status === 401 ? 'AUTHENTICATION' : response.status === 403 ? 'AUTHORIZATION' : 'PROVIDER_REJECTION');
     if (response.body.length > this.maxResponseBytes) return branch('invalidResponse', 'RESPONSE_TOO_LARGE');
-    let data: unknown;
-    try { data = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(response.body)) as unknown; }
-    catch { return branch('invalidResponse', 'PROTOCOL'); }
-    if (!isRecord(data) || typeof data.code !== 'number' || !Number.isInteger(data.code)) return branch('invalidResponse', 'PROTOCOL');
-    if (data.code !== 1000) return branch('providerRejected', data.code === 2059 ? 'AUTHENTICATION' : 'PROVIDER_REJECTION');
-    if (!Array.isArray(data.status)) return branch('invalidResponse', 'PROTOCOL');
-    const statuses: ListTicketStatusesOutput['statuses'] = [];
-    for (const item of data.status) {
-      if (!isRecord(item) || typeof item.status_id !== 'number' || !Number.isSafeInteger(item.status_id) || item.status_id <= 0 || typeof item.name !== 'string' || !item.name || typeof item.en_name !== 'string' || !item.en_name || typeof item.enable !== 'boolean' || item.color !== undefined && typeof item.color !== 'string') return branch('invalidResponse', 'PROTOCOL');
-      statuses.push({ statusId: item.status_id, name: item.name, englishName: item.en_name, enabled: item.enable, color: typeof item.color === 'string' ? item.color : '' });
+    try {
+      const fields = providerFields(parseJSONNumberTokens(new TextDecoder().decode(response.body)));
+      const code = decodeSignedInteger(fields.code);
+      if (fields.status != null && !Array.isArray(fields.status)) throw new TypeError('invalid status list');
+      const statuses = (fields.status ?? []).map((item: unknown) => readStatus(item, code === 1000));
+      if (code !== 1000) return branch('providerRejected', code === 2059 ? 'AUTHENTICATION' : 'PROVIDER_REJECTION');
+      if (fields.status == null) throw new TypeError('missing status list');
+      return newQueryBranch('listed', { statuses });
+    } catch {
+      return branch('invalidResponse', 'PROTOCOL');
     }
-    return newQueryBranch('listed', { statuses });
   }
 }
 /** Read account ticket statuses with an optional enabled filter. */
@@ -94,3 +93,25 @@ function isRecord(value: unknown): value is Record<string, unknown> { return typ
 function failure(kind: Failure['kind']): Failure { return { provider: 'udesk', operation: 'listTicketStatuses', kind, message: 'Udesk ticket status request failed' }; }
 function branch(name: string, kind: Failure['kind']): QueryAttempt<ListTicketStatusesOutput> { return newQueryBranch(name, empty, {}, failure(kind)); }
 function retry(kind: Failure['kind'], delay = 0): QueryAttempt<ListTicketStatusesOutput> { return newQueryRetry(failure(kind), delay); }
+
+function providerFields(value: unknown): Record<string, unknown> {
+  if (!isRecord(value) || (JSON as JSON & {isRawJSON(value:unknown):boolean}).isRawJSON(value)) throw new TypeError('invalid Udesk object');
+  return Object.fromEntries(Object.entries(value).map(([key, field]) => [key.replaceAll('ſ','s').replaceAll('K','k').toLowerCase(),field]));
+}
+
+function textField(value: unknown): string {
+  if (value == null) return '';
+  if (typeof value !== 'string') throw new TypeError('invalid Udesk text');
+  return value;
+}
+
+function readStatus(value: unknown, requireFields: boolean): TicketStatus {
+  const item = providerFields(value ?? {});
+  const statusId = item.status_id == null ? 0 : decodeSignedInteger(item.status_id);
+  const name = textField(item.name), englishName = textField(item.en_name), color = textField(item.color);
+  const enabled = item.enable;
+  if (enabled != null && typeof enabled !== 'boolean') throw new TypeError('invalid enable flag');
+  const positiveId = typeof statusId === 'number' ? statusId > 0 : !statusId.rawJSON.startsWith('-');
+  if (requireFields && (!positiveId || !name || !englishName || enabled == null)) throw new TypeError('incomplete status');
+  return {statusId,name,englishName,color,enabled:enabled ?? false};
+}

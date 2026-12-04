@@ -41,12 +41,15 @@ func (operation ListIndustriesOperation) Invoke(call sdkgo.Call, _ ListIndustrie
 		return industryBranch(ListIndustriesBranchDefect, sdkgo.FailureAuthentication, "Shixiseng merchant credentials are unavailable or invalid")
 	}
 	timestamp := strconv.FormatInt(operation.client.clock().Unix(), 10)
-	query := url.Values{"sign": {merchantSignature(credentials.AppID.Reveal(), credentials.AppSecret.Reveal(), timestamp)}}
+	appID, appSecret := credentials.AppID.Reveal(), credentials.AppSecret.Reveal()
+	signature := merchantSignature(appID, appSecret, timestamp)
+	authorization := base64.StdEncoding.EncodeToString([]byte(appID + ":" + timestamp))
+	query := url.Values{"sign": {signature}}
 	request, err := http.NewRequestWithContext(call.Context, http.MethodGet, industriesEndpoint+"?"+query.Encode(), nil)
 	if err != nil {
 		return industryBranch(ListIndustriesBranchDefect, sdkgo.FailureValidation, "Shixiseng industry request is invalid")
 	}
-	request.Header.Set("Authorization", base64.StdEncoding.EncodeToString([]byte(credentials.AppID.Reveal()+":"+timestamp)))
+	request.Header.Set("Authorization", authorization)
 	request.Header.Set("Accept", "text/html")
 	response, err := operation.client.httpClient.Do(request)
 	if err != nil {
@@ -71,7 +74,7 @@ func (operation ListIndustriesOperation) Invoke(call sdkgo.Call, _ ListIndustrie
 		return industryRetry(sdkgo.FailureAvailability, "Shixiseng industry response was interrupted", 0)
 	}
 	var wire struct {
-		Code *int            `json:"code"`
+		Code *int64          `json:"code"`
 		Msg  json.RawMessage `json:"msg"`
 	}
 	if json.Unmarshal(content, &wire) != nil || wire.Code == nil {
@@ -81,7 +84,7 @@ func (operation ListIndustriesOperation) Invoke(call sdkgo.Call, _ ListIndustrie
 		return industryRetry(sdkgo.FailureAvailability, "Shixiseng reported internal industry failure", retryDelay)
 	}
 	if *wire.Code != 100 {
-		return industryBranch(ListIndustriesBranchProviderRejected, sdkgo.FailureProviderRejection, "Shixiseng rejected industry request with code "+strconv.Itoa(*wire.Code))
+		return industryBranch(ListIndustriesBranchProviderRejected, sdkgo.FailureProviderRejection, "Shixiseng rejected industry request with code "+strconv.FormatInt(*wire.Code, 10))
 	}
 	var categories struct {
 		IndustryList []string `json:"industry_list"`
@@ -90,6 +93,11 @@ func (operation ListIndustriesOperation) Invoke(call sdkgo.Call, _ ListIndustrie
 		return industryBranch(ListIndustriesBranchInvalidResponse, sdkgo.FailureProtocol, "Shixiseng omitted a valid industry list")
 	}
 	for _, industry := range categories.IndustryList {
+		for _, privateValue := range []string{appID, appSecret, signature, authorization} {
+			if strings.Contains(industry, privateValue) {
+				return industryBranch(ListIndustriesBranchInvalidResponse, sdkgo.FailureProtocol, "Shixiseng returned an invalid industry label")
+			}
+		}
 		if industry == "" || len(industry) > 256 || strings.TrimSpace(industry) != industry {
 			return industryBranch(ListIndustriesBranchInvalidResponse, sdkgo.FailureProtocol, "Shixiseng returned an invalid industry label")
 		}

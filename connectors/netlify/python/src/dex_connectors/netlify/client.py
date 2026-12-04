@@ -1,6 +1,6 @@
 # Copyright (c) 2026 Super Durable
 # SPDX-License-Identifier: MIT
-"""Netlify provider reads and Go-compatible branch classification."""
+"""Netlify site and deploy operations and their provider outcome classification."""
 
 import json
 from collections.abc import Callable
@@ -14,9 +14,13 @@ import httpx
 from dex_connectors.sdk import BranchDefinition as BranchDefinition
 from dex_connectors.sdk import (
     Call,
+    CallID,
     CredentialProvider,
     Failure,
     FailureKind,
+    IdempotencyKey,
+    MutationAttempt,
+    MutationDefinition,
     QueryAttempt,
     QueryDefinition,
     ReauthorizationRequiredError,
@@ -39,6 +43,7 @@ from dex_connectors.sdk.retry_policy import (
     default_connector_step_execute_retry_policy as default_connector_step_execute_retry_policy,
 )
 
+from ._generated import definitions
 from ._generated.config import (
     Config as Config,
 )
@@ -75,7 +80,19 @@ from ._generated.definitions import (
 from ._generated.definitions import (
     PROVIDER_REJECTED as PROVIDER_REJECTED,
 )
-from .models import Deploy, DeploysPage, ListDeploysInput, ListSitesInput, Site, SitesPage
+from .models import (
+    CancelDeployInput,
+    DeletedSite,
+    DeleteSiteInput,
+    Deploy,
+    DeploysPage,
+    GetDeployInput,
+    GetSiteInput,
+    ListDeploysInput,
+    ListSitesInput,
+    Site,
+    SitesPage,
+)
 
 PROVIDER_NAME = "Netlify"
 _DEFAULT_BASE_URL = "https://api.netlify.com/api/v1"
@@ -122,9 +139,108 @@ class Client:
         """Bind the deploy page Query to this client."""
         return ListDeploysOperation(self)
 
+    def get_site(self) -> "GetSiteOperation":
+        """Bind the GetSite Query to this client."""
+        return GetSiteOperation(self)
+
+    def get_deploy(self) -> "GetDeployOperation":
+        """Bind the GetDeploy Query to this client."""
+        return GetDeployOperation(self)
+
+    def delete_site(self) -> "DeleteSiteOperation":
+        """Bind the DeleteSite Mutation to this client."""
+        return DeleteSiteOperation(self)
+
+    def cancel_deploy(self) -> "CancelDeployOperation":
+        """Bind the CancelDeploy Mutation to this client."""
+        return CancelDeployOperation(self)
+
     async def aclose(self) -> None:
         """Close the owned provider HTTP client after application shutdown."""
         await self.http_client.aclose()
+
+    async def _send(
+        self, call: Call, operation: str, method: str, path: str
+    ) -> tuple[httpx.Response, SecretString] | Failure:
+        try:
+            credentials = await self.credentials.resolve(call)
+        except (ValueError, LookupError, OSError, ReauthorizationRequiredError):
+            return Failure(
+                FailureKind.AUTHENTICATION, CONNECTOR_ID, operation, "connection credentials are unavailable"
+            )
+        token = credentials.access_token.reveal()
+        if not token or not is_header_safe_credential(token):
+            return Failure(
+                FailureKind.AUTHENTICATION, CONNECTOR_ID, operation, "connection credentials are invalid"
+            )
+        try:
+            request = self.http_client.build_request(
+                method,
+                self.base_url + path,
+                headers={"Authorization": "Bearer " + token, "Accept": "application/json"},
+            )
+        except (httpx.HTTPError, ValueError):
+            return Failure(FailureKind.LOCAL_DEFECT, CONNECTOR_ID, operation, "request could not be built")
+        try:
+            response, _ = await send_traced(self.http_client, request)
+            return response, credentials.access_token
+        except ProviderTransportError:
+            return Failure(FailureKind.AVAILABILITY, CONNECTOR_ID, operation, "Netlify request failed")
+
+    async def _write(
+        self,
+        call: Call,
+        operation: str,
+        method: str,
+        path: str,
+        empty: Output,
+        success: str,
+        expected_status: int,
+        decode: Callable[[bytes, SecretString], Output],
+    ) -> MutationAttempt[Output]:
+        exchange = await self._send(call, operation, method, path)
+        if isinstance(exchange, Failure):
+            if exchange.kind == FailureKind.AVAILABILITY:
+                return MutationAttempt.retry(exchange, 0)
+            return MutationAttempt.branch_result(DEFECT, empty, Receipt(), exchange)
+        response, access_token = exchange
+
+        def retry(kind: FailureKind, message: str, delay: float = 0) -> MutationAttempt[Output]:
+            return MutationAttempt.retry(Failure(kind, CONNECTOR_ID, operation, message), delay)
+
+        try:
+            status = response.status_code
+            if status in (408, 409, 429) or status >= 500:
+                kind = FailureKind.RATE_LIMIT if status == 429 else FailureKind.AVAILABILITY
+                return retry(
+                    kind,
+                    f"Netlify returned HTTP {status}",
+                    parse_retry_after(response.headers.get("Retry-After", ""), datetime.now(UTC)),
+                )
+            try:
+                body = await read_bounded_body(response, self.max_response_bytes)
+                if status == expected_status:
+                    return MutationAttempt.branch_result(success, decode(body, access_token), Receipt())
+            except (BodyTooLargeError, ProviderTransportError, ValueError, TypeError):
+                return retry(
+                    FailureKind.PROTOCOL if status == expected_status else FailureKind.TRANSPORT,
+                    "Netlify write receipt could not be verified",
+                )
+            if not _definite_refusal(status, body):
+                return retry(FailureKind.TRANSPORT, "Netlify write outcome is unknown")
+            return MutationAttempt.branch_result(
+                NOT_FOUND if status == 404 else PROVIDER_REJECTED,
+                empty,
+                Receipt(),
+                Failure(
+                    _STATUS_KINDS.get(status, FailureKind.PROVIDER_REJECTION),
+                    CONNECTOR_ID,
+                    operation,
+                    f"Netlify returned HTTP {status}",
+                ),
+            )
+        finally:
+            await response.aclose()
 
     async def execute_query(
         self,
@@ -134,31 +250,15 @@ class Client:
         empty: Output,
         has_not_found_branch: bool,
         decode: Callable[[Any], Output],
+        success_branch: str = LISTED,
     ) -> QueryAttempt[Output]:
         """Send one GET and classify it exactly like the Go executeQuery helper."""
-        try:
-            credentials = await self.credentials.resolve(call)
-        except (ValueError, LookupError, OSError, ReauthorizationRequiredError):
-            return _failed(
-                operation, DEFECT, empty, FailureKind.AUTHENTICATION, "connection credentials are unavailable"
-            )
-        token = credentials.access_token.reveal()
-        if not token or not is_header_safe_credential(token):
-            return _failed(
-                operation, DEFECT, empty, FailureKind.AUTHENTICATION, "connection credentials are invalid"
-            )
-        try:
-            request = self.http_client.build_request(
-                "GET",
-                self.base_url + path,
-                headers={"Authorization": "Bearer " + token, "Accept": "application/json"},
-            )
-        except (httpx.HTTPError, ValueError):
-            return _failed(operation, DEFECT, empty, FailureKind.LOCAL_DEFECT, "request could not be built")
-        try:
-            response, _ = await send_traced(self.http_client, request)
-        except ProviderTransportError:
-            return _retry(operation, FailureKind.AVAILABILITY, f"{PROVIDER_NAME} request failed", 0)
+        exchange = await self._send(call, operation, "GET", path)
+        if isinstance(exchange, Failure):
+            if exchange.kind == FailureKind.AVAILABILITY:
+                return QueryAttempt.retry(exchange, 0)
+            return QueryAttempt.branch_result(DEFECT, empty, Receipt(), exchange)
+        response, access_token = exchange
         try:
             status = response.status_code
             if status in (408, 409, 429) or status >= 500:
@@ -182,12 +282,12 @@ class Client:
             except ProviderTransportError:
                 return _retry(operation, FailureKind.AVAILABILITY, "response was interrupted", 0)
             try:
-                value = decode(json.loads(body))
+                value = decode(_provider_json(body, access_token))
             except (ValueError, TypeError, UnicodeDecodeError):
                 return _failed(
                     operation, INVALID_RESPONSE, empty, FailureKind.PROTOCOL, "response was malformed"
                 )
-            return QueryAttempt.branch_result(LISTED, value, Receipt())
+            return QueryAttempt.branch_result(success_branch, value, Receipt())
         finally:
             await response.aclose()
 
@@ -292,3 +392,187 @@ def _string(document: dict[str, Any], name: str) -> str:
 
 Config.__doc__ = "Netlify HTTP settings; zero or blank values use manifest defaults."
 Credentials.__doc__ = "Netlify personal access token, resolved anew for every provider attempt."
+
+
+def _provider_json(body: bytes, access_token: SecretString) -> Any:
+    document = json.loads(body)
+    token = access_token.reveal()
+    pending = [document]
+    while pending:
+        value = pending.pop()
+        if isinstance(value, str) and token in value:
+            raise ValueError("response contains credential material")
+        if isinstance(value, list):
+            pending.extend(value)
+        elif isinstance(value, dict):
+            pending.extend(value.values())
+    return document
+
+
+def _definite_refusal(status: int, body: bytes) -> bool:
+    if status not in {400, 401, 403, 404, 411, 413, 414, 415, 422}:
+        return False
+    try:
+        value = _object(json.loads(body))
+        return not _string(value, "id") and bool(_string(value, "message").strip())
+    except (ValueError, TypeError):
+        return False
+
+
+def _site(document: Any) -> Site:
+    value = _object(document)
+    result = Site(
+        _string(value, "id"), _string(value, "name"), _string(value, "url"), _string(value, "admin_url")
+    )
+    if not result.id:
+        raise ValueError("missing site ID")
+    return result
+
+
+def _deploy(document: Any) -> Deploy:
+    value = _object(document)
+    result = Deploy(
+        _string(value, "id"), _string(value, "site_id"), _string(value, "state"), _string(value, "url")
+    )
+    if not result.id or value.get("error") is not None:
+        raise ValueError("invalid deploy receipt")
+    return result
+
+
+def _identifier(value: str) -> str:
+    if not isinstance(value, str) or not value.strip():
+        raise ValueError("missing Netlify identifier")
+    return quote(value, safe=":$&=+@")
+
+
+class GetSiteOperation:
+    """Invoke Netlify getSite through its manifest Query contract."""
+
+    def __init__(self, client: Client) -> None:
+        self.client = client
+
+    def definition(self) -> QueryDefinition:
+        """Return the manifest operation identity and branches."""
+        return definitions.GET_SITE_DEFINITION
+
+    async def invoke(self, call: Call, input: GetSiteInput) -> QueryAttempt[Site]:
+        """Validate the required identifiers and classify one bounded request."""
+        try:
+            if not isinstance(input, GetSiteInput):
+                raise ValueError
+            site_id = _identifier(input.site_id)
+        except ValueError:
+            return QueryAttempt.branch_result(
+                DEFECT,
+                Site(),
+                Receipt(),
+                Failure(FailureKind.VALIDATION, CONNECTOR_ID, "getSite", "Netlify identifier is required"),
+            )
+        return await self.client.execute_query(
+            call, "getSite", f"/sites/{site_id}", Site(), True, _site, "found"
+        )
+
+
+class GetDeployOperation:
+    """Invoke Netlify getDeploy through its manifest Query contract."""
+
+    def __init__(self, client: Client) -> None:
+        self.client = client
+
+    def definition(self) -> QueryDefinition:
+        """Return the manifest operation identity and branches."""
+        return definitions.GET_DEPLOY_DEFINITION
+
+    async def invoke(self, call: Call, input: GetDeployInput) -> QueryAttempt[Deploy]:
+        """Validate the required identifiers and classify one bounded request."""
+        try:
+            if not isinstance(input, GetDeployInput):
+                raise ValueError
+            site_id = _identifier(input.site_id)
+            deploy_id = _identifier(input.deploy_id)
+        except ValueError:
+            return QueryAttempt.branch_result(
+                DEFECT,
+                Deploy(),
+                Receipt(),
+                Failure(FailureKind.VALIDATION, CONNECTOR_ID, "getDeploy", "Netlify identifier is required"),
+            )
+        return await self.client.execute_query(
+            call, "getDeploy", f"/sites/{site_id}/deploys/{deploy_id}", Deploy(), True, _deploy, "found"
+        )
+
+
+class DeleteSiteOperation:
+    """Invoke Netlify deleteSite through its manifest Mutation contract."""
+
+    def __init__(self, client: Client) -> None:
+        self.client = client
+
+    def definition(self) -> MutationDefinition:
+        """Return the manifest operation identity and branches."""
+        return definitions.DELETE_SITE_DEFINITION
+
+    def idempotency_key(self, call_id: CallID, input: DeleteSiteInput) -> IdempotencyKey:
+        """Use the durable call identity for this repeat-safe write."""
+        return IdempotencyKey(call_id)
+
+    async def invoke(self, call: Call, input: DeleteSiteInput) -> MutationAttempt[DeletedSite]:
+        """Validate the required identifiers and classify one bounded request."""
+        try:
+            if not isinstance(input, DeleteSiteInput):
+                raise ValueError
+            site_id = _identifier(input.site_id)
+        except ValueError:
+            return MutationAttempt.branch_result(
+                DEFECT,
+                DeletedSite(),
+                Receipt(),
+                Failure(FailureKind.VALIDATION, CONNECTOR_ID, "deleteSite", "Netlify identifier is required"),
+            )
+
+        def receipt(body: bytes, _access_token: SecretString) -> DeletedSite:
+            if body:
+                raise ValueError("contradictory site deletion receipt")
+            return DeletedSite(input.site_id)
+
+        return await self.client._write(
+            call, "deleteSite", "DELETE", f"/sites/{site_id}", DeletedSite(), "deleted", 204, receipt
+        )
+
+
+class CancelDeployOperation:
+    """Invoke Netlify cancelDeploy through its manifest Mutation contract."""
+
+    def __init__(self, client: Client) -> None:
+        self.client = client
+
+    def definition(self) -> MutationDefinition:
+        """Return the manifest operation identity and branches."""
+        return definitions.CANCEL_DEPLOY_DEFINITION
+
+    def idempotency_key(self, call_id: CallID, input: CancelDeployInput) -> IdempotencyKey:
+        """Use the durable call identity for this repeat-safe write."""
+        return IdempotencyKey(call_id)
+
+    async def invoke(self, call: Call, input: CancelDeployInput) -> MutationAttempt[Deploy]:
+        """Validate the required identifiers and classify one bounded request."""
+        try:
+            if not isinstance(input, CancelDeployInput):
+                raise ValueError
+            deploy_id = _identifier(input.deploy_id)
+        except ValueError:
+            return MutationAttempt.branch_result(
+                DEFECT,
+                Deploy(),
+                Receipt(),
+                Failure(
+                    FailureKind.VALIDATION, CONNECTOR_ID, "cancelDeploy", "Netlify identifier is required"
+                ),
+            )
+
+        def receipt(body: bytes, access_token: SecretString) -> Deploy:
+            return _deploy(_provider_json(body, access_token))
+
+        return await self.client._write(
+            call, "cancelDeploy", "POST", f"/deploys/{deploy_id}/cancel", Deploy(), "cancelled", 201, receipt
+        )

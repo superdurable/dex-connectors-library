@@ -1,0 +1,137 @@
+{
+  "getForm": {
+    "branches": [
+      {
+        "description": "Google Forms returned the form.",
+        "id": "found",
+        "optional": false
+      },
+      {
+        "description": "The form does not exist or the connection cannot see it.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Google conclusively rejected the read, such as a revoked grant or an account that cannot open the form.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Google returned an invalid or oversized form.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input, connection configuration, or connector definition is invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "google-forms",
+      "operationId": "getForm"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "getResponse": {
+    "branches": [
+      {
+        "description": "Google Forms returned the response.",
+        "id": "found",
+        "optional": false
+      },
+      {
+        "description": "The form or the response does not exist or the connection cannot see it.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Google conclusively rejected the read, such as an account that cannot read the form's responses.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Google returned an invalid or oversized response record.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input, connection configuration, or connector definition is invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "google-forms",
+      "operationId": "getResponse"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "listResponses": {
+    "branches": [
+      {
+        "description": "Google Forms returned one page of responses, which can be empty.",
+        "id": "listed",
+        "optional": false
+      },
+      {
+        "description": "The form does not exist or the connection cannot see it.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Google conclusively rejected the listing, such as an account that cannot read the form's responses or an expired page token.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Google returned an invalid or oversized page of responses.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input, connection configuration, or connector definition is invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "google-forms",
+      "operationId": "listResponses"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  }
+}

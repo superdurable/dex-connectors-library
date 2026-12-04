@@ -4,15 +4,27 @@
 
 import { ConnectionRefSchema, type ConnectionRef, type Mutation, type Query } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
-import type { ListZonesInput, ZonesPage, PurgeCacheByURLsInput, CachePurge } from './models.js';
+import type { CreateDNSRecordInput, DNSRecord, ListZonesInput, ZonesPage, PurgeCacheByURLsInput, CachePurge, PurgeEntireCacheInput, ListDNSRecordsInput, DNSRecordsPage, GetDNSRecordInput, UpdateDNSRecordInput, DeleteDNSRecordInput, DeletedDNSRecord } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
 export interface Operations {
+  /** Invoke createDNSRecord through this connection. */
+  createDNSRecord(): Mutation<CreateDNSRecordInput, DNSRecord>;
   /** Invoke listZones through this connection. */
   listZones(): Query<ListZonesInput, ZonesPage>;
   /** Invoke purgeCacheByURLs through this connection. */
   purgeCacheByURLs(): Mutation<PurgeCacheByURLsInput, CachePurge>;
+  /** Invoke purgeEntireCache through this connection. */
+  purgeEntireCache(): Mutation<PurgeEntireCacheInput, CachePurge>;
+  /** Invoke listDNSRecords through this connection. */
+  listDNSRecords(): Query<ListDNSRecordsInput, DNSRecordsPage>;
+  /** Invoke getDNSRecord through this connection. */
+  getDNSRecord(): Query<GetDNSRecordInput, DNSRecord>;
+  /** Invoke updateDNSRecord through this connection. */
+  updateDNSRecord(): Mutation<UpdateDNSRecordInput, DNSRecord>;
+  /** Invoke deleteDNSRecord through this connection. */
+  deleteDNSRecord(): Mutation<DeleteDNSRecordInput, DeletedDNSRecord>;
 }
 
 /** Named connector connection kept outside Flow state. */

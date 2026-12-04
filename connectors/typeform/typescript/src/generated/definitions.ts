@@ -133,6 +133,99 @@ export const UpsertWebhookDefinition: MutationDefinition = {
     { id: "defect", description: "Local input, connection configuration such as a blank webhook_secret, or connector definition is invalid.", optional: true },
   ],
   stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
 };
 /** Manifest metadata for upsertWebhook. */
 export const UpsertWebhookMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for listWebhooks. */
+export const ListWebhooksBranch = {
+  Listed: "listed",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Typeform returned the form's webhooks. */
+export const ListWebhooksBranchListed = ListWebhooksBranch.Listed;
+/** The form does not exist or is inaccessible. */
+export const ListWebhooksBranchNotFound = ListWebhooksBranch.NotFound;
+/** Typeform rejected the request, such as a missing webhooks:read scope. */
+export const ListWebhooksBranchProviderRejected = ListWebhooksBranch.ProviderRejected;
+/** Typeform returned a malformed or oversized response. */
+export const ListWebhooksBranchInvalidResponse = ListWebhooksBranch.InvalidResponse;
+/** Local input or connection configuration is invalid. */
+export const ListWebhooksBranchDefect = ListWebhooksBranch.Defect;
+/** Manifest definition for listWebhooks. */
+export const ListWebhooksDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listWebhooks" },
+  branches: [
+    { id: "listed", description: "Typeform returned the form's webhooks." },
+    { id: "notFound", description: "The form does not exist or is inaccessible.", optional: true },
+    { id: "providerRejected", description: "Typeform rejected the request, such as a missing webhooks:read scope.", optional: true },
+    { id: "invalidResponse", description: "Typeform returned a malformed or oversized response.", optional: true },
+    { id: "defect", description: "Local input or connection configuration is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listWebhooks. */
+export const ListWebhooksMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getWebhook. */
+export const GetWebhookBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Typeform returned the webhook. */
+export const GetWebhookBranchFound = GetWebhookBranch.Found;
+/** The webhook or form does not exist or is inaccessible. */
+export const GetWebhookBranchNotFound = GetWebhookBranch.NotFound;
+/** Typeform rejected the request, such as a missing webhooks:read scope. */
+export const GetWebhookBranchProviderRejected = GetWebhookBranch.ProviderRejected;
+/** Typeform returned a malformed or oversized response. */
+export const GetWebhookBranchInvalidResponse = GetWebhookBranch.InvalidResponse;
+/** Local input or connection configuration is invalid. */
+export const GetWebhookBranchDefect = GetWebhookBranch.Defect;
+/** Manifest definition for getWebhook. */
+export const GetWebhookDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getWebhook" },
+  branches: [
+    { id: "found", description: "Typeform returned the webhook." },
+    { id: "notFound", description: "The webhook or form does not exist or is inaccessible.", optional: true },
+    { id: "providerRejected", description: "Typeform rejected the request, such as a missing webhooks:read scope.", optional: true },
+    { id: "invalidResponse", description: "Typeform returned a malformed or oversized response.", optional: true },
+    { id: "defect", description: "Local input or connection configuration is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getWebhook. */
+export const GetWebhookMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for deleteWebhook. */
+export const DeleteWebhookBranch = {
+  Deleted: "deleted",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** The webhook is absent after the request. */
+export const DeleteWebhookBranchDeleted = DeleteWebhookBranch.Deleted;
+/** Typeform rejected the request, such as a missing webhooks:write scope. */
+export const DeleteWebhookBranchProviderRejected = DeleteWebhookBranch.ProviderRejected;
+/** Local input or connection configuration is invalid. */
+export const DeleteWebhookBranchDefect = DeleteWebhookBranch.Defect;
+/** Manifest definition for deleteWebhook. */
+export const DeleteWebhookDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteWebhook" },
+  branches: [
+    { id: "deleted", description: "The webhook is absent after the request." },
+    { id: "providerRejected", description: "Typeform rejected the request, such as a missing webhooks:write scope.", optional: true },
+    { id: "defect", description: "Local input or connection configuration is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deleteWebhook. */
+export const DeleteWebhookMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;

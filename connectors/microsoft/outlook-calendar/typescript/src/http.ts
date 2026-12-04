@@ -178,7 +178,7 @@ export function calendarPath(root: string, calendarId: string): string {
     root + (calendarId ? "/calendars/" + pathEscape(calendarId) : "/calendar")
   );
 }
-export function validateNextLink(value: string): void {
+export function validateNextLink(value: string, resource = "/calendarview"): void {
   let url: URL;
   try {
     url = new URL(value);
@@ -195,7 +195,7 @@ export function validateNextLink(value: string): void {
     url.protocol !== "https:" ||
     url.hash ||
     !goPath.startsWith("/v1.0/") ||
-    !goPath.toLowerCase().endsWith("/calendarview")
+    !goPath.toLowerCase().endsWith(resource)
   )
     throw new TypeError(
       "pageToken must be the nextPageToken of a previous page, an https://graph.microsoft.com URL",

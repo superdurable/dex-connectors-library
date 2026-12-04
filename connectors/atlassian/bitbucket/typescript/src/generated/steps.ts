@@ -2,10 +2,654 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { goToBranch, newQueryStep, type Query, type QueryResult, type QueryStep, type QueryStepConfig } from '@superdurable/connectors-sdk';
+import { goToBranch, newMutationStep, type Mutation, type MutationResult, type MutationStep, type MutationStepConfig, newQueryStep, type Query, type QueryResult, type QueryStep, type QueryStepConfig } from '@superdurable/connectors-sdk';
 import type { StepTarget } from '@superdurable/dex';
 import type { Connection } from './connection.js';
-import type { ListRepositoriesInput, RepositoryPage, ListPullRequestsInput, PullRequestPage } from './models.js';
+import type { ListBranchesInput, BranchPage, BranchRefInput, Branch, CreateBranchInput, DeletedBranch, PullRequestActionInput, PullRequestCommentPage, PullRequestCommentIDInput, PullRequestComment, CreatePullRequestCommentInput, UpdatePullRequestCommentInput, DeletedPullRequestComment, CreatePullRequestInput, PullRequest, CreateRepositoryInput, Repository, UpdateRepositoryInput, DeleteRepositoryInput, DeletedRepository, GetRepositoryInput, GetPullRequestInput, UpdatePullRequestTitleInput, ListRepositoriesInput, RepositoryPage, ListPullRequestsInput, PullRequestPage } from './models.js';
+
+/** Configuration for the listBranches connector Step. */
+export interface ListBranchesStepConfig<StepInput, OperationInput = ListBranchesInput, OperationOutput = BranchPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listBranches(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Bitbucket returned the requested branch state. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** The repository or branch was not found. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Bitbucket rejected the branch request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Bitbucket returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listBranches Step from a named connection. */
+export function newListBranchesStep<StepInput, OperationInput = ListBranchesInput, OperationOutput = BranchPage>(configuration: ListBranchesStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listBranches(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getBranch connector Step. */
+export interface GetBranchStepConfig<StepInput, OperationInput = BranchRefInput, OperationOutput = Branch> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getBranch(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Bitbucket returned the requested branch state. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** The repository or branch was not found. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Bitbucket rejected the branch request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Bitbucket returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getBranch Step from a named connection. */
+export function newGetBranchStep<StepInput, OperationInput = BranchRefInput, OperationOutput = Branch>(configuration: GetBranchStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getBranch(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the createBranch connector Step. */
+export interface CreateBranchStepConfig<StepInput, OperationInput = CreateBranchInput, OperationOutput = Branch> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ createBranch(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Bitbucket returned the requested branch state. */
+  created: StepTarget<MutationResult<OperationOutput>>;
+  /** The repository or branch was not found. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Bitbucket rejected the branch request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Bitbucket returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the createBranch Step from a named connection. */
+export function newCreateBranchStep<StepInput, OperationInput = CreateBranchInput, OperationOutput = Branch>(configuration: CreateBranchStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, created, notFound, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.createBranch(), connection: connection.reference, branches: [
+    goToBranch("created", created),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the deleteBranch connector Step. */
+export interface DeleteBranchStepConfig<StepInput, OperationInput = BranchRefInput, OperationOutput = DeletedBranch> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ deleteBranch(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Bitbucket returned the requested branch state. */
+  deleted: StepTarget<MutationResult<OperationOutput>>;
+  /** The repository or branch was not found. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Bitbucket rejected the branch request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the deleteBranch Step from a named connection. */
+export function newDeleteBranchStep<StepInput, OperationInput = BranchRefInput, OperationOutput = DeletedBranch>(configuration: DeleteBranchStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, deleted, notFound, providerRejected, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.deleteBranch(), connection: connection.reference, branches: [
+    goToBranch("deleted", deleted),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listPullRequestComments connector Step. */
+export interface ListPullRequestCommentsStepConfig<StepInput, OperationInput = PullRequestActionInput, OperationOutput = PullRequestCommentPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listPullRequestComments(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Bitbucket returned the requested comment state. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** The pull request or comment was not found. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Bitbucket rejected the comment request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Bitbucket returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listPullRequestComments Step from a named connection. */
+export function newListPullRequestCommentsStep<StepInput, OperationInput = PullRequestActionInput, OperationOutput = PullRequestCommentPage>(configuration: ListPullRequestCommentsStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listPullRequestComments(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getPullRequestComment connector Step. */
+export interface GetPullRequestCommentStepConfig<StepInput, OperationInput = PullRequestCommentIDInput, OperationOutput = PullRequestComment> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getPullRequestComment(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Bitbucket returned the requested comment state. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** The pull request or comment was not found. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Bitbucket rejected the comment request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Bitbucket returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getPullRequestComment Step from a named connection. */
+export function newGetPullRequestCommentStep<StepInput, OperationInput = PullRequestCommentIDInput, OperationOutput = PullRequestComment>(configuration: GetPullRequestCommentStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getPullRequestComment(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the createPullRequestComment connector Step. */
+export interface CreatePullRequestCommentStepConfig<StepInput, OperationInput = CreatePullRequestCommentInput, OperationOutput = PullRequestComment> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ createPullRequestComment(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Bitbucket returned the requested comment state. */
+  created: StepTarget<MutationResult<OperationOutput>>;
+  /** Bitbucket rejected the comment request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** An earlier comment create could not be confirmed. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the createPullRequestComment Step from a named connection. */
+export function newCreatePullRequestCommentStep<StepInput, OperationInput = CreatePullRequestCommentInput, OperationOutput = PullRequestComment>(configuration: CreatePullRequestCommentStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, created, providerRejected, defect, uncertain, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.createPullRequestComment(), connection: connection.reference, branches: [
+    goToBranch("created", created),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
+  ] });
+}
+
+/** Configuration for the updatePullRequestComment connector Step. */
+export interface UpdatePullRequestCommentStepConfig<StepInput, OperationInput = UpdatePullRequestCommentInput, OperationOutput = PullRequestComment> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ updatePullRequestComment(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Bitbucket returned the requested comment state. */
+  updated: StepTarget<MutationResult<OperationOutput>>;
+  /** The pull request or comment was not found. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Bitbucket rejected the comment request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Bitbucket returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the updatePullRequestComment Step from a named connection. */
+export function newUpdatePullRequestCommentStep<StepInput, OperationInput = UpdatePullRequestCommentInput, OperationOutput = PullRequestComment>(configuration: UpdatePullRequestCommentStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, updated, notFound, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.updatePullRequestComment(), connection: connection.reference, branches: [
+    goToBranch("updated", updated),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the deletePullRequestComment connector Step. */
+export interface DeletePullRequestCommentStepConfig<StepInput, OperationInput = PullRequestCommentIDInput, OperationOutput = DeletedPullRequestComment> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ deletePullRequestComment(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Bitbucket returned the requested comment state. */
+  deleted: StepTarget<MutationResult<OperationOutput>>;
+  /** The pull request or comment was not found. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Bitbucket rejected the comment request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the deletePullRequestComment Step from a named connection. */
+export function newDeletePullRequestCommentStep<StepInput, OperationInput = PullRequestCommentIDInput, OperationOutput = DeletedPullRequestComment>(configuration: DeletePullRequestCommentStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, deleted, notFound, providerRejected, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.deletePullRequestComment(), connection: connection.reference, branches: [
+    goToBranch("deleted", deleted),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the resolvePullRequestComment connector Step. */
+export interface ResolvePullRequestCommentStepConfig<StepInput, OperationInput = PullRequestCommentIDInput, OperationOutput = PullRequestComment> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ resolvePullRequestComment(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Bitbucket returned the requested comment state. */
+  resolved: StepTarget<MutationResult<OperationOutput>>;
+  /** The pull request or comment was not found. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Bitbucket rejected the comment request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Bitbucket returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the resolvePullRequestComment Step from a named connection. */
+export function newResolvePullRequestCommentStep<StepInput, OperationInput = PullRequestCommentIDInput, OperationOutput = PullRequestComment>(configuration: ResolvePullRequestCommentStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, resolved, notFound, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.resolvePullRequestComment(), connection: connection.reference, branches: [
+    goToBranch("resolved", resolved),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the unresolvePullRequestComment connector Step. */
+export interface UnresolvePullRequestCommentStepConfig<StepInput, OperationInput = PullRequestCommentIDInput, OperationOutput = PullRequestComment> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ unresolvePullRequestComment(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Bitbucket returned the requested comment state. */
+  unresolved: StepTarget<MutationResult<OperationOutput>>;
+  /** The pull request or comment was not found. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Bitbucket rejected the comment request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Bitbucket returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the unresolvePullRequestComment Step from a named connection. */
+export function newUnresolvePullRequestCommentStep<StepInput, OperationInput = PullRequestCommentIDInput, OperationOutput = PullRequestComment>(configuration: UnresolvePullRequestCommentStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, unresolved, notFound, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.unresolvePullRequestComment(), connection: connection.reference, branches: [
+    goToBranch("unresolved", unresolved),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the createPullRequest connector Step. */
+export interface CreatePullRequestStepConfig<StepInput, OperationInput = CreatePullRequestInput, OperationOutput = PullRequest> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ createPullRequest(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Bitbucket created the pull request. */
+  created: StepTarget<MutationResult<OperationOutput>>;
+  /** Bitbucket conclusively rejected the request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** An earlier creation could not be confirmed. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the createPullRequest Step from a named connection. */
+export function newCreatePullRequestStep<StepInput, OperationInput = CreatePullRequestInput, OperationOutput = PullRequest>(configuration: CreatePullRequestStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, created, providerRejected, defect, uncertain, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.createPullRequest(), connection: connection.reference, branches: [
+    goToBranch("created", created),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
+  ] });
+}
+
+/** Configuration for the mergePullRequest connector Step. */
+export interface MergePullRequestStepConfig<StepInput, OperationInput = PullRequestActionInput, OperationOutput = PullRequest> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ mergePullRequest(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Bitbucket returned a merged pull request. */
+  merged: StepTarget<MutationResult<OperationOutput>>;
+  /** The pull request does not exist or is not visible. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Bitbucket conclusively rejected merging. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Bitbucket returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the mergePullRequest Step from a named connection. */
+export function newMergePullRequestStep<StepInput, OperationInput = PullRequestActionInput, OperationOutput = PullRequest>(configuration: MergePullRequestStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, merged, notFound, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.mergePullRequest(), connection: connection.reference, branches: [
+    goToBranch("merged", merged),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the declinePullRequest connector Step. */
+export interface DeclinePullRequestStepConfig<StepInput, OperationInput = PullRequestActionInput, OperationOutput = PullRequest> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ declinePullRequest(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Bitbucket returned a declined pull request. */
+  declined: StepTarget<MutationResult<OperationOutput>>;
+  /** The pull request does not exist or is not visible. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Bitbucket conclusively rejected declining. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Bitbucket returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the declinePullRequest Step from a named connection. */
+export function newDeclinePullRequestStep<StepInput, OperationInput = PullRequestActionInput, OperationOutput = PullRequest>(configuration: DeclinePullRequestStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, declined, notFound, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.declinePullRequest(), connection: connection.reference, branches: [
+    goToBranch("declined", declined),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the createRepository connector Step. */
+export interface CreateRepositoryStepConfig<StepInput, OperationInput = CreateRepositoryInput, OperationOutput = Repository> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ createRepository(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Bitbucket returned the requested repository state. */
+  created: StepTarget<MutationResult<OperationOutput>>;
+  /** The repository does not exist or is not visible. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Bitbucket conclusively rejected the repository request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Bitbucket returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local repository input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the createRepository Step from a named connection. */
+export function newCreateRepositoryStep<StepInput, OperationInput = CreateRepositoryInput, OperationOutput = Repository>(configuration: CreateRepositoryStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, created, notFound, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.createRepository(), connection: connection.reference, branches: [
+    goToBranch("created", created),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the updateRepository connector Step. */
+export interface UpdateRepositoryStepConfig<StepInput, OperationInput = UpdateRepositoryInput, OperationOutput = Repository> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ updateRepository(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Bitbucket returned the requested repository state. */
+  updated: StepTarget<MutationResult<OperationOutput>>;
+  /** The repository does not exist or is not visible. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Bitbucket conclusively rejected the repository request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Bitbucket returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local repository input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the updateRepository Step from a named connection. */
+export function newUpdateRepositoryStep<StepInput, OperationInput = UpdateRepositoryInput, OperationOutput = Repository>(configuration: UpdateRepositoryStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, updated, notFound, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.updateRepository(), connection: connection.reference, branches: [
+    goToBranch("updated", updated),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the deleteRepository connector Step. */
+export interface DeleteRepositoryStepConfig<StepInput, OperationInput = DeleteRepositoryInput, OperationOutput = DeletedRepository> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ deleteRepository(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Bitbucket returned the requested repository state. */
+  deleted: StepTarget<MutationResult<OperationOutput>>;
+  /** The repository does not exist or is not visible. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Bitbucket conclusively rejected the repository request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Bitbucket returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local repository input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the deleteRepository Step from a named connection. */
+export function newDeleteRepositoryStep<StepInput, OperationInput = DeleteRepositoryInput, OperationOutput = DeletedRepository>(configuration: DeleteRepositoryStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, deleted, notFound, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.deleteRepository(), connection: connection.reference, branches: [
+    goToBranch("deleted", deleted),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getRepository connector Step. */
+export interface GetRepositoryStepConfig<StepInput, OperationInput = GetRepositoryInput, OperationOutput = Repository> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getRepository(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Bitbucket returned the repository. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** The repository does not exist or is not visible. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Bitbucket conclusively rejected the read. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Bitbucket returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getRepository Step from a named connection. */
+export function newGetRepositoryStep<StepInput, OperationInput = GetRepositoryInput, OperationOutput = Repository>(configuration: GetRepositoryStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getRepository(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getPullRequest connector Step. */
+export interface GetPullRequestStepConfig<StepInput, OperationInput = GetPullRequestInput, OperationOutput = PullRequest> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getPullRequest(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Bitbucket returned the pull request. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** The pull request does not exist or is not visible. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Bitbucket conclusively rejected the read. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Bitbucket returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getPullRequest Step from a named connection. */
+export function newGetPullRequestStep<StepInput, OperationInput = GetPullRequestInput, OperationOutput = PullRequest>(configuration: GetPullRequestStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getPullRequest(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the updatePullRequestTitle connector Step. */
+export interface UpdatePullRequestTitleStepConfig<StepInput, OperationInput = UpdatePullRequestTitleInput, OperationOutput = PullRequest> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ updatePullRequestTitle(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Bitbucket returned the pull request with the new title. */
+  updated: StepTarget<MutationResult<OperationOutput>>;
+  /** The pull request does not exist or is not visible. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Bitbucket conclusively rejected the update. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Bitbucket returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the updatePullRequestTitle Step from a named connection. */
+export function newUpdatePullRequestTitleStep<StepInput, OperationInput = UpdatePullRequestTitleInput, OperationOutput = PullRequest>(configuration: UpdatePullRequestTitleStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, updated, notFound, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.updatePullRequestTitle(), connection: connection.reference, branches: [
+    goToBranch("updated", updated),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
 
 /** Configuration for the listRepositories connector Step. */
 export interface ListRepositoriesStepConfig<StepInput, OperationInput = ListRepositoriesInput, OperationOutput = RepositoryPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {

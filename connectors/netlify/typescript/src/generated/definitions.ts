@@ -2,7 +2,7 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import type { QueryDefinition } from '@superdurable/connectors-sdk';
+import type { MutationDefinition, QueryDefinition } from '@superdurable/connectors-sdk';
 
 /** Stable connector identity. */
 export const ConnectorID = "netlify";
@@ -70,3 +70,131 @@ export const ListDeploysDefinition: QueryDefinition = {
 };
 /** Manifest metadata for listDeploys. */
 export const ListDeploysMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getSite. */
+export const GetSiteBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** The site was found. */
+export const GetSiteBranchFound = GetSiteBranch.Found;
+/** The site was not found. */
+export const GetSiteBranchNotFound = GetSiteBranch.NotFound;
+/** The provider rejected the request. */
+export const GetSiteBranchProviderRejected = GetSiteBranch.ProviderRejected;
+/** The provider returned malformed or oversized JSON. */
+export const GetSiteBranchInvalidResponse = GetSiteBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const GetSiteBranchDefect = GetSiteBranch.Defect;
+/** Manifest definition for getSite. */
+export const GetSiteDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getSite" },
+  branches: [
+    { id: "found", description: "The site was found." },
+    { id: "notFound", description: "The site was not found.", optional: true },
+    { id: "providerRejected", description: "The provider rejected the request.", optional: true },
+    { id: "invalidResponse", description: "The provider returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getSite. */
+export const GetSiteMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getDeploy. */
+export const GetDeployBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** The deploy was found. */
+export const GetDeployBranchFound = GetDeployBranch.Found;
+/** The deploy was not found. */
+export const GetDeployBranchNotFound = GetDeployBranch.NotFound;
+/** The provider rejected the request. */
+export const GetDeployBranchProviderRejected = GetDeployBranch.ProviderRejected;
+/** The provider returned malformed or oversized JSON. */
+export const GetDeployBranchInvalidResponse = GetDeployBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const GetDeployBranchDefect = GetDeployBranch.Defect;
+/** Manifest definition for getDeploy. */
+export const GetDeployDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getDeploy" },
+  branches: [
+    { id: "found", description: "The deploy was found." },
+    { id: "notFound", description: "The deploy was not found.", optional: true },
+    { id: "providerRejected", description: "The provider rejected the request.", optional: true },
+    { id: "invalidResponse", description: "The provider returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getDeploy. */
+export const GetDeployMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for deleteSite. */
+export const DeleteSiteBranch = {
+  Deleted: "deleted",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** The site was deleted. */
+export const DeleteSiteBranchDeleted = DeleteSiteBranch.Deleted;
+/** The site was not found. */
+export const DeleteSiteBranchNotFound = DeleteSiteBranch.NotFound;
+/** The provider rejected the request. */
+export const DeleteSiteBranchProviderRejected = DeleteSiteBranch.ProviderRejected;
+/** Local input or connection credentials are invalid. */
+export const DeleteSiteBranchDefect = DeleteSiteBranch.Defect;
+/** Manifest definition for deleteSite. */
+export const DeleteSiteDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteSite" },
+  branches: [
+    { id: "deleted", description: "The site was deleted." },
+    { id: "notFound", description: "The site was not found.", optional: true },
+    { id: "providerRejected", description: "The provider rejected the request.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for deleteSite. */
+export const DeleteSiteMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for cancelDeploy. */
+export const CancelDeployBranch = {
+  Cancelled: "cancelled",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** The deploy was cancelled. */
+export const CancelDeployBranchCancelled = CancelDeployBranch.Cancelled;
+/** The deploy was not found. */
+export const CancelDeployBranchNotFound = CancelDeployBranch.NotFound;
+/** The provider rejected the request. */
+export const CancelDeployBranchProviderRejected = CancelDeployBranch.ProviderRejected;
+/** The provider returned malformed or oversized JSON. */
+export const CancelDeployBranchInvalidResponse = CancelDeployBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const CancelDeployBranchDefect = CancelDeployBranch.Defect;
+/** Manifest definition for cancelDeploy. */
+export const CancelDeployDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "cancelDeploy" },
+  branches: [
+    { id: "cancelled", description: "The deploy was cancelled." },
+    { id: "notFound", description: "The deploy was not found.", optional: true },
+    { id: "providerRejected", description: "The provider rejected the request.", optional: true },
+    { id: "invalidResponse", description: "The provider returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for cancelDeploy. */
+export const CancelDeployMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;

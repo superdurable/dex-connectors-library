@@ -14,11 +14,7 @@ ROOT = Path(__file__).parents[4]
 sys.path.insert(0, str(ROOT / "conformance/runners/python"))
 from connector_scenarios import PythonOperationAdapter, load_scenarios, replay  # noqa: E402
 
-SCENARIOS = [
-    scenario
-    for scenario in load_scenarios(ROOT / "conformance/connectors/mixpanel/scenarios.json")
-    if scenario["operation"] in {"trackEvent", "exportEvents"}
-]
+SCENARIOS = load_scenarios(ROOT / "conformance/connectors/mixpanel/scenarios.json")
 CONNECTION = sdk.ConnectionRef("mixpanel", "mixpanel")
 ADAPTER = PythonOperationAdapter(
     "mixpanel",
@@ -28,6 +24,7 @@ ADAPTER = PythonOperationAdapter(
         mixpanel.Config(
             project_id=12345,
             base_url="http://127.0.0.1:12345",
+            query_base_url="http://127.0.0.1:12345/api/query",
             export_base_url="http://127.0.0.1:12345/api/2.0",
         ),
         sdk.StaticCredentialProvider(

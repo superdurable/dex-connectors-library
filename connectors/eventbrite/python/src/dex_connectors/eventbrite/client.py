@@ -1,12 +1,14 @@
 # Copyright (c) 2026 Super Durable
 # SPDX-License-Identifier: MIT
-"""Authenticated Eventbrite reads with Go-compatible decisions."""
+"""Authenticated Eventbrite requests with Go-compatible decisions."""
+
+from __future__ import annotations
 
 import json
 import re
 from dataclasses import dataclass
 from datetime import UTC, datetime
-from typing import Any, TypeVar
+from typing import TYPE_CHECKING, Any, TypeVar
 
 import httpx
 from dex_connectors.sdk import (
@@ -49,6 +51,18 @@ from .models import (
 
 _NUMERIC_ID = re.compile(r"[0-9]{1,24}\Z")
 Output = TypeVar("Output")
+
+
+if TYPE_CHECKING:
+    from . import management
+
+
+@dataclass(frozen=True, slots=True)
+class _Exchange:
+    status: int = 0
+    body: bytes = b""
+    delay: float = 0
+    error: str = ""
 
 
 @dataclass(frozen=True, slots=True)
@@ -110,113 +124,217 @@ class Client:
         self.http_client = http_client or new_provider_http_client(config.timeout_seconds)
         self._owns_client = http_client is None
 
-    def list_organizations(self) -> "ListOrganizationsOperation":
+    def list_organizations(self) -> ListOrganizationsOperation:
         """Bind the accessible organization Query."""
         return ListOrganizationsOperation(self)
 
-    def list_events(self) -> "ListEventsOperation":
+    def list_events(self) -> ListEventsOperation:
         """Bind the organization event Query."""
         return ListEventsOperation(self)
 
-    def get_attendee(self) -> "GetAttendeeOperation":
+    def get_attendee(self) -> GetAttendeeOperation:
         """Bind the attendee metadata Query."""
         return GetAttendeeOperation(self)
+
+    def get_event(self) -> management.GetEventOperation:
+        """Bind the getEvent operation."""
+        from .management import GetEventOperation
+
+        return GetEventOperation(self)
+
+    def publish_event(self) -> management.PublishEventOperation:
+        """Bind the publishEvent operation."""
+        from .management import PublishEventOperation
+
+        return PublishEventOperation(self)
+
+    def create_event(self) -> management.CreateEventOperation:
+        """Bind the createEvent operation."""
+        from .management import CreateEventOperation
+
+        return CreateEventOperation(self)
+
+    def copy_event(self) -> management.CopyEventOperation:
+        """Bind the copyEvent operation."""
+        from .management import CopyEventOperation
+
+        return CopyEventOperation(self)
+
+    def update_event(self) -> management.UpdateEventOperation:
+        """Bind the updateEvent operation."""
+        from .management import UpdateEventOperation
+
+        return UpdateEventOperation(self)
+
+    def unpublish_event(self) -> management.UnpublishEventOperation:
+        """Bind the unpublishEvent operation."""
+        from .management import UnpublishEventOperation
+
+        return UnpublishEventOperation(self)
+
+    def cancel_event(self) -> management.CancelEventOperation:
+        """Bind the cancelEvent operation."""
+        from .management import CancelEventOperation
+
+        return CancelEventOperation(self)
+
+    def delete_event(self) -> management.DeleteEventOperation:
+        """Bind the deleteEvent operation."""
+        from .management import DeleteEventOperation
+
+        return DeleteEventOperation(self)
+
+    def list_attendees_by_event(self) -> management.ListAttendeesByEventOperation:
+        """Bind the listAttendeesByEvent operation."""
+        from .management import ListAttendeesByEventOperation
+
+        return ListAttendeesByEventOperation(self)
+
+    def list_attendees_by_organization(self) -> management.ListAttendeesByOrganizationOperation:
+        """Bind the listAttendeesByOrganization operation."""
+        from .management import ListAttendeesByOrganizationOperation
+
+        return ListAttendeesByOrganizationOperation(self)
+
+    def get_order(self) -> management.GetOrderOperation:
+        """Bind the getOrder operation."""
+        from .management import GetOrderOperation
+
+        return GetOrderOperation(self)
+
+    def list_orders_by_event(self) -> management.ListOrdersByEventOperation:
+        """Bind the listOrdersByEvent operation."""
+        from .management import ListOrdersByEventOperation
+
+        return ListOrdersByEventOperation(self)
+
+    def list_orders_by_organization(self) -> management.ListOrdersByOrganizationOperation:
+        """Bind the listOrdersByOrganization operation."""
+        from .management import ListOrdersByOrganizationOperation
+
+        return ListOrdersByOrganizationOperation(self)
+
+    def get_ticket_class(self) -> management.GetTicketClassOperation:
+        """Bind the getTicketClass operation."""
+        from .management import GetTicketClassOperation
+
+        return GetTicketClassOperation(self)
+
+    def list_ticket_classes(self) -> management.ListTicketClassesOperation:
+        """Bind the listTicketClasses operation."""
+        from .management import ListTicketClassesOperation
+
+        return ListTicketClassesOperation(self)
+
+    def update_ticket_class(self) -> management.UpdateTicketClassOperation:
+        """Bind the updateTicketClass operation."""
+        from .management import UpdateTicketClassOperation
+
+        return UpdateTicketClassOperation(self)
+
+    def create_ticket_class(self) -> management.CreateTicketClassOperation:
+        """Bind the createTicketClass operation."""
+        from .management import CreateTicketClassOperation
+
+        return CreateTicketClassOperation(self)
 
     async def aclose(self) -> None:
         """Close the provider transport when this client created it."""
         if self._owns_client:
             await self.http_client.aclose()
 
-    async def get(self, call: Call, operation: str, path: str, has_not_found: bool) -> Any:
-        """Fetch JSON or return a classified failure without exposing provider data."""
+    async def _resolve_token(self, call: Call) -> str | None:
         try:
             credential = await self.credentials.resolve(call)
             token = credential.private_token.reveal()
-            if not is_header_safe_credential(token):
-                raise ValueError("invalid private token")
-        except (ValueError, LookupError, OSError, AttributeError):
-            return _failure(
-                operation,
-                "defect",
-                FailureKind.AUTHENTICATION,
-                "connection credentials are unavailable or invalid",
-            )
+        except Exception:
+            return None
+        return token if is_header_safe_credential(token) else None
+
+    async def _request(self, call: Call, method: str, path: str, payload: object = None) -> _Exchange:
+        token = await self._resolve_token(call)
+        if not token:
+            return _Exchange(error="credential")
+        return await self._send(token, method, path, payload)
+
+    async def _send(self, token: str, method: str, path: str, payload: object) -> _Exchange:
+        headers = {"Accept": "application/json", "Authorization": "Bearer " + token}
+        if payload is not None:
+            headers["Content-Type"] = "application/json"
         try:
             request = self.http_client.build_request(
-                "GET",
+                method,
                 self.base_url + path,
-                headers={"Accept": "application/json", "Authorization": "Bearer " + token},
+                headers=headers,
+                content=None if payload is None else json.dumps(payload, ensure_ascii=False).encode(),
             )
-        except (httpx.HTTPError, ValueError):
-            return _Outcome(
-                "", Failure(FailureKind.TRANSPORT, "eventbrite", operation, "Eventbrite request failed"), True
-            )
-        try:
             response, _ = await send_traced(self.http_client, request)
-        except ProviderTransportError:
-            return _Outcome(
-                "", Failure(FailureKind.TRANSPORT, "eventbrite", operation, "Eventbrite request failed"), True
-            )
+        except (httpx.HTTPError, ValueError, ProviderTransportError):
+            return _Exchange(error="request")
         try:
             status = response.status_code
-            retry_after = parse_retry_after(response.headers.get("Retry-After", ""), datetime.now(UTC))
-            if status == 429:
-                return _Outcome(
-                    "",
-                    Failure(
-                        FailureKind.RATE_LIMIT, "eventbrite", operation, "Eventbrite rate limited the request"
-                    ),
-                    True,
-                    retry_after,
-                )
-            if status == 408 or status >= 500:
-                return _Outcome(
-                    "",
-                    Failure(
-                        FailureKind.AVAILABILITY,
-                        "eventbrite",
-                        operation,
-                        "Eventbrite is temporarily unavailable",
-                    ),
-                    True,
-                    retry_after,
-                )
-            if status == 404 and has_not_found:
-                return _failure(
-                    operation, "notFound", FailureKind.NOT_FOUND, "Eventbrite did not find the resource"
-                )
-            if status != 200:
-                return _failure(
-                    operation,
-                    "providerRejected",
-                    FailureKind.PROVIDER_REJECTION,
-                    f"Eventbrite rejected HTTP {status}",
-                )
+            delay = parse_retry_after(response.headers.get("Retry-After", ""), datetime.now(UTC))
             try:
                 body = await read_bounded_body(response, self.max_response_bytes)
             except BodyTooLargeError:
-                return _failure(
-                    operation,
-                    "invalidResponse",
-                    FailureKind.RESPONSE_TOO_LARGE,
-                    "Eventbrite response exceeded the configured limit",
-                )
+                return _Exchange(status, delay=delay, error="too_large")
             except ProviderTransportError:
-                return _Outcome(
-                    "",
-                    Failure(
-                        FailureKind.TRANSPORT, "eventbrite", operation, "Eventbrite response was interrupted"
-                    ),
-                    True,
-                )
-            try:
-                return json.loads(body)
-            except (ValueError, UnicodeDecodeError):
-                return _failure(
-                    operation, "invalidResponse", FailureKind.PROTOCOL, "Eventbrite returned invalid JSON"
-                )
+                return _Exchange(status, delay=delay, error="interrupted")
+            return _Exchange(status, body, delay)
         finally:
             await response.aclose()
+
+    async def get(self, call: Call, operation: str, path: str, has_not_found: bool) -> Any:
+        """Fetch JSON or return a classified failure without exposing provider data."""
+        exchange = await self._request(call, "GET", path)
+        if exchange.error == "credential":
+            return _failure(
+                operation, "defect", FailureKind.AUTHENTICATION, "Eventbrite token is unavailable"
+            )
+        if exchange.error == "request":
+            return _Outcome(
+                "", Failure(FailureKind.TRANSPORT, "eventbrite", operation, "Eventbrite request failed"), True
+            )
+        if exchange.status == 429 or exchange.status == 408 or exchange.status >= 500:
+            kind = FailureKind.RATE_LIMIT if exchange.status == 429 else FailureKind.AVAILABILITY
+            return _Outcome(
+                "",
+                Failure(kind, "eventbrite", operation, "Eventbrite is temporarily unavailable"),
+                True,
+                exchange.delay,
+            )
+        if exchange.status == 404 and has_not_found:
+            return _failure(
+                operation, "notFound", FailureKind.NOT_FOUND, "Eventbrite did not find the resource"
+            )
+        if exchange.status != 200:
+            return _failure(
+                operation,
+                "providerRejected",
+                FailureKind.PROVIDER_REJECTION,
+                f"Eventbrite rejected HTTP {exchange.status}",
+            )
+        if exchange.error == "too_large":
+            return _failure(
+                operation,
+                "invalidResponse",
+                FailureKind.RESPONSE_TOO_LARGE,
+                "Eventbrite response exceeded the configured limit",
+            )
+        if exchange.error:
+            return _Outcome(
+                "",
+                Failure(
+                    FailureKind.TRANSPORT, "eventbrite", operation, "Eventbrite response was interrupted"
+                ),
+                True,
+            )
+        try:
+            return json.loads(exchange.body)
+        except (ValueError, RecursionError):
+            return _failure(
+                operation, "invalidResponse", FailureKind.PROTOCOL, "Eventbrite returned invalid JSON"
+            )
 
 
 class ListOrganizationsOperation:
@@ -351,7 +469,11 @@ def _pagination(response: dict[str, Any]) -> tuple[int, int] | None:
         return None
     number = pagination.get("page_number")
     count = pagination.get("page_count")
-    if type(number) is not int or number <= 0 or type(count) is not int or count < 0:
+    if count is None:
+        count = 0
+    if type(number) is not int or not 1 <= number <= 2**63 - 1:
+        return None
+    if type(count) is not int or not 0 <= count <= 2**63 - 1:
         return None
     return number, count
 

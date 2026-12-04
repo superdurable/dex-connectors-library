@@ -277,6 +277,1046 @@
       "input": {},
       "name": "getShop-defect",
       "operation": "getShop"
+    },
+    {
+      "callId": "37a42e49-96f8-526c-8791-26533c7cda13",
+      "exchanges": [
+        {
+          "body": "{\"code\": \"0\", \"message\": \"\", \"data\": {\"id\": 9223372036854775807, \"name\": \"Sample Shop\", \"domain\": \"sample.example\", \"currency\": \"USD\", \"email\": \"secret@example.com\", \"address1\": \"secret\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/openapi/2027-01/shop",
+          "query": {
+            "fields": [
+              "id",
+              "name",
+              "domain",
+              "currency"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Access-Token": [
+              "test-shoplazza-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "currency": "USD",
+          "domain": "sample.example",
+          "id": 9223372036854775807,
+          "name": "Sample Shop"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getShop-int64",
+      "operation": "getShop"
+    },
+    {
+      "callId": "4a1c256a-32b5-5bea-a19a-35dd0151e4c4",
+      "exchanges": [
+        {
+          "body": "{\"code\": \"0\", \"message\": \"\", \"data\": {\"id\": 9223372036854775808, \"name\": \"Sample Shop\", \"domain\": \"sample.example\", \"currency\": \"USD\", \"email\": \"secret@example.com\", \"address1\": \"secret\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/openapi/2027-01/shop",
+          "query": {
+            "fields": [
+              "id",
+              "name",
+              "domain",
+              "currency"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Access-Token": [
+              "test-shoplazza-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "currency": "",
+          "domain": "",
+          "id": 0,
+          "name": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getShop-overflow",
+      "operation": "getShop"
+    },
+    {
+      "callId": "0f50f02f-465f-5607-baf9-8d4061a0b133",
+      "exchanges": [
+        {
+          "body": "{\"code\": \"0\", \"message\": \"\", \"data\": {\"id\": 42.0, \"name\": \"Sample Shop\", \"domain\": \"sample.example\", \"currency\": \"USD\", \"email\": \"secret@example.com\", \"address1\": \"secret\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/openapi/2027-01/shop",
+          "query": {
+            "fields": [
+              "id",
+              "name",
+              "domain",
+              "currency"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Access-Token": [
+              "test-shoplazza-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "currency": "",
+          "domain": "",
+          "id": 0,
+          "name": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getShop-fraction",
+      "operation": "getShop"
+    },
+    {
+      "callId": "6c18885c-291d-5d0a-b7f0-354bb80af9ad",
+      "exchanges": [
+        {
+          "body": "{\"code\": \"0\", \"message\": \"\", \"data\": {\"id\": true, \"name\": \"Sample Shop\", \"domain\": \"sample.example\", \"currency\": \"USD\", \"email\": \"secret@example.com\", \"address1\": \"secret\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/openapi/2027-01/shop",
+          "query": {
+            "fields": [
+              "id",
+              "name",
+              "domain",
+              "currency"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Access-Token": [
+              "test-shoplazza-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "currency": "",
+          "domain": "",
+          "id": 0,
+          "name": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getShop-boolean-id",
+      "operation": "getShop"
+    },
+    {
+      "callId": "da85c3ec-8112-55cb-9bad-3d77dd267b38",
+      "exchanges": [
+        {
+          "body": "{\"code\": \"0\", \"message\": \"\", \"data\": {\"id\": 0, \"name\": \"Sample Shop\", \"domain\": \"sample.example\", \"currency\": \"USD\", \"email\": \"secret@example.com\", \"address1\": \"secret\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/openapi/2027-01/shop",
+          "query": {
+            "fields": [
+              "id",
+              "name",
+              "domain",
+              "currency"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Access-Token": [
+              "test-shoplazza-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "currency": "",
+          "domain": "",
+          "id": 0,
+          "name": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getShop-zero-id",
+      "operation": "getShop"
+    },
+    {
+      "callId": "46e8c1f5-fd89-584e-b53e-52544cb4ba86",
+      "exchanges": [
+        {
+          "body": "{\"code\": \"0\", \"message\": \"\", \"data\": {\"id\": 42, \"name\": \"Sample Shop\", \"domain\": \"sample.example\", \"currency\": \"元\", \"email\": \"secret@example.com\", \"address1\": \"secret\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/openapi/2027-01/shop",
+          "query": {
+            "fields": [
+              "id",
+              "name",
+              "domain",
+              "currency"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Access-Token": [
+              "test-shoplazza-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "currency": "元",
+          "domain": "sample.example",
+          "id": 42,
+          "name": "Sample Shop"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getShop-currency-bytes",
+      "operation": "getShop"
+    },
+    {
+      "callId": "9cfd80d8-beeb-5a5e-902d-a4dfaa881be9",
+      "exchanges": [
+        {
+          "body": "{\"code\": \"0\", \"message\": \"\", \"data\": {\"id\": 42, \"name\": \"Sample Shop\", \"domain\": \"sample.example\", \"currency\": \"€US\", \"email\": \"secret@example.com\", \"address1\": \"secret\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/openapi/2027-01/shop",
+          "query": {
+            "fields": [
+              "id",
+              "name",
+              "domain",
+              "currency"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Access-Token": [
+              "test-shoplazza-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "currency": "",
+          "domain": "",
+          "id": 0,
+          "name": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getShop-long-currency",
+      "operation": "getShop"
+    },
+    {
+      "callId": "c73d97e9-9752-5da3-94ac-6fb1fb8cb4ce",
+      "exchanges": [
+        {
+          "body": "{\"code\": \"0\", \"message\": \"\", \"data\": {\"id\": 42, \"name\": \"\", \"domain\": \"sample.example\", \"currency\": \"USD\", \"email\": \"secret@example.com\", \"address1\": \"secret\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/openapi/2027-01/shop",
+          "query": {
+            "fields": [
+              "id",
+              "name",
+              "domain",
+              "currency"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Access-Token": [
+              "test-shoplazza-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "currency": "",
+          "domain": "",
+          "id": 0,
+          "name": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getShop-blank-name",
+      "operation": "getShop"
+    },
+    {
+      "callId": "85e45753-9990-5675-b1d9-027fa12fefd7",
+      "exchanges": [
+        {
+          "body": "{\"code\": \"0\", \"message\": \"\", \"data\": {\"id\": 42, \"name\": \"Sample Shop\", \"domain\": \"　\", \"currency\": \"USD\", \"email\": \"secret@example.com\", \"address1\": \"secret\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/openapi/2027-01/shop",
+          "query": {
+            "fields": [
+              "id",
+              "name",
+              "domain",
+              "currency"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Access-Token": [
+              "test-shoplazza-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "currency": "",
+          "domain": "",
+          "id": 0,
+          "name": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getShop-blank-domain",
+      "operation": "getShop"
+    },
+    {
+      "callId": "5f878a7f-139b-50a0-92b4-27059b48633f",
+      "exchanges": [
+        {
+          "body": "{\"code\": \"0\", \"message\": \"\", \"data\": {\"id\": 42, \"name\": \"\\u001c\", \"domain\": \"sample.example\", \"currency\": \"USD\", \"email\": \"secret@example.com\", \"address1\": \"secret\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/openapi/2027-01/shop",
+          "query": {
+            "fields": [
+              "id",
+              "name",
+              "domain",
+              "currency"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Access-Token": [
+              "test-shoplazza-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "currency": "USD",
+          "domain": "sample.example",
+          "id": 42,
+          "name": "\u001c"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getShop-control-name",
+      "operation": "getShop"
+    },
+    {
+      "callId": "fd296db2-64d8-5190-9cc2-034757109f5e",
+      "exchanges": [
+        {
+          "body": "{\"code\": \"0\", \"message\": \"\", \"data\": {\"id\": 42, \"name\": \"echo-test-shoplazza-token\", \"domain\": \"sample.example\", \"currency\": \"USD\", \"email\": \"secret@example.com\", \"address1\": \"secret\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/openapi/2027-01/shop",
+          "query": {
+            "fields": [
+              "id",
+              "name",
+              "domain",
+              "currency"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Access-Token": [
+              "test-shoplazza-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "currency": "",
+          "domain": "",
+          "id": 0,
+          "name": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getShop-token-name",
+      "operation": "getShop"
+    },
+    {
+      "callId": "c923d19f-aecf-5242-a54f-4bb6ac561ad8",
+      "exchanges": [
+        {
+          "body": "{\"code\": \"0\", \"message\": \"\", \"data\": {\"id\": 42, \"name\": \"Sample Shop\", \"domain\": \"test-shoplazza-token.example\", \"currency\": \"USD\", \"email\": \"secret@example.com\", \"address1\": \"secret\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/openapi/2027-01/shop",
+          "query": {
+            "fields": [
+              "id",
+              "name",
+              "domain",
+              "currency"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Access-Token": [
+              "test-shoplazza-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "currency": "",
+          "domain": "",
+          "id": 0,
+          "name": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getShop-token-domain",
+      "operation": "getShop"
+    },
+    {
+      "callId": "55897059-58b9-5f00-9993-5a9ff392427c",
+      "exchanges": [
+        {
+          "body": "{\"code\": \"0\", \"message\": \"\", \"data\": {\"id\": 42, \"name\": \"Sample Shop\", \"domain\": \"sample.example\", \"currency\": \"USD\", \"email\": \"test-shoplazza-token@example.com\", \"address1\": \"secret\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/openapi/2027-01/shop",
+          "query": {
+            "fields": [
+              "id",
+              "name",
+              "domain",
+              "currency"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Access-Token": [
+              "test-shoplazza-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "currency": "USD",
+          "domain": "sample.example",
+          "id": 42,
+          "name": "Sample Shop"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getShop-private-fields",
+      "operation": "getShop"
+    },
+    {
+      "callId": "b739d4e6-2027-5653-b266-e44590835d8c",
+      "exchanges": [
+        {
+          "body": "{\"CoDe\": null, \"DATA\": {\"ID\": 42, \"NAME\": \"Sample Shop\", \"DOMAIN\": \"sample.example\", \"CURRENCY\": \"USD\", \"EMAIL\": \"secret@example.com\", \"ADDRESS1\": \"secret\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/openapi/2027-01/shop",
+          "query": {
+            "fields": [
+              "id",
+              "name",
+              "domain",
+              "currency"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Access-Token": [
+              "test-shoplazza-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "currency": "USD",
+          "domain": "sample.example",
+          "id": 42,
+          "name": "Sample Shop"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getShop-case-insensitive-fields",
+      "operation": "getShop"
+    },
+    {
+      "callId": "65ff61e7-d8d7-5c34-989b-55eafb30d813",
+      "exchanges": [
+        {
+          "body": "{\"code\": 1, \"message\": \"\", \"data\": {\"id\": 42, \"name\": \"Sample Shop\", \"domain\": \"sample.example\", \"currency\": \"USD\", \"email\": \"secret@example.com\", \"address1\": \"secret\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/openapi/2027-01/shop",
+          "query": {
+            "fields": [
+              "id",
+              "name",
+              "domain",
+              "currency"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Access-Token": [
+              "test-shoplazza-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "currency": "",
+          "domain": "",
+          "id": 0,
+          "name": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getShop-bad-envelope-code",
+      "operation": "getShop"
+    },
+    {
+      "callId": "9686c4a8-e15f-5daf-8c82-c0685a87a2af",
+      "exchanges": [
+        {
+          "body": "{\"code\": \"0\", \"message\": [], \"data\": {\"id\": 42, \"name\": \"Sample Shop\", \"domain\": \"sample.example\", \"currency\": \"USD\", \"email\": \"secret@example.com\", \"address1\": \"secret\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/openapi/2027-01/shop",
+          "query": {
+            "fields": [
+              "id",
+              "name",
+              "domain",
+              "currency"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Access-Token": [
+              "test-shoplazza-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "currency": "",
+          "domain": "",
+          "id": 0,
+          "name": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getShop-bad-envelope-message",
+      "operation": "getShop"
+    },
+    {
+      "callId": "deab19b0-d743-5de3-96f0-231cafe873fc",
+      "exchanges": [
+        {
+          "body": "{\"code\": \"0\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/openapi/2027-01/shop",
+          "query": {
+            "fields": [
+              "id",
+              "name",
+              "domain",
+              "currency"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Access-Token": [
+              "test-shoplazza-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "currency": "",
+          "domain": "",
+          "id": 0,
+          "name": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getShop-no-data",
+      "operation": "getShop"
+    },
+    {
+      "callId": "e12577cc-0c32-5af7-b28a-5af326e36fd7",
+      "exchanges": [
+        {
+          "body": "{\"code\": \"0\", \"message\": \"\", \"data\": {\"id\": 42, \"name\": \"Sample Shop\", \"domain\": \"sample.example\", \"currency\": \"USD\", \"email\": \"secret@example.com\", \"address1\": \"secret\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/openapi/2027-01/shop",
+          "query": {
+            "fields": [
+              "id",
+              "name",
+              "domain",
+              "currency"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Access-Token": [
+              "test-shoplazza-token"
+            ]
+          },
+          "status": 408
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getShop-timeout",
+      "operation": "getShop"
+    },
+    {
+      "callId": "acb7fd59-bfbe-5d0a-87e4-3e6dc37423b9",
+      "exchanges": [
+        {
+          "body": "{\"code\": \"0\", \"message\": \"\", \"data\": {\"id\": 42, \"name\": \"Sample Shop\", \"domain\": \"sample.example\", \"currency\": \"USD\", \"email\": \"secret@example.com\", \"address1\": \"secret\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/openapi/2027-01/shop",
+          "query": {
+            "fields": [
+              "id",
+              "name",
+              "domain",
+              "currency"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Access-Token": [
+              "test-shoplazza-token"
+            ]
+          },
+          "status": 409
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "currency": "",
+          "domain": "",
+          "id": 0,
+          "name": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getShop-conflict",
+      "operation": "getShop"
+    },
+    {
+      "callId": "11ef7451-2567-5019-a94a-ee831255089c",
+      "exchanges": [
+        {
+          "body": "{\"code\": \"0\", \"message\": \"\", \"data\": {\"id\": 42, \"name\": \"Sample Shop\", \"domain\": \"sample.example\", \"currency\": \"USD\", \"email\": \"secret@example.com\", \"address1\": \"secret\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/openapi/2027-01/shop",
+          "query": {
+            "fields": [
+              "id",
+              "name",
+              "domain",
+              "currency"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Access-Token": [
+              "test-shoplazza-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "RESPONSE_TOO_LARGE",
+        "output": {
+          "currency": "",
+          "domain": "",
+          "id": 0,
+          "name": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getShop-smallLimit-success",
+      "operation": "getShop"
+    },
+    {
+      "callId": "070f3216-23eb-5e77-8f77-3fc9b5eb5504",
+      "exchanges": [
+        {
+          "body": "{\"code\": \"0\", \"message\": \"\", \"data\": {\"id\": 42, \"name\": \"Sample Shop\", \"domain\": \"sample.example\", \"currency\": \"USD\", \"email\": \"secret@example.com\", \"address1\": \"secret\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/openapi/2027-01/shop",
+          "query": {
+            "fields": [
+              "id",
+              "name",
+              "domain",
+              "currency"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Access-Token": [
+              "test-shoplazza-token"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "currency": "",
+          "domain": "",
+          "id": 0,
+          "name": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getShop-smallLimit-providerRejected",
+      "operation": "getShop"
+    },
+    {
+      "callId": "001d9e8c-09ef-5879-9688-5d234f6bd98c",
+      "exchanges": [
+        {
+          "body": "{\"code\": \"0\", \"message\": \"\", \"data\": {\"id\": 42, \"name\": \"Sample Shop\", \"domain\": \"sample.example\", \"currency\": \"USD\", \"email\": \"secret@example.com\", \"address1\": \"secret\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/openapi/2027-01/shop",
+          "query": {
+            "fields": [
+              "id",
+              "name",
+              "domain",
+              "currency"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Access-Token": [
+              "test-shoplazza-token"
+            ]
+          },
+          "status": 500
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getShop-smallLimit-availability",
+      "operation": "getShop"
+    },
+    {
+      "callId": "8f2d936f-f437-5a46-9ac1-52384709288f",
+      "exchanges": [
+        {
+          "body": "{\"code\": \"0\", \"message\": \"\", \"data\": {\"id\": 42, \"name\": \"Sample Shop\", \"domain\": \"sample.example\", \"currency\": \"USD\", \"email\": \"secret@example.com\", \"address1\": \"secret\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/openapi/2027-01/shop",
+          "query": {
+            "fields": [
+              "id",
+              "name",
+              "domain",
+              "currency"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Access-Token": [
+              "test-shoplazza-token"
+            ]
+          },
+          "status": 429
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RATE_LIMIT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getShop-smallLimit-rateLimit",
+      "operation": "getShop"
     }
   ],
   "schemaVersion": 1

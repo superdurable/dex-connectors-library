@@ -265,6 +265,863 @@
       "input": {},
       "name": "getSubscriberCount-defect",
       "operation": "getSubscriberCount"
+    },
+    {
+      "callId": "81546da4-64df-5c7c-af27-a727274e3fd4",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/fun/wxuser/v2",
+          "query": {
+            "appToken": [
+              "AT_dummy"
+            ],
+            "page": [
+              "1"
+            ],
+            "pageSize": [
+              "1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 202
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getSubscriberCount-accepted",
+      "operation": "getSubscriberCount"
+    },
+    {
+      "callId": "59b9bc44-4c77-5906-a8e8-1e26883a4d5c",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/fun/wxuser/v2",
+          "query": {
+            "appToken": [
+              "AT_dummy"
+            ],
+            "page": [
+              "1"
+            ],
+            "pageSize": [
+              "1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 400
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "VALIDATION",
+        "output": {
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getSubscriberCount-badRequest",
+      "operation": "getSubscriberCount"
+    },
+    {
+      "callId": "be7518bb-c7ec-55ce-81a9-1343d7c88d42",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/fun/wxuser/v2",
+          "query": {
+            "appToken": [
+              "AT_dummy"
+            ],
+            "page": [
+              "1"
+            ],
+            "pageSize": [
+              "1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 401
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getSubscriberCount-unauthorized",
+      "operation": "getSubscriberCount"
+    },
+    {
+      "callId": "0c4d985a-e351-5bec-84c6-49b44810b300",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/fun/wxuser/v2",
+          "query": {
+            "appToken": [
+              "AT_dummy"
+            ],
+            "page": [
+              "1"
+            ],
+            "pageSize": [
+              "1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHORIZATION",
+        "output": {
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getSubscriberCount-forbidden",
+      "operation": "getSubscriberCount"
+    },
+    {
+      "callId": "f3d7a323-1485-5c55-a6ed-0d8a39caf424",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/fun/wxuser/v2",
+          "query": {
+            "appToken": [
+              "AT_dummy"
+            ],
+            "page": [
+              "1"
+            ],
+            "pageSize": [
+              "1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "VALIDATION",
+        "output": {
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getSubscriberCount-notFound",
+      "operation": "getSubscriberCount"
+    },
+    {
+      "callId": "d5795c96-f9d1-583e-8cc9-46923342449d",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/fun/wxuser/v2",
+          "query": {
+            "appToken": [
+              "AT_dummy"
+            ],
+            "page": [
+              "1"
+            ],
+            "pageSize": [
+              "1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 412
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "VALIDATION",
+        "output": {
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getSubscriberCount-precondition",
+      "operation": "getSubscriberCount"
+    },
+    {
+      "callId": "fc7c08d9-b1c4-5f50-9833-4f1ea891765f",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/fun/wxuser/v2",
+          "query": {
+            "appToken": [
+              "AT_dummy"
+            ],
+            "page": [
+              "1"
+            ],
+            "pageSize": [
+              "1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 408
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getSubscriberCount-timeout",
+      "operation": "getSubscriberCount"
+    },
+    {
+      "callId": "57a708b5-756c-56a3-86b7-77ec7054d0c6",
+      "exchanges": [
+        {
+          "body": "{\"code\":1000,\"success\":true,\"data\":{\"total\":40,\"page\":1,\"pageSize\":1,\"records\":[]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/fun/wxuser/v2",
+          "query": {
+            "appToken": [
+              "AT_dummy"
+            ],
+            "page": [
+              "1"
+            ],
+            "pageSize": [
+              "1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "RESPONSE_TOO_LARGE",
+        "output": {
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getSubscriberCount-oversized",
+      "operation": "getSubscriberCount"
+    },
+    {
+      "callId": "eb7fba94-8000-576c-9c9e-c61437f81ae2",
+      "exchanges": [
+        {
+          "body": "{\"code\":1000,\"success\":true,\"data\":{\"total\":40,\"page\":1,\"pageSize\":1,\"records\":[]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/fun/wxuser/v2",
+          "query": {
+            "appToken": [
+              "AT_dummy"
+            ],
+            "page": [
+              "1"
+            ],
+            "pageSize": [
+              "1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "RESPONSE_TOO_LARGE",
+        "output": {
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getSubscriberCount-rejection-smallLimit",
+      "operation": "getSubscriberCount"
+    },
+    {
+      "callId": "f525538e-3ba4-5768-81dc-05edb20f3aa9",
+      "exchanges": [
+        {
+          "body": "{\"code\":1000,\"success\":true,\"data\":{\"total\":1.0,\"page\":1,\"pageSize\":1,\"records\":[]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/fun/wxuser/v2",
+          "query": {
+            "appToken": [
+              "AT_dummy"
+            ],
+            "page": [
+              "1"
+            ],
+            "pageSize": [
+              "1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getSubscriberCount-fractionalCounter",
+      "operation": "getSubscriberCount"
+    },
+    {
+      "callId": "3da7a29f-28d6-53f7-a0a6-894c78826876",
+      "exchanges": [
+        {
+          "body": "{\"code\":1000,\"success\":true,\"data\":{\"total\":9223372036854775808,\"page\":1,\"pageSize\":1,\"records\":[]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/fun/wxuser/v2",
+          "query": {
+            "appToken": [
+              "AT_dummy"
+            ],
+            "page": [
+              "1"
+            ],
+            "pageSize": [
+              "1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getSubscriberCount-overflow",
+      "operation": "getSubscriberCount"
+    },
+    {
+      "callId": "200706f8-9e45-5d7e-9cd4-cea817820a4b",
+      "exchanges": [
+        {
+          "body": "{\"code\":1000,\"success\":true,\"data\":{\"total\":0,\"page\":1,\"pageSize\":1,\"records\":[]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/fun/wxuser/v2",
+          "query": {
+            "appToken": [
+              "AT_dummy"
+            ],
+            "page": [
+              "1"
+            ],
+            "pageSize": [
+              "1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "counted",
+        "failureKind": "",
+        "output": {
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getSubscriberCount-zero",
+      "operation": "getSubscriberCount"
+    },
+    {
+      "callId": "76f594db-2cff-500c-bfd8-7ccab9a61274",
+      "exchanges": [
+        {
+          "body": "{\"code\":1000,\"success\":true,\"data\":{\"total\":-1,\"page\":1,\"pageSize\":1,\"records\":[]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/fun/wxuser/v2",
+          "query": {
+            "appToken": [
+              "AT_dummy"
+            ],
+            "page": [
+              "1"
+            ],
+            "pageSize": [
+              "1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getSubscriberCount-negative",
+      "operation": "getSubscriberCount"
+    },
+    {
+      "callId": "804749f1-bcad-5bf5-81bf-9eb67528f195",
+      "exchanges": [
+        {
+          "body": "{\"code\":1000,\"success\":true,\"data\":{\"total\":\"1\",\"page\":1,\"pageSize\":1,\"records\":[]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/fun/wxuser/v2",
+          "query": {
+            "appToken": [
+              "AT_dummy"
+            ],
+            "page": [
+              "1"
+            ],
+            "pageSize": [
+              "1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getSubscriberCount-stringCounter",
+      "operation": "getSubscriberCount"
+    },
+    {
+      "callId": "409e8efb-ec77-5cbf-af66-daa12d257d8d",
+      "exchanges": [
+        {
+          "body": "{\"code\":-1,\"success\":true,\"data\":{\"total\":\"NaN\",\"page\":1,\"pageSize\":1,\"records\":[]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/fun/wxuser/v2",
+          "query": {
+            "appToken": [
+              "AT_dummy"
+            ],
+            "page": [
+              "1"
+            ],
+            "pageSize": [
+              "1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getSubscriberCount-invalidCounterOnRefusal",
+      "operation": "getSubscriberCount"
+    },
+    {
+      "callId": "34708c16-961c-5348-b8b2-f176a36ad395",
+      "exchanges": [
+        {
+          "body": "{\"CODE\":1000,\"SUCCESS\":true,\"DATA\":{\"TOTAL\":40,\"PAGE\":1,\"PAGESIZE\":1,\"RECORDS\":[]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/fun/wxuser/v2",
+          "query": {
+            "appToken": [
+              "AT_dummy"
+            ],
+            "page": [
+              "1"
+            ],
+            "pageSize": [
+              "1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "counted",
+        "failureKind": "",
+        "output": {
+          "total": 40
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getSubscriberCount-caseInsensitiveFields",
+      "operation": "getSubscriberCount"
+    },
+    {
+      "callId": "35c8cb9b-53a9-564b-a4f2-209923fbec77",
+      "exchanges": [
+        {
+          "body": "{\"code\":1000,\"success\":true,\"data\":{\"total\":40,\"page\":1,\"pageSize\":1,\"records\":null}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/fun/wxuser/v2",
+          "query": {
+            "appToken": [
+              "AT_dummy"
+            ],
+            "page": [
+              "1"
+            ],
+            "pageSize": [
+              "1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "counted",
+        "failureKind": "",
+        "output": {
+          "total": 40
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getSubscriberCount-nullRecords",
+      "operation": "getSubscriberCount"
+    },
+    {
+      "callId": "1fece632-36a0-5412-b8ec-486ab8c27f85",
+      "exchanges": [
+        {
+          "body": "{\"code\":1000,\"success\":true,\"data\":{\"total\":40,\"page\":1,\"pageSize\":1,\"records\":[{\"uid\":\"private-test-user\",\"token\":\"AT_dummy\"}]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/fun/wxuser/v2",
+          "query": {
+            "appToken": [
+              "AT_dummy"
+            ],
+            "page": [
+              "1"
+            ],
+            "pageSize": [
+              "1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "counted",
+        "failureKind": "",
+        "output": {
+          "total": 40
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getSubscriberCount-privateMetadata",
+      "operation": "getSubscriberCount"
+    },
+    {
+      "callId": "5d50d336-7465-569e-8a90-2f930692174f",
+      "exchanges": [
+        {
+          "body": "{\"code\":1000,\"success\":true,\"data\":{\"total\":40,\"page\":true,\"pageSize\":1,\"records\":[]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/fun/wxuser/v2",
+          "query": {
+            "appToken": [
+              "AT_dummy"
+            ],
+            "page": [
+              "1"
+            ],
+            "pageSize": [
+              "1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getSubscriberCount-booleanPage",
+      "operation": "getSubscriberCount"
+    },
+    {
+      "callId": "06a9a4fe-94ea-5805-b44c-5a1cb8ae9cbf",
+      "exchanges": [
+        {
+          "body": "{\"code\":1000,\"success\":true,\"data\":{\"total\":40,\"page\":1,\"pageSize\":1}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/fun/wxuser/v2",
+          "query": {
+            "appToken": [
+              "AT_dummy"
+            ],
+            "page": [
+              "1"
+            ],
+            "pageSize": [
+              "1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getSubscriberCount-missingRecords",
+      "operation": "getSubscriberCount"
     }
   ],
   "schemaVersion": 1

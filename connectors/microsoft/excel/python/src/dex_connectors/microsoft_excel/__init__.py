@@ -4,15 +4,35 @@
 
 from .client import Client, Config, Credentials
 from .connection import Connection, new_connection, new_project_connection
+from .discovery import (
+    CreateWorksheetOperation,
+    FindTableRowOperation,
+    ListTableColumnsOperation,
+    ListWorkbooksOperation,
+    ListWorksheetsOperation,
+)
 from .models import (
     AppendTableRowsInput,
     AppendTableRowsOutput,
+    CreateWorksheetInput,
+    CreateWorksheetOutput,
+    FindTableRowInput,
+    FindTableRowOutput,
     GetTableRowsInput,
     GetTableRowsOutput,
     GetValuesInput,
     GetValuesOutput,
+    ListTableColumnsInput,
+    ListTableColumnsOutput,
+    ListWorkbooksInput,
+    ListWorkbooksOutput,
+    ListWorksheetsInput,
+    ListWorksheetsOutput,
+    TableColumn,
     UpdateValuesInput,
     UpdateValuesOutput,
+    WorkbookItem,
+    Worksheet,
 )
 from .operations import (
     AppendTableRowsOperation,
@@ -22,12 +42,40 @@ from .operations import (
 )
 from .steps import (
     new_append_table_rows_step,
+    new_create_worksheet_step,
+    new_find_table_row_step,
     new_get_table_rows_step,
     new_get_values_step,
+    new_list_table_columns_step,
+    new_list_workbooks_step,
+    new_list_worksheets_step,
     new_update_values_step,
 )
 
 __all__ = [
+    "ListTableColumnsInput",
+    "ListTableColumnsOutput",
+    "FindTableRowInput",
+    "FindTableRowOutput",
+    "ListWorksheetsInput",
+    "ListWorksheetsOutput",
+    "ListWorkbooksInput",
+    "ListWorkbooksOutput",
+    "CreateWorksheetInput",
+    "CreateWorksheetOutput",
+    "TableColumn",
+    "Worksheet",
+    "WorkbookItem",
+    "new_list_table_columns_step",
+    "new_find_table_row_step",
+    "new_list_worksheets_step",
+    "new_list_workbooks_step",
+    "new_create_worksheet_step",
+    "ListTableColumnsOperation",
+    "FindTableRowOperation",
+    "ListWorksheetsOperation",
+    "ListWorkbooksOperation",
+    "CreateWorksheetOperation",
     "Client",
     "Config",
     "Credentials",

@@ -16,8 +16,12 @@ const conformanceFixturePathPrefix = ""
 func newConformanceInvoker(t *testing.T, scenario conformanceScenario, endpoint string, transport *http.Client) conformanceInvoker {
 	t.Helper()
 	connection := sdkgo.ConnectionRef{Provider: "pinecone", Name: "pinecone"}
+	apiKey := "pinecone-test-key"
+	if scenario.Name == "describeIndexStats-invalidCredential" {
+		apiKey = "invalid\nkey"
+	}
 	client, err := New(Config{BaseURL: endpoint}, sdkgo.StaticCredentialProvider[Credentials]{
-		connection: {APIKey: sdkgo.NewSecretString("pinecone-test-key")},
+		connection: {APIKey: sdkgo.NewSecretString(apiKey)},
 	}, WithHTTPClient(transport))
 	require.NoError(t, err)
 	return &conformanceMappedInvoker{t: t, scenario: scenario, actions: map[string]conformanceOperationInvocation{

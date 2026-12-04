@@ -9,6 +9,153 @@ export const ConnectorID = "elasticsearch";
 /** Provider identity for named connections. */
 export const ProviderID = "elasticsearch";
 
+/** Branch IDs for createIndex. */
+export const CreateIndexBranch = {
+  Present: "present",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** The named index exists. */
+export const CreateIndexBranchPresent = CreateIndexBranch.Present;
+/** Elasticsearch conclusively denied index creation. */
+export const CreateIndexBranchProviderRejected = CreateIndexBranch.ProviderRejected;
+/** The index name or credentials are invalid. */
+export const CreateIndexBranchDefect = CreateIndexBranch.Defect;
+/** Manifest definition for createIndex. */
+export const CreateIndexDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createIndex" },
+  branches: [
+    { id: "present", description: "The named index exists." },
+    { id: "providerRejected", description: "Elasticsearch conclusively denied index creation.", optional: true },
+    { id: "defect", description: "The index name or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for createIndex. */
+export const CreateIndexMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for deleteIndex. */
+export const DeleteIndexBranch = {
+  Absent: "absent",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** The named index is absent. */
+export const DeleteIndexBranchAbsent = DeleteIndexBranch.Absent;
+/** Elasticsearch conclusively denied index deletion. */
+export const DeleteIndexBranchProviderRejected = DeleteIndexBranch.ProviderRejected;
+/** The index name or credentials are invalid. */
+export const DeleteIndexBranchDefect = DeleteIndexBranch.Defect;
+/** Manifest definition for deleteIndex. */
+export const DeleteIndexDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteIndex" },
+  branches: [
+    { id: "absent", description: "The named index is absent." },
+    { id: "providerRejected", description: "Elasticsearch conclusively denied index deletion.", optional: true },
+    { id: "defect", description: "The index name or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deleteIndex. */
+export const DeleteIndexMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for getIndex. */
+export const GetIndexBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Elasticsearch returned index metadata. */
+export const GetIndexBranchFound = GetIndexBranch.Found;
+/** The named index does not exist. */
+export const GetIndexBranchNotFound = GetIndexBranch.NotFound;
+/** Elasticsearch conclusively denied the read. */
+export const GetIndexBranchProviderRejected = GetIndexBranch.ProviderRejected;
+/** Elasticsearch returned malformed or oversized index metadata. */
+export const GetIndexBranchInvalidResponse = GetIndexBranch.InvalidResponse;
+/** The index name or credentials are invalid. */
+export const GetIndexBranchDefect = GetIndexBranch.Defect;
+/** Manifest definition for getIndex. */
+export const GetIndexDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getIndex" },
+  branches: [
+    { id: "found", description: "Elasticsearch returned index metadata." },
+    { id: "notFound", description: "The named index does not exist.", optional: true },
+    { id: "providerRejected", description: "Elasticsearch conclusively denied the read.", optional: true },
+    { id: "invalidResponse", description: "Elasticsearch returned malformed or oversized index metadata.", optional: true },
+    { id: "defect", description: "The index name or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getIndex. */
+export const GetIndexMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listIndices. */
+export const ListIndicesBranch = {
+  Found: "found",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Elasticsearch returned accessible indices. */
+export const ListIndicesBranchFound = ListIndicesBranch.Found;
+/** Elasticsearch conclusively denied index listing. */
+export const ListIndicesBranchProviderRejected = ListIndicesBranch.ProviderRejected;
+/** Elasticsearch returned malformed or oversized index metadata. */
+export const ListIndicesBranchInvalidResponse = ListIndicesBranch.InvalidResponse;
+/** Connection credentials are invalid. */
+export const ListIndicesBranchDefect = ListIndicesBranch.Defect;
+/** Manifest definition for listIndices. */
+export const ListIndicesDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listIndices" },
+  branches: [
+    { id: "found", description: "Elasticsearch returned accessible indices." },
+    { id: "providerRejected", description: "Elasticsearch conclusively denied index listing.", optional: true },
+    { id: "invalidResponse", description: "Elasticsearch returned malformed or oversized index metadata.", optional: true },
+    { id: "defect", description: "Connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listIndices. */
+export const ListIndicesMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getDocument. */
+export const GetDocumentBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Elasticsearch returned the document source. */
+export const GetDocumentBranchFound = GetDocumentBranch.Found;
+/** The document or index does not exist. */
+export const GetDocumentBranchNotFound = GetDocumentBranch.NotFound;
+/** Elasticsearch conclusively rejected the read. */
+export const GetDocumentBranchProviderRejected = GetDocumentBranch.ProviderRejected;
+/** Elasticsearch returned malformed or oversized document data. */
+export const GetDocumentBranchInvalidResponse = GetDocumentBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const GetDocumentBranchDefect = GetDocumentBranch.Defect;
+/** Manifest definition for getDocument. */
+export const GetDocumentDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getDocument" },
+  branches: [
+    { id: "found", description: "Elasticsearch returned the document source." },
+    { id: "notFound", description: "The document or index does not exist.", optional: true },
+    { id: "providerRejected", description: "Elasticsearch conclusively rejected the read.", optional: true },
+    { id: "invalidResponse", description: "Elasticsearch returned malformed or oversized document data.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getDocument. */
+export const GetDocumentMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
 /** Branch IDs for indexDocument. */
 export const IndexDocumentBranch = {
   Indexed: "indexed",
@@ -30,9 +177,71 @@ export const IndexDocumentDefinition: MutationDefinition = {
     { id: "defect", description: "Local document input or credentials are invalid.", optional: true },
   ],
   stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
 };
 /** Manifest metadata for indexDocument. */
 export const IndexDocumentMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for createDocument. */
+export const CreateDocumentBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** Elasticsearch confirmed the generated document ID. */
+export const CreateDocumentBranchCreated = CreateDocumentBranch.Created;
+/** Elasticsearch conclusively rejected document creation. */
+export const CreateDocumentBranchProviderRejected = CreateDocumentBranch.ProviderRejected;
+/** A document may have been created but its generated ID is unavailable. */
+export const CreateDocumentBranchUncertain = CreateDocumentBranch.Uncertain;
+/** Local document input or credentials are invalid. */
+export const CreateDocumentBranchDefect = CreateDocumentBranch.Defect;
+/** Manifest definition for createDocument. */
+export const CreateDocumentDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createDocument" },
+  branches: [
+    { id: "created", description: "Elasticsearch confirmed the generated document ID." },
+    { id: "providerRejected", description: "Elasticsearch conclusively rejected document creation.", optional: true },
+    { id: "uncertain", description: "A document may have been created but its generated ID is unavailable.", optional: true },
+    { id: "defect", description: "Local document input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createDocument. */
+export const CreateDocumentMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for updateDocument. */
+export const UpdateDocumentBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** Elasticsearch merged the document fields. */
+export const UpdateDocumentBranchUpdated = UpdateDocumentBranch.Updated;
+/** The document or index does not exist. */
+export const UpdateDocumentBranchNotFound = UpdateDocumentBranch.NotFound;
+/** Elasticsearch conclusively rejected the update. */
+export const UpdateDocumentBranchProviderRejected = UpdateDocumentBranch.ProviderRejected;
+/** The index, document ID, fields, or credentials are invalid. */
+export const UpdateDocumentBranchDefect = UpdateDocumentBranch.Defect;
+/** Manifest definition for updateDocument. */
+export const UpdateDocumentDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateDocument" },
+  branches: [
+    { id: "updated", description: "Elasticsearch merged the document fields." },
+    { id: "notFound", description: "The document or index does not exist.", optional: true },
+    { id: "providerRejected", description: "Elasticsearch conclusively rejected the update.", optional: true },
+    { id: "defect", description: "The index, document ID, fields, or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updateDocument. */
+export const UpdateDocumentMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
 
 /** Branch IDs for deleteDocument. */
 export const DeleteDocumentBranch = {
@@ -59,6 +268,7 @@ export const DeleteDocumentDefinition: MutationDefinition = {
     { id: "defect", description: "Local document ID or credentials are invalid.", optional: true },
   ],
   stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
 };
 /** Manifest metadata for deleteDocument. */
 export const DeleteDocumentMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;

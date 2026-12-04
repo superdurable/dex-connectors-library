@@ -2,13 +2,46 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { branchCase, retryCase, type Case, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
+import { branchCase, retryCase, uncertainCase, type Case, newMutation, type MockMutation, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
-import type { ListTopicsInput, TopicPage } from './models.js';
-import { ListTopicsInputSchema, TopicPageSchema } from './models.js';
-import { ProviderID, ListTopicsDefinition } from './definitions.js';
+import type { CreateTopicInput, TopicIdentity, TopicARNInput, SetTopicAttributeInput, TopicAttributes, PublishMessageInput, PublishedMessage, ListTopicsInput, TopicPage, SubscribeEndpointInput, SubscriptionIdentity, ListSubscriptionsByTopicInput, SubscriptionSummary, SubscriptionPage, ListSubscriptionsInput, SubscriptionARNInput, SubscriptionAttributes, SetSubscriptionAttributeInput } from './models.js';
+import { CreateTopicInputSchema, TopicIdentitySchema, TopicARNInputSchema, SetTopicAttributeInputSchema, TopicAttributesSchema, PublishMessageInputSchema, PublishedMessageSchema, ListTopicsInputSchema, TopicPageSchema, SubscribeEndpointInputSchema, SubscriptionIdentitySchema, ListSubscriptionsByTopicInputSchema, SubscriptionSummarySchema, SubscriptionPageSchema, ListSubscriptionsInputSchema, SubscriptionARNInputSchema, SubscriptionAttributesSchema, SetSubscriptionAttributeInputSchema } from './models.js';
+import { ProviderID, CreateTopicDefinition, DeleteTopicDefinition, SetTopicAttributeDefinition, GetTopicAttributesDefinition, PublishMessageDefinition, ListTopicsDefinition, SubscribeEndpointDefinition, ListSubscriptionsByTopicDefinition, ListSubscriptionsDefinition, GetSubscriptionAttributesDefinition, SetSubscriptionAttributeDefinition, UnsubscribeEndpointDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
+/** Go zero value for CreateTopicInput in scripted cases. */
+export const emptyCreateTopicInput: CreateTopicInput = CreateTopicInputSchema.parse({
+  "name": '',
+});
+/** Go zero value for TopicIdentity in scripted cases. */
+export const emptyTopicIdentity: TopicIdentity = TopicIdentitySchema.parse({
+  "topicARN": '',
+});
+/** Go zero value for TopicARNInput in scripted cases. */
+export const emptyTopicARNInput: TopicARNInput = TopicARNInputSchema.parse({
+  "topicARN": '',
+});
+/** Go zero value for SetTopicAttributeInput in scripted cases. */
+export const emptySetTopicAttributeInput: SetTopicAttributeInput = SetTopicAttributeInputSchema.parse({
+  "topicARN": '',
+  "attributeName": '',
+  "attributeValue": '',
+});
+/** Go zero value for TopicAttributes in scripted cases. */
+export const emptyTopicAttributes: TopicAttributes = TopicAttributesSchema.parse({
+  "topicARN": '',
+  "attributes": {},
+});
+/** Go zero value for PublishMessageInput in scripted cases. */
+export const emptyPublishMessageInput: PublishMessageInput = PublishMessageInputSchema.parse({
+  "topicARN": '',
+  "message": '',
+  "subject": '',
+});
+/** Go zero value for PublishedMessage in scripted cases. */
+export const emptyPublishedMessage: PublishedMessage = PublishedMessageSchema.parse({
+  "messageID": '',
+});
 /** Go zero value for ListTopicsInput in scripted cases. */
 export const emptyListTopicsInput: ListTopicsInput = ListTopicsInputSchema.parse({
   "nextToken": '',
@@ -18,6 +51,136 @@ export const emptyTopicPage: TopicPage = TopicPageSchema.parse({
   "topicARNs": [],
   "nextToken": '',
 });
+/** Go zero value for SubscribeEndpointInput in scripted cases. */
+export const emptySubscribeEndpointInput: SubscribeEndpointInput = SubscribeEndpointInputSchema.parse({
+  "topicARN": '',
+  "protocol": '',
+  "endpoint": '',
+});
+/** Go zero value for SubscriptionIdentity in scripted cases. */
+export const emptySubscriptionIdentity: SubscriptionIdentity = SubscriptionIdentitySchema.parse({
+  "subscriptionARN": '',
+});
+/** Go zero value for ListSubscriptionsByTopicInput in scripted cases. */
+export const emptyListSubscriptionsByTopicInput: ListSubscriptionsByTopicInput = ListSubscriptionsByTopicInputSchema.parse({
+  "topicARN": '',
+});
+/** Go zero value for SubscriptionSummary in scripted cases. */
+export const emptySubscriptionSummary: SubscriptionSummary = SubscriptionSummarySchema.parse({
+  "subscriptionARN": '',
+  "topicARN": '',
+  "protocol": '',
+  "endpoint": '',
+  "owner": '',
+});
+/** Go zero value for SubscriptionPage in scripted cases. */
+export const emptySubscriptionPage: SubscriptionPage = SubscriptionPageSchema.parse({
+  "subscriptions": [],
+});
+/** Go zero value for ListSubscriptionsInput in scripted cases. */
+export const emptyListSubscriptionsInput: ListSubscriptionsInput = ListSubscriptionsInputSchema.parse({
+});
+/** Go zero value for SubscriptionARNInput in scripted cases. */
+export const emptySubscriptionARNInput: SubscriptionARNInput = SubscriptionARNInputSchema.parse({
+  "subscriptionARN": '',
+});
+/** Go zero value for SubscriptionAttributes in scripted cases. */
+export const emptySubscriptionAttributes: SubscriptionAttributes = SubscriptionAttributesSchema.parse({
+  "subscriptionARN": '',
+  "attributes": {},
+});
+/** Go zero value for SetSubscriptionAttributeInput in scripted cases. */
+export const emptySetSubscriptionAttributeInput: SetSubscriptionAttributeInput = SetSubscriptionAttributeInputSchema.parse({
+  "subscriptionARN": '',
+  "attributeName": '',
+  "attributeValue": '',
+});
+
+/** Script the created branch. */
+export function createTopicCreated(value: TopicIdentity, failure?: Failure): Case<TopicIdentity> { return branchCase("created", value, failure); }
+/** Script the providerRejected branch. */
+export function createTopicProviderRejected(value: TopicIdentity, failure?: Failure): Case<TopicIdentity> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function createTopicDefect(value: TopicIdentity, failure?: Failure): Case<TopicIdentity> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createTopic. */
+export function createTopicRetry(failure: Failure, retryAfterMs = 0): Case<TopicIdentity> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario createdDefault for createTopic. */
+export function createTopicCreatedDefault(): Case<TopicIdentity> {
+  const value = TopicIdentitySchema.parse({"topicARN":"arn:aws:sns:us-east-1:123456789012:example-topic"});
+  return branchCase("created", value);
+}
+/** Default createTopic scenario. */
+export function createTopicDefault(): Case<TopicIdentity> { return createTopicCreatedDefault(); }
+
+/** Script the deleted branch. */
+export function deleteTopicDeleted(value: TopicIdentity, failure?: Failure): Case<TopicIdentity> { return branchCase("deleted", value, failure); }
+/** Script the providerRejected branch. */
+export function deleteTopicProviderRejected(value: TopicIdentity, failure?: Failure): Case<TopicIdentity> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function deleteTopicDefect(value: TopicIdentity, failure?: Failure): Case<TopicIdentity> { return branchCase("defect", value, failure); }
+/** Script a safe retry of deleteTopic. */
+export function deleteTopicRetry(failure: Failure, retryAfterMs = 0): Case<TopicIdentity> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario deletedDefault for deleteTopic. */
+export function deleteTopicDeletedDefault(): Case<TopicIdentity> {
+  const value = TopicIdentitySchema.parse({"topicARN":"arn:aws:sns:us-east-1:123456789012:example-topic"});
+  return branchCase("deleted", value);
+}
+/** Default deleteTopic scenario. */
+export function deleteTopicDefault(): Case<TopicIdentity> { return deleteTopicDeletedDefault(); }
+
+/** Script the updated branch. */
+export function setTopicAttributeUpdated(value: TopicIdentity, failure?: Failure): Case<TopicIdentity> { return branchCase("updated", value, failure); }
+/** Script the providerRejected branch. */
+export function setTopicAttributeProviderRejected(value: TopicIdentity, failure?: Failure): Case<TopicIdentity> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function setTopicAttributeDefect(value: TopicIdentity, failure?: Failure): Case<TopicIdentity> { return branchCase("defect", value, failure); }
+/** Script a safe retry of setTopicAttribute. */
+export function setTopicAttributeRetry(failure: Failure, retryAfterMs = 0): Case<TopicIdentity> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario updatedDefault for setTopicAttribute. */
+export function setTopicAttributeUpdatedDefault(): Case<TopicIdentity> {
+  const value = TopicIdentitySchema.parse({"topicARN":"arn:aws:sns:us-east-1:123456789012:example-topic"});
+  return branchCase("updated", value);
+}
+/** Default setTopicAttribute scenario. */
+export function setTopicAttributeDefault(): Case<TopicIdentity> { return setTopicAttributeUpdatedDefault(); }
+
+/** Script the found branch. */
+export function getTopicAttributesFound(value: TopicAttributes, failure?: Failure): Case<TopicAttributes> { return branchCase("found", value, failure); }
+/** Script the missing branch. */
+export function getTopicAttributesMissing(value: TopicAttributes, failure?: Failure): Case<TopicAttributes> { return branchCase("missing", value, failure); }
+/** Script the providerRejected branch. */
+export function getTopicAttributesProviderRejected(value: TopicAttributes, failure?: Failure): Case<TopicAttributes> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getTopicAttributesInvalidResponse(value: TopicAttributes, failure?: Failure): Case<TopicAttributes> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getTopicAttributesDefect(value: TopicAttributes, failure?: Failure): Case<TopicAttributes> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getTopicAttributes. */
+export function getTopicAttributesRetry(failure: Failure, retryAfterMs = 0): Case<TopicAttributes> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundTopicAttributes for getTopicAttributes. */
+export function getTopicAttributesFoundTopicAttributes(): Case<TopicAttributes> {
+  const value = TopicAttributesSchema.parse({"attributes":{"DisplayName":"Operations","TracingConfig":"PassThrough"},"topicARN":"arn:aws:sns:us-east-1:123456789012:example-topic"});
+  return branchCase("found", value);
+}
+/** Default getTopicAttributes scenario. */
+export function getTopicAttributesDefault(): Case<TopicAttributes> { return getTopicAttributesFoundTopicAttributes(); }
+
+/** Script the published branch. */
+export function publishMessagePublished(value: PublishedMessage, failure?: Failure): Case<PublishedMessage> { return branchCase("published", value, failure); }
+/** Script the providerRejected branch. */
+export function publishMessageProviderRejected(value: PublishedMessage, failure?: Failure): Case<PublishedMessage> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function publishMessageDefect(value: PublishedMessage, failure?: Failure): Case<PublishedMessage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of publishMessage. */
+export function publishMessageRetry(failure: Failure, retryAfterMs = 0): Case<PublishedMessage> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain publishMessage attempt. */
+export function publishMessageUncertain(value: PublishedMessage, failure: Failure): Case<PublishedMessage> { return uncertainCase(value, failure); }
+/** Manifest scenario publishedDefault for publishMessage. */
+export function publishMessagePublishedDefault(): Case<PublishedMessage> {
+  const value = PublishedMessageSchema.parse({"messageID":"example-message-id"});
+  return branchCase("published", value);
+}
+/** Default publishMessage scenario. */
+export function publishMessageDefault(): Case<PublishedMessage> { return publishMessagePublishedDefault(); }
 
 /** Script the page branch. */
 export function listTopicsPage(value: TopicPage, failure?: Failure): Case<TopicPage> { return branchCase("page", value, failure); }
@@ -37,19 +200,169 @@ export function listTopicsPageDefault(): Case<TopicPage> {
 /** Default listTopics scenario. */
 export function listTopicsDefault(): Case<TopicPage> { return listTopicsPageDefault(); }
 
+/** Script the subscribed branch. */
+export function subscribeEndpointSubscribed(value: SubscriptionIdentity, failure?: Failure): Case<SubscriptionIdentity> { return branchCase("subscribed", value, failure); }
+/** Script the providerRejected branch. */
+export function subscribeEndpointProviderRejected(value: SubscriptionIdentity, failure?: Failure): Case<SubscriptionIdentity> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function subscribeEndpointDefect(value: SubscriptionIdentity, failure?: Failure): Case<SubscriptionIdentity> { return branchCase("defect", value, failure); }
+/** Script a safe retry of subscribeEndpoint. */
+export function subscribeEndpointRetry(failure: Failure, retryAfterMs = 0): Case<SubscriptionIdentity> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain subscribeEndpoint attempt. */
+export function subscribeEndpointUncertain(value: SubscriptionIdentity, failure: Failure): Case<SubscriptionIdentity> { return uncertainCase(value, failure); }
+/** Manifest scenario subscribedDefault for subscribeEndpoint. */
+export function subscribeEndpointSubscribedDefault(): Case<SubscriptionIdentity> {
+  const value = SubscriptionIdentitySchema.parse({"endpoint":"https://example.com/sns","protocol":"https","subscriptionARN":"arn:aws:sns:us-east-1:123456789012:example-topic:11111111-1111-4111-8111-111111111111","topicARN":"arn:aws:sns:us-east-1:123456789012:example-topic"});
+  return branchCase("subscribed", value);
+}
+/** Default subscribeEndpoint scenario. */
+export function subscribeEndpointDefault(): Case<SubscriptionIdentity> { return subscribeEndpointSubscribedDefault(); }
+
+/** Script the page branch. */
+export function listSubscriptionsByTopicPage(value: SubscriptionPage, failure?: Failure): Case<SubscriptionPage> { return branchCase("page", value, failure); }
+/** Script the providerRejected branch. */
+export function listSubscriptionsByTopicProviderRejected(value: SubscriptionPage, failure?: Failure): Case<SubscriptionPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listSubscriptionsByTopicInvalidResponse(value: SubscriptionPage, failure?: Failure): Case<SubscriptionPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listSubscriptionsByTopicDefect(value: SubscriptionPage, failure?: Failure): Case<SubscriptionPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listSubscriptionsByTopic. */
+export function listSubscriptionsByTopicRetry(failure: Failure, retryAfterMs = 0): Case<SubscriptionPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario topicSubscriptionPages for listSubscriptionsByTopic. */
+export function listSubscriptionsByTopicTopicSubscriptionPages(): Case<SubscriptionPage> {
+  const value = emptySubscriptionPage;
+  return branchCase("page", value);
+}
+/** Default listSubscriptionsByTopic scenario. */
+export function listSubscriptionsByTopicDefault(): Case<SubscriptionPage> { return listSubscriptionsByTopicTopicSubscriptionPages(); }
+
+/** Script the page branch. */
+export function listSubscriptionsPage(value: SubscriptionPage, failure?: Failure): Case<SubscriptionPage> { return branchCase("page", value, failure); }
+/** Script the providerRejected branch. */
+export function listSubscriptionsProviderRejected(value: SubscriptionPage, failure?: Failure): Case<SubscriptionPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listSubscriptionsInvalidResponse(value: SubscriptionPage, failure?: Failure): Case<SubscriptionPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listSubscriptionsDefect(value: SubscriptionPage, failure?: Failure): Case<SubscriptionPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listSubscriptions. */
+export function listSubscriptionsRetry(failure: Failure, retryAfterMs = 0): Case<SubscriptionPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario accountSubscriptionPages for listSubscriptions. */
+export function listSubscriptionsAccountSubscriptionPages(): Case<SubscriptionPage> {
+  const value = emptySubscriptionPage;
+  return branchCase("page", value);
+}
+/** Default listSubscriptions scenario. */
+export function listSubscriptionsDefault(): Case<SubscriptionPage> { return listSubscriptionsAccountSubscriptionPages(); }
+
+/** Script the found branch. */
+export function getSubscriptionAttributesFound(value: SubscriptionAttributes, failure?: Failure): Case<SubscriptionAttributes> { return branchCase("found", value, failure); }
+/** Script the missing branch. */
+export function getSubscriptionAttributesMissing(value: SubscriptionAttributes, failure?: Failure): Case<SubscriptionAttributes> { return branchCase("missing", value, failure); }
+/** Script the providerRejected branch. */
+export function getSubscriptionAttributesProviderRejected(value: SubscriptionAttributes, failure?: Failure): Case<SubscriptionAttributes> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getSubscriptionAttributesInvalidResponse(value: SubscriptionAttributes, failure?: Failure): Case<SubscriptionAttributes> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getSubscriptionAttributesDefect(value: SubscriptionAttributes, failure?: Failure): Case<SubscriptionAttributes> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getSubscriptionAttributes. */
+export function getSubscriptionAttributesRetry(failure: Failure, retryAfterMs = 0): Case<SubscriptionAttributes> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundAttributes for getSubscriptionAttributes. */
+export function getSubscriptionAttributesFoundAttributes(): Case<SubscriptionAttributes> {
+  const value = SubscriptionAttributesSchema.parse({"attributes":{"PendingConfirmation":"false","RawMessageDelivery":"false"},"subscriptionARN":"arn:aws:sns:us-east-1:123456789012:example-topic:11111111-1111-4111-8111-111111111111"});
+  return branchCase("found", value);
+}
+/** Default getSubscriptionAttributes scenario. */
+export function getSubscriptionAttributesDefault(): Case<SubscriptionAttributes> { return getSubscriptionAttributesFoundAttributes(); }
+
+/** Script the updated branch. */
+export function setSubscriptionAttributeUpdated(value: SubscriptionIdentity, failure?: Failure): Case<SubscriptionIdentity> { return branchCase("updated", value, failure); }
+/** Script the providerRejected branch. */
+export function setSubscriptionAttributeProviderRejected(value: SubscriptionIdentity, failure?: Failure): Case<SubscriptionIdentity> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function setSubscriptionAttributeDefect(value: SubscriptionIdentity, failure?: Failure): Case<SubscriptionIdentity> { return branchCase("defect", value, failure); }
+/** Script a safe retry of setSubscriptionAttribute. */
+export function setSubscriptionAttributeRetry(failure: Failure, retryAfterMs = 0): Case<SubscriptionIdentity> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario updatedSubscription for setSubscriptionAttribute. */
+export function setSubscriptionAttributeUpdatedSubscription(): Case<SubscriptionIdentity> {
+  const value = SubscriptionIdentitySchema.parse({"subscriptionARN":"arn:aws:sns:us-east-1:123456789012:example-topic:11111111-1111-4111-8111-111111111111"});
+  return branchCase("updated", value);
+}
+/** Default setSubscriptionAttribute scenario. */
+export function setSubscriptionAttributeDefault(): Case<SubscriptionIdentity> { return setSubscriptionAttributeUpdatedSubscription(); }
+
+/** Script the unsubscribed branch. */
+export function unsubscribeEndpointUnsubscribed(value: SubscriptionIdentity, failure?: Failure): Case<SubscriptionIdentity> { return branchCase("unsubscribed", value, failure); }
+/** Script the providerRejected branch. */
+export function unsubscribeEndpointProviderRejected(value: SubscriptionIdentity, failure?: Failure): Case<SubscriptionIdentity> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function unsubscribeEndpointDefect(value: SubscriptionIdentity, failure?: Failure): Case<SubscriptionIdentity> { return branchCase("defect", value, failure); }
+/** Script a safe retry of unsubscribeEndpoint. */
+export function unsubscribeEndpointRetry(failure: Failure, retryAfterMs = 0): Case<SubscriptionIdentity> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario unsubscribedDefault for unsubscribeEndpoint. */
+export function unsubscribeEndpointUnsubscribedDefault(): Case<SubscriptionIdentity> {
+  const value = SubscriptionIdentitySchema.parse({"subscriptionARN":"arn:aws:sns:us-east-1:123456789012:example-topic:11111111-1111-4111-8111-111111111111"});
+  return branchCase("unsubscribed", value);
+}
+/** Default unsubscribeEndpoint scenario. */
+export function unsubscribeEndpointDefault(): Case<SubscriptionIdentity> { return unsubscribeEndpointUnsubscribedDefault(); }
+
 /** Scripted operations and manifest defaults for this connector. */
 export class GeneratedMock implements Operations {
+  readonly #createTopic: MockMutation<CreateTopicInput, TopicIdentity>;
+  readonly #deleteTopic: MockMutation<TopicARNInput, TopicIdentity>;
+  readonly #setTopicAttribute: MockMutation<SetTopicAttributeInput, TopicIdentity>;
+  readonly #getTopicAttributes: MockQuery<TopicARNInput, TopicAttributes>;
+  readonly #publishMessage: MockMutation<PublishMessageInput, PublishedMessage>;
   readonly #listTopics: MockQuery<ListTopicsInput, TopicPage>;
+  readonly #subscribeEndpoint: MockMutation<SubscribeEndpointInput, SubscriptionIdentity>;
+  readonly #listSubscriptionsByTopic: MockQuery<ListSubscriptionsByTopicInput, SubscriptionPage>;
+  readonly #listSubscriptions: MockQuery<ListSubscriptionsInput, SubscriptionPage>;
+  readonly #getSubscriptionAttributes: MockQuery<SubscriptionARNInput, SubscriptionAttributes>;
+  readonly #setSubscriptionAttribute: MockMutation<SetSubscriptionAttributeInput, SubscriptionIdentity>;
+  readonly #unsubscribeEndpoint: MockMutation<SubscriptionARNInput, SubscriptionIdentity>;
   readonly #connection: Connection;
 
   constructor(connectionName: string) {
+    this.#createTopic = newMutation<CreateTopicInput, TopicIdentity>(CreateTopicDefinition).default(createTopicDefault());
+    this.#deleteTopic = newMutation<TopicARNInput, TopicIdentity>(DeleteTopicDefinition).default(deleteTopicDefault());
+    this.#setTopicAttribute = newMutation<SetTopicAttributeInput, TopicIdentity>(SetTopicAttributeDefinition).default(setTopicAttributeDefault());
+    this.#getTopicAttributes = newQuery<TopicARNInput, TopicAttributes>(GetTopicAttributesDefinition).default(getTopicAttributesDefault());
+    this.#publishMessage = newMutation<PublishMessageInput, PublishedMessage>(PublishMessageDefinition).default(publishMessageDefault());
     this.#listTopics = newQuery<ListTopicsInput, TopicPage>(ListTopicsDefinition).default(listTopicsDefault());
+    this.#subscribeEndpoint = newMutation<SubscribeEndpointInput, SubscriptionIdentity>(SubscribeEndpointDefinition).default(subscribeEndpointDefault());
+    this.#listSubscriptionsByTopic = newQuery<ListSubscriptionsByTopicInput, SubscriptionPage>(ListSubscriptionsByTopicDefinition).default(listSubscriptionsByTopicDefault());
+    this.#listSubscriptions = newQuery<ListSubscriptionsInput, SubscriptionPage>(ListSubscriptionsDefinition).default(listSubscriptionsDefault());
+    this.#getSubscriptionAttributes = newQuery<SubscriptionARNInput, SubscriptionAttributes>(GetSubscriptionAttributesDefinition).default(getSubscriptionAttributesDefault());
+    this.#setSubscriptionAttribute = newMutation<SetSubscriptionAttributeInput, SubscriptionIdentity>(SetSubscriptionAttributeDefinition).default(setSubscriptionAttributeDefault());
+    this.#unsubscribeEndpoint = newMutation<SubscriptionARNInput, SubscriptionIdentity>(UnsubscribeEndpointDefinition).default(unsubscribeEndpointDefault());
     this.#connection = newConnectionWithOperations(this, { provider: ProviderID, name: connectionName });
   }
 
   connection(): Connection { return this.#connection; }
+  createTopic(): MockMutation<CreateTopicInput, TopicIdentity> { return this.#createTopic; }
+  deleteTopic(): MockMutation<TopicARNInput, TopicIdentity> { return this.#deleteTopic; }
+  setTopicAttribute(): MockMutation<SetTopicAttributeInput, TopicIdentity> { return this.#setTopicAttribute; }
+  getTopicAttributes(): MockQuery<TopicARNInput, TopicAttributes> { return this.#getTopicAttributes; }
+  publishMessage(): MockMutation<PublishMessageInput, PublishedMessage> { return this.#publishMessage; }
   listTopics(): MockQuery<ListTopicsInput, TopicPage> { return this.#listTopics; }
+  subscribeEndpoint(): MockMutation<SubscribeEndpointInput, SubscriptionIdentity> { return this.#subscribeEndpoint; }
+  listSubscriptionsByTopic(): MockQuery<ListSubscriptionsByTopicInput, SubscriptionPage> { return this.#listSubscriptionsByTopic; }
+  listSubscriptions(): MockQuery<ListSubscriptionsInput, SubscriptionPage> { return this.#listSubscriptions; }
+  getSubscriptionAttributes(): MockQuery<SubscriptionARNInput, SubscriptionAttributes> { return this.#getSubscriptionAttributes; }
+  setSubscriptionAttribute(): MockMutation<SetSubscriptionAttributeInput, SubscriptionIdentity> { return this.#setSubscriptionAttribute; }
+  unsubscribeEndpoint(): MockMutation<SubscriptionARNInput, SubscriptionIdentity> { return this.#unsubscribeEndpoint; }
   assertNoFailures(): void {
+    this.#createTopic.assertNoFailures();
+    this.#deleteTopic.assertNoFailures();
+    this.#setTopicAttribute.assertNoFailures();
+    this.#getTopicAttributes.assertNoFailures();
+    this.#publishMessage.assertNoFailures();
     this.#listTopics.assertNoFailures();
+    this.#subscribeEndpoint.assertNoFailures();
+    this.#listSubscriptionsByTopic.assertNoFailures();
+    this.#listSubscriptions.assertNoFailures();
+    this.#getSubscriptionAttributes.assertNoFailures();
+    this.#setSubscriptionAttribute.assertNoFailures();
+    this.#unsubscribeEndpoint.assertNoFailures();
   }
 }

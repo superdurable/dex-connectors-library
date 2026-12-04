@@ -2,13 +2,29 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { ConnectionRefSchema, type ConnectionRef, type Query } from '@superdurable/connectors-sdk';
+import { ConnectionRefSchema, type ConnectionRef, type Mutation, type Query } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
-import type { GetJobRunInput, JobRunStatus } from './models.js';
+import type { CreateJobInput, JobSummary, UpdateJobNameInput, DeleteJobInput, DeletedJob, ListJobsInput, JobPage, GetJobInput, ListJobRunsInput, JobRunPage, RunJobInput, StartedJobRun, CancelJobRunInput, CancelledJobRun, GetJobRunInput, JobRunStatus } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
 export interface Operations {
+  /** Invoke createJob through this connection. */
+  createJob(): Mutation<CreateJobInput, JobSummary>;
+  /** Invoke updateJobName through this connection. */
+  updateJobName(): Mutation<UpdateJobNameInput, JobSummary>;
+  /** Invoke deleteJob through this connection. */
+  deleteJob(): Mutation<DeleteJobInput, DeletedJob>;
+  /** Invoke listJobs through this connection. */
+  listJobs(): Query<ListJobsInput, JobPage>;
+  /** Invoke getJob through this connection. */
+  getJob(): Query<GetJobInput, JobSummary>;
+  /** Invoke listJobRuns through this connection. */
+  listJobRuns(): Query<ListJobRunsInput, JobRunPage>;
+  /** Invoke runJob through this connection. */
+  runJob(): Mutation<RunJobInput, StartedJobRun>;
+  /** Invoke cancelJobRun through this connection. */
+  cancelJobRun(): Mutation<CancelJobRunInput, CancelledJobRun>;
   /** Invoke getJobRun through this connection. */
   getJobRun(): Query<GetJobRunInput, JobRunStatus>;
 }

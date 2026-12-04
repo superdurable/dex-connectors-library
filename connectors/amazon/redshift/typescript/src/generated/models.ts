@@ -87,6 +87,58 @@ export interface StatementResultPage {
   "nextToken": string;
   "totalNumRows": number;
 }
+/** ExecuteStatementInput submits one SQL statement to a serverless workgroup. */
+export interface ExecuteStatementInput {
+  /** WorkgroupName is the Redshift Serverless workgroup name in the configured Region. */
+  "workgroupName": string;
+  /** Database is the database selected in Query editor v2. */
+  "database": string;
+  /** SQL is one statement without credentials or other secrets. */
+  "sql": string;
+}
+/** StatementIdentity contains the ID assigned by Redshift Data API. */
+export interface StatementIdentity {
+  /** ID is the Redshift Data API UUID to describe or fetch results. */
+  "id": string;
+}
+/** DescribeStatementInput identifies a submitted statement. */
+export interface DescribeStatementInput {
+  /** StatementID is the UUID returned by ExecuteStatement. */
+  "statementId": string;
+}
+/** StatementStatus contains the identity and execution status of a statement. */
+export interface StatementStatus {
+  /** ID is the Redshift Data API statement UUID. */
+  "id": string;
+  /** Status is a Redshift execution state such as FINISHED or FAILED. */
+  "status": string;
+  /** HasResultSet reports whether a result page can be fetched. */
+  "hasResultSet": boolean;
+}
+/** ListStatementsInput selects a bounded page of recent statements. */
+export interface ListStatementsInput {
+  /** MaxResults selects 1 to 100 statements; zero uses the provider page size. */
+  "maxResults": number;
+  /** NextToken resumes from a prior page; blank starts at the beginning. */
+  "nextToken": string;
+}
+/** StatementPage contains statement IDs and statuses with a continuation token. */
+export interface StatementPage {
+  /** Statements contains IDs and statuses without SQL text. */
+  "statements": Array<StatementStatus> | null;
+  /** NextToken resumes the following page; blank means the list is complete. */
+  "nextToken": string;
+}
+/** CancelStatementInput identifies a running statement to cancel. */
+export interface CancelStatementInput {
+  /** StatementID is the UUID of the running statement. */
+  "statementId": string;
+}
+/** StatementCancellation reports whether Redshift accepted cancellation. */
+export interface StatementCancellation {
+  /** Canceled reports that cancellation was accepted or the statement is aborted. */
+  "canceled": boolean;
+}
 
 /** Runtime validator for GetStatementResultInput. */
 export const GetStatementResultInputSchema = z.strictObject({
@@ -100,3 +152,49 @@ export const StatementResultPageSchema = z.strictObject({
   "nextToken": z.string(),
   "totalNumRows": z.number().int(),
 }) satisfies z.ZodType<StatementResultPage>;
+
+/** Runtime validator for ExecuteStatementInput. */
+export const ExecuteStatementInputSchema = z.strictObject({
+  "workgroupName": z.string(),
+  "database": z.string(),
+  "sql": z.string(),
+}) satisfies z.ZodType<ExecuteStatementInput>;
+
+/** Runtime validator for StatementIdentity. */
+export const StatementIdentitySchema = z.strictObject({
+  "id": z.string(),
+}) satisfies z.ZodType<StatementIdentity>;
+
+/** Runtime validator for DescribeStatementInput. */
+export const DescribeStatementInputSchema = z.strictObject({
+  "statementId": z.string(),
+}) satisfies z.ZodType<DescribeStatementInput>;
+
+/** Runtime validator for StatementStatus. */
+export const StatementStatusSchema = z.strictObject({
+  "id": z.string(),
+  "status": z.string(),
+  "hasResultSet": z.boolean(),
+}) satisfies z.ZodType<StatementStatus>;
+
+/** Runtime validator for ListStatementsInput. */
+export const ListStatementsInputSchema = z.strictObject({
+  "maxResults": z.number().int(),
+  "nextToken": z.string(),
+}) satisfies z.ZodType<ListStatementsInput>;
+
+/** Runtime validator for StatementPage. */
+export const StatementPageSchema = z.strictObject({
+  "statements": z.array(StatementStatusSchema).nullable(),
+  "nextToken": z.string(),
+}) satisfies z.ZodType<StatementPage>;
+
+/** Runtime validator for CancelStatementInput. */
+export const CancelStatementInputSchema = z.strictObject({
+  "statementId": z.string(),
+}) satisfies z.ZodType<CancelStatementInput>;
+
+/** Runtime validator for StatementCancellation. */
+export const StatementCancellationSchema = z.strictObject({
+  "canceled": z.boolean(),
+}) satisfies z.ZodType<StatementCancellation>;

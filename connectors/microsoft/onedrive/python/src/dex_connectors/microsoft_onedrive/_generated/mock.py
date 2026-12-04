@@ -8,8 +8,8 @@ from dex_connectors.sdk import ConnectionRef, Failure, FailureKind
 from dex_connectors.sdk.connectormock import Case, Mutation, Query
 
 from ..connection import Connection, new_connection_with_operations
-from ..models import CreateFolderInput, CreateFolderOutput, DriveItem, FileSummary, GetFileInput, ItemIdentity, ReadFileTextInput, ReadFileTextOutput, SearchFilesInput, SearchFilesOutput, UploadFileInput, UploadFileOutput
-from .definitions import CONNECTOR_ID, PROVIDER, ALREADY_EXISTS, CREATED, CREATE_FOLDER_DEFINITION, DEFECT, FOUND, GET_FILE_DEFINITION, INVALID_RESPONSE, NAME_CONFLICT, NOT_FOUND, PROVIDER_REJECTED, READ, READ_FILE_TEXT_DEFINITION, SEARCH_FILES_DEFINITION, TOO_LARGE, UNSUPPORTED_CONTENT, UPLOADED, UPLOAD_FILE_DEFINITION
+from ..models import CopyFileInput, CopyFileOutput, CreateFolderInput, CreateFolderOutput, DeleteItemInput, DeleteItemOutput, DriveItem, FileSummary, GetFileInput, ItemIdentity, MoveItemInput, MoveItemOutput, ReadFileTextInput, ReadFileTextOutput, RenameItemInput, RenameItemOutput, SearchFilesInput, SearchFilesOutput, UploadFileInput, UploadFileOutput
+from .definitions import CONNECTOR_ID, PROVIDER, ALREADY_EXISTS, COPY_FILE_DEFINITION, CREATED, CREATE_FOLDER_DEFINITION, DEFECT, DELETED, DELETE_ITEM_DEFINITION, FOUND, GET_FILE_DEFINITION, INVALID_RESPONSE, MOVED, MOVE_ITEM_DEFINITION, NAME_CONFLICT, NOT_FOUND, PROVIDER_REJECTED, QUEUED, READ, READ_FILE_TEXT_DEFINITION, RENAMED, RENAME_ITEM_DEFINITION, SEARCH_FILES_DEFINITION, TOO_LARGE, UNCERTAIN, UNSUPPORTED_CONTENT, UPLOADED, UPLOAD_FILE_DEFINITION
 
 def search_files_found(value: SearchFilesOutput, failure: Failure | None = None) -> Case[SearchFilesOutput]:
     return Case.branch_result(FOUND, value, failure)
@@ -256,6 +256,131 @@ def create_folder_read_only_parent() -> Case[CreateFolderOutput]:
 
 setattr(create_folder_read_only_parent, '__module__', "dex_connectors.microsoft_onedrive.onedrivemock")
 
+def delete_item_deleted(value: DeleteItemOutput, failure: Failure | None = None) -> Case[DeleteItemOutput]:
+    return Case.branch_result(DELETED, value, failure)
+
+setattr(delete_item_deleted, '__module__', "dex_connectors.microsoft_onedrive.onedrivemock")
+
+def delete_item_provider_rejected(value: DeleteItemOutput, failure: Failure | None = None) -> Case[DeleteItemOutput]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(delete_item_provider_rejected, '__module__', "dex_connectors.microsoft_onedrive.onedrivemock")
+
+def delete_item_defect(value: DeleteItemOutput, failure: Failure | None = None) -> Case[DeleteItemOutput]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(delete_item_defect, '__module__', "dex_connectors.microsoft_onedrive.onedrivemock")
+
+def delete_item_retry(failure: Failure, after_seconds: float = 0) -> Case[DeleteItemOutput]:
+    return Case.retry(failure, after_seconds)
+
+setattr(delete_item_retry, '__module__', "dex_connectors.microsoft_onedrive.onedrivemock")
+
+def delete_item_removed_copy() -> Case[DeleteItemOutput]:
+    return Case.branch_result(DELETED, DeleteItemOutput(item_id='copy-file-1'))
+
+setattr(delete_item_removed_copy, '__module__', "dex_connectors.microsoft_onedrive.onedrivemock")
+
+def rename_item_renamed(value: RenameItemOutput, failure: Failure | None = None) -> Case[RenameItemOutput]:
+    return Case.branch_result(RENAMED, value, failure)
+
+setattr(rename_item_renamed, '__module__', "dex_connectors.microsoft_onedrive.onedrivemock")
+
+def rename_item_not_found(value: RenameItemOutput, failure: Failure | None = None) -> Case[RenameItemOutput]:
+    return Case.branch_result(NOT_FOUND, value, failure)
+
+setattr(rename_item_not_found, '__module__', "dex_connectors.microsoft_onedrive.onedrivemock")
+
+def rename_item_provider_rejected(value: RenameItemOutput, failure: Failure | None = None) -> Case[RenameItemOutput]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(rename_item_provider_rejected, '__module__', "dex_connectors.microsoft_onedrive.onedrivemock")
+
+def rename_item_defect(value: RenameItemOutput, failure: Failure | None = None) -> Case[RenameItemOutput]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(rename_item_defect, '__module__', "dex_connectors.microsoft_onedrive.onedrivemock")
+
+def rename_item_retry(failure: Failure, after_seconds: float = 0) -> Case[RenameItemOutput]:
+    return Case.retry(failure, after_seconds)
+
+setattr(rename_item_retry, '__module__', "dex_connectors.microsoft_onedrive.onedrivemock")
+
+def rename_item_renamed_copy() -> Case[RenameItemOutput]:
+    return Case.branch_result(RENAMED, RenameItemOutput(item=DriveItem(id='copy-file-1', name='Ops-Policy-Final.txt', drive_id='b!financeLibrary-2', parent_folder_id='copy-folder-1', mime_type='text/plain', size_bytes=44)))
+
+setattr(rename_item_renamed_copy, '__module__', "dex_connectors.microsoft_onedrive.onedrivemock")
+
+def move_item_moved(value: MoveItemOutput, failure: Failure | None = None) -> Case[MoveItemOutput]:
+    return Case.branch_result(MOVED, value, failure)
+
+setattr(move_item_moved, '__module__', "dex_connectors.microsoft_onedrive.onedrivemock")
+
+def move_item_not_found(value: MoveItemOutput, failure: Failure | None = None) -> Case[MoveItemOutput]:
+    return Case.branch_result(NOT_FOUND, value, failure)
+
+setattr(move_item_not_found, '__module__', "dex_connectors.microsoft_onedrive.onedrivemock")
+
+def move_item_provider_rejected(value: MoveItemOutput, failure: Failure | None = None) -> Case[MoveItemOutput]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(move_item_provider_rejected, '__module__', "dex_connectors.microsoft_onedrive.onedrivemock")
+
+def move_item_defect(value: MoveItemOutput, failure: Failure | None = None) -> Case[MoveItemOutput]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(move_item_defect, '__module__', "dex_connectors.microsoft_onedrive.onedrivemock")
+
+def move_item_retry(failure: Failure, after_seconds: float = 0) -> Case[MoveItemOutput]:
+    return Case.retry(failure, after_seconds)
+
+setattr(move_item_retry, '__module__', "dex_connectors.microsoft_onedrive.onedrivemock")
+
+def move_item_moved_copy() -> Case[MoveItemOutput]:
+    return Case.branch_result(MOVED, MoveItemOutput(item=DriveItem(id='copy-file-1', name='Ops-Policy-Final.txt', drive_id='b!financeLibrary-2', parent_folder_id='archive-folder-1', mime_type='text/plain', size_bytes=44)))
+
+setattr(move_item_moved_copy, '__module__', "dex_connectors.microsoft_onedrive.onedrivemock")
+
+def copy_file_queued(value: CopyFileOutput, failure: Failure | None = None) -> Case[CopyFileOutput]:
+    return Case.branch_result(QUEUED, value, failure)
+
+setattr(copy_file_queued, '__module__', "dex_connectors.microsoft_onedrive.onedrivemock")
+
+def copy_file_name_conflict(value: CopyFileOutput, failure: Failure | None = None) -> Case[CopyFileOutput]:
+    return Case.branch_result(NAME_CONFLICT, value, failure)
+
+setattr(copy_file_name_conflict, '__module__', "dex_connectors.microsoft_onedrive.onedrivemock")
+
+def copy_file_provider_rejected(value: CopyFileOutput, failure: Failure | None = None) -> Case[CopyFileOutput]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(copy_file_provider_rejected, '__module__', "dex_connectors.microsoft_onedrive.onedrivemock")
+
+def copy_file_invalid_response(value: CopyFileOutput, failure: Failure | None = None) -> Case[CopyFileOutput]:
+    return Case.branch_result(INVALID_RESPONSE, value, failure)
+
+setattr(copy_file_invalid_response, '__module__', "dex_connectors.microsoft_onedrive.onedrivemock")
+
+def copy_file_uncertain(value: CopyFileOutput, failure: Failure) -> Case[CopyFileOutput]:
+    return Case.uncertain(value, failure)
+
+setattr(copy_file_uncertain, '__module__', "dex_connectors.microsoft_onedrive.onedrivemock")
+
+def copy_file_defect(value: CopyFileOutput, failure: Failure | None = None) -> Case[CopyFileOutput]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(copy_file_defect, '__module__', "dex_connectors.microsoft_onedrive.onedrivemock")
+
+def copy_file_retry(failure: Failure, after_seconds: float = 0) -> Case[CopyFileOutput]:
+    return Case.retry(failure, after_seconds)
+
+setattr(copy_file_retry, '__module__', "dex_connectors.microsoft_onedrive.onedrivemock")
+
+def copy_file_queued_policy_copy() -> Case[CopyFileOutput]:
+    return Case.branch_result(QUEUED, CopyFileOutput(destination_drive_id='b!financeLibrary-2', destination_folder_id='copy-folder-1', name='Ops-Policy-Copy.txt', is_queued=True))
+
+setattr(copy_file_queued_policy_copy, '__module__', "dex_connectors.microsoft_onedrive.onedrivemock")
+
 
 class Mock:
 
@@ -270,12 +395,24 @@ class Mock:
         self.upload_file_script.default(upload_file_uploaded_default_answer())
         self.create_folder_script: Mutation[CreateFolderInput, CreateFolderOutput] = Mutation(CREATE_FOLDER_DEFINITION)
         self.create_folder_script.default(create_folder_created_default_answer())
+        self.delete_item_script: Mutation[DeleteItemInput, DeleteItemOutput] = Mutation(DELETE_ITEM_DEFINITION)
+        self.delete_item_script.default(delete_item_removed_copy())
+        self.rename_item_script: Mutation[RenameItemInput, RenameItemOutput] = Mutation(RENAME_ITEM_DEFINITION)
+        self.rename_item_script.default(rename_item_renamed_copy())
+        self.move_item_script: Mutation[MoveItemInput, MoveItemOutput] = Mutation(MOVE_ITEM_DEFINITION)
+        self.move_item_script.default(move_item_moved_copy())
+        self.copy_file_script: Mutation[CopyFileInput, CopyFileOutput] = Mutation(COPY_FILE_DEFINITION)
+        self.copy_file_script.default(copy_file_queued_policy_copy())
         self._connection = new_connection_with_operations(
             search_files=self.search_files_script,
             get_file=self.get_file_script,
             read_file_text=self.read_file_text_script,
             upload_file=self.upload_file_script,
             create_folder=self.create_folder_script,
+            delete_item=self.delete_item_script,
+            rename_item=self.rename_item_script,
+            move_item=self.move_item_script,
+            copy_file=self.copy_file_script,
             reference=ConnectionRef(PROVIDER, connection_name),
         )
 
@@ -335,4 +472,29 @@ __all__ = [
     "create_folder_created_default_answer",
     "create_folder_file_at_folder_name",
     "create_folder_read_only_parent",
+    "delete_item_deleted",
+    "delete_item_provider_rejected",
+    "delete_item_defect",
+    "delete_item_retry",
+    "delete_item_removed_copy",
+    "rename_item_renamed",
+    "rename_item_not_found",
+    "rename_item_provider_rejected",
+    "rename_item_defect",
+    "rename_item_retry",
+    "rename_item_renamed_copy",
+    "move_item_moved",
+    "move_item_not_found",
+    "move_item_provider_rejected",
+    "move_item_defect",
+    "move_item_retry",
+    "move_item_moved_copy",
+    "copy_file_queued",
+    "copy_file_name_conflict",
+    "copy_file_provider_rejected",
+    "copy_file_invalid_response",
+    "copy_file_uncertain",
+    "copy_file_defect",
+    "copy_file_retry",
+    "copy_file_queued_policy_copy",
 ]

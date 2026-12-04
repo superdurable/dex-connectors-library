@@ -1,0 +1,42 @@
+{
+  "listInstances": {
+    "branches": [
+      {
+        "description": "OceanBase Cloud returned a page of instances.",
+        "id": "listed",
+        "optional": false
+      },
+      {
+        "description": "OceanBase Cloud rejected authentication, permission, or request.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "OceanBase Cloud returned malformed or oversized data.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Input or connection credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "oceanbase",
+      "operationId": "listInstances"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  }
+}

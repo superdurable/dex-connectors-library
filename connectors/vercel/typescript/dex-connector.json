@@ -4,7 +4,7 @@
   "package": {
     "ecosystem": "npm",
     "name": "@superdurable/connector-vercel",
-    "version": "0.1.0"
+    "version": "0.2.0"
   },
   "factories": [
     {
@@ -107,6 +107,743 @@
         },
         "required": [
           "idOrUrl"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newCancelDeploymentStep",
+      "kind": "mutation",
+      "operationId": "cancelDeployment",
+      "inputType": "CancelDeploymentInput",
+      "description": "Cancel a deployment that has not completed.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "canceled",
+          "field": "canceled",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CancelDeploymentInput identifies a deployment and optional owning team.",
+        "properties": {
+          "deploymentId": {
+            "description": "DeploymentID is the Vercel deployment ID, beginning dpl_.",
+            "type": "string"
+          },
+          "teamId": {
+            "description": "TeamID selects a team; blank uses the personal account.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "deploymentId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newDeleteDeploymentStep",
+      "kind": "mutation",
+      "operationId": "deleteDeployment",
+      "inputType": "DeleteDeploymentInput",
+      "description": "Delete a deployment by ID; an already absent deployment counts as deleted.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteDeploymentInput identifies a deployment and optional owning team.",
+        "properties": {
+          "deploymentId": {
+            "description": "DeploymentID is the Vercel deployment ID, beginning dpl_.",
+            "type": "string"
+          },
+          "teamId": {
+            "description": "TeamID selects a team; blank uses the personal account.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "deploymentId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListProjectsStep",
+      "kind": "query",
+      "operationId": "listProjects",
+      "inputType": "ListProjectsInput",
+      "description": "List projects visible to the token or selected team.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListProjectsInput selects a personal account or team.",
+        "properties": {
+          "teamId": {
+            "description": "TeamID selects a team; blank selects the personal account.",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetProjectStep",
+      "kind": "query",
+      "operationId": "getProject",
+      "inputType": "GetProjectInput",
+      "description": "Read one project by Vercel ID or name.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetProjectInput identifies one project and optional team.",
+        "properties": {
+          "projectId": {
+            "description": "ProjectID is the Vercel project ID or name.",
+            "type": "string"
+          },
+          "teamId": {
+            "description": "TeamID selects a team; blank selects the personal account.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "projectId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newCreateProjectStep",
+      "kind": "mutation",
+      "operationId": "createProject",
+      "inputType": "CreateProjectInput",
+      "description": "Create a named Vercel project with bounded sends; an unknown result cannot be confirmed by name and may be uncertain.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateProjectInput supplies the exact project name and optional team.",
+        "properties": {
+          "name": {
+            "description": "Name is the unique project name to create.",
+            "type": "string"
+          },
+          "teamId": {
+            "description": "TeamID selects a team; blank selects the personal account.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newUpdateProjectStep",
+      "kind": "mutation",
+      "operationId": "updateProject",
+      "inputType": "UpdateProjectInput",
+      "description": "Replace the name of an existing Vercel project.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateProjectInput replaces one project's name.",
+        "properties": {
+          "name": {
+            "description": "Name is the replacement project name.",
+            "type": "string"
+          },
+          "projectId": {
+            "description": "ProjectID is the project ID or current name.",
+            "type": "string"
+          },
+          "teamId": {
+            "description": "TeamID selects a team; blank selects the personal account.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "projectId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newDeleteProjectStep",
+      "kind": "mutation",
+      "operationId": "deleteProject",
+      "inputType": "DeleteProjectInput",
+      "description": "Delete a Vercel project by ID; an already absent project counts as deleted.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteProjectInput identifies one project to remove.",
+        "properties": {
+          "projectId": {
+            "description": "ProjectID is the project ID or name to remove.",
+            "type": "string"
+          },
+          "teamId": {
+            "description": "TeamID selects a team; blank selects the personal account.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "projectId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListProjectDomainsStep",
+      "kind": "query",
+      "operationId": "listProjectDomains",
+      "inputType": "ListProjectDomainsInput",
+      "description": "List the domains assigned to one project.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListProjectDomainsInput identifies a project and optional team.",
+        "properties": {
+          "projectId": {
+            "description": "ProjectID is the Vercel project ID or name.",
+            "type": "string"
+          },
+          "teamId": {
+            "description": "TeamID selects a team; blank selects the personal account.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "projectId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetProjectDomainStep",
+      "kind": "query",
+      "operationId": "getProjectDomain",
+      "inputType": "ProjectDomainInput",
+      "description": "Read a project's assigned domain.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ProjectDomainInput identifies a project domain and optional team.",
+        "properties": {
+          "domain": {
+            "description": "Domain is the fully qualified domain name.",
+            "type": "string"
+          },
+          "projectId": {
+            "description": "ProjectID is the Vercel project ID or name.",
+            "type": "string"
+          },
+          "teamId": {
+            "description": "TeamID selects a team; blank selects the personal account.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "domain",
+          "projectId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newAddProjectDomainStep",
+      "kind": "mutation",
+      "operationId": "addProjectDomain",
+      "inputType": "ProjectDomainInput",
+      "description": "Assign a domain to a project with bounded sends; an unknown result cannot be confirmed by domain name and may be uncertain.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "added",
+          "field": "added",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ProjectDomainInput identifies a project domain and optional team.",
+        "properties": {
+          "domain": {
+            "description": "Domain is the fully qualified domain name.",
+            "type": "string"
+          },
+          "projectId": {
+            "description": "ProjectID is the Vercel project ID or name.",
+            "type": "string"
+          },
+          "teamId": {
+            "description": "TeamID selects a team; blank selects the personal account.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "domain",
+          "projectId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newUpdateProjectDomainStep",
+      "kind": "mutation",
+      "operationId": "updateProjectDomain",
+      "inputType": "UpdateProjectDomainInput",
+      "description": "Set the Git branch assigned to a project domain.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateProjectDomainInput assigns a domain to one Git branch.",
+        "properties": {
+          "domain": {
+            "description": "Domain is the fully qualified domain name.",
+            "type": "string"
+          },
+          "gitBranch": {
+            "description": "GitBranch is the branch to assign.",
+            "type": "string"
+          },
+          "projectId": {
+            "description": "ProjectID is the Vercel project ID or name.",
+            "type": "string"
+          },
+          "teamId": {
+            "description": "TeamID selects a team; blank selects the personal account.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "domain",
+          "gitBranch",
+          "projectId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newRemoveProjectDomainStep",
+      "kind": "mutation",
+      "operationId": "removeProjectDomain",
+      "inputType": "ProjectDomainInput",
+      "description": "Remove a domain assignment from a project.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "removed",
+          "field": "removed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ProjectDomainInput identifies a project domain and optional team.",
+        "properties": {
+          "domain": {
+            "description": "Domain is the fully qualified domain name.",
+            "type": "string"
+          },
+          "projectId": {
+            "description": "ProjectID is the Vercel project ID or name.",
+            "type": "string"
+          },
+          "teamId": {
+            "description": "TeamID selects a team; blank selects the personal account.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "domain",
+          "projectId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newVerifyProjectDomainStep",
+      "kind": "mutation",
+      "operationId": "verifyProjectDomain",
+      "inputType": "ProjectDomainInput",
+      "description": "Verify a project's domain after its DNS challenge is satisfied.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "verified",
+          "field": "verified",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ProjectDomainInput identifies a project domain and optional team.",
+        "properties": {
+          "domain": {
+            "description": "Domain is the fully qualified domain name.",
+            "type": "string"
+          },
+          "projectId": {
+            "description": "ProjectID is the Vercel project ID or name.",
+            "type": "string"
+          },
+          "teamId": {
+            "description": "TeamID selects a team; blank selects the personal account.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "domain",
+          "projectId"
         ],
         "type": "object"
       }

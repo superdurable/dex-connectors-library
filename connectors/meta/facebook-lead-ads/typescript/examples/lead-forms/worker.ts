@@ -8,11 +8,13 @@ import { loadFromEnvironment } from '@superdurable/connectors-sdk/projectconfig'
 import { newProjectConnection } from '../../src/index.js';
 import { ConnectionName, LeadFormsFlow } from './flow.js';
 
+import { FacebookLeadInspectionFlow } from './lead-inspection.js';
+
 /** Run the Facebook Lead Ads example with its static project connection. */
 export async function runFacebookLeadAdsWorker(signal: AbortSignal): Promise<void> {
   const project = await loadFromEnvironment();
   const connection = newProjectConnection(project, ConnectionName);
-  const registry = new Registry([new LeadFormsFlow(connection)]);
+  const registry = new Registry([new LeadFormsFlow(connection), new FacebookLeadInspectionFlow(connection)]);
   const blobCache = openBlobCache({ directory: process.env.DEX_BLOB_CACHE_DIR || join(tmpdir(), 'dex-facebook-lead-ads-ts-blobs'), maxBytes: 1 << 30 });
   const worker = new Worker(registry, blobCache, { serverAddress: process.env.DEX_FLOW_SERVICE_ADDRESS || '127.0.0.1:8801' });
   try {

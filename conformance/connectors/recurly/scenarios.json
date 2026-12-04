@@ -5021,6 +5021,67 @@
       },
       "name": "reactivateAccount-defect",
       "operation": "reactivateAccount"
+    },
+    {
+      "callId": "94173311-cdf0-5b9f-9791-b08c9f852ef7",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"e28zov4fw0v2\",\"code\":\"standard_94173311cdf05b9f9791b08c9f852ef7\",\"name\":\"Standard\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/plans",
+          "requestBody": {
+            "code": "standard_94173311cdf05b9f9791b08c9f852ef7",
+            "currencies": [
+              {
+                "currency": "USD",
+                "unit_amount": 10.5
+              }
+            ],
+            "interval_length": 9223372036854775807,
+            "interval_unit": "months",
+            "name": "Standard",
+            "pricing_model": "fixed"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/vnd.recurly.v2021-02-25+json"
+            ],
+            "Authorization": [
+              "Basic c2FtcGxlLXJlY3VybHktYXBpLWtleTo="
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 201
+        }
+      ],
+      "expected": {
+        "branch": "created",
+        "failureKind": "",
+        "output": {
+          "code": "standard_94173311cdf05b9f9791b08c9f852ef7",
+          "id": "e28zov4fw0v2",
+          "name": "Standard"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "94173311-cdf0-5b9f-9791-b08c9f852ef7",
+      "input": {
+        "codePrefix": "standard",
+        "currencyCode": "USD",
+        "intervalLength": 9223372036854775807,
+        "intervalUnit": "months",
+        "name": "Standard",
+        "unitAmount": 10.5
+      },
+      "name": "createPlan-exact-interval",
+      "operation": "createPlan"
     }
   ],
   "schemaVersion": 1

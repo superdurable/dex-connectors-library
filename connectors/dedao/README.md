@@ -13,3 +13,5 @@ The [runnable Flow](go/examples/get-note-task-status/) starts with a task ID fro
 The [Python package](python/README.md) implements `getNoteTaskStatus` and includes a [runnable Dex Flow](python/examples/get_note_task_status/README.md). Its provider scenarios replay the Go-recorded contract; live provider authorization remains unverified without user-controlled credentials.
 
 The [TypeScript package](typescript/README.md) implements the same Query with a [runnable Dex Flow](typescript/examples/basic/README.md) and Go-recorded provider scenario replay. Live Get Note authorization remains unverified.
+
+The [Java](java/README.md) and [Rust](rust/README.md) examples query a saved task using the static `dedao` connection. Both packages replay the Go provider scenarios and exercise 503 retry through Dex.

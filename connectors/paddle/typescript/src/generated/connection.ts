@@ -2,13 +2,67 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { ConnectionRefSchema, type ConnectionRef, type Query } from '@superdurable/connectors-sdk';
+import { ConnectionRefSchema, type ConnectionRef, type Mutation, type Query } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
-import type { GetTransactionInput, TransactionStatus } from './models.js';
+import type { ListCustomersInput, CustomerPage, CustomerIDInput, PaddleCustomer, CreateCustomerInput, UpdateCustomerInput, ListDiscountsInput, DiscountPage, DiscountIDInput, PaddleDiscount, CreateDiscountInput, UpdateDiscountInput, ListProductsInput, ProductPage, ProductIDInput, PaddleProduct, CreateProductInput, UpdateProductInput, ListPricesInput, PricePage, PriceIDInput, PaddlePrice, CreatePriceInput, UpdatePriceInput, ListTransactionsInput, TransactionPage, CreateTransactionInput, TransactionStatus, UpdateTransactionInput, GetTransactionInput, ListSubscriptionsInput, SubscriptionPage, SubscriptionIDInput, PaddleSubscription, SetNextBillingDateInput } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
 export interface Operations {
+  /** Invoke listCustomers through this connection. */
+  listCustomers(): Query<ListCustomersInput, CustomerPage>;
+  /** Invoke getCustomer through this connection. */
+  getCustomer(): Query<CustomerIDInput, PaddleCustomer>;
+  /** Invoke createCustomer through this connection. */
+  createCustomer(): Mutation<CreateCustomerInput, PaddleCustomer>;
+  /** Invoke updateCustomer through this connection. */
+  updateCustomer(): Mutation<UpdateCustomerInput, PaddleCustomer>;
+  /** Invoke archiveCustomer through this connection. */
+  archiveCustomer(): Mutation<CustomerIDInput, PaddleCustomer>;
+  /** Invoke listDiscounts through this connection. */
+  listDiscounts(): Query<ListDiscountsInput, DiscountPage>;
+  /** Invoke getDiscount through this connection. */
+  getDiscount(): Query<DiscountIDInput, PaddleDiscount>;
+  /** Invoke createDiscount through this connection. */
+  createDiscount(): Mutation<CreateDiscountInput, PaddleDiscount>;
+  /** Invoke updateDiscount through this connection. */
+  updateDiscount(): Mutation<UpdateDiscountInput, PaddleDiscount>;
+  /** Invoke archiveDiscount through this connection. */
+  archiveDiscount(): Mutation<DiscountIDInput, PaddleDiscount>;
+  /** Invoke listProducts through this connection. */
+  listProducts(): Query<ListProductsInput, ProductPage>;
+  /** Invoke getProduct through this connection. */
+  getProduct(): Query<ProductIDInput, PaddleProduct>;
+  /** Invoke createProduct through this connection. */
+  createProduct(): Mutation<CreateProductInput, PaddleProduct>;
+  /** Invoke updateProduct through this connection. */
+  updateProduct(): Mutation<UpdateProductInput, PaddleProduct>;
+  /** Invoke archiveProduct through this connection. */
+  archiveProduct(): Mutation<ProductIDInput, PaddleProduct>;
+  /** Invoke listPrices through this connection. */
+  listPrices(): Query<ListPricesInput, PricePage>;
+  /** Invoke getPrice through this connection. */
+  getPrice(): Query<PriceIDInput, PaddlePrice>;
+  /** Invoke createPrice through this connection. */
+  createPrice(): Mutation<CreatePriceInput, PaddlePrice>;
+  /** Invoke updatePrice through this connection. */
+  updatePrice(): Mutation<UpdatePriceInput, PaddlePrice>;
+  /** Invoke archivePrice through this connection. */
+  archivePrice(): Mutation<PriceIDInput, PaddlePrice>;
+  /** Invoke listTransactions through this connection. */
+  listTransactions(): Query<ListTransactionsInput, TransactionPage>;
+  /** Invoke createTransaction through this connection. */
+  createTransaction(): Mutation<CreateTransactionInput, TransactionStatus>;
+  /** Invoke updateTransaction through this connection. */
+  updateTransaction(): Mutation<UpdateTransactionInput, TransactionStatus>;
+  /** Invoke cancelTransaction through this connection. */
+  cancelTransaction(): Mutation<GetTransactionInput, TransactionStatus>;
+  /** Invoke listSubscriptions through this connection. */
+  listSubscriptions(): Query<ListSubscriptionsInput, SubscriptionPage>;
+  /** Invoke getSubscription through this connection. */
+  getSubscription(): Query<SubscriptionIDInput, PaddleSubscription>;
+  /** Invoke setNextBillingDate through this connection. */
+  setNextBillingDate(): Mutation<SetNextBillingDateInput, PaddleSubscription>;
   /** Invoke getTransaction through this connection. */
   getTransaction(): Query<GetTransactionInput, TransactionStatus>;
 }

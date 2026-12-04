@@ -4,14 +4,39 @@
 
 import { branchCase, retryCase, uncertainCase, type Case, newMutation, type MockMutation, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
-import type { GetMessageInput, Message, SendMessageInput, SendMessageOutput, ReplyToMessageInput } from './models.js';
-import { GetMessageInputSchema, MessageSchema, SendMessageInputSchema, SendMessageOutputSchema, ReplyToMessageInputSchema } from './models.js';
-import { ProviderID, ConnectorID, GetMessageDefinition, SendMessageDefinition, ReplyToMessageDefinition } from './definitions.js';
+import type { ListMessagesInput, MessageIdentity, MessagesPage, ListThreadsInput, ThreadIdentity, ThreadsPage, GetThreadInput, Message, Thread, ListLabelsInput, Label, LabelsList, GetLabelInput, GetMessageInput, SendMessageInput, SendMessageOutput, ReplyToMessageInput } from './models.js';
+import { ListMessagesInputSchema, MessageIdentitySchema, MessagesPageSchema, ListThreadsInputSchema, ThreadIdentitySchema, ThreadsPageSchema, GetThreadInputSchema, MessageSchema, ThreadSchema, ListLabelsInputSchema, LabelSchema, LabelsListSchema, GetLabelInputSchema, GetMessageInputSchema, SendMessageInputSchema, SendMessageOutputSchema, ReplyToMessageInputSchema } from './models.js';
+import { ProviderID, ConnectorID, ListMessagesDefinition, ListThreadsDefinition, GetThreadDefinition, ListLabelsDefinition, GetLabelDefinition, GetMessageDefinition, SendMessageDefinition, ReplyToMessageDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
-/** Go zero value for GetMessageInput in scripted cases. */
-export const emptyGetMessageInput: GetMessageInput = GetMessageInputSchema.parse({
-  "messageId": '',
+/** Go zero value for ListMessagesInput in scripted cases. */
+export const emptyListMessagesInput: ListMessagesInput = ListMessagesInputSchema.parse({
+});
+/** Go zero value for MessageIdentity in scripted cases. */
+export const emptyMessageIdentity: MessageIdentity = MessageIdentitySchema.parse({
+  "id": '',
+  "threadId": '',
+});
+/** Go zero value for MessagesPage in scripted cases. */
+export const emptyMessagesPage: MessagesPage = MessagesPageSchema.parse({
+  "messages": [],
+  "resultSizeEstimate": 0,
+});
+/** Go zero value for ListThreadsInput in scripted cases. */
+export const emptyListThreadsInput: ListThreadsInput = ListThreadsInputSchema.parse({
+});
+/** Go zero value for ThreadIdentity in scripted cases. */
+export const emptyThreadIdentity: ThreadIdentity = ThreadIdentitySchema.parse({
+  "id": '',
+});
+/** Go zero value for ThreadsPage in scripted cases. */
+export const emptyThreadsPage: ThreadsPage = ThreadsPageSchema.parse({
+  "threads": [],
+  "resultSizeEstimate": 0,
+});
+/** Go zero value for GetThreadInput in scripted cases. */
+export const emptyGetThreadInput: GetThreadInput = GetThreadInputSchema.parse({
+  "threadId": '',
 });
 /** Go zero value for Message in scripted cases. */
 export const emptyMessage: Message = MessageSchema.parse({
@@ -20,6 +45,31 @@ export const emptyMessage: Message = MessageSchema.parse({
   "from": '',
   "subject": '',
   "receivedAt": '0001-01-01T00:00:00Z',
+});
+/** Go zero value for Thread in scripted cases. */
+export const emptyThread: Thread = ThreadSchema.parse({
+  "id": '',
+  "messages": [],
+});
+/** Go zero value for ListLabelsInput in scripted cases. */
+export const emptyListLabelsInput: ListLabelsInput = ListLabelsInputSchema.parse({
+});
+/** Go zero value for Label in scripted cases. */
+export const emptyLabel: Label = LabelSchema.parse({
+  "id": '',
+  "name": '',
+});
+/** Go zero value for LabelsList in scripted cases. */
+export const emptyLabelsList: LabelsList = LabelsListSchema.parse({
+  "labels": [],
+});
+/** Go zero value for GetLabelInput in scripted cases. */
+export const emptyGetLabelInput: GetLabelInput = GetLabelInputSchema.parse({
+  "labelId": '',
+});
+/** Go zero value for GetMessageInput in scripted cases. */
+export const emptyGetMessageInput: GetMessageInput = GetMessageInputSchema.parse({
+  "messageId": '',
 });
 /** Go zero value for SendMessageInput in scripted cases. */
 export const emptySendMessageInput: SendMessageInput = SendMessageInputSchema.parse({
@@ -39,6 +89,100 @@ export const emptyReplyToMessageInput: ReplyToMessageInput = ReplyToMessageInput
   "messageId": '',
   "textBody": '',
 });
+
+/** Script the listed branch. */
+export function listMessagesListed(value: MessagesPage, failure?: Failure): Case<MessagesPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listMessagesProviderRejected(value: MessagesPage, failure?: Failure): Case<MessagesPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listMessagesInvalidResponse(value: MessagesPage, failure?: Failure): Case<MessagesPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listMessagesDefect(value: MessagesPage, failure?: Failure): Case<MessagesPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listMessages. */
+export function listMessagesRetry(failure: Failure, retryAfterMs = 0): Case<MessagesPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listMessages. */
+export function listMessagesListedDefault(): Case<MessagesPage> {
+  const value = MessagesPageSchema.parse({"messages":[{"id":"18c0a1b2c3d4e5f6","threadId":"18c0a1b2c3d4e5f0"}],"nextPageToken":"","resultSizeEstimate":1});
+  return branchCase("listed", value);
+}
+/** Default listMessages scenario. */
+export function listMessagesDefault(): Case<MessagesPage> { return listMessagesListedDefault(); }
+
+/** Script the listed branch. */
+export function listThreadsListed(value: ThreadsPage, failure?: Failure): Case<ThreadsPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listThreadsProviderRejected(value: ThreadsPage, failure?: Failure): Case<ThreadsPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listThreadsInvalidResponse(value: ThreadsPage, failure?: Failure): Case<ThreadsPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listThreadsDefect(value: ThreadsPage, failure?: Failure): Case<ThreadsPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listThreads. */
+export function listThreadsRetry(failure: Failure, retryAfterMs = 0): Case<ThreadsPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listThreads. */
+export function listThreadsListedDefault(): Case<ThreadsPage> {
+  const value = ThreadsPageSchema.parse({"nextPageToken":"","resultSizeEstimate":1,"threads":[{"id":"18c0a1b2c3d4e5f0","snippet":"Customer question"}]});
+  return branchCase("listed", value);
+}
+/** Default listThreads scenario. */
+export function listThreadsDefault(): Case<ThreadsPage> { return listThreadsListedDefault(); }
+
+/** Script the found branch. */
+export function getThreadFound(value: Thread, failure?: Failure): Case<Thread> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getThreadNotFound(value: Thread, failure?: Failure): Case<Thread> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getThreadProviderRejected(value: Thread, failure?: Failure): Case<Thread> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getThreadInvalidResponse(value: Thread, failure?: Failure): Case<Thread> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getThreadDefect(value: Thread, failure?: Failure): Case<Thread> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getThread. */
+export function getThreadRetry(failure: Failure, retryAfterMs = 0): Case<Thread> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getThread. */
+export function getThreadFoundDefault(): Case<Thread> {
+  const value = ThreadSchema.parse({"id":"18c0a1b2c3d4e5f0","messages":[{"from":"ada@example.com","messageId":"18c0a1b2c3d4e5f6","receivedAt":"2026-03-04T09:15:00Z","subject":"Question","threadId":"18c0a1b2c3d4e5f0"}],"snippet":"Customer question"});
+  return branchCase("found", value);
+}
+/** Default getThread scenario. */
+export function getThreadDefault(): Case<Thread> { return getThreadFoundDefault(); }
+
+/** Script the listed branch. */
+export function listLabelsListed(value: LabelsList, failure?: Failure): Case<LabelsList> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listLabelsProviderRejected(value: LabelsList, failure?: Failure): Case<LabelsList> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listLabelsInvalidResponse(value: LabelsList, failure?: Failure): Case<LabelsList> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listLabelsDefect(value: LabelsList, failure?: Failure): Case<LabelsList> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listLabels. */
+export function listLabelsRetry(failure: Failure, retryAfterMs = 0): Case<LabelsList> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listLabels. */
+export function listLabelsListedDefault(): Case<LabelsList> {
+  const value = LabelsListSchema.parse({"labels":[{"id":"INBOX","name":"INBOX","type":"system"},{"id":"Label_1","name":"Customers","type":"user"}]});
+  return branchCase("listed", value);
+}
+/** Default listLabels scenario. */
+export function listLabelsDefault(): Case<LabelsList> { return listLabelsListedDefault(); }
+
+/** Script the found branch. */
+export function getLabelFound(value: Label, failure?: Failure): Case<Label> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getLabelNotFound(value: Label, failure?: Failure): Case<Label> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getLabelProviderRejected(value: Label, failure?: Failure): Case<Label> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getLabelInvalidResponse(value: Label, failure?: Failure): Case<Label> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getLabelDefect(value: Label, failure?: Failure): Case<Label> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getLabel. */
+export function getLabelRetry(failure: Failure, retryAfterMs = 0): Case<Label> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getLabel. */
+export function getLabelFoundDefault(): Case<Label> {
+  const value = LabelSchema.parse({"id":"Label_1","messagesTotal":1,"messagesUnread":1,"name":"Customers","threadsTotal":1,"threadsUnread":1,"type":"user"});
+  return branchCase("found", value);
+}
+/** Default getLabel scenario. */
+export function getLabelDefault(): Case<Label> { return getLabelFoundDefault(); }
 
 /** Script the read branch. */
 export function getMessageRead(value: Message, failure?: Failure): Case<Message> { return branchCase("read", value, failure); }
@@ -171,12 +315,22 @@ export function replyToMessageEmptyBody(): Case<SendMessageOutput> {
 
 /** Scripted operations and manifest defaults for this connector. */
 export class GeneratedMock implements Operations {
+  readonly #listMessages: MockQuery<ListMessagesInput, MessagesPage>;
+  readonly #listThreads: MockQuery<ListThreadsInput, ThreadsPage>;
+  readonly #getThread: MockQuery<GetThreadInput, Thread>;
+  readonly #listLabels: MockQuery<ListLabelsInput, LabelsList>;
+  readonly #getLabel: MockQuery<GetLabelInput, Label>;
   readonly #getMessage: MockQuery<GetMessageInput, Message>;
   readonly #sendMessage: MockMutation<SendMessageInput, SendMessageOutput>;
   readonly #replyToMessage: MockMutation<ReplyToMessageInput, SendMessageOutput>;
   readonly #connection: Connection;
 
   constructor(connectionName: string) {
+    this.#listMessages = newQuery<ListMessagesInput, MessagesPage>(ListMessagesDefinition).default(listMessagesDefault());
+    this.#listThreads = newQuery<ListThreadsInput, ThreadsPage>(ListThreadsDefinition).default(listThreadsDefault());
+    this.#getThread = newQuery<GetThreadInput, Thread>(GetThreadDefinition).default(getThreadDefault());
+    this.#listLabels = newQuery<ListLabelsInput, LabelsList>(ListLabelsDefinition).default(listLabelsDefault());
+    this.#getLabel = newQuery<GetLabelInput, Label>(GetLabelDefinition).default(getLabelDefault());
     this.#getMessage = newQuery<GetMessageInput, Message>(GetMessageDefinition).default(getMessageDefault());
     this.#sendMessage = newMutation<SendMessageInput, SendMessageOutput>(SendMessageDefinition).default(sendMessageDefault());
     this.#replyToMessage = newMutation<ReplyToMessageInput, SendMessageOutput>(ReplyToMessageDefinition).default(replyToMessageDefault());
@@ -184,10 +338,20 @@ export class GeneratedMock implements Operations {
   }
 
   connection(): Connection { return this.#connection; }
+  listMessages(): MockQuery<ListMessagesInput, MessagesPage> { return this.#listMessages; }
+  listThreads(): MockQuery<ListThreadsInput, ThreadsPage> { return this.#listThreads; }
+  getThread(): MockQuery<GetThreadInput, Thread> { return this.#getThread; }
+  listLabels(): MockQuery<ListLabelsInput, LabelsList> { return this.#listLabels; }
+  getLabel(): MockQuery<GetLabelInput, Label> { return this.#getLabel; }
   getMessage(): MockQuery<GetMessageInput, Message> { return this.#getMessage; }
   sendMessage(): MockMutation<SendMessageInput, SendMessageOutput> { return this.#sendMessage; }
   replyToMessage(): MockMutation<ReplyToMessageInput, SendMessageOutput> { return this.#replyToMessage; }
   assertNoFailures(): void {
+    this.#listMessages.assertNoFailures();
+    this.#listThreads.assertNoFailures();
+    this.#getThread.assertNoFailures();
+    this.#listLabels.assertNoFailures();
+    this.#getLabel.assertNoFailures();
     this.#getMessage.assertNoFailures();
     this.#sendMessage.assertNoFailures();
     this.#replyToMessage.assertNoFailures();

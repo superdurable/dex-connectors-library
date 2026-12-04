@@ -32,7 +32,7 @@ async def test_check_ip_reputation_through_dex(tmp_path: Path) -> None:
     responses = [
         (
             200,
-            '{"response_code":0,"verbose_msg":"Ok","data":{"159.203.93.255":{"is_malicious":true,"confidence_level":"high","severity":"medium","judgments":["Scanner"],"permalink":"https://example.invalid/reputation"}}}',
+            '{"response_code":0,"verbose_msg":"Ok","data":{"2001:db8::1":{"is_malicious":true,"confidence_level":"high","severity":"medium","judgments":["Scanner"],"permalink":"https://example.invalid/reputation"}}}',
         )
     ]
     requests: list[httpx.Request] = []
@@ -56,7 +56,9 @@ async def test_check_ip_reputation_through_dex(tmp_path: Path) -> None:
             await worker.wait_pull_registered(timeout=15)
             async with dex.AsyncClient(registry, cache, dex.ClientOptions(server_address=address)) as client:
                 flow_id = f"threatbook-python-{uuid4().hex}"
-                await client.start_flow(flow, flow_id, CheckIPReputationInput(ip_address="159.203.93.255"))
+                await client.start_flow(
+                    flow, flow_id, CheckIPReputationInput(ip_address="2001:0DB8:0:0:0:0:0:1")
+                )
                 result = await asyncio.wait_for(client.wait_for_flow(flow_id, timedelta(seconds=40)), 45)
                 assert result.status == dex.FlowStatus.COMPLETED, result.error_message
                 output = result.single_output(CheckIPReputationOutput)

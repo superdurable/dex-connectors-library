@@ -41,6 +41,34 @@ class CapturedEvent:
 setattr(CapturedEvent, '__module__', 'dex_connectors.posthog.models')
 
 
+# CreateAliasInput associates an alias with an existing distinct ID.
+@dataclass(frozen=True, slots=True)
+class CreateAliasInput:
+    # DistinctID is the existing, stable person identity.
+    distinct_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'distinctId'})
+    # Alias is the new identity to associate with the person.
+    alias: str = ''
+    # Timestamp is the fixed event time in RFC3339 format.
+    timestamp: str = ''
+
+
+setattr(CreateAliasInput, '__module__', 'dex_connectors.posthog.models')
+
+
+# IdentifyPersonInput associates non-secret properties with a distinct ID.
+@dataclass(frozen=True, slots=True)
+class IdentifyPersonInput:
+    # DistinctID is the stable person identity.
+    distinct_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'distinctId'})
+    # Timestamp is the fixed event time in RFC3339 format.
+    timestamp: str = ''
+    # Properties are non-secret values to set on the person profile.
+    properties: dict[str, str] | None = None
+
+
+setattr(IdentifyPersonInput, '__module__', 'dex_connectors.posthog.models')
+
+
 # ListInsightsInput selects a project and bounded offset page of saved insights.
 @dataclass(frozen=True, slots=True)
 class ListInsightsInput:
@@ -86,3 +114,31 @@ class InsightsPage:
 InsightsPage.__annotations__['insights'] = tuple[InsightMetadata, ...] | None
 InsightsPage.__dataclass_fields__['insights'].type = tuple[InsightMetadata, ...] | None
 setattr(InsightsPage, '__module__', 'dex_connectors.posthog.models')
+
+
+# TrackPageViewInput captures one page view.
+@dataclass(frozen=True, slots=True)
+class TrackPageViewInput:
+    # DistinctID is the stable person or anonymous identity.
+    distinct_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'distinctId'})
+    # URL is an absolute HTTPS page URL without credentials, query, or fragment.
+    url: str = ''
+    # Timestamp is the fixed event time in RFC3339 format.
+    timestamp: str = ''
+
+
+setattr(TrackPageViewInput, '__module__', 'dex_connectors.posthog.models')
+
+
+# TrackScreenViewInput captures one named screen view.
+@dataclass(frozen=True, slots=True)
+class TrackScreenViewInput:
+    # DistinctID is the stable person or anonymous identity.
+    distinct_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'distinctId'})
+    # Name is the screen name shown in PostHog paths.
+    name: str = ''
+    # Timestamp is the fixed event time in RFC3339 format.
+    timestamp: str = ''
+
+
+setattr(TrackScreenViewInput, '__module__', 'dex_connectors.posthog.models')

@@ -5,33 +5,49 @@
 from typing import Any
 
 import httpx
-from dex_connectors.sdk import ConnectionRef, Query, Call, SecretString
+from dex_connectors.sdk import ConnectionRef, Mutation, Query, Call, SecretString
 from dex_connectors.sdk.projectconfig import ConnectionKey, LoadedProject
 
 from ..client import Client, Config, Credentials
-from .definitions import CONNECTOR_ID, LIST_MONITORS_DEFINITION, QUERY_METRICS_DEFINITION
-from ..models import ListMonitorsInput, MetricsQuery, MonitorsPage, QueryMetricsInput
+from .definitions import CONNECTOR_ID, CREATE_MONITOR_DEFINITION, DELETE_MONITOR_DEFINITION, GET_MONITOR_DEFINITION, LIST_MONITORS_DEFINITION, QUERY_METRICS_DEFINITION, UPDATE_MONITOR_DEFINITION
+from ..models import CreateMonitorInput, DeleteMonitorInput, DeletedMonitor, GetMonitorInput, ListMonitorsInput, MetricsQuery, Monitor, MonitorsPage, QueryMetricsInput, UpdateMonitorInput
 
 class Connection:
 
-    __slots__ = ('_query_metrics', '_list_monitors', '_client', 'reference')
+    __slots__ = ('_query_metrics', '_list_monitors', '_get_monitor', '_create_monitor', '_update_monitor', '_delete_monitor', '_client', 'reference')
 
     def __init__(self,
         reference: ConnectionRef,
         query_metrics: Query[QueryMetricsInput, MetricsQuery],
         list_monitors: Query[ListMonitorsInput, MonitorsPage],
+        get_monitor: Query[GetMonitorInput, Monitor],
+        create_monitor: Mutation[CreateMonitorInput, Monitor],
+        update_monitor: Mutation[UpdateMonitorInput, Monitor],
+        delete_monitor: Mutation[DeleteMonitorInput, DeletedMonitor],
         client: Client | None = None,
     ) -> None:
         reference.validate()
-        if reference.provider != CONNECTOR_ID or query_metrics is None or list_monitors is None:
+        if reference.provider != CONNECTOR_ID or query_metrics is None or list_monitors is None or get_monitor is None or create_monitor is None or update_monitor is None or delete_monitor is None:
             raise ValueError("Datadog connection provider and operations are required")
         if query_metrics.definition().operation != QUERY_METRICS_DEFINITION.operation:
             raise ValueError("Datadog connection operation identity differs")
         if list_monitors.definition().operation != LIST_MONITORS_DEFINITION.operation:
             raise ValueError("Datadog connection operation identity differs")
+        if get_monitor.definition().operation != GET_MONITOR_DEFINITION.operation:
+            raise ValueError("Datadog connection operation identity differs")
+        if create_monitor.definition().operation != CREATE_MONITOR_DEFINITION.operation:
+            raise ValueError("Datadog connection operation identity differs")
+        if update_monitor.definition().operation != UPDATE_MONITOR_DEFINITION.operation:
+            raise ValueError("Datadog connection operation identity differs")
+        if delete_monitor.definition().operation != DELETE_MONITOR_DEFINITION.operation:
+            raise ValueError("Datadog connection operation identity differs")
         self.reference = reference
         self._query_metrics = query_metrics
         self._list_monitors = list_monitors
+        self._get_monitor = get_monitor
+        self._create_monitor = create_monitor
+        self._update_monitor = update_monitor
+        self._delete_monitor = delete_monitor
         self._client = client
 
     def query_metrics(self) -> Query[QueryMetricsInput, MetricsQuery]:
@@ -39,6 +55,18 @@ class Connection:
 
     def list_monitors(self) -> Query[ListMonitorsInput, MonitorsPage]:
         return self._list_monitors
+
+    def get_monitor(self) -> Query[GetMonitorInput, Monitor]:
+        return self._get_monitor
+
+    def create_monitor(self) -> Mutation[CreateMonitorInput, Monitor]:
+        return self._create_monitor
+
+    def update_monitor(self) -> Mutation[UpdateMonitorInput, Monitor]:
+        return self._update_monitor
+
+    def delete_monitor(self) -> Mutation[DeleteMonitorInput, DeletedMonitor]:
+        return self._delete_monitor
 
     async def aclose(self) -> None:
         if self._client is not None:
@@ -56,7 +84,7 @@ setattr(Connection, '__module__', 'dex_connectors.datadog.connection')
 def new_connection(client: Client, reference: ConnectionRef) -> Connection:
     if client is None:
         raise ValueError("Datadog client is required")
-    return Connection(reference, client.query_metrics(), client.list_monitors(), client)
+    return Connection(reference, client.query_metrics(), client.list_monitors(), client.get_monitor(), client.create_monitor(), client.update_monitor(), client.delete_monitor(), client)
 
 setattr(new_connection, '__module__', 'dex_connectors.datadog.connection')
 
@@ -64,9 +92,13 @@ setattr(new_connection, '__module__', 'dex_connectors.datadog.connection')
 def new_connection_with_operations(
     query_metrics: Query[QueryMetricsInput, MetricsQuery],
     list_monitors: Query[ListMonitorsInput, MonitorsPage],
+    get_monitor: Query[GetMonitorInput, Monitor],
+    create_monitor: Mutation[CreateMonitorInput, Monitor],
+    update_monitor: Mutation[UpdateMonitorInput, Monitor],
+    delete_monitor: Mutation[DeleteMonitorInput, DeletedMonitor],
     reference: ConnectionRef,
 ) -> Connection:
-    return Connection(reference, query_metrics, list_monitors)
+    return Connection(reference, query_metrics, list_monitors, get_monitor, create_monitor, update_monitor, delete_monitor)
 
 setattr(new_connection_with_operations, '__module__', 'dex_connectors.datadog.connection')
 

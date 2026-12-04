@@ -12,3 +12,5 @@ go/examples/send-batch-emails/flow/workflow.go --schema-version 2.0 --lint app
 `DEX_FLOW_SERVICE_ADDRESS`, then run `GOWORK=off go test -tags=integration
 ./examples/send-batch-emails/flow -run '^TestMockBackedFlowWithRealDex$'
 -count=1 -v` from `go/`. Stop Dex afterward. Live provider sending is unverified.
+
+The Worker integration test also runs against a local HTTP provider. An ambiguous 422 response causes a retry. Both requests must carry the same batch and provider key, and the completed Flow must preserve the returned ID order.

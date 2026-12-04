@@ -9,6 +9,138 @@ export const ConnectorID = "meta-ads-insights";
 /** Provider identity for named connections. */
 export const ProviderID = "meta-ads-insights";
 
+/** Branch IDs for listAds. */
+export const ListAdsBranch = {
+  Listed: "listed",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Meta returned one ads page. */
+export const ListAdsBranchListed = ListAdsBranch.Listed;
+/** The ad account is missing or inaccessible. */
+export const ListAdsBranchNotFound = ListAdsBranch.NotFound;
+/** Meta definitively rejected the listing. */
+export const ListAdsBranchProviderRejected = ListAdsBranch.ProviderRejected;
+/** Meta returned malformed or oversized JSON. */
+export const ListAdsBranchInvalidResponse = ListAdsBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const ListAdsBranchDefect = ListAdsBranch.Defect;
+/** Manifest definition for listAds. */
+export const ListAdsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listAds" },
+  branches: [
+    { id: "listed", description: "Meta returned one ads page." },
+    { id: "notFound", description: "The ad account is missing or inaccessible.", optional: true },
+    { id: "providerRejected", description: "Meta definitively rejected the listing.", optional: true },
+    { id: "invalidResponse", description: "Meta returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listAds. */
+export const ListAdsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listAdSets. */
+export const ListAdSetsBranch = {
+  Listed: "listed",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Meta returned one ad sets page. */
+export const ListAdSetsBranchListed = ListAdSetsBranch.Listed;
+/** The ad account is missing or inaccessible. */
+export const ListAdSetsBranchNotFound = ListAdSetsBranch.NotFound;
+/** Meta definitively rejected the listing. */
+export const ListAdSetsBranchProviderRejected = ListAdSetsBranch.ProviderRejected;
+/** Meta returned malformed or oversized JSON. */
+export const ListAdSetsBranchInvalidResponse = ListAdSetsBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const ListAdSetsBranchDefect = ListAdSetsBranch.Defect;
+/** Manifest definition for listAdSets. */
+export const ListAdSetsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listAdSets" },
+  branches: [
+    { id: "listed", description: "Meta returned one ad sets page." },
+    { id: "notFound", description: "The ad account is missing or inaccessible.", optional: true },
+    { id: "providerRejected", description: "Meta definitively rejected the listing.", optional: true },
+    { id: "invalidResponse", description: "Meta returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listAdSets. */
+export const ListAdSetsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listCampaigns. */
+export const ListCampaignsBranch = {
+  Listed: "listed",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Meta returned one campaigns page. */
+export const ListCampaignsBranchListed = ListCampaignsBranch.Listed;
+/** The ad account is missing or inaccessible. */
+export const ListCampaignsBranchNotFound = ListCampaignsBranch.NotFound;
+/** Meta definitively rejected the listing. */
+export const ListCampaignsBranchProviderRejected = ListCampaignsBranch.ProviderRejected;
+/** Meta returned malformed or oversized JSON. */
+export const ListCampaignsBranchInvalidResponse = ListCampaignsBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const ListCampaignsBranchDefect = ListCampaignsBranch.Defect;
+/** Manifest definition for listCampaigns. */
+export const ListCampaignsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listCampaigns" },
+  branches: [
+    { id: "listed", description: "Meta returned one campaigns page." },
+    { id: "notFound", description: "The ad account is missing or inaccessible.", optional: true },
+    { id: "providerRejected", description: "Meta definitively rejected the listing.", optional: true },
+    { id: "invalidResponse", description: "Meta returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listCampaigns. */
+export const ListCampaignsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getInsights. */
+export const GetInsightsBranch = {
+  Listed: "listed",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Meta returned one insights page. */
+export const GetInsightsBranchListed = GetInsightsBranch.Listed;
+/** The ad object is missing or inaccessible. */
+export const GetInsightsBranchNotFound = GetInsightsBranch.NotFound;
+/** Meta definitively rejected the insights lookup. */
+export const GetInsightsBranchProviderRejected = GetInsightsBranch.ProviderRejected;
+/** Meta returned malformed or oversized JSON. */
+export const GetInsightsBranchInvalidResponse = GetInsightsBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const GetInsightsBranchDefect = GetInsightsBranch.Defect;
+/** Manifest definition for getInsights. */
+export const GetInsightsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getInsights" },
+  branches: [
+    { id: "listed", description: "Meta returned one insights page." },
+    { id: "notFound", description: "The ad object is missing or inaccessible.", optional: true },
+    { id: "providerRejected", description: "Meta definitively rejected the insights lookup.", optional: true },
+    { id: "invalidResponse", description: "Meta returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getInsights. */
+export const GetInsightsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
 /** Branch IDs for getAd. */
 export const GetAdBranch = {
   Found: "found",

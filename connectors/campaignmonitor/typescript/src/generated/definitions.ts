@@ -2,12 +2,727 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import type { QueryDefinition } from '@superdurable/connectors-sdk';
+import type { MutationDefinition, QueryDefinition } from '@superdurable/connectors-sdk';
 
 /** Stable connector identity. */
 export const ConnectorID = "campaignmonitor";
 /** Provider identity for named connections. */
 export const ProviderID = "campaignmonitor";
+
+/** Branch IDs for listCampaigns. */
+export const ListCampaignsBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Campaign Monitor returned the campaigns. */
+export const ListCampaignsBranchListed = ListCampaignsBranch.Listed;
+/** Campaign Monitor rejected the lookup. */
+export const ListCampaignsBranchProviderRejected = ListCampaignsBranch.ProviderRejected;
+/** Campaign Monitor returned invalid JSON. */
+export const ListCampaignsBranchInvalidResponse = ListCampaignsBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const ListCampaignsBranchDefect = ListCampaignsBranch.Defect;
+/** Manifest definition for listCampaigns. */
+export const ListCampaignsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listCampaigns" },
+  branches: [
+    { id: "listed", description: "Campaign Monitor returned the campaigns." },
+    { id: "providerRejected", description: "Campaign Monitor rejected the lookup.", optional: true },
+    { id: "invalidResponse", description: "Campaign Monitor returned invalid JSON.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listCampaigns. */
+export const ListCampaignsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getCampaignSummary. */
+export const GetCampaignSummaryBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Campaign Monitor returned the summary. */
+export const GetCampaignSummaryBranchFound = GetCampaignSummaryBranch.Found;
+/** Campaign Monitor did not find the campaign. */
+export const GetCampaignSummaryBranchNotFound = GetCampaignSummaryBranch.NotFound;
+/** Campaign Monitor rejected the lookup. */
+export const GetCampaignSummaryBranchProviderRejected = GetCampaignSummaryBranch.ProviderRejected;
+/** Campaign Monitor returned invalid JSON. */
+export const GetCampaignSummaryBranchInvalidResponse = GetCampaignSummaryBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const GetCampaignSummaryBranchDefect = GetCampaignSummaryBranch.Defect;
+/** Manifest definition for getCampaignSummary. */
+export const GetCampaignSummaryDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getCampaignSummary" },
+  branches: [
+    { id: "found", description: "Campaign Monitor returned the summary." },
+    { id: "notFound", description: "Campaign Monitor did not find the campaign.", optional: true },
+    { id: "providerRejected", description: "Campaign Monitor rejected the lookup.", optional: true },
+    { id: "invalidResponse", description: "Campaign Monitor returned invalid JSON.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getCampaignSummary. */
+export const GetCampaignSummaryMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for createDraftCampaign. */
+export const CreateDraftCampaignBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** Campaign Monitor created the draft. */
+export const CreateDraftCampaignBranchCreated = CreateDraftCampaignBranch.Created;
+/** Campaign Monitor rejected draft creation. */
+export const CreateDraftCampaignBranchProviderRejected = CreateDraftCampaignBranch.ProviderRejected;
+/** A draft may have been created but cannot be confirmed. */
+export const CreateDraftCampaignBranchUncertain = CreateDraftCampaignBranch.Uncertain;
+/** Local input or credentials are invalid. */
+export const CreateDraftCampaignBranchDefect = CreateDraftCampaignBranch.Defect;
+/** Manifest definition for createDraftCampaign. */
+export const CreateDraftCampaignDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createDraftCampaign" },
+  branches: [
+    { id: "created", description: "Campaign Monitor created the draft." },
+    { id: "providerRejected", description: "Campaign Monitor rejected draft creation.", optional: true },
+    { id: "uncertain", description: "A draft may have been created but cannot be confirmed.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createDraftCampaign. */
+export const CreateDraftCampaignMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for sendCampaign. */
+export const SendCampaignBranch = {
+  Sent: "sent",
+  ProviderRejected: "providerRejected",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** Campaign Monitor accepted the campaign send. */
+export const SendCampaignBranchSent = SendCampaignBranch.Sent;
+/** Campaign Monitor rejected the send. */
+export const SendCampaignBranchProviderRejected = SendCampaignBranch.ProviderRejected;
+/** The campaign may have sent but cannot be confirmed. */
+export const SendCampaignBranchUncertain = SendCampaignBranch.Uncertain;
+/** Local input or credentials are invalid. */
+export const SendCampaignBranchDefect = SendCampaignBranch.Defect;
+/** Manifest definition for sendCampaign. */
+export const SendCampaignDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "sendCampaign" },
+  branches: [
+    { id: "sent", description: "Campaign Monitor accepted the campaign send." },
+    { id: "providerRejected", description: "Campaign Monitor rejected the send.", optional: true },
+    { id: "uncertain", description: "The campaign may have sent but cannot be confirmed.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for sendCampaign. */
+export const SendCampaignMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for sendCampaignPreview. */
+export const SendCampaignPreviewBranch = {
+  Sent: "sent",
+  ProviderRejected: "providerRejected",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** Campaign Monitor accepted the preview. */
+export const SendCampaignPreviewBranchSent = SendCampaignPreviewBranch.Sent;
+/** Campaign Monitor rejected the preview. */
+export const SendCampaignPreviewBranchProviderRejected = SendCampaignPreviewBranch.ProviderRejected;
+/** A preview may have sent but cannot be confirmed. */
+export const SendCampaignPreviewBranchUncertain = SendCampaignPreviewBranch.Uncertain;
+/** Local input or credentials are invalid. */
+export const SendCampaignPreviewBranchDefect = SendCampaignPreviewBranch.Defect;
+/** Manifest definition for sendCampaignPreview. */
+export const SendCampaignPreviewDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "sendCampaignPreview" },
+  branches: [
+    { id: "sent", description: "Campaign Monitor accepted the preview." },
+    { id: "providerRejected", description: "Campaign Monitor rejected the preview.", optional: true },
+    { id: "uncertain", description: "A preview may have sent but cannot be confirmed.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for sendCampaignPreview. */
+export const SendCampaignPreviewMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for unscheduleCampaign. */
+export const UnscheduleCampaignBranch = {
+  Unscheduled: "unscheduled",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Campaign Monitor unscheduled the campaign. */
+export const UnscheduleCampaignBranchUnscheduled = UnscheduleCampaignBranch.Unscheduled;
+/** Campaign Monitor rejected unscheduling. */
+export const UnscheduleCampaignBranchProviderRejected = UnscheduleCampaignBranch.ProviderRejected;
+/** Campaign Monitor returned an oversized response. */
+export const UnscheduleCampaignBranchInvalidResponse = UnscheduleCampaignBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const UnscheduleCampaignBranchDefect = UnscheduleCampaignBranch.Defect;
+/** Manifest definition for unscheduleCampaign. */
+export const UnscheduleCampaignDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "unscheduleCampaign" },
+  branches: [
+    { id: "unscheduled", description: "Campaign Monitor unscheduled the campaign." },
+    { id: "providerRejected", description: "Campaign Monitor rejected unscheduling.", optional: true },
+    { id: "invalidResponse", description: "Campaign Monitor returned an oversized response.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for unscheduleCampaign. */
+export const UnscheduleCampaignMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for deleteCampaign. */
+export const DeleteCampaignBranch = {
+  Deleted: "deleted",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Campaign Monitor deleted the campaign. */
+export const DeleteCampaignBranchDeleted = DeleteCampaignBranch.Deleted;
+/** Campaign Monitor rejected deletion. */
+export const DeleteCampaignBranchProviderRejected = DeleteCampaignBranch.ProviderRejected;
+/** Campaign Monitor returned an oversized response. */
+export const DeleteCampaignBranchInvalidResponse = DeleteCampaignBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const DeleteCampaignBranchDefect = DeleteCampaignBranch.Defect;
+/** Manifest definition for deleteCampaign. */
+export const DeleteCampaignDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteCampaign" },
+  branches: [
+    { id: "deleted", description: "Campaign Monitor deleted the campaign." },
+    { id: "providerRejected", description: "Campaign Monitor rejected deletion.", optional: true },
+    { id: "invalidResponse", description: "Campaign Monitor returned an oversized response.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deleteCampaign. */
+export const DeleteCampaignMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for listSegments. */
+export const ListSegmentsBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Campaign Monitor returned the list's segments. */
+export const ListSegmentsBranchListed = ListSegmentsBranch.Listed;
+/** Campaign Monitor rejected segment discovery. */
+export const ListSegmentsBranchProviderRejected = ListSegmentsBranch.ProviderRejected;
+/** Campaign Monitor returned invalid JSON. */
+export const ListSegmentsBranchInvalidResponse = ListSegmentsBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const ListSegmentsBranchDefect = ListSegmentsBranch.Defect;
+/** Manifest definition for listSegments. */
+export const ListSegmentsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listSegments" },
+  branches: [
+    { id: "listed", description: "Campaign Monitor returned the list's segments." },
+    { id: "providerRejected", description: "Campaign Monitor rejected segment discovery.", optional: true },
+    { id: "invalidResponse", description: "Campaign Monitor returned invalid JSON.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listSegments. */
+export const ListSegmentsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getSegment. */
+export const GetSegmentBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Campaign Monitor returned the segment. */
+export const GetSegmentBranchFound = GetSegmentBranch.Found;
+/** Campaign Monitor did not find the segment. */
+export const GetSegmentBranchNotFound = GetSegmentBranch.NotFound;
+/** Campaign Monitor rejected the lookup. */
+export const GetSegmentBranchProviderRejected = GetSegmentBranch.ProviderRejected;
+/** Campaign Monitor returned invalid JSON. */
+export const GetSegmentBranchInvalidResponse = GetSegmentBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const GetSegmentBranchDefect = GetSegmentBranch.Defect;
+/** Manifest definition for getSegment. */
+export const GetSegmentDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getSegment" },
+  branches: [
+    { id: "found", description: "Campaign Monitor returned the segment." },
+    { id: "notFound", description: "Campaign Monitor did not find the segment.", optional: true },
+    { id: "providerRejected", description: "Campaign Monitor rejected the lookup.", optional: true },
+    { id: "invalidResponse", description: "Campaign Monitor returned invalid JSON.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getSegment. */
+export const GetSegmentMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for createSegment. */
+export const CreateSegmentBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** Campaign Monitor created the segment. */
+export const CreateSegmentBranchCreated = CreateSegmentBranch.Created;
+/** Campaign Monitor rejected segment creation. */
+export const CreateSegmentBranchProviderRejected = CreateSegmentBranch.ProviderRejected;
+/** A segment may have been created but cannot be confirmed. */
+export const CreateSegmentBranchUncertain = CreateSegmentBranch.Uncertain;
+/** Local input or credentials are invalid. */
+export const CreateSegmentBranchDefect = CreateSegmentBranch.Defect;
+/** Manifest definition for createSegment. */
+export const CreateSegmentDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createSegment" },
+  branches: [
+    { id: "created", description: "Campaign Monitor created the segment." },
+    { id: "providerRejected", description: "Campaign Monitor rejected segment creation.", optional: true },
+    { id: "uncertain", description: "A segment may have been created but cannot be confirmed.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createSegment. */
+export const CreateSegmentMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for updateSegment. */
+export const UpdateSegmentBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Campaign Monitor updated the segment. */
+export const UpdateSegmentBranchUpdated = UpdateSegmentBranch.Updated;
+/** Campaign Monitor did not find the segment. */
+export const UpdateSegmentBranchNotFound = UpdateSegmentBranch.NotFound;
+/** Campaign Monitor rejected the update. */
+export const UpdateSegmentBranchProviderRejected = UpdateSegmentBranch.ProviderRejected;
+/** Campaign Monitor returned an oversized response. */
+export const UpdateSegmentBranchInvalidResponse = UpdateSegmentBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const UpdateSegmentBranchDefect = UpdateSegmentBranch.Defect;
+/** Manifest definition for updateSegment. */
+export const UpdateSegmentDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateSegment" },
+  branches: [
+    { id: "updated", description: "Campaign Monitor updated the segment." },
+    { id: "notFound", description: "Campaign Monitor did not find the segment.", optional: true },
+    { id: "providerRejected", description: "Campaign Monitor rejected the update.", optional: true },
+    { id: "invalidResponse", description: "Campaign Monitor returned an oversized response.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updateSegment. */
+export const UpdateSegmentMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for deleteSegment. */
+export const DeleteSegmentBranch = {
+  Deleted: "deleted",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Campaign Monitor deleted the segment. */
+export const DeleteSegmentBranchDeleted = DeleteSegmentBranch.Deleted;
+/** Campaign Monitor rejected deletion. */
+export const DeleteSegmentBranchProviderRejected = DeleteSegmentBranch.ProviderRejected;
+/** Campaign Monitor returned an oversized response. */
+export const DeleteSegmentBranchInvalidResponse = DeleteSegmentBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const DeleteSegmentBranchDefect = DeleteSegmentBranch.Defect;
+/** Manifest definition for deleteSegment. */
+export const DeleteSegmentDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteSegment" },
+  branches: [
+    { id: "deleted", description: "Campaign Monitor deleted the segment." },
+    { id: "providerRejected", description: "Campaign Monitor rejected deletion.", optional: true },
+    { id: "invalidResponse", description: "Campaign Monitor returned an oversized response.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deleteSegment. */
+export const DeleteSegmentMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for getList. */
+export const GetListBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Campaign Monitor returned the list. */
+export const GetListBranchFound = GetListBranch.Found;
+/** Campaign Monitor did not find the list. */
+export const GetListBranchNotFound = GetListBranch.NotFound;
+/** Campaign Monitor rejected the lookup. */
+export const GetListBranchProviderRejected = GetListBranch.ProviderRejected;
+/** Campaign Monitor returned invalid JSON. */
+export const GetListBranchInvalidResponse = GetListBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const GetListBranchDefect = GetListBranch.Defect;
+/** Manifest definition for getList. */
+export const GetListDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getList" },
+  branches: [
+    { id: "found", description: "Campaign Monitor returned the list." },
+    { id: "notFound", description: "Campaign Monitor did not find the list.", optional: true },
+    { id: "providerRejected", description: "Campaign Monitor rejected the lookup.", optional: true },
+    { id: "invalidResponse", description: "Campaign Monitor returned invalid JSON.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getList. */
+export const GetListMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for createList. */
+export const CreateListBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** Campaign Monitor created the list. */
+export const CreateListBranchCreated = CreateListBranch.Created;
+/** Campaign Monitor rejected list creation. */
+export const CreateListBranchProviderRejected = CreateListBranch.ProviderRejected;
+/** A list may have been created but cannot be confirmed. */
+export const CreateListBranchUncertain = CreateListBranch.Uncertain;
+/** Local input or credentials are invalid. */
+export const CreateListBranchDefect = CreateListBranch.Defect;
+/** Manifest definition for createList. */
+export const CreateListDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createList" },
+  branches: [
+    { id: "created", description: "Campaign Monitor created the list." },
+    { id: "providerRejected", description: "Campaign Monitor rejected list creation.", optional: true },
+    { id: "uncertain", description: "A list may have been created but cannot be confirmed.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createList. */
+export const CreateListMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for updateList. */
+export const UpdateListBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Campaign Monitor updated the list. */
+export const UpdateListBranchUpdated = UpdateListBranch.Updated;
+/** Campaign Monitor did not find the list. */
+export const UpdateListBranchNotFound = UpdateListBranch.NotFound;
+/** Campaign Monitor rejected the update. */
+export const UpdateListBranchProviderRejected = UpdateListBranch.ProviderRejected;
+/** Campaign Monitor returned an oversized response. */
+export const UpdateListBranchInvalidResponse = UpdateListBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const UpdateListBranchDefect = UpdateListBranch.Defect;
+/** Manifest definition for updateList. */
+export const UpdateListDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateList" },
+  branches: [
+    { id: "updated", description: "Campaign Monitor updated the list." },
+    { id: "notFound", description: "Campaign Monitor did not find the list.", optional: true },
+    { id: "providerRejected", description: "Campaign Monitor rejected the update.", optional: true },
+    { id: "invalidResponse", description: "Campaign Monitor returned an oversized response.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updateList. */
+export const UpdateListMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for deleteList. */
+export const DeleteListBranch = {
+  Deleted: "deleted",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Campaign Monitor deleted the list. */
+export const DeleteListBranchDeleted = DeleteListBranch.Deleted;
+/** Campaign Monitor rejected deletion. */
+export const DeleteListBranchProviderRejected = DeleteListBranch.ProviderRejected;
+/** Campaign Monitor returned an oversized response. */
+export const DeleteListBranchInvalidResponse = DeleteListBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const DeleteListBranchDefect = DeleteListBranch.Defect;
+/** Manifest definition for deleteList. */
+export const DeleteListDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteList" },
+  branches: [
+    { id: "deleted", description: "Campaign Monitor deleted the list." },
+    { id: "providerRejected", description: "Campaign Monitor rejected deletion.", optional: true },
+    { id: "invalidResponse", description: "Campaign Monitor returned an oversized response.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deleteList. */
+export const DeleteListMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for listSubscribers. */
+export const ListSubscribersBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Campaign Monitor returned a subscriber page. */
+export const ListSubscribersBranchListed = ListSubscribersBranch.Listed;
+/** Campaign Monitor rejected the page lookup. */
+export const ListSubscribersBranchProviderRejected = ListSubscribersBranch.ProviderRejected;
+/** Campaign Monitor returned malformed or oversized JSON. */
+export const ListSubscribersBranchInvalidResponse = ListSubscribersBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const ListSubscribersBranchDefect = ListSubscribersBranch.Defect;
+/** Manifest definition for listSubscribers. */
+export const ListSubscribersDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listSubscribers" },
+  branches: [
+    { id: "listed", description: "Campaign Monitor returned a subscriber page." },
+    { id: "providerRejected", description: "Campaign Monitor rejected the page lookup.", optional: true },
+    { id: "invalidResponse", description: "Campaign Monitor returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listSubscribers. */
+export const ListSubscribersMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listSubscriberLists. */
+export const ListSubscriberListsBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Campaign Monitor returned the client's lists. */
+export const ListSubscriberListsBranchListed = ListSubscriberListsBranch.Listed;
+/** Campaign Monitor rejected the list lookup. */
+export const ListSubscriberListsBranchProviderRejected = ListSubscriberListsBranch.ProviderRejected;
+/** Campaign Monitor returned invalid JSON. */
+export const ListSubscriberListsBranchInvalidResponse = ListSubscriberListsBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const ListSubscriberListsBranchDefect = ListSubscriberListsBranch.Defect;
+/** Manifest definition for listSubscriberLists. */
+export const ListSubscriberListsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listSubscriberLists" },
+  branches: [
+    { id: "listed", description: "Campaign Monitor returned the client's lists." },
+    { id: "providerRejected", description: "Campaign Monitor rejected the list lookup.", optional: true },
+    { id: "invalidResponse", description: "Campaign Monitor returned invalid JSON.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listSubscriberLists. */
+export const ListSubscriberListsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getSubscriber. */
+export const GetSubscriberBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Campaign Monitor returned the subscriber. */
+export const GetSubscriberBranchFound = GetSubscriberBranch.Found;
+/** Campaign Monitor did not find the subscriber. */
+export const GetSubscriberBranchNotFound = GetSubscriberBranch.NotFound;
+/** Campaign Monitor rejected the lookup. */
+export const GetSubscriberBranchProviderRejected = GetSubscriberBranch.ProviderRejected;
+/** Campaign Monitor returned invalid JSON. */
+export const GetSubscriberBranchInvalidResponse = GetSubscriberBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const GetSubscriberBranchDefect = GetSubscriberBranch.Defect;
+/** Manifest definition for getSubscriber. */
+export const GetSubscriberDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getSubscriber" },
+  branches: [
+    { id: "found", description: "Campaign Monitor returned the subscriber." },
+    { id: "notFound", description: "Campaign Monitor did not find the subscriber.", optional: true },
+    { id: "providerRejected", description: "Campaign Monitor rejected the lookup.", optional: true },
+    { id: "invalidResponse", description: "Campaign Monitor returned invalid JSON.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getSubscriber. */
+export const GetSubscriberMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for upsertSubscriber. */
+export const UpsertSubscriberBranch = {
+  Saved: "saved",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Campaign Monitor queued the subscriber upsert. */
+export const UpsertSubscriberBranchSaved = UpsertSubscriberBranch.Saved;
+/** Campaign Monitor rejected the upsert. */
+export const UpsertSubscriberBranchProviderRejected = UpsertSubscriberBranch.ProviderRejected;
+/** Campaign Monitor returned invalid JSON. */
+export const UpsertSubscriberBranchInvalidResponse = UpsertSubscriberBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const UpsertSubscriberBranchDefect = UpsertSubscriberBranch.Defect;
+/** Manifest definition for upsertSubscriber. */
+export const UpsertSubscriberDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "upsertSubscriber" },
+  branches: [
+    { id: "saved", description: "Campaign Monitor queued the subscriber upsert." },
+    { id: "providerRejected", description: "Campaign Monitor rejected the upsert.", optional: true },
+    { id: "invalidResponse", description: "Campaign Monitor returned invalid JSON.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for upsertSubscriber. */
+export const UpsertSubscriberMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for updateSubscriber. */
+export const UpdateSubscriberBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Campaign Monitor updated the subscriber. */
+export const UpdateSubscriberBranchUpdated = UpdateSubscriberBranch.Updated;
+/** Campaign Monitor did not find the subscriber. */
+export const UpdateSubscriberBranchNotFound = UpdateSubscriberBranch.NotFound;
+/** Campaign Monitor rejected the update. */
+export const UpdateSubscriberBranchProviderRejected = UpdateSubscriberBranch.ProviderRejected;
+/** Campaign Monitor returned invalid JSON. */
+export const UpdateSubscriberBranchInvalidResponse = UpdateSubscriberBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const UpdateSubscriberBranchDefect = UpdateSubscriberBranch.Defect;
+/** Manifest definition for updateSubscriber. */
+export const UpdateSubscriberDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateSubscriber" },
+  branches: [
+    { id: "updated", description: "Campaign Monitor updated the subscriber." },
+    { id: "notFound", description: "Campaign Monitor did not find the subscriber.", optional: true },
+    { id: "providerRejected", description: "Campaign Monitor rejected the update.", optional: true },
+    { id: "invalidResponse", description: "Campaign Monitor returned invalid JSON.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updateSubscriber. */
+export const UpdateSubscriberMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for deleteSubscriber. */
+export const DeleteSubscriberBranch = {
+  Deleted: "deleted",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Campaign Monitor accepted the deletion. */
+export const DeleteSubscriberBranchDeleted = DeleteSubscriberBranch.Deleted;
+/** Campaign Monitor rejected the deletion. */
+export const DeleteSubscriberBranchProviderRejected = DeleteSubscriberBranch.ProviderRejected;
+/** Campaign Monitor returned an oversized response. */
+export const DeleteSubscriberBranchInvalidResponse = DeleteSubscriberBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const DeleteSubscriberBranchDefect = DeleteSubscriberBranch.Defect;
+/** Manifest definition for deleteSubscriber. */
+export const DeleteSubscriberDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteSubscriber" },
+  branches: [
+    { id: "deleted", description: "Campaign Monitor accepted the deletion." },
+    { id: "providerRejected", description: "Campaign Monitor rejected the deletion.", optional: true },
+    { id: "invalidResponse", description: "Campaign Monitor returned an oversized response.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deleteSubscriber. */
+export const DeleteSubscriberMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for unsubscribeSubscriber. */
+export const UnsubscribeSubscriberBranch = {
+  Unsubscribed: "unsubscribed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Campaign Monitor accepted the unsubscribe. */
+export const UnsubscribeSubscriberBranchUnsubscribed = UnsubscribeSubscriberBranch.Unsubscribed;
+/** Campaign Monitor rejected the unsubscribe. */
+export const UnsubscribeSubscriberBranchProviderRejected = UnsubscribeSubscriberBranch.ProviderRejected;
+/** Campaign Monitor returned an unexpected or oversized response. */
+export const UnsubscribeSubscriberBranchInvalidResponse = UnsubscribeSubscriberBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const UnsubscribeSubscriberBranchDefect = UnsubscribeSubscriberBranch.Defect;
+/** Manifest definition for unsubscribeSubscriber. */
+export const UnsubscribeSubscriberDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "unsubscribeSubscriber" },
+  branches: [
+    { id: "unsubscribed", description: "Campaign Monitor accepted the unsubscribe." },
+    { id: "providerRejected", description: "Campaign Monitor rejected the unsubscribe.", optional: true },
+    { id: "invalidResponse", description: "Campaign Monitor returned an unexpected or oversized response.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for unsubscribeSubscriber. */
+export const UnsubscribeSubscriberMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
 
 /** Branch IDs for listClients. */
 export const ListClientsBranch = {

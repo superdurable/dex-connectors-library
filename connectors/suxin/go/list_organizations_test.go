@@ -97,6 +97,7 @@ func TestListOrganizationsFailures(t *testing.T) {
 		{"bad key", 403, "private", 0, "", ListOrganizationsBranchProviderRejected, sdkgo.FailureAuthentication, false},
 		{"auth rate limit", 429, "private", 0, "", "", sdkgo.FailureRateLimit, true},
 		{"auth business rejection", 200, `{"success":false,"code":"4010","msg":"private"}`, 0, "", ListOrganizationsBranchProviderRejected, sdkgo.FailureAuthentication, false},
+		{"private provider code", 200, `{"success":false,"code":{"detail":"private"}}`, 0, "", ListOrganizationsBranchProviderRejected, sdkgo.FailureProviderRejection, false},
 		{"auth internal error", 200, `{"success":false,"code":"5000"}`, 0, "", "", sdkgo.FailureAvailability, true},
 		{"auth malformed", 200, `{"success":true,"data":{}}`, 0, "", ListOrganizationsBranchInvalidResponse, sdkgo.FailureProtocol, false},
 		{"list forbidden", 200, `{"success":true,"data":{"accessToken":"token","userId":"123"}}`, 403, "private", ListOrganizationsBranchProviderRejected, sdkgo.FailureAuthentication, false},

@@ -2,6 +2,8 @@
 
 This connector sends Redis commands through the [Upstash REST API](https://upstash.com/docs/redis/features/restapi). It requires an Upstash database with its REST endpoint enabled; it does not connect to a generic Redis TCP server.
 
+Go, Python, and TypeScript implement all eight operations.
+
 | Operation | Command | Repeat tier |
 | --- | --- | --- |
 | `getKey` | `GET` | safe |

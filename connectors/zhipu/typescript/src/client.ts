@@ -62,7 +62,7 @@ export class GenerateTextOperation implements Query<GenerateTextInput, GenerateT
     if (!isRecord(document) || typeof document.id !== 'string' || !document.id || typeof document.model !== 'string' || !document.model || !Array.isArray(document.choices) || document.choices.length !== 1) return branch('invalidResponse', 'PROTOCOL');
     const choice: unknown = document.choices[0];
     if (!isRecord(choice) || !isRecord(choice.message) || choice.message.role !== 'assistant' || (choice.message.tool_calls !== undefined && choice.message.tool_calls !== null)) return branch('invalidResponse', 'PROTOCOL');
-    const usage = document.usage === undefined ? {} : document.usage;
+    const usage = document.usage ?? {};
     if (!isRecord(usage)) return branch('invalidResponse', 'PROTOCOL');
     const promptTokens = usage.prompt_tokens ?? 0;
     const completionTokens = usage.completion_tokens ?? 0;

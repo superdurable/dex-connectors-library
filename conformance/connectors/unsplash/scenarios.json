@@ -5222,6 +5222,47 @@
       },
       "name": "trackPhotoDownload-contradictory-rejection",
       "operation": "trackPhotoDownload"
+    },
+    {
+      "callId": "75237ae6-8287-568a-93d0-74d3b374476f",
+      "exchanges": [
+        {
+          "body": "{\"id\":9007199254740993,\"title\":\"Office\",\"description\":\"Workspaces\",\"total_photos\":12,\"links\":{\"html\":\"https://unsplash.com/collections/9007199254740993/office\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/collections/9007199254740993",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Client-ID unsplash-test-key"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "description": "Workspaces",
+          "htmlUrl": "https://unsplash.com/collections/9007199254740993/office",
+          "id": "9007199254740993",
+          "title": "Office",
+          "totalPhotos": 12
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "id": "9007199254740993"
+      },
+      "name": "getCollection-exact-numeric-id",
+      "operation": "getCollection"
     }
   ],
   "schemaVersion": 1

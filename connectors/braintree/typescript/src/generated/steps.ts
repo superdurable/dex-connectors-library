@@ -2,10 +2,732 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { goToBranch, newQueryStep, type Query, type QueryResult, type QueryStep, type QueryStepConfig } from '@superdurable/connectors-sdk';
+import { goToBranch, newMutationStep, type Mutation, type MutationResult, type MutationStep, type MutationStepConfig, newQueryStep, type Query, type QueryResult, type QueryStep, type QueryStepConfig } from '@superdurable/connectors-sdk';
 import type { StepTarget } from '@superdurable/dex';
 import type { Connection } from './connection.js';
-import type { GetTransactionInput, TransactionProfile } from './models.js';
+import type { GetDisputeInput, DisputeProfile, SearchDisputesInput, DisputesPage, CreateDisputeTextEvidenceInput, DisputeTextEvidenceProfile, CreateDisputeFileEvidenceInput, DisputeEvidenceProfile, DeleteDisputeEvidenceInput, DisputeEvidenceDeleteResult, SearchTransactionsInput, TransactionsPage, ChargePaymentMethodInput, TransactionProfile, CaptureTransactionInput, GetTransactionInput, RefundTransactionInput, RefundProfile, VaultPaymentMethodInput, PaymentMethodProfile, UpdateCreditCardCardholderNameInput, UpdateCreditCardExpirationDateInput, UpdateCreditCardBillingAddressInput, GetPaymentMethodInput, PaymentMethodDeleteResult, CreateCustomerInput, CustomerProfile, UpdateCustomerInput, GetCustomerInput, CustomerDeleteResult, GetRefundInput } from './models.js';
+
+/** Configuration for the getDispute connector Step. */
+export interface GetDisputeStepConfig<StepInput, OperationInput = GetDisputeInput, OperationOutput = DisputeProfile> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getDispute(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Braintree returned the requested result. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** The dispute or evidence was not found. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Braintree definitively rejected the request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Braintree returned invalid dispute JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Input or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getDispute Step from a named connection. */
+export function newGetDisputeStep<StepInput, OperationInput = GetDisputeInput, OperationOutput = DisputeProfile>(configuration: GetDisputeStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getDispute(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the searchDisputes connector Step. */
+export interface SearchDisputesStepConfig<StepInput, OperationInput = SearchDisputesInput, OperationOutput = DisputesPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ searchDisputes(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Braintree returned the requested result. */
+  searched: StepTarget<QueryResult<OperationOutput>>;
+  /** The dispute or evidence was not found. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Braintree definitively rejected the request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Braintree returned invalid dispute JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Input or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the searchDisputes Step from a named connection. */
+export function newSearchDisputesStep<StepInput, OperationInput = SearchDisputesInput, OperationOutput = DisputesPage>(configuration: SearchDisputesStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, searched, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.searchDisputes(), connection: connection.reference, branches: [
+    goToBranch("searched", searched),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the acceptDispute connector Step. */
+export interface AcceptDisputeStepConfig<StepInput, OperationInput = GetDisputeInput, OperationOutput = DisputeProfile> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ acceptDispute(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Braintree returned the requested result. */
+  accepted: StepTarget<MutationResult<OperationOutput>>;
+  /** The dispute or evidence was not found. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Braintree definitively rejected the request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** The outcome cannot be confirmed after the send cap. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the acceptDispute Step from a named connection. */
+export function newAcceptDisputeStep<StepInput, OperationInput = GetDisputeInput, OperationOutput = DisputeProfile>(configuration: AcceptDisputeStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, accepted, notFound, providerRejected, defect, uncertain, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.acceptDispute(), connection: connection.reference, branches: [
+    goToBranch("accepted", accepted),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
+  ] });
+}
+
+/** Configuration for the createDisputeTextEvidence connector Step. */
+export interface CreateDisputeTextEvidenceStepConfig<StepInput, OperationInput = CreateDisputeTextEvidenceInput, OperationOutput = DisputeTextEvidenceProfile> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ createDisputeTextEvidence(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Braintree returned the requested result. */
+  created: StepTarget<MutationResult<OperationOutput>>;
+  /** The dispute or evidence was not found. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Braintree definitively rejected the request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** The outcome cannot be confirmed after the send cap. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the createDisputeTextEvidence Step from a named connection. */
+export function newCreateDisputeTextEvidenceStep<StepInput, OperationInput = CreateDisputeTextEvidenceInput, OperationOutput = DisputeTextEvidenceProfile>(configuration: CreateDisputeTextEvidenceStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, created, notFound, providerRejected, defect, uncertain, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.createDisputeTextEvidence(), connection: connection.reference, branches: [
+    goToBranch("created", created),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
+  ] });
+}
+
+/** Configuration for the createDisputeFileEvidence connector Step. */
+export interface CreateDisputeFileEvidenceStepConfig<StepInput, OperationInput = CreateDisputeFileEvidenceInput, OperationOutput = DisputeEvidenceProfile> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ createDisputeFileEvidence(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Braintree returned the created evidence. */
+  created: StepTarget<MutationResult<OperationOutput>>;
+  /** The dispute was not found. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Braintree definitively rejected the file. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Invalid file or input or credentials. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** The outcome cannot be confirmed after the send cap. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the createDisputeFileEvidence Step from a named connection. */
+export function newCreateDisputeFileEvidenceStep<StepInput, OperationInput = CreateDisputeFileEvidenceInput, OperationOutput = DisputeEvidenceProfile>(configuration: CreateDisputeFileEvidenceStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, created, notFound, providerRejected, defect, uncertain, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.createDisputeFileEvidence(), connection: connection.reference, branches: [
+    goToBranch("created", created),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
+  ] });
+}
+
+/** Configuration for the deleteDisputeEvidence connector Step. */
+export interface DeleteDisputeEvidenceStepConfig<StepInput, OperationInput = DeleteDisputeEvidenceInput, OperationOutput = DisputeEvidenceDeleteResult> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ deleteDisputeEvidence(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Braintree returned the requested result. */
+  deleted: StepTarget<MutationResult<OperationOutput>>;
+  /** The dispute or evidence was not found. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Braintree definitively rejected the request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Braintree returned invalid dispute JSON. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the deleteDisputeEvidence Step from a named connection. */
+export function newDeleteDisputeEvidenceStep<StepInput, OperationInput = DeleteDisputeEvidenceInput, OperationOutput = DisputeEvidenceDeleteResult>(configuration: DeleteDisputeEvidenceStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, deleted, notFound, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.deleteDisputeEvidence(), connection: connection.reference, branches: [
+    goToBranch("deleted", deleted),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the finalizeDispute connector Step. */
+export interface FinalizeDisputeStepConfig<StepInput, OperationInput = GetDisputeInput, OperationOutput = DisputeProfile> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ finalizeDispute(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Braintree returned the requested result. */
+  finalized: StepTarget<MutationResult<OperationOutput>>;
+  /** The dispute or evidence was not found. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Braintree definitively rejected the request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** The outcome cannot be confirmed after the send cap. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the finalizeDispute Step from a named connection. */
+export function newFinalizeDisputeStep<StepInput, OperationInput = GetDisputeInput, OperationOutput = DisputeProfile>(configuration: FinalizeDisputeStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, finalized, notFound, providerRejected, defect, uncertain, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.finalizeDispute(), connection: connection.reference, branches: [
+    goToBranch("finalized", finalized),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
+  ] });
+}
+
+/** Configuration for the searchTransactions connector Step. */
+export interface SearchTransactionsStepConfig<StepInput, OperationInput = SearchTransactionsInput, OperationOutput = TransactionsPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ searchTransactions(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Braintree returned the requested result. */
+  searched: StepTarget<QueryResult<OperationOutput>>;
+  /** The selected resource was not found. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Braintree definitively rejected the request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Braintree returned invalid search JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Input or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the searchTransactions Step from a named connection. */
+export function newSearchTransactionsStep<StepInput, OperationInput = SearchTransactionsInput, OperationOutput = TransactionsPage>(configuration: SearchTransactionsStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, searched, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.searchTransactions(), connection: connection.reference, branches: [
+    goToBranch("searched", searched),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the chargePaymentMethod connector Step. */
+export interface ChargePaymentMethodStepConfig<StepInput, OperationInput = ChargePaymentMethodInput, OperationOutput = TransactionProfile> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ chargePaymentMethod(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Braintree returned the requested result. */
+  charged: StepTarget<MutationResult<OperationOutput>>;
+  /** The selected resource was not found. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Braintree definitively rejected the request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the chargePaymentMethod Step from a named connection. */
+export function newChargePaymentMethodStep<StepInput, OperationInput = ChargePaymentMethodInput, OperationOutput = TransactionProfile>(configuration: ChargePaymentMethodStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, charged, notFound, providerRejected, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.chargePaymentMethod(), connection: connection.reference, branches: [
+    goToBranch("charged", charged),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the captureTransaction connector Step. */
+export interface CaptureTransactionStepConfig<StepInput, OperationInput = CaptureTransactionInput, OperationOutput = TransactionProfile> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ captureTransaction(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Braintree returned the requested result. */
+  captured: StepTarget<MutationResult<OperationOutput>>;
+  /** The selected resource was not found. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Braintree definitively rejected the request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the captureTransaction Step from a named connection. */
+export function newCaptureTransactionStep<StepInput, OperationInput = CaptureTransactionInput, OperationOutput = TransactionProfile>(configuration: CaptureTransactionStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, captured, notFound, providerRejected, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.captureTransaction(), connection: connection.reference, branches: [
+    goToBranch("captured", captured),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the voidTransaction connector Step. */
+export interface VoidTransactionStepConfig<StepInput, OperationInput = GetTransactionInput, OperationOutput = TransactionProfile> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ voidTransaction(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Braintree returned the requested result. */
+  voided: StepTarget<MutationResult<OperationOutput>>;
+  /** The selected resource was not found. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Braintree definitively rejected the request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the voidTransaction Step from a named connection. */
+export function newVoidTransactionStep<StepInput, OperationInput = GetTransactionInput, OperationOutput = TransactionProfile>(configuration: VoidTransactionStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, voided, notFound, providerRejected, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.voidTransaction(), connection: connection.reference, branches: [
+    goToBranch("voided", voided),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the refundTransaction connector Step. */
+export interface RefundTransactionStepConfig<StepInput, OperationInput = RefundTransactionInput, OperationOutput = RefundProfile> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ refundTransaction(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Braintree returned the requested result. */
+  refunded: StepTarget<MutationResult<OperationOutput>>;
+  /** The selected resource was not found. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Braintree definitively rejected the request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the refundTransaction Step from a named connection. */
+export function newRefundTransactionStep<StepInput, OperationInput = RefundTransactionInput, OperationOutput = RefundProfile>(configuration: RefundTransactionStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, refunded, notFound, providerRejected, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.refundTransaction(), connection: connection.reference, branches: [
+    goToBranch("refunded", refunded),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the vaultPaymentMethod connector Step. */
+export interface VaultPaymentMethodStepConfig<StepInput, OperationInput = VaultPaymentMethodInput, OperationOutput = PaymentMethodProfile> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ vaultPaymentMethod(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** A vaulted payment method was returned. */
+  vaulted: StepTarget<MutationResult<OperationOutput>>;
+  /** The selected payment method was not found. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Braintree definitively rejected the mutation. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** The outcome cannot be confirmed after the send cap. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the vaultPaymentMethod Step from a named connection. */
+export function newVaultPaymentMethodStep<StepInput, OperationInput = VaultPaymentMethodInput, OperationOutput = PaymentMethodProfile>(configuration: VaultPaymentMethodStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, vaulted, notFound, providerRejected, defect, uncertain, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.vaultPaymentMethod(), connection: connection.reference, branches: [
+    goToBranch("vaulted", vaulted),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
+  ] });
+}
+
+/** Configuration for the updateCreditCardCardholderName connector Step. */
+export interface UpdateCreditCardCardholderNameStepConfig<StepInput, OperationInput = UpdateCreditCardCardholderNameInput, OperationOutput = PaymentMethodProfile> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ updateCreditCardCardholderName(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** The cardholder name was updated. */
+  updated: StepTarget<MutationResult<OperationOutput>>;
+  /** The selected payment method was not found. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Braintree definitively rejected the mutation. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** The outcome cannot be confirmed after the send cap. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the updateCreditCardCardholderName Step from a named connection. */
+export function newUpdateCreditCardCardholderNameStep<StepInput, OperationInput = UpdateCreditCardCardholderNameInput, OperationOutput = PaymentMethodProfile>(configuration: UpdateCreditCardCardholderNameStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, updated, notFound, providerRejected, defect, uncertain, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.updateCreditCardCardholderName(), connection: connection.reference, branches: [
+    goToBranch("updated", updated),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
+  ] });
+}
+
+/** Configuration for the updateCreditCardExpirationDate connector Step. */
+export interface UpdateCreditCardExpirationDateStepConfig<StepInput, OperationInput = UpdateCreditCardExpirationDateInput, OperationOutput = PaymentMethodProfile> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ updateCreditCardExpirationDate(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** The expiration date was updated. */
+  updated: StepTarget<MutationResult<OperationOutput>>;
+  /** The selected payment method was not found. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Braintree definitively rejected the mutation. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** The outcome cannot be confirmed after the send cap. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the updateCreditCardExpirationDate Step from a named connection. */
+export function newUpdateCreditCardExpirationDateStep<StepInput, OperationInput = UpdateCreditCardExpirationDateInput, OperationOutput = PaymentMethodProfile>(configuration: UpdateCreditCardExpirationDateStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, updated, notFound, providerRejected, defect, uncertain, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.updateCreditCardExpirationDate(), connection: connection.reference, branches: [
+    goToBranch("updated", updated),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
+  ] });
+}
+
+/** Configuration for the updateCreditCardBillingAddress connector Step. */
+export interface UpdateCreditCardBillingAddressStepConfig<StepInput, OperationInput = UpdateCreditCardBillingAddressInput, OperationOutput = PaymentMethodProfile> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ updateCreditCardBillingAddress(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** The billing address was updated. */
+  updated: StepTarget<MutationResult<OperationOutput>>;
+  /** The selected payment method was not found. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Braintree definitively rejected the mutation. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** The outcome cannot be confirmed after the send cap. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the updateCreditCardBillingAddress Step from a named connection. */
+export function newUpdateCreditCardBillingAddressStep<StepInput, OperationInput = UpdateCreditCardBillingAddressInput, OperationOutput = PaymentMethodProfile>(configuration: UpdateCreditCardBillingAddressStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, updated, notFound, providerRejected, defect, uncertain, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.updateCreditCardBillingAddress(), connection: connection.reference, branches: [
+    goToBranch("updated", updated),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
+  ] });
+}
+
+/** Configuration for the deletePaymentMethodFromVault connector Step. */
+export interface DeletePaymentMethodFromVaultStepConfig<StepInput, OperationInput = GetPaymentMethodInput, OperationOutput = PaymentMethodDeleteResult> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ deletePaymentMethodFromVault(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** The vaulted payment method was deleted. */
+  deleted: StepTarget<MutationResult<OperationOutput>>;
+  /** The payment method was not found. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Braintree definitively rejected deletion. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Braintree returned malformed deletion JSON. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the deletePaymentMethodFromVault Step from a named connection. */
+export function newDeletePaymentMethodFromVaultStep<StepInput, OperationInput = GetPaymentMethodInput, OperationOutput = PaymentMethodDeleteResult>(configuration: DeletePaymentMethodFromVaultStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, deleted, notFound, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.deletePaymentMethodFromVault(), connection: connection.reference, branches: [
+    goToBranch("deleted", deleted),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the createCustomer connector Step. */
+export interface CreateCustomerStepConfig<StepInput, OperationInput = CreateCustomerInput, OperationOutput = CustomerProfile> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ createCustomer(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Braintree created the customer. */
+  created: StepTarget<MutationResult<OperationOutput>>;
+  /** Braintree definitively rejected creation. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** The customer outcome cannot be confirmed after the send cap. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the createCustomer Step from a named connection. */
+export function newCreateCustomerStep<StepInput, OperationInput = CreateCustomerInput, OperationOutput = CustomerProfile>(configuration: CreateCustomerStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, created, providerRejected, defect, uncertain, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.createCustomer(), connection: connection.reference, branches: [
+    goToBranch("created", created),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
+  ] });
+}
+
+/** Configuration for the updateCustomer connector Step. */
+export interface UpdateCustomerStepConfig<StepInput, OperationInput = UpdateCustomerInput, OperationOutput = CustomerProfile> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ updateCustomer(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Braintree updated the customer. */
+  updated: StepTarget<MutationResult<OperationOutput>>;
+  /** The customer was not found. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Braintree definitively rejected the update. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Braintree returned malformed customer JSON. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the updateCustomer Step from a named connection. */
+export function newUpdateCustomerStep<StepInput, OperationInput = UpdateCustomerInput, OperationOutput = CustomerProfile>(configuration: UpdateCustomerStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, updated, notFound, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.updateCustomer(), connection: connection.reference, branches: [
+    goToBranch("updated", updated),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the deleteCustomer connector Step. */
+export interface DeleteCustomerStepConfig<StepInput, OperationInput = GetCustomerInput, OperationOutput = CustomerDeleteResult> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ deleteCustomer(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Braintree deleted the customer. */
+  deleted: StepTarget<MutationResult<OperationOutput>>;
+  /** The customer was not found. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Braintree rejected deletion because payment methods may remain. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Braintree returned malformed deletion JSON. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the deleteCustomer Step from a named connection. */
+export function newDeleteCustomerStep<StepInput, OperationInput = GetCustomerInput, OperationOutput = CustomerDeleteResult>(configuration: DeleteCustomerStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, deleted, notFound, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.deleteCustomer(), connection: connection.reference, branches: [
+    goToBranch("deleted", deleted),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getCustomer connector Step. */
+export interface GetCustomerStepConfig<StepInput, OperationInput = GetCustomerInput, OperationOutput = CustomerProfile> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getCustomer(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Braintree returned the customer. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** The node is absent or has another type. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Braintree definitively rejected the query. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Braintree returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getCustomer Step from a named connection. */
+export function newGetCustomerStep<StepInput, OperationInput = GetCustomerInput, OperationOutput = CustomerProfile>(configuration: GetCustomerStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getCustomer(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getPaymentMethod connector Step. */
+export interface GetPaymentMethodStepConfig<StepInput, OperationInput = GetPaymentMethodInput, OperationOutput = PaymentMethodProfile> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getPaymentMethod(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Braintree returned the payment method. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** The node is absent or has another type. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Braintree definitively rejected the query. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Braintree returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getPaymentMethod Step from a named connection. */
+export function newGetPaymentMethodStep<StepInput, OperationInput = GetPaymentMethodInput, OperationOutput = PaymentMethodProfile>(configuration: GetPaymentMethodStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getPaymentMethod(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getRefund connector Step. */
+export interface GetRefundStepConfig<StepInput, OperationInput = GetRefundInput, OperationOutput = RefundProfile> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getRefund(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Braintree returned the refund. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** The node is absent or has another type. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Braintree definitively rejected the query. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Braintree returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getRefund Step from a named connection. */
+export function newGetRefundStep<StepInput, OperationInput = GetRefundInput, OperationOutput = RefundProfile>(configuration: GetRefundStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getRefund(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
 
 /** Configuration for the getTransaction connector Step. */
 export interface GetTransactionStepConfig<StepInput, OperationInput = GetTransactionInput, OperationOutput = TransactionProfile> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {

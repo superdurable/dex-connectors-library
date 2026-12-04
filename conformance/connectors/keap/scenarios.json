@@ -15236,6 +15236,1344 @@
       ],
       "name": "sendEmail-resendEmpty400",
       "operation": "sendEmail"
+    },
+    {
+      "callId": "eb3539c7-95ea-5ab3-a366-09cc40b3150e",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"987654\",\"company_name\":\"Example Company\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/rest/v2/companies/321",
+          "query": {
+            "fields": [
+              "id,company_name"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-keap-personal-access-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "id": "",
+          "name": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "companyId": "321"
+      },
+      "name": "getCompany-mismatchedID",
+      "operation": "getCompany"
+    },
+    {
+      "callId": "eb3539c7-95ea-5ab3-a366-09cc40b3150e",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"987654\",\"title\":\"Example order\",\"status\":\"DRAFT\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/rest/v2/orders/678",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-keap-personal-access-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "id": "",
+          "status": "",
+          "title": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "orderId": "678"
+      },
+      "name": "getOrder-mismatchedID",
+      "operation": "getOrder"
+    },
+    {
+      "callId": "eb3539c7-95ea-5ab3-a366-09cc40b3150e",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"987654\",\"name\":\"Example product\",\"sku\":\"EXAMPLE-1\",\"price\":{\"amount\":1250,\"currency_code\":\"USD\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/rest/v2/products/901",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-keap-personal-access-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "id": "",
+          "name": "",
+          "priceMinor": 0,
+          "sku": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "productId": "901"
+      },
+      "name": "getProduct-mismatchedID",
+      "operation": "getProduct"
+    },
+    {
+      "callId": "eb3539c7-95ea-5ab3-a366-09cc40b3150e",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"987654\",\"contact_id\":\"123\",\"title\":\"Example note\",\"text\":\"Example details\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/rest/v2/contacts/123/notes/456",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-keap-personal-access-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "contactId": "",
+          "id": "",
+          "text": "",
+          "title": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "contactId": "123",
+        "noteId": "456"
+      },
+      "name": "getContactNote-mismatchedID",
+      "operation": "getContactNote"
+    },
+    {
+      "callId": "eb3539c7-95ea-5ab3-a366-09cc40b3150e",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"456\",\"contact_id\":\"987654\",\"title\":\"Example note\",\"text\":\"Example details\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/rest/v2/contacts/123/notes/456",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-keap-personal-access-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "contactId": "",
+          "id": "",
+          "text": "",
+          "title": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "contactId": "123",
+        "noteId": "456"
+      },
+      "name": "getContactNote-mismatchedContact",
+      "operation": "getContactNote"
+    },
+    {
+      "callId": "eb3539c7-95ea-5ab3-a366-09cc40b3150e",
+      "exchanges": [
+        {
+          "body": "{\"notes\":[{\"id\":\"456\",\"contact_id\":\"9999\",\"title\":\"Example note\",\"text\":\"Example details\"}],\"next_page_token\":\"\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/rest/v2/contacts/123/notes",
+          "query": {
+            "page_size": [
+              "2"
+            ],
+            "page_token": [
+              "cursor-1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-keap-personal-access-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "nextPageToken": "",
+          "notes": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "contactId": "123",
+        "pageSize": 2,
+        "pageToken": "cursor-1"
+      },
+      "name": "listContactNotes-mismatchedContact",
+      "operation": "listContactNotes"
+    },
+    {
+      "callId": "eb3539c7-95ea-5ab3-a366-09cc40b3150e",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"901\",\"name\":\"Example product\",\"sku\":\"EXAMPLE-1\",\"price\":{\"amount\":-1}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/rest/v2/products/901",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-keap-personal-access-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "id": "",
+          "name": "",
+          "priceMinor": 0,
+          "sku": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "productId": "901"
+      },
+      "name": "getProduct-malformedResource",
+      "operation": "getProduct"
+    },
+    {
+      "callId": "eb3539c7-95ea-5ab3-a366-09cc40b3150e",
+      "exchanges": [
+        {
+          "body": "{\"products\":[{\"id\":\"901\",\"name\":\"Example product\",\"sku\":\"EXAMPLE-1\",\"price\":{\"amount\":-1}}],\"next_page_token\":\"next-products\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/rest/v2/products",
+          "query": {
+            "page_size": [
+              "2"
+            ],
+            "page_token": [
+              "cursor-1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-keap-personal-access-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "nextPageToken": "",
+          "products": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageSize": 2,
+        "pageToken": "cursor-1"
+      },
+      "name": "listProducts-malformedResource",
+      "operation": "listProducts"
+    },
+    {
+      "callId": "eb3539c7-95ea-5ab3-a366-09cc40b3150e",
+      "exchanges": [
+        {
+          "body": "{\"emails\":[{\"id\":\"bad/id\",\"subject\":\"Example email\",\"contact_id\":\"123\",\"sent_to_address\":\"contact@example.com\"}],\"next_page_token\":\"next-emails\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/rest/v2/emails",
+          "query": {
+            "page_size": [
+              "2"
+            ],
+            "page_token": [
+              "cursor-1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-keap-personal-access-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "emails": [],
+          "nextPageToken": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageSize": 2,
+        "pageToken": "cursor-1"
+      },
+      "name": "listEmails-malformedResource",
+      "operation": "listEmails"
+    },
+    {
+      "callId": "eb3539c7-95ea-5ab3-a366-09cc40b3150e",
+      "exchanges": [
+        {
+          "body": "{\"files\":[{\"id\":\"701\",\"file_name\":\"example.pdf\",\"file_size\":-1,\"is_public\":false}],\"next_page_token\":\"next-files\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/rest/v2/files",
+          "query": {
+            "page_size": [
+              "2"
+            ],
+            "page_token": [
+              "cursor-1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-keap-personal-access-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "files": [],
+          "nextPageToken": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageSize": 2,
+        "pageToken": "cursor-1"
+      },
+      "name": "listFiles-malformedResource",
+      "operation": "listFiles"
+    },
+    {
+      "callId": "eb3539c7-95ea-5ab3-a366-09cc40b3150e",
+      "exchanges": [
+        {
+          "body": "{\"companies\":[{\"id\":\"321\",\"company_name\":\"Example Company\"},{\"id\":\"another_company\",\"company_name\":\"Second Company\"}],\"next_page_token\":\"\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/rest/v2/companies",
+          "query": {
+            "fields": [
+              "id,company_name"
+            ],
+            "page_size": [
+              "20"
+            ],
+            "page_token": [
+              "a+ b/é?\u0026=~*"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-keap-personal-access-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "companies": [
+            {
+              "id": "321",
+              "name": "Example Company"
+            },
+            {
+              "id": "another_company",
+              "name": "Second Company"
+            }
+          ],
+          "nextPageToken": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageSize": 0,
+        "pageToken": "a+ b/é?\u0026=~*"
+      },
+      "name": "listCompanies-defaultSizeAndOpaqueToken",
+      "operation": "listCompanies"
+    },
+    {
+      "attempts": 2,
+      "callId": "80fa9da4-f2f6-5310-9cc8-3569e1a64e03",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/rest/v2/contacts",
+          "query": {
+            "fields": [
+              "id,given_name,family_name"
+            ],
+            "page_size": [
+              "20"
+            ],
+            "page_token": [
+              "cursor-1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-keap-personal-access-token"
+            ]
+          },
+          "status": 503
+        },
+        {
+          "body": "{\"contacts\":[{\"id\":\"123\",\"given_name\":\"Example\",\"family_name\":\"Contact\"}],\"next_page_token\":\"cursor-2\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/rest/v2/contacts",
+          "query": {
+            "fields": [
+              "id,given_name,family_name"
+            ],
+            "page_size": [
+              "20"
+            ],
+            "page_token": [
+              "cursor-1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-keap-personal-access-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "contacts": [
+            {
+              "familyName": "Contact",
+              "givenName": "Example",
+              "id": "123"
+            }
+          ],
+          "nextPageToken": "cursor-2"
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageSize": 20,
+        "pageToken": "cursor-1"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "AVAILABILITY",
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "listContacts-unavailableThenListed",
+      "operation": "listContacts"
+    },
+    {
+      "callId": "f0854a36-bc5e-5b9d-a647-e5659acb4fc8",
+      "exchanges": [
+        {
+          "body": "{\"error\":\"resource not found\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PATCH",
+          "path": "/rest/v2/companies/321",
+          "requestBody": {
+            "company_name": "Example Company"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-keap-personal-access-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "notFound",
+        "failureKind": "NOT_FOUND",
+        "output": {
+          "id": "",
+          "name": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "f0854a36-bc5e-5b9d-a647-e5659acb4fc8",
+      "input": {
+        "companyId": "321",
+        "name": "Example Company"
+      },
+      "name": "updateCompany-definiteNotFound",
+      "operation": "updateCompany"
+    },
+    {
+      "callId": "3bac0f3c-2426-5b93-8c36-bf2c57514a9f",
+      "exchanges": [
+        {
+          "body": "{\"error\":\"resource not found\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PATCH",
+          "path": "/rest/v2/contacts/123/notes/456",
+          "query": {
+            "update_mask": [
+              "title,text"
+            ]
+          },
+          "requestBody": {
+            "text": "Example details",
+            "title": "Example note"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-keap-personal-access-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "notFound",
+        "failureKind": "NOT_FOUND",
+        "output": {
+          "contactId": "",
+          "id": "",
+          "text": "",
+          "title": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "3bac0f3c-2426-5b93-8c36-bf2c57514a9f",
+      "input": {
+        "contactId": "123",
+        "noteId": "456",
+        "text": "Example details",
+        "title": "Example note"
+      },
+      "name": "updateContactNote-definiteNotFound",
+      "operation": "updateContactNote"
+    },
+    {
+      "callId": "d567b878-8dda-536f-8684-9de0c68fb3f2",
+      "exchanges": [
+        {
+          "body": "{\"error\":\"resource not found\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/rest/v2/tags/567/contacts:applyTags",
+          "requestBody": {
+            "contact_ids": [
+              "123"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-keap-personal-access-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "notFound",
+        "failureKind": "NOT_FOUND",
+        "output": {
+          "changed": false,
+          "contactId": "",
+          "tagId": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "d567b878-8dda-536f-8684-9de0c68fb3f2",
+      "input": {
+        "contactId": "123",
+        "tagId": "567"
+      },
+      "name": "applyContactTag-definiteNotFound",
+      "operation": "applyContactTag"
+    },
+    {
+      "callId": "68e39186-c796-5462-ab32-63076ef2148e",
+      "exchanges": [
+        {
+          "body": "{\"error\":\"resource not found\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PATCH",
+          "path": "/rest/v2/orders/678",
+          "query": {
+            "update_mask": [
+              "order_title"
+            ]
+          },
+          "requestBody": {
+            "order_title": "Example order"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-keap-personal-access-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "notFound",
+        "failureKind": "NOT_FOUND",
+        "output": {
+          "id": "",
+          "status": "",
+          "title": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "68e39186-c796-5462-ab32-63076ef2148e",
+      "input": {
+        "orderId": "678",
+        "title": "Example order"
+      },
+      "name": "updateOrderTitle-definiteNotFound",
+      "operation": "updateOrderTitle"
+    },
+    {
+      "callId": "f0854a36-bc5e-5b9d-a647-e5659acb4fc8",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"321\",\"company_name\":\"Old Company\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PATCH",
+          "path": "/rest/v2/companies/321",
+          "requestBody": {
+            "company_name": "Example Company"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-keap-personal-access-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "f0854a36-bc5e-5b9d-a647-e5659acb4fc8",
+      "input": {
+        "companyId": "321",
+        "name": "Example Company"
+      },
+      "name": "updateCompany-mismatchedAcknowledgement",
+      "operation": "updateCompany"
+    },
+    {
+      "callId": "3bac0f3c-2426-5b93-8c36-bf2c57514a9f",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"456\",\"contact_id\":\"other_contact\",\"title\":\"Example note\",\"text\":\"Example details\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PATCH",
+          "path": "/rest/v2/contacts/123/notes/456",
+          "query": {
+            "update_mask": [
+              "title,text"
+            ]
+          },
+          "requestBody": {
+            "text": "Example details",
+            "title": "Example note"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-keap-personal-access-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "3bac0f3c-2426-5b93-8c36-bf2c57514a9f",
+      "input": {
+        "contactId": "123",
+        "noteId": "456",
+        "text": "Example details",
+        "title": "Example note"
+      },
+      "name": "updateContactNote-mismatchedAcknowledgement",
+      "operation": "updateContactNote"
+    },
+    {
+      "callId": "68e39186-c796-5462-ab32-63076ef2148e",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"678\",\"title\":\"Old Order\",\"status\":\"DRAFT\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PATCH",
+          "path": "/rest/v2/orders/678",
+          "query": {
+            "update_mask": [
+              "order_title"
+            ]
+          },
+          "requestBody": {
+            "order_title": "Example order"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-keap-personal-access-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "68e39186-c796-5462-ab32-63076ef2148e",
+      "input": {
+        "orderId": "678",
+        "title": "Example order"
+      },
+      "name": "updateOrderTitle-mismatchedAcknowledgement",
+      "operation": "updateOrderTitle"
+    },
+    {
+      "callId": "86541cbe-0393-51d1-a166-8b05925c80d5",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"901\",\"name\":\"Example product\",\"sku\":\"EXAMPLE-1\",\"price\":{\"amount\":1}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PATCH",
+          "path": "/rest/v2/products/901",
+          "query": {
+            "update_mask": [
+              "name,price"
+            ]
+          },
+          "requestBody": {
+            "name": "Example product",
+            "price": 1250
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-keap-personal-access-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "86541cbe-0393-51d1-a166-8b05925c80d5",
+      "input": {
+        "name": "Example product",
+        "priceMinor": 1250,
+        "productId": "901"
+      },
+      "name": "updateProduct-mismatchedAcknowledgement",
+      "operation": "updateProduct"
+    },
+    {
+      "callId": "13bc6895-41f4-5e8d-868e-9d1a86aa8373",
+      "exchanges": [
+        {
+          "body": "{\"error\": { }, \"errors\": [ ]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/rest/v2/companies/321",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-keap-personal-access-token"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "TRANSPORT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "13bc6895-41f4-5e8d-868e-9d1a86aa8373",
+      "input": {
+        "companyId": "321"
+      },
+      "name": "deleteCompany-emptyRefusal",
+      "operation": "deleteCompany"
+    },
+    {
+      "attempts": 2,
+      "callId": "f0854a36-bc5e-5b9d-a647-e5659acb4fc8",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"321\",\"company_name\":\"Old Company\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PATCH",
+          "path": "/rest/v2/companies/321",
+          "requestBody": {
+            "company_name": "Example Company"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-keap-personal-access-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"id\":\"321\",\"company_name\":\"Example Company\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PATCH",
+          "path": "/rest/v2/companies/321",
+          "requestBody": {
+            "company_name": "Example Company"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-keap-personal-access-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "updated",
+        "failureKind": "",
+        "output": {
+          "id": "321",
+          "name": "Example Company"
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "f0854a36-bc5e-5b9d-a647-e5659acb4fc8",
+      "input": {
+        "companyId": "321",
+        "name": "Example Company"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "PROTOCOL",
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "updateCompany-staleThenConfirmed",
+      "operation": "updateCompany"
+    },
+    {
+      "attempts": 4,
+      "callId": "b9005478-8a34-595a-aa5a-55bcf0be8f8f",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/rest/v2/companies",
+          "requestBody": {
+            "company_name": "Example Company"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-keap-personal-access-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 500
+        },
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/rest/v2/companies",
+          "requestBody": {
+            "company_name": "Example Company"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-keap-personal-access-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 500
+        },
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/rest/v2/companies",
+          "requestBody": {
+            "company_name": "Example Company"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-keap-personal-access-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 503
+        },
+        {
+          "body": "{\"id\":\"321\",\"company_name\":\"Example Company\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/rest/v2/companies",
+          "requestBody": {
+            "company_name": "Example Company"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-keap-personal-access-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "created",
+        "failureKind": "",
+        "heartbeat": {
+          "attempt": 4,
+          "callId": "b9005478-8a34-595a-aa5a-55bcf0be8f8f",
+          "sendCount": 3,
+          "state": "claimed"
+        },
+        "output": {
+          "id": "321",
+          "name": "Example Company"
+        },
+        "requestCount": 4,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "b9005478-8a34-595a-aa5a-55bcf0be8f8f",
+      "input": {
+        "name": "Example Company"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "TRANSPORT",
+          "heartbeat": {
+            "attempt": 1,
+            "callId": "b9005478-8a34-595a-aa5a-55bcf0be8f8f",
+            "sendCount": 1,
+            "state": "claimed"
+          },
+          "retryAfterMs": 0
+        },
+        {
+          "exchangeCount": 2,
+          "failureKind": "TRANSPORT",
+          "heartbeat": {
+            "attempt": 2,
+            "callId": "b9005478-8a34-595a-aa5a-55bcf0be8f8f",
+            "sendCount": 2,
+            "state": "claimed"
+          },
+          "retryAfterMs": 0
+        },
+        {
+          "exchangeCount": 3,
+          "failureKind": "AVAILABILITY",
+          "heartbeat": {
+            "attempt": 3,
+            "callId": "b9005478-8a34-595a-aa5a-55bcf0be8f8f",
+            "sendCount": 2,
+            "state": "canResend"
+          },
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "createCompany-unavailableAtCapThenCreated",
+      "operation": "createCompany"
+    },
+    {
+      "attempts": 2,
+      "callId": "29eaa6e8-20e2-5bb9-a534-11d02e948658",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/rest/v2/emails:send",
+          "requestBody": {
+            "contacts": [
+              "123"
+            ],
+            "plain_content": "SGVsbG8gZnJvbSBEZXgu",
+            "subject": "Example email",
+            "user_id": "321"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-keap-personal-access-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 202
+        },
+        {
+          "body": "{\"error\":\"invalid request\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/rest/v2/emails:send",
+          "requestBody": {
+            "contacts": [
+              "123"
+            ],
+            "plain_content": "SGVsbG8gZnJvbSBEZXgu",
+            "subject": "Example email",
+            "user_id": "321"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-keap-personal-access-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "uncertain",
+        "failureKind": "TRANSPORT",
+        "heartbeat": {
+          "attempt": 2,
+          "callId": "29eaa6e8-20e2-5bb9-a534-11d02e948658",
+          "sendCount": 2,
+          "state": "claimed"
+        },
+        "output": {
+          "accepted": false,
+          "contactId": ""
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": true
+      },
+      "idempotencyKey": "29eaa6e8-20e2-5bb9-a534-11d02e948658",
+      "input": {
+        "contactId": "123",
+        "plainContent": "Hello from Dex.",
+        "subject": "Example email",
+        "userId": "321"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "PROTOCOL",
+          "heartbeat": {
+            "attempt": 1,
+            "callId": "29eaa6e8-20e2-5bb9-a534-11d02e948658",
+            "sendCount": 1,
+            "state": "claimed"
+          },
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "sendEmail-unexpectedSuccessThenRefused",
+      "operation": "sendEmail"
     }
   ],
   "schemaVersion": 1

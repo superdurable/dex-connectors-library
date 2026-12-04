@@ -1,0 +1,139 @@
+{
+  "connectorId": "rabbitmq",
+  "releaseTag": "connectors/rabbitmq/go/v0.2.1",
+  "package": {
+    "ecosystem": "cargo",
+    "name": "dex-connector-rabbitmq",
+    "version": "0.1.0"
+  },
+  "factories": [
+    {
+      "name": "new_publish_message_step",
+      "kind": "mutation",
+      "operationId": "publishMessage",
+      "inputType": "PublishMessageInput",
+      "description": "Publish one UTF-8 message to an exchange with a routing key.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "published",
+          "field": "published",
+          "optional": false
+        },
+        {
+          "id": "unroutable",
+          "field": "unroutable",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "PublishMessageInput identifies an exchange and supplies one UTF-8 message.",
+        "properties": {
+          "exchange": {
+            "description": "Exchange is the exchange name; an empty name selects the default exchange.",
+            "type": "string"
+          },
+          "payload": {
+            "description": "Payload is the UTF-8 message body.",
+            "type": "string"
+          },
+          "routingKey": {
+            "description": "RoutingKey selects the destination binding or queue for the default exchange.",
+            "type": "string"
+          },
+          "virtualHost": {
+            "description": "VirtualHost is the exact virtual host, commonly /.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "exchange",
+          "payload",
+          "routingKey",
+          "virtualHost"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_get_queue_metrics_step",
+      "kind": "query",
+      "operationId": "getQueueMetrics",
+      "inputType": "GetQueueMetricsInput",
+      "description": "Read the current message and consumer counts for one named queue in one virtual host.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetQueueMetricsInput identifies one queue within one virtual host.",
+        "properties": {
+          "name": {
+            "description": "Name is the exact queue name displayed in the Management UI.",
+            "type": "string"
+          },
+          "virtualHost": {
+            "description": "VirtualHost is the exact RabbitMQ virtual host, commonly /.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "virtualHost"
+        ],
+        "type": "object"
+      }
+    }
+  ]
+}

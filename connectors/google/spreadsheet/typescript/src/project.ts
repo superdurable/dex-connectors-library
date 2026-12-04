@@ -26,6 +26,7 @@ export function newProjectConnection(project: LoadedProject, connectionName: str
     const pollInterval = z.number().int().optional().parse((selected.configuration as Record<string, unknown>).pollInterval);
     const config = {
       ...(settings.endpoint !== undefined ? { endpoint: settings.endpoint } : {}),
+      ...(settings.driveBaseUrl !== undefined ? { driveBaseUrl: settings.driveBaseUrl } : {}),
       ...(settings.maxResponseBytes !== undefined ? { maxResponseBytes: settings.maxResponseBytes } : {}),
       ...(settings.maxRows !== undefined ? { maxRows: settings.maxRows } : {}),
       ...(pollInterval !== undefined ? { pollIntervalMs: pollInterval / 1_000_000 } : {}),

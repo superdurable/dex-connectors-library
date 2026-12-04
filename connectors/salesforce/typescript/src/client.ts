@@ -9,7 +9,7 @@ import {
 import { ManifestCredentialRefreshDriver } from '@superdurable/connectors-sdk/oauthtoken';
 import { ConnectionNotSelectedError, CredentialBrokerRejectedError, ObjectNotFoundError } from '@superdurable/connectors-sdk/projectconfig';
 import {
-  BodyTooLargeError, MaxErrorBodyBytes, isHeaderSafeCredential, parseRetryAfter,
+  BodyTooLargeError, MaxErrorBodyBytes, ProviderStalledError, ProviderTransportError, isHeaderSafeCredential, parseRetryAfter,
   sendProviderRequest, validateBaseURL, type ProviderRequest, type ProviderResponse,
 } from '@superdurable/connectors-sdk/providerhttp';
 import type { IncomingHttpHeaders } from 'node:http';
@@ -17,7 +17,7 @@ import { isCredentialMaterialError } from './generated/models.js';
 import { Authorization, CredentialFields } from './generated/refresh.js';
 import type { Config, Credentials, CredentialSource, ProviderError } from './models.js';
 import {
-  GetRecordOperation, QueryRecordsOperation, UpdateRecordOperation,
+  CreateRecordOperation, DeleteRecordOperation, GetRecordOperation, QueryRecordsOperation, UpdateRecordOperation,
   UpsertRecordByExternalIDOperation,
 } from './operations.js';
 
@@ -76,6 +76,8 @@ export interface SalesforceOutcome {
   responseDate?: string;
   /** The status of the classified HTTP response; absent when no response arrived. */
   status?: number;
+  /** True when the request failed before it could reach Salesforce. */
+  isProvablyNotSent?: boolean;
 }
 
 /** Provider transport and clock seams; production uses the SDK HTTP sender. */
@@ -178,6 +180,10 @@ export class SalesforceClient {
   /** Bind the getRecord Query. */ getRecord(): GetRecordOperation { return new GetRecordOperation(this); }
   /** Bind the external ID upsert Mutation. */ upsertRecordByExternalId(): UpsertRecordByExternalIDOperation { return new UpsertRecordByExternalIDOperation(this); }
   /** Bind the record update Mutation. */ updateRecord(): UpdateRecordOperation { return new UpdateRecordOperation(this); }
+  /** Bind the bounded record creation Mutation. */
+  createRecord(): CreateRecordOperation { return new CreateRecordOperation(this); }
+  /** Bind the repeat-safe record deletion Mutation. */
+  deleteRecord(): DeleteRecordOperation { return new DeleteRecordOperation(this); }
 
   /** Build a versioned REST path from escaped segments. */
   dataPath(...segments: string[]): string {
@@ -218,7 +224,7 @@ export class SalesforceClient {
   /** Send one request, then optionally refresh and resend after a 401. */
   async exchange(
     call: Call, credentials: Credentials, operation: string,
-    request: { method: string; path: string; query?: Record<string, string>; body?: Uint8Array; batchSize?: number; duplicateRetry?: boolean; oversizedRoute?: 'retry' | 'invalidResponse' },
+    request: { method: string; path: string; query?: Record<string, string>; body?: Uint8Array; batchSize?: number; duplicateRetry?: boolean; oversizedRoute?: 'retry' | 'invalidResponse'; dispatchSignal?: AbortSignal },
   ): Promise<SalesforceResponse | SalesforceOutcome> {
     for (let attempt = 0; attempt < 2; attempt++) {
       let instanceURL: string;
@@ -246,7 +252,7 @@ export class SalesforceClient {
           ...(request.body ? { body: request.body } : {}),
           maxResponseBytes: Math.max(this.maxResponseBytes, MaxErrorBodyBytes),
           addressPolicy: 'unrestricted',
-          timeoutMs: this.timeoutMs, signal: call.context.cancellationSignal,
+          timeoutMs: this.timeoutMs, signal: request.dispatchSignal ?? call.context.cancellationSignal,
           onResponseChunk: (_chunk, status, responseHeaders) => {
             observedStatus = status;
             observedHeaders = responseHeaders;
@@ -262,6 +268,19 @@ export class SalesforceClient {
             'Salesforce response exceeds the configured maxResponseBytes limit', 0, [], apiUsage,
           );
           return this.classify(operation, { status, headers: responseHeaders, body: new Uint8Array(), apiUsage }, request.duplicateRetry ?? false);
+        }
+        if (error instanceof ProviderTransportError || error instanceof ProviderStalledError) {
+          const status = error.status ?? observedStatus;
+          if (status === 429 || status === 503) {
+            const responseHeaders = error.headers ?? observedHeaders;
+            return this.classify(operation, {
+              status, headers: responseHeaders, body: new Uint8Array(),
+              apiUsage: parseAPIUsage(firstHeader(responseHeaders['sforce-limit-info'])),
+            }, request.duplicateRetry ?? false);
+          }
+          if (error instanceof ProviderTransportError && error.isProvablyNotSent) {
+            return { ...this.outcome('retry', operation, 'TRANSPORT', 'Salesforce request failed before sending'), isProvablyNotSent: true };
+          }
         }
         return this.outcome('retry', operation, 'TRANSPORT', 'Salesforce request outcome is unknown');
       }

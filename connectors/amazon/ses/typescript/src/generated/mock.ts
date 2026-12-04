@@ -2,13 +2,23 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { branchCase, retryCase, type Case, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
+import { branchCase, retryCase, uncertainCase, type Case, newMutation, type MockMutation, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
-import type { GetEmailIdentityInput, EmailIdentityDetails } from './models.js';
-import { GetEmailIdentityInputSchema, EmailIdentityDetailsSchema } from './models.js';
-import { ProviderID, GetEmailIdentityDefinition } from './definitions.js';
+import type { CreateEmailIdentityInput, CreatedEmailIdentity, GetEmailIdentityInput, EmailIdentityDetails, ListEmailIdentitiesInput, EmailIdentitySummary, EmailIdentityPage, DeleteEmailIdentityInput, DeletedEmailIdentity, SendEmailInput, SentEmail, EmailTemplateContent, CreateEmailTemplateInput, EmailTemplate, GetEmailTemplateInput, ListEmailTemplatesInput, EmailTemplateSummary, EmailTemplatePage, UpdateEmailTemplateInput, DeleteEmailTemplateInput, DeletedEmailTemplate, SendTemplatedEmailInput, CustomVerificationEmailTemplate, CreateCustomVerificationEmailTemplateInput, GetCustomVerificationEmailTemplateInput, ListCustomVerificationEmailTemplatesInput, CustomVerificationEmailTemplateSummary, CustomVerificationEmailTemplatePage, UpdateCustomVerificationEmailTemplateInput, DeleteCustomVerificationEmailTemplateInput, SendCustomVerificationEmailInput } from './models.js';
+import { CreateEmailIdentityInputSchema, CreatedEmailIdentitySchema, GetEmailIdentityInputSchema, EmailIdentityDetailsSchema, ListEmailIdentitiesInputSchema, EmailIdentitySummarySchema, EmailIdentityPageSchema, DeleteEmailIdentityInputSchema, DeletedEmailIdentitySchema, SendEmailInputSchema, SentEmailSchema, EmailTemplateContentSchema, CreateEmailTemplateInputSchema, EmailTemplateSchema, GetEmailTemplateInputSchema, ListEmailTemplatesInputSchema, EmailTemplateSummarySchema, EmailTemplatePageSchema, UpdateEmailTemplateInputSchema, DeleteEmailTemplateInputSchema, DeletedEmailTemplateSchema, SendTemplatedEmailInputSchema, CustomVerificationEmailTemplateSchema, CreateCustomVerificationEmailTemplateInputSchema, GetCustomVerificationEmailTemplateInputSchema, ListCustomVerificationEmailTemplatesInputSchema, CustomVerificationEmailTemplateSummarySchema, CustomVerificationEmailTemplatePageSchema, UpdateCustomVerificationEmailTemplateInputSchema, DeleteCustomVerificationEmailTemplateInputSchema, SendCustomVerificationEmailInputSchema } from './models.js';
+import { ProviderID, CreateEmailIdentityDefinition, GetEmailIdentityDefinition, ListEmailIdentitiesDefinition, DeleteEmailIdentityDefinition, SendEmailDefinition, CreateEmailTemplateDefinition, GetEmailTemplateDefinition, ListEmailTemplatesDefinition, UpdateEmailTemplateDefinition, DeleteEmailTemplateDefinition, SendTemplatedEmailDefinition, CreateCustomVerificationEmailTemplateDefinition, GetCustomVerificationEmailTemplateDefinition, ListCustomVerificationEmailTemplatesDefinition, UpdateCustomVerificationEmailTemplateDefinition, DeleteCustomVerificationEmailTemplateDefinition, SendCustomVerificationEmailDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
+/** Go zero value for CreateEmailIdentityInput in scripted cases. */
+export const emptyCreateEmailIdentityInput: CreateEmailIdentityInput = CreateEmailIdentityInputSchema.parse({
+  "emailIdentity": '',
+});
+/** Go zero value for CreatedEmailIdentity in scripted cases. */
+export const emptyCreatedEmailIdentity: CreatedEmailIdentity = CreatedEmailIdentitySchema.parse({
+  "name": '',
+  "identityType": '',
+  "verifiedForSending": false,
+});
 /** Go zero value for GetEmailIdentityInput in scripted cases. */
 export const emptyGetEmailIdentityInput: GetEmailIdentityInput = GetEmailIdentityInputSchema.parse({
   "emailIdentity": '',
@@ -18,6 +28,151 @@ export const emptyEmailIdentityDetails: EmailIdentityDetails = EmailIdentityDeta
   "name": '',
   "verificationStatus": '',
 });
+/** Go zero value for ListEmailIdentitiesInput in scripted cases. */
+export const emptyListEmailIdentitiesInput: ListEmailIdentitiesInput = ListEmailIdentitiesInputSchema.parse({
+});
+/** Go zero value for EmailIdentitySummary in scripted cases. */
+export const emptyEmailIdentitySummary: EmailIdentitySummary = EmailIdentitySummarySchema.parse({
+  "name": '',
+  "identityType": '',
+  "verificationStatus": '',
+  "sendingEnabled": false,
+});
+/** Go zero value for EmailIdentityPage in scripted cases. */
+export const emptyEmailIdentityPage: EmailIdentityPage = EmailIdentityPageSchema.parse({
+  "identities": [],
+});
+/** Go zero value for DeleteEmailIdentityInput in scripted cases. */
+export const emptyDeleteEmailIdentityInput: DeleteEmailIdentityInput = DeleteEmailIdentityInputSchema.parse({
+  "emailIdentity": '',
+});
+/** Go zero value for DeletedEmailIdentity in scripted cases. */
+export const emptyDeletedEmailIdentity: DeletedEmailIdentity = DeletedEmailIdentitySchema.parse({
+  "name": '',
+});
+/** Go zero value for SendEmailInput in scripted cases. */
+export const emptySendEmailInput: SendEmailInput = SendEmailInputSchema.parse({
+  "fromEmailAddress": '',
+  "toEmailAddress": '',
+  "subject": '',
+  "textBody": '',
+});
+/** Go zero value for SentEmail in scripted cases. */
+export const emptySentEmail: SentEmail = SentEmailSchema.parse({
+  "messageId": '',
+});
+/** Go zero value for EmailTemplateContent in scripted cases. */
+export const emptyEmailTemplateContent: EmailTemplateContent = EmailTemplateContentSchema.parse({
+  "subject": '',
+});
+/** Go zero value for CreateEmailTemplateInput in scripted cases. */
+export const emptyCreateEmailTemplateInput: CreateEmailTemplateInput = CreateEmailTemplateInputSchema.parse({
+  "templateName": '',
+  "content": emptyEmailTemplateContent,
+});
+/** Go zero value for EmailTemplate in scripted cases. */
+export const emptyEmailTemplate: EmailTemplate = EmailTemplateSchema.parse({
+  "name": '',
+  "content": emptyEmailTemplateContent,
+});
+/** Go zero value for GetEmailTemplateInput in scripted cases. */
+export const emptyGetEmailTemplateInput: GetEmailTemplateInput = GetEmailTemplateInputSchema.parse({
+  "templateName": '',
+});
+/** Go zero value for ListEmailTemplatesInput in scripted cases. */
+export const emptyListEmailTemplatesInput: ListEmailTemplatesInput = ListEmailTemplatesInputSchema.parse({
+});
+/** Go zero value for EmailTemplateSummary in scripted cases. */
+export const emptyEmailTemplateSummary: EmailTemplateSummary = EmailTemplateSummarySchema.parse({
+  "name": '',
+  "createdAt": '0001-01-01T00:00:00Z',
+});
+/** Go zero value for EmailTemplatePage in scripted cases. */
+export const emptyEmailTemplatePage: EmailTemplatePage = EmailTemplatePageSchema.parse({
+  "templates": [],
+});
+/** Go zero value for UpdateEmailTemplateInput in scripted cases. */
+export const emptyUpdateEmailTemplateInput: UpdateEmailTemplateInput = UpdateEmailTemplateInputSchema.parse({
+  "templateName": '',
+  "content": emptyEmailTemplateContent,
+});
+/** Go zero value for DeleteEmailTemplateInput in scripted cases. */
+export const emptyDeleteEmailTemplateInput: DeleteEmailTemplateInput = DeleteEmailTemplateInputSchema.parse({
+  "templateName": '',
+});
+/** Go zero value for DeletedEmailTemplate in scripted cases. */
+export const emptyDeletedEmailTemplate: DeletedEmailTemplate = DeletedEmailTemplateSchema.parse({
+  "name": '',
+});
+/** Go zero value for SendTemplatedEmailInput in scripted cases. */
+export const emptySendTemplatedEmailInput: SendTemplatedEmailInput = SendTemplatedEmailInputSchema.parse({
+  "fromEmailAddress": '',
+  "toEmailAddress": '',
+  "templateName": '',
+});
+/** Go zero value for CustomVerificationEmailTemplate in scripted cases. */
+export const emptyCustomVerificationEmailTemplate: CustomVerificationEmailTemplate = CustomVerificationEmailTemplateSchema.parse({
+  "name": '',
+  "fromEmailAddress": '',
+  "subject": '',
+  "content": '',
+  "successRedirectionURL": '',
+  "failureRedirectionURL": '',
+});
+/** Go zero value for CreateCustomVerificationEmailTemplateInput in scripted cases. */
+export const emptyCreateCustomVerificationEmailTemplateInput: CreateCustomVerificationEmailTemplateInput = CreateCustomVerificationEmailTemplateInputSchema.parse({
+  "template": emptyCustomVerificationEmailTemplate,
+});
+/** Go zero value for GetCustomVerificationEmailTemplateInput in scripted cases. */
+export const emptyGetCustomVerificationEmailTemplateInput: GetCustomVerificationEmailTemplateInput = GetCustomVerificationEmailTemplateInputSchema.parse({
+  "templateName": '',
+});
+/** Go zero value for ListCustomVerificationEmailTemplatesInput in scripted cases. */
+export const emptyListCustomVerificationEmailTemplatesInput: ListCustomVerificationEmailTemplatesInput = ListCustomVerificationEmailTemplatesInputSchema.parse({
+});
+/** Go zero value for CustomVerificationEmailTemplateSummary in scripted cases. */
+export const emptyCustomVerificationEmailTemplateSummary: CustomVerificationEmailTemplateSummary = CustomVerificationEmailTemplateSummarySchema.parse({
+  "name": '',
+  "fromEmailAddress": '',
+  "subject": '',
+  "successRedirectionURL": '',
+  "failureRedirectionURL": '',
+});
+/** Go zero value for CustomVerificationEmailTemplatePage in scripted cases. */
+export const emptyCustomVerificationEmailTemplatePage: CustomVerificationEmailTemplatePage = CustomVerificationEmailTemplatePageSchema.parse({
+  "templates": [],
+});
+/** Go zero value for UpdateCustomVerificationEmailTemplateInput in scripted cases. */
+export const emptyUpdateCustomVerificationEmailTemplateInput: UpdateCustomVerificationEmailTemplateInput = UpdateCustomVerificationEmailTemplateInputSchema.parse({
+  "template": emptyCustomVerificationEmailTemplate,
+});
+/** Go zero value for DeleteCustomVerificationEmailTemplateInput in scripted cases. */
+export const emptyDeleteCustomVerificationEmailTemplateInput: DeleteCustomVerificationEmailTemplateInput = DeleteCustomVerificationEmailTemplateInputSchema.parse({
+  "templateName": '',
+});
+/** Go zero value for SendCustomVerificationEmailInput in scripted cases. */
+export const emptySendCustomVerificationEmailInput: SendCustomVerificationEmailInput = SendCustomVerificationEmailInputSchema.parse({
+  "emailAddress": '',
+  "templateName": '',
+});
+
+/** Script the created branch. */
+export function createEmailIdentityCreated(value: CreatedEmailIdentity, failure?: Failure): Case<CreatedEmailIdentity> { return branchCase("created", value, failure); }
+/** Script the providerRejected branch. */
+export function createEmailIdentityProviderRejected(value: CreatedEmailIdentity, failure?: Failure): Case<CreatedEmailIdentity> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function createEmailIdentityDefect(value: CreatedEmailIdentity, failure?: Failure): Case<CreatedEmailIdentity> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createEmailIdentity. */
+export function createEmailIdentityRetry(failure: Failure, retryAfterMs = 0): Case<CreatedEmailIdentity> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain createEmailIdentity attempt. */
+export function createEmailIdentityUncertain(value: CreatedEmailIdentity, failure: Failure): Case<CreatedEmailIdentity> { return uncertainCase(value, failure); }
+/** Manifest scenario createdIdentity for createEmailIdentity. */
+export function createEmailIdentityCreatedIdentity(): Case<CreatedEmailIdentity> {
+  const value = CreatedEmailIdentitySchema.parse({"dkimTokens":["token-a","token-b","token-c"],"identityType":"DOMAIN","name":"example.com","verifiedForSending":false});
+  return branchCase("created", value);
+}
+/** Default createEmailIdentity scenario. */
+export function createEmailIdentityDefault(): Case<CreatedEmailIdentity> { return createEmailIdentityCreatedIdentity(); }
 
 /** Script the found branch. */
 export function getEmailIdentityFound(value: EmailIdentityDetails, failure?: Failure): Case<EmailIdentityDetails> { return branchCase("found", value, failure); }
@@ -39,19 +194,347 @@ export function getEmailIdentityFoundDefault(): Case<EmailIdentityDetails> {
 /** Default getEmailIdentity scenario. */
 export function getEmailIdentityDefault(): Case<EmailIdentityDetails> { return getEmailIdentityFoundDefault(); }
 
+/** Script the page branch. */
+export function listEmailIdentitiesPage(value: EmailIdentityPage, failure?: Failure): Case<EmailIdentityPage> { return branchCase("page", value, failure); }
+/** Script the providerRejected branch. */
+export function listEmailIdentitiesProviderRejected(value: EmailIdentityPage, failure?: Failure): Case<EmailIdentityPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listEmailIdentitiesInvalidResponse(value: EmailIdentityPage, failure?: Failure): Case<EmailIdentityPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listEmailIdentitiesDefect(value: EmailIdentityPage, failure?: Failure): Case<EmailIdentityPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listEmailIdentities. */
+export function listEmailIdentitiesRetry(failure: Failure, retryAfterMs = 0): Case<EmailIdentityPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario identityPage for listEmailIdentities. */
+export function listEmailIdentitiesIdentityPage(): Case<EmailIdentityPage> {
+  const value = emptyEmailIdentityPage;
+  return branchCase("page", value);
+}
+/** Default listEmailIdentities scenario. */
+export function listEmailIdentitiesDefault(): Case<EmailIdentityPage> { return listEmailIdentitiesIdentityPage(); }
+
+/** Script the deleted branch. */
+export function deleteEmailIdentityDeleted(value: DeletedEmailIdentity, failure?: Failure): Case<DeletedEmailIdentity> { return branchCase("deleted", value, failure); }
+/** Script the providerRejected branch. */
+export function deleteEmailIdentityProviderRejected(value: DeletedEmailIdentity, failure?: Failure): Case<DeletedEmailIdentity> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function deleteEmailIdentityDefect(value: DeletedEmailIdentity, failure?: Failure): Case<DeletedEmailIdentity> { return branchCase("defect", value, failure); }
+/** Script a safe retry of deleteEmailIdentity. */
+export function deleteEmailIdentityRetry(failure: Failure, retryAfterMs = 0): Case<DeletedEmailIdentity> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario deletedIdentity for deleteEmailIdentity. */
+export function deleteEmailIdentityDeletedIdentity(): Case<DeletedEmailIdentity> {
+  const value = DeletedEmailIdentitySchema.parse({"name":"example.com"});
+  return branchCase("deleted", value);
+}
+/** Default deleteEmailIdentity scenario. */
+export function deleteEmailIdentityDefault(): Case<DeletedEmailIdentity> { return deleteEmailIdentityDeletedIdentity(); }
+
+/** Script the sent branch. */
+export function sendEmailSent(value: SentEmail, failure?: Failure): Case<SentEmail> { return branchCase("sent", value, failure); }
+/** Script the providerRejected branch. */
+export function sendEmailProviderRejected(value: SentEmail, failure?: Failure): Case<SentEmail> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function sendEmailDefect(value: SentEmail, failure?: Failure): Case<SentEmail> { return branchCase("defect", value, failure); }
+/** Script a safe retry of sendEmail. */
+export function sendEmailRetry(failure: Failure, retryAfterMs = 0): Case<SentEmail> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain sendEmail attempt. */
+export function sendEmailUncertain(value: SentEmail, failure: Failure): Case<SentEmail> { return uncertainCase(value, failure); }
+/** Manifest scenario sentEmail for sendEmail. */
+export function sendEmailSentEmail(): Case<SentEmail> {
+  const value = SentEmailSchema.parse({"messageId":"example-message-id"});
+  return branchCase("sent", value);
+}
+/** Default sendEmail scenario. */
+export function sendEmailDefault(): Case<SentEmail> { return sendEmailSentEmail(); }
+
+/** Script the created branch. */
+export function createEmailTemplateCreated(value: EmailTemplate, failure?: Failure): Case<EmailTemplate> { return branchCase("created", value, failure); }
+/** Script the providerRejected branch. */
+export function createEmailTemplateProviderRejected(value: EmailTemplate, failure?: Failure): Case<EmailTemplate> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function createEmailTemplateDefect(value: EmailTemplate, failure?: Failure): Case<EmailTemplate> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createEmailTemplate. */
+export function createEmailTemplateRetry(failure: Failure, retryAfterMs = 0): Case<EmailTemplate> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain createEmailTemplate attempt. */
+export function createEmailTemplateUncertain(value: EmailTemplate, failure: Failure): Case<EmailTemplate> { return uncertainCase(value, failure); }
+/** Manifest scenario createdTemplate for createEmailTemplate. */
+export function createEmailTemplateCreatedTemplate(): Case<EmailTemplate> {
+  const value = EmailTemplateSchema.parse({"content":{"subject":"Weekly report","text":"Hello {{name}}"},"name":"weekly-report"});
+  return branchCase("created", value);
+}
+/** Default createEmailTemplate scenario. */
+export function createEmailTemplateDefault(): Case<EmailTemplate> { return createEmailTemplateCreatedTemplate(); }
+
+/** Script the found branch. */
+export function getEmailTemplateFound(value: EmailTemplate, failure?: Failure): Case<EmailTemplate> { return branchCase("found", value, failure); }
+/** Script the missing branch. */
+export function getEmailTemplateMissing(value: EmailTemplate, failure?: Failure): Case<EmailTemplate> { return branchCase("missing", value, failure); }
+/** Script the providerRejected branch. */
+export function getEmailTemplateProviderRejected(value: EmailTemplate, failure?: Failure): Case<EmailTemplate> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getEmailTemplateInvalidResponse(value: EmailTemplate, failure?: Failure): Case<EmailTemplate> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getEmailTemplateDefect(value: EmailTemplate, failure?: Failure): Case<EmailTemplate> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getEmailTemplate. */
+export function getEmailTemplateRetry(failure: Failure, retryAfterMs = 0): Case<EmailTemplate> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundTemplate for getEmailTemplate. */
+export function getEmailTemplateFoundTemplate(): Case<EmailTemplate> {
+  const value = EmailTemplateSchema.parse({"content":{"subject":"Weekly report","text":"Hello {{name}}"},"name":"weekly-report"});
+  return branchCase("found", value);
+}
+/** Default getEmailTemplate scenario. */
+export function getEmailTemplateDefault(): Case<EmailTemplate> { return getEmailTemplateFoundTemplate(); }
+
+/** Script the page branch. */
+export function listEmailTemplatesPage(value: EmailTemplatePage, failure?: Failure): Case<EmailTemplatePage> { return branchCase("page", value, failure); }
+/** Script the providerRejected branch. */
+export function listEmailTemplatesProviderRejected(value: EmailTemplatePage, failure?: Failure): Case<EmailTemplatePage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listEmailTemplatesInvalidResponse(value: EmailTemplatePage, failure?: Failure): Case<EmailTemplatePage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listEmailTemplatesDefect(value: EmailTemplatePage, failure?: Failure): Case<EmailTemplatePage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listEmailTemplates. */
+export function listEmailTemplatesRetry(failure: Failure, retryAfterMs = 0): Case<EmailTemplatePage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario templatePages for listEmailTemplates. */
+export function listEmailTemplatesTemplatePages(): Case<EmailTemplatePage> {
+  const value = emptyEmailTemplatePage;
+  return branchCase("page", value);
+}
+/** Default listEmailTemplates scenario. */
+export function listEmailTemplatesDefault(): Case<EmailTemplatePage> { return listEmailTemplatesTemplatePages(); }
+
+/** Script the updated branch. */
+export function updateEmailTemplateUpdated(value: EmailTemplate, failure?: Failure): Case<EmailTemplate> { return branchCase("updated", value, failure); }
+/** Script the providerRejected branch. */
+export function updateEmailTemplateProviderRejected(value: EmailTemplate, failure?: Failure): Case<EmailTemplate> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function updateEmailTemplateDefect(value: EmailTemplate, failure?: Failure): Case<EmailTemplate> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updateEmailTemplate. */
+export function updateEmailTemplateRetry(failure: Failure, retryAfterMs = 0): Case<EmailTemplate> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario updatedTemplate for updateEmailTemplate. */
+export function updateEmailTemplateUpdatedTemplate(): Case<EmailTemplate> {
+  const value = EmailTemplateSchema.parse({"content":{"subject":"Updated report","text":"Hello {{name}}"},"name":"weekly-report"});
+  return branchCase("updated", value);
+}
+/** Default updateEmailTemplate scenario. */
+export function updateEmailTemplateDefault(): Case<EmailTemplate> { return updateEmailTemplateUpdatedTemplate(); }
+
+/** Script the deleted branch. */
+export function deleteEmailTemplateDeleted(value: DeletedEmailTemplate, failure?: Failure): Case<DeletedEmailTemplate> { return branchCase("deleted", value, failure); }
+/** Script the providerRejected branch. */
+export function deleteEmailTemplateProviderRejected(value: DeletedEmailTemplate, failure?: Failure): Case<DeletedEmailTemplate> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function deleteEmailTemplateDefect(value: DeletedEmailTemplate, failure?: Failure): Case<DeletedEmailTemplate> { return branchCase("defect", value, failure); }
+/** Script a safe retry of deleteEmailTemplate. */
+export function deleteEmailTemplateRetry(failure: Failure, retryAfterMs = 0): Case<DeletedEmailTemplate> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario deletedTemplate for deleteEmailTemplate. */
+export function deleteEmailTemplateDeletedTemplate(): Case<DeletedEmailTemplate> {
+  const value = DeletedEmailTemplateSchema.parse({"name":"weekly-report"});
+  return branchCase("deleted", value);
+}
+/** Default deleteEmailTemplate scenario. */
+export function deleteEmailTemplateDefault(): Case<DeletedEmailTemplate> { return deleteEmailTemplateDeletedTemplate(); }
+
+/** Script the sent branch. */
+export function sendTemplatedEmailSent(value: SentEmail, failure?: Failure): Case<SentEmail> { return branchCase("sent", value, failure); }
+/** Script the providerRejected branch. */
+export function sendTemplatedEmailProviderRejected(value: SentEmail, failure?: Failure): Case<SentEmail> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function sendTemplatedEmailDefect(value: SentEmail, failure?: Failure): Case<SentEmail> { return branchCase("defect", value, failure); }
+/** Script a safe retry of sendTemplatedEmail. */
+export function sendTemplatedEmailRetry(failure: Failure, retryAfterMs = 0): Case<SentEmail> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain sendTemplatedEmail attempt. */
+export function sendTemplatedEmailUncertain(value: SentEmail, failure: Failure): Case<SentEmail> { return uncertainCase(value, failure); }
+/** Manifest scenario sentTemplatedEmail for sendTemplatedEmail. */
+export function sendTemplatedEmailSentTemplatedEmail(): Case<SentEmail> {
+  const value = SentEmailSchema.parse({"messageId":"templated-example-message-id"});
+  return branchCase("sent", value);
+}
+/** Default sendTemplatedEmail scenario. */
+export function sendTemplatedEmailDefault(): Case<SentEmail> { return sendTemplatedEmailSentTemplatedEmail(); }
+
+/** Script the created branch. */
+export function createCustomVerificationEmailTemplateCreated(value: CustomVerificationEmailTemplate, failure?: Failure): Case<CustomVerificationEmailTemplate> { return branchCase("created", value, failure); }
+/** Script the providerRejected branch. */
+export function createCustomVerificationEmailTemplateProviderRejected(value: CustomVerificationEmailTemplate, failure?: Failure): Case<CustomVerificationEmailTemplate> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function createCustomVerificationEmailTemplateDefect(value: CustomVerificationEmailTemplate, failure?: Failure): Case<CustomVerificationEmailTemplate> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createCustomVerificationEmailTemplate. */
+export function createCustomVerificationEmailTemplateRetry(failure: Failure, retryAfterMs = 0): Case<CustomVerificationEmailTemplate> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain createCustomVerificationEmailTemplate attempt. */
+export function createCustomVerificationEmailTemplateUncertain(value: CustomVerificationEmailTemplate, failure: Failure): Case<CustomVerificationEmailTemplate> { return uncertainCase(value, failure); }
+/** Manifest scenario createdCustomVerification for createCustomVerificationEmailTemplate. */
+export function createCustomVerificationEmailTemplateCreatedCustomVerification(): Case<CustomVerificationEmailTemplate> {
+  const value = CustomVerificationEmailTemplateSchema.parse({"content":"Open the link to verify.","failureRedirectionURL":"https://example.com/failure","fromEmailAddress":"sender@example.com","name":"verify-customer","subject":"Verify your address","successRedirectionURL":"https://example.com/success"});
+  return branchCase("created", value);
+}
+/** Default createCustomVerificationEmailTemplate scenario. */
+export function createCustomVerificationEmailTemplateDefault(): Case<CustomVerificationEmailTemplate> { return createCustomVerificationEmailTemplateCreatedCustomVerification(); }
+
+/** Script the found branch. */
+export function getCustomVerificationEmailTemplateFound(value: CustomVerificationEmailTemplate, failure?: Failure): Case<CustomVerificationEmailTemplate> { return branchCase("found", value, failure); }
+/** Script the missing branch. */
+export function getCustomVerificationEmailTemplateMissing(value: CustomVerificationEmailTemplate, failure?: Failure): Case<CustomVerificationEmailTemplate> { return branchCase("missing", value, failure); }
+/** Script the providerRejected branch. */
+export function getCustomVerificationEmailTemplateProviderRejected(value: CustomVerificationEmailTemplate, failure?: Failure): Case<CustomVerificationEmailTemplate> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getCustomVerificationEmailTemplateInvalidResponse(value: CustomVerificationEmailTemplate, failure?: Failure): Case<CustomVerificationEmailTemplate> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getCustomVerificationEmailTemplateDefect(value: CustomVerificationEmailTemplate, failure?: Failure): Case<CustomVerificationEmailTemplate> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getCustomVerificationEmailTemplate. */
+export function getCustomVerificationEmailTemplateRetry(failure: Failure, retryAfterMs = 0): Case<CustomVerificationEmailTemplate> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundCustomVerification for getCustomVerificationEmailTemplate. */
+export function getCustomVerificationEmailTemplateFoundCustomVerification(): Case<CustomVerificationEmailTemplate> {
+  const value = CustomVerificationEmailTemplateSchema.parse({"content":"Open the link to verify.","failureRedirectionURL":"https://example.com/failure","fromEmailAddress":"sender@example.com","name":"verify-customer","subject":"Verify your address","successRedirectionURL":"https://example.com/success"});
+  return branchCase("found", value);
+}
+/** Default getCustomVerificationEmailTemplate scenario. */
+export function getCustomVerificationEmailTemplateDefault(): Case<CustomVerificationEmailTemplate> { return getCustomVerificationEmailTemplateFoundCustomVerification(); }
+
+/** Script the page branch. */
+export function listCustomVerificationEmailTemplatesPage(value: CustomVerificationEmailTemplatePage, failure?: Failure): Case<CustomVerificationEmailTemplatePage> { return branchCase("page", value, failure); }
+/** Script the providerRejected branch. */
+export function listCustomVerificationEmailTemplatesProviderRejected(value: CustomVerificationEmailTemplatePage, failure?: Failure): Case<CustomVerificationEmailTemplatePage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listCustomVerificationEmailTemplatesInvalidResponse(value: CustomVerificationEmailTemplatePage, failure?: Failure): Case<CustomVerificationEmailTemplatePage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listCustomVerificationEmailTemplatesDefect(value: CustomVerificationEmailTemplatePage, failure?: Failure): Case<CustomVerificationEmailTemplatePage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listCustomVerificationEmailTemplates. */
+export function listCustomVerificationEmailTemplatesRetry(failure: Failure, retryAfterMs = 0): Case<CustomVerificationEmailTemplatePage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario customVerificationPages for listCustomVerificationEmailTemplates. */
+export function listCustomVerificationEmailTemplatesCustomVerificationPages(): Case<CustomVerificationEmailTemplatePage> {
+  const value = emptyCustomVerificationEmailTemplatePage;
+  return branchCase("page", value);
+}
+/** Default listCustomVerificationEmailTemplates scenario. */
+export function listCustomVerificationEmailTemplatesDefault(): Case<CustomVerificationEmailTemplatePage> { return listCustomVerificationEmailTemplatesCustomVerificationPages(); }
+
+/** Script the updated branch. */
+export function updateCustomVerificationEmailTemplateUpdated(value: CustomVerificationEmailTemplate, failure?: Failure): Case<CustomVerificationEmailTemplate> { return branchCase("updated", value, failure); }
+/** Script the providerRejected branch. */
+export function updateCustomVerificationEmailTemplateProviderRejected(value: CustomVerificationEmailTemplate, failure?: Failure): Case<CustomVerificationEmailTemplate> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function updateCustomVerificationEmailTemplateDefect(value: CustomVerificationEmailTemplate, failure?: Failure): Case<CustomVerificationEmailTemplate> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updateCustomVerificationEmailTemplate. */
+export function updateCustomVerificationEmailTemplateRetry(failure: Failure, retryAfterMs = 0): Case<CustomVerificationEmailTemplate> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario updatedCustomVerification for updateCustomVerificationEmailTemplate. */
+export function updateCustomVerificationEmailTemplateUpdatedCustomVerification(): Case<CustomVerificationEmailTemplate> {
+  const value = CustomVerificationEmailTemplateSchema.parse({"content":"Open the link to confirm.","failureRedirectionURL":"https://example.com/failure","fromEmailAddress":"sender@example.com","name":"verify-customer","subject":"Confirm your address","successRedirectionURL":"https://example.com/success"});
+  return branchCase("updated", value);
+}
+/** Default updateCustomVerificationEmailTemplate scenario. */
+export function updateCustomVerificationEmailTemplateDefault(): Case<CustomVerificationEmailTemplate> { return updateCustomVerificationEmailTemplateUpdatedCustomVerification(); }
+
+/** Script the deleted branch. */
+export function deleteCustomVerificationEmailTemplateDeleted(value: DeletedEmailTemplate, failure?: Failure): Case<DeletedEmailTemplate> { return branchCase("deleted", value, failure); }
+/** Script the providerRejected branch. */
+export function deleteCustomVerificationEmailTemplateProviderRejected(value: DeletedEmailTemplate, failure?: Failure): Case<DeletedEmailTemplate> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function deleteCustomVerificationEmailTemplateDefect(value: DeletedEmailTemplate, failure?: Failure): Case<DeletedEmailTemplate> { return branchCase("defect", value, failure); }
+/** Script a safe retry of deleteCustomVerificationEmailTemplate. */
+export function deleteCustomVerificationEmailTemplateRetry(failure: Failure, retryAfterMs = 0): Case<DeletedEmailTemplate> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario deletedCustomVerification for deleteCustomVerificationEmailTemplate. */
+export function deleteCustomVerificationEmailTemplateDeletedCustomVerification(): Case<DeletedEmailTemplate> {
+  const value = DeletedEmailTemplateSchema.parse({"name":"verify-customer"});
+  return branchCase("deleted", value);
+}
+/** Default deleteCustomVerificationEmailTemplate scenario. */
+export function deleteCustomVerificationEmailTemplateDefault(): Case<DeletedEmailTemplate> { return deleteCustomVerificationEmailTemplateDeletedCustomVerification(); }
+
+/** Script the sent branch. */
+export function sendCustomVerificationEmailSent(value: SentEmail, failure?: Failure): Case<SentEmail> { return branchCase("sent", value, failure); }
+/** Script the providerRejected branch. */
+export function sendCustomVerificationEmailProviderRejected(value: SentEmail, failure?: Failure): Case<SentEmail> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function sendCustomVerificationEmailDefect(value: SentEmail, failure?: Failure): Case<SentEmail> { return branchCase("defect", value, failure); }
+/** Script a safe retry of sendCustomVerificationEmail. */
+export function sendCustomVerificationEmailRetry(failure: Failure, retryAfterMs = 0): Case<SentEmail> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain sendCustomVerificationEmail attempt. */
+export function sendCustomVerificationEmailUncertain(value: SentEmail, failure: Failure): Case<SentEmail> { return uncertainCase(value, failure); }
+/** Manifest scenario sentCustomVerification for sendCustomVerificationEmail. */
+export function sendCustomVerificationEmailSentCustomVerification(): Case<SentEmail> {
+  const value = SentEmailSchema.parse({"messageId":"custom-verification-message-id"});
+  return branchCase("sent", value);
+}
+/** Default sendCustomVerificationEmail scenario. */
+export function sendCustomVerificationEmailDefault(): Case<SentEmail> { return sendCustomVerificationEmailSentCustomVerification(); }
+
 /** Scripted operations and manifest defaults for this connector. */
 export class GeneratedMock implements Operations {
+  readonly #createEmailIdentity: MockMutation<CreateEmailIdentityInput, CreatedEmailIdentity>;
   readonly #getEmailIdentity: MockQuery<GetEmailIdentityInput, EmailIdentityDetails>;
+  readonly #listEmailIdentities: MockQuery<ListEmailIdentitiesInput, EmailIdentityPage>;
+  readonly #deleteEmailIdentity: MockMutation<DeleteEmailIdentityInput, DeletedEmailIdentity>;
+  readonly #sendEmail: MockMutation<SendEmailInput, SentEmail>;
+  readonly #createEmailTemplate: MockMutation<CreateEmailTemplateInput, EmailTemplate>;
+  readonly #getEmailTemplate: MockQuery<GetEmailTemplateInput, EmailTemplate>;
+  readonly #listEmailTemplates: MockQuery<ListEmailTemplatesInput, EmailTemplatePage>;
+  readonly #updateEmailTemplate: MockMutation<UpdateEmailTemplateInput, EmailTemplate>;
+  readonly #deleteEmailTemplate: MockMutation<DeleteEmailTemplateInput, DeletedEmailTemplate>;
+  readonly #sendTemplatedEmail: MockMutation<SendTemplatedEmailInput, SentEmail>;
+  readonly #createCustomVerificationEmailTemplate: MockMutation<CreateCustomVerificationEmailTemplateInput, CustomVerificationEmailTemplate>;
+  readonly #getCustomVerificationEmailTemplate: MockQuery<GetCustomVerificationEmailTemplateInput, CustomVerificationEmailTemplate>;
+  readonly #listCustomVerificationEmailTemplates: MockQuery<ListCustomVerificationEmailTemplatesInput, CustomVerificationEmailTemplatePage>;
+  readonly #updateCustomVerificationEmailTemplate: MockMutation<UpdateCustomVerificationEmailTemplateInput, CustomVerificationEmailTemplate>;
+  readonly #deleteCustomVerificationEmailTemplate: MockMutation<DeleteCustomVerificationEmailTemplateInput, DeletedEmailTemplate>;
+  readonly #sendCustomVerificationEmail: MockMutation<SendCustomVerificationEmailInput, SentEmail>;
   readonly #connection: Connection;
 
   constructor(connectionName: string) {
+    this.#createEmailIdentity = newMutation<CreateEmailIdentityInput, CreatedEmailIdentity>(CreateEmailIdentityDefinition).default(createEmailIdentityDefault());
     this.#getEmailIdentity = newQuery<GetEmailIdentityInput, EmailIdentityDetails>(GetEmailIdentityDefinition).default(getEmailIdentityDefault());
+    this.#listEmailIdentities = newQuery<ListEmailIdentitiesInput, EmailIdentityPage>(ListEmailIdentitiesDefinition).default(listEmailIdentitiesDefault());
+    this.#deleteEmailIdentity = newMutation<DeleteEmailIdentityInput, DeletedEmailIdentity>(DeleteEmailIdentityDefinition).default(deleteEmailIdentityDefault());
+    this.#sendEmail = newMutation<SendEmailInput, SentEmail>(SendEmailDefinition).default(sendEmailDefault());
+    this.#createEmailTemplate = newMutation<CreateEmailTemplateInput, EmailTemplate>(CreateEmailTemplateDefinition).default(createEmailTemplateDefault());
+    this.#getEmailTemplate = newQuery<GetEmailTemplateInput, EmailTemplate>(GetEmailTemplateDefinition).default(getEmailTemplateDefault());
+    this.#listEmailTemplates = newQuery<ListEmailTemplatesInput, EmailTemplatePage>(ListEmailTemplatesDefinition).default(listEmailTemplatesDefault());
+    this.#updateEmailTemplate = newMutation<UpdateEmailTemplateInput, EmailTemplate>(UpdateEmailTemplateDefinition).default(updateEmailTemplateDefault());
+    this.#deleteEmailTemplate = newMutation<DeleteEmailTemplateInput, DeletedEmailTemplate>(DeleteEmailTemplateDefinition).default(deleteEmailTemplateDefault());
+    this.#sendTemplatedEmail = newMutation<SendTemplatedEmailInput, SentEmail>(SendTemplatedEmailDefinition).default(sendTemplatedEmailDefault());
+    this.#createCustomVerificationEmailTemplate = newMutation<CreateCustomVerificationEmailTemplateInput, CustomVerificationEmailTemplate>(CreateCustomVerificationEmailTemplateDefinition).default(createCustomVerificationEmailTemplateDefault());
+    this.#getCustomVerificationEmailTemplate = newQuery<GetCustomVerificationEmailTemplateInput, CustomVerificationEmailTemplate>(GetCustomVerificationEmailTemplateDefinition).default(getCustomVerificationEmailTemplateDefault());
+    this.#listCustomVerificationEmailTemplates = newQuery<ListCustomVerificationEmailTemplatesInput, CustomVerificationEmailTemplatePage>(ListCustomVerificationEmailTemplatesDefinition).default(listCustomVerificationEmailTemplatesDefault());
+    this.#updateCustomVerificationEmailTemplate = newMutation<UpdateCustomVerificationEmailTemplateInput, CustomVerificationEmailTemplate>(UpdateCustomVerificationEmailTemplateDefinition).default(updateCustomVerificationEmailTemplateDefault());
+    this.#deleteCustomVerificationEmailTemplate = newMutation<DeleteCustomVerificationEmailTemplateInput, DeletedEmailTemplate>(DeleteCustomVerificationEmailTemplateDefinition).default(deleteCustomVerificationEmailTemplateDefault());
+    this.#sendCustomVerificationEmail = newMutation<SendCustomVerificationEmailInput, SentEmail>(SendCustomVerificationEmailDefinition).default(sendCustomVerificationEmailDefault());
     this.#connection = newConnectionWithOperations(this, { provider: ProviderID, name: connectionName });
   }
 
   connection(): Connection { return this.#connection; }
+  createEmailIdentity(): MockMutation<CreateEmailIdentityInput, CreatedEmailIdentity> { return this.#createEmailIdentity; }
   getEmailIdentity(): MockQuery<GetEmailIdentityInput, EmailIdentityDetails> { return this.#getEmailIdentity; }
+  listEmailIdentities(): MockQuery<ListEmailIdentitiesInput, EmailIdentityPage> { return this.#listEmailIdentities; }
+  deleteEmailIdentity(): MockMutation<DeleteEmailIdentityInput, DeletedEmailIdentity> { return this.#deleteEmailIdentity; }
+  sendEmail(): MockMutation<SendEmailInput, SentEmail> { return this.#sendEmail; }
+  createEmailTemplate(): MockMutation<CreateEmailTemplateInput, EmailTemplate> { return this.#createEmailTemplate; }
+  getEmailTemplate(): MockQuery<GetEmailTemplateInput, EmailTemplate> { return this.#getEmailTemplate; }
+  listEmailTemplates(): MockQuery<ListEmailTemplatesInput, EmailTemplatePage> { return this.#listEmailTemplates; }
+  updateEmailTemplate(): MockMutation<UpdateEmailTemplateInput, EmailTemplate> { return this.#updateEmailTemplate; }
+  deleteEmailTemplate(): MockMutation<DeleteEmailTemplateInput, DeletedEmailTemplate> { return this.#deleteEmailTemplate; }
+  sendTemplatedEmail(): MockMutation<SendTemplatedEmailInput, SentEmail> { return this.#sendTemplatedEmail; }
+  createCustomVerificationEmailTemplate(): MockMutation<CreateCustomVerificationEmailTemplateInput, CustomVerificationEmailTemplate> { return this.#createCustomVerificationEmailTemplate; }
+  getCustomVerificationEmailTemplate(): MockQuery<GetCustomVerificationEmailTemplateInput, CustomVerificationEmailTemplate> { return this.#getCustomVerificationEmailTemplate; }
+  listCustomVerificationEmailTemplates(): MockQuery<ListCustomVerificationEmailTemplatesInput, CustomVerificationEmailTemplatePage> { return this.#listCustomVerificationEmailTemplates; }
+  updateCustomVerificationEmailTemplate(): MockMutation<UpdateCustomVerificationEmailTemplateInput, CustomVerificationEmailTemplate> { return this.#updateCustomVerificationEmailTemplate; }
+  deleteCustomVerificationEmailTemplate(): MockMutation<DeleteCustomVerificationEmailTemplateInput, DeletedEmailTemplate> { return this.#deleteCustomVerificationEmailTemplate; }
+  sendCustomVerificationEmail(): MockMutation<SendCustomVerificationEmailInput, SentEmail> { return this.#sendCustomVerificationEmail; }
   assertNoFailures(): void {
+    this.#createEmailIdentity.assertNoFailures();
     this.#getEmailIdentity.assertNoFailures();
+    this.#listEmailIdentities.assertNoFailures();
+    this.#deleteEmailIdentity.assertNoFailures();
+    this.#sendEmail.assertNoFailures();
+    this.#createEmailTemplate.assertNoFailures();
+    this.#getEmailTemplate.assertNoFailures();
+    this.#listEmailTemplates.assertNoFailures();
+    this.#updateEmailTemplate.assertNoFailures();
+    this.#deleteEmailTemplate.assertNoFailures();
+    this.#sendTemplatedEmail.assertNoFailures();
+    this.#createCustomVerificationEmailTemplate.assertNoFailures();
+    this.#getCustomVerificationEmailTemplate.assertNoFailures();
+    this.#listCustomVerificationEmailTemplates.assertNoFailures();
+    this.#updateCustomVerificationEmailTemplate.assertNoFailures();
+    this.#deleteCustomVerificationEmailTemplate.assertNoFailures();
+    this.#sendCustomVerificationEmail.assertNoFailures();
   }
 }

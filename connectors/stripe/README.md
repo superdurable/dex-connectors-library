@@ -271,3 +271,8 @@ example.
 GOWORK=off go test -race ./...
 GOWORK=off go vet ./...
 ```
+
+The [Python checkout recorder](python/README.md#receive-checkout-session-events) and
+[TypeScript checkout recorder](typescript/README.md#receive-checkout-session-events) run
+the same signed webhook Trigger against a Dex Worker. Both use the static connection
+`stripe` and binding `checkout-events`.

@@ -11,13 +11,14 @@ spec:
   provider: vercel
   languages:
     python:
-      version: v0.1.0
-      operations: [listDeployments, getDeployment]
+      version: v0.2.0
+      operations: [listDeployments, getDeployment, cancelDeployment, deleteDeployment, listProjects, getProject, createProject, updateProject, deleteProject, listProjectDomains, getProjectDomain, addProjectDomain, updateProjectDomain, removeProjectDomain, verifyProjectDomain]
       triggers: []
     typescript:
-      version: v0.1.0
+      version: v0.2.0
       package: "@superdurable/connector-vercel"
-      operations: [listDeployments, getDeployment]
+      exactIntegerModels: [Deployment, DeploymentsPagePagination, ProjectsPagePagination, ProjectDomainsPagePagination]
+      operations: [listDeployments, getDeployment, cancelDeployment, deleteDeployment, listProjects, getProject, createProject, updateProject, deleteProject, listProjectDomains, getProjectDomain, addProjectDomain, updateProjectDomain, removeProjectDomain, verifyProjectDomain]
       triggers: []
   codegen:
     go:

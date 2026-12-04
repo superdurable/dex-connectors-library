@@ -3636,6 +3636,298 @@
       },
       "name": "updateRow-safe-retry-503",
       "operation": "updateRow"
+    },
+    {
+      "attempts": 1,
+      "callId": "f5ccafa5-fb47-51db-8123-3397c9dbb9e6",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "data": null
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "column": "select",
+        "table": "projects",
+        "value": "1"
+      },
+      "name": "getRow-reserved-filter-column",
+      "operation": "getRow"
+    },
+    {
+      "attempts": 1,
+      "callId": "07d4864f-0995-5708-a981-cedb9d1a471d",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "data": null
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "07d4864f-0995-5708-a981-cedb9d1a471d",
+      "input": {
+        "column": "offset",
+        "table": "projects",
+        "value": "1",
+        "values": {
+          "name": "Meridian"
+        }
+      },
+      "name": "updateRow-reserved-filter-column",
+      "operation": "updateRow"
+    },
+    {
+      "attempts": 1,
+      "callId": "fe6775d5-56bf-5b0f-82cb-dcadadbee5dd",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "data": null
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "fe6775d5-56bf-5b0f-82cb-dcadadbee5dd",
+      "input": {
+        "column": "limit",
+        "table": "projects",
+        "value": "1"
+      },
+      "name": "deleteRow-reserved-filter-column",
+      "operation": "deleteRow"
+    },
+    {
+      "attempts": 1,
+      "callId": "65b6854b-53f2-542d-9c0e-ab1a1ced24b5",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "data": null
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "65b6854b-53f2-542d-9c0e-ab1a1ced24b5",
+      "input": {
+        "table": "projects",
+        "uniqueColumn": "order",
+        "uniqueValue": "meridian-001",
+        "values": {
+          "external_key": "meridian-001",
+          "name": "Meridian",
+          "order": "meridian-001"
+        }
+      },
+      "name": "createRow-reserved-filter-column",
+      "operation": "createRow"
+    },
+    {
+      "attempts": 1,
+      "callId": "65b6854b-53f2-542d-9c0e-ab1a1ced24b5",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "data": null
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "65b6854b-53f2-542d-9c0e-ab1a1ced24b5",
+      "input": {
+        "table": "projects",
+        "uniqueColumn": "external_key",
+        "uniqueValue": "   ",
+        "values": {
+          "external_key": "   ",
+          "name": "Meridian"
+        }
+      },
+      "name": "createRow-blank-unique-value",
+      "operation": "createRow"
+    },
+    {
+      "attempts": 1,
+      "callId": "65b6854b-53f2-542d-9c0e-ab1a1ced24b5",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/rest/v1/projects",
+          "requestBody": {
+            "external_key": "meridian-001",
+            "name": "Meridian"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Apikey": [
+              "test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Prefer": [
+              "return=representation"
+            ],
+            "User-Agent": [
+              "superdurable-supabase/0.1"
+            ]
+          },
+          "status": 503
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "heartbeat": {
+          "attempt": 1,
+          "callId": "65b6854b-53f2-542d-9c0e-ab1a1ced24b5",
+          "state": "canResend"
+        },
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "65b6854b-53f2-542d-9c0e-ab1a1ced24b5",
+      "input": {
+        "table": "projects",
+        "uniqueColumn": "external_key",
+        "uniqueValue": "meridian-001",
+        "values": {
+          "external_key": "meridian-001",
+          "name": "Meridian"
+        }
+      },
+      "name": "createRow-retry-503",
+      "operation": "createRow"
+    },
+    {
+      "attempts": 2,
+      "callId": "65b6854b-53f2-542d-9c0e-ab1a1ced24b5",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/rest/v1/projects",
+          "requestBody": {
+            "external_key": "meridian-001",
+            "name": "Meridian"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Apikey": [
+              "test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Prefer": [
+              "return=representation"
+            ],
+            "User-Agent": [
+              "superdurable-supabase/0.1"
+            ]
+          },
+          "status": 500
+        },
+        {
+          "body": "[{\"id\":1,\"external_key\":\"meridian-001\",\"name\":\"Different\"}]",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/rest/v1/projects",
+          "query": {
+            "external_key": [
+              "eq.meridian-001"
+            ],
+            "limit": [
+              "1"
+            ],
+            "select": [
+              "*"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Apikey": [
+              "test-token"
+            ],
+            "Prefer": [
+              "return=representation"
+            ],
+            "User-Agent": [
+              "superdurable-supabase/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 2,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "65b6854b-53f2-542d-9c0e-ab1a1ced24b5",
+      "input": {
+        "table": "projects",
+        "uniqueColumn": "external_key",
+        "uniqueValue": "meridian-001",
+        "values": {
+          "external_key": "meridian-001",
+          "name": "Meridian"
+        }
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "AVAILABILITY",
+          "heartbeat": {
+            "attempt": 1,
+            "callId": "65b6854b-53f2-542d-9c0e-ab1a1ced24b5",
+            "sendCount": 1,
+            "state": "claimed"
+          },
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "createRow-read-back-mismatch-retries-without-resend",
+      "operation": "createRow"
     }
   ],
   "schemaVersion": 1

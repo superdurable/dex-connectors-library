@@ -704,6 +704,942 @@
       "input": {},
       "name": "listCandidates-transportFailure",
       "operation": "listCandidates"
+    },
+    {
+      "callId": "dd3603b7-528a-5c9f-a54d-dee7225c01ab",
+      "exchanges": [
+        {
+          "body": "[{\"id\":7,\"first_name\":null}]",
+          "headers": {
+            "Link": "\u003chttp://127.0.0.1:12345/v3/candidates?cursor=a%2B%2F%3D\u003e; rel=\"next\""
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/candidates",
+          "query": {
+            "fields": [
+              "id,first_name,last_name"
+            ],
+            "per_page": [
+              "2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-access-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "candidates": [
+            {
+              "firstName": "",
+              "id": 7,
+              "lastName": ""
+            }
+          ],
+          "nextCursor": "a+/="
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageSize": 2
+      },
+      "name": "listCandidates-next-cursor",
+      "operation": "listCandidates"
+    },
+    {
+      "callId": "4d02ec95-b3bb-555d-98df-8ef7738d46b4",
+      "exchanges": [
+        {
+          "body": "[{\"id\":7,\"first_name\":null}]",
+          "headers": {
+            "Link": "\u003chttps://unrelated.example/v3/candidates?cursor=a%2B%2F%3D\u003e; rel=\"next\""
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/candidates",
+          "query": {
+            "fields": [
+              "id,first_name,last_name"
+            ],
+            "per_page": [
+              "2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-access-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "candidates": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageSize": 2
+      },
+      "name": "listCandidates-unexpected-next-url",
+      "operation": "listCandidates"
+    },
+    {
+      "callId": "c89cf792-245e-5043-b4d6-84cdcbad40b6",
+      "exchanges": [
+        {
+          "body": "[{\"id\":9223372036854775807,\"first_name\":\"Ada\",\"last_name\":null}]",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/candidates",
+          "query": {
+            "fields": [
+              "id,first_name,last_name"
+            ],
+            "ids": [
+              "9223372036854775807"
+            ],
+            "per_page": [
+              "1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-access-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "firstName": "Ada",
+          "id": 9223372036854775807,
+          "lastName": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "candidateId": 9223372036854775807
+      },
+      "name": "getCandidate-wide-id",
+      "operation": "getCandidate"
+    },
+    {
+      "callId": "b56f897e-8378-5e11-affb-4a88619d817a",
+      "exchanges": [
+        {
+          "body": "[{\"id\":53883394.0,\"first_name\":\"Ada\",\"last_name\":null}]",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/candidates",
+          "query": {
+            "fields": [
+              "id,first_name,last_name"
+            ],
+            "ids": [
+              "53883394"
+            ],
+            "per_page": [
+              "1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-access-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "firstName": "",
+          "id": 0,
+          "lastName": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "candidateId": 53883394
+      },
+      "name": "getCandidate-fractional-id",
+      "operation": "getCandidate"
+    },
+    {
+      "callId": "344581eb-46b6-5a85-88f2-ea8ec9dc8ee1",
+      "exchanges": [
+        {
+          "body": "[{\"ID\":53883394,\"FIRST_NAME\":\"Ada\",\"LAST_NAME\":null}]",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/candidates",
+          "query": {
+            "fields": [
+              "id,first_name,last_name"
+            ],
+            "ids": [
+              "53883394"
+            ],
+            "per_page": [
+              "1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-access-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "firstName": "Ada",
+          "id": 53883394,
+          "lastName": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "candidateId": 53883394
+      },
+      "name": "getCandidate-field-casing",
+      "operation": "getCandidate"
+    },
+    {
+      "callId": "4b12f92d-a005-5d14-bbcd-153391850b9b",
+      "exchanges": [
+        {
+          "body": "[]",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/candidates",
+          "query": {
+            "fields": [
+              "id,first_name,last_name"
+            ],
+            "ids": [
+              "53883394"
+            ],
+            "per_page": [
+              "1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-access-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "notFound",
+        "failureKind": "NOT_FOUND",
+        "output": {
+          "firstName": "",
+          "id": 0,
+          "lastName": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "candidateId": 53883394
+      },
+      "name": "getCandidate-empty-list",
+      "operation": "getCandidate"
+    },
+    {
+      "callId": "91bb8fca-859d-53a1-b55e-1eac96bd75e8",
+      "exchanges": [
+        {
+          "body": "[{\"id\":53883394,\"first_name\":\"Ada\",\"last_name\":null},{\"id\":53883394,\"first_name\":\"Ada\",\"last_name\":null}]",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/candidates",
+          "query": {
+            "fields": [
+              "id,first_name,last_name"
+            ],
+            "ids": [
+              "53883394"
+            ],
+            "per_page": [
+              "1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-access-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "firstName": "",
+          "id": 0,
+          "lastName": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "candidateId": 53883394
+      },
+      "name": "getCandidate-multiple-rows",
+      "operation": "getCandidate"
+    },
+    {
+      "callId": "61eb7db4-0149-5d8b-b030-1e3b38a1e9e5",
+      "exchanges": [
+        {
+          "body": "[{\"id\":53883394,\"last_name\":\"\\u0085\\u2007\"}]",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/candidates",
+          "query": {
+            "fields": [
+              "id,first_name,last_name"
+            ],
+            "ids": [
+              "53883394"
+            ],
+            "per_page": [
+              "1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-access-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "firstName": "",
+          "id": 0,
+          "lastName": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "candidateId": 53883394
+      },
+      "name": "getCandidate-empty-names",
+      "operation": "getCandidate"
+    },
+    {
+      "callId": "bae2baf6-acd9-5fce-839f-0ea4c164f4bf",
+      "exchanges": [
+        {
+          "body": "[{\"id\":77,\"first_name\":\"Ada\",\"last_name\":null}]",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/candidates",
+          "query": {
+            "fields": [
+              "id,first_name,last_name"
+            ],
+            "ids": [
+              "53883394"
+            ],
+            "per_page": [
+              "1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-access-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "firstName": "",
+          "id": 0,
+          "lastName": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "candidateId": 53883394
+      },
+      "name": "getCandidate-wrong-id",
+      "operation": "getCandidate"
+    },
+    {
+      "callId": "80062006-25f2-5782-b335-fc17f3a0f4d9",
+      "exchanges": [
+        {
+          "body": "[{\"id\": 53883394, \"first_name\": \"sample-access-\\u0074oken\", \"last_name\": null}]",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/candidates",
+          "query": {
+            "fields": [
+              "id,first_name,last_name"
+            ],
+            "ids": [
+              "53883394"
+            ],
+            "per_page": [
+              "1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-access-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "firstName": "",
+          "id": 0,
+          "lastName": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "candidateId": 53883394
+      },
+      "name": "getCandidate-escaped-token",
+      "operation": "getCandidate"
+    },
+    {
+      "callId": "189c5a2e-0793-553c-958e-904684e6a566",
+      "exchanges": [
+        {
+          "body": "[]",
+          "headers": {
+            "Link": "\u003chttp://127.0.0.1:12345/v3/candidates?cursor=sample%2Daccess-token\u003e; rel=\"next\""
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/candidates",
+          "query": {
+            "fields": [
+              "id,first_name,last_name"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-access-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "candidates": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listCandidates-encoded-token-link",
+      "operation": "listCandidates"
+    },
+    {
+      "callId": "eeb9457a-6efe-5b00-8855-a98506e2d9a6",
+      "exchanges": [
+        {
+          "body": "[{\"id\":9223372036854775807}]",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/candidates",
+          "query": {
+            "fields": [
+              "id,first_name,last_name"
+            ],
+            "per_page": [
+              "500"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-access-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "candidates": [
+            {
+              "firstName": "",
+              "id": 9223372036854775807,
+              "lastName": ""
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageSize": 500
+      },
+      "name": "listCandidates-wide-null-names",
+      "operation": "listCandidates"
+    },
+    {
+      "callId": "d3c2172b-26fb-5612-ab48-e85b08300000",
+      "exchanges": [
+        {
+          "body": "null",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/candidates",
+          "query": {
+            "fields": [
+              "id,first_name,last_name"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-access-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "candidates": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listCandidates-missing-array",
+      "operation": "listCandidates"
+    },
+    {
+      "callId": "6c27c420-6c15-50a8-b9a1-1e281f7181ea",
+      "exchanges": [
+        {
+          "body": "[{\"id\":53883394,\"first_name\":\"Ada\",\"last_name\":null}]",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/candidates",
+          "query": {
+            "fields": [
+              "id,first_name,last_name"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-access-token"
+            ]
+          },
+          "status": 503
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listCandidates-server-before-body-limit",
+      "operation": "listCandidates"
+    },
+    {
+      "callId": "a56fe734-3e2d-598e-bd0c-4eadc849e5fb",
+      "exchanges": [
+        {
+          "body": "[{\"id\":53883394,\"first_name\":\"Ada\",\"last_name\":null}]",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/candidates",
+          "query": {
+            "fields": [
+              "id,first_name,last_name"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-access-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "RESPONSE_TOO_LARGE",
+        "output": {
+          "candidates": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listCandidates-oversized",
+      "operation": "listCandidates"
+    },
+    {
+      "callId": "1069e04f-f6a3-5fac-a310-b811bca49793",
+      "exchanges": [
+        {
+          "body": "[]",
+          "headers": {
+            "Link": "\u003chttp://127.0.0.1:12345/v3/candidates?cursor=a\u0026fields=id\u003e; rel=\"next\""
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/candidates",
+          "query": {
+            "fields": [
+              "id,first_name,last_name"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-access-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "candidates": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listCandidates-invalid-cursor-query",
+      "operation": "listCandidates"
+    },
+    {
+      "callId": "837cf586-d1a6-577e-8868-de114ffe0f0b",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "candidates": []
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "cursor": "later",
+        "pageSize": 1
+      },
+      "name": "listCandidates-mixed-selector",
+      "operation": "listCandidates"
+    },
+    {
+      "callId": "fa8ef331-d68c-5b4a-9794-e9ad65e7fce0",
+      "exchanges": [
+        {
+          "body": "[{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5},{\"id\":5}]",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/candidates",
+          "query": {
+            "fields": [
+              "id,first_name,last_name"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-access-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "candidates": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listCandidates-oversized-rows",
+      "operation": "listCandidates"
+    },
+    {
+      "callId": "37225b5e-4f6a-5f2d-aac2-6146e276c585",
+      "exchanges": [
+        {
+          "body": "[{\"id\":53883394,\"first_name\":\"Sample\",\"last_name\":\"Candidate\",\"email_addresses\":[{\"value\":\"secret@example.com\"}]}]",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/candidates",
+          "query": {
+            "fields": [
+              "id,first_name,last_name"
+            ],
+            "ids": [
+              "53883394"
+            ],
+            "per_page": [
+              "1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-access-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "firstName": "Sample",
+          "id": 53883394,
+          "lastName": "Candidate"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "candidateId": 53883394
+      },
+      "name": "getCandidate-shared-credential",
+      "operation": "getCandidate"
+    },
+    {
+      "callId": "3f0b04ef-a101-5df2-af3f-81d55103aacf",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "firstName": "",
+          "id": 0,
+          "lastName": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "candidateId": 53883394
+      },
+      "name": "getCandidate-missing-token",
+      "operation": "getCandidate"
+    },
+    {
+      "callId": "cbe0f531-c819-5857-ab47-2a8a67fbbbd4",
+      "exchanges": [
+        {
+          "body": "[{\"id\": 53883394, \"first_name\": \"sample-access-\\u0074oken\", \"last_name\": null}]",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/candidates",
+          "query": {
+            "fields": [
+              "id,first_name,last_name"
+            ],
+            "ids": [
+              "53883394"
+            ],
+            "per_page": [
+              "1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-access-token"
+            ]
+          },
+          "status": 401
+        }
+      ],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "firstName": "",
+          "id": 0,
+          "lastName": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "candidateId": 53883394
+      },
+      "name": "getCandidate-unauthorized-echo",
+      "operation": "getCandidate"
     }
   ],
   "schemaVersion": 1

@@ -1,6 +1,6 @@
 # Copyright (c) 2026 Super Durable
 # SPDX-License-Identifier: MIT
-"""Runnable Shopify resource read Flow using the listPayments Query."""
+"""Runnable Shopify resource read Flow using the getOrder Query."""
 
 from dataclasses import dataclass, field
 
@@ -11,7 +11,6 @@ from dex_connectors.shopify import Connection, GetOrderInput, Order, new_get_ord
 
 FLOW_TYPE = "ShopifyResourceRead"
 CONNECTION_NAME = "shopify"
-_READ_STEP_TYPE = "ReadShopifyResource"
 
 
 @dataclass(frozen=True, slots=True)
@@ -45,7 +44,7 @@ class _PrepareRequest(dex.Step[ResourceReadRequest]):
     def execute(self, context: dex.Context, input: ResourceReadRequest) -> dex.StepDecision:
         if input.order_id <= 0:
             return dex.force_fail("OrderID must be positive")
-        return dex.go_to(dex.StepRef(_READ_STEP_TYPE), input)
+        return dex.go_to(dex.StepRef("ReadShopifyResource"), input)
 
 
 # dex:group group-id:resource-read group-label:"Resource read"
@@ -69,7 +68,7 @@ class ResourceReadFlow(dex.Flow[ResourceReadRequest]):
         self._prepare = _PrepareRequest()
         self._complete = _CompleteRead()
         self._read = new_get_order_step(
-            step_type=_READ_STEP_TYPE,
+            step_type="ReadShopifyResource",
             step_input_type=ResourceReadRequest,
             annotations={
                 "groupId": "shopify",
@@ -84,7 +83,7 @@ class ResourceReadFlow(dex.Flow[ResourceReadRequest]):
 
     def get_flow_type(self) -> str:
         """Return the stable Flow identity used in Dex Web."""
-        return FLOW_TYPE
+        return "ShopifyResourceRead"
 
     def get_steps(self) -> dex.StepList[ResourceReadRequest]:
         """Register request preparation, the Shopify read, and completion Steps."""

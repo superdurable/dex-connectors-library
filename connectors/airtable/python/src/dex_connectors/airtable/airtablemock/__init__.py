@@ -6,6 +6,51 @@ from .._generated.mock import (
     Mock as Mock,
 )
 from .._generated.mock import (
+    create_record_create_denied as create_record_create_denied,
+)
+from .._generated.mock import (
+    create_record_created as create_record_created,
+)
+from .._generated.mock import (
+    create_record_created_review_record as create_record_created_review_record,
+)
+from .._generated.mock import (
+    create_record_defect as create_record_defect,
+)
+from .._generated.mock import (
+    create_record_provider_rejected as create_record_provider_rejected,
+)
+from .._generated.mock import (
+    create_record_retry as create_record_retry,
+)
+from .._generated.mock import (
+    create_record_uncertain as create_record_uncertain,
+)
+from .._generated.mock import (
+    delete_record_already_absent as delete_record_already_absent,
+)
+from .._generated.mock import (
+    delete_record_defect as delete_record_defect,
+)
+from .._generated.mock import (
+    delete_record_deleted as delete_record_deleted,
+)
+from .._generated.mock import (
+    delete_record_deleted_review_record as delete_record_deleted_review_record,
+)
+from .._generated.mock import (
+    delete_record_invalid_response as delete_record_invalid_response,
+)
+from .._generated.mock import (
+    delete_record_missing_review_record as delete_record_missing_review_record,
+)
+from .._generated.mock import (
+    delete_record_provider_rejected as delete_record_provider_rejected,
+)
+from .._generated.mock import (
+    delete_record_retry as delete_record_retry,
+)
+from .._generated.mock import (
     get_record_approved_decision_log as get_record_approved_decision_log,
 )
 from .._generated.mock import (
@@ -109,6 +154,21 @@ from .._generated.mock import (
 )
 
 __all__ = [
+    "create_record_created",
+    "create_record_provider_rejected",
+    "create_record_uncertain",
+    "create_record_defect",
+    "create_record_retry",
+    "create_record_created_review_record",
+    "create_record_create_denied",
+    "delete_record_deleted",
+    "delete_record_already_absent",
+    "delete_record_provider_rejected",
+    "delete_record_invalid_response",
+    "delete_record_defect",
+    "delete_record_retry",
+    "delete_record_deleted_review_record",
+    "delete_record_missing_review_record",
     "list_records_listed",
     "list_records_offset_expired",
     "list_records_provider_rejected",

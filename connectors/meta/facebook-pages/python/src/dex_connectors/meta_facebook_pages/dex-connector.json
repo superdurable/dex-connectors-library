@@ -4,9 +4,122 @@
   "package": {
     "ecosystem": "pypi",
     "name": "dex-connector-meta-facebook-pages",
-    "version": "0.1.1"
+    "version": "0.2.0"
   },
   "factories": [
+    {
+      "name": "new_update_post_step",
+      "kind": "mutation",
+      "operationId": "updatePost",
+      "inputType": "UpdatePostInput",
+      "description": "Replace the message text of one Page post.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdatePostInput replaces the plain-text message of one Page post.",
+        "properties": {
+          "message": {
+            "description": "Message is the complete replacement text, not an appended fragment.",
+            "type": "string"
+          },
+          "postId": {
+            "description": "PostID is the numeric or PageID_PostID Graph API identifier.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "message",
+          "postId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_delete_post_step",
+      "kind": "mutation",
+      "operationId": "deletePost",
+      "inputType": "DeletePostInput",
+      "description": "Delete one Page post when Meta grants API deletion to the app.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeletePostInput identifies one Page post to delete.",
+        "properties": {
+          "postId": {
+            "description": "PostID is the numeric or PageID_PostID Graph API identifier.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "postId"
+        ],
+        "type": "object"
+      }
+    },
     {
       "name": "new_list_posts_step",
       "kind": "query",

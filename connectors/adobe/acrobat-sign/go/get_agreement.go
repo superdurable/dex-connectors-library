@@ -87,7 +87,7 @@ func (operation GetAgreementOperation) Invoke(call sdkgo.Call, input GetAgreemen
 }
 
 func validAgreementID(agreementID string) bool {
-	if len(agreementID) == 0 || len(agreementID) > 256 || !utf8.ValidString(agreementID) {
+	if len(agreementID) == 0 || len(agreementID) > 256 || agreementID == "." || agreementID == ".." || !utf8.ValidString(agreementID) {
 		return false
 	}
 	for _, character := range agreementID {

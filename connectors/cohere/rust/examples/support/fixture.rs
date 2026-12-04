@@ -1,0 +1,118 @@
+// Copyright (c) 2026 Super Durable
+// SPDX-License-Identifier: MIT
+
+use dex_connector_cohere::Client;
+use dex_connectors_sdk::projectconfig::{
+    Configuration, ConfigurationStore, ConnectionConfiguration, ConnectionKey, ConnectionStore,
+    CredentialMaterial, InMemoryObjectStore, ObjectStore, Scope, load_project_from_object_store,
+};
+use serde_json::json;
+use std::{error::Error, sync::Arc, thread, time::Duration};
+use tiny_http::{Response, Server, StatusCode};
+
+pub struct RecordedProviderServer {
+    pub input: serde_json::Value,
+    pub expected: serde_json::Value,
+    origin: String,
+    server: thread::JoinHandle<()>,
+}
+impl RecordedProviderServer {
+    pub fn start(operation: &'static str) -> Result<Self, Box<dyn Error>> {
+        let listener = Server::http("127.0.0.1:0").map_err(|e| e.to_string())?;
+        let origin = format!("http://{}", listener.server_addr());
+        let recorded: serde_json::Value =
+            serde_json::from_str(include_str!("../../tests/support/scenarios.json"))?;
+        let name = match operation {
+            "chat" => "chat-max-tokens-int64",
+            "embed" => "embed-success",
+            "rerank" => "rerank-success",
+            _ => panic!("unexpected operation {operation}"),
+        };
+        let scenario = recorded["scenarios"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|s| s["name"] == name)
+            .unwrap();
+        let input = scenario["input"].clone();
+        let exchange = &scenario["exchanges"][0];
+        let path = exchange["path"].as_str().unwrap().to_owned();
+        let payload = exchange["requestBody"].clone();
+        let expected = scenario["expected"]["output"].clone();
+        let body = scenario["exchanges"][0]["body"]
+            .as_str()
+            .unwrap()
+            .to_owned();
+        let server = thread::spawn(move || {
+            for attempt in 1..=2 {
+                let mut req = listener
+                    .recv_timeout(Duration::from_secs(40))
+                    .unwrap()
+                    .expect("provider request");
+                assert_eq!(req.method(), &tiny_http::Method::Post);
+                assert_eq!(req.url(), path);
+                assert!(
+                    req.headers()
+                        .iter()
+                        .any(|h| h.field.equiv("Accept") && h.value.as_str() == "application/json")
+                );
+                assert!(req.headers().iter().any(|h| h.field.equiv("Authorization")
+                    && h.value.as_str() == "Bearer test-secret-key"));
+                assert!(req.headers().iter().any(
+                    |h| h.field.equiv("Content-Type") && h.value.as_str() == "application/json"
+                ));
+                assert!(
+                    !req.headers()
+                        .iter()
+                        .any(|h| h.field.equiv("Idempotency-Key"))
+                );
+                let sent: serde_json::Value = serde_json::from_reader(req.as_reader()).unwrap();
+                assert_eq!(sent, payload);
+                let status = if attempt == 1 { 503 } else { 200 };
+                req.respond(
+                    Response::from_string(body.clone()).with_status_code(StatusCode(status)),
+                )
+                .unwrap();
+            }
+        });
+        Ok(Self {
+            origin,
+            server,
+            expected,
+            input,
+        })
+    }
+    pub fn client(&self) -> Result<Arc<Client>, Box<dyn Error>> {
+        let objects: Arc<dyn ObjectStore> = Arc::new(InMemoryObjectStore::new());
+        let scope = Scope::new("cohere-metadata", "preview");
+        let connections = ConnectionStore::new(objects.clone(), scope.clone());
+        connections.replace_credential(
+            &ConnectionKey::new("cohere", "cohere"),
+            0,
+            &CredentialMaterial {
+                credentials: serde_json::from_value(json!({"api_key":"test-secret-key"}))?,
+                expires_at: None,
+                auth_method: "api_key".into(),
+            },
+        )?;
+        let settings = serde_json::from_value(
+            json!({"baseUrl":self.origin, "timeout":0, "maxResponseBytes":0}),
+        )?;
+        let entry = ConnectionConfiguration::new(
+            "cohere",
+            "cohere",
+            "github.com/superdurable/dex-connectors-library/connectors/cohere/go",
+            "cohere",
+            settings,
+        );
+        let configurations = ConfigurationStore::new(objects.clone(), scope.clone())?;
+        let (written, _) = configurations
+            .write_configuration(0, &Configuration::new(scope.clone(), 1, vec![entry]))?;
+        let snapshot = configurations.freeze_configuration(written.revision)?;
+        let project = load_project_from_object_store(objects, scope, snapshot, None, None)?;
+        Ok(Arc::new(Client::from_project(&project, "cohere")?))
+    }
+    pub fn verify(self) {
+        self.server.join().expect("Cohere provider assertions");
+    }
+}

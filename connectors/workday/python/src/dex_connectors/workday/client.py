@@ -4,6 +4,7 @@
 
 from __future__ import annotations
 
+import json
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import TYPE_CHECKING
@@ -25,7 +26,7 @@ from ._generated.config import Config as Config
 from ._generated.config import Credentials as Credentials
 
 if TYPE_CHECKING:
-    from .operations import GetWorkerOperation
+    from .operations import GetWorkerOperation, ListWorkersOperation
 
 
 @dataclass(frozen=True, slots=True)
@@ -52,9 +53,16 @@ class Client:
         if config.timeout_seconds <= 0 or config.max_response_bytes < 1:
             raise ValueError("Workday request limits must be positive")
         self.base_url = validate_base_url(config.base_url).rstrip("/")
+        self.timeout_seconds = config.timeout_seconds
         self.max_response_bytes = config.max_response_bytes
         self.credentials = credentials
         self.http_client = http_client or new_provider_http_client(config.timeout_seconds)
+
+    def list_workers(self) -> ListWorkersOperation:
+        """Bind the worker directory Query."""
+        from .operations import ListWorkersOperation
+
+        return ListWorkersOperation(self)
 
     def get_worker(self) -> GetWorkerOperation:
         """Bind the worker profile Query."""
@@ -81,6 +89,7 @@ class Client:
             request = self.http_client.build_request(
                 "GET",
                 self.base_url + path,
+                timeout=self.timeout_seconds,
                 headers={"Accept": "application/json", "Authorization": "Bearer " + token},
             )
             response, _ = await send_traced(self.http_client, request)
@@ -95,8 +104,27 @@ class Client:
                 body, read_error = b"", "too_large"
             except ProviderTransportError:
                 body, read_error = b"", "read"
-            if token.encode() in body:
+            if _contains_access_token(body, token):
                 return Exchange(response.status_code, b"", retry_after, "credential")
             return Exchange(response.status_code, body, retry_after, read_error)
         finally:
             await response.aclose()
+
+
+def _contains_access_token(body: bytes, token: str) -> bool:
+    if token.encode() in body:
+        return True
+    if b"\\" not in body:
+        return False
+    text = body.decode("utf-8", errors="replace")
+    decoder = json.JSONDecoder()
+    position = text.find('"')
+    while position >= 0:
+        try:
+            field, end = decoder.raw_decode(text, position)
+        except ValueError:
+            return False
+        if token in field:
+            return True
+        position = text.find('"', end)
+    return False

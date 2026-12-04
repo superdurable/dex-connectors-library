@@ -162,6 +162,9 @@ func (client *Client) send(call sdkgo.Call, operationID, method, path string, qu
 	if !json.Valid(responseBody) {
 		return providerResponse{branch: "invalidResponse", failure: failure(operationID, sdkgo.FailureProtocol, "provider returned malformed JSON")}
 	}
+	if containsDeliveryToken(responseBody, token) {
+		return providerResponse{branch: sdkgo.DefectBranchID, failure: failure(operationID, sdkgo.FailureAuthentication, "provider returned the connection credential")}
+	}
 	return providerResponse{body: responseBody}
 }
 func failure(operationID string, kind sdkgo.FailureKind, message string) *sdkgo.Failure {
@@ -292,4 +295,24 @@ func encodeListEntriesInput(input ListEntriesInput) (string, url.Values, []byte,
 		q.Set("skip", strconv.Itoa(input.Skip))
 	}
 	return "/spaces/" + input.SpaceID + "/environments/" + input.EnvironmentID + "/entries", q, nil, nil
+}
+
+func containsDeliveryToken(body []byte, token string) bool {
+	if bytes.Contains(body, []byte(token)) {
+		return true
+	}
+	if !bytes.ContainsRune(body, '\\') {
+		return false
+	}
+	decoder := json.NewDecoder(bytes.NewReader(body))
+	decoder.UseNumber()
+	for {
+		field, err := decoder.Token()
+		if err != nil {
+			return false
+		}
+		if text, ok := field.(string); ok && strings.Contains(text, token) {
+			return true
+		}
+	}
 }

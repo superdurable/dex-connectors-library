@@ -6,7 +6,7 @@ import json
 import re
 from dataclasses import dataclass
 from datetime import UTC, datetime
-from typing import Any, TypeGuard, TypeVar
+from typing import TYPE_CHECKING, Any, TypeGuard, TypeVar
 
 import httpx
 from dex_connectors.sdk import (
@@ -33,6 +33,9 @@ from ._generated.config import Config as Config
 from ._generated.config import Credentials as Credentials
 from ._generated.definitions import GET_CONTACT_DEFINITION, LIST_CONTACTS_DEFINITION
 from .models import ContactMetadata, ContactsPage, GetContactInput, ListContactsInput
+
+if TYPE_CHECKING:
+    from .mutations import CreateContactOperation, DeleteContactOperation, UpdateContactOperation
 
 _CONTACT_ID = re.compile(r"[A-Za-z0-9]{1,64}\Z")
 Output = TypeVar("Output")
@@ -76,6 +79,15 @@ def _page_and_size(input: ListContactsInput) -> tuple[int, int] | None:
     return input.page or 1, input.per_page or 20
 
 
+@dataclass(frozen=True, slots=True)
+class _WriteResponse:
+    status: int = 0
+    body: bytes = b""
+    retry_after: float = 0
+    error: str = ""
+    provably_not_sent: bool = False
+
+
 class Client:
     """One redirect-safe provider transport with call-time credential resolution."""
 
@@ -105,6 +117,24 @@ class Client:
         """Bind the contact metadata Query."""
         return GetContactOperation(self)
 
+    def create_contact(self) -> "CreateContactOperation":
+        """Bind the bounded contact creation Mutation."""
+        from .mutations import CreateContactOperation
+
+        return CreateContactOperation(self)
+
+    def update_contact(self) -> "UpdateContactOperation":
+        """Bind the absolute contact replacement Mutation."""
+        from .mutations import UpdateContactOperation
+
+        return UpdateContactOperation(self)
+
+    def delete_contact(self) -> "DeleteContactOperation":
+        """Bind the repeat-safe contact deletion Mutation."""
+        from .mutations import DeleteContactOperation
+
+        return DeleteContactOperation(self)
+
     async def aclose(self) -> None:
         """Close the provider transport when this client created it."""
         if self._owns_client:
@@ -112,12 +142,8 @@ class Client:
 
     async def get(self, call: Call, operation: str, path: str, has_not_found: bool) -> Any:
         """Fetch JSON or return a classified failure without exposing provider data."""
-        try:
-            credential = await self.credentials.resolve(call)
-            token = credential.api_key.reveal()
-            if not is_header_safe_credential(token):
-                raise ValueError("invalid API key")
-        except (ValueError, LookupError, OSError, AttributeError):
+        token = await self._resolve_api_key(call)
+        if not token:
             return _failure(
                 operation,
                 "defect",
@@ -125,20 +151,8 @@ class Client:
                 "connection credentials are unavailable or invalid",
             )
         try:
-            request = self.http_client.build_request(
-                "GET",
-                self.base_url + path,
-                headers={"Accept": "application/json", "X-Auth-Token": f"api-key {token}"},
-            )
-        except (httpx.HTTPError, ValueError):
-            return _Outcome(
-                "",
-                Failure(FailureKind.TRANSPORT, "getresponse", operation, "GetResponse request failed"),
-                True,
-            )
-        try:
-            response, _ = await send_traced(self.http_client, request)
-        except ProviderTransportError:
+            response = await self._send_authenticated("GET", path, token)
+        except (ProviderTransportError, httpx.HTTPError, ValueError):
             return _Outcome(
                 "",
                 Failure(FailureKind.TRANSPORT, "getresponse", operation, "GetResponse request failed"),
@@ -212,6 +226,51 @@ class Client:
                 return _failure(
                     operation, "invalidResponse", FailureKind.PROTOCOL, "GetResponse returned invalid JSON"
                 )
+        finally:
+            await response.aclose()
+
+    async def _resolve_api_key(self, call: Call) -> str:
+        try:
+            credential = await self.credentials.resolve(call)
+            token = credential.api_key.reveal()
+            return token if is_header_safe_credential(token) else ""
+        except Exception:
+            return ""
+
+    async def _send_authenticated(
+        self, method: str, path: str, token: str, body: bytes | None = None
+    ) -> httpx.Response:
+        headers = {"Accept": "application/json", "X-Auth-Token": f"api-key {token}"}
+        if body is not None:
+            headers["Content-Type"] = "application/json"
+        request = self.http_client.build_request(method, self.base_url + path, headers=headers, content=body)
+        response, _ = await send_traced(self.http_client, request)
+        return response
+
+    async def _write_with_key(
+        self, token: str, method: str, path: str, body: bytes | None = None
+    ) -> _WriteResponse:
+        try:
+            response = await self._send_authenticated(method, path, token, body)
+        except ProviderTransportError as error:
+            retry_after = (
+                parse_retry_after(error.headers.get("Retry-After", ""), datetime.now(UTC))
+                if error.headers
+                else 0
+            )
+            if error.status_code:
+                return _WriteResponse(error.status_code, retry_after=retry_after, error="body")
+            return _WriteResponse(error="request", provably_not_sent=error.provably_not_sent)
+        except (httpx.HTTPError, ValueError):
+            return _WriteResponse(error="request")
+        try:
+            status = response.status_code
+            retry_after = parse_retry_after(response.headers.get("Retry-After", ""), datetime.now(UTC))
+            try:
+                payload = await read_bounded_body(response, self.max_response_bytes)
+            except (BodyTooLargeError, ProviderTransportError):
+                return _WriteResponse(status, retry_after=retry_after, error="body")
+            return _WriteResponse(status, payload, retry_after)
         finally:
             await response.aclose()
 

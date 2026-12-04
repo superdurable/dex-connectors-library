@@ -4,7 +4,6 @@
 
 import json
 from datetime import UTC, datetime
-from urllib.parse import urlsplit
 
 import httpx
 from dex_connectors.sdk import (
@@ -23,6 +22,7 @@ from dex_connectors.sdk.providerhttp import (
     parse_retry_after,
     read_bounded_body,
     send_traced,
+    validate_base_url,
 )
 
 from ._generated.config import Config as Config
@@ -38,10 +38,6 @@ class ProviderRejection(Exception):
         self.kind = kind
 
 
-class InputDefect(Exception):
-    """Represent invalid application input before any provider request."""
-
-
 def _valid_secret(value: str, limit: int) -> bool:
     return (
         bool(value)
@@ -51,23 +47,12 @@ def _valid_secret(value: str, limit: int) -> bool:
     )
 
 
-def _valid_base_url(value: str) -> str:
-    parsed = urlsplit(value)
-    if (
-        parsed.scheme != "https"
-        or not parsed.hostname
-        or parsed.username
-        or parsed.password
-        or parsed.query
-        or parsed.fragment
-        or parsed.path not in ("", "/")
-    ):
-        raise ValueError("invalid HTTPS provider base URL")
-    return value.rstrip("/")
-
-
 def _json_object(body: bytes) -> dict[str, object]:
-    wire = json.loads(body, parse_constant=lambda _: (_ for _ in ()).throw(ValueError()))
+    wire = json.loads(
+        body.decode("utf-8", errors="replace"),
+        object_hook=lambda fields: {key.lower().replace("ſ", "s"): value for key, value in fields.items()},
+        parse_constant=lambda _: (_ for _ in ()).throw(ValueError()),
+    )
     if not isinstance(wire, dict):
         raise ValueError("invalid JSON object")
     return wire
@@ -100,7 +85,7 @@ class Client:
         ):
             raise ValueError("Showapi configuration and credential source are required")
 
-        self.base_url = _valid_base_url(config.base_url)
+        self.base_url = validate_base_url(config.base_url)
 
         self.credentials = credentials
         self.max_response_bytes = config.max_response_bytes
@@ -131,11 +116,16 @@ class LookupAreaCodesOperation:
 
     async def invoke(self, call: Call, input: LookupAreaCodesInput) -> QueryAttempt[AreaCodeMatches]:
         """Make one provider request and classify definite and unknown outcomes."""
+        area = input.area if isinstance(input, LookupAreaCodesInput) else ""
+        area = area.strip(
+            "\t\n\v\f\r \u0085\u00a0\u1680\u2000\u2001\u2002\u2003\u2004"
+            "\u2005\u2006\u2007\u2008\u2009\u200a\u2028\u2029\u202f\u205f\u3000"
+        )
+        if not area or len(area) > 100 or "\r" in area or "\n" in area:
+            return _branch("defect", FailureKind.VALIDATION, "invalid Query input")
         try:
             credentials = await self.client.credentials.resolve(call)
-            request = self._request(credentials, input)
-        except InputDefect:
-            return _branch("defect", FailureKind.VALIDATION, "invalid Query input")
+            request = self._request(credentials, area)
         except (ValueError, LookupError, OSError, AttributeError, httpx.HTTPError):
             return _branch(
                 "defect", FailureKind.AUTHENTICATION, "connection credentials are unavailable or invalid"
@@ -181,17 +171,8 @@ class LookupAreaCodesOperation:
         finally:
             await response.aclose()
 
-    def _request(self, credentials: Credentials, input: LookupAreaCodesInput) -> httpx.Request:
-        """Build the provider request after credential and input validation."""
-
-        if (
-            not isinstance(input, LookupAreaCodesInput)
-            or not input.area.strip()
-            or len(input.area.strip()) > 100
-            or "\r" in input.area
-            or "\n" in input.area
-        ):
-            raise InputDefect("invalid area")
+    def _request(self, credentials: Credentials, area: str) -> httpx.Request:
+        """Build the credentialed request for a validated place name."""
         key = credentials.app_key.reveal()
         if not _valid_secret(key, 512):
             raise ValueError("invalid app key")
@@ -199,7 +180,7 @@ class LookupAreaCodesOperation:
             "POST",
             self.client.base_url + "/9-3",
             params={"appKey": key},
-            data={"area": input.area.strip()},
+            data={"area": area},
             headers={"Accept": "application/json", "Content-Type": "application/x-www-form-urlencoded"},
         )
 
@@ -207,31 +188,52 @@ class LookupAreaCodesOperation:
         """Validate the provider envelope and return only declared fields."""
 
         envelope = _json_object(body)
-        system_code = envelope["showapi_res_code"]
-        if not isinstance(system_code, int):
-            raise ValueError("invalid system code")
+        system_code = _integer(envelope.get("showapi_res_code"))
+        data = envelope.get("showapi_res_body")
+        if data is None:
+            data = {}
+        if not isinstance(data, dict):
+            raise ValueError("invalid ShowAPI response")
+        business = None if data.get("ret_code") is None else _integer(data["ret_code"])
+        rows = data.get("list")
+        if rows is not None and not isinstance(rows, list):
+            raise ValueError("invalid ShowAPI match list")
+        matches = [_match(row) for row in (rows or [])]
         if system_code != 0:
             raise ProviderRejection(
                 FailureKind.AUTHENTICATION if system_code == -1004 else FailureKind.PROVIDER_REJECTION
             )
-        response = envelope["showapi_res_body"]
-        if not isinstance(response, dict) or not isinstance(response.get("ret_code"), int):
-            raise ValueError("invalid response")
-        if response["ret_code"] != 0:
+        if business is None:
+            raise ValueError("missing ShowAPI business code")
+        if business != 0:
             raise ProviderRejection(FailureKind.PROVIDER_REJECTION)
-        items = response["list"]
-        if not isinstance(items, list) or len(items) > 100:
-            raise ValueError("invalid match list")
-        matches: list[AreaCodeMatch] = []
-        for item in items:
-            if (
-                not isinstance(item, dict)
-                or not isinstance(item.get("area"), str)
-                or not item["area"]
-                or not isinstance(item.get("areaCode"), str)
-                or not item["areaCode"]
-                or not isinstance(item.get("prov", ""), str)
-            ):
-                raise ValueError("invalid match")
-            matches.append(AreaCodeMatch(item.get("prov", ""), item["area"], item["areaCode"]))
+        if (
+            rows is None
+            or len(matches) > 100
+            or any(not match.area or not match.area_code for match in matches)
+        ):
+            raise ValueError("invalid ShowAPI matches")
         return AreaCodeMatches(tuple(matches))
+
+
+def _integer(value: object) -> int:
+    if type(value) is not int or not -(1 << 63) <= value < 1 << 63:
+        raise ValueError("invalid ShowAPI integer")
+    return value
+
+
+def _match(row: object) -> AreaCodeMatch:
+    if row is None:
+        row = {}
+    if not isinstance(row, dict):
+        raise ValueError("invalid ShowAPI match")
+
+    def text(name: str) -> str:
+        value = row.get(name)
+        if value is None:
+            return ""
+        if not isinstance(value, str):
+            raise ValueError("invalid ShowAPI match field")
+        return value
+
+    return AreaCodeMatch(text("prov"), text("area"), text("areacode"))

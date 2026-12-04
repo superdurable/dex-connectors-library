@@ -4,7 +4,7 @@
 
 import { ConnectionRefSchema, type ConnectionRef, type Mutation, type Query } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
-import type { SelectRowsInput, SelectRowsOutput, UpsertRowsInput, UpsertRowsOutput } from './models.js';
+import type { SelectRowsInput, SelectRowsOutput, UpsertRowsInput, UpsertRowsOutput, GetRowInput, GetRowOutput, UpdateRowInput, UpdateRowOutput, DeleteRowInput, DeleteRowOutput, CreateRowInput, CreateRowOutput } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
@@ -13,6 +13,14 @@ export interface Operations {
   selectRows(): Query<SelectRowsInput, SelectRowsOutput>;
   /** Invoke upsertRows through this connection. */
   upsertRows(): Mutation<UpsertRowsInput, UpsertRowsOutput>;
+  /** Invoke getRow through this connection. */
+  getRow(): Query<GetRowInput, GetRowOutput>;
+  /** Invoke updateRow through this connection. */
+  updateRow(): Mutation<UpdateRowInput, UpdateRowOutput>;
+  /** Invoke deleteRow through this connection. */
+  deleteRow(): Mutation<DeleteRowInput, DeleteRowOutput>;
+  /** Invoke createRow through this connection. */
+  createRow(): Mutation<CreateRowInput, CreateRowOutput>;
 }
 
 /** Named connector connection kept outside Flow state. */

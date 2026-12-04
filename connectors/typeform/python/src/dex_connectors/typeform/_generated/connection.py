@@ -9,12 +9,12 @@ from dex_connectors.sdk import ConnectionRef, Mutation, Query, Call, SecretStrin
 from dex_connectors.sdk.projectconfig import ConnectionKey, LoadedProject
 
 from ..client import Client, Config, Credentials
-from .definitions import CONNECTOR_ID, GET_FORM_DEFINITION, LIST_FORMS_DEFINITION, LIST_RESPONSES_DEFINITION, UPSERT_WEBHOOK_DEFINITION
-from ..models import Form, FormPage, GetFormInput, ListFormsInput, ListResponsesInput, ResponsePage, UpsertWebhookInput, Webhook
+from .definitions import CONNECTOR_ID, DELETE_WEBHOOK_DEFINITION, GET_FORM_DEFINITION, GET_WEBHOOK_DEFINITION, LIST_FORMS_DEFINITION, LIST_RESPONSES_DEFINITION, LIST_WEBHOOKS_DEFINITION, UPSERT_WEBHOOK_DEFINITION
+from ..models import DeleteWebhookInput, DeletedWebhook, Form, FormPage, GetFormInput, GetWebhookInput, ListFormsInput, ListResponsesInput, ListWebhooksInput, ResponsePage, UpsertWebhookInput, Webhook, WebhookList
 
 class Connection:
 
-    __slots__ = ('_list_forms', '_get_form', '_list_responses', '_upsert_webhook', '_client', 'reference')
+    __slots__ = ('_list_forms', '_get_form', '_list_responses', '_upsert_webhook', '_list_webhooks', '_get_webhook', '_delete_webhook', '_client', 'reference')
 
     def __init__(self,
         reference: ConnectionRef,
@@ -22,10 +22,13 @@ class Connection:
         get_form: Query[GetFormInput, Form],
         list_responses: Query[ListResponsesInput, ResponsePage],
         upsert_webhook: Mutation[UpsertWebhookInput, Webhook],
+        list_webhooks: Query[ListWebhooksInput, WebhookList],
+        get_webhook: Query[GetWebhookInput, Webhook],
+        delete_webhook: Mutation[DeleteWebhookInput, DeletedWebhook],
         client: Client | None = None,
     ) -> None:
         reference.validate()
-        if reference.provider != CONNECTOR_ID or list_forms is None or get_form is None or list_responses is None or upsert_webhook is None:
+        if reference.provider != CONNECTOR_ID or list_forms is None or get_form is None or list_responses is None or upsert_webhook is None or list_webhooks is None or get_webhook is None or delete_webhook is None:
             raise ValueError("Typeform connection provider and operations are required")
         if list_forms.definition().operation != LIST_FORMS_DEFINITION.operation:
             raise ValueError("Typeform connection operation identity differs")
@@ -35,11 +38,20 @@ class Connection:
             raise ValueError("Typeform connection operation identity differs")
         if upsert_webhook.definition().operation != UPSERT_WEBHOOK_DEFINITION.operation:
             raise ValueError("Typeform connection operation identity differs")
+        if list_webhooks.definition().operation != LIST_WEBHOOKS_DEFINITION.operation:
+            raise ValueError("Typeform connection operation identity differs")
+        if get_webhook.definition().operation != GET_WEBHOOK_DEFINITION.operation:
+            raise ValueError("Typeform connection operation identity differs")
+        if delete_webhook.definition().operation != DELETE_WEBHOOK_DEFINITION.operation:
+            raise ValueError("Typeform connection operation identity differs")
         self.reference = reference
         self._list_forms = list_forms
         self._get_form = get_form
         self._list_responses = list_responses
         self._upsert_webhook = upsert_webhook
+        self._list_webhooks = list_webhooks
+        self._get_webhook = get_webhook
+        self._delete_webhook = delete_webhook
         self._client = client
 
     def list_forms(self) -> Query[ListFormsInput, FormPage]:
@@ -53,6 +65,15 @@ class Connection:
 
     def upsert_webhook(self) -> Mutation[UpsertWebhookInput, Webhook]:
         return self._upsert_webhook
+
+    def list_webhooks(self) -> Query[ListWebhooksInput, WebhookList]:
+        return self._list_webhooks
+
+    def get_webhook(self) -> Query[GetWebhookInput, Webhook]:
+        return self._get_webhook
+
+    def delete_webhook(self) -> Mutation[DeleteWebhookInput, DeletedWebhook]:
+        return self._delete_webhook
 
     async def aclose(self) -> None:
         if self._client is not None:
@@ -70,7 +91,7 @@ setattr(Connection, '__module__', 'dex_connectors.typeform.connection')
 def new_connection(client: Client, reference: ConnectionRef) -> Connection:
     if client is None:
         raise ValueError("Typeform client is required")
-    return Connection(reference, client.list_forms(), client.get_form(), client.list_responses(), client.upsert_webhook(), client)
+    return Connection(reference, client.list_forms(), client.get_form(), client.list_responses(), client.upsert_webhook(), client.list_webhooks(), client.get_webhook(), client.delete_webhook(), client)
 
 setattr(new_connection, '__module__', 'dex_connectors.typeform.connection')
 
@@ -80,9 +101,12 @@ def new_connection_with_operations(
     get_form: Query[GetFormInput, Form],
     list_responses: Query[ListResponsesInput, ResponsePage],
     upsert_webhook: Mutation[UpsertWebhookInput, Webhook],
+    list_webhooks: Query[ListWebhooksInput, WebhookList],
+    get_webhook: Query[GetWebhookInput, Webhook],
+    delete_webhook: Mutation[DeleteWebhookInput, DeletedWebhook],
     reference: ConnectionRef,
 ) -> Connection:
-    return Connection(reference, list_forms, get_form, list_responses, upsert_webhook)
+    return Connection(reference, list_forms, get_form, list_responses, upsert_webhook, list_webhooks, get_webhook, delete_webhook)
 
 setattr(new_connection_with_operations, '__module__', 'dex_connectors.typeform.connection')
 

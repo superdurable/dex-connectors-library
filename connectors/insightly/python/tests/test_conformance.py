@@ -14,11 +14,7 @@ ROOT = Path(__file__).parents[4]
 sys.path.insert(0, str(ROOT / "conformance/runners/python"))
 import connector_scenarios as conformance  # type: ignore[import-not-found]  # noqa: E402
 
-SCENARIOS = [
-    scenario
-    for scenario in conformance.load_scenarios(ROOT / "conformance/connectors/insightly/scenarios.json")
-    if scenario["operation"] in {"listContacts", "getContact"}
-]
+SCENARIOS = conformance.load_scenarios(ROOT / "conformance/connectors/insightly/scenarios.json")
 CONNECTION = sdk.ConnectionRef("insightly", "insightly")
 TEST_CREDENTIALS = insightly.Credentials(sdk.SecretString("test-token"))
 ADAPTER = conformance.PythonOperationAdapter(
@@ -32,6 +28,7 @@ ADAPTER = conformance.PythonOperationAdapter(
         else conformance.static_credentials(sdk.ConnectionRef("insightly", "missing"), TEST_CREDENTIALS),
         http_client,
     ),
+    with_context=True,
 )
 
 

@@ -13,3 +13,21 @@ The runnable Flow is in [`go/examples/authorized-user`](go/examples/authorized-u
 The [Python package](python/README.md) implements the same Query with Go-recorded conformance and a [runnable Flow](python/examples/authorized_user/README.md).
 
 The [TypeScript package](typescript/README.md) includes a [runnable Flow](typescript/examples/authorized-user/README.md) and Go-recorded conformance replay.
+
+## Java and Rust
+
+Both Workers run `getAuthorizedUser` on the static `bilibili` connection. Start the Flow with a unique ID and `{}`. The result contains the application-scoped `openID` and the user's public `name`.
+
+- The [Java Worker](java/examples/io/superdurable/dexconnectors/bilibili/AccountIdentityWorker.java) reads `BILIBILI_CLIENT_ID`, `BILIBILI_APP_SECRET`, and `BILIBILI_ACCESS_TOKEN` from its environment. Run `./gradlew accountIdentityWorker` from `java/` and start `JavaBilibiliAccountIdentity`. Applications using a loaded Dex project can bind the same connection with `AccountIdentity.fromProject(project, "bilibili")`.
+- The [Rust Worker](rust/examples/get_authorized_user.rs) loads the named connection from the Dex Web project environment. Run `cargo run --example get_authorized_user` from `rust/` and start `RustBilibiliAccountIdentity`.
+
+Set `DEX_FLOW_SERVICE_ADDRESS` to the running Dex service. Run `./gradlew test dexDevTest` from `java/` and `cargo test --all-targets` from `rust/` to replay the Go-recorded provider exchanges and exercise both Workers against a local signed-request endpoint.
+
+Generate the Flow Definition Graphs from the connector directory.
+
+```sh
+dexcli visualize java/examples/io/superdurable/dexconnectors/bilibili/AccountIdentityWorker.java --language java --schema-version 2.0 --lint app --json --out /tmp/bilibili-java --open=false
+dexcli visualize rust/examples/get_authorized_user.rs --language rust --schema-version 2.0 --lint app --json --out /tmp/bilibili-rust --open=false
+```
+
+Dex CLI v1.48.0 reports `step_type_unresolved` for the SDK Query Step and omits the `found` transition in both native graphs. The Worker tests exercise that transition and verify the returned profile. Provider authorization and account access still require verification against a live provider account.

@@ -1,0 +1,42 @@
+{
+  "searchDomainAssets": {
+    "branches": [
+      {
+        "description": "FOFA returned indexed hosts for the domain.",
+        "id": "found",
+        "optional": false
+      },
+      {
+        "description": "FOFA rejected the Key or domain query.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "FOFA returned malformed or oversized data.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "The local domain or API Key is invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "fofa",
+      "operationId": "searchDomainAssets"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 2000000000,
+        "MaximumAttempts": 2,
+        "MaximumInterval": 10000000000,
+        "TotalDuration": 60000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  }
+}

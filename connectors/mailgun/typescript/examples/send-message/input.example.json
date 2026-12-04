@@ -1,0 +1,7 @@
+{
+  "domain": "example.test",
+  "sender": "sender@example.test",
+  "recipient": "recipient@example.test",
+  "subject": "Mailgun connector example",
+  "text": "Message from the Mailgun example Flow."
+}

@@ -2,13 +2,81 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { ConnectionRefSchema, type ConnectionRef, type Query } from '@superdurable/connectors-sdk';
+import { ConnectionRefSchema, type ConnectionRef, type Mutation, type Query } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
-import type { GetCandidateInput, CandidateProfile } from './models.js';
+import type { ListApplicationFeedbackInput, ApplicationFeedbackPage, RequestApplicationFeedbackInput, FeedbackRequestReceipt, SubmitApplicationFeedbackInput, FeedbackSubmissionReceipt, ListInterviewsInput, InterviewPage, GetInterviewInput, InterviewSummary, ListInterviewSchedulesInput, InterviewSchedulePage, GetInterviewScheduleInput, InterviewScheduleSummary, CreateInterviewScheduleInput, CancelInterviewScheduleInput, CancelInterviewEventInput, ListApplicationsInput, ApplicationPage, GetApplicationInput, ApplicationSummary, CreateApplicationInput, ChangeApplicationStageInput, TransferApplicationInput, SetApplicationSourceInput, DeleteApplicationInput, DeletedApplication, ListJobsInput, JobPage, GetJobInput, JobSummary, SearchJobsInput, JobSearchResults, CreateJobInput, UpdateJobTitleInput, SetJobStatusInput, ListCandidateNotesInput, CandidateNotePage, CreateCandidateNoteInput, CandidateNoteSummary, ListCandidateProjectsInput, CandidateProjectPage, CandidateProjectInput, CandidateProfile, SearchCandidatesInput, CandidateSearchResults, CreateCandidateInput, CandidateTagInput, ListCandidatesInput, CandidatePage, UpdateCandidateInput, GetCandidateInput } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
 export interface Operations {
+  /** Invoke listApplicationFeedback through this connection. */
+  listApplicationFeedback(): Query<ListApplicationFeedbackInput, ApplicationFeedbackPage>;
+  /** Invoke requestApplicationFeedback through this connection. */
+  requestApplicationFeedback(): Mutation<RequestApplicationFeedbackInput, FeedbackRequestReceipt>;
+  /** Invoke submitApplicationFeedback through this connection. */
+  submitApplicationFeedback(): Mutation<SubmitApplicationFeedbackInput, FeedbackSubmissionReceipt>;
+  /** Invoke listInterviews through this connection. */
+  listInterviews(): Query<ListInterviewsInput, InterviewPage>;
+  /** Invoke getInterview through this connection. */
+  getInterview(): Query<GetInterviewInput, InterviewSummary>;
+  /** Invoke listInterviewSchedules through this connection. */
+  listInterviewSchedules(): Query<ListInterviewSchedulesInput, InterviewSchedulePage>;
+  /** Invoke getInterviewSchedule through this connection. */
+  getInterviewSchedule(): Query<GetInterviewScheduleInput, InterviewScheduleSummary>;
+  /** Invoke createInterviewSchedule through this connection. */
+  createInterviewSchedule(): Mutation<CreateInterviewScheduleInput, InterviewScheduleSummary>;
+  /** Invoke cancelInterviewSchedule through this connection. */
+  cancelInterviewSchedule(): Mutation<CancelInterviewScheduleInput, InterviewScheduleSummary>;
+  /** Invoke cancelInterviewEvent through this connection. */
+  cancelInterviewEvent(): Mutation<CancelInterviewEventInput, InterviewScheduleSummary>;
+  /** Invoke listApplications through this connection. */
+  listApplications(): Query<ListApplicationsInput, ApplicationPage>;
+  /** Invoke getApplication through this connection. */
+  getApplication(): Query<GetApplicationInput, ApplicationSummary>;
+  /** Invoke createApplication through this connection. */
+  createApplication(): Mutation<CreateApplicationInput, ApplicationSummary>;
+  /** Invoke changeApplicationStage through this connection. */
+  changeApplicationStage(): Mutation<ChangeApplicationStageInput, ApplicationSummary>;
+  /** Invoke transferApplication through this connection. */
+  transferApplication(): Mutation<TransferApplicationInput, ApplicationSummary>;
+  /** Invoke setApplicationSource through this connection. */
+  setApplicationSource(): Mutation<SetApplicationSourceInput, ApplicationSummary>;
+  /** Invoke deleteApplication through this connection. */
+  deleteApplication(): Mutation<DeleteApplicationInput, DeletedApplication>;
+  /** Invoke listJobs through this connection. */
+  listJobs(): Query<ListJobsInput, JobPage>;
+  /** Invoke getJob through this connection. */
+  getJob(): Query<GetJobInput, JobSummary>;
+  /** Invoke searchJobs through this connection. */
+  searchJobs(): Query<SearchJobsInput, JobSearchResults>;
+  /** Invoke createJob through this connection. */
+  createJob(): Mutation<CreateJobInput, JobSummary>;
+  /** Invoke updateJobTitle through this connection. */
+  updateJobTitle(): Mutation<UpdateJobTitleInput, JobSummary>;
+  /** Invoke setJobStatus through this connection. */
+  setJobStatus(): Mutation<SetJobStatusInput, JobSummary>;
+  /** Invoke listCandidateNotes through this connection. */
+  listCandidateNotes(): Query<ListCandidateNotesInput, CandidateNotePage>;
+  /** Invoke createCandidateNote through this connection. */
+  createCandidateNote(): Mutation<CreateCandidateNoteInput, CandidateNoteSummary>;
+  /** Invoke listCandidateProjects through this connection. */
+  listCandidateProjects(): Query<ListCandidateProjectsInput, CandidateProjectPage>;
+  /** Invoke addCandidateProject through this connection. */
+  addCandidateProject(): Mutation<CandidateProjectInput, CandidateProfile>;
+  /** Invoke removeCandidateProject through this connection. */
+  removeCandidateProject(): Mutation<CandidateProjectInput, CandidateProfile>;
+  /** Invoke searchCandidates through this connection. */
+  searchCandidates(): Query<SearchCandidatesInput, CandidateSearchResults>;
+  /** Invoke createCandidate through this connection. */
+  createCandidate(): Mutation<CreateCandidateInput, CandidateProfile>;
+  /** Invoke addCandidateTag through this connection. */
+  addCandidateTag(): Mutation<CandidateTagInput, CandidateProfile>;
+  /** Invoke removeCandidateTag through this connection. */
+  removeCandidateTag(): Mutation<CandidateTagInput, CandidateProfile>;
+  /** Invoke listCandidates through this connection. */
+  listCandidates(): Query<ListCandidatesInput, CandidatePage>;
+  /** Invoke updateCandidate through this connection. */
+  updateCandidate(): Mutation<UpdateCandidateInput, CandidateProfile>;
   /** Invoke getCandidate through this connection. */
   getCandidate(): Query<GetCandidateInput, CandidateProfile>;
 }

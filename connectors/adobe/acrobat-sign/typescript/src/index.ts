@@ -6,4 +6,4 @@ export * from './generated/definitions.js';
 export * from './generated/steps.js';
 export { Connection, newConnection, newConnectionWithOperations } from './generated/connection.js';
 export { newProjectConnection } from './project.js';
-export { AcrobatSignClient, GetAgreementOperation, type AcrobatSignClientOptions } from './client.js';
+export { AcrobatSignClient, GetAgreementOperation, CancelAgreementOperation, CreateAgreementReminderOperation, ListAgreementsOperation, UpdateAgreementVisibilityOperation, type AcrobatSignClientOptions } from './client.js';

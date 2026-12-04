@@ -438,6 +438,2843 @@
       },
       "name": "listShops-oversized",
       "operation": "listShops"
+    },
+    {
+      "callId": "7cc4bda1-d4a6-5524-909c-189b5ecd301b",
+      "exchanges": [
+        {
+          "body": "{}",
+          "form": {
+            "appkey": [
+              "test2-xx"
+            ],
+            "page_no": [
+              "2"
+            ],
+            "page_size": [
+              "10"
+            ],
+            "sid": [
+              "test2"
+            ],
+            "sign": [
+              "b2cfde5cf2856febb0cab308628e9186"
+            ],
+            "timestamp": [
+              "1731510000"
+            ]
+          },
+          "headers": {
+            "Retry-After": "3"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/openapi/shop.php",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 400
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "nextPage": 0,
+          "shops": [],
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "page": 2,
+        "pageSize": 10
+      },
+      "name": "listShops-http-400",
+      "operation": "listShops"
+    },
+    {
+      "callId": "a9f630ec-d9d9-5419-998f-cbf3ac5da7fd",
+      "exchanges": [
+        {
+          "body": "{}",
+          "form": {
+            "appkey": [
+              "test2-xx"
+            ],
+            "page_no": [
+              "2"
+            ],
+            "page_size": [
+              "10"
+            ],
+            "sid": [
+              "test2"
+            ],
+            "sign": [
+              "b2cfde5cf2856febb0cab308628e9186"
+            ],
+            "timestamp": [
+              "1731510000"
+            ]
+          },
+          "headers": {
+            "Retry-After": "3"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/openapi/shop.php",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 401
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "nextPage": 0,
+          "shops": [],
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "page": 2,
+        "pageSize": 10
+      },
+      "name": "listShops-http-401",
+      "operation": "listShops"
+    },
+    {
+      "callId": "8f39ba9b-d051-5e5b-8309-64ea7ce51866",
+      "exchanges": [
+        {
+          "body": "{}",
+          "form": {
+            "appkey": [
+              "test2-xx"
+            ],
+            "page_no": [
+              "2"
+            ],
+            "page_size": [
+              "10"
+            ],
+            "sid": [
+              "test2"
+            ],
+            "sign": [
+              "b2cfde5cf2856febb0cab308628e9186"
+            ],
+            "timestamp": [
+              "1731510000"
+            ]
+          },
+          "headers": {
+            "Retry-After": "3"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/openapi/shop.php",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "nextPage": 0,
+          "shops": [],
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "page": 2,
+        "pageSize": 10
+      },
+      "name": "listShops-http-403",
+      "operation": "listShops"
+    },
+    {
+      "callId": "171afd42-02be-5484-8747-ff3e74908630",
+      "exchanges": [
+        {
+          "body": "{}",
+          "form": {
+            "appkey": [
+              "test2-xx"
+            ],
+            "page_no": [
+              "2"
+            ],
+            "page_size": [
+              "10"
+            ],
+            "sid": [
+              "test2"
+            ],
+            "sign": [
+              "b2cfde5cf2856febb0cab308628e9186"
+            ],
+            "timestamp": [
+              "1731510000"
+            ]
+          },
+          "headers": {
+            "Retry-After": "3"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/openapi/shop.php",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 408
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 3000,
+        "uncertain": false
+      },
+      "input": {
+        "page": 2,
+        "pageSize": 10
+      },
+      "name": "listShops-http-408",
+      "operation": "listShops"
+    },
+    {
+      "callId": "de26a2e1-28d2-57a2-8e2e-5eceb625ed7b",
+      "exchanges": [
+        {
+          "body": "{}",
+          "form": {
+            "appkey": [
+              "test2-xx"
+            ],
+            "page_no": [
+              "2"
+            ],
+            "page_size": [
+              "10"
+            ],
+            "sid": [
+              "test2"
+            ],
+            "sign": [
+              "b2cfde5cf2856febb0cab308628e9186"
+            ],
+            "timestamp": [
+              "1731510000"
+            ]
+          },
+          "headers": {
+            "Retry-After": "3"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/openapi/shop.php",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 502
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 3000,
+        "uncertain": false
+      },
+      "input": {
+        "page": 2,
+        "pageSize": 10
+      },
+      "name": "listShops-http-502",
+      "operation": "listShops"
+    },
+    {
+      "callId": "eb2fc9d2-83e8-5c08-8cf1-7671521b4dc5",
+      "exchanges": [
+        {
+          "body": "{\"code\":1012}",
+          "form": {
+            "appkey": [
+              "test2-xx"
+            ],
+            "page_no": [
+              "2"
+            ],
+            "page_size": [
+              "10"
+            ],
+            "sid": [
+              "test2"
+            ],
+            "sign": [
+              "b2cfde5cf2856febb0cab308628e9186"
+            ],
+            "timestamp": [
+              "1731510000"
+            ]
+          },
+          "headers": {
+            "Retry-After": "4"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/openapi/shop.php",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RATE_LIMIT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "page": 2,
+        "pageSize": 10
+      },
+      "name": "listShops-code-1012",
+      "operation": "listShops"
+    },
+    {
+      "callId": "91ca810e-791c-586e-a6d3-4b367cd62aba",
+      "exchanges": [
+        {
+          "body": "{\"code\":1013}",
+          "form": {
+            "appkey": [
+              "test2-xx"
+            ],
+            "page_no": [
+              "2"
+            ],
+            "page_size": [
+              "10"
+            ],
+            "sid": [
+              "test2"
+            ],
+            "sign": [
+              "b2cfde5cf2856febb0cab308628e9186"
+            ],
+            "timestamp": [
+              "1731510000"
+            ]
+          },
+          "headers": {
+            "Retry-After": "4"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/openapi/shop.php",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RATE_LIMIT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "page": 2,
+        "pageSize": 10
+      },
+      "name": "listShops-code-1013",
+      "operation": "listShops"
+    },
+    {
+      "callId": "cb76889a-506b-5b9c-83a8-1081a85e2ea4",
+      "exchanges": [
+        {
+          "body": "{\"code\":1020}",
+          "form": {
+            "appkey": [
+              "test2-xx"
+            ],
+            "page_no": [
+              "2"
+            ],
+            "page_size": [
+              "10"
+            ],
+            "sid": [
+              "test2"
+            ],
+            "sign": [
+              "b2cfde5cf2856febb0cab308628e9186"
+            ],
+            "timestamp": [
+              "1731510000"
+            ]
+          },
+          "headers": {
+            "Retry-After": "4"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/openapi/shop.php",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "page": 2,
+        "pageSize": 10
+      },
+      "name": "listShops-code-1020",
+      "operation": "listShops"
+    },
+    {
+      "callId": "8206919c-f7f6-5a57-94db-135768e0b6e6",
+      "exchanges": [
+        {
+          "body": "{\"code\":1030}",
+          "form": {
+            "appkey": [
+              "test2-xx"
+            ],
+            "page_no": [
+              "2"
+            ],
+            "page_size": [
+              "10"
+            ],
+            "sid": [
+              "test2"
+            ],
+            "sign": [
+              "b2cfde5cf2856febb0cab308628e9186"
+            ],
+            "timestamp": [
+              "1731510000"
+            ]
+          },
+          "headers": {
+            "Retry-After": "4"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/openapi/shop.php",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "page": 2,
+        "pageSize": 10
+      },
+      "name": "listShops-code-1030",
+      "operation": "listShops"
+    },
+    {
+      "callId": "5293b3d4-826d-5d0d-bffc-9bac6ba47c69",
+      "exchanges": [
+        {
+          "body": "{\"code\":1040}",
+          "form": {
+            "appkey": [
+              "test2-xx"
+            ],
+            "page_no": [
+              "2"
+            ],
+            "page_size": [
+              "10"
+            ],
+            "sid": [
+              "test2"
+            ],
+            "sign": [
+              "b2cfde5cf2856febb0cab308628e9186"
+            ],
+            "timestamp": [
+              "1731510000"
+            ]
+          },
+          "headers": {
+            "Retry-After": "4"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/openapi/shop.php",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "page": 2,
+        "pageSize": 10
+      },
+      "name": "listShops-code-1040",
+      "operation": "listShops"
+    },
+    {
+      "callId": "09583f18-f166-54cd-b982-4fe8594669a3",
+      "exchanges": [
+        {
+          "body": "{\"code\":1060}",
+          "form": {
+            "appkey": [
+              "test2-xx"
+            ],
+            "page_no": [
+              "2"
+            ],
+            "page_size": [
+              "10"
+            ],
+            "sid": [
+              "test2"
+            ],
+            "sign": [
+              "b2cfde5cf2856febb0cab308628e9186"
+            ],
+            "timestamp": [
+              "1731510000"
+            ]
+          },
+          "headers": {
+            "Retry-After": "4"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/openapi/shop.php",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "page": 2,
+        "pageSize": 10
+      },
+      "name": "listShops-code-1060",
+      "operation": "listShops"
+    },
+    {
+      "callId": "45214a34-2eb8-5a96-8b69-e85b00163305",
+      "exchanges": [
+        {
+          "body": "{\"code\":1200}",
+          "form": {
+            "appkey": [
+              "test2-xx"
+            ],
+            "page_no": [
+              "2"
+            ],
+            "page_size": [
+              "10"
+            ],
+            "sid": [
+              "test2"
+            ],
+            "sign": [
+              "b2cfde5cf2856febb0cab308628e9186"
+            ],
+            "timestamp": [
+              "1731510000"
+            ]
+          },
+          "headers": {
+            "Retry-After": "4"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/openapi/shop.php",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "page": 2,
+        "pageSize": 10
+      },
+      "name": "listShops-code-1200",
+      "operation": "listShops"
+    },
+    {
+      "callId": "ed642bc6-118a-5335-94e2-e1dba8a5a676",
+      "exchanges": [
+        {
+          "body": "{\"code\":1510}",
+          "form": {
+            "appkey": [
+              "test2-xx"
+            ],
+            "page_no": [
+              "2"
+            ],
+            "page_size": [
+              "10"
+            ],
+            "sid": [
+              "test2"
+            ],
+            "sign": [
+              "b2cfde5cf2856febb0cab308628e9186"
+            ],
+            "timestamp": [
+              "1731510000"
+            ]
+          },
+          "headers": {
+            "Retry-After": "4"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/openapi/shop.php",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "page": 2,
+        "pageSize": 10
+      },
+      "name": "listShops-code-1510",
+      "operation": "listShops"
+    },
+    {
+      "callId": "bef5272a-2083-546e-b87e-ee48f1d4ac75",
+      "exchanges": [
+        {
+          "body": "{\"code\":1520}",
+          "form": {
+            "appkey": [
+              "test2-xx"
+            ],
+            "page_no": [
+              "2"
+            ],
+            "page_size": [
+              "10"
+            ],
+            "sid": [
+              "test2"
+            ],
+            "sign": [
+              "b2cfde5cf2856febb0cab308628e9186"
+            ],
+            "timestamp": [
+              "1731510000"
+            ]
+          },
+          "headers": {
+            "Retry-After": "4"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/openapi/shop.php",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "page": 2,
+        "pageSize": 10
+      },
+      "name": "listShops-code-1520",
+      "operation": "listShops"
+    },
+    {
+      "callId": "d0b2cd2a-7772-5d98-a3eb-66942fdf621d",
+      "exchanges": [
+        {
+          "body": "{\"code\":1530}",
+          "form": {
+            "appkey": [
+              "test2-xx"
+            ],
+            "page_no": [
+              "2"
+            ],
+            "page_size": [
+              "10"
+            ],
+            "sid": [
+              "test2"
+            ],
+            "sign": [
+              "b2cfde5cf2856febb0cab308628e9186"
+            ],
+            "timestamp": [
+              "1731510000"
+            ]
+          },
+          "headers": {
+            "Retry-After": "4"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/openapi/shop.php",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "page": 2,
+        "pageSize": 10
+      },
+      "name": "listShops-code-1530",
+      "operation": "listShops"
+    },
+    {
+      "callId": "b89b982c-0050-5cf9-b96f-e38860cb9426",
+      "exchanges": [
+        {
+          "body": "{\"code\":1090}",
+          "form": {
+            "appkey": [
+              "test2-xx"
+            ],
+            "page_no": [
+              "2"
+            ],
+            "page_size": [
+              "10"
+            ],
+            "sid": [
+              "test2"
+            ],
+            "sign": [
+              "b2cfde5cf2856febb0cab308628e9186"
+            ],
+            "timestamp": [
+              "1731510000"
+            ]
+          },
+          "headers": {
+            "Retry-After": "4"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/openapi/shop.php",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "nextPage": 0,
+          "shops": [],
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "page": 2,
+        "pageSize": 10
+      },
+      "name": "listShops-code-1090",
+      "operation": "listShops"
+    },
+    {
+      "callId": "951cf8e5-3478-5fd2-ae5e-903cedf194d5",
+      "exchanges": [
+        {
+          "body": "{\"code\":1500}",
+          "form": {
+            "appkey": [
+              "test2-xx"
+            ],
+            "page_no": [
+              "2"
+            ],
+            "page_size": [
+              "10"
+            ],
+            "sid": [
+              "test2"
+            ],
+            "sign": [
+              "b2cfde5cf2856febb0cab308628e9186"
+            ],
+            "timestamp": [
+              "1731510000"
+            ]
+          },
+          "headers": {
+            "Retry-After": "4"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/openapi/shop.php",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "nextPage": 0,
+          "shops": [],
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "page": 2,
+        "pageSize": 10
+      },
+      "name": "listShops-code-1500",
+      "operation": "listShops"
+    },
+    {
+      "callId": "71934fc2-92c6-59f4-84ac-038737bcf1b7",
+      "exchanges": [
+        {
+          "body": "{\"code\":1600}",
+          "form": {
+            "appkey": [
+              "test2-xx"
+            ],
+            "page_no": [
+              "2"
+            ],
+            "page_size": [
+              "10"
+            ],
+            "sid": [
+              "test2"
+            ],
+            "sign": [
+              "b2cfde5cf2856febb0cab308628e9186"
+            ],
+            "timestamp": [
+              "1731510000"
+            ]
+          },
+          "headers": {
+            "Retry-After": "4"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/openapi/shop.php",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "nextPage": 0,
+          "shops": [],
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "page": 2,
+        "pageSize": 10
+      },
+      "name": "listShops-code-1600",
+      "operation": "listShops"
+    },
+    {
+      "callId": "d870c840-562a-579b-b3a4-8588fff7e4dd",
+      "exchanges": [
+        {
+          "body": "{\"code\":1610}",
+          "form": {
+            "appkey": [
+              "test2-xx"
+            ],
+            "page_no": [
+              "2"
+            ],
+            "page_size": [
+              "10"
+            ],
+            "sid": [
+              "test2"
+            ],
+            "sign": [
+              "b2cfde5cf2856febb0cab308628e9186"
+            ],
+            "timestamp": [
+              "1731510000"
+            ]
+          },
+          "headers": {
+            "Retry-After": "4"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/openapi/shop.php",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "nextPage": 0,
+          "shops": [],
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "page": 2,
+        "pageSize": 10
+      },
+      "name": "listShops-code-1610",
+      "operation": "listShops"
+    },
+    {
+      "callId": "01c65fd7-369d-5a37-abf6-b7ec5ecc9e60",
+      "exchanges": [
+        {
+          "body": "{\"code\":2080}",
+          "form": {
+            "appkey": [
+              "test2-xx"
+            ],
+            "page_no": [
+              "2"
+            ],
+            "page_size": [
+              "10"
+            ],
+            "sid": [
+              "test2"
+            ],
+            "sign": [
+              "b2cfde5cf2856febb0cab308628e9186"
+            ],
+            "timestamp": [
+              "1731510000"
+            ]
+          },
+          "headers": {
+            "Retry-After": "4"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/openapi/shop.php",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "nextPage": 0,
+          "shops": [],
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "page": 2,
+        "pageSize": 10
+      },
+      "name": "listShops-code-2080",
+      "operation": "listShops"
+    },
+    {
+      "callId": "d7c8cc79-0cb4-56d2-8464-896e9aa58e0c",
+      "exchanges": [
+        {
+          "body": "{\"code\":2090}",
+          "form": {
+            "appkey": [
+              "test2-xx"
+            ],
+            "page_no": [
+              "2"
+            ],
+            "page_size": [
+              "10"
+            ],
+            "sid": [
+              "test2"
+            ],
+            "sign": [
+              "b2cfde5cf2856febb0cab308628e9186"
+            ],
+            "timestamp": [
+              "1731510000"
+            ]
+          },
+          "headers": {
+            "Retry-After": "4"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/openapi/shop.php",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "nextPage": 0,
+          "shops": [],
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "page": 2,
+        "pageSize": 10
+      },
+      "name": "listShops-code-2090",
+      "operation": "listShops"
+    },
+    {
+      "callId": "e469e0d5-bbb6-5288-a916-ee11067b0962",
+      "exchanges": [
+        {
+          "body": "{\"code\":2100}",
+          "form": {
+            "appkey": [
+              "test2-xx"
+            ],
+            "page_no": [
+              "2"
+            ],
+            "page_size": [
+              "10"
+            ],
+            "sid": [
+              "test2"
+            ],
+            "sign": [
+              "b2cfde5cf2856febb0cab308628e9186"
+            ],
+            "timestamp": [
+              "1731510000"
+            ]
+          },
+          "headers": {
+            "Retry-After": "4"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/openapi/shop.php",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "nextPage": 0,
+          "shops": [],
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "page": 2,
+        "pageSize": 10
+      },
+      "name": "listShops-code-2100",
+      "operation": "listShops"
+    },
+    {
+      "callId": "90c9dcb8-2f9a-5475-a17a-1648a4f107b1",
+      "exchanges": [
+        {
+          "body": "{\"CODE\":0,\"SHOPLIST\":[{\"SHOP_ID\":\"332\",\"SHOP_NO\":\"SHOP-332\",\"SHOP_NAME\":\"Example Shop\",\"PLATFORM_ID\":127,\"AUTH_STATE\":1}],\"TOTAL_COUNT\":21}",
+          "form": {
+            "appkey": [
+              "test2-xx"
+            ],
+            "page_no": [
+              "2"
+            ],
+            "page_size": [
+              "10"
+            ],
+            "sid": [
+              "test2"
+            ],
+            "sign": [
+              "b2cfde5cf2856febb0cab308628e9186"
+            ],
+            "timestamp": [
+              "1731510000"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/openapi/shop.php",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "nextPage": 0,
+          "shops": [
+            {
+              "authorizationState": 1,
+              "id": "332",
+              "name": "Example Shop",
+              "number": "SHOP-332",
+              "platformID": 127
+            }
+          ],
+          "total": 21
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "page": 2,
+        "pageSize": 10
+      },
+      "name": "listShops-mixed-case",
+      "operation": "listShops"
+    },
+    {
+      "callId": "0cabf249-f84e-5ce9-83d6-fcfe4b636dbd",
+      "exchanges": [
+        {
+          "body": "{}{}",
+          "form": {
+            "appkey": [
+              "test2-xx"
+            ],
+            "page_no": [
+              "2"
+            ],
+            "page_size": [
+              "10"
+            ],
+            "sid": [
+              "test2"
+            ],
+            "sign": [
+              "b2cfde5cf2856febb0cab308628e9186"
+            ],
+            "timestamp": [
+              "1731510000"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/openapi/shop.php",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "nextPage": 0,
+          "shops": [],
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "page": 2,
+        "pageSize": 10
+      },
+      "name": "listShops-trailing-json",
+      "operation": "listShops"
+    },
+    {
+      "callId": "31818537-8366-5a63-899a-0672d8d50673",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "nextPage": 0,
+          "shops": [],
+          "total": 0
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "page": 2,
+        "pageSize": 101
+      },
+      "name": "listShops-oversize-page",
+      "operation": "listShops"
+    },
+    {
+      "callId": "3484bd16-f75c-5b6c-9091-e8c5b7a7e876",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "nextPage": 0,
+          "shops": [],
+          "total": 0
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "page": -1,
+        "pageSize": 10
+      },
+      "name": "listShops-negative-page",
+      "operation": "listShops"
+    },
+    {
+      "callId": "74422eeb-013e-5793-885c-bc12d6f4c690",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"shoplist\":[{\"shop_id\":123456789012345678901234567890,\"shop_no\":\"SHOP-332\",\"shop_name\":\"Example Shop\",\"platform_id\":127,\"auth_state\":1}],\"total_count\":21}",
+          "form": {
+            "appkey": [
+              "test2-xx"
+            ],
+            "page_no": [
+              "2"
+            ],
+            "page_size": [
+              "10"
+            ],
+            "sid": [
+              "test2"
+            ],
+            "sign": [
+              "b2cfde5cf2856febb0cab308628e9186"
+            ],
+            "timestamp": [
+              "1731510000"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/openapi/shop.php",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "nextPage": 0,
+          "shops": [
+            {
+              "authorizationState": 1,
+              "id": "123456789012345678901234567890",
+              "name": "Example Shop",
+              "number": "SHOP-332",
+              "platformID": 127
+            }
+          ],
+          "total": 21
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "page": 2,
+        "pageSize": 10
+      },
+      "name": "listShops-large-numeric-id",
+      "operation": "listShops"
+    },
+    {
+      "callId": "7292fc17-0d87-5a92-bcb6-c00a35ac9044",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"shoplist\":[{\"shop_id\":\"000123\",\"shop_no\":\"SHOP-332\",\"shop_name\":\"Example Shop\",\"platform_id\":127,\"auth_state\":1}],\"total_count\":21}",
+          "form": {
+            "appkey": [
+              "test2-xx"
+            ],
+            "page_no": [
+              "2"
+            ],
+            "page_size": [
+              "10"
+            ],
+            "sid": [
+              "test2"
+            ],
+            "sign": [
+              "b2cfde5cf2856febb0cab308628e9186"
+            ],
+            "timestamp": [
+              "1731510000"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/openapi/shop.php",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "nextPage": 0,
+          "shops": [
+            {
+              "authorizationState": 1,
+              "id": "000123",
+              "name": "Example Shop",
+              "number": "SHOP-332",
+              "platformID": 127
+            }
+          ],
+          "total": 21
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "page": 2,
+        "pageSize": 10
+      },
+      "name": "listShops-leading-zeros",
+      "operation": "listShops"
+    },
+    {
+      "callId": "5ee168db-cc69-529f-8bfd-b0895831f2d7",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"shoplist\":[{\"shop_id\":\"1111111111111111111111111111111\",\"shop_no\":\"SHOP-332\",\"shop_name\":\"Example Shop\",\"platform_id\":127,\"auth_state\":1}],\"total_count\":21}",
+          "form": {
+            "appkey": [
+              "test2-xx"
+            ],
+            "page_no": [
+              "2"
+            ],
+            "page_size": [
+              "10"
+            ],
+            "sid": [
+              "test2"
+            ],
+            "sign": [
+              "b2cfde5cf2856febb0cab308628e9186"
+            ],
+            "timestamp": [
+              "1731510000"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/openapi/shop.php",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "nextPage": 0,
+          "shops": [],
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "page": 2,
+        "pageSize": 10
+      },
+      "name": "listShops-too-long-id",
+      "operation": "listShops"
+    },
+    {
+      "callId": "3aeb4da4-f6ad-5af8-a0ca-3e677278daac",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"shoplist\":[{\"shop_id\":1.25,\"shop_no\":\"SHOP-332\",\"shop_name\":\"Example Shop\",\"platform_id\":127,\"auth_state\":1}],\"total_count\":21}",
+          "form": {
+            "appkey": [
+              "test2-xx"
+            ],
+            "page_no": [
+              "2"
+            ],
+            "page_size": [
+              "10"
+            ],
+            "sid": [
+              "test2"
+            ],
+            "sign": [
+              "b2cfde5cf2856febb0cab308628e9186"
+            ],
+            "timestamp": [
+              "1731510000"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/openapi/shop.php",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "nextPage": 0,
+          "shops": [],
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "page": 2,
+        "pageSize": 10
+      },
+      "name": "listShops-scientific-id",
+      "operation": "listShops"
+    },
+    {
+      "callId": "43ef09f2-4ace-5de7-a513-ba1b03d39f55",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"shoplist\":[{\"shop_id\":\"332\",\"shop_no\":\"SHOP-332\",\"shop_name\":\"店店店店店店店店店店店店店店店店店店店店店店店店店店店店店店店店店店店店店店店店店店店\",\"platform_id\":127,\"auth_state\":1}],\"total_count\":21}",
+          "form": {
+            "appkey": [
+              "test2-xx"
+            ],
+            "page_no": [
+              "2"
+            ],
+            "page_size": [
+              "10"
+            ],
+            "sid": [
+              "test2"
+            ],
+            "sign": [
+              "b2cfde5cf2856febb0cab308628e9186"
+            ],
+            "timestamp": [
+              "1731510000"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/openapi/shop.php",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "nextPage": 0,
+          "shops": [],
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "page": 2,
+        "pageSize": 10
+      },
+      "name": "listShops-utf8-name-limit",
+      "operation": "listShops"
+    },
+    {
+      "callId": "dec65707-a31d-5852-8af8-0223574cbc3a",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"shoplist\":[{\"shop_id\":\"332\",\"shop_no\":\"店店店店店店店店店店店店店店店店店\",\"shop_name\":\"Example Shop\",\"platform_id\":127,\"auth_state\":1}],\"total_count\":21}",
+          "form": {
+            "appkey": [
+              "test2-xx"
+            ],
+            "page_no": [
+              "2"
+            ],
+            "page_size": [
+              "10"
+            ],
+            "sid": [
+              "test2"
+            ],
+            "sign": [
+              "b2cfde5cf2856febb0cab308628e9186"
+            ],
+            "timestamp": [
+              "1731510000"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/openapi/shop.php",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "nextPage": 0,
+          "shops": [],
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "page": 2,
+        "pageSize": 10
+      },
+      "name": "listShops-utf8-number-limit",
+      "operation": "listShops"
+    },
+    {
+      "callId": "ed4b433f-9ac4-54a5-8a71-7ad534bd8eae",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"shoplist\":[{\"shop_id\":\"332\",\"shop_no\":\"SHOP-332\",\"shop_name\":\"Example Shop\",\"platform_id\":null,\"auth_state\":1}],\"total_count\":21}",
+          "form": {
+            "appkey": [
+              "test2-xx"
+            ],
+            "page_no": [
+              "2"
+            ],
+            "page_size": [
+              "10"
+            ],
+            "sid": [
+              "test2"
+            ],
+            "sign": [
+              "b2cfde5cf2856febb0cab308628e9186"
+            ],
+            "timestamp": [
+              "1731510000"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/openapi/shop.php",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "nextPage": 0,
+          "shops": [
+            {
+              "authorizationState": 1,
+              "id": "332",
+              "name": "Example Shop",
+              "number": "SHOP-332",
+              "platformID": 0
+            }
+          ],
+          "total": 21
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "page": 2,
+        "pageSize": 10
+      },
+      "name": "listShops-zero-platform",
+      "operation": "listShops"
+    },
+    {
+      "callId": "75bc171c-6d21-59c7-be08-debf36622ee4",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"shoplist\":[{\"shop_id\":\"332\",\"shop_no\":\"SHOP-332\",\"shop_name\":\"Example Shop\",\"platform_id\":127,\"auth_state\":\"02\"}],\"total_count\":21}",
+          "form": {
+            "appkey": [
+              "test2-xx"
+            ],
+            "page_no": [
+              "2"
+            ],
+            "page_size": [
+              "10"
+            ],
+            "sid": [
+              "test2"
+            ],
+            "sign": [
+              "b2cfde5cf2856febb0cab308628e9186"
+            ],
+            "timestamp": [
+              "1731510000"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/openapi/shop.php",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "nextPage": 0,
+          "shops": [
+            {
+              "authorizationState": 2,
+              "id": "332",
+              "name": "Example Shop",
+              "number": "SHOP-332",
+              "platformID": 127
+            }
+          ],
+          "total": 21
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "page": 2,
+        "pageSize": 10
+      },
+      "name": "listShops-state-with-zero",
+      "operation": "listShops"
+    },
+    {
+      "callId": "faad13b9-11b9-5237-ab58-6adb0ccf6a55",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"shoplist\":[{\"shop_id\":\"332\",\"shop_no\":\"SHOP-332\",\"shop_name\":\"Example Shop\",\"platform_id\":127,\"auth_state\":4}],\"total_count\":21}",
+          "form": {
+            "appkey": [
+              "test2-xx"
+            ],
+            "page_no": [
+              "2"
+            ],
+            "page_size": [
+              "10"
+            ],
+            "sid": [
+              "test2"
+            ],
+            "sign": [
+              "b2cfde5cf2856febb0cab308628e9186"
+            ],
+            "timestamp": [
+              "1731510000"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/openapi/shop.php",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "nextPage": 0,
+          "shops": [],
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "page": 2,
+        "pageSize": 10
+      },
+      "name": "listShops-unknown-state",
+      "operation": "listShops"
+    },
+    {
+      "callId": "746ce8bd-74e1-5e67-ac64-aee954489972",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"shoplist\":[],\"total_count\":100}",
+          "form": {
+            "appkey": [
+              "test2-xx"
+            ],
+            "page_no": [
+              "2"
+            ],
+            "page_size": [
+              "10"
+            ],
+            "sid": [
+              "test2"
+            ],
+            "sign": [
+              "b2cfde5cf2856febb0cab308628e9186"
+            ],
+            "timestamp": [
+              "1731510000"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/openapi/shop.php",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "nextPage": 0,
+          "shops": [],
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "page": 2,
+        "pageSize": 10
+      },
+      "name": "listShops-empty-next",
+      "operation": "listShops"
+    },
+    {
+      "callId": "e33fefe4-ccdb-57d4-b8f3-f35cfa9c7d5c",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"shoplist\":[{\"shop_id\":\"332\",\"shop_no\":\"SHOP-332\",\"shop_name\":\"Example Shop\",\"platform_id\":127,\"auth_state\":1}],\"total_count\":100}",
+          "form": {
+            "appkey": [
+              "test2-xx"
+            ],
+            "page_no": [
+              "2"
+            ],
+            "page_size": [
+              "10"
+            ],
+            "sid": [
+              "test2"
+            ],
+            "sign": [
+              "b2cfde5cf2856febb0cab308628e9186"
+            ],
+            "timestamp": [
+              "1731510000"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/openapi/shop.php",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "nextPage": 3,
+          "shops": [
+            {
+              "authorizationState": 1,
+              "id": "332",
+              "name": "Example Shop",
+              "number": "SHOP-332",
+              "platformID": 127
+            }
+          ],
+          "total": 100
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "page": 2,
+        "pageSize": 10
+      },
+      "name": "listShops-next-page",
+      "operation": "listShops"
+    },
+    {
+      "callId": "c4410881-381b-54d1-885b-6b922c92f5d7",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"shoplist\":[{\"shop_id\":\"332\",\"shop_no\":\"SHOP-332\",\"shop_name\":\"Example Shop\",\"platform_id\":127,\"auth_state\":1}],\"total_count\":21}",
+          "form": {
+            "appkey": [
+              "test2-xx"
+            ],
+            "page_no": [
+              "2"
+            ],
+            "page_size": [
+              "30"
+            ],
+            "sid": [
+              "test2"
+            ],
+            "sign": [
+              "a2bab539a90d53e65e2055531f106ac8"
+            ],
+            "timestamp": [
+              "1731510000"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/openapi/shop.php",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "nextPage": 0,
+          "shops": [
+            {
+              "authorizationState": 1,
+              "id": "332",
+              "name": "Example Shop",
+              "number": "SHOP-332",
+              "platformID": 127
+            }
+          ],
+          "total": 21
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "page": 2,
+        "pageSize": 0
+      },
+      "name": "listShops-default-size",
+      "operation": "listShops"
+    },
+    {
+      "callId": "47c7e2c8-16f9-5829-a7ca-c7ea6c14faf9",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"shoplist\":[{\"shop_id\":\"332\",\"shop_no\":\"SHOP-332\",\"shop_name\":\"Example Shop\",\"platform_id\":127,\"auth_state\":1}],\"total_count\":10000020}",
+          "form": {
+            "appkey": [
+              "test2-xx"
+            ],
+            "page_no": [
+              "1000000"
+            ],
+            "page_size": [
+              "10"
+            ],
+            "sid": [
+              "test2"
+            ],
+            "sign": [
+              "dc3ce596478384a526f757c1d6bf606d"
+            ],
+            "timestamp": [
+              "1731510000"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/openapi/shop.php",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "nextPage": 0,
+          "shops": [],
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "page": 1000000,
+        "pageSize": 10
+      },
+      "name": "listShops-final-page-cannot-advance",
+      "operation": "listShops"
+    },
+    {
+      "callId": "48ee151a-0fb6-5125-8a68-fb7f8d817d11",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"shoplist\":[],\"total_count\":0}",
+          "form": {
+            "appkey": [
+              "test2-xx"
+            ],
+            "page_no": [
+              "2"
+            ],
+            "page_size": [
+              "10"
+            ],
+            "sid": [
+              "test2"
+            ],
+            "sign": [
+              "b2cfde5cf2856febb0cab308628e9186"
+            ],
+            "timestamp": [
+              "1731510000"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/openapi/shop.php",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "nextPage": 0,
+          "shops": [],
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "page": 2,
+        "pageSize": 10
+      },
+      "name": "listShops-zero-shops",
+      "operation": "listShops"
+    },
+    {
+      "callId": "6c6a4d35-f789-520c-895f-912afb1bd58d",
+      "exchanges": [
+        {
+          "body": "{\"code\":1012,\"shoplist\":[{\"shop_name\":7}]}",
+          "form": {
+            "appkey": [
+              "test2-xx"
+            ],
+            "page_no": [
+              "2"
+            ],
+            "page_size": [
+              "10"
+            ],
+            "sid": [
+              "test2"
+            ],
+            "sign": [
+              "b2cfde5cf2856febb0cab308628e9186"
+            ],
+            "timestamp": [
+              "1731510000"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/openapi/shop.php",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "nextPage": 0,
+          "shops": [],
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "page": 2,
+        "pageSize": 10
+      },
+      "name": "listShops-refusal-typed-shop",
+      "operation": "listShops"
+    },
+    {
+      "callId": "24e26986-2ff9-5489-a1ca-2ec78ef88f25",
+      "exchanges": [
+        {
+          "body": "{\"code\":1012,\"total_count\":\"1\"}",
+          "form": {
+            "appkey": [
+              "test2-xx"
+            ],
+            "page_no": [
+              "2"
+            ],
+            "page_size": [
+              "10"
+            ],
+            "sid": [
+              "test2"
+            ],
+            "sign": [
+              "b2cfde5cf2856febb0cab308628e9186"
+            ],
+            "timestamp": [
+              "1731510000"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/openapi/shop.php",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "nextPage": 0,
+          "shops": [],
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "page": 2,
+        "pageSize": 10
+      },
+      "name": "listShops-refusal-wrong-total",
+      "operation": "listShops"
+    },
+    {
+      "callId": "0087e460-da6d-5430-b254-61b0516bde62",
+      "exchanges": [
+        {
+          "body": "{\"code\":1012,\"shoplist\":[{\"auth_state\":{},\"shop_id\":[]}]}",
+          "form": {
+            "appkey": [
+              "test2-xx"
+            ],
+            "page_no": [
+              "2"
+            ],
+            "page_size": [
+              "10"
+            ],
+            "sid": [
+              "test2"
+            ],
+            "sign": [
+              "b2cfde5cf2856febb0cab308628e9186"
+            ],
+            "timestamp": [
+              "1731510000"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/openapi/shop.php",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RATE_LIMIT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "page": 2,
+        "pageSize": 10
+      },
+      "name": "listShops-raw-ids-on-limit",
+      "operation": "listShops"
+    },
+    {
+      "callId": "2b603ebe-41dd-5008-aa42-6ab366130225",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"shoplist\":[{\"shop_id\":-0,\"shop_no\":\"SHOP-332\",\"shop_name\":\"Example Shop\",\"platform_id\":127,\"auth_state\":1}],\"total_count\":21}",
+          "form": {
+            "appkey": [
+              "test2-xx"
+            ],
+            "page_no": [
+              "2"
+            ],
+            "page_size": [
+              "10"
+            ],
+            "sid": [
+              "test2"
+            ],
+            "sign": [
+              "b2cfde5cf2856febb0cab308628e9186"
+            ],
+            "timestamp": [
+              "1731510000"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/openapi/shop.php",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "nextPage": 0,
+          "shops": [],
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "page": 2,
+        "pageSize": 10
+      },
+      "name": "listShops-negative-zero",
+      "operation": "listShops"
+    },
+    {
+      "callId": "4650894c-87b3-59da-bba0-c3be520ebe07",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"shoplist\":[{\"shop_id\":1e3,\"shop_no\":\"SHOP-332\",\"shop_name\":\"Example Shop\",\"platform_id\":127,\"auth_state\":1}],\"total_count\":21}",
+          "form": {
+            "appkey": [
+              "test2-xx"
+            ],
+            "page_no": [
+              "2"
+            ],
+            "page_size": [
+              "10"
+            ],
+            "sid": [
+              "test2"
+            ],
+            "sign": [
+              "b2cfde5cf2856febb0cab308628e9186"
+            ],
+            "timestamp": [
+              "1731510000"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/openapi/shop.php",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "nextPage": 0,
+          "shops": [],
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "page": 2,
+        "pageSize": 10
+      },
+      "name": "listShops-exponent-id",
+      "operation": "listShops"
+    },
+    {
+      "callId": "e8bbcfe4-ae54-5faf-ac2b-31a1c9e789d3",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"shoplist\":[{\"shop_id\":\"332\",\"shop_no\":\"SHOP-332\",\"shop_name\":\"Example Shop\",\"platform_id\":127,\"auth_state\":1}],\"total_count\":21}",
+          "form": {
+            "appkey": [
+              "test2-xx"
+            ],
+            "page_no": [
+              "2"
+            ],
+            "page_size": [
+              "10"
+            ],
+            "sid": [
+              "test2"
+            ],
+            "sign": [
+              "b2cfde5cf2856febb0cab308628e9186"
+            ],
+            "timestamp": [
+              "1731510000"
+            ]
+          },
+          "headers": {
+            "Retry-After": "4"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/openapi/shop.php",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "RESPONSE_TOO_LARGE",
+        "output": {
+          "nextPage": 0,
+          "shops": [],
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "page": 2,
+        "pageSize": 10
+      },
+      "name": "listShops-403-oversized",
+      "operation": "listShops"
+    },
+    {
+      "callId": "60f35aa0-1032-5676-866f-133d3b060a82",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"shoplist\":[{\"shop_id\":\"332\",\"shop_no\":\"SHOP-332\",\"shop_name\":\"Example Shop\",\"platform_id\":127,\"auth_state\":1}],\"total_count\":21}",
+          "form": {
+            "appkey": [
+              "test2-xx"
+            ],
+            "page_no": [
+              "2"
+            ],
+            "page_size": [
+              "10"
+            ],
+            "sid": [
+              "test2"
+            ],
+            "sign": [
+              "b2cfde5cf2856febb0cab308628e9186"
+            ],
+            "timestamp": [
+              "1731510000"
+            ]
+          },
+          "headers": {
+            "Retry-After": "4"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/openapi/shop.php",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 429
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RATE_LIMIT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 4000,
+        "uncertain": false
+      },
+      "input": {
+        "page": 2,
+        "pageSize": 10
+      },
+      "name": "listShops-429-oversized",
+      "operation": "listShops"
+    },
+    {
+      "callId": "60df55ab-8ba9-5a8f-8749-1b6e220b9dda",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"shoplist\":[{\"shop_id\":\"332\",\"shop_no\":\"SHOP-332\",\"shop_name\":\"Example Shop\",\"platform_id\":127,\"auth_state\":1}],\"total_count\":21}",
+          "form": {
+            "appkey": [
+              "test2-xx"
+            ],
+            "page_no": [
+              "2"
+            ],
+            "page_size": [
+              "10"
+            ],
+            "sid": [
+              "test2"
+            ],
+            "sign": [
+              "b2cfde5cf2856febb0cab308628e9186"
+            ],
+            "timestamp": [
+              "1731510000"
+            ]
+          },
+          "headers": {
+            "Retry-After": "4"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/openapi/shop.php",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 503
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 4000,
+        "uncertain": false
+      },
+      "input": {
+        "page": 2,
+        "pageSize": 10
+      },
+      "name": "listShops-503-oversized",
+      "operation": "listShops"
     }
   ],
   "schemaVersion": 1

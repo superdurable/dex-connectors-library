@@ -2,7 +2,7 @@
   "connector": "netlify",
   "scenarios": [
     {
-      "callId": "netlify-sites-listed",
+      "callId": "823b335c-d673-5f4b-a1e5-877a46f92c35",
       "exchanges": [
         {
           "body": "[{\"id\":\"site-meridian\",\"name\":\"meridian-web\",\"url\":\"https://meridian.netlify.app\",\"admin_url\":\"https://app.netlify.com/sites/meridian-web\"}]",
@@ -44,7 +44,7 @@
       "operation": "listSites"
     },
     {
-      "callId": "netlify-sites-empty",
+      "callId": "ee889c36-b95b-525a-9719-26724f44aa1e",
       "exchanges": [
         {
           "body": "[]",
@@ -79,7 +79,7 @@
       "operation": "listSites"
     },
     {
-      "callId": "netlify-sites-rejected",
+      "callId": "f23f4bf4-25db-5d54-a1d2-98f4a47bfcc3",
       "exchanges": [
         {
           "body": "{}",
@@ -114,7 +114,7 @@
       "operation": "listSites"
     },
     {
-      "callId": "netlify-sites-malformed",
+      "callId": "bfc0ad5f-c9b0-5cb7-ad6b-9d266e40ff5c",
       "exchanges": [
         {
           "body": "{}",
@@ -149,7 +149,7 @@
       "operation": "listSites"
     },
     {
-      "callId": "netlify-sites-429",
+      "callId": "c49703a4-a392-568a-ba4a-ba432efa7f44",
       "exchanges": [
         {
           "body": "",
@@ -181,7 +181,7 @@
       "operation": "listSites"
     },
     {
-      "callId": "netlify-sites-503",
+      "callId": "b422c2a6-39d8-5ea7-9eb3-451c253b2e23",
       "exchanges": [
         {
           "body": "",
@@ -213,7 +213,7 @@
       "operation": "listSites"
     },
     {
-      "callId": "netlify-sites-transport",
+      "callId": "a805db9e-90bb-5691-b122-69fc4668c32b",
       "exchanges": [
         {
           "keyMode": "absent",
@@ -243,7 +243,7 @@
       "operation": "listSites"
     },
     {
-      "callId": "netlify-deploys-listed",
+      "callId": "379fa5c9-6e89-5d16-8b68-70b6f59a5bc6",
       "exchanges": [
         {
           "body": "[{\"id\":\"deploy-meridian\",\"site_id\":\"site-meridian\",\"state\":\"ready\",\"url\":\"https://meridian.netlify.app\"}]",
@@ -287,7 +287,7 @@
       "operation": "listDeploys"
     },
     {
-      "callId": "netlify-deploys-404",
+      "callId": "0e1b574f-d14c-521b-b7df-79fd029e49d9",
       "exchanges": [
         {
           "body": "{}",
@@ -324,7 +324,7 @@
       "operation": "listDeploys"
     },
     {
-      "callId": "netlify-deploys-403",
+      "callId": "e8b05905-69d2-5d66-8768-23478e9946e3",
       "exchanges": [
         {
           "body": "{}",
@@ -361,7 +361,7 @@
       "operation": "listDeploys"
     },
     {
-      "callId": "netlify-deploys-malformed",
+      "callId": "3bfa78b0-bbd2-5d4f-aa26-2ef53eba44ba",
       "exchanges": [
         {
           "body": "{}",
@@ -398,7 +398,7 @@
       "operation": "listDeploys"
     },
     {
-      "callId": "netlify-deploys-429",
+      "callId": "61bd9ed4-c68e-51f8-af0d-47337a7ad127",
       "exchanges": [
         {
           "body": "",
@@ -432,7 +432,7 @@
       "operation": "listDeploys"
     },
     {
-      "callId": "netlify-deploys-503",
+      "callId": "e0bc4ad3-9ab4-5bc2-a9c7-893d272f59ea",
       "exchanges": [
         {
           "body": "",
@@ -466,7 +466,7 @@
       "operation": "listDeploys"
     },
     {
-      "callId": "netlify-deploys-transport",
+      "callId": "52d5f2f3-fc7a-54b7-a729-51ea6cd4ccce",
       "exchanges": [
         {
           "keyMode": "absent",
@@ -498,7 +498,7 @@
       "operation": "listDeploys"
     },
     {
-      "callId": "netlify-sites-defect",
+      "callId": "6189dc5c-8d37-5fcc-ad5d-fc295188a0ae",
       "exchanges": [],
       "expected": {
         "branch": "defect",
@@ -516,7 +516,7 @@
       "operation": "listSites"
     },
     {
-      "callId": "netlify-deploys-defect",
+      "callId": "24e4a9a8-2f77-59eb-a8bd-f00a15d054c7",
       "exchanges": [],
       "expected": {
         "branch": "defect",
@@ -536,7 +536,7 @@
       "operation": "listDeploys"
     },
     {
-      "callId": "netlify-getSite-success",
+      "callId": "ef1fcbbd-5beb-5d9e-8bdf-3004ec3ed8b7",
       "exchanges": [
         {
           "body": "{\"id\":\"site-meridian\",\"name\":\"meridian-web\"}",
@@ -576,7 +576,7 @@
       "operation": "getSite"
     },
     {
-      "callId": "netlify-getSite-not-found",
+      "callId": "84cc581c-4205-539e-ba57-8458b2351ce6",
       "exchanges": [
         {
           "body": "{}",
@@ -616,7 +616,7 @@
       "operation": "getSite"
     },
     {
-      "callId": "netlify-getSite-rejected",
+      "callId": "714cc572-3a30-56fc-a6fe-ec3c6c2d9a3b",
       "exchanges": [
         {
           "body": "{}",
@@ -656,7 +656,7 @@
       "operation": "getSite"
     },
     {
-      "callId": "netlify-getSite-malformed",
+      "callId": "739a33ff-6620-55d4-ba1a-f56ab5bb154a",
       "exchanges": [
         {
           "body": "{",
@@ -696,7 +696,7 @@
       "operation": "getSite"
     },
     {
-      "callId": "netlify-getSite-rate-limited",
+      "callId": "1c6aee95-5fc5-575c-a872-0ecd58584b07",
       "exchanges": [
         {
           "body": "",
@@ -730,7 +730,7 @@
       "operation": "getSite"
     },
     {
-      "callId": "netlify-getSite-unavailable",
+      "callId": "93e309ba-bf60-5db8-aac3-8b43f0fa2e84",
       "exchanges": [
         {
           "body": "",
@@ -764,7 +764,7 @@
       "operation": "getSite"
     },
     {
-      "callId": "netlify-getSite-transport",
+      "callId": "12d8b4c0-48ea-5f72-aea1-04cc5a70372b",
       "exchanges": [
         {
           "keyMode": "absent",
@@ -796,7 +796,7 @@
       "operation": "getSite"
     },
     {
-      "callId": "netlify-getSite-defect",
+      "callId": "e1928afe-93de-5f43-b56a-f30aecc49dfa",
       "exchanges": [],
       "expected": {
         "branch": "defect",
@@ -819,7 +819,7 @@
       "operation": "getSite"
     },
     {
-      "callId": "netlify-getDeploy-success",
+      "callId": "6bb8986f-a618-5029-8b54-74f3b7c91eab",
       "exchanges": [
         {
           "body": "{\"id\":\"deploy-meridian\",\"site_id\":\"site-meridian\",\"state\":\"ready\"}",
@@ -860,7 +860,7 @@
       "operation": "getDeploy"
     },
     {
-      "callId": "netlify-getDeploy-not-found",
+      "callId": "6a61dbf5-edf3-5809-9d2d-7dd5bcb37edd",
       "exchanges": [
         {
           "body": "{}",
@@ -901,7 +901,7 @@
       "operation": "getDeploy"
     },
     {
-      "callId": "netlify-getDeploy-rejected",
+      "callId": "77063a0b-ee94-59df-a3e9-c2b24ce54ef3",
       "exchanges": [
         {
           "body": "{}",
@@ -942,7 +942,7 @@
       "operation": "getDeploy"
     },
     {
-      "callId": "netlify-getDeploy-malformed",
+      "callId": "1c741b9d-d615-5e63-bf83-d318f0b2bbb9",
       "exchanges": [
         {
           "body": "{",
@@ -983,7 +983,7 @@
       "operation": "getDeploy"
     },
     {
-      "callId": "netlify-getDeploy-rate-limited",
+      "callId": "42754f3b-0842-5d5f-9f6b-31382c551baa",
       "exchanges": [
         {
           "body": "",
@@ -1018,7 +1018,7 @@
       "operation": "getDeploy"
     },
     {
-      "callId": "netlify-getDeploy-unavailable",
+      "callId": "6dcdf132-badf-51cc-a7a8-304ea910a629",
       "exchanges": [
         {
           "body": "",
@@ -1053,7 +1053,7 @@
       "operation": "getDeploy"
     },
     {
-      "callId": "netlify-getDeploy-transport",
+      "callId": "d76e74f9-edfc-5c0e-92e6-ef1361c0e43d",
       "exchanges": [
         {
           "keyMode": "absent",
@@ -1086,7 +1086,7 @@
       "operation": "getDeploy"
     },
     {
-      "callId": "netlify-getDeploy-defect",
+      "callId": "046994a9-81f3-5ea3-971e-96e07d5d10dd",
       "exchanges": [],
       "expected": {
         "branch": "defect",

@@ -82,3 +82,32 @@ class WorkItemMetadata:
 
 
 setattr(WorkItemMetadata, '__module__', 'dex_connectors.microsoft_azure_devops.models')
+
+
+# QueryWorkItemsInput searches one project with read-only WIQL.
+@dataclass(frozen=True, slots=True)
+class QueryWorkItemsInput:
+    # Project is the project name or ID from Azure DevOps Projects.
+    project: str = ''
+    # WIQL is a SELECT query using Azure DevOps Work Item Query Language.
+    wiql: str = ''
+    # Top limits returned IDs from 1 to 200.
+    top: int = 0
+
+
+setattr(QueryWorkItemsInput, '__module__', 'dex_connectors.microsoft_azure_devops.models')
+
+
+# WorkItemIDs contains the identifiers returned by one WIQL query.
+@dataclass(frozen=True, slots=True)
+class WorkItemIDs:
+    # IDs are the matching Azure DevOps work item IDs.
+    ids: tuple[int, ...] = ()
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, 'ids', _replace_nil_slices(self.ids, 1))
+
+
+WorkItemIDs.__annotations__['ids'] = tuple[int, ...] | None
+WorkItemIDs.__dataclass_fields__['ids'].type = tuple[int, ...] | None
+setattr(WorkItemIDs, '__module__', 'dex_connectors.microsoft_azure_devops.models')

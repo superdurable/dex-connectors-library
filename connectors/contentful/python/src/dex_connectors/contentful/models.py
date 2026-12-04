@@ -2,12 +2,17 @@
 # SPDX-License-Identifier: MIT
 """Public model names backed by Go-derived generated dataclasses."""
 
+from ._generated.models import ContentfulPageInput as ContentfulPageInput
+from ._generated.models import ContentfulReadOutput as ContentfulReadOutput
+from ._generated.models import GetAssetInput as GetAssetInput
+from ._generated.models import GetContentTypeInput as GetContentTypeInput
 from ._generated.models import (
     GetEntryInput as GetEntryInput,
 )
 from ._generated.models import (
     GetEntryOutput as GetEntryOutput,
 )
+from ._generated.models import GetSpaceInput as GetSpaceInput
 from ._generated.models import (
     ListEntriesInput as ListEntriesInput,
 )

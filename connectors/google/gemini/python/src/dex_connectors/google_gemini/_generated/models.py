@@ -130,3 +130,92 @@ class GenerateContentResponse:
 
 
 setattr(GenerateContentResponse, '__module__', 'dex_connectors.google_gemini.models')
+
+
+# ListFileSearchStoresInput requests one bounded page of stores.
+@dataclass(frozen=True, slots=True)
+class ListFileSearchStoresInput:
+    # PageSize is the desired number of stores; zero uses the provider default.
+    page_size: int = _dataclass_field(default=0, metadata={'dex_json_name': 'pageSize', 'dex_json_omit_default': True})
+    # PageToken is the cursor returned by a previous page; blank starts at the beginning.
+    page_token: str = _dataclass_field(default='', metadata={'dex_json_name': 'pageToken', 'dex_json_omit_default': True})
+
+
+setattr(ListFileSearchStoresInput, '__module__', 'dex_connectors.google_gemini.models')
+
+
+# FileSearchStore contains the stable identity and selected metadata of a Gemini File Search store.
+@dataclass(frozen=True, slots=True)
+class FileSearchStore:
+    # Name is the provider resource name, beginning with fileSearchStores/.
+    name: str = ''
+    # DisplayName is the human-readable name chosen at creation.
+    display_name: str = _dataclass_field(default='', metadata={'dex_json_name': 'displayName', 'dex_json_omit_default': True})
+    # EmbeddingModel is the model used to index documents, when specified.
+    embedding_model: str = _dataclass_field(default='', metadata={'dex_json_name': 'embeddingModel', 'dex_json_omit_default': True})
+    # CreateTime is the provider's RFC 3339 creation timestamp.
+    create_time: str = _dataclass_field(default='', metadata={'dex_json_name': 'createTime', 'dex_json_omit_default': True})
+
+
+setattr(FileSearchStore, '__module__', 'dex_connectors.google_gemini.models')
+
+
+# FileSearchStoresPage contains one provider page and its next cursor.
+@dataclass(frozen=True, slots=True)
+class FileSearchStoresPage:
+    # FileSearchStores contains the stores on this page.
+    file_search_stores: tuple[FileSearchStore, ...] = _dataclass_field(default=(), metadata={'dex_json_name': 'fileSearchStores'})
+    # NextPageToken is blank on the last page.
+    next_page_token: str = _dataclass_field(default='', metadata={'dex_json_name': 'nextPageToken', 'dex_json_omit_default': True})
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, 'file_search_stores', _replace_nil_slices(self.file_search_stores, 1))
+
+
+FileSearchStoresPage.__annotations__['file_search_stores'] = tuple[FileSearchStore, ...] | None
+FileSearchStoresPage.__dataclass_fields__['file_search_stores'].type = tuple[FileSearchStore, ...] | None
+setattr(FileSearchStoresPage, '__module__', 'dex_connectors.google_gemini.models')
+
+
+# GetFileSearchStoreInput identifies one store by its provider resource name.
+@dataclass(frozen=True, slots=True)
+class GetFileSearchStoreInput:
+    # Name is a name such as fileSearchStores/my-store-abc123.
+    name: str = ''
+
+
+setattr(GetFileSearchStoreInput, '__module__', 'dex_connectors.google_gemini.models')
+
+
+# CreateFileSearchStoreInput describes the store to create.
+@dataclass(frozen=True, slots=True)
+class CreateFileSearchStoreInput:
+    # DisplayName is a nonempty human-readable name of at most 512 characters.
+    display_name: str = _dataclass_field(default='', metadata={'dex_json_name': 'displayName'})
+    # EmbeddingModel is optional and has the form models/{model-id}.
+    embedding_model: str = _dataclass_field(default='', metadata={'dex_json_name': 'embeddingModel', 'dex_json_omit_default': True})
+
+
+setattr(CreateFileSearchStoreInput, '__module__', 'dex_connectors.google_gemini.models')
+
+
+# DeleteFileSearchStoreInput identifies a store and whether to delete its documents.
+@dataclass(frozen=True, slots=True)
+class DeleteFileSearchStoreInput:
+    # Name is the provider resource name of the store.
+    name: str = ''
+    # Force also deletes the store's documents when true.
+    force: bool = _dataclass_field(default=False, metadata={'dex_json_omit_default': True})
+
+
+setattr(DeleteFileSearchStoreInput, '__module__', 'dex_connectors.google_gemini.models')
+
+
+# DeleteFileSearchStoreOutput confirms which store was deleted.
+@dataclass(frozen=True, slots=True)
+class DeleteFileSearchStoreOutput:
+    # Name is the requested store name.
+    name: str = ''
+
+
+setattr(DeleteFileSearchStoreOutput, '__module__', 'dex_connectors.google_gemini.models')

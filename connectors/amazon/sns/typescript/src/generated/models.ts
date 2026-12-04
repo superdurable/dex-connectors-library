@@ -76,6 +76,51 @@ export function decodeCredentials(value: unknown): Credentials {
 /** Host-owned source of private connector credentials. */
 export type CredentialSource = CredentialProvider<Credentials>;
 
+/** CreateTopicInput names a standard topic; an existing owned name returns its ARN. */
+export interface CreateTopicInput {
+  /** Name is the console Topics > Create topic name, 1–256 letters, digits, underscores, or hyphens. */
+  "name": string;
+}
+/** TopicIdentity identifies the topic after a write. */
+export interface TopicIdentity {
+  /** TopicARN is the complete regional SNS topic ARN. */
+  "topicARN": string;
+}
+/** TopicARNInput names the topic to delete in the connection's Region. */
+export interface TopicARNInput {
+  /** TopicARN is the complete ARN shown in SNS Console > Topics > selected topic. */
+  "topicARN": string;
+}
+/** SetTopicAttributeInput replaces one supported topic attribute. */
+export interface SetTopicAttributeInput {
+  /** TopicARN is the complete ARN shown in SNS Console > Topics > selected topic. */
+  "topicARN": string;
+  /** AttributeName is one of DisplayName, TracingConfig, or MaximumMessageSize. */
+  "attributeName": string;
+  /** AttributeValue is the full replacement value, not an incremental change. */
+  "attributeValue": string;
+}
+/** TopicAttributes contains non-secret settings returned for one SNS topic. */
+export interface TopicAttributes {
+  /** TopicARN is the requested SNS topic. */
+  "topicARN": string;
+  /** Attributes contains the provider's named settings. */
+  "attributes": { [key: string]: string } | null;
+}
+/** PublishMessageInput sends a plain UTF-8 message to a regional SNS topic. */
+export interface PublishMessageInput {
+  /** TopicARN is the complete ARN from SNS Console > Topics > selected topic. */
+  "topicARN": string;
+  /** Message is the UTF-8 message body, at most 256 KiB with the topic's default size limit. */
+  "message": string;
+  /** Subject is optional and appears in email notifications; at most 100 characters. */
+  "subject": string;
+}
+/** PublishedMessage identifies a message accepted by SNS; delivery is asynchronous. */
+export interface PublishedMessage {
+  /** MessageID is the SNS-assigned identifier. */
+  "messageID": string;
+}
 /** ListTopicsInput requests the first page when NextToken is empty. */
 export interface ListTopicsInput {
   "nextToken": string;
@@ -85,6 +130,119 @@ export interface TopicPage {
   "topicARNs": Array<string> | null;
   "nextToken": string;
 }
+/** SubscribeEndpointInput names a topic and a delivery destination. */
+export interface SubscribeEndpointInput {
+  /** TopicARN is the complete ARN from SNS Console > Topics. */
+  "topicARN": string;
+  /** Protocol is https, email, sqs, or lambda. */
+  "protocol": string;
+  /** Endpoint is a public HTTPS URL, email address, SQS ARN, or Lambda ARN matching Protocol. */
+  "endpoint": string;
+}
+/** SubscriptionIdentity identifies one SNS subscription. */
+export interface SubscriptionIdentity {
+  /** SubscriptionARN is the ARN returned by SNS, including while confirmation is pending. */
+  "subscriptionARN": string;
+  /** TopicARN is the subscribed topic when known. */
+  "topicARN"?: string | undefined;
+  /** Protocol is the delivery protocol when known. */
+  "protocol"?: string | undefined;
+  /** Endpoint is the notification destination when known. */
+  "endpoint"?: string | undefined;
+}
+/** ListSubscriptionsByTopicInput selects a topic and one list page. */
+export interface ListSubscriptionsByTopicInput {
+  /** TopicARN is the topic ARN from SNS Console > Topics. */
+  "topicARN": string;
+  /** NextToken resumes a previous page; blank starts at the beginning. */
+  "nextToken"?: string | undefined;
+}
+/** SubscriptionSummary is one SNS list entry. */
+export interface SubscriptionSummary {
+  /** SubscriptionARN is the subscription ARN or PendingConfirmation. */
+  "subscriptionARN": string;
+  /** TopicARN is the subscribed topic. */
+  "topicARN": string;
+  /** Protocol is the delivery protocol. */
+  "protocol": string;
+  /** Endpoint is the notification destination. */
+  "endpoint": string;
+  /** Owner is the AWS account ID that owns the subscription. */
+  "owner": string;
+}
+/** SubscriptionPage contains up to 100 entries and a continuation token. */
+export interface SubscriptionPage {
+  /** Subscriptions contains the returned entries. */
+  "subscriptions": Array<SubscriptionSummary> | null;
+  /** NextToken continues the listing; blank means the final page. */
+  "nextToken"?: string | undefined;
+}
+/** ListSubscriptionsInput selects one account subscription page. */
+export interface ListSubscriptionsInput {
+  /** NextToken resumes a previous page; blank starts at the beginning. */
+  "nextToken"?: string | undefined;
+}
+/** SubscriptionARNInput names one SNS subscription. */
+export interface SubscriptionARNInput {
+  /** SubscriptionARN is copied from SNS Console > Subscriptions. */
+  "subscriptionARN": string;
+}
+/** SubscriptionAttributes contains non-secret SNS subscription settings. */
+export interface SubscriptionAttributes {
+  /** SubscriptionARN is the requested subscription. */
+  "subscriptionARN": string;
+  /** Attributes contains the provider's named settings. */
+  "attributes": { [key: string]: string } | null;
+}
+/** SetSubscriptionAttributeInput replaces one delivery or filter setting. */
+export interface SetSubscriptionAttributeInput {
+  /** SubscriptionARN is copied from SNS Console > Subscriptions. */
+  "subscriptionARN": string;
+  /** AttributeName is RawMessageDelivery, FilterPolicy, or FilterPolicyScope. */
+  "attributeName": string;
+  /** AttributeValue is the complete replacement; blank is invalid. */
+  "attributeValue": string;
+}
+
+/** Runtime validator for CreateTopicInput. */
+export const CreateTopicInputSchema = z.strictObject({
+  "name": z.string(),
+}) satisfies z.ZodType<CreateTopicInput>;
+
+/** Runtime validator for TopicIdentity. */
+export const TopicIdentitySchema = z.strictObject({
+  "topicARN": z.string(),
+}) satisfies z.ZodType<TopicIdentity>;
+
+/** Runtime validator for TopicARNInput. */
+export const TopicARNInputSchema = z.strictObject({
+  "topicARN": z.string(),
+}) satisfies z.ZodType<TopicARNInput>;
+
+/** Runtime validator for SetTopicAttributeInput. */
+export const SetTopicAttributeInputSchema = z.strictObject({
+  "topicARN": z.string(),
+  "attributeName": z.string(),
+  "attributeValue": z.string(),
+}) satisfies z.ZodType<SetTopicAttributeInput>;
+
+/** Runtime validator for TopicAttributes. */
+export const TopicAttributesSchema = z.strictObject({
+  "topicARN": z.string(),
+  "attributes": z.record(z.string(), z.string()).nullable(),
+}) satisfies z.ZodType<TopicAttributes>;
+
+/** Runtime validator for PublishMessageInput. */
+export const PublishMessageInputSchema = z.strictObject({
+  "topicARN": z.string(),
+  "message": z.string(),
+  "subject": z.string(),
+}) satisfies z.ZodType<PublishMessageInput>;
+
+/** Runtime validator for PublishedMessage. */
+export const PublishedMessageSchema = z.strictObject({
+  "messageID": z.string(),
+}) satisfies z.ZodType<PublishedMessage>;
 
 /** Runtime validator for ListTopicsInput. */
 export const ListTopicsInputSchema = z.strictObject({
@@ -96,3 +254,62 @@ export const TopicPageSchema = z.strictObject({
   "topicARNs": z.array(z.string()).nullable(),
   "nextToken": z.string(),
 }) satisfies z.ZodType<TopicPage>;
+
+/** Runtime validator for SubscribeEndpointInput. */
+export const SubscribeEndpointInputSchema = z.strictObject({
+  "topicARN": z.string(),
+  "protocol": z.string(),
+  "endpoint": z.string(),
+}) satisfies z.ZodType<SubscribeEndpointInput>;
+
+/** Runtime validator for SubscriptionIdentity. */
+export const SubscriptionIdentitySchema = z.strictObject({
+  "subscriptionARN": z.string(),
+  "topicARN": z.string().optional(),
+  "protocol": z.string().optional(),
+  "endpoint": z.string().optional(),
+}) satisfies z.ZodType<SubscriptionIdentity>;
+
+/** Runtime validator for ListSubscriptionsByTopicInput. */
+export const ListSubscriptionsByTopicInputSchema = z.strictObject({
+  "topicARN": z.string(),
+  "nextToken": z.string().optional(),
+}) satisfies z.ZodType<ListSubscriptionsByTopicInput>;
+
+/** Runtime validator for SubscriptionSummary. */
+export const SubscriptionSummarySchema = z.strictObject({
+  "subscriptionARN": z.string(),
+  "topicARN": z.string(),
+  "protocol": z.string(),
+  "endpoint": z.string(),
+  "owner": z.string(),
+}) satisfies z.ZodType<SubscriptionSummary>;
+
+/** Runtime validator for SubscriptionPage. */
+export const SubscriptionPageSchema = z.strictObject({
+  "subscriptions": z.array(SubscriptionSummarySchema).nullable(),
+  "nextToken": z.string().optional(),
+}) satisfies z.ZodType<SubscriptionPage>;
+
+/** Runtime validator for ListSubscriptionsInput. */
+export const ListSubscriptionsInputSchema = z.strictObject({
+  "nextToken": z.string().optional(),
+}) satisfies z.ZodType<ListSubscriptionsInput>;
+
+/** Runtime validator for SubscriptionARNInput. */
+export const SubscriptionARNInputSchema = z.strictObject({
+  "subscriptionARN": z.string(),
+}) satisfies z.ZodType<SubscriptionARNInput>;
+
+/** Runtime validator for SubscriptionAttributes. */
+export const SubscriptionAttributesSchema = z.strictObject({
+  "subscriptionARN": z.string(),
+  "attributes": z.record(z.string(), z.string()).nullable(),
+}) satisfies z.ZodType<SubscriptionAttributes>;
+
+/** Runtime validator for SetSubscriptionAttributeInput. */
+export const SetSubscriptionAttributeInputSchema = z.strictObject({
+  "subscriptionARN": z.string(),
+  "attributeName": z.string(),
+  "attributeValue": z.string(),
+}) satisfies z.ZodType<SetSubscriptionAttributeInput>;

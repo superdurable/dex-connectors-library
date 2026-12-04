@@ -13,16 +13,55 @@ from dex_connectors.sdk.projectconfig import load_from_environment
 from dex_connectors.wave import new_project_connection
 
 from .flow import CONNECTION_NAME, CustomerReadFlow
+from .operations import (
+    ApproveInvoiceFlow,
+    ArchiveProductFlow,
+    CreateCustomerFlow,
+    CreateInvoiceFlow,
+    CreateProductFlow,
+    DeleteCustomerFlow,
+    DeleteInvoiceFlow,
+    GetInvoiceFlow,
+    GetProductFlow,
+    ListCustomersFlow,
+    ListInvoicesFlow,
+    ListProductsFlow,
+    SendInvoiceFlow,
+    UpdateCustomerFlow,
+    UpdateInvoiceFlow,
+    UpdateProductFlow,
+)
 
 
 async def run_worker() -> None:
-    """Load the named Dex Web connection and serve Wave reads."""
+    """Load the named Dex Web connection and serve Wave Flows."""
     project = await load_from_environment()
     connection = None
     cache = None
     try:
         connection = new_project_connection(project, CONNECTION_NAME)
-        registry = dex.Registry([CustomerReadFlow(connection)], allow_async_handlers=True)
+        registry = dex.Registry(
+            [
+                CustomerReadFlow(connection),
+                ListCustomersFlow(connection),
+                CreateCustomerFlow(connection),
+                UpdateCustomerFlow(connection),
+                DeleteCustomerFlow(connection),
+                ListProductsFlow(connection),
+                GetProductFlow(connection),
+                CreateProductFlow(connection),
+                UpdateProductFlow(connection),
+                ArchiveProductFlow(connection),
+                ListInvoicesFlow(connection),
+                GetInvoiceFlow(connection),
+                CreateInvoiceFlow(connection),
+                UpdateInvoiceFlow(connection),
+                ApproveInvoiceFlow(connection),
+                DeleteInvoiceFlow(connection),
+                SendInvoiceFlow(connection),
+            ],
+            allow_async_handlers=True,
+        )
         cache_directory = os.environ.get(
             "DEX_BLOB_CACHE_DIR",
             str(Path(tempfile.gettempdir()) / "dex-wave-worker-inspection-blobs"),

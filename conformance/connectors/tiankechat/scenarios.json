@@ -529,6 +529,3877 @@
       "name": "listKnowledgeEntries-missing-active",
       "operation": "listKnowledgeEntries",
       "randomSeed": "SYNTHETIC_CONFORMANCE_TIANKECHAT"
+    },
+    {
+      "callId": "b8e44c73-7872-5e87-8b6e-95a8eebc43bd",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "entries": [],
+          "limit": 0,
+          "page": 0,
+          "total": 0
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-19T12:00:00Z",
+      "input": {
+        "page": -1
+      },
+      "name": "listKnowledgeEntries-invalid-page-1",
+      "operation": "listKnowledgeEntries",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_TIANKECHAT"
+    },
+    {
+      "callId": "b8e44c73-7872-5e87-8b6e-95a8eebc43bd",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "entries": [],
+          "limit": 0,
+          "page": 0,
+          "total": 0
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-19T12:00:00Z",
+      "input": {
+        "page": 1000001
+      },
+      "name": "listKnowledgeEntries-invalid-page-1000001",
+      "operation": "listKnowledgeEntries",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_TIANKECHAT"
+    },
+    {
+      "callId": "b8e44c73-7872-5e87-8b6e-95a8eebc43bd",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "entries": [],
+          "limit": 0,
+          "page": 0,
+          "total": 0
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-19T12:00:00Z",
+      "input": {
+        "limit": -1
+      },
+      "name": "listKnowledgeEntries-invalid-limit-1",
+      "operation": "listKnowledgeEntries",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_TIANKECHAT"
+    },
+    {
+      "callId": "b8e44c73-7872-5e87-8b6e-95a8eebc43bd",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "entries": [],
+          "limit": 0,
+          "page": 0,
+          "total": 0
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-19T12:00:00Z",
+      "input": {
+        "limit": 101
+      },
+      "name": "listKnowledgeEntries-invalid-limit-101",
+      "operation": "listKnowledgeEntries",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_TIANKECHAT"
+    },
+    {
+      "callId": "b8e44c73-7872-5e87-8b6e-95a8eebc43bd",
+      "exchanges": [
+        {
+          "body": "{\"ok\":true,\"total\":21,\"page\":2,\"limit\":10,\"items\":[{\"id\":128,\"category\":\"物流\",\"active\":false,\"hit_count\":36}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/openapi/knowledge",
+          "query": {
+            "limit": [
+              "20"
+            ],
+            "page": [
+              "1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-App-Id": [
+              "ap_REDACTED_APP_ID"
+            ],
+            "X-Nonce": [
+              "b8f7ad1c7205ffcb253da245ae4ed2b9"
+            ],
+            "X-Signature": [
+              "6a78e0320083ad61810b34b2ec71708f5f4b490292368a46f14691f4d9356acb"
+            ],
+            "X-Timestamp": [
+              "1795089600"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "entries": [
+            {
+              "active": false,
+              "category": "物流",
+              "hitCount": 36,
+              "id": 128
+            }
+          ],
+          "limit": 10,
+          "page": 2,
+          "total": 21
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-19T12:00:00Z",
+      "input": {},
+      "name": "listKnowledgeEntries-defaults",
+      "operation": "listKnowledgeEntries",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_TIANKECHAT"
+    },
+    {
+      "callId": "b8e44c73-7872-5e87-8b6e-95a8eebc43bd",
+      "exchanges": [
+        {
+          "body": "{\"ok\":true,\"total\":21,\"page\":2,\"limit\":10,\"items\":[{\"id\":128,\"category\":\"物流\",\"active\":false,\"hit_count\":36}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/openapi/knowledge",
+          "query": {
+            "limit": [
+              "100"
+            ],
+            "page": [
+              "1000000"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-App-Id": [
+              "ap_REDACTED_APP_ID"
+            ],
+            "X-Nonce": [
+              "b8f7ad1c7205ffcb253da245ae4ed2b9"
+            ],
+            "X-Signature": [
+              "a61c4fa290bec3866cddc4ea1144eb5160fcb47933f9a101cf213451469a71b0"
+            ],
+            "X-Timestamp": [
+              "1795089600"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "entries": [
+            {
+              "active": false,
+              "category": "物流",
+              "hitCount": 36,
+              "id": 128
+            }
+          ],
+          "limit": 10,
+          "page": 2,
+          "total": 21
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-19T12:00:00Z",
+      "input": {
+        "limit": 100,
+        "page": 1000000
+      },
+      "name": "listKnowledgeEntries-maximum-page",
+      "operation": "listKnowledgeEntries",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_TIANKECHAT"
+    },
+    {
+      "callId": "b8e44c73-7872-5e87-8b6e-95a8eebc43bd",
+      "exchanges": [
+        {
+          "body": "{\"ok\":true,\"total\":21,\"page\":2,\"limit\":10,\"items\":[{\"id\":128,\"category\":\"物流\",\"active\":false,\"hit_count\":36}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/openapi/knowledge",
+          "query": {
+            "limit": [
+              "20"
+            ],
+            "page": [
+              "4"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-App-Id": [
+              "ap_REDACTED_APP_ID"
+            ],
+            "X-Nonce": [
+              "b8f7ad1c7205ffcb253da245ae4ed2b9"
+            ],
+            "X-Signature": [
+              "6971d0346e4bc3e83de15a726a10ed5a47868367fe0d6a29efa4c02ab4bc6e9b"
+            ],
+            "X-Timestamp": [
+              "1795089600"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "entries": [
+            {
+              "active": false,
+              "category": "物流",
+              "hitCount": 36,
+              "id": 128
+            }
+          ],
+          "limit": 10,
+          "page": 2,
+          "total": 21
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-19T12:00:00Z",
+      "input": {
+        "page": 4
+      },
+      "name": "listKnowledgeEntries-default-limit",
+      "operation": "listKnowledgeEntries",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_TIANKECHAT"
+    },
+    {
+      "callId": "b8e44c73-7872-5e87-8b6e-95a8eebc43bd",
+      "exchanges": [
+        {
+          "body": "{\"ok\":true,\"total\":21,\"page\":2,\"limit\":10,\"items\":[{\"id\":128,\"category\":\"物流\",\"active\":false,\"hit_count\":36}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/openapi/knowledge",
+          "query": {
+            "limit": [
+              "4"
+            ],
+            "page": [
+              "1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-App-Id": [
+              "ap_REDACTED_APP_ID"
+            ],
+            "X-Nonce": [
+              "b8f7ad1c7205ffcb253da245ae4ed2b9"
+            ],
+            "X-Signature": [
+              "4f8615b989d2717f322d97c0df7f9bdc2435dd6e1dab03ab54cad8653fa055d7"
+            ],
+            "X-Timestamp": [
+              "1795089600"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "entries": [
+            {
+              "active": false,
+              "category": "物流",
+              "hitCount": 36,
+              "id": 128
+            }
+          ],
+          "limit": 10,
+          "page": 2,
+          "total": 21
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-19T12:00:00Z",
+      "input": {
+        "limit": 4
+      },
+      "name": "listKnowledgeEntries-default-page",
+      "operation": "listKnowledgeEntries",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_TIANKECHAT"
+    },
+    {
+      "callId": "b8e44c73-7872-5e87-8b6e-95a8eebc43bd",
+      "exchanges": [
+        {
+          "body": "{\"ok\":true,\"total\":21,\"page\":2,\"limit\":10,\"items\":[{\"id\":128,\"category\":\"物流\",\"active\":false,\"hit_count\":36}]}",
+          "headers": {
+            "Retry-After": "16"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/openapi/knowledge",
+          "query": {
+            "limit": [
+              "10"
+            ],
+            "page": [
+              "2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-App-Id": [
+              "ap_REDACTED_APP_ID"
+            ],
+            "X-Nonce": [
+              "b8f7ad1c7205ffcb253da245ae4ed2b9"
+            ],
+            "X-Signature": [
+              "57e85c61f3e970c0f4a3e43492d30a5c0bb95d4cdce01c069e1c7545ce99570b"
+            ],
+            "X-Timestamp": [
+              "1795089600"
+            ]
+          },
+          "status": 201
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "entries": [],
+          "limit": 0,
+          "page": 0,
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-19T12:00:00Z",
+      "input": {
+        "limit": 10,
+        "page": 2
+      },
+      "name": "listKnowledgeEntries-http-201",
+      "operation": "listKnowledgeEntries",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_TIANKECHAT"
+    },
+    {
+      "callId": "b8e44c73-7872-5e87-8b6e-95a8eebc43bd",
+      "exchanges": [
+        {
+          "body": "{\"ok\":true,\"total\":21,\"page\":2,\"limit\":10,\"items\":[{\"id\":128,\"category\":\"物流\",\"active\":false,\"hit_count\":36}]}",
+          "headers": {
+            "Retry-After": "16"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/openapi/knowledge",
+          "query": {
+            "limit": [
+              "10"
+            ],
+            "page": [
+              "2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-App-Id": [
+              "ap_REDACTED_APP_ID"
+            ],
+            "X-Nonce": [
+              "b8f7ad1c7205ffcb253da245ae4ed2b9"
+            ],
+            "X-Signature": [
+              "57e85c61f3e970c0f4a3e43492d30a5c0bb95d4cdce01c069e1c7545ce99570b"
+            ],
+            "X-Timestamp": [
+              "1795089600"
+            ]
+          },
+          "status": 204
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "entries": [],
+          "limit": 0,
+          "page": 0,
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-19T12:00:00Z",
+      "input": {
+        "limit": 10,
+        "page": 2
+      },
+      "name": "listKnowledgeEntries-http-204",
+      "operation": "listKnowledgeEntries",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_TIANKECHAT"
+    },
+    {
+      "callId": "b8e44c73-7872-5e87-8b6e-95a8eebc43bd",
+      "exchanges": [
+        {
+          "body": "{\"ok\":true,\"total\":21,\"page\":2,\"limit\":10,\"items\":[{\"id\":128,\"category\":\"物流\",\"active\":false,\"hit_count\":36}]}",
+          "headers": {
+            "Retry-After": "16"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/openapi/knowledge",
+          "query": {
+            "limit": [
+              "10"
+            ],
+            "page": [
+              "2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-App-Id": [
+              "ap_REDACTED_APP_ID"
+            ],
+            "X-Nonce": [
+              "b8f7ad1c7205ffcb253da245ae4ed2b9"
+            ],
+            "X-Signature": [
+              "57e85c61f3e970c0f4a3e43492d30a5c0bb95d4cdce01c069e1c7545ce99570b"
+            ],
+            "X-Timestamp": [
+              "1795089600"
+            ]
+          },
+          "status": 302
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "entries": [],
+          "limit": 0,
+          "page": 0,
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-19T12:00:00Z",
+      "input": {
+        "limit": 10,
+        "page": 2
+      },
+      "name": "listKnowledgeEntries-http-302",
+      "operation": "listKnowledgeEntries",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_TIANKECHAT"
+    },
+    {
+      "callId": "b8e44c73-7872-5e87-8b6e-95a8eebc43bd",
+      "exchanges": [
+        {
+          "body": "{\"ok\":true,\"total\":21,\"page\":2,\"limit\":10,\"items\":[{\"id\":128,\"category\":\"物流\",\"active\":false,\"hit_count\":36}]}",
+          "headers": {
+            "Retry-After": "16"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/openapi/knowledge",
+          "query": {
+            "limit": [
+              "10"
+            ],
+            "page": [
+              "2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-App-Id": [
+              "ap_REDACTED_APP_ID"
+            ],
+            "X-Nonce": [
+              "b8f7ad1c7205ffcb253da245ae4ed2b9"
+            ],
+            "X-Signature": [
+              "57e85c61f3e970c0f4a3e43492d30a5c0bb95d4cdce01c069e1c7545ce99570b"
+            ],
+            "X-Timestamp": [
+              "1795089600"
+            ]
+          },
+          "status": 400
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "entries": [],
+          "limit": 0,
+          "page": 0,
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-19T12:00:00Z",
+      "input": {
+        "limit": 10,
+        "page": 2
+      },
+      "name": "listKnowledgeEntries-http-400",
+      "operation": "listKnowledgeEntries",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_TIANKECHAT"
+    },
+    {
+      "callId": "b8e44c73-7872-5e87-8b6e-95a8eebc43bd",
+      "exchanges": [
+        {
+          "body": "{\"ok\":true,\"total\":21,\"page\":2,\"limit\":10,\"items\":[{\"id\":128,\"category\":\"物流\",\"active\":false,\"hit_count\":36}]}",
+          "headers": {
+            "Retry-After": "16"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/openapi/knowledge",
+          "query": {
+            "limit": [
+              "10"
+            ],
+            "page": [
+              "2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-App-Id": [
+              "ap_REDACTED_APP_ID"
+            ],
+            "X-Nonce": [
+              "b8f7ad1c7205ffcb253da245ae4ed2b9"
+            ],
+            "X-Signature": [
+              "57e85c61f3e970c0f4a3e43492d30a5c0bb95d4cdce01c069e1c7545ce99570b"
+            ],
+            "X-Timestamp": [
+              "1795089600"
+            ]
+          },
+          "status": 401
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "entries": [],
+          "limit": 0,
+          "page": 0,
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-19T12:00:00Z",
+      "input": {
+        "limit": 10,
+        "page": 2
+      },
+      "name": "listKnowledgeEntries-http-401",
+      "operation": "listKnowledgeEntries",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_TIANKECHAT"
+    },
+    {
+      "callId": "b8e44c73-7872-5e87-8b6e-95a8eebc43bd",
+      "exchanges": [
+        {
+          "body": "{\"ok\":true,\"total\":21,\"page\":2,\"limit\":10,\"items\":[{\"id\":128,\"category\":\"物流\",\"active\":false,\"hit_count\":36}]}",
+          "headers": {
+            "Retry-After": "16"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/openapi/knowledge",
+          "query": {
+            "limit": [
+              "10"
+            ],
+            "page": [
+              "2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-App-Id": [
+              "ap_REDACTED_APP_ID"
+            ],
+            "X-Nonce": [
+              "b8f7ad1c7205ffcb253da245ae4ed2b9"
+            ],
+            "X-Signature": [
+              "57e85c61f3e970c0f4a3e43492d30a5c0bb95d4cdce01c069e1c7545ce99570b"
+            ],
+            "X-Timestamp": [
+              "1795089600"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHORIZATION",
+        "output": {
+          "entries": [],
+          "limit": 0,
+          "page": 0,
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-19T12:00:00Z",
+      "input": {
+        "limit": 10,
+        "page": 2
+      },
+      "name": "listKnowledgeEntries-http-403",
+      "operation": "listKnowledgeEntries",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_TIANKECHAT"
+    },
+    {
+      "callId": "b8e44c73-7872-5e87-8b6e-95a8eebc43bd",
+      "exchanges": [
+        {
+          "body": "{\"ok\":true,\"total\":21,\"page\":2,\"limit\":10,\"items\":[{\"id\":128,\"category\":\"物流\",\"active\":false,\"hit_count\":36}]}",
+          "headers": {
+            "Retry-After": "16"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/openapi/knowledge",
+          "query": {
+            "limit": [
+              "10"
+            ],
+            "page": [
+              "2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-App-Id": [
+              "ap_REDACTED_APP_ID"
+            ],
+            "X-Nonce": [
+              "b8f7ad1c7205ffcb253da245ae4ed2b9"
+            ],
+            "X-Signature": [
+              "57e85c61f3e970c0f4a3e43492d30a5c0bb95d4cdce01c069e1c7545ce99570b"
+            ],
+            "X-Timestamp": [
+              "1795089600"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "entries": [],
+          "limit": 0,
+          "page": 0,
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-19T12:00:00Z",
+      "input": {
+        "limit": 10,
+        "page": 2
+      },
+      "name": "listKnowledgeEntries-http-404",
+      "operation": "listKnowledgeEntries",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_TIANKECHAT"
+    },
+    {
+      "callId": "b8e44c73-7872-5e87-8b6e-95a8eebc43bd",
+      "exchanges": [
+        {
+          "body": "{\"ok\":true,\"total\":21,\"page\":2,\"limit\":10,\"items\":[{\"id\":128,\"category\":\"物流\",\"active\":false,\"hit_count\":36}]}",
+          "headers": {
+            "Retry-After": "16"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/openapi/knowledge",
+          "query": {
+            "limit": [
+              "10"
+            ],
+            "page": [
+              "2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-App-Id": [
+              "ap_REDACTED_APP_ID"
+            ],
+            "X-Nonce": [
+              "b8f7ad1c7205ffcb253da245ae4ed2b9"
+            ],
+            "X-Signature": [
+              "57e85c61f3e970c0f4a3e43492d30a5c0bb95d4cdce01c069e1c7545ce99570b"
+            ],
+            "X-Timestamp": [
+              "1795089600"
+            ]
+          },
+          "status": 408
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 16000,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-19T12:00:00Z",
+      "input": {
+        "limit": 10,
+        "page": 2
+      },
+      "name": "listKnowledgeEntries-http-408",
+      "operation": "listKnowledgeEntries",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_TIANKECHAT"
+    },
+    {
+      "callId": "b8e44c73-7872-5e87-8b6e-95a8eebc43bd",
+      "exchanges": [
+        {
+          "body": "{\"ok\":true,\"total\":21,\"page\":2,\"limit\":10,\"items\":[{\"id\":128,\"category\":\"物流\",\"active\":false,\"hit_count\":36}]}",
+          "headers": {
+            "Retry-After": "16"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/openapi/knowledge",
+          "query": {
+            "limit": [
+              "10"
+            ],
+            "page": [
+              "2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-App-Id": [
+              "ap_REDACTED_APP_ID"
+            ],
+            "X-Nonce": [
+              "b8f7ad1c7205ffcb253da245ae4ed2b9"
+            ],
+            "X-Signature": [
+              "57e85c61f3e970c0f4a3e43492d30a5c0bb95d4cdce01c069e1c7545ce99570b"
+            ],
+            "X-Timestamp": [
+              "1795089600"
+            ]
+          },
+          "status": 409
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "entries": [],
+          "limit": 0,
+          "page": 0,
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-19T12:00:00Z",
+      "input": {
+        "limit": 10,
+        "page": 2
+      },
+      "name": "listKnowledgeEntries-http-409",
+      "operation": "listKnowledgeEntries",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_TIANKECHAT"
+    },
+    {
+      "callId": "b8e44c73-7872-5e87-8b6e-95a8eebc43bd",
+      "exchanges": [
+        {
+          "body": "{\"ok\":true,\"total\":21,\"page\":2,\"limit\":10,\"items\":[{\"id\":128,\"category\":\"物流\",\"active\":false,\"hit_count\":36}]}",
+          "headers": {
+            "Retry-After": "16"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/openapi/knowledge",
+          "query": {
+            "limit": [
+              "10"
+            ],
+            "page": [
+              "2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-App-Id": [
+              "ap_REDACTED_APP_ID"
+            ],
+            "X-Nonce": [
+              "b8f7ad1c7205ffcb253da245ae4ed2b9"
+            ],
+            "X-Signature": [
+              "57e85c61f3e970c0f4a3e43492d30a5c0bb95d4cdce01c069e1c7545ce99570b"
+            ],
+            "X-Timestamp": [
+              "1795089600"
+            ]
+          },
+          "status": 412
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "entries": [],
+          "limit": 0,
+          "page": 0,
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-19T12:00:00Z",
+      "input": {
+        "limit": 10,
+        "page": 2
+      },
+      "name": "listKnowledgeEntries-http-412",
+      "operation": "listKnowledgeEntries",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_TIANKECHAT"
+    },
+    {
+      "callId": "b8e44c73-7872-5e87-8b6e-95a8eebc43bd",
+      "exchanges": [
+        {
+          "body": "{\"ok\":true,\"total\":21,\"page\":2,\"limit\":10,\"items\":[{\"id\":128,\"category\":\"物流\",\"active\":false,\"hit_count\":36}]}",
+          "headers": {
+            "Retry-After": "16"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/openapi/knowledge",
+          "query": {
+            "limit": [
+              "10"
+            ],
+            "page": [
+              "2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-App-Id": [
+              "ap_REDACTED_APP_ID"
+            ],
+            "X-Nonce": [
+              "b8f7ad1c7205ffcb253da245ae4ed2b9"
+            ],
+            "X-Signature": [
+              "57e85c61f3e970c0f4a3e43492d30a5c0bb95d4cdce01c069e1c7545ce99570b"
+            ],
+            "X-Timestamp": [
+              "1795089600"
+            ]
+          },
+          "status": 422
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "entries": [],
+          "limit": 0,
+          "page": 0,
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-19T12:00:00Z",
+      "input": {
+        "limit": 10,
+        "page": 2
+      },
+      "name": "listKnowledgeEntries-http-422",
+      "operation": "listKnowledgeEntries",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_TIANKECHAT"
+    },
+    {
+      "callId": "b8e44c73-7872-5e87-8b6e-95a8eebc43bd",
+      "exchanges": [
+        {
+          "body": "{\"ok\":true,\"total\":21,\"page\":2,\"limit\":10,\"items\":[{\"id\":128,\"category\":\"物流\",\"active\":false,\"hit_count\":36}]}",
+          "headers": {
+            "Retry-After": "16"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/openapi/knowledge",
+          "query": {
+            "limit": [
+              "10"
+            ],
+            "page": [
+              "2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-App-Id": [
+              "ap_REDACTED_APP_ID"
+            ],
+            "X-Nonce": [
+              "b8f7ad1c7205ffcb253da245ae4ed2b9"
+            ],
+            "X-Signature": [
+              "57e85c61f3e970c0f4a3e43492d30a5c0bb95d4cdce01c069e1c7545ce99570b"
+            ],
+            "X-Timestamp": [
+              "1795089600"
+            ]
+          },
+          "status": 429
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RATE_LIMIT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 16000,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-19T12:00:00Z",
+      "input": {
+        "limit": 10,
+        "page": 2
+      },
+      "name": "listKnowledgeEntries-http-429",
+      "operation": "listKnowledgeEntries",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_TIANKECHAT"
+    },
+    {
+      "callId": "b8e44c73-7872-5e87-8b6e-95a8eebc43bd",
+      "exchanges": [
+        {
+          "body": "{\"ok\":true,\"total\":21,\"page\":2,\"limit\":10,\"items\":[{\"id\":128,\"category\":\"物流\",\"active\":false,\"hit_count\":36}]}",
+          "headers": {
+            "Retry-After": "16"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/openapi/knowledge",
+          "query": {
+            "limit": [
+              "10"
+            ],
+            "page": [
+              "2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-App-Id": [
+              "ap_REDACTED_APP_ID"
+            ],
+            "X-Nonce": [
+              "b8f7ad1c7205ffcb253da245ae4ed2b9"
+            ],
+            "X-Signature": [
+              "57e85c61f3e970c0f4a3e43492d30a5c0bb95d4cdce01c069e1c7545ce99570b"
+            ],
+            "X-Timestamp": [
+              "1795089600"
+            ]
+          },
+          "status": 500
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 16000,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-19T12:00:00Z",
+      "input": {
+        "limit": 10,
+        "page": 2
+      },
+      "name": "listKnowledgeEntries-http-500",
+      "operation": "listKnowledgeEntries",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_TIANKECHAT"
+    },
+    {
+      "callId": "b8e44c73-7872-5e87-8b6e-95a8eebc43bd",
+      "exchanges": [
+        {
+          "body": "{\"ok\":true,\"total\":21,\"page\":2,\"limit\":10,\"items\":[{\"id\":128,\"category\":\"物流\",\"active\":false,\"hit_count\":36}]}",
+          "headers": {
+            "Retry-After": "16"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/openapi/knowledge",
+          "query": {
+            "limit": [
+              "10"
+            ],
+            "page": [
+              "2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-App-Id": [
+              "ap_REDACTED_APP_ID"
+            ],
+            "X-Nonce": [
+              "b8f7ad1c7205ffcb253da245ae4ed2b9"
+            ],
+            "X-Signature": [
+              "57e85c61f3e970c0f4a3e43492d30a5c0bb95d4cdce01c069e1c7545ce99570b"
+            ],
+            "X-Timestamp": [
+              "1795089600"
+            ]
+          },
+          "status": 502
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 16000,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-19T12:00:00Z",
+      "input": {
+        "limit": 10,
+        "page": 2
+      },
+      "name": "listKnowledgeEntries-http-502",
+      "operation": "listKnowledgeEntries",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_TIANKECHAT"
+    },
+    {
+      "callId": "b8e44c73-7872-5e87-8b6e-95a8eebc43bd",
+      "exchanges": [
+        {
+          "body": "{\"ok\":true,\"total\":21,\"page\":2,\"limit\":10,\"items\":[{\"id\":128,\"category\":\"物流\",\"active\":false,\"hit_count\":36}]}",
+          "headers": {
+            "Retry-After": "16"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/openapi/knowledge",
+          "query": {
+            "limit": [
+              "10"
+            ],
+            "page": [
+              "2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-App-Id": [
+              "ap_REDACTED_APP_ID"
+            ],
+            "X-Nonce": [
+              "b8f7ad1c7205ffcb253da245ae4ed2b9"
+            ],
+            "X-Signature": [
+              "57e85c61f3e970c0f4a3e43492d30a5c0bb95d4cdce01c069e1c7545ce99570b"
+            ],
+            "X-Timestamp": [
+              "1795089600"
+            ]
+          },
+          "status": 503
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 16000,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-19T12:00:00Z",
+      "input": {
+        "limit": 10,
+        "page": 2
+      },
+      "name": "listKnowledgeEntries-http-503",
+      "operation": "listKnowledgeEntries",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_TIANKECHAT"
+    },
+    {
+      "callId": "b8e44c73-7872-5e87-8b6e-95a8eebc43bd",
+      "exchanges": [
+        {
+          "body": "{\"total\": 21, \"page\": 2, \"limit\": 10, \"items\": [{\"id\": 128, \"category\": \"物流\", \"active\": false, \"hit_count\": 36}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/openapi/knowledge",
+          "query": {
+            "limit": [
+              "10"
+            ],
+            "page": [
+              "2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-App-Id": [
+              "ap_REDACTED_APP_ID"
+            ],
+            "X-Nonce": [
+              "b8f7ad1c7205ffcb253da245ae4ed2b9"
+            ],
+            "X-Signature": [
+              "57e85c61f3e970c0f4a3e43492d30a5c0bb95d4cdce01c069e1c7545ce99570b"
+            ],
+            "X-Timestamp": [
+              "1795089600"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "entries": [],
+          "limit": 0,
+          "page": 0,
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-19T12:00:00Z",
+      "input": {
+        "limit": 10,
+        "page": 2
+      },
+      "name": "listKnowledgeEntries-missing-ok",
+      "operation": "listKnowledgeEntries",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_TIANKECHAT"
+    },
+    {
+      "callId": "b8e44c73-7872-5e87-8b6e-95a8eebc43bd",
+      "exchanges": [
+        {
+          "body": "{\"ok\": null, \"total\": 21, \"page\": 2, \"limit\": 10, \"items\": [{\"id\": 128, \"category\": \"物流\", \"active\": false, \"hit_count\": 36}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/openapi/knowledge",
+          "query": {
+            "limit": [
+              "10"
+            ],
+            "page": [
+              "2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-App-Id": [
+              "ap_REDACTED_APP_ID"
+            ],
+            "X-Nonce": [
+              "b8f7ad1c7205ffcb253da245ae4ed2b9"
+            ],
+            "X-Signature": [
+              "57e85c61f3e970c0f4a3e43492d30a5c0bb95d4cdce01c069e1c7545ce99570b"
+            ],
+            "X-Timestamp": [
+              "1795089600"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "entries": [],
+          "limit": 0,
+          "page": 0,
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-19T12:00:00Z",
+      "input": {
+        "limit": 10,
+        "page": 2
+      },
+      "name": "listKnowledgeEntries-null-ok",
+      "operation": "listKnowledgeEntries",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_TIANKECHAT"
+    },
+    {
+      "callId": "b8e44c73-7872-5e87-8b6e-95a8eebc43bd",
+      "exchanges": [
+        {
+          "body": "{\"ok\": true, \"page\": 2, \"limit\": 10, \"items\": [{\"id\": 128, \"category\": \"物流\", \"active\": false, \"hit_count\": 36}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/openapi/knowledge",
+          "query": {
+            "limit": [
+              "10"
+            ],
+            "page": [
+              "2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-App-Id": [
+              "ap_REDACTED_APP_ID"
+            ],
+            "X-Nonce": [
+              "b8f7ad1c7205ffcb253da245ae4ed2b9"
+            ],
+            "X-Signature": [
+              "57e85c61f3e970c0f4a3e43492d30a5c0bb95d4cdce01c069e1c7545ce99570b"
+            ],
+            "X-Timestamp": [
+              "1795089600"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "entries": [],
+          "limit": 0,
+          "page": 0,
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-19T12:00:00Z",
+      "input": {
+        "limit": 10,
+        "page": 2
+      },
+      "name": "listKnowledgeEntries-missing-total",
+      "operation": "listKnowledgeEntries",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_TIANKECHAT"
+    },
+    {
+      "callId": "b8e44c73-7872-5e87-8b6e-95a8eebc43bd",
+      "exchanges": [
+        {
+          "body": "{\"ok\": true, \"total\": null, \"page\": 2, \"limit\": 10, \"items\": [{\"id\": 128, \"category\": \"物流\", \"active\": false, \"hit_count\": 36}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/openapi/knowledge",
+          "query": {
+            "limit": [
+              "10"
+            ],
+            "page": [
+              "2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-App-Id": [
+              "ap_REDACTED_APP_ID"
+            ],
+            "X-Nonce": [
+              "b8f7ad1c7205ffcb253da245ae4ed2b9"
+            ],
+            "X-Signature": [
+              "57e85c61f3e970c0f4a3e43492d30a5c0bb95d4cdce01c069e1c7545ce99570b"
+            ],
+            "X-Timestamp": [
+              "1795089600"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "entries": [],
+          "limit": 0,
+          "page": 0,
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-19T12:00:00Z",
+      "input": {
+        "limit": 10,
+        "page": 2
+      },
+      "name": "listKnowledgeEntries-null-total",
+      "operation": "listKnowledgeEntries",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_TIANKECHAT"
+    },
+    {
+      "callId": "b8e44c73-7872-5e87-8b6e-95a8eebc43bd",
+      "exchanges": [
+        {
+          "body": "{\"ok\": true, \"total\": 21, \"limit\": 10, \"items\": [{\"id\": 128, \"category\": \"物流\", \"active\": false, \"hit_count\": 36}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/openapi/knowledge",
+          "query": {
+            "limit": [
+              "10"
+            ],
+            "page": [
+              "2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-App-Id": [
+              "ap_REDACTED_APP_ID"
+            ],
+            "X-Nonce": [
+              "b8f7ad1c7205ffcb253da245ae4ed2b9"
+            ],
+            "X-Signature": [
+              "57e85c61f3e970c0f4a3e43492d30a5c0bb95d4cdce01c069e1c7545ce99570b"
+            ],
+            "X-Timestamp": [
+              "1795089600"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "entries": [],
+          "limit": 0,
+          "page": 0,
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-19T12:00:00Z",
+      "input": {
+        "limit": 10,
+        "page": 2
+      },
+      "name": "listKnowledgeEntries-missing-page",
+      "operation": "listKnowledgeEntries",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_TIANKECHAT"
+    },
+    {
+      "callId": "b8e44c73-7872-5e87-8b6e-95a8eebc43bd",
+      "exchanges": [
+        {
+          "body": "{\"ok\": true, \"total\": 21, \"page\": null, \"limit\": 10, \"items\": [{\"id\": 128, \"category\": \"物流\", \"active\": false, \"hit_count\": 36}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/openapi/knowledge",
+          "query": {
+            "limit": [
+              "10"
+            ],
+            "page": [
+              "2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-App-Id": [
+              "ap_REDACTED_APP_ID"
+            ],
+            "X-Nonce": [
+              "b8f7ad1c7205ffcb253da245ae4ed2b9"
+            ],
+            "X-Signature": [
+              "57e85c61f3e970c0f4a3e43492d30a5c0bb95d4cdce01c069e1c7545ce99570b"
+            ],
+            "X-Timestamp": [
+              "1795089600"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "entries": [],
+          "limit": 0,
+          "page": 0,
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-19T12:00:00Z",
+      "input": {
+        "limit": 10,
+        "page": 2
+      },
+      "name": "listKnowledgeEntries-null-page",
+      "operation": "listKnowledgeEntries",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_TIANKECHAT"
+    },
+    {
+      "callId": "b8e44c73-7872-5e87-8b6e-95a8eebc43bd",
+      "exchanges": [
+        {
+          "body": "{\"ok\": true, \"total\": 21, \"page\": 2, \"items\": [{\"id\": 128, \"category\": \"物流\", \"active\": false, \"hit_count\": 36}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/openapi/knowledge",
+          "query": {
+            "limit": [
+              "10"
+            ],
+            "page": [
+              "2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-App-Id": [
+              "ap_REDACTED_APP_ID"
+            ],
+            "X-Nonce": [
+              "b8f7ad1c7205ffcb253da245ae4ed2b9"
+            ],
+            "X-Signature": [
+              "57e85c61f3e970c0f4a3e43492d30a5c0bb95d4cdce01c069e1c7545ce99570b"
+            ],
+            "X-Timestamp": [
+              "1795089600"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "entries": [],
+          "limit": 0,
+          "page": 0,
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-19T12:00:00Z",
+      "input": {
+        "limit": 10,
+        "page": 2
+      },
+      "name": "listKnowledgeEntries-missing-limit",
+      "operation": "listKnowledgeEntries",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_TIANKECHAT"
+    },
+    {
+      "callId": "b8e44c73-7872-5e87-8b6e-95a8eebc43bd",
+      "exchanges": [
+        {
+          "body": "{\"ok\": true, \"total\": 21, \"page\": 2, \"limit\": null, \"items\": [{\"id\": 128, \"category\": \"物流\", \"active\": false, \"hit_count\": 36}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/openapi/knowledge",
+          "query": {
+            "limit": [
+              "10"
+            ],
+            "page": [
+              "2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-App-Id": [
+              "ap_REDACTED_APP_ID"
+            ],
+            "X-Nonce": [
+              "b8f7ad1c7205ffcb253da245ae4ed2b9"
+            ],
+            "X-Signature": [
+              "57e85c61f3e970c0f4a3e43492d30a5c0bb95d4cdce01c069e1c7545ce99570b"
+            ],
+            "X-Timestamp": [
+              "1795089600"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "entries": [],
+          "limit": 0,
+          "page": 0,
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-19T12:00:00Z",
+      "input": {
+        "limit": 10,
+        "page": 2
+      },
+      "name": "listKnowledgeEntries-null-limit",
+      "operation": "listKnowledgeEntries",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_TIANKECHAT"
+    },
+    {
+      "callId": "b8e44c73-7872-5e87-8b6e-95a8eebc43bd",
+      "exchanges": [
+        {
+          "body": "{\"ok\": true, \"total\": 21, \"page\": 2, \"limit\": 10}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/openapi/knowledge",
+          "query": {
+            "limit": [
+              "10"
+            ],
+            "page": [
+              "2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-App-Id": [
+              "ap_REDACTED_APP_ID"
+            ],
+            "X-Nonce": [
+              "b8f7ad1c7205ffcb253da245ae4ed2b9"
+            ],
+            "X-Signature": [
+              "57e85c61f3e970c0f4a3e43492d30a5c0bb95d4cdce01c069e1c7545ce99570b"
+            ],
+            "X-Timestamp": [
+              "1795089600"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "entries": [],
+          "limit": 0,
+          "page": 0,
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-19T12:00:00Z",
+      "input": {
+        "limit": 10,
+        "page": 2
+      },
+      "name": "listKnowledgeEntries-missing-items",
+      "operation": "listKnowledgeEntries",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_TIANKECHAT"
+    },
+    {
+      "callId": "b8e44c73-7872-5e87-8b6e-95a8eebc43bd",
+      "exchanges": [
+        {
+          "body": "{\"ok\": true, \"total\": 21, \"page\": 2, \"limit\": 10, \"items\": null}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/openapi/knowledge",
+          "query": {
+            "limit": [
+              "10"
+            ],
+            "page": [
+              "2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-App-Id": [
+              "ap_REDACTED_APP_ID"
+            ],
+            "X-Nonce": [
+              "b8f7ad1c7205ffcb253da245ae4ed2b9"
+            ],
+            "X-Signature": [
+              "57e85c61f3e970c0f4a3e43492d30a5c0bb95d4cdce01c069e1c7545ce99570b"
+            ],
+            "X-Timestamp": [
+              "1795089600"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "entries": [],
+          "limit": 0,
+          "page": 0,
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-19T12:00:00Z",
+      "input": {
+        "limit": 10,
+        "page": 2
+      },
+      "name": "listKnowledgeEntries-null-items",
+      "operation": "listKnowledgeEntries",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_TIANKECHAT"
+    },
+    {
+      "callId": "b8e44c73-7872-5e87-8b6e-95a8eebc43bd",
+      "exchanges": [
+        {
+          "body": "{\"ok\": true, \"total\": -1, \"page\": 2, \"limit\": 10, \"items\": [{\"id\": 128, \"category\": \"物流\", \"active\": false, \"hit_count\": 36}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/openapi/knowledge",
+          "query": {
+            "limit": [
+              "10"
+            ],
+            "page": [
+              "2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-App-Id": [
+              "ap_REDACTED_APP_ID"
+            ],
+            "X-Nonce": [
+              "b8f7ad1c7205ffcb253da245ae4ed2b9"
+            ],
+            "X-Signature": [
+              "57e85c61f3e970c0f4a3e43492d30a5c0bb95d4cdce01c069e1c7545ce99570b"
+            ],
+            "X-Timestamp": [
+              "1795089600"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "entries": [],
+          "limit": 0,
+          "page": 0,
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-19T12:00:00Z",
+      "input": {
+        "limit": 10,
+        "page": 2
+      },
+      "name": "listKnowledgeEntries-total-outside--1",
+      "operation": "listKnowledgeEntries",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_TIANKECHAT"
+    },
+    {
+      "callId": "b8e44c73-7872-5e87-8b6e-95a8eebc43bd",
+      "exchanges": [
+        {
+          "body": "{\"ok\": true, \"total\": 21, \"page\": 0, \"limit\": 10, \"items\": [{\"id\": 128, \"category\": \"物流\", \"active\": false, \"hit_count\": 36}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/openapi/knowledge",
+          "query": {
+            "limit": [
+              "10"
+            ],
+            "page": [
+              "2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-App-Id": [
+              "ap_REDACTED_APP_ID"
+            ],
+            "X-Nonce": [
+              "b8f7ad1c7205ffcb253da245ae4ed2b9"
+            ],
+            "X-Signature": [
+              "57e85c61f3e970c0f4a3e43492d30a5c0bb95d4cdce01c069e1c7545ce99570b"
+            ],
+            "X-Timestamp": [
+              "1795089600"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "entries": [],
+          "limit": 0,
+          "page": 0,
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-19T12:00:00Z",
+      "input": {
+        "limit": 10,
+        "page": 2
+      },
+      "name": "listKnowledgeEntries-page-outside-0",
+      "operation": "listKnowledgeEntries",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_TIANKECHAT"
+    },
+    {
+      "callId": "b8e44c73-7872-5e87-8b6e-95a8eebc43bd",
+      "exchanges": [
+        {
+          "body": "{\"ok\": true, \"total\": 21, \"page\": 2, \"limit\": 0, \"items\": [{\"id\": 128, \"category\": \"物流\", \"active\": false, \"hit_count\": 36}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/openapi/knowledge",
+          "query": {
+            "limit": [
+              "10"
+            ],
+            "page": [
+              "2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-App-Id": [
+              "ap_REDACTED_APP_ID"
+            ],
+            "X-Nonce": [
+              "b8f7ad1c7205ffcb253da245ae4ed2b9"
+            ],
+            "X-Signature": [
+              "57e85c61f3e970c0f4a3e43492d30a5c0bb95d4cdce01c069e1c7545ce99570b"
+            ],
+            "X-Timestamp": [
+              "1795089600"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "entries": [],
+          "limit": 0,
+          "page": 0,
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-19T12:00:00Z",
+      "input": {
+        "limit": 10,
+        "page": 2
+      },
+      "name": "listKnowledgeEntries-limit-outside-0",
+      "operation": "listKnowledgeEntries",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_TIANKECHAT"
+    },
+    {
+      "callId": "b8e44c73-7872-5e87-8b6e-95a8eebc43bd",
+      "exchanges": [
+        {
+          "body": "{\"ok\": true, \"total\": 9223372036854775808, \"page\": 2, \"limit\": 10, \"items\": [{\"id\": 128, \"category\": \"物流\", \"active\": false, \"hit_count\": 36}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/openapi/knowledge",
+          "query": {
+            "limit": [
+              "10"
+            ],
+            "page": [
+              "2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-App-Id": [
+              "ap_REDACTED_APP_ID"
+            ],
+            "X-Nonce": [
+              "b8f7ad1c7205ffcb253da245ae4ed2b9"
+            ],
+            "X-Signature": [
+              "57e85c61f3e970c0f4a3e43492d30a5c0bb95d4cdce01c069e1c7545ce99570b"
+            ],
+            "X-Timestamp": [
+              "1795089600"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "entries": [],
+          "limit": 0,
+          "page": 0,
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-19T12:00:00Z",
+      "input": {
+        "limit": 10,
+        "page": 2
+      },
+      "name": "listKnowledgeEntries-total-outside-9223372036854775808",
+      "operation": "listKnowledgeEntries",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_TIANKECHAT"
+    },
+    {
+      "callId": "b8e44c73-7872-5e87-8b6e-95a8eebc43bd",
+      "exchanges": [
+        {
+          "body": "{\"ok\": true, \"total\": 21, \"page\": 9223372036854775808, \"limit\": 10, \"items\": [{\"id\": 128, \"category\": \"物流\", \"active\": false, \"hit_count\": 36}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/openapi/knowledge",
+          "query": {
+            "limit": [
+              "10"
+            ],
+            "page": [
+              "2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-App-Id": [
+              "ap_REDACTED_APP_ID"
+            ],
+            "X-Nonce": [
+              "b8f7ad1c7205ffcb253da245ae4ed2b9"
+            ],
+            "X-Signature": [
+              "57e85c61f3e970c0f4a3e43492d30a5c0bb95d4cdce01c069e1c7545ce99570b"
+            ],
+            "X-Timestamp": [
+              "1795089600"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "entries": [],
+          "limit": 0,
+          "page": 0,
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-19T12:00:00Z",
+      "input": {
+        "limit": 10,
+        "page": 2
+      },
+      "name": "listKnowledgeEntries-page-outside-9223372036854775808",
+      "operation": "listKnowledgeEntries",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_TIANKECHAT"
+    },
+    {
+      "callId": "b8e44c73-7872-5e87-8b6e-95a8eebc43bd",
+      "exchanges": [
+        {
+          "body": "{\"ok\": true, \"total\": 21, \"page\": 2, \"limit\": 9223372036854775808, \"items\": [{\"id\": 128, \"category\": \"物流\", \"active\": false, \"hit_count\": 36}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/openapi/knowledge",
+          "query": {
+            "limit": [
+              "10"
+            ],
+            "page": [
+              "2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-App-Id": [
+              "ap_REDACTED_APP_ID"
+            ],
+            "X-Nonce": [
+              "b8f7ad1c7205ffcb253da245ae4ed2b9"
+            ],
+            "X-Signature": [
+              "57e85c61f3e970c0f4a3e43492d30a5c0bb95d4cdce01c069e1c7545ce99570b"
+            ],
+            "X-Timestamp": [
+              "1795089600"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "entries": [],
+          "limit": 0,
+          "page": 0,
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-19T12:00:00Z",
+      "input": {
+        "limit": 10,
+        "page": 2
+      },
+      "name": "listKnowledgeEntries-limit-outside-9223372036854775808",
+      "operation": "listKnowledgeEntries",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_TIANKECHAT"
+    },
+    {
+      "callId": "b8e44c73-7872-5e87-8b6e-95a8eebc43bd",
+      "exchanges": [
+        {
+          "body": "{\"ok\": true, \"total\": 9223372036854775807, \"page\": 9223372036854775807, \"limit\": 9223372036854775807, \"items\": [{\"id\": 9223372036854775807, \"category\": \"物流\", \"active\": false, \"hit_count\": 9223372036854775807}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/openapi/knowledge",
+          "query": {
+            "limit": [
+              "10"
+            ],
+            "page": [
+              "2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-App-Id": [
+              "ap_REDACTED_APP_ID"
+            ],
+            "X-Nonce": [
+              "b8f7ad1c7205ffcb253da245ae4ed2b9"
+            ],
+            "X-Signature": [
+              "57e85c61f3e970c0f4a3e43492d30a5c0bb95d4cdce01c069e1c7545ce99570b"
+            ],
+            "X-Timestamp": [
+              "1795089600"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "entries": [
+            {
+              "active": false,
+              "category": "物流",
+              "hitCount": 9223372036854775807,
+              "id": 9223372036854775807
+            }
+          ],
+          "limit": 9223372036854775807,
+          "page": 9223372036854775807,
+          "total": 9223372036854775807
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-19T12:00:00Z",
+      "input": {
+        "limit": 10,
+        "page": 2
+      },
+      "name": "listKnowledgeEntries-signed-limits",
+      "operation": "listKnowledgeEntries",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_TIANKECHAT"
+    },
+    {
+      "callId": "b8e44c73-7872-5e87-8b6e-95a8eebc43bd",
+      "exchanges": [
+        {
+          "body": "{\"OK\": true, \"TOTAL\": 17, \"PAGE\": 2, \"LIMIT\": 10, \"ITEMS\": [{\"ID\": 128, \"CATEGORY\": \"物流\", \"ACTIVE\": false, \"HIT_COUNT\": 36}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/openapi/knowledge",
+          "query": {
+            "limit": [
+              "10"
+            ],
+            "page": [
+              "2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-App-Id": [
+              "ap_REDACTED_APP_ID"
+            ],
+            "X-Nonce": [
+              "b8f7ad1c7205ffcb253da245ae4ed2b9"
+            ],
+            "X-Signature": [
+              "57e85c61f3e970c0f4a3e43492d30a5c0bb95d4cdce01c069e1c7545ce99570b"
+            ],
+            "X-Timestamp": [
+              "1795089600"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "entries": [
+            {
+              "active": false,
+              "category": "物流",
+              "hitCount": 36,
+              "id": 128
+            }
+          ],
+          "limit": 10,
+          "page": 2,
+          "total": 17
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-19T12:00:00Z",
+      "input": {
+        "limit": 10,
+        "page": 2
+      },
+      "name": "listKnowledgeEntries-case-insensitive",
+      "operation": "listKnowledgeEntries",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_TIANKECHAT"
+    },
+    {
+      "callId": "b8e44c73-7872-5e87-8b6e-95a8eebc43bd",
+      "exchanges": [
+        {
+          "body": "{\"ok\": true, \"total\": 21, \"page\": 2, \"limit\": 10, \"items\": [{\"id\": 0, \"category\": \"物流\", \"active\": false, \"hit_count\": 36}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/openapi/knowledge",
+          "query": {
+            "limit": [
+              "10"
+            ],
+            "page": [
+              "2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-App-Id": [
+              "ap_REDACTED_APP_ID"
+            ],
+            "X-Nonce": [
+              "b8f7ad1c7205ffcb253da245ae4ed2b9"
+            ],
+            "X-Signature": [
+              "57e85c61f3e970c0f4a3e43492d30a5c0bb95d4cdce01c069e1c7545ce99570b"
+            ],
+            "X-Timestamp": [
+              "1795089600"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "entries": [],
+          "limit": 0,
+          "page": 0,
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-19T12:00:00Z",
+      "input": {
+        "limit": 10,
+        "page": 2
+      },
+      "name": "listKnowledgeEntries-entry-id-0",
+      "operation": "listKnowledgeEntries",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_TIANKECHAT"
+    },
+    {
+      "callId": "b8e44c73-7872-5e87-8b6e-95a8eebc43bd",
+      "exchanges": [
+        {
+          "body": "{\"ok\": true, \"total\": 21, \"page\": 2, \"limit\": 10, \"items\": [{\"id\": 9223372036854775808, \"category\": \"物流\", \"active\": false, \"hit_count\": 36}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/openapi/knowledge",
+          "query": {
+            "limit": [
+              "10"
+            ],
+            "page": [
+              "2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-App-Id": [
+              "ap_REDACTED_APP_ID"
+            ],
+            "X-Nonce": [
+              "b8f7ad1c7205ffcb253da245ae4ed2b9"
+            ],
+            "X-Signature": [
+              "57e85c61f3e970c0f4a3e43492d30a5c0bb95d4cdce01c069e1c7545ce99570b"
+            ],
+            "X-Timestamp": [
+              "1795089600"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "entries": [],
+          "limit": 0,
+          "page": 0,
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-19T12:00:00Z",
+      "input": {
+        "limit": 10,
+        "page": 2
+      },
+      "name": "listKnowledgeEntries-entry-id-922337203685",
+      "operation": "listKnowledgeEntries",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_TIANKECHAT"
+    },
+    {
+      "callId": "b8e44c73-7872-5e87-8b6e-95a8eebc43bd",
+      "exchanges": [
+        {
+          "body": "{\"ok\": true, \"total\": 21, \"page\": 2, \"limit\": 10, \"items\": [{\"id\": 128, \"category\": \"物流\", \"active\": false, \"hit_count\": -1}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/openapi/knowledge",
+          "query": {
+            "limit": [
+              "10"
+            ],
+            "page": [
+              "2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-App-Id": [
+              "ap_REDACTED_APP_ID"
+            ],
+            "X-Nonce": [
+              "b8f7ad1c7205ffcb253da245ae4ed2b9"
+            ],
+            "X-Signature": [
+              "57e85c61f3e970c0f4a3e43492d30a5c0bb95d4cdce01c069e1c7545ce99570b"
+            ],
+            "X-Timestamp": [
+              "1795089600"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "entries": [],
+          "limit": 0,
+          "page": 0,
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-19T12:00:00Z",
+      "input": {
+        "limit": 10,
+        "page": 2
+      },
+      "name": "listKnowledgeEntries-entry-hit_count--1",
+      "operation": "listKnowledgeEntries",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_TIANKECHAT"
+    },
+    {
+      "callId": "b8e44c73-7872-5e87-8b6e-95a8eebc43bd",
+      "exchanges": [
+        {
+          "body": "{\"ok\": true, \"total\": 21, \"page\": 2, \"limit\": 10, \"items\": [{\"id\": 128, \"category\": \"物流\", \"active\": false, \"hit_count\": 9223372036854775808}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/openapi/knowledge",
+          "query": {
+            "limit": [
+              "10"
+            ],
+            "page": [
+              "2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-App-Id": [
+              "ap_REDACTED_APP_ID"
+            ],
+            "X-Nonce": [
+              "b8f7ad1c7205ffcb253da245ae4ed2b9"
+            ],
+            "X-Signature": [
+              "57e85c61f3e970c0f4a3e43492d30a5c0bb95d4cdce01c069e1c7545ce99570b"
+            ],
+            "X-Timestamp": [
+              "1795089600"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "entries": [],
+          "limit": 0,
+          "page": 0,
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-19T12:00:00Z",
+      "input": {
+        "limit": 10,
+        "page": 2
+      },
+      "name": "listKnowledgeEntries-entry-hit_count-922337203685",
+      "operation": "listKnowledgeEntries",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_TIANKECHAT"
+    },
+    {
+      "callId": "b8e44c73-7872-5e87-8b6e-95a8eebc43bd",
+      "exchanges": [
+        {
+          "body": "{\"ok\": true, \"total\": 21, \"page\": 2, \"limit\": 10, \"items\": [{\"id\": \"7\", \"category\": \"物流\", \"active\": false, \"hit_count\": 36}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/openapi/knowledge",
+          "query": {
+            "limit": [
+              "10"
+            ],
+            "page": [
+              "2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-App-Id": [
+              "ap_REDACTED_APP_ID"
+            ],
+            "X-Nonce": [
+              "b8f7ad1c7205ffcb253da245ae4ed2b9"
+            ],
+            "X-Signature": [
+              "57e85c61f3e970c0f4a3e43492d30a5c0bb95d4cdce01c069e1c7545ce99570b"
+            ],
+            "X-Timestamp": [
+              "1795089600"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "entries": [],
+          "limit": 0,
+          "page": 0,
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-19T12:00:00Z",
+      "input": {
+        "limit": 10,
+        "page": 2
+      },
+      "name": "listKnowledgeEntries-entry-id-7",
+      "operation": "listKnowledgeEntries",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_TIANKECHAT"
+    },
+    {
+      "callId": "b8e44c73-7872-5e87-8b6e-95a8eebc43bd",
+      "exchanges": [
+        {
+          "body": "{\"ok\": true, \"total\": 21, \"page\": 2, \"limit\": 10, \"items\": [{\"id\": 128, \"category\": \"物流\", \"active\": \"true\", \"hit_count\": 36}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/openapi/knowledge",
+          "query": {
+            "limit": [
+              "10"
+            ],
+            "page": [
+              "2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-App-Id": [
+              "ap_REDACTED_APP_ID"
+            ],
+            "X-Nonce": [
+              "b8f7ad1c7205ffcb253da245ae4ed2b9"
+            ],
+            "X-Signature": [
+              "57e85c61f3e970c0f4a3e43492d30a5c0bb95d4cdce01c069e1c7545ce99570b"
+            ],
+            "X-Timestamp": [
+              "1795089600"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "entries": [],
+          "limit": 0,
+          "page": 0,
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-19T12:00:00Z",
+      "input": {
+        "limit": 10,
+        "page": 2
+      },
+      "name": "listKnowledgeEntries-entry-active-true",
+      "operation": "listKnowledgeEntries",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_TIANKECHAT"
+    },
+    {
+      "callId": "b8e44c73-7872-5e87-8b6e-95a8eebc43bd",
+      "exchanges": [
+        {
+          "body": "{\"ok\": true, \"total\": 21, \"page\": 2, \"limit\": 10, \"items\": [{\"id\": 128, \"category\": 7, \"active\": false, \"hit_count\": 36}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/openapi/knowledge",
+          "query": {
+            "limit": [
+              "10"
+            ],
+            "page": [
+              "2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-App-Id": [
+              "ap_REDACTED_APP_ID"
+            ],
+            "X-Nonce": [
+              "b8f7ad1c7205ffcb253da245ae4ed2b9"
+            ],
+            "X-Signature": [
+              "57e85c61f3e970c0f4a3e43492d30a5c0bb95d4cdce01c069e1c7545ce99570b"
+            ],
+            "X-Timestamp": [
+              "1795089600"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "entries": [],
+          "limit": 0,
+          "page": 0,
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-19T12:00:00Z",
+      "input": {
+        "limit": 10,
+        "page": 2
+      },
+      "name": "listKnowledgeEntries-entry-category-7",
+      "operation": "listKnowledgeEntries",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_TIANKECHAT"
+    },
+    {
+      "callId": "b8e44c73-7872-5e87-8b6e-95a8eebc43bd",
+      "exchanges": [
+        {
+          "body": "{\"ok\": true, \"total\": 21, \"page\": 2, \"limit\": 10, \"items\": [{\"id\": 128, \"category\": \"界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界\", \"active\": false, \"hit_count\": 36}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/openapi/knowledge",
+          "query": {
+            "limit": [
+              "10"
+            ],
+            "page": [
+              "2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-App-Id": [
+              "ap_REDACTED_APP_ID"
+            ],
+            "X-Nonce": [
+              "b8f7ad1c7205ffcb253da245ae4ed2b9"
+            ],
+            "X-Signature": [
+              "57e85c61f3e970c0f4a3e43492d30a5c0bb95d4cdce01c069e1c7545ce99570b"
+            ],
+            "X-Timestamp": [
+              "1795089600"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "entries": [],
+          "limit": 0,
+          "page": 0,
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-19T12:00:00Z",
+      "input": {
+        "limit": 10,
+        "page": 2
+      },
+      "name": "listKnowledgeEntries-entry-category-widewidewidewidewidewidewidewidewidewidewidewide",
+      "operation": "listKnowledgeEntries",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_TIANKECHAT"
+    },
+    {
+      "callId": "b8e44c73-7872-5e87-8b6e-95a8eebc43bd",
+      "exchanges": [
+        {
+          "body": "{\"ok\": true, \"total\": 21, \"page\": 2, \"limit\": 10, \"items\": [{\"id\": 128, \"category\": \"éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé\", \"active\": false, \"hit_count\": 36}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/openapi/knowledge",
+          "query": {
+            "limit": [
+              "10"
+            ],
+            "page": [
+              "2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-App-Id": [
+              "ap_REDACTED_APP_ID"
+            ],
+            "X-Nonce": [
+              "b8f7ad1c7205ffcb253da245ae4ed2b9"
+            ],
+            "X-Signature": [
+              "57e85c61f3e970c0f4a3e43492d30a5c0bb95d4cdce01c069e1c7545ce99570b"
+            ],
+            "X-Timestamp": [
+              "1795089600"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "entries": [
+            {
+              "active": false,
+              "category": "éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé",
+              "hitCount": 36,
+              "id": 128
+            }
+          ],
+          "limit": 10,
+          "page": 2,
+          "total": 21
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-19T12:00:00Z",
+      "input": {
+        "limit": 10,
+        "page": 2
+      },
+      "name": "listKnowledgeEntries-entry-category-accentaccentaccentaccentaccentaccentaccentaccentaccentaccentaccentaccent",
+      "operation": "listKnowledgeEntries",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_TIANKECHAT"
+    },
+    {
+      "callId": "b8e44c73-7872-5e87-8b6e-95a8eebc43bd",
+      "exchanges": [
+        {
+          "body": "{\"ok\": true, \"total\": 21, \"page\": 2, \"limit\": 10, \"items\": [{\"id\": 128, \"category\": null, \"active\": false, \"hit_count\": 36}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/openapi/knowledge",
+          "query": {
+            "limit": [
+              "10"
+            ],
+            "page": [
+              "2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-App-Id": [
+              "ap_REDACTED_APP_ID"
+            ],
+            "X-Nonce": [
+              "b8f7ad1c7205ffcb253da245ae4ed2b9"
+            ],
+            "X-Signature": [
+              "57e85c61f3e970c0f4a3e43492d30a5c0bb95d4cdce01c069e1c7545ce99570b"
+            ],
+            "X-Timestamp": [
+              "1795089600"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "entries": [
+            {
+              "active": false,
+              "category": "",
+              "hitCount": 36,
+              "id": 128
+            }
+          ],
+          "limit": 10,
+          "page": 2,
+          "total": 21
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-19T12:00:00Z",
+      "input": {
+        "limit": 10,
+        "page": 2
+      },
+      "name": "listKnowledgeEntries-entry-category-None",
+      "operation": "listKnowledgeEntries",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_TIANKECHAT"
+    },
+    {
+      "callId": "b8e44c73-7872-5e87-8b6e-95a8eebc43bd",
+      "exchanges": [
+        {
+          "body": "{\"ok\": true, \"total\": 21, \"page\": 2, \"limit\": 10, \"items\": [{\"category\": \"物流\", \"active\": false, \"hit_count\": 36}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/openapi/knowledge",
+          "query": {
+            "limit": [
+              "10"
+            ],
+            "page": [
+              "2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-App-Id": [
+              "ap_REDACTED_APP_ID"
+            ],
+            "X-Nonce": [
+              "b8f7ad1c7205ffcb253da245ae4ed2b9"
+            ],
+            "X-Signature": [
+              "57e85c61f3e970c0f4a3e43492d30a5c0bb95d4cdce01c069e1c7545ce99570b"
+            ],
+            "X-Timestamp": [
+              "1795089600"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "entries": [],
+          "limit": 0,
+          "page": 0,
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-19T12:00:00Z",
+      "input": {
+        "limit": 10,
+        "page": 2
+      },
+      "name": "listKnowledgeEntries-entry-missing-id",
+      "operation": "listKnowledgeEntries",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_TIANKECHAT"
+    },
+    {
+      "callId": "b8e44c73-7872-5e87-8b6e-95a8eebc43bd",
+      "exchanges": [
+        {
+          "body": "{\"ok\": true, \"total\": 21, \"page\": 2, \"limit\": 10, \"items\": [{\"id\": 128, \"category\": \"物流\", \"active\": false}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/openapi/knowledge",
+          "query": {
+            "limit": [
+              "10"
+            ],
+            "page": [
+              "2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-App-Id": [
+              "ap_REDACTED_APP_ID"
+            ],
+            "X-Nonce": [
+              "b8f7ad1c7205ffcb253da245ae4ed2b9"
+            ],
+            "X-Signature": [
+              "57e85c61f3e970c0f4a3e43492d30a5c0bb95d4cdce01c069e1c7545ce99570b"
+            ],
+            "X-Timestamp": [
+              "1795089600"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "entries": [],
+          "limit": 0,
+          "page": 0,
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-19T12:00:00Z",
+      "input": {
+        "limit": 10,
+        "page": 2
+      },
+      "name": "listKnowledgeEntries-entry-missing-hit_count",
+      "operation": "listKnowledgeEntries",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_TIANKECHAT"
+    },
+    {
+      "callId": "b8e44c73-7872-5e87-8b6e-95a8eebc43bd",
+      "exchanges": [
+        {
+          "body": "{\"ok\": true, \"total\": 21, \"page\": 2, \"limit\": 10, \"items\": [{\"id\": 128, \"active\": false, \"hit_count\": 36}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/openapi/knowledge",
+          "query": {
+            "limit": [
+              "10"
+            ],
+            "page": [
+              "2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-App-Id": [
+              "ap_REDACTED_APP_ID"
+            ],
+            "X-Nonce": [
+              "b8f7ad1c7205ffcb253da245ae4ed2b9"
+            ],
+            "X-Signature": [
+              "57e85c61f3e970c0f4a3e43492d30a5c0bb95d4cdce01c069e1c7545ce99570b"
+            ],
+            "X-Timestamp": [
+              "1795089600"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "entries": [
+            {
+              "active": false,
+              "category": "",
+              "hitCount": 36,
+              "id": 128
+            }
+          ],
+          "limit": 10,
+          "page": 2,
+          "total": 21
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-19T12:00:00Z",
+      "input": {
+        "limit": 10,
+        "page": 2
+      },
+      "name": "listKnowledgeEntries-entry-missing-category",
+      "operation": "listKnowledgeEntries",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_TIANKECHAT"
+    },
+    {
+      "callId": "b8e44c73-7872-5e87-8b6e-95a8eebc43bd",
+      "exchanges": [
+        {
+          "body": "{\"ok\": false}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/openapi/knowledge",
+          "query": {
+            "limit": [
+              "10"
+            ],
+            "page": [
+              "2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-App-Id": [
+              "ap_REDACTED_APP_ID"
+            ],
+            "X-Nonce": [
+              "b8f7ad1c7205ffcb253da245ae4ed2b9"
+            ],
+            "X-Signature": [
+              "57e85c61f3e970c0f4a3e43492d30a5c0bb95d4cdce01c069e1c7545ce99570b"
+            ],
+            "X-Timestamp": [
+              "1795089600"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "entries": [],
+          "limit": 0,
+          "page": 0,
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-19T12:00:00Z",
+      "input": {
+        "limit": 10,
+        "page": 2
+      },
+      "name": "listKnowledgeEntries-provider-denied",
+      "operation": "listKnowledgeEntries",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_TIANKECHAT"
+    },
+    {
+      "callId": "b8e44c73-7872-5e87-8b6e-95a8eebc43bd",
+      "exchanges": [
+        {
+          "body": "{\"ok\": false, \"items\": \"x\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/openapi/knowledge",
+          "query": {
+            "limit": [
+              "10"
+            ],
+            "page": [
+              "2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-App-Id": [
+              "ap_REDACTED_APP_ID"
+            ],
+            "X-Nonce": [
+              "b8f7ad1c7205ffcb253da245ae4ed2b9"
+            ],
+            "X-Signature": [
+              "57e85c61f3e970c0f4a3e43492d30a5c0bb95d4cdce01c069e1c7545ce99570b"
+            ],
+            "X-Timestamp": [
+              "1795089600"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "entries": [],
+          "limit": 0,
+          "page": 0,
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-19T12:00:00Z",
+      "input": {
+        "limit": 10,
+        "page": 2
+      },
+      "name": "listKnowledgeEntries-malformed-refusal",
+      "operation": "listKnowledgeEntries",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_TIANKECHAT"
+    },
+    {
+      "callId": "b8e44c73-7872-5e87-8b6e-95a8eebc43bd",
+      "exchanges": [
+        {
+          "body": "{\"ok\": false, \"items\": [null]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/openapi/knowledge",
+          "query": {
+            "limit": [
+              "10"
+            ],
+            "page": [
+              "2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-App-Id": [
+              "ap_REDACTED_APP_ID"
+            ],
+            "X-Nonce": [
+              "b8f7ad1c7205ffcb253da245ae4ed2b9"
+            ],
+            "X-Signature": [
+              "57e85c61f3e970c0f4a3e43492d30a5c0bb95d4cdce01c069e1c7545ce99570b"
+            ],
+            "X-Timestamp": [
+              "1795089600"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "entries": [],
+          "limit": 0,
+          "page": 0,
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-19T12:00:00Z",
+      "input": {
+        "limit": 10,
+        "page": 2
+      },
+      "name": "listKnowledgeEntries-semantically-invalid-refusal",
+      "operation": "listKnowledgeEntries",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_TIANKECHAT"
+    },
+    {
+      "callId": "b8e44c73-7872-5e87-8b6e-95a8eebc43bd",
+      "exchanges": [
+        {
+          "body": "{\"ok\": true, \"total\": 21, \"page\": 2, \"limit\": 10, \"items\": [{\"id\": 128, \"category\": \"物流\", \"active\": false, \"hit_count\": 36}, {\"id\": 128, \"category\": \"物流\", \"active\": false, \"hit_count\": 36}, {\"id\": 128, \"category\": \"物流\", \"active\": false, \"hit_count\": 36}, {\"id\": 128, \"category\": \"物流\", \"active\": false, \"hit_count\": 36}, {\"id\": 128, \"category\": \"物流\", \"active\": false, \"hit_count\": 36}, {\"id\": 128, \"category\": \"物流\", \"active\": false, \"hit_count\": 36}, {\"id\": 128, \"category\": \"物流\", \"active\": false, \"hit_count\": 36}, {\"id\": 128, \"category\": \"物流\", \"active\": false, \"hit_count\": 36}, {\"id\": 128, \"category\": \"物流\", \"active\": false, \"hit_count\": 36}, {\"id\": 128, \"category\": \"物流\", \"active\": false, \"hit_count\": 36}, {\"id\": 128, \"category\": \"物流\", \"active\": false, \"hit_count\": 36}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/openapi/knowledge",
+          "query": {
+            "limit": [
+              "10"
+            ],
+            "page": [
+              "2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-App-Id": [
+              "ap_REDACTED_APP_ID"
+            ],
+            "X-Nonce": [
+              "b8f7ad1c7205ffcb253da245ae4ed2b9"
+            ],
+            "X-Signature": [
+              "57e85c61f3e970c0f4a3e43492d30a5c0bb95d4cdce01c069e1c7545ce99570b"
+            ],
+            "X-Timestamp": [
+              "1795089600"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "entries": [],
+          "limit": 0,
+          "page": 0,
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-19T12:00:00Z",
+      "input": {
+        "limit": 10,
+        "page": 2
+      },
+      "name": "listKnowledgeEntries-too-many-entries",
+      "operation": "listKnowledgeEntries",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_TIANKECHAT"
+    },
+    {
+      "callId": "b8e44c73-7872-5e87-8b6e-95a8eebc43bd",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/openapi/knowledge",
+          "query": {
+            "limit": [
+              "10"
+            ],
+            "page": [
+              "2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-App-Id": [
+              "ap_REDACTED_APP_ID"
+            ],
+            "X-Nonce": [
+              "b8f7ad1c7205ffcb253da245ae4ed2b9"
+            ],
+            "X-Signature": [
+              "57e85c61f3e970c0f4a3e43492d30a5c0bb95d4cdce01c069e1c7545ce99570b"
+            ],
+            "X-Timestamp": [
+              "1795089600"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "entries": [],
+          "limit": 0,
+          "page": 0,
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-19T12:00:00Z",
+      "input": {
+        "limit": 10,
+        "page": 2
+      },
+      "name": "listKnowledgeEntries-empty-body",
+      "operation": "listKnowledgeEntries",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_TIANKECHAT"
+    },
+    {
+      "callId": "b8e44c73-7872-5e87-8b6e-95a8eebc43bd",
+      "exchanges": [
+        {
+          "body": "{\"ok\":true,\"total\":21,\"page\":2,\"limit\":10,\"items\":[{\"id\":128,\"category\":\"物流\",\"active\":false,\"hit_count\":36}]} {}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/openapi/knowledge",
+          "query": {
+            "limit": [
+              "10"
+            ],
+            "page": [
+              "2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-App-Id": [
+              "ap_REDACTED_APP_ID"
+            ],
+            "X-Nonce": [
+              "b8f7ad1c7205ffcb253da245ae4ed2b9"
+            ],
+            "X-Signature": [
+              "57e85c61f3e970c0f4a3e43492d30a5c0bb95d4cdce01c069e1c7545ce99570b"
+            ],
+            "X-Timestamp": [
+              "1795089600"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "entries": [],
+          "limit": 0,
+          "page": 0,
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-19T12:00:00Z",
+      "input": {
+        "limit": 10,
+        "page": 2
+      },
+      "name": "listKnowledgeEntries-trailing-document",
+      "operation": "listKnowledgeEntries",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_TIANKECHAT"
+    },
+    {
+      "callId": "b8e44c73-7872-5e87-8b6e-95a8eebc43bd",
+      "exchanges": [
+        {
+          "body": "{\"ok\":true,\"total\":21,\"page\":2,\"limit\":10,\"items\":[{\"id\":1.0,\"category\":\"物流\",\"active\":false,\"hit_count\":36}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/openapi/knowledge",
+          "query": {
+            "limit": [
+              "10"
+            ],
+            "page": [
+              "2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-App-Id": [
+              "ap_REDACTED_APP_ID"
+            ],
+            "X-Nonce": [
+              "b8f7ad1c7205ffcb253da245ae4ed2b9"
+            ],
+            "X-Signature": [
+              "57e85c61f3e970c0f4a3e43492d30a5c0bb95d4cdce01c069e1c7545ce99570b"
+            ],
+            "X-Timestamp": [
+              "1795089600"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "entries": [],
+          "limit": 0,
+          "page": 0,
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-19T12:00:00Z",
+      "input": {
+        "limit": 10,
+        "page": 2
+      },
+      "name": "listKnowledgeEntries-float-id",
+      "operation": "listKnowledgeEntries",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_TIANKECHAT"
+    },
+    {
+      "callId": "b8e44c73-7872-5e87-8b6e-95a8eebc43bd",
+      "exchanges": [
+        {
+          "body": "{\"ok\":true,\"total\":2e1,\"page\":2,\"limit\":10,\"items\":[{\"id\":128,\"category\":\"物流\",\"active\":false,\"hit_count\":36}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/openapi/knowledge",
+          "query": {
+            "limit": [
+              "10"
+            ],
+            "page": [
+              "2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-App-Id": [
+              "ap_REDACTED_APP_ID"
+            ],
+            "X-Nonce": [
+              "b8f7ad1c7205ffcb253da245ae4ed2b9"
+            ],
+            "X-Signature": [
+              "57e85c61f3e970c0f4a3e43492d30a5c0bb95d4cdce01c069e1c7545ce99570b"
+            ],
+            "X-Timestamp": [
+              "1795089600"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "entries": [],
+          "limit": 0,
+          "page": 0,
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-19T12:00:00Z",
+      "input": {
+        "limit": 10,
+        "page": 2
+      },
+      "name": "listKnowledgeEntries-exponent-total",
+      "operation": "listKnowledgeEntries",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_TIANKECHAT"
+    },
+    {
+      "callId": "b8e44c73-7872-5e87-8b6e-95a8eebc43bd",
+      "exchanges": [
+        {
+          "body": "{\"ok\": true, \"total\": 21, \"page\": 2, \"limit\": 10, \"items\": [null]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/openapi/knowledge",
+          "query": {
+            "limit": [
+              "10"
+            ],
+            "page": [
+              "2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-App-Id": [
+              "ap_REDACTED_APP_ID"
+            ],
+            "X-Nonce": [
+              "b8f7ad1c7205ffcb253da245ae4ed2b9"
+            ],
+            "X-Signature": [
+              "57e85c61f3e970c0f4a3e43492d30a5c0bb95d4cdce01c069e1c7545ce99570b"
+            ],
+            "X-Timestamp": [
+              "1795089600"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "entries": [],
+          "limit": 0,
+          "page": 0,
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-19T12:00:00Z",
+      "input": {
+        "limit": 10,
+        "page": 2
+      },
+      "name": "listKnowledgeEntries-null-item",
+      "operation": "listKnowledgeEntries",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_TIANKECHAT"
+    },
+    {
+      "callId": "b8e44c73-7872-5e87-8b6e-95a8eebc43bd",
+      "exchanges": [
+        {
+          "body": "{\"ok\":true,\"total\":21,\"page\":2,\"limit\":10,\"items\":[{\"id\":128,\"category\":\"物流\",\"active\":false,\"hit_count\":36}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/openapi/knowledge",
+          "query": {
+            "limit": [
+              "10"
+            ],
+            "page": [
+              "2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-App-Id": [
+              "ap_REDACTED_APP_ID"
+            ],
+            "X-Nonce": [
+              "b8f7ad1c7205ffcb253da245ae4ed2b9"
+            ],
+            "X-Signature": [
+              "57e85c61f3e970c0f4a3e43492d30a5c0bb95d4cdce01c069e1c7545ce99570b"
+            ],
+            "X-Timestamp": [
+              "1795089600"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "RESPONSE_TOO_LARGE",
+        "output": {
+          "entries": [],
+          "limit": 0,
+          "page": 0,
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-19T12:00:00Z",
+      "input": {
+        "limit": 10,
+        "page": 2
+      },
+      "name": "listKnowledgeEntries-oversize",
+      "operation": "listKnowledgeEntries",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_TIANKECHAT"
+    },
+    {
+      "callId": "b8e44c73-7872-5e87-8b6e-95a8eebc43bd",
+      "exchanges": [
+        {
+          "body": "{\"ok\":true,\"total\":21,\"page\":2,\"limit\":10,\"items\":[{\"id\":128,\"category\":\"物流\",\"active\":false,\"hit_count\":36}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/openapi/knowledge",
+          "query": {
+            "limit": [
+              "10"
+            ],
+            "page": [
+              "2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-App-Id": [
+              "ap_"
+            ],
+            "X-Nonce": [
+              "b8f7ad1c7205ffcb253da245ae4ed2b9"
+            ],
+            "X-Signature": [
+              "57e85c61f3e970c0f4a3e43492d30a5c0bb95d4cdce01c069e1c7545ce99570b"
+            ],
+            "X-Timestamp": [
+              "1795089600"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "entries": [
+            {
+              "active": false,
+              "category": "物流",
+              "hitCount": 36,
+              "id": 128
+            }
+          ],
+          "limit": 10,
+          "page": 2,
+          "total": 21
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-19T12:00:00Z",
+      "input": {
+        "limit": 10,
+        "page": 2
+      },
+      "name": "listKnowledgeEntries-short-app-id",
+      "operation": "listKnowledgeEntries",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_TIANKECHAT"
+    },
+    {
+      "callId": "b8e44c73-7872-5e87-8b6e-95a8eebc43bd",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "entries": [],
+          "limit": 0,
+          "page": 0,
+          "total": 0
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-19T12:00:00Z",
+      "input": {
+        "limit": 10,
+        "page": 2
+      },
+      "name": "listKnowledgeEntries-missing-credentials",
+      "operation": "listKnowledgeEntries",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_TIANKECHAT"
+    },
+    {
+      "callId": "b8e44c73-7872-5e87-8b6e-95a8eebc43bd",
+      "exchanges": [],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 0,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-19T12:00:00Z",
+      "input": {
+        "limit": 10,
+        "page": 2
+      },
+      "name": "listKnowledgeEntries-nonce-unavailable",
+      "operation": "listKnowledgeEntries",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_TIANKECHAT"
     }
   ],
   "schemaVersion": 1

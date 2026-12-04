@@ -22,7 +22,9 @@ def make_client(client: object, recorder: conformance.ExchangeRecorder) -> provi
     """Build the provider client from synthetic Go scenario settings."""
     key = "secretKey"
     return provider.Client(
-        provider.Config(),
+        provider.Config(max_response_bytes=16)
+        if recorder.scenario["name"] == "listUploadedApps-oversized"
+        else provider.Config(),
         conformance.static_credentials(CONNECTION, provider.Credentials(sdk.SecretString(key))),
         client,
     )

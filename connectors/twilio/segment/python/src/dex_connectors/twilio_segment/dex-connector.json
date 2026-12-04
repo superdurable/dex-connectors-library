@@ -4,7 +4,7 @@
   "package": {
     "ecosystem": "pypi",
     "name": "dex-connector-twilio-segment",
-    "version": "0.1.0"
+    "version": "0.2.0"
   },
   "factories": [
     {
@@ -52,6 +52,216 @@
         "properties": {
           "sourceId": {
             "description": "SourceID is the opaque ID returned by the Segment Public API.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "sourceId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_list_sources_step",
+      "kind": "query",
+      "operationId": "listSources",
+      "inputType": "ListSourcesInput",
+      "description": "List one page of Workspace Sources without returning write keys.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListSourcesInput selects a page of Sources in the token's Workspace.",
+        "properties": {
+          "count": {
+            "description": "Count limits the page size; zero uses the provider default.",
+            "type": "integer"
+          },
+          "cursor": {
+            "description": "Cursor is the opaque cursor returned by an earlier page; blank starts at the first page.",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_create_source_step",
+      "kind": "mutation",
+      "operationId": "createSource",
+      "inputType": "CreateSourceInput",
+      "description": "Create a Source type that needs no secret settings, with at most three possible sends after unknown outcomes.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateSourceInput creates a Source type whose metadata needs no secret settings.",
+        "properties": {
+          "enabled": {
+            "description": "Enabled controls whether the new Source accepts events.",
+            "type": "boolean"
+          },
+          "metadataId": {
+            "description": "MetadataID identifies a Source type from Segment's Source catalog.",
+            "type": "string"
+          },
+          "slug": {
+            "description": "Slug is the unique Source slug in the Workspace.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "enabled",
+          "metadataId",
+          "slug"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_update_source_step",
+      "kind": "mutation",
+      "operationId": "updateSource",
+      "inputType": "UpdateSourceInput",
+      "description": "Replace a Source display name or enabled state by ID.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateSourceInput replaces selected public Source fields.",
+        "properties": {
+          "enabled": {
+            "description": "Enabled changes whether this Source accepts data when provided.",
+            "type": "boolean"
+          },
+          "name": {
+            "description": "Name changes the display name when provided; an empty string clears it.",
+            "type": "string"
+          },
+          "sourceId": {
+            "description": "SourceID identifies the Source to change.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "sourceId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_delete_source_step",
+      "kind": "mutation",
+      "operationId": "deleteSource",
+      "inputType": "DeleteSourceInput",
+      "description": "Delete a Source by ID; an already absent Source counts as deleted so retries converge.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteSourceInput identifies one Source to delete.",
+        "properties": {
+          "sourceId": {
+            "description": "SourceID is the opaque Segment Source ID.",
             "type": "string"
           }
         },

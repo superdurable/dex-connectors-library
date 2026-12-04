@@ -1,0 +1,7 @@
+{
+  "operation": "listOpportunities",
+  "input": {
+    "leadId": "lead_example",
+    "limit": 25
+  }
+}

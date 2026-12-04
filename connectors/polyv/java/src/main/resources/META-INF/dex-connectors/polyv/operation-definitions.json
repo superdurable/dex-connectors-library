@@ -1,0 +1,42 @@
+{
+  "listChannels": {
+    "branches": [
+      {
+        "description": "Polyv returned channel IDs.",
+        "id": "listed",
+        "optional": false
+      },
+      {
+        "description": "Polyv rejected the signed request.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Polyv returned malformed or oversized data.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local credentials are unavailable or invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "polyv",
+      "operationId": "listChannels"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  }
+}

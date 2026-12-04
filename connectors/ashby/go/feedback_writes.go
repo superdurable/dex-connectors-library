@@ -116,6 +116,9 @@ func (operation RequestApplicationFeedbackOperation) Invoke(call sdkgo.Call, inp
 		return sdkgo.NewMutationRetry[FeedbackRequestReceipt](failure(sdkgo.FailureProtocol, "Ashby accepted feedback request but returned an unusable response"), 0)
 	}
 	if code != "" {
+		if !isDefiniteAshbyBusinessRefusal(response.body) {
+			return sdkgo.NewMutationRetry[FeedbackRequestReceipt](failure(sdkgo.FailureTransport, "Ashby write response does not prove refusal"), 0)
+		}
 		if decision.MaximumPriorSends > 0 {
 			return sdkgo.NewMutationRetry[FeedbackRequestReceipt](failure(sdkgo.FailureProviderRejection, "an earlier feedback request may have succeeded"), 0)
 		}

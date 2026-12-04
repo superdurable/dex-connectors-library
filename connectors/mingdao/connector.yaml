@@ -6,12 +6,14 @@ metadata:
   description: List application worksheet metadata without reading worksheet rows.
   company: Mingdao
   categories: [productivity]
-  version: v0.1.0
+  version: v0.1.1
 spec:
   provider: mingdao
   languages:
-    python: {version: v0.1.0, operations: [listWorksheets], triggers: []}
-    typescript: {version: v0.1.0, operations: [listWorksheets], triggers: []}
+    java: {version: v0.1.0, operations: [listWorksheets], triggers: []}
+    rust: {version: v0.1.0, operations: [listWorksheets], triggers: []}
+    python: {version: v0.1.1, operations: [listWorksheets], triggers: []}
+    typescript: {version: v0.1.1, operations: [listWorksheets], triggers: []}
   codegen:
     go:
       package: mingdao

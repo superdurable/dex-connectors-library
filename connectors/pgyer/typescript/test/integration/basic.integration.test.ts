@@ -18,7 +18,7 @@ it('retries one 503 and persists the provider result through real Dex', async ()
   const dexAddress = process.env.DEX_FLOW_SERVICE_ADDRESS;
   if (!dexAddress) throw new Error('set DEX_FLOW_SERVICE_ADDRESS to a running dexcli dev service');
   let requests = 0;
-  const bodies = [{"code": 0, "message": "", "data": [{"appKey": "x1y2z3", "buildKey": "a1b2c3d4e5f6", "buildName": "Example App", "buildType": 2, "buildVersion": "1.1", "buildCreated": "2025-01-01 10:00:00", "buildIdentifier": "com.example.app"}]}];
+  const bodies = [{"code": 0, "message": "", "data": [{"appKey": "x1y2z3", "buildKey": "a1b2c3d4e5f6", "buildName": "Example App", "buildType": 2, "buildVersion": null, "buildCreated": "2025-01-01 10:00:00", "buildIdentifier": "com.example.app"}]}];
   const server = createServer((request, response) => {
     requests++;
     if (requests === 1) { response.writeHead(503).end(); return; }
@@ -31,9 +31,10 @@ it('retries one 503 and persists the provider result through real Dex', async ()
   if (!address || typeof address === 'string') throw new Error('Pgyer fixture port unavailable');
   const directory = await mkdtemp(join(tmpdir(), 'dex-pgyer-ts-integration-'));
   const cache = openBlobCache({ directory, maxBytes: 64 * 1024 * 1024 });
-  const provider = new PgyerClient({}, { resolve: async () => ({ apiKey: new SecretString('secretKey') }) }, {
+  const provider = new PgyerClient({ baseUrl: 'https://upload-proxy.example.test/pgyer' }, { resolve: async () => ({ apiKey: new SecretString('secretKey') }) }, {
 
     send: async request => {
+      expect(request.url).toBe('https://upload-proxy.example.test/pgyer/apiv2/app/listMy');
       const reply = await fetch(`http://127.0.0.1:${address.port}${new URL(request.url).pathname}`, { method: request.method, headers: request.headers, body: request.body ? Buffer.from(request.body) : undefined });
       return { status: reply.status, headers: Object.fromEntries(reply.headers), body: new Uint8Array(await reply.arrayBuffer()) };
     },
@@ -50,7 +51,7 @@ it('retries one 503 and persists the provider result through real Dex', async ()
     await client.startFlow(flow, flowId, {"page": 2});
     const result = await client.waitForFlow(flowId, 60_000);
     expect(result.status, result.errorMessage).toBe('completed');
-    expect(result.singleOutput()).toEqual({"apps": [{"appKey": "x1y2z3", "buildKey": "a1b2c3d4e5f6", "buildType": 2, "createdAt": "2025-01-01 10:00:00", "name": "Example App", "version": "1.1"}]});
+    expect(result.singleOutput()).toEqual({"apps": [{"appKey": "x1y2z3", "buildKey": "a1b2c3d4e5f6", "buildType": 2, "createdAt": "2025-01-01 10:00:00", "name": "Example App", "version": ""}]});
     expect(requests).toBe(2);
   } finally {
     await client.close(); await worker.close(); cache.close();

@@ -2,13 +2,121 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { branchCase, retryCase, type Case, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
+import { branchCase, retryCase, uncertainCase, type Case, newMutation, type MockMutation, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
-import type { ListCampaignsInput, CampaignMetadata, CampaignsPage } from './models.js';
-import { ListCampaignsInputSchema, CampaignMetadataSchema, CampaignsPageSchema } from './models.js';
-import { ProviderID, ListCampaignsDefinition } from './definitions.js';
+import type { CreateAdInput, AdWriteResult, UpdateAdInput, CreateAdgroupInput, AdgroupWriteResult, UpdateAdgroupInput, CreateCampaignInput, CampaignWriteResult, UpdateCampaignInput, UpdateCampaignStatusInput, AdvertisingStatusResult, UpdateAdgroupStatusInput, UpdateAdStatusInput, ListAdgroupsInput, AdvertisingResourceMetadata, AdgroupsPage, ListAdsInput, AdsPage, ListCampaignsInput, CampaignMetadata, CampaignsPage } from './models.js';
+import { CreateAdInputSchema, AdWriteResultSchema, UpdateAdInputSchema, CreateAdgroupInputSchema, AdgroupWriteResultSchema, UpdateAdgroupInputSchema, CreateCampaignInputSchema, CampaignWriteResultSchema, UpdateCampaignInputSchema, UpdateCampaignStatusInputSchema, AdvertisingStatusResultSchema, UpdateAdgroupStatusInputSchema, UpdateAdStatusInputSchema, ListAdgroupsInputSchema, AdvertisingResourceMetadataSchema, AdgroupsPageSchema, ListAdsInputSchema, AdsPageSchema, ListCampaignsInputSchema, CampaignMetadataSchema, CampaignsPageSchema } from './models.js';
+import { ProviderID, CreateAdDefinition, UpdateAdDefinition, CreateAdgroupDefinition, UpdateAdgroupDefinition, CreateCampaignDefinition, UpdateCampaignDefinition, UpdateCampaignStatusDefinition, UpdateAdgroupStatusDefinition, UpdateAdStatusDefinition, ListAdgroupsDefinition, ListAdsDefinition, ListCampaignsDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
+/** Go zero value for CreateAdInput in scripted cases. */
+export const emptyCreateAdInput: CreateAdInput = CreateAdInputSchema.parse({
+  "advertiserId": '',
+  "adgroupId": '',
+  "name": '',
+  "text": '',
+  "videoId": '',
+  "imageId": '',
+  "identityId": '',
+  "identityType": '',
+  "callToAction": '',
+  "landingPageUrl": '',
+});
+/** Go zero value for AdWriteResult in scripted cases. */
+export const emptyAdWriteResult: AdWriteResult = AdWriteResultSchema.parse({
+  "id": '',
+});
+/** Go zero value for UpdateAdInput in scripted cases. */
+export const emptyUpdateAdInput: UpdateAdInput = UpdateAdInputSchema.parse({
+  "advertiserId": '',
+  "adgroupId": '',
+  "adId": '',
+});
+/** Go zero value for CreateAdgroupInput in scripted cases. */
+export const emptyCreateAdgroupInput: CreateAdgroupInput = CreateAdgroupInputSchema.parse({
+  "advertiserId": '',
+  "campaignId": '',
+  "name": '',
+  "billingEvent": '',
+  "budget": 0,
+  "budgetMode": '',
+  "optimizationGoal": '',
+  "pacing": '',
+  "scheduleStartTime": '',
+  "scheduleType": '',
+});
+/** Go zero value for AdgroupWriteResult in scripted cases. */
+export const emptyAdgroupWriteResult: AdgroupWriteResult = AdgroupWriteResultSchema.parse({
+  "id": '',
+});
+/** Go zero value for UpdateAdgroupInput in scripted cases. */
+export const emptyUpdateAdgroupInput: UpdateAdgroupInput = UpdateAdgroupInputSchema.parse({
+  "advertiserId": '',
+  "adgroupId": '',
+});
+/** Go zero value for CreateCampaignInput in scripted cases. */
+export const emptyCreateCampaignInput: CreateCampaignInput = CreateCampaignInputSchema.parse({
+  "advertiserId": '',
+  "name": '',
+  "objectiveType": '',
+});
+/** Go zero value for CampaignWriteResult in scripted cases. */
+export const emptyCampaignWriteResult: CampaignWriteResult = CampaignWriteResultSchema.parse({
+  "id": '',
+});
+/** Go zero value for UpdateCampaignInput in scripted cases. */
+export const emptyUpdateCampaignInput: UpdateCampaignInput = UpdateCampaignInputSchema.parse({
+  "advertiserId": '',
+  "campaignId": '',
+});
+/** Go zero value for UpdateCampaignStatusInput in scripted cases. */
+export const emptyUpdateCampaignStatusInput: UpdateCampaignStatusInput = UpdateCampaignStatusInputSchema.parse({
+  "advertiserId": '',
+  "campaignId": '',
+  "operationStatus": '',
+});
+/** Go zero value for AdvertisingStatusResult in scripted cases. */
+export const emptyAdvertisingStatusResult: AdvertisingStatusResult = AdvertisingStatusResultSchema.parse({
+  "resourceId": '',
+  "operationStatus": '',
+});
+/** Go zero value for UpdateAdgroupStatusInput in scripted cases. */
+export const emptyUpdateAdgroupStatusInput: UpdateAdgroupStatusInput = UpdateAdgroupStatusInputSchema.parse({
+  "advertiserId": '',
+  "adgroupId": '',
+  "operationStatus": '',
+});
+/** Go zero value for UpdateAdStatusInput in scripted cases. */
+export const emptyUpdateAdStatusInput: UpdateAdStatusInput = UpdateAdStatusInputSchema.parse({
+  "advertiserId": '',
+  "adId": '',
+  "operationStatus": '',
+});
+/** Go zero value for ListAdgroupsInput in scripted cases. */
+export const emptyListAdgroupsInput: ListAdgroupsInput = ListAdgroupsInputSchema.parse({
+  "advertiserId": '',
+});
+/** Go zero value for AdvertisingResourceMetadata in scripted cases. */
+export const emptyAdvertisingResourceMetadata: AdvertisingResourceMetadata = AdvertisingResourceMetadataSchema.parse({
+  "id": '',
+  "name": '',
+});
+/** Go zero value for AdgroupsPage in scripted cases. */
+export const emptyAdgroupsPage: AdgroupsPage = AdgroupsPageSchema.parse({
+  "adgroups": [],
+  "page": 0,
+  "totalPages": 0,
+});
+/** Go zero value for ListAdsInput in scripted cases. */
+export const emptyListAdsInput: ListAdsInput = ListAdsInputSchema.parse({
+  "advertiserId": '',
+});
+/** Go zero value for AdsPage in scripted cases. */
+export const emptyAdsPage: AdsPage = AdsPageSchema.parse({
+  "ads": [],
+  "page": 0,
+  "totalPages": 0,
+});
 /** Go zero value for ListCampaignsInput in scripted cases. */
 export const emptyListCampaignsInput: ListCampaignsInput = ListCampaignsInputSchema.parse({
   "advertiserId": '',
@@ -24,6 +132,204 @@ export const emptyCampaignsPage: CampaignsPage = CampaignsPageSchema.parse({
   "page": 0,
   "totalPages": 0,
 });
+
+/** Script the created branch. */
+export function createAdCreated(value: AdWriteResult, failure?: Failure): Case<AdWriteResult> { return branchCase("created", value, failure); }
+/** Script the providerRejected branch. */
+export function createAdProviderRejected(value: AdWriteResult, failure?: Failure): Case<AdWriteResult> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function createAdDefect(value: AdWriteResult, failure?: Failure): Case<AdWriteResult> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createAd. */
+export function createAdRetry(failure: Failure, retryAfterMs = 0): Case<AdWriteResult> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain createAd attempt. */
+export function createAdUncertain(value: AdWriteResult, failure: Failure): Case<AdWriteResult> { return uncertainCase(value, failure); }
+/** Manifest scenario createdDefault for createAd. */
+export function createAdCreatedDefault(): Case<AdWriteResult> {
+  const value = AdWriteResultSchema.parse({"id":"1845123456789012347"});
+  return branchCase("created", value);
+}
+/** Default createAd scenario. */
+export function createAdDefault(): Case<AdWriteResult> { return createAdCreatedDefault(); }
+
+/** Script the updated branch. */
+export function updateAdUpdated(value: AdWriteResult, failure?: Failure): Case<AdWriteResult> { return branchCase("updated", value, failure); }
+/** Script the providerRejected branch. */
+export function updateAdProviderRejected(value: AdWriteResult, failure?: Failure): Case<AdWriteResult> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function updateAdInvalidResponse(value: AdWriteResult, failure?: Failure): Case<AdWriteResult> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function updateAdDefect(value: AdWriteResult, failure?: Failure): Case<AdWriteResult> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updateAd. */
+export function updateAdRetry(failure: Failure, retryAfterMs = 0): Case<AdWriteResult> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario updatedDefault for updateAd. */
+export function updateAdUpdatedDefault(): Case<AdWriteResult> {
+  const value = AdWriteResultSchema.parse({"id":"1845123456789012347"});
+  return branchCase("updated", value);
+}
+/** Default updateAd scenario. */
+export function updateAdDefault(): Case<AdWriteResult> { return updateAdUpdatedDefault(); }
+
+/** Script the created branch. */
+export function createAdgroupCreated(value: AdgroupWriteResult, failure?: Failure): Case<AdgroupWriteResult> { return branchCase("created", value, failure); }
+/** Script the providerRejected branch. */
+export function createAdgroupProviderRejected(value: AdgroupWriteResult, failure?: Failure): Case<AdgroupWriteResult> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function createAdgroupDefect(value: AdgroupWriteResult, failure?: Failure): Case<AdgroupWriteResult> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createAdgroup. */
+export function createAdgroupRetry(failure: Failure, retryAfterMs = 0): Case<AdgroupWriteResult> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain createAdgroup attempt. */
+export function createAdgroupUncertain(value: AdgroupWriteResult, failure: Failure): Case<AdgroupWriteResult> { return uncertainCase(value, failure); }
+/** Manifest scenario createdDefault for createAdgroup. */
+export function createAdgroupCreatedDefault(): Case<AdgroupWriteResult> {
+  const value = AdgroupWriteResultSchema.parse({"id":"1845123456789012346"});
+  return branchCase("created", value);
+}
+/** Default createAdgroup scenario. */
+export function createAdgroupDefault(): Case<AdgroupWriteResult> { return createAdgroupCreatedDefault(); }
+
+/** Script the updated branch. */
+export function updateAdgroupUpdated(value: AdgroupWriteResult, failure?: Failure): Case<AdgroupWriteResult> { return branchCase("updated", value, failure); }
+/** Script the providerRejected branch. */
+export function updateAdgroupProviderRejected(value: AdgroupWriteResult, failure?: Failure): Case<AdgroupWriteResult> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function updateAdgroupInvalidResponse(value: AdgroupWriteResult, failure?: Failure): Case<AdgroupWriteResult> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function updateAdgroupDefect(value: AdgroupWriteResult, failure?: Failure): Case<AdgroupWriteResult> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updateAdgroup. */
+export function updateAdgroupRetry(failure: Failure, retryAfterMs = 0): Case<AdgroupWriteResult> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario updatedDefault for updateAdgroup. */
+export function updateAdgroupUpdatedDefault(): Case<AdgroupWriteResult> {
+  const value = AdgroupWriteResultSchema.parse({"id":"1845123456789012346"});
+  return branchCase("updated", value);
+}
+/** Default updateAdgroup scenario. */
+export function updateAdgroupDefault(): Case<AdgroupWriteResult> { return updateAdgroupUpdatedDefault(); }
+
+/** Script the created branch. */
+export function createCampaignCreated(value: CampaignWriteResult, failure?: Failure): Case<CampaignWriteResult> { return branchCase("created", value, failure); }
+/** Script the providerRejected branch. */
+export function createCampaignProviderRejected(value: CampaignWriteResult, failure?: Failure): Case<CampaignWriteResult> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function createCampaignDefect(value: CampaignWriteResult, failure?: Failure): Case<CampaignWriteResult> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createCampaign. */
+export function createCampaignRetry(failure: Failure, retryAfterMs = 0): Case<CampaignWriteResult> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain createCampaign attempt. */
+export function createCampaignUncertain(value: CampaignWriteResult, failure: Failure): Case<CampaignWriteResult> { return uncertainCase(value, failure); }
+/** Manifest scenario createdDefault for createCampaign. */
+export function createCampaignCreatedDefault(): Case<CampaignWriteResult> {
+  const value = CampaignWriteResultSchema.parse({"id":"1845123456789012345"});
+  return branchCase("created", value);
+}
+/** Default createCampaign scenario. */
+export function createCampaignDefault(): Case<CampaignWriteResult> { return createCampaignCreatedDefault(); }
+
+/** Script the updated branch. */
+export function updateCampaignUpdated(value: CampaignWriteResult, failure?: Failure): Case<CampaignWriteResult> { return branchCase("updated", value, failure); }
+/** Script the providerRejected branch. */
+export function updateCampaignProviderRejected(value: CampaignWriteResult, failure?: Failure): Case<CampaignWriteResult> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function updateCampaignInvalidResponse(value: CampaignWriteResult, failure?: Failure): Case<CampaignWriteResult> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function updateCampaignDefect(value: CampaignWriteResult, failure?: Failure): Case<CampaignWriteResult> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updateCampaign. */
+export function updateCampaignRetry(failure: Failure, retryAfterMs = 0): Case<CampaignWriteResult> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario updatedDefault for updateCampaign. */
+export function updateCampaignUpdatedDefault(): Case<CampaignWriteResult> {
+  const value = CampaignWriteResultSchema.parse({"id":"1845123456789012345"});
+  return branchCase("updated", value);
+}
+/** Default updateCampaign scenario. */
+export function updateCampaignDefault(): Case<CampaignWriteResult> { return updateCampaignUpdatedDefault(); }
+
+/** Script the updated branch. */
+export function updateCampaignStatusUpdated(value: AdvertisingStatusResult, failure?: Failure): Case<AdvertisingStatusResult> { return branchCase("updated", value, failure); }
+/** Script the providerRejected branch. */
+export function updateCampaignStatusProviderRejected(value: AdvertisingStatusResult, failure?: Failure): Case<AdvertisingStatusResult> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function updateCampaignStatusInvalidResponse(value: AdvertisingStatusResult, failure?: Failure): Case<AdvertisingStatusResult> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function updateCampaignStatusDefect(value: AdvertisingStatusResult, failure?: Failure): Case<AdvertisingStatusResult> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updateCampaignStatus. */
+export function updateCampaignStatusRetry(failure: Failure, retryAfterMs = 0): Case<AdvertisingStatusResult> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario updatedDefault for updateCampaignStatus. */
+export function updateCampaignStatusUpdatedDefault(): Case<AdvertisingStatusResult> {
+  const value = AdvertisingStatusResultSchema.parse({"operationStatus":"DISABLE","resourceId":"1845123456789012345"});
+  return branchCase("updated", value);
+}
+/** Default updateCampaignStatus scenario. */
+export function updateCampaignStatusDefault(): Case<AdvertisingStatusResult> { return updateCampaignStatusUpdatedDefault(); }
+
+/** Script the updated branch. */
+export function updateAdgroupStatusUpdated(value: AdvertisingStatusResult, failure?: Failure): Case<AdvertisingStatusResult> { return branchCase("updated", value, failure); }
+/** Script the providerRejected branch. */
+export function updateAdgroupStatusProviderRejected(value: AdvertisingStatusResult, failure?: Failure): Case<AdvertisingStatusResult> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function updateAdgroupStatusInvalidResponse(value: AdvertisingStatusResult, failure?: Failure): Case<AdvertisingStatusResult> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function updateAdgroupStatusDefect(value: AdvertisingStatusResult, failure?: Failure): Case<AdvertisingStatusResult> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updateAdgroupStatus. */
+export function updateAdgroupStatusRetry(failure: Failure, retryAfterMs = 0): Case<AdvertisingStatusResult> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario updatedDefault for updateAdgroupStatus. */
+export function updateAdgroupStatusUpdatedDefault(): Case<AdvertisingStatusResult> {
+  const value = AdvertisingStatusResultSchema.parse({"operationStatus":"DISABLE","resourceId":"1845123456789012345"});
+  return branchCase("updated", value);
+}
+/** Default updateAdgroupStatus scenario. */
+export function updateAdgroupStatusDefault(): Case<AdvertisingStatusResult> { return updateAdgroupStatusUpdatedDefault(); }
+
+/** Script the updated branch. */
+export function updateAdStatusUpdated(value: AdvertisingStatusResult, failure?: Failure): Case<AdvertisingStatusResult> { return branchCase("updated", value, failure); }
+/** Script the providerRejected branch. */
+export function updateAdStatusProviderRejected(value: AdvertisingStatusResult, failure?: Failure): Case<AdvertisingStatusResult> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function updateAdStatusInvalidResponse(value: AdvertisingStatusResult, failure?: Failure): Case<AdvertisingStatusResult> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function updateAdStatusDefect(value: AdvertisingStatusResult, failure?: Failure): Case<AdvertisingStatusResult> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updateAdStatus. */
+export function updateAdStatusRetry(failure: Failure, retryAfterMs = 0): Case<AdvertisingStatusResult> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario updatedDefault for updateAdStatus. */
+export function updateAdStatusUpdatedDefault(): Case<AdvertisingStatusResult> {
+  const value = AdvertisingStatusResultSchema.parse({"operationStatus":"DISABLE","resourceId":"1845123456789012345"});
+  return branchCase("updated", value);
+}
+/** Default updateAdStatus scenario. */
+export function updateAdStatusDefault(): Case<AdvertisingStatusResult> { return updateAdStatusUpdatedDefault(); }
+
+/** Script the listed branch. */
+export function listAdgroupsListed(value: AdgroupsPage, failure?: Failure): Case<AdgroupsPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listAdgroupsProviderRejected(value: AdgroupsPage, failure?: Failure): Case<AdgroupsPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listAdgroupsInvalidResponse(value: AdgroupsPage, failure?: Failure): Case<AdgroupsPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listAdgroupsDefect(value: AdgroupsPage, failure?: Failure): Case<AdgroupsPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listAdgroups. */
+export function listAdgroupsRetry(failure: Failure, retryAfterMs = 0): Case<AdgroupsPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listAdgroups. */
+export function listAdgroupsListedDefault(): Case<AdgroupsPage> {
+  const value = AdgroupsPageSchema.parse({"adgroups":[{"id":"1845123456789012346","name":"Example Ad Group"}],"page":1,"totalPages":1});
+  return branchCase("listed", value);
+}
+/** Default listAdgroups scenario. */
+export function listAdgroupsDefault(): Case<AdgroupsPage> { return listAdgroupsListedDefault(); }
+
+/** Script the listed branch. */
+export function listAdsListed(value: AdsPage, failure?: Failure): Case<AdsPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listAdsProviderRejected(value: AdsPage, failure?: Failure): Case<AdsPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listAdsInvalidResponse(value: AdsPage, failure?: Failure): Case<AdsPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listAdsDefect(value: AdsPage, failure?: Failure): Case<AdsPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listAds. */
+export function listAdsRetry(failure: Failure, retryAfterMs = 0): Case<AdsPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listAds. */
+export function listAdsListedDefault(): Case<AdsPage> {
+  const value = AdsPageSchema.parse({"ads":[{"id":"1845123456789012347","name":"Example Ad"}],"page":1,"totalPages":1});
+  return branchCase("listed", value);
+}
+/** Default listAds scenario. */
+export function listAdsDefault(): Case<AdsPage> { return listAdsListedDefault(); }
 
 /** Script the listed branch. */
 export function listCampaignsListed(value: CampaignsPage, failure?: Failure): Case<CampaignsPage> { return branchCase("listed", value, failure); }
@@ -45,17 +351,61 @@ export function listCampaignsDefault(): Case<CampaignsPage> { return listCampaig
 
 /** Scripted operations and manifest defaults for this connector. */
 export class GeneratedMock implements Operations {
+  readonly #createAd: MockMutation<CreateAdInput, AdWriteResult>;
+  readonly #updateAd: MockMutation<UpdateAdInput, AdWriteResult>;
+  readonly #createAdgroup: MockMutation<CreateAdgroupInput, AdgroupWriteResult>;
+  readonly #updateAdgroup: MockMutation<UpdateAdgroupInput, AdgroupWriteResult>;
+  readonly #createCampaign: MockMutation<CreateCampaignInput, CampaignWriteResult>;
+  readonly #updateCampaign: MockMutation<UpdateCampaignInput, CampaignWriteResult>;
+  readonly #updateCampaignStatus: MockMutation<UpdateCampaignStatusInput, AdvertisingStatusResult>;
+  readonly #updateAdgroupStatus: MockMutation<UpdateAdgroupStatusInput, AdvertisingStatusResult>;
+  readonly #updateAdStatus: MockMutation<UpdateAdStatusInput, AdvertisingStatusResult>;
+  readonly #listAdgroups: MockQuery<ListAdgroupsInput, AdgroupsPage>;
+  readonly #listAds: MockQuery<ListAdsInput, AdsPage>;
   readonly #listCampaigns: MockQuery<ListCampaignsInput, CampaignsPage>;
   readonly #connection: Connection;
 
   constructor(connectionName: string) {
+    this.#createAd = newMutation<CreateAdInput, AdWriteResult>(CreateAdDefinition).default(createAdDefault());
+    this.#updateAd = newMutation<UpdateAdInput, AdWriteResult>(UpdateAdDefinition).default(updateAdDefault());
+    this.#createAdgroup = newMutation<CreateAdgroupInput, AdgroupWriteResult>(CreateAdgroupDefinition).default(createAdgroupDefault());
+    this.#updateAdgroup = newMutation<UpdateAdgroupInput, AdgroupWriteResult>(UpdateAdgroupDefinition).default(updateAdgroupDefault());
+    this.#createCampaign = newMutation<CreateCampaignInput, CampaignWriteResult>(CreateCampaignDefinition).default(createCampaignDefault());
+    this.#updateCampaign = newMutation<UpdateCampaignInput, CampaignWriteResult>(UpdateCampaignDefinition).default(updateCampaignDefault());
+    this.#updateCampaignStatus = newMutation<UpdateCampaignStatusInput, AdvertisingStatusResult>(UpdateCampaignStatusDefinition).default(updateCampaignStatusDefault());
+    this.#updateAdgroupStatus = newMutation<UpdateAdgroupStatusInput, AdvertisingStatusResult>(UpdateAdgroupStatusDefinition).default(updateAdgroupStatusDefault());
+    this.#updateAdStatus = newMutation<UpdateAdStatusInput, AdvertisingStatusResult>(UpdateAdStatusDefinition).default(updateAdStatusDefault());
+    this.#listAdgroups = newQuery<ListAdgroupsInput, AdgroupsPage>(ListAdgroupsDefinition).default(listAdgroupsDefault());
+    this.#listAds = newQuery<ListAdsInput, AdsPage>(ListAdsDefinition).default(listAdsDefault());
     this.#listCampaigns = newQuery<ListCampaignsInput, CampaignsPage>(ListCampaignsDefinition).default(listCampaignsDefault());
     this.#connection = newConnectionWithOperations(this, { provider: ProviderID, name: connectionName });
   }
 
   connection(): Connection { return this.#connection; }
+  createAd(): MockMutation<CreateAdInput, AdWriteResult> { return this.#createAd; }
+  updateAd(): MockMutation<UpdateAdInput, AdWriteResult> { return this.#updateAd; }
+  createAdgroup(): MockMutation<CreateAdgroupInput, AdgroupWriteResult> { return this.#createAdgroup; }
+  updateAdgroup(): MockMutation<UpdateAdgroupInput, AdgroupWriteResult> { return this.#updateAdgroup; }
+  createCampaign(): MockMutation<CreateCampaignInput, CampaignWriteResult> { return this.#createCampaign; }
+  updateCampaign(): MockMutation<UpdateCampaignInput, CampaignWriteResult> { return this.#updateCampaign; }
+  updateCampaignStatus(): MockMutation<UpdateCampaignStatusInput, AdvertisingStatusResult> { return this.#updateCampaignStatus; }
+  updateAdgroupStatus(): MockMutation<UpdateAdgroupStatusInput, AdvertisingStatusResult> { return this.#updateAdgroupStatus; }
+  updateAdStatus(): MockMutation<UpdateAdStatusInput, AdvertisingStatusResult> { return this.#updateAdStatus; }
+  listAdgroups(): MockQuery<ListAdgroupsInput, AdgroupsPage> { return this.#listAdgroups; }
+  listAds(): MockQuery<ListAdsInput, AdsPage> { return this.#listAds; }
   listCampaigns(): MockQuery<ListCampaignsInput, CampaignsPage> { return this.#listCampaigns; }
   assertNoFailures(): void {
+    this.#createAd.assertNoFailures();
+    this.#updateAd.assertNoFailures();
+    this.#createAdgroup.assertNoFailures();
+    this.#updateAdgroup.assertNoFailures();
+    this.#createCampaign.assertNoFailures();
+    this.#updateCampaign.assertNoFailures();
+    this.#updateCampaignStatus.assertNoFailures();
+    this.#updateAdgroupStatus.assertNoFailures();
+    this.#updateAdStatus.assertNoFailures();
+    this.#listAdgroups.assertNoFailures();
+    this.#listAds.assertNoFailures();
     this.#listCampaigns.assertNoFailures();
   }
 }

@@ -11,7 +11,7 @@ import { Client, Registry, Worker, openBlobCache } from '@superdurable/dex';
 import { SecretString } from '@superdurable/connectors-sdk';
 import { expect, it } from 'vitest';
 import { BrevoClient } from '../../src/client.js';
-import { newConnection, type Contact } from '../../src/index.js';
+import { exactIntegerJSONCodec, newConnection, parseExactIntegerJSON, type Contact } from '../../src/index.js';
 import { ConnectionName, ContactSyncFlow } from '../../examples/contact-sync/flow/workflow.js';
 
 it('syncs a contact through real Dex and fails an unwired rejection', async () => {
@@ -26,14 +26,17 @@ it('syncs a contact through real Dex and fails an unwired rejection', async () =
       request.on('data', (chunk: Buffer) => chunks.push(chunk));
       request.on('end', () => {
         const body = JSON.parse(Buffer.concat(chunks).toString('utf8')) as { email: string; attributes?: Record<string, string>; updateEnabled: boolean };
-        if (body.email === 'reject@meridian.example') { response.writeHead(403).end(); return; }
+        if (body.email === 'reject@meridian.example') {
+          response.writeHead(403, { 'Content-Type': 'application/json' }).end('{"code":"permission_denied"}');
+          return;
+        }
         if (!body.updateEnabled || body.attributes?.FNAME !== 'Meridian') { response.writeHead(400).end(); return; }
-        response.writeHead(201, { 'Content-Type': 'application/json' }).end('{"id":21}');
+        response.writeHead(201, { 'Content-Type': 'application/json' }).end('{"id":9007199254740993}');
       });
       return;
     }
     if (request.method === 'GET' && request.url === '/v3/contacts/member@meridian.example') {
-      response.writeHead(200, { 'Content-Type': 'application/json' }).end('{"id":21,"email":"member@meridian.example"}');
+      response.writeHead(200, { 'Content-Type': 'application/json' }).end('{"id":9007199254740993,"email":"member@meridian.example"}');
       return;
     }
     response.writeHead(404).end();
@@ -58,7 +61,8 @@ it('syncs a contact through real Dex and fails an unwired rejection', async () =
     await client.startFlow(flow, successId, { email: 'member@meridian.example', attributes: { FNAME: 'Meridian' } });
     const success = await client.waitForFlow(successId, 60_000);
     expect(success.status, success.errorMessage).toBe('completed');
-    expect(success.singleOutput<Contact>()).toEqual({ id: 21, email: 'member@meridian.example' });
+    expect(success.singleOutput(exactIntegerJSONCodec<Contact>()))
+      .toEqual(parseExactIntegerJSON('{"id":9007199254740993,"email":"member@meridian.example"}'));
     const rejectedId = `brevo-rejected-${randomUUID()}`;
     await client.startFlow(flow, rejectedId, { email: 'reject@meridian.example' });
     const rejected = await client.waitForFlow(rejectedId, 60_000);

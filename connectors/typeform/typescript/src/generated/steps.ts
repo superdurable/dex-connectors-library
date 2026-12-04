@@ -5,7 +5,7 @@
 import { goToBranch, newMutationStep, type Mutation, type MutationResult, type MutationStep, type MutationStepConfig, newQueryStep, type Query, type QueryResult, type QueryStep, type QueryStepConfig } from '@superdurable/connectors-sdk';
 import type { StepTarget } from '@superdurable/dex';
 import type { Connection } from './connection.js';
-import type { ListFormsInput, FormPage, GetFormInput, Form, ListResponsesInput, ResponsePage, UpsertWebhookInput, Webhook } from './models.js';
+import type { ListFormsInput, FormPage, GetFormInput, Form, ListResponsesInput, ResponsePage, UpsertWebhookInput, Webhook, ListWebhooksInput, WebhookList, GetWebhookInput, DeleteWebhookInput, DeletedWebhook } from './models.js';
 
 /** Configuration for the listForms connector Step. */
 export interface ListFormsStepConfig<StepInput, OperationInput = ListFormsInput, OperationOutput = FormPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
@@ -113,17 +113,110 @@ export interface UpsertWebhookStepConfig<StepInput, OperationInput = UpsertWebho
   invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
   /** Local input, connection configuration such as a blank webhook_secret, or connector definition is invalid. */
   defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
 }
 
 /** Build the upsertWebhook Step from a named connection. */
 export function newUpsertWebhookStep<StepInput, OperationInput = UpsertWebhookInput, OperationOutput = Webhook>(configuration: UpsertWebhookStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
-  const { connection, connectionName, upserted, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, upserted, notFound, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
   if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
   return newMutationStep({ ...stepConfiguration, operation: connection.operations.upsertWebhook(), connection: connection.reference, branches: [
     goToBranch("upserted", upserted),
     ...(notFound ? [goToBranch("notFound", notFound)] : []),
     ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
     ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listWebhooks connector Step. */
+export interface ListWebhooksStepConfig<StepInput, OperationInput = ListWebhooksInput, OperationOutput = WebhookList> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listWebhooks(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Typeform returned the form's webhooks. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** The form does not exist or is inaccessible. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Typeform rejected the request, such as a missing webhooks:read scope. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Typeform returned a malformed or oversized response. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or connection configuration is invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listWebhooks Step from a named connection. */
+export function newListWebhooksStep<StepInput, OperationInput = ListWebhooksInput, OperationOutput = WebhookList>(configuration: ListWebhooksStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listWebhooks(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getWebhook connector Step. */
+export interface GetWebhookStepConfig<StepInput, OperationInput = GetWebhookInput, OperationOutput = Webhook> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getWebhook(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Typeform returned the webhook. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** The webhook or form does not exist or is inaccessible. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Typeform rejected the request, such as a missing webhooks:read scope. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Typeform returned a malformed or oversized response. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or connection configuration is invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getWebhook Step from a named connection. */
+export function newGetWebhookStep<StepInput, OperationInput = GetWebhookInput, OperationOutput = Webhook>(configuration: GetWebhookStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getWebhook(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the deleteWebhook connector Step. */
+export interface DeleteWebhookStepConfig<StepInput, OperationInput = DeleteWebhookInput, OperationOutput = DeletedWebhook> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ deleteWebhook(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** The webhook is absent after the request. */
+  deleted: StepTarget<MutationResult<OperationOutput>>;
+  /** Typeform rejected the request, such as a missing webhooks:write scope. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or connection configuration is invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the deleteWebhook Step from a named connection. */
+export function newDeleteWebhookStep<StepInput, OperationInput = DeleteWebhookInput, OperationOutput = DeletedWebhook>(configuration: DeleteWebhookStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, deleted, providerRejected, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.deleteWebhook(), connection: connection.reference, branches: [
+    goToBranch("deleted", deleted),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
     ...(defect ? [goToBranch("defect", defect)] : []),
   ] });
 }

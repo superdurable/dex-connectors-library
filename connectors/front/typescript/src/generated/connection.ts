@@ -4,7 +4,7 @@
 
 import { ConnectionRefSchema, type ConnectionRef, type Mutation, type Query } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
-import type { SearchConversationsInput, SearchConversationsOutput, GetConversationInput, ConversationDetails, ReplyToConversationInput, ConversationReply, UpdateConversationInput, UpdateConversationOutput, FindContactByEmailInput, FindContactByEmailOutput } from './models.js';
+import type { SearchConversationsInput, SearchConversationsOutput, GetConversationInput, ConversationDetails, ReplyToConversationInput, ConversationReply, UpdateConversationInput, UpdateConversationOutput, FindContactByEmailInput, FindContactByEmailOutput, GetContactInput, Contact, ListContactsInput, ContactsPage, ListInboxesInput, DirectoryPage, ListTagsInput, ListTeammatesInput, GetMessageInput, Message, ListConversationMessagesInput, MessagesPage, ListConversationCommentsInput, CommentsPage, SendNewMessageInput, SentMessage } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
@@ -19,6 +19,24 @@ export interface Operations {
   updateConversation(): Mutation<UpdateConversationInput, UpdateConversationOutput>;
   /** Invoke findContactByEmail through this connection. */
   findContactByEmail(): Query<FindContactByEmailInput, FindContactByEmailOutput>;
+  /** Invoke getContact through this connection. */
+  getContact(): Query<GetContactInput, Contact>;
+  /** Invoke listContacts through this connection. */
+  listContacts(): Query<ListContactsInput, ContactsPage>;
+  /** Invoke listInboxes through this connection. */
+  listInboxes(): Query<ListInboxesInput, DirectoryPage>;
+  /** Invoke listTags through this connection. */
+  listTags(): Query<ListTagsInput, DirectoryPage>;
+  /** Invoke listTeammates through this connection. */
+  listTeammates(): Query<ListTeammatesInput, DirectoryPage>;
+  /** Invoke getMessage through this connection. */
+  getMessage(): Query<GetMessageInput, Message>;
+  /** Invoke listConversationMessages through this connection. */
+  listConversationMessages(): Query<ListConversationMessagesInput, MessagesPage>;
+  /** Invoke listConversationComments through this connection. */
+  listConversationComments(): Query<ListConversationCommentsInput, CommentsPage>;
+  /** Invoke sendNewMessage through this connection. */
+  sendNewMessage(): Mutation<SendNewMessageInput, SentMessage>;
 }
 
 /** Named connector connection kept outside Flow state. */

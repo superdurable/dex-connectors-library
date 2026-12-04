@@ -10,8 +10,10 @@ metadata:
 spec:
   provider: baishancloud
   languages:
-    python: {version: v0.1.0, operations: [describeDomain], triggers: []}
-    typescript: {version: v0.1.0, package: "@superdurable/connector-baishancloud", operations: [describeDomain], triggers: []}
+    java: {version: v0.1.0, operations: [describeDomain], triggers: []}
+    rust: {version: v0.1.0, operations: [describeDomain], triggers: []}
+    python: {version: v0.1.1, operations: [describeDomain], triggers: []}
+    typescript: {version: v0.1.1, package: "@superdurable/connector-baishancloud", operations: [describeDomain], triggers: []}
   codegen:
     go:
       package: baishancloud

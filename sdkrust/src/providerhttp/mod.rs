@@ -29,6 +29,9 @@
 //! # }
 //! ```
 
+mod server_sent_events;
+pub use server_sent_events::{EventStreamError, ServerSentEvent, ServerSentEventReader};
+
 mod address_policy;
 mod blocking_http1;
 
@@ -153,6 +156,25 @@ impl ProviderHttpResponse {
             headers,
             body,
         }
+    }
+
+    /// Read at most the given number of bytes, then release the connection and discard any remaining body.
+    pub fn read_prefix(self, maximum_bytes: usize) -> std::io::Result<Vec<u8>> {
+        let mut prefix = Vec::new();
+        self.body
+            .take(maximum_bytes as u64)
+            .read_to_end(&mut prefix)?;
+        Ok(prefix)
+    }
+
+    /// Borrow the unread response body for bounded server-sent event decoding.
+    /// Dropping the response releases its connection, including on early termination.
+    pub fn events(
+        &mut self,
+        maximum_bytes: usize,
+        maximum_event_bytes: usize,
+    ) -> ServerSentEventReader<&mut (dyn Read + Send)> {
+        ServerSentEventReader::new(self.body.as_mut(), maximum_bytes, maximum_event_bytes)
     }
 
     /// Returns the HTTP status code.

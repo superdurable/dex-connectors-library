@@ -1,6 +1,6 @@
 # Teamwork.com connector
 
-The Go connector provides `listProjects`, `getProject`, `createProject`, `updateProject`, `listTasks`, `getTask`, `createTask`, `updateTask`, and `deleteTask`. Python and TypeScript continue to provide `getTask`. Project descriptions, client details, task descriptions, and assignee details stay out of Dex Results.
+Go, Python, and TypeScript provide `listProjects`, `getProject`, `createProject`, `updateProject`, `listTasks`, `getTask`, `createTask`, `updateTask`, and `deleteTask`. Project descriptions, client details, task descriptions, and assignee details stay out of Dex Results.
 
 ## Connect
 
@@ -14,4 +14,4 @@ Project reads use Teamwork's [V3 Projects API](https://apidocs.teamwork.com/docs
 
 ## Examples and verification
 
-Run the [Go](go/examples/task-inspection/README.md), [Python](python/examples/task_inspection/README.md), or [TypeScript](typescript/examples/task-inspection/README.md) example with the static `teamwork` connection. Go-recorded conformance checks requests, branches, retries, and outputs. Real Dex integration tests use fixture providers. Live Teamwork.com authorization and task operations remain unverified.
+Run the [Go](go/examples/task-inspection/README.md), [Python](python/examples/task_inspection/README.md), or [TypeScript](typescript/examples/task-inspection/README.md) example with the static `teamwork` connection. Go-recorded conformance checks requests, branches, retries, and outputs. Real Dex integration tests use fixture providers. The Python and TypeScript Workers register individual Flows for all nine operations. Live Teamwork.com authorization and provider behavior remain unverified.

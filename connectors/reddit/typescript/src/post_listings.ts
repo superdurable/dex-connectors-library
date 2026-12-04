@@ -93,7 +93,7 @@ function retry(branches: PostPageBranches, kind: Failure['kind'], message: strin
 function emptyPage(): PostPage { return { posts: [] }; }
 
 /** Recognize Reddit's unknown-name redirect, banned 404, and access-reason 403. */
-function subredditUnavailableFailureKind(exchange: RedditExchange): Failure['kind'] | undefined {
+export function subredditUnavailableFailureKind(exchange: RedditExchange): Failure['kind'] | undefined {
   if (exchange.status >= 300 && exchange.status < 400 && isSubredditSearchRedirect(exchange.location)) return 'NOT_FOUND';
   if (exchange.status === 404) return 'NOT_FOUND';
   if (exchange.status === 403 && readErrorTokens(exchange.body, ['/reason']).some(reason => subredditAccessReasons.has(reason))) return 'AUTHORIZATION';

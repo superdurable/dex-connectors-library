@@ -1,5 +1,7 @@
 # Jotform Python connector
 
-This package implements `listForms` and `getSubmission`. Both Queries replay Go-recorded provider branches, retries, requests, and outputs. `getSubmission` returns only ID, form ID, status, and creation timestamp; answers stay outside Flow results.
+Install with `pip install dex-connector-jotform==0.3.0`. The package implements all ten [Jotform operations](../README.md). Use a read-only API key for Queries or a Full Access key for writes. [Jotform connection setup](../README.md)
 
-Create a read-only API key in [Jotform My Account > API](https://www.jotform.com/myaccount/api) and save it in the Dex `api_key` secret field. Select the US, EU, or HIPAA API endpoint for your account. See the [connector README](../README.md) and [runnable Flow](examples/form_inspection/README.md). Live Jotform authorization remains unverified.
+The [example Worker](examples/form_inspection/README.md) uses the static connection name `jotform`. Form and submission reads return metadata. Pass only non-secret values in write inputs because Flow execution stores those inputs. Form and submission creation use a cap on possible sends and select `uncertain` when the outcome remains unconfirmed at the cap.
+
+Custom connections passed to `new_connection_with_operations` must provide all ten operations. Run `uv run pytest tests` for Go-recorded provider conformance. The example integration tests run against real Dex with recorded responses. Live Jotform authorization and provider behavior remain unverified.

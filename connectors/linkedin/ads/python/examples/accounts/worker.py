@@ -13,6 +13,15 @@ from dex_connectors.sdk.projectconfig import load_from_environment
 from dex_connectors.linkedin_ads import new_project_connection
 
 from .flow import CONNECTION_NAME, AccountsFlow
+from .operations import (
+    GetAdAccountFlow,
+    GetCampaignFlow,
+    GetCampaignGroupFlow,
+    GetCreativeFlow,
+    ListCampaignGroupsFlow,
+    ListCampaignsFlow,
+    ListCreativesFlow,
+)
 
 
 async def run_worker() -> None:
@@ -22,7 +31,19 @@ async def run_worker() -> None:
     cache = None
     try:
         connection = new_project_connection(project, CONNECTION_NAME)
-        registry = dex.Registry([AccountsFlow(connection)], allow_async_handlers=True)
+        registry = dex.Registry(
+            [
+                AccountsFlow(connection),
+                ListCampaignGroupsFlow(connection),
+                ListCampaignsFlow(connection),
+                ListCreativesFlow(connection),
+                GetAdAccountFlow(connection),
+                GetCampaignGroupFlow(connection),
+                GetCampaignFlow(connection),
+                GetCreativeFlow(connection),
+            ],
+            allow_async_handlers=True,
+        )
         cache_directory = os.environ.get(
             "DEX_BLOB_CACHE_DIR",
             str(Path(tempfile.gettempdir()) / "dex-linkedin_ads-python-page-blobs"),

@@ -485,6 +485,1046 @@
       },
       "name": "searchWeb-oversized",
       "operation": "searchWeb"
+    },
+    {
+      "callId": "4d2598f4-49cc-5b80-9d8f-fe6d619ac6af",
+      "exchanges": [
+        {
+          "body": "{\"code\":200,\"data\":{\"webPages\":{\"value\":[{\"name\":\"Page 0\",\"url\":\"https://example.org/news\",\"snippet\":\"Excerpt\"},{\"name\":\"Page 1\",\"url\":\"https://example.org/news\",\"snippet\":\"Excerpt\"},{\"name\":\"Page 2\",\"url\":\"https://example.org/news\",\"snippet\":\"Excerpt\"},{\"name\":\"Page 3\",\"url\":\"https://example.org/news\",\"snippet\":\"Excerpt\"},{\"name\":\"Page 4\",\"url\":\"https://example.org/news\",\"snippet\":\"Excerpt\"},{\"name\":\"Example\",\"url\":\"bad:unused\",\"snippet\":\"Excerpt\"}]}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v1/web-search",
+          "requestBody": {
+            "count": 5,
+            "query": "public query",
+            "summary": false
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-bocha-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "results": [
+            {
+              "snippet": "Excerpt",
+              "title": "Page 0",
+              "url": "https://example.org/news"
+            },
+            {
+              "snippet": "Excerpt",
+              "title": "Page 1",
+              "url": "https://example.org/news"
+            },
+            {
+              "snippet": "Excerpt",
+              "title": "Page 2",
+              "url": "https://example.org/news"
+            },
+            {
+              "snippet": "Excerpt",
+              "title": "Page 3",
+              "url": "https://example.org/news"
+            },
+            {
+              "snippet": "Excerpt",
+              "title": "Page 4",
+              "url": "https://example.org/news"
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "query": "public query"
+      },
+      "name": "searchWeb-ranked-five",
+      "operation": "searchWeb"
+    },
+    {
+      "callId": "336acbc9-3e2f-5014-8a8c-6f7d0136b41e",
+      "exchanges": [
+        {
+          "body": "{\"code\":200,\"data\":{\"webPages\":{\"value\":[{\"name\":\"Example\",\"url\":\"https://example.org/news\",\"snippet\":\"Excerpt\"},{\"name\":\"Example\",\"url\":\"https://example.org/news\",\"snippet\":\"Excerpt\"},{\"name\":\"Example\",\"url\":\"https://example.org/news\",\"snippet\":\"Excerpt\"},{\"name\":\"Example\",\"url\":\"https://example.org/news\",\"snippet\":\"Excerpt\"},{\"name\":\"Example\",\"url\":\"https://example.org/news\",\"snippet\":\"Excerpt\"},{\"name\":\"Example\",\"url\":\"https://example.org/news\",\"snippet\":8}]}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v1/web-search",
+          "requestBody": {
+            "count": 5,
+            "query": "public query",
+            "summary": false
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-bocha-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "results": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "query": "public query"
+      },
+      "name": "searchWeb-wrong-type-after-fifth",
+      "operation": "searchWeb"
+    },
+    {
+      "callId": "e21c574c-acdc-58ef-83ed-c4f0180cf10e",
+      "exchanges": [
+        {
+          "body": "{\"code\":200,\"data\":{\"webPages\":{\"value\":[{\"name\":\"Example\",\"url\":\"https://example.org/news\",\"snippet\":\"Excerpt\"},{\"name\":\"Example\",\"url\":\"https://example.org/news\",\"snippet\":\"Excerpt\"},{\"name\":\"Example\",\"url\":\"https://example.org/news\",\"snippet\":\"Excerpt\"},{\"name\":\"Example\",\"url\":\"https://example.org/news\",\"snippet\":\"Excerpt\"},{\"name\":\"Example\",\"url\":\"https://example.org/news\",\"snippet\":\"Excerpt\"},{\"name\":\"Example\",\"url\":\"https://example.org/news\",\"snippet\":\"Excerpt\"},{\"name\":\"Example\",\"url\":\"https://example.org/news\",\"snippet\":\"Excerpt\"},{\"name\":\"Example\",\"url\":\"https://example.org/news\",\"snippet\":\"Excerpt\"},{\"name\":\"Example\",\"url\":\"https://example.org/news\",\"snippet\":\"Excerpt\"},{\"name\":\"Example\",\"url\":\"https://example.org/news\",\"snippet\":\"Excerpt\"},{\"name\":\"Example\",\"url\":\"https://example.org/news\",\"snippet\":\"Excerpt\"},{\"name\":\"Example\",\"url\":\"https://example.org/news\",\"snippet\":\"Excerpt\"},{\"name\":\"Example\",\"url\":\"https://example.org/news\",\"snippet\":\"Excerpt\"},{\"name\":\"Example\",\"url\":\"https://example.org/news\",\"snippet\":\"Excerpt\"},{\"name\":\"Example\",\"url\":\"https://example.org/news\",\"snippet\":\"Excerpt\"},{\"name\":\"Example\",\"url\":\"https://example.org/news\",\"snippet\":\"Excerpt\"},{\"name\":\"Example\",\"url\":\"https://example.org/news\",\"snippet\":\"Excerpt\"},{\"name\":\"Example\",\"url\":\"https://example.org/news\",\"snippet\":\"Excerpt\"},{\"name\":\"Example\",\"url\":\"https://example.org/news\",\"snippet\":\"Excerpt\"},{\"name\":\"Example\",\"url\":\"https://example.org/news\",\"snippet\":\"Excerpt\"},{\"name\":\"Example\",\"url\":\"https://example.org/news\",\"snippet\":\"Excerpt\"},{\"name\":\"Example\",\"url\":\"https://example.org/news\",\"snippet\":\"Excerpt\"},{\"name\":\"Example\",\"url\":\"https://example.org/news\",\"snippet\":\"Excerpt\"},{\"name\":\"Example\",\"url\":\"https://example.org/news\",\"snippet\":\"Excerpt\"},{\"name\":\"Example\",\"url\":\"https://example.org/news\",\"snippet\":\"Excerpt\"},{\"name\":\"Example\",\"url\":\"https://example.org/news\",\"snippet\":\"Excerpt\"},{\"name\":\"Example\",\"url\":\"https://example.org/news\",\"snippet\":\"Excerpt\"},{\"name\":\"Example\",\"url\":\"https://example.org/news\",\"snippet\":\"Excerpt\"},{\"name\":\"Example\",\"url\":\"https://example.org/news\",\"snippet\":\"Excerpt\"},{\"name\":\"Example\",\"url\":\"https://example.org/news\",\"snippet\":\"Excerpt\"},{\"name\":\"Example\",\"url\":\"https://example.org/news\",\"snippet\":\"Excerpt\"},{\"name\":\"Example\",\"url\":\"https://example.org/news\",\"snippet\":\"Excerpt\"},{\"name\":\"Example\",\"url\":\"https://example.org/news\",\"snippet\":\"Excerpt\"},{\"name\":\"Example\",\"url\":\"https://example.org/news\",\"snippet\":\"Excerpt\"},{\"name\":\"Example\",\"url\":\"https://example.org/news\",\"snippet\":\"Excerpt\"},{\"name\":\"Example\",\"url\":\"https://example.org/news\",\"snippet\":\"Excerpt\"},{\"name\":\"Example\",\"url\":\"https://example.org/news\",\"snippet\":\"Excerpt\"},{\"name\":\"Example\",\"url\":\"https://example.org/news\",\"snippet\":\"Excerpt\"},{\"name\":\"Example\",\"url\":\"https://example.org/news\",\"snippet\":\"Excerpt\"},{\"name\":\"Example\",\"url\":\"https://example.org/news\",\"snippet\":\"Excerpt\"},{\"name\":\"Example\",\"url\":\"https://example.org/news\",\"snippet\":\"Excerpt\"},{\"name\":\"Example\",\"url\":\"https://example.org/news\",\"snippet\":\"Excerpt\"},{\"name\":\"Example\",\"url\":\"https://example.org/news\",\"snippet\":\"Excerpt\"},{\"name\":\"Example\",\"url\":\"https://example.org/news\",\"snippet\":\"Excerpt\"},{\"name\":\"Example\",\"url\":\"https://example.org/news\",\"snippet\":\"Excerpt\"},{\"name\":\"Example\",\"url\":\"https://example.org/news\",\"snippet\":\"Excerpt\"},{\"name\":\"Example\",\"url\":\"https://example.org/news\",\"snippet\":\"Excerpt\"},{\"name\":\"Example\",\"url\":\"https://example.org/news\",\"snippet\":\"Excerpt\"},{\"name\":\"Example\",\"url\":\"https://example.org/news\",\"snippet\":\"Excerpt\"},{\"name\":\"Example\",\"url\":\"https://example.org/news\",\"snippet\":\"Excerpt\"},{\"name\":\"Example\",\"url\":\"https://example.org/news\",\"snippet\":\"Excerpt\"}]}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v1/web-search",
+          "requestBody": {
+            "count": 5,
+            "query": "public query",
+            "summary": false
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-bocha-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "results": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "query": "public query"
+      },
+      "name": "searchWeb-fifty-one",
+      "operation": "searchWeb"
+    },
+    {
+      "callId": "a5f47e17-2da0-5046-b636-cb0e25d378a0",
+      "exchanges": [
+        {
+          "body": "{\"code\":200,\"data\":{\"webPages\":{\"value\":[{\"name\":\"示例\",\"url\":\"https://example.org/news\"}]}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v1/web-search",
+          "requestBody": {
+            "count": 5,
+            "query": "public query",
+            "summary": false
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-bocha-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "results": [
+            {
+              "snippet": "",
+              "title": "示例",
+              "url": "https://example.org/news"
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "query": "public query"
+      },
+      "name": "searchWeb-optional-snippet",
+      "operation": "searchWeb"
+    },
+    {
+      "callId": "f83513c3-e697-52b7-a312-310b63cd4248",
+      "exchanges": [
+        {
+          "body": "{\"CODE\":200,\"DATA\":{\"WEBPAGES\":{\"VALUE\":[{\"Name\":\"A\",\"URL\":\"https://example.org\",\"SNIPPET\":null}]}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v1/web-search",
+          "requestBody": {
+            "count": 5,
+            "query": "public query",
+            "summary": false
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-bocha-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "results": [
+            {
+              "snippet": "",
+              "title": "A",
+              "url": "https://example.org"
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "query": "public query"
+      },
+      "name": "searchWeb-case-fold",
+      "operation": "searchWeb"
+    },
+    {
+      "callId": "9f093c9a-04d0-5b19-a073-0079978a296c",
+      "exchanges": [
+        {
+          "body": "{\"code\":200,\"data\":{\"webPages\":{\"value\":[]}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v1/web-search",
+          "requestBody": {
+            "count": 5,
+            "query": "🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿",
+            "summary": false
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-bocha-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "results": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "query": "🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿"
+      },
+      "name": "searchWeb-unicode-query",
+      "operation": "searchWeb"
+    },
+    {
+      "callId": "294f11ff-6fa4-51b3-9625-1e9ee927f6d8",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "results": []
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "query": "🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿"
+      },
+      "name": "searchWeb-long-query",
+      "operation": "searchWeb"
+    },
+    {
+      "callId": "8a8423bb-1d48-5bc1-bed3-9fbe97a6517e",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "results": []
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "query": " "
+      },
+      "name": "searchWeb-blank-query",
+      "operation": "searchWeb"
+    },
+    {
+      "callId": "5e4efef7-a9bd-5976-8fdc-f3294bacfd83",
+      "exchanges": [
+        {
+          "body": "{\"code\":200,\"data\":{\"webPages\":{\"value\":[{\"name\":\"甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲\",\"url\":\"https://example.org/news\",\"snippet\":\"Excerpt\"}]}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v1/web-search",
+          "requestBody": {
+            "count": 5,
+            "query": "public query",
+            "summary": false
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-bocha-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "results": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "query": "public query"
+      },
+      "name": "searchWeb-large-title-bytes",
+      "operation": "searchWeb"
+    },
+    {
+      "callId": "4794ba27-5c15-5af0-9153-d99548d785b4",
+      "exchanges": [
+        {
+          "body": "{\"code\":200,\"data\":{\"webPages\":{\"value\":[{\"name\":\"Example\",\"url\":\"https://example.org/news\",\"snippet\":\"甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲\"}]}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v1/web-search",
+          "requestBody": {
+            "count": 5,
+            "query": "public query",
+            "summary": false
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-bocha-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "results": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "query": "public query"
+      },
+      "name": "searchWeb-large-snippet-bytes",
+      "operation": "searchWeb"
+    },
+    {
+      "callId": "7397c184-7537-557f-bc0f-d278ad462378",
+      "exchanges": [
+        {
+          "body": "{\"code\":200,\"data\":{\"webPages\":{\"value\":[{\"name\":\"Example\",\"url\":\"https://user@example.org/news\",\"snippet\":\"Excerpt\"}]}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v1/web-search",
+          "requestBody": {
+            "count": 5,
+            "query": "public query",
+            "summary": false
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-bocha-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "results": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "query": "public query"
+      },
+      "name": "searchWeb-userinfo-url",
+      "operation": "searchWeb"
+    },
+    {
+      "callId": "8063eee9-efa8-5f76-a178-04e6ae8b5aac",
+      "exchanges": [
+        {
+          "body": "{\"code\": 200, \"data\": {\"webPages\": {\"value\": [{\"name\": \"Example\", \"url\": \"https://example.org/news\", \"snippet\": \"returned test-bocha-\\u006bey\"}]}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v1/web-search",
+          "requestBody": {
+            "count": 5,
+            "query": "public query",
+            "summary": false
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-bocha-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "results": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "query": "public query"
+      },
+      "name": "searchWeb-reflected-api-key",
+      "operation": "searchWeb"
+    },
+    {
+      "callId": "4167f3f0-69db-5adc-87bf-cc72cdc1ca14",
+      "exchanges": [
+        {
+          "body": "{\"code\":200,\"data\":{\"webPages\":{\"value\":[]}}}{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v1/web-search",
+          "requestBody": {
+            "count": 5,
+            "query": "public query",
+            "summary": false
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-bocha-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "results": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "query": "public query"
+      },
+      "name": "searchWeb-trailing",
+      "operation": "searchWeb"
+    },
+    {
+      "callId": "2217a3b8-0624-58de-9a1d-9a425337daf0",
+      "exchanges": [
+        {
+          "body": "{\"code\":200.0,\"data\":{\"webPages\":{\"value\":[]}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v1/web-search",
+          "requestBody": {
+            "count": 5,
+            "query": "public query",
+            "summary": false
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-bocha-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "results": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "query": "public query"
+      },
+      "name": "searchWeb-invalid-provider-code",
+      "operation": "searchWeb"
+    },
+    {
+      "callId": "7011d00a-86fd-5e2f-a814-42ca876b64e0",
+      "exchanges": [
+        {
+          "body": "bad",
+          "headers": {
+            "Retry-After": "2"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v1/web-search",
+          "requestBody": {
+            "count": 5,
+            "query": "public query",
+            "summary": false
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-bocha-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 408
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 2000,
+        "uncertain": false
+      },
+      "input": {
+        "query": "public query"
+      },
+      "name": "searchWeb-upstream-timeout",
+      "operation": "searchWeb"
+    },
+    {
+      "callId": "db61fac4-4011-5db5-9df2-0394d0158a7d",
+      "exchanges": [
+        {
+          "body": "{\"code\":200,\"data\":{\"webPages\":{\"value\":[{\"name\":\"Page\",\"url\":\"https://example.org/a%zz\"}]}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v1/web-search",
+          "requestBody": {
+            "count": 5,
+            "query": "public query",
+            "summary": false
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-bocha-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "results": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "query": "public query"
+      },
+      "name": "searchWeb-invalid-path-escape",
+      "operation": "searchWeb"
+    },
+    {
+      "callId": "b2ba6da5-1f1e-5708-8930-32a987eaea8a",
+      "exchanges": [
+        {
+          "body": "{\"code\":200,\"data\":{\"webPages\":{\"value\":[{\"name\":\"Page\",\"url\":\"https://example.org/?q=ok#%zz\"}]}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v1/web-search",
+          "requestBody": {
+            "count": 5,
+            "query": "public query",
+            "summary": false
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-bocha-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "results": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "query": "public query"
+      },
+      "name": "searchWeb-invalid-fragment-escape",
+      "operation": "searchWeb"
+    },
+    {
+      "callId": "5133fa45-7175-56bb-84ba-0c24531de265",
+      "exchanges": [
+        {
+          "body": "{\"code\":200,\"data\":{\"webPages\":{\"value\":[{\"name\":\"Page\",\"url\":\"https://example.org/?q=%zz\"}]}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v1/web-search",
+          "requestBody": {
+            "count": 5,
+            "query": "public query",
+            "summary": false
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-bocha-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "results": [
+            {
+              "snippet": "",
+              "title": "Page",
+              "url": "https://example.org/?q=%zz"
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "query": "public query"
+      },
+      "name": "searchWeb-opaque-query",
+      "operation": "searchWeb"
+    },
+    {
+      "callId": "1ae4048b-97cb-5529-bf2b-4c3d41b27da1",
+      "exchanges": [
+        {
+          "body": "{\"code\":200,\"data\":{\"webPages\":{\"value\":[{\"name\":\"Page\",\"url\":\"https://%E4%BE%8B.org/test\"}]}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v1/web-search",
+          "requestBody": {
+            "count": 5,
+            "query": "public query",
+            "summary": false
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-bocha-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "results": [
+            {
+              "snippet": "",
+              "title": "Page",
+              "url": "https://%E4%BE%8B.org/test"
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "query": "public query"
+      },
+      "name": "searchWeb-escaped-host",
+      "operation": "searchWeb"
+    },
+    {
+      "callId": "f107f190-dacd-513e-9f8a-8f296a4af9fa",
+      "exchanges": [
+        {
+          "body": "{\"code\":200,\"data\":{\"webPages\":{\"value\":[{\"name\":\"Page\",\"url\":\"https://example.org:65536/search\"}]}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v1/web-search",
+          "requestBody": {
+            "count": 5,
+            "query": "public query",
+            "summary": false
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-bocha-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "results": [
+            {
+              "snippet": "",
+              "title": "Page",
+              "url": "https://example.org:65536/search"
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "query": "public query"
+      },
+      "name": "searchWeb-numeric-port",
+      "operation": "searchWeb"
+    },
+    {
+      "callId": "c0a8fa76-a5c5-5f43-b206-1135a4a9bebd",
+      "exchanges": [
+        {
+          "body": "{\"code\":200,\"data\":{\"webPages\":{\"value\":[{\"name\":\"Page\",\"url\":\"https://exam\\nple.org/\"}]}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v1/web-search",
+          "requestBody": {
+            "count": 5,
+            "query": "public query",
+            "summary": false
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-bocha-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "results": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "query": "public query"
+      },
+      "name": "searchWeb-host-control",
+      "operation": "searchWeb"
+    },
+    {
+      "callId": "6b50f191-a908-5a4b-b51e-74cd68aaad12",
+      "exchanges": [
+        {
+          "body": "{\"code\":200,\"data\":{\"webPages\":{\"value\":[{\"name\":\"Page\",\"url\":\"https://example.org:abc/\"}]}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v1/web-search",
+          "requestBody": {
+            "count": 5,
+            "query": "public query",
+            "summary": false
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-bocha-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "results": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "query": "public query"
+      },
+      "name": "searchWeb-nonnumeric-port",
+      "operation": "searchWeb"
+    },
+    {
+      "callId": "b10e0674-af06-5f62-ae76-f61e8212d9f9",
+      "exchanges": [
+        {
+          "body": "{\"code\":200,\"data\":{\"webPages\":{\"value\":[{\"name\":\"Page\",\"url\":\"https://@example.org/x\"}]}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v1/web-search",
+          "requestBody": {
+            "count": 5,
+            "query": "public query",
+            "summary": false
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-bocha-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "results": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "query": "public query"
+      },
+      "name": "searchWeb-empty-userinfo",
+      "operation": "searchWeb"
     }
   ],
   "schemaVersion": 1

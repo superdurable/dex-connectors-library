@@ -1,0 +1,2144 @@
+{
+  "createClient": {
+    "branches": [
+      {
+        "description": "Harvest created the client.",
+        "id": "created",
+        "optional": false
+      },
+      {
+        "description": "Harvest rejected the client creation.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "A submitted create could not be confirmed.",
+        "id": "uncertain",
+        "optional": true
+      },
+      {
+        "description": "Local input or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "maxSends": 3,
+    "operation": {
+      "connectorId": "harvest",
+      "operationId": "createClient"
+    },
+    "repeatOnUnknown": "limited",
+    "stepDefaults": {
+      "executeDurability": 1,
+      "executeMethodTimeout": 45000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "createContact": {
+    "branches": [
+      {
+        "description": "Harvest confirmed the contact result.",
+        "id": "created",
+        "optional": false
+      },
+      {
+        "description": "Harvest rejected the operation.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "A submitted contact may have been created.",
+        "id": "uncertain",
+        "optional": true
+      },
+      {
+        "description": "Local input or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "maxSends": 3,
+    "operation": {
+      "connectorId": "harvest",
+      "operationId": "createContact"
+    },
+    "repeatOnUnknown": "limited",
+    "stepDefaults": {
+      "executeDurability": 1,
+      "executeMethodTimeout": 45000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "createEstimate": {
+    "branches": [
+      {
+        "description": "Harvest confirmed the estimate result.",
+        "id": "created",
+        "optional": false
+      },
+      {
+        "description": "Harvest rejected the estimate operation.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "A submitted estimate may have been created.",
+        "id": "uncertain",
+        "optional": true
+      },
+      {
+        "description": "Local input or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "maxSends": 3,
+    "operation": {
+      "connectorId": "harvest",
+      "operationId": "createEstimate"
+    },
+    "repeatOnUnknown": "limited",
+    "stepDefaults": {
+      "executeDurability": 1,
+      "executeMethodTimeout": 45000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "createExpense": {
+    "branches": [
+      {
+        "description": "Harvest confirmed the expense result.",
+        "id": "created",
+        "optional": false
+      },
+      {
+        "description": "Harvest rejected the expense operation.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "A submitted expense may have been created.",
+        "id": "uncertain",
+        "optional": true
+      },
+      {
+        "description": "Local input or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "maxSends": 3,
+    "operation": {
+      "connectorId": "harvest",
+      "operationId": "createExpense"
+    },
+    "repeatOnUnknown": "limited",
+    "stepDefaults": {
+      "executeDurability": 1,
+      "executeMethodTimeout": 45000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "createInvoice": {
+    "branches": [
+      {
+        "description": "Harvest confirmed the invoice result.",
+        "id": "created",
+        "optional": false
+      },
+      {
+        "description": "Harvest rejected the invoice operation.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "A submitted invoice may have been created.",
+        "id": "uncertain",
+        "optional": true
+      },
+      {
+        "description": "Local input or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "maxSends": 3,
+    "operation": {
+      "connectorId": "harvest",
+      "operationId": "createInvoice"
+    },
+    "repeatOnUnknown": "limited",
+    "stepDefaults": {
+      "executeDurability": 1,
+      "executeMethodTimeout": 45000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "createProject": {
+    "branches": [
+      {
+        "description": "Harvest created the project.",
+        "id": "created",
+        "optional": false
+      },
+      {
+        "description": "Harvest rejected the project creation.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "A submitted create could not be confirmed.",
+        "id": "uncertain",
+        "optional": true
+      },
+      {
+        "description": "Local input or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "maxSends": 3,
+    "operation": {
+      "connectorId": "harvest",
+      "operationId": "createProject"
+    },
+    "repeatOnUnknown": "limited",
+    "stepDefaults": {
+      "executeDurability": 1,
+      "executeMethodTimeout": 45000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "createTask": {
+    "branches": [
+      {
+        "description": "Harvest confirmed the task result.",
+        "id": "created",
+        "optional": false
+      },
+      {
+        "description": "Harvest rejected the task operation.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "A submitted task may have been created.",
+        "id": "uncertain",
+        "optional": true
+      },
+      {
+        "description": "Local input or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "maxSends": 3,
+    "operation": {
+      "connectorId": "harvest",
+      "operationId": "createTask"
+    },
+    "repeatOnUnknown": "limited",
+    "stepDefaults": {
+      "executeDurability": 1,
+      "executeMethodTimeout": 45000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "createTimeEntryByDuration": {
+    "branches": [
+      {
+        "description": "Harvest confirmed the time-entry result.",
+        "id": "created",
+        "optional": false
+      },
+      {
+        "description": "Harvest rejected the operation.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "A submitted time entry may have been created.",
+        "id": "uncertain",
+        "optional": true
+      },
+      {
+        "description": "Local input or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "maxSends": 3,
+    "operation": {
+      "connectorId": "harvest",
+      "operationId": "createTimeEntryByDuration"
+    },
+    "repeatOnUnknown": "limited",
+    "stepDefaults": {
+      "executeDurability": 1,
+      "executeMethodTimeout": 45000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "createTimeEntryByStartEnd": {
+    "branches": [
+      {
+        "description": "Harvest confirmed the time-entry result.",
+        "id": "created",
+        "optional": false
+      },
+      {
+        "description": "Harvest rejected the operation.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "A submitted time entry may have been created.",
+        "id": "uncertain",
+        "optional": true
+      },
+      {
+        "description": "Local input or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "maxSends": 3,
+    "operation": {
+      "connectorId": "harvest",
+      "operationId": "createTimeEntryByStartEnd"
+    },
+    "repeatOnUnknown": "limited",
+    "stepDefaults": {
+      "executeDurability": 1,
+      "executeMethodTimeout": 45000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "createUser": {
+    "branches": [
+      {
+        "description": "Harvest confirmed the user result.",
+        "id": "created",
+        "optional": false
+      },
+      {
+        "description": "Harvest rejected the operation.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "A submitted user invitation may have succeeded.",
+        "id": "uncertain",
+        "optional": true
+      },
+      {
+        "description": "Local input or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "maxSends": 3,
+    "operation": {
+      "connectorId": "harvest",
+      "operationId": "createUser"
+    },
+    "repeatOnUnknown": "limited",
+    "stepDefaults": {
+      "executeDurability": 1,
+      "executeMethodTimeout": 45000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "deleteClient": {
+    "branches": [
+      {
+        "description": "Harvest deleted the client.",
+        "id": "deleted",
+        "optional": false
+      },
+      {
+        "description": "The client ID does not exist.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Harvest rejected the client deletion.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Local input or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "maxSends": 0,
+    "operation": {
+      "connectorId": "harvest",
+      "operationId": "deleteClient"
+    },
+    "repeatOnUnknown": "safe",
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 45000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "deleteContact": {
+    "branches": [
+      {
+        "description": "Harvest confirmed the contact result.",
+        "id": "deleted",
+        "optional": false
+      },
+      {
+        "description": "The contact does not exist.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Harvest rejected the operation.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Local input or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "maxSends": 0,
+    "operation": {
+      "connectorId": "harvest",
+      "operationId": "deleteContact"
+    },
+    "repeatOnUnknown": "safe",
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 45000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "deleteEstimate": {
+    "branches": [
+      {
+        "description": "Harvest confirmed the estimate result.",
+        "id": "deleted",
+        "optional": false
+      },
+      {
+        "description": "The estimate ID does not exist.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Harvest rejected the estimate operation.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Local input or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "maxSends": 0,
+    "operation": {
+      "connectorId": "harvest",
+      "operationId": "deleteEstimate"
+    },
+    "repeatOnUnknown": "safe",
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 45000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "deleteExpense": {
+    "branches": [
+      {
+        "description": "Harvest confirmed the expense result.",
+        "id": "deleted",
+        "optional": false
+      },
+      {
+        "description": "The expense ID does not exist.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Harvest rejected the expense operation.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Local input or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "maxSends": 0,
+    "operation": {
+      "connectorId": "harvest",
+      "operationId": "deleteExpense"
+    },
+    "repeatOnUnknown": "safe",
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 45000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "deleteInvoice": {
+    "branches": [
+      {
+        "description": "Harvest confirmed the invoice result.",
+        "id": "deleted",
+        "optional": false
+      },
+      {
+        "description": "The invoice ID does not exist.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Harvest rejected the invoice operation.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Local input or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "maxSends": 0,
+    "operation": {
+      "connectorId": "harvest",
+      "operationId": "deleteInvoice"
+    },
+    "repeatOnUnknown": "safe",
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 45000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "deleteProject": {
+    "branches": [
+      {
+        "description": "Harvest deleted the project.",
+        "id": "deleted",
+        "optional": false
+      },
+      {
+        "description": "The project ID does not exist.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Harvest rejected the project deletion.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Local input or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "maxSends": 0,
+    "operation": {
+      "connectorId": "harvest",
+      "operationId": "deleteProject"
+    },
+    "repeatOnUnknown": "safe",
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 45000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "deleteTask": {
+    "branches": [
+      {
+        "description": "Harvest confirmed the task result.",
+        "id": "deleted",
+        "optional": false
+      },
+      {
+        "description": "The task ID does not exist.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Harvest rejected the task operation.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Local input or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "maxSends": 0,
+    "operation": {
+      "connectorId": "harvest",
+      "operationId": "deleteTask"
+    },
+    "repeatOnUnknown": "safe",
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 45000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "deleteTimeEntry": {
+    "branches": [
+      {
+        "description": "Harvest confirmed the time-entry result.",
+        "id": "deleted",
+        "optional": false
+      },
+      {
+        "description": "The time entry does not exist.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Harvest rejected the operation.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Local input or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "maxSends": 0,
+    "operation": {
+      "connectorId": "harvest",
+      "operationId": "deleteTimeEntry"
+    },
+    "repeatOnUnknown": "safe",
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 45000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "deleteTimeEntryExternalReference": {
+    "branches": [
+      {
+        "description": "Harvest confirmed the time-entry result.",
+        "id": "deleted",
+        "optional": false
+      },
+      {
+        "description": "The time entry does not exist.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Harvest rejected the operation.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Local input or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "maxSends": 0,
+    "operation": {
+      "connectorId": "harvest",
+      "operationId": "deleteTimeEntryExternalReference"
+    },
+    "repeatOnUnknown": "safe",
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 45000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "deleteUser": {
+    "branches": [
+      {
+        "description": "Harvest confirmed the user result.",
+        "id": "deleted",
+        "optional": false
+      },
+      {
+        "description": "The user does not exist.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Harvest rejected the operation.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Local input or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "maxSends": 0,
+    "operation": {
+      "connectorId": "harvest",
+      "operationId": "deleteUser"
+    },
+    "repeatOnUnknown": "safe",
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 45000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "getClient": {
+    "branches": [
+      {
+        "description": "Harvest returned the client.",
+        "id": "found",
+        "optional": false
+      },
+      {
+        "description": "The client ID does not exist.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Harvest rejected the client read.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Harvest returned unusable JSON.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "harvest",
+      "operationId": "getClient"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 45000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "getCompany": {
+    "branches": [
+      {
+        "description": "Harvest returned the company settings.",
+        "id": "found",
+        "optional": false
+      },
+      {
+        "description": "Harvest rejected the company read.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Harvest returned unusable JSON.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "harvest",
+      "operationId": "getCompany"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 45000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "getContact": {
+    "branches": [
+      {
+        "description": "Harvest confirmed the contact result.",
+        "id": "found",
+        "optional": false
+      },
+      {
+        "description": "The contact does not exist.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Harvest rejected the operation.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Harvest returned unusable JSON.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "harvest",
+      "operationId": "getContact"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 45000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "getCurrentUser": {
+    "branches": [
+      {
+        "description": "Harvest confirmed the user result.",
+        "id": "found",
+        "optional": false
+      },
+      {
+        "description": "Harvest rejected the operation.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Harvest returned unusable JSON.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "harvest",
+      "operationId": "getCurrentUser"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 45000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "getEstimate": {
+    "branches": [
+      {
+        "description": "Harvest confirmed the estimate result.",
+        "id": "found",
+        "optional": false
+      },
+      {
+        "description": "The estimate ID does not exist.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Harvest rejected the estimate operation.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Harvest returned unusable JSON.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "harvest",
+      "operationId": "getEstimate"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 45000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "getExpense": {
+    "branches": [
+      {
+        "description": "Harvest confirmed the expense result.",
+        "id": "found",
+        "optional": false
+      },
+      {
+        "description": "The expense ID does not exist.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Harvest rejected the expense operation.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Harvest returned unusable JSON.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "harvest",
+      "operationId": "getExpense"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 45000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "getInvoice": {
+    "branches": [
+      {
+        "description": "Harvest confirmed the invoice result.",
+        "id": "found",
+        "optional": false
+      },
+      {
+        "description": "The invoice ID does not exist.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Harvest rejected the invoice operation.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Harvest returned unusable JSON.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "harvest",
+      "operationId": "getInvoice"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 45000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "getProject": {
+    "branches": [
+      {
+        "description": "Harvest returned the project.",
+        "id": "found",
+        "optional": false
+      },
+      {
+        "description": "The project ID does not exist.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Harvest rejected the project read.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Harvest returned unusable JSON.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "harvest",
+      "operationId": "getProject"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 45000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "getTask": {
+    "branches": [
+      {
+        "description": "Harvest confirmed the task result.",
+        "id": "found",
+        "optional": false
+      },
+      {
+        "description": "The task ID does not exist.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Harvest rejected the task operation.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Harvest returned unusable JSON.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "harvest",
+      "operationId": "getTask"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 45000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "getTimeEntry": {
+    "branches": [
+      {
+        "description": "Harvest confirmed the time-entry result.",
+        "id": "found",
+        "optional": false
+      },
+      {
+        "description": "The time entry does not exist.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Harvest rejected the operation.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Harvest returned unusable JSON.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "harvest",
+      "operationId": "getTimeEntry"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 45000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "getUser": {
+    "branches": [
+      {
+        "description": "Harvest confirmed the user result.",
+        "id": "found",
+        "optional": false
+      },
+      {
+        "description": "The user does not exist.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Harvest rejected the operation.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Harvest returned unusable JSON.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "harvest",
+      "operationId": "getUser"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 45000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "listClients": {
+    "branches": [
+      {
+        "description": "Harvest returned the client page.",
+        "id": "listed",
+        "optional": false
+      },
+      {
+        "description": "Harvest rejected the client read.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Harvest returned unusable JSON.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "harvest",
+      "operationId": "listClients"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 45000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "listContacts": {
+    "branches": [
+      {
+        "description": "Harvest confirmed the contact result.",
+        "id": "listed",
+        "optional": false
+      },
+      {
+        "description": "Harvest rejected the operation.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Harvest returned unusable JSON.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "harvest",
+      "operationId": "listContacts"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 45000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "listEstimates": {
+    "branches": [
+      {
+        "description": "Harvest confirmed the estimate result.",
+        "id": "listed",
+        "optional": false
+      },
+      {
+        "description": "Harvest rejected the estimate operation.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Harvest returned unusable JSON.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "harvest",
+      "operationId": "listEstimates"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 45000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "listExpenses": {
+    "branches": [
+      {
+        "description": "Harvest confirmed the expense result.",
+        "id": "listed",
+        "optional": false
+      },
+      {
+        "description": "Harvest rejected the expense operation.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Harvest returned unusable JSON.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "harvest",
+      "operationId": "listExpenses"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 45000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "listInvoices": {
+    "branches": [
+      {
+        "description": "Harvest confirmed the invoice result.",
+        "id": "listed",
+        "optional": false
+      },
+      {
+        "description": "Harvest rejected the invoice operation.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Harvest returned unusable JSON.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "harvest",
+      "operationId": "listInvoices"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 45000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "listProjects": {
+    "branches": [
+      {
+        "description": "Harvest returned the requested data.",
+        "id": "listed",
+        "optional": false
+      },
+      {
+        "description": "Harvest conclusively rejected the read.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Harvest returned malformed or oversized JSON.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input or connection credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "harvest",
+      "operationId": "listProjects"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 45000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "listTasks": {
+    "branches": [
+      {
+        "description": "Harvest confirmed the task result.",
+        "id": "listed",
+        "optional": false
+      },
+      {
+        "description": "Harvest rejected the task operation.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Harvest returned unusable JSON.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "harvest",
+      "operationId": "listTasks"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 45000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "listTimeEntries": {
+    "branches": [
+      {
+        "description": "Harvest returned the requested data.",
+        "id": "listed",
+        "optional": false
+      },
+      {
+        "description": "Harvest conclusively rejected the read.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Harvest returned malformed or oversized JSON.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input or connection credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "harvest",
+      "operationId": "listTimeEntries"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 45000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "listUsers": {
+    "branches": [
+      {
+        "description": "Harvest confirmed the user result.",
+        "id": "listed",
+        "optional": false
+      },
+      {
+        "description": "Harvest rejected the operation.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Harvest returned unusable JSON.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "harvest",
+      "operationId": "listUsers"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 45000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "stopTimeEntry": {
+    "branches": [
+      {
+        "description": "Harvest confirmed the time-entry result.",
+        "id": "stopped",
+        "optional": false
+      },
+      {
+        "description": "The time entry does not exist.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Harvest rejected the operation.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Local input or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "maxSends": 0,
+    "operation": {
+      "connectorId": "harvest",
+      "operationId": "stopTimeEntry"
+    },
+    "repeatOnUnknown": "safe",
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 45000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "updateClient": {
+    "branches": [
+      {
+        "description": "Harvest updated the client.",
+        "id": "updated",
+        "optional": false
+      },
+      {
+        "description": "The client ID does not exist.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Harvest rejected the client update.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Local input or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "maxSends": 0,
+    "operation": {
+      "connectorId": "harvest",
+      "operationId": "updateClient"
+    },
+    "repeatOnUnknown": "safe",
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 45000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "updateCompany": {
+    "branches": [
+      {
+        "description": "Harvest updated company settings.",
+        "id": "updated",
+        "optional": false
+      },
+      {
+        "description": "Harvest rejected the company update.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Local input or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "maxSends": 0,
+    "operation": {
+      "connectorId": "harvest",
+      "operationId": "updateCompany"
+    },
+    "repeatOnUnknown": "safe",
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 45000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "updateContact": {
+    "branches": [
+      {
+        "description": "Harvest confirmed the contact result.",
+        "id": "updated",
+        "optional": false
+      },
+      {
+        "description": "The contact does not exist.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Harvest rejected the operation.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Local input or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "maxSends": 0,
+    "operation": {
+      "connectorId": "harvest",
+      "operationId": "updateContact"
+    },
+    "repeatOnUnknown": "safe",
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 45000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "updateEstimate": {
+    "branches": [
+      {
+        "description": "Harvest confirmed the estimate result.",
+        "id": "updated",
+        "optional": false
+      },
+      {
+        "description": "The estimate ID does not exist.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Harvest rejected the estimate operation.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Local input or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "maxSends": 0,
+    "operation": {
+      "connectorId": "harvest",
+      "operationId": "updateEstimate"
+    },
+    "repeatOnUnknown": "safe",
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 45000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "updateExpense": {
+    "branches": [
+      {
+        "description": "Harvest confirmed the expense result.",
+        "id": "updated",
+        "optional": false
+      },
+      {
+        "description": "The expense ID does not exist.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Harvest rejected the expense operation.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Local input or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "maxSends": 0,
+    "operation": {
+      "connectorId": "harvest",
+      "operationId": "updateExpense"
+    },
+    "repeatOnUnknown": "safe",
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 45000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "updateInvoice": {
+    "branches": [
+      {
+        "description": "Harvest confirmed the invoice result.",
+        "id": "updated",
+        "optional": false
+      },
+      {
+        "description": "The invoice ID does not exist.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Harvest rejected the invoice operation.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Local input or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "maxSends": 0,
+    "operation": {
+      "connectorId": "harvest",
+      "operationId": "updateInvoice"
+    },
+    "repeatOnUnknown": "safe",
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 45000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "updateProject": {
+    "branches": [
+      {
+        "description": "Harvest updated the project.",
+        "id": "updated",
+        "optional": false
+      },
+      {
+        "description": "The project ID does not exist.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Harvest rejected the project update.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Local input or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "maxSends": 0,
+    "operation": {
+      "connectorId": "harvest",
+      "operationId": "updateProject"
+    },
+    "repeatOnUnknown": "safe",
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 45000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "updateTask": {
+    "branches": [
+      {
+        "description": "Harvest confirmed the task result.",
+        "id": "updated",
+        "optional": false
+      },
+      {
+        "description": "The task ID does not exist.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Harvest rejected the task operation.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Local input or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "maxSends": 0,
+    "operation": {
+      "connectorId": "harvest",
+      "operationId": "updateTask"
+    },
+    "repeatOnUnknown": "safe",
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 45000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "updateTimeEntry": {
+    "branches": [
+      {
+        "description": "Harvest confirmed the time-entry result.",
+        "id": "updated",
+        "optional": false
+      },
+      {
+        "description": "The time entry does not exist.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Harvest rejected the operation.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Local input or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "maxSends": 0,
+    "operation": {
+      "connectorId": "harvest",
+      "operationId": "updateTimeEntry"
+    },
+    "repeatOnUnknown": "safe",
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 45000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "updateUser": {
+    "branches": [
+      {
+        "description": "Harvest confirmed the user result.",
+        "id": "updated",
+        "optional": false
+      },
+      {
+        "description": "The user does not exist.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Harvest rejected the operation.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Local input or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "maxSends": 0,
+    "operation": {
+      "connectorId": "harvest",
+      "operationId": "updateUser"
+    },
+    "repeatOnUnknown": "safe",
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 45000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  }
+}

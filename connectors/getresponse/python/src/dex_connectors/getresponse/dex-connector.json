@@ -1,12 +1,70 @@
 {
   "connectorId": "getresponse",
-  "releaseTag": "connectors/getresponse/go/v0.2.0",
+  "releaseTag": "connectors/getresponse/go/v0.2.1",
   "package": {
     "ecosystem": "pypi",
     "name": "dex-connector-getresponse",
-    "version": "0.1.0"
+    "version": "0.2.0"
   },
   "factories": [
+    {
+      "name": "new_create_contact_step",
+      "kind": "mutation",
+      "operationId": "createContact",
+      "inputType": "CreateContactInput",
+      "description": "Queue a new contact in a GetResponse list.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "accepted",
+          "field": "accepted",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateContactInput selects a list and the email address to subscribe.",
+        "properties": {
+          "campaignId": {
+            "description": "CampaignID is the list token from Contacts > Lists > Settings.",
+            "type": "string"
+          },
+          "email": {
+            "description": "Email is the contact's email address.",
+            "type": "string"
+          },
+          "name": {
+            "description": "Name is an optional display name.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "campaignId",
+          "email"
+        ],
+        "type": "object"
+      }
+    },
     {
       "name": "new_list_contacts_step",
       "kind": "query",
@@ -102,6 +160,117 @@
         "properties": {
           "contactId": {
             "description": "ContactID is the ID from a contact page or API.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "contactId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_update_contact_step",
+      "kind": "mutation",
+      "operationId": "updateContact",
+      "inputType": "UpdateContactInput",
+      "description": "Set a contact's email or name to the supplied absolute values.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateContactInput replaces the supplied contact fields with absolute values.",
+        "properties": {
+          "contactId": {
+            "description": "ContactID identifies the existing contact.",
+            "type": "string"
+          },
+          "email": {
+            "description": "Email replaces the email when nonempty.",
+            "type": "string"
+          },
+          "name": {
+            "description": "Name replaces the display name when nonempty.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "contactId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_delete_contact_step",
+      "kind": "mutation",
+      "operationId": "deleteContact",
+      "inputType": "DeleteContactInput",
+      "description": "Delete a contact by its stable GetResponse ID.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteContactInput selects the contact to remove.",
+        "properties": {
+          "contactId": {
+            "description": "ContactID identifies the contact to remove.",
             "type": "string"
           }
         },

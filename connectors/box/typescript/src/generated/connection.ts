@@ -5,15 +5,45 @@
 import { ConnectionRefSchema, type ConnectionRef, type Mutation, type Query } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
 import { newRefreshingCredentialProvider, type CredentialDecoder, type CredentialEncoder, type SharedCredentialDecoder } from '@superdurable/connectors-sdk/projectconfig';
-import type { DownloadFileInput, DownloadedFile, UploadFileInput, UploadedFile } from './models.js';
+import type { CreateBoxFolderInput, CreatedBoxItem, CopyBoxFileInput, CopyBoxFolderInput, UpdateBoxFileInput, UpdatedBoxItem, UpdateBoxFolderInput, ShareBoxFileInput, ShareBoxFolderInput, CreateBoxFileInput, CreatedBoxFile, DownloadFileInput, DownloadedFile, UploadFileInput, UploadedFile, GetFileInput, BoxFile, GetFolderInput, BoxFolder, ListFolderItemsInput, BoxItemPage, SearchFilesInput, SearchFoldersInput, DeleteFileInput, DeletedBoxItem, DeleteFolderInput } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
 export interface Operations {
+  /** Invoke createFolder through this connection. */
+  createFolder(): Mutation<CreateBoxFolderInput, CreatedBoxItem>;
+  /** Invoke copyFile through this connection. */
+  copyFile(): Mutation<CopyBoxFileInput, CreatedBoxItem>;
+  /** Invoke copyFolder through this connection. */
+  copyFolder(): Mutation<CopyBoxFolderInput, CreatedBoxItem>;
+  /** Invoke updateFile through this connection. */
+  updateFile(): Mutation<UpdateBoxFileInput, UpdatedBoxItem>;
+  /** Invoke updateFolder through this connection. */
+  updateFolder(): Mutation<UpdateBoxFolderInput, UpdatedBoxItem>;
+  /** Invoke shareFile through this connection. */
+  shareFile(): Mutation<ShareBoxFileInput, UpdatedBoxItem>;
+  /** Invoke shareFolder through this connection. */
+  shareFolder(): Mutation<ShareBoxFolderInput, UpdatedBoxItem>;
+  /** Invoke createFile through this connection. */
+  createFile(): Mutation<CreateBoxFileInput, CreatedBoxFile>;
   /** Invoke downloadFile through this connection. */
   downloadFile(): Query<DownloadFileInput, DownloadedFile>;
   /** Invoke uploadFile through this connection. */
   uploadFile(): Mutation<UploadFileInput, UploadedFile>;
+  /** Invoke getFile through this connection. */
+  getFile(): Query<GetFileInput, BoxFile>;
+  /** Invoke getFolder through this connection. */
+  getFolder(): Query<GetFolderInput, BoxFolder>;
+  /** Invoke listFolderItems through this connection. */
+  listFolderItems(): Query<ListFolderItemsInput, BoxItemPage>;
+  /** Invoke searchFiles through this connection. */
+  searchFiles(): Query<SearchFilesInput, BoxItemPage>;
+  /** Invoke searchFolders through this connection. */
+  searchFolders(): Query<SearchFoldersInput, BoxItemPage>;
+  /** Invoke deleteFile through this connection. */
+  deleteFile(): Mutation<DeleteFileInput, DeletedBoxItem>;
+  /** Invoke deleteFolder through this connection. */
+  deleteFolder(): Mutation<DeleteFolderInput, DeletedBoxItem>;
 }
 
 /** Named connector connection kept outside Flow state. */

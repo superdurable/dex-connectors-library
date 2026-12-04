@@ -2,12 +2,275 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import type { QueryDefinition } from '@superdurable/connectors-sdk';
+import type { MutationDefinition, QueryDefinition } from '@superdurable/connectors-sdk';
 
 /** Stable connector identity. */
 export const ConnectorID = "drip";
 /** Provider identity for named connections. */
 export const ProviderID = "drip";
+
+/** Branch IDs for listCampaigns. */
+export const ListCampaignsBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Drip returned a campaign page. */
+export const ListCampaignsBranchListed = ListCampaignsBranch.Listed;
+/** Drip conclusively denied campaign listing. */
+export const ListCampaignsBranchProviderRejected = ListCampaignsBranch.ProviderRejected;
+/** Drip returned malformed or oversized campaign data. */
+export const ListCampaignsBranchInvalidResponse = ListCampaignsBranch.InvalidResponse;
+/** Invalid account or list options or credentials. */
+export const ListCampaignsBranchDefect = ListCampaignsBranch.Defect;
+/** Manifest definition for listCampaigns. */
+export const ListCampaignsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listCampaigns" },
+  branches: [
+    { id: "listed", description: "Drip returned a campaign page." },
+    { id: "providerRejected", description: "Drip conclusively denied campaign listing.", optional: true },
+    { id: "invalidResponse", description: "Drip returned malformed or oversized campaign data.", optional: true },
+    { id: "defect", description: "Invalid account or list options or credentials.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listCampaigns. */
+export const ListCampaignsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getCampaign. */
+export const GetCampaignBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Drip returned the campaign. */
+export const GetCampaignBranchFound = GetCampaignBranch.Found;
+/** No campaign has this ID. */
+export const GetCampaignBranchNotFound = GetCampaignBranch.NotFound;
+/** Drip conclusively denied campaign retrieval. */
+export const GetCampaignBranchProviderRejected = GetCampaignBranch.ProviderRejected;
+/** Drip returned malformed or oversized campaign data. */
+export const GetCampaignBranchInvalidResponse = GetCampaignBranch.InvalidResponse;
+/** Invalid account or campaign ID or credentials. */
+export const GetCampaignBranchDefect = GetCampaignBranch.Defect;
+/** Manifest definition for getCampaign. */
+export const GetCampaignDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getCampaign" },
+  branches: [
+    { id: "found", description: "Drip returned the campaign." },
+    { id: "notFound", description: "No campaign has this ID.", optional: true },
+    { id: "providerRejected", description: "Drip conclusively denied campaign retrieval.", optional: true },
+    { id: "invalidResponse", description: "Drip returned malformed or oversized campaign data.", optional: true },
+    { id: "defect", description: "Invalid account or campaign ID or credentials.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getCampaign. */
+export const GetCampaignMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for activateCampaign. */
+export const ActivateCampaignBranch = {
+  Active: "active",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** The campaign is active. */
+export const ActivateCampaignBranchActive = ActivateCampaignBranch.Active;
+/** Drip conclusively rejected activation. */
+export const ActivateCampaignBranchProviderRejected = ActivateCampaignBranch.ProviderRejected;
+/** Invalid account or campaign ID or credentials. */
+export const ActivateCampaignBranchDefect = ActivateCampaignBranch.Defect;
+/** Manifest definition for activateCampaign. */
+export const ActivateCampaignDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "activateCampaign" },
+  branches: [
+    { id: "active", description: "The campaign is active." },
+    { id: "providerRejected", description: "Drip conclusively rejected activation.", optional: true },
+    { id: "defect", description: "Invalid account or campaign ID or credentials.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for activateCampaign. */
+export const ActivateCampaignMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for pauseCampaign. */
+export const PauseCampaignBranch = {
+  Paused: "paused",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** The campaign is paused. */
+export const PauseCampaignBranchPaused = PauseCampaignBranch.Paused;
+/** Drip conclusively rejected pausing. */
+export const PauseCampaignBranchProviderRejected = PauseCampaignBranch.ProviderRejected;
+/** Invalid account or campaign ID or credentials. */
+export const PauseCampaignBranchDefect = PauseCampaignBranch.Defect;
+/** Manifest definition for pauseCampaign. */
+export const PauseCampaignDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "pauseCampaign" },
+  branches: [
+    { id: "paused", description: "The campaign is paused." },
+    { id: "providerRejected", description: "Drip conclusively rejected pausing.", optional: true },
+    { id: "defect", description: "Invalid account or campaign ID or credentials.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for pauseCampaign. */
+export const PauseCampaignMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for listCampaignSubscribers. */
+export const ListCampaignSubscribersBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Drip returned campaign subscribers. */
+export const ListCampaignSubscribersBranchListed = ListCampaignSubscribersBranch.Listed;
+/** Drip rejected the campaign subscriber listing. */
+export const ListCampaignSubscribersBranchProviderRejected = ListCampaignSubscribersBranch.ProviderRejected;
+/** Drip returned invalid campaign subscriber data. */
+export const ListCampaignSubscribersBranchInvalidResponse = ListCampaignSubscribersBranch.InvalidResponse;
+/** Campaign ID or list options are invalid or credentials are unavailable. */
+export const ListCampaignSubscribersBranchDefect = ListCampaignSubscribersBranch.Defect;
+/** Manifest definition for listCampaignSubscribers. */
+export const ListCampaignSubscribersDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listCampaignSubscribers" },
+  branches: [
+    { id: "listed", description: "Drip returned campaign subscribers." },
+    { id: "providerRejected", description: "Drip rejected the campaign subscriber listing.", optional: true },
+    { id: "invalidResponse", description: "Drip returned invalid campaign subscriber data.", optional: true },
+    { id: "defect", description: "Campaign ID or list options are invalid or credentials are unavailable.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listCampaignSubscribers. */
+export const ListCampaignSubscribersMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listSubscriberCampaignSubscriptions. */
+export const ListSubscriberCampaignSubscriptionsBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Drip returned campaign subscriptions. */
+export const ListSubscriberCampaignSubscriptionsBranchListed = ListSubscriberCampaignSubscriptionsBranch.Listed;
+/** Drip rejected subscription listing. */
+export const ListSubscriberCampaignSubscriptionsBranchProviderRejected = ListSubscriberCampaignSubscriptionsBranch.ProviderRejected;
+/** Drip returned invalid subscription data. */
+export const ListSubscriberCampaignSubscriptionsBranchInvalidResponse = ListSubscriberCampaignSubscriptionsBranch.InvalidResponse;
+/** Subscriber ID is invalid or credentials are unavailable. */
+export const ListSubscriberCampaignSubscriptionsBranchDefect = ListSubscriberCampaignSubscriptionsBranch.Defect;
+/** Manifest definition for listSubscriberCampaignSubscriptions. */
+export const ListSubscriberCampaignSubscriptionsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listSubscriberCampaignSubscriptions" },
+  branches: [
+    { id: "listed", description: "Drip returned campaign subscriptions." },
+    { id: "providerRejected", description: "Drip rejected subscription listing.", optional: true },
+    { id: "invalidResponse", description: "Drip returned invalid subscription data.", optional: true },
+    { id: "defect", description: "Subscriber ID is invalid or credentials are unavailable.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listSubscriberCampaignSubscriptions. */
+export const ListSubscriberCampaignSubscriptionsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for subscribeToCampaign. */
+export const SubscribeToCampaignBranch = {
+  Subscribed: "subscribed",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+  Uncertain: "uncertain",
+} as const;
+/** Drip confirmed the subscription. */
+export const SubscribeToCampaignBranchSubscribed = SubscribeToCampaignBranch.Subscribed;
+/** Drip conclusively rejected the subscription. */
+export const SubscribeToCampaignBranchProviderRejected = SubscribeToCampaignBranch.ProviderRejected;
+/** Subscription input is invalid or credentials are unavailable. */
+export const SubscribeToCampaignBranchDefect = SubscribeToCampaignBranch.Defect;
+/** The send cap was reached without confirmation. */
+export const SubscribeToCampaignBranchUncertain = SubscribeToCampaignBranch.Uncertain;
+/** Manifest definition for subscribeToCampaign. */
+export const SubscribeToCampaignDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "subscribeToCampaign" },
+  branches: [
+    { id: "subscribed", description: "Drip confirmed the subscription." },
+    { id: "providerRejected", description: "Drip conclusively rejected the subscription.", optional: true },
+    { id: "defect", description: "Subscription input is invalid or credentials are unavailable.", optional: true },
+    { id: "uncertain", description: "The send cap was reached without confirmation.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for subscribeToCampaign. */
+export const SubscribeToCampaignMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for removeSubscriberFromCampaign. */
+export const RemoveSubscriberFromCampaignBranch = {
+  Removed: "removed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Drip confirmed removal. */
+export const RemoveSubscriberFromCampaignBranchRemoved = RemoveSubscriberFromCampaignBranch.Removed;
+/** Drip rejected removal. */
+export const RemoveSubscriberFromCampaignBranchProviderRejected = RemoveSubscriberFromCampaignBranch.ProviderRejected;
+/** Drip returned invalid subscriber data. */
+export const RemoveSubscriberFromCampaignBranchInvalidResponse = RemoveSubscriberFromCampaignBranch.InvalidResponse;
+/** Subscriber or campaign ID is invalid or credentials are unavailable. */
+export const RemoveSubscriberFromCampaignBranchDefect = RemoveSubscriberFromCampaignBranch.Defect;
+/** Manifest definition for removeSubscriberFromCampaign. */
+export const RemoveSubscriberFromCampaignDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "removeSubscriberFromCampaign" },
+  branches: [
+    { id: "removed", description: "Drip confirmed removal." },
+    { id: "providerRejected", description: "Drip rejected removal.", optional: true },
+    { id: "invalidResponse", description: "Drip returned invalid subscriber data.", optional: true },
+    { id: "defect", description: "Subscriber or campaign ID is invalid or credentials are unavailable.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for removeSubscriberFromCampaign. */
+export const RemoveSubscriberFromCampaignMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for unsubscribeSubscriberFromAll. */
+export const UnsubscribeSubscriberFromAllBranch = {
+  Unsubscribed: "unsubscribed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Drip confirmed global unsubscribe. */
+export const UnsubscribeSubscriberFromAllBranchUnsubscribed = UnsubscribeSubscriberFromAllBranch.Unsubscribed;
+/** Drip rejected global unsubscribe. */
+export const UnsubscribeSubscriberFromAllBranchProviderRejected = UnsubscribeSubscriberFromAllBranch.ProviderRejected;
+/** Drip returned invalid subscriber data. */
+export const UnsubscribeSubscriberFromAllBranchInvalidResponse = UnsubscribeSubscriberFromAllBranch.InvalidResponse;
+/** Subscriber identity is invalid or credentials are unavailable. */
+export const UnsubscribeSubscriberFromAllBranchDefect = UnsubscribeSubscriberFromAllBranch.Defect;
+/** Manifest definition for unsubscribeSubscriberFromAll. */
+export const UnsubscribeSubscriberFromAllDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "unsubscribeSubscriberFromAll" },
+  branches: [
+    { id: "unsubscribed", description: "Drip confirmed global unsubscribe." },
+    { id: "providerRejected", description: "Drip rejected global unsubscribe.", optional: true },
+    { id: "invalidResponse", description: "Drip returned invalid subscriber data.", optional: true },
+    { id: "defect", description: "Subscriber identity is invalid or credentials are unavailable.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for unsubscribeSubscriberFromAll. */
+export const UnsubscribeSubscriberFromAllMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
 
 /** Branch IDs for listAccounts. */
 export const ListAccountsBranch = {
@@ -70,3 +333,92 @@ export const GetSubscriberDefinition: QueryDefinition = {
 };
 /** Manifest metadata for getSubscriber. */
 export const GetSubscriberMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listSubscribers. */
+export const ListSubscribersBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Drip returned a subscriber page. */
+export const ListSubscribersBranchListed = ListSubscribersBranch.Listed;
+/** Drip conclusively rejected the request. */
+export const ListSubscribersBranchProviderRejected = ListSubscribersBranch.ProviderRejected;
+/** Drip returned malformed or oversized JSON. */
+export const ListSubscribersBranchInvalidResponse = ListSubscribersBranch.InvalidResponse;
+/** Invalid input or unavailable credentials. */
+export const ListSubscribersBranchDefect = ListSubscribersBranch.Defect;
+/** Manifest definition for listSubscribers. */
+export const ListSubscribersDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listSubscribers" },
+  branches: [
+    { id: "listed", description: "Drip returned a subscriber page." },
+    { id: "providerRejected", description: "Drip conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Drip returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Invalid input or unavailable credentials.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listSubscribers. */
+export const ListSubscribersMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for upsertSubscriber. */
+export const UpsertSubscriberBranch = {
+  Upserted: "upserted",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Drip returned the created or updated subscriber. */
+export const UpsertSubscriberBranchUpserted = UpsertSubscriberBranch.Upserted;
+/** Drip conclusively rejected the request. */
+export const UpsertSubscriberBranchProviderRejected = UpsertSubscriberBranch.ProviderRejected;
+/** Drip returned malformed or oversized JSON. */
+export const UpsertSubscriberBranchInvalidResponse = UpsertSubscriberBranch.InvalidResponse;
+/** Invalid input or unavailable credentials. */
+export const UpsertSubscriberBranchDefect = UpsertSubscriberBranch.Defect;
+/** Manifest definition for upsertSubscriber. */
+export const UpsertSubscriberDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "upsertSubscriber" },
+  branches: [
+    { id: "upserted", description: "Drip returned the created or updated subscriber." },
+    { id: "providerRejected", description: "Drip conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Drip returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Invalid input or unavailable credentials.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for upsertSubscriber. */
+export const UpsertSubscriberMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for deleteSubscriber. */
+export const DeleteSubscriberBranch = {
+  Deleted: "deleted",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Drip deleted the subscriber or it was already absent. */
+export const DeleteSubscriberBranchDeleted = DeleteSubscriberBranch.Deleted;
+/** Drip conclusively rejected the request. */
+export const DeleteSubscriberBranchProviderRejected = DeleteSubscriberBranch.ProviderRejected;
+/** Drip returned an oversized response. */
+export const DeleteSubscriberBranchInvalidResponse = DeleteSubscriberBranch.InvalidResponse;
+/** Invalid input or unavailable credentials. */
+export const DeleteSubscriberBranchDefect = DeleteSubscriberBranch.Defect;
+/** Manifest definition for deleteSubscriber. */
+export const DeleteSubscriberDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteSubscriber" },
+  branches: [
+    { id: "deleted", description: "Drip deleted the subscriber or it was already absent." },
+    { id: "providerRejected", description: "Drip conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Drip returned an oversized response.", optional: true },
+    { id: "defect", description: "Invalid input or unavailable credentials.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deleteSubscriber. */
+export const DeleteSubscriberMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;

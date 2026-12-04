@@ -113,3 +113,74 @@ class ArticlePage:
 ArticlePage.__annotations__['articles'] = tuple[Article, ...] | None
 ArticlePage.__dataclass_fields__['articles'].type = tuple[Article, ...] | None
 setattr(ArticlePage, '__module__', 'dex_connectors.newsapi.models')
+
+
+# GetTopHeadlinesInput filters one page of breaking headlines.
+@dataclass(frozen=True, slots=True)
+class GetTopHeadlinesInput:
+    # Country is a two-letter ISO 3166-1 code; it cannot be combined with Sources.
+    country: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+    # Category is one of HeadlineCategories; it cannot be combined with Sources.
+    category: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+    # Sources lists provider source IDs; it cannot be combined with Country or Category.
+    sources: tuple[str, ...] = _dataclass_field(default=(), metadata={'dex_json_omit_default': True})
+    # Query is a keyword or phrase; blank uses the selected country, category, or sources.
+    query: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+    # PageSize is 1 to 100; zero uses NewsAPI's default of 20.
+    page_size: int = _dataclass_field(default=0, metadata={'dex_json_name': 'pageSize', 'dex_json_omit_default': True})
+    # Page is 1-based; zero selects the first page.
+    page: int = _dataclass_field(default=0, metadata={'dex_json_omit_default': True})
+
+
+setattr(GetTopHeadlinesInput, '__module__', 'dex_connectors.newsapi.models')
+
+
+# ListSourcesInput filters NewsAPI publishers; blank fields return all sources.
+@dataclass(frozen=True, slots=True)
+class ListSourcesInput:
+    # Category is one of HeadlineCategories; blank includes every category.
+    category: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+    # Language is a two-letter code from Languages; blank includes every language.
+    language: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+    # Country is a lowercase two-letter ISO 3166-1 code; blank includes every country.
+    country: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+
+
+setattr(ListSourcesInput, '__module__', 'dex_connectors.newsapi.models')
+
+
+# NewsSource is one NewsAPI publisher.
+@dataclass(frozen=True, slots=True)
+class NewsSource:
+    # ID is the source ID accepted by headline and article queries.
+    id: str = ''
+    # Name is the publisher's display name.
+    name: str = ''
+    # Description is the publisher's summary.
+    description: str = ''
+    # URL is the publisher's home page.
+    url: str = ''
+    # Category describes the publisher's news topic.
+    category: str = ''
+    # Language is its publication language code.
+    language: str = ''
+    # Country is its country code.
+    country: str = ''
+
+
+setattr(NewsSource, '__module__', 'dex_connectors.newsapi.models')
+
+
+# SourcesPage contains the available NewsAPI publishers.
+@dataclass(frozen=True, slots=True)
+class SourcesPage:
+    # Sources contains the matching publishers, possibly empty.
+    sources: tuple[NewsSource, ...] = ()
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, 'sources', _replace_nil_slices(self.sources, 1))
+
+
+SourcesPage.__annotations__['sources'] = tuple[NewsSource, ...] | None
+SourcesPage.__dataclass_fields__['sources'].type = tuple[NewsSource, ...] | None
+setattr(SourcesPage, '__module__', 'dex_connectors.newsapi.models')

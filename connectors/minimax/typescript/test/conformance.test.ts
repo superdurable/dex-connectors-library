@@ -15,7 +15,7 @@ async function invokeMiniMax(scenario: Scenario, recorder: ExchangeRecorder) {
   if (scenario.operation !== 'getTokenPlanRemains') throw new Error(`unknown MiniMax operation ${scenario.operation}`);
   const isDefect = scenario.name.endsWith('-defect');
   const credentials = new StaticCredentialProvider([[connection, { apiKey: new SecretString(isDefect ? '' : 'sk-cp-test-minimax-key') }]]);
-  const client = new MiniMaxClient({}, credentials, { send: request => answerRecordedRequest(recorder, request, before => new ProviderTransportError(before)) });
+  const client = new MiniMaxClient(scenario.name.endsWith('-smallLimit') ? {maxResponseBytes:16} : {}, credentials, { send: request => answerRecordedRequest(recorder, request, before => new ProviderTransportError(before)) });
   const call: Call = {
     context: { flowId: 'minimax-conformance', cancellationSignal: new AbortController().signal } as Call['context'],
     id: scenario.callId, connection, operation: { connectorId: 'minimax', operationId: scenario.operation },

@@ -284,3 +284,109 @@ class CreateFolderOutput:
 
 
 setattr(CreateFolderOutput, '__module__', 'dex_connectors.microsoft_onedrive.models')
+
+
+# DeleteItemInput identifies one file or folder to move to the recycle bin.
+@dataclass(frozen=True, slots=True)
+class DeleteItemInput:
+    # DriveID is the drive ID; blank selects the signed-in user's OneDrive.
+    drive_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'driveId', 'dex_json_omit_default': True})
+    # ItemID is the file or folder ID; root cannot be deleted.
+    item_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'itemId'})
+
+
+setattr(DeleteItemInput, '__module__', 'dex_connectors.microsoft_onedrive.models')
+
+
+# DeleteItemOutput identifies the absent item.
+@dataclass(frozen=True, slots=True)
+class DeleteItemOutput:
+    # ItemID is the deleted or already absent item ID.
+    item_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'itemId'})
+
+
+setattr(DeleteItemOutput, '__module__', 'dex_connectors.microsoft_onedrive.models')
+
+
+# RenameItemInput sets the absolute name of one file or folder.
+@dataclass(frozen=True, slots=True)
+class RenameItemInput:
+    # DriveID is the drive ID; blank selects the signed-in user's OneDrive.
+    drive_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'driveId', 'dex_json_omit_default': True})
+    # ItemID is the file or folder ID; root cannot be renamed.
+    item_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'itemId'})
+    # Name is the desired file or folder name.
+    name: str = ''
+
+
+setattr(RenameItemInput, '__module__', 'dex_connectors.microsoft_onedrive.models')
+
+
+# RenameItemOutput holds the renamed item's metadata.
+@dataclass(frozen=True, slots=True)
+class RenameItemOutput:
+    # Item is the renamed item.
+    item: DriveItem = _dataclass_field(default_factory=DriveItem)
+
+
+setattr(RenameItemOutput, '__module__', 'dex_connectors.microsoft_onedrive.models')
+
+
+# MoveItemInput sets the absolute parent folder of one file or folder.
+@dataclass(frozen=True, slots=True)
+class MoveItemInput:
+    # DriveID is the drive ID; blank selects the signed-in user's OneDrive.
+    drive_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'driveId', 'dex_json_omit_default': True})
+    # ItemID is the file or folder ID; root cannot be moved.
+    item_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'itemId'})
+    # ParentFolderID is the destination folder ID, or root.
+    parent_folder_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'parentFolderId'})
+
+
+setattr(MoveItemInput, '__module__', 'dex_connectors.microsoft_onedrive.models')
+
+
+# MoveItemOutput holds the moved item's metadata.
+@dataclass(frozen=True, slots=True)
+class MoveItemOutput:
+    # Item is the moved item.
+    item: DriveItem = _dataclass_field(default_factory=DriveItem)
+
+
+setattr(MoveItemOutput, '__module__', 'dex_connectors.microsoft_onedrive.models')
+
+
+# CopyFileInput identifies a source file and a unique destination path.
+@dataclass(frozen=True, slots=True)
+class CopyFileInput:
+    # DriveID is the source drive; blank selects the signed-in user's OneDrive.
+    drive_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'driveId', 'dex_json_omit_default': True})
+    # ItemID is the source file ID.
+    item_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'itemId'})
+    # DestinationDriveID is the destination drive ID; blank selects the signed-in user's OneDrive.
+    destination_drive_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'destinationDriveId', 'dex_json_omit_default': True})
+    # DestinationFolderID is the destination folder ID, or root.
+    destination_folder_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'destinationFolderId'})
+    # Name is the new file name, unique in the destination folder.
+    name: str = ''
+
+
+setattr(CopyFileInput, '__module__', 'dex_connectors.microsoft_onedrive.models')
+
+
+# CopyFileOutput describes an accepted copy job.
+@dataclass(frozen=True, slots=True)
+class CopyFileOutput:
+    # DestinationDriveID is the requested destination drive.
+    destination_drive_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'destinationDriveId', 'dex_json_omit_default': True})
+    # DestinationFolderID is the requested destination folder.
+    destination_folder_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'destinationFolderId'})
+    # Name is the requested destination name.
+    name: str = ''
+    # ItemID is reserved for a provider-confirmed destination; Graph's 202 response has no item ID.
+    item_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'itemId', 'dex_json_omit_default': True})
+    # IsQueued reports Graph's asynchronous acceptance, which does not establish copy completion.
+    is_queued: bool = _dataclass_field(default=False, metadata={'dex_json_name': 'isQueued', 'dex_json_omit_default': True})
+
+
+setattr(CopyFileOutput, '__module__', 'dex_connectors.microsoft_onedrive.models')

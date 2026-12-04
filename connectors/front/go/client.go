@@ -220,6 +220,9 @@ func (client *Client) exchangeWithWritePreparation(
 	token := credentials.APIToken.Reveal()
 	isReflectingToken := token != "" && bytes.Contains(body, []byte(token))
 	result.isErrorBodyUnreadable = readErr != nil || closeErr != nil || isReflectingToken
+	if !result.isErrorBodyUnreadable {
+		result.response.body = body
+	}
 	return result
 }
 

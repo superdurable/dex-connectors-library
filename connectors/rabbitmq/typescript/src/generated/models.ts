@@ -12,7 +12,7 @@ export interface Config {
   managementUrl: string;
   /** Maximum duration of one Management API request as a positive Go duration. Blank uses the displayed default; increase only for a slow cluster. Runtime value in milliseconds. */
   timeoutMs?: number;
-  /** Maximum complete queue-metrics response in bytes as a positive integer. Blank uses the displayed default; increase only for a larger response. */
+  /** Maximum complete Management API response in bytes as a positive integer. Blank uses the displayed default; increase only for a larger response. */
   maxResponseBytes?: number;
 }
 
@@ -27,7 +27,7 @@ export const ConfigSchema = z.object({
 export interface Credentials {
   /** Secret password set by your administrator at the Management UI > Admin > Users when creating or updating that user. Enter the complete password; blank prevents requests. Dex stores it only as a credential. */
   password: SecretString;
-  /** Non-secret RabbitMQ username from your Management UI at the managementUrl > Admin > Users. Select a user with permission to inspect the chosen virtual host; enter its exact username. Blank prevents requests. */
+  /** Non-secret RabbitMQ username from your Management UI at the managementUrl > Admin > Users. Select a user with permission to inspect the chosen queue or publish to the target exchange; enter its exact username. Blank prevents requests. */
   username: string;
 }
 
@@ -69,6 +69,22 @@ export function decodeCredentials(value: unknown): Credentials {
 /** Host-owned source of private connector credentials. */
 export type CredentialSource = CredentialProvider<Credentials>;
 
+/** PublishMessageInput identifies an exchange and supplies one UTF-8 message. */
+export interface PublishMessageInput {
+  /** VirtualHost is the exact virtual host, commonly /. */
+  "virtualHost": string;
+  /** Exchange is the exchange name; an empty name selects the default exchange. */
+  "exchange": string;
+  /** RoutingKey selects the destination binding or queue for the default exchange. */
+  "routingKey": string;
+  /** Payload is the UTF-8 message body. */
+  "payload": string;
+}
+/** PublishedMessage reports whether the message reached at least one queue. */
+export interface PublishedMessage {
+  /** Routed is true when RabbitMQ routed the message to a queue. */
+  "routed": boolean;
+}
 /** GetQueueMetricsInput identifies one queue within one virtual host. */
 export interface GetQueueMetricsInput {
   /** VirtualHost is the exact RabbitMQ virtual host, commonly /. */
@@ -89,6 +105,19 @@ export interface QueueMetrics {
   /** State is the provider's current queue state. */
   "state": string;
 }
+
+/** Runtime validator for PublishMessageInput. */
+export const PublishMessageInputSchema = z.strictObject({
+  "virtualHost": z.string(),
+  "exchange": z.string(),
+  "routingKey": z.string(),
+  "payload": z.string(),
+}) satisfies z.ZodType<PublishMessageInput>;
+
+/** Runtime validator for PublishedMessage. */
+export const PublishedMessageSchema = z.strictObject({
+  "routed": z.boolean(),
+}) satisfies z.ZodType<PublishedMessage>;
 
 /** Runtime validator for GetQueueMetricsInput. */
 export const GetQueueMetricsInputSchema = z.strictObject({

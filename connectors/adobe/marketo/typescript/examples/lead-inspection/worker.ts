@@ -7,12 +7,30 @@ import { Registry, Worker, openBlobCache } from '@superdurable/dex';
 import { loadFromEnvironment } from '@superdurable/connectors-sdk/projectconfig';
 import { newProjectConnection } from '../../src/index.js';
 import { ConnectionName, LeadInspectionFlow } from './flow.js';
+import * as flows from './operations.js';
 
 /** Serve the lead inspection Flow with its static project connection. */
 export async function runMarketoWorker(signal: AbortSignal): Promise<void> {
   const project = await loadFromEnvironment();
   const connection = newProjectConnection(project, ConnectionName);
-  const registry = new Registry([new LeadInspectionFlow(connection)]);
+  const registry = new Registry([
+    new LeadInspectionFlow(connection),
+    new flows.GetOpportunityByExternalIDFlow(connection),
+    new flows.CreateOpportunityFlow(connection),
+    new flows.UpsertOpportunityFlow(connection),
+    new flows.DeleteOpportunityFlow(connection),
+    new flows.GetCompanyByExternalIDFlow(connection),
+    new flows.CreateCompanyFlow(connection),
+    new flows.UpsertCompanyFlow(connection),
+    new flows.DeleteCompanyFlow(connection),
+    new flows.GetActivityPagingTokenFlow(connection),
+    new flows.ListActivityTypesFlow(connection),
+    new flows.ListActivitiesFlow(connection),
+    new flows.CreateLeadFlow(connection),
+    new flows.UpsertLeadByEmailFlow(connection),
+    new flows.FindLeadsByEmailFlow(connection),
+    new flows.UpdateLeadFlow(connection),
+  ]);
   const blobCache = openBlobCache({ directory: process.env.DEX_BLOB_CACHE_DIR || join(tmpdir(), 'dex-adobe-marketo-ts-blobs'), maxBytes: 1 << 30 });
   const worker = new Worker(registry, blobCache, { serverAddress: process.env.DEX_FLOW_SERVICE_ADDRESS || '127.0.0.1:8801' });
   try {

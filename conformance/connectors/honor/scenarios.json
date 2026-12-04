@@ -458,6 +458,592 @@
       },
       "name": "lookupAppID-tokenServerError",
       "operation": "lookupAppID"
+    },
+    {
+      "callId": "a518011b-654d-5c16-a71d-b085b5bb2860",
+      "exchanges": [
+        {
+          "body": "{\"access_token\":\"test-token\",\"expires_in\":3600,\"token_type\":\"Bearer\"}",
+          "form": {
+            "client_id": [
+              "test-client"
+            ],
+            "client_secret": [
+              "test-secret"
+            ],
+            "grant_type": [
+              "client_credentials"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/auth/token",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"code\":0,\"data\":[{\"appId\":123456,\"packageName\":\"com.example.app\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/openapi/v1/publish/get-app-id",
+          "query": {
+            "pkgName": [
+              "com.example.app"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHORIZATION",
+        "output": {
+          "appID": 0,
+          "packageName": ""
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "packageName": "com.example.app"
+      },
+      "name": "lookupAppID-appForbidden",
+      "operation": "lookupAppID"
+    },
+    {
+      "callId": "34b924c9-ac3b-5c3c-96b0-a4670a839d65",
+      "exchanges": [
+        {
+          "body": "{\"access_token\":\"test-token\",\"expires_in\":3600,\"token_type\":\"Bearer\"}",
+          "form": {
+            "client_id": [
+              "test-client"
+            ],
+            "client_secret": [
+              "test-secret"
+            ],
+            "grant_type": [
+              "client_credentials"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/auth/token",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"code\":0,\"data\":[{\"appId\":123456,\"packageName\":\"com.example.app\"}]}",
+          "headers": {
+            "Retry-After": "7"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/openapi/v1/publish/get-app-id",
+          "query": {
+            "pkgName": [
+              "com.example.app"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ]
+          },
+          "status": 429
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RATE_LIMIT",
+        "requestCount": 2,
+        "retry": true,
+        "retryAfterMs": 7000,
+        "uncertain": false
+      },
+      "input": {
+        "packageName": "com.example.app"
+      },
+      "name": "lookupAppID-appThrottle",
+      "operation": "lookupAppID"
+    },
+    {
+      "callId": "c545141d-bba5-58d6-b193-c66cfef52085",
+      "exchanges": [
+        {
+          "body": "{\"access_token\":\"test-token\",\"expires_in\":0,\"token_type\":\"Bearer\"}",
+          "form": {
+            "client_id": [
+              "test-client"
+            ],
+            "client_secret": [
+              "test-secret"
+            ],
+            "grant_type": [
+              "client_credentials"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/auth/token",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "appID": 0,
+          "packageName": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "packageName": "com.example.app"
+      },
+      "name": "lookupAppID-expiredToken",
+      "operation": "lookupAppID"
+    },
+    {
+      "callId": "e0554c83-84cc-58ce-a98f-ef67cb9467c4",
+      "exchanges": [
+        {
+          "body": "{\"access_token\":\"test-token\",\"expires_in\":3600,\"token_type\":\"Basic\"}",
+          "form": {
+            "client_id": [
+              "test-client"
+            ],
+            "client_secret": [
+              "test-secret"
+            ],
+            "grant_type": [
+              "client_credentials"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/auth/token",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "appID": 0,
+          "packageName": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "packageName": "com.example.app"
+      },
+      "name": "lookupAppID-wrongTokenType",
+      "operation": "lookupAppID"
+    },
+    {
+      "callId": "47ae6555-e02a-51ea-bc69-7453fda8e3ea",
+      "exchanges": [
+        {
+          "body": "{\"access_token\":\"test-token\",\"expires_in\":3600,\"token_type\":\"Bearer\"}",
+          "form": {
+            "client_id": [
+              "test-client"
+            ],
+            "client_secret": [
+              "test-secret"
+            ],
+            "grant_type": [
+              "client_credentials"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/auth/token",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"code\":-302,\"data\":[]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/openapi/v1/publish/get-app-id",
+          "query": {
+            "pkgName": [
+              "com.example.app"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "appID": 0,
+          "packageName": ""
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "packageName": "com.example.app"
+      },
+      "name": "lookupAppID-appBusinessError",
+      "operation": "lookupAppID"
+    },
+    {
+      "callId": "af25ee9d-3701-55f4-90a8-9ba7bf0e985b",
+      "exchanges": [
+        {
+          "body": "{\"access_token\":\"test-token\",\"expires_in\":3600,\"token_type\":\"Bearer\"}",
+          "form": {
+            "client_id": [
+              "test-client"
+            ],
+            "client_secret": [
+              "test-secret"
+            ],
+            "grant_type": [
+              "client_credentials"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/auth/token",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"code\":0,\"data\":[{\"packageName\":\"com.example.app\",\"appId\":123456},{\"packageName\":\"com.example.app\",\"appId\":123456}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/openapi/v1/publish/get-app-id",
+          "query": {
+            "pkgName": [
+              "com.example.app"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "appID": 0,
+          "packageName": ""
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "packageName": "com.example.app"
+      },
+      "name": "lookupAppID-multipleMatches",
+      "operation": "lookupAppID"
+    },
+    {
+      "callId": "7c970ac8-b196-5a52-8c9f-f6727fe6da71",
+      "exchanges": [
+        {
+          "body": "{\"access_token\":\"test-token\",\"expires_in\":3600,\"token_type\":\"Bearer\"}",
+          "form": {
+            "client_id": [
+              "test-client"
+            ],
+            "client_secret": [
+              "test-secret"
+            ],
+            "grant_type": [
+              "client_credentials"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/auth/token",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"code\":0,\"data\":[{\"packageName\":\"com.example.other\",\"appId\":123456}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/openapi/v1/publish/get-app-id",
+          "query": {
+            "pkgName": [
+              "com.example.app"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "appID": 0,
+          "packageName": ""
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "packageName": "com.example.app"
+      },
+      "name": "lookupAppID-mismatchedPackage",
+      "operation": "lookupAppID"
+    },
+    {
+      "callId": "10dc2f8b-26ad-5fdc-8be2-2e0a6bbdb2e0",
+      "exchanges": [
+        {
+          "body": "{\"access_token\":\"test-token\",\"expires_in\":3600,\"token_type\":\"Bearer\"}",
+          "form": {
+            "client_id": [
+              "test-client"
+            ],
+            "client_secret": [
+              "test-secret"
+            ],
+            "grant_type": [
+              "client_credentials"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/auth/token",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"code\":0,\"data\":[{\"packageName\":\"com.example.app\",\"appId\":0}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/openapi/v1/publish/get-app-id",
+          "query": {
+            "pkgName": [
+              "com.example.app"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "appID": 0,
+          "packageName": ""
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "packageName": "com.example.app"
+      },
+      "name": "lookupAppID-invalidAppID",
+      "operation": "lookupAppID"
+    },
+    {
+      "callId": "a4b3f943-2da9-5b5f-b83a-310bc561dcbd",
+      "exchanges": [
+        {
+          "body": "{\"access_token\":\"test-token\",\"expires_in\":3600,\"token_type\":\"Bearer\"}",
+          "form": {
+            "client_id": [
+              "test-client"
+            ],
+            "client_secret": [
+              "test-secret"
+            ],
+            "grant_type": [
+              "client_credentials"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/auth/token",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"code\":0,\"data\":[{\"packageName\":\"com.example.app\",\"appId\":9007199254740991}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/openapi/v1/publish/get-app-id",
+          "query": {
+            "pkgName": [
+              "com.example.app"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "appID": 9007199254740991,
+          "packageName": "com.example.app"
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "packageName": "com.example.app"
+      },
+      "name": "lookupAppID-wideAppID",
+      "operation": "lookupAppID"
     }
   ],
   "schemaVersion": 1

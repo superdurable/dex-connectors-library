@@ -2,12 +2,223 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import type { QueryDefinition } from '@superdurable/connectors-sdk';
+import type { MutationDefinition, QueryDefinition } from '@superdurable/connectors-sdk';
 
 /** Stable connector identity. */
 export const ConnectorID = "microsoft-azure-blob";
 /** Provider identity for named connections. */
 export const ProviderID = "microsoft-azure-blob";
+
+/** Branch IDs for listContainers. */
+export const ListContainersBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Azure returned one container page. */
+export const ListContainersBranchListed = ListContainersBranch.Listed;
+/** Azure rejected the list request. */
+export const ListContainersBranchProviderRejected = ListContainersBranch.ProviderRejected;
+/** Azure returned invalid or oversized XML. */
+export const ListContainersBranchInvalidResponse = ListContainersBranch.InvalidResponse;
+/** The marker or connection is invalid. */
+export const ListContainersBranchDefect = ListContainersBranch.Defect;
+/** Manifest definition for listContainers. */
+export const ListContainersDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listContainers" },
+  branches: [
+    { id: "listed", description: "Azure returned one container page." },
+    { id: "providerRejected", description: "Azure rejected the list request.", optional: true },
+    { id: "invalidResponse", description: "Azure returned invalid or oversized XML.", optional: true },
+    { id: "defect", description: "The marker or connection is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listContainers. */
+export const ListContainersMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getContainer. */
+export const GetContainerBranch = {
+  Found: "found",
+  Missing: "missing",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Azure returned container properties. */
+export const GetContainerBranchFound = GetContainerBranch.Found;
+/** The container does not exist. */
+export const GetContainerBranchMissing = GetContainerBranch.Missing;
+/** Azure rejected the lookup. */
+export const GetContainerBranchProviderRejected = GetContainerBranch.ProviderRejected;
+/** Azure returned invalid response metadata. */
+export const GetContainerBranchInvalidResponse = GetContainerBranch.InvalidResponse;
+/** The container or connection is invalid. */
+export const GetContainerBranchDefect = GetContainerBranch.Defect;
+/** Manifest definition for getContainer. */
+export const GetContainerDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getContainer" },
+  branches: [
+    { id: "found", description: "Azure returned container properties." },
+    { id: "missing", description: "The container does not exist.", optional: true },
+    { id: "providerRejected", description: "Azure rejected the lookup.", optional: true },
+    { id: "invalidResponse", description: "Azure returned invalid response metadata.", optional: true },
+    { id: "defect", description: "The container or connection is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getContainer. */
+export const GetContainerMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for createContainer. */
+export const CreateContainerBranch = {
+  Created: "created",
+  AlreadyExists: "alreadyExists",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Azure created the named container. */
+export const CreateContainerBranchCreated = CreateContainerBranch.Created;
+/** Azure reports the named container already exists. */
+export const CreateContainerBranchAlreadyExists = CreateContainerBranch.AlreadyExists;
+/** Azure rejected container creation. */
+export const CreateContainerBranchProviderRejected = CreateContainerBranch.ProviderRejected;
+/** Azure returned invalid response metadata. */
+export const CreateContainerBranchInvalidResponse = CreateContainerBranch.InvalidResponse;
+/** The container or connection is invalid. */
+export const CreateContainerBranchDefect = CreateContainerBranch.Defect;
+/** Manifest definition for createContainer. */
+export const CreateContainerDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createContainer" },
+  branches: [
+    { id: "created", description: "Azure created the named container." },
+    { id: "alreadyExists", description: "Azure reports the named container already exists.", optional: true },
+    { id: "providerRejected", description: "Azure rejected container creation.", optional: true },
+    { id: "invalidResponse", description: "Azure returned invalid response metadata.", optional: true },
+    { id: "defect", description: "The container or connection is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for createContainer. */
+export const CreateContainerMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for deleteContainer. */
+export const DeleteContainerBranch = {
+  Deleted: "deleted",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** Azure accepted deletion or the container was already missing. */
+export const DeleteContainerBranchDeleted = DeleteContainerBranch.Deleted;
+/** Azure rejected container deletion. */
+export const DeleteContainerBranchProviderRejected = DeleteContainerBranch.ProviderRejected;
+/** The container or connection is invalid. */
+export const DeleteContainerBranchDefect = DeleteContainerBranch.Defect;
+/** Manifest definition for deleteContainer. */
+export const DeleteContainerDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteContainer" },
+  branches: [
+    { id: "deleted", description: "Azure accepted deletion or the container was already missing." },
+    { id: "providerRejected", description: "Azure rejected container deletion.", optional: true },
+    { id: "defect", description: "The container or connection is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deleteContainer. */
+export const DeleteContainerMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for listBlobs. */
+export const ListBlobsBranch = {
+  Listed: "listed",
+  Missing: "missing",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Azure returned one blob page. */
+export const ListBlobsBranchListed = ListBlobsBranch.Listed;
+/** The container does not exist. */
+export const ListBlobsBranchMissing = ListBlobsBranch.Missing;
+/** Azure rejected the list request. */
+export const ListBlobsBranchProviderRejected = ListBlobsBranch.ProviderRejected;
+/** Azure returned invalid or oversized XML. */
+export const ListBlobsBranchInvalidResponse = ListBlobsBranch.InvalidResponse;
+/** The container or connection is invalid. */
+export const ListBlobsBranchDefect = ListBlobsBranch.Defect;
+/** Manifest definition for listBlobs. */
+export const ListBlobsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listBlobs" },
+  branches: [
+    { id: "listed", description: "Azure returned one blob page." },
+    { id: "missing", description: "The container does not exist.", optional: true },
+    { id: "providerRejected", description: "Azure rejected the list request.", optional: true },
+    { id: "invalidResponse", description: "Azure returned invalid or oversized XML.", optional: true },
+    { id: "defect", description: "The container or connection is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listBlobs. */
+export const ListBlobsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for putBlob. */
+export const PutBlobBranch = {
+  Stored: "stored",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Azure stored the complete block blob. */
+export const PutBlobBranchStored = PutBlobBranch.Stored;
+/** Azure rejected the write. */
+export const PutBlobBranchProviderRejected = PutBlobBranch.ProviderRejected;
+/** Azure returned invalid response metadata. */
+export const PutBlobBranchInvalidResponse = PutBlobBranch.InvalidResponse;
+/** The input or connection is invalid. */
+export const PutBlobBranchDefect = PutBlobBranch.Defect;
+/** Manifest definition for putBlob. */
+export const PutBlobDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "putBlob" },
+  branches: [
+    { id: "stored", description: "Azure stored the complete block blob." },
+    { id: "providerRejected", description: "Azure rejected the write.", optional: true },
+    { id: "invalidResponse", description: "Azure returned invalid response metadata.", optional: true },
+    { id: "defect", description: "The input or connection is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for putBlob. */
+export const PutBlobMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for deleteBlob. */
+export const DeleteBlobBranch = {
+  Deleted: "deleted",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** Azure accepted the deletion or the blob was already missing. */
+export const DeleteBlobBranchDeleted = DeleteBlobBranch.Deleted;
+/** Azure rejected the deletion. */
+export const DeleteBlobBranchProviderRejected = DeleteBlobBranch.ProviderRejected;
+/** The input or connection is invalid. */
+export const DeleteBlobBranchDefect = DeleteBlobBranch.Defect;
+/** Manifest definition for deleteBlob. */
+export const DeleteBlobDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteBlob" },
+  branches: [
+    { id: "deleted", description: "Azure accepted the deletion or the blob was already missing." },
+    { id: "providerRejected", description: "Azure rejected the deletion.", optional: true },
+    { id: "defect", description: "The input or connection is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deleteBlob. */
+export const DeleteBlobMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
 
 /** Branch IDs for getBlob. */
 export const GetBlobBranch = {

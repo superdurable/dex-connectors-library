@@ -146,3 +146,72 @@ export const UpdateRecordDefinition: MutationDefinition = {
 };
 /** Manifest metadata for updateRecord. */
 export const UpdateRecordMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for deleteRecord. */
+export const DeleteRecordBranch = {
+  Deleted: "deleted",
+  NotFound: "notFound",
+  RecordRejected: "recordRejected",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** Salesforce removed the record. */
+export const DeleteRecordBranchDeleted = DeleteRecordBranch.Deleted;
+/** The record was already absent or unavailable. */
+export const DeleteRecordBranchNotFound = DeleteRecordBranch.NotFound;
+/** Salesforce rejected deletion because of a record constraint. */
+export const DeleteRecordBranchRecordRejected = DeleteRecordBranch.RecordRejected;
+/** Salesforce denied authorization or object access. */
+export const DeleteRecordBranchProviderRejected = DeleteRecordBranch.ProviderRejected;
+/** Local input or connector configuration is invalid. */
+export const DeleteRecordBranchDefect = DeleteRecordBranch.Defect;
+/** Manifest definition for deleteRecord. */
+export const DeleteRecordDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteRecord" },
+  branches: [
+    { id: "deleted", description: "Salesforce removed the record." },
+    { id: "notFound", description: "The record was already absent or unavailable.", optional: true },
+    { id: "recordRejected", description: "Salesforce rejected deletion because of a record constraint.", optional: true },
+    { id: "providerRejected", description: "Salesforce denied authorization or object access.", optional: true },
+    { id: "defect", description: "Local input or connector configuration is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deleteRecord. */
+export const DeleteRecordMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for createRecord. */
+export const CreateRecordBranch = {
+  Created: "created",
+  RecordRejected: "recordRejected",
+  ProviderRejected: "providerRejected",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** Salesforce created or confirmed the record. */
+export const CreateRecordBranchCreated = CreateRecordBranch.Created;
+/** Salesforce rejected the field values. */
+export const CreateRecordBranchRecordRejected = CreateRecordBranch.RecordRejected;
+/** Salesforce denied authorization or object access. */
+export const CreateRecordBranchProviderRejected = CreateRecordBranch.ProviderRejected;
+/** A bounded create may have succeeded but could not be confirmed. */
+export const CreateRecordBranchUncertain = CreateRecordBranch.Uncertain;
+/** Local input or connector configuration is invalid. */
+export const CreateRecordBranchDefect = CreateRecordBranch.Defect;
+/** Manifest definition for createRecord. */
+export const CreateRecordDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createRecord" },
+  branches: [
+    { id: "created", description: "Salesforce created or confirmed the record." },
+    { id: "recordRejected", description: "Salesforce rejected the field values.", optional: true },
+    { id: "providerRejected", description: "Salesforce denied authorization or object access.", optional: true },
+    { id: "uncertain", description: "A bounded create may have succeeded but could not be confirmed.", optional: true },
+    { id: "defect", description: "Local input or connector configuration is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createRecord. */
+export const CreateRecordMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;

@@ -1,0 +1,873 @@
+{
+  "input": {
+    "instructions": "Be concise.",
+    "messages": [
+      {
+        "role": "user",
+        "text": "reply"
+      }
+    ],
+    "structuredOutput": {
+      "name": "answer",
+      "description": "Result",
+      "schema": {
+        "additionalProperties": false,
+        "properties": {
+          "answer": {
+            "maxLength": 10,
+            "title": "Value",
+            "type": "string"
+          }
+        },
+        "required": [
+          "answer"
+        ],
+        "title": "Answer",
+        "type": "object"
+      }
+    },
+    "maxOutputTokens": 37
+  },
+  "cases": [
+    {
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "reasoningEffort": "none",
+      "body": {
+        "max_tokens": 37,
+        "messages": [
+          {
+            "role": "system",
+            "content": "Be concise.\n\nRespond with only one JSON object, without Markdown code fences, that matches the JSON Schema named \"answer\" (Result):\n{\"additionalProperties\":false,\"properties\":{\"answer\":{\"maxLength\":10,\"title\":\"Value\",\"type\":\"string\"}},\"required\":[\"answer\"],\"title\":\"Answer\",\"type\":\"object\"}"
+          },
+          {
+            "role": "user",
+            "content": "reply"
+          }
+        ],
+        "model": "deepseek-flash",
+        "reasoning_effort": "none",
+        "response_format": {
+          "type": "json_object"
+        },
+        "stream": true
+      }
+    },
+    {
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "reasoningEffort": "high",
+      "body": {
+        "max_tokens": 37,
+        "messages": [
+          {
+            "role": "system",
+            "content": "Be concise.\n\nRespond with only one JSON object, without Markdown code fences, that matches the JSON Schema named \"answer\" (Result):\n{\"additionalProperties\":false,\"properties\":{\"answer\":{\"maxLength\":10,\"title\":\"Value\",\"type\":\"string\"}},\"required\":[\"answer\"],\"title\":\"Answer\",\"type\":\"object\"}"
+          },
+          {
+            "role": "user",
+            "content": "reply"
+          }
+        ],
+        "model": "deepseek-flash",
+        "reasoning_effort": "high",
+        "response_format": {
+          "type": "json_object"
+        },
+        "stream": true
+      }
+    },
+    {
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "reasoningEffort": "medium"
+    },
+    {
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "temperature": 0
+    },
+    {
+      "provider": "meta",
+      "model": "muse-spark-1.3",
+      "reasoningEffort": "max",
+      "temperature": 2,
+      "body": {
+        "max_completion_tokens": 37,
+        "messages": [
+          {
+            "role": "developer",
+            "content": "Be concise."
+          },
+          {
+            "role": "user",
+            "content": "reply"
+          }
+        ],
+        "model": "muse-spark-1.3",
+        "reasoning_effort": "max",
+        "response_format": {
+          "json_schema": {
+            "description": "Result",
+            "name": "answer",
+            "schema": {
+              "additionalProperties": false,
+              "properties": {
+                "answer": {
+                  "maxLength": 10,
+                  "title": "Value",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "answer"
+              ],
+              "title": "Answer",
+              "type": "object"
+            },
+            "strict": true
+          },
+          "type": "json_schema"
+        },
+        "stream": true,
+        "stream_options": {
+          "include_usage": true
+        },
+        "temperature": 2
+      }
+    },
+    {
+      "provider": "meta",
+      "model": "muse-spark-1.3",
+      "reasoningEffort": "none",
+      "temperature": 2
+    },
+    {
+      "provider": "meta",
+      "model": "muse-spark-1.3-contributor",
+      "reasoningEffort": "max"
+    },
+    {
+      "provider": "meta",
+      "model": "muse-spark-1.3-contributor",
+      "reasoningEffort": "xhigh",
+      "body": {
+        "max_completion_tokens": 37,
+        "messages": [
+          {
+            "role": "developer",
+            "content": "Be concise."
+          },
+          {
+            "role": "user",
+            "content": "reply"
+          }
+        ],
+        "model": "muse-spark-1.3-contributor",
+        "reasoning_effort": "xhigh",
+        "response_format": {
+          "json_schema": {
+            "description": "Result",
+            "name": "answer",
+            "schema": {
+              "additionalProperties": false,
+              "properties": {
+                "answer": {
+                  "maxLength": 10,
+                  "title": "Value",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "answer"
+              ],
+              "title": "Answer",
+              "type": "object"
+            },
+            "strict": true
+          },
+          "type": "json_schema"
+        },
+        "stream": true,
+        "stream_options": {
+          "include_usage": true
+        }
+      }
+    },
+    {
+      "provider": "mistral",
+      "model": "mistral-small-2603",
+      "reasoningEffort": "high",
+      "temperature": 1.5,
+      "body": {
+        "max_tokens": 37,
+        "messages": [
+          {
+            "role": "system",
+            "content": "Be concise."
+          },
+          {
+            "role": "user",
+            "content": "reply"
+          }
+        ],
+        "model": "mistral-small-2603",
+        "reasoning_effort": "high",
+        "response_format": {
+          "json_schema": {
+            "description": "Result",
+            "name": "answer",
+            "schema": {
+              "additionalProperties": false,
+              "properties": {
+                "answer": {
+                  "maxLength": 10,
+                  "title": "Value",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "answer"
+              ],
+              "title": "Answer",
+              "type": "object"
+            },
+            "strict": true
+          },
+          "type": "json_schema"
+        },
+        "stream": true,
+        "temperature": 1.5
+      }
+    },
+    {
+      "provider": "mistral",
+      "model": "mistral-small-2603",
+      "reasoningEffort": "low",
+      "temperature": 1.5
+    },
+    {
+      "provider": "mistral",
+      "model": "mistral-medium-3-5",
+      "reasoningEffort": "none",
+      "body": {
+        "max_tokens": 37,
+        "messages": [
+          {
+            "role": "system",
+            "content": "Be concise."
+          },
+          {
+            "role": "user",
+            "content": "reply"
+          }
+        ],
+        "model": "mistral-medium-3-5",
+        "reasoning_effort": "none",
+        "response_format": {
+          "json_schema": {
+            "description": "Result",
+            "name": "answer",
+            "schema": {
+              "additionalProperties": false,
+              "properties": {
+                "answer": {
+                  "maxLength": 10,
+                  "title": "Value",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "answer"
+              ],
+              "title": "Answer",
+              "type": "object"
+            },
+            "strict": true
+          },
+          "type": "json_schema"
+        },
+        "stream": true
+      }
+    },
+    {
+      "provider": "mistral",
+      "model": "mistral-large-2512",
+      "reasoningEffort": "high"
+    },
+    {
+      "provider": "mistral",
+      "model": "mistral-large-2512",
+      "body": {
+        "max_tokens": 37,
+        "messages": [
+          {
+            "role": "system",
+            "content": "Be concise."
+          },
+          {
+            "role": "user",
+            "content": "reply"
+          }
+        ],
+        "model": "mistral-large-2512",
+        "response_format": {
+          "json_schema": {
+            "description": "Result",
+            "name": "answer",
+            "schema": {
+              "additionalProperties": false,
+              "properties": {
+                "answer": {
+                  "maxLength": 10,
+                  "title": "Value",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "answer"
+              ],
+              "title": "Answer",
+              "type": "object"
+            },
+            "strict": true
+          },
+          "type": "json_schema"
+        },
+        "stream": true
+      }
+    },
+    {
+      "provider": "mistral",
+      "model": "mistral-small-latest",
+      "temperature": 1.6
+    },
+    {
+      "provider": "kimi",
+      "model": "kimi-k3-preview",
+      "reasoningEffort": "max",
+      "body": {
+        "max_completion_tokens": 37,
+        "messages": [
+          {
+            "role": "system",
+            "content": "Be concise."
+          },
+          {
+            "role": "user",
+            "content": "reply"
+          }
+        ],
+        "model": "kimi-k3-preview",
+        "reasoning_effort": "max",
+        "response_format": {
+          "json_schema": {
+            "description": "Result",
+            "name": "answer",
+            "schema": {
+              "additionalProperties": false,
+              "properties": {
+                "answer": {
+                  "description": "(maxLength: 10)",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "answer"
+              ],
+              "type": "object"
+            },
+            "strict": true
+          },
+          "type": "json_schema"
+        },
+        "stream": true,
+        "stream_options": {
+          "include_usage": true
+        }
+      }
+    },
+    {
+      "provider": "kimi",
+      "model": "kimi-k3-preview",
+      "reasoningEffort": "none"
+    },
+    {
+      "provider": "kimi",
+      "model": "kimi-k2.6",
+      "reasoningEffort": "high"
+    },
+    {
+      "provider": "kimi",
+      "model": "kimi-k2.6",
+      "body": {
+        "max_completion_tokens": 37,
+        "messages": [
+          {
+            "role": "system",
+            "content": "Be concise."
+          },
+          {
+            "role": "user",
+            "content": "reply"
+          }
+        ],
+        "model": "kimi-k2.6",
+        "response_format": {
+          "json_schema": {
+            "description": "Result",
+            "name": "answer",
+            "schema": {
+              "additionalProperties": false,
+              "properties": {
+                "answer": {
+                  "description": "(maxLength: 10)",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "answer"
+              ],
+              "type": "object"
+            },
+            "strict": true
+          },
+          "type": "json_schema"
+        },
+        "stream": true,
+        "stream_options": {
+          "include_usage": true
+        }
+      }
+    },
+    {
+      "provider": "kimi",
+      "model": "kimi-k3",
+      "temperature": 0
+    },
+    {
+      "provider": "qwen",
+      "model": "qwen3.8-max-0902",
+      "reasoningEffort": "xhigh",
+      "body": {
+        "max_completion_tokens": 37,
+        "messages": [
+          {
+            "role": "system",
+            "content": "Be concise.\n\nRespond with only one JSON object, without Markdown code fences, that matches the JSON Schema named \"answer\" (Result):\n{\"additionalProperties\":false,\"properties\":{\"answer\":{\"maxLength\":10,\"title\":\"Value\",\"type\":\"string\"}},\"required\":[\"answer\"],\"title\":\"Answer\",\"type\":\"object\"}"
+          },
+          {
+            "role": "user",
+            "content": "reply"
+          }
+        ],
+        "model": "qwen3.8-max-0902",
+        "reasoning_effort": "xhigh",
+        "response_format": {
+          "type": "json_object"
+        },
+        "stream": true,
+        "stream_options": {
+          "include_usage": true
+        }
+      }
+    },
+    {
+      "provider": "qwen",
+      "model": "qwen3.8-max-0902",
+      "reasoningEffort": "high"
+    },
+    {
+      "provider": "qwen",
+      "model": "qwen3.8-27b",
+      "reasoningEffort": "none",
+      "body": {
+        "max_tokens": 37,
+        "messages": [
+          {
+            "role": "system",
+            "content": "Be concise.\n\nRespond with only one JSON object, without Markdown code fences, that matches the JSON Schema named \"answer\" (Result):\n{\"additionalProperties\":false,\"properties\":{\"answer\":{\"maxLength\":10,\"title\":\"Value\",\"type\":\"string\"}},\"required\":[\"answer\"],\"title\":\"Answer\",\"type\":\"object\"}"
+          },
+          {
+            "role": "user",
+            "content": "reply"
+          }
+        ],
+        "model": "qwen3.8-27b",
+        "reasoning_effort": "none",
+        "response_format": {
+          "type": "json_object"
+        },
+        "stream": true,
+        "stream_options": {
+          "include_usage": true
+        }
+      }
+    },
+    {
+      "provider": "qwen",
+      "model": "qwen3.8-2.4t-a95b",
+      "reasoningEffort": "none"
+    },
+    {
+      "provider": "qwen",
+      "model": "qwen3.8-2.4t-a95b",
+      "reasoningEffort": "low",
+      "body": {
+        "max_tokens": 37,
+        "messages": [
+          {
+            "role": "system",
+            "content": "Be concise.\n\nRespond with only one JSON object, without Markdown code fences, that matches the JSON Schema named \"answer\" (Result):\n{\"additionalProperties\":false,\"properties\":{\"answer\":{\"maxLength\":10,\"title\":\"Value\",\"type\":\"string\"}},\"required\":[\"answer\"],\"title\":\"Answer\",\"type\":\"object\"}"
+          },
+          {
+            "role": "user",
+            "content": "reply"
+          }
+        ],
+        "model": "qwen3.8-2.4t-a95b",
+        "reasoning_effort": "low",
+        "response_format": {
+          "type": "json_object"
+        },
+        "stream": true,
+        "stream_options": {
+          "include_usage": true
+        }
+      }
+    },
+    {
+      "provider": "qwen",
+      "model": "qwen3.7-plus-2026-09-02",
+      "temperature": 1.9999999999999998,
+      "body": {
+        "max_completion_tokens": 37,
+        "messages": [
+          {
+            "role": "system",
+            "content": "Be concise.\n\nRespond with only one JSON object, without Markdown code fences, that matches the JSON Schema named \"answer\" (Result):\n{\"additionalProperties\":false,\"properties\":{\"answer\":{\"maxLength\":10,\"title\":\"Value\",\"type\":\"string\"}},\"required\":[\"answer\"],\"title\":\"Answer\",\"type\":\"object\"}"
+          },
+          {
+            "role": "user",
+            "content": "reply"
+          }
+        ],
+        "model": "qwen3.7-plus-2026-09-02",
+        "response_format": {
+          "type": "json_object"
+        },
+        "stream": true,
+        "stream_options": {
+          "include_usage": true
+        },
+        "temperature": 1.9999999999999998
+      }
+    },
+    {
+      "provider": "qwen",
+      "model": "qwen3.9-max-preview",
+      "body": {
+        "max_completion_tokens": 37,
+        "messages": [
+          {
+            "role": "system",
+            "content": "Be concise.\n\nRespond with only one JSON object, without Markdown code fences, that matches the JSON Schema named \"answer\" (Result):\n{\"additionalProperties\":false,\"properties\":{\"answer\":{\"maxLength\":10,\"title\":\"Value\",\"type\":\"string\"}},\"required\":[\"answer\"],\"title\":\"Answer\",\"type\":\"object\"}"
+          },
+          {
+            "role": "user",
+            "content": "reply"
+          }
+        ],
+        "model": "qwen3.9-max-preview",
+        "response_format": {
+          "type": "json_object"
+        },
+        "stream": true,
+        "stream_options": {
+          "include_usage": true
+        }
+      }
+    },
+    {
+      "provider": "qwen",
+      "model": "qwen3.5-max",
+      "body": {
+        "max_tokens": 37,
+        "messages": [
+          {
+            "role": "system",
+            "content": "Be concise.\n\nRespond with only one JSON object, without Markdown code fences, that matches the JSON Schema named \"answer\" (Result):\n{\"additionalProperties\":false,\"properties\":{\"answer\":{\"maxLength\":10,\"title\":\"Value\",\"type\":\"string\"}},\"required\":[\"answer\"],\"title\":\"Answer\",\"type\":\"object\"}"
+          },
+          {
+            "role": "user",
+            "content": "reply"
+          }
+        ],
+        "model": "qwen3.5-max",
+        "response_format": {
+          "type": "json_object"
+        },
+        "stream": true,
+        "stream_options": {
+          "include_usage": true
+        }
+      }
+    },
+    {
+      "provider": "qwen",
+      "model": "qwen3.8-flash",
+      "temperature": 2
+    },
+    {
+      "provider": "xai",
+      "model": "grok-4.3-latest",
+      "reasoningEffort": "none",
+      "body": {
+        "max_completion_tokens": 37,
+        "messages": [
+          {
+            "role": "system",
+            "content": "Be concise."
+          },
+          {
+            "role": "user",
+            "content": "reply"
+          }
+        ],
+        "model": "grok-4.3-latest",
+        "reasoning_effort": "none",
+        "response_format": {
+          "json_schema": {
+            "description": "Result",
+            "name": "answer",
+            "schema": {
+              "additionalProperties": false,
+              "properties": {
+                "answer": {
+                  "maxLength": 10,
+                  "title": "Value",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "answer"
+              ],
+              "title": "Answer",
+              "type": "object"
+            },
+            "strict": true
+          },
+          "type": "json_schema"
+        },
+        "stream": true,
+        "stream_options": {
+          "include_usage": true
+        }
+      }
+    },
+    {
+      "provider": "xai",
+      "model": "grok-build-latest",
+      "reasoningEffort": "xhigh"
+    },
+    {
+      "provider": "xai",
+      "model": "grok-build-latest",
+      "reasoningEffort": "high",
+      "body": {
+        "max_completion_tokens": 37,
+        "messages": [
+          {
+            "role": "system",
+            "content": "Be concise."
+          },
+          {
+            "role": "user",
+            "content": "reply"
+          }
+        ],
+        "model": "grok-build-latest",
+        "reasoning_effort": "high",
+        "response_format": {
+          "json_schema": {
+            "description": "Result",
+            "name": "answer",
+            "schema": {
+              "additionalProperties": false,
+              "properties": {
+                "answer": {
+                  "maxLength": 10,
+                  "title": "Value",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "answer"
+              ],
+              "title": "Answer",
+              "type": "object"
+            },
+            "strict": true
+          },
+          "type": "json_schema"
+        },
+        "stream": true,
+        "stream_options": {
+          "include_usage": true
+        }
+      }
+    },
+    {
+      "provider": "xai",
+      "model": "grok-4.20-fast",
+      "reasoningEffort": "low"
+    },
+    {
+      "provider": "xai",
+      "model": "grok-4.20-fast",
+      "body": {
+        "max_completion_tokens": 37,
+        "messages": [
+          {
+            "role": "system",
+            "content": "Be concise."
+          },
+          {
+            "role": "user",
+            "content": "reply"
+          }
+        ],
+        "model": "grok-4.20-fast",
+        "response_format": {
+          "json_schema": {
+            "description": "Result",
+            "name": "answer",
+            "schema": {
+              "additionalProperties": false,
+              "properties": {
+                "answer": {
+                  "maxLength": 10,
+                  "title": "Value",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "answer"
+              ],
+              "title": "Answer",
+              "type": "object"
+            },
+            "strict": true
+          },
+          "type": "json_schema"
+        },
+        "stream": true,
+        "stream_options": {
+          "include_usage": true
+        }
+      }
+    },
+    {
+      "provider": "xai",
+      "model": "grok-code-fast-1-0825",
+      "reasoningEffort": "high"
+    },
+    {
+      "provider": "xai",
+      "model": "grok-code-fast-1-0825",
+      "body": {
+        "max_completion_tokens": 37,
+        "messages": [
+          {
+            "role": "system",
+            "content": "Be concise."
+          },
+          {
+            "role": "user",
+            "content": "reply"
+          }
+        ],
+        "model": "grok-code-fast-1-0825",
+        "response_format": {
+          "json_schema": {
+            "description": "Result",
+            "name": "answer",
+            "schema": {
+              "additionalProperties": false,
+              "properties": {
+                "answer": {
+                  "maxLength": 10,
+                  "title": "Value",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "answer"
+              ],
+              "title": "Answer",
+              "type": "object"
+            },
+            "strict": true
+          },
+          "type": "json_schema"
+        },
+        "stream": true,
+        "stream_options": {
+          "include_usage": true
+        }
+      }
+    },
+    {
+      "provider": "xai",
+      "model": "grok-4.7",
+      "reasoningEffort": "xhigh",
+      "body": {
+        "max_completion_tokens": 37,
+        "messages": [
+          {
+            "role": "system",
+            "content": "Be concise."
+          },
+          {
+            "role": "user",
+            "content": "reply"
+          }
+        ],
+        "model": "grok-4.7",
+        "reasoning_effort": "xhigh",
+        "response_format": {
+          "json_schema": {
+            "description": "Result",
+            "name": "answer",
+            "schema": {
+              "additionalProperties": false,
+              "properties": {
+                "answer": {
+                  "maxLength": 10,
+                  "title": "Value",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "answer"
+              ],
+              "title": "Answer",
+              "type": "object"
+            },
+            "strict": true
+          },
+          "type": "json_schema"
+        },
+        "stream": true,
+        "stream_options": {
+          "include_usage": true
+        }
+      }
+    },
+    {
+      "provider": "xai",
+      "model": "grok-4.7",
+      "reasoningEffort": "max"
+    }
+  ]
+}

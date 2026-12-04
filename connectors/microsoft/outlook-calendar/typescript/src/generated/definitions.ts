@@ -9,6 +9,189 @@ export const ConnectorID = "outlook-calendar";
 /** Provider identity for named connections. */
 export const ProviderID = "microsoft";
 
+/** Branch IDs for createCalendar. */
+export const CreateCalendarBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+  Uncertain: "uncertain",
+} as const;
+/** Graph created the calendar. */
+export const CreateCalendarBranchCreated = CreateCalendarBranch.Created;
+/** Graph rejected calendar creation. */
+export const CreateCalendarBranchProviderRejected = CreateCalendarBranch.ProviderRejected;
+/** Retained for compatibility. Invalid create responses retry. */
+export const CreateCalendarBranchInvalidResponse = CreateCalendarBranch.InvalidResponse;
+/** Local input or configuration is invalid. */
+export const CreateCalendarBranchDefect = CreateCalendarBranch.Defect;
+/** The send cap was reached without confirmation. */
+export const CreateCalendarBranchUncertain = CreateCalendarBranch.Uncertain;
+/** Manifest definition for createCalendar. */
+export const CreateCalendarDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createCalendar" },
+  branches: [
+    { id: "created", description: "Graph created the calendar." },
+    { id: "providerRejected", description: "Graph rejected calendar creation.", optional: true },
+    { id: "invalidResponse", description: "Retained for compatibility. Invalid create responses retry.", optional: true },
+    { id: "defect", description: "Local input or configuration is invalid.", optional: true },
+    { id: "uncertain", description: "The send cap was reached without confirmation.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createCalendar. */
+export const CreateCalendarMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for updateCalendar. */
+export const UpdateCalendarBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** The calendar was renamed. */
+export const UpdateCalendarBranchUpdated = UpdateCalendarBranch.Updated;
+/** The calendar is absent. */
+export const UpdateCalendarBranchNotFound = UpdateCalendarBranch.NotFound;
+/** Graph rejected the rename. */
+export const UpdateCalendarBranchProviderRejected = UpdateCalendarBranch.ProviderRejected;
+/** Graph returned invalid calendar metadata. */
+export const UpdateCalendarBranchInvalidResponse = UpdateCalendarBranch.InvalidResponse;
+/** Local input or configuration is invalid. */
+export const UpdateCalendarBranchDefect = UpdateCalendarBranch.Defect;
+/** Manifest definition for updateCalendar. */
+export const UpdateCalendarDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateCalendar" },
+  branches: [
+    { id: "updated", description: "The calendar was renamed." },
+    { id: "notFound", description: "The calendar is absent.", optional: true },
+    { id: "providerRejected", description: "Graph rejected the rename.", optional: true },
+    { id: "invalidResponse", description: "Graph returned invalid calendar metadata.", optional: true },
+    { id: "defect", description: "Local input or configuration is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updateCalendar. */
+export const UpdateCalendarMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for deleteCalendar. */
+export const DeleteCalendarBranch = {
+  Deleted: "deleted",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** The calendar is absent. */
+export const DeleteCalendarBranchDeleted = DeleteCalendarBranch.Deleted;
+/** Graph rejected deletion. */
+export const DeleteCalendarBranchProviderRejected = DeleteCalendarBranch.ProviderRejected;
+/** Local input or configuration is invalid. */
+export const DeleteCalendarBranchDefect = DeleteCalendarBranch.Defect;
+/** Manifest definition for deleteCalendar. */
+export const DeleteCalendarDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteCalendar" },
+  branches: [
+    { id: "deleted", description: "The calendar is absent." },
+    { id: "providerRejected", description: "Graph rejected deletion.", optional: true },
+    { id: "defect", description: "Local input or configuration is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deleteCalendar. */
+export const DeleteCalendarMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for listCalendars. */
+export const ListCalendarsBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** A page of calendars was listed. */
+export const ListCalendarsBranchListed = ListCalendarsBranch.Listed;
+/** Graph rejected the calendar list. */
+export const ListCalendarsBranchProviderRejected = ListCalendarsBranch.ProviderRejected;
+/** Graph returned invalid calendar metadata. */
+export const ListCalendarsBranchInvalidResponse = ListCalendarsBranch.InvalidResponse;
+/** Local input or configuration is invalid. */
+export const ListCalendarsBranchDefect = ListCalendarsBranch.Defect;
+/** Manifest definition for listCalendars. */
+export const ListCalendarsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listCalendars" },
+  branches: [
+    { id: "listed", description: "A page of calendars was listed." },
+    { id: "providerRejected", description: "Graph rejected the calendar list.", optional: true },
+    { id: "invalidResponse", description: "Graph returned invalid calendar metadata.", optional: true },
+    { id: "defect", description: "Local input or configuration is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listCalendars. */
+export const ListCalendarsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getCalendar. */
+export const GetCalendarBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** The calendar was found. */
+export const GetCalendarBranchFound = GetCalendarBranch.Found;
+/** The calendar is absent. */
+export const GetCalendarBranchNotFound = GetCalendarBranch.NotFound;
+/** Graph rejected the calendar read. */
+export const GetCalendarBranchProviderRejected = GetCalendarBranch.ProviderRejected;
+/** Graph returned invalid calendar metadata. */
+export const GetCalendarBranchInvalidResponse = GetCalendarBranch.InvalidResponse;
+/** Local input or configuration is invalid. */
+export const GetCalendarBranchDefect = GetCalendarBranch.Defect;
+/** Manifest definition for getCalendar. */
+export const GetCalendarDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getCalendar" },
+  branches: [
+    { id: "found", description: "The calendar was found." },
+    { id: "notFound", description: "The calendar is absent.", optional: true },
+    { id: "providerRejected", description: "Graph rejected the calendar read.", optional: true },
+    { id: "invalidResponse", description: "Graph returned invalid calendar metadata.", optional: true },
+    { id: "defect", description: "Local input or configuration is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getCalendar. */
+export const GetCalendarMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for deleteEvent. */
+export const DeleteEventBranch = {
+  Deleted: "deleted",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** The event is absent. */
+export const DeleteEventBranchDeleted = DeleteEventBranch.Deleted;
+/** Graph rejected event deletion. */
+export const DeleteEventBranchProviderRejected = DeleteEventBranch.ProviderRejected;
+/** Local input or configuration is invalid. */
+export const DeleteEventBranchDefect = DeleteEventBranch.Defect;
+/** Manifest definition for deleteEvent. */
+export const DeleteEventDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteEvent" },
+  branches: [
+    { id: "deleted", description: "The event is absent." },
+    { id: "providerRejected", description: "Graph rejected event deletion.", optional: true },
+    { id: "defect", description: "Local input or configuration is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deleteEvent. */
+export const DeleteEventMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
 /** Branch IDs for listEvents. */
 export const ListEventsBranch = {
   Listed: "listed",

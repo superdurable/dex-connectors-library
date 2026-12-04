@@ -14,6 +14,11 @@ export const identifiers = {
 
 export function object(value: unknown): Document { if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('expected an object'); return value as Document; }
 export function string(value: unknown): string { if (value == null) return ''; if (typeof value !== 'string') throw new Error('expected a string'); return value; }
+function boolean(value: unknown): boolean {
+  if (value == null) return false;
+  if (typeof value !== 'boolean') throw new Error('expected a boolean');
+  return value;
+}
 export function array(value: unknown): unknown[] { if (value == null) return []; if (!Array.isArray(value)) throw new Error('expected a list'); return value; }
 export function decode(body: Uint8Array): Document { return object(JSON.parse(Buffer.from(body).toString('utf8')) as unknown); }
 export function requireID(label: string, value: string, pattern: RegExp): void { if (!pattern.test(value)) throw new Error(`${label} must be a Front ID`); }
@@ -55,7 +60,7 @@ export function conversation(wire: Document): Conversation {
     ...optional('type', string(wire.type)), ...optional('subject', string(wire.subject)), ...optional('statusId', statusId),
     ...optional('statusCategory', string(wire.status_category)), ...list('ticketIds', array(wire.ticket_ids).map(string)),
     ...(assignee ? { assignee } : {}), ...(mainRecipient ? { recipient: mainRecipient } : {}), ...list('tags', tags),
-    ...(wire.is_private ? { isPrivate: true } : {}), ...(string(wire.status) === 'archived' && array(wire.scheduled_reminders).length ? { isSnoozed: true } : {}),
+    ...(boolean(wire.is_private) ? { isPrivate: true } : {}), ...(string(wire.status) === 'archived' && array(wire.scheduled_reminders).length ? { isSnoozed: true } : {}),
     ...optional('updatedAt', optionalTimestamp(wire.updated_at)), ...optional('waitingSince', optionalTimestamp(wire.waiting_since)), ...optional('dueAt', optionalTimestamp(wire.due_at)),
   };
 }
@@ -75,21 +80,21 @@ export function message(wire: Document): Message {
   requireID('message', string(wire.id), identifiers.message);
   const author = teammate(wire.author);
   const recipients = array(wire.recipients).map(recipient);
-  return { id: string(wire.id), isInbound: Boolean(wire.is_inbound), createdAt: timestamp(wire.created_at),
-    ...optional('type', string(wire.type)), ...(wire.draft_mode ? { isDraft: true } : {}), ...optional('subject', string(wire.subject)),
+  return { id: string(wire.id), isInbound: boolean(wire.is_inbound), createdAt: timestamp(wire.created_at),
+    ...optional('type', string(wire.type)), ...(string(wire.draft_mode) ? { isDraft: true } : {}), ...optional('subject', string(wire.subject)),
     ...optional('blurb', string(wire.blurb)), ...(string(wire.body) ? truncate(string(wire.body)) : {}), ...(author ? { author } : {}), ...list('recipients', recipients) };
 }
 export function comment(wire: Document): Comment {
   requireID('comment', string(wire.id), identifiers.comment);
   const author = teammate(wire.author);
   return { id: string(wire.id), postedAt: timestamp(wire.posted_at), ...(string(wire.body) ? truncate(string(wire.body)) : {}),
-    ...(author ? { author } : {}), ...(wire.is_pinned ? { isPinned: true } : {}) };
+    ...(author ? { author } : {}), ...(boolean(wire.is_pinned) ? { isPinned: true } : {}) };
 }
-export function contact(wire: Document, email: string): Contact {
+export function contact(wire: Document, email?: string): Contact {
   requireID('contact', string(wire.id), identifiers.contact);
   const handles = array(wire.handles).map(value => ({ handle: string(object(value).handle), source: string(object(value).source) }));
-  if (!handles.some(handle => handle.source === 'email' && handle.handle.toLowerCase() === email.toLowerCase())) throw new Error('the contact does not hold the requested email handle');
+  if (email && !handles.some(handle => handle.source === 'email' && handle.handle.toLowerCase() === email.toLowerCase())) throw new Error('the contact does not hold the requested email handle');
   const listNames = array(wire.lists).map(value => string(object(value).name)).filter(Boolean);
   return { id: string(wire.id), ...optional('name', string(wire.name)), ...optional('description', string(wire.description)), ...list('handles', handles),
-    ...list('listNames', listNames), ...(wire.is_private ? { isPrivate: true } : {}), ...optional('updatedAt', optionalTimestamp(wire.updated_at)) };
+    ...list('listNames', listNames), ...(boolean(wire.is_private) ? { isPrivate: true } : {}), ...optional('updatedAt', optionalTimestamp(wire.updated_at)) };
 }

@@ -53,3 +53,67 @@ class ListEntriesOutput:
 
 
 setattr(ListEntriesOutput, '__module__', 'dex_connectors.contentful.models')
+
+
+# GetAssetInput identifies one published asset.
+@dataclass(frozen=True, slots=True)
+class GetAssetInput:
+    # SpaceID is the Contentful space ID.
+    space_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'spaceId'})
+    # EnvironmentID is the environment ID, usually master.
+    environment_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'environmentId'})
+    # AssetID is the published asset ID.
+    asset_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'assetId'})
+
+
+setattr(GetAssetInput, '__module__', 'dex_connectors.contentful.models')
+
+
+# ContentfulReadOutput preserves one published resource or collection as JSON.
+@dataclass(frozen=True, slots=True)
+class ContentfulReadOutput:
+    # Data contains only the bounded Contentful success response.
+    data: Any = None
+
+
+setattr(ContentfulReadOutput, '__module__', 'dex_connectors.contentful.models')
+
+
+# ContentfulPageInput selects one bounded collection page.
+@dataclass(frozen=True, slots=True)
+class ContentfulPageInput:
+    # SpaceID is the Contentful space ID.
+    space_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'spaceId'})
+    # EnvironmentID is the environment ID, usually master.
+    environment_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'environmentId'})
+    # Limit is 1 through 1000; zero uses the provider default.
+    limit: int = _dataclass_field(default=0, metadata={'dex_json_omit_default': True})
+    # Skip is the zero-based offset.
+    skip: int = _dataclass_field(default=0, metadata={'dex_json_omit_default': True})
+
+
+setattr(ContentfulPageInput, '__module__', 'dex_connectors.contentful.models')
+
+
+# GetContentTypeInput identifies one published content type.
+@dataclass(frozen=True, slots=True)
+class GetContentTypeInput:
+    # SpaceID is the Contentful space ID.
+    space_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'spaceId'})
+    # EnvironmentID is the environment ID, usually master.
+    environment_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'environmentId'})
+    # ContentTypeID is the content type ID.
+    content_type_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'contentTypeId'})
+
+
+setattr(GetContentTypeInput, '__module__', 'dex_connectors.contentful.models')
+
+
+# GetSpaceInput identifies one space visible to the delivery token.
+@dataclass(frozen=True, slots=True)
+class GetSpaceInput:
+    # SpaceID is the Contentful space ID.
+    space_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'spaceId'})
+
+
+setattr(GetSpaceInput, '__module__', 'dex_connectors.contentful.models')

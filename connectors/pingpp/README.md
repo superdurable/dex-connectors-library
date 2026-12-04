@@ -11,3 +11,11 @@ Ping++ [API authentication](https://www.pingxx.com/api/%E8%AE%A4%E8%AF%81.html) 
 ## Python
 
 The first Python package implements the read-only operation and all Go-recorded provider branches. See [Python package](python/README.md) and its [runnable Flow](python/examples/charge_status/README.md). Live provider authorization and responses are unverified.
+
+## TypeScript
+
+Run the [TypeScript example](typescript/examples/basic) to read a charge through the static `pingpp` connection.
+
+## Java and Rust
+
+The [Java Worker](java/README.md) and [Rust Worker](rust/README.md) each expose a typed `getChargeStatus` Query. They replay the Go provider scenarios and exercise a retry through a real Dex Worker and Client.

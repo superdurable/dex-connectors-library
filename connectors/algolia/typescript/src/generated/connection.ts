@@ -4,15 +4,23 @@
 
 import { ConnectionRefSchema, type ConnectionRef, type Mutation, type Query } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
-import type { SearchInput, SearchPage, SaveObjectInput, SavedObject } from './models.js';
+import type { ObjectInput, ObjectRecord, ListIndicesInput, IndexPage, SearchInput, SearchPage, SaveObjectInput, SavedObject, PartialUpdateObjectInput } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
 export interface Operations {
+  /** Invoke getObject through this connection. */
+  getObject(): Query<ObjectInput, ObjectRecord>;
+  /** Invoke listIndices through this connection. */
+  listIndices(): Query<ListIndicesInput, IndexPage>;
   /** Invoke search through this connection. */
   search(): Query<SearchInput, SearchPage>;
   /** Invoke saveObject through this connection. */
   saveObject(): Mutation<SaveObjectInput, SavedObject>;
+  /** Invoke partialUpdateObject through this connection. */
+  partialUpdateObject(): Mutation<PartialUpdateObjectInput, SavedObject>;
+  /** Invoke deleteObject through this connection. */
+  deleteObject(): Mutation<ObjectInput, SavedObject>;
 }
 
 /** Named connector connection kept outside Flow state. */

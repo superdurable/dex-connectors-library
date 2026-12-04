@@ -4,9 +4,844 @@
   "package": {
     "ecosystem": "npm",
     "name": "@superdurable/connector-brevo",
-    "version": "0.1.2"
+    "version": "0.2.0"
   },
   "factories": [
+    {
+      "name": "newCreateContactStep",
+      "kind": "mutation",
+      "operationId": "createContact",
+      "inputType": "CreateContactInput",
+      "description": "Create a contact by email without updating an existing contact.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateContactInput supplies a new email-identified contact.",
+        "properties": {
+          "attributes": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Attributes sets existing uppercase Brevo contact attributes.",
+            "type": "object"
+          },
+          "email": {
+            "description": "Email is the new contact's plain email address.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "email"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListContactsStep",
+      "kind": "query",
+      "operationId": "listContacts",
+      "inputType": "ListContactsInput",
+      "description": "List one page of contact IDs and emails.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListContactsInput selects a bounded page of contacts.",
+        "properties": {
+          "limit": {
+            "description": "Limit is the number of contacts from 1 to 1000; zero uses 50.",
+            "type": "integer"
+          },
+          "offset": {
+            "description": "Offset is the zero-based starting index.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "limit",
+          "offset"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newUpdateContactStep",
+      "kind": "mutation",
+      "operationId": "updateContact",
+      "inputType": "UpdateContactInput",
+      "description": "Set absolute attributes on a contact identified by email.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateContactInput sets absolute existing contact attributes by email.",
+        "properties": {
+          "attributes": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Attributes maps uppercase Brevo names to absolute string values.",
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "email": {
+            "description": "Email identifies the contact.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "attributes",
+          "email"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newDeleteContactStep",
+      "kind": "mutation",
+      "operationId": "deleteContact",
+      "inputType": "DeleteContactInput",
+      "description": "Delete a contact identified by email.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteContactInput identifies a contact to delete by email.",
+        "properties": {
+          "email": {
+            "description": "Email identifies the contact.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "email"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListAttributesStep",
+      "kind": "query",
+      "operationId": "listAttributes",
+      "inputType": "ListAttributesInput",
+      "description": "List contact attribute names, categories, and types.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListAttributesInput requests the account's contact attribute definitions.",
+        "properties": {},
+        "type": "object"
+      }
+    },
+    {
+      "name": "newCreateAttributeStep",
+      "kind": "mutation",
+      "operationId": "createAttribute",
+      "inputType": "CreateAttributeInput",
+      "description": "Create a contact attribute with its type, options, or formula.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "$defs": {
+          "AttributeEnumerationValue": {
+            "additionalProperties": false,
+            "description": "AttributeEnumerationValue defines one category attribute choice.",
+            "properties": {
+              "label": {
+                "description": "Label is the visible option label, up to 200 characters.",
+                "type": "string"
+              },
+              "value": {
+                "description": "Value is Brevo's numeric category option value.",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "label",
+              "value"
+            ],
+            "type": "object"
+          }
+        },
+        "additionalProperties": false,
+        "description": "CreateAttributeInput defines a contact attribute.",
+        "properties": {
+          "category": {
+            "description": "Category is normal, transactional, category, calculated, or global.",
+            "type": "string"
+          },
+          "enumeration": {
+            "description": "Enumeration holds category choices.",
+            "items": {
+              "$ref": "#/$defs/AttributeEnumerationValue"
+            },
+            "type": "array"
+          },
+          "name": {
+            "description": "Name is an uppercase contact attribute name.",
+            "type": "string"
+          },
+          "options": {
+            "description": "Options holds normal multiple-choice values, each up to 200 characters.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "type": {
+            "description": "Type is required for normal, transactional, and category attributes.",
+            "type": "string"
+          },
+          "value": {
+            "description": "Value is required for calculated and global attributes.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "category",
+          "name"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newUpdateAttributeStep",
+      "kind": "mutation",
+      "operationId": "updateAttribute",
+      "inputType": "UpdateAttributeInput",
+      "description": "Replace a contact attribute's choices or formula.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "$defs": {
+          "AttributeEnumerationValue": {
+            "additionalProperties": false,
+            "description": "AttributeEnumerationValue defines one category attribute choice.",
+            "properties": {
+              "label": {
+                "description": "Label is the visible option label, up to 200 characters.",
+                "type": "string"
+              },
+              "value": {
+                "description": "Value is Brevo's numeric category option value.",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "label",
+              "value"
+            ],
+            "type": "object"
+          }
+        },
+        "additionalProperties": false,
+        "description": "UpdateAttributeInput replaces options or a calculated value.",
+        "properties": {
+          "category": {
+            "description": "Category is normal, category, calculated, or global.",
+            "type": "string"
+          },
+          "enumeration": {
+            "description": "Enumeration is the complete desired category option set.",
+            "items": {
+              "$ref": "#/$defs/AttributeEnumerationValue"
+            },
+            "type": "array"
+          },
+          "name": {
+            "description": "Name is an uppercase contact attribute name.",
+            "type": "string"
+          },
+          "options": {
+            "description": "Options is the complete desired normal multiple-choice option set.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "value": {
+            "description": "Value replaces the calculated or global formula.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "category",
+          "name"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newDeleteAttributeStep",
+      "kind": "mutation",
+      "operationId": "deleteAttribute",
+      "inputType": "DeleteAttributeInput",
+      "description": "Delete a contact attribute by category and name.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteAttributeInput identifies an attribute by category and name.",
+        "properties": {
+          "category": {
+            "description": "Category is normal, transactional, category, calculated, or global.",
+            "type": "string"
+          },
+          "name": {
+            "description": "Name is an uppercase contact attribute name.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "category",
+          "name"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListSendersStep",
+      "kind": "query",
+      "operationId": "listSenders",
+      "inputType": "ListSendersInput",
+      "description": "List email sender IDs, names, addresses, and active status.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListSendersInput requests configured email senders.",
+        "properties": {},
+        "type": "object"
+      }
+    },
+    {
+      "name": "newCreateSenderStep",
+      "kind": "mutation",
+      "operationId": "createSender",
+      "inputType": "CreateSenderInput",
+      "description": "Create an email sender; Brevo sends an address verification message.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateSenderInput supplies a sender address and display name.",
+        "properties": {
+          "email": {
+            "description": "Email is an address the owner can verify through Brevo.",
+            "type": "string"
+          },
+          "name": {
+            "description": "Name appears as the sender display name.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "email",
+          "name"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newUpdateSenderStep",
+      "kind": "mutation",
+      "operationId": "updateSender",
+      "inputType": "UpdateSenderInput",
+      "description": "Set an existing sender's display name.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateSenderInput sets a sender's absolute display name.",
+        "properties": {
+          "id": {
+            "description": "ID is Brevo's numeric sender ID.",
+            "type": "integer"
+          },
+          "name": {
+            "description": "Name replaces the current sender display name.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newDeleteSenderStep",
+      "kind": "mutation",
+      "operationId": "deleteSender",
+      "inputType": "DeleteSenderInput",
+      "description": "Delete an email sender by numeric ID.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteSenderInput identifies the sender to delete.",
+        "properties": {
+          "id": {
+            "description": "ID is Brevo's numeric sender ID.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newSendEmailStep",
+      "kind": "mutation",
+      "operationId": "sendEmail",
+      "inputType": "SendEmailInput",
+      "description": "Send one transactional email with inline text or HTML content.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "sent",
+          "field": "sent",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "SendEmailInput supplies one recipient and inline transactional content.",
+        "properties": {
+          "htmlContent": {
+            "description": "HTMLContent is the optional HTML body.",
+            "type": "string"
+          },
+          "senderEmail": {
+            "description": "SenderEmail is a verified Brevo sender address.",
+            "type": "string"
+          },
+          "senderName": {
+            "description": "SenderName is the sender's visible display name.",
+            "type": "string"
+          },
+          "subject": {
+            "description": "Subject is the email subject line.",
+            "type": "string"
+          },
+          "textContent": {
+            "description": "TextContent is the optional plain text body.",
+            "type": "string"
+          },
+          "toEmail": {
+            "description": "ToEmail is the recipient address.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "senderEmail",
+          "senderName",
+          "subject",
+          "toEmail"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newSendTemplateEmailStep",
+      "kind": "mutation",
+      "operationId": "sendTemplateEmail",
+      "inputType": "SendTemplateEmailInput",
+      "description": "Send one transactional email from a configured Brevo template.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "sent",
+          "field": "sent",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "SendTemplateEmailInput identifies a Brevo template and recipient.",
+        "properties": {
+          "params": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Params supplies template variables without logging their values.",
+            "type": "object"
+          },
+          "templateId": {
+            "description": "TemplateID is the numeric ID of an active transactional template.",
+            "type": "integer"
+          },
+          "toEmail": {
+            "description": "ToEmail is the recipient address.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "templateId",
+          "toEmail"
+        ],
+        "type": "object"
+      }
+    },
     {
       "name": "newCreateOrUpdateContactStep",
       "kind": "mutation",

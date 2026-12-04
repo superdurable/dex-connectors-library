@@ -2,12 +2,435 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import type { QueryDefinition } from '@superdurable/connectors-sdk';
+import type { MutationDefinition, QueryDefinition } from '@superdurable/connectors-sdk';
 
 /** Stable connector identity. */
 export const ConnectorID = "recurly";
 /** Provider identity for named connections. */
 export const ProviderID = "recurly";
+
+/** Branch IDs for listInvoices. */
+export const ListInvoicesBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Recurly returned a page of invoices. */
+export const ListInvoicesBranchListed = ListInvoicesBranch.Listed;
+/** Recurly rejected invoice listing. */
+export const ListInvoicesBranchProviderRejected = ListInvoicesBranch.ProviderRejected;
+/** Recurly returned unusable invoice list data. */
+export const ListInvoicesBranchInvalidResponse = ListInvoicesBranch.InvalidResponse;
+/** Invalid page size or credentials. */
+export const ListInvoicesBranchDefect = ListInvoicesBranch.Defect;
+/** Manifest definition for listInvoices. */
+export const ListInvoicesDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listInvoices" },
+  branches: [
+    { id: "listed", description: "Recurly returned a page of invoices." },
+    { id: "providerRejected", description: "Recurly rejected invoice listing.", optional: true },
+    { id: "invalidResponse", description: "Recurly returned unusable invoice list data.", optional: true },
+    { id: "defect", description: "Invalid page size or credentials.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listInvoices. */
+export const ListInvoicesMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getInvoice. */
+export const GetInvoiceBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Recurly returned the invoice. */
+export const GetInvoiceBranchFound = GetInvoiceBranch.Found;
+/** The invoice was not found. */
+export const GetInvoiceBranchNotFound = GetInvoiceBranch.NotFound;
+/** Recurly rejected invoice lookup. */
+export const GetInvoiceBranchProviderRejected = GetInvoiceBranch.ProviderRejected;
+/** Recurly returned unusable invoice data. */
+export const GetInvoiceBranchInvalidResponse = GetInvoiceBranch.InvalidResponse;
+/** Invalid ID or credentials. */
+export const GetInvoiceBranchDefect = GetInvoiceBranch.Defect;
+/** Manifest definition for getInvoice. */
+export const GetInvoiceDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getInvoice" },
+  branches: [
+    { id: "found", description: "Recurly returned the invoice." },
+    { id: "notFound", description: "The invoice was not found.", optional: true },
+    { id: "providerRejected", description: "Recurly rejected invoice lookup.", optional: true },
+    { id: "invalidResponse", description: "Recurly returned unusable invoice data.", optional: true },
+    { id: "defect", description: "Invalid ID or credentials.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getInvoice. */
+export const GetInvoiceMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listPlans. */
+export const ListPlansBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Recurly returned a page of plans. */
+export const ListPlansBranchListed = ListPlansBranch.Listed;
+/** Recurly rejected plan listing. */
+export const ListPlansBranchProviderRejected = ListPlansBranch.ProviderRejected;
+/** Recurly returned unusable plan list data. */
+export const ListPlansBranchInvalidResponse = ListPlansBranch.InvalidResponse;
+/** Invalid page size or credentials. */
+export const ListPlansBranchDefect = ListPlansBranch.Defect;
+/** Manifest definition for listPlans. */
+export const ListPlansDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listPlans" },
+  branches: [
+    { id: "listed", description: "Recurly returned a page of plans." },
+    { id: "providerRejected", description: "Recurly rejected plan listing.", optional: true },
+    { id: "invalidResponse", description: "Recurly returned unusable plan list data.", optional: true },
+    { id: "defect", description: "Invalid page size or credentials.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listPlans. */
+export const ListPlansMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getPlan. */
+export const GetPlanBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Recurly returned the plan. */
+export const GetPlanBranchFound = GetPlanBranch.Found;
+/** The plan was not found. */
+export const GetPlanBranchNotFound = GetPlanBranch.NotFound;
+/** Recurly rejected plan lookup. */
+export const GetPlanBranchProviderRejected = GetPlanBranch.ProviderRejected;
+/** Recurly returned unusable plan data. */
+export const GetPlanBranchInvalidResponse = GetPlanBranch.InvalidResponse;
+/** Invalid ID or credentials. */
+export const GetPlanBranchDefect = GetPlanBranch.Defect;
+/** Manifest definition for getPlan. */
+export const GetPlanDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getPlan" },
+  branches: [
+    { id: "found", description: "Recurly returned the plan." },
+    { id: "notFound", description: "The plan was not found.", optional: true },
+    { id: "providerRejected", description: "Recurly rejected plan lookup.", optional: true },
+    { id: "invalidResponse", description: "Recurly returned unusable plan data.", optional: true },
+    { id: "defect", description: "Invalid ID or credentials.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getPlan. */
+export const GetPlanMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for createPlan. */
+export const CreatePlanBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** Recurly created or confirmed the plan. */
+export const CreatePlanBranchCreated = CreatePlanBranch.Created;
+/** Recurly rejected plan creation. */
+export const CreatePlanBranchProviderRejected = CreatePlanBranch.ProviderRejected;
+/** Invalid plan input or credentials. */
+export const CreatePlanBranchDefect = CreatePlanBranch.Defect;
+/** Manifest definition for createPlan. */
+export const CreatePlanDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createPlan" },
+  branches: [
+    { id: "created", description: "Recurly created or confirmed the plan." },
+    { id: "providerRejected", description: "Recurly rejected plan creation.", optional: true },
+    { id: "defect", description: "Invalid plan input or credentials.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for createPlan. */
+export const CreatePlanMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for renamePlan. */
+export const RenamePlanBranch = {
+  Renamed: "renamed",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** Recurly renamed the plan. */
+export const RenamePlanBranchRenamed = RenamePlanBranch.Renamed;
+/** Recurly rejected plan rename. */
+export const RenamePlanBranchProviderRejected = RenamePlanBranch.ProviderRejected;
+/** Invalid plan ID or name or credentials. */
+export const RenamePlanBranchDefect = RenamePlanBranch.Defect;
+/** Manifest definition for renamePlan. */
+export const RenamePlanDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "renamePlan" },
+  branches: [
+    { id: "renamed", description: "Recurly renamed the plan." },
+    { id: "providerRejected", description: "Recurly rejected plan rename.", optional: true },
+    { id: "defect", description: "Invalid plan ID or name or credentials.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for renamePlan. */
+export const RenamePlanMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for deletePlan. */
+export const DeletePlanBranch = {
+  Deleted: "deleted",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** Recurly removed or confirmed the plan. */
+export const DeletePlanBranchDeleted = DeletePlanBranch.Deleted;
+/** Recurly rejected plan deletion. */
+export const DeletePlanBranchProviderRejected = DeletePlanBranch.ProviderRejected;
+/** Invalid plan ID or credentials. */
+export const DeletePlanBranchDefect = DeletePlanBranch.Defect;
+/** Manifest definition for deletePlan. */
+export const DeletePlanDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deletePlan" },
+  branches: [
+    { id: "deleted", description: "Recurly removed or confirmed the plan." },
+    { id: "providerRejected", description: "Recurly rejected plan deletion.", optional: true },
+    { id: "defect", description: "Invalid plan ID or credentials.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deletePlan. */
+export const DeletePlanMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for listSubscriptions. */
+export const ListSubscriptionsBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Recurly returned a page of subscriptions. */
+export const ListSubscriptionsBranchListed = ListSubscriptionsBranch.Listed;
+/** Recurly rejected subscription listing. */
+export const ListSubscriptionsBranchProviderRejected = ListSubscriptionsBranch.ProviderRejected;
+/** Recurly returned unusable subscription list data. */
+export const ListSubscriptionsBranchInvalidResponse = ListSubscriptionsBranch.InvalidResponse;
+/** Invalid page size or credentials. */
+export const ListSubscriptionsBranchDefect = ListSubscriptionsBranch.Defect;
+/** Manifest definition for listSubscriptions. */
+export const ListSubscriptionsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listSubscriptions" },
+  branches: [
+    { id: "listed", description: "Recurly returned a page of subscriptions." },
+    { id: "providerRejected", description: "Recurly rejected subscription listing.", optional: true },
+    { id: "invalidResponse", description: "Recurly returned unusable subscription list data.", optional: true },
+    { id: "defect", description: "Invalid page size or credentials.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listSubscriptions. */
+export const ListSubscriptionsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getSubscription. */
+export const GetSubscriptionBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Recurly returned the subscription. */
+export const GetSubscriptionBranchFound = GetSubscriptionBranch.Found;
+/** The subscription was not found. */
+export const GetSubscriptionBranchNotFound = GetSubscriptionBranch.NotFound;
+/** Recurly rejected subscription lookup. */
+export const GetSubscriptionBranchProviderRejected = GetSubscriptionBranch.ProviderRejected;
+/** Recurly returned unusable subscription data. */
+export const GetSubscriptionBranchInvalidResponse = GetSubscriptionBranch.InvalidResponse;
+/** Invalid ID or credentials. */
+export const GetSubscriptionBranchDefect = GetSubscriptionBranch.Defect;
+/** Manifest definition for getSubscription. */
+export const GetSubscriptionDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getSubscription" },
+  branches: [
+    { id: "found", description: "Recurly returned the subscription." },
+    { id: "notFound", description: "The subscription was not found.", optional: true },
+    { id: "providerRejected", description: "Recurly rejected subscription lookup.", optional: true },
+    { id: "invalidResponse", description: "Recurly returned unusable subscription data.", optional: true },
+    { id: "defect", description: "Invalid ID or credentials.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getSubscription. */
+export const GetSubscriptionMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for cancelSubscription. */
+export const CancelSubscriptionBranch = {
+  Cancelled: "cancelled",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** Recurly cancelled or confirmed the subscription. */
+export const CancelSubscriptionBranchCancelled = CancelSubscriptionBranch.Cancelled;
+/** Recurly rejected subscription cancellation. */
+export const CancelSubscriptionBranchProviderRejected = CancelSubscriptionBranch.ProviderRejected;
+/** Invalid ID or credentials. */
+export const CancelSubscriptionBranchDefect = CancelSubscriptionBranch.Defect;
+/** Manifest definition for cancelSubscription. */
+export const CancelSubscriptionDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "cancelSubscription" },
+  branches: [
+    { id: "cancelled", description: "Recurly cancelled or confirmed the subscription." },
+    { id: "providerRejected", description: "Recurly rejected subscription cancellation.", optional: true },
+    { id: "defect", description: "Invalid ID or credentials.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for cancelSubscription. */
+export const CancelSubscriptionMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for reactivateSubscription. */
+export const ReactivateSubscriptionBranch = {
+  Reactivated: "reactivated",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** Recurly reactivated or confirmed the subscription. */
+export const ReactivateSubscriptionBranchReactivated = ReactivateSubscriptionBranch.Reactivated;
+/** Recurly rejected subscription reactivation. */
+export const ReactivateSubscriptionBranchProviderRejected = ReactivateSubscriptionBranch.ProviderRejected;
+/** Invalid ID or credentials. */
+export const ReactivateSubscriptionBranchDefect = ReactivateSubscriptionBranch.Defect;
+/** Manifest definition for reactivateSubscription. */
+export const ReactivateSubscriptionDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "reactivateSubscription" },
+  branches: [
+    { id: "reactivated", description: "Recurly reactivated or confirmed the subscription." },
+    { id: "providerRejected", description: "Recurly rejected subscription reactivation.", optional: true },
+    { id: "defect", description: "Invalid ID or credentials.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for reactivateSubscription. */
+export const ReactivateSubscriptionMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for listAccounts. */
+export const ListAccountsBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Recurly returned a page of accounts. */
+export const ListAccountsBranchListed = ListAccountsBranch.Listed;
+/** Recurly rejected account listing. */
+export const ListAccountsBranchProviderRejected = ListAccountsBranch.ProviderRejected;
+/** Recurly returned unusable account list data. */
+export const ListAccountsBranchInvalidResponse = ListAccountsBranch.InvalidResponse;
+/** Invalid account page size or credentials. */
+export const ListAccountsBranchDefect = ListAccountsBranch.Defect;
+/** Manifest definition for listAccounts. */
+export const ListAccountsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listAccounts" },
+  branches: [
+    { id: "listed", description: "Recurly returned a page of accounts." },
+    { id: "providerRejected", description: "Recurly rejected account listing.", optional: true },
+    { id: "invalidResponse", description: "Recurly returned unusable account list data.", optional: true },
+    { id: "defect", description: "Invalid account page size or credentials.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listAccounts. */
+export const ListAccountsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for setAccountTimeZone. */
+export const SetAccountTimeZoneBranch = {
+  Updated: "updated",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** Recurly updated the account time zone. */
+export const SetAccountTimeZoneBranchUpdated = SetAccountTimeZoneBranch.Updated;
+/** Recurly rejected the account update. */
+export const SetAccountTimeZoneBranchProviderRejected = SetAccountTimeZoneBranch.ProviderRejected;
+/** Invalid account ID or time zone or credentials. */
+export const SetAccountTimeZoneBranchDefect = SetAccountTimeZoneBranch.Defect;
+/** Manifest definition for setAccountTimeZone. */
+export const SetAccountTimeZoneDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "setAccountTimeZone" },
+  branches: [
+    { id: "updated", description: "Recurly updated the account time zone." },
+    { id: "providerRejected", description: "Recurly rejected the account update.", optional: true },
+    { id: "defect", description: "Invalid account ID or time zone or credentials.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for setAccountTimeZone. */
+export const SetAccountTimeZoneMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for reactivateAccount. */
+export const ReactivateAccountBranch = {
+  Reactivated: "reactivated",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** Recurly reactivated or confirmed the account. */
+export const ReactivateAccountBranchReactivated = ReactivateAccountBranch.Reactivated;
+/** Recurly rejected account reactivation. */
+export const ReactivateAccountBranchProviderRejected = ReactivateAccountBranch.ProviderRejected;
+/** Invalid account ID or credentials. */
+export const ReactivateAccountBranchDefect = ReactivateAccountBranch.Defect;
+/** Manifest definition for reactivateAccount. */
+export const ReactivateAccountDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "reactivateAccount" },
+  branches: [
+    { id: "reactivated", description: "Recurly reactivated or confirmed the account." },
+    { id: "providerRejected", description: "Recurly rejected account reactivation.", optional: true },
+    { id: "defect", description: "Invalid account ID or credentials.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for reactivateAccount. */
+export const ReactivateAccountMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for createAccount. */
+export const CreateAccountBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** Recurly created or confirmed the account. */
+export const CreateAccountBranchCreated = CreateAccountBranch.Created;
+/** Recurly rejected account creation. */
+export const CreateAccountBranchProviderRejected = CreateAccountBranch.ProviderRejected;
+/** Invalid code prefix or credentials. */
+export const CreateAccountBranchDefect = CreateAccountBranch.Defect;
+/** Manifest definition for createAccount. */
+export const CreateAccountDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createAccount" },
+  branches: [
+    { id: "created", description: "Recurly created or confirmed the account." },
+    { id: "providerRejected", description: "Recurly rejected account creation.", optional: true },
+    { id: "defect", description: "Invalid code prefix or credentials.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for createAccount. */
+export const CreateAccountMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
 
 /** Branch IDs for getAccount. */
 export const GetAccountBranch = {

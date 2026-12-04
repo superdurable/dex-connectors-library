@@ -2,12 +2,11 @@
 # SPDX-License-Identifier: MIT
 """Zhihu API quota Query with Go-compatible outcomes."""
 
-import ipaddress
 import json
+import math
 from collections.abc import Callable
 from datetime import UTC, datetime
 from typing import Any, cast
-from urllib.parse import urlsplit
 
 import httpx
 from dex_connectors.sdk import (
@@ -26,6 +25,7 @@ from dex_connectors.sdk.providerhttp import (
     parse_retry_after,
     read_bounded_body,
     send_traced,
+    validate_base_url,
 )
 
 from ._generated.config import Config as Config
@@ -44,26 +44,6 @@ def _retry(kind: FailureKind, message: str, delay: float = 0) -> QueryAttempt[Qu
     return QueryAttempt.retry(Failure(kind, "zhihu", "listQuotas", message), delay)
 
 
-def _validated_base_url(value: str) -> str:
-    if not value or any(ord(character) <= 0x20 or ord(character) > 0x7E for character in value):
-        raise ValueError("Zhihu base URL must be printable ASCII")
-    try:
-        parsed = urlsplit(value)
-        host = parsed.hostname
-    except ValueError as error:
-        raise ValueError("Zhihu base URL is invalid") from error
-    if not host or parsed.username or parsed.password or parsed.query or parsed.fragment:
-        raise ValueError("Zhihu base URL is invalid")
-    if parsed.scheme != "https":
-        try:
-            is_loopback = host == "localhost" or ipaddress.ip_address(host).is_loopback
-        except ValueError:
-            is_loopback = host == "localhost"
-        if parsed.scheme != "http" or not is_loopback:
-            raise ValueError("Zhihu base URL must use HTTPS")
-    return value.rstrip("/")
-
-
 class Client:
     """Own Zhihu settings and resolve the Access Secret for each Query."""
 
@@ -76,12 +56,14 @@ class Client:
     ) -> None:
         if config is None or credentials is None:
             raise ValueError("configuration and credentials are required")
-        if config.timeout_seconds <= 0 or config.max_response_bytes <= 0:
+        if config.timeout_seconds < 0 or config.max_response_bytes < 0:
             raise ValueError("Zhihu timeout and response limit must be positive")
-        self.base_url = _validated_base_url(config.base_url)
+        self.base_url = validate_base_url(config.base_url or Config().base_url)
         self.credentials = credentials
-        self.max_response_bytes = config.max_response_bytes
-        self.http_client = http_client or new_provider_http_client(config.timeout_seconds)
+        self.max_response_bytes = config.max_response_bytes or Config().max_response_bytes
+        self.http_client = http_client or new_provider_http_client(
+            config.timeout_seconds or Config().timeout_seconds
+        )
         self._owns_client = http_client is None
         self.clock = clock or (lambda: datetime.now(UTC))
 
@@ -131,7 +113,7 @@ class ListQuotasOperation:
                 headers={
                     "Accept": "application/json",
                     "Authorization": f"Bearer {secret}",
-                    "X-Request-Timestamp": str(int(self.client.clock().timestamp())),
+                    "X-Request-Timestamp": str(math.floor(self.client.clock().timestamp())),
                 },
             )
         except (httpx.HTTPError, ValueError):
@@ -175,12 +157,21 @@ class ListQuotasOperation:
 
 def _decode_quotas(body: bytes, delay: float) -> QueryAttempt[QuotaPage]:
     try:
-        document: Any = json.loads(body)
+        document: Any = json.loads(
+            body.decode("utf-8", errors="replace"),
+            object_pairs_hook=_provider_fields,
+            parse_constant=_reject_nonfinite,
+        )
     except (ValueError, UnicodeDecodeError):
         return _branch("invalidResponse", FailureKind.PROTOCOL, "Zhihu returned an invalid quota response")
-    if not isinstance(document, dict) or type(document.get("Code")) is not int:
+    if not isinstance(document, dict) or not _is_int64(document.get("code")):
         return _branch("invalidResponse", FailureKind.PROTOCOL, "Zhihu returned an invalid quota response")
-    code = document["Code"]
+    code = document["code"]
+    entries = document.get("data")
+    if entries is not None and (
+        not isinstance(entries, list) or any(not _has_quota_field_types(entry) for entry in entries)
+    ):
+        return _branch("invalidResponse", FailureKind.PROTOCOL, "Zhihu returned invalid quota fields")
     if code == 30001:
         return _retry(FailureKind.RATE_LIMIT, "Zhihu rate limited the request", delay)
     if code == 90001:
@@ -193,7 +184,6 @@ def _decode_quotas(body: bytes, delay: float) -> QueryAttempt[QuotaPage]:
         return _branch(
             "providerRejected", FailureKind.PROVIDER_REJECTION, f"Zhihu rejected the query with code {code}"
         )
-    entries = document.get("Data")
     if not isinstance(entries, list) or len(entries) > 100:
         return _branch("invalidResponse", FailureKind.PROTOCOL, "Zhihu returned an invalid quota response")
     quotas = []
@@ -202,10 +192,10 @@ def _decode_quotas(body: bytes, delay: float) -> QueryAttempt[QuotaPage]:
             return _branch(
                 "invalidResponse", FailureKind.PROTOCOL, "Zhihu returned an invalid quota response"
             )
-        api_id, api_name = entry.get("APIID"), entry.get("APIName")
-        total_quota = entry.get("TotalQuota")
-        total_used = entry.get("TotalUsed")
-        remaining_quota = entry.get("RemainingQuota")
+        api_id, api_name = entry.get("apiid"), entry.get("apiname")
+        total_quota = entry.get("totalquota")
+        total_used = entry.get("totalused")
+        remaining_quota = entry.get("remainingquota")
         if (
             not isinstance(api_id, str)
             or not api_id
@@ -222,3 +212,28 @@ def _decode_quotas(body: bytes, delay: float) -> QueryAttempt[QuotaPage]:
             Quota(api_id, api_name, cast(int, total_quota), cast(int, total_used), cast(int, remaining_quota))
         )
     return QueryAttempt.branch_result("listed", QuotaPage(tuple(quotas)), Receipt())
+
+
+def _provider_fields(pairs: list[tuple[str, object]]) -> dict[str, object]:
+    return {key.lower(): value for key, value in pairs}
+
+
+def _reject_nonfinite(token: str) -> None:
+    raise ValueError("invalid JSON number")
+
+
+def _is_int64(value: object) -> bool:
+    return type(value) is int and -(1 << 63) <= value < (1 << 63)
+
+
+def _has_quota_field_types(entry: object) -> bool:
+    if entry is None:
+        return True
+    return (
+        isinstance(entry, dict)
+        and all(entry.get(key) is None or isinstance(entry[key], str) for key in ("apiid", "apiname"))
+        and all(
+            entry.get(key) is None or _is_int64(entry[key])
+            for key in ("totalquota", "totalused", "remainingquota")
+        )
+    )

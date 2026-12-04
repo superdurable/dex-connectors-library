@@ -1,0 +1,335 @@
+{
+  "connectorId": "tmdb",
+  "releaseTag": "connectors/tmdb/go/v0.3.0",
+  "package": {
+    "ecosystem": "cargo",
+    "name": "dex-connector-tmdb",
+    "version": "0.1.0"
+  },
+  "factories": [
+    {
+      "name": "new_search_movies_step",
+      "kind": "query",
+      "operationId": "searchMovies",
+      "inputType": "SearchMoviesInput",
+      "description": "SearchMovies through the TMDB public JSON API.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "searched",
+          "field": "searched",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "SearchMoviesInput searches movie titles.",
+        "properties": {
+          "page": {
+            "description": "Page is the one-based movie search page.",
+            "type": "integer"
+          },
+          "query": {
+            "description": "Query is the provider search expression.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "page",
+          "query"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_get_movie_step",
+      "kind": "query",
+      "operationId": "getMovie",
+      "inputType": "GetMovieInput",
+      "description": "GetMovie through the TMDB public JSON API.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetMovieInput identifies a movie by TMDB ID.",
+        "properties": {
+          "id": {
+            "description": "ID is the provider's stable resource identifier.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_search_tv_step",
+      "kind": "query",
+      "operationId": "searchTV",
+      "inputType": "SearchTVInput",
+      "description": "Search TV series by title in the TMDB public catalog.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "searched",
+          "field": "searched",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "SearchTVInput searches TV series by title.",
+        "properties": {
+          "page": {
+            "description": "Page is the one-based results page; zero uses the provider default.",
+            "type": "integer"
+          },
+          "query": {
+            "description": "Query is the title search expression.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "page",
+          "query"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_get_tv_step",
+      "kind": "query",
+      "operationId": "getTV",
+      "inputType": "GetTVInput",
+      "description": "Get public details for one TMDB TV series.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetTVInput identifies a TV series by TMDB ID.",
+        "properties": {
+          "id": {
+            "description": "ID is the provider's stable series identifier.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_search_people_step",
+      "kind": "query",
+      "operationId": "searchPeople",
+      "inputType": "SearchPeopleInput",
+      "description": "Search people by name in the TMDB public catalog.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "searched",
+          "field": "searched",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "SearchPeopleInput searches people by name.",
+        "properties": {
+          "page": {
+            "description": "Page is the one-based results page; zero uses the provider default.",
+            "type": "integer"
+          },
+          "query": {
+            "description": "Query is the name search expression.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "page",
+          "query"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_get_person_step",
+      "kind": "query",
+      "operationId": "getPerson",
+      "inputType": "GetPersonInput",
+      "description": "Get public details for one TMDB person.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetPersonInput identifies a person by TMDB ID.",
+        "properties": {
+          "id": {
+            "description": "ID is the provider's stable person identifier.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      }
+    }
+  ]
+}

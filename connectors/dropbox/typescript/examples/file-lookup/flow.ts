@@ -6,7 +6,7 @@ import {
   type Context, type Flow, type PersistenceSchema, type Step, type StepDecision,
 } from '@superdurable/dex';
 import type { QueryResult } from '@superdurable/connectors-sdk';
-import { newGetMetadataStep, type Connection, type EntryMetadata, type GetMetadataInput } from '../../src/index.js';
+import { newGetMetadataStep, type Connection, type EntryMetadata, type GetMetadataInput } from '@superdurable/connector-dropbox';
 
 /** Static Dex Web connection name. */
 export const ConnectionName = 'dropbox';

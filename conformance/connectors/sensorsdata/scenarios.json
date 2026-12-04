@@ -625,6 +625,617 @@
       },
       "name": "listCampaigns-invalid-input",
       "operation": "listCampaigns"
+    },
+    {
+      "callId": "e2f2b911-10c1-5bbf-a0e0-eb463a393702",
+      "exchanges": [
+        {
+          "body": "{\"code\":\"SUCCESS\",\"data\":{\"campaign_details\":null,\"total_rows\":0,\"total_page\":0,\"page_num\":0,\"page_size\":20}}",
+          "headers": {
+            "Retry-After": "2"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/v3/analytics/v1/channel/campaigns/list",
+          "requestBody": {
+            "page_num": 0,
+            "page_size": 20
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Key": [
+              "kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Sensorsdata-Project": [
+              "production"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "campaigns": [],
+          "pageNum": 0,
+          "pageSize": 20,
+          "totalPages": 0,
+          "totalRows": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageNum": 0,
+        "pageSize": 0
+      },
+      "name": "listCampaigns-empty-page-with-default-size",
+      "operation": "listCampaigns"
+    },
+    {
+      "callId": "e2f2b911-10c1-5bbf-a0e0-eb463a393702",
+      "exchanges": [
+        {
+          "body": "{\"code\":\"SUCCESS\",\"data\":{\"campaign_details\":[{\"campaign_name\":\"测试活动\",\"branch_num\":1,\"latest_use_time\":\"2025-01-01 12:00:00\"}],\"total_rows\":\"+0006\",\"total_page\":1,\"page_num\":1,\"page_size\":20}}",
+          "headers": {
+            "Retry-After": "2"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/v3/analytics/v1/channel/campaigns/list",
+          "requestBody": {
+            "page_num": 1,
+            "page_size": 20
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Key": [
+              "kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Sensorsdata-Project": [
+              "production"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "campaigns": [
+            {
+              "latestUseTime": "2025-01-01 12:00:00",
+              "linkCount": 1,
+              "name": "测试活动"
+            }
+          ],
+          "pageNum": 1,
+          "pageSize": 20,
+          "totalPages": 1,
+          "totalRows": 6
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageNum": 1,
+        "pageSize": 20
+      },
+      "name": "listCampaigns-signed-string-count",
+      "operation": "listCampaigns"
+    },
+    {
+      "callId": "e2f2b911-10c1-5bbf-a0e0-eb463a393702",
+      "exchanges": [
+        {
+          "body": "{\"code\":\"SUCCESS\",\"data\":{\"campaign_details\":[{\"campaign_name\":\"测试活动\",\"branch_num\":1}],\"total_rows\":\"6\",\"total_page\":1,\"page_num\":1,\"page_size\":20}}",
+          "headers": {
+            "Retry-After": "2"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/v3/analytics/v1/channel/campaigns/list",
+          "requestBody": {
+            "page_num": 1,
+            "page_size": 20
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Key": [
+              "kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Sensorsdata-Project": [
+              "production"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "campaigns": [
+            {
+              "latestUseTime": "",
+              "linkCount": 1,
+              "name": "测试活动"
+            }
+          ],
+          "pageNum": 1,
+          "pageSize": 20,
+          "totalPages": 1,
+          "totalRows": 6
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageNum": 1,
+        "pageSize": 20
+      },
+      "name": "listCampaigns-omitted-latest-use-time",
+      "operation": "listCampaigns"
+    },
+    {
+      "callId": "e2f2b911-10c1-5bbf-a0e0-eb463a393702",
+      "exchanges": [
+        {
+          "body": "{\"code\":\"SUCCESS\",\"data\":{\"campaign_details\":[{\"campaign_name\":\"测试活动\",\"branch_num\":1,\"latest_use_time\":null}],\"total_rows\":\"6\",\"total_page\":1,\"page_num\":1,\"page_size\":20}}",
+          "headers": {
+            "Retry-After": "2"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/v3/analytics/v1/channel/campaigns/list",
+          "requestBody": {
+            "page_num": 1,
+            "page_size": 20
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Key": [
+              "kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Sensorsdata-Project": [
+              "production"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "campaigns": [
+            {
+              "latestUseTime": "",
+              "linkCount": 1,
+              "name": "测试活动"
+            }
+          ],
+          "pageNum": 1,
+          "pageSize": 20,
+          "totalPages": 1,
+          "totalRows": 6
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageNum": 1,
+        "pageSize": 20
+      },
+      "name": "listCampaigns-null-latest-use-time",
+      "operation": "listCampaigns"
+    },
+    {
+      "callId": "e2f2b911-10c1-5bbf-a0e0-eb463a393702",
+      "exchanges": [
+        {
+          "body": "{\"code\":\"SUCCESS\",\"data\":{\"campaign_details\":[{\"campaign_name\":\"测试活动\",\"branch_num\":1,\"latest_use_time\":\"2025-01-01 12:00:00\"}],\"total_rows\":6,\"total_page\":1,\"page_num\":1,\"page_size\":20}}",
+          "headers": {
+            "Retry-After": "2"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/v3/analytics/v1/channel/campaigns/list",
+          "requestBody": {
+            "page_num": 1,
+            "page_size": 20
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Key": [
+              "kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Sensorsdata-Project": [
+              "production"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "campaigns": [
+            {
+              "latestUseTime": "2025-01-01 12:00:00",
+              "linkCount": 1,
+              "name": "测试活动"
+            }
+          ],
+          "pageNum": 1,
+          "pageSize": 20,
+          "totalPages": 1,
+          "totalRows": 6
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageNum": 1,
+        "pageSize": 20
+      },
+      "name": "listCampaigns-numeric-total",
+      "operation": "listCampaigns"
+    },
+    {
+      "callId": "e2f2b911-10c1-5bbf-a0e0-eb463a393702",
+      "exchanges": [
+        {
+          "body": "{\"code\":\"SUCCESS\",\"data\":{\"campaign_details\":false,\"total_rows\":\"6\",\"total_page\":1,\"page_num\":1,\"page_size\":20}}",
+          "headers": {
+            "Retry-After": "2"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/v3/analytics/v1/channel/campaigns/list",
+          "requestBody": {
+            "page_num": 1,
+            "page_size": 20
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Key": [
+              "kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Sensorsdata-Project": [
+              "production"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "campaigns": [],
+          "pageNum": 0,
+          "pageSize": 0,
+          "totalPages": 0,
+          "totalRows": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageNum": 1,
+        "pageSize": 20
+      },
+      "name": "listCampaigns-false-campaign-list",
+      "operation": "listCampaigns"
+    },
+    {
+      "callId": "e2f2b911-10c1-5bbf-a0e0-eb463a393702",
+      "exchanges": [
+        {
+          "body": "{\"code\":\"SUCCESS\",\"data\":{\"campaign_details\":[{\"campaign_name\":\"测试活动\",\"branch_num\":1,\"latest_use_time\":\"2025-01-01 12:00:00\"}],\"total_rows\":\"9223372036854775808\",\"total_page\":1,\"page_num\":1,\"page_size\":20}}",
+          "headers": {
+            "Retry-After": "2"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/v3/analytics/v1/channel/campaigns/list",
+          "requestBody": {
+            "page_num": 1,
+            "page_size": 20
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Key": [
+              "kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Sensorsdata-Project": [
+              "production"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "campaigns": [],
+          "pageNum": 0,
+          "pageSize": 0,
+          "totalPages": 0,
+          "totalRows": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageNum": 1,
+        "pageSize": 20
+      },
+      "name": "listCampaigns-int64-overflow",
+      "operation": "listCampaigns"
+    },
+    {
+      "callId": "e2f2b911-10c1-5bbf-a0e0-eb463a393702",
+      "exchanges": [
+        {
+          "body": "{\"code\":\"SUCCESS\",\"data\":{\"campaign_details\":[{\"campaign_name\":\"测试活动\",\"branch_num\":1,\"latest_use_time\":\"2025-01-01 12:00:00\"}],\"total_rows\":\"4.5\",\"total_page\":1,\"page_num\":1,\"page_size\":20}}",
+          "headers": {
+            "Retry-After": "2"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/v3/analytics/v1/channel/campaigns/list",
+          "requestBody": {
+            "page_num": 1,
+            "page_size": 20
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Key": [
+              "kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Sensorsdata-Project": [
+              "production"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "campaigns": [],
+          "pageNum": 0,
+          "pageSize": 0,
+          "totalPages": 0,
+          "totalRows": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageNum": 1,
+        "pageSize": 20
+      },
+      "name": "listCampaigns-fractional-total",
+      "operation": "listCampaigns"
+    },
+    {
+      "callId": "e2f2b911-10c1-5bbf-a0e0-eb463a393702",
+      "exchanges": [
+        {
+          "body": "{\"code\":\"SUCCESS\",\"data\":{\"campaign_details\":[{\"campaign_name\":\"测试活动\",\"branch_num\":1,\"latest_use_time\":\"2025-01-01 12:00:00\"},{\"campaign_name\":\"测试活动\",\"branch_num\":1,\"latest_use_time\":\"2025-01-01 12:00:00\"}],\"total_rows\":\"6\",\"total_page\":1,\"page_num\":1,\"page_size\":20}}",
+          "headers": {
+            "Retry-After": "2"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/v3/analytics/v1/channel/campaigns/list",
+          "requestBody": {
+            "page_num": 1,
+            "page_size": 1
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Key": [
+              "kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Sensorsdata-Project": [
+              "production"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "campaigns": [],
+          "pageNum": 0,
+          "pageSize": 0,
+          "totalPages": 0,
+          "totalRows": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageNum": 1,
+        "pageSize": 1
+      },
+      "name": "listCampaigns-too-many-campaigns",
+      "operation": "listCampaigns"
+    },
+    {
+      "callId": "e2f2b911-10c1-5bbf-a0e0-eb463a393702",
+      "exchanges": [
+        {
+          "body": "{\"code\":\"SUCCESS\",\"data\":{\"campaign_details\":[{\"campaign_name\":\"界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界\",\"branch_num\":1,\"latest_use_time\":\"2025-01-01 12:00:00\"}],\"total_rows\":\"6\",\"total_page\":1,\"page_num\":1,\"page_size\":20}}",
+          "headers": {
+            "Retry-After": "2"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/v3/analytics/v1/channel/campaigns/list",
+          "requestBody": {
+            "page_num": 1,
+            "page_size": 20
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Key": [
+              "kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Sensorsdata-Project": [
+              "production"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "campaigns": [],
+          "pageNum": 0,
+          "pageSize": 0,
+          "totalPages": 0,
+          "totalRows": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageNum": 1,
+        "pageSize": 20
+      },
+      "name": "listCampaigns-oversized-utf8-name",
+      "operation": "listCampaigns"
+    },
+    {
+      "callId": "e2f2b911-10c1-5bbf-a0e0-eb463a393702",
+      "exchanges": [
+        {
+          "body": "{\"code\":\"SUCCESS\",\"data\":{\"campaign_details\":[{\"campaign_name\":\"测试活动\",\"branch_num\":1,\"latest_use_time\":\"2025-01-01 12:00:00\"}],\"total_rows\":\"6\",\"total_page\":1,\"page_num\":1,\"page_size\":20}}",
+          "headers": {
+            "Retry-After": "2"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/v3/analytics/v1/channel/campaigns/list",
+          "requestBody": {
+            "page_num": 1,
+            "page_size": 20
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Key": [
+              "kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Sensorsdata-Project": [
+              "production"
+            ]
+          },
+          "status": 408
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 2000,
+        "uncertain": false
+      },
+      "input": {
+        "pageNum": 1,
+        "pageSize": 20
+      },
+      "name": "listCampaigns-request-timeout",
+      "operation": "listCampaigns"
     }
   ],
   "schemaVersion": 1

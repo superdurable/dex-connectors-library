@@ -112,6 +112,114 @@ export function decodeSharedCredentials(value: unknown): Credentials {
 /** Host-owned source of private connector credentials. */
 export type CredentialSource = RefreshingCredentialProvider<Credentials>;
 
+/** ListTableColumnsInput identifies a table in a workbook. */
+export interface ListTableColumnsInput {
+  /** DriveID is the Graph drive that holds the workbook. */
+  "driveId": string;
+  /** WorkbookID is the workbook's drive item ID. */
+  "workbookId": string;
+  /** Table is the table ID or name. */
+  "table": string;
+}
+/** TableColumn describes one table column in table order. */
+export interface TableColumn {
+  /** ID is the Graph column ID. */
+  "id": string;
+  /** Index is the zero-based position. */
+  "index": number;
+  /** Name is the displayed column name. */
+  "name": string;
+}
+/** ListTableColumnsOutput holds ordered table columns. */
+export interface ListTableColumnsOutput {
+  /** Columns are ordered by Index. */
+  "columns": Array<TableColumn> | null;
+}
+/** FindTableRowInput locates a row by exact typed cell value. */
+export interface FindTableRowInput {
+  /** DriveID is the Graph drive that holds the workbook. */
+  "driveId": string;
+  /** WorkbookID is the workbook's drive item ID. */
+  "workbookId": string;
+  /** Table is the table ID or name. */
+  "table": string;
+  /** Column is an exact table column name. */
+  "column": string;
+  /** Value is the exact text, number, or Boolean to match. */
+  "value": unknown | null;
+}
+/** TableRow is one data row of an Excel table. */
+export interface TableRow {
+  /** Index is the row's zero-based position among the table's data rows. */
+  "index": number;
+  /** Values maps every column name to the row's cell value in that column. */
+  "values": { [key: string]: unknown | null } | null;
+}
+/** FindTableRowOutput holds the first matching row. */
+export interface FindTableRowOutput {
+  /** Row is the matching data row. */
+  "row": TableRow;
+}
+/** ListWorksheetsInput identifies a workbook by its drive and item IDs. */
+export interface ListWorksheetsInput {
+  /** DriveID is the Graph drive that holds the workbook. */
+  "driveId": string;
+  /** WorkbookID is the workbook's drive item ID. */
+  "workbookId": string;
+}
+/** Worksheet describes a workbook worksheet. */
+export interface Worksheet {
+  /** ID is the stable Graph worksheet ID. */
+  "id": string;
+  /** Name is the displayed worksheet name. */
+  "name": string;
+  /** Position is the zero-based sheet position. */
+  "position": number;
+  /** Visibility is Visible, Hidden, or VeryHidden. */
+  "visibility": string;
+}
+/** ListWorksheetsOutput holds the workbook worksheets. */
+export interface ListWorksheetsOutput {
+  /** Worksheets are in workbook order. */
+  "worksheets": Array<Worksheet> | null;
+}
+/** ListWorkbooksInput selects one drive search page. */
+export interface ListWorkbooksInput {
+  /** DriveID is the Graph drive ID, obtained from the workbook picker. */
+  "driveId": string;
+  /** PageToken continues from a preceding ListWorkbooksOutput, or is blank for the first page. */
+  "pageToken"?: string | undefined;
+}
+/** WorkbookItem identifies a workbook in a drive. */
+export interface WorkbookItem {
+  /** ID is the workbook's drive item ID. */
+  "id": string;
+  /** Name is the workbook filename. */
+  "name": string;
+  /** DriveID is the Graph drive containing the workbook. */
+  "driveId": string;
+}
+/** ListWorkbooksOutput holds one search page and its continuation token. */
+export interface ListWorkbooksOutput {
+  /** Workbooks are the Excel workbooks in this page. */
+  "workbooks": Array<WorkbookItem> | null;
+  /** NextPageToken continues the drive search; blank ends it. */
+  "nextPageToken"?: string | undefined;
+}
+/** CreateWorksheetInput names a new worksheet in one workbook. */
+export interface CreateWorksheetInput {
+  /** DriveID is the Graph drive that holds the workbook. */
+  "driveId": string;
+  /** WorkbookID is the workbook's drive item ID. */
+  "workbookId": string;
+  /** Name is a unique Excel worksheet name of 1 to 31 characters. */
+  "name": string;
+}
+/** CreateWorksheetOutput identifies the worksheet confirmed by the creation response. */
+export interface CreateWorksheetOutput {
+  /** Worksheet is the created sheet. */
+  "worksheet": Worksheet;
+}
 /** GetTableRowsInput identifies one Excel table. */
 export interface GetTableRowsInput {
   /** DriveID is the Microsoft Graph drive ID of the OneDrive or SharePoint
@@ -122,13 +230,6 @@ export interface GetTableRowsInput {
   /** Table is the table's ID, as the tablePicker unit stores it, or its name,
    * such as ApprovalPolicy. An ID keeps working after the table is renamed. */
   "table": string;
-}
-/** TableRow is one data row of an Excel table. */
-export interface TableRow {
-  /** Index is the row's zero-based position among the table's data rows. */
-  "index": number;
-  /** Values maps every column name to the row's cell value in that column. */
-  "values": { [key: string]: unknown | null } | null;
 }
 /** GetTableRowsOutput is every data row of one table. */
 export interface GetTableRowsOutput {
@@ -230,18 +331,101 @@ export interface AppendTableRowsOutput {
   "isFromEarlierAttempt"?: boolean | undefined;
 }
 
-/** Runtime validator for GetTableRowsInput. */
-export const GetTableRowsInputSchema = z.strictObject({
+/** Runtime validator for ListTableColumnsInput. */
+export const ListTableColumnsInputSchema = z.strictObject({
   "driveId": z.string(),
   "workbookId": z.string(),
   "table": z.string(),
-}) satisfies z.ZodType<GetTableRowsInput>;
+}) satisfies z.ZodType<ListTableColumnsInput>;
+
+/** Runtime validator for TableColumn. */
+export const TableColumnSchema = z.strictObject({
+  "id": z.string(),
+  "index": z.number().int(),
+  "name": z.string(),
+}) satisfies z.ZodType<TableColumn>;
+
+/** Runtime validator for ListTableColumnsOutput. */
+export const ListTableColumnsOutputSchema = z.strictObject({
+  "columns": z.array(TableColumnSchema).nullable(),
+}) satisfies z.ZodType<ListTableColumnsOutput>;
+
+/** Runtime validator for FindTableRowInput. */
+export const FindTableRowInputSchema = z.strictObject({
+  "driveId": z.string(),
+  "workbookId": z.string(),
+  "table": z.string(),
+  "column": z.string(),
+  "value": z.unknown().nullable(),
+}) satisfies z.ZodType<FindTableRowInput>;
 
 /** Runtime validator for TableRow. */
 export const TableRowSchema = z.strictObject({
   "index": z.number().int(),
   "values": z.record(z.string(), z.unknown().nullable()).nullable(),
 }) satisfies z.ZodType<TableRow>;
+
+/** Runtime validator for FindTableRowOutput. */
+export const FindTableRowOutputSchema = z.strictObject({
+  "row": TableRowSchema,
+}) satisfies z.ZodType<FindTableRowOutput>;
+
+/** Runtime validator for ListWorksheetsInput. */
+export const ListWorksheetsInputSchema = z.strictObject({
+  "driveId": z.string(),
+  "workbookId": z.string(),
+}) satisfies z.ZodType<ListWorksheetsInput>;
+
+/** Runtime validator for Worksheet. */
+export const WorksheetSchema = z.strictObject({
+  "id": z.string(),
+  "name": z.string(),
+  "position": z.number().int(),
+  "visibility": z.string(),
+}) satisfies z.ZodType<Worksheet>;
+
+/** Runtime validator for ListWorksheetsOutput. */
+export const ListWorksheetsOutputSchema = z.strictObject({
+  "worksheets": z.array(WorksheetSchema).nullable(),
+}) satisfies z.ZodType<ListWorksheetsOutput>;
+
+/** Runtime validator for ListWorkbooksInput. */
+export const ListWorkbooksInputSchema = z.strictObject({
+  "driveId": z.string(),
+  "pageToken": z.string().optional(),
+}) satisfies z.ZodType<ListWorkbooksInput>;
+
+/** Runtime validator for WorkbookItem. */
+export const WorkbookItemSchema = z.strictObject({
+  "id": z.string(),
+  "name": z.string(),
+  "driveId": z.string(),
+}) satisfies z.ZodType<WorkbookItem>;
+
+/** Runtime validator for ListWorkbooksOutput. */
+export const ListWorkbooksOutputSchema = z.strictObject({
+  "workbooks": z.array(WorkbookItemSchema).nullable(),
+  "nextPageToken": z.string().optional(),
+}) satisfies z.ZodType<ListWorkbooksOutput>;
+
+/** Runtime validator for CreateWorksheetInput. */
+export const CreateWorksheetInputSchema = z.strictObject({
+  "driveId": z.string(),
+  "workbookId": z.string(),
+  "name": z.string(),
+}) satisfies z.ZodType<CreateWorksheetInput>;
+
+/** Runtime validator for CreateWorksheetOutput. */
+export const CreateWorksheetOutputSchema = z.strictObject({
+  "worksheet": WorksheetSchema,
+}) satisfies z.ZodType<CreateWorksheetOutput>;
+
+/** Runtime validator for GetTableRowsInput. */
+export const GetTableRowsInputSchema = z.strictObject({
+  "driveId": z.string(),
+  "workbookId": z.string(),
+  "table": z.string(),
+}) satisfies z.ZodType<GetTableRowsInput>;
 
 /** Runtime validator for GetTableRowsOutput. */
 export const GetTableRowsOutputSchema = z.strictObject({

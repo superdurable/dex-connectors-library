@@ -1,0 +1,216 @@
+{
+  "createFileSearchStore": {
+    "branches": [
+      {
+        "description": "Gemini created or read back the store.",
+        "id": "created",
+        "optional": false
+      },
+      {
+        "description": "Gemini conclusively rejected the create.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "A prior create may have succeeded but read-back could not confirm it after the send cap.",
+        "id": "uncertain",
+        "optional": true
+      },
+      {
+        "description": "Local store input, credentials, or checkpoint are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "maxSends": 3,
+    "operation": {
+      "connectorId": "gemini",
+      "operationId": "createFileSearchStore"
+    },
+    "repeatOnUnknown": "limited",
+    "stepDefaults": {
+      "executeDurability": 1,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "deleteFileSearchStore": {
+    "branches": [
+      {
+        "description": "Gemini deleted the store or it was already absent.",
+        "id": "deleted",
+        "optional": false
+      },
+      {
+        "description": "Gemini conclusively rejected the delete.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Local store name or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "maxSends": 0,
+    "operation": {
+      "connectorId": "gemini",
+      "operationId": "deleteFileSearchStore"
+    },
+    "repeatOnUnknown": "safe",
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "generateContent": {
+    "branches": [
+      {
+        "description": "Gemini finished the first candidate normally and returned its text.",
+        "id": "generated",
+        "optional": false
+      },
+      {
+        "description": "Gemini stopped the first candidate at the output token limit and returned any partial text.",
+        "id": "truncated",
+        "optional": true
+      },
+      {
+        "description": "Gemini blocked the prompt or stopped the candidate for safety, recitation, or another content policy.",
+        "id": "blocked",
+        "optional": true
+      },
+      {
+        "description": "Gemini conclusively rejected the request, such as an invalid argument, a denied permission, or an unknown model.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Gemini returned a malformed, oversized, or unusable response, such as no candidate or an unrecognized finish reason.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input, connection configuration, or connector definition is invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "gemini",
+      "operationId": "generateContent"
+    },
+    "stepDefaults": {
+      "executeDurability": 1,
+      "executeMethodTimeout": 300000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 2000000000,
+        "MaximumAttempts": 3,
+        "MaximumInterval": 60000000000,
+        "TotalDuration": 600000000000
+      },
+      "heartbeatTimeout": 300000000000
+    }
+  },
+  "getFileSearchStore": {
+    "branches": [
+      {
+        "description": "Gemini returned the store.",
+        "id": "found",
+        "optional": false
+      },
+      {
+        "description": "No store has that name.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Gemini conclusively rejected the read.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Gemini returned malformed or oversized store JSON.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local store name or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "gemini",
+      "operationId": "getFileSearchStore"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "listFileSearchStores": {
+    "branches": [
+      {
+        "description": "Gemini returned the requested File Search stores page.",
+        "id": "listed",
+        "optional": false
+      },
+      {
+        "description": "Gemini conclusively rejected the listing.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Gemini returned malformed or oversized store JSON.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local page input or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "gemini",
+      "operationId": "listFileSearchStores"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  }
+}

@@ -1,0 +1,196 @@
+{
+  "connectorId": "heap",
+  "releaseTag": "connectors/heap/go/v0.2.0",
+  "package": {
+    "ecosystem": "maven",
+    "name": "io.superdurable:dex-connector-heap",
+    "version": "0.1.0"
+  },
+  "factories": [
+    {
+      "name": "newTrackEventStep",
+      "kind": "mutation",
+      "operationId": "trackEvent",
+      "inputType": "TrackEventInput",
+      "description": "Track a server-side event with Heap's provider idempotency key.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "tracked",
+          "field": "tracked",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "TrackEventInput records one event for a stable Heap identity.",
+        "properties": {
+          "event": {
+            "description": "Event is the custom event name, up to 1024 bytes.",
+            "type": "string"
+          },
+          "identity": {
+            "description": "Identity is a permanent, case-sensitive identity already used by Heap.",
+            "type": "string"
+          },
+          "properties": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Properties are non-secret event properties; reserved Heap keys are forbidden.",
+            "type": "object"
+          },
+          "timestamp": {
+            "description": "Timestamp optionally specifies an RFC3339 event time; blank uses ingestion time.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "event",
+          "identity"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newSetAccountPropertiesStep",
+      "kind": "mutation",
+      "operationId": "setAccountProperties",
+      "inputType": "SetAccountPropertiesInput",
+      "description": "Overwrite selected properties for a Heap account.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "accepted",
+          "field": "accepted",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "SetAccountPropertiesInput overwrites selected properties for an account.",
+        "properties": {
+          "accountId": {
+            "description": "AccountID is the stable account identity configured in Heap.",
+            "type": "string"
+          },
+          "properties": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Properties are non-secret absolute replacement values.",
+            "type": [
+              "object",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "accountId",
+          "properties"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newSetUserPropertiesStep",
+      "kind": "mutation",
+      "operationId": "setUserProperties",
+      "inputType": "SetUserPropertiesInput",
+      "description": "Overwrite selected string properties for one stable Heap identity; repeated identical requests are safe.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "accepted",
+          "field": "accepted",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "SetUserPropertiesInput identifies one user and a bounded set of non-secret string properties.",
+        "properties": {
+          "identity": {
+            "description": "Identity is a stable, unique identity already used by Heap; it is case-sensitive.",
+            "type": "string"
+          },
+          "properties": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Properties are absolute replacement values. Do not pass secrets.",
+            "type": [
+              "object",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "identity",
+          "properties"
+        ],
+        "type": "object"
+      }
+    }
+  ]
+}

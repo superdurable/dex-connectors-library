@@ -255,6 +255,20 @@ Respect each site's terms and `robots.txt`. Poll at a modest interval and use
 conditional GET; the connector honors `Retry-After` but keeps no schedule of
 its own.
 
+## Python package
+
+Install the Python package from this checkout with `pip install ./connectors/superdurable/web-feed/python`.
+
+The [Python package](python/README.md) implements all five Queries and replays the Go-recorded HTTP scenarios. The [runnable Python Flow](python/examples/read_feed/README.md) reads a public feed with the static `web-feed-public` connection and returns its entries.
+
+## Java package
+
+The [Java package](java/README.md) implements all five Queries. Its [feed reader Flow](java/examples/io/superdurable/dexconnectors/webfeed/ReadFeedFlow.java) uses the static `web-feed-public` connection, accepts a public feed URL and returns the selected entries.
+
+## Rust package
+
+The [Rust package](rust/README.md) implements all five Queries. Its [feed reader Worker](rust/examples/read_feed.rs) reads the requested entries using the static `web-feed-public` connection. The Rust and Java visualizers validate FDG 2.0 and warn that they cannot resolve the imported Query Step and its branch to the completion Step. Both Worker integration tests execute that branch.
+
 ## TypeScript package
 
 The [TypeScript package](typescript/README.md) implements all five operations

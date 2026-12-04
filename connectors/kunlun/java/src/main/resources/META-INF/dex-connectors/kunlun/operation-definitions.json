@@ -1,0 +1,47 @@
+{
+  "getTaskStatus": {
+    "branches": [
+      {
+        "description": "Mureka returned the song task status.",
+        "id": "found",
+        "optional": false
+      },
+      {
+        "description": "Mureka did not find the song task.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Mureka rejected authentication or task access.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Mureka returned malformed or oversized data.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local task ID, credentials or settings are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "kunlun",
+      "operationId": "getTaskStatus"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  }
+}

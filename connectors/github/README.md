@@ -637,13 +637,50 @@ The TypeScript package `@superdurable/connector-github` implements every Go oper
 
 ## Python package
 
-The [Python package](python/README.md) implements the six profile, repository,
-change, and release Queries with operation-specific Step factories;
-`listIssues`, the issue writes, and the GitHub Projects operations are Go only. It uses generated OAuth refresh and project
-connection wiring, with provider calls in hand-written Query invocations. The
-[profile Flow example](python/examples/profile/README.md) has a Worker entrypoint
-and a real Dex integration test using an inert provider stand-in. Python
-provider replay uses the Go-recorded scenarios under
-[`conformance/connectors/github`](../../conformance/connectors/github/).
-The Python package has its own `v0.1.1` release version; the Go connector remains
-at its current release version.
+The [Python package](python/README.md) at `v0.3.0` implements all seven
+GitHub Queries and all four issue Mutations; the issue operations also run on
+`github-oauth-projects` connections. The GitHub Projects operations are Go and
+TypeScript only in this release. The [issue filing Flow](python/examples/issue_filing/README.md)
+creates an issue and posts a comment. Its Steps recover earlier writes by saved ID or by a
+hidden marker on an issue or comment from the authenticated account. The
+[issue page example](python/examples/repository_issues/README.md) runs with
+either OAuth method. The [issue update examples](python/examples/issue_updates/README.md)
+require repository authorization and resend the same absolute update after an
+unknown outcome. The [profile example](python/examples/profile/README.md)
+uses the public read-only connection.
+
+## Rust package
+
+The [Rust package](rust/README.md) implements all seven GitHub Queries and all
+four issue Mutations; the GitHub Projects operations are Go and TypeScript only.
+Each Query has a runnable Flow that verifies retry behavior through a real Dex
+Worker and recorded GitHub responses. The issue Flow supports the public and
+repository OAuth methods.
+
+The Rust `setIssueState` and `replaceIssueLabels` Mutations send one absolute
+update and retry with the same request when GitHub's response leaves the
+outcome unknown. Both require the `github-oauth-repository` or
+`github-oauth-projects` method.
+
+The Rust `createIssue` and `createIssueComment` Mutations use a Dex dispatch
+checkpoint and a stable Call ID marker in the Markdown body. When a send may
+have reached GitHub, they look up the saved number or ID, or look for the
+marker's author and body before resending. The runnable creation Flows verify
+recovery through a real Dex Worker with recorded GitHub responses.
+
+## Java package
+
+The [Java package](java/README.md) implements all seven GitHub Queries and all
+four issue Mutations; the GitHub Projects operations are Go and TypeScript only.
+The issue listing Flow supports the public and repository OAuth methods. The
+runnable Flows test retry behavior through a real Dex Worker using recorded
+GitHub responses.
+
+The Java `setIssueState` and `replaceIssueLabels` Mutations send absolute
+updates and retry with the same request when the response leaves the outcome
+unknown. Both use the repository or projects OAuth method.
+
+The Java `createIssue` and `createIssueComment` Mutations read back a possible
+earlier send by saved resource identity or by the stable Call ID marker in the
+Markdown body. Their Flows verify recovery without another POST after a lost
+provider answer and a failed initial lookup.

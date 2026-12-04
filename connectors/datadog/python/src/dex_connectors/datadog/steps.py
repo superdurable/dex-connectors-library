@@ -15,12 +15,16 @@ from dex_connectors.sdk import StepAnnotations as StepAnnotations
 from ._generated.steps import (
     StepInput as StepInput,
 )
+from ._generated.steps import new_create_monitor_step as new_create_monitor_step
+from ._generated.steps import new_delete_monitor_step as new_delete_monitor_step
+from ._generated.steps import new_get_monitor_step as new_get_monitor_step
 from ._generated.steps import (
     new_list_monitors_step as new_list_monitors_step,
 )
 from ._generated.steps import (
     new_query_metrics_step as new_query_metrics_step,
 )
+from ._generated.steps import new_update_monitor_step as new_update_monitor_step
 from .connection import Connection as Connection
 from .models import ListMonitorsInput as ListMonitorsInput
 from .models import MetricsQuery as MetricsQuery

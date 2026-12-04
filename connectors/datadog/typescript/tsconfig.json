@@ -2,7 +2,7 @@
   "compilerOptions": {
     "target": "ES2022", "module": "NodeNext", "moduleResolution": "NodeNext", "strict": true,
     "noUncheckedIndexedAccess": true, "esModuleInterop": true, "skipLibCheck": true,
-    "outDir": "dist", "types": ["node", "vitest/globals"]
+    "outDir": "dist", "paths": { "@superdurable/connector-datadog": ["./src/index.ts"] }, "types": ["node", "vitest/globals"]
   },
   "include": ["src/**/*.ts", "test/**/*.ts", "examples/**/*.ts"]
 }

@@ -10,6 +10,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"strings"
+	"syscall"
 	"testing"
 
 	"github.com/superdurable/dex-connectors-library/internal/codegen/gomodel"
@@ -857,6 +858,26 @@ func TestPythonCodegenPreservesOptionalPointerPresence(t *testing.T) {
 }
 
 func TestPythonGenerateCheckDetectsModelDrift(t *testing.T) {
+	_, manifestPath, packageDirectory := writePythonGenerationFixture(t)
+	if err := generate([]string{"--lang", "python", manifestPath}); err != nil {
+		t.Fatal(err)
+	}
+	if err := generate([]string{"--check", "--lang", "python", manifestPath}); err != nil {
+		t.Fatal(err)
+	}
+	modelPath := filepath.Join(packageDirectory, "_generated", "models.py")
+	if err := os.WriteFile(modelPath, []byte("# drift\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := generate([]string{"--lang", "python", "--check", manifestPath}); err == nil || !strings.Contains(err.Error(), "stale") {
+		t.Fatalf("expected Python model drift, got %v", err)
+	}
+}
+
+// writePythonGenerationFixture copies the Bitbucket connector with only its Python package declared.
+// It returns the connector directory, manifest path, and Python import package directory.
+func writePythonGenerationFixture(t *testing.T) (string, string, string) {
+	t.Helper()
 	manifestSource := filepath.Join("..", "..", "connectors", "atlassian", "bitbucket", "connector.yaml")
 	manifestContents, err := os.ReadFile(manifestSource)
 	if err != nil {
@@ -895,8 +916,6 @@ func TestPythonGenerateCheckDetectsModelDrift(t *testing.T) {
 	fixtureFiles := map[string][]byte{
 		filepath.Join(repository, "catalog.yaml"): []byte("directories: []\n"),
 		manifestPath: manifestContents,
-		filepath.Join(connectorDirectory, "go", "go.mod"):             []byte("module example.com/bitbucket\n\ngo 1.24\n"),
-		filepath.Join(connectorDirectory, "go", "models.go"):          []byte("package bitbucket\ntype ListRepositoriesInput struct{}\ntype RepositoryPage struct{}\ntype ListPullRequestsInput struct{}\ntype PullRequestPage struct{}\n"),
 		filepath.Join(packageDirectory, "__init__.py"):                []byte(""),
 		filepath.Join(connectorDirectory, "python", "pyproject.toml"): projectContents,
 	}
@@ -908,18 +927,195 @@ func TestPythonGenerateCheckDetectsModelDrift(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	if err := generate([]string{"--lang", "python", manifestPath}); err != nil {
+	if err := os.CopyFS(filepath.Join(connectorDirectory, "go"), os.DirFS(filepath.Join(filepath.Dir(manifestSource), "go"))); err != nil {
 		t.Fatal(err)
 	}
-	if err := generate([]string{"--check", "--lang", "python", manifestPath}); err != nil {
+	return connectorDirectory, manifestPath, packageDirectory
+}
+
+func TestPythonGenerateOwnsSharedDataCopiesFromConnectorRoot(t *testing.T) {
+	connectorDirectory, _, packageDirectory := writePythonGenerationFixture(t)
+	writeFixtureFile(t, filepath.Join(connectorDirectory, "table.json"), "[1]\n")
+	// A root file with a reserved package name must not replace the package's own metadata.
+	writeFixtureFile(t, filepath.Join(connectorDirectory, "dex-connector.json"), "{}\n")
+	packageMetadata := filepath.Join(packageDirectory, "dex-connector.json")
+	writeFixtureFile(t, packageMetadata, "{\"connectorId\":\"bitbucket\"}\n")
+	t.Chdir(connectorDirectory)
+
+	if err := generate([]string{"--lang", "python", "connector.yaml"}); err != nil {
 		t.Fatal(err)
 	}
-	modelPath := filepath.Join(packageDirectory, "_generated", "models.py")
-	if err := os.WriteFile(modelPath, []byte("# drift\n"), 0o644); err != nil {
+	if err := generate([]string{"--check", "--lang", "python", "connector.yaml"}); err != nil {
 		t.Fatal(err)
 	}
-	if err := generate([]string{"--lang", "python", "--check", manifestPath}); err == nil || !strings.Contains(err.Error(), "stale") {
-		t.Fatalf("expected Python model drift, got %v", err)
+	dataDirectory := filepath.Join(packageDirectory, "_generated", "data")
+	for name, expected := range map[string]string{"table.json": "[1]\n", "dex-connector.json": "{}\n"} {
+		if contents, err := os.ReadFile(filepath.Join(dataDirectory, name)); err != nil || string(contents) != expected {
+			t.Fatalf("generated copy %s = %q, %v", name, contents, err)
+		}
+	}
+	if contents, err := os.ReadFile(packageMetadata); err != nil || string(contents) != "{\"connectorId\":\"bitbucket\"}\n" {
+		t.Fatalf("package metadata changed: %q, %v", contents, err)
+	}
+
+	if err := os.Remove(filepath.Join(connectorDirectory, "table.json")); err != nil {
+		t.Fatal(err)
+	}
+	orphan := filepath.Join("python", "src", "dex_connectors", "atlassian_bitbucket", "_generated", "data", "table.json")
+	if err := generate([]string{"--check", "--lang", "python", "connector.yaml"}); err == nil || !strings.Contains(err.Error(), "stale: "+orphan) {
+		t.Fatalf("expected orphaned copy to be stale, got %v", err)
+	}
+	orphanSubtree := filepath.Join(dataDirectory, "orphan")
+	writeFixtureFile(t, filepath.Join(orphanSubtree, "nested", "asset.json"), "{}\n")
+	if err := generate([]string{"--check", "--lang", "python", "connector.yaml"}); err == nil || !strings.Contains(err.Error(), "stale") {
+		t.Fatalf("expected orphaned subtree to be stale, got %v", err)
+	}
+	if err := generate([]string{"--lang", "python", "connector.yaml"}); err != nil {
+		t.Fatal(err)
+	}
+	for _, path := range []string{orphan, orphanSubtree} {
+		if _, err := os.Lstat(path); !os.IsNotExist(err) {
+			t.Fatalf("orphaned path %s was not removed: %v", path, err)
+		}
+	}
+	if err := generate([]string{"--check", "--lang", "python", "connector.yaml"}); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestPythonGenerateRejectsUnpackagedEntriesFromConnectorRoot(t *testing.T) {
+	const outsideSentinel = "outside bytes\n"
+	for _, test := range []struct {
+		name    string
+		path    string
+		create  func(t *testing.T, path, outsideDirectory string)
+		problem string
+	}{
+		{name: "generated copy link", path: "_generated/data/table.json", problem: "cannot contain symlinks",
+			create: func(t *testing.T, path, _ string) { symlinkFixture(t, "../../../../../../table.json", path) }},
+		{name: "unowned file link", path: "other.json", problem: "cannot contain symlinks",
+			create: func(t *testing.T, path, _ string) { symlinkFixture(t, "../../../../table.json", path) }},
+		{name: "hidden directory resource link", path: ".custom/asset.json", problem: "cannot contain symlinks",
+			create: func(t *testing.T, path, _ string) { symlinkFixture(t, "../../../../../table.json", path) }},
+		{name: "parent directory link", path: "_generated/data", problem: "cannot contain symlinks",
+			create: func(t *testing.T, path, outsideDirectory string) { symlinkFixture(t, outsideDirectory, path) }},
+		{name: "named pipe", path: "_generated/data/table.json", problem: "must be regular files",
+			create: func(t *testing.T, path, _ string) {
+				if err := syscall.Mkfifo(path, 0o644); err != nil {
+					t.Fatal(err)
+				}
+			}},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			_, packageDirectory := writeRegisteredPythonGenerationFixture(t)
+			// A stale-looking file outside the package proves generation neither removes nor writes through links.
+			outsideDirectory := t.TempDir()
+			writeFixtureFile(t, filepath.Join(outsideDirectory, "stale.json"), outsideSentinel)
+			path := filepath.Join(packageDirectory, filepath.FromSlash(test.path))
+			if err := os.RemoveAll(path); err != nil {
+				t.Fatal(err)
+			}
+			if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+				t.Fatal(err)
+			}
+			test.create(t, path, outsideDirectory)
+			for _, arguments := range [][]string{
+				{"--check", "--lang", "python", "connector.yaml"},
+				{"--lang", "python", "connector.yaml"},
+				{"--check", "connector.yaml"},
+				{"connector.yaml"},
+			} {
+				err := generate(arguments)
+				if err == nil || !strings.Contains(err.Error(), test.problem) {
+					t.Fatalf("generate %v accepted %s: %v", arguments, test.name, err)
+				}
+			}
+			entries, err := os.ReadDir(outsideDirectory)
+			if err != nil || len(entries) != 1 {
+				t.Fatalf("generation changed the outside directory: %v, %v", entries, err)
+			}
+			if contents, err := os.ReadFile(filepath.Join(outsideDirectory, "stale.json")); err != nil || string(contents) != outsideSentinel {
+				t.Fatalf("outside sentinel changed: %q, %v", contents, err)
+			}
+		})
+	}
+}
+
+func TestGenerateRejectsUndeclaredPythonDirectoryLink(t *testing.T) {
+	connectorDirectory, _ := writeRegisteredPythonGenerationFixture(t)
+	manifestContents, err := os.ReadFile("connector.yaml")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var manifestDocument map[string]any
+	if err := yaml.Unmarshal(manifestContents, &manifestDocument); err != nil {
+		t.Fatal(err)
+	}
+	delete(manifestDocument["spec"].(map[string]any), "languages")
+	manifestContents, err = yaml.Marshal(manifestDocument)
+	if err != nil {
+		t.Fatal(err)
+	}
+	writeFixtureFile(t, filepath.Join(connectorDirectory, "connector.yaml"), string(manifestContents))
+	outsidePackage := t.TempDir()
+	outsideMetadata := filepath.Join(outsidePackage, "src", "dex_connectors", "atlassian_bitbucket", "dex-connector.json")
+	writeFixtureFile(t, outsideMetadata, "outside metadata\n")
+	if err := os.RemoveAll(filepath.Join(connectorDirectory, "python")); err != nil {
+		t.Fatal(err)
+	}
+	symlinkFixture(t, outsidePackage, filepath.Join(connectorDirectory, "python"))
+	for _, arguments := range [][]string{{"--check", "connector.yaml"}, {"connector.yaml"}} {
+		if err := generate(arguments); err == nil || !strings.Contains(err.Error(), "cannot contain symlinks") {
+			t.Fatalf("generate %v accepted a linked python directory: %v", arguments, err)
+		}
+	}
+	if contents, err := os.ReadFile(outsideMetadata); err != nil || string(contents) != "outside metadata\n" {
+		t.Fatalf("outside metadata changed: %q, %v", contents, err)
+	}
+}
+
+// writeRegisteredPythonGenerationFixture registers the Python fixture in its catalog, enters the
+// connector directory, and proves every generation entry point succeeds before a test breaks it.
+func writeRegisteredPythonGenerationFixture(t *testing.T) (connectorDirectory, packageDirectory string) {
+	t.Helper()
+	connectorDirectory, _, packageDirectory = writePythonGenerationFixture(t)
+	writeFixtureFile(t, filepath.Join(connectorDirectory, "table.json"), "[1]\n")
+	// The full generation entry point resolves the connector through the catalog.
+	writeFixtureFile(t, filepath.Join(connectorDirectory, "..", "..", "..", "catalog.yaml"),
+		"apiVersion: connectors.dex.dev/catalog-source/v1alpha1\nkind: ConnectorCatalogSource\ndirectories:\n  - connectors/atlassian/bitbucket\n")
+	scenarios, err := os.ReadFile(filepath.Join("..", "..", "conformance", "connectors", "atlassian", "bitbucket", "scenarios.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	writeFixtureFile(t, filepath.Join(connectorDirectory, "..", "..", "..", "conformance", "connectors", "atlassian", "bitbucket", "scenarios.json"), string(scenarios))
+	t.Chdir(connectorDirectory)
+	for _, arguments := range [][]string{
+		{"--lang", "python", "connector.yaml"},
+		{"connector.yaml"},
+		{"--check", "connector.yaml"},
+		{"--check", "--lang", "python", "connector.yaml"},
+	} {
+		if err := generate(arguments); err != nil {
+			t.Fatalf("generate %v: %v", arguments, err)
+		}
+	}
+	return connectorDirectory, packageDirectory
+}
+
+func symlinkFixture(t *testing.T, target, path string) {
+	t.Helper()
+	if err := os.Symlink(target, path); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func writeFixtureFile(t *testing.T, path, contents string) {
+	t.Helper()
+	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(path, []byte(contents), 0o644); err != nil {
+		t.Fatal(err)
 	}
 }
 
@@ -935,6 +1131,7 @@ func TestPythonGenerateWritesAndRemovesTriggerBindings(t *testing.T) {
 	}
 	specification := manifestDocument["spec"].(map[string]any)
 	python := specification["languages"].(map[string]any)["python"].(map[string]any)
+	python["operations"] = []any{"listRepositories", "listPullRequests"}
 	specification["languages"] = map[string]any{"python": python}
 	specification["triggers"] = []any{map[string]any{
 		"name": "repositoryPushed", "goName": "RepositoryPushed", "eventType": "RepositoryPushedEvent",

@@ -6,7 +6,7 @@ metadata:
   description: Read status metadata for one KF5 customer support ticket.
   company: KF5
   categories: [customer-support]
-  version: v0.1.0
+  version: v0.1.1
 spec:
   provider: kf5
   codegen:
@@ -51,9 +51,12 @@ spec:
         - Pass one positive numeric ticket ID in ticketID. Agent permission is required for GET /apiv2/tickets/{id}.json. The result omits title, description, requester, comments, and raw provider data.
         - Leave timeout and maxResponseBytes blank for their displayed defaults. Only use a tenant you administer and ticket IDs you are authorized to read.
   languages:
-    python: {version: v0.1.0, operations: [getTicket], triggers: []}
+    java: {version: v0.1.0, operations: [getTicket], triggers: []}
+    rust: {version: v0.1.0, operations: [getTicket], triggers: []}
+    python: {version: v0.1.1, operations: [getTicket], triggers: []}
     typescript:
-      version: v0.1.0
+      version: v0.2.0
+      exactIntegerModels: [GetTicketInput, GetTicketOutput]
       package: "@superdurable/connector-kf5"
       operations: [getTicket]
       triggers: []

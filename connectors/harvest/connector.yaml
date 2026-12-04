@@ -10,14 +10,23 @@ metadata:
 spec:
   provider: harvest
   languages:
-    typescript:
+    java:
       version: v0.1.0
+      operations: [listProjects, listTimeEntries, listClients, getClient, getProject, getTimeEntry, listUsers, getUser, getCurrentUser, listContacts, getContact, getCompany, listTasks, getTask, listInvoices, getInvoice, listExpenses, getExpense, listEstimates, getEstimate, deleteClient, deleteProject, deleteTimeEntry, deleteTimeEntryExternalReference, deleteUser, deleteContact, deleteTask, deleteInvoice, deleteExpense, deleteEstimate, updateClient, updateProject, updateTimeEntry, updateUser, updateContact, updateCompany, updateTask, updateInvoice, updateExpense, updateEstimate, stopTimeEntry, createClient, createContact, createEstimate, createExpense, createInvoice, createProject, createTask, createTimeEntryByDuration, createTimeEntryByStartEnd, createUser]
+      triggers: []
+    rust:
+      version: v0.1.0
+      operations: [listProjects, listTimeEntries, listClients, getClient, getProject, getTimeEntry, listUsers, getUser, getCurrentUser, listContacts, getContact, getCompany, listTasks, getTask, listInvoices, getInvoice, listExpenses, getExpense, listEstimates, getEstimate, deleteClient, deleteProject, deleteTimeEntry, deleteTimeEntryExternalReference, deleteUser, deleteContact, deleteTask, deleteInvoice, deleteExpense, deleteEstimate, updateClient, updateProject, updateTimeEntry, updateUser, updateContact, updateCompany, updateTask, updateInvoice, updateExpense, updateEstimate, stopTimeEntry, createClient, createContact, createEstimate, createExpense, createInvoice, createProject, createTask, createTimeEntryByDuration, createTimeEntryByStartEnd, createUser]
+      triggers: []
+    typescript:
+      version: v0.2.0
       package: '@superdurable/connector-harvest'
-      operations: [listProjects, listTimeEntries]
+      exactIntegerModels: [CompanyRecord, ClientRecord, GetClientInput, ListContactsInput, ContactRecord, GetContactInput, TaskRecord, GetTaskInput, ListInvoicesInput, InvoiceRecord, GetInvoiceInput, ListExpensesInput, ExpenseRecord, GetExpenseInput, ListEstimatesInput, EstimateRecord, GetEstimateInput, UserRecord, GetUserInput, Project, GetTimeEntryInput, TimeEntryProject, TimeEntry, GetProjectInput, DeleteClientInput, DeletedClient, DeleteProjectInput, DeletedProject, DeleteTimeEntryInput, DeletedTimeEntry, DeletedTimeEntryExternalReference, DeleteUserInput, DeletedUser, DeleteContactInput, DeletedContact, DeleteTaskInput, DeletedTask, DeleteInvoiceInput, DeletedInvoice, DeleteExpenseInput, DeletedExpense, DeleteEstimateInput, DeletedEstimate, UpdateClientInput, UpdateProjectInput, UpdateTimeEntryInput, UpdateUserInput, UpdateContactInput, UpdateCompanyInput, UpdateTaskInput, UpdateInvoiceInput, UpdateExpenseInput, UpdateEstimateInput, TimeEntryActionInput, CreateContactInput, CreateEstimateInput, CreateExpenseInput, CreateInvoiceInput, CreateProjectInput, CreateTimeEntryByDurationInput, CreateTimeEntryByStartEndInput]
+      operations: [getCompany, listClients, getClient, listContacts, getContact, listTasks, getTask, listInvoices, getInvoice, listExpenses, getExpense, listEstimates, getEstimate, listUsers, getUser, getCurrentUser, listProjects, getTimeEntry, getProject, listTimeEntries, deleteClient, deleteProject, deleteTimeEntry, deleteTimeEntryExternalReference, deleteUser, deleteContact, deleteTask, deleteInvoice, deleteExpense, deleteEstimate, updateClient, updateProject, updateTimeEntry, updateUser, updateContact, updateCompany, updateTask, updateInvoice, updateExpense, updateEstimate, stopTimeEntry, createClient, createContact, createEstimate, createExpense, createInvoice, createProject, createTask, createTimeEntryByDuration, createTimeEntryByStartEnd, createUser]
       triggers: []
     python:
-      version: v0.1.0
-      operations: [listProjects, listTimeEntries]
+      version: v0.2.0
+      operations: [getCompany, listClients, getClient, listContacts, getContact, listTasks, getTask, listInvoices, getInvoice, listExpenses, getExpense, listEstimates, getEstimate, listUsers, getUser, getCurrentUser, listProjects, getTimeEntry, getProject, listTimeEntries, deleteClient, deleteProject, deleteTimeEntry, deleteTimeEntryExternalReference, deleteUser, deleteContact, deleteTask, deleteInvoice, deleteExpense, deleteEstimate, updateClient, updateProject, updateTimeEntry, updateUser, updateContact, updateCompany, updateTask, updateInvoice, updateExpense, updateEstimate, stopTimeEntry, createClient, createContact, createEstimate, createExpense, createInvoice, createProject, createTask, createTimeEntryByDuration, createTimeEntryByStartEnd, createUser]
       triggers: []
   codegen:
     go:

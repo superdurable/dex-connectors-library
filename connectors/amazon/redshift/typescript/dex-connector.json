@@ -4,7 +4,7 @@
   "package": {
     "ecosystem": "npm",
     "name": "@superdurable/connector-amazon-redshift",
-    "version": "0.1.0"
+    "version": "0.2.0"
   },
   "factories": [
     {
@@ -59,6 +59,232 @@
         },
         "required": [
           "nextToken",
+          "statementId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newExecuteStatementStep",
+      "kind": "mutation",
+      "operationId": "executeStatement",
+      "inputType": "ExecuteStatementInput",
+      "description": "Submit one SQL statement to a serverless workgroup with a Dex-derived client token.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "submitted",
+          "field": "submitted",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ExecuteStatementInput submits one SQL statement to a serverless workgroup.",
+        "properties": {
+          "database": {
+            "description": "Database is the database selected in Query editor v2.",
+            "type": "string"
+          },
+          "sql": {
+            "description": "SQL is one statement without credentials or other secrets.",
+            "type": "string"
+          },
+          "workgroupName": {
+            "description": "WorkgroupName is the Redshift Serverless workgroup name in the configured Region.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "database",
+          "sql",
+          "workgroupName"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newDescribeStatementStep",
+      "kind": "query",
+      "operationId": "describeStatement",
+      "inputType": "DescribeStatementInput",
+      "description": "Read a submitted statement's current execution status.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "described",
+          "field": "described",
+          "optional": false
+        },
+        {
+          "id": "missing",
+          "field": "missing",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DescribeStatementInput identifies a submitted statement.",
+        "properties": {
+          "statementId": {
+            "description": "StatementID is the UUID returned by ExecuteStatement.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "statementId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListStatementsStep",
+      "kind": "query",
+      "operationId": "listStatements",
+      "inputType": "ListStatementsInput",
+      "description": "List one bounded page of statement IDs and statuses.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListStatementsInput selects a bounded page of recent statements.",
+        "properties": {
+          "maxResults": {
+            "description": "MaxResults selects 1 to 100 statements; zero uses the provider page size.",
+            "type": "integer"
+          },
+          "nextToken": {
+            "description": "NextToken resumes from a prior page; blank starts at the beginning.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "maxResults",
+          "nextToken"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newCancelStatementStep",
+      "kind": "mutation",
+      "operationId": "cancelStatement",
+      "inputType": "CancelStatementInput",
+      "description": "Request cancellation of a running SQL statement.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "canceled",
+          "field": "canceled",
+          "optional": false
+        },
+        {
+          "id": "notCanceled",
+          "field": "notCanceled",
+          "optional": true
+        },
+        {
+          "id": "missing",
+          "field": "missing",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CancelStatementInput identifies a running statement to cancel.",
+        "properties": {
+          "statementId": {
+            "description": "StatementID is the UUID of the running statement.",
+            "type": "string"
+          }
+        },
+        "required": [
           "statementId"
         ],
         "type": "object"

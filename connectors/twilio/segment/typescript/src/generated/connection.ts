@@ -2,15 +2,23 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { ConnectionRefSchema, type ConnectionRef, type Query } from '@superdurable/connectors-sdk';
+import { ConnectionRefSchema, type ConnectionRef, type Mutation, type Query } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
-import type { GetSourceInput, SourceProfile } from './models.js';
+import type { GetSourceInput, SourceProfile, ListSourcesInput, SourcePage, CreateSourceInput, UpdateSourceInput, DeleteSourceInput, DeletedSource } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
 export interface Operations {
   /** Invoke getSource through this connection. */
   getSource(): Query<GetSourceInput, SourceProfile>;
+  /** Invoke listSources through this connection. */
+  listSources(): Query<ListSourcesInput, SourcePage>;
+  /** Invoke createSource through this connection. */
+  createSource(): Mutation<CreateSourceInput, SourceProfile>;
+  /** Invoke updateSource through this connection. */
+  updateSource(): Mutation<UpdateSourceInput, SourceProfile>;
+  /** Invoke deleteSource through this connection. */
+  deleteSource(): Mutation<DeleteSourceInput, DeletedSource>;
 }
 
 /** Named connector connection kept outside Flow state. */

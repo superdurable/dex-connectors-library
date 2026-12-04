@@ -1,16 +1,24 @@
 # Gemini connector for Python
 
-Install with `pip install dex-connector-google-gemini==0.1.0`. The package
-requires `dex-connectors-sdk==0.1.0` and `dex-python-sdk>=1.28.0`, is imported as
-`dex_connectors.google_gemini`, and implements the manifest Query
-`generateContent` with the same branches, defaults, request checks, and failure
-classification as the Go module.
+The Python package provides Gemini content generation and File Search store queries and mutations.
+Run `uv sync` in this directory to install the checkout with its locked SDK dependencies.
+Application code imports `dex_connectors.google_gemini`.
 
 ## Operation
 
 | Operation | Factory | Happy branch | Optional branches |
 | --- | --- | --- | --- |
 | `generateContent` | `new_generate_content_step` | `generated` | `truncated`, `blocked`, `providerRejected`, `invalidResponse`, `defect` |
+| `listFileSearchStores` | `new_list_file_search_stores_step` | `listed` | `providerRejected`, `invalidResponse`, `defect` |
+| `getFileSearchStore` | `new_get_file_search_store_step` | `found` | `notFound`, `providerRejected`, `invalidResponse`, `defect` |
+| `createFileSearchStore` | `new_create_file_search_store_step` | `created` | `providerRejected`, `uncertain`, `defect` |
+| `deleteFileSearchStore` | `new_delete_file_search_store_step` | `deleted` | `providerRejected`, `defect` |
+
+The [TemporaryGeminiFileSearchStore example](examples/file_search/flow.py) creates an empty store with the supplied display name, then deletes the store identified by Gemini's response. It leaves forced document deletion disabled.
+
+The example Worker also serves [InspectGeminiFileSearchStore](examples/file_search/flow.py)
+using the same `gemini-api` connection. Supply a page size and optional page token.
+It returns the first store's metadata and completes without output for an empty page.
 
 `generateContent` posts to `<endpoint>/models/<model>:generateContent`. A blank
 request model uses the connection's model, and a `models/` prefix is accepted.

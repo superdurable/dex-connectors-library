@@ -4,7 +4,7 @@
 import { SecretString, type Call, type CredentialProvider, type Failure, type QueryAttempt, newQueryBranch, newQueryRetry } from '@superdurable/connectors-sdk';
 import { AddressRefusal, BodyTooLargeError, MaxErrorBodyBytes, isHeaderSafeCredential, parseRetryAfter, sendProviderRequest, validateBaseURL, type ProviderRequest, type ProviderResponse } from '@superdurable/connectors-sdk/providerhttp';
 import type { Config, Credentials, DeploysPage, SitesPage } from './generated/models.js';
-import { ListDeploysOperation, ListSitesOperation } from './operations.js';
+import { GetSiteOperation, GetDeployOperation, DeleteSiteOperation, CancelDeployOperation, ListDeploysOperation, ListSitesOperation } from './operations.js';
 
 const defaultBaseUrl = 'https://api.netlify.com/api/v1';
 const emptySites: SitesPage = { sites: [] };
@@ -41,8 +41,21 @@ export class NetlifyClient {
   listSites(): ListSitesOperation { return new ListSitesOperation(this); }
   /** Bind the deploy list query. */
   listDeploys(): ListDeploysOperation { return new ListDeploysOperation(this); }
+  /** Bind the getSite operation. */
+  getSite(): GetSiteOperation { return new GetSiteOperation(this); }
+  /** Bind the getDeploy operation. */
+  getDeploy(): GetDeployOperation { return new GetDeployOperation(this); }
+  /** Bind the deleteSite operation. */
+  deleteSite(): DeleteSiteOperation { return new DeleteSiteOperation(this); }
+  /** Bind the cancelDeploy operation. */
+  cancelDeploy(): CancelDeployOperation { return new CancelDeployOperation(this); }
   /** Send one GET and classify its response like the Go connector. */
   async query<Output>(call: Call, operation: string, path: string, empty: Output, hasNotFound: boolean, decode: (body: Uint8Array) => Output): Promise<QueryAttempt<Output>> {
+    return this.request(call, operation, path, empty, hasNotFound, decode, 'GET', 200, 'listed');
+  }
+  /** Dispatch one request and classify the provider receipt for the operation. */
+  async request<Output>(call: Call, operation: string, path: string, empty: Output, hasNotFound: boolean,
+    decode: (body: Uint8Array) => Output, method: 'GET' | 'POST' | 'DELETE', successStatus: number, successBranch: string): Promise<QueryAttempt<Output>> {
     let token: string;
     try {
       const credentials = await this.credentials.resolve(call, call.context.cancellationSignal);
@@ -53,22 +66,41 @@ export class NetlifyClient {
     }
     let response: ProviderResponse;
     try {
-      response = await this.send({ url: this.baseUrl + path, method: 'GET', headers: { Authorization: `Bearer ${token}`, Accept: 'application/json' }, maxResponseBytes: Math.max(this.maxResponseBytes, MaxErrorBodyBytes), timeoutMs: this.timeoutMs, addressPolicy: 'privateNetworkHTTP', signal: call.context.cancellationSignal });
+      response = await this.send({ url: this.baseUrl + path, method, headers: { Authorization: `Bearer ${token}`, Accept: 'application/json' }, maxResponseBytes: Math.max(this.maxResponseBytes, MaxErrorBodyBytes), timeoutMs: this.timeoutMs, addressPolicy: 'privateNetworkHTTP', signal: call.context.cancellationSignal });
     } catch (error) {
       if (error instanceof BodyTooLargeError) {
-        if (error.status !== undefined && error.status !== 200) return this.statusOutcome(operation, error.status, error.headers?.['retry-after'], empty, hasNotFound);
-        return this.branch(operation, 'invalidResponse', empty, 'RESPONSE_TOO_LARGE', 'response exceeded the configured limit');
+        if (error.status === undefined && method === 'GET') return this.branch(operation, 'invalidResponse', empty, 'RESPONSE_TOO_LARGE', 'response exceeded the configured limit');
+        return this.classifyResponse(operation, error.status ?? 0, error.headers?.['retry-after'], undefined, empty, hasNotFound, decode, method, successStatus, successBranch, token);
       }
       if (error instanceof AddressRefusal) return this.branch(operation, 'defect', empty, 'LOCAL_DEFECT', 'request could not be built');
       return newQueryRetry(this.failure(operation, 'AVAILABILITY', 'Netlify request failed'));
     }
-    if (response.status !== 200) return this.statusOutcome(operation, response.status, response.headers['retry-after'], empty, hasNotFound);
-    if (response.body.length > this.maxResponseBytes) return this.branch(operation, 'invalidResponse', empty, 'RESPONSE_TOO_LARGE', 'response exceeded the configured limit');
-    try { return newQueryBranch('listed', decode(response.body), {}); }
-    catch { return this.branch(operation, 'invalidResponse', empty, 'PROTOCOL', 'response was malformed'); }
+    const body = response.body.length > this.maxResponseBytes ? undefined : response.body;
+    return this.classifyResponse(operation, response.status, response.headers['retry-after'], body, empty, hasNotFound, decode, method, successStatus, successBranch, token);
+  }
+  private classifyResponse<Output>(operation: string, status: number, retryAfter: string | string[] | undefined,
+    body: Uint8Array | undefined, empty: Output, hasNotFound: boolean, decode: (body: Uint8Array) => Output,
+    method: string, successStatus: number, successBranch: string, token: string): QueryAttempt<Output> {
+    if (status !== successStatus) {
+      if (method === 'GET' || shouldRetry(status) || isDefiniteRefusal(status, body))
+        return this.statusOutcome(operation, status, retryAfter, empty, hasNotFound);
+      const message = method === 'DELETE' ? 'site deletion outcome is unknown' : 'deploy cancellation outcome is unknown';
+      return newQueryRetry(this.failure(operation, 'TRANSPORT', message));
+    }
+    if (!body && method === 'GET') return this.branch(operation, 'invalidResponse', empty, 'RESPONSE_TOO_LARGE', 'response exceeded the configured limit');
+    try {
+      if (!body) throw new Error('oversized response');
+      const value = decode(body);
+      if (containsCredential(value, token)) throw new Error('credential in receipt');
+      return newQueryBranch(successBranch, value, {});
+    } catch {
+      if (method === 'GET') return this.branch(operation, 'invalidResponse', empty, 'PROTOCOL', 'response was malformed');
+      const message = method === 'DELETE' ? 'site deletion receipt is contradictory' : body ? 'response was malformed' : 'response was malformed or oversized';
+      return newQueryRetry(this.failure(operation, 'PROTOCOL', message));
+    }
   }
   private statusOutcome<Output>(operation: string, status: number, retryAfter: string | string[] | undefined, empty: Output, hasNotFound: boolean): QueryAttempt<Output> {
-    if (status === 408 || status === 409 || status === 429 || status >= 500) {
+    if (shouldRetry(status)) {
       const kind = status === 429 ? 'RATE_LIMIT' : 'AVAILABILITY';
       return newQueryRetry(this.failure(operation, kind, `Netlify returned HTTP ${status}`), parseRetryAfter(Array.isArray(retryAfter) ? retryAfter[0] ?? '' : retryAfter ?? '', this.now()));
     }
@@ -82,3 +114,20 @@ export class NetlifyClient {
   }
 }
 export { emptySites, emptyDeploys };
+
+function shouldRetry(status: number): boolean {
+  return status === 408 || status === 409 || status === 429 || status >= 500;
+}
+
+function isDefiniteRefusal(status: number, body?: Uint8Array): boolean {
+  if (![400, 401, 403, 404, 411, 413, 414, 415, 422].includes(status) || !body) return false;
+  try {
+    const fields = JSON.parse(Buffer.from(body).toString('utf8'));
+    return (fields.id == null || fields.id === '') && typeof fields.message === 'string' && fields.message.trim().length > 0;
+  } catch { return false; }
+}
+
+function containsCredential(value: unknown, token: string): boolean {
+  if (typeof value === 'string') return value.includes(token);
+  return !!value && typeof value === 'object' && Object.values(value).some(field => containsCredential(field, token));
+}

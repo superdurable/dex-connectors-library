@@ -7,15 +7,20 @@ import { ProviderTransportError } from '@superdurable/connectors-sdk/providerhtt
 import { MeiqiaClient } from '../src/client.js';
 import { answerRecordedRequest, loadScenarios, replay, type ExchangeRecorder, type Scenario } from '../../../../conformance/runners/typescript/connector_scenarios.js';
 
-const scenarios = loadScenarios(new URL('../../../../conformance/connectors/meiqia/scenarios.json', import.meta.url));
+const scenarios = loadScenarios(new URL('../../../../conformance/connectors/meiqia/scenarios.json', import.meta.url), { exactIntegerInputs: true });
 const connection = { provider: 'meiqia', name: 'meiqia' };
 it.each(scenarios)('matches Go conformance: $name', scenario => replay(scenario, invokeMeiqia, ''));
 
 async function invokeMeiqia(scenario: Scenario, recorder: ExchangeRecorder) {
   if (scenario.operation !== 'getConversation') throw new Error(`unknown Meiqia operation ${scenario.operation}`);
-  const isDefect = scenario.name.endsWith('-defect');
-  const credentials = new StaticCredentialProvider([[connection, { accessToken: new SecretString(isDefect ? '' : 'private-token') }]]);
-  const client = new MeiqiaClient({}, credentials, { send: request => answerRecordedRequest(recorder, request, before => new ProviderTransportError(before)) });
+  const token = new Map([
+    ['getConversation-missing-token', ''],
+    ['getConversation-bad-token', 'invalid token'],
+  ]).get(scenario.name) ?? 'private-token';
+  const credentials = new StaticCredentialProvider([[connection, {
+    accessToken: new SecretString(token),
+  }]]);
+  const client = new MeiqiaClient({ maxResponseBytes: scenario.name.endsWith("-oversized") ? 16 : 262144 }, credentials, { send: request => answerRecordedRequest(recorder, request, before => new ProviderTransportError(before)) });
   const call: Call = {
     context: { flowId: 'meiqia-conformance', cancellationSignal: new AbortController().signal } as Call['context'],
     id: scenario.callId, connection, operation: { connectorId: 'meiqia', operationId: scenario.operation },

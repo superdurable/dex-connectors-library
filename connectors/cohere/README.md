@@ -4,7 +4,7 @@ Install the Go module with `go get github.com/superdurable/dex-connectors-librar
 
 Moved from `github.com/superdurable/dex-connectors-library/connectors/cohere`.
 
-`github.com/superdurable/dex-connectors-library/connectors/cohere/go` exposes `chat`, `embed`, and `rerank` as Dex Query Steps using Cohere's public v2 JSON API. Python and TypeScript currently expose `embed` and `rerank`. Calls use a connection-owned secret API key; the key stays out of URLs, Flow state, results, failures, and receipts.
+`github.com/superdurable/dex-connectors-library/connectors/cohere/go` exposes `chat`, `embed`, and `rerank` as Dex Query Steps using Cohere's public v2 JSON API. Python, TypeScript, Java, and Rust expose the same three operations. Calls use a connection-owned secret API key; the key stays out of URLs, Flow state, results, failures, and receipts.
 
 ## Connection
 
@@ -14,7 +14,7 @@ The Python package is [`dex-connector-cohere`](python/README.md), imported as
 `dex_connectors.cohere`.
 
 The TypeScript package is [`@superdurable/connector-cohere`](typescript/README.md).
-Its runnable search Flow uses the static `cohere` connection, calls both
+The [Java](java/README.md) and [Rust](rust/README.md) packages each include runnable chat, embed, and rerank Flows. The TypeScript search Flow uses the static `cohere` connection, calls both
 operations, and verifies retry and rejection behavior against a local provider
 stand-in through a real Dex Worker and Client. Live Cohere authorization and
 responses remain unverified.

@@ -36,6 +36,8 @@ def new_create_card_checkout_session_step(
     defect: dex.StepTarget[MutationResult[CheckoutSession]] | None = None,
     result_attribute: dex.Attribute[MutationResult[CheckoutSession]] | None = None,
     step_options_override: dex.StepOptions | None = None,
+    # Accepted for compatibility; ignored because the operation is safe to repeat.
+    max_sends_override: int | None = None,
 ) -> MutationStep[StepInput, CreateCardCheckoutSessionInput, CheckoutSession]:
     if connection is None or connection.reference.name != connection_name:
         raise ValueError("Stripe Step connection name must match its connection reference")
@@ -89,6 +91,8 @@ def new_create_ach_checkout_session_step(
     defect: dex.StepTarget[MutationResult[CheckoutSession]] | None = None,
     result_attribute: dex.Attribute[MutationResult[CheckoutSession]] | None = None,
     step_options_override: dex.StepOptions | None = None,
+    # Accepted for compatibility; ignored because the operation is safe to repeat.
+    max_sends_override: int | None = None,
 ) -> MutationStep[StepInput, CreateACHCheckoutSessionInput, CheckoutSession]:
     if connection is None or connection.reference.name != connection_name:
         raise ValueError("Stripe Step connection name must match its connection reference")
@@ -248,6 +252,8 @@ def new_create_refund_step(
     defect: dex.StepTarget[MutationResult[Refund]] | None = None,
     result_attribute: dex.Attribute[MutationResult[Refund]] | None = None,
     step_options_override: dex.StepOptions | None = None,
+    # Accepted for compatibility; ignored because the operation is safe to repeat.
+    max_sends_override: int | None = None,
 ) -> MutationStep[StepInput, CreateRefundInput, Refund]:
     if connection is None or connection.reference.name != connection_name:
         raise ValueError("Stripe Step connection name must match its connection reference")

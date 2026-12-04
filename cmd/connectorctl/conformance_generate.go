@@ -36,7 +36,12 @@ func generatedConformanceTestFiles(manifestPath string) (map[string][]byte, erro
 	if err != nil {
 		return nil, fmt.Errorf("parse conformance adapter: %w", err)
 	}
-	repositoryRoot := connectorDirectory
+	// A relative manifest path such as connector.yaml has no parent to search for the catalog.
+	absoluteConnectorDirectory, err := filepath.Abs(connectorDirectory)
+	if err != nil {
+		return nil, err
+	}
+	repositoryRoot := absoluteConnectorDirectory
 	for {
 		if _, err := os.Stat(filepath.Join(repositoryRoot, "catalog.yaml")); err == nil {
 			break
@@ -47,7 +52,7 @@ func generatedConformanceTestFiles(manifestPath string) (map[string][]byte, erro
 		}
 		repositoryRoot = parent
 	}
-	relativeConnector, err := filepath.Rel(filepath.Join(repositoryRoot, "connectors"), connectorDirectory)
+	relativeConnector, err := filepath.Rel(filepath.Join(repositoryRoot, "connectors"), absoluteConnectorDirectory)
 	if err != nil {
 		return nil, err
 	}
@@ -55,12 +60,12 @@ func generatedConformanceTestFiles(manifestPath string) (map[string][]byte, erro
 	if _, err := os.Stat(fixture); err != nil {
 		return nil, fmt.Errorf("conformance fixture %s: %w", fixture, err)
 	}
-	relativeFixture, err := filepath.Rel(filepath.Join(connectorDirectory, "go"), fixture)
+	relativeFixture, err := filepath.Rel(filepath.Join(absoluteConnectorDirectory, "go"), fixture)
 	if err != nil {
 		return nil, err
 	}
 	matcherFixture := filepath.Join(repositoryRoot, "conformance", "runners", "matcher_cases.json")
-	relativeMatcherFixture, err := filepath.Rel(filepath.Join(connectorDirectory, "go"), matcherFixture)
+	relativeMatcherFixture, err := filepath.Rel(filepath.Join(absoluteConnectorDirectory, "go"), matcherFixture)
 	if err != nil {
 		return nil, err
 	}

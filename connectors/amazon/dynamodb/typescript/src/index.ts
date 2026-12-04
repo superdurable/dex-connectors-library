@@ -6,4 +6,4 @@ export * from './generated/definitions.js';
 export * from './generated/steps.js';
 export { Connection, newConnection, newConnectionWithOperations } from './generated/connection.js';
 export { newProjectConnection } from './project.js';
-export { AmazonDynamoDBClient, GetItemOperation, type AmazonDynamoDBClientOptions } from './client.js';
+export { AmazonDynamoDBClient, DeleteItemOperation, GetItemOperation, PutItemOperation, ScanItemsOperation, UpdateItemOperation, type AmazonDynamoDBClientOptions } from './client.js';

@@ -41,3 +41,36 @@ export const FindDocumentsDefinition: QueryDefinition = {
 };
 /** Manifest metadata for findDocuments. */
 export const FindDocumentsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for aggregateDocuments. */
+export const AggregateDocumentsBranch = {
+  Aggregated: "aggregated",
+  Truncated: "truncated",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** MongoDB returned bounded aggregation results. */
+export const AggregateDocumentsBranchAggregated = AggregateDocumentsBranch.Aggregated;
+/** More documents or bytes were available than configured bounds permit. */
+export const AggregateDocumentsBranchTruncated = AggregateDocumentsBranch.Truncated;
+/** MongoDB conclusively rejected the aggregation. */
+export const AggregateDocumentsBranchProviderRejected = AggregateDocumentsBranch.ProviderRejected;
+/** MongoDB returned a document the connector could not encode safely. */
+export const AggregateDocumentsBranchInvalidResponse = AggregateDocumentsBranch.InvalidResponse;
+/** Collection, pipeline, connection URI, or settings are invalid. */
+export const AggregateDocumentsBranchDefect = AggregateDocumentsBranch.Defect;
+/** Manifest definition for aggregateDocuments. */
+export const AggregateDocumentsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "aggregateDocuments" },
+  branches: [
+    { id: "aggregated", description: "MongoDB returned bounded aggregation results." },
+    { id: "truncated", description: "More documents or bytes were available than configured bounds permit.", optional: true },
+    { id: "providerRejected", description: "MongoDB conclusively rejected the aggregation.", optional: true },
+    { id: "invalidResponse", description: "MongoDB returned a document the connector could not encode safely.", optional: true },
+    { id: "defect", description: "Collection, pipeline, connection URI, or settings are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for aggregateDocuments. */
+export const AggregateDocumentsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;

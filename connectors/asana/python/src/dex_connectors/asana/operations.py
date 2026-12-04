@@ -2,7 +2,6 @@
 # SPDX-License-Identifier: MIT
 """Asana Query and Mutation invocation with Go-compatible provider outcomes."""
 
-import json
 from dataclasses import dataclass, replace
 from datetime import UTC, timedelta
 from typing import Any, TypeVar
@@ -35,7 +34,7 @@ from ._generated.definitions import (
     LIST_TASKS_DEFINITION,
     UPDATE_TASK_DEFINITION,
 )
-from .client import Client, Exchange, data_object, failure, rejection
+from .client import Client, Exchange, data_object, failure, rejection, response_envelope
 from .models import (
     AddCommentInput,
     AddCommentOutput,
@@ -63,6 +62,7 @@ from .task import (
     optional_gid,
     optional_time,
     plain_text,
+    provider_gid,
     task_name,
 )
 
@@ -222,7 +222,8 @@ def _has_typed_story_fields(resource: dict[str, Any]) -> bool:
     """Whether a story decodes as the Go connector's story: string fields and an object author."""
     author = resource.get("created_by")
     is_author_typed = author is None or (
-        isinstance(author, dict) and _has_typed_fields(author, _USER_STRING_FIELDS)
+        isinstance(author, dict)
+        and _has_typed_fields({key.lower(): value for key, value in author.items()}, _USER_STRING_FIELDS)
     )
     return is_author_typed and _has_typed_fields(resource, _STORY_STRING_FIELDS)
 
@@ -604,14 +605,21 @@ class ListTasksOperation:
         if route != "success":
             return QueryAttempt.branch_result(route, empty, receipt, problem)
         try:
-            page = json.loads(exchange.body)
-            if not isinstance(page, dict) or not isinstance(page.get("data"), list):
+            page = response_envelope(exchange)
+            if not isinstance(page.get("data"), list):
                 raise ValueError("response has no data array")
             if len(page["data"]) > 100:
                 raise ValueError("page holds more tasks than requested")
             tasks = tuple(decode_task(resource, False) for resource in page["data"])
-            next_page = page.get("next_page") or {}
-            next_offset = next_page.get("offset", "") if isinstance(next_page, dict) else ""
+            next_page = page.get("next_page")
+            if next_page is not None and not isinstance(next_page, dict):
+                raise ValueError("invalid Asana next page")
+            fields = {key.lower(): value for key, value in (next_page or {}).items()}
+            next_offset = fields.get("offset")
+            if next_offset is None:
+                next_offset = ""
+            if not isinstance(next_offset, str):
+                raise ValueError("invalid Asana page token")
             if next_offset and not _valid_offset(next_offset):
                 raise ValueError("next page offset is invalid")
         except (ValueError, TypeError, KeyError):
@@ -716,7 +724,7 @@ class CreateTaskOperation:
         task_id = decision.marker.provider_id if decision.marker else ""
         if task_id:
             try:
-                gid(task_id, "taskId")
+                provider_gid(task_id)
             except ValueError:
                 return MutationAttempt.uncertain(
                     requested,
@@ -794,7 +802,7 @@ class CreateTaskOperation:
             return attempt
         try:
             resource = data_object(exchange)
-            task_id = gid(resource.get("gid", ""), "task gid")
+            task_id = provider_gid(resource.get("gid"))
         except (ValueError, TypeError):
             return _accepted_without_identity(
                 "createTask",
@@ -1008,7 +1016,7 @@ class AddCommentOperation:
         story_id = decision.marker.provider_id if decision.marker else ""
         if story_id:
             try:
-                gid(story_id, "storyId")
+                provider_gid(story_id)
             except ValueError:
                 return MutationAttempt.uncertain(
                     requested,
@@ -1086,7 +1094,7 @@ class AddCommentOperation:
             return attempt
         try:
             resource = data_object(exchange)
-            story_id = gid(resource.get("gid", ""), "story gid")
+            story_id = provider_gid(resource.get("gid"))
         except (ValueError, TypeError):
             return _accepted_without_identity(
                 "addComment",
@@ -1157,9 +1165,10 @@ class AddCommentOperation:
         author_resource = resource.get("created_by")
         author = None
         if isinstance(author_resource, dict):
+            author_resource = {key.lower(): value for key, value in author_resource.items()}
             try:
                 author = UserReference(
-                    gid(author_resource.get("gid", ""), "author gid"), author_resource.get("name", "")
+                    provider_gid(author_resource.get("gid")), author_resource.get("name") or ""
                 )
             except (ValueError, TypeError):
                 pass

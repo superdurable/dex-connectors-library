@@ -5,33 +5,61 @@
 from typing import Any
 
 import httpx
-from dex_connectors.sdk import ConnectionRef, Query, Call, SecretString
+from dex_connectors.sdk import ConnectionRef, Mutation, Query, Call, SecretString
 from dex_connectors.sdk.projectconfig import ConnectionKey, LoadedProject
 
 from ..client import Client, Config, Credentials
-from .definitions import CONNECTOR_ID, GET_ITEM_DEFINITION
-from ..models import GetItemInput, ItemResult
+from .definitions import CONNECTOR_ID, DELETE_ITEM_DEFINITION, GET_ITEM_DEFINITION, PUT_ITEM_DEFINITION, SCAN_ITEMS_DEFINITION, UPDATE_ITEM_DEFINITION
+from ..models import DeleteItemInput, GetItemInput, ItemPage, ItemResult, ItemWriteResult, PutItemInput, ScanItemsInput, UpdateItemInput
 
 class Connection:
 
-    __slots__ = ('_get_item', '_client', 'reference')
+    __slots__ = ('_get_item', '_put_item', '_update_item', '_delete_item', '_scan_items', '_client', 'reference')
 
     def __init__(self,
         reference: ConnectionRef,
         get_item: Query[GetItemInput, ItemResult],
+        put_item: Mutation[PutItemInput, ItemWriteResult],
+        update_item: Mutation[UpdateItemInput, ItemWriteResult],
+        delete_item: Mutation[DeleteItemInput, ItemWriteResult],
+        scan_items: Query[ScanItemsInput, ItemPage],
         client: Client | None = None,
     ) -> None:
         reference.validate()
-        if reference.provider != CONNECTOR_ID or get_item is None:
+        if reference.provider != CONNECTOR_ID or get_item is None or put_item is None or update_item is None or delete_item is None or scan_items is None:
             raise ValueError("Amazon DynamoDB connection provider and operations are required")
         if get_item.definition().operation != GET_ITEM_DEFINITION.operation:
             raise ValueError("Amazon DynamoDB connection operation identity differs")
+        if put_item.definition().operation != PUT_ITEM_DEFINITION.operation:
+            raise ValueError("Amazon DynamoDB connection operation identity differs")
+        if update_item.definition().operation != UPDATE_ITEM_DEFINITION.operation:
+            raise ValueError("Amazon DynamoDB connection operation identity differs")
+        if delete_item.definition().operation != DELETE_ITEM_DEFINITION.operation:
+            raise ValueError("Amazon DynamoDB connection operation identity differs")
+        if scan_items.definition().operation != SCAN_ITEMS_DEFINITION.operation:
+            raise ValueError("Amazon DynamoDB connection operation identity differs")
         self.reference = reference
         self._get_item = get_item
+        self._put_item = put_item
+        self._update_item = update_item
+        self._delete_item = delete_item
+        self._scan_items = scan_items
         self._client = client
 
     def get_item(self) -> Query[GetItemInput, ItemResult]:
         return self._get_item
+
+    def put_item(self) -> Mutation[PutItemInput, ItemWriteResult]:
+        return self._put_item
+
+    def update_item(self) -> Mutation[UpdateItemInput, ItemWriteResult]:
+        return self._update_item
+
+    def delete_item(self) -> Mutation[DeleteItemInput, ItemWriteResult]:
+        return self._delete_item
+
+    def scan_items(self) -> Query[ScanItemsInput, ItemPage]:
+        return self._scan_items
 
     async def aclose(self) -> None:
         if self._client is not None:
@@ -49,16 +77,20 @@ setattr(Connection, '__module__', 'dex_connectors.amazon_dynamodb.connection')
 def new_connection(client: Client, reference: ConnectionRef) -> Connection:
     if client is None:
         raise ValueError("Amazon DynamoDB client is required")
-    return Connection(reference, client.get_item(), client)
+    return Connection(reference, client.get_item(), client.put_item(), client.update_item(), client.delete_item(), client.scan_items(), client)
 
 setattr(new_connection, '__module__', 'dex_connectors.amazon_dynamodb.connection')
 
 
 def new_connection_with_operations(
     get_item: Query[GetItemInput, ItemResult],
+    put_item: Mutation[PutItemInput, ItemWriteResult],
+    update_item: Mutation[UpdateItemInput, ItemWriteResult],
+    delete_item: Mutation[DeleteItemInput, ItemWriteResult],
+    scan_items: Query[ScanItemsInput, ItemPage],
     reference: ConnectionRef,
 ) -> Connection:
-    return Connection(reference, get_item)
+    return Connection(reference, get_item, put_item, update_item, delete_item, scan_items)
 
 setattr(new_connection_with_operations, '__module__', 'dex_connectors.amazon_dynamodb.connection')
 

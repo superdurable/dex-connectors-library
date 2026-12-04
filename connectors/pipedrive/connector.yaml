@@ -10,6 +10,11 @@ metadata:
 spec:
   provider: pipedrive
   languages:
+    rust: {version: v0.1.0, operations: [getObject, searchObjects, listObjects, updateObject, createObject, upsertObject], triggers: []}
+    java:
+      version: v0.1.0
+      operations: [getObject, searchObjects, listObjects, updateObject, createObject, upsertObject]
+      triggers: []
     python:
       version: v0.1.1
       package: dex-connector-pipedrive

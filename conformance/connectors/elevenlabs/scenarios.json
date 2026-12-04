@@ -3465,6 +3465,212 @@
       },
       "name": "deleteHistoryItem-unlisted-client-status-unknown",
       "operation": "deleteHistoryItem"
+    },
+    {
+      "callId": "27aeeba9-9674-5e8e-9263-ca0ee39258b5",
+      "exchanges": [
+        {
+          "body": "{\"detail\":\"not authorized\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/v1/history/history_meridian",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Xi-Api-Key": [
+              "test-key-123"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "deleted": false,
+          "historyItemId": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "27aeeba9-9674-5e8e-9263-ca0ee39258b5",
+      "input": {
+        "historyItemId": "history_meridian"
+      },
+      "name": "deleteHistoryItem-confirmed-refusal",
+      "operation": "deleteHistoryItem"
+    },
+    {
+      "callId": "d07f79dd-2819-5161-bf82-39e0f3135309",
+      "exchanges": [
+        {
+          "body": "{\"detail\":{\"status\":\"forbidden\",\"message\":\"not authorized\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/v1/voices/voice_meridian",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Xi-Api-Key": [
+              "test-key-123"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "deleted": false,
+          "voiceId": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "d07f79dd-2819-5161-bf82-39e0f3135309",
+      "input": {
+        "voiceId": "voice_meridian"
+      },
+      "name": "deleteVoice-confirmed-refusal",
+      "operation": "deleteVoice"
+    },
+    {
+      "callId": "e23dadb9-38c0-5f89-a9d2-2ea41d193529",
+      "exchanges": [
+        {
+          "body": "{\"detail\":\"not authorized\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v1/voices/voice_meridian/edit",
+          "requestBody": {
+            "$multipart": [
+              {
+                "bodyBase64": "TWVyaWRpYW4gTmFycmF0b3I=",
+                "headers": {
+                  "Content-Disposition": [
+                    "form-data; name=\"name\""
+                  ]
+                }
+              },
+              {
+                "bodyBase64": "QSBjbGVhciBuYXJyYXRpb24gdm9pY2U=",
+                "headers": {
+                  "Content-Disposition": [
+                    "form-data; name=\"description\""
+                  ]
+                }
+              }
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "multipart/form-data"
+            ],
+            "Xi-Api-Key": [
+              "test-key-123"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "name": "",
+          "voiceId": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "e23dadb9-38c0-5f89-a9d2-2ea41d193529",
+      "input": {
+        "description": "A clear narration voice",
+        "name": "Meridian Narrator",
+        "voiceId": "voice_meridian"
+      },
+      "name": "editVoiceMetadata-confirmed-refusal",
+      "operation": "editVoiceMetadata"
+    },
+    {
+      "callId": "e23dadb9-38c0-5f89-a9d2-2ea41d193529",
+      "exchanges": [
+        {
+          "body": "{\"detail\":{\"status\":\"voice_not_found\",\"message\":\"voice not found\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v1/voices/voice_meridian/edit",
+          "requestBody": {
+            "$multipart": [
+              {
+                "bodyBase64": "TWVyaWRpYW4gTmFycmF0b3I=",
+                "headers": {
+                  "Content-Disposition": [
+                    "form-data; name=\"name\""
+                  ]
+                }
+              },
+              {
+                "bodyBase64": "QSBjbGVhciBuYXJyYXRpb24gdm9pY2U=",
+                "headers": {
+                  "Content-Disposition": [
+                    "form-data; name=\"description\""
+                  ]
+                }
+              }
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "multipart/form-data"
+            ],
+            "Xi-Api-Key": [
+              "test-key-123"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "notFound",
+        "failureKind": "NOT_FOUND",
+        "output": {
+          "name": "",
+          "voiceId": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "e23dadb9-38c0-5f89-a9d2-2ea41d193529",
+      "input": {
+        "description": "A clear narration voice",
+        "name": "Meridian Narrator",
+        "voiceId": "voice_meridian"
+      },
+      "name": "editVoiceMetadata-confirmed-not-found",
+      "operation": "editVoiceMetadata"
     }
   ],
   "schemaVersion": 1

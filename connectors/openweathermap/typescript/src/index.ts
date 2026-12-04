@@ -8,3 +8,4 @@ export { Connection, newConnection, newConnectionWithOperations } from './genera
 export { OpenWeatherMapClient, type OpenWeatherMapClientOptions, type OpenWeatherMapRequestSender } from './client.js';
 export { GetCurrentWeatherOperation, GetForecastOperation } from './operations.js';
 export { newProjectConnection } from './project.js';
+export { forecastJSONCodec } from './forecast-codec.js';

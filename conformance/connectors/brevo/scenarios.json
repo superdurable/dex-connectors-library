@@ -5409,6 +5409,368 @@
           "state": "claimed"
         }
       }
+    },
+    {
+      "callId": "00000000-0000-4000-8000-000000000122",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "attributes": []
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listAttributes-missing-credentials",
+      "operation": "listAttributes"
+    },
+    {
+      "callId": "00000000-0000-4000-8000-000000000128",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "senders": []
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listSenders-missing-credentials",
+      "operation": "listSenders"
+    },
+    {
+      "callId": "4938f15b-ddfc-5097-8205-1691fd66831d",
+      "exchanges": [
+        {
+          "body": "{\"code\":\"invalid_parameter\",\"message\":\"invalid request\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v3/contacts/attributes/normal/CUSTOMER_CODE",
+          "requestBody": {
+            "type": "text"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Key": [
+              "brevo-test-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 400
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "heartbeat": {
+          "attempt": 1,
+          "callId": "4938f15b-ddfc-5097-8205-1691fd66831d",
+          "state": "canResend"
+        },
+        "output": {
+          "category": "",
+          "name": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "4938f15b-ddfc-5097-8205-1691fd66831d",
+      "input": {
+        "category": "normal",
+        "name": "CUSTOMER_CODE",
+        "type": "text"
+      },
+      "name": "createAttribute-structured-refusal",
+      "operation": "createAttribute"
+    },
+    {
+      "callId": "00000000-0000-4000-8000-000000000101",
+      "exchanges": [
+        {
+          "body": "{\"contacts\":[{\"id\":9007199254740993,\"email\":\"member@meridian.example\"},{\"id\":9007199254740995}],\"count\":9223372036854775807}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v3/contacts",
+          "query": {
+            "limit": [
+              "25"
+            ],
+            "offset": [
+              "9007199254740993"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Key": [
+              "brevo-test-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "contacts": [
+            {
+              "email": "member@meridian.example",
+              "id": 9007199254740993
+            },
+            {
+              "id": 9007199254740995
+            }
+          ],
+          "count": 9223372036854775807
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 25,
+        "offset": 9007199254740993
+      },
+      "name": "listContacts-exact-integer-pagination",
+      "operation": "listContacts"
+    },
+    {
+      "callId": "8c666627-f37f-5dba-aae1-43fa49337804",
+      "exchanges": [
+        {
+          "body": "{\"messageId\":\"\u003ctemplate@relay.example\u003e\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v3/smtp/email",
+          "requestBody": {
+            "params": {
+              "FIRSTNAME": "Avery"
+            },
+            "templateId": 9007199254740993,
+            "to": [
+              {
+                "email": "member@example.com"
+              }
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Key": [
+              "brevo-test-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 201
+        }
+      ],
+      "expected": {
+        "branch": "sent",
+        "failureKind": "",
+        "heartbeat": {
+          "attempt": 1,
+          "callId": "8c666627-f37f-5dba-aae1-43fa49337804",
+          "sendCount": 1,
+          "state": "claimed"
+        },
+        "output": {
+          "messageId": "\u003ctemplate@relay.example\u003e"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "8c666627-f37f-5dba-aae1-43fa49337804",
+      "input": {
+        "params": {
+          "FIRSTNAME": "Avery"
+        },
+        "templateId": 9007199254740993,
+        "toEmail": "member@example.com"
+      },
+      "name": "sendTemplateEmail-exact-template-id",
+      "operation": "sendTemplateEmail"
+    },
+    {
+      "attempts": 2,
+      "callId": "2c2d5725-c297-597d-bb79-53e7752e3349",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v3/smtp/email",
+          "requestBody": {
+            "htmlContent": "\u003cp\u003eHello\u003c/p\u003e",
+            "sender": {
+              "email": "sender@example.com",
+              "name": "Support"
+            },
+            "subject": "Welcome",
+            "textContent": "Hello",
+            "to": [
+              {
+                "email": "member@example.com"
+              }
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Key": [
+              "brevo-test-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 500
+        },
+        {
+          "body": "{\"messageId\":\"\u003cmail@relay.example\u003e\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v3/smtp/email",
+          "requestBody": {
+            "htmlContent": "\u003cp\u003eHello\u003c/p\u003e",
+            "sender": {
+              "email": "sender@example.com",
+              "name": "Support"
+            },
+            "subject": "Welcome",
+            "textContent": "Hello",
+            "to": [
+              {
+                "email": "member@example.com"
+              }
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Key": [
+              "brevo-test-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 201
+        }
+      ],
+      "expected": {
+        "branch": "sent",
+        "failureKind": "",
+        "heartbeat": {
+          "attempt": 2,
+          "callId": "2c2d5725-c297-597d-bb79-53e7752e3349",
+          "sendCount": 2,
+          "state": "claimed"
+        },
+        "output": {
+          "messageId": "\u003cmail@relay.example\u003e"
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "2c2d5725-c297-597d-bb79-53e7752e3349",
+      "input": {
+        "htmlContent": "\u003cp\u003eHello\u003c/p\u003e",
+        "senderEmail": "sender@example.com",
+        "senderName": "Support",
+        "subject": "Welcome",
+        "textContent": "Hello",
+        "toEmail": "member@example.com"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "TRANSPORT",
+          "heartbeat": {
+            "attempt": 1,
+            "callId": "2c2d5725-c297-597d-bb79-53e7752e3349",
+            "sendCount": 1,
+            "state": "claimed"
+          },
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "sendEmail-unknown-resend-success",
+      "operation": "sendEmail"
+    },
+    {
+      "callId": "11111111-1111-4111-8111-000000000010",
+      "exchanges": [
+        {
+          "body": "{\"id\":21,\"email\":\"müller+news@meridian.example\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v3/contacts/müller+news@meridian.example",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Key": [
+              "brevo-test-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "email": "müller+news@meridian.example",
+          "id": 21
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "email": "müller+news@meridian.example"
+      },
+      "name": "getContact-utf8-email-address",
+      "operation": "getContact"
     }
   ],
   "schemaVersion": 1

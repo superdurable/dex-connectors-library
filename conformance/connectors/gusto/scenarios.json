@@ -732,6 +732,704 @@
       },
       "name": "listEmployees-transportFailure",
       "operation": "listEmployees"
+    },
+    {
+      "callId": "ad3ebc10-09be-5c7b-866e-e742b4b88557",
+      "exchanges": [
+        {
+          "body": "[{\"uuid\":\"90a68db5-cb3a-4f64-bb60-c0a934ee7600\",\"first_name\":\"Ada\",\"last_name\":\"Lovelace\",\"email\":\"ada@example.com\",\"company_uuid\":\"7d61f73e-a18c-46a5-88e2-2bfa894657d7\",\"compensations\":[{\"rate\":\"99999\"}]},{\"uuid\":\"90a68db5-cb3a-4f64-bb60-c0a934ee7600\",\"first_name\":\"Ada\",\"last_name\":\"Lovelace\",\"email\":\"ada@example.com\",\"company_uuid\":\"90a68db5-cb3a-4f64-bb60-c0a934ee7600\",\"compensations\":[{\"rate\":\"99999\"}]}]",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/companies/7d61f73e-a18c-46a5-88e2-2bfa894657d7/employees",
+          "query": {
+            "page": [
+              "2"
+            ],
+            "per": [
+              "100"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-gusto-token"
+            ],
+            "X-Gusto-Api-Version": [
+              "2026-06-15"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "employees": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "companyId": "7d61f73e-a18c-46a5-88e2-2bfa894657d7",
+        "page": 2,
+        "perPage": 100
+      },
+      "name": "listEmployees-mixed-company",
+      "operation": "listEmployees"
+    },
+    {
+      "callId": "4dddb7ee-d99a-5c46-997e-f6ba8eca4fbb",
+      "exchanges": [
+        {
+          "body": "[{\"uuid\":\"90a68db5-cb3a-4f64-bb60-c0a934ee7600\",\"first_name\":\"Ada\",\"last_name\":\"Lovelace\",\"email\":null,\"company_uuid\":\"7D61F73E-A18C-46A5-88E2-2BFA894657D7\",\"compensations\":[{\"rate\":\"99999\"}]}]",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/companies/7d61f73e-a18c-46a5-88e2-2bfa894657d7/employees",
+          "query": {
+            "page": [
+              "2"
+            ],
+            "per": [
+              "100"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-gusto-token"
+            ],
+            "X-Gusto-Api-Version": [
+              "2026-06-15"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "employees": [
+            {
+              "companyId": "7D61F73E-A18C-46A5-88E2-2BFA894657D7",
+              "email": "",
+              "employeeId": "90a68db5-cb3a-4f64-bb60-c0a934ee7600",
+              "firstName": "Ada",
+              "lastName": "Lovelace"
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "companyId": "7d61f73e-a18c-46a5-88e2-2bfa894657d7",
+        "page": 2,
+        "perPage": 100
+      },
+      "name": "listEmployees-optional-email",
+      "operation": "listEmployees"
+    },
+    {
+      "callId": "330d7020-567c-528f-a48e-afdca4cf8647",
+      "exchanges": [
+        {
+          "body": "[{\"uuid\":\"90a68db5-cb3a-4f64-bb60-c0a934ee7600\",\"first_name\":\"Ada\",\"last_name\":\"Lovelace\",\"email\":\"ada@example.com\",\"company_uuid\":\"7d61f73e-a18c-46a5-88e2-2bfa894657d7\",\"compensations\":[{\"rate\":\"99999\"}]},{\"uuid\":\"90a68db5-cb3a-4f64-bb60-c0a934ee7600\",\"first_name\":\"Ada\",\"last_name\":\"Lovelace\",\"email\":\"ada@example.com\",\"company_uuid\":\"7d61f73e-a18c-46a5-88e2-2bfa894657d7\",\"compensations\":[{\"rate\":\"99999\"}]},{\"uuid\":\"90a68db5-cb3a-4f64-bb60-c0a934ee7600\",\"first_name\":\"Ada\",\"last_name\":\"Lovelace\",\"email\":\"ada@example.com\",\"company_uuid\":\"7d61f73e-a18c-46a5-88e2-2bfa894657d7\",\"compensations\":[{\"rate\":\"99999\"}]},{\"uuid\":\"90a68db5-cb3a-4f64-bb60-c0a934ee7600\",\"first_name\":\"Ada\",\"last_name\":\"Lovelace\",\"email\":\"ada@example.com\",\"company_uuid\":\"7d61f73e-a18c-46a5-88e2-2bfa894657d7\",\"compensations\":[{\"rate\":\"99999\"}]},{\"uuid\":\"90a68db5-cb3a-4f64-bb60-c0a934ee7600\",\"first_name\":\"Ada\",\"last_name\":\"Lovelace\",\"email\":\"ada@example.com\",\"company_uuid\":\"7d61f73e-a18c-46a5-88e2-2bfa894657d7\",\"compensations\":[{\"rate\":\"99999\"}]},{\"uuid\":\"90a68db5-cb3a-4f64-bb60-c0a934ee7600\",\"first_name\":\"Ada\",\"last_name\":\"Lovelace\",\"email\":\"ada@example.com\",\"company_uuid\":\"7d61f73e-a18c-46a5-88e2-2bfa894657d7\",\"compensations\":[{\"rate\":\"99999\"}]},{\"uuid\":\"90a68db5-cb3a-4f64-bb60-c0a934ee7600\",\"first_name\":\"Ada\",\"last_name\":\"Lovelace\",\"email\":\"ada@example.com\",\"company_uuid\":\"7d61f73e-a18c-46a5-88e2-2bfa894657d7\",\"compensations\":[{\"rate\":\"99999\"}]},{\"uuid\":\"90a68db5-cb3a-4f64-bb60-c0a934ee7600\",\"first_name\":\"Ada\",\"last_name\":\"Lovelace\",\"email\":\"ada@example.com\",\"company_uuid\":\"7d61f73e-a18c-46a5-88e2-2bfa894657d7\",\"compensations\":[{\"rate\":\"99999\"}]},{\"uuid\":\"90a68db5-cb3a-4f64-bb60-c0a934ee7600\",\"first_name\":\"Ada\",\"last_name\":\"Lovelace\",\"email\":\"ada@example.com\",\"company_uuid\":\"7d61f73e-a18c-46a5-88e2-2bfa894657d7\",\"compensations\":[{\"rate\":\"99999\"}]},{\"uuid\":\"90a68db5-cb3a-4f64-bb60-c0a934ee7600\",\"first_name\":\"Ada\",\"last_name\":\"Lovelace\",\"email\":\"ada@example.com\",\"company_uuid\":\"7d61f73e-a18c-46a5-88e2-2bfa894657d7\",\"compensations\":[{\"rate\":\"99999\"}]},{\"uuid\":\"90a68db5-cb3a-4f64-bb60-c0a934ee7600\",\"first_name\":\"Ada\",\"last_name\":\"Lovelace\",\"email\":\"ada@example.com\",\"company_uuid\":\"7d61f73e-a18c-46a5-88e2-2bfa894657d7\",\"compensations\":[{\"rate\":\"99999\"}]},{\"uuid\":\"90a68db5-cb3a-4f64-bb60-c0a934ee7600\",\"first_name\":\"Ada\",\"last_name\":\"Lovelace\",\"email\":\"ada@example.com\",\"company_uuid\":\"7d61f73e-a18c-46a5-88e2-2bfa894657d7\",\"compensations\":[{\"rate\":\"99999\"}]},{\"uuid\":\"90a68db5-cb3a-4f64-bb60-c0a934ee7600\",\"first_name\":\"Ada\",\"last_name\":\"Lovelace\",\"email\":\"ada@example.com\",\"company_uuid\":\"7d61f73e-a18c-46a5-88e2-2bfa894657d7\",\"compensations\":[{\"rate\":\"99999\"}]},{\"uuid\":\"90a68db5-cb3a-4f64-bb60-c0a934ee7600\",\"first_name\":\"Ada\",\"last_name\":\"Lovelace\",\"email\":\"ada@example.com\",\"company_uuid\":\"7d61f73e-a18c-46a5-88e2-2bfa894657d7\",\"compensations\":[{\"rate\":\"99999\"}]},{\"uuid\":\"90a68db5-cb3a-4f64-bb60-c0a934ee7600\",\"first_name\":\"Ada\",\"last_name\":\"Lovelace\",\"email\":\"ada@example.com\",\"company_uuid\":\"7d61f73e-a18c-46a5-88e2-2bfa894657d7\",\"compensations\":[{\"rate\":\"99999\"}]},{\"uuid\":\"90a68db5-cb3a-4f64-bb60-c0a934ee7600\",\"first_name\":\"Ada\",\"last_name\":\"Lovelace\",\"email\":\"ada@example.com\",\"company_uuid\":\"7d61f73e-a18c-46a5-88e2-2bfa894657d7\",\"compensations\":[{\"rate\":\"99999\"}]},{\"uuid\":\"90a68db5-cb3a-4f64-bb60-c0a934ee7600\",\"first_name\":\"Ada\",\"last_name\":\"Lovelace\",\"email\":\"ada@example.com\",\"company_uuid\":\"7d61f73e-a18c-46a5-88e2-2bfa894657d7\",\"compensations\":[{\"rate\":\"99999\"}]},{\"uuid\":\"90a68db5-cb3a-4f64-bb60-c0a934ee7600\",\"first_name\":\"Ada\",\"last_name\":\"Lovelace\",\"email\":\"ada@example.com\",\"company_uuid\":\"7d61f73e-a18c-46a5-88e2-2bfa894657d7\",\"compensations\":[{\"rate\":\"99999\"}]},{\"uuid\":\"90a68db5-cb3a-4f64-bb60-c0a934ee7600\",\"first_name\":\"Ada\",\"last_name\":\"Lovelace\",\"email\":\"ada@example.com\",\"company_uuid\":\"7d61f73e-a18c-46a5-88e2-2bfa894657d7\",\"compensations\":[{\"rate\":\"99999\"}]},{\"uuid\":\"90a68db5-cb3a-4f64-bb60-c0a934ee7600\",\"first_name\":\"Ada\",\"last_name\":\"Lovelace\",\"email\":\"ada@example.com\",\"company_uuid\":\"7d61f73e-a18c-46a5-88e2-2bfa894657d7\",\"compensations\":[{\"rate\":\"99999\"}]},{\"uuid\":\"90a68db5-cb3a-4f64-bb60-c0a934ee7600\",\"first_name\":\"Ada\",\"last_name\":\"Lovelace\",\"email\":\"ada@example.com\",\"company_uuid\":\"7d61f73e-a18c-46a5-88e2-2bfa894657d7\",\"compensations\":[{\"rate\":\"99999\"}]},{\"uuid\":\"90a68db5-cb3a-4f64-bb60-c0a934ee7600\",\"first_name\":\"Ada\",\"last_name\":\"Lovelace\",\"email\":\"ada@example.com\",\"company_uuid\":\"7d61f73e-a18c-46a5-88e2-2bfa894657d7\",\"compensations\":[{\"rate\":\"99999\"}]},{\"uuid\":\"90a68db5-cb3a-4f64-bb60-c0a934ee7600\",\"first_name\":\"Ada\",\"last_name\":\"Lovelace\",\"email\":\"ada@example.com\",\"company_uuid\":\"7d61f73e-a18c-46a5-88e2-2bfa894657d7\",\"compensations\":[{\"rate\":\"99999\"}]},{\"uuid\":\"90a68db5-cb3a-4f64-bb60-c0a934ee7600\",\"first_name\":\"Ada\",\"last_name\":\"Lovelace\",\"email\":\"ada@example.com\",\"company_uuid\":\"7d61f73e-a18c-46a5-88e2-2bfa894657d7\",\"compensations\":[{\"rate\":\"99999\"}]},{\"uuid\":\"90a68db5-cb3a-4f64-bb60-c0a934ee7600\",\"first_name\":\"Ada\",\"last_name\":\"Lovelace\",\"email\":\"ada@example.com\",\"company_uuid\":\"7d61f73e-a18c-46a5-88e2-2bfa894657d7\",\"compensations\":[{\"rate\":\"99999\"}]},{\"uuid\":\"90a68db5-cb3a-4f64-bb60-c0a934ee7600\",\"first_name\":\"Ada\",\"last_name\":\"Lovelace\",\"email\":\"ada@example.com\",\"company_uuid\":\"7d61f73e-a18c-46a5-88e2-2bfa894657d7\",\"compensations\":[{\"rate\":\"99999\"}]},{\"uuid\":\"90a68db5-cb3a-4f64-bb60-c0a934ee7600\",\"first_name\":\"Ada\",\"last_name\":\"Lovelace\",\"email\":\"ada@example.com\",\"company_uuid\":\"7d61f73e-a18c-46a5-88e2-2bfa894657d7\",\"compensations\":[{\"rate\":\"99999\"}]},{\"uuid\":\"90a68db5-cb3a-4f64-bb60-c0a934ee7600\",\"first_name\":\"Ada\",\"last_name\":\"Lovelace\",\"email\":\"ada@example.com\",\"company_uuid\":\"7d61f73e-a18c-46a5-88e2-2bfa894657d7\",\"compensations\":[{\"rate\":\"99999\"}]},{\"uuid\":\"90a68db5-cb3a-4f64-bb60-c0a934ee7600\",\"first_name\":\"Ada\",\"last_name\":\"Lovelace\",\"email\":\"ada@example.com\",\"company_uuid\":\"7d61f73e-a18c-46a5-88e2-2bfa894657d7\",\"compensations\":[{\"rate\":\"99999\"}]},{\"uuid\":\"90a68db5-cb3a-4f64-bb60-c0a934ee7600\",\"first_name\":\"Ada\",\"last_name\":\"Lovelace\",\"email\":\"ada@example.com\",\"company_uuid\":\"7d61f73e-a18c-46a5-88e2-2bfa894657d7\",\"compensations\":[{\"rate\":\"99999\"}]},{\"uuid\":\"90a68db5-cb3a-4f64-bb60-c0a934ee7600\",\"first_name\":\"Ada\",\"last_name\":\"Lovelace\",\"email\":\"ada@example.com\",\"company_uuid\":\"7d61f73e-a18c-46a5-88e2-2bfa894657d7\",\"compensations\":[{\"rate\":\"99999\"}]},{\"uuid\":\"90a68db5-cb3a-4f64-bb60-c0a934ee7600\",\"first_name\":\"Ada\",\"last_name\":\"Lovelace\",\"email\":\"ada@example.com\",\"company_uuid\":\"7d61f73e-a18c-46a5-88e2-2bfa894657d7\",\"compensations\":[{\"rate\":\"99999\"}]},{\"uuid\":\"90a68db5-cb3a-4f64-bb60-c0a934ee7600\",\"first_name\":\"Ada\",\"last_name\":\"Lovelace\",\"email\":\"ada@example.com\",\"company_uuid\":\"7d61f73e-a18c-46a5-88e2-2bfa894657d7\",\"compensations\":[{\"rate\":\"99999\"}]},{\"uuid\":\"90a68db5-cb3a-4f64-bb60-c0a934ee7600\",\"first_name\":\"Ada\",\"last_name\":\"Lovelace\",\"email\":\"ada@example.com\",\"company_uuid\":\"7d61f73e-a18c-46a5-88e2-2bfa894657d7\",\"compensations\":[{\"rate\":\"99999\"}]},{\"uuid\":\"90a68db5-cb3a-4f64-bb60-c0a934ee7600\",\"first_name\":\"Ada\",\"last_name\":\"Lovelace\",\"email\":\"ada@example.com\",\"company_uuid\":\"7d61f73e-a18c-46a5-88e2-2bfa894657d7\",\"compensations\":[{\"rate\":\"99999\"}]},{\"uuid\":\"90a68db5-cb3a-4f64-bb60-c0a934ee7600\",\"first_name\":\"Ada\",\"last_name\":\"Lovelace\",\"email\":\"ada@example.com\",\"company_uuid\":\"7d61f73e-a18c-46a5-88e2-2bfa894657d7\",\"compensations\":[{\"rate\":\"99999\"}]},{\"uuid\":\"90a68db5-cb3a-4f64-bb60-c0a934ee7600\",\"first_name\":\"Ada\",\"last_name\":\"Lovelace\",\"email\":\"ada@example.com\",\"company_uuid\":\"7d61f73e-a18c-46a5-88e2-2bfa894657d7\",\"compensations\":[{\"rate\":\"99999\"}]},{\"uuid\":\"90a68db5-cb3a-4f64-bb60-c0a934ee7600\",\"first_name\":\"Ada\",\"last_name\":\"Lovelace\",\"email\":\"ada@example.com\",\"company_uuid\":\"7d61f73e-a18c-46a5-88e2-2bfa894657d7\",\"compensations\":[{\"rate\":\"99999\"}]},{\"uuid\":\"90a68db5-cb3a-4f64-bb60-c0a934ee7600\",\"first_name\":\"Ada\",\"last_name\":\"Lovelace\",\"email\":\"ada@example.com\",\"company_uuid\":\"7d61f73e-a18c-46a5-88e2-2bfa894657d7\",\"compensations\":[{\"rate\":\"99999\"}]},{\"uuid\":\"90a68db5-cb3a-4f64-bb60-c0a934ee7600\",\"first_name\":\"Ada\",\"last_name\":\"Lovelace\",\"email\":\"ada@example.com\",\"company_uuid\":\"7d61f73e-a18c-46a5-88e2-2bfa894657d7\",\"compensations\":[{\"rate\":\"99999\"}]},{\"uuid\":\"90a68db5-cb3a-4f64-bb60-c0a934ee7600\",\"first_name\":\"Ada\",\"last_name\":\"Lovelace\",\"email\":\"ada@example.com\",\"company_uuid\":\"7d61f73e-a18c-46a5-88e2-2bfa894657d7\",\"compensations\":[{\"rate\":\"99999\"}]},{\"uuid\":\"90a68db5-cb3a-4f64-bb60-c0a934ee7600\",\"first_name\":\"Ada\",\"last_name\":\"Lovelace\",\"email\":\"ada@example.com\",\"company_uuid\":\"7d61f73e-a18c-46a5-88e2-2bfa894657d7\",\"compensations\":[{\"rate\":\"99999\"}]},{\"uuid\":\"90a68db5-cb3a-4f64-bb60-c0a934ee7600\",\"first_name\":\"Ada\",\"last_name\":\"Lovelace\",\"email\":\"ada@example.com\",\"company_uuid\":\"7d61f73e-a18c-46a5-88e2-2bfa894657d7\",\"compensations\":[{\"rate\":\"99999\"}]},{\"uuid\":\"90a68db5-cb3a-4f64-bb60-c0a934ee7600\",\"first_name\":\"Ada\",\"last_name\":\"Lovelace\",\"email\":\"ada@example.com\",\"company_uuid\":\"7d61f73e-a18c-46a5-88e2-2bfa894657d7\",\"compensations\":[{\"rate\":\"99999\"}]},{\"uuid\":\"90a68db5-cb3a-4f64-bb60-c0a934ee7600\",\"first_name\":\"Ada\",\"last_name\":\"Lovelace\",\"email\":\"ada@example.com\",\"company_uuid\":\"7d61f73e-a18c-46a5-88e2-2bfa894657d7\",\"compensations\":[{\"rate\":\"99999\"}]},{\"uuid\":\"90a68db5-cb3a-4f64-bb60-c0a934ee7600\",\"first_name\":\"Ada\",\"last_name\":\"Lovelace\",\"email\":\"ada@example.com\",\"company_uuid\":\"7d61f73e-a18c-46a5-88e2-2bfa894657d7\",\"compensations\":[{\"rate\":\"99999\"}]},{\"uuid\":\"90a68db5-cb3a-4f64-bb60-c0a934ee7600\",\"first_name\":\"Ada\",\"last_name\":\"Lovelace\",\"email\":\"ada@example.com\",\"company_uuid\":\"7d61f73e-a18c-46a5-88e2-2bfa894657d7\",\"compensations\":[{\"rate\":\"99999\"}]},{\"uuid\":\"90a68db5-cb3a-4f64-bb60-c0a934ee7600\",\"first_name\":\"Ada\",\"last_name\":\"Lovelace\",\"email\":\"ada@example.com\",\"company_uuid\":\"7d61f73e-a18c-46a5-88e2-2bfa894657d7\",\"compensations\":[{\"rate\":\"99999\"}]},{\"uuid\":\"90a68db5-cb3a-4f64-bb60-c0a934ee7600\",\"first_name\":\"Ada\",\"last_name\":\"Lovelace\",\"email\":\"ada@example.com\",\"company_uuid\":\"7d61f73e-a18c-46a5-88e2-2bfa894657d7\",\"compensations\":[{\"rate\":\"99999\"}]},{\"uuid\":\"90a68db5-cb3a-4f64-bb60-c0a934ee7600\",\"first_name\":\"Ada\",\"last_name\":\"Lovelace\",\"email\":\"ada@example.com\",\"company_uuid\":\"7d61f73e-a18c-46a5-88e2-2bfa894657d7\",\"compensations\":[{\"rate\":\"99999\"}]},{\"uuid\":\"90a68db5-cb3a-4f64-bb60-c0a934ee7600\",\"first_name\":\"Ada\",\"last_name\":\"Lovelace\",\"email\":\"ada@example.com\",\"company_uuid\":\"7d61f73e-a18c-46a5-88e2-2bfa894657d7\",\"compensations\":[{\"rate\":\"99999\"}]},{\"uuid\":\"90a68db5-cb3a-4f64-bb60-c0a934ee7600\",\"first_name\":\"Ada\",\"last_name\":\"Lovelace\",\"email\":\"ada@example.com\",\"company_uuid\":\"7d61f73e-a18c-46a5-88e2-2bfa894657d7\",\"compensations\":[{\"rate\":\"99999\"}]},{\"uuid\":\"90a68db5-cb3a-4f64-bb60-c0a934ee7600\",\"first_name\":\"Ada\",\"last_name\":\"Lovelace\",\"email\":\"ada@example.com\",\"company_uuid\":\"7d61f73e-a18c-46a5-88e2-2bfa894657d7\",\"compensations\":[{\"rate\":\"99999\"}]},{\"uuid\":\"90a68db5-cb3a-4f64-bb60-c0a934ee7600\",\"first_name\":\"Ada\",\"last_name\":\"Lovelace\",\"email\":\"ada@example.com\",\"company_uuid\":\"7d61f73e-a18c-46a5-88e2-2bfa894657d7\",\"compensations\":[{\"rate\":\"99999\"}]},{\"uuid\":\"90a68db5-cb3a-4f64-bb60-c0a934ee7600\",\"first_name\":\"Ada\",\"last_name\":\"Lovelace\",\"email\":\"ada@example.com\",\"company_uuid\":\"7d61f73e-a18c-46a5-88e2-2bfa894657d7\",\"compensations\":[{\"rate\":\"99999\"}]},{\"uuid\":\"90a68db5-cb3a-4f64-bb60-c0a934ee7600\",\"first_name\":\"Ada\",\"last_name\":\"Lovelace\",\"email\":\"ada@example.com\",\"company_uuid\":\"7d61f73e-a18c-46a5-88e2-2bfa894657d7\",\"compensations\":[{\"rate\":\"99999\"}]},{\"uuid\":\"90a68db5-cb3a-4f64-bb60-c0a934ee7600\",\"first_name\":\"Ada\",\"last_name\":\"Lovelace\",\"email\":\"ada@example.com\",\"company_uuid\":\"7d61f73e-a18c-46a5-88e2-2bfa894657d7\",\"compensations\":[{\"rate\":\"99999\"}]},{\"uuid\":\"90a68db5-cb3a-4f64-bb60-c0a934ee7600\",\"first_name\":\"Ada\",\"last_name\":\"Lovelace\",\"email\":\"ada@example.com\",\"company_uuid\":\"7d61f73e-a18c-46a5-88e2-2bfa894657d7\",\"compensations\":[{\"rate\":\"99999\"}]},{\"uuid\":\"90a68db5-cb3a-4f64-bb60-c0a934ee7600\",\"first_name\":\"Ada\",\"last_name\":\"Lovelace\",\"email\":\"ada@example.com\",\"company_uuid\":\"7d61f73e-a18c-46a5-88e2-2bfa894657d7\",\"compensations\":[{\"rate\":\"99999\"}]},{\"uuid\":\"90a68db5-cb3a-4f64-bb60-c0a934ee7600\",\"first_name\":\"Ada\",\"last_name\":\"Lovelace\",\"email\":\"ada@example.com\",\"company_uuid\":\"7d61f73e-a18c-46a5-88e2-2bfa894657d7\",\"compensations\":[{\"rate\":\"99999\"}]},{\"uuid\":\"90a68db5-cb3a-4f64-bb60-c0a934ee7600\",\"first_name\":\"Ada\",\"last_name\":\"Lovelace\",\"email\":\"ada@example.com\",\"company_uuid\":\"7d61f73e-a18c-46a5-88e2-2bfa894657d7\",\"compensations\":[{\"rate\":\"99999\"}]},{\"uuid\":\"90a68db5-cb3a-4f64-bb60-c0a934ee7600\",\"first_name\":\"Ada\",\"last_name\":\"Lovelace\",\"email\":\"ada@example.com\",\"company_uuid\":\"7d61f73e-a18c-46a5-88e2-2bfa894657d7\",\"compensations\":[{\"rate\":\"99999\"}]},{\"uuid\":\"90a68db5-cb3a-4f64-bb60-c0a934ee7600\",\"first_name\":\"Ada\",\"last_name\":\"Lovelace\",\"email\":\"ada@example.com\",\"company_uuid\":\"7d61f73e-a18c-46a5-88e2-2bfa894657d7\",\"compensations\":[{\"rate\":\"99999\"}]},{\"uuid\":\"90a68db5-cb3a-4f64-bb60-c0a934ee7600\",\"first_name\":\"Ada\",\"last_name\":\"Lovelace\",\"email\":\"ada@example.com\",\"company_uuid\":\"7d61f73e-a18c-46a5-88e2-2bfa894657d7\",\"compensations\":[{\"rate\":\"99999\"}]},{\"uuid\":\"90a68db5-cb3a-4f64-bb60-c0a934ee7600\",\"first_name\":\"Ada\",\"last_name\":\"Lovelace\",\"email\":\"ada@example.com\",\"company_uuid\":\"7d61f73e-a18c-46a5-88e2-2bfa894657d7\",\"compensations\":[{\"rate\":\"99999\"}]},{\"uuid\":\"90a68db5-cb3a-4f64-bb60-c0a934ee7600\",\"first_name\":\"Ada\",\"last_name\":\"Lovelace\",\"email\":\"ada@example.com\",\"company_uuid\":\"7d61f73e-a18c-46a5-88e2-2bfa894657d7\",\"compensations\":[{\"rate\":\"99999\"}]},{\"uuid\":\"90a68db5-cb3a-4f64-bb60-c0a934ee7600\",\"first_name\":\"Ada\",\"last_name\":\"Lovelace\",\"email\":\"ada@example.com\",\"company_uuid\":\"7d61f73e-a18c-46a5-88e2-2bfa894657d7\",\"compensations\":[{\"rate\":\"99999\"}]},{\"uuid\":\"90a68db5-cb3a-4f64-bb60-c0a934ee7600\",\"first_name\":\"Ada\",\"last_name\":\"Lovelace\",\"email\":\"ada@example.com\",\"company_uuid\":\"7d61f73e-a18c-46a5-88e2-2bfa894657d7\",\"compensations\":[{\"rate\":\"99999\"}]},{\"uuid\":\"90a68db5-cb3a-4f64-bb60-c0a934ee7600\",\"first_name\":\"Ada\",\"last_name\":\"Lovelace\",\"email\":\"ada@example.com\",\"company_uuid\":\"7d61f73e-a18c-46a5-88e2-2bfa894657d7\",\"compensations\":[{\"rate\":\"99999\"}]},{\"uuid\":\"90a68db5-cb3a-4f64-bb60-c0a934ee7600\",\"first_name\":\"Ada\",\"last_name\":\"Lovelace\",\"email\":\"ada@example.com\",\"company_uuid\":\"7d61f73e-a18c-46a5-88e2-2bfa894657d7\",\"compensations\":[{\"rate\":\"99999\"}]},{\"uuid\":\"90a68db5-cb3a-4f64-bb60-c0a934ee7600\",\"first_name\":\"Ada\",\"last_name\":\"Lovelace\",\"email\":\"ada@example.com\",\"company_uuid\":\"7d61f73e-a18c-46a5-88e2-2bfa894657d7\",\"compensations\":[{\"rate\":\"99999\"}]},{\"uuid\":\"90a68db5-cb3a-4f64-bb60-c0a934ee7600\",\"first_name\":\"Ada\",\"last_name\":\"Lovelace\",\"email\":\"ada@example.com\",\"company_uuid\":\"7d61f73e-a18c-46a5-88e2-2bfa894657d7\",\"compensations\":[{\"rate\":\"99999\"}]},{\"uuid\":\"90a68db5-cb3a-4f64-bb60-c0a934ee7600\",\"first_name\":\"Ada\",\"last_name\":\"Lovelace\",\"email\":\"ada@example.com\",\"company_uuid\":\"7d61f73e-a18c-46a5-88e2-2bfa894657d7\",\"compensations\":[{\"rate\":\"99999\"}]},{\"uuid\":\"90a68db5-cb3a-4f64-bb60-c0a934ee7600\",\"first_name\":\"Ada\",\"last_name\":\"Lovelace\",\"email\":\"ada@example.com\",\"company_uuid\":\"7d61f73e-a18c-46a5-88e2-2bfa894657d7\",\"compensations\":[{\"rate\":\"99999\"}]},{\"uuid\":\"90a68db5-cb3a-4f64-bb60-c0a934ee7600\",\"first_name\":\"Ada\",\"last_name\":\"Lovelace\",\"email\":\"ada@example.com\",\"company_uuid\":\"7d61f73e-a18c-46a5-88e2-2bfa894657d7\",\"compensations\":[{\"rate\":\"99999\"}]},{\"uuid\":\"90a68db5-cb3a-4f64-bb60-c0a934ee7600\",\"first_name\":\"Ada\",\"last_name\":\"Lovelace\",\"email\":\"ada@example.com\",\"company_uuid\":\"7d61f73e-a18c-46a5-88e2-2bfa894657d7\",\"compensations\":[{\"rate\":\"99999\"}]},{\"uuid\":\"90a68db5-cb3a-4f64-bb60-c0a934ee7600\",\"first_name\":\"Ada\",\"last_name\":\"Lovelace\",\"email\":\"ada@example.com\",\"company_uuid\":\"7d61f73e-a18c-46a5-88e2-2bfa894657d7\",\"compensations\":[{\"rate\":\"99999\"}]},{\"uuid\":\"90a68db5-cb3a-4f64-bb60-c0a934ee7600\",\"first_name\":\"Ada\",\"last_name\":\"Lovelace\",\"email\":\"ada@example.com\",\"company_uuid\":\"7d61f73e-a18c-46a5-88e2-2bfa894657d7\",\"compensations\":[{\"rate\":\"99999\"}]},{\"uuid\":\"90a68db5-cb3a-4f64-bb60-c0a934ee7600\",\"first_name\":\"Ada\",\"last_name\":\"Lovelace\",\"email\":\"ada@example.com\",\"company_uuid\":\"7d61f73e-a18c-46a5-88e2-2bfa894657d7\",\"compensations\":[{\"rate\":\"99999\"}]},{\"uuid\":\"90a68db5-cb3a-4f64-bb60-c0a934ee7600\",\"first_name\":\"Ada\",\"last_name\":\"Lovelace\",\"email\":\"ada@example.com\",\"company_uuid\":\"7d61f73e-a18c-46a5-88e2-2bfa894657d7\",\"compensations\":[{\"rate\":\"99999\"}]},{\"uuid\":\"90a68db5-cb3a-4f64-bb60-c0a934ee7600\",\"first_name\":\"Ada\",\"last_name\":\"Lovelace\",\"email\":\"ada@example.com\",\"company_uuid\":\"7d61f73e-a18c-46a5-88e2-2bfa894657d7\",\"compensations\":[{\"rate\":\"99999\"}]},{\"uuid\":\"90a68db5-cb3a-4f64-bb60-c0a934ee7600\",\"first_name\":\"Ada\",\"last_name\":\"Lovelace\",\"email\":\"ada@example.com\",\"company_uuid\":\"7d61f73e-a18c-46a5-88e2-2bfa894657d7\",\"compensations\":[{\"rate\":\"99999\"}]},{\"uuid\":\"90a68db5-cb3a-4f64-bb60-c0a934ee7600\",\"first_name\":\"Ada\",\"last_name\":\"Lovelace\",\"email\":\"ada@example.com\",\"company_uuid\":\"7d61f73e-a18c-46a5-88e2-2bfa894657d7\",\"compensations\":[{\"rate\":\"99999\"}]},{\"uuid\":\"90a68db5-cb3a-4f64-bb60-c0a934ee7600\",\"first_name\":\"Ada\",\"last_name\":\"Lovelace\",\"email\":\"ada@example.com\",\"company_uuid\":\"7d61f73e-a18c-46a5-88e2-2bfa894657d7\",\"compensations\":[{\"rate\":\"99999\"}]},{\"uuid\":\"90a68db5-cb3a-4f64-bb60-c0a934ee7600\",\"first_name\":\"Ada\",\"last_name\":\"Lovelace\",\"email\":\"ada@example.com\",\"company_uuid\":\"7d61f73e-a18c-46a5-88e2-2bfa894657d7\",\"compensations\":[{\"rate\":\"99999\"}]},{\"uuid\":\"90a68db5-cb3a-4f64-bb60-c0a934ee7600\",\"first_name\":\"Ada\",\"last_name\":\"Lovelace\",\"email\":\"ada@example.com\",\"company_uuid\":\"7d61f73e-a18c-46a5-88e2-2bfa894657d7\",\"compensations\":[{\"rate\":\"99999\"}]},{\"uuid\":\"90a68db5-cb3a-4f64-bb60-c0a934ee7600\",\"first_name\":\"Ada\",\"last_name\":\"Lovelace\",\"email\":\"ada@example.com\",\"company_uuid\":\"7d61f73e-a18c-46a5-88e2-2bfa894657d7\",\"compensations\":[{\"rate\":\"99999\"}]},{\"uuid\":\"90a68db5-cb3a-4f64-bb60-c0a934ee7600\",\"first_name\":\"Ada\",\"last_name\":\"Lovelace\",\"email\":\"ada@example.com\",\"company_uuid\":\"7d61f73e-a18c-46a5-88e2-2bfa894657d7\",\"compensations\":[{\"rate\":\"99999\"}]},{\"uuid\":\"90a68db5-cb3a-4f64-bb60-c0a934ee7600\",\"first_name\":\"Ada\",\"last_name\":\"Lovelace\",\"email\":\"ada@example.com\",\"company_uuid\":\"7d61f73e-a18c-46a5-88e2-2bfa894657d7\",\"compensations\":[{\"rate\":\"99999\"}]},{\"uuid\":\"90a68db5-cb3a-4f64-bb60-c0a934ee7600\",\"first_name\":\"Ada\",\"last_name\":\"Lovelace\",\"email\":\"ada@example.com\",\"company_uuid\":\"7d61f73e-a18c-46a5-88e2-2bfa894657d7\",\"compensations\":[{\"rate\":\"99999\"}]},{\"uuid\":\"90a68db5-cb3a-4f64-bb60-c0a934ee7600\",\"first_name\":\"Ada\",\"last_name\":\"Lovelace\",\"email\":\"ada@example.com\",\"company_uuid\":\"7d61f73e-a18c-46a5-88e2-2bfa894657d7\",\"compensations\":[{\"rate\":\"99999\"}]},{\"uuid\":\"90a68db5-cb3a-4f64-bb60-c0a934ee7600\",\"first_name\":\"Ada\",\"last_name\":\"Lovelace\",\"email\":\"ada@example.com\",\"company_uuid\":\"7d61f73e-a18c-46a5-88e2-2bfa894657d7\",\"compensations\":[{\"rate\":\"99999\"}]},{\"uuid\":\"90a68db5-cb3a-4f64-bb60-c0a934ee7600\",\"first_name\":\"Ada\",\"last_name\":\"Lovelace\",\"email\":\"ada@example.com\",\"company_uuid\":\"7d61f73e-a18c-46a5-88e2-2bfa894657d7\",\"compensations\":[{\"rate\":\"99999\"}]},{\"uuid\":\"90a68db5-cb3a-4f64-bb60-c0a934ee7600\",\"first_name\":\"Ada\",\"last_name\":\"Lovelace\",\"email\":\"ada@example.com\",\"company_uuid\":\"7d61f73e-a18c-46a5-88e2-2bfa894657d7\",\"compensations\":[{\"rate\":\"99999\"}]},{\"uuid\":\"90a68db5-cb3a-4f64-bb60-c0a934ee7600\",\"first_name\":\"Ada\",\"last_name\":\"Lovelace\",\"email\":\"ada@example.com\",\"company_uuid\":\"7d61f73e-a18c-46a5-88e2-2bfa894657d7\",\"compensations\":[{\"rate\":\"99999\"}]},{\"uuid\":\"90a68db5-cb3a-4f64-bb60-c0a934ee7600\",\"first_name\":\"Ada\",\"last_name\":\"Lovelace\",\"email\":\"ada@example.com\",\"company_uuid\":\"7d61f73e-a18c-46a5-88e2-2bfa894657d7\",\"compensations\":[{\"rate\":\"99999\"}]},{\"uuid\":\"90a68db5-cb3a-4f64-bb60-c0a934ee7600\",\"first_name\":\"Ada\",\"last_name\":\"Lovelace\",\"email\":\"ada@example.com\",\"company_uuid\":\"7d61f73e-a18c-46a5-88e2-2bfa894657d7\",\"compensations\":[{\"rate\":\"99999\"}]},{\"uuid\":\"90a68db5-cb3a-4f64-bb60-c0a934ee7600\",\"first_name\":\"Ada\",\"last_name\":\"Lovelace\",\"email\":\"ada@example.com\",\"company_uuid\":\"7d61f73e-a18c-46a5-88e2-2bfa894657d7\",\"compensations\":[{\"rate\":\"99999\"}]},{\"uuid\":\"90a68db5-cb3a-4f64-bb60-c0a934ee7600\",\"first_name\":\"Ada\",\"last_name\":\"Lovelace\",\"email\":\"ada@example.com\",\"company_uuid\":\"7d61f73e-a18c-46a5-88e2-2bfa894657d7\",\"compensations\":[{\"rate\":\"99999\"}]},{\"uuid\":\"90a68db5-cb3a-4f64-bb60-c0a934ee7600\",\"first_name\":\"Ada\",\"last_name\":\"Lovelace\",\"email\":\"ada@example.com\",\"company_uuid\":\"7d61f73e-a18c-46a5-88e2-2bfa894657d7\",\"compensations\":[{\"rate\":\"99999\"}]},{\"uuid\":\"90a68db5-cb3a-4f64-bb60-c0a934ee7600\",\"first_name\":\"Ada\",\"last_name\":\"Lovelace\",\"email\":\"ada@example.com\",\"company_uuid\":\"7d61f73e-a18c-46a5-88e2-2bfa894657d7\",\"compensations\":[{\"rate\":\"99999\"}]}]",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/companies/7d61f73e-a18c-46a5-88e2-2bfa894657d7/employees",
+          "query": {
+            "page": [
+              "2"
+            ],
+            "per": [
+              "100"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-gusto-token"
+            ],
+            "X-Gusto-Api-Version": [
+              "2026-06-15"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "employees": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "companyId": "7d61f73e-a18c-46a5-88e2-2bfa894657d7",
+        "page": 2,
+        "perPage": 100
+      },
+      "name": "listEmployees-too-many-records",
+      "operation": "listEmployees"
+    },
+    {
+      "callId": "a46544f1-cdcd-53a1-8b05-273ef9875693",
+      "exchanges": [
+        {
+          "body": "{\"UUID\":\"90A68DB5-CB3A-4F64-BB60-C0A934EE7600\",\"COMPANY_UUID\":\"7D61F73E-A18C-46A5-88E2-2BFA894657D7\",\"FIRST_NAME\":\" Ada \",\"LAST_NAME\":\"Lovelace\",\"EMAIL\":null,\"COMPENSATION\":{\"salary\":\"excluded\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/employees/90a68db5-cb3a-4f64-bb60-c0a934ee7600",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-gusto-token"
+            ],
+            "X-Gusto-Api-Version": [
+              "2026-06-15"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "companyId": "7D61F73E-A18C-46A5-88E2-2BFA894657D7",
+          "email": "",
+          "employeeId": "90A68DB5-CB3A-4F64-BB60-C0A934EE7600",
+          "firstName": " Ada ",
+          "lastName": "Lovelace"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "employeeId": "90a68db5-cb3a-4f64-bb60-c0a934ee7600"
+      },
+      "name": "getEmployee-case-insensitive-fields",
+      "operation": "getEmployee"
+    },
+    {
+      "callId": "51856b67-5a42-55f8-b4a1-6c26808cdb74",
+      "exchanges": [
+        {
+          "body": "{\"uuid\":\"90A68DB5-CB3A-4F64-BB60-C0A934EE7600\",\"company_uuid\":\"7D61F73E-A18C-46A5-88E2-2BFA894657D7\",\"first_name\":\"\\u0085\\u2007\",\"last_name\":\"Lovelace\",\"email\":null,\"compensation\":{\"salary\":\"excluded\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/employees/90a68db5-cb3a-4f64-bb60-c0a934ee7600",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-gusto-token"
+            ],
+            "X-Gusto-Api-Version": [
+              "2026-06-15"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "companyId": "",
+          "email": "",
+          "employeeId": "",
+          "firstName": "",
+          "lastName": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "employeeId": "90a68db5-cb3a-4f64-bb60-c0a934ee7600"
+      },
+      "name": "getEmployee-whitespace-name",
+      "operation": "getEmployee"
+    },
+    {
+      "callId": "a3705854-fb46-52c1-a741-6df18c7b6b3d",
+      "exchanges": [
+        {
+          "body": "{\"uuid\":\"90A68DB5-CB3A-4F64-BB60-C0A934EE7600\",\"company_uuid\":\"7D61F73E-A18C-46A5-88E2-2BFA894657D7\",\"first_name\":\"\\ufeff\",\"last_name\":\"Lovelace\",\"email\":null,\"compensation\":{\"salary\":\"excluded\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/employees/90a68db5-cb3a-4f64-bb60-c0a934ee7600",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-gusto-token"
+            ],
+            "X-Gusto-Api-Version": [
+              "2026-06-15"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "companyId": "7D61F73E-A18C-46A5-88E2-2BFA894657D7",
+          "email": "",
+          "employeeId": "90A68DB5-CB3A-4F64-BB60-C0A934EE7600",
+          "firstName": "﻿",
+          "lastName": "Lovelace"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "employeeId": "90a68db5-cb3a-4f64-bb60-c0a934ee7600"
+      },
+      "name": "getEmployee-preserve-name",
+      "operation": "getEmployee"
+    },
+    {
+      "callId": "d1497d52-b226-5c3d-a7da-98b23532a4f2",
+      "exchanges": [
+        {
+          "body": "{\"uuid\":\"90A68DB5-CB3A-4F64-BB60-C0A934EE7600\",\"company_uuid\":\"7D61F73E-A18C-46A5-88E2-2BFA894657D7\",\"first_name\":\" Ada \",\"last_name\":\"Lovelace\",\"email\":32,\"compensation\":{\"salary\":\"excluded\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/employees/90a68db5-cb3a-4f64-bb60-c0a934ee7600",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-gusto-token"
+            ],
+            "X-Gusto-Api-Version": [
+              "2026-06-15"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "companyId": "",
+          "email": "",
+          "employeeId": "",
+          "firstName": "",
+          "lastName": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "employeeId": "90a68db5-cb3a-4f64-bb60-c0a934ee7600"
+      },
+      "name": "getEmployee-non-string-email",
+      "operation": "getEmployee"
+    },
+    {
+      "callId": "a27113c4-74a6-5e8f-a73d-24229dccc0ed",
+      "exchanges": [
+        {
+          "body": "{\"uuid\":\"7d61f73e-a18c-46a5-88e2-2bfa894657d7\",\"company_uuid\":\"7D61F73E-A18C-46A5-88E2-2BFA894657D7\",\"first_name\":\" Ada \",\"last_name\":\"Lovelace\",\"email\":null,\"compensation\":{\"salary\":\"excluded\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/employees/90a68db5-cb3a-4f64-bb60-c0a934ee7600",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-gusto-token"
+            ],
+            "X-Gusto-Api-Version": [
+              "2026-06-15"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "companyId": "",
+          "email": "",
+          "employeeId": "",
+          "firstName": "",
+          "lastName": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "employeeId": "90a68db5-cb3a-4f64-bb60-c0a934ee7600"
+      },
+      "name": "getEmployee-other-employee",
+      "operation": "getEmployee"
+    },
+    {
+      "callId": "55c3ce20-e15b-5320-9494-8d10d6cbd7c3",
+      "exchanges": [
+        {
+          "body": "{\"uuid\": \"90A68DB5-CB3A-4F64-BB60-C0A934EE7600\", \"company_uuid\": \"7D61F73E-A18C-46A5-88E2-2BFA894657D7\", \"first_name\": \" Ada \", \"last_name\": \"Lovelace\", \"email\": \"test-gusto-\\u0074oken\", \"compensation\": {\"salary\": \"excluded\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/employees/90a68db5-cb3a-4f64-bb60-c0a934ee7600",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-gusto-token"
+            ],
+            "X-Gusto-Api-Version": [
+              "2026-06-15"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "companyId": "",
+          "email": "",
+          "employeeId": "",
+          "firstName": "",
+          "lastName": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "employeeId": "90a68db5-cb3a-4f64-bb60-c0a934ee7600"
+      },
+      "name": "getEmployee-encoded-token",
+      "operation": "getEmployee"
+    },
+    {
+      "callId": "a6ffc25e-7905-5a5f-b231-8393d511f0f4",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "companyId": "",
+          "email": "",
+          "employeeId": "",
+          "firstName": "",
+          "lastName": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "employeeId": "90a68db5-cb3a-4f64-bb60-c0a934ee7600"
+      },
+      "name": "getEmployee-missing-token",
+      "operation": "getEmployee"
+    },
+    {
+      "callId": "1df32fff-4a14-59fe-ab22-b24f483ee095",
+      "exchanges": [
+        {
+          "body": "{\"message\":\"test-gusto-token\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/companies/7d61f73e-a18c-46a5-88e2-2bfa894657d7/employees",
+          "query": {
+            "page": [
+              "1"
+            ],
+            "per": [
+              "25"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-gusto-token"
+            ],
+            "X-Gusto-Api-Version": [
+              "2026-06-15"
+            ]
+          },
+          "status": 503
+        }
+      ],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "employees": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "companyId": "7d61f73e-a18c-46a5-88e2-2bfa894657d7",
+        "page": 1,
+        "perPage": 25
+      },
+      "name": "listEmployees-token-before-retry",
+      "operation": "listEmployees"
+    },
+    {
+      "callId": "a688fc5b-4890-54e8-96d6-7c575a1b576f",
+      "exchanges": [
+        {
+          "body": "[{\"uuid\":\"90A68DB5-CB3A-4F64-BB60-C0A934EE7600\",\"company_uuid\":\"7D61F73E-A18C-46A5-88E2-2BFA894657D7\",\"first_name\":\" Ada \",\"last_name\":\"Lovelace\",\"email\":null,\"compensation\":{\"salary\":\"excluded\"}}]",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/companies/7d61f73e-a18c-46a5-88e2-2bfa894657d7/employees",
+          "query": {
+            "page": [
+              "9223372036854775807"
+            ],
+            "per": [
+              "100"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-gusto-token"
+            ],
+            "X-Gusto-Api-Version": [
+              "2026-06-15"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "employees": [
+            {
+              "companyId": "7D61F73E-A18C-46A5-88E2-2BFA894657D7",
+              "email": "",
+              "employeeId": "90A68DB5-CB3A-4F64-BB60-C0A934EE7600",
+              "firstName": " Ada ",
+              "lastName": "Lovelace"
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "companyId": "7d61f73e-a18c-46a5-88e2-2bfa894657d7",
+        "page": 9223372036854775807,
+        "perPage": 100
+      },
+      "name": "listEmployees-wide-page",
+      "operation": "listEmployees"
+    },
+    {
+      "callId": "3976f71f-273d-5b16-ba1c-c4c9f85a53cf",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "employees": []
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "companyId": "7d61f73e-a18c-46a5-88e2-2bfa894657d7",
+        "page": 0,
+        "perPage": 25
+      },
+      "name": "listEmployees-bad-page",
+      "operation": "listEmployees"
+    },
+    {
+      "callId": "193fbb1f-9664-5e0d-a6d3-59c8e44743a8",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "employees": []
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "companyId": "7d61f73e-a18c-46a5-88e2-2bfa894657d7",
+        "page": 1,
+        "perPage": 101
+      },
+      "name": "listEmployees-bad-per",
+      "operation": "listEmployees"
+    },
+    {
+      "callId": "eeb90fc8-a93f-5874-8d55-a489f2f61ca1",
+      "exchanges": [
+        {
+          "body": "[{\"uuid\":\"90A68DB5-CB3A-4F64-BB60-C0A934EE7600\",\"company_uuid\":\"7D61F73E-A18C-46A5-88E2-2BFA894657D7\",\"first_name\":\" Ada \",\"last_name\":\"Lovelace\",\"email\":null,\"compensation\":{\"salary\":\"excluded\"}}]",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/companies/7d61f73e-a18c-46a5-88e2-2bfa894657d7/employees",
+          "query": {
+            "page": [
+              "1"
+            ],
+            "per": [
+              "25"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-gusto-token"
+            ],
+            "X-Gusto-Api-Version": [
+              "2026-06-15"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "RESPONSE_TOO_LARGE",
+        "output": {
+          "employees": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "companyId": "7d61f73e-a18c-46a5-88e2-2bfa894657d7",
+        "page": 1,
+        "perPage": 25
+      },
+      "name": "listEmployees-oversized",
+      "operation": "listEmployees"
+    },
+    {
+      "callId": "957d3035-f1a4-599c-ac1e-507040a801cc",
+      "exchanges": [
+        {
+          "body": "null",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/companies/7d61f73e-a18c-46a5-88e2-2bfa894657d7/employees",
+          "query": {
+            "page": [
+              "1"
+            ],
+            "per": [
+              "25"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-gusto-token"
+            ],
+            "X-Gusto-Api-Version": [
+              "2026-06-15"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "employees": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "companyId": "7d61f73e-a18c-46a5-88e2-2bfa894657d7",
+        "page": 1,
+        "perPage": 25
+      },
+      "name": "listEmployees-absent-array",
+      "operation": "listEmployees"
     }
   ],
   "schemaVersion": 1

@@ -24,6 +24,9 @@ ADAPTER = conformance.PythonOperationAdapter(
     lambda http_client, recorder: upyun.Client(
         upyun.Config(
             bucket="bucket",
+            base_url="https://v0.api.upyun.com/region/v1"
+            if recorder.scenario["name"].endswith("-gateway")
+            else "https://v0.api.upyun.com",
             max_response_bytes=3 if recorder.scenario["name"] == "getServiceUsage-oversized" else 1024,
         ),
         conformance.static_credentials(CONNECTION, upyun.Credentials("upyun", sdk.SecretString("password")))

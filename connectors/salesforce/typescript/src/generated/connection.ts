@@ -5,7 +5,7 @@
 import { ConnectionRefSchema, type ConnectionRef, type Mutation, type Query } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
 import { newRefreshingCredentialProvider, type CredentialDecoder, type CredentialEncoder, type SharedCredentialDecoder } from '@superdurable/connectors-sdk/projectconfig';
-import type { QueryRecordsInput, QueryRecordsOutput, GetRecordInput, Record, UpsertRecordByExternalIDInput, UpsertRecordByExternalIDOutput, UpdateRecordInput, UpdateRecordOutput } from './models.js';
+import type { QueryRecordsInput, QueryRecordsOutput, GetRecordInput, Record, UpsertRecordByExternalIDInput, UpsertRecordByExternalIDOutput, UpdateRecordInput, UpdateRecordOutput, DeleteRecordInput, DeleteRecordOutput, CreateRecordInput, CreateRecordOutput } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
@@ -18,6 +18,10 @@ export interface Operations {
   upsertRecordByExternalId(): Mutation<UpsertRecordByExternalIDInput, UpsertRecordByExternalIDOutput>;
   /** Invoke updateRecord through this connection. */
   updateRecord(): Mutation<UpdateRecordInput, UpdateRecordOutput>;
+  /** Invoke deleteRecord through this connection. */
+  deleteRecord(): Mutation<DeleteRecordInput, DeleteRecordOutput>;
+  /** Invoke createRecord through this connection. */
+  createRecord(): Mutation<CreateRecordInput, CreateRecordOutput>;
 }
 
 /** Named connector connection kept outside Flow state. */

@@ -2,10 +2,10 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { goToBranch, newQueryStep, type Query, type QueryResult, type QueryStep, type QueryStepConfig } from '@superdurable/connectors-sdk';
+import { goToBranch, newMutationStep, type Mutation, type MutationResult, type MutationStep, type MutationStepConfig, newQueryStep, type Query, type QueryResult, type QueryStep, type QueryStepConfig } from '@superdurable/connectors-sdk';
 import type { StepTarget } from '@superdurable/dex';
 import type { Connection } from './connection.js';
-import type { ListOrganizationsInput, OrganizationsPage, ListEventsInput, EventsPage, GetAttendeeInput, AttendeeMetadata } from './models.js';
+import type { ListOrganizationsInput, OrganizationsPage, ListEventsInput, EventsPage, GetAttendeeInput, AttendeeMetadata, GetEventInput, EventMetadata, PublishEventInput, CreateEventInput, CopyEventInput, UpdateEventInput, UnpublishEventInput, CancelEventInput, DeleteEventInput, DeletedEvent, ListAttendeesByEventInput, AttendeesPage, ListAttendeesByOrganizationInput, GetOrderInput, OrderMetadata, ListOrdersByEventInput, OrdersPage, ListOrdersByOrganizationInput, GetTicketClassInput, TicketClassMetadata, ListTicketClassesInput, TicketClassesPage, UpdateTicketClassInput, CreateTicketClassInput } from './models.js';
 
 /** Configuration for the listOrganizations connector Step. */
 export interface ListOrganizationsStepConfig<StepInput, OperationInput = ListOrganizationsInput, OperationOutput = OrganizationsPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
@@ -93,6 +93,539 @@ export function newGetAttendeeStep<StepInput, OperationInput = GetAttendeeInput,
     ...(notFound ? [goToBranch("notFound", notFound)] : []),
     ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
     ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getEvent connector Step. */
+export interface GetEventStepConfig<StepInput, OperationInput = GetEventInput, OperationOutput = EventMetadata> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getEvent(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Eventbrite returned the event. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** The event does not exist or is inaccessible. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Eventbrite conclusively rejected the request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Eventbrite returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or connection credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getEvent Step from a named connection. */
+export function newGetEventStep<StepInput, OperationInput = GetEventInput, OperationOutput = EventMetadata>(configuration: GetEventStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getEvent(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the publishEvent connector Step. */
+export interface PublishEventStepConfig<StepInput, OperationInput = PublishEventInput, OperationOutput = EventMetadata> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ publishEvent(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** The event is published. */
+  published: StepTarget<MutationResult<OperationOutput>>;
+  /** The event does not exist or is inaccessible. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Eventbrite conclusively refused publication. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Eventbrite returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or connection credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the publishEvent Step from a named connection. */
+export function newPublishEventStep<StepInput, OperationInput = PublishEventInput, OperationOutput = EventMetadata>(configuration: PublishEventStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, published, notFound, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.publishEvent(), connection: connection.reference, branches: [
+    goToBranch("published", published),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the createEvent connector Step. */
+export interface CreateEventStepConfig<StepInput, OperationInput = CreateEventInput, OperationOutput = EventMetadata> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ createEvent(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Eventbrite created the draft event. */
+  created: StepTarget<MutationResult<OperationOutput>>;
+  /** Eventbrite conclusively refused the event. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** An earlier create may have succeeded but no event can be confirmed. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or connection credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the createEvent Step from a named connection. */
+export function newCreateEventStep<StepInput, OperationInput = CreateEventInput, OperationOutput = EventMetadata>(configuration: CreateEventStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, created, providerRejected, uncertain, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.createEvent(), connection: connection.reference, branches: [
+    goToBranch("created", created),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the copyEvent connector Step. */
+export interface CopyEventStepConfig<StepInput, OperationInput = CopyEventInput, OperationOutput = EventMetadata> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ copyEvent(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Eventbrite returned the new event. */
+  copied: StepTarget<MutationResult<OperationOutput>>;
+  /** The source event does not exist or is inaccessible. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Eventbrite conclusively refused the copy. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** An earlier copy may have succeeded but no new event can be confirmed. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or connection credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the copyEvent Step from a named connection. */
+export function newCopyEventStep<StepInput, OperationInput = CopyEventInput, OperationOutput = EventMetadata>(configuration: CopyEventStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, copied, notFound, providerRejected, uncertain, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.copyEvent(), connection: connection.reference, branches: [
+    goToBranch("copied", copied),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the updateEvent connector Step. */
+export interface UpdateEventStepConfig<StepInput, OperationInput = UpdateEventInput, OperationOutput = EventMetadata> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ updateEvent(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** The event has the requested name. */
+  updated: StepTarget<MutationResult<OperationOutput>>;
+  /** The event does not exist or is inaccessible. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Eventbrite conclusively refused the update. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Eventbrite returned malformed or oversized event JSON. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or connection credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the updateEvent Step from a named connection. */
+export function newUpdateEventStep<StepInput, OperationInput = UpdateEventInput, OperationOutput = EventMetadata>(configuration: UpdateEventStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, updated, notFound, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.updateEvent(), connection: connection.reference, branches: [
+    goToBranch("updated", updated),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the unpublishEvent connector Step. */
+export interface UnpublishEventStepConfig<StepInput, OperationInput = UnpublishEventInput, OperationOutput = EventMetadata> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ unpublishEvent(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** The event is no longer live. */
+  unpublished: StepTarget<MutationResult<OperationOutput>>;
+  /** The event does not exist or is inaccessible. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Eventbrite conclusively refused unpublication. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Eventbrite returned malformed or oversized event JSON. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or connection credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the unpublishEvent Step from a named connection. */
+export function newUnpublishEventStep<StepInput, OperationInput = UnpublishEventInput, OperationOutput = EventMetadata>(configuration: UnpublishEventStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, unpublished, notFound, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.unpublishEvent(), connection: connection.reference, branches: [
+    goToBranch("unpublished", unpublished),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the cancelEvent connector Step. */
+export interface CancelEventStepConfig<StepInput, OperationInput = CancelEventInput, OperationOutput = EventMetadata> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ cancelEvent(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** The event is canceled. */
+  canceled: StepTarget<MutationResult<OperationOutput>>;
+  /** The event does not exist or is inaccessible. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Eventbrite conclusively refused cancellation. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Eventbrite returned malformed or oversized event JSON. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or connection credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the cancelEvent Step from a named connection. */
+export function newCancelEventStep<StepInput, OperationInput = CancelEventInput, OperationOutput = EventMetadata>(configuration: CancelEventStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, canceled, notFound, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.cancelEvent(), connection: connection.reference, branches: [
+    goToBranch("canceled", canceled),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the deleteEvent connector Step. */
+export interface DeleteEventStepConfig<StepInput, OperationInput = DeleteEventInput, OperationOutput = DeletedEvent> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ deleteEvent(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** The event is absent. */
+  deleted: StepTarget<MutationResult<OperationOutput>>;
+  /** Eventbrite conclusively refused deletion. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or connection credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the deleteEvent Step from a named connection. */
+export function newDeleteEventStep<StepInput, OperationInput = DeleteEventInput, OperationOutput = DeletedEvent>(configuration: DeleteEventStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, deleted, providerRejected, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.deleteEvent(), connection: connection.reference, branches: [
+    goToBranch("deleted", deleted),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listAttendeesByEvent connector Step. */
+export interface ListAttendeesByEventStepConfig<StepInput, OperationInput = ListAttendeesByEventInput, OperationOutput = AttendeesPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listAttendeesByEvent(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Eventbrite returned the requested page. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** The resource does not exist or is inaccessible. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Eventbrite conclusively rejected the request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Eventbrite returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or connection credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listAttendeesByEvent Step from a named connection. */
+export function newListAttendeesByEventStep<StepInput, OperationInput = ListAttendeesByEventInput, OperationOutput = AttendeesPage>(configuration: ListAttendeesByEventStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listAttendeesByEvent(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listAttendeesByOrganization connector Step. */
+export interface ListAttendeesByOrganizationStepConfig<StepInput, OperationInput = ListAttendeesByOrganizationInput, OperationOutput = AttendeesPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listAttendeesByOrganization(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Eventbrite returned the requested page. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** The resource does not exist or is inaccessible. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Eventbrite conclusively rejected the request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Eventbrite returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or connection credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listAttendeesByOrganization Step from a named connection. */
+export function newListAttendeesByOrganizationStep<StepInput, OperationInput = ListAttendeesByOrganizationInput, OperationOutput = AttendeesPage>(configuration: ListAttendeesByOrganizationStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listAttendeesByOrganization(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getOrder connector Step. */
+export interface GetOrderStepConfig<StepInput, OperationInput = GetOrderInput, OperationOutput = OrderMetadata> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getOrder(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Eventbrite returned the requested order. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** The resource does not exist or is inaccessible. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Eventbrite conclusively rejected the request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Eventbrite returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or connection credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getOrder Step from a named connection. */
+export function newGetOrderStep<StepInput, OperationInput = GetOrderInput, OperationOutput = OrderMetadata>(configuration: GetOrderStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getOrder(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listOrdersByEvent connector Step. */
+export interface ListOrdersByEventStepConfig<StepInput, OperationInput = ListOrdersByEventInput, OperationOutput = OrdersPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listOrdersByEvent(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Eventbrite returned the requested page. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** The resource does not exist or is inaccessible. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Eventbrite conclusively rejected the request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Eventbrite returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or connection credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listOrdersByEvent Step from a named connection. */
+export function newListOrdersByEventStep<StepInput, OperationInput = ListOrdersByEventInput, OperationOutput = OrdersPage>(configuration: ListOrdersByEventStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listOrdersByEvent(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listOrdersByOrganization connector Step. */
+export interface ListOrdersByOrganizationStepConfig<StepInput, OperationInput = ListOrdersByOrganizationInput, OperationOutput = OrdersPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listOrdersByOrganization(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Eventbrite returned the requested page. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** The resource does not exist or is inaccessible. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Eventbrite conclusively rejected the request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Eventbrite returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or connection credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listOrdersByOrganization Step from a named connection. */
+export function newListOrdersByOrganizationStep<StepInput, OperationInput = ListOrdersByOrganizationInput, OperationOutput = OrdersPage>(configuration: ListOrdersByOrganizationStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listOrdersByOrganization(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getTicketClass connector Step. */
+export interface GetTicketClassStepConfig<StepInput, OperationInput = GetTicketClassInput, OperationOutput = TicketClassMetadata> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getTicketClass(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Eventbrite returned the ticket class. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** The ticket class does not exist or is inaccessible. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Eventbrite conclusively rejected the request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Eventbrite returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or connection credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getTicketClass Step from a named connection. */
+export function newGetTicketClassStep<StepInput, OperationInput = GetTicketClassInput, OperationOutput = TicketClassMetadata>(configuration: GetTicketClassStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getTicketClass(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listTicketClasses connector Step. */
+export interface ListTicketClassesStepConfig<StepInput, OperationInput = ListTicketClassesInput, OperationOutput = TicketClassesPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listTicketClasses(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Eventbrite returned the requested page. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** The event does not exist or is inaccessible. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Eventbrite conclusively rejected the request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Eventbrite returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or connection credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listTicketClasses Step from a named connection. */
+export function newListTicketClassesStep<StepInput, OperationInput = ListTicketClassesInput, OperationOutput = TicketClassesPage>(configuration: ListTicketClassesStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listTicketClasses(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the updateTicketClass connector Step. */
+export interface UpdateTicketClassStepConfig<StepInput, OperationInput = UpdateTicketClassInput, OperationOutput = TicketClassMetadata> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ updateTicketClass(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** The ticket class name is confirmed. */
+  updated: StepTarget<MutationResult<OperationOutput>>;
+  /** The ticket class does not exist or is inaccessible. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Eventbrite conclusively rejected the update. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Eventbrite returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or connection credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the updateTicketClass Step from a named connection. */
+export function newUpdateTicketClassStep<StepInput, OperationInput = UpdateTicketClassInput, OperationOutput = TicketClassMetadata>(configuration: UpdateTicketClassStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, updated, notFound, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.updateTicketClass(), connection: connection.reference, branches: [
+    goToBranch("updated", updated),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the createTicketClass connector Step. */
+export interface CreateTicketClassStepConfig<StepInput, OperationInput = CreateTicketClassInput, OperationOutput = TicketClassMetadata> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ createTicketClass(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Eventbrite confirmed the ticket class identity. */
+  created: StepTarget<MutationResult<OperationOutput>>;
+  /** Eventbrite conclusively rejected the creation. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Eventbrite may have created a ticket class but its identity is unknown. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or connection credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the createTicketClass Step from a named connection. */
+export function newCreateTicketClassStep<StepInput, OperationInput = CreateTicketClassInput, OperationOutput = TicketClassMetadata>(configuration: CreateTicketClassStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, created, providerRejected, uncertain, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.createTicketClass(), connection: connection.reference, branches: [
+    goToBranch("created", created),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
     ...(defect ? [goToBranch("defect", defect)] : []),
   ] });
 }

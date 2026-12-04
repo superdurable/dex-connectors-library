@@ -171,6 +171,51 @@ export interface UploadedFile {
   /** File is the stored Dropbox file identity. */
   "file": EntryMetadata;
 }
+/** SearchFilesInput selects one bounded search page by name. */
+export interface SearchFilesInput {
+  /** Query is a nonempty name fragment, up to 1000 characters. */
+  "query": string;
+  /** Path limits the search to one folder; blank searches the connected root. */
+  "path"?: string | undefined;
+  /** MaxResults is the requested page size, from 1 to 1000; zero selects 20. */
+  "maxResults"?: number | undefined;
+}
+/** SearchFilesPage contains one page of matching file and folder identities. */
+export interface SearchFilesPage {
+  /** Entries contains the file and folder matches. */
+  "entries": Array<EntryMetadata> | null;
+  /** Cursor continues the search when HasMore is true. */
+  "cursor"?: string | undefined;
+  /** HasMore reports whether another page is available. */
+  "hasMore": boolean;
+}
+/** EnsureFolderInput selects an absolute folder path to create if absent. */
+export interface EnsureFolderInput {
+  /** Path is the absolute Dropbox folder path. */
+  "path": string;
+}
+/** EnsuredFolder confirms that the selected folder exists. */
+export interface EnsuredFolder {
+  /** Path is the absolute folder path. */
+  "path": string;
+}
+/** DeletePathInput selects a file or folder to delete if present. */
+export interface DeletePathInput {
+  /** Path is an absolute Dropbox path or stable file or folder ID. */
+  "path": string;
+}
+/** DeletedPath confirms that the selected path is absent. */
+export interface DeletedPath {
+  /** Path is the requested file or folder path or ID. */
+  "path": string;
+}
+/** TransferPathInput identifies a source file or folder and a fixed destination path. */
+export interface TransferPathInput {
+  /** FromPath is an absolute Dropbox path or stable file or folder ID. */
+  "fromPath": string;
+  /** ToPath is an absolute destination path; autorename is disabled. */
+  "toPath": string;
+}
 
 /** Runtime validator for ListFolderInput. */
 export const ListFolderInputSchema = z.strictObject({
@@ -225,3 +270,43 @@ export const UploadFileInputSchema = z.strictObject({
 export const UploadedFileSchema = z.strictObject({
   "file": EntryMetadataSchema,
 }) satisfies z.ZodType<UploadedFile>;
+
+/** Runtime validator for SearchFilesInput. */
+export const SearchFilesInputSchema = z.strictObject({
+  "query": z.string(),
+  "path": z.string().optional(),
+  "maxResults": z.number().int().optional(),
+}) satisfies z.ZodType<SearchFilesInput>;
+
+/** Runtime validator for SearchFilesPage. */
+export const SearchFilesPageSchema = z.strictObject({
+  "entries": z.array(EntryMetadataSchema).nullable(),
+  "cursor": z.string().optional(),
+  "hasMore": z.boolean(),
+}) satisfies z.ZodType<SearchFilesPage>;
+
+/** Runtime validator for EnsureFolderInput. */
+export const EnsureFolderInputSchema = z.strictObject({
+  "path": z.string(),
+}) satisfies z.ZodType<EnsureFolderInput>;
+
+/** Runtime validator for EnsuredFolder. */
+export const EnsuredFolderSchema = z.strictObject({
+  "path": z.string(),
+}) satisfies z.ZodType<EnsuredFolder>;
+
+/** Runtime validator for DeletePathInput. */
+export const DeletePathInputSchema = z.strictObject({
+  "path": z.string(),
+}) satisfies z.ZodType<DeletePathInput>;
+
+/** Runtime validator for DeletedPath. */
+export const DeletedPathSchema = z.strictObject({
+  "path": z.string(),
+}) satisfies z.ZodType<DeletedPath>;
+
+/** Runtime validator for TransferPathInput. */
+export const TransferPathInputSchema = z.strictObject({
+  "fromPath": z.string(),
+  "toPath": z.string(),
+}) satisfies z.ZodType<TransferPathInput>;

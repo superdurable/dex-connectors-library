@@ -23,17 +23,23 @@ CONNECTION = sdk.ConnectionRef("tiankechat", "tiankechat")
 def create_client(http_client: httpx.AsyncClient, recorder: conformance.ExchangeRecorder) -> connector.Client:
     """Construct a credential-safe TiankeChat client for each Go recording."""
     credentials = connector.Credentials(
-        app_id="ap_REDACTED_APP_ID",
-        app_secret=sdk.SecretString("tks_REDACTED_APP_SECRET"),
+        app_id="ap_" if recorder.scenario["name"].endswith("-short-app-id") else "ap_REDACTED_APP_ID",
+        app_secret=sdk.SecretString(
+            "" if recorder.scenario["name"].endswith("-missing-credentials") else "tks_REDACTED_APP_SECRET"
+        ),
     )
     random_source = conformance.SyntheticRandomSource(recorder.scenario["randomSeed"])
     fixed_clock = datetime.fromisoformat(recorder.scenario["fixedClock"].replace("Z", "+00:00"))
     return connector.Client(
-        connector.Config(),
+        connector.Config(max_response_bytes=4)
+        if recorder.scenario["name"].endswith("-oversize")
+        else connector.Config(),
         conformance.static_credentials(CONNECTION, credentials),
         http_client,
         clock=lambda: fixed_clock,
-        random_bytes=random_source.read,
+        random_bytes=(lambda size: b"")
+        if recorder.scenario["name"].endswith("-nonce-unavailable")
+        else random_source.read,
     )
 
 

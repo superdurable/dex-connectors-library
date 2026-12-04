@@ -8,6 +8,7 @@ import (
 	"context"
 	"errors"
 	"net/http"
+	"net/http/httptrace"
 	"strconv"
 	"time"
 
@@ -107,8 +108,9 @@ func invokeCloseDraftSend[T interface{ EmailActivity | SMSActivity }](client *Cl
 	}
 	canResendUnknown := decision.MaximumPriorSends+1 < call.MaxSends()
 	var response *http.Response
+	observation := &dispatchObservation{}
 	err = fence.Dispatch(func(requestContext context.Context) error {
-		request, requestError := http.NewRequestWithContext(requestContext, http.MethodPut, client.baseURL+path, bytes.NewReader([]byte(`{"status":"outbox"}`)))
+		request, requestError := http.NewRequestWithContext(httptrace.WithClientTrace(requestContext, observation.clientTrace()), http.MethodPut, client.baseURL+path, bytes.NewReader([]byte(`{"status":"outbox"}`)))
 		if requestError != nil {
 			return requestError
 		}
@@ -123,6 +125,12 @@ func invokeCloseDraftSend[T interface{ EmailActivity | SMSActivity }](client *Cl
 	})
 	if errors.Is(err, singledispatch.ErrCheckpoint) || errors.Is(err, singledispatch.ErrInsufficientTime) {
 		return closeMutationRetry[T](operation, sdkgo.FailureAvailability, "send was not dispatched", 0)
+	}
+	if err != nil && observation.isProvablyUndispatched() {
+		if checkpointErr := fence.RecordCanResend(); checkpointErr != nil {
+			return closeMutationRetry[T](operation, sdkgo.FailureAvailability, "retry checkpoint unavailable", 0)
+		}
+		return closeMutationRetry[T](operation, sdkgo.FailureTransport, "write was not dispatched", 0)
 	}
 	if err != nil {
 		return retryOrUncertainCloseCreate[T](operation, sdkgo.FailureTransport, "send outcome is unknown", canResendUnknown)

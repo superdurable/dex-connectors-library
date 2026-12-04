@@ -1,13 +1,14 @@
 # Copyright (c) 2026 Super Durable
 # SPDX-License-Identifier: MIT
-"""Bounded ClickHouse table listing with Go-compatible outcomes."""
+"""Bounded ClickHouse metadata queries with Go-compatible outcomes."""
 
 from __future__ import annotations
 
 import json
+from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime
-from typing import Any
+from typing import Any, TypeVar
 from urllib.parse import urlencode
 
 import httpx
@@ -33,12 +34,28 @@ from dex_connectors.sdk.providerhttp import (
 
 from ._generated.config import Config as Config
 from ._generated.config import Credentials as Credentials
-from ._generated.definitions import LIST_TABLES_DEFINITION
-from .models import ListTablesInput, TablesPage
+from ._generated.definitions import LIST_COLUMNS_DEFINITION, LIST_DATABASES_DEFINITION, LIST_TABLES_DEFINITION
+from .models import (
+    Column,
+    ColumnsPage,
+    DatabasesPage,
+    ListColumnsInput,
+    ListDatabasesInput,
+    ListTablesInput,
+    TablesPage,
+)
 
 _LIST_TABLES_SQL = (
     "SELECT name FROM system.tables WHERE database = {database:String} ORDER BY name LIMIT 101 FORMAT JSON"
 )
+
+
+_LIST_DATABASES_SQL = "SELECT name FROM system.databases ORDER BY name LIMIT 101 FORMAT JSON"
+_LIST_COLUMNS_SQL = (
+    "SELECT name, type FROM system.columns WHERE database = {database:String} AND table = {table:String} "
+    "ORDER BY position LIMIT 101 FORMAT JSON"
+)
+Page = TypeVar("Page")
 
 
 @dataclass(frozen=True, slots=True)
@@ -49,18 +66,6 @@ class _Exchange:
     body: bytes = b""
     retry_after: float = 0
     error: str = ""
-
-
-def _failure(kind: FailureKind, message: str) -> Failure:
-    return Failure(kind, "clickhouse", "listTables", message)
-
-
-def _branch(branch: str, kind: FailureKind, message: str) -> QueryAttempt[TablesPage]:
-    return QueryAttempt.branch_result(branch, TablesPage(), Receipt(), _failure(kind, message))
-
-
-def _retry(kind: FailureKind, message: str, delay: float = 0) -> QueryAttempt[TablesPage]:
-    return QueryAttempt.retry(_failure(kind, message), delay)
 
 
 def _valid_database(database: object) -> bool:
@@ -75,24 +80,52 @@ def _valid_database(database: object) -> bool:
     )
 
 
-def _decode_tables(body: bytes, database: str) -> TablesPage:
-    raw: Any = json.loads(body)
+def _metadata_rows(body: bytes) -> list[dict[str, Any]]:
+    # Go decodes struct field names case insensitively and uses zero for absent or null rows.
+    raw = json.loads(body.decode("utf-8", errors="replace"), object_pairs_hook=_metadata_fields)
     if not isinstance(raw, dict) or not isinstance(raw.get("data"), list):
-        raise ValueError("table page is missing")
-    data = raw["data"]
-    if len(data) > 101 or type(raw.get("rows")) is not int or raw["rows"] != len(data):
-        raise ValueError("table page is inconsistent")
-    names: list[str] = []
-    for row in data:
-        if not isinstance(row, dict) or not isinstance(row.get("name"), str) or not row["name"]:
-            raise ValueError("table name is missing")
-        if len(names) < 100:
-            names.append(row["name"])
-    return TablesPage(database, tuple(names), len(data) > 100)
+        raise ValueError("missing ClickHouse metadata page")
+    data: list[dict[str, Any]] = raw["data"]
+    rows = raw.get("rows")
+    if rows is None:
+        rows = 0
+    if type(rows) is not int or len(data) != rows or len(data) > 101:
+        raise ValueError("inconsistent ClickHouse metadata page")
+    if any(
+        not isinstance(row, dict) or not isinstance(row.get("name"), str) or not row["name"] for row in data
+    ):
+        raise ValueError("missing metadata name")
+    return data
+
+
+def _metadata_fields(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    return {name.lower(): value for name, value in pairs}
+
+
+def _decode_columns(body: bytes, input: ListColumnsInput) -> ColumnsPage:
+    rows = _metadata_rows(body)
+    if any(not isinstance(row.get("type"), str) or not row["type"] for row in rows):
+        raise ValueError("missing column type")
+    return ColumnsPage(
+        input.database,
+        input.table,
+        tuple(Column(row["name"], row["type"]) for row in rows[:100]),
+        len(rows) > 100,
+    )
+
+
+def _decode_databases(body: bytes) -> DatabasesPage:
+    rows = _metadata_rows(body)
+    return DatabasesPage(tuple(row["name"] for row in rows[:100]), len(rows) > 100)
+
+
+def _decode_tables(body: bytes, database: str) -> TablesPage:
+    rows = _metadata_rows(body)
+    return TablesPage(database, tuple(row["name"] for row in rows[:100]), len(rows) > 100)
 
 
 class Client:
-    """Resolve database credentials per call and list table names."""
+    """Resolve database credentials per call and query ClickHouse system metadata."""
 
     def __init__(
         self,
@@ -118,12 +151,20 @@ class Client:
         """Bind the listTables Query to this client."""
         return ListTablesOperation(self)
 
+    def list_databases(self) -> ListDatabasesOperation:
+        """Bind the first page of database names."""
+        return ListDatabasesOperation(self)
+
+    def list_columns(self) -> ListColumnsOperation:
+        """Bind the ordered column definitions for one table."""
+        return ListColumnsOperation(self)
+
     async def aclose(self) -> None:
         """Close the HTTP client when this client created it."""
         if self._owns_client:
             await self.http_client.aclose()
 
-    async def _get(self, call: Call, database: str) -> _Exchange:
+    async def _get(self, call: Call, query: str, parameters: dict[str, str]) -> _Exchange:
         try:
             credential = await self.credentials.resolve(call)
             username = credential.username
@@ -135,7 +176,7 @@ class Client:
         try:
             request = self.http_client.build_request(
                 "GET",
-                self.base_url + "/?" + urlencode({"query": _LIST_TABLES_SQL, "param_database": database}),
+                self.base_url + "/?" + urlencode({"query": query, **parameters}),
                 headers={
                     "Accept": "application/json",
                     "X-ClickHouse-User": username,
@@ -158,53 +199,114 @@ class Client:
             await response.aclose()
 
 
-class ListTablesOperation:
-    """List up to 100 sorted table names in one database."""
+def _metadata_attempt(
+    exchange: _Exchange, operation: str, empty: Page, decode: Callable[[bytes], Page]
+) -> QueryAttempt[Page]:
+    def failure(kind: FailureKind, message: str) -> Failure:
+        return Failure(kind, "clickhouse", operation, message)
+
+    def terminal(branch: str, kind: FailureKind, message: str) -> QueryAttempt[Page]:
+        return QueryAttempt.branch_result(branch, empty, Receipt(), failure(kind, message))
+
+    if exchange.error == "credential":
+        return terminal(
+            "defect", FailureKind.AUTHENTICATION, "ClickHouse credentials are unavailable or invalid"
+        )
+    if exchange.error == "request":
+        return QueryAttempt.retry(failure(FailureKind.TRANSPORT, "ClickHouse request failed"), 0)
+    if exchange.status == 429:
+        return QueryAttempt.retry(
+            failure(FailureKind.RATE_LIMIT, "ClickHouse rate limited the request"), exchange.retry_after
+        )
+    if exchange.status == 408 or exchange.status >= 500:
+        return QueryAttempt.retry(
+            failure(FailureKind.AVAILABILITY, "ClickHouse is temporarily unavailable"), exchange.retry_after
+        )
+    if exchange.status != 200:
+        return terminal(
+            "providerRejected", FailureKind.PROVIDER_REJECTION, f"ClickHouse rejected HTTP {exchange.status}"
+        )
+    if exchange.error == "too_large":
+        return terminal(
+            "invalidResponse",
+            FailureKind.RESPONSE_TOO_LARGE,
+            "ClickHouse response exceeded the configured limit",
+        )
+    if exchange.error:
+        delay = 0 if operation == "listTables" else exchange.retry_after
+        return QueryAttempt.retry(
+            failure(FailureKind.TRANSPORT, "ClickHouse response was interrupted"), delay
+        )
+    try:
+        page = decode(exchange.body)
+    except (ValueError, TypeError, RecursionError):
+        return terminal("invalidResponse", FailureKind.PROTOCOL, "ClickHouse returned invalid metadata JSON")
+    return QueryAttempt.branch_result("listed", page, Receipt())
+
+
+class ListDatabasesOperation:
+    """Read at most 100 databases from ClickHouse system metadata."""
 
     def __init__(self, client: Client) -> None:
         self.client = client
 
     def definition(self) -> QueryDefinition:
-        """Return the manifest-generated Query worker."""
+        """Return the manifest-generated Query definition."""
+        return LIST_DATABASES_DEFINITION
+
+    async def invoke(self, call: Call, input: ListDatabasesInput) -> QueryAttempt[DatabasesPage]:
+        """Read and validate one bounded metadata page."""
+        exchange = await self.client._get(call, _LIST_DATABASES_SQL, {})
+        return _metadata_attempt(exchange, "listDatabases", DatabasesPage(), _decode_databases)
+
+
+class ListTablesOperation:
+    """Read at most 100 tables from ClickHouse system metadata."""
+
+    def __init__(self, client: Client) -> None:
+        self.client = client
+
+    def definition(self) -> QueryDefinition:
+        """Return the manifest-generated Query definition."""
         return LIST_TABLES_DEFINITION
 
     async def invoke(self, call: Call, input: ListTablesInput) -> QueryAttempt[TablesPage]:
-        """Classify table listing outcomes consistently with Go."""
+        """Read and validate one bounded metadata page."""
         if not isinstance(input, ListTablesInput) or not _valid_database(input.database):
-            return _branch(
-                "defect", FailureKind.VALIDATION, "database must contain 1–128 printable characters"
+            failure = Failure(
+                FailureKind.VALIDATION, "clickhouse", "listTables", "Invalid ClickHouse metadata identifier"
             )
-        exchange = await self.client._get(call, input.database)
-        if exchange.error == "credential":
-            return _branch(
-                "defect", FailureKind.AUTHENTICATION, "ClickHouse credentials are unavailable or invalid"
+            return QueryAttempt.branch_result("defect", TablesPage(), Receipt(), failure)
+        exchange = await self.client._get(call, _LIST_TABLES_SQL, {"param_database": input.database})
+        return _metadata_attempt(
+            exchange, "listTables", TablesPage(), lambda body: _decode_tables(body, input.database)
+        )
+
+
+class ListColumnsOperation:
+    """Read at most 100 columns from ClickHouse system metadata."""
+
+    def __init__(self, client: Client) -> None:
+        self.client = client
+
+    def definition(self) -> QueryDefinition:
+        """Return the manifest-generated Query definition."""
+        return LIST_COLUMNS_DEFINITION
+
+    async def invoke(self, call: Call, input: ListColumnsInput) -> QueryAttempt[ColumnsPage]:
+        """Read and validate one bounded metadata page."""
+        if (
+            not isinstance(input, ListColumnsInput)
+            or not _valid_database(input.database)
+            or not _valid_database(input.table)
+        ):
+            failure = Failure(
+                FailureKind.VALIDATION, "clickhouse", "listColumns", "Invalid ClickHouse metadata identifier"
             )
-        if exchange.error == "request":
-            return _retry(FailureKind.TRANSPORT, "ClickHouse request failed")
-        if exchange.status == 429:
-            return _retry(FailureKind.RATE_LIMIT, "ClickHouse rate limited the request", exchange.retry_after)
-        if exchange.status == 408 or exchange.status >= 500:
-            return _retry(
-                FailureKind.AVAILABILITY, "ClickHouse is temporarily unavailable", exchange.retry_after
-            )
-        if exchange.status != 200:
-            return _branch(
-                "providerRejected",
-                FailureKind.PROVIDER_REJECTION,
-                f"ClickHouse rejected HTTP {exchange.status}",
-            )
-        if exchange.error == "too_large":
-            return _branch(
-                "invalidResponse",
-                FailureKind.RESPONSE_TOO_LARGE,
-                "ClickHouse response exceeded the configured limit",
-            )
-        if exchange.error:
-            return _retry(FailureKind.TRANSPORT, "ClickHouse response was interrupted")
-        try:
-            page = _decode_tables(exchange.body, input.database)
-        except (ValueError, TypeError, UnicodeDecodeError):
-            return _branch(
-                "invalidResponse", FailureKind.PROTOCOL, "ClickHouse returned invalid table-list JSON"
-            )
-        return QueryAttempt.branch_result("listed", page, Receipt())
+            return QueryAttempt.branch_result("defect", ColumnsPage(), Receipt(), failure)
+        exchange = await self.client._get(
+            call, _LIST_COLUMNS_SQL, {"param_database": input.database, "param_table": input.table}
+        )
+        return _metadata_attempt(
+            exchange, "listColumns", ColumnsPage(), lambda body: _decode_columns(body, input)
+        )

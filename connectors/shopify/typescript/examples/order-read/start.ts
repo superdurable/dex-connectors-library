@@ -7,13 +7,14 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { Client, Registry, openBlobCache, type BlobCache } from '@superdurable/dex';
 import { loadFromEnvironment } from '@superdurable/connectors-sdk/projectconfig';
-import { GetOrderInputSchema, newProjectConnection, type Order } from '@superdurable/connector-shopify';
+import { exactIntegerJSONCodec, GetOrderInputSchema, newProjectConnection, parseExactIntegerJSON, type Order } from '@superdurable/connector-shopify';
 import { ConnectionName, GetOrderFlow } from './flow/workflow.js';
 
 async function startGetOrder(): Promise<void> {
   const inputFile = process.argv[2];
   if (!inputFile) throw new TypeError('Shopify order input JSON file is required');
-  const input = GetOrderInputSchema.parse(JSON.parse(await readFile(inputFile, 'utf8')));
+  const input = GetOrderInputSchema.parse(parseExactIntegerJSON(await readFile(inputFile, 'utf8')));
+  if (typeof input.orderId !== 'number') throw new RangeError('Order read example requires a safe integer input');
   const project = await loadFromEnvironment();
   const flow = new GetOrderFlow(newProjectConnection(project, ConnectionName));
   const directory = await mkdtemp(join(tmpdir(), 'dex-shopify-order-client-'));
@@ -23,10 +24,10 @@ async function startGetOrder(): Promise<void> {
     cache = openBlobCache({ directory, maxBytes: 64 * 1024 * 1024 });
     client = new Client(new Registry([flow]), cache, { serverAddress: process.env.DEX_FLOW_SERVICE_ADDRESS || '127.0.0.1:8801' });
     const flowId = `shopify-order-${randomUUID()}`;
-    await client.startFlow(flow, flowId, input);
+    await client.startFlow(flow, flowId, { orderId: input.orderId });
     const result = await client.waitForFlow(flowId, 90_000);
     if (result.status !== 'completed') throw new Error('Shopify order Flow did not complete');
-    process.stdout.write(`${JSON.stringify(result.singleOutput<Order>())}\n`);
+    process.stdout.write(`${JSON.stringify(result.singleOutput(exactIntegerJSONCodec<Order>()))}\n`);
   } finally {
     try { await client?.close(); } finally {
       cache?.close();

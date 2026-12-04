@@ -11,13 +11,13 @@ spec:
   provider: unsplash
   languages:
     typescript:
-      version: v0.1.0
+      version: v0.2.0
       package: "@superdurable/connector-unsplash"
-      operations: [searchPhotos, getPhoto]
+      operations: [searchPhotos, getPhoto, listPhotos, getRandomPhoto, searchCollections, listCollections, getCollection, listCollectionPhotos, getUser, listUserPhotos, searchUsers, listTopics, getTopic, listTopicPhotos, trackPhotoDownload]
       triggers: []
     python:
-      version: v0.1.0
-      operations: [searchPhotos, getPhoto]
+      version: v0.2.0
+      operations: [searchPhotos, getPhoto, listPhotos, getRandomPhoto, searchCollections, listCollections, getCollection, listCollectionPhotos, getUser, listUserPhotos, searchUsers, listTopics, getTopic, listTopicPhotos, trackPhotoDownload]
       triggers: []
   codegen:
     go:

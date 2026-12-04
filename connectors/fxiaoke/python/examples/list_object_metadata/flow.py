@@ -2,6 +2,8 @@
 # SPDX-License-Identifier: MIT
 """Runnable FXiaoke CRM object metadata Flow."""
 
+from dataclasses import dataclass
+
 import dex
 from dex_connectors.sdk import QueryResult
 
@@ -16,6 +18,11 @@ CONNECTION_NAME = "fxiaoke"
 _RESULT = dex.Attribute("fxiaoke-object-metadata", ListObjectMetadataOutput)
 
 
+@dataclass(frozen=True)
+class CatalogRequest:
+    """List the current employee's visible CRM objects."""
+
+
 def map_to_operation_input(request: ListObjectMetadataInput) -> ListObjectMetadataInput:
     """Forward the CRM object metadata request."""
     return request
@@ -23,9 +30,9 @@ def map_to_operation_input(request: ListObjectMetadataInput) -> ListObjectMetada
 
 # dex:group group-id:fxiaoke group-label:"FXiaoke"
 # dex:explanation text:"Start one FXiaoke CRM object metadata query."
-class _StartObjectMetadata(dex.Step[ListObjectMetadataInput]):
-    def execute(self, context: dex.Context, input: ListObjectMetadataInput) -> dex.StepDecision:
-        return dex.go_to(dex.StepRef("CallFXiaoke"), input)
+class _StartObjectMetadata(dex.Step[CatalogRequest]):
+    def execute(self, context: dex.Context, input: CatalogRequest) -> dex.StepDecision:
+        return dex.go_to(dex.StepRef("CallFXiaoke"), ListObjectMetadataInput())
 
 
 # dex:group group-id:fxiaoke group-label:"FXiaoke"
@@ -36,7 +43,7 @@ class _CompleteObjectMetadata(dex.Step[QueryResult[ListObjectMetadataOutput]]):
         return dex.graceful_complete(input.value)
 
 
-class ObjectMetadataFlow(dex.Flow[ListObjectMetadataInput]):
+class ObjectMetadataFlow(dex.Flow[CatalogRequest]):
     """List CRM object metadata through the static FXiaoke connection."""
 
     def __init__(self, connection: Connection) -> None:
@@ -62,7 +69,7 @@ class ObjectMetadataFlow(dex.Flow[ListObjectMetadataInput]):
         """Return the stable CRM object metadata Flow identity."""
         return "FXiaokeObjectMetadata"
 
-    def get_steps(self) -> dex.StepList[ListObjectMetadataInput]:
+    def get_steps(self) -> dex.StepList[CatalogRequest]:
         """Register the CRM object metadata Steps."""
         return dex.StepList.start_step(self._start).other_steps(self._call, self._complete)
 

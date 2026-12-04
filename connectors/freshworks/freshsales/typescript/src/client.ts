@@ -2,9 +2,13 @@
 // SPDX-License-Identifier: MIT
 
 import { SecretString, newQueryBranch, newQueryRetry, type Call, type CredentialProvider, type Failure, type Query, type QueryAttempt, type QueryDefinition } from '@superdurable/connectors-sdk';
-import { BodyTooLargeError, isHeaderSafeCredential, parseRetryAfter, sendProviderRequest, validateBaseURL, type ProviderRequest, type ProviderResponse } from '@superdurable/connectors-sdk/providerhttp';
+import { BodyTooLargeError, ProviderTransportError, isHeaderSafeCredential, parseRetryAfter, sendProviderRequest, validateBaseURL, type ProviderRequest, type ProviderResponse } from '@superdurable/connectors-sdk/providerhttp';
 import { GetContactDefinition, ListContactViewsDefinition } from './generated/definitions.js';
 import type { Config, ContactMetadata, ContactViewMetadata, ContactViews, Credentials, GetContactInput, ListContactViewsInput } from './generated/models.js';
+
+import * as limited from './limited.js';
+import * as mutations from './mutations.js';
+import * as queries from './queries.js';
 
 const emptyViews = (): ContactViews => ({ views: [] });
 const emptyContact = (): ContactMetadata => ({ id: 0, firstName: '', lastName: '', emailAddress: '' });
@@ -22,6 +26,14 @@ interface ProviderOutcome {
   retry?: boolean;
   retryAfterMs?: number;
 }
+
+interface FreshsalesResponse {
+  status: number;
+  body: Uint8Array;
+  retryAfterMs: number;
+  error?: 'credential' | 'request' | 'interrupted' | 'oversized';
+}
+
 
 /** Authenticated Freshsales CRM API client with call-time credential resolution. */
 export class FreshsalesClient {
@@ -44,38 +56,88 @@ export class FreshsalesClient {
   /** Bind the contact view Query. */ listContactViews(): ListContactViewsOperation { return new ListContactViewsOperation(this); }
   /** Bind the contact metadata Query. */ getContact(): GetContactOperation { return new GetContactOperation(this); }
 
+  /** Bind the listContacts Query. */ listContacts(): queries.ListContactsOperation { return new queries.ListContactsOperation(this); }
+  /** Bind the listAccountViews Query. */ listAccountViews(): queries.ListAccountViewsOperation { return new queries.ListAccountViewsOperation(this); }
+  /** Bind the getAccount Query. */ getAccount(): queries.GetAccountOperation { return new queries.GetAccountOperation(this); }
+  /** Bind the listAccounts Query. */ listAccounts(): queries.ListAccountsOperation { return new queries.ListAccountsOperation(this); }
+  /** Bind the listDealViews Query. */ listDealViews(): queries.ListDealViewsOperation { return new queries.ListDealViewsOperation(this); }
+  /** Bind the getDeal Query. */ getDeal(): queries.GetDealOperation { return new queries.GetDealOperation(this); }
+  /** Bind the listDeals Query. */ listDeals(): queries.ListDealsOperation { return new queries.ListDealsOperation(this); }
+  /** Bind the getAppointment Query. */ getAppointment(): queries.GetAppointmentOperation { return new queries.GetAppointmentOperation(this); }
+  /** Bind the listAppointments Query. */ listAppointments(): queries.ListAppointmentsOperation { return new queries.ListAppointmentsOperation(this); }
+  /** Bind the getSalesActivity Query. */ getSalesActivity(): queries.GetSalesActivityOperation { return new queries.GetSalesActivityOperation(this); }
+  /** Bind the listSalesActivities Query. */ listSalesActivities(): queries.ListSalesActivitiesOperation { return new queries.ListSalesActivitiesOperation(this); }
+
+  /** Bind the updateContact Mutation. */ updateContact(): mutations.UpdateContactOperation { return new mutations.UpdateContactOperation(this); }
+  /** Bind the deleteContact Mutation. */ deleteContact(): mutations.DeleteContactOperation { return new mutations.DeleteContactOperation(this); }
+  /** Bind the updateAccount Mutation. */ updateAccount(): mutations.UpdateAccountOperation { return new mutations.UpdateAccountOperation(this); }
+  /** Bind the deleteAccount Mutation. */ deleteAccount(): mutations.DeleteAccountOperation { return new mutations.DeleteAccountOperation(this); }
+  /** Bind the updateDeal Mutation. */ updateDeal(): mutations.UpdateDealOperation { return new mutations.UpdateDealOperation(this); }
+  /** Bind the deleteDeal Mutation. */ deleteDeal(): mutations.DeleteDealOperation { return new mutations.DeleteDealOperation(this); }
+  /** Bind the updateNote Mutation. */ updateNote(): mutations.UpdateNoteOperation { return new mutations.UpdateNoteOperation(this); }
+  /** Bind the deleteNote Mutation. */ deleteNote(): mutations.DeleteNoteOperation { return new mutations.DeleteNoteOperation(this); }
+  /** Bind the updateAppointment Mutation. */ updateAppointment(): mutations.UpdateAppointmentOperation { return new mutations.UpdateAppointmentOperation(this); }
+  /** Bind the deleteAppointment Mutation. */ deleteAppointment(): mutations.DeleteAppointmentOperation { return new mutations.DeleteAppointmentOperation(this); }
+  /** Bind the updateSalesActivity Mutation. */ updateSalesActivity(): mutations.UpdateSalesActivityOperation { return new mutations.UpdateSalesActivityOperation(this); }
+  /** Bind the deleteSalesActivity Mutation. */ deleteSalesActivity(): mutations.DeleteSalesActivityOperation { return new mutations.DeleteSalesActivityOperation(this); }
+
+  /** Bind the createContact Mutation. */ createContact(): limited.CreateContactOperation { return new limited.CreateContactOperation(this); }
+  /** Bind the createAccount Mutation. */ createAccount(): limited.CreateAccountOperation { return new limited.CreateAccountOperation(this); }
+  /** Bind the createDeal Mutation. */ createDeal(): limited.CreateDealOperation { return new limited.CreateDealOperation(this); }
+  /** Bind the createNote Mutation. */ createNote(): limited.CreateNoteOperation { return new limited.CreateNoteOperation(this); }
+  /** Bind the createAppointment Mutation. */ createAppointment(): limited.CreateAppointmentOperation { return new limited.CreateAppointmentOperation(this); }
+  /** Bind the createSalesActivity Mutation. */ createSalesActivity(): limited.CreateSalesActivityOperation { return new limited.CreateSalesActivityOperation(this); }
+
   /** Send one read and classify transport, HTTP, and response-size outcomes. */
   async exchange(call: Call, operation: string, path: string, hasNotFound: boolean): Promise<ProviderOutcome> {
-    let apiKey: string;
-    try {
-      const resolved = await this.credentials.resolve(call, call.context.cancellationSignal);
-      apiKey = resolved.apiKey instanceof SecretString ? resolved.apiKey.reveal() : '';
-    } catch { return { branch: 'defect', failure: failure(operation, 'AUTHENTICATION', 'connection credentials are unavailable or invalid') }; }
-    if (!isHeaderSafeCredential(apiKey)) return { branch: 'defect', failure: failure(operation, 'AUTHENTICATION', 'connection credentials are unavailable or invalid') };
-    const request: ProviderRequest = {
-      url: `${this.baseUrl}${path}`, method: 'GET',
-      headers: { Accept: 'application/json', Authorization: `Token token=${apiKey}`, 'User-Agent': userAgent },
-      maxResponseBytes: this.maxResponseBytes, timeoutMs: this.timeoutMs,
-      addressPolicy: this.baseUrl.startsWith('https://') ? 'publicHTTPS' : 'privateNetworkHTTP',
-      signal: call.context.cancellationSignal,
-    };
-    let response: ProviderResponse;
-    try { response = await this.sendRequest(request); }
-    catch (error) {
-      if (error instanceof BodyTooLargeError && error.status !== undefined) {
-        response = { status: error.status, headers: error.headers ?? {}, body: new Uint8Array() };
-        if (response.status === 200) return { branch: 'invalidResponse', failure: failure(operation, 'RESPONSE_TOO_LARGE', 'Freshsales response exceeded the configured limit') };
-      } else return { retry: true, failure: failure(operation, 'TRANSPORT', 'Freshsales request failed') };
-    }
-    const status = response.status;
-    const retryAfter = parseRetryAfter(headerValue(response.headers['retry-after']));
-    if (status === 429) return { retry: true, retryAfterMs: retryAfter, failure: failure(operation, 'RATE_LIMIT', 'Freshsales rate limited the request') };
-    if (status === 408 || status >= 500) return { retry: true, retryAfterMs: retryAfter, failure: failure(operation, 'AVAILABILITY', 'Freshsales is temporarily unavailable') };
+    const { status, retryAfterMs, body, error } = await this.request(call, 'GET', path);
+    if (error === 'credential') return { branch: 'defect', failure: failure(operation, 'AUTHENTICATION', 'connection credentials are unavailable or invalid') };
+    if (error === 'request') return { retry: true, failure: failure(operation, 'TRANSPORT', 'Freshsales request failed') };
+    if (status === 429) return { retry: true, retryAfterMs, failure: failure(operation, 'RATE_LIMIT', 'Freshsales rate limited the request') };
+    if (status === 408 || status >= 500) return { retry: true, retryAfterMs, failure: failure(operation, 'AVAILABILITY', 'Freshsales is temporarily unavailable') };
     if (status === 404 && hasNotFound) return { branch: 'notFound', failure: failure(operation, 'NOT_FOUND', 'Freshsales did not find the resource') };
     if (status !== 200) return { branch: 'providerRejected', failure: failure(operation, 'PROVIDER_REJECTION', `Freshsales rejected HTTP ${status}`) };
-    if (response.body.length > this.maxResponseBytes) return { branch: 'invalidResponse', failure: failure(operation, 'RESPONSE_TOO_LARGE', 'Freshsales response exceeded the configured limit') };
-    return { body: response.body };
+    if (error === 'oversized') return { branch: 'invalidResponse', failure: failure(operation, 'RESPONSE_TOO_LARGE', 'Freshsales response exceeded the configured limit') };
+    if (error) return { retry: true, failure: failure(operation, 'TRANSPORT', 'Freshsales response was interrupted') };
+    return { body };
   }
+
+  /** Resolve credentials and send one bounded provider request. */
+  async request(call: Call, method: string, path: string, payload?: Record<string, unknown>,
+    signal = call.context.cancellationSignal): Promise<FreshsalesResponse> {
+    const empty = new Uint8Array();
+    let apiKey: string;
+    try {
+      const resolved = await this.credentials.resolve(call, signal);
+      apiKey = resolved.apiKey instanceof SecretString ? resolved.apiKey.reveal() : '';
+    } catch { return { status: 0, body: empty, retryAfterMs: 0, error: 'credential' }; }
+    if (!isHeaderSafeCredential(apiKey)) return { status: 0, body: empty, retryAfterMs: 0, error: 'credential' };
+
+    try {
+      const headers: Record<string, string> = {
+        Accept: 'application/json', Authorization: `Token token=${apiKey}`, 'User-Agent': userAgent,
+      };
+      const body = payload === undefined ? undefined : Buffer.from(JSON.stringify(payload));
+      if (body !== undefined) headers['Content-Type'] = 'application/json';
+      const response = await this.sendRequest({
+        url: `${this.baseUrl}${path}`, method, headers, body,
+        maxResponseBytes: this.maxResponseBytes, timeoutMs: this.timeoutMs,
+        addressPolicy: this.baseUrl.startsWith('https://') ? 'publicHTTPS' : 'privateNetworkHTTP',
+        signal,
+      });
+      const retryAfterMs = parseRetryAfter(headerValue(response.headers['retry-after']));
+      if (response.body.length > this.maxResponseBytes)
+        return { status: response.status, body: empty, retryAfterMs, error: 'oversized' };
+      return { status: response.status, body: response.body, retryAfterMs };
+    } catch (error) {
+      if ((error instanceof BodyTooLargeError || error instanceof ProviderTransportError) && error.status !== undefined) {
+        return { status: error.status, body: empty, retryAfterMs: parseRetryAfter(headerValue(error.headers?.['retry-after'])),
+          error: error instanceof BodyTooLargeError ? 'oversized' : 'interrupted' };
+      }
+      return { status: 0, body: empty, retryAfterMs: 0, error: 'request' };
+    }
+  }
+
 }
 
 /** List Freshsales contact view IDs and names. */
@@ -117,8 +179,11 @@ export class GetContactOperation implements Query<GetContactInput, ContactMetada
 }
 
 function isValidContactID(input: GetContactInput): boolean {
-  if (!input || typeof input.contactId !== 'string' || !/^[0-9]+$/.test(input.contactId)) return false;
-  const significantDigits = input.contactId.replace(/^0+/, '');
+  return isValidDecimalID(input?.contactId);
+}
+export function isValidDecimalID(value: unknown): boolean {
+  if (typeof value !== 'string' || value.length === 0 || /[^0-9]/.test(value)) return false;
+  const significantDigits = value.replace(/^0+/, '');
   return significantDigits.length > 0 && significantDigits.length <= 19 && BigInt(significantDigits) <= 9223372036854775807n;
 }
 function decodeContact(value: unknown): ContactMetadata | undefined {
@@ -130,10 +195,10 @@ function decodeContact(value: unknown): ContactMetadata | undefined {
   return { id: value.id, firstName, lastName, emailAddress };
 }
 function optionalString(value: unknown): string | undefined { return value === undefined || value === null ? '' : typeof value === 'string' ? value : undefined; }
-function isPositiveSafeInteger(value: unknown): value is number { return typeof value === 'number' && Number.isSafeInteger(value) && value > 0; }
+export function isPositiveSafeInteger(value: unknown): value is number { return typeof value === 'number' && Number.isSafeInteger(value) && value > 0; }
 function failure(operation: string, kind: Failure['kind'], message: string): Failure { return { provider: 'freshsales', operation, kind, message }; }
-function terminal<Output>(operation: string, branch: string, kind: Failure['kind'], message: string, empty: Output): QueryAttempt<Output> { return newQueryBranch(branch, empty, {}, failure(operation, kind, message)); }
-function invalid<Output>(operation: string, empty: Output): QueryAttempt<Output> { return terminal(operation, 'invalidResponse', 'PROTOCOL', 'Freshsales returned invalid JSON', empty); }
-function isObject(value: unknown): value is Record<string, unknown> { return typeof value === 'object' && value !== null && !Array.isArray(value); }
-function parseJSON(body: Uint8Array): unknown { try { return JSON.parse(Buffer.from(body).toString('utf8')) as unknown; } catch { return undefined; } }
+export function terminal<Output>(operation: string, branch: string, kind: Failure['kind'], message: string, empty: Output): QueryAttempt<Output> { return newQueryBranch(branch, empty, {}, failure(operation, kind, message)); }
+export function invalid<Output>(operation: string, empty: Output): QueryAttempt<Output> { return terminal(operation, 'invalidResponse', 'PROTOCOL', 'Freshsales returned invalid JSON', empty); }
+export function isObject(value: unknown): value is Record<string, unknown> { return typeof value === 'object' && value !== null && !Array.isArray(value); }
+export function parseJSON(body: Uint8Array): unknown { try { return JSON.parse(Buffer.from(body).toString('utf8')) as unknown; } catch { return undefined; } }
 function headerValue(value: string | string[] | undefined): string { return Array.isArray(value) ? value[0] ?? '' : value ?? ''; }

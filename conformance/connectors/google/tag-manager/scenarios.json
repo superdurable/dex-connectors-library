@@ -5334,6 +5334,141 @@
       },
       "name": "getVersion-transportFailure",
       "operation": "getVersion"
+    },
+    {
+      "callId": "7a1b9270-11e7-594b-91a8-70e8fc7bb31f",
+      "exchanges": [
+        {
+          "body": "{\"variable\":null,\"nextPageToken\":null}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/tagmanager/v2/accounts/123456/containers/987654/workspaces/1/variables",
+          "query": {
+            "pageToken": [
+              "cursor"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-tag-manager-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (https://superdurable.io)"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "nextPageToken": "",
+          "resources": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageToken": "cursor",
+        "parentPath": "accounts/123456/containers/987654/workspaces/1"
+      },
+      "name": "listVariables-null-page",
+      "operation": "listVariables"
+    },
+    {
+      "callId": "7a1b9270-11e7-594b-91a8-70e8fc7bb31f",
+      "exchanges": [
+        {
+          "body": "{\"variable\":[{\"path\":\"accounts/123456/containers/987654/workspaces/2/variables/42\",\"name\":\"Wrong workspace\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/tagmanager/v2/accounts/123456/containers/987654/workspaces/1/variables",
+          "query": {
+            "pageToken": [
+              "cursor"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-tag-manager-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (https://superdurable.io)"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "nextPageToken": "",
+          "resources": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageToken": "cursor",
+        "parentPath": "accounts/123456/containers/987654/workspaces/1"
+      },
+      "name": "listVariables-wrong-parent",
+      "operation": "listVariables"
+    },
+    {
+      "callId": "7a1b9270-11e7-594b-91a8-70e8fc7bb31f",
+      "exchanges": [
+        {
+          "body": "{\"path\":\"accounts/123456/containers/987654/workspaces/1/variables/42\",\"parameter\":[{\"key\":\"private\",\"value\":\"discard\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/tagmanager/v2/accounts/123456/containers/987654/workspaces/1/variables/42",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-tag-manager-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (https://superdurable.io)"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "name": "",
+          "path": "accounts/123456/containers/987654/workspaces/1/variables/42"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "path": "accounts/123456/containers/987654/workspaces/1/variables/42"
+      },
+      "name": "getVariable-without-display-name",
+      "operation": "getVariable"
     }
   ],
   "schemaVersion": 1

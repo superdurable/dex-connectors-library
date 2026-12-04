@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import json
 import re
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 from pathlib import PurePosixPath
 from typing import Any, TypeVar
@@ -22,15 +22,27 @@ from dex_connectors.sdk import (
     QueryDefinition,
     Receipt,
 )
+from dex_connectors.sdk.singledispatch import (
+    CheckpointError,
+    DecisionKind,
+    Fence,
+    InsufficientAttemptTimeError,
+)
 
-from .client import Client, Outcome, failure, go_query, is_api_name, is_record_id
+from .client import Client, Credentials, Outcome, Response, failure, go_query, is_api_name, is_record_id
 from .definitions import (
+    CREATE_RECORD_DEFINITION,
+    DELETE_RECORD_DEFINITION,
     GET_RECORD_DEFINITION,
     QUERY_RECORDS_DEFINITION,
     UPDATE_RECORD_DEFINITION,
     UPSERT_RECORD_BY_EXTERNAL_ID_DEFINITION,
 )
 from .models import (
+    CreateRecordInput,
+    CreateRecordOutput,
+    DeleteRecordInput,
+    DeleteRecordOutput,
     GetRecordInput,
     QueryRecordsInput,
     QueryRecordsOutput,
@@ -623,7 +635,247 @@ class UpdateRecordOperation:
         return MutationAttempt.branch_result("updated", UpdateRecordOutput(input.record_id), receipt)
 
 
+class CreateRecordOperation:
+    """Create a Salesforce record with a durable send cap and ID-based recovery."""
+
+    def __init__(self, client: Client) -> None:
+        """Bind the shared REST client."""
+        self.client = client
+
+    def definition(self) -> MutationDefinition:
+        """Return the manifest create definition."""
+        return CREATE_RECORD_DEFINITION
+
+    def idempotency_key(self, call_id: CallID, _: CreateRecordInput) -> IdempotencyKey:
+        """Use the stable call ID for the create receipt."""
+        return IdempotencyKey(str(call_id))
+
+    async def invoke(self, call: Call, input: CreateRecordInput) -> MutationAttempt[CreateRecordOutput]:
+        """Validate fields, recover a saved record ID, or send a bounded POST."""
+        operation = "createRecord"
+        empty = CreateRecordOutput()
+        try:
+            if not is_api_name(input.s_object_type) or not input.fields:
+                raise ValueError("sObjectType and nonempty fields are required")
+            body = _encode_fields(input.fields)
+        except ValueError as error:
+            return MutationAttempt.branch_result(
+                "defect", empty, Receipt(), failure(operation, FailureKind.VALIDATION, str(error))
+            )
+        try:
+            fence = Fence(call, timedelta(seconds=30), max_sends=call.max_sends)
+        except ValueError:
+            return MutationAttempt.branch_result(
+                "defect",
+                empty,
+                Receipt(),
+                failure(operation, FailureKind.LOCAL_DEFECT, "Salesforce dispatch fence could not be built"),
+            )
+        decision = await fence.decide()
+        if decision.kind == DecisionKind.FAIL_CLOSED:
+            return _create_retry(
+                FailureKind.AVAILABILITY, "Salesforce create checkpoint could not be trusted"
+            )
+        prior_sends = decision.prior_send_upper_bound
+        credentials, outcome = await self.client.resolve_credentials(call, operation)
+        if outcome:
+            if prior_sends:
+                return self._uncertain(
+                    call, "an earlier Salesforce create may have succeeded; credentials are unavailable"
+                )
+            if decision.kind == DecisionKind.SEND_ALLOWED:
+                try:
+                    await fence.record_not_sent()
+                except Exception:
+                    return _create_retry(
+                        FailureKind.AVAILABILITY, "Salesforce no-send checkpoint could not be recorded"
+                    )
+            return _mutation_outcome(self.client, call, outcome, empty, {})
+        assert credentials is not None
+        saved_id = decision.marker.provider_id if decision.marker else ""
+        if saved_id:
+            return await self._read_back(call, credentials, input.s_object_type, saved_id)
+        if decision.kind == DecisionKind.READ_BACK_REQUIRED:
+            return self._uncertain(call, "an earlier Salesforce create may have succeeded")
+
+        async def send(_deadline: datetime) -> tuple[Response | None, Outcome | None]:
+            return await self.client.send(
+                call,
+                credentials,
+                operation,
+                "POST",
+                self.client.data_path("sobjects", input.s_object_type),
+                body=body,
+                oversized_route="retry",
+            )
+
+        can_resend = prior_sends + 1 < call.max_sends
+        try:
+            response, outcome = await fence.dispatch(send)
+        except (CheckpointError, InsufficientAttemptTimeError):
+            return _create_retry(
+                FailureKind.AVAILABILITY, "Salesforce create was not sent before its deadline"
+            )
+        except TimeoutError:
+            return self._unknown_create(call, can_resend)
+        if outcome is not None:
+            if outcome.status in (429, 503) or outcome.provably_not_sent:
+                try:
+                    await fence.record_can_resend()
+                except Exception:
+                    return _create_retry(
+                        FailureKind.AVAILABILITY, "Salesforce resend checkpoint could not be recorded"
+                    )
+                return MutationAttempt.retry(outcome.failure, outcome.retry_after)
+            if outcome.status not in _DEFINITE_REFUSAL_STATUSES or not outcome.provider_errors:
+                return self._unknown_create(call, can_resend)
+            try:
+                await fence.record_can_resend()
+            except Exception:
+                return _create_retry(
+                    FailureKind.AVAILABILITY, "Salesforce refusal checkpoint could not be recorded"
+                )
+            if prior_sends:
+                return _create_retry(FailureKind.TRANSPORT, "an earlier Salesforce create may have succeeded")
+            return _mutation_outcome(
+                self.client,
+                call,
+                outcome,
+                CreateRecordOutput(provider_errors=outcome.provider_errors),
+                {"requestRejected": "recordRejected", "notFound": "providerRejected"},
+            )
+        assert response is not None
+        if not 200 <= response.status < 300:
+            return self._unknown_create(call, can_resend)
+        try:
+            created = _json_document(response.body)
+            if response.status != 201 or not isinstance(created, dict) or created.get("success") is not True:
+                raise ValueError("invalid create response")
+            record_id = created.get("id")
+            if not isinstance(record_id, str) or not is_record_id(record_id):
+                raise ValueError("invalid created record ID")
+        except ValueError:
+            message = "Salesforce returned an invalid create response"
+            return (
+                _create_retry(FailureKind.PROTOCOL, message) if can_resend else self._uncertain(call, message)
+            )
+        try:
+            await fence.record_provider_id(record_id)
+        except Exception:
+            return _create_retry(
+                FailureKind.AVAILABILITY, "Salesforce created a record but its checkpoint was unavailable"
+            )
+        return MutationAttempt.branch_result(
+            "created", CreateRecordOutput(record_id), self.client.receipt(call, record_id, response.api_usage)
+        )
+
+    async def _read_back(
+        self,
+        call: Call,
+        credentials: Credentials,
+        object_type: str,
+        record_id: str,
+    ) -> MutationAttempt[CreateRecordOutput]:
+        response, outcome = await self.client.send(
+            call,
+            credentials,
+            "createRecord",
+            "GET",
+            self.client.data_path("sobjects", object_type, record_id),
+            query={"fields": "Id"},
+        )
+        if outcome or response is None or response.status != 200:
+            return self._uncertain(call, "Salesforce could not confirm the previously created record")
+        try:
+            record = _decode_record(_json_document(response.body))
+            if not record.id or record.id[:15] != record_id[:15]:
+                raise ValueError("record identity differs")
+        except ValueError:
+            return self._uncertain(call, "Salesforce returned an invalid created record")
+        return MutationAttempt.branch_result(
+            "created", CreateRecordOutput(record_id), self.client.receipt(call, record_id, response.api_usage)
+        )
+
+    def _unknown_create(self, call: Call, can_resend: bool) -> MutationAttempt[CreateRecordOutput]:
+        if can_resend:
+            return _create_retry(FailureKind.TRANSPORT, "Salesforce create outcome is unknown")
+        return self._uncertain(call, "Salesforce create outcome could not be confirmed after bounded sends")
+
+    def _uncertain(self, call: Call, message: str) -> MutationAttempt[CreateRecordOutput]:
+        return MutationAttempt.uncertain(
+            CreateRecordOutput(),
+            failure("createRecord", FailureKind.TRANSPORT, message),
+            self.client.receipt(call),
+        )
+
+
+class DeleteRecordOperation:
+    """Remove a Salesforce record by object type and record ID."""
+
+    def __init__(self, client: Client) -> None:
+        """Bind the shared REST client."""
+        self.client = client
+
+    def definition(self) -> MutationDefinition:
+        """Return the manifest deletion definition."""
+        return DELETE_RECORD_DEFINITION
+
+    def idempotency_key(self, call_id: CallID, _: DeleteRecordInput) -> IdempotencyKey:
+        """Use the stable call ID for the deletion receipt."""
+        return IdempotencyKey(str(call_id))
+
+    async def invoke(self, call: Call, input: DeleteRecordInput) -> MutationAttempt[DeleteRecordOutput]:
+        """Delete the record and confirm the 204 response."""
+        operation = "deleteRecord"
+        empty = DeleteRecordOutput()
+        if not is_api_name(input.s_object_type) or not is_record_id(input.record_id):
+            return MutationAttempt.branch_result(
+                "defect",
+                empty,
+                Receipt(),
+                failure(operation, FailureKind.VALIDATION, "sObjectType or recordId is invalid"),
+            )
+        credentials, outcome = await self.client.resolve_credentials(call, operation)
+        if outcome:
+            return _mutation_outcome(self.client, call, outcome, empty, {})
+        assert credentials is not None
+        response, outcome = await self.client.send(
+            call,
+            credentials,
+            operation,
+            "DELETE",
+            self.client.data_path("sobjects", input.s_object_type, input.record_id),
+            oversized_route="retry",
+        )
+        if outcome:
+            if outcome.status and not outcome.provider_errors:
+                return MutationAttempt.retry(outcome.failure, outcome.retry_after)
+            return _mutation_outcome(
+                self.client,
+                call,
+                outcome,
+                DeleteRecordOutput(provider_errors=outcome.provider_errors),
+                {"requestRejected": "recordRejected"},
+            )
+        assert response is not None
+        if response.status != 204:
+            return MutationAttempt.retry(
+                failure(operation, FailureKind.PROTOCOL, "Salesforce returned an unexpected delete response")
+            )
+        return MutationAttempt.branch_result(
+            "deleted",
+            DeleteRecordOutput(input.record_id),
+            self.client.receipt(call, input.record_id, response.api_usage),
+        )
+
+
+def _create_retry(kind: FailureKind, message: str) -> MutationAttempt[CreateRecordOutput]:
+    return MutationAttempt.retry(failure("createRecord", kind, message))
+
+
 __all__ = [
+    "CreateRecordOperation",
+    "DeleteRecordOperation",
     "GetRecordOperation",
     "QueryRecordsOperation",
     "UpdateRecordOperation",

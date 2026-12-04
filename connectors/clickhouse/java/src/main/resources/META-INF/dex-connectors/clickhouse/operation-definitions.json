@@ -1,0 +1,122 @@
+{
+  "listColumns": {
+    "branches": [
+      {
+        "description": "ClickHouse returned the table columns.",
+        "id": "listed",
+        "optional": false
+      },
+      {
+        "description": "ClickHouse conclusively rejected the metadata query.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "ClickHouse returned malformed or oversized JSON.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input or connection credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "clickhouse",
+      "operationId": "listColumns"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "listDatabases": {
+    "branches": [
+      {
+        "description": "ClickHouse returned the database names.",
+        "id": "listed",
+        "optional": false
+      },
+      {
+        "description": "ClickHouse conclusively rejected the metadata query.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "ClickHouse returned malformed or oversized JSON.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local connection credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "clickhouse",
+      "operationId": "listDatabases"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "listTables": {
+    "branches": [
+      {
+        "description": "ClickHouse returned the table names.",
+        "id": "listed",
+        "optional": false
+      },
+      {
+        "description": "ClickHouse conclusively rejected the metadata query.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "ClickHouse returned malformed or oversized JSON.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input or connection credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "clickhouse",
+      "operationId": "listTables"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  }
+}

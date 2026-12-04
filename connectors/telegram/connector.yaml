@@ -11,13 +11,14 @@ spec:
   provider: telegram
   languages:
     python:
-      version: v0.1.1
-      operations: [sendMessage, getChat]
+      version: v0.2.0
+      operations: [editMessageText, deleteMessage, pinChatMessage, unpinChatMessage, sendChatAction, answerCallbackQuery, answerInlineQuery, getFile, getChatAdministrators, getChatMember, leaveChat, setChatDescription, setChatTitle, sendAnimation, sendAudio, sendDocument, sendPhoto, sendSticker, sendVideo, sendLocation, sendMediaGroup, sendMessage, getChat]
       triggers: []
     typescript:
-      version: v0.1.1
+      version: v0.2.0
       package: '@superdurable/connector-telegram'
-      operations: [sendMessage, getChat]
+      operations: [editMessageText, deleteMessage, pinChatMessage, unpinChatMessage, sendChatAction, answerCallbackQuery, answerInlineQuery, getFile, getChatAdministrators, getChatMember, leaveChat, setChatDescription, setChatTitle, sendAnimation, sendAudio, sendDocument, sendPhoto, sendSticker, sendVideo, sendLocation, sendMediaGroup, sendMessage, getChat]
+      exactIntegerModels: [SentMessage, Chat, MessageReferenceInput, EditMessageTextInput, MessageActionResult, GetChatMemberInput, ChatMemberSummary, TelegramFile]
       triggers: []
   codegen:
     go:

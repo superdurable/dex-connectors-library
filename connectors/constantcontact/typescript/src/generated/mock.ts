@@ -2,21 +2,347 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { branchCase, retryCase, type Case, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
+import { branchCase, retryCase, uncertainCase, type Case, newMutation, type MockMutation, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
-import type { GetContactInput, ContactMetadata } from './models.js';
-import { GetContactInputSchema, ContactMetadataSchema } from './models.js';
-import { ProviderID, ConnectorID, GetContactDefinition } from './definitions.js';
+import type { GetSegmentInput, SegmentMetadata, ListSegmentsInput, SegmentsPage, CreateSegmentInput, UpdateSegmentInput, DeleteSegmentInput, DeleteSegmentOutput, GetActivityInput, ActivityMetadata, ListActivitiesInput, ActivitiesPage, CreateContactInput, ContactMetadata, ListContactsInput, ContactsPage, UpdateContactInput, DeleteContactInput, DeleteContactOutput, GetContactInput, GetContactListInput, ContactListMetadata, ListContactListsInput, ContactListsPage, CreateContactListInput, UpdateContactListInput, DeleteContactListInput, DeleteContactListOutput } from './models.js';
+import { parseExactIntegerJSON, GetSegmentInputSchema, SegmentMetadataSchema, ListSegmentsInputSchema, SegmentsPageSchema, CreateSegmentInputSchema, UpdateSegmentInputSchema, DeleteSegmentInputSchema, DeleteSegmentOutputSchema, GetActivityInputSchema, ActivityMetadataSchema, ListActivitiesInputSchema, ActivitiesPageSchema, CreateContactInputSchema, ContactMetadataSchema, ListContactsInputSchema, ContactsPageSchema, UpdateContactInputSchema, DeleteContactInputSchema, DeleteContactOutputSchema, GetContactInputSchema, GetContactListInputSchema, ContactListMetadataSchema, ListContactListsInputSchema, ContactListsPageSchema, CreateContactListInputSchema, UpdateContactListInputSchema, DeleteContactListInputSchema, DeleteContactListOutputSchema } from './models.js';
+import { ProviderID, ConnectorID, GetSegmentDefinition, ListSegmentsDefinition, CreateSegmentDefinition, UpdateSegmentDefinition, DeleteSegmentDefinition, GetActivityDefinition, ListActivitiesDefinition, CreateContactDefinition, ListContactsDefinition, UpdateContactDefinition, DeleteContactDefinition, GetContactDefinition, GetContactListDefinition, ListContactListsDefinition, CreateContactListDefinition, UpdateContactListDefinition, DeleteContactListDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
-/** Go zero value for GetContactInput in scripted cases. */
-export const emptyGetContactInput: GetContactInput = GetContactInputSchema.parse({
-  "contactId": '',
+/** Go zero value for GetSegmentInput in scripted cases. */
+export const emptyGetSegmentInput: GetSegmentInput = GetSegmentInputSchema.parse({
+  "segmentId": 0,
+});
+/** Go zero value for SegmentMetadata in scripted cases. */
+export const emptySegmentMetadata: SegmentMetadata = SegmentMetadataSchema.parse({
+  "segmentId": 0,
+  "name": '',
+});
+/** Go zero value for ListSegmentsInput in scripted cases. */
+export const emptyListSegmentsInput: ListSegmentsInput = ListSegmentsInputSchema.parse({
+});
+/** Go zero value for SegmentsPage in scripted cases. */
+export const emptySegmentsPage: SegmentsPage = SegmentsPageSchema.parse({
+  "segments": [],
+});
+/** Go zero value for CreateSegmentInput in scripted cases. */
+export const emptyCreateSegmentInput: CreateSegmentInput = CreateSegmentInputSchema.parse({
+  "name": '',
+  "segmentCriteria": '',
+});
+/** Go zero value for UpdateSegmentInput in scripted cases. */
+export const emptyUpdateSegmentInput: UpdateSegmentInput = UpdateSegmentInputSchema.parse({
+  "segmentId": 0,
+  "name": '',
+  "segmentCriteria": '',
+});
+/** Go zero value for DeleteSegmentInput in scripted cases. */
+export const emptyDeleteSegmentInput: DeleteSegmentInput = DeleteSegmentInputSchema.parse({
+  "segmentId": 0,
+});
+/** Go zero value for DeleteSegmentOutput in scripted cases. */
+export const emptyDeleteSegmentOutput: DeleteSegmentOutput = DeleteSegmentOutputSchema.parse({
+  "segmentId": 0,
+});
+/** Go zero value for GetActivityInput in scripted cases. */
+export const emptyGetActivityInput: GetActivityInput = GetActivityInputSchema.parse({
+  "activityId": '',
+});
+/** Go zero value for ActivityMetadata in scripted cases. */
+export const emptyActivityMetadata: ActivityMetadata = ActivityMetadataSchema.parse({
+  "activityId": '',
+  "state": '',
+  "percentDone": 0,
+});
+/** Go zero value for ListActivitiesInput in scripted cases. */
+export const emptyListActivitiesInput: ListActivitiesInput = ListActivitiesInputSchema.parse({
+});
+/** Go zero value for ActivitiesPage in scripted cases. */
+export const emptyActivitiesPage: ActivitiesPage = ActivitiesPageSchema.parse({
+  "activities": [],
+});
+/** Go zero value for CreateContactInput in scripted cases. */
+export const emptyCreateContactInput: CreateContactInput = CreateContactInputSchema.parse({
+  "emailAddress": '',
+  "emailPermission": '',
+  "createSource": '',
 });
 /** Go zero value for ContactMetadata in scripted cases. */
 export const emptyContactMetadata: ContactMetadata = ContactMetadataSchema.parse({
   "contactId": '',
 });
+/** Go zero value for ListContactsInput in scripted cases. */
+export const emptyListContactsInput: ListContactsInput = ListContactsInputSchema.parse({
+});
+/** Go zero value for ContactsPage in scripted cases. */
+export const emptyContactsPage: ContactsPage = ContactsPageSchema.parse({
+  "contacts": [],
+});
+/** Go zero value for UpdateContactInput in scripted cases. */
+export const emptyUpdateContactInput: UpdateContactInput = UpdateContactInputSchema.parse({
+  "contactId": '',
+  "updateSource": '',
+});
+/** Go zero value for DeleteContactInput in scripted cases. */
+export const emptyDeleteContactInput: DeleteContactInput = DeleteContactInputSchema.parse({
+  "contactId": '',
+});
+/** Go zero value for DeleteContactOutput in scripted cases. */
+export const emptyDeleteContactOutput: DeleteContactOutput = DeleteContactOutputSchema.parse({
+  "contactId": '',
+});
+/** Go zero value for GetContactInput in scripted cases. */
+export const emptyGetContactInput: GetContactInput = GetContactInputSchema.parse({
+  "contactId": '',
+});
+/** Go zero value for GetContactListInput in scripted cases. */
+export const emptyGetContactListInput: GetContactListInput = GetContactListInputSchema.parse({
+  "listId": '',
+});
+/** Go zero value for ContactListMetadata in scripted cases. */
+export const emptyContactListMetadata: ContactListMetadata = ContactListMetadataSchema.parse({
+  "listId": '',
+  "name": '',
+  "favorite": false,
+});
+/** Go zero value for ListContactListsInput in scripted cases. */
+export const emptyListContactListsInput: ListContactListsInput = ListContactListsInputSchema.parse({
+});
+/** Go zero value for ContactListsPage in scripted cases. */
+export const emptyContactListsPage: ContactListsPage = ContactListsPageSchema.parse({
+  "lists": [],
+});
+/** Go zero value for CreateContactListInput in scripted cases. */
+export const emptyCreateContactListInput: CreateContactListInput = CreateContactListInputSchema.parse({
+  "name": '',
+  "favorite": false,
+});
+/** Go zero value for UpdateContactListInput in scripted cases. */
+export const emptyUpdateContactListInput: UpdateContactListInput = UpdateContactListInputSchema.parse({
+  "listId": '',
+  "name": '',
+  "description": '',
+  "favorite": false,
+});
+/** Go zero value for DeleteContactListInput in scripted cases. */
+export const emptyDeleteContactListInput: DeleteContactListInput = DeleteContactListInputSchema.parse({
+  "listId": '',
+});
+/** Go zero value for DeleteContactListOutput in scripted cases. */
+export const emptyDeleteContactListOutput: DeleteContactListOutput = DeleteContactListOutputSchema.parse({
+  "listId": '',
+  "activityId": '',
+});
+
+/** Script the found branch. */
+export function getSegmentFound(value: SegmentMetadata, failure?: Failure): Case<SegmentMetadata> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getSegmentNotFound(value: SegmentMetadata, failure?: Failure): Case<SegmentMetadata> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getSegmentProviderRejected(value: SegmentMetadata, failure?: Failure): Case<SegmentMetadata> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getSegmentInvalidResponse(value: SegmentMetadata, failure?: Failure): Case<SegmentMetadata> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getSegmentDefect(value: SegmentMetadata, failure?: Failure): Case<SegmentMetadata> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getSegment. */
+export function getSegmentRetry(failure: Failure, retryAfterMs = 0): Case<SegmentMetadata> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getSegment. */
+export function getSegmentFoundDefault(): Case<SegmentMetadata> {
+  const value = SegmentMetadataSchema.parse(parseExactIntegerJSON("{\"name\":\"Recent readers\",\"segmentCriteria\":\"{\\\"version\\\":\\\"1.0.0\\\",\\\"criteria\\\":{\\\"type\\\":\\\"and\\\",\\\"group\\\":[]}}\",\"segmentId\":30}"));
+  return branchCase("found", value);
+}
+/** Default getSegment scenario. */
+export function getSegmentDefault(): Case<SegmentMetadata> { return getSegmentFoundDefault(); }
+
+/** Script the listed branch. */
+export function listSegmentsListed(value: SegmentsPage, failure?: Failure): Case<SegmentsPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listSegmentsProviderRejected(value: SegmentsPage, failure?: Failure): Case<SegmentsPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listSegmentsInvalidResponse(value: SegmentsPage, failure?: Failure): Case<SegmentsPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listSegmentsDefect(value: SegmentsPage, failure?: Failure): Case<SegmentsPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listSegments. */
+export function listSegmentsRetry(failure: Failure, retryAfterMs = 0): Case<SegmentsPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listSegments. */
+export function listSegmentsListedDefault(): Case<SegmentsPage> {
+  const value = SegmentsPageSchema.parse(parseExactIntegerJSON("{\"segments\":[{\"name\":\"Recent readers\",\"segmentId\":30}]}"));
+  return branchCase("listed", value);
+}
+/** Default listSegments scenario. */
+export function listSegmentsDefault(): Case<SegmentsPage> { return listSegmentsListedDefault(); }
+
+/** Script the created branch. */
+export function createSegmentCreated(value: SegmentMetadata, failure?: Failure): Case<SegmentMetadata> { return branchCase("created", value, failure); }
+/** Script the alreadyExists branch. */
+export function createSegmentAlreadyExists(value: SegmentMetadata, failure?: Failure): Case<SegmentMetadata> { return branchCase("alreadyExists", value, failure); }
+/** Script the providerRejected branch. */
+export function createSegmentProviderRejected(value: SegmentMetadata, failure?: Failure): Case<SegmentMetadata> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function createSegmentDefect(value: SegmentMetadata, failure?: Failure): Case<SegmentMetadata> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createSegment. */
+export function createSegmentRetry(failure: Failure, retryAfterMs = 0): Case<SegmentMetadata> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain createSegment attempt. */
+export function createSegmentUncertain(value: SegmentMetadata, failure: Failure): Case<SegmentMetadata> { return uncertainCase(value, failure); }
+/** Manifest scenario createdDefault for createSegment. */
+export function createSegmentCreatedDefault(): Case<SegmentMetadata> {
+  const value = SegmentMetadataSchema.parse(parseExactIntegerJSON("{\"name\":\"Recent readers\",\"segmentCriteria\":\"{\\\"version\\\":\\\"1.0.0\\\",\\\"criteria\\\":{\\\"type\\\":\\\"and\\\",\\\"group\\\":[]}}\",\"segmentId\":30}"));
+  return branchCase("created", value);
+}
+/** Default createSegment scenario. */
+export function createSegmentDefault(): Case<SegmentMetadata> { return createSegmentCreatedDefault(); }
+
+/** Script the updated branch. */
+export function updateSegmentUpdated(value: SegmentMetadata, failure?: Failure): Case<SegmentMetadata> { return branchCase("updated", value, failure); }
+/** Script the notFound branch. */
+export function updateSegmentNotFound(value: SegmentMetadata, failure?: Failure): Case<SegmentMetadata> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function updateSegmentProviderRejected(value: SegmentMetadata, failure?: Failure): Case<SegmentMetadata> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function updateSegmentInvalidResponse(value: SegmentMetadata, failure?: Failure): Case<SegmentMetadata> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function updateSegmentDefect(value: SegmentMetadata, failure?: Failure): Case<SegmentMetadata> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updateSegment. */
+export function updateSegmentRetry(failure: Failure, retryAfterMs = 0): Case<SegmentMetadata> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario updatedDefault for updateSegment. */
+export function updateSegmentUpdatedDefault(): Case<SegmentMetadata> {
+  const value = SegmentMetadataSchema.parse(parseExactIntegerJSON("{\"name\":\"Recent readers\",\"segmentCriteria\":\"{\\\"version\\\":\\\"1.0.0\\\",\\\"criteria\\\":{\\\"type\\\":\\\"and\\\",\\\"group\\\":[]}}\",\"segmentId\":30}"));
+  return branchCase("updated", value);
+}
+/** Default updateSegment scenario. */
+export function updateSegmentDefault(): Case<SegmentMetadata> { return updateSegmentUpdatedDefault(); }
+
+/** Script the deleted branch. */
+export function deleteSegmentDeleted(value: DeleteSegmentOutput, failure?: Failure): Case<DeleteSegmentOutput> { return branchCase("deleted", value, failure); }
+/** Script the notFound branch. */
+export function deleteSegmentNotFound(value: DeleteSegmentOutput, failure?: Failure): Case<DeleteSegmentOutput> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function deleteSegmentProviderRejected(value: DeleteSegmentOutput, failure?: Failure): Case<DeleteSegmentOutput> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function deleteSegmentDefect(value: DeleteSegmentOutput, failure?: Failure): Case<DeleteSegmentOutput> { return branchCase("defect", value, failure); }
+/** Script a safe retry of deleteSegment. */
+export function deleteSegmentRetry(failure: Failure, retryAfterMs = 0): Case<DeleteSegmentOutput> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario deletedDefault for deleteSegment. */
+export function deleteSegmentDeletedDefault(): Case<DeleteSegmentOutput> {
+  const value = DeleteSegmentOutputSchema.parse(parseExactIntegerJSON("{\"segmentId\":30}"));
+  return branchCase("deleted", value);
+}
+/** Default deleteSegment scenario. */
+export function deleteSegmentDefault(): Case<DeleteSegmentOutput> { return deleteSegmentDeletedDefault(); }
+
+/** Script the found branch. */
+export function getActivityFound(value: ActivityMetadata, failure?: Failure): Case<ActivityMetadata> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getActivityNotFound(value: ActivityMetadata, failure?: Failure): Case<ActivityMetadata> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getActivityProviderRejected(value: ActivityMetadata, failure?: Failure): Case<ActivityMetadata> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getActivityInvalidResponse(value: ActivityMetadata, failure?: Failure): Case<ActivityMetadata> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getActivityDefect(value: ActivityMetadata, failure?: Failure): Case<ActivityMetadata> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getActivity. */
+export function getActivityRetry(failure: Failure, retryAfterMs = 0): Case<ActivityMetadata> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getActivity. */
+export function getActivityFoundDefault(): Case<ActivityMetadata> {
+  const value = ActivityMetadataSchema.parse(parseExactIntegerJSON("{\"activityId\":\"3d72da26-2115-11ea-9216-fa163e6b01c0\",\"percentDone\":100,\"state\":\"completed\"}"));
+  return branchCase("found", value);
+}
+/** Default getActivity scenario. */
+export function getActivityDefault(): Case<ActivityMetadata> { return getActivityFoundDefault(); }
+
+/** Script the listed branch. */
+export function listActivitiesListed(value: ActivitiesPage, failure?: Failure): Case<ActivitiesPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listActivitiesProviderRejected(value: ActivitiesPage, failure?: Failure): Case<ActivitiesPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listActivitiesInvalidResponse(value: ActivitiesPage, failure?: Failure): Case<ActivitiesPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listActivitiesDefect(value: ActivitiesPage, failure?: Failure): Case<ActivitiesPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listActivities. */
+export function listActivitiesRetry(failure: Failure, retryAfterMs = 0): Case<ActivitiesPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listActivities. */
+export function listActivitiesListedDefault(): Case<ActivitiesPage> {
+  const value = ActivitiesPageSchema.parse(parseExactIntegerJSON("{\"activities\":[{\"activityId\":\"3d72da26-2115-11ea-9216-fa163e6b01c0\",\"percentDone\":100,\"state\":\"completed\"}]}"));
+  return branchCase("listed", value);
+}
+/** Default listActivities scenario. */
+export function listActivitiesDefault(): Case<ActivitiesPage> { return listActivitiesListedDefault(); }
+
+/** Script the created branch. */
+export function createContactCreated(value: ContactMetadata, failure?: Failure): Case<ContactMetadata> { return branchCase("created", value, failure); }
+/** Script the alreadyExists branch. */
+export function createContactAlreadyExists(value: ContactMetadata, failure?: Failure): Case<ContactMetadata> { return branchCase("alreadyExists", value, failure); }
+/** Script the providerRejected branch. */
+export function createContactProviderRejected(value: ContactMetadata, failure?: Failure): Case<ContactMetadata> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function createContactDefect(value: ContactMetadata, failure?: Failure): Case<ContactMetadata> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createContact. */
+export function createContactRetry(failure: Failure, retryAfterMs = 0): Case<ContactMetadata> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain createContact attempt. */
+export function createContactUncertain(value: ContactMetadata, failure: Failure): Case<ContactMetadata> { return uncertainCase(value, failure); }
+/** Manifest scenario createdDefault for createContact. */
+export function createContactCreatedDefault(): Case<ContactMetadata> {
+  const value = ContactMetadataSchema.parse(parseExactIntegerJSON("{\"contactId\":\"1898ae62-4752-11e9-9c8a-fa163e6b01c1\",\"emailAddress\":\"reader@example.com\",\"emailPermission\":\"implicit\",\"firstName\":\"Avery\",\"lastName\":\"Reader\"}"));
+  return branchCase("created", value);
+}
+/** Default createContact scenario. */
+export function createContactDefault(): Case<ContactMetadata> { return createContactCreatedDefault(); }
+
+/** Script the listed branch. */
+export function listContactsListed(value: ContactsPage, failure?: Failure): Case<ContactsPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listContactsProviderRejected(value: ContactsPage, failure?: Failure): Case<ContactsPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listContactsInvalidResponse(value: ContactsPage, failure?: Failure): Case<ContactsPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listContactsDefect(value: ContactsPage, failure?: Failure): Case<ContactsPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listContacts. */
+export function listContactsRetry(failure: Failure, retryAfterMs = 0): Case<ContactsPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listContacts. */
+export function listContactsListedDefault(): Case<ContactsPage> {
+  const value = ContactsPageSchema.parse(parseExactIntegerJSON("{\"contacts\":[{\"contactId\":\"1898ae62-4752-11e9-9c8a-fa163e6b01c1\",\"emailAddress\":\"reader@example.com\"}]}"));
+  return branchCase("listed", value);
+}
+/** Default listContacts scenario. */
+export function listContactsDefault(): Case<ContactsPage> { return listContactsListedDefault(); }
+
+/** Script the updated branch. */
+export function updateContactUpdated(value: ContactMetadata, failure?: Failure): Case<ContactMetadata> { return branchCase("updated", value, failure); }
+/** Script the notFound branch. */
+export function updateContactNotFound(value: ContactMetadata, failure?: Failure): Case<ContactMetadata> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function updateContactProviderRejected(value: ContactMetadata, failure?: Failure): Case<ContactMetadata> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function updateContactInvalidResponse(value: ContactMetadata, failure?: Failure): Case<ContactMetadata> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function updateContactDefect(value: ContactMetadata, failure?: Failure): Case<ContactMetadata> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updateContact. */
+export function updateContactRetry(failure: Failure, retryAfterMs = 0): Case<ContactMetadata> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario updatedDefault for updateContact. */
+export function updateContactUpdatedDefault(): Case<ContactMetadata> {
+  const value = ContactMetadataSchema.parse(parseExactIntegerJSON("{\"contactId\":\"1898ae62-4752-11e9-9c8a-fa163e6b01c1\",\"emailAddress\":\"reader@example.com\",\"emailPermission\":\"implicit\",\"firstName\":\"Avery\",\"lastName\":\"Reader\"}"));
+  return branchCase("updated", value);
+}
+/** Default updateContact scenario. */
+export function updateContactDefault(): Case<ContactMetadata> { return updateContactUpdatedDefault(); }
+
+/** Script the deleted branch. */
+export function deleteContactDeleted(value: DeleteContactOutput, failure?: Failure): Case<DeleteContactOutput> { return branchCase("deleted", value, failure); }
+/** Script the notFound branch. */
+export function deleteContactNotFound(value: DeleteContactOutput, failure?: Failure): Case<DeleteContactOutput> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function deleteContactProviderRejected(value: DeleteContactOutput, failure?: Failure): Case<DeleteContactOutput> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function deleteContactDefect(value: DeleteContactOutput, failure?: Failure): Case<DeleteContactOutput> { return branchCase("defect", value, failure); }
+/** Script a safe retry of deleteContact. */
+export function deleteContactRetry(failure: Failure, retryAfterMs = 0): Case<DeleteContactOutput> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario deletedDefault for deleteContact. */
+export function deleteContactDeletedDefault(): Case<DeleteContactOutput> {
+  const value = DeleteContactOutputSchema.parse(parseExactIntegerJSON("{\"contactId\":\"1898ae62-4752-11e9-9c8a-fa163e6b01c1\"}"));
+  return branchCase("deleted", value);
+}
+/** Default deleteContact scenario. */
+export function deleteContactDefault(): Case<DeleteContactOutput> { return deleteContactDeletedDefault(); }
 
 /** Script the found branch. */
 export function getContactFound(value: ContactMetadata, failure?: Failure): Case<ContactMetadata> { return branchCase("found", value, failure); }
@@ -32,7 +358,7 @@ export function getContactDefect(value: ContactMetadata, failure?: Failure): Cas
 export function getContactRetry(failure: Failure, retryAfterMs = 0): Case<ContactMetadata> { return retryCase(failure, retryAfterMs); }
 /** Manifest scenario foundDefault for getContact. */
 export function getContactFoundDefault(): Case<ContactMetadata> {
-  const value = ContactMetadataSchema.parse({"contactId":"1898ae62-4752-11e9-9c8a-fa163e6b01c1","emailAddress":"reader@example.com","emailPermission":"explicit","firstName":"Avery","lastName":"Reader"});
+  const value = ContactMetadataSchema.parse(parseExactIntegerJSON("{\"contactId\":\"1898ae62-4752-11e9-9c8a-fa163e6b01c1\",\"emailAddress\":\"reader@example.com\",\"emailPermission\":\"explicit\",\"firstName\":\"Avery\",\"lastName\":\"Reader\"}"));
   return branchCase("found", value);
 }
 /** Default getContact scenario. */
@@ -43,19 +369,177 @@ export function getContactContactMissing(): Case<ContactMetadata> {
   return branchCase("notFound", value, { kind: "NOT_FOUND", provider: ConnectorID, operation: "getContact", message: "Constant Contact did not find the contact." });
 }
 
+/** Script the found branch. */
+export function getContactListFound(value: ContactListMetadata, failure?: Failure): Case<ContactListMetadata> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getContactListNotFound(value: ContactListMetadata, failure?: Failure): Case<ContactListMetadata> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getContactListProviderRejected(value: ContactListMetadata, failure?: Failure): Case<ContactListMetadata> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getContactListInvalidResponse(value: ContactListMetadata, failure?: Failure): Case<ContactListMetadata> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getContactListDefect(value: ContactListMetadata, failure?: Failure): Case<ContactListMetadata> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getContactList. */
+export function getContactListRetry(failure: Failure, retryAfterMs = 0): Case<ContactListMetadata> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getContactList. */
+export function getContactListFoundDefault(): Case<ContactListMetadata> {
+  const value = ContactListMetadataSchema.parse(parseExactIntegerJSON("{\"favorite\":false,\"listId\":\"1898ae62-4752-11e9-9c8a-fa163e6b01c1\",\"name\":\"Customers\"}"));
+  return branchCase("found", value);
+}
+/** Default getContactList scenario. */
+export function getContactListDefault(): Case<ContactListMetadata> { return getContactListFoundDefault(); }
+
+/** Script the listed branch. */
+export function listContactListsListed(value: ContactListsPage, failure?: Failure): Case<ContactListsPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listContactListsProviderRejected(value: ContactListsPage, failure?: Failure): Case<ContactListsPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listContactListsInvalidResponse(value: ContactListsPage, failure?: Failure): Case<ContactListsPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listContactListsDefect(value: ContactListsPage, failure?: Failure): Case<ContactListsPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listContactLists. */
+export function listContactListsRetry(failure: Failure, retryAfterMs = 0): Case<ContactListsPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listContactLists. */
+export function listContactListsListedDefault(): Case<ContactListsPage> {
+  const value = ContactListsPageSchema.parse(parseExactIntegerJSON("{\"lists\":[{\"favorite\":false,\"listId\":\"1898ae62-4752-11e9-9c8a-fa163e6b01c1\",\"name\":\"Customers\"}]}"));
+  return branchCase("listed", value);
+}
+/** Default listContactLists scenario. */
+export function listContactListsDefault(): Case<ContactListsPage> { return listContactListsListedDefault(); }
+
+/** Script the created branch. */
+export function createContactListCreated(value: ContactListMetadata, failure?: Failure): Case<ContactListMetadata> { return branchCase("created", value, failure); }
+/** Script the alreadyExists branch. */
+export function createContactListAlreadyExists(value: ContactListMetadata, failure?: Failure): Case<ContactListMetadata> { return branchCase("alreadyExists", value, failure); }
+/** Script the providerRejected branch. */
+export function createContactListProviderRejected(value: ContactListMetadata, failure?: Failure): Case<ContactListMetadata> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function createContactListDefect(value: ContactListMetadata, failure?: Failure): Case<ContactListMetadata> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createContactList. */
+export function createContactListRetry(failure: Failure, retryAfterMs = 0): Case<ContactListMetadata> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain createContactList attempt. */
+export function createContactListUncertain(value: ContactListMetadata, failure: Failure): Case<ContactListMetadata> { return uncertainCase(value, failure); }
+/** Manifest scenario createdDefault for createContactList. */
+export function createContactListCreatedDefault(): Case<ContactListMetadata> {
+  const value = ContactListMetadataSchema.parse(parseExactIntegerJSON("{\"favorite\":false,\"listId\":\"1898ae62-4752-11e9-9c8a-fa163e6b01c1\",\"name\":\"Customers\"}"));
+  return branchCase("created", value);
+}
+/** Default createContactList scenario. */
+export function createContactListDefault(): Case<ContactListMetadata> { return createContactListCreatedDefault(); }
+
+/** Script the updated branch. */
+export function updateContactListUpdated(value: ContactListMetadata, failure?: Failure): Case<ContactListMetadata> { return branchCase("updated", value, failure); }
+/** Script the notFound branch. */
+export function updateContactListNotFound(value: ContactListMetadata, failure?: Failure): Case<ContactListMetadata> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function updateContactListProviderRejected(value: ContactListMetadata, failure?: Failure): Case<ContactListMetadata> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function updateContactListDefect(value: ContactListMetadata, failure?: Failure): Case<ContactListMetadata> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updateContactList. */
+export function updateContactListRetry(failure: Failure, retryAfterMs = 0): Case<ContactListMetadata> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario updatedDefault for updateContactList. */
+export function updateContactListUpdatedDefault(): Case<ContactListMetadata> {
+  const value = ContactListMetadataSchema.parse(parseExactIntegerJSON("{\"favorite\":false,\"listId\":\"1898ae62-4752-11e9-9c8a-fa163e6b01c1\",\"name\":\"Preferred Customers\"}"));
+  return branchCase("updated", value);
+}
+/** Default updateContactList scenario. */
+export function updateContactListDefault(): Case<ContactListMetadata> { return updateContactListUpdatedDefault(); }
+
+/** Script the accepted branch. */
+export function deleteContactListAccepted(value: DeleteContactListOutput, failure?: Failure): Case<DeleteContactListOutput> { return branchCase("accepted", value, failure); }
+/** Script the notFound branch. */
+export function deleteContactListNotFound(value: DeleteContactListOutput, failure?: Failure): Case<DeleteContactListOutput> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function deleteContactListProviderRejected(value: DeleteContactListOutput, failure?: Failure): Case<DeleteContactListOutput> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function deleteContactListDefect(value: DeleteContactListOutput, failure?: Failure): Case<DeleteContactListOutput> { return branchCase("defect", value, failure); }
+/** Script a safe retry of deleteContactList. */
+export function deleteContactListRetry(failure: Failure, retryAfterMs = 0): Case<DeleteContactListOutput> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario acceptedDefault for deleteContactList. */
+export function deleteContactListAcceptedDefault(): Case<DeleteContactListOutput> {
+  const value = DeleteContactListOutputSchema.parse(parseExactIntegerJSON("{\"activityId\":\"\",\"listId\":\"1898ae62-4752-11e9-9c8a-fa163e6b01c1\"}"));
+  return branchCase("accepted", value);
+}
+/** Default deleteContactList scenario. */
+export function deleteContactListDefault(): Case<DeleteContactListOutput> { return deleteContactListAcceptedDefault(); }
+
 /** Scripted operations and manifest defaults for this connector. */
 export class GeneratedMock implements Operations {
+  readonly #getSegment: MockQuery<GetSegmentInput, SegmentMetadata>;
+  readonly #listSegments: MockQuery<ListSegmentsInput, SegmentsPage>;
+  readonly #createSegment: MockMutation<CreateSegmentInput, SegmentMetadata>;
+  readonly #updateSegment: MockMutation<UpdateSegmentInput, SegmentMetadata>;
+  readonly #deleteSegment: MockMutation<DeleteSegmentInput, DeleteSegmentOutput>;
+  readonly #getActivity: MockQuery<GetActivityInput, ActivityMetadata>;
+  readonly #listActivities: MockQuery<ListActivitiesInput, ActivitiesPage>;
+  readonly #createContact: MockMutation<CreateContactInput, ContactMetadata>;
+  readonly #listContacts: MockQuery<ListContactsInput, ContactsPage>;
+  readonly #updateContact: MockMutation<UpdateContactInput, ContactMetadata>;
+  readonly #deleteContact: MockMutation<DeleteContactInput, DeleteContactOutput>;
   readonly #getContact: MockQuery<GetContactInput, ContactMetadata>;
+  readonly #getContactList: MockQuery<GetContactListInput, ContactListMetadata>;
+  readonly #listContactLists: MockQuery<ListContactListsInput, ContactListsPage>;
+  readonly #createContactList: MockMutation<CreateContactListInput, ContactListMetadata>;
+  readonly #updateContactList: MockMutation<UpdateContactListInput, ContactListMetadata>;
+  readonly #deleteContactList: MockMutation<DeleteContactListInput, DeleteContactListOutput>;
   readonly #connection: Connection;
 
   constructor(connectionName: string) {
+    this.#getSegment = newQuery<GetSegmentInput, SegmentMetadata>(GetSegmentDefinition).default(getSegmentDefault());
+    this.#listSegments = newQuery<ListSegmentsInput, SegmentsPage>(ListSegmentsDefinition).default(listSegmentsDefault());
+    this.#createSegment = newMutation<CreateSegmentInput, SegmentMetadata>(CreateSegmentDefinition).default(createSegmentDefault());
+    this.#updateSegment = newMutation<UpdateSegmentInput, SegmentMetadata>(UpdateSegmentDefinition).default(updateSegmentDefault());
+    this.#deleteSegment = newMutation<DeleteSegmentInput, DeleteSegmentOutput>(DeleteSegmentDefinition).default(deleteSegmentDefault());
+    this.#getActivity = newQuery<GetActivityInput, ActivityMetadata>(GetActivityDefinition).default(getActivityDefault());
+    this.#listActivities = newQuery<ListActivitiesInput, ActivitiesPage>(ListActivitiesDefinition).default(listActivitiesDefault());
+    this.#createContact = newMutation<CreateContactInput, ContactMetadata>(CreateContactDefinition).default(createContactDefault());
+    this.#listContacts = newQuery<ListContactsInput, ContactsPage>(ListContactsDefinition).default(listContactsDefault());
+    this.#updateContact = newMutation<UpdateContactInput, ContactMetadata>(UpdateContactDefinition).default(updateContactDefault());
+    this.#deleteContact = newMutation<DeleteContactInput, DeleteContactOutput>(DeleteContactDefinition).default(deleteContactDefault());
     this.#getContact = newQuery<GetContactInput, ContactMetadata>(GetContactDefinition).default(getContactDefault());
+    this.#getContactList = newQuery<GetContactListInput, ContactListMetadata>(GetContactListDefinition).default(getContactListDefault());
+    this.#listContactLists = newQuery<ListContactListsInput, ContactListsPage>(ListContactListsDefinition).default(listContactListsDefault());
+    this.#createContactList = newMutation<CreateContactListInput, ContactListMetadata>(CreateContactListDefinition).default(createContactListDefault());
+    this.#updateContactList = newMutation<UpdateContactListInput, ContactListMetadata>(UpdateContactListDefinition).default(updateContactListDefault());
+    this.#deleteContactList = newMutation<DeleteContactListInput, DeleteContactListOutput>(DeleteContactListDefinition).default(deleteContactListDefault());
     this.#connection = newConnectionWithOperations(this, { provider: ProviderID, name: connectionName });
   }
 
   connection(): Connection { return this.#connection; }
+  getSegment(): MockQuery<GetSegmentInput, SegmentMetadata> { return this.#getSegment; }
+  listSegments(): MockQuery<ListSegmentsInput, SegmentsPage> { return this.#listSegments; }
+  createSegment(): MockMutation<CreateSegmentInput, SegmentMetadata> { return this.#createSegment; }
+  updateSegment(): MockMutation<UpdateSegmentInput, SegmentMetadata> { return this.#updateSegment; }
+  deleteSegment(): MockMutation<DeleteSegmentInput, DeleteSegmentOutput> { return this.#deleteSegment; }
+  getActivity(): MockQuery<GetActivityInput, ActivityMetadata> { return this.#getActivity; }
+  listActivities(): MockQuery<ListActivitiesInput, ActivitiesPage> { return this.#listActivities; }
+  createContact(): MockMutation<CreateContactInput, ContactMetadata> { return this.#createContact; }
+  listContacts(): MockQuery<ListContactsInput, ContactsPage> { return this.#listContacts; }
+  updateContact(): MockMutation<UpdateContactInput, ContactMetadata> { return this.#updateContact; }
+  deleteContact(): MockMutation<DeleteContactInput, DeleteContactOutput> { return this.#deleteContact; }
   getContact(): MockQuery<GetContactInput, ContactMetadata> { return this.#getContact; }
+  getContactList(): MockQuery<GetContactListInput, ContactListMetadata> { return this.#getContactList; }
+  listContactLists(): MockQuery<ListContactListsInput, ContactListsPage> { return this.#listContactLists; }
+  createContactList(): MockMutation<CreateContactListInput, ContactListMetadata> { return this.#createContactList; }
+  updateContactList(): MockMutation<UpdateContactListInput, ContactListMetadata> { return this.#updateContactList; }
+  deleteContactList(): MockMutation<DeleteContactListInput, DeleteContactListOutput> { return this.#deleteContactList; }
   assertNoFailures(): void {
+    this.#getSegment.assertNoFailures();
+    this.#listSegments.assertNoFailures();
+    this.#createSegment.assertNoFailures();
+    this.#updateSegment.assertNoFailures();
+    this.#deleteSegment.assertNoFailures();
+    this.#getActivity.assertNoFailures();
+    this.#listActivities.assertNoFailures();
+    this.#createContact.assertNoFailures();
+    this.#listContacts.assertNoFailures();
+    this.#updateContact.assertNoFailures();
+    this.#deleteContact.assertNoFailures();
     this.#getContact.assertNoFailures();
+    this.#getContactList.assertNoFailures();
+    this.#listContactLists.assertNoFailures();
+    this.#createContactList.assertNoFailures();
+    this.#updateContactList.assertNoFailures();
+    this.#deleteContactList.assertNoFailures();
   }
 }

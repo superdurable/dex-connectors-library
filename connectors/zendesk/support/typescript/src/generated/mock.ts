@@ -4,13 +4,13 @@
 
 import { branchCase, retryCase, uncertainCase, type Case, newMutation, type MockMutation, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
-import type { SearchTicketsInput, Ticket, SearchTicketsOutput, GetTicketInput, TicketUser, TicketComment, TicketDetails, TicketCommentInput, TicketRequesterInput, CreateTicketInput, CreateTicketOutput, UpdateTicketInput, UpdateTicketOutput } from './models.js';
-import { SearchTicketsInputSchema, TicketSchema, SearchTicketsOutputSchema, GetTicketInputSchema, TicketUserSchema, TicketCommentSchema, TicketDetailsSchema, TicketCommentInputSchema, TicketRequesterInputSchema, CreateTicketInputSchema, CreateTicketOutputSchema, UpdateTicketInputSchema, UpdateTicketOutputSchema } from './models.js';
-import { ProviderID, ConnectorID, SearchTicketsDefinition, GetTicketDefinition, CreateTicketDefinition, UpdateTicketDefinition } from './definitions.js';
+import type { ListTicketsInput, Ticket, ListTicketsOutput, DeleteTicketInput, DeleteTicketOutput, RecoverSuspendedTicketInput, RecoverSuspendedTicketOutput, ListTicketFieldsInput, TicketField, ListTicketFieldsOutput, GetTicketFieldInput, GetTicketFieldOutput, ListUsersInput, User, ListUsersOutput, GetUserInput, GetUserOutput, SearchUsersInput, SearchUsersOutput, CreateUserInput, CreateUserOutput, UpdateUserInput, UpdateUserOutput, DeleteUserInput, DeleteUserOutput, ListOrganizationsInput, Organization, ListOrganizationsOutput, CountOrganizationsInput, CountOrganizationsOutput, GetOrganizationInput, GetOrganizationOutput, GetOrganizationRelatedInput, GetOrganizationRelatedOutput, ListUserOrganizationsInput, ListUserOrganizationsOutput, GetUserRelatedInput, GetUserRelatedOutput, CreateOrganizationInput, CreateOrganizationOutput, UpdateOrganizationInput, UpdateOrganizationOutput, DeleteOrganizationInput, DeleteOrganizationOutput, SearchTicketsInput, SearchTicketsOutput, GetTicketInput, TicketUser, TicketComment, TicketDetails, TicketCommentInput, TicketRequesterInput, CreateTicketInput, CreateTicketOutput, UpdateTicketInput, UpdateTicketOutput } from './models.js';
+import { parseExactIntegerJSON, ListTicketsInputSchema, TicketSchema, ListTicketsOutputSchema, DeleteTicketInputSchema, DeleteTicketOutputSchema, RecoverSuspendedTicketInputSchema, RecoverSuspendedTicketOutputSchema, ListTicketFieldsInputSchema, TicketFieldSchema, ListTicketFieldsOutputSchema, GetTicketFieldInputSchema, GetTicketFieldOutputSchema, ListUsersInputSchema, UserSchema, ListUsersOutputSchema, GetUserInputSchema, GetUserOutputSchema, SearchUsersInputSchema, SearchUsersOutputSchema, CreateUserInputSchema, CreateUserOutputSchema, UpdateUserInputSchema, UpdateUserOutputSchema, DeleteUserInputSchema, DeleteUserOutputSchema, ListOrganizationsInputSchema, OrganizationSchema, ListOrganizationsOutputSchema, CountOrganizationsInputSchema, CountOrganizationsOutputSchema, GetOrganizationInputSchema, GetOrganizationOutputSchema, GetOrganizationRelatedInputSchema, GetOrganizationRelatedOutputSchema, ListUserOrganizationsInputSchema, ListUserOrganizationsOutputSchema, GetUserRelatedInputSchema, GetUserRelatedOutputSchema, CreateOrganizationInputSchema, CreateOrganizationOutputSchema, UpdateOrganizationInputSchema, UpdateOrganizationOutputSchema, DeleteOrganizationInputSchema, DeleteOrganizationOutputSchema, SearchTicketsInputSchema, SearchTicketsOutputSchema, GetTicketInputSchema, TicketUserSchema, TicketCommentSchema, TicketDetailsSchema, TicketCommentInputSchema, TicketRequesterInputSchema, CreateTicketInputSchema, CreateTicketOutputSchema, UpdateTicketInputSchema, UpdateTicketOutputSchema } from './models.js';
+import { ProviderID, ConnectorID, ListTicketsDefinition, DeleteTicketDefinition, RecoverSuspendedTicketDefinition, ListTicketFieldsDefinition, GetTicketFieldDefinition, ListUsersDefinition, GetUserDefinition, SearchUsersDefinition, CreateUserDefinition, UpdateUserDefinition, DeleteUserDefinition, ListOrganizationsDefinition, CountOrganizationsDefinition, GetOrganizationDefinition, GetOrganizationRelatedDefinition, ListUserOrganizationsDefinition, GetUserRelatedDefinition, CreateOrganizationDefinition, UpdateOrganizationDefinition, DeleteOrganizationDefinition, SearchTicketsDefinition, GetTicketDefinition, CreateTicketDefinition, UpdateTicketDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
-/** Go zero value for SearchTicketsInput in scripted cases. */
-export const emptySearchTicketsInput: SearchTicketsInput = SearchTicketsInputSchema.parse({
+/** Go zero value for ListTicketsInput in scripted cases. */
+export const emptyListTicketsInput: ListTicketsInput = ListTicketsInputSchema.parse({
 });
 /** Go zero value for Ticket in scripted cases. */
 export const emptyTicket: Ticket = TicketSchema.parse({
@@ -19,6 +19,193 @@ export const emptyTicket: Ticket = TicketSchema.parse({
   "status": '',
   "createdAt": '0001-01-01T00:00:00Z',
   "updatedAt": '0001-01-01T00:00:00Z',
+});
+/** Go zero value for ListTicketsOutput in scripted cases. */
+export const emptyListTicketsOutput: ListTicketsOutput = ListTicketsOutputSchema.parse({
+  "tickets": [],
+  "nextCursor": '',
+});
+/** Go zero value for DeleteTicketInput in scripted cases. */
+export const emptyDeleteTicketInput: DeleteTicketInput = DeleteTicketInputSchema.parse({
+  "ticketId": 0,
+});
+/** Go zero value for DeleteTicketOutput in scripted cases. */
+export const emptyDeleteTicketOutput: DeleteTicketOutput = DeleteTicketOutputSchema.parse({
+  "ticketId": 0,
+});
+/** Go zero value for RecoverSuspendedTicketInput in scripted cases. */
+export const emptyRecoverSuspendedTicketInput: RecoverSuspendedTicketInput = RecoverSuspendedTicketInputSchema.parse({
+  "suspendedTicketId": 0,
+});
+/** Go zero value for RecoverSuspendedTicketOutput in scripted cases. */
+export const emptyRecoverSuspendedTicketOutput: RecoverSuspendedTicketOutput = RecoverSuspendedTicketOutputSchema.parse({
+  "ticket": emptyTicket,
+});
+/** Go zero value for ListTicketFieldsInput in scripted cases. */
+export const emptyListTicketFieldsInput: ListTicketFieldsInput = ListTicketFieldsInputSchema.parse({
+});
+/** Go zero value for TicketField in scripted cases. */
+export const emptyTicketField: TicketField = TicketFieldSchema.parse({
+  "id": 0,
+  "title": '',
+  "type": '',
+  "active": false,
+  "required": false,
+});
+/** Go zero value for ListTicketFieldsOutput in scripted cases. */
+export const emptyListTicketFieldsOutput: ListTicketFieldsOutput = ListTicketFieldsOutputSchema.parse({
+  "fields": [],
+  "nextCursor": '',
+});
+/** Go zero value for GetTicketFieldInput in scripted cases. */
+export const emptyGetTicketFieldInput: GetTicketFieldInput = GetTicketFieldInputSchema.parse({
+  "fieldId": 0,
+});
+/** Go zero value for GetTicketFieldOutput in scripted cases. */
+export const emptyGetTicketFieldOutput: GetTicketFieldOutput = GetTicketFieldOutputSchema.parse({
+  "field": emptyTicketField,
+});
+/** Go zero value for ListUsersInput in scripted cases. */
+export const emptyListUsersInput: ListUsersInput = ListUsersInputSchema.parse({
+});
+/** Go zero value for User in scripted cases. */
+export const emptyUser: User = UserSchema.parse({
+  "id": 0,
+  "name": '',
+  "suspended": false,
+});
+/** Go zero value for ListUsersOutput in scripted cases. */
+export const emptyListUsersOutput: ListUsersOutput = ListUsersOutputSchema.parse({
+  "users": [],
+  "nextCursor": '',
+});
+/** Go zero value for GetUserInput in scripted cases. */
+export const emptyGetUserInput: GetUserInput = GetUserInputSchema.parse({
+  "userId": 0,
+});
+/** Go zero value for GetUserOutput in scripted cases. */
+export const emptyGetUserOutput: GetUserOutput = GetUserOutputSchema.parse({
+  "user": emptyUser,
+});
+/** Go zero value for SearchUsersInput in scripted cases. */
+export const emptySearchUsersInput: SearchUsersInput = SearchUsersInputSchema.parse({
+  "query": '',
+});
+/** Go zero value for SearchUsersOutput in scripted cases. */
+export const emptySearchUsersOutput: SearchUsersOutput = SearchUsersOutputSchema.parse({
+  "users": [],
+  "nextPage": 0,
+});
+/** Go zero value for CreateUserInput in scripted cases. */
+export const emptyCreateUserInput: CreateUserInput = CreateUserInputSchema.parse({
+  "name": '',
+  "email": '',
+});
+/** Go zero value for CreateUserOutput in scripted cases. */
+export const emptyCreateUserOutput: CreateUserOutput = CreateUserOutputSchema.parse({
+  "user": emptyUser,
+});
+/** Go zero value for UpdateUserInput in scripted cases. */
+export const emptyUpdateUserInput: UpdateUserInput = UpdateUserInputSchema.parse({
+  "userId": 0,
+});
+/** Go zero value for UpdateUserOutput in scripted cases. */
+export const emptyUpdateUserOutput: UpdateUserOutput = UpdateUserOutputSchema.parse({
+  "user": emptyUser,
+});
+/** Go zero value for DeleteUserInput in scripted cases. */
+export const emptyDeleteUserInput: DeleteUserInput = DeleteUserInputSchema.parse({
+  "userId": 0,
+});
+/** Go zero value for DeleteUserOutput in scripted cases. */
+export const emptyDeleteUserOutput: DeleteUserOutput = DeleteUserOutputSchema.parse({
+  "userId": 0,
+});
+/** Go zero value for ListOrganizationsInput in scripted cases. */
+export const emptyListOrganizationsInput: ListOrganizationsInput = ListOrganizationsInputSchema.parse({
+});
+/** Go zero value for Organization in scripted cases. */
+export const emptyOrganization: Organization = OrganizationSchema.parse({
+  "id": 0,
+  "name": '',
+  "sharedTickets": false,
+  "sharedComments": false,
+});
+/** Go zero value for ListOrganizationsOutput in scripted cases. */
+export const emptyListOrganizationsOutput: ListOrganizationsOutput = ListOrganizationsOutputSchema.parse({
+  "organizations": [],
+  "nextCursor": '',
+});
+/** Go zero value for CountOrganizationsInput in scripted cases. */
+export const emptyCountOrganizationsInput: CountOrganizationsInput = CountOrganizationsInputSchema.parse({
+});
+/** Go zero value for CountOrganizationsOutput in scripted cases. */
+export const emptyCountOrganizationsOutput: CountOrganizationsOutput = CountOrganizationsOutputSchema.parse({
+  "count": 0,
+});
+/** Go zero value for GetOrganizationInput in scripted cases. */
+export const emptyGetOrganizationInput: GetOrganizationInput = GetOrganizationInputSchema.parse({
+  "organizationId": 0,
+});
+/** Go zero value for GetOrganizationOutput in scripted cases. */
+export const emptyGetOrganizationOutput: GetOrganizationOutput = GetOrganizationOutputSchema.parse({
+  "organization": emptyOrganization,
+});
+/** Go zero value for GetOrganizationRelatedInput in scripted cases. */
+export const emptyGetOrganizationRelatedInput: GetOrganizationRelatedInput = GetOrganizationRelatedInputSchema.parse({
+  "organizationId": 0,
+});
+/** Go zero value for GetOrganizationRelatedOutput in scripted cases. */
+export const emptyGetOrganizationRelatedOutput: GetOrganizationRelatedOutput = GetOrganizationRelatedOutputSchema.parse({
+  "ticketsCount": 0,
+  "usersCount": 0,
+});
+/** Go zero value for ListUserOrganizationsInput in scripted cases. */
+export const emptyListUserOrganizationsInput: ListUserOrganizationsInput = ListUserOrganizationsInputSchema.parse({
+  "userId": 0,
+});
+/** Go zero value for ListUserOrganizationsOutput in scripted cases. */
+export const emptyListUserOrganizationsOutput: ListUserOrganizationsOutput = ListUserOrganizationsOutputSchema.parse({
+  "organizations": [],
+  "nextCursor": '',
+});
+/** Go zero value for GetUserRelatedInput in scripted cases. */
+export const emptyGetUserRelatedInput: GetUserRelatedInput = GetUserRelatedInputSchema.parse({
+  "userId": 0,
+});
+/** Go zero value for GetUserRelatedOutput in scripted cases. */
+export const emptyGetUserRelatedOutput: GetUserRelatedOutput = GetUserRelatedOutputSchema.parse({
+  "assignedTickets": 0,
+  "requestedTickets": 0,
+  "ccdTickets": 0,
+  "organizationSubscriptions": 0,
+});
+/** Go zero value for CreateOrganizationInput in scripted cases. */
+export const emptyCreateOrganizationInput: CreateOrganizationInput = CreateOrganizationInputSchema.parse({
+  "name": '',
+});
+/** Go zero value for CreateOrganizationOutput in scripted cases. */
+export const emptyCreateOrganizationOutput: CreateOrganizationOutput = CreateOrganizationOutputSchema.parse({
+  "organization": emptyOrganization,
+});
+/** Go zero value for UpdateOrganizationInput in scripted cases. */
+export const emptyUpdateOrganizationInput: UpdateOrganizationInput = UpdateOrganizationInputSchema.parse({
+  "organizationId": 0,
+});
+/** Go zero value for UpdateOrganizationOutput in scripted cases. */
+export const emptyUpdateOrganizationOutput: UpdateOrganizationOutput = UpdateOrganizationOutputSchema.parse({
+  "organization": emptyOrganization,
+});
+/** Go zero value for DeleteOrganizationInput in scripted cases. */
+export const emptyDeleteOrganizationInput: DeleteOrganizationInput = DeleteOrganizationInputSchema.parse({
+  "organizationId": 0,
+});
+/** Go zero value for DeleteOrganizationOutput in scripted cases. */
+export const emptyDeleteOrganizationOutput: DeleteOrganizationOutput = DeleteOrganizationOutputSchema.parse({
+  "organizationId": 0,
+});
+/** Go zero value for SearchTicketsInput in scripted cases. */
+export const emptySearchTicketsInput: SearchTicketsInput = SearchTicketsInputSchema.parse({
 });
 /** Go zero value for SearchTicketsOutput in scripted cases. */
 export const emptySearchTicketsOutput: SearchTicketsOutput = SearchTicketsOutputSchema.parse({
@@ -70,6 +257,380 @@ export const emptyUpdateTicketOutput: UpdateTicketOutput = UpdateTicketOutputSch
   "ticket": emptyTicket,
 });
 
+/** Script the listed branch. */
+export function listTicketsListed(value: ListTicketsOutput, failure?: Failure): Case<ListTicketsOutput> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listTicketsProviderRejected(value: ListTicketsOutput, failure?: Failure): Case<ListTicketsOutput> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listTicketsInvalidResponse(value: ListTicketsOutput, failure?: Failure): Case<ListTicketsOutput> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listTicketsDefect(value: ListTicketsOutput, failure?: Failure): Case<ListTicketsOutput> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listTickets. */
+export function listTicketsRetry(failure: Failure, retryAfterMs = 0): Case<ListTicketsOutput> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listTickets. */
+export function listTicketsListedDefault(): Case<ListTicketsOutput> {
+  const value = emptyListTicketsOutput;
+  return branchCase("listed", value);
+}
+/** Default listTickets scenario. */
+export function listTicketsDefault(): Case<ListTicketsOutput> { return listTicketsListedDefault(); }
+
+/** Script the deleted branch. */
+export function deleteTicketDeleted(value: DeleteTicketOutput, failure?: Failure): Case<DeleteTicketOutput> { return branchCase("deleted", value, failure); }
+/** Script the notFound branch. */
+export function deleteTicketNotFound(value: DeleteTicketOutput, failure?: Failure): Case<DeleteTicketOutput> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function deleteTicketProviderRejected(value: DeleteTicketOutput, failure?: Failure): Case<DeleteTicketOutput> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function deleteTicketDefect(value: DeleteTicketOutput, failure?: Failure): Case<DeleteTicketOutput> { return branchCase("defect", value, failure); }
+/** Script a safe retry of deleteTicket. */
+export function deleteTicketRetry(failure: Failure, retryAfterMs = 0): Case<DeleteTicketOutput> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario deletedDefault for deleteTicket. */
+export function deleteTicketDeletedDefault(): Case<DeleteTicketOutput> {
+  const value = DeleteTicketOutputSchema.parse(parseExactIntegerJSON("{\"ticketId\":35436}"));
+  return branchCase("deleted", value);
+}
+/** Default deleteTicket scenario. */
+export function deleteTicketDefault(): Case<DeleteTicketOutput> { return deleteTicketDeletedDefault(); }
+
+/** Script the recovered branch. */
+export function recoverSuspendedTicketRecovered(value: RecoverSuspendedTicketOutput, failure?: Failure): Case<RecoverSuspendedTicketOutput> { return branchCase("recovered", value, failure); }
+/** Script the notFound branch. */
+export function recoverSuspendedTicketNotFound(value: RecoverSuspendedTicketOutput, failure?: Failure): Case<RecoverSuspendedTicketOutput> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function recoverSuspendedTicketProviderRejected(value: RecoverSuspendedTicketOutput, failure?: Failure): Case<RecoverSuspendedTicketOutput> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function recoverSuspendedTicketDefect(value: RecoverSuspendedTicketOutput, failure?: Failure): Case<RecoverSuspendedTicketOutput> { return branchCase("defect", value, failure); }
+/** Script a safe retry of recoverSuspendedTicket. */
+export function recoverSuspendedTicketRetry(failure: Failure, retryAfterMs = 0): Case<RecoverSuspendedTicketOutput> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain recoverSuspendedTicket attempt. */
+export function recoverSuspendedTicketUncertain(value: RecoverSuspendedTicketOutput, failure: Failure): Case<RecoverSuspendedTicketOutput> { return uncertainCase(value, failure); }
+/** Manifest scenario recoveredDefault for recoverSuspendedTicket. */
+export function recoverSuspendedTicketRecoveredDefault(): Case<RecoverSuspendedTicketOutput> {
+  const value = RecoverSuspendedTicketOutputSchema.parse(parseExactIntegerJSON("{\"ticket\":{\"agentUrl\":\"https://acme.zendesk.com/agent/tickets/35436\",\"createdAt\":\"2026-10-21T08:00:00Z\",\"id\":35436,\"requesterId\":7701,\"status\":\"open\",\"subject\":\"Customer issue\",\"updatedAt\":\"2026-10-22T08:00:00Z\"}}"));
+  return branchCase("recovered", value);
+}
+/** Default recoverSuspendedTicket scenario. */
+export function recoverSuspendedTicketDefault(): Case<RecoverSuspendedTicketOutput> { return recoverSuspendedTicketRecoveredDefault(); }
+
+/** Script the listed branch. */
+export function listTicketFieldsListed(value: ListTicketFieldsOutput, failure?: Failure): Case<ListTicketFieldsOutput> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listTicketFieldsProviderRejected(value: ListTicketFieldsOutput, failure?: Failure): Case<ListTicketFieldsOutput> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listTicketFieldsInvalidResponse(value: ListTicketFieldsOutput, failure?: Failure): Case<ListTicketFieldsOutput> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listTicketFieldsDefect(value: ListTicketFieldsOutput, failure?: Failure): Case<ListTicketFieldsOutput> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listTicketFields. */
+export function listTicketFieldsRetry(failure: Failure, retryAfterMs = 0): Case<ListTicketFieldsOutput> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listTicketFields. */
+export function listTicketFieldsListedDefault(): Case<ListTicketFieldsOutput> {
+  const value = emptyListTicketFieldsOutput;
+  return branchCase("listed", value);
+}
+/** Default listTicketFields scenario. */
+export function listTicketFieldsDefault(): Case<ListTicketFieldsOutput> { return listTicketFieldsListedDefault(); }
+
+/** Script the found branch. */
+export function getTicketFieldFound(value: GetTicketFieldOutput, failure?: Failure): Case<GetTicketFieldOutput> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getTicketFieldNotFound(value: GetTicketFieldOutput, failure?: Failure): Case<GetTicketFieldOutput> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getTicketFieldProviderRejected(value: GetTicketFieldOutput, failure?: Failure): Case<GetTicketFieldOutput> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getTicketFieldInvalidResponse(value: GetTicketFieldOutput, failure?: Failure): Case<GetTicketFieldOutput> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getTicketFieldDefect(value: GetTicketFieldOutput, failure?: Failure): Case<GetTicketFieldOutput> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getTicketField. */
+export function getTicketFieldRetry(failure: Failure, retryAfterMs = 0): Case<GetTicketFieldOutput> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getTicketField. */
+export function getTicketFieldFoundDefault(): Case<GetTicketFieldOutput> {
+  const value = GetTicketFieldOutputSchema.parse(parseExactIntegerJSON("{\"field\":{\"active\":true,\"id\":34,\"required\":true,\"title\":\"Subject\",\"type\":\"subject\"}}"));
+  return branchCase("found", value);
+}
+/** Default getTicketField scenario. */
+export function getTicketFieldDefault(): Case<GetTicketFieldOutput> { return getTicketFieldFoundDefault(); }
+
+/** Script the listed branch. */
+export function listUsersListed(value: ListUsersOutput, failure?: Failure): Case<ListUsersOutput> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listUsersProviderRejected(value: ListUsersOutput, failure?: Failure): Case<ListUsersOutput> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listUsersInvalidResponse(value: ListUsersOutput, failure?: Failure): Case<ListUsersOutput> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listUsersDefect(value: ListUsersOutput, failure?: Failure): Case<ListUsersOutput> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listUsers. */
+export function listUsersRetry(failure: Failure, retryAfterMs = 0): Case<ListUsersOutput> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listUsers. */
+export function listUsersListedDefault(): Case<ListUsersOutput> {
+  const value = emptyListUsersOutput;
+  return branchCase("listed", value);
+}
+/** Default listUsers scenario. */
+export function listUsersDefault(): Case<ListUsersOutput> { return listUsersListedDefault(); }
+
+/** Script the found branch. */
+export function getUserFound(value: GetUserOutput, failure?: Failure): Case<GetUserOutput> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getUserNotFound(value: GetUserOutput, failure?: Failure): Case<GetUserOutput> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getUserProviderRejected(value: GetUserOutput, failure?: Failure): Case<GetUserOutput> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getUserInvalidResponse(value: GetUserOutput, failure?: Failure): Case<GetUserOutput> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getUserDefect(value: GetUserOutput, failure?: Failure): Case<GetUserOutput> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getUser. */
+export function getUserRetry(failure: Failure, retryAfterMs = 0): Case<GetUserOutput> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getUser. */
+export function getUserFoundDefault(): Case<GetUserOutput> {
+  const value = GetUserOutputSchema.parse(parseExactIntegerJSON("{\"user\":{\"email\":\"jane@acme.example.com\",\"id\":7701,\"name\":\"Jane Smith\",\"role\":\"end-user\",\"suspended\":false}}"));
+  return branchCase("found", value);
+}
+/** Default getUser scenario. */
+export function getUserDefault(): Case<GetUserOutput> { return getUserFoundDefault(); }
+
+/** Script the searched branch. */
+export function searchUsersSearched(value: SearchUsersOutput, failure?: Failure): Case<SearchUsersOutput> { return branchCase("searched", value, failure); }
+/** Script the providerRejected branch. */
+export function searchUsersProviderRejected(value: SearchUsersOutput, failure?: Failure): Case<SearchUsersOutput> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function searchUsersInvalidResponse(value: SearchUsersOutput, failure?: Failure): Case<SearchUsersOutput> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function searchUsersDefect(value: SearchUsersOutput, failure?: Failure): Case<SearchUsersOutput> { return branchCase("defect", value, failure); }
+/** Script a safe retry of searchUsers. */
+export function searchUsersRetry(failure: Failure, retryAfterMs = 0): Case<SearchUsersOutput> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario searchedDefault for searchUsers. */
+export function searchUsersSearchedDefault(): Case<SearchUsersOutput> {
+  const value = SearchUsersOutputSchema.parse(parseExactIntegerJSON("{\"nextPage\":0,\"users\":[{\"email\":\"jane@acme.example.com\",\"id\":7701,\"name\":\"Jane Smith\",\"role\":\"end-user\",\"suspended\":false}]}"));
+  return branchCase("searched", value);
+}
+/** Default searchUsers scenario. */
+export function searchUsersDefault(): Case<SearchUsersOutput> { return searchUsersSearchedDefault(); }
+
+/** Script the created branch. */
+export function createUserCreated(value: CreateUserOutput, failure?: Failure): Case<CreateUserOutput> { return branchCase("created", value, failure); }
+/** Script the providerRejected branch. */
+export function createUserProviderRejected(value: CreateUserOutput, failure?: Failure): Case<CreateUserOutput> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function createUserDefect(value: CreateUserOutput, failure?: Failure): Case<CreateUserOutput> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createUser. */
+export function createUserRetry(failure: Failure, retryAfterMs = 0): Case<CreateUserOutput> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain createUser attempt. */
+export function createUserUncertain(value: CreateUserOutput, failure: Failure): Case<CreateUserOutput> { return uncertainCase(value, failure); }
+/** Manifest scenario createdDefault for createUser. */
+export function createUserCreatedDefault(): Case<CreateUserOutput> {
+  const value = CreateUserOutputSchema.parse(parseExactIntegerJSON("{\"user\":{\"email\":\"jane@acme.example.com\",\"externalId\":\"dex-jane-1\",\"id\":7701,\"name\":\"Jane Smith\",\"role\":\"end-user\",\"suspended\":false}}"));
+  return branchCase("created", value);
+}
+/** Default createUser scenario. */
+export function createUserDefault(): Case<CreateUserOutput> { return createUserCreatedDefault(); }
+
+/** Script the updated branch. */
+export function updateUserUpdated(value: UpdateUserOutput, failure?: Failure): Case<UpdateUserOutput> { return branchCase("updated", value, failure); }
+/** Script the notFound branch. */
+export function updateUserNotFound(value: UpdateUserOutput, failure?: Failure): Case<UpdateUserOutput> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function updateUserProviderRejected(value: UpdateUserOutput, failure?: Failure): Case<UpdateUserOutput> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function updateUserDefect(value: UpdateUserOutput, failure?: Failure): Case<UpdateUserOutput> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updateUser. */
+export function updateUserRetry(failure: Failure, retryAfterMs = 0): Case<UpdateUserOutput> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario updatedDefault for updateUser. */
+export function updateUserUpdatedDefault(): Case<UpdateUserOutput> {
+  const value = UpdateUserOutputSchema.parse(parseExactIntegerJSON("{\"user\":{\"email\":\"jane@acme.example.com\",\"id\":7701,\"name\":\"Jane Smith\",\"role\":\"end-user\",\"suspended\":false}}"));
+  return branchCase("updated", value);
+}
+/** Default updateUser scenario. */
+export function updateUserDefault(): Case<UpdateUserOutput> { return updateUserUpdatedDefault(); }
+
+/** Script the deleted branch. */
+export function deleteUserDeleted(value: DeleteUserOutput, failure?: Failure): Case<DeleteUserOutput> { return branchCase("deleted", value, failure); }
+/** Script the notFound branch. */
+export function deleteUserNotFound(value: DeleteUserOutput, failure?: Failure): Case<DeleteUserOutput> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function deleteUserProviderRejected(value: DeleteUserOutput, failure?: Failure): Case<DeleteUserOutput> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function deleteUserDefect(value: DeleteUserOutput, failure?: Failure): Case<DeleteUserOutput> { return branchCase("defect", value, failure); }
+/** Script a safe retry of deleteUser. */
+export function deleteUserRetry(failure: Failure, retryAfterMs = 0): Case<DeleteUserOutput> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario deletedDefault for deleteUser. */
+export function deleteUserDeletedDefault(): Case<DeleteUserOutput> {
+  const value = DeleteUserOutputSchema.parse(parseExactIntegerJSON("{\"userId\":7701}"));
+  return branchCase("deleted", value);
+}
+/** Default deleteUser scenario. */
+export function deleteUserDefault(): Case<DeleteUserOutput> { return deleteUserDeletedDefault(); }
+
+/** Script the listed branch. */
+export function listOrganizationsListed(value: ListOrganizationsOutput, failure?: Failure): Case<ListOrganizationsOutput> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listOrganizationsProviderRejected(value: ListOrganizationsOutput, failure?: Failure): Case<ListOrganizationsOutput> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listOrganizationsInvalidResponse(value: ListOrganizationsOutput, failure?: Failure): Case<ListOrganizationsOutput> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listOrganizationsDefect(value: ListOrganizationsOutput, failure?: Failure): Case<ListOrganizationsOutput> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listOrganizations. */
+export function listOrganizationsRetry(failure: Failure, retryAfterMs = 0): Case<ListOrganizationsOutput> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listOrganizations. */
+export function listOrganizationsListedDefault(): Case<ListOrganizationsOutput> {
+  const value = emptyListOrganizationsOutput;
+  return branchCase("listed", value);
+}
+/** Default listOrganizations scenario. */
+export function listOrganizationsDefault(): Case<ListOrganizationsOutput> { return listOrganizationsListedDefault(); }
+
+/** Script the counted branch. */
+export function countOrganizationsCounted(value: CountOrganizationsOutput, failure?: Failure): Case<CountOrganizationsOutput> { return branchCase("counted", value, failure); }
+/** Script the providerRejected branch. */
+export function countOrganizationsProviderRejected(value: CountOrganizationsOutput, failure?: Failure): Case<CountOrganizationsOutput> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function countOrganizationsInvalidResponse(value: CountOrganizationsOutput, failure?: Failure): Case<CountOrganizationsOutput> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function countOrganizationsDefect(value: CountOrganizationsOutput, failure?: Failure): Case<CountOrganizationsOutput> { return branchCase("defect", value, failure); }
+/** Script a safe retry of countOrganizations. */
+export function countOrganizationsRetry(failure: Failure, retryAfterMs = 0): Case<CountOrganizationsOutput> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario countedDefault for countOrganizations. */
+export function countOrganizationsCountedDefault(): Case<CountOrganizationsOutput> {
+  const value = CountOrganizationsOutputSchema.parse(parseExactIntegerJSON("{\"count\":2}"));
+  return branchCase("counted", value);
+}
+/** Default countOrganizations scenario. */
+export function countOrganizationsDefault(): Case<CountOrganizationsOutput> { return countOrganizationsCountedDefault(); }
+
+/** Script the found branch. */
+export function getOrganizationFound(value: GetOrganizationOutput, failure?: Failure): Case<GetOrganizationOutput> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getOrganizationNotFound(value: GetOrganizationOutput, failure?: Failure): Case<GetOrganizationOutput> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getOrganizationProviderRejected(value: GetOrganizationOutput, failure?: Failure): Case<GetOrganizationOutput> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getOrganizationInvalidResponse(value: GetOrganizationOutput, failure?: Failure): Case<GetOrganizationOutput> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getOrganizationDefect(value: GetOrganizationOutput, failure?: Failure): Case<GetOrganizationOutput> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getOrganization. */
+export function getOrganizationRetry(failure: Failure, retryAfterMs = 0): Case<GetOrganizationOutput> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getOrganization. */
+export function getOrganizationFoundDefault(): Case<GetOrganizationOutput> {
+  const value = GetOrganizationOutputSchema.parse(parseExactIntegerJSON("{\"organization\":{\"externalId\":\"acme-1\",\"id\":1201,\"name\":\"Acme\",\"sharedComments\":false,\"sharedTickets\":false}}"));
+  return branchCase("found", value);
+}
+/** Default getOrganization scenario. */
+export function getOrganizationDefault(): Case<GetOrganizationOutput> { return getOrganizationFoundDefault(); }
+
+/** Script the found branch. */
+export function getOrganizationRelatedFound(value: GetOrganizationRelatedOutput, failure?: Failure): Case<GetOrganizationRelatedOutput> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getOrganizationRelatedNotFound(value: GetOrganizationRelatedOutput, failure?: Failure): Case<GetOrganizationRelatedOutput> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getOrganizationRelatedProviderRejected(value: GetOrganizationRelatedOutput, failure?: Failure): Case<GetOrganizationRelatedOutput> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getOrganizationRelatedInvalidResponse(value: GetOrganizationRelatedOutput, failure?: Failure): Case<GetOrganizationRelatedOutput> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getOrganizationRelatedDefect(value: GetOrganizationRelatedOutput, failure?: Failure): Case<GetOrganizationRelatedOutput> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getOrganizationRelated. */
+export function getOrganizationRelatedRetry(failure: Failure, retryAfterMs = 0): Case<GetOrganizationRelatedOutput> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getOrganizationRelated. */
+export function getOrganizationRelatedFoundDefault(): Case<GetOrganizationRelatedOutput> {
+  const value = GetOrganizationRelatedOutputSchema.parse(parseExactIntegerJSON("{\"ticketsCount\":12,\"usersCount\":4}"));
+  return branchCase("found", value);
+}
+/** Default getOrganizationRelated scenario. */
+export function getOrganizationRelatedDefault(): Case<GetOrganizationRelatedOutput> { return getOrganizationRelatedFoundDefault(); }
+
+/** Script the listed branch. */
+export function listUserOrganizationsListed(value: ListUserOrganizationsOutput, failure?: Failure): Case<ListUserOrganizationsOutput> { return branchCase("listed", value, failure); }
+/** Script the notFound branch. */
+export function listUserOrganizationsNotFound(value: ListUserOrganizationsOutput, failure?: Failure): Case<ListUserOrganizationsOutput> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function listUserOrganizationsProviderRejected(value: ListUserOrganizationsOutput, failure?: Failure): Case<ListUserOrganizationsOutput> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listUserOrganizationsInvalidResponse(value: ListUserOrganizationsOutput, failure?: Failure): Case<ListUserOrganizationsOutput> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listUserOrganizationsDefect(value: ListUserOrganizationsOutput, failure?: Failure): Case<ListUserOrganizationsOutput> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listUserOrganizations. */
+export function listUserOrganizationsRetry(failure: Failure, retryAfterMs = 0): Case<ListUserOrganizationsOutput> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listUserOrganizations. */
+export function listUserOrganizationsListedDefault(): Case<ListUserOrganizationsOutput> {
+  const value = emptyListUserOrganizationsOutput;
+  return branchCase("listed", value);
+}
+/** Default listUserOrganizations scenario. */
+export function listUserOrganizationsDefault(): Case<ListUserOrganizationsOutput> { return listUserOrganizationsListedDefault(); }
+
+/** Script the found branch. */
+export function getUserRelatedFound(value: GetUserRelatedOutput, failure?: Failure): Case<GetUserRelatedOutput> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getUserRelatedNotFound(value: GetUserRelatedOutput, failure?: Failure): Case<GetUserRelatedOutput> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getUserRelatedProviderRejected(value: GetUserRelatedOutput, failure?: Failure): Case<GetUserRelatedOutput> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getUserRelatedInvalidResponse(value: GetUserRelatedOutput, failure?: Failure): Case<GetUserRelatedOutput> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getUserRelatedDefect(value: GetUserRelatedOutput, failure?: Failure): Case<GetUserRelatedOutput> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getUserRelated. */
+export function getUserRelatedRetry(failure: Failure, retryAfterMs = 0): Case<GetUserRelatedOutput> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getUserRelated. */
+export function getUserRelatedFoundDefault(): Case<GetUserRelatedOutput> {
+  const value = GetUserRelatedOutputSchema.parse(parseExactIntegerJSON("{\"assignedTickets\":5,\"ccdTickets\":3,\"organizationSubscriptions\":1,\"requestedTickets\":10}"));
+  return branchCase("found", value);
+}
+/** Default getUserRelated scenario. */
+export function getUserRelatedDefault(): Case<GetUserRelatedOutput> { return getUserRelatedFoundDefault(); }
+
+/** Script the created branch. */
+export function createOrganizationCreated(value: CreateOrganizationOutput, failure?: Failure): Case<CreateOrganizationOutput> { return branchCase("created", value, failure); }
+/** Script the providerRejected branch. */
+export function createOrganizationProviderRejected(value: CreateOrganizationOutput, failure?: Failure): Case<CreateOrganizationOutput> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function createOrganizationDefect(value: CreateOrganizationOutput, failure?: Failure): Case<CreateOrganizationOutput> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createOrganization. */
+export function createOrganizationRetry(failure: Failure, retryAfterMs = 0): Case<CreateOrganizationOutput> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain createOrganization attempt. */
+export function createOrganizationUncertain(value: CreateOrganizationOutput, failure: Failure): Case<CreateOrganizationOutput> { return uncertainCase(value, failure); }
+/** Manifest scenario createdDefault for createOrganization. */
+export function createOrganizationCreatedDefault(): Case<CreateOrganizationOutput> {
+  const value = CreateOrganizationOutputSchema.parse(parseExactIntegerJSON("{\"organization\":{\"externalId\":\"acme-1\",\"id\":1201,\"name\":\"Acme\",\"sharedComments\":false,\"sharedTickets\":false}}"));
+  return branchCase("created", value);
+}
+/** Default createOrganization scenario. */
+export function createOrganizationDefault(): Case<CreateOrganizationOutput> { return createOrganizationCreatedDefault(); }
+
+/** Script the updated branch. */
+export function updateOrganizationUpdated(value: UpdateOrganizationOutput, failure?: Failure): Case<UpdateOrganizationOutput> { return branchCase("updated", value, failure); }
+/** Script the notFound branch. */
+export function updateOrganizationNotFound(value: UpdateOrganizationOutput, failure?: Failure): Case<UpdateOrganizationOutput> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function updateOrganizationProviderRejected(value: UpdateOrganizationOutput, failure?: Failure): Case<UpdateOrganizationOutput> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function updateOrganizationDefect(value: UpdateOrganizationOutput, failure?: Failure): Case<UpdateOrganizationOutput> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updateOrganization. */
+export function updateOrganizationRetry(failure: Failure, retryAfterMs = 0): Case<UpdateOrganizationOutput> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario updatedDefault for updateOrganization. */
+export function updateOrganizationUpdatedDefault(): Case<UpdateOrganizationOutput> {
+  const value = UpdateOrganizationOutputSchema.parse(parseExactIntegerJSON("{\"organization\":{\"externalId\":\"acme-1\",\"id\":1201,\"name\":\"Acme\",\"sharedComments\":false,\"sharedTickets\":false}}"));
+  return branchCase("updated", value);
+}
+/** Default updateOrganization scenario. */
+export function updateOrganizationDefault(): Case<UpdateOrganizationOutput> { return updateOrganizationUpdatedDefault(); }
+
+/** Script the deleted branch. */
+export function deleteOrganizationDeleted(value: DeleteOrganizationOutput, failure?: Failure): Case<DeleteOrganizationOutput> { return branchCase("deleted", value, failure); }
+/** Script the notFound branch. */
+export function deleteOrganizationNotFound(value: DeleteOrganizationOutput, failure?: Failure): Case<DeleteOrganizationOutput> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function deleteOrganizationProviderRejected(value: DeleteOrganizationOutput, failure?: Failure): Case<DeleteOrganizationOutput> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function deleteOrganizationDefect(value: DeleteOrganizationOutput, failure?: Failure): Case<DeleteOrganizationOutput> { return branchCase("defect", value, failure); }
+/** Script a safe retry of deleteOrganization. */
+export function deleteOrganizationRetry(failure: Failure, retryAfterMs = 0): Case<DeleteOrganizationOutput> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario deletedDefault for deleteOrganization. */
+export function deleteOrganizationDeletedDefault(): Case<DeleteOrganizationOutput> {
+  const value = DeleteOrganizationOutputSchema.parse(parseExactIntegerJSON("{\"organizationId\":1201}"));
+  return branchCase("deleted", value);
+}
+/** Default deleteOrganization scenario. */
+export function deleteOrganizationDefault(): Case<DeleteOrganizationOutput> { return deleteOrganizationDeletedDefault(); }
+
 /** Script the searched branch. */
 export function searchTicketsSearched(value: SearchTicketsOutput, failure?: Failure): Case<SearchTicketsOutput> { return branchCase("searched", value, failure); }
 /** Script the providerRejected branch. */
@@ -107,7 +668,7 @@ export function getTicketDefect(value: TicketDetails, failure?: Failure): Case<T
 export function getTicketRetry(failure: Failure, retryAfterMs = 0): Case<TicketDetails> { return retryCase(failure, retryAfterMs); }
 /** Manifest scenario customerIssueTicket for getTicket. */
 export function getTicketCustomerIssueTicket(): Case<TicketDetails> {
-  const value = TicketDetailsSchema.parse({"latestComments":[{"authorId":7701,"body":"I was charged twice for order 88213.","createdAt":"2026-10-21T08:00:00Z","id":88001,"isPublic":true}],"requester":{"email":"jane@acme.example.com","id":7701,"name":"Jane Smith","role":"end-user"},"ticket":{"agentUrl":"https://acme.zendesk.com/agent/tickets/35436","createdAt":"2026-10-21T08:00:00Z","id":35436,"requesterId":7701,"status":"pending","subject":"Double charge on order 88213","tags":["billing-double-charge"],"updatedAt":"2026-10-22T08:00:00Z"}});
+  const value = TicketDetailsSchema.parse(parseExactIntegerJSON("{\"latestComments\":[{\"authorId\":7701,\"body\":\"I was charged twice for order 88213.\",\"createdAt\":\"2026-10-21T08:00:00Z\",\"id\":88001,\"isPublic\":true}],\"requester\":{\"email\":\"jane@acme.example.com\",\"id\":7701,\"name\":\"Jane Smith\",\"role\":\"end-user\"},\"ticket\":{\"agentUrl\":\"https://acme.zendesk.com/agent/tickets/35436\",\"createdAt\":\"2026-10-21T08:00:00Z\",\"id\":35436,\"requesterId\":7701,\"status\":\"pending\",\"subject\":\"Double charge on order 88213\",\"tags\":[\"billing-double-charge\"],\"updatedAt\":\"2026-10-22T08:00:00Z\"}}"));
   return branchCase("found", value);
 }
 /** Default getTicket scenario. */
@@ -135,7 +696,7 @@ export function createTicketDefect(value: CreateTicketOutput, failure?: Failure)
 export function createTicketRetry(failure: Failure, retryAfterMs = 0): Case<CreateTicketOutput> { return retryCase(failure, retryAfterMs); }
 /** Manifest scenario openedCustomerIssue for createTicket. */
 export function createTicketOpenedCustomerIssue(): Case<CreateTicketOutput> {
-  const value = CreateTicketOutputSchema.parse({"ticket":{"agentUrl":"https://acme.zendesk.com/agent/tickets/35437","createdAt":"2026-10-26T12:00:00Z","description":"I was charged twice for order 88213.","id":35437,"priority":"normal","requesterId":7701,"status":"open","subject":"Double charge on order 88213","tags":["billing-double-charge"],"updatedAt":"2026-10-26T12:00:00Z"}});
+  const value = CreateTicketOutputSchema.parse(parseExactIntegerJSON("{\"ticket\":{\"agentUrl\":\"https://acme.zendesk.com/agent/tickets/35437\",\"createdAt\":\"2026-10-26T12:00:00Z\",\"description\":\"I was charged twice for order 88213.\",\"id\":35437,\"priority\":\"normal\",\"requesterId\":7701,\"status\":\"open\",\"subject\":\"Double charge on order 88213\",\"tags\":[\"billing-double-charge\"],\"updatedAt\":\"2026-10-26T12:00:00Z\"}}"));
   return branchCase("created", value);
 }
 /** Default createTicket scenario. */
@@ -164,7 +725,7 @@ export function updateTicketRetry(failure: Failure, retryAfterMs = 0): Case<Upda
 export function updateTicketUncertain(value: UpdateTicketOutput, failure: Failure): Case<UpdateTicketOutput> { return uncertainCase(value, failure); }
 /** Manifest scenario followedUpCustomerIssue for updateTicket. */
 export function updateTicketFollowedUpCustomerIssue(): Case<UpdateTicketOutput> {
-  const value = UpdateTicketOutputSchema.parse({"ticket":{"agentUrl":"https://acme.zendesk.com/agent/tickets/35436","createdAt":"2026-10-21T08:00:00Z","id":35436,"requesterId":7701,"status":"open","subject":"Double charge on order 88213","tags":["billing-double-charge","dex-repeat-contact"],"updatedAt":"2026-10-26T12:00:00Z"},"wasAlreadyApplied":false});
+  const value = UpdateTicketOutputSchema.parse(parseExactIntegerJSON("{\"ticket\":{\"agentUrl\":\"https://acme.zendesk.com/agent/tickets/35436\",\"createdAt\":\"2026-10-21T08:00:00Z\",\"id\":35436,\"requesterId\":7701,\"status\":\"open\",\"subject\":\"Double charge on order 88213\",\"tags\":[\"billing-double-charge\",\"dex-repeat-contact\"],\"updatedAt\":\"2026-10-26T12:00:00Z\"},\"wasAlreadyApplied\":false}"));
   return branchCase("updated", value);
 }
 /** Default updateTicket scenario. */
@@ -176,7 +737,7 @@ export function updateTicketMissingTicket(): Case<UpdateTicketOutput> {
 }
 /** Manifest scenario ticketChanged for updateTicket. */
 export function updateTicketTicketChanged(): Case<UpdateTicketOutput> {
-  const value = UpdateTicketOutputSchema.parse({"ticket":{"agentUrl":"https://acme.zendesk.com/agent/tickets/35436","createdAt":"2026-10-21T08:00:00Z","id":35436,"requesterId":7701,"status":"pending","subject":"Double charge on order 88213","tags":["billing-double-charge"],"updatedAt":"2026-10-22T08:00:00Z"}});
+  const value = UpdateTicketOutputSchema.parse(parseExactIntegerJSON("{\"ticket\":{\"agentUrl\":\"https://acme.zendesk.com/agent/tickets/35436\",\"createdAt\":\"2026-10-21T08:00:00Z\",\"id\":35436,\"requesterId\":7701,\"status\":\"pending\",\"subject\":\"Double charge on order 88213\",\"tags\":[\"billing-double-charge\"],\"updatedAt\":\"2026-10-22T08:00:00Z\"}}"));
   return branchCase("conflict", value, { kind: "CONFLICT", provider: ConnectorID, operation: "updateTicket", message: "The ticket changed after expectedUpdatedAt." });
 }
 /** Manifest scenario accessDenied for updateTicket. */
@@ -187,6 +748,26 @@ export function updateTicketAccessDenied(): Case<UpdateTicketOutput> {
 
 /** Scripted operations and manifest defaults for this connector. */
 export class GeneratedMock implements Operations {
+  readonly #listTickets: MockQuery<ListTicketsInput, ListTicketsOutput>;
+  readonly #deleteTicket: MockMutation<DeleteTicketInput, DeleteTicketOutput>;
+  readonly #recoverSuspendedTicket: MockMutation<RecoverSuspendedTicketInput, RecoverSuspendedTicketOutput>;
+  readonly #listTicketFields: MockQuery<ListTicketFieldsInput, ListTicketFieldsOutput>;
+  readonly #getTicketField: MockQuery<GetTicketFieldInput, GetTicketFieldOutput>;
+  readonly #listUsers: MockQuery<ListUsersInput, ListUsersOutput>;
+  readonly #getUser: MockQuery<GetUserInput, GetUserOutput>;
+  readonly #searchUsers: MockQuery<SearchUsersInput, SearchUsersOutput>;
+  readonly #createUser: MockMutation<CreateUserInput, CreateUserOutput>;
+  readonly #updateUser: MockMutation<UpdateUserInput, UpdateUserOutput>;
+  readonly #deleteUser: MockMutation<DeleteUserInput, DeleteUserOutput>;
+  readonly #listOrganizations: MockQuery<ListOrganizationsInput, ListOrganizationsOutput>;
+  readonly #countOrganizations: MockQuery<CountOrganizationsInput, CountOrganizationsOutput>;
+  readonly #getOrganization: MockQuery<GetOrganizationInput, GetOrganizationOutput>;
+  readonly #getOrganizationRelated: MockQuery<GetOrganizationRelatedInput, GetOrganizationRelatedOutput>;
+  readonly #listUserOrganizations: MockQuery<ListUserOrganizationsInput, ListUserOrganizationsOutput>;
+  readonly #getUserRelated: MockQuery<GetUserRelatedInput, GetUserRelatedOutput>;
+  readonly #createOrganization: MockMutation<CreateOrganizationInput, CreateOrganizationOutput>;
+  readonly #updateOrganization: MockMutation<UpdateOrganizationInput, UpdateOrganizationOutput>;
+  readonly #deleteOrganization: MockMutation<DeleteOrganizationInput, DeleteOrganizationOutput>;
   readonly #searchTickets: MockQuery<SearchTicketsInput, SearchTicketsOutput>;
   readonly #getTicket: MockQuery<GetTicketInput, TicketDetails>;
   readonly #createTicket: MockMutation<CreateTicketInput, CreateTicketOutput>;
@@ -194,6 +775,26 @@ export class GeneratedMock implements Operations {
   readonly #connection: Connection;
 
   constructor(connectionName: string) {
+    this.#listTickets = newQuery<ListTicketsInput, ListTicketsOutput>(ListTicketsDefinition).default(listTicketsDefault());
+    this.#deleteTicket = newMutation<DeleteTicketInput, DeleteTicketOutput>(DeleteTicketDefinition).default(deleteTicketDefault());
+    this.#recoverSuspendedTicket = newMutation<RecoverSuspendedTicketInput, RecoverSuspendedTicketOutput>(RecoverSuspendedTicketDefinition).default(recoverSuspendedTicketDefault());
+    this.#listTicketFields = newQuery<ListTicketFieldsInput, ListTicketFieldsOutput>(ListTicketFieldsDefinition).default(listTicketFieldsDefault());
+    this.#getTicketField = newQuery<GetTicketFieldInput, GetTicketFieldOutput>(GetTicketFieldDefinition).default(getTicketFieldDefault());
+    this.#listUsers = newQuery<ListUsersInput, ListUsersOutput>(ListUsersDefinition).default(listUsersDefault());
+    this.#getUser = newQuery<GetUserInput, GetUserOutput>(GetUserDefinition).default(getUserDefault());
+    this.#searchUsers = newQuery<SearchUsersInput, SearchUsersOutput>(SearchUsersDefinition).default(searchUsersDefault());
+    this.#createUser = newMutation<CreateUserInput, CreateUserOutput>(CreateUserDefinition).default(createUserDefault());
+    this.#updateUser = newMutation<UpdateUserInput, UpdateUserOutput>(UpdateUserDefinition).default(updateUserDefault());
+    this.#deleteUser = newMutation<DeleteUserInput, DeleteUserOutput>(DeleteUserDefinition).default(deleteUserDefault());
+    this.#listOrganizations = newQuery<ListOrganizationsInput, ListOrganizationsOutput>(ListOrganizationsDefinition).default(listOrganizationsDefault());
+    this.#countOrganizations = newQuery<CountOrganizationsInput, CountOrganizationsOutput>(CountOrganizationsDefinition).default(countOrganizationsDefault());
+    this.#getOrganization = newQuery<GetOrganizationInput, GetOrganizationOutput>(GetOrganizationDefinition).default(getOrganizationDefault());
+    this.#getOrganizationRelated = newQuery<GetOrganizationRelatedInput, GetOrganizationRelatedOutput>(GetOrganizationRelatedDefinition).default(getOrganizationRelatedDefault());
+    this.#listUserOrganizations = newQuery<ListUserOrganizationsInput, ListUserOrganizationsOutput>(ListUserOrganizationsDefinition).default(listUserOrganizationsDefault());
+    this.#getUserRelated = newQuery<GetUserRelatedInput, GetUserRelatedOutput>(GetUserRelatedDefinition).default(getUserRelatedDefault());
+    this.#createOrganization = newMutation<CreateOrganizationInput, CreateOrganizationOutput>(CreateOrganizationDefinition).default(createOrganizationDefault());
+    this.#updateOrganization = newMutation<UpdateOrganizationInput, UpdateOrganizationOutput>(UpdateOrganizationDefinition).default(updateOrganizationDefault());
+    this.#deleteOrganization = newMutation<DeleteOrganizationInput, DeleteOrganizationOutput>(DeleteOrganizationDefinition).default(deleteOrganizationDefault());
     this.#searchTickets = newQuery<SearchTicketsInput, SearchTicketsOutput>(SearchTicketsDefinition).default(searchTicketsDefault());
     this.#getTicket = newQuery<GetTicketInput, TicketDetails>(GetTicketDefinition).default(getTicketDefault());
     this.#createTicket = newMutation<CreateTicketInput, CreateTicketOutput>(CreateTicketDefinition).default(createTicketDefault());
@@ -202,11 +803,51 @@ export class GeneratedMock implements Operations {
   }
 
   connection(): Connection { return this.#connection; }
+  listTickets(): MockQuery<ListTicketsInput, ListTicketsOutput> { return this.#listTickets; }
+  deleteTicket(): MockMutation<DeleteTicketInput, DeleteTicketOutput> { return this.#deleteTicket; }
+  recoverSuspendedTicket(): MockMutation<RecoverSuspendedTicketInput, RecoverSuspendedTicketOutput> { return this.#recoverSuspendedTicket; }
+  listTicketFields(): MockQuery<ListTicketFieldsInput, ListTicketFieldsOutput> { return this.#listTicketFields; }
+  getTicketField(): MockQuery<GetTicketFieldInput, GetTicketFieldOutput> { return this.#getTicketField; }
+  listUsers(): MockQuery<ListUsersInput, ListUsersOutput> { return this.#listUsers; }
+  getUser(): MockQuery<GetUserInput, GetUserOutput> { return this.#getUser; }
+  searchUsers(): MockQuery<SearchUsersInput, SearchUsersOutput> { return this.#searchUsers; }
+  createUser(): MockMutation<CreateUserInput, CreateUserOutput> { return this.#createUser; }
+  updateUser(): MockMutation<UpdateUserInput, UpdateUserOutput> { return this.#updateUser; }
+  deleteUser(): MockMutation<DeleteUserInput, DeleteUserOutput> { return this.#deleteUser; }
+  listOrganizations(): MockQuery<ListOrganizationsInput, ListOrganizationsOutput> { return this.#listOrganizations; }
+  countOrganizations(): MockQuery<CountOrganizationsInput, CountOrganizationsOutput> { return this.#countOrganizations; }
+  getOrganization(): MockQuery<GetOrganizationInput, GetOrganizationOutput> { return this.#getOrganization; }
+  getOrganizationRelated(): MockQuery<GetOrganizationRelatedInput, GetOrganizationRelatedOutput> { return this.#getOrganizationRelated; }
+  listUserOrganizations(): MockQuery<ListUserOrganizationsInput, ListUserOrganizationsOutput> { return this.#listUserOrganizations; }
+  getUserRelated(): MockQuery<GetUserRelatedInput, GetUserRelatedOutput> { return this.#getUserRelated; }
+  createOrganization(): MockMutation<CreateOrganizationInput, CreateOrganizationOutput> { return this.#createOrganization; }
+  updateOrganization(): MockMutation<UpdateOrganizationInput, UpdateOrganizationOutput> { return this.#updateOrganization; }
+  deleteOrganization(): MockMutation<DeleteOrganizationInput, DeleteOrganizationOutput> { return this.#deleteOrganization; }
   searchTickets(): MockQuery<SearchTicketsInput, SearchTicketsOutput> { return this.#searchTickets; }
   getTicket(): MockQuery<GetTicketInput, TicketDetails> { return this.#getTicket; }
   createTicket(): MockMutation<CreateTicketInput, CreateTicketOutput> { return this.#createTicket; }
   updateTicket(): MockMutation<UpdateTicketInput, UpdateTicketOutput> { return this.#updateTicket; }
   assertNoFailures(): void {
+    this.#listTickets.assertNoFailures();
+    this.#deleteTicket.assertNoFailures();
+    this.#recoverSuspendedTicket.assertNoFailures();
+    this.#listTicketFields.assertNoFailures();
+    this.#getTicketField.assertNoFailures();
+    this.#listUsers.assertNoFailures();
+    this.#getUser.assertNoFailures();
+    this.#searchUsers.assertNoFailures();
+    this.#createUser.assertNoFailures();
+    this.#updateUser.assertNoFailures();
+    this.#deleteUser.assertNoFailures();
+    this.#listOrganizations.assertNoFailures();
+    this.#countOrganizations.assertNoFailures();
+    this.#getOrganization.assertNoFailures();
+    this.#getOrganizationRelated.assertNoFailures();
+    this.#listUserOrganizations.assertNoFailures();
+    this.#getUserRelated.assertNoFailures();
+    this.#createOrganization.assertNoFailures();
+    this.#updateOrganization.assertNoFailures();
+    this.#deleteOrganization.assertNoFailures();
     this.#searchTickets.assertNoFailures();
     this.#getTicket.assertNoFailures();
     this.#createTicket.assertNoFailures();

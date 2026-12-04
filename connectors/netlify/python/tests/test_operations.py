@@ -152,3 +152,29 @@ async def test_blank_site_and_token_are_defects_without_request() -> None:
     )
     assert blank_token.branch == DEFECT
     assert requests == []
+
+
+async def test_escaped_bearer_token_is_not_returned_in_a_site() -> None:
+    client = make_client(httpx.Response(200, content=br'[{"id":"s","name":"nfp\u005ftest"}]'))
+    try:
+        attempt = await client.list_sites().invoke(sites_call(), ListSitesInput())
+        assert attempt.branch == INVALID_RESPONSE
+        assert attempt.failure is not None and attempt.failure.kind == FailureKind.PROTOCOL
+        assert TOKEN not in str(attempt)
+    finally:
+        await client.aclose()
+
+
+def test_existing_two_operation_binding_retains_its_positional_signature() -> None:
+    from dex_connectors.netlify import Connection, new_connection_with_operations
+    from dex_connectors.netlify.netlifymock import Mock
+
+    mock = Mock().connection()
+    for bound in (
+        Connection(CONNECTION, mock.list_sites(), mock.list_deploys()),
+        new_connection_with_operations(mock.list_sites(), mock.list_deploys(), CONNECTION),
+    ):
+        assert bound.list_sites() is mock.list_sites()
+        assert bound.list_deploys() is mock.list_deploys()
+        with pytest.raises(ValueError, match="delete_site is not bound"):
+            bound.delete_site()

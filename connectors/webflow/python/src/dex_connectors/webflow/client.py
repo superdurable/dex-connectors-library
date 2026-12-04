@@ -54,12 +54,14 @@ from ._generated.definitions import (
 from ._generated.definitions import (
     FOUND as FOUND,
 )
+from ._generated.definitions import GET_COLLECTION_DEFINITION as GET_COLLECTION_DEFINITION
 from ._generated.definitions import (
     GET_COLLECTION_ITEM_DEFINITION as GET_COLLECTION_ITEM_DEFINITION,
 )
 from ._generated.definitions import (
     GET_COLLECTION_ITEM_OPERATION_ID as GET_COLLECTION_ITEM_OPERATION_ID,
 )
+from ._generated.definitions import GET_LIVE_COLLECTION_ITEM_DEFINITION as GET_LIVE_COLLECTION_ITEM_DEFINITION
 from ._generated.definitions import (
     INVALID_RESPONSE as INVALID_RESPONSE,
 )
@@ -68,6 +70,10 @@ from ._generated.definitions import (
 )
 from ._generated.definitions import (
     LIST_COLLECTION_ITEMS_OPERATION_ID as LIST_COLLECTION_ITEMS_OPERATION_ID,
+)
+from ._generated.definitions import LIST_COLLECTIONS_DEFINITION as LIST_COLLECTIONS_DEFINITION
+from ._generated.definitions import (
+    LIST_LIVE_COLLECTION_ITEMS_DEFINITION as LIST_LIVE_COLLECTION_ITEMS_DEFINITION,
 )
 from ._generated.definitions import (
     LISTED as LISTED,
@@ -79,10 +85,14 @@ from ._generated.definitions import (
     PROVIDER_REJECTED as PROVIDER_REJECTED,
 )
 from .models import (
+    GetCollectionInput,
     GetCollectionItemInput,
     GetCollectionItemOutput,
+    GetCollectionOutput,
     ListCollectionItemsInput,
     ListCollectionItemsOutput,
+    ListCollectionsInput,
+    ListCollectionsOutput,
 )
 
 _OBJECT_ID = re.compile(r"[0-9a-fA-F]{24}")
@@ -143,6 +153,22 @@ class Client:
     def get_collection_item(self) -> "GetCollectionItemOperation":
         """Bind the getCollectionItem Query to this client."""
         return GetCollectionItemOperation(self)
+
+    def list_collections(self) -> "ListCollectionsOperation":
+        """Bind the listCollections Query to this client."""
+        return ListCollectionsOperation(self)
+
+    def get_collection(self) -> "GetCollectionOperation":
+        """Bind the getCollection Query to this client."""
+        return GetCollectionOperation(self)
+
+    def list_live_collection_items(self) -> "ListLiveCollectionItemsOperation":
+        """Bind the listLiveCollectionItems Query to this client."""
+        return ListLiveCollectionItemsOperation(self)
+
+    def get_live_collection_item(self) -> "GetLiveCollectionItemOperation":
+        """Bind the getLiveCollectionItem Query to this client."""
+        return GetLiveCollectionItemOperation(self)
 
     async def aclose(self) -> None:
         """Close the owned provider HTTP client after application shutdown."""
@@ -214,7 +240,9 @@ class Client:
                     is_retry=True,
                 )
             try:
-                return json.loads(body)
+                return json.loads(
+                    body.decode("utf-8", errors="replace"), parse_constant=_reject_non_json_number
+                )
             except (ValueError, UnicodeDecodeError):
                 return _outcome(
                     INVALID_RESPONSE, operation, FailureKind.PROTOCOL, "provider returned malformed JSON"
@@ -226,6 +254,10 @@ class Client:
 class ListCollectionItemsOperation:
     """List a page of staged CMS collection items."""
 
+    _definition = LIST_COLLECTION_ITEMS_DEFINITION
+    _path_suffix = ""
+    _incomplete = "provider returned an incomplete response"
+
     def __init__(self, client: Client) -> None:
         if client is None:
             raise ValueError("Webflow client is required")
@@ -233,13 +265,13 @@ class ListCollectionItemsOperation:
 
     def definition(self) -> QueryDefinition:
         """Return manifest identity, branches, and retry defaults."""
-        return LIST_COLLECTION_ITEMS_DEFINITION
+        return self._definition
 
     async def invoke(
         self, call: Call, input: ListCollectionItemsInput
     ) -> QueryAttempt[ListCollectionItemsOutput]:
         """Validate, read once, then select a branch or safe retry."""
-        operation = "listCollectionItems"
+        operation = self._definition.operation.operation_id
         if not isinstance(input, ListCollectionItemsInput) or not (
             _is_object_id(input.collection_id)
             and type(input.limit) is int
@@ -260,7 +292,7 @@ class ListCollectionItemsOperation:
         if input.offset > 0:
             query["offset"] = str(input.offset)
         response = await self.client.send(
-            call, operation, f"/collections/{input.collection_id}/items", query, False
+            call, operation, f"/collections/{input.collection_id}/items{self._path_suffix}", query, False
         )
         if isinstance(response, _Outcome):
             return response.with_empty(ListCollectionItemsOutput())
@@ -270,13 +302,25 @@ class ListCollectionItemsOperation:
                 INVALID_RESPONSE,
                 ListCollectionItemsOutput(),
                 FailureKind.PROTOCOL,
-                "provider returned an incomplete response",
+                self._incomplete,
             )
         return QueryAttempt.branch_result("listed", ListCollectionItemsOutput(response), Receipt())
 
 
+class ListLiveCollectionItemsOperation(ListCollectionItemsOperation):
+    """Read published Webflow CMS items."""
+
+    _definition = LIST_LIVE_COLLECTION_ITEMS_DEFINITION
+    _path_suffix = "/live"
+    _incomplete = "provider returned an incomplete item list"
+
+
 class GetCollectionItemOperation:
     """Get one staged CMS collection item."""
+
+    _definition = GET_COLLECTION_ITEM_DEFINITION
+    _path_suffix = ""
+    _incomplete = "provider returned an incomplete response"
 
     def __init__(self, client: Client) -> None:
         if client is None:
@@ -285,13 +329,13 @@ class GetCollectionItemOperation:
 
     def definition(self) -> QueryDefinition:
         """Return manifest identity, branches, and retry defaults."""
-        return GET_COLLECTION_ITEM_DEFINITION
+        return self._definition
 
     async def invoke(
         self, call: Call, input: GetCollectionItemInput
     ) -> QueryAttempt[GetCollectionItemOutput]:
         """Validate, read once, then select a branch or safe retry."""
-        operation = "getCollectionItem"
+        operation = self._definition.operation.operation_id
         if not isinstance(input, GetCollectionItemInput) or not (
             _is_object_id(input.collection_id) and _is_object_id(input.item_id)
         ):
@@ -304,7 +348,11 @@ class GetCollectionItemOperation:
             )
         query: dict[str, str] = {}
         response = await self.client.send(
-            call, operation, f"/collections/{input.collection_id}/items/{input.item_id}", query, True
+            call,
+            operation,
+            f"/collections/{input.collection_id}/items/{input.item_id}{self._path_suffix}",
+            query,
+            True,
         )
         if isinstance(response, _Outcome):
             return response.with_empty(GetCollectionItemOutput())
@@ -314,9 +362,91 @@ class GetCollectionItemOperation:
                 INVALID_RESPONSE,
                 GetCollectionItemOutput(),
                 FailureKind.PROTOCOL,
-                "provider returned an incomplete response",
+                self._incomplete,
             )
         return QueryAttempt.branch_result("found", GetCollectionItemOutput(response), Receipt())
+
+
+class GetLiveCollectionItemOperation(GetCollectionItemOperation):
+    """Read published Webflow CMS item details."""
+
+    _definition = GET_LIVE_COLLECTION_ITEM_DEFINITION
+    _path_suffix = "/live"
+    _incomplete = "provider returned an incomplete item"
+
+
+class ListCollectionsOperation:
+    """Read the site collection list from Webflow."""
+
+    def __init__(self, client: Client) -> None:
+        self.client = client
+
+    def definition(self) -> QueryDefinition:
+        """Return the generated operation contract."""
+        return LIST_COLLECTIONS_DEFINITION
+
+    async def invoke(self, call: Call, input: ListCollectionsInput) -> QueryAttempt[ListCollectionsOutput]:
+        """Validate the identifier and read the collections."""
+        operation = "listCollections"
+        if not isinstance(input, ListCollectionsInput) or not _is_object_id(input.site_id):
+            return _failed(
+                operation,
+                DEFECT,
+                ListCollectionsOutput(),
+                FailureKind.VALIDATION,
+                "site ID must be 24 hexadecimal characters",
+            )
+        response = await self.client.send(call, operation, f"/sites/{input.site_id}/collections", {}, True)
+        if isinstance(response, _Outcome):
+            return response.with_empty(ListCollectionsOutput())
+        if not has_response_shape(response, "collections"):
+            return _failed(
+                operation,
+                INVALID_RESPONSE,
+                ListCollectionsOutput(),
+                FailureKind.PROTOCOL,
+                "provider returned an incomplete collection list",
+            )
+        return QueryAttempt.branch_result(LISTED, ListCollectionsOutput(response), Receipt())
+
+
+class GetCollectionOperation:
+    """Read one CMS collection schema from Webflow."""
+
+    def __init__(self, client: Client) -> None:
+        self.client = client
+
+    def definition(self) -> QueryDefinition:
+        """Return the generated operation contract."""
+        return GET_COLLECTION_DEFINITION
+
+    async def invoke(self, call: Call, input: GetCollectionInput) -> QueryAttempt[GetCollectionOutput]:
+        """Validate the identifier and read the collection schema."""
+        operation = "getCollection"
+        if not isinstance(input, GetCollectionInput) or not _is_object_id(input.collection_id):
+            return _failed(
+                operation,
+                DEFECT,
+                GetCollectionOutput(),
+                FailureKind.VALIDATION,
+                "collection ID must be 24 hexadecimal characters",
+            )
+        response = await self.client.send(call, operation, f"/collections/{input.collection_id}", {}, True)
+        if isinstance(response, _Outcome):
+            return response.with_empty(GetCollectionOutput())
+        if not has_response_shape(response, "id"):
+            return _failed(
+                operation,
+                INVALID_RESPONSE,
+                GetCollectionOutput(),
+                FailureKind.PROTOCOL,
+                "provider returned an incomplete collection",
+            )
+        return QueryAttempt.branch_result(FOUND, GetCollectionOutput(response), Receipt())
+
+
+def _reject_non_json_number(token: str) -> None:
+    raise ValueError("provider returned a number outside JSON syntax")
 
 
 def has_response_shape(document: Any, key: str) -> bool:

@@ -9,6 +9,266 @@ export const ConnectorID = "box";
 /** Provider identity for named connections. */
 export const ProviderID = "box";
 
+/** Branch IDs for createFolder. */
+export const CreateFolderBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+  Uncertain: "uncertain",
+} as const;
+/** Box created or confirmed the folder. */
+export const CreateFolderBranchCreated = CreateFolderBranch.Created;
+/** Box definitively rejected creation. */
+export const CreateFolderBranchProviderRejected = CreateFolderBranch.ProviderRejected;
+/** Local input or credentials are invalid. */
+export const CreateFolderBranchDefect = CreateFolderBranch.Defect;
+/** The send cap was reached without confirming creation. */
+export const CreateFolderBranchUncertain = CreateFolderBranch.Uncertain;
+/** Manifest definition for createFolder. */
+export const CreateFolderDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createFolder" },
+  branches: [
+    { id: "created", description: "Box created or confirmed the folder." },
+    { id: "providerRejected", description: "Box definitively rejected creation.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+    { id: "uncertain", description: "The send cap was reached without confirming creation.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createFolder. */
+export const CreateFolderMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for copyFile. */
+export const CopyFileBranch = {
+  Copied: "copied",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+  Uncertain: "uncertain",
+} as const;
+/** Box copied or confirmed the file. */
+export const CopyFileBranchCopied = CopyFileBranch.Copied;
+/** Box definitively rejected copying. */
+export const CopyFileBranchProviderRejected = CopyFileBranch.ProviderRejected;
+/** Local input or credentials are invalid. */
+export const CopyFileBranchDefect = CopyFileBranch.Defect;
+/** The send cap was reached without confirming the copy. */
+export const CopyFileBranchUncertain = CopyFileBranch.Uncertain;
+/** Manifest definition for copyFile. */
+export const CopyFileDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "copyFile" },
+  branches: [
+    { id: "copied", description: "Box copied or confirmed the file." },
+    { id: "providerRejected", description: "Box definitively rejected copying.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+    { id: "uncertain", description: "The send cap was reached without confirming the copy.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for copyFile. */
+export const CopyFileMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for copyFolder. */
+export const CopyFolderBranch = {
+  Copied: "copied",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+  Uncertain: "uncertain",
+} as const;
+/** Box copied or confirmed the folder. */
+export const CopyFolderBranchCopied = CopyFolderBranch.Copied;
+/** Box definitively rejected copying. */
+export const CopyFolderBranchProviderRejected = CopyFolderBranch.ProviderRejected;
+/** Local input or credentials are invalid. */
+export const CopyFolderBranchDefect = CopyFolderBranch.Defect;
+/** The send cap was reached without confirming the copy. */
+export const CopyFolderBranchUncertain = CopyFolderBranch.Uncertain;
+/** Manifest definition for copyFolder. */
+export const CopyFolderDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "copyFolder" },
+  branches: [
+    { id: "copied", description: "Box copied or confirmed the folder." },
+    { id: "providerRejected", description: "Box definitively rejected copying.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+    { id: "uncertain", description: "The send cap was reached without confirming the copy.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for copyFolder. */
+export const CopyFolderMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for updateFile. */
+export const UpdateFileBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Box updated the file. */
+export const UpdateFileBranchUpdated = UpdateFileBranch.Updated;
+/** Box did not find this file. */
+export const UpdateFileBranchNotFound = UpdateFileBranch.NotFound;
+/** Box definitively rejected the update. */
+export const UpdateFileBranchProviderRejected = UpdateFileBranch.ProviderRejected;
+/** Box returned malformed or oversized JSON. */
+export const UpdateFileBranchInvalidResponse = UpdateFileBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const UpdateFileBranchDefect = UpdateFileBranch.Defect;
+/** Manifest definition for updateFile. */
+export const UpdateFileDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateFile" },
+  branches: [
+    { id: "updated", description: "Box updated the file." },
+    { id: "notFound", description: "Box did not find this file.", optional: true },
+    { id: "providerRejected", description: "Box definitively rejected the update.", optional: true },
+    { id: "invalidResponse", description: "Box returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updateFile. */
+export const UpdateFileMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for updateFolder. */
+export const UpdateFolderBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Box updated the folder. */
+export const UpdateFolderBranchUpdated = UpdateFolderBranch.Updated;
+/** Box did not find this folder. */
+export const UpdateFolderBranchNotFound = UpdateFolderBranch.NotFound;
+/** Box definitively rejected the update. */
+export const UpdateFolderBranchProviderRejected = UpdateFolderBranch.ProviderRejected;
+/** Box returned malformed or oversized JSON. */
+export const UpdateFolderBranchInvalidResponse = UpdateFolderBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const UpdateFolderBranchDefect = UpdateFolderBranch.Defect;
+/** Manifest definition for updateFolder. */
+export const UpdateFolderDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateFolder" },
+  branches: [
+    { id: "updated", description: "Box updated the folder." },
+    { id: "notFound", description: "Box did not find this folder.", optional: true },
+    { id: "providerRejected", description: "Box definitively rejected the update.", optional: true },
+    { id: "invalidResponse", description: "Box returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updateFolder. */
+export const UpdateFolderMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for shareFile. */
+export const ShareFileBranch = {
+  Shared: "shared",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Box returned the shared file link. */
+export const ShareFileBranchShared = ShareFileBranch.Shared;
+/** Box did not find this file. */
+export const ShareFileBranchNotFound = ShareFileBranch.NotFound;
+/** Box definitively rejected sharing. */
+export const ShareFileBranchProviderRejected = ShareFileBranch.ProviderRejected;
+/** Box returned malformed or oversized JSON. */
+export const ShareFileBranchInvalidResponse = ShareFileBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const ShareFileBranchDefect = ShareFileBranch.Defect;
+/** Manifest definition for shareFile. */
+export const ShareFileDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "shareFile" },
+  branches: [
+    { id: "shared", description: "Box returned the shared file link." },
+    { id: "notFound", description: "Box did not find this file.", optional: true },
+    { id: "providerRejected", description: "Box definitively rejected sharing.", optional: true },
+    { id: "invalidResponse", description: "Box returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for shareFile. */
+export const ShareFileMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for shareFolder. */
+export const ShareFolderBranch = {
+  Shared: "shared",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Box returned the shared folder link. */
+export const ShareFolderBranchShared = ShareFolderBranch.Shared;
+/** Box did not find this folder. */
+export const ShareFolderBranchNotFound = ShareFolderBranch.NotFound;
+/** Box definitively rejected sharing. */
+export const ShareFolderBranchProviderRejected = ShareFolderBranch.ProviderRejected;
+/** Box returned malformed or oversized JSON. */
+export const ShareFolderBranchInvalidResponse = ShareFolderBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const ShareFolderBranchDefect = ShareFolderBranch.Defect;
+/** Manifest definition for shareFolder. */
+export const ShareFolderDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "shareFolder" },
+  branches: [
+    { id: "shared", description: "Box returned the shared folder link." },
+    { id: "notFound", description: "Box did not find this folder.", optional: true },
+    { id: "providerRejected", description: "Box definitively rejected sharing.", optional: true },
+    { id: "invalidResponse", description: "Box returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for shareFolder. */
+export const ShareFolderMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for createFile. */
+export const CreateFileBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+  Uncertain: "uncertain",
+} as const;
+/** Box created or confirmed the file. */
+export const CreateFileBranchCreated = CreateFileBranch.Created;
+/** Box definitively rejected creation. */
+export const CreateFileBranchProviderRejected = CreateFileBranch.ProviderRejected;
+/** Local input or credentials are invalid. */
+export const CreateFileBranchDefect = CreateFileBranch.Defect;
+/** The send cap was reached without confirming creation. */
+export const CreateFileBranchUncertain = CreateFileBranch.Uncertain;
+/** Manifest definition for createFile. */
+export const CreateFileDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createFile" },
+  branches: [
+    { id: "created", description: "Box created or confirmed the file." },
+    { id: "providerRejected", description: "Box definitively rejected creation.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+    { id: "uncertain", description: "The send cap was reached without confirming creation.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createFile. */
+export const CreateFileMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
 /** Branch IDs for downloadFile. */
 export const DownloadFileBranch = {
   Downloaded: "downloaded",
@@ -75,6 +335,232 @@ export const UploadFileDefinition: MutationDefinition = {
     { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
   ],
   stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
 };
 /** Manifest metadata for uploadFile. */
 export const UploadFileMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for getFile. */
+export const GetFileBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Box returned the requested result. */
+export const GetFileBranchFound = GetFileBranch.Found;
+/** Box did not find the requested item. */
+export const GetFileBranchNotFound = GetFileBranch.NotFound;
+/** Box definitively rejected the request. */
+export const GetFileBranchProviderRejected = GetFileBranch.ProviderRejected;
+/** Box returned malformed or oversized JSON. */
+export const GetFileBranchInvalidResponse = GetFileBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const GetFileBranchDefect = GetFileBranch.Defect;
+/** Manifest definition for getFile. */
+export const GetFileDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getFile" },
+  branches: [
+    { id: "found", description: "Box returned the requested result." },
+    { id: "notFound", description: "Box did not find the requested item.", optional: true },
+    { id: "providerRejected", description: "Box definitively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Box returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getFile. */
+export const GetFileMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getFolder. */
+export const GetFolderBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Box returned the requested result. */
+export const GetFolderBranchFound = GetFolderBranch.Found;
+/** Box did not find the requested item. */
+export const GetFolderBranchNotFound = GetFolderBranch.NotFound;
+/** Box definitively rejected the request. */
+export const GetFolderBranchProviderRejected = GetFolderBranch.ProviderRejected;
+/** Box returned malformed or oversized JSON. */
+export const GetFolderBranchInvalidResponse = GetFolderBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const GetFolderBranchDefect = GetFolderBranch.Defect;
+/** Manifest definition for getFolder. */
+export const GetFolderDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getFolder" },
+  branches: [
+    { id: "found", description: "Box returned the requested result." },
+    { id: "notFound", description: "Box did not find the requested item.", optional: true },
+    { id: "providerRejected", description: "Box definitively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Box returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getFolder. */
+export const GetFolderMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listFolderItems. */
+export const ListFolderItemsBranch = {
+  Listed: "listed",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Box returned the requested result. */
+export const ListFolderItemsBranchListed = ListFolderItemsBranch.Listed;
+/** Box did not find the requested item. */
+export const ListFolderItemsBranchNotFound = ListFolderItemsBranch.NotFound;
+/** Box definitively rejected the request. */
+export const ListFolderItemsBranchProviderRejected = ListFolderItemsBranch.ProviderRejected;
+/** Box returned malformed or oversized JSON. */
+export const ListFolderItemsBranchInvalidResponse = ListFolderItemsBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const ListFolderItemsBranchDefect = ListFolderItemsBranch.Defect;
+/** Manifest definition for listFolderItems. */
+export const ListFolderItemsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listFolderItems" },
+  branches: [
+    { id: "listed", description: "Box returned the requested result." },
+    { id: "notFound", description: "Box did not find the requested item.", optional: true },
+    { id: "providerRejected", description: "Box definitively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Box returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listFolderItems. */
+export const ListFolderItemsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for searchFiles. */
+export const SearchFilesBranch = {
+  Found: "found",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Box returned the requested result. */
+export const SearchFilesBranchFound = SearchFilesBranch.Found;
+/** Box definitively rejected the request. */
+export const SearchFilesBranchProviderRejected = SearchFilesBranch.ProviderRejected;
+/** Box returned malformed or oversized JSON. */
+export const SearchFilesBranchInvalidResponse = SearchFilesBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const SearchFilesBranchDefect = SearchFilesBranch.Defect;
+/** Manifest definition for searchFiles. */
+export const SearchFilesDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "searchFiles" },
+  branches: [
+    { id: "found", description: "Box returned the requested result." },
+    { id: "providerRejected", description: "Box definitively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Box returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for searchFiles. */
+export const SearchFilesMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for searchFolders. */
+export const SearchFoldersBranch = {
+  Found: "found",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Box returned the requested result. */
+export const SearchFoldersBranchFound = SearchFoldersBranch.Found;
+/** Box definitively rejected the request. */
+export const SearchFoldersBranchProviderRejected = SearchFoldersBranch.ProviderRejected;
+/** Box returned malformed or oversized JSON. */
+export const SearchFoldersBranchInvalidResponse = SearchFoldersBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const SearchFoldersBranchDefect = SearchFoldersBranch.Defect;
+/** Manifest definition for searchFolders. */
+export const SearchFoldersDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "searchFolders" },
+  branches: [
+    { id: "found", description: "Box returned the requested result." },
+    { id: "providerRejected", description: "Box definitively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Box returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for searchFolders. */
+export const SearchFoldersMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for deleteFile. */
+export const DeleteFileBranch = {
+  Deleted: "deleted",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Box returned the requested result. */
+export const DeleteFileBranchDeleted = DeleteFileBranch.Deleted;
+/** Box did not find the requested item. */
+export const DeleteFileBranchNotFound = DeleteFileBranch.NotFound;
+/** Box definitively rejected the request. */
+export const DeleteFileBranchProviderRejected = DeleteFileBranch.ProviderRejected;
+/** Box returned malformed or oversized JSON. */
+export const DeleteFileBranchInvalidResponse = DeleteFileBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const DeleteFileBranchDefect = DeleteFileBranch.Defect;
+/** Manifest definition for deleteFile. */
+export const DeleteFileDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteFile" },
+  branches: [
+    { id: "deleted", description: "Box returned the requested result." },
+    { id: "notFound", description: "Box did not find the requested item.", optional: true },
+    { id: "providerRejected", description: "Box definitively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Box returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deleteFile. */
+export const DeleteFileMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for deleteFolder. */
+export const DeleteFolderBranch = {
+  Deleted: "deleted",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Box returned the requested result. */
+export const DeleteFolderBranchDeleted = DeleteFolderBranch.Deleted;
+/** Box did not find the requested item. */
+export const DeleteFolderBranchNotFound = DeleteFolderBranch.NotFound;
+/** Box definitively rejected the request. */
+export const DeleteFolderBranchProviderRejected = DeleteFolderBranch.ProviderRejected;
+/** Box returned malformed or oversized JSON. */
+export const DeleteFolderBranchInvalidResponse = DeleteFolderBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const DeleteFolderBranchDefect = DeleteFolderBranch.Defect;
+/** Manifest definition for deleteFolder. */
+export const DeleteFolderDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteFolder" },
+  branches: [
+    { id: "deleted", description: "Box returned the requested result." },
+    { id: "notFound", description: "Box did not find the requested item.", optional: true },
+    { id: "providerRejected", description: "Box definitively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Box returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deleteFolder. */
+export const DeleteFolderMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;

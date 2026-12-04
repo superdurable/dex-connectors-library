@@ -16,7 +16,7 @@ import (
 
 func TestPublishMessageSendsOneUTF8Message(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(writer http.ResponseWriter, request *http.Request) {
-		require.Equal(t, http.MethodPut, request.Method)
+		require.Equal(t, http.MethodPost, request.Method)
 		require.Equal(t, "/api/exchanges/%2F/amq.direct/publish", request.URL.EscapedPath())
 		username, password, hasAuth := request.BasicAuth()
 		require.True(t, hasAuth)

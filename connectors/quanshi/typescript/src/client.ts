@@ -71,8 +71,12 @@ export class ListRoomsOperation implements Query<ListRoomsInput, ListRoomsOutput
     if (!isRecord(result) || !Array.isArray(result.room) || result.room.length > 1000) return branch('invalidResponse', 'PROTOCOL');
     const rooms: RoomSummary[] = [];
     for (const room of result.room) {
-      if (!isRecord(room) || !Number.isSafeInteger(room.roomId) || (room.roomId as number) <= 0 || typeof room.roomName !== 'string' || !room.roomName || room.roomName.length > 512 || !Number.isSafeInteger(room.roomCapacity) || (room.roomCapacity as number) < 0 || !Number.isSafeInteger(room.roomStatus)) return branch('invalidResponse', 'PROTOCOL');
-      rooms.push({ id: room.roomId as number, name: room.roomName, capacity: room.roomCapacity as number, status: room.roomStatus as number });
+      if (!isRecord(room)) return branch('invalidResponse', 'PROTOCOL');
+      const capacity = room.roomCapacity ?? 0;
+      if (!Number.isSafeInteger(room.roomId) || (room.roomId as number) <= 0 || typeof room.roomName !== 'string' || !room.roomName || Buffer.byteLength(room.roomName, 'utf8') > 512 || !Number.isSafeInteger(capacity) || (capacity as number) < 0 || !Number.isSafeInteger(room.roomStatus)) return branch('invalidResponse', 'PROTOCOL');
+      const name = room.roomName;
+      if (name.includes(appId) || name.includes(secret) || name.includes(data.token as string)) return branch('invalidResponse', 'PROTOCOL');
+      rooms.push({ id: room.roomId as number, name: room.roomName, capacity: capacity as number, status: room.roomStatus as number });
     }
     return newQueryBranch('listed', { rooms });
   }

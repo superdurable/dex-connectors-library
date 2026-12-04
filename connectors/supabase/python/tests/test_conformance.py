@@ -14,11 +14,7 @@ ROOT = Path(__file__).parents[4]
 sys.path.insert(0, str(ROOT / "conformance/runners/python"))
 import connector_scenarios as conformance  # noqa: E402
 
-SCENARIOS = [
-    scenario
-    for scenario in conformance.load_scenarios(ROOT / "conformance/connectors/supabase/scenarios.json")
-    if scenario["operation"] in {"selectRows", "upsertRows"}
-]
+SCENARIOS = conformance.load_scenarios(ROOT / "conformance/connectors/supabase/scenarios.json")
 CONNECTION = sdk.ConnectionRef("supabase", "supabase")
 ADAPTER = conformance.PythonOperationAdapter(
     "supabase",
@@ -29,6 +25,7 @@ ADAPTER = conformance.PythonOperationAdapter(
         conformance.static_credentials(CONNECTION, supabase.Credentials(sdk.SecretString("test-token"))),
         client,
     ),
+    with_context=True,
 )
 
 

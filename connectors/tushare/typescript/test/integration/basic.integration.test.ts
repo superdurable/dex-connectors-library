@@ -21,7 +21,7 @@ it('retries a provider 503 and persists the result through real Dex', async () =
   const server = createServer((_request, response) => {
     attempts++;
     if (attempts === 1) { response.writeHead(503).end(); return; }
-    response.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify({ code: 0, data: { fields: ['exchange', 'cal_date', 'is_open', 'pretrade_date'], items: [['SSE', '20261113', 1, '20261112']] } }));
+    response.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify({ Code: 0, Data: { Fields: ['exchange', 'cal_date', 'is_open', 'pretrade_date'], Items: [['SSE', '00000229', 1, '00000228']] } }));
   });
   server.listen(0, '127.0.0.1');
   await once(server, 'listening');
@@ -44,10 +44,10 @@ it('retries a provider 503 and persists the result through real Dex', async () =
     await worker.start();
     await worker.waitPullRegistered({ timeoutMs: 30_000 });
     const flowId = `tushare-typescript-${randomUUID()}`;
-    await client.startFlow(flow, flowId, { exchange: 'SSE', date: '20261113' });
+    await client.startFlow(flow, flowId, { exchange: 'SSE', date: '00000229' });
     const result = await client.waitForFlow(flowId, 60_000);
     expect(result.status, result.errorMessage).toBe('completed');
-    expect(result.singleOutput()).toEqual({ exchange: 'SSE', date: '20261113', isOpen: true, previousTradingDate: '20261112' });
+    expect(result.singleOutput()).toEqual({ exchange: 'SSE', date: '00000229', isOpen: true, previousTradingDate: '00000228' });
     expect(attempts).toBe(2);
   } finally {
     await client.close(); await worker.close(); cache.close();

@@ -1,5 +1,5 @@
-# MicrosoftAdvertising connector for Python
+# Microsoft Advertising connector for Python
 
-This package implements `listCampaigns` with the shared [manifest](../connector.yaml) and Go-recorded provider scenarios. See the [connector guide](../README.md) for OAuth setup and retry behavior. The [runnable worker Flow](examples/campaign_discovery/README.md) uses the static `microsoft_advertising` Dex Web connection.
+Supports all 20 Campaign Management operations across campaigns, ad groups, keywords, and responsive search ads. The connector preserves positive signed 64-bit IDs as decimal strings. The Go-recorded conformance suite verifies provider requests, responses, retry decisions, and creation checkpoints. Use the [connection guide](../README.md) to configure OAuth and run the [Dex examples](examples/campaign_discovery/README.md) with the static `microsoft-advertising` connection.
 
-Run `uv sync --locked`, `uv run ruff check .`, `uv run mypy --strict src`, and `uv run pytest tests` from this directory. Live MicrosoftAdvertising authorization and Dex Web field rendering have not been verified.
+When upgrading to v0.2.0, supply all 20 operations to `new_connection_with_operations`. The client-backed `new_connection` factory registers them automatically.

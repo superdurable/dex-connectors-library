@@ -13,6 +13,11 @@ from dex_connectors.sdk.projectconfig import load_from_environment
 from dex_connectors.google_search_console import new_project_connection
 
 from .flow import CONNECTION_NAME, SitesFlow
+from .get_site import GetSiteFlow
+from .get_sitemap import GetSitemapFlow
+from .inspect_url import InspectURLFlow
+from .list_sitemaps import ListSitemapsFlow
+from .query_search_analytics import QuerySearchAnalyticsFlow
 
 
 async def run_worker() -> None:
@@ -22,7 +27,17 @@ async def run_worker() -> None:
     cache = None
     try:
         connection = new_project_connection(project, CONNECTION_NAME)
-        registry = dex.Registry([SitesFlow(connection)], allow_async_handlers=True)
+        registry = dex.Registry(
+            [
+                SitesFlow(connection),
+                GetSiteFlow(connection),
+                QuerySearchAnalyticsFlow(connection),
+                ListSitemapsFlow(connection),
+                GetSitemapFlow(connection),
+                InspectURLFlow(connection),
+            ],
+            allow_async_handlers=True,
+        )
         cache_directory = os.environ.get(
             "DEX_BLOB_CACHE_DIR",
             str(Path(tempfile.gettempdir()) / "dex-google-search-console-sites-blobs"),

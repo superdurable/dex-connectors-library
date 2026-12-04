@@ -59,7 +59,7 @@ class GetTaskFlow(dex.Flow[GetTaskRequest]):
 
     def get_flow_type(self) -> str:
         """Return the stable Flow identity."""
-        return FLOW_TYPE
+        return "ClickUpGetTaskPython"
 
     def get_steps(self) -> dex.StepList[GetTaskRequest]:
         """Register the provider Step and completion Step."""

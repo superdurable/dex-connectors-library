@@ -2,10 +2,395 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { goToBranch, newQueryStep, type Query, type QueryResult, type QueryStep, type QueryStepConfig } from '@superdurable/connectors-sdk';
+import { goToBranch, newMutationStep, type Mutation, type MutationResult, type MutationStep, type MutationStepConfig, newQueryStep, type Query, type QueryResult, type QueryStep, type QueryStepConfig } from '@superdurable/connectors-sdk';
 import type { StepTarget } from '@superdurable/dex';
 import type { Connection } from './connection.js';
-import type { GetTransferInput, TransferStatus } from './models.js';
+import type { ListProfilesInput, ProfilesOutput, GetProfileInput, ProfileSummary, GetBalanceInput, BalanceSummary, CreateBalanceInput, ListBalancesInput, BalancesOutput, ListPayinCurrenciesInput, PayinCurrenciesOutput, ListRecipientsInput, RecipientsOutput, GetExchangeRatesInput, ExchangeRatesOutput, CreateQuoteInput, QuoteSummary, GetQuoteInput, CreateTransferInput, TransferStatus, CancelTransferInput, GetTransferInput } from './models.js';
+
+/** Configuration for the listProfiles connector Step. */
+export interface ListProfilesStepConfig<StepInput, OperationInput = ListProfilesInput, OperationOutput = ProfilesOutput> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listProfiles(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Wise listed accessible profiles. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** Wise rejected the request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Wise returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Connection credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listProfiles Step from a named connection. */
+export function newListProfilesStep<StepInput, OperationInput = ListProfilesInput, OperationOutput = ProfilesOutput>(configuration: ListProfilesStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listProfiles(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getProfile connector Step. */
+export interface GetProfileStepConfig<StepInput, OperationInput = GetProfileInput, OperationOutput = ProfileSummary> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getProfile(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Wise returned the profile. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** Wise did not expose the profile. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Wise rejected the request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Wise returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or connection credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getProfile Step from a named connection. */
+export function newGetProfileStep<StepInput, OperationInput = GetProfileInput, OperationOutput = ProfileSummary>(configuration: GetProfileStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getProfile(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getBalance connector Step. */
+export interface GetBalanceStepConfig<StepInput, OperationInput = GetBalanceInput, OperationOutput = BalanceSummary> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getBalance(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Wise returned the balance account. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** Wise did not expose the balance. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Wise rejected the request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Wise returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or connection credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getBalance Step from a named connection. */
+export function newGetBalanceStep<StepInput, OperationInput = GetBalanceInput, OperationOutput = BalanceSummary>(configuration: GetBalanceStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getBalance(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the createBalance connector Step. */
+export interface CreateBalanceStepConfig<StepInput, OperationInput = CreateBalanceInput, OperationOutput = BalanceSummary> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ createBalance(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Wise opened the balance account. */
+  created: StepTarget<MutationResult<OperationOutput>>;
+  /** Wise rejected balance creation. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Wise returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or connection credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the createBalance Step from a named connection. */
+export function newCreateBalanceStep<StepInput, OperationInput = CreateBalanceInput, OperationOutput = BalanceSummary>(configuration: CreateBalanceStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, created, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.createBalance(), connection: connection.reference, branches: [
+    goToBranch("created", created),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listBalances connector Step. */
+export interface ListBalancesStepConfig<StepInput, OperationInput = ListBalancesInput, OperationOutput = BalancesOutput> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listBalances(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Wise listed balance accounts. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** Wise rejected the request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Wise returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or connection credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listBalances Step from a named connection. */
+export function newListBalancesStep<StepInput, OperationInput = ListBalancesInput, OperationOutput = BalancesOutput>(configuration: ListBalancesStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listBalances(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listAvailableBalanceCurrencies connector Step. */
+export interface ListAvailableBalanceCurrenciesStepConfig<StepInput, OperationInput = ListPayinCurrenciesInput, OperationOutput = PayinCurrenciesOutput> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listAvailableBalanceCurrencies(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Wise listed available balance currencies. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** Wise rejected the request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Wise returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or connection credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listAvailableBalanceCurrencies Step from a named connection. */
+export function newListAvailableBalanceCurrenciesStep<StepInput, OperationInput = ListPayinCurrenciesInput, OperationOutput = PayinCurrenciesOutput>(configuration: ListAvailableBalanceCurrenciesStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listAvailableBalanceCurrencies(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listPayinCurrencies connector Step. */
+export interface ListPayinCurrenciesStepConfig<StepInput, OperationInput = ListPayinCurrenciesInput, OperationOutput = PayinCurrenciesOutput> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listPayinCurrencies(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Wise listed payin currencies. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** Wise rejected the request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Wise returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or connection credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listPayinCurrencies Step from a named connection. */
+export function newListPayinCurrenciesStep<StepInput, OperationInput = ListPayinCurrenciesInput, OperationOutput = PayinCurrenciesOutput>(configuration: ListPayinCurrenciesStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listPayinCurrencies(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listRecipients connector Step. */
+export interface ListRecipientsStepConfig<StepInput, OperationInput = ListRecipientsInput, OperationOutput = RecipientsOutput> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listRecipients(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Wise listed recipients. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** Wise rejected the request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Wise returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or connection credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listRecipients Step from a named connection. */
+export function newListRecipientsStep<StepInput, OperationInput = ListRecipientsInput, OperationOutput = RecipientsOutput>(configuration: ListRecipientsStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listRecipients(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getExchangeRates connector Step. */
+export interface GetExchangeRatesStepConfig<StepInput, OperationInput = GetExchangeRatesInput, OperationOutput = ExchangeRatesOutput> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getExchangeRates(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Wise returned exchange rates. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** Wise rejected the request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Wise returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or connection credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getExchangeRates Step from a named connection. */
+export function newGetExchangeRatesStep<StepInput, OperationInput = GetExchangeRatesInput, OperationOutput = ExchangeRatesOutput>(configuration: GetExchangeRatesStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getExchangeRates(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the createQuote connector Step. */
+export interface CreateQuoteStepConfig<StepInput, OperationInput = CreateQuoteInput, OperationOutput = QuoteSummary> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ createQuote(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Wise created the quote. */
+  created: StepTarget<MutationResult<OperationOutput>>;
+  /** Wise rejected the quote request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** A quote may have been created but cannot be identified. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or connection credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the createQuote Step from a named connection. */
+export function newCreateQuoteStep<StepInput, OperationInput = CreateQuoteInput, OperationOutput = QuoteSummary>(configuration: CreateQuoteStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, created, providerRejected, uncertain, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.createQuote(), connection: connection.reference, branches: [
+    goToBranch("created", created),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getQuote connector Step. */
+export interface GetQuoteStepConfig<StepInput, OperationInput = GetQuoteInput, OperationOutput = QuoteSummary> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getQuote(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Wise returned the quote. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** Wise did not expose the quote. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Wise rejected the request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Wise returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or connection credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getQuote Step from a named connection. */
+export function newGetQuoteStep<StepInput, OperationInput = GetQuoteInput, OperationOutput = QuoteSummary>(configuration: GetQuoteStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getQuote(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the createTransfer connector Step. */
+export interface CreateTransferStepConfig<StepInput, OperationInput = CreateTransferInput, OperationOutput = TransferStatus> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ createTransfer(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Wise created the unfunded transfer. */
+  created: StepTarget<MutationResult<OperationOutput>>;
+  /** Wise rejected the transfer. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Wise returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or connection credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the createTransfer Step from a named connection. */
+export function newCreateTransferStep<StepInput, OperationInput = CreateTransferInput, OperationOutput = TransferStatus>(configuration: CreateTransferStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, created, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.createTransfer(), connection: connection.reference, branches: [
+    goToBranch("created", created),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the cancelTransfer connector Step. */
+export interface CancelTransferStepConfig<StepInput, OperationInput = CancelTransferInput, OperationOutput = TransferStatus> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ cancelTransfer(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Wise cancelled the transfer. */
+  cancelled: StepTarget<MutationResult<OperationOutput>>;
+  /** Wise did not expose the transfer. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Wise refused cancellation. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Wise returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or connection credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the cancelTransfer Step from a named connection. */
+export function newCancelTransferStep<StepInput, OperationInput = CancelTransferInput, OperationOutput = TransferStatus>(configuration: CancelTransferStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, cancelled, notFound, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.cancelTransfer(), connection: connection.reference, branches: [
+    goToBranch("cancelled", cancelled),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
 
 /** Configuration for the getTransfer connector Step. */
 export interface GetTransferStepConfig<StepInput, OperationInput = GetTransferInput, OperationOutput = TransferStatus> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {

@@ -3,8 +3,74 @@
 // SPDX-License-Identifier: MIT
 
 import { z } from 'zod';
+import type { Codec } from '@superdurable/dex';
 import { SecretString } from '@superdurable/connectors-sdk';
 import type { RefreshingCredentialProvider } from '@superdurable/connectors-sdk';
+
+/** A signed 64-bit JSON integer. Values outside the safe number range retain their decimal token. */
+export type SignedInteger = number | Readonly<{ rawJSON: string }>;
+
+const nativeJSON = JSON as typeof JSON & {
+  rawJSON(source: string): Readonly<{ rawJSON: string }>;
+  isRawJSON(value: unknown): value is Readonly<{ rawJSON: string }>;
+};
+const signedIntegerToken = /^-?(?:0|[1-9][0-9]*)$/;
+const minimumSignedInteger = -(1n << 63n);
+const maximumSignedInteger = (1n << 63n) - 1n;
+
+/** Decode one signed Go integer from a safe number or a native raw JSON number token. */
+export function decodeSignedInteger(value: unknown): SignedInteger {
+  if (typeof value === 'number' && Number.isSafeInteger(value)) return value === 0 ? 0 : value;
+  if (!nativeJSON.isRawJSON(value) || value.rawJSON.length > 20 || !signedIntegerToken.test(value.rawJSON)) {
+    throw new TypeError('expected a signed 64-bit integer');
+  }
+  const integer = BigInt(value.rawJSON);
+  if (integer < minimumSignedInteger || integer > maximumSignedInteger) throw new RangeError('signed 64-bit integer out of range');
+  const number = Number(integer);
+  return Number.isSafeInteger(number) ? number : value;
+}
+
+const signedIntegerSchema = z.unknown().transform((value, context): SignedInteger => {
+  try { return decodeSignedInteger(value); } catch {
+    context.addIssue({ code: 'custom', message: 'expected a signed 64-bit integer' });
+    return z.NEVER;
+  }
+});
+
+/** Read provider JSON with the original syntax of every numeric token for typed field validation. */
+export function parseJSONNumberTokens(text: string): unknown {
+  return JSON.parse(text, (_key, value: unknown, context?: { source?: string }) =>
+    typeof value === 'number' && context?.source !== undefined ? nativeJSON.rawJSON(context.source) : value);
+}
+
+/** Decode JSON while retaining exact decimal tokens for integers outside JavaScript's safe range. */
+export function parseExactIntegerJSON(text: string): unknown {
+  return JSON.parse(text, (_key, field: unknown, context?: { source?: string }) =>
+    typeof field === 'number' && !Number.isSafeInteger(field) && context?.source && signedIntegerToken.test(context.source)
+      ? nativeJSON.rawJSON(context.source) : field);
+}
+
+/** JSON-wire codec for records with signed integer fields. An optional decoder validates the application type. */
+export function exactIntegerJSONCodec<T>(decode?: (value: unknown) => T): Codec<T> {
+  return {
+    typeName: 'json', wireKind: 'json',
+    encode(value) {
+      const data = JSON.stringify(value, (_key, field: unknown) => {
+        if (typeof field === 'number' && Number.isInteger(field) && !Number.isSafeInteger(field)) {
+          throw new RangeError('use a raw JSON token for integers outside the safe number range');
+        }
+        return field;
+      });
+      if (data === undefined) throw new TypeError('value cannot be encoded as JSON');
+      return { kind: 'json', data };
+    },
+    decode(wire) {
+      if (wire.kind !== 'json' || typeof wire.data !== 'string') throw new TypeError('expected Dex JSON wire data');
+      const value = parseExactIntegerJSON(wire.data);
+      return decode ? decode(value) : value as T;
+    },
+  };
+}
 
 /** Connector configuration; omitted fields use manifest defaults. */
 export interface Config {
@@ -102,8 +168,10 @@ export function decodeSharedCredentials(value: unknown): Credentials {
 /** Host-owned source of private connector credentials. */
 export type CredentialSource = RefreshingCredentialProvider<Credentials>;
 
-/** ListSitesInput requests properties visible to the connected Google user. */
-export interface ListSitesInput {
+/** GetSiteInput selects one accessible Search Console property. */
+export interface GetSiteInput {
+  /** SiteURL is the exact URL-prefix or sc-domain property identifier. */
+  "siteUrl": string;
 }
 /** Site describes one Search Console property and the user's permission. */
 export interface Site {
@@ -112,21 +180,213 @@ export interface Site {
   /** PermissionLevel is the Google-issued permission for this user. */
   "permissionLevel": string;
 }
+/** QuerySearchAnalyticsInput selects search traffic rows for one date range. */
+export interface QuerySearchAnalyticsInput {
+  /** SiteURL is the exact property identifier from Search Console. */
+  "siteUrl": string;
+  /** StartDate is the inclusive YYYY-MM-DD Pacific date. */
+  "startDate": string;
+  /** EndDate is the inclusive YYYY-MM-DD Pacific date. */
+  "endDate": string;
+  /** Dimensions group rows, for example date, query, page, country, or device. */
+  "dimensions"?: Array<string> | undefined;
+  /** SearchType selects web, image, video, news, discover, or googleNews; blank uses web. */
+  "type"?: string | undefined;
+  /** RowLimit is 1 through 25000; zero uses Google's default. */
+  "rowLimit"?: number | undefined;
+  /** StartRow is the non-negative zero-based pagination offset. */
+  "startRow"?: number | undefined;
+}
+/** SearchAnalyticsRow is one group of search performance metrics. */
+export interface SearchAnalyticsRow {
+  /** Keys contain dimension values in request order. */
+  "keys"?: Array<string> | undefined;
+  /** Clicks counts search result clicks. */
+  "clicks": number;
+  /** Impressions counts search result impressions. */
+  "impressions": number;
+  /** CTR is clicks divided by impressions. */
+  "ctr": number;
+  /** Position is the average search result position. */
+  "position": number;
+}
+/** SearchAnalyticsResult contains one bounded set of performance rows. */
+export interface SearchAnalyticsResult {
+  /** Rows are grouped search performance metrics. */
+  "rows": Array<SearchAnalyticsRow> | null;
+  /** ResponseAggregationType identifies Google's aggregation mode. */
+  "responseAggregationType"?: string | undefined;
+}
+/** ListSitemapsInput selects a property's sitemaps. */
+export interface ListSitemapsInput {
+  /** SiteURL is the exact Search Console property identifier. */
+  "siteUrl": string;
+  /** SitemapIndex optionally filters to children of this sitemap index URL. */
+  "sitemapIndex"?: string | undefined;
+}
+/** Sitemap is a submitted sitemap's status metadata. */
+export interface Sitemap {
+  /** Path is the submitted sitemap URL. */
+  "path": string;
+  /** Type is Google's sitemap type. */
+  "type"?: string | undefined;
+  /** LastSubmitted is the provider's submission timestamp. */
+  "lastSubmitted"?: string | undefined;
+  /** LastDownloaded is the provider's last download timestamp. */
+  "lastDownloaded"?: string | undefined;
+  /** IsPending indicates Google has not yet processed it. */
+  "isPending"?: boolean | undefined;
+  /** IsSitemapsIndex indicates the sitemap is an index. */
+  "isSitemapsIndex"?: boolean | undefined;
+  /** Errors is the number of processing errors. */
+  "errors"?: SignedInteger | undefined;
+  /** Warnings is the number of processing warnings. */
+  "warnings"?: SignedInteger | undefined;
+}
+/** SitemapsPage contains the returned sitemaps for one property. */
+export interface SitemapsPage {
+  /** Sitemaps are the submitted sitemaps. */
+  "sitemaps": Array<Sitemap> | null;
+}
+/** GetSitemapInput selects one submitted sitemap. */
+export interface GetSitemapInput {
+  /** SiteURL is the exact Search Console property identifier. */
+  "siteUrl": string;
+  /** FeedPath is the full submitted sitemap URL. */
+  "feedPath": string;
+}
+/** InspectURLInput selects a page in one Search Console property. */
+export interface InspectURLInput {
+  /** SiteURL is the exact Search Console property identifier. */
+  "siteUrl": string;
+  /** InspectionURL is the full page URL under that property. */
+  "inspectionUrl": string;
+  /** LanguageCode is an optional BCP-47 translation language; blank uses English. */
+  "languageCode"?: string | undefined;
+}
+/** IndexStatusResult is Google's indexed status for one page URL. */
+export interface IndexStatusResult {
+  /** Verdict summarizes whether the URL is indexed. */
+  "verdict"?: string | undefined;
+  /** CoverageState describes Google's coverage result. */
+  "coverageState"?: string | undefined;
+  /** IndexingState describes indexing allowance. */
+  "indexingState"?: string | undefined;
+  /** PageFetchState describes Google's fetch result. */
+  "pageFetchState"?: string | undefined;
+  /** LastCrawlTime is the provider's last crawl timestamp. */
+  "lastCrawlTime"?: string | undefined;
+  /** GoogleCanonical is Google's selected canonical URL. */
+  "googleCanonical"?: string | undefined;
+  /** UserCanonical is the site's declared canonical URL. */
+  "userCanonical"?: string | undefined;
+}
+/** URLInspectionResult contains Google's index status for a page. */
+export interface URLInspectionResult {
+  /** IndexStatusResult is the indexed status, when available. */
+  "indexStatusResult": IndexStatusResult;
+}
+/** ListSitesInput requests properties visible to the connected Google user. */
+export interface ListSitesInput {
+}
 /** SitesPage contains the bounded set returned by Search Console. */
 export interface SitesPage {
   /** Sites are the accessible Search Console properties. */
   "sites": Array<Site> | null;
 }
 
-/** Runtime validator for ListSitesInput. */
-export const ListSitesInputSchema = z.strictObject({
-}) satisfies z.ZodType<ListSitesInput>;
+/** Runtime validator for GetSiteInput. */
+export const GetSiteInputSchema = z.strictObject({
+  "siteUrl": z.string(),
+}) satisfies z.ZodType<GetSiteInput>;
 
 /** Runtime validator for Site. */
 export const SiteSchema = z.strictObject({
   "siteUrl": z.string(),
   "permissionLevel": z.string(),
 }) satisfies z.ZodType<Site>;
+
+/** Runtime validator for QuerySearchAnalyticsInput. */
+export const QuerySearchAnalyticsInputSchema = z.strictObject({
+  "siteUrl": z.string(),
+  "startDate": z.string(),
+  "endDate": z.string(),
+  "dimensions": z.array(z.string()).optional(),
+  "type": z.string().optional(),
+  "rowLimit": z.number().int().optional(),
+  "startRow": z.number().int().optional(),
+}) satisfies z.ZodType<QuerySearchAnalyticsInput>;
+
+/** Runtime validator for SearchAnalyticsRow. */
+export const SearchAnalyticsRowSchema = z.strictObject({
+  "keys": z.array(z.string()).optional(),
+  "clicks": z.number(),
+  "impressions": z.number(),
+  "ctr": z.number(),
+  "position": z.number(),
+}) satisfies z.ZodType<SearchAnalyticsRow>;
+
+/** Runtime validator for SearchAnalyticsResult. */
+export const SearchAnalyticsResultSchema = z.strictObject({
+  "rows": z.array(SearchAnalyticsRowSchema).nullable(),
+  "responseAggregationType": z.string().optional(),
+}) satisfies z.ZodType<SearchAnalyticsResult>;
+
+/** Runtime validator for ListSitemapsInput. */
+export const ListSitemapsInputSchema = z.strictObject({
+  "siteUrl": z.string(),
+  "sitemapIndex": z.string().optional(),
+}) satisfies z.ZodType<ListSitemapsInput>;
+
+/** Runtime validator for Sitemap. */
+export const SitemapSchema = z.strictObject({
+  "path": z.string(),
+  "type": z.string().optional(),
+  "lastSubmitted": z.string().optional(),
+  "lastDownloaded": z.string().optional(),
+  "isPending": z.boolean().optional(),
+  "isSitemapsIndex": z.boolean().optional(),
+  "errors": signedIntegerSchema.optional(),
+  "warnings": signedIntegerSchema.optional(),
+}) satisfies z.ZodType<Sitemap>;
+
+/** Runtime validator for SitemapsPage. */
+export const SitemapsPageSchema = z.strictObject({
+  "sitemaps": z.array(SitemapSchema).nullable(),
+}) satisfies z.ZodType<SitemapsPage>;
+
+/** Runtime validator for GetSitemapInput. */
+export const GetSitemapInputSchema = z.strictObject({
+  "siteUrl": z.string(),
+  "feedPath": z.string(),
+}) satisfies z.ZodType<GetSitemapInput>;
+
+/** Runtime validator for InspectURLInput. */
+export const InspectURLInputSchema = z.strictObject({
+  "siteUrl": z.string(),
+  "inspectionUrl": z.string(),
+  "languageCode": z.string().optional(),
+}) satisfies z.ZodType<InspectURLInput>;
+
+/** Runtime validator for IndexStatusResult. */
+export const IndexStatusResultSchema = z.strictObject({
+  "verdict": z.string().optional(),
+  "coverageState": z.string().optional(),
+  "indexingState": z.string().optional(),
+  "pageFetchState": z.string().optional(),
+  "lastCrawlTime": z.string().optional(),
+  "googleCanonical": z.string().optional(),
+  "userCanonical": z.string().optional(),
+}) satisfies z.ZodType<IndexStatusResult>;
+
+/** Runtime validator for URLInspectionResult. */
+export const URLInspectionResultSchema = z.strictObject({
+  "indexStatusResult": IndexStatusResultSchema,
+}) satisfies z.ZodType<URLInspectionResult>;
+
+/** Runtime validator for ListSitesInput. */
+export const ListSitesInputSchema = z.strictObject({
+}) satisfies z.ZodType<ListSitesInput>;
 
 /** Runtime validator for SitesPage. */
 export const SitesPageSchema = z.strictObject({

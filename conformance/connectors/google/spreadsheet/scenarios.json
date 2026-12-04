@@ -1295,6 +1295,55 @@
       "callId": "966d2233-4d52-5cee-a998-aed701d69b68",
       "exchanges": [
         {
+          "body": "{\"spreadsheetId\":\"sheet-id\",\"properties\":{\"title\":\"Contacts\"},\"sheets\":[{\"properties\":{\"sheetId\":1,\"title\":\"Contacts\"}}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/spreadsheets/sheet-id",
+          "requestHeaders": {
+            "Authorization": [
+              "Bearer sheets-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "created",
+        "failureKind": "",
+        "output": {
+          "sheets": [
+            {
+              "sheetId": 1,
+              "title": "Contacts"
+            }
+          ],
+          "spreadsheetId": "sheet-id",
+          "title": "Contacts"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "966d2233-4d52-5cee-a998-aed701d69b68",
+      "input": {
+        "title": "Contacts"
+      },
+      "name": "createSpreadsheet-known-id-read-back",
+      "operation": "createSpreadsheet",
+      "priorHeartbeat": {
+        "attempt": 1,
+        "callId": "966d2233-4d52-5cee-a998-aed701d69b68",
+        "providerId": "sheet-id",
+        "sendCount": 1,
+        "state": "claimed"
+      }
+    },
+    {
+      "callId": "966d2233-4d52-5cee-a998-aed701d69b68",
+      "exchanges": [
+        {
           "body": "{\"error\":{\"code\":403}}",
           "headers": {},
           "keyMode": "absent",
@@ -2437,6 +2486,55 @@
       },
       "name": "appendRow-success",
       "operation": "appendRow"
+    },
+    {
+      "callId": "df466986-f32d-5fa4-be11-95e98b23328f",
+      "exchanges": [
+        {
+          "body": "{\"range\":\"'Contacts'!A2:C2\",\"majorDimension\":\"ROWS\",\"values\":[[\"ada@example.test\",\"Ada\",\"active\"]]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/spreadsheets/sheet-id/values/'Contacts'!A2:C2",
+          "requestHeaders": {
+            "Authorization": [
+              "Bearer sheets-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "appended",
+        "failureKind": "",
+        "output": {
+          "rowNumber": 2,
+          "updatedRange": "'Contacts'!A2:C2"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "df466986-f32d-5fa4-be11-95e98b23328f",
+      "input": {
+        "sheetName": "Contacts",
+        "spreadsheetId": "sheet-id",
+        "values": [
+          "ada@example.test",
+          "Ada",
+          "active"
+        ]
+      },
+      "name": "appendRow-known-id-read-back",
+      "operation": "appendRow",
+      "priorHeartbeat": {
+        "attempt": 1,
+        "callId": "df466986-f32d-5fa4-be11-95e98b23328f",
+        "providerId": "'Contacts'!A2:C2",
+        "sendCount": 1,
+        "state": "claimed"
+      }
     },
     {
       "callId": "df466986-f32d-5fa4-be11-95e98b23328f",

@@ -8,3 +8,4 @@ export { Connection, newConnection, newConnectionWithOperations } from './genera
 export { newProjectConnection } from './project.js';
 export { FirestoreClient, type FirestoreClientOptions } from './client.js';
 export { ListDocumentsOperation } from './operations.js';
+export { GetDocumentOperation, ListDocumentDetailsOperation, CreateDocumentOperation, PutDocumentOperation, DeleteDocumentOperation, RunDocumentQueryOperation, ListRootCollectionsOperation } from './documents.js';

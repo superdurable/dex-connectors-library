@@ -11,14 +11,14 @@ spec:
   provider: databricks
   languages:
     python:
-      version: v0.1.0
+      version: v0.2.0
       package: dex-connector-databricks
-      operations: [getJobRun]
+      operations: [getJobRun, createJob, updateJobName, deleteJob, listJobs, getJob, listJobRuns, runJob, cancelJobRun]
       triggers: []
     typescript:
-      version: v0.1.0
+      version: v0.2.0
       package: "@superdurable/connector-databricks"
-      operations: [getJobRun]
+      operations: [getJobRun, createJob, updateJobName, deleteJob, listJobs, getJob, listJobRuns, runJob, cancelJobRun]
       triggers: []
   codegen:
     go:

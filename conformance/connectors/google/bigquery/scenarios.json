@@ -2804,6 +2804,279 @@
       },
       "name": "getQueryResults-transportFailure",
       "operation": "getQueryResults"
+    },
+    {
+      "callId": "a34a98a2-88c4-4d74-a517-3207da4a34ce",
+      "exchanges": [
+        {
+          "body": "{\"rows\":[{\"f\":[{\"v\":{\"items\":[null,{\"text\":\"34\",\"active\":true}],\"count\":\"9223372036854775807\"}},{\"v\":null},{\"v\":1.25}]}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/bigquery/v2/projects/sample-project/datasets/reporting/tables/daily/data",
+          "query": {
+            "maxResults": [
+              "10"
+            ],
+            "pageToken": [
+              "next"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-google-bigquery-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "rows": [
+            {
+              "cells": [
+                {
+                  "value": {
+                    "count": "9223372036854775807",
+                    "items": [
+                      null,
+                      {
+                        "active": true,
+                        "text": "34"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "value": null
+                },
+                {
+                  "value": 1.25
+                }
+              ]
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "datasetId": "reporting",
+        "maxResults": 10,
+        "pageToken": "next",
+        "projectId": "sample-project",
+        "tableId": "daily"
+      },
+      "name": "listTableRows-nested-and-null-cells",
+      "operation": "listTableRows"
+    },
+    {
+      "callId": "a34a98a2-88c4-4d74-a517-3207da4a34ce",
+      "exchanges": [
+        {
+          "body": "{\"rows\":[{\"f\":[{}]}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/bigquery/v2/projects/sample-project/datasets/reporting/tables/daily/data",
+          "query": {
+            "maxResults": [
+              "10"
+            ],
+            "pageToken": [
+              "next"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-google-bigquery-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "rows": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "datasetId": "reporting",
+        "maxResults": 10,
+        "pageToken": "next",
+        "projectId": "sample-project",
+        "tableId": "daily"
+      },
+      "name": "listTableRows-rejects-missing-cell-value",
+      "operation": "listTableRows"
+    },
+    {
+      "callId": "0417cb3c-2852-4de7-b626-f43c8994055f",
+      "exchanges": [
+        {
+          "body": "{\"jobComplete\":false,\"rows\":[],\"totalRows\":\"0\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/bigquery/v2/projects/sample-project/queries/sample-job",
+          "query": {
+            "location": [
+              "US"
+            ],
+            "maxResults": [
+              "10"
+            ],
+            "pageToken": [
+              "next"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-google-bigquery-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "pending",
+        "failureKind": "",
+        "output": {
+          "jobId": "sample-job",
+          "rows": [],
+          "totalRows": "0"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "jobId": "sample-job",
+        "location": "US",
+        "maxResults": 10,
+        "pageToken": "next",
+        "projectId": "sample-project"
+      },
+      "name": "getQueryResults-uses-requested-job-id",
+      "operation": "getQueryResults"
+    },
+    {
+      "callId": "9f0395d4-2d4a-43d5-81e9-63edc11d1045",
+      "exchanges": [
+        {
+          "body": "{\"tables\":[{\"tableReference\":{\"projectId\":\"sample-project\",\"datasetId\":\"wrong\",\"tableId\":\"daily\"},\"type\":\"TABLE\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/bigquery/v2/projects/sample-project/datasets/reporting/tables",
+          "query": {
+            "maxResults": [
+              "10"
+            ],
+            "pageToken": [
+              "next"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-google-bigquery-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "tables": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "datasetId": "reporting",
+        "maxResults": 10,
+        "pageToken": "next",
+        "projectId": "sample-project"
+      },
+      "name": "listTables-rejects-other-dataset",
+      "operation": "listTables"
+    },
+    {
+      "callId": "7c8ba857-2546-436e-ae8d-ff9a16761835",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "jobId": "",
+          "rows": []
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "location": "US",
+        "maxResults": 10,
+        "maximumBytesBilled": 1000000,
+        "projectId": "sample-project",
+        "query": "SELECT 1; SELECT 2"
+      },
+      "name": "runReadQuery-rejects-multiple-statements",
+      "operation": "runReadQuery"
+    },
+    {
+      "callId": "7c8ba857-2546-436e-ae8d-ff9a16761835",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "jobId": "",
+          "rows": []
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "location": "US",
+        "maxResults": 10,
+        "maximumBytesBilled": 0,
+        "projectId": "sample-project",
+        "query": "SELECT country FROM `sample-project.reporting.daily` LIMIT 10"
+      },
+      "name": "runReadQuery-requires-billing-cap",
+      "operation": "runReadQuery"
     }
   ],
   "schemaVersion": 1

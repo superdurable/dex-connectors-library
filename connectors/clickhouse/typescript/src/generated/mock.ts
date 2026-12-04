@@ -4,11 +4,19 @@
 
 import { branchCase, retryCase, type Case, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
-import type { ListTablesInput, TablesPage } from './models.js';
-import { ListTablesInputSchema, TablesPageSchema } from './models.js';
-import { ProviderID, ListTablesDefinition } from './definitions.js';
+import type { ListDatabasesInput, DatabasesPage, ListTablesInput, TablesPage, ListColumnsInput, Column, ColumnsPage } from './models.js';
+import { ListDatabasesInputSchema, DatabasesPageSchema, ListTablesInputSchema, TablesPageSchema, ListColumnsInputSchema, ColumnSchema, ColumnsPageSchema } from './models.js';
+import { ProviderID, ListDatabasesDefinition, ListTablesDefinition, ListColumnsDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
+/** Go zero value for ListDatabasesInput in scripted cases. */
+export const emptyListDatabasesInput: ListDatabasesInput = ListDatabasesInputSchema.parse({
+});
+/** Go zero value for DatabasesPage in scripted cases. */
+export const emptyDatabasesPage: DatabasesPage = DatabasesPageSchema.parse({
+  "names": [],
+  "hasMore": false,
+});
 /** Go zero value for ListTablesInput in scripted cases. */
 export const emptyListTablesInput: ListTablesInput = ListTablesInputSchema.parse({
   "database": '',
@@ -19,6 +27,41 @@ export const emptyTablesPage: TablesPage = TablesPageSchema.parse({
   "names": [],
   "hasMore": false,
 });
+/** Go zero value for ListColumnsInput in scripted cases. */
+export const emptyListColumnsInput: ListColumnsInput = ListColumnsInputSchema.parse({
+  "database": '',
+  "table": '',
+});
+/** Go zero value for Column in scripted cases. */
+export const emptyColumn: Column = ColumnSchema.parse({
+  "name": '',
+  "type": '',
+});
+/** Go zero value for ColumnsPage in scripted cases. */
+export const emptyColumnsPage: ColumnsPage = ColumnsPageSchema.parse({
+  "database": '',
+  "table": '',
+  "columns": [],
+  "hasMore": false,
+});
+
+/** Script the listed branch. */
+export function listDatabasesListed(value: DatabasesPage, failure?: Failure): Case<DatabasesPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listDatabasesProviderRejected(value: DatabasesPage, failure?: Failure): Case<DatabasesPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listDatabasesInvalidResponse(value: DatabasesPage, failure?: Failure): Case<DatabasesPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listDatabasesDefect(value: DatabasesPage, failure?: Failure): Case<DatabasesPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listDatabases. */
+export function listDatabasesRetry(failure: Failure, retryAfterMs = 0): Case<DatabasesPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listDatabases. */
+export function listDatabasesListedDefault(): Case<DatabasesPage> {
+  const value = DatabasesPageSchema.parse({"hasMore":false,"names":["analytics","default"]});
+  return branchCase("listed", value);
+}
+/** Default listDatabases scenario. */
+export function listDatabasesDefault(): Case<DatabasesPage> { return listDatabasesListedDefault(); }
 
 /** Script the listed branch. */
 export function listTablesListed(value: TablesPage, failure?: Failure): Case<TablesPage> { return branchCase("listed", value, failure); }
@@ -38,19 +81,45 @@ export function listTablesListedDefault(): Case<TablesPage> {
 /** Default listTables scenario. */
 export function listTablesDefault(): Case<TablesPage> { return listTablesListedDefault(); }
 
+/** Script the listed branch. */
+export function listColumnsListed(value: ColumnsPage, failure?: Failure): Case<ColumnsPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listColumnsProviderRejected(value: ColumnsPage, failure?: Failure): Case<ColumnsPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listColumnsInvalidResponse(value: ColumnsPage, failure?: Failure): Case<ColumnsPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listColumnsDefect(value: ColumnsPage, failure?: Failure): Case<ColumnsPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listColumns. */
+export function listColumnsRetry(failure: Failure, retryAfterMs = 0): Case<ColumnsPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listColumns. */
+export function listColumnsListedDefault(): Case<ColumnsPage> {
+  const value = ColumnsPageSchema.parse({"columns":[{"name":"id","type":"UInt64"},{"name":"event","type":"String"}],"database":"analytics","hasMore":false,"table":"events"});
+  return branchCase("listed", value);
+}
+/** Default listColumns scenario. */
+export function listColumnsDefault(): Case<ColumnsPage> { return listColumnsListedDefault(); }
+
 /** Scripted operations and manifest defaults for this connector. */
 export class GeneratedMock implements Operations {
+  readonly #listDatabases: MockQuery<ListDatabasesInput, DatabasesPage>;
   readonly #listTables: MockQuery<ListTablesInput, TablesPage>;
+  readonly #listColumns: MockQuery<ListColumnsInput, ColumnsPage>;
   readonly #connection: Connection;
 
   constructor(connectionName: string) {
+    this.#listDatabases = newQuery<ListDatabasesInput, DatabasesPage>(ListDatabasesDefinition).default(listDatabasesDefault());
     this.#listTables = newQuery<ListTablesInput, TablesPage>(ListTablesDefinition).default(listTablesDefault());
+    this.#listColumns = newQuery<ListColumnsInput, ColumnsPage>(ListColumnsDefinition).default(listColumnsDefault());
     this.#connection = newConnectionWithOperations(this, { provider: ProviderID, name: connectionName });
   }
 
   connection(): Connection { return this.#connection; }
+  listDatabases(): MockQuery<ListDatabasesInput, DatabasesPage> { return this.#listDatabases; }
   listTables(): MockQuery<ListTablesInput, TablesPage> { return this.#listTables; }
+  listColumns(): MockQuery<ListColumnsInput, ColumnsPage> { return this.#listColumns; }
   assertNoFailures(): void {
+    this.#listDatabases.assertNoFailures();
     this.#listTables.assertNoFailures();
+    this.#listColumns.assertNoFailures();
   }
 }

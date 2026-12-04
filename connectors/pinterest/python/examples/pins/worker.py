@@ -13,6 +13,12 @@ from dex_connectors.sdk.projectconfig import load_from_environment
 from dex_connectors.pinterest import new_project_connection
 
 from .flow import CONNECTION_NAME, PinsFlow
+from .get_board import GetBoardFlow
+from .get_pin import GetPinFlow
+from .list_board_pins import ListBoardPinsFlow
+from .list_board_section_pins import ListBoardSectionPinsFlow
+from .list_board_sections import ListBoardSectionsFlow
+from .list_boards import ListBoardsFlow
 
 
 async def run_worker() -> None:
@@ -22,7 +28,18 @@ async def run_worker() -> None:
     cache = None
     try:
         connection = new_project_connection(project, CONNECTION_NAME)
-        registry = dex.Registry([PinsFlow(connection)], allow_async_handlers=True)
+        registry = dex.Registry(
+            [
+                PinsFlow(connection),
+                GetBoardFlow(connection),
+                GetPinFlow(connection),
+                ListBoardsFlow(connection),
+                ListBoardPinsFlow(connection),
+                ListBoardSectionsFlow(connection),
+                ListBoardSectionPinsFlow(connection),
+            ],
+            allow_async_handlers=True,
+        )
         cache_directory = os.environ.get(
             "DEX_BLOB_CACHE_DIR",
             str(Path(tempfile.gettempdir()) / "dex-pinterest-python-page-blobs"),

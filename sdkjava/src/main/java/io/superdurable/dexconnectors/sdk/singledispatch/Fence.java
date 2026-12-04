@@ -76,6 +76,7 @@ public final class Fence {
     private final Call call;
     private final Context context;
     private final int maxSends;
+    private final boolean requiresDispatchCheckpoint;
     private final StepCheckpoint checkpoint;
     private final Instant writeDeadline;
     private final Duration minimumRequestTime;
@@ -106,6 +107,25 @@ public final class Fence {
      * @throws IllegalArgumentException if the Call has no Context, or a setting is invalid
      */
     public Fence(final Call call, final Duration executeTimeout, final double writeWindowFraction, final int maxSends) {
+        this(call, executeTimeout, writeWindowFraction, maxSends, false);
+    }
+
+    /**
+     * Creates a Fence that requires a readable dispatch marker when a previous heartbeat exists.
+     * An invalid legacy marker, foreign legacy call ID, or invalid entry for this call fails closed.
+     * A marker map without this call's entry uses the usual resend budget.
+     *
+     * @param call the Call bound to a Dex Step Context
+     * @param executeTimeout the Step Execute timeout
+     * @param maxSends the send cap within 1..10, normally {@link Call#getMaxSends()}
+     * @return a Fence using the default write window
+     */
+    public static Fence requiringDispatchCheckpoint(final Call call, final Duration executeTimeout, final int maxSends) {
+        return new Fence(call, executeTimeout, DEFAULT_WRITE_WINDOW_FRACTION, maxSends, true);
+    }
+
+    private Fence(final Call call, final Duration executeTimeout, final double writeWindowFraction,
+            final int maxSends, final boolean requiresDispatchCheckpoint) {
         if (call == null || call.getContext() == null || call.getId().isEmpty()
                 || call.getContext().getAttempt() < 1 || executeTimeout == null
                 || executeTimeout.isZero() || executeTimeout.isNegative()) {
@@ -119,6 +139,7 @@ public final class Fence {
         this.call = call;
         this.context = call.getContext();
         this.maxSends = maxSends;
+        this.requiresDispatchCheckpoint = requiresDispatchCheckpoint;
         this.checkpoint = StepCheckpoint.forContext(context);
         // Without a Dex attempt deadline (superdurable/dex#2175), subtract the attempt time already used.
         final Instant startedAt = Instant.now();
@@ -144,7 +165,7 @@ public final class Fence {
     /**
      * Reads this call's prior checkpoint entry before any credential or provider lookup.
      *
-     * <p>A heartbeat the Dex codec cannot map counts as no marker; any other read error fails
+     * <p>A heartbeat the Dex codec cannot map counts as no marker by default. Strict checkpoint validation and other read errors fail
      * closed. Repeated calls return the first decision.
      *
      * @return the decision
@@ -159,7 +180,14 @@ public final class Fence {
                 try {
                     previous = context.getLastHeartbeatValue(JsonNode.class);
                 } catch (io.superdurable.dex.exceptions.ValueMappingException error) {
+                    if (requiresDispatchCheckpoint) {
+                        throw error;
+                    }
                     previous = null;
+                }
+                if (requiresDispatchCheckpoint && !DispatchDecision.isValidDispatchCheckpoint(call.getId(), previous)) {
+                    decision = new DispatchDecision(DecisionKind.FAIL_CLOSED, null, "invalid single-dispatch checkpoint", 0);
+                    return decision;
                 }
             }
             decision = DispatchDecision.decideDispatch(call.getId(), context.getAttempt(), previous, maxSends);

@@ -7,3 +7,5 @@ In the [Getui developer center](https://dev.getui.com/), select or create a push
 Use the [Go Flow](go/examples/get-daily-push-report/) and [Python Flow](python/examples/get_daily_push_report/) with the generated mock or a user-controlled connection. Getui limits auth calls to 100 per minute and 100,000 per day. A restart clears the in-memory token cache.
 
 The [TypeScript package](typescript/) exposes `getDailyPushReport`, replays all Go-recorded provider scenarios, and includes a runnable real Dex Worker/Client example.
+
+The [Java Worker](java/README.md) and [Rust Worker](rust/README.md) read the same report and replay the Go provider scenarios. For the TypeScript Flow, see the [runnable example](typescript/examples/basic/flow.ts) for preserving full-width counts through a Step and Attribute.

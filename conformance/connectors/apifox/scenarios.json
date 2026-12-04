@@ -319,6 +319,639 @@
       },
       "name": "getProjectAPISummary-transportFailure",
       "operation": "getProjectAPISummary"
+    },
+    {
+      "callId": "035f93c8-b08a-4401-999d-05457444c5ed",
+      "exchanges": [
+        {
+          "body": "{\"OPENAPI\":\"3.1\",\"INFO\":{\"TITLE\":\"业务\",\"Version\":\"v1\"},\"Paths\":{\"/a\":{\"get\":{},\"GET\":{},\"POST\":{},\"pUt\":{},\"patch\":{},\"delete\":{},\"HEAD\":{},\"Options\":{},\"Trace\":{},\"parameters\":{},\"x-extra\":{}},\"/empty\":null}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v1/projects/123/export-openapi",
+          "requestBody": {
+            "exportFormat": "JSON",
+            "oasVersion": "3.1",
+            "scope": {
+              "type": "ALL"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "X-Apifox-Api-Version": [
+              "2024-03-28"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "endpointCount": 9,
+          "title": "业务",
+          "version": "v1"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "projectID": "123"
+      },
+      "name": "getProjectAPISummary-case-and-methods",
+      "operation": "getProjectAPISummary"
+    },
+    {
+      "callId": "035f93c8-b08a-4401-999d-05457444c5ed",
+      "exchanges": [
+        {
+          "body": "{\"openapi\":\"3.1.1\",\"info\":{\"title\":\"界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界x\",\"version\":\"éééééééééééééééééééééééééééééééé\"},\"paths\":{}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v1/projects/123/export-openapi",
+          "requestBody": {
+            "exportFormat": "JSON",
+            "oasVersion": "3.1",
+            "scope": {
+              "type": "ALL"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "X-Apifox-Api-Version": [
+              "2024-03-28"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "endpointCount": 0,
+          "title": "界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界x",
+          "version": "éééééééééééééééééééééééééééééééé"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "projectID": "123"
+      },
+      "name": "getProjectAPISummary-utf8-boundary",
+      "operation": "getProjectAPISummary"
+    },
+    {
+      "callId": "035f93c8-b08a-4401-999d-05457444c5ed",
+      "exchanges": [
+        {
+          "body": "{\"openapi\":\"3.1.1\",\"info\":{\"title\":\"界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界\",\"version\":\"v1\"},\"paths\":{}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v1/projects/123/export-openapi",
+          "requestBody": {
+            "exportFormat": "JSON",
+            "oasVersion": "3.1",
+            "scope": {
+              "type": "ALL"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "X-Apifox-Api-Version": [
+              "2024-03-28"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "endpointCount": 0,
+          "title": "",
+          "version": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "projectID": "123"
+      },
+      "name": "getProjectAPISummary-utf8-title-too-long",
+      "operation": "getProjectAPISummary"
+    },
+    {
+      "callId": "035f93c8-b08a-4401-999d-05457444c5ed",
+      "exchanges": [
+        {
+          "body": "{\"openapi\":\"3.1.1\",\"info\":{\"title\":\"API\",\"version\":\"ééééééééééééééééééééééééééééééééé\"},\"paths\":{}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v1/projects/123/export-openapi",
+          "requestBody": {
+            "exportFormat": "JSON",
+            "oasVersion": "3.1",
+            "scope": {
+              "type": "ALL"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "X-Apifox-Api-Version": [
+              "2024-03-28"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "endpointCount": 0,
+          "title": "",
+          "version": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "projectID": "123"
+      },
+      "name": "getProjectAPISummary-utf8-version-too-long",
+      "operation": "getProjectAPISummary"
+    },
+    {
+      "callId": "035f93c8-b08a-4401-999d-05457444c5ed",
+      "exchanges": [
+        {
+          "body": "{\"openapi\":\"3.1.1\",\"info\":{\"title\":\"project test-\",\"version\":\"secret preview\"},\"paths\":{}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v1/projects/123/export-openapi",
+          "requestBody": {
+            "exportFormat": "JSON",
+            "oasVersion": "3.1",
+            "scope": {
+              "type": "ALL"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "X-Apifox-Api-Version": [
+              "2024-03-28"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "endpointCount": 0,
+          "title": "",
+          "version": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "projectID": "123"
+      },
+      "name": "getProjectAPISummary-token-across-fields",
+      "operation": "getProjectAPISummary"
+    },
+    {
+      "callId": "035f93c8-b08a-4401-999d-05457444c5ed",
+      "exchanges": [
+        {
+          "body": "{\"openapi\":\"3.1.1\",\"info\":{\"title\":\"API\",\"version\":\"v1\"},\"paths\":{\"/a\":[]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v1/projects/123/export-openapi",
+          "requestBody": {
+            "exportFormat": "JSON",
+            "oasVersion": "3.1",
+            "scope": {
+              "type": "ALL"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "X-Apifox-Api-Version": [
+              "2024-03-28"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "endpointCount": 0,
+          "title": "",
+          "version": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "projectID": "123"
+      },
+      "name": "getProjectAPISummary-invalid-path-type",
+      "operation": "getProjectAPISummary"
+    },
+    {
+      "callId": "035f93c8-b08a-4401-999d-05457444c5ed",
+      "exchanges": [
+        {
+          "body": "{\"openapi\":\"3.1\",\"info\":{\"title\":\"API\",\"version\":\"v1\"},\"paths\":{},\"extension\":NaN}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v1/projects/123/export-openapi",
+          "requestBody": {
+            "exportFormat": "JSON",
+            "oasVersion": "3.1",
+            "scope": {
+              "type": "ALL"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "X-Apifox-Api-Version": [
+              "2024-03-28"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "endpointCount": 0,
+          "title": "",
+          "version": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "projectID": "123"
+      },
+      "name": "getProjectAPISummary-invalid-document",
+      "operation": "getProjectAPISummary"
+    },
+    {
+      "callId": "035f93c8-b08a-4401-999d-05457444c5ed",
+      "exchanges": [
+        {
+          "body": "{\"openapi\":\"3.1.1\",\"info\":{\"title\":\"API\",\"version\":\"v1\"},\"paths\":{}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v1/projects/123/export-openapi",
+          "requestBody": {
+            "exportFormat": "JSON",
+            "oasVersion": "3.1",
+            "scope": {
+              "type": "ALL"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "X-Apifox-Api-Version": [
+              "2024-03-28"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "RESPONSE_TOO_LARGE",
+        "output": {
+          "endpointCount": 0,
+          "title": "",
+          "version": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "projectID": "123"
+      },
+      "name": "getProjectAPISummary-oversize",
+      "operation": "getProjectAPISummary"
+    },
+    {
+      "callId": "035f93c8-b08a-4401-999d-05457444c5ed",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "endpointCount": 0,
+          "title": "",
+          "version": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "projectID": "123"
+      },
+      "name": "getProjectAPISummary-missing-key",
+      "operation": "getProjectAPISummary"
+    },
+    {
+      "callId": "035f93c8-b08a-4401-999d-05457444c5ed",
+      "exchanges": [
+        {
+          "body": "{\"openapi\":\"3.1.0\",\"info\":{\"title\":\"Example API\",\"version\":\"1.0.0\"},\"paths\":{\"/one\":{\"get\":{},\"post\":{}}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v1/projects/123/export-openapi",
+          "requestBody": {
+            "exportFormat": "JSON",
+            "oasVersion": "3.1",
+            "scope": {
+              "type": "ALL"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "X-Apifox-Api-Version": [
+              "2024-03-28"
+            ]
+          },
+          "status": 401
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "endpointCount": 0,
+          "title": "",
+          "version": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "projectID": "123"
+      },
+      "name": "getProjectAPISummary-unauthorized",
+      "operation": "getProjectAPISummary"
+    },
+    {
+      "callId": "035f93c8-b08a-4401-999d-05457444c5ed",
+      "exchanges": [
+        {
+          "body": "{\"openapi\":\"3.1.0\",\"info\":{\"title\":\"Example API\",\"version\":\"1.0.0\"},\"paths\":{\"/one\":{\"get\":{},\"post\":{}}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v1/projects/123/export-openapi",
+          "requestBody": {
+            "exportFormat": "JSON",
+            "oasVersion": "3.1",
+            "scope": {
+              "type": "ALL"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "X-Apifox-Api-Version": [
+              "2024-03-28"
+            ]
+          },
+          "status": 408
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "projectID": "123"
+      },
+      "name": "getProjectAPISummary-timeout",
+      "operation": "getProjectAPISummary"
+    },
+    {
+      "callId": "035f93c8-b08a-4401-999d-05457444c5ed",
+      "exchanges": [
+        {
+          "body": "{\"openapi\":\"3.1.0\",\"info\":{\"title\":\"Example API\",\"version\":\"1.0.0\"},\"paths\":{\"/one\":{\"get\":{},\"post\":{}}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v1/projects/123/export-openapi",
+          "requestBody": {
+            "exportFormat": "JSON",
+            "oasVersion": "3.1",
+            "scope": {
+              "type": "ALL"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "X-Apifox-Api-Version": [
+              "2024-03-28"
+            ]
+          },
+          "status": 201
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "endpointCount": 0,
+          "title": "",
+          "version": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "projectID": "123"
+      },
+      "name": "getProjectAPISummary-wrong-success-status",
+      "operation": "getProjectAPISummary"
+    },
+    {
+      "callId": "035f93c8-b08a-4401-999d-05457444c5ed",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "endpointCount": 0,
+          "title": "",
+          "version": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "projectID": "123456789012345678901"
+      },
+      "name": "getProjectAPISummary-long-project-id",
+      "operation": "getProjectAPISummary"
+    },
+    {
+      "callId": "035f93c8-b08a-4401-999d-05457444c5ed",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "endpointCount": 0,
+          "title": "",
+          "version": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "projectID": "01"
+      },
+      "name": "getProjectAPISummary-leading-zero",
+      "operation": "getProjectAPISummary"
     }
   ],
   "schemaVersion": 1

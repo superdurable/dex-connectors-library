@@ -60,6 +60,8 @@ from ._generated.definitions import (
 from ._generated.definitions import (
     GET_MOVIE_OPERATION_ID as GET_MOVIE_OPERATION_ID,
 )
+from ._generated.definitions import GET_PERSON_DEFINITION as GET_PERSON_DEFINITION
+from ._generated.definitions import GET_TV_DEFINITION as GET_TV_DEFINITION
 from ._generated.definitions import (
     INVALID_RESPONSE as INVALID_RESPONSE,
 )
@@ -75,10 +77,25 @@ from ._generated.definitions import (
 from ._generated.definitions import (
     SEARCH_MOVIES_OPERATION_ID as SEARCH_MOVIES_OPERATION_ID,
 )
+from ._generated.definitions import SEARCH_PEOPLE_DEFINITION as SEARCH_PEOPLE_DEFINITION
+from ._generated.definitions import SEARCH_TV_DEFINITION as SEARCH_TV_DEFINITION
 from ._generated.definitions import (
     SEARCHED as SEARCHED,
 )
-from .models import GetMovieInput, Movie, MoviePage, SearchMoviesInput
+from .models import (
+    GetMovieInput,
+    GetPersonInput,
+    GetTVInput,
+    Movie,
+    MoviePage,
+    PeoplePage,
+    Person,
+    SearchMoviesInput,
+    SearchPeopleInput,
+    SearchTVInput,
+    TVPage,
+    TVSeries,
+)
 
 _DEFAULT_BASE_URL = "https://api.themoviedb.org/3"
 _DEFAULT_TIMEOUT_SECONDS = 15
@@ -116,6 +133,22 @@ class Client:
     def get_movie(self) -> "GetMovieOperation":
         """Bind the movie lookup Query to this client."""
         return GetMovieOperation(self)
+
+    def search_tv(self) -> "SearchTVOperation":
+        """Bind the TV series search Query."""
+        return SearchTVOperation(self)
+
+    def get_tv(self) -> "GetTVOperation":
+        """Bind the TV series lookup Query."""
+        return GetTVOperation(self)
+
+    def search_people(self) -> "SearchPeopleOperation":
+        """Bind the people search Query."""
+        return SearchPeopleOperation(self)
+
+    def get_person(self) -> "GetPersonOperation":
+        """Bind the person lookup Query."""
+        return GetPersonOperation(self)
 
     async def aclose(self) -> None:
         """Close the owned provider HTTP client after application shutdown."""
@@ -199,7 +232,11 @@ class Client:
                     _failure(operation, FailureKind.AVAILABILITY, "provider response was interrupted")
                 )
             try:
-                document = json.loads(content)
+                document = json.loads(
+                    content.decode("utf-8", errors="replace"),
+                    object_pairs_hook=_provider_fields,
+                    parse_constant=_invalid_constant,
+                )
                 if not isinstance(document, dict):
                     raise ValueError
                 value = decode(document)
@@ -217,7 +254,7 @@ class Client:
 
 
 class SearchMoviesOperation:
-    """Search TMDB movies by title text, one page at a time."""
+    """Search TMDB movies."""
 
     def __init__(self, client: Client) -> None:
         if client is None:
@@ -225,35 +262,25 @@ class SearchMoviesOperation:
         self.client = client
 
     def definition(self) -> QueryDefinition:
-        """Return manifest identity, branches, and retry defaults."""
+        """Return the manifest Query contract."""
         return SEARCH_MOVIES_DEFINITION
 
     async def invoke(self, call: Call, input: SearchMoviesInput) -> QueryAttempt[MoviePage]:
-        """Validate the query and page, read once, then select a branch or safe retry."""
-        operation = SEARCH_MOVIES_OPERATION_ID
-        if (
-            not isinstance(input, SearchMoviesInput)
-            or not isinstance(input.query, str)
-            or type(input.page) is not int
-            or not input.query.strip()
-            or not 0 <= input.page <= 500
-        ):
-            return _branch(
-                operation,
-                DEFECT,
-                MoviePage(),
-                FailureKind.VALIDATION,
-                "query is required and page must be 1–500",
-            )
-        parameters = {"query": input.query}
-        if input.page > 0:
-            parameters["page"] = str(input.page)
-        path = "/search/movie?" + urlencode(parameters)
-        return await self.client._run_query(call, operation, path, MoviePage(), SEARCHED, _decode_movie_page)
+        """Read one results page and classify the provider outcome."""
+        return await _search(
+            self.client,
+            call,
+            "searchMovies",
+            "movie",
+            input,
+            SearchMoviesInput,
+            MoviePage(),
+            _decode_movie_page,
+        )
 
 
 class GetMovieOperation:
-    """Read one TMDB movie by ID."""
+    """Look up TMDB movie."""
 
     def __init__(self, client: Client) -> None:
         if client is None:
@@ -261,30 +288,149 @@ class GetMovieOperation:
         self.client = client
 
     def definition(self) -> QueryDefinition:
-        """Return manifest identity, branches, and retry defaults."""
+        """Return the manifest Query contract."""
         return GET_MOVIE_DEFINITION
 
     async def invoke(self, call: Call, input: GetMovieInput) -> QueryAttempt[Movie]:
-        """Validate the movie ID, read once, then select a branch or safe retry."""
-        operation = GET_MOVIE_OPERATION_ID
-        if not isinstance(input, GetMovieInput) or type(input.id) is not int or input.id <= 0:
-            return _branch(operation, DEFECT, Movie(), FailureKind.VALIDATION, "movie ID must be positive")
-
-        def decode_requested_movie(document: dict[str, Any]) -> Movie:
-            movie = _decode_movie(document)
-            if movie.id != input.id:
-                raise ValueError
-            return movie
-
-        return await self.client._run_query(
-            call,
-            operation,
-            f"/movie/{input.id}",
-            Movie(),
-            FOUND,
-            decode_requested_movie,
-            has_not_found_branch=True,
+        """Read one matching record and classify the provider outcome."""
+        return await _lookup(
+            self.client, call, "getMovie", "movie", input, GetMovieInput, Movie(), _decode_movie
         )
+
+
+class SearchTVOperation:
+    """Search TMDB TV series."""
+
+    def __init__(self, client: Client) -> None:
+        if client is None:
+            raise ValueError("TMDB client is required")
+        self.client = client
+
+    def definition(self) -> QueryDefinition:
+        """Return the manifest Query contract."""
+        return SEARCH_TV_DEFINITION
+
+    async def invoke(self, call: Call, input: SearchTVInput) -> QueryAttempt[TVPage]:
+        """Read one results page and classify the provider outcome."""
+        return await _search(
+            self.client, call, "searchTV", "tv", input, SearchTVInput, TVPage(), _decode_tv_page
+        )
+
+
+class GetTVOperation:
+    """Look up TMDB TV series."""
+
+    def __init__(self, client: Client) -> None:
+        if client is None:
+            raise ValueError("TMDB client is required")
+        self.client = client
+
+    def definition(self) -> QueryDefinition:
+        """Return the manifest Query contract."""
+        return GET_TV_DEFINITION
+
+    async def invoke(self, call: Call, input: GetTVInput) -> QueryAttempt[TVSeries]:
+        """Read one matching record and classify the provider outcome."""
+        return await _lookup(self.client, call, "getTV", "tv", input, GetTVInput, TVSeries(), _decode_tv)
+
+
+class SearchPeopleOperation:
+    """Search TMDB people."""
+
+    def __init__(self, client: Client) -> None:
+        if client is None:
+            raise ValueError("TMDB client is required")
+        self.client = client
+
+    def definition(self) -> QueryDefinition:
+        """Return the manifest Query contract."""
+        return SEARCH_PEOPLE_DEFINITION
+
+    async def invoke(self, call: Call, input: SearchPeopleInput) -> QueryAttempt[PeoplePage]:
+        """Read one results page and classify the provider outcome."""
+        return await _search(
+            self.client,
+            call,
+            "searchPeople",
+            "person",
+            input,
+            SearchPeopleInput,
+            PeoplePage(),
+            _decode_people_page,
+        )
+
+
+class GetPersonOperation:
+    """Look up TMDB person."""
+
+    def __init__(self, client: Client) -> None:
+        if client is None:
+            raise ValueError("TMDB client is required")
+        self.client = client
+
+    def definition(self) -> QueryDefinition:
+        """Return the manifest Query contract."""
+        return GET_PERSON_DEFINITION
+
+    async def invoke(self, call: Call, input: GetPersonInput) -> QueryAttempt[Person]:
+        """Read one matching record and classify the provider outcome."""
+        return await _lookup(
+            self.client, call, "getPerson", "person", input, GetPersonInput, Person(), _decode_person
+        )
+
+
+async def _search(
+    client: Client,
+    call: Call,
+    operation: str,
+    resource: str,
+    input: SearchMoviesInput | SearchTVInput | SearchPeopleInput,
+    input_type: type[SearchMoviesInput | SearchTVInput | SearchPeopleInput],
+    empty: Output,
+    decode: Callable[[dict[str, Any]], Output],
+) -> QueryAttempt[Output]:
+    if (
+        not isinstance(input, input_type)
+        or not isinstance(input.query, str)
+        or not input.query.strip()
+        or type(input.page) is not int
+        or not 0 <= input.page <= 500
+    ):
+        return _branch(
+            operation, DEFECT, empty, FailureKind.VALIDATION, "query is required and page must be 1–500"
+        )
+    params = {"query": input.query}
+    if input.page:
+        params["page"] = str(input.page)
+    path = f"/search/{resource}?" + urlencode(sorted(params.items()))
+    return await client._run_query(call, operation, path, empty, SEARCHED, decode)
+
+
+Record = TypeVar("Record", Movie, TVSeries, Person)
+
+
+async def _lookup(
+    client: Client,
+    call: Call,
+    operation: str,
+    resource: str,
+    input: GetMovieInput | GetTVInput | GetPersonInput,
+    input_type: type[GetMovieInput | GetTVInput | GetPersonInput],
+    empty: Record,
+    decode: Callable[[dict[str, Any]], Record],
+) -> QueryAttempt[Record]:
+    if not isinstance(input, input_type) or type(input.id) is not int or not 0 < input.id < 2**63:
+        return _branch(operation, DEFECT, empty, FailureKind.VALIDATION, "ID must be positive")
+
+    def matching_record(document: dict[str, Any]) -> Record:
+        record = decode(document)
+        if record.id != input.id:
+            raise ValueError("TMDB ID mismatch")
+        return record
+
+    return await client._run_query(
+        call, operation, f"/{resource}/{input.id}", empty, FOUND, matching_record, True
+    )
 
 
 def _retry_after_seconds(response: httpx.Response) -> float:
@@ -301,22 +447,45 @@ def _branch(
     return QueryAttempt.branch_result(branch, value, Receipt(), _failure(operation, kind, message))
 
 
+def _page_results(document: dict[str, Any], decode: Callable[[Any], Record]) -> tuple[Record, ...]:
+    results = document.get("results")
+    if not isinstance(results, list) or _integer(document, "page") <= 0:
+        raise ValueError("incomplete TMDB results page")
+    return tuple(decode(item) for item in results)
+
+
 def _decode_movie_page(document: dict[str, Any]) -> MoviePage:
-    results = _field(document, "results")
-    page = _integer(document, "page")
-    if not isinstance(results, list) or page <= 0:
-        raise ValueError
     return MoviePage(
-        page,
+        _integer(document, "page"),
         _integer(document, "total_pages"),
         _integer(document, "total_results"),
-        tuple(_decode_movie(movie) for movie in results),
+        _page_results(document, _decode_movie),
+    )
+
+
+def _decode_tv_page(document: dict[str, Any]) -> TVPage:
+    return TVPage(
+        _integer(document, "page"),
+        _integer(document, "total_pages"),
+        _integer(document, "total_results"),
+        _page_results(document, _decode_tv),
+    )
+
+
+def _decode_people_page(document: dict[str, Any]) -> PeoplePage:
+    return PeoplePage(
+        _integer(document, "page"),
+        _integer(document, "total_pages"),
+        _integer(document, "total_results"),
+        _page_results(document, _decode_person),
     )
 
 
 def _decode_movie(document: Any) -> Movie:
+    if document is None:
+        return Movie()
     if not isinstance(document, dict):
-        raise ValueError
+        raise ValueError("invalid TMDB record")
     return Movie(
         _integer(document, "id"),
         _string(document, "title"),
@@ -325,19 +494,42 @@ def _decode_movie(document: Any) -> Movie:
     )
 
 
-def _field(document: dict[str, Any], name: str) -> Any:
-    """Match Go's case-insensitive JSON field lookup, preferring an exact key."""
-    if name in document:
-        return document[name]
-    folded = name.casefold()
-    for key, value in document.items():
-        if key.casefold() == folded:
-            return value
-    return None
+def _decode_tv(document: Any) -> TVSeries:
+    if document is None:
+        return TVSeries()
+    if not isinstance(document, dict):
+        raise ValueError("invalid TMDB record")
+    return TVSeries(
+        _integer(document, "id"),
+        _string(document, "name"),
+        _string(document, "overview"),
+        _string(document, "first_air_date"),
+    )
+
+
+def _decode_person(document: Any) -> Person:
+    if document is None:
+        return Person()
+    if not isinstance(document, dict):
+        raise ValueError("invalid TMDB record")
+    return Person(
+        _integer(document, "id"),
+        _string(document, "name"),
+        _string(document, "known_for_department"),
+        _string(document, "biography"),
+    )
+
+
+def _invalid_constant(token: str) -> None:
+    raise ValueError(f"invalid JSON constant {token}")
+
+
+def _provider_fields(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    return {key.casefold(): value for key, value in pairs}
 
 
 def _string(document: dict[str, Any], name: str) -> str:
-    value = _field(document, name)
+    value = document.get(name)
     if value is None:
         return ""
     if not isinstance(value, str):
@@ -346,10 +538,10 @@ def _string(document: dict[str, Any], name: str) -> str:
 
 
 def _integer(document: dict[str, Any], name: str) -> int:
-    value = _field(document, name)
+    value = document.get(name)
     if value is None:
         return 0
-    if type(value) is not int:
+    if type(value) is not int or not -(2**63) <= value < 2**63:
         raise ValueError
     return value
 

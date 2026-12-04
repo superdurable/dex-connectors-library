@@ -2686,6 +2686,597 @@
       },
       "name": "deleteAccount-transport",
       "operation": "deleteAccount"
+    },
+    {
+      "attempts": 2,
+      "callId": "551dafcd-e974-5eb4-8106-14a05cf3d20c",
+      "exchanges": [
+        {
+          "body": "{\"access_token\":\"test-access-token\",\"token_type\":\"Bearer\"}",
+          "form": {
+            "client_id": [
+              "22222222-2222-4222-8222-222222222222"
+            ],
+            "client_secret": [
+              "test-client-secret"
+            ],
+            "grant_type": [
+              "client_credentials"
+            ],
+            "scope": [
+              "http://127.0.0.1:12345/.default"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/token",
+          "requestHeaders": {
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PATCH",
+          "path": "/api/data/v9.2/accounts(d1facdbd-5a5b-503d-8096-3b2186644a55)",
+          "requestBody": {
+            "name": "Example"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-access-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "If-None-Match": [
+              "*"
+            ],
+            "Odata-Maxversion": [
+              "4.0"
+            ],
+            "Odata-Version": [
+              "4.0"
+            ]
+          },
+          "status": 500
+        },
+        {
+          "body": "{\"access_token\":\"test-access-token\",\"token_type\":\"Bearer\"}",
+          "form": {
+            "client_id": [
+              "22222222-2222-4222-8222-222222222222"
+            ],
+            "client_secret": [
+              "test-client-secret"
+            ],
+            "grant_type": [
+              "client_credentials"
+            ],
+            "scope": [
+              "http://127.0.0.1:12345/.default"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/token",
+          "requestHeaders": {
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PATCH",
+          "path": "/api/data/v9.2/accounts(d1facdbd-5a5b-503d-8096-3b2186644a55)",
+          "requestBody": {
+            "name": "Example"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-access-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "If-None-Match": [
+              "*"
+            ],
+            "Odata-Maxversion": [
+              "4.0"
+            ],
+            "Odata-Version": [
+              "4.0"
+            ]
+          },
+          "status": 412
+        },
+        {
+          "body": "{\"access_token\":\"test-access-token\",\"token_type\":\"Bearer\"}",
+          "form": {
+            "client_id": [
+              "22222222-2222-4222-8222-222222222222"
+            ],
+            "client_secret": [
+              "test-client-secret"
+            ],
+            "grant_type": [
+              "client_credentials"
+            ],
+            "scope": [
+              "http://127.0.0.1:12345/.default"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/token",
+          "requestHeaders": {
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"accountid\":\"D1FACDBD-5A5B-503D-8096-3B2186644A55\",\"name\":\"Example\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/data/v9.2/accounts(d1facdbd-5a5b-503d-8096-3b2186644a55)",
+          "query": {
+            "$select": [
+              "accountid,name"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-access-token"
+            ],
+            "Odata-Maxversion": [
+              "4.0"
+            ],
+            "Odata-Version": [
+              "4.0"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "created",
+        "failureKind": "",
+        "output": {
+          "accountId": "d1facdbd-5a5b-503d-8096-3b2186644a55",
+          "name": "Example"
+        },
+        "requestCount": 6,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "551dafcd-e974-5eb4-8106-14a05cf3d20c",
+      "input": {
+        "name": "Example"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 2,
+          "failureKind": "AVAILABILITY",
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "createAccount-retry-confirms-existing",
+      "operation": "createAccount"
+    },
+    {
+      "callId": "551dafcd-e974-5eb4-8106-14a05cf3d20c",
+      "exchanges": [
+        {
+          "body": "{\"access_token\":\"test-access-token\",\"token_type\":\"Bearer\"}",
+          "form": {
+            "client_id": [
+              "22222222-2222-4222-8222-222222222222"
+            ],
+            "client_secret": [
+              "test-client-secret"
+            ],
+            "grant_type": [
+              "client_credentials"
+            ],
+            "scope": [
+              "http://127.0.0.1:12345/.default"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/token",
+          "requestHeaders": {
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PATCH",
+          "path": "/api/data/v9.2/accounts(d1facdbd-5a5b-503d-8096-3b2186644a55)",
+          "requestBody": {
+            "name": "Example"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-access-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "If-None-Match": [
+              "*"
+            ],
+            "Odata-Maxversion": [
+              "4.0"
+            ],
+            "Odata-Version": [
+              "4.0"
+            ]
+          },
+          "status": 412
+        },
+        {
+          "body": "{\"access_token\":\"test-access-token\",\"token_type\":\"Bearer\"}",
+          "form": {
+            "client_id": [
+              "22222222-2222-4222-8222-222222222222"
+            ],
+            "client_secret": [
+              "test-client-secret"
+            ],
+            "grant_type": [
+              "client_credentials"
+            ],
+            "scope": [
+              "http://127.0.0.1:12345/.default"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/token",
+          "requestHeaders": {
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"accountid\":\"d1facdbd-5a5b-503d-8096-3b2186644a55\",\"name\":\"Another account\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/data/v9.2/accounts(d1facdbd-5a5b-503d-8096-3b2186644a55)",
+          "query": {
+            "$select": [
+              "accountid,name"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-access-token"
+            ],
+            "Odata-Maxversion": [
+              "4.0"
+            ],
+            "Odata-Version": [
+              "4.0"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "CONFLICT",
+        "requestCount": 4,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "551dafcd-e974-5eb4-8106-14a05cf3d20c",
+      "input": {
+        "name": "Example"
+      },
+      "name": "createAccount-conflict-remains-unconfirmed",
+      "operation": "createAccount"
+    },
+    {
+      "callId": "513c7370-2186-58ce-a421-58edfdd3a628",
+      "exchanges": [
+        {
+          "body": "{\"access_token\":\"test-access-token\",\"token_type\":\"Bearer\"}",
+          "form": {
+            "client_id": [
+              "22222222-2222-4222-8222-222222222222"
+            ],
+            "client_secret": [
+              "test-client-secret"
+            ],
+            "grant_type": [
+              "client_credentials"
+            ],
+            "scope": [
+              "http://127.0.0.1:12345/.default"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/token",
+          "requestHeaders": {
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/api/data/v9.2/accounts(33333333-3333-4333-8333-333333333333)",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-access-token"
+            ],
+            "Odata-Maxversion": [
+              "4.0"
+            ],
+            "Odata-Version": [
+              "4.0"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "deleted",
+        "failureKind": "",
+        "output": {
+          "deleted": true
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "513c7370-2186-58ce-a421-58edfdd3a628",
+      "input": {
+        "accountId": "33333333-3333-4333-8333-333333333333"
+      },
+      "name": "deleteAccount-dataverse-not-found",
+      "operation": "deleteAccount"
+    },
+    {
+      "callId": "b07-dynamics-getAccount-1",
+      "exchanges": [
+        {
+          "body": "",
+          "form": {
+            "client_id": [
+              "22222222-2222-4222-8222-222222222222"
+            ],
+            "client_secret": [
+              "test-client-secret"
+            ],
+            "grant_type": [
+              "client_credentials"
+            ],
+            "scope": [
+              "http://127.0.0.1:12345/.default"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/token",
+          "requestHeaders": {
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "accountId": "",
+          "name": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "accountId": "33333333-3333-4333-8333-333333333333"
+      },
+      "name": "getAccount-token-not-found",
+      "operation": "getAccount"
+    },
+    {
+      "callId": "513c7370-2186-58ce-a421-58edfdd3a628",
+      "exchanges": [
+        {
+          "body": "",
+          "form": {
+            "client_id": [
+              "22222222-2222-4222-8222-222222222222"
+            ],
+            "client_secret": [
+              "test-client-secret"
+            ],
+            "grant_type": [
+              "client_credentials"
+            ],
+            "scope": [
+              "http://127.0.0.1:12345/.default"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/token",
+          "requestHeaders": {
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROVIDER_REJECTION",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "513c7370-2186-58ce-a421-58edfdd3a628",
+      "input": {
+        "accountId": "33333333-3333-4333-8333-333333333333"
+      },
+      "name": "deleteAccount-token-not-found",
+      "operation": "deleteAccount"
+    },
+    {
+      "callId": "551dafcd-e974-5eb4-8106-14a05cf3d20c",
+      "exchanges": [
+        {
+          "body": "",
+          "form": {
+            "client_id": [
+              "22222222-2222-4222-8222-222222222222"
+            ],
+            "client_secret": [
+              "test-client-secret"
+            ],
+            "grant_type": [
+              "client_credentials"
+            ],
+            "scope": [
+              "http://127.0.0.1:12345/.default"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/token",
+          "requestHeaders": {
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 201
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROVIDER_REJECTION",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "551dafcd-e974-5eb4-8106-14a05cf3d20c",
+      "input": {
+        "name": "Example"
+      },
+      "name": "createAccount-token-created",
+      "operation": "createAccount"
+    },
+    {
+      "callId": "68d18235-7ffe-5af0-aed2-df0224b52268",
+      "exchanges": [
+        {
+          "body": "",
+          "form": {
+            "client_id": [
+              "22222222-2222-4222-8222-222222222222"
+            ],
+            "client_secret": [
+              "test-client-secret"
+            ],
+            "grant_type": [
+              "client_credentials"
+            ],
+            "scope": [
+              "http://127.0.0.1:12345/.default"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/token",
+          "requestHeaders": {
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 204
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROVIDER_REJECTION",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "68d18235-7ffe-5af0-aed2-df0224b52268",
+      "input": {
+        "accountId": "33333333-3333-4333-8333-333333333333",
+        "name": "Example"
+      },
+      "name": "updateAccount-token-no-content",
+      "operation": "updateAccount"
     }
   ],
   "schemaVersion": 1

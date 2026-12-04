@@ -18,6 +18,10 @@ from dex_connectors.sdk import StepAnnotations as StepAnnotations
 from ._generated.steps import (
     StepInput as StepInput,
 )
+from ._generated.steps import new_delete_object_step as new_delete_object_step
+from ._generated.steps import new_get_object_step as new_get_object_step
+from ._generated.steps import new_list_indices_step as new_list_indices_step
+from ._generated.steps import new_partial_update_object_step as new_partial_update_object_step
 from ._generated.steps import (
     new_save_object_step as new_save_object_step,
 )

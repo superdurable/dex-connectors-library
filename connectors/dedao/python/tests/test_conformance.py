@@ -26,7 +26,14 @@ ADAPTER = conformance.PythonOperationAdapter(
         ),
         conformance.static_credentials(
             CONNECTION,
-            dedao.Credentials(sdk.SecretString("gk_live_test-secret"), sdk.SecretString("cli_test-client")),
+            dedao.Credentials(
+                sdk.SecretString("gk_live_test-secret"),
+                sdk.SecretString(
+                    ""
+                    if recorder.scenario["name"] == "getNoteTaskStatus-missing-client-id"
+                    else "cli_test-client"
+                ),
+            ),
         )
         if recorder.scenario["name"] != "getNoteTaskStatus-missing-key"
         else sdk.StaticCredentialProvider({}),

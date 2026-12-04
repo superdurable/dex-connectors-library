@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { Client, Registry, openBlobCache } from '@superdurable/dex';
 import { loadFromEnvironment } from '@superdurable/connectors-sdk/projectconfig';
-import { ListKnowledgeEntriesInputSchema, newProjectConnection } from '../../src/index.js';
+import { ListKnowledgeEntriesInputSchema, newProjectConnection } from '@superdurable/connector-tiankechat';
 import { ConnectionName, TiankeChatInspectionFlow } from './flow.js';
 
 const input = ListKnowledgeEntriesInputSchema.parse(JSON.parse(process.argv[2] || '{}') as object);

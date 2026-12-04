@@ -167,6 +167,8 @@ class GetChargeStatusOperation:
             document: Any = json.loads(body)
         except (ValueError, UnicodeDecodeError):
             return _branch("invalidResponse", FailureKind.PROTOCOL, "Ping++ returned invalid Charge status")
+        if isinstance(document, dict):
+            document = {name.lower(): value for name, value in document.items()}
         if (
             not isinstance(document, dict)
             or document.get("id") != charge_id

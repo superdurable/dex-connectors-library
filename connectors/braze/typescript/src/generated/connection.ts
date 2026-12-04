@@ -2,13 +2,27 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { ConnectionRefSchema, type ConnectionRef, type Query } from '@superdurable/connectors-sdk';
+import { ConnectionRefSchema, type ConnectionRef, type Mutation, type Query } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
-import type { GetUserProfileInput, UserProfile } from './models.js';
+import type { TriggerCampaignSendInput, TargetedSendResult, TriggerCanvasSendInput, UpdateUserProfileInput, UserWriteResult, DeleteUserProfileInput, UserDeleteResult, ListCampaignsInput, CampaignsList, ListCanvasesInput, CanvasesList, ListSegmentsInput, SegmentsList, GetUserProfileInput, UserProfile } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
 export interface Operations {
+  /** Invoke triggerCampaignSend through this connection. */
+  triggerCampaignSend(): Mutation<TriggerCampaignSendInput, TargetedSendResult>;
+  /** Invoke triggerCanvasSend through this connection. */
+  triggerCanvasSend(): Mutation<TriggerCanvasSendInput, TargetedSendResult>;
+  /** Invoke updateUserProfile through this connection. */
+  updateUserProfile(): Mutation<UpdateUserProfileInput, UserWriteResult>;
+  /** Invoke deleteUserProfile through this connection. */
+  deleteUserProfile(): Mutation<DeleteUserProfileInput, UserDeleteResult>;
+  /** Invoke listCampaigns through this connection. */
+  listCampaigns(): Query<ListCampaignsInput, CampaignsList>;
+  /** Invoke listCanvases through this connection. */
+  listCanvases(): Query<ListCanvasesInput, CanvasesList>;
+  /** Invoke listSegments through this connection. */
+  listSegments(): Query<ListSegmentsInput, SegmentsList>;
   /** Invoke getUserProfile through this connection. */
   getUserProfile(): Query<GetUserProfileInput, UserProfile>;
 }

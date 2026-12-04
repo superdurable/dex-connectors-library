@@ -15,8 +15,8 @@ it.each(scenarios)('matches Go conformance: $name', scenario => replay(scenario,
 async function invokeKunlun(scenario: Scenario, recorder: ExchangeRecorder) {
   if (scenario.operation !== 'getTaskStatus') throw new Error(`unknown Kunlun operation ${scenario.operation}`);
   return withScenarioHTTPServer(recorder, async baseUrl => {
-    const credentials: Credentials = { apiKey: new SecretString('secret-api-key') };
-    const client = new KunlunClient({}, new StaticCredentialProvider([[connection, credentials]]), {
+    const credentials: Credentials = { apiKey: new SecretString(scenario.name.endsWith('-credential-unavailable') ? '' : 'secret-api-key') };
+    const client = new KunlunClient({ maxResponseBytes: scenario.name.endsWith('-oversize') ? 16 : 1048576 }, new StaticCredentialProvider([[connection, credentials]]), {
       send: request => {
         if (scenario.exchanges[0]?.transportFailure) {
           recorder.record({ method: request.method, url: request.url, headers: request.headers ?? {}, body: request.body });

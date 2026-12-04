@@ -8,8 +8,8 @@ from dex_connectors.sdk import ConnectionRef, Failure, FailureKind
 from dex_connectors.sdk.connectormock import Case, Query
 
 from ..connection import Connection, new_connection_with_operations
-from ..models import GetWorkItemInput, ListProjectsInput, ProjectMetadata, Projects, WorkItemMetadata
-from .definitions import CONNECTOR_ID, DEFECT, FOUND, GET_WORK_ITEM_DEFINITION, INVALID_RESPONSE, LISTED, LIST_PROJECTS_DEFINITION, NOT_FOUND, PROVIDER_REJECTED
+from ..models import GetWorkItemInput, ListProjectsInput, ProjectMetadata, Projects, QueryWorkItemsInput, WorkItemIDs, WorkItemMetadata
+from .definitions import CONNECTOR_ID, DEFECT, FOUND, GET_WORK_ITEM_DEFINITION, INVALID_RESPONSE, LISTED, LIST_PROJECTS_DEFINITION, NOT_FOUND, PROVIDER_REJECTED, QUERY_WORK_ITEMS_DEFINITION
 
 def list_projects_listed(value: Projects, failure: Failure | None = None) -> Case[Projects]:
     return Case.branch_result(LISTED, value, failure)
@@ -76,6 +76,36 @@ def get_work_item_found_default() -> Case[WorkItemMetadata]:
 
 setattr(get_work_item_found_default, '__module__', "dex_connectors.microsoft_azure_devops.azuredevopsmock")
 
+def query_work_items_listed(value: WorkItemIDs, failure: Failure | None = None) -> Case[WorkItemIDs]:
+    return Case.branch_result(LISTED, value, failure)
+
+setattr(query_work_items_listed, '__module__', "dex_connectors.microsoft_azure_devops.azuredevopsmock")
+
+def query_work_items_provider_rejected(value: WorkItemIDs, failure: Failure | None = None) -> Case[WorkItemIDs]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(query_work_items_provider_rejected, '__module__', "dex_connectors.microsoft_azure_devops.azuredevopsmock")
+
+def query_work_items_invalid_response(value: WorkItemIDs, failure: Failure | None = None) -> Case[WorkItemIDs]:
+    return Case.branch_result(INVALID_RESPONSE, value, failure)
+
+setattr(query_work_items_invalid_response, '__module__', "dex_connectors.microsoft_azure_devops.azuredevopsmock")
+
+def query_work_items_defect(value: WorkItemIDs, failure: Failure | None = None) -> Case[WorkItemIDs]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(query_work_items_defect, '__module__', "dex_connectors.microsoft_azure_devops.azuredevopsmock")
+
+def query_work_items_retry(failure: Failure, after_seconds: float = 0) -> Case[WorkItemIDs]:
+    return Case.retry(failure, after_seconds)
+
+setattr(query_work_items_retry, '__module__', "dex_connectors.microsoft_azure_devops.azuredevopsmock")
+
+def query_work_items_listed_default() -> Case[WorkItemIDs]:
+    return Case.branch_result(LISTED, WorkItemIDs(ids=(144,)))
+
+setattr(query_work_items_listed_default, '__module__', "dex_connectors.microsoft_azure_devops.azuredevopsmock")
+
 
 class Mock:
 
@@ -84,9 +114,12 @@ class Mock:
         self.list_projects_script.default(list_projects_listed_default())
         self.get_work_item_script: Query[GetWorkItemInput, WorkItemMetadata] = Query(GET_WORK_ITEM_DEFINITION)
         self.get_work_item_script.default(get_work_item_found_default())
+        self.query_work_items_script: Query[QueryWorkItemsInput, WorkItemIDs] = Query(QUERY_WORK_ITEMS_DEFINITION)
+        self.query_work_items_script.default(query_work_items_listed_default())
         self._connection = new_connection_with_operations(
             list_projects=self.list_projects_script,
             get_work_item=self.get_work_item_script,
+            query_work_items=self.query_work_items_script,
             reference=ConnectionRef(CONNECTOR_ID, connection_name),
         )
 
@@ -110,4 +143,10 @@ __all__ = [
     "get_work_item_defect",
     "get_work_item_retry",
     "get_work_item_found_default",
+    "query_work_items_listed",
+    "query_work_items_provider_rejected",
+    "query_work_items_invalid_response",
+    "query_work_items_defect",
+    "query_work_items_retry",
+    "query_work_items_listed_default",
 ]

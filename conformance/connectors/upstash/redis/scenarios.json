@@ -3947,6 +3947,99 @@
       },
       "name": "deleteKey-empty-400-retry",
       "operation": "deleteKey"
+    },
+    {
+      "callId": "26d0a9c1-ff73-519b-b835-8d797a5f26a5",
+      "exchanges": [
+        {
+          "body": "{\"error\":\"command not permitted\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/",
+          "requestBody": [
+            "SET",
+            "sample:key",
+            "value"
+          ],
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-redis-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "key": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "26d0a9c1-ff73-519b-b835-8d797a5f26a5",
+      "input": {
+        "key": "sample:key",
+        "value": "value"
+      },
+      "name": "setKey-confirmed-rejection",
+      "operation": "setKey"
+    },
+    {
+      "callId": "44c3f39b-757d-5e56-bef0-ea442e1a9930",
+      "exchanges": [
+        {
+          "body": "{\"error\":\"command not permitted\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/",
+          "requestBody": [
+            "DEL",
+            "sample:key"
+          ],
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-redis-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "existed": false,
+          "key": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "44c3f39b-757d-5e56-bef0-ea442e1a9930",
+      "input": {
+        "key": "sample:key"
+      },
+      "name": "deleteKey-confirmed-rejection",
+      "operation": "deleteKey"
     }
   ],
   "schemaVersion": 1

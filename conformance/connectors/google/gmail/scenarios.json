@@ -10864,6 +10864,45 @@
       },
       "name": "getMessage-read-invalid-to-mailbox-omits-recipients",
       "operation": "getMessage"
+    },
+    {
+      "callId": "gmail-getLabel-defect",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "id": "",
+          "name": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "labelId": ".."
+      },
+      "name": "getLabel-rejects-dot-segment-id",
+      "operation": "getLabel"
+    },
+    {
+      "callId": "gmail-listLabels-success",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "labels": []
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listLabels-credential-unavailable",
+      "operation": "listLabels"
     }
   ],
   "schemaVersion": 1

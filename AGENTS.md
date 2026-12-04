@@ -291,7 +291,10 @@ Every implementation plan includes Tests, Documentation, and UI/UX. Use
 - Connector `go.mod` files must not contain `replace`, pseudo-versions, branches,
   or commit SHAs.
 - If a connector needs an SDK change, release the SDK first. Upgrade connectors
-  in later PRs only after that SDK tag exists.
+  in later PRs only after that SDK tag exists. Exception: a Java or Rust package
+  may require the in-repository SDK version before its first release; CI builds
+  it against that SDK source, and the release defers it with
+  `sdk_release_pending` until the tag exists.
 - During discovery, use the ignored `go.work` from `make workspace` or a
   temporary local `replace` and run full connector verification. Never commit
   that `replace`.

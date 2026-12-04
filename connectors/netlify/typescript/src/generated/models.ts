@@ -104,6 +104,33 @@ export interface DeploysPage {
   /** Deploys contains one provider page, possibly empty. */
   "deploys": Array<Deploy> | null;
 }
+/** GetSiteInput identifies one Netlify site by Project ID or accepted domain. */
+export interface GetSiteInput {
+  /** SiteID is the Project ID or accepted site domain. */
+  "siteId": string;
+}
+/** GetDeployInput identifies one deploy within a Netlify site. */
+export interface GetDeployInput {
+  /** SiteID is the Project ID or accepted site domain. */
+  "siteId": string;
+  /** DeployID is the deploy identifier from a deploy listing. */
+  "deployId": string;
+}
+/** DeleteSiteInput identifies the site to delete. */
+export interface DeleteSiteInput {
+  /** SiteID is the Netlify Project ID. */
+  "siteId": string;
+}
+/** DeletedSite identifies the site removed by Netlify. */
+export interface DeletedSite {
+  /** SiteID is the Netlify Project ID. */
+  "siteId": string;
+}
+/** CancelDeployInput identifies the deploy to cancel. */
+export interface CancelDeployInput {
+  /** DeployID is the deploy identifier from a deploy listing. */
+  "deployId": string;
+}
 
 /** Runtime validator for ListSitesInput. */
 export const ListSitesInputSchema = z.strictObject({
@@ -139,3 +166,29 @@ export const DeploySchema = z.strictObject({
 export const DeploysPageSchema = z.strictObject({
   "deploys": z.array(DeploySchema).nullable(),
 }) satisfies z.ZodType<DeploysPage>;
+
+/** Runtime validator for GetSiteInput. */
+export const GetSiteInputSchema = z.strictObject({
+  "siteId": z.string(),
+}) satisfies z.ZodType<GetSiteInput>;
+
+/** Runtime validator for GetDeployInput. */
+export const GetDeployInputSchema = z.strictObject({
+  "siteId": z.string(),
+  "deployId": z.string(),
+}) satisfies z.ZodType<GetDeployInput>;
+
+/** Runtime validator for DeleteSiteInput. */
+export const DeleteSiteInputSchema = z.strictObject({
+  "siteId": z.string(),
+}) satisfies z.ZodType<DeleteSiteInput>;
+
+/** Runtime validator for DeletedSite. */
+export const DeletedSiteSchema = z.strictObject({
+  "siteId": z.string(),
+}) satisfies z.ZodType<DeletedSite>;
+
+/** Runtime validator for CancelDeployInput. */
+export const CancelDeployInputSchema = z.strictObject({
+  "deployId": z.string(),
+}) satisfies z.ZodType<CancelDeployInput>;

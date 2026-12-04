@@ -11,14 +11,14 @@ spec:
   provider: twilio
   languages:
     python:
-      version: v0.2.1
+      version: v0.3.0
       package: dex-connector-twilio-messaging
-      operations: [sendMessage, getMessage]
+      operations: [sendMessage, getMessage, listMessages, deleteMessage, redactMessage]
       triggers: [messageReceived]
     typescript:
-      version: v0.2.1
+      version: v0.3.0
       package: '@superdurable/connector-twilio-messaging'
-      operations: [sendMessage, getMessage]
+      operations: [sendMessage, getMessage, listMessages, deleteMessage, redactMessage]
       triggers: [messageReceived]
   codegen:
     go:

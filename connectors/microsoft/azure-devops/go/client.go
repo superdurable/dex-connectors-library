@@ -6,10 +6,12 @@ package azuredevops
 
 import (
 	"bytes"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"net/http"
 	"strconv"
+	"strings"
 	"time"
 
 	"github.com/superdurable/dex-connectors-library/sdkgo"
@@ -94,6 +96,12 @@ func (client *Client) request(call sdkgo.Call, method, path string, body []byte)
 	defer func() { _ = response.Body.Close() }()
 	retryAfter := providerhttp.ParseRetryAfter(response.Header.Get("Retry-After"), time.Now())
 	body, err = providerhttp.ReadBoundedBody(response.Body, client.maxResponseBytes)
+	if response.StatusCode == http.StatusOK && err == nil {
+		basicPassword := strings.TrimPrefix(request.Header.Get("Authorization"), "Basic ")
+		if containsAccessToken(body, personalAccessToken) || containsAccessToken(body, basicPassword) {
+			return nil, response.StatusCode, 0, errCredential
+		}
+	}
 	return body, response.StatusCode, retryAfter, err
 }
 
@@ -143,4 +151,24 @@ func queryBranch[T any](operation string, branch sdkgo.BranchID, value T, kind s
 }
 func queryFailure(operation string, kind sdkgo.FailureKind, message string) sdkgo.Failure {
 	return sdkgo.Failure{Kind: kind, Provider: "azure-devops", Operation: operation, Message: message}
+}
+
+func containsAccessToken(body []byte, token string) bool {
+	if bytes.Contains(body, []byte(token)) {
+		return true
+	}
+	if !bytes.ContainsRune(body, '\\') {
+		return false
+	}
+	decoder := json.NewDecoder(bytes.NewReader(body))
+	decoder.UseNumber()
+	for {
+		field, err := decoder.Token()
+		if err != nil {
+			return false
+		}
+		if text, ok := field.(string); ok && strings.Contains(text, token) {
+			return true
+		}
+	}
 }

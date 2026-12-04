@@ -3,13 +3,19 @@
 
 import { Attribute, StepList, StepRef, forceFail, goTo, gracefulComplete, jsonCodec, type Context, type Flow, type PersistenceSchema, type Step, type StepDecision } from '@superdurable/dex';
 import type { MutationResult, QueryResult } from '@superdurable/connectors-sdk';
-import { newCreateTaskStep, newDeleteTaskStep, newGetTaskStep, newListTasksStep, newUpdateTaskStep, type Connection, type CreateTaskInput, type DeleteTaskOutcome, type Task, type TaskPage } from '@superdurable/connector-doist-todoist';
+import { newCloseTaskStep, newReopenTaskStep, type ClosedTask, type ReopenedTask, newCreateTaskStep, newDeleteTaskStep, newGetTaskStep, newListTasksStep, newUpdateTaskStep, type Connection, type DeleteTaskOutcome, type Task, type TaskPage } from '@superdurable/connector-doist-todoist';
 
 /** Static Dex Web connection used by every provider Step. */
 export const ConnectionName = 'todoist';
 /** Input for one disposable task lifecycle. */
-export interface TaskLifecycleInput extends CreateTaskInput { updateContent: string; updateDescription?: string | undefined }
-/** Nonsecret result of all five provider operations. */
+export interface TaskLifecycleInput {
+  content: string;
+  description?: string | undefined;
+  projectId?: string | undefined;
+  updateContent: string;
+  updateDescription?: string | undefined;
+}
+/** Nonsecret task details, project page, and deletion result. */
 export interface TaskLifecycleOutcome { created: Task; read: Task; updated: Task; page: TaskPage; deletion: DeleteTaskOutcome }
 
 /** Durable, nonsecret request retained for later Steps. */
@@ -23,18 +29,20 @@ export const updatedTask = new Attribute<Task>('todoist-ts-updated-task', jsonCo
 /** One project page returned by listTasks. */
 export const listedPage = new Attribute<TaskPage>('todoist-ts-listed-page', jsonCodec<TaskPage>());
 
-/** Create, read, update, list, and delete one disposable task. */
+/** Create, read, update, list, close, reopen, and delete one disposable task. */
 export class TaskLifecycleFlow implements Flow<TaskLifecycleInput> {
   private readonly prepare = new PrepareTaskLifecycle();
   private readonly recordCreation = new RecordCreation();
   private readonly recordRead = new RecordRead();
   private readonly recordUpdate = new RecordUpdate();
   private readonly recordList = new RecordList();
+  private readonly afterClose = new AfterClose();
+  private readonly afterReopen = new AfterReopen();
   private readonly complete = new CompleteTaskLifecycle();
   /** Bind one named Todoist connection at Worker registration. */
   constructor(private readonly connection: Connection) { if (!connection) throw new TypeError('Todoist connection is required'); }
   /** Stable Flow identity. */ getFlowType(): string { return 'TodoistTypeScriptTaskLifecycleFlow'; }
-  /** Register five connector calls and their local transitions. */
+  /** Register seven connector calls and their local transitions. */
   getSteps(): StepList<TaskLifecycleInput> {
     return StepList.startStep(this.prepare).otherSteps(
       newCreateTaskStep({ stepType: 'CreateTodoistTask', annotations: { groupId: 'todoist-ts', groupLabel: 'Todoist Task', explanation: 'Create one disposable task with a stable request ID.' },
@@ -49,6 +57,12 @@ export class TaskLifecycleFlow implements Flow<TaskLifecycleInput> {
       newListTasksStep({ stepType: 'ListTodoistProjectTasks', annotations: { groupId: 'todoist-ts', groupLabel: 'Todoist Task', explanation: 'Read one page of the created task project.' },
         connection: this.connection, connectionName: ConnectionName, mapToOperationInput: input => input, listed: this.recordList }),
       this.recordList,
+      newCloseTaskStep({ stepType: 'CloseTodoistTask', annotations: { groupId: 'todoist-ts', groupLabel: 'Todoist Task', explanation: 'Close the disposable task with one stable command UUID.' },
+        connection: this.connection, connectionName: ConnectionName, mapToOperationInput: input => input, closed: this.afterClose }),
+      this.afterClose,
+      newReopenTaskStep({ stepType: 'ReopenTodoistTask', annotations: { groupId: 'todoist-ts', groupLabel: 'Todoist Task', explanation: 'Restore the closed task to active status.' },
+        connection: this.connection, connectionName: ConnectionName, mapToOperationInput: input => input, reopened: this.afterReopen }),
+      this.afterReopen,
       newDeleteTaskStep({ stepType: 'DeleteTodoistTask', annotations: { groupId: 'todoist-ts', groupLabel: 'Todoist Task', explanation: 'Delete only the task created by this Flow.' },
         connection: this.connection, connectionName: ConnectionName, mapToOperationInput: input => input, deleted: this.complete }),
       this.complete,
@@ -108,15 +122,33 @@ export class RecordUpdate implements Step<MutationResult<Task>> {
   }
 }
 
-/** Retain a page before deleting the disposable task. */
+/** Retain a page before closing the disposable task. */
 // dex:group group-id:todoist-ts group-label:"Todoist Task"
-// dex:explanation text:"Retain one project page and delete the disposable task."
+// dex:explanation text:"Retain one project page and close the disposable task."
 export class RecordList implements Step<QueryResult<TaskPage>> {
   /** Stable Step identity. */ getStepType(): string { return 'RecordTodoistList'; }
-  /** Continue with deletion by the stored immutable ID. */
+  /** Continue with closing by the stored immutable ID. */
   execute(context: Context, result: QueryResult<TaskPage>): StepDecision {
     listedPage.set(context, result.value);
-    return goTo(new StepRef('DeleteTodoistTask'), { taskId: createdTask.get(context).id });
+    return goTo(new StepRef('CloseTodoistTask'), { taskId: createdTask.get(context).id });
+  }
+}
+
+// dex:group group-id:todoist-ts group-label:"Todoist Task"
+// dex:explanation text:"Reopen the task that Todoist confirmed closed."
+class AfterClose implements Step<MutationResult<ClosedTask>> {
+  getStepType(): string {return 'TodoistAfterClose';}
+  execute(_context: Context, result: MutationResult<ClosedTask>): StepDecision {
+    return goTo(new StepRef('ReopenTodoistTask'), {taskId: result.value.taskId});
+  }
+}
+
+// dex:group group-id:todoist-ts group-label:"Todoist Task"
+// dex:explanation text:"Delete the restored disposable task."
+class AfterReopen implements Step<MutationResult<ReopenedTask>> {
+  getStepType(): string {return 'TodoistAfterReopen';}
+  execute(_context: Context, result: MutationResult<ReopenedTask>): StepDecision {
+    return goTo(new StepRef('DeleteTodoistTask'), {taskId: result.value.taskId});
   }
 }
 

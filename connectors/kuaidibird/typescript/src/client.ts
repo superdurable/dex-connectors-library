@@ -68,12 +68,12 @@ export class QueryTrackingOperation implements Query<QueryTrackingInput, QueryTr
     if (response.status === 429) return retry('RATE_LIMIT', 'KuaidiBird rate limited the request', delay);
     if (response.status === 408 || response.status >= 500) return retry('AVAILABILITY', 'KuaidiBird is temporarily unavailable', delay);
     let document: unknown;
-    try { document = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(response.body)) as unknown; }
+    try { document = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(response.body), preserveStateCode) as unknown; }
     catch { return branch('invalidResponse', 'PROTOCOL', 'KuaidiBird returned an invalid response'); }
     if (!isRecord(document) || typeof document.Success !== 'boolean') return branch('invalidResponse', 'PROTOCOL', 'KuaidiBird returned an invalid response');
     if (response.status !== 200) return branch('providerRejected', 'PROVIDER_REJECTION', `KuaidiBird rejected HTTP ${response.status}`);
     if (!document.Success) return branch('providerRejected', 'PROVIDER_REJECTION', 'KuaidiBird could not return this waybill');
-    const state = typeof document.State === 'string' && document.State ? document.State : typeof document.State === 'number' && Number.isFinite(document.State) ? String(document.State) : '';
+    const state = typeof document.State === 'string' ? document.State : '';
     if (!state || document.EBusinessID !== businessId || document.ShipperCode !== input.carrierCode || document.LogisticCode !== input.trackingNumber || !Array.isArray(document.Traces)) return branch('invalidResponse', 'PROTOCOL', 'KuaidiBird returned incomplete or mismatched tracking data');
     const events: TrackingEvent[] = [];
     for (const trace of document.Traces as unknown[]) {
@@ -88,3 +88,8 @@ function getRetryAfter(headers: ProviderResponse['headers']): number { const val
 function failure(kind: Failure['kind'], message: string): Failure { return { provider: 'kuaidibird', operation: 'queryTracking', kind, message }; }
 function branch(id: string, kind: Failure['kind'], message: string): QueryAttempt<QueryTrackingOutput> { return newQueryBranch(id, emptyOutput, {}, failure(kind, message)); }
 function retry(kind: Failure['kind'], message: string, delayMs = 0): QueryAttempt<QueryTrackingOutput> { return newQueryRetry(failure(kind, message), delayMs); }
+
+function preserveStateCode(key: string, value: unknown, context?: { source?: string }): unknown {
+  // Numeric tracking states keep their original precision and notation.
+  return key === 'State' && typeof value === 'number' ? context?.source : value;
+}

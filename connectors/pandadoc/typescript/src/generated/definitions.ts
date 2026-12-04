@@ -2,7 +2,7 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import type { QueryDefinition } from '@superdurable/connectors-sdk';
+import type { MutationDefinition, QueryDefinition } from '@superdurable/connectors-sdk';
 
 /** Stable connector identity. */
 export const ConnectorID = "pandadoc";
@@ -41,3 +41,154 @@ export const GetDocumentDefinition: QueryDefinition = {
 };
 /** Manifest metadata for getDocument. */
 export const GetDocumentMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listDocuments. */
+export const ListDocumentsBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** PandaDoc returned a document page. */
+export const ListDocumentsBranchListed = ListDocumentsBranch.Listed;
+/** PandaDoc rejected the search. */
+export const ListDocumentsBranchProviderRejected = ListDocumentsBranch.ProviderRejected;
+/** PandaDoc returned malformed or oversized JSON. */
+export const ListDocumentsBranchInvalidResponse = ListDocumentsBranch.InvalidResponse;
+/** The page request or connection is invalid. */
+export const ListDocumentsBranchDefect = ListDocumentsBranch.Defect;
+/** Manifest definition for listDocuments. */
+export const ListDocumentsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listDocuments" },
+  branches: [
+    { id: "listed", description: "PandaDoc returned a document page." },
+    { id: "providerRejected", description: "PandaDoc rejected the search.", optional: true },
+    { id: "invalidResponse", description: "PandaDoc returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "The page request or connection is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listDocuments. */
+export const ListDocumentsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for updateDocument. */
+export const UpdateDocumentBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** PandaDoc accepted the draft update. */
+export const UpdateDocumentBranchUpdated = UpdateDocumentBranch.Updated;
+/** The document does not exist. */
+export const UpdateDocumentBranchNotFound = UpdateDocumentBranch.NotFound;
+/** PandaDoc rejected the draft update. */
+export const UpdateDocumentBranchProviderRejected = UpdateDocumentBranch.ProviderRejected;
+/** The document ID, name, or connection is invalid. */
+export const UpdateDocumentBranchDefect = UpdateDocumentBranch.Defect;
+/** Manifest definition for updateDocument. */
+export const UpdateDocumentDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateDocument" },
+  branches: [
+    { id: "updated", description: "PandaDoc accepted the draft update." },
+    { id: "notFound", description: "The document does not exist.", optional: true },
+    { id: "providerRejected", description: "PandaDoc rejected the draft update.", optional: true },
+    { id: "defect", description: "The document ID, name, or connection is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updateDocument. */
+export const UpdateDocumentMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for deleteDocument. */
+export const DeleteDocumentBranch = {
+  Deleted: "deleted",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** PandaDoc deleted the document or it was already absent. */
+export const DeleteDocumentBranchDeleted = DeleteDocumentBranch.Deleted;
+/** PandaDoc rejected the deletion. */
+export const DeleteDocumentBranchProviderRejected = DeleteDocumentBranch.ProviderRejected;
+/** The document ID or connection is invalid. */
+export const DeleteDocumentBranchDefect = DeleteDocumentBranch.Defect;
+/** Manifest definition for deleteDocument. */
+export const DeleteDocumentDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteDocument" },
+  branches: [
+    { id: "deleted", description: "PandaDoc deleted the document or it was already absent." },
+    { id: "providerRejected", description: "PandaDoc rejected the deletion.", optional: true },
+    { id: "defect", description: "The document ID or connection is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deleteDocument. */
+export const DeleteDocumentMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for createDocument. */
+export const CreateDocumentBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** PandaDoc returned the new document. */
+export const CreateDocumentBranchCreated = CreateDocumentBranch.Created;
+/** PandaDoc rejected creation. */
+export const CreateDocumentBranchProviderRejected = CreateDocumentBranch.ProviderRejected;
+/** Creation may have succeeded but cannot be confirmed. */
+export const CreateDocumentBranchUncertain = CreateDocumentBranch.Uncertain;
+/** The template, recipients, name, or connection is invalid. */
+export const CreateDocumentBranchDefect = CreateDocumentBranch.Defect;
+/** Manifest definition for createDocument. */
+export const CreateDocumentDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createDocument" },
+  branches: [
+    { id: "created", description: "PandaDoc returned the new document." },
+    { id: "providerRejected", description: "PandaDoc rejected creation.", optional: true },
+    { id: "uncertain", description: "Creation may have succeeded but cannot be confirmed.", optional: true },
+    { id: "defect", description: "The template, recipients, name, or connection is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createDocument. */
+export const CreateDocumentMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for sendDocument. */
+export const SendDocumentBranch = {
+  Sent: "sent",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** PandaDoc accepted the send request. */
+export const SendDocumentBranchSent = SendDocumentBranch.Sent;
+/** The document does not exist. */
+export const SendDocumentBranchNotFound = SendDocumentBranch.NotFound;
+/** PandaDoc rejected the send request. */
+export const SendDocumentBranchProviderRejected = SendDocumentBranch.ProviderRejected;
+/** The document may have been sent but cannot be confirmed. */
+export const SendDocumentBranchUncertain = SendDocumentBranch.Uncertain;
+/** The document ID or connection is invalid. */
+export const SendDocumentBranchDefect = SendDocumentBranch.Defect;
+/** Manifest definition for sendDocument. */
+export const SendDocumentDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "sendDocument" },
+  branches: [
+    { id: "sent", description: "PandaDoc accepted the send request." },
+    { id: "notFound", description: "The document does not exist.", optional: true },
+    { id: "providerRejected", description: "PandaDoc rejected the send request.", optional: true },
+    { id: "uncertain", description: "The document may have been sent but cannot be confirmed.", optional: true },
+    { id: "defect", description: "The document ID or connection is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for sendDocument. */
+export const SendDocumentMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;

@@ -11,14 +11,14 @@ spec:
   provider: amplitude
   languages:
     python:
-      version: v0.1.0
+      version: v0.2.0
       package: dex-connector-amplitude
-      operations: [searchUsers]
+      operations: [queryChart, getActiveUserCounts, getUserActivity, unsetUserProperty, trackEvent, identifyUser, searchUsers]
       triggers: []
     typescript:
-      version: v0.1.0
+      version: v0.2.0
       package: "@superdurable/connector-amplitude"
-      operations: [searchUsers]
+      operations: [queryChart, getActiveUserCounts, getUserActivity, unsetUserProperty, trackEvent, identifyUser, searchUsers]
       triggers: []
   codegen:
     go:

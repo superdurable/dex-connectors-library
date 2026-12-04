@@ -3292,7 +3292,7 @@
       "operation": "getJobRun"
     },
     {
-      "callId": "b86e725d-0303-4994-b500-583f62bfe888",
+      "callId": "fa578918-426d-5396-96cd-e9bbb8078708",
       "exchanges": [
         {
           "body": "{\"error_code\":\"CONFLICT\"}",
@@ -3326,7 +3326,7 @@
         "retryAfterMs": 0,
         "uncertain": false
       },
-      "idempotencyKey": "b86e725d-0303-4994-b500-583f62bfe888",
+      "idempotencyKey": "fa578918-426d-5396-96cd-e9bbb8078708",
       "input": {
         "jobId": "11223344"
       },
@@ -3334,7 +3334,7 @@
       "operation": "runJob"
     },
     {
-      "callId": "b86e725d-0303-4994-b500-583f62bfe889",
+      "callId": "fa578918-426d-5396-96cd-e9bbb8078708",
       "exchanges": [
         {
           "body": "{\"error_code\":\"METHOD_NOT_ALLOWED\"}",
@@ -3368,12 +3368,638 @@
         "retryAfterMs": 0,
         "uncertain": false
       },
-      "idempotencyKey": "b86e725d-0303-4994-b500-583f62bfe889",
+      "idempotencyKey": "fa578918-426d-5396-96cd-e9bbb8078708",
       "input": {
         "jobId": "11223344"
       },
       "name": "runJob-unlisted-client-status-unknown",
       "operation": "runJob"
+    },
+    {
+      "callId": "cfc1705b-c3aa-59b2-978f-367a71f05e59",
+      "exchanges": [
+        {
+          "body": "{\"job_id\":123,\"settings\":{\"name\":\"Dex example job\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/2.2/jobs/get",
+          "query": {
+            "job_id": [
+              "123"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-databricks-api-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "created",
+        "failureKind": "",
+        "output": {
+          "id": "123",
+          "name": "Dex example job"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "cfc1705b-c3aa-59b2-978f-367a71f05e59",
+      "input": {
+        "existingClusterId": "1234-567890-abcd",
+        "name": "Dex example job",
+        "notebookPath": "/Shared/dex-example"
+      },
+      "name": "createJob-readback-confirms-job",
+      "operation": "createJob",
+      "priorHeartbeat": {
+        "attempt": 1,
+        "value": {
+          "attempt": 1,
+          "callId": "cfc1705b-c3aa-59b2-978f-367a71f05e59",
+          "providerId": "123",
+          "sendCount": 1,
+          "state": "claimed"
+        }
+      }
+    },
+    {
+      "callId": "cfc1705b-c3aa-59b2-978f-367a71f05e59",
+      "exchanges": [
+        {
+          "body": "{\"job_id\":123,\"settings\":{\"name\":\"Another job\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/2.2/jobs/get",
+          "query": {
+            "job_id": [
+              "123"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-databricks-api-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "uncertain",
+        "failureKind": "TRANSPORT",
+        "output": {
+          "id": "",
+          "name": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": true
+      },
+      "idempotencyKey": "cfc1705b-c3aa-59b2-978f-367a71f05e59",
+      "input": {
+        "existingClusterId": "1234-567890-abcd",
+        "name": "Dex example job",
+        "notebookPath": "/Shared/dex-example"
+      },
+      "name": "createJob-readback-mismatched-name",
+      "operation": "createJob",
+      "priorHeartbeat": {
+        "attempt": 1,
+        "value": {
+          "attempt": 1,
+          "callId": "cfc1705b-c3aa-59b2-978f-367a71f05e59",
+          "providerId": "123",
+          "sendCount": 1,
+          "state": "claimed"
+        }
+      }
+    },
+    {
+      "callId": "cfc1705b-c3aa-59b2-978f-367a71f05e59",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/2.2/jobs/get",
+          "query": {
+            "job_id": [
+              "123"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-databricks-api-token"
+            ]
+          },
+          "status": 503
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "cfc1705b-c3aa-59b2-978f-367a71f05e59",
+      "input": {
+        "existingClusterId": "1234-567890-abcd",
+        "name": "Dex example job",
+        "notebookPath": "/Shared/dex-example"
+      },
+      "name": "createJob-readback-temporarily-unavailable",
+      "operation": "createJob",
+      "priorHeartbeat": {
+        "attempt": 1,
+        "value": {
+          "attempt": 1,
+          "callId": "cfc1705b-c3aa-59b2-978f-367a71f05e59",
+          "providerId": "123",
+          "sendCount": 1,
+          "state": "claimed"
+        }
+      }
+    },
+    {
+      "callId": "11111111-1111-4111-8111-111111111111",
+      "exchanges": [
+        {
+          "body": "{\"jobs\":[{\"job_id\":9223372036854775807,\"settings\":{\"name\":\"Large ID\"}}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/2.2/jobs/list",
+          "query": {
+            "limit": [
+              "25"
+            ],
+            "name": [
+              "Example job"
+            ],
+            "page_token": [
+              "next"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-databricks-api-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "jobs": [
+            {
+              "id": "9223372036854775807",
+              "name": "Large ID"
+            }
+          ],
+          "nextPageToken": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 25,
+        "name": "Example job",
+        "pageToken": "next"
+      },
+      "name": "listJobs-large-provider-id",
+      "operation": "listJobs"
+    },
+    {
+      "callId": "fa578918-426d-5396-96cd-e9bbb8078708",
+      "exchanges": [
+        {
+          "body": "{\"error_code\":\"PERMISSION_DENIED\",\"run_id\":0}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/2.2/jobs/run-now",
+          "requestBody": {
+            "idempotency_token": "fa578918-426d-5396-96cd-e9bbb8078708",
+            "job_id": 11223344
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-databricks-api-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "fa578918-426d-5396-96cd-e9bbb8078708",
+      "input": {
+        "jobId": "11223344"
+      },
+      "name": "runJob-contradictory-refusal",
+      "operation": "runJob"
+    },
+    {
+      "callId": "1f87ee46-0cad-5b59-bb00-55e40902cef9",
+      "exchanges": [
+        {
+          "body": "{\"error_code\":\"RESOURCE_DOES_NOT_EXIST\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/2.2/jobs/update",
+          "requestBody": {
+            "job_id": 123,
+            "new_settings": {
+              "name": "Dex renamed job"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-databricks-api-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "notFound",
+        "failureKind": "NOT_FOUND",
+        "output": {
+          "id": "",
+          "name": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "1f87ee46-0cad-5b59-bb00-55e40902cef9",
+      "input": {
+        "jobId": "123",
+        "name": "Dex renamed job"
+      },
+      "name": "updateJobName-confirmed-not-found",
+      "operation": "updateJobName"
+    },
+    {
+      "callId": "1f87ee46-0cad-5b59-bb00-55e40902cef9",
+      "exchanges": [
+        {
+          "body": "{\"error_code\":\"PERMISSION_DENIED\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/2.2/jobs/update",
+          "requestBody": {
+            "job_id": 123,
+            "new_settings": {
+              "name": "Dex renamed job"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-databricks-api-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "id": "",
+          "name": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "1f87ee46-0cad-5b59-bb00-55e40902cef9",
+      "input": {
+        "jobId": "123",
+        "name": "Dex renamed job"
+      },
+      "name": "updateJobName-confirmed-refusal",
+      "operation": "updateJobName"
+    },
+    {
+      "callId": "3608e887-b619-56ae-844c-3f6eec4c0cdf",
+      "exchanges": [
+        {
+          "body": "{\"error_code\":\"RESOURCE_DOES_NOT_EXIST\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/2.2/jobs/delete",
+          "requestBody": {
+            "job_id": 123
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-databricks-api-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "notFound",
+        "failureKind": "NOT_FOUND",
+        "output": {
+          "id": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "3608e887-b619-56ae-844c-3f6eec4c0cdf",
+      "input": {
+        "jobId": "123"
+      },
+      "name": "deleteJob-confirmed-not-found",
+      "operation": "deleteJob"
+    },
+    {
+      "callId": "3608e887-b619-56ae-844c-3f6eec4c0cdf",
+      "exchanges": [
+        {
+          "body": "{\"error_code\":\"PERMISSION_DENIED\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/2.2/jobs/delete",
+          "requestBody": {
+            "job_id": 123
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-databricks-api-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "id": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "3608e887-b619-56ae-844c-3f6eec4c0cdf",
+      "input": {
+        "jobId": "123"
+      },
+      "name": "deleteJob-confirmed-refusal",
+      "operation": "deleteJob"
+    },
+    {
+      "callId": "fa578918-426d-5396-96cd-e9bbb8078708",
+      "exchanges": [
+        {
+          "body": "{\"error_code\":\"RESOURCE_DOES_NOT_EXIST\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/2.2/jobs/run-now",
+          "requestBody": {
+            "idempotency_token": "fa578918-426d-5396-96cd-e9bbb8078708",
+            "job_id": 11223344
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-databricks-api-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "notFound",
+        "failureKind": "NOT_FOUND",
+        "output": {
+          "runId": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "fa578918-426d-5396-96cd-e9bbb8078708",
+      "input": {
+        "jobId": "11223344"
+      },
+      "name": "runJob-confirmed-not-found",
+      "operation": "runJob"
+    },
+    {
+      "callId": "fa578918-426d-5396-96cd-e9bbb8078708",
+      "exchanges": [
+        {
+          "body": "{\"error_code\":\"PERMISSION_DENIED\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/2.2/jobs/run-now",
+          "requestBody": {
+            "idempotency_token": "fa578918-426d-5396-96cd-e9bbb8078708",
+            "job_id": 11223344
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-databricks-api-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "runId": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "fa578918-426d-5396-96cd-e9bbb8078708",
+      "input": {
+        "jobId": "11223344"
+      },
+      "name": "runJob-confirmed-refusal",
+      "operation": "runJob"
+    },
+    {
+      "callId": "6f1443d7-8bd6-59f0-b7f0-e1ab8479b1fe",
+      "exchanges": [
+        {
+          "body": "{\"error_code\":\"RESOURCE_DOES_NOT_EXIST\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/2.2/jobs/runs/cancel",
+          "requestBody": {
+            "run_id": 455644833
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-databricks-api-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "notFound",
+        "failureKind": "NOT_FOUND",
+        "output": {
+          "runId": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "6f1443d7-8bd6-59f0-b7f0-e1ab8479b1fe",
+      "input": {
+        "runId": "455644833"
+      },
+      "name": "cancelJobRun-confirmed-not-found",
+      "operation": "cancelJobRun"
+    },
+    {
+      "callId": "6f1443d7-8bd6-59f0-b7f0-e1ab8479b1fe",
+      "exchanges": [
+        {
+          "body": "{\"error_code\":\"PERMISSION_DENIED\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/2.2/jobs/runs/cancel",
+          "requestBody": {
+            "run_id": 455644833
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-databricks-api-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "runId": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "6f1443d7-8bd6-59f0-b7f0-e1ab8479b1fe",
+      "input": {
+        "runId": "455644833"
+      },
+      "name": "cancelJobRun-confirmed-refusal",
+      "operation": "cancelJobRun"
     }
   ],
   "schemaVersion": 1

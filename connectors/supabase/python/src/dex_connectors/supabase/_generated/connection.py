@@ -9,29 +9,45 @@ from dex_connectors.sdk import ConnectionRef, Mutation, Query, Call, SecretStrin
 from dex_connectors.sdk.projectconfig import ConnectionKey, LoadedProject
 
 from ..client import Client, Config, Credentials
-from .definitions import CONNECTOR_ID, SELECT_ROWS_DEFINITION, UPSERT_ROWS_DEFINITION
-from ..models import SelectRowsInput, SelectRowsOutput, UpsertRowsInput, UpsertRowsOutput
+from .definitions import CONNECTOR_ID, CREATE_ROW_DEFINITION, DELETE_ROW_DEFINITION, GET_ROW_DEFINITION, SELECT_ROWS_DEFINITION, UPDATE_ROW_DEFINITION, UPSERT_ROWS_DEFINITION
+from ..models import CreateRowInput, CreateRowOutput, DeleteRowInput, DeleteRowOutput, GetRowInput, GetRowOutput, SelectRowsInput, SelectRowsOutput, UpdateRowInput, UpdateRowOutput, UpsertRowsInput, UpsertRowsOutput
 
 class Connection:
 
-    __slots__ = ('_upsert_rows', '_select_rows', '_client', 'reference')
+    __slots__ = ('_upsert_rows', '_select_rows', '_get_row', '_update_row', '_delete_row', '_create_row', '_client', 'reference')
 
     def __init__(self,
         reference: ConnectionRef,
         upsert_rows: Mutation[UpsertRowsInput, UpsertRowsOutput],
         select_rows: Query[SelectRowsInput, SelectRowsOutput],
+        get_row: Query[GetRowInput, GetRowOutput],
+        update_row: Mutation[UpdateRowInput, UpdateRowOutput],
+        delete_row: Mutation[DeleteRowInput, DeleteRowOutput],
+        create_row: Mutation[CreateRowInput, CreateRowOutput],
         client: Client | None = None,
     ) -> None:
         reference.validate()
-        if reference.provider != CONNECTOR_ID or upsert_rows is None or select_rows is None:
+        if reference.provider != CONNECTOR_ID or upsert_rows is None or select_rows is None or get_row is None or update_row is None or delete_row is None or create_row is None:
             raise ValueError("Supabase connection provider and operations are required")
         if upsert_rows.definition().operation != UPSERT_ROWS_DEFINITION.operation:
             raise ValueError("Supabase connection operation identity differs")
         if select_rows.definition().operation != SELECT_ROWS_DEFINITION.operation:
             raise ValueError("Supabase connection operation identity differs")
+        if get_row.definition().operation != GET_ROW_DEFINITION.operation:
+            raise ValueError("Supabase connection operation identity differs")
+        if update_row.definition().operation != UPDATE_ROW_DEFINITION.operation:
+            raise ValueError("Supabase connection operation identity differs")
+        if delete_row.definition().operation != DELETE_ROW_DEFINITION.operation:
+            raise ValueError("Supabase connection operation identity differs")
+        if create_row.definition().operation != CREATE_ROW_DEFINITION.operation:
+            raise ValueError("Supabase connection operation identity differs")
         self.reference = reference
         self._upsert_rows = upsert_rows
         self._select_rows = select_rows
+        self._get_row = get_row
+        self._update_row = update_row
+        self._delete_row = delete_row
+        self._create_row = create_row
         self._client = client
 
     def upsert_rows(self) -> Mutation[UpsertRowsInput, UpsertRowsOutput]:
@@ -39,6 +55,18 @@ class Connection:
 
     def select_rows(self) -> Query[SelectRowsInput, SelectRowsOutput]:
         return self._select_rows
+
+    def get_row(self) -> Query[GetRowInput, GetRowOutput]:
+        return self._get_row
+
+    def update_row(self) -> Mutation[UpdateRowInput, UpdateRowOutput]:
+        return self._update_row
+
+    def delete_row(self) -> Mutation[DeleteRowInput, DeleteRowOutput]:
+        return self._delete_row
+
+    def create_row(self) -> Mutation[CreateRowInput, CreateRowOutput]:
+        return self._create_row
 
     async def aclose(self) -> None:
         if self._client is not None:
@@ -56,7 +84,7 @@ setattr(Connection, '__module__', 'dex_connectors.supabase.connection')
 def new_connection(client: Client, reference: ConnectionRef) -> Connection:
     if client is None:
         raise ValueError("Supabase client is required")
-    return Connection(reference, client.upsert_rows(), client.select_rows(), client)
+    return Connection(reference, client.upsert_rows(), client.select_rows(), client.get_row(), client.update_row(), client.delete_row(), client.create_row(), client)
 
 setattr(new_connection, '__module__', 'dex_connectors.supabase.connection')
 
@@ -64,9 +92,13 @@ setattr(new_connection, '__module__', 'dex_connectors.supabase.connection')
 def new_connection_with_operations(
     upsert_rows: Mutation[UpsertRowsInput, UpsertRowsOutput],
     select_rows: Query[SelectRowsInput, SelectRowsOutput],
+    get_row: Query[GetRowInput, GetRowOutput],
+    update_row: Mutation[UpdateRowInput, UpdateRowOutput],
+    delete_row: Mutation[DeleteRowInput, DeleteRowOutput],
+    create_row: Mutation[CreateRowInput, CreateRowOutput],
     reference: ConnectionRef,
 ) -> Connection:
-    return Connection(reference, upsert_rows, select_rows)
+    return Connection(reference, upsert_rows, select_rows, get_row, update_row, delete_row, create_row)
 
 setattr(new_connection_with_operations, '__module__', 'dex_connectors.supabase.connection')
 

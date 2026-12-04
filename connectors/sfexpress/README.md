@@ -9,3 +9,7 @@ HTTP 429 and 5xx, transport failures, and documented temporary platform errors r
 The [runnable Dex Flow](go/examples/route-query/README.md) demonstrates a static connection, typed input, durable result, strict FDG, and a mock backed by a real Dex Worker and Client. Live customer-code authorization, the production endpoint, and real route responses remain unverified. The logo uses the [official SF Express brand asset](https://www-static.sf-express.com/ssr2_green/_next/static/media/ic-black-logo.c86816fe.png).
 
 TypeScript package: `@superdurable/connector-sfexpress` (v0.1.0). See [`typescript/examples/basic`](typescript/examples/basic) for a runnable Dex Flow.
+
+## Java and Rust
+
+Run the standard route query with the [Java Worker](java/README.md) or [Rust Worker](rust/README.md). Both resolve the current checkword from the project connection for each attempt.

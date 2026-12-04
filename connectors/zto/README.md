@@ -19,3 +19,35 @@ The [`python/`](python/) package implements the `queryWaybillTrace` Query. Its c
 ## TypeScript
 
 The TypeScript package under [`typescript/`](typescript/) implements `queryWaybillTrace` and includes a runnable Dex Flow, Go-recorded conformance replay, and a real Dex integration test.
+
+## Java and Rust
+
+The [Java Worker](java/examples/io/superdurable/dexconnectors/zto/WaybillWorker.java) and
+[Rust Worker](rust/examples/query_waybill_trace.rs) serve the
+`queryWaybillTrace` Flow on connection `zto`. Start either Flow with
+`{"billCode":"73100059800035"}`. The `found` branch returns the waybill
+and its tracking events. Each attempt resolves the account credentials and signs a new request.
+
+Java consumers use `io.superdurable:dex-connector-zto:0.1.0` and
+`WaybillSteps.newQueryWaybillTraceStep`. Bind a loaded project with
+`ZTOClient.fromProject(project, "zto")`. To run the example, supply
+`ZTO_APP_KEY`, `ZTO_APP_SECRET` in the Worker environment, set
+`DEX_FLOW_SERVICE_ADDRESS`, and run `./gradlew waybillWorker` from `java/`.
+
+Rust consumers use `dex-connector-zto` version `0.1.0` and
+`new_query_waybill_trace_step`. Configure the named connection in Dex Web,
+then run `cargo run --example query_waybill_trace` from `rust/` with that
+project's settings and `DEX_FLOW_SERVICE_ADDRESS`.
+
+With a local `dexcli dev -open=false` running, run `./gradlew test dexDevTest`
+from `java/` and `cargo test --all-targets --locked` from `rust/`. Tests
+replay signed Go requests and check the completed Flow output after a simulated
+provider outage. Generate the Flow Definition Graphs from this connector's directory.
+
+```sh
+dexcli visualize java/examples/io/superdurable/dexconnectors/zto/QueryWaybillTraceFlow.java --language java --schema-version 2.0 --lint app --open=false --json --out /tmp/zto-java
+dexcli visualize rust/examples/query_waybill_trace.rs --language rust --schema-version 2.0 --lint app --open=false --json --out /tmp/zto-rust
+```
+
+The visualizer marks the SDK Query Step as external and reports its completion
+Step as unreachable. The Worker tests exercise that branch and verify its output.

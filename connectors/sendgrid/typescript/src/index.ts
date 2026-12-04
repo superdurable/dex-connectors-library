@@ -8,3 +8,4 @@ export { Connection, newConnection, newConnectionWithOperations } from './genera
 export { newProjectConnection } from './project.js';
 export { SendGridClient, type SendGridClientOptions, type SendGridRequestSender } from './client.js';
 export { GetStatsOperation, ListTemplatesOperation } from './operations.js';
+export { GetContactOperation, SearchContactsOperation, ListContactsOperation, UpsertContactOperation, DeleteContactOperation, GetListOperation, ListListsOperation, UpdateListOperation, DeleteListOperation, CreateListOperation, SendMailOperation } from './marketing.js';

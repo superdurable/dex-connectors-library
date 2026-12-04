@@ -10,6 +10,8 @@ metadata:
 spec:
   provider: trello
   languages:
+    java: {version: v0.1.0, operations: [getCard, listCards, createCard, addComment, updateCard], triggers: [cardChanged]}
+    rust: {version: v0.1.0, operations: [getCard, listCards, createCard, addComment, updateCard], triggers: [cardChanged]}
     python:
       version: v0.2.1
       operations: [listCards, getCard, createCard, updateCard, addComment]

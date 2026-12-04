@@ -10,15 +10,17 @@ metadata:
 spec:
   provider: microsoft
   languages:
+    java: {version: v0.1.0, operations: [getTaskList, getTask, listLinkedResources, getLinkedResource, listTaskLists, listTasks], triggers: []}
+    rust: {version: v0.1.0, operations: [getTaskList, getTask, listLinkedResources, getLinkedResource, listTaskLists, listTasks], triggers: []}
     python:
-      version: v0.1.0
+      version: v0.2.0
       package: dex-connector-microsoft-todo
-      operations: [listTaskLists, listTasks]
+      operations: [getTaskList, getTask, listLinkedResources, getLinkedResource, listTaskLists, listTasks]
       triggers: []
     typescript:
-      version: v0.1.0
+      version: v0.2.0
       package: '@superdurable/connector-microsoft-todo'
-      operations: [listTaskLists, listTasks]
+      operations: [getTaskList, getTask, listLinkedResources, getLinkedResource, listTaskLists, listTasks]
       triggers: []
   codegen:
     go:

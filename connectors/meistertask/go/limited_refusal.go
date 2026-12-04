@@ -4,9 +4,9 @@
 package meistertask
 
 import (
+	"bytes"
 	"encoding/json"
 	"net/http"
-	"strings"
 	"time"
 
 	"github.com/superdurable/dex-connectors-library/sdkgo"
@@ -33,17 +33,25 @@ func definiteLimitedRefusal(status int, body []byte) bool {
 		}
 	}
 	for _, key := range []string{"id", "content", "data"} {
-		if value := strings.TrimSpace(string(envelope[key])); value != "" && value != "null" && value != "{}" {
+		if value := compactRefusalField(envelope[key]); value != "" && value != "null" && value != "{}" {
 			return false
 		}
 	}
 	for _, key := range []string{"error", "errors", "message"} {
-		value := strings.TrimSpace(string(envelope[key]))
+		value := compactRefusalField(envelope[key])
 		if value != "" && value != "null" && value != "\"\"" && value != "[]" && value != "{}" {
 			return true
 		}
 	}
 	return false
+}
+
+func compactRefusalField(value json.RawMessage) string {
+	var compact bytes.Buffer
+	if json.Compact(&compact, value) != nil {
+		return ""
+	}
+	return compact.String()
 }
 
 func classifyLimitedMeistertaskRefusal[T any](fence *singledispatch.Fence, call sdkgo.Call, response *http.Response, maxResponseBytes int64, priorSends int32, retryAfter time.Duration, operation string, rejected sdkgo.BranchID, zero T) sdkgo.MutationAttempt[T] {

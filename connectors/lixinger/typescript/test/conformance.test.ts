@@ -15,8 +15,8 @@ it.each(scenarios)('matches Go conformance: $name', scenario => replay(scenario,
 async function invokeLixinger(scenario: Scenario, recorder: ExchangeRecorder) {
   if (scenario.operation !== 'listStockCompanies') throw new Error(`unknown Lixinger operation ${scenario.operation}`);
   return withScenarioHTTPServer(recorder, async baseUrl => {
-    const credentials: Credentials = { token: new SecretString('private-test-token') };
-    const client = new LixingerClient({}, new StaticCredentialProvider([[connection, credentials]]), {
+    const credentials: Credentials = { token: new SecretString(scenario.name === 'listStockCompanies-missingToken' ? '' : 'private-test-token') };
+    const client = new LixingerClient({ maxResponseBytes: scenario.name === 'listStockCompanies-oversized' ? 16 : 2097152 }, new StaticCredentialProvider([[connection, credentials]]), {
       send: request => {
         if (scenario.exchanges[0]?.transportFailure) {
           recorder.record({ method: request.method, url: request.url, headers: request.headers ?? {}, body: request.body });

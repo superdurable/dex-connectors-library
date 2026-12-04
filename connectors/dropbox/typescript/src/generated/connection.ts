@@ -5,7 +5,7 @@
 import { ConnectionRefSchema, type ConnectionRef, type Mutation, type Query } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
 import { newRefreshingCredentialProvider, type CredentialDecoder, type CredentialEncoder, type SharedCredentialDecoder } from '@superdurable/connectors-sdk/projectconfig';
-import type { ListFolderInput, FolderPage, GetMetadataInput, EntryMetadata, ContinueFolderInput, DownloadFileInput, DownloadedFile, UploadFileInput, UploadedFile } from './models.js';
+import type { ListFolderInput, FolderPage, GetMetadataInput, EntryMetadata, ContinueFolderInput, DownloadFileInput, DownloadedFile, UploadFileInput, UploadedFile, SearchFilesInput, SearchFilesPage, EnsureFolderInput, EnsuredFolder, DeletePathInput, DeletedPath, TransferPathInput } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
@@ -20,6 +20,16 @@ export interface Operations {
   downloadFile(): Query<DownloadFileInput, DownloadedFile>;
   /** Invoke uploadFile through this connection. */
   uploadFile(): Mutation<UploadFileInput, UploadedFile>;
+  /** Invoke searchFiles through this connection. */
+  searchFiles(): Query<SearchFilesInput, SearchFilesPage>;
+  /** Invoke ensureFolder through this connection. */
+  ensureFolder(): Mutation<EnsureFolderInput, EnsuredFolder>;
+  /** Invoke deletePath through this connection. */
+  deletePath(): Mutation<DeletePathInput, DeletedPath>;
+  /** Invoke copyPath through this connection. */
+  copyPath(): Mutation<TransferPathInput, EntryMetadata>;
+  /** Invoke movePath through this connection. */
+  movePath(): Mutation<TransferPathInput, EntryMetadata>;
 }
 
 /** Named connector connection kept outside Flow state. */

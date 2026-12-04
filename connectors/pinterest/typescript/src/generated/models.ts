@@ -99,12 +99,22 @@ export function decodeSharedCredentials(value: unknown): Credentials {
 /** Host-owned source of private connector credentials. */
 export type CredentialSource = RefreshingCredentialProvider<Credentials>;
 
-/** ListPinsInput selects one cursor-based page of owned Pins. */
-export interface ListPinsInput {
-  /** PageSize is the maximum count from 1 to 250; zero uses the provider default of 25. */
-  "pageSize"?: number | undefined;
-  /** Bookmark is the cursor returned by a previous PinsPage; blank starts at the first page. */
-  "bookmark"?: string | undefined;
+/** GetBoardInput identifies one board available to the authorized account. */
+export interface GetBoardInput {
+  /** BoardID is the numeric Pinterest board ID; blank is invalid. */
+  "boardId": string;
+}
+/** Board is an owned Pinterest board's stable identity and display name. */
+export interface Board {
+  /** ID is the provider's numeric board ID. */
+  "id": string;
+  /** Name is the board's display name. */
+  "name": string;
+}
+/** GetPinInput identifies one Pin available to the authorized account. */
+export interface GetPinInput {
+  /** PinID is the numeric Pinterest Pin ID; blank is invalid. */
+  "pinId": string;
 }
 /** Pin contains a stable Pinterest identity and its display title. */
 export interface Pin {
@@ -115,6 +125,29 @@ export interface Pin {
   /** Title is the Pin title, if supplied by Pinterest. */
   "title": string;
 }
+/** ListBoardsInput selects one page of boards owned by the authorized account. */
+export interface ListBoardsInput {
+  /** PageSize limits the page to 1 through 250 boards; zero uses 25. */
+  "pageSize"?: number | undefined;
+  /** Bookmark continues from a prior page; blank starts at the first page. */
+  "bookmark"?: string | undefined;
+}
+/** BoardsPage holds one bounded page of boards and its continuation cursor. */
+export interface BoardsPage {
+  /** Boards are the identities on this page. */
+  "boards": Array<Board> | null;
+  /** NextBookmark is blank after the last page. */
+  "nextBookmark": string;
+}
+/** ListBoardPinsInput selects a page of Pins on one board. */
+export interface ListBoardPinsInput {
+  /** BoardID is the numeric Pinterest board ID. */
+  "boardId": string;
+  /** PageSize limits the page to 1 through 250 Pins; zero uses 25. */
+  "pageSize"?: number | undefined;
+  /** Bookmark continues from a prior board Pin page; blank starts at the first page. */
+  "bookmark"?: string | undefined;
+}
 /** PinsPage contains the selected Pins and the cursor for the next page. */
 export interface PinsPage {
   /** Pins are the identities returned by this page request. */
@@ -122,12 +155,63 @@ export interface PinsPage {
   /** NextBookmark is blank when no further page exists. */
   "nextBookmark": string;
 }
+/** ListBoardSectionsInput selects a page of sections on one board. */
+export interface ListBoardSectionsInput {
+  /** BoardID is the numeric Pinterest board ID. */
+  "boardId": string;
+  /** PageSize limits the page to 1 through 250 sections; zero uses 25. */
+  "pageSize"?: number | undefined;
+  /** Bookmark continues from a prior section page; blank starts at the first page. */
+  "bookmark"?: string | undefined;
+}
+/** BoardSection is one board section's identity and display name. */
+export interface BoardSection {
+  /** ID is the numeric Pinterest section ID. */
+  "id": string;
+  /** Name is the section's display name. */
+  "name": string;
+}
+/** BoardSectionsPage holds one bounded page of sections and its cursor. */
+export interface BoardSectionsPage {
+  /** Sections are the identities on this page. */
+  "sections": Array<BoardSection> | null;
+  /** NextBookmark is blank after the last page. */
+  "nextBookmark": string;
+}
+/** ListBoardSectionPinsInput selects a page of Pins on one board section. */
+export interface ListBoardSectionPinsInput {
+  /** BoardID is the numeric Pinterest board ID. */
+  "boardId": string;
+  /** SectionID is the numeric Pinterest section ID. */
+  "sectionId": string;
+  /** PageSize limits the page to 1 through 250 Pins; zero uses 25. */
+  "pageSize"?: number | undefined;
+  /** Bookmark continues from a prior section Pin page; blank starts at the first page. */
+  "bookmark"?: string | undefined;
+}
+/** ListPinsInput selects one cursor-based page of owned Pins. */
+export interface ListPinsInput {
+  /** PageSize is the maximum count from 1 to 250; zero uses the provider default of 25. */
+  "pageSize"?: number | undefined;
+  /** Bookmark is the cursor returned by a previous PinsPage; blank starts at the first page. */
+  "bookmark"?: string | undefined;
+}
 
-/** Runtime validator for ListPinsInput. */
-export const ListPinsInputSchema = z.strictObject({
-  "pageSize": z.number().int().optional(),
-  "bookmark": z.string().optional(),
-}) satisfies z.ZodType<ListPinsInput>;
+/** Runtime validator for GetBoardInput. */
+export const GetBoardInputSchema = z.strictObject({
+  "boardId": z.string(),
+}) satisfies z.ZodType<GetBoardInput>;
+
+/** Runtime validator for Board. */
+export const BoardSchema = z.strictObject({
+  "id": z.string(),
+  "name": z.string(),
+}) satisfies z.ZodType<Board>;
+
+/** Runtime validator for GetPinInput. */
+export const GetPinInputSchema = z.strictObject({
+  "pinId": z.string(),
+}) satisfies z.ZodType<GetPinInput>;
 
 /** Runtime validator for Pin. */
 export const PinSchema = z.strictObject({
@@ -136,8 +220,60 @@ export const PinSchema = z.strictObject({
   "title": z.string(),
 }) satisfies z.ZodType<Pin>;
 
+/** Runtime validator for ListBoardsInput. */
+export const ListBoardsInputSchema = z.strictObject({
+  "pageSize": z.number().int().optional(),
+  "bookmark": z.string().optional(),
+}) satisfies z.ZodType<ListBoardsInput>;
+
+/** Runtime validator for BoardsPage. */
+export const BoardsPageSchema = z.strictObject({
+  "boards": z.array(BoardSchema).nullable(),
+  "nextBookmark": z.string(),
+}) satisfies z.ZodType<BoardsPage>;
+
+/** Runtime validator for ListBoardPinsInput. */
+export const ListBoardPinsInputSchema = z.strictObject({
+  "boardId": z.string(),
+  "pageSize": z.number().int().optional(),
+  "bookmark": z.string().optional(),
+}) satisfies z.ZodType<ListBoardPinsInput>;
+
 /** Runtime validator for PinsPage. */
 export const PinsPageSchema = z.strictObject({
   "pins": z.array(PinSchema).nullable(),
   "nextBookmark": z.string(),
 }) satisfies z.ZodType<PinsPage>;
+
+/** Runtime validator for ListBoardSectionsInput. */
+export const ListBoardSectionsInputSchema = z.strictObject({
+  "boardId": z.string(),
+  "pageSize": z.number().int().optional(),
+  "bookmark": z.string().optional(),
+}) satisfies z.ZodType<ListBoardSectionsInput>;
+
+/** Runtime validator for BoardSection. */
+export const BoardSectionSchema = z.strictObject({
+  "id": z.string(),
+  "name": z.string(),
+}) satisfies z.ZodType<BoardSection>;
+
+/** Runtime validator for BoardSectionsPage. */
+export const BoardSectionsPageSchema = z.strictObject({
+  "sections": z.array(BoardSectionSchema).nullable(),
+  "nextBookmark": z.string(),
+}) satisfies z.ZodType<BoardSectionsPage>;
+
+/** Runtime validator for ListBoardSectionPinsInput. */
+export const ListBoardSectionPinsInputSchema = z.strictObject({
+  "boardId": z.string(),
+  "sectionId": z.string(),
+  "pageSize": z.number().int().optional(),
+  "bookmark": z.string().optional(),
+}) satisfies z.ZodType<ListBoardSectionPinsInput>;
+
+/** Runtime validator for ListPinsInput. */
+export const ListPinsInputSchema = z.strictObject({
+  "pageSize": z.number().int().optional(),
+  "bookmark": z.string().optional(),
+}) satisfies z.ZodType<ListPinsInput>;

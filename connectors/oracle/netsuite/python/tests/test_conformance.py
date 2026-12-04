@@ -14,11 +14,7 @@ ROOT = Path(__file__).parents[5]
 sys.path.insert(0, str(ROOT / "conformance/runners/python"))
 import connector_scenarios as conformance  # noqa: E402
 
-SCENARIOS = [
-    scenario
-    for scenario in conformance.load_scenarios(ROOT / "conformance/connectors/oracle/netsuite/scenarios.json")
-    if scenario["operation"] == "getCustomer"
-]
+SCENARIOS = conformance.load_scenarios(ROOT / "conformance/connectors/oracle/netsuite/scenarios.json")
 CONNECTION = sdk.ConnectionRef("oracle-netsuite", "oracle-netsuite")
 ADAPTER = conformance.PythonOperationAdapter(
     "oracle-netsuite",
@@ -41,6 +37,12 @@ ADAPTER = conformance.PythonOperationAdapter(
         ),
         http_client,
     ),
+    with_context=True,
+    decode_input_with_dex=True,
+    input_types={
+        "deleteCustomer": oraclenetsuite.GetCustomerInput,
+        "deleteVendor": oraclenetsuite.GetVendorInput,
+    },
 )
 
 

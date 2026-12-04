@@ -1,10 +1,10 @@
 {
   "connectorId": "supabase",
-  "releaseTag": "connectors/supabase/go/v0.3.0",
+  "releaseTag": "connectors/supabase/go/v0.3.1",
   "package": {
     "ecosystem": "pypi",
     "name": "dex-connector-supabase",
-    "version": "0.1.1"
+    "version": "0.2.0"
   },
   "factories": [
     {
@@ -133,6 +133,265 @@
           "onConflict",
           "rows",
           "table"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_get_row_step",
+      "kind": "query",
+      "operationId": "getRow",
+      "inputType": "GetRowInput",
+      "description": "Get one row by an equality filter on a table column.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetRowInput identifies one row by a column equality filter.",
+        "properties": {
+          "column": {
+            "description": "Column is the column used to identify the row.",
+            "type": "string"
+          },
+          "table": {
+            "description": "Table is an exposed table name.",
+            "type": "string"
+          },
+          "value": {
+            "description": "Value is the nonempty equality value.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "column",
+          "table",
+          "value"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_update_row_step",
+      "kind": "mutation",
+      "operationId": "updateRow",
+      "inputType": "UpdateRowInput",
+      "description": "Set row columns by an equality filter, with replacement values.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateRowInput replaces named columns on rows matching the equality filter.",
+        "properties": {
+          "column": {
+            "description": "Column is the equality filter column.",
+            "type": "string"
+          },
+          "table": {
+            "description": "Table is an exposed table name.",
+            "type": "string"
+          },
+          "value": {
+            "description": "Value is the nonempty equality value.",
+            "type": "string"
+          },
+          "values": {
+            "additionalProperties": {},
+            "description": "Values are literal replacement column values; expressions are not evaluated.",
+            "type": [
+              "object",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "column",
+          "table",
+          "value",
+          "values"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_delete_row_step",
+      "kind": "mutation",
+      "operationId": "deleteRow",
+      "inputType": "DeleteRowInput",
+      "description": "Delete rows by a required equality filter.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteRowInput identifies rows to delete by a required equality filter.",
+        "properties": {
+          "column": {
+            "description": "Column is the equality filter column.",
+            "type": "string"
+          },
+          "table": {
+            "description": "Table is an exposed table name.",
+            "type": "string"
+          },
+          "value": {
+            "description": "Value is the nonempty equality value.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "column",
+          "table",
+          "value"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_create_row_step",
+      "kind": "mutation",
+      "operationId": "createRow",
+      "inputType": "CreateRowInput",
+      "description": "Insert one row with a caller-declared unique key for retry reconciliation.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateRowInput inserts one row with a database-enforced unique string key.",
+        "properties": {
+          "table": {
+            "description": "Table is an exposed table name.",
+            "type": "string"
+          },
+          "uniqueColumn": {
+            "description": "UniqueColumn has a database-enforced unique constraint and is present in Values.",
+            "type": "string"
+          },
+          "uniqueValue": {
+            "description": "UniqueValue is this request's unique marker, distinct from other inserts.",
+            "type": "string"
+          },
+          "values": {
+            "additionalProperties": {},
+            "description": "Values are the columns to insert, including UniqueColumn and UniqueValue.",
+            "type": [
+              "object",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "table",
+          "uniqueColumn",
+          "uniqueValue",
+          "values"
         ],
         "type": "object"
       }

@@ -4,6 +4,12 @@
 
 from dataclasses import dataclass, field
 
+from ._generated.models import IndexPage as IndexPage
+from ._generated.models import IndexSummary as IndexSummary
+from ._generated.models import ListIndicesInput as ListIndicesInput
+from ._generated.models import ObjectInput as ObjectInput
+from ._generated.models import ObjectRecord as ObjectRecord
+from ._generated.models import PartialUpdateObjectInput as PartialUpdateObjectInput
 from ._generated.models import (
     SavedObject as SavedObject,
 )

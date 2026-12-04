@@ -12,13 +12,9 @@ import dex_connectors.kit as kit
 
 ROOT = Path(__file__).parents[4]
 sys.path.insert(0, str(ROOT / "conformance/runners/python"))
-import connector_scenarios as conformance  # noqa: E402
+import connector_scenarios as conformance  # type: ignore[import-not-found]  # noqa: E402
 
-SCENARIOS = [
-    scenario
-    for scenario in conformance.load_scenarios(ROOT / "conformance/connectors/kit/scenarios.json")
-    if scenario["operation"] in {"listSubscribers", "getSubscriber"}
-]
+SCENARIOS = conformance.load_scenarios(ROOT / "conformance/connectors/kit/scenarios.json")
 CONNECTION = sdk.ConnectionRef("kit", "kit")
 ADAPTER = conformance.PythonOperationAdapter(
     "kit",
@@ -29,6 +25,11 @@ ADAPTER = conformance.PythonOperationAdapter(
         conformance.static_credentials(CONNECTION, kit.Credentials(sdk.SecretString("test-token"))),
         http_client,
     ),
+    with_context=True,
+    input_types={
+        "removeTagFromSubscriber": kit.TagSubscriberInput,
+        "deleteCustomField": kit.CustomFieldIDInput,
+    },
 )
 
 

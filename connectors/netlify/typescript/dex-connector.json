@@ -4,7 +4,7 @@
   "package": {
     "ecosystem": "npm",
     "name": "@superdurable/connector-netlify",
-    "version": "0.1.0"
+    "version": "0.2.0"
   },
   "factories": [
     {
@@ -98,6 +98,222 @@
         },
         "required": [
           "siteId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetSiteStep",
+      "kind": "query",
+      "operationId": "getSite",
+      "inputType": "GetSiteInput",
+      "description": "Get one Netlify site by Project ID.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetSiteInput identifies one Netlify site by Project ID or accepted domain.",
+        "properties": {
+          "siteId": {
+            "description": "SiteID is the Project ID or accepted site domain.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "siteId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetDeployStep",
+      "kind": "query",
+      "operationId": "getDeploy",
+      "inputType": "GetDeployInput",
+      "description": "Get one deploy for a Netlify site.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetDeployInput identifies one deploy within a Netlify site.",
+        "properties": {
+          "deployId": {
+            "description": "DeployID is the deploy identifier from a deploy listing.",
+            "type": "string"
+          },
+          "siteId": {
+            "description": "SiteID is the Project ID or accepted site domain.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "deployId",
+          "siteId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newDeleteSiteStep",
+      "kind": "mutation",
+      "operationId": "deleteSite",
+      "inputType": "DeleteSiteInput",
+      "description": "Delete one Netlify site by Project ID.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteSiteInput identifies the site to delete.",
+        "properties": {
+          "siteId": {
+            "description": "SiteID is the Netlify Project ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "siteId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newCancelDeployStep",
+      "kind": "mutation",
+      "operationId": "cancelDeploy",
+      "inputType": "CancelDeployInput",
+      "description": "Cancel one Netlify deploy.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "cancelled",
+          "field": "cancelled",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CancelDeployInput identifies the deploy to cancel.",
+        "properties": {
+          "deployId": {
+            "description": "DeployID is the deploy identifier from a deploy listing.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "deployId"
         ],
         "type": "object"
       }

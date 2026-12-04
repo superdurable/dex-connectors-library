@@ -96,12 +96,7 @@ class GetShopBasicOperation:
             return _branch(
                 "defect", FailureKind.AUTHENTICATION, "Youzan access token is unavailable or invalid"
             )
-        if (
-            not token
-            or len(token) > 512
-            or token.strip() != token
-            or any(ord(c) < 32 or ord(c) == 127 for c in token)
-        ):
+        if not token or len(token) > 4096 or any(not 33 <= ord(c) <= 126 for c in token):
             return _branch(
                 "defect", FailureKind.AUTHENTICATION, "Youzan access token is unavailable or invalid"
             )
@@ -138,17 +133,41 @@ class GetShopBasicOperation:
                 wire: Any = json.loads(body.decode("utf-8"))
             except (ValueError, UnicodeDecodeError):
                 return _branch("invalidResponse", FailureKind.PROTOCOL, "Youzan returned invalid shop JSON")
-            if not isinstance(wire, dict) or "success" not in wire or type(wire["success"]) is not bool:
-                return _branch("invalidResponse", FailureKind.PROTOCOL, "Youzan omitted success status")
-            if not wire["success"]:
-                if wire.get("code") == 161400100:
+            if not isinstance(wire, dict):
+                return _branch("invalidResponse", FailureKind.PROTOCOL, "Invalid Youzan envelope")
+            wire = {key.lower(): value for key, value in wire.items()}
+            success = wire.get("success")
+            code = wire.get("code")
+            data = wire.get("data")
+            if data is None:
+                data = {}
+            if not isinstance(data, dict):
+                return _branch("invalidResponse", FailureKind.PROTOCOL, "Invalid Youzan shop")
+            data = {key.lower(): value for key, value in data.items() if value is not None}
+            if (
+                (success is not None and type(success) is not bool)
+                or any(
+                    type(v) is not int or not -(2**63) <= v < 2**63
+                    for v in (code, data.get("sid"), data.get("role"), data.get("line_of_business"))
+                    if v is not None
+                )
+                or any(
+                    not isinstance(v, str)
+                    for v in (wire.get("message"), data.get("name"), data.get("logo"), data.get("url"))
+                    if v is not None
+                )
+            ):
+                return _branch("invalidResponse", FailureKind.PROTOCOL, "Invalid Youzan response fields")
+            if not success:
+                if code == 161400100:
                     return _retry(FailureKind.AVAILABILITY, "Youzan reported a system error", delay)
+                if success is None:
+                    return _branch("invalidResponse", FailureKind.PROTOCOL, "Youzan omitted success status")
                 return _branch(
                     "providerRejected",
                     FailureKind.PROVIDER_REJECTION,
                     f"Youzan rejected code {wire.get('code', 0)}",
                 )
-            data = wire.get("data")
             if (
                 wire.get("code") != 200
                 or not isinstance(data, dict)

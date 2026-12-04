@@ -139,17 +139,9 @@ class GetRegionOperation:
         finally:
             await response.aclose()
         try:
-            wire = json.loads(body)
+            code, regions = _decode_region_response(body)
         except (UnicodeDecodeError, ValueError):
             return self._branch("invalidResponse", FailureKind.PROTOCOL)
-        if (
-            not isinstance(wire, dict)
-            or wire.get("Action") != "GetRegionResponse"
-            or not isinstance(wire.get("RetCode"), int)
-            or isinstance(wire["RetCode"], bool)
-        ):
-            return self._branch("invalidResponse", FailureKind.PROTOCOL)
-        code = wire["RetCode"]
         if code in (110, 130, 150):
             return self._retry(FailureKind.AVAILABILITY, delay)
         if code == 153:
@@ -160,33 +152,49 @@ class GetRegionOperation:
             return self._branch("providerRejected", FailureKind.AUTHORIZATION)
         if code != 0:
             return self._branch("providerRejected", FailureKind.PROVIDER_REJECTION)
-        entries = wire.get("Regions", [])
-        if not isinstance(entries, list):
-            return self._branch("invalidResponse", FailureKind.PROTOCOL)
-        regions: list[RegionInfo] = []
-        for entry in entries:
-            if not isinstance(entry, dict):
-                return self._branch("invalidResponse", FailureKind.PROTOCOL)
-            region_id, name, default, bits, region, zone = (
-                entry.get("RegionId"),
-                entry.get("RegionName"),
-                entry.get("IsDefault"),
-                entry.get("BitMaps"),
-                entry.get("Region"),
-                entry.get("Zone"),
-            )
-            if (
-                not isinstance(region_id, int)
-                or isinstance(region_id, bool)
-                or not isinstance(name, str)
-                or not name
-                or not isinstance(default, bool)
-                or not isinstance(bits, str)
-                or not isinstance(region, str)
-                or not region
-                or not isinstance(zone, str)
-                or not zone
-            ):
-                return self._branch("invalidResponse", FailureKind.PROTOCOL)
-            regions.append(RegionInfo(region_id, name, default, bits, region, zone))
         return QueryAttempt.branch_result("found", GetRegionOutput(tuple(regions)), Receipt())
+
+
+def _decode_region_response(body: bytes) -> tuple[int, list[RegionInfo]]:
+    def reject_constant(token: str) -> None:
+        raise ValueError(f"invalid JSON constant {token}")
+
+    wire = json.loads(body, parse_constant=reject_constant)
+    if not isinstance(wire, dict):
+        raise ValueError("expected region response object")
+    envelope = {key.lower(): value for key, value in wire.items()}
+    code = _signed_integer(envelope.get("retcode"))
+    if envelope.get("action") != "GetRegionResponse":
+        raise ValueError("unexpected action")
+    entries = envelope.get("regions")
+    if entries is None:
+        return code, []
+    if not isinstance(entries, list):
+        raise ValueError("expected regions array")
+    regions = []
+    for entry in entries:
+        if entry is None:
+            entry = {}
+        if not isinstance(entry, dict):
+            raise ValueError("expected region object")
+        fields = {key.lower(): value for key, value in entry.items()}
+        region_id = fields.get("regionid")
+        if region_id is not None:
+            region_id = _signed_integer(region_id)
+        name, bits, region, zone = (fields.get(key) for key in ("regionname", "bitmaps", "region", "zone"))
+        default = fields.get("isdefault")
+        if any(value is not None and not isinstance(value, str) for value in (name, bits, region, zone)):
+            raise ValueError("invalid region string field")
+        if default is not None and not isinstance(default, bool):
+            raise ValueError("invalid default flag")
+        if code == 0:
+            if region_id is None or not name or default is None or bits is None or not region or not zone:
+                raise ValueError("incomplete region")
+            regions.append(RegionInfo(region_id, name, default, bits, region, zone))
+    return code, regions
+
+
+def _signed_integer(value: object) -> int:
+    if type(value) is not int or not -(1 << 63) <= value < (1 << 63):
+        raise ValueError("expected signed 64-bit integer")
+    return value

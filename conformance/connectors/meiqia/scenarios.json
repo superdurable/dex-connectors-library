@@ -283,6 +283,671 @@
       },
       "name": "getConversation-transport",
       "operation": "getConversation"
+    },
+    {
+      "callId": "a3727c8f-d635-55b8-9ded-f6b18a9d691c",
+      "exchanges": [
+        {
+          "body": "{\"conv_id\":9223372036854775807,\"conv_start_tm\":\"2026-11-13 10:00:00\",\"conv_end_tm\":\"2026-11-13 10:20:00\",\"main_channel\":\"web\",\"conv_content\":[{\"content\":\"private message\"}],\"client_info\":{\"name\":\"private\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/conversations/9223372036854775807",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer private-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "conversationID": 9223372036854775807,
+          "endedAt": "2026-11-13 10:20:00",
+          "mainChannel": "web",
+          "startedAt": "2026-11-13 10:00:00"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "conversationID": 9223372036854775807
+      },
+      "name": "getConversation-wide-id",
+      "operation": "getConversation"
+    },
+    {
+      "callId": "7d848a69-ffe7-5a4b-ab9a-010e2a77f9fb",
+      "exchanges": [
+        {
+          "body": "{\"conv_id\":124,\"conv_start_tm\":\"2026-11-13 10:00:00\",\"conv_end_tm\":\"2026-11-13 10:20:00\",\"main_channel\":\"web\",\"conv_content\":[{\"content\":\"private message\"}],\"client_info\":{\"name\":\"private\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/conversations/123",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer private-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "conversationID": 0,
+          "endedAt": "",
+          "mainChannel": "",
+          "startedAt": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "conversationID": 123
+      },
+      "name": "getConversation-wrong-id",
+      "operation": "getConversation"
+    },
+    {
+      "callId": "96a751bf-fb45-5316-80d3-3dd97e0c4f1f",
+      "exchanges": [
+        {
+          "body": "{\"conv_id\":123.0,\"conv_start_tm\":\"2026-11-13 10:00:00\",\"conv_end_tm\":\"2026-11-13 10:20:00\",\"main_channel\":\"web\",\"conv_content\":[{\"content\":\"private message\"}],\"client_info\":{\"name\":\"private\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/conversations/123",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer private-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "conversationID": 0,
+          "endedAt": "",
+          "mainChannel": "",
+          "startedAt": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "conversationID": 123
+      },
+      "name": "getConversation-fractional-id",
+      "operation": "getConversation"
+    },
+    {
+      "callId": "4e6f31b7-b4e0-51ee-a026-42ab6fd216b8",
+      "exchanges": [
+        {
+          "body": "{\"conv_id\":123,\"conv_start_tm\":\"2026-11-13 10:00:00\",\"conv_end_tm\":\"2026-11-13 10:20:00\",\"main_channel\":\"web\",\"conv_content\":[{\"content\":\"private message\"}],\"client_info\":{\"name\":\"private\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/conversations/123",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer private-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "RESPONSE_TOO_LARGE",
+        "output": {
+          "conversationID": 0,
+          "endedAt": "",
+          "mainChannel": "",
+          "startedAt": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "conversationID": 123
+      },
+      "name": "getConversation-oversized",
+      "operation": "getConversation"
+    },
+    {
+      "callId": "3e903f09-e8cf-5968-b141-45eb06c84370",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "conversationID": 0,
+          "endedAt": "",
+          "mainChannel": "",
+          "startedAt": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "conversationID": 123
+      },
+      "name": "getConversation-missing-token",
+      "operation": "getConversation"
+    },
+    {
+      "callId": "909fc243-a34f-5726-ac5b-c0a431424888",
+      "exchanges": [
+        {
+          "body": "{\"conv_id\":123,\"conv_start_tm\":\"2026-11-13 10:00:00\",\"conv_end_tm\":\"2026-11-13 10:20:00\",\"main_channel\":\"界界界界界界界界界界界界界界界界界界界界界界\",\"conv_content\":[{\"content\":\"private message\"}],\"client_info\":{\"name\":\"private\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/conversations/123",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer private-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "conversationID": 0,
+          "endedAt": "",
+          "mainChannel": "",
+          "startedAt": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "conversationID": 123
+      },
+      "name": "getConversation-unicode-limit",
+      "operation": "getConversation"
+    },
+    {
+      "callId": "e19af1c4-d421-5b72-8446-4411bd47a80d",
+      "exchanges": [
+        {
+          "body": "{\"conv_id\":123,\"conv_start_tm\":\"2026-11-13 10:00:00\",\"conv_end_tm\":\"2026-11-13 10:20:00\",\"main_channel\":\"界界界界界界界界界界界界界界界界界界界界界a\",\"conv_content\":[{\"content\":\"private message\"}],\"client_info\":{\"name\":\"private\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/conversations/123",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer private-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "conversationID": 123,
+          "endedAt": "2026-11-13 10:20:00",
+          "mainChannel": "界界界界界界界界界界界界界界界界界界界界界a",
+          "startedAt": "2026-11-13 10:00:00"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "conversationID": 123
+      },
+      "name": "getConversation-exact-byte-limit",
+      "operation": "getConversation"
+    },
+    {
+      "callId": "222c03a6-c721-5ff5-84e2-03c07384ac55",
+      "exchanges": [
+        {
+          "body": "{\"conv_id\":123,\"conv_start_tm\":\"2026-11-13 10:00:00\",\"conv_end_tm\":\"2026-11-13 10:20:00\",\"main_channel\":null,\"conv_content\":[{\"content\":\"private message\"}],\"client_info\":{\"name\":\"private\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/conversations/123",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer private-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "conversationID": 123,
+          "endedAt": "2026-11-13 10:20:00",
+          "mainChannel": "",
+          "startedAt": "2026-11-13 10:00:00"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "conversationID": 123
+      },
+      "name": "getConversation-null-optional",
+      "operation": "getConversation"
+    },
+    {
+      "callId": "4cbf487c-5a5a-53bf-9802-aef98fcfc463",
+      "exchanges": [
+        {
+          "body": "{\"conv_id\": 123, \"conv_start_tm\": \"2026-11-13 10:00:00\", \"conv_end_tm\": \"2026-11-13 10:20:00\", \"main_channel\": \"private-\\u0074oken\", \"conv_content\": [{\"content\": \"private message\"}], \"client_info\": {\"name\": \"private\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/conversations/123",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer private-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "conversationID": 0,
+          "endedAt": "",
+          "mainChannel": "",
+          "startedAt": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "conversationID": 123
+      },
+      "name": "getConversation-credential-echo",
+      "operation": "getConversation"
+    },
+    {
+      "callId": "d6fa67fe-2fcc-596a-a2b8-af5ff07f9e3f",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/conversations/123",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer private-token"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHORIZATION",
+        "output": {
+          "conversationID": 0,
+          "endedAt": "",
+          "mainChannel": "",
+          "startedAt": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "conversationID": 123
+      },
+      "name": "getConversation-forbidden",
+      "operation": "getConversation"
+    },
+    {
+      "callId": "c897ff9b-7d21-50f9-807c-d80d488e009d",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {
+            "Retry-After": "3"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/conversations/123",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer private-token"
+            ]
+          },
+          "status": 408
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 3000,
+        "uncertain": false
+      },
+      "input": {
+        "conversationID": 123
+      },
+      "name": "getConversation-timeout",
+      "operation": "getConversation"
+    },
+    {
+      "callId": "c75fcd6e-2e85-50be-9d5f-49241273c1fc",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/conversations/123",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer private-token"
+            ]
+          },
+          "status": 409
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "conversationID": 0,
+          "endedAt": "",
+          "mainChannel": "",
+          "startedAt": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "conversationID": 123
+      },
+      "name": "getConversation-conflict",
+      "operation": "getConversation"
+    },
+    {
+      "callId": "8d4566c7-760f-5fa2-b108-9313481e7b6f",
+      "exchanges": [
+        {
+          "body": "{\"CONV_ID\":123,\"CONV_START_TM\":\"2026-11-13 10:00:00\",\"CONV_END_TM\":\"2026-11-13 10:20:00\",\"MAIN_CHANNEL\":\"web\",\"CONV_CONTENT\":[{\"content\":\"private message\"}],\"CLIENT_INFO\":{\"NAME\":\"private\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/conversations/123",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer private-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "conversationID": 123,
+          "endedAt": "2026-11-13 10:20:00",
+          "mainChannel": "web",
+          "startedAt": "2026-11-13 10:00:00"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "conversationID": 123
+      },
+      "name": "getConversation-provider-casing",
+      "operation": "getConversation"
+    },
+    {
+      "callId": "a1ed66d5-55d3-5507-9aea-f6843540cf9a",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "conversationID": 0,
+          "endedAt": "",
+          "mainChannel": "",
+          "startedAt": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "conversationID": -1
+      },
+      "name": "getConversation-negative-id",
+      "operation": "getConversation"
+    },
+    {
+      "callId": "a9c095cc-37f6-54cd-9c88-ed61867461db",
+      "exchanges": [
+        {
+          "body": "{\"conv_id\":123,\"conv_start_tm\":\"2026-11-13 10:00:00\",\"conv_end_tm\":\"2026-11-13 10:20:00\",\"main_channel\":\"web\",\"conv_content\":[{\"content\":\"private message\"}],\"client_info\":{\"undisclosed\":\"private-token\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/conversations/123",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer private-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "conversationID": 123,
+          "endedAt": "2026-11-13 10:20:00",
+          "mainChannel": "web",
+          "startedAt": "2026-11-13 10:00:00"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "conversationID": 123
+      },
+      "name": "getConversation-ignored-credential",
+      "operation": "getConversation"
+    },
+    {
+      "callId": "d350394d-77ed-5404-ad02-c0e1743f0064",
+      "exchanges": [
+        {
+          "body": "{\"conv_id\":9223372036854775807,\"conv_start_tm\":\"2026-11-13 10:00:00\",\"conv_end_tm\":\"2026-11-13 10:20:00\",\"main_channel\":\"web\",\"conv_content\":[{\"content\":\"private message\"}],\"client_info\":{\"name\":\"private\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/conversations/9223372036854775806",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer private-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "conversationID": 0,
+          "endedAt": "",
+          "mainChannel": "",
+          "startedAt": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "conversationID": 9223372036854775806
+      },
+      "name": "getConversation-adjacent-wide-id",
+      "operation": "getConversation"
+    },
+    {
+      "callId": "2b5c9f2d-c3c9-503b-8607-f2967661fcd6",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "conversationID": 0,
+          "endedAt": "",
+          "mainChannel": "",
+          "startedAt": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "conversationID": 123
+      },
+      "name": "getConversation-bad-token",
+      "operation": "getConversation"
+    },
+    {
+      "callId": "b5fbb7c8-db48-5b15-bf63-9fe9ac78b474",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/conversations/123",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer private-token"
+            ]
+          },
+          "status": 401
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "conversationID": 0,
+          "endedAt": "",
+          "mainChannel": "",
+          "startedAt": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "conversationID": 123
+      },
+      "name": "getConversation-unauthorized",
+      "operation": "getConversation"
     }
   ],
   "schemaVersion": 1

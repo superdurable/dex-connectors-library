@@ -18,12 +18,26 @@ from dex_connectors.sdk import StepAnnotations as StepAnnotations
 from ._generated.steps import (
     StepInput as StepInput,
 )
+from ._generated.steps import new_create_attribute_step as new_create_attribute_step
+from ._generated.steps import new_create_contact_step as new_create_contact_step
 from ._generated.steps import (
     new_create_or_update_contact_step as new_create_or_update_contact_step,
 )
+from ._generated.steps import new_create_sender_step as new_create_sender_step
+from ._generated.steps import new_delete_attribute_step as new_delete_attribute_step
+from ._generated.steps import new_delete_contact_step as new_delete_contact_step
+from ._generated.steps import new_delete_sender_step as new_delete_sender_step
 from ._generated.steps import (
     new_get_contact_step as new_get_contact_step,
 )
+from ._generated.steps import new_list_attributes_step as new_list_attributes_step
+from ._generated.steps import new_list_contacts_step as new_list_contacts_step
+from ._generated.steps import new_list_senders_step as new_list_senders_step
+from ._generated.steps import new_send_email_step as new_send_email_step
+from ._generated.steps import new_send_template_email_step as new_send_template_email_step
+from ._generated.steps import new_update_attribute_step as new_update_attribute_step
+from ._generated.steps import new_update_contact_step as new_update_contact_step
+from ._generated.steps import new_update_sender_step as new_update_sender_step
 from .connection import Connection as Connection
 from .models import Contact as Contact
 from .models import ContactWriteResult as ContactWriteResult

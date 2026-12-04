@@ -2,15 +2,47 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { ConnectionRefSchema, type ConnectionRef, type Query } from '@superdurable/connectors-sdk';
+import { ConnectionRefSchema, type ConnectionRef, type Mutation, type Query } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
-import type { GetEmailIdentityInput, EmailIdentityDetails } from './models.js';
+import type { CreateEmailIdentityInput, CreatedEmailIdentity, GetEmailIdentityInput, EmailIdentityDetails, ListEmailIdentitiesInput, EmailIdentityPage, DeleteEmailIdentityInput, DeletedEmailIdentity, SendEmailInput, SentEmail, CreateEmailTemplateInput, EmailTemplate, GetEmailTemplateInput, ListEmailTemplatesInput, EmailTemplatePage, UpdateEmailTemplateInput, DeleteEmailTemplateInput, DeletedEmailTemplate, SendTemplatedEmailInput, CreateCustomVerificationEmailTemplateInput, CustomVerificationEmailTemplate, GetCustomVerificationEmailTemplateInput, ListCustomVerificationEmailTemplatesInput, CustomVerificationEmailTemplatePage, UpdateCustomVerificationEmailTemplateInput, DeleteCustomVerificationEmailTemplateInput, SendCustomVerificationEmailInput } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
 export interface Operations {
+  /** Invoke createEmailIdentity through this connection. */
+  createEmailIdentity(): Mutation<CreateEmailIdentityInput, CreatedEmailIdentity>;
   /** Invoke getEmailIdentity through this connection. */
   getEmailIdentity(): Query<GetEmailIdentityInput, EmailIdentityDetails>;
+  /** Invoke listEmailIdentities through this connection. */
+  listEmailIdentities(): Query<ListEmailIdentitiesInput, EmailIdentityPage>;
+  /** Invoke deleteEmailIdentity through this connection. */
+  deleteEmailIdentity(): Mutation<DeleteEmailIdentityInput, DeletedEmailIdentity>;
+  /** Invoke sendEmail through this connection. */
+  sendEmail(): Mutation<SendEmailInput, SentEmail>;
+  /** Invoke createEmailTemplate through this connection. */
+  createEmailTemplate(): Mutation<CreateEmailTemplateInput, EmailTemplate>;
+  /** Invoke getEmailTemplate through this connection. */
+  getEmailTemplate(): Query<GetEmailTemplateInput, EmailTemplate>;
+  /** Invoke listEmailTemplates through this connection. */
+  listEmailTemplates(): Query<ListEmailTemplatesInput, EmailTemplatePage>;
+  /** Invoke updateEmailTemplate through this connection. */
+  updateEmailTemplate(): Mutation<UpdateEmailTemplateInput, EmailTemplate>;
+  /** Invoke deleteEmailTemplate through this connection. */
+  deleteEmailTemplate(): Mutation<DeleteEmailTemplateInput, DeletedEmailTemplate>;
+  /** Invoke sendTemplatedEmail through this connection. */
+  sendTemplatedEmail(): Mutation<SendTemplatedEmailInput, SentEmail>;
+  /** Invoke createCustomVerificationEmailTemplate through this connection. */
+  createCustomVerificationEmailTemplate(): Mutation<CreateCustomVerificationEmailTemplateInput, CustomVerificationEmailTemplate>;
+  /** Invoke getCustomVerificationEmailTemplate through this connection. */
+  getCustomVerificationEmailTemplate(): Query<GetCustomVerificationEmailTemplateInput, CustomVerificationEmailTemplate>;
+  /** Invoke listCustomVerificationEmailTemplates through this connection. */
+  listCustomVerificationEmailTemplates(): Query<ListCustomVerificationEmailTemplatesInput, CustomVerificationEmailTemplatePage>;
+  /** Invoke updateCustomVerificationEmailTemplate through this connection. */
+  updateCustomVerificationEmailTemplate(): Mutation<UpdateCustomVerificationEmailTemplateInput, CustomVerificationEmailTemplate>;
+  /** Invoke deleteCustomVerificationEmailTemplate through this connection. */
+  deleteCustomVerificationEmailTemplate(): Mutation<DeleteCustomVerificationEmailTemplateInput, DeletedEmailTemplate>;
+  /** Invoke sendCustomVerificationEmail through this connection. */
+  sendCustomVerificationEmail(): Mutation<SendCustomVerificationEmailInput, SentEmail>;
 }
 
 /** Named connector connection kept outside Flow state. */

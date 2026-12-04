@@ -2,12 +2,41 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import type { QueryDefinition } from '@superdurable/connectors-sdk';
+import type { MutationDefinition, QueryDefinition } from '@superdurable/connectors-sdk';
 
 /** Stable connector identity. */
 export const ConnectorID = "lever";
 /** Provider identity for named connections. */
 export const ProviderID = "lever";
+
+/** Branch IDs for listOpportunities. */
+export const ListOpportunitiesBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Lever returned the opportunity page. */
+export const ListOpportunitiesBranchListed = ListOpportunitiesBranch.Listed;
+/** Lever conclusively rejected the lookup. */
+export const ListOpportunitiesBranchProviderRejected = ListOpportunitiesBranch.ProviderRejected;
+/** Lever returned malformed or oversized JSON. */
+export const ListOpportunitiesBranchInvalidResponse = ListOpportunitiesBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const ListOpportunitiesBranchDefect = ListOpportunitiesBranch.Defect;
+/** Manifest definition for listOpportunities. */
+export const ListOpportunitiesDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listOpportunities" },
+  branches: [
+    { id: "listed", description: "Lever returned the opportunity page." },
+    { id: "providerRejected", description: "Lever conclusively rejected the lookup.", optional: true },
+    { id: "invalidResponse", description: "Lever returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listOpportunities. */
+export const ListOpportunitiesMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
 
 /** Branch IDs for getOpportunity. */
 export const GetOpportunityBranch = {
@@ -41,3 +70,706 @@ export const GetOpportunityDefinition: QueryDefinition = {
 };
 /** Manifest metadata for getOpportunity. */
 export const GetOpportunityMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for updateOpportunityStage. */
+export const UpdateOpportunityStageBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** The opportunity now holds the requested stage. */
+export const UpdateOpportunityStageBranchUpdated = UpdateOpportunityStageBranch.Updated;
+/** Lever did not expose the opportunity. */
+export const UpdateOpportunityStageBranchNotFound = UpdateOpportunityStageBranch.NotFound;
+/** Lever conclusively rejected the stage update. */
+export const UpdateOpportunityStageBranchProviderRejected = UpdateOpportunityStageBranch.ProviderRejected;
+/** Lever returned malformed or oversized read-back JSON. */
+export const UpdateOpportunityStageBranchInvalidResponse = UpdateOpportunityStageBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const UpdateOpportunityStageBranchDefect = UpdateOpportunityStageBranch.Defect;
+/** Manifest definition for updateOpportunityStage. */
+export const UpdateOpportunityStageDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateOpportunityStage" },
+  branches: [
+    { id: "updated", description: "The opportunity now holds the requested stage." },
+    { id: "notFound", description: "Lever did not expose the opportunity.", optional: true },
+    { id: "providerRejected", description: "Lever conclusively rejected the stage update.", optional: true },
+    { id: "invalidResponse", description: "Lever returned malformed or oversized read-back JSON.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updateOpportunityStage. */
+export const UpdateOpportunityStageMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for setOpportunityArchiveState. */
+export const SetOpportunityArchiveStateBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** The opportunity now holds the requested archive state. */
+export const SetOpportunityArchiveStateBranchUpdated = SetOpportunityArchiveStateBranch.Updated;
+/** Lever did not expose the opportunity. */
+export const SetOpportunityArchiveStateBranchNotFound = SetOpportunityArchiveStateBranch.NotFound;
+/** Lever conclusively rejected the archive change. */
+export const SetOpportunityArchiveStateBranchProviderRejected = SetOpportunityArchiveStateBranch.ProviderRejected;
+/** Lever returned malformed or oversized read-back JSON. */
+export const SetOpportunityArchiveStateBranchInvalidResponse = SetOpportunityArchiveStateBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const SetOpportunityArchiveStateBranchDefect = SetOpportunityArchiveStateBranch.Defect;
+/** Manifest definition for setOpportunityArchiveState. */
+export const SetOpportunityArchiveStateDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "setOpportunityArchiveState" },
+  branches: [
+    { id: "updated", description: "The opportunity now holds the requested archive state." },
+    { id: "notFound", description: "Lever did not expose the opportunity.", optional: true },
+    { id: "providerRejected", description: "Lever conclusively rejected the archive change.", optional: true },
+    { id: "invalidResponse", description: "Lever returned malformed or oversized read-back JSON.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for setOpportunityArchiveState. */
+export const SetOpportunityArchiveStateMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for createOpportunity. */
+export const CreateOpportunityBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** Lever confirmed the new opportunity ID. */
+export const CreateOpportunityBranchCreated = CreateOpportunityBranch.Created;
+/** Lever conclusively rejected the create request. */
+export const CreateOpportunityBranchProviderRejected = CreateOpportunityBranch.ProviderRejected;
+/** Lever may have created an opportunity but no ID was confirmed at the send cap. */
+export const CreateOpportunityBranchUncertain = CreateOpportunityBranch.Uncertain;
+/** Local input, credentials, or dispatch checkpoint are invalid. */
+export const CreateOpportunityBranchDefect = CreateOpportunityBranch.Defect;
+/** Manifest definition for createOpportunity. */
+export const CreateOpportunityDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createOpportunity" },
+  branches: [
+    { id: "created", description: "Lever confirmed the new opportunity ID." },
+    { id: "providerRejected", description: "Lever conclusively rejected the create request.", optional: true },
+    { id: "uncertain", description: "Lever may have created an opportunity but no ID was confirmed at the send cap.", optional: true },
+    { id: "defect", description: "Local input, credentials, or dispatch checkpoint are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createOpportunity. */
+export const CreateOpportunityMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for getPosting. */
+export const GetPostingBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Lever returned the posting. */
+export const GetPostingBranchFound = GetPostingBranch.Found;
+/** Lever did not expose the posting. */
+export const GetPostingBranchNotFound = GetPostingBranch.NotFound;
+/** Lever conclusively rejected the read. */
+export const GetPostingBranchProviderRejected = GetPostingBranch.ProviderRejected;
+/** Lever returned malformed or oversized posting JSON. */
+export const GetPostingBranchInvalidResponse = GetPostingBranch.InvalidResponse;
+/** Posting ID or credentials are invalid. */
+export const GetPostingBranchDefect = GetPostingBranch.Defect;
+/** Manifest definition for getPosting. */
+export const GetPostingDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getPosting" },
+  branches: [
+    { id: "found", description: "Lever returned the posting." },
+    { id: "notFound", description: "Lever did not expose the posting.", optional: true },
+    { id: "providerRejected", description: "Lever conclusively rejected the read.", optional: true },
+    { id: "invalidResponse", description: "Lever returned malformed or oversized posting JSON.", optional: true },
+    { id: "defect", description: "Posting ID or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getPosting. */
+export const GetPostingMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listPostings. */
+export const ListPostingsBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Lever returned the postings. */
+export const ListPostingsBranchListed = ListPostingsBranch.Listed;
+/** Lever conclusively rejected the read. */
+export const ListPostingsBranchProviderRejected = ListPostingsBranch.ProviderRejected;
+/** Lever returned malformed or oversized posting JSON. */
+export const ListPostingsBranchInvalidResponse = ListPostingsBranch.InvalidResponse;
+/** Posting filter or credentials are invalid. */
+export const ListPostingsBranchDefect = ListPostingsBranch.Defect;
+/** Manifest definition for listPostings. */
+export const ListPostingsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listPostings" },
+  branches: [
+    { id: "listed", description: "Lever returned the postings." },
+    { id: "providerRejected", description: "Lever conclusively rejected the read.", optional: true },
+    { id: "invalidResponse", description: "Lever returned malformed or oversized posting JSON.", optional: true },
+    { id: "defect", description: "Posting filter or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listPostings. */
+export const ListPostingsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for createPosting. */
+export const CreatePostingBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** Lever confirmed the new posting. */
+export const CreatePostingBranchCreated = CreatePostingBranch.Created;
+/** Lever conclusively rejected the create. */
+export const CreatePostingBranchProviderRejected = CreatePostingBranch.ProviderRejected;
+/** Lever may have created the posting but no ID was confirmed at the send cap. */
+export const CreatePostingBranchUncertain = CreatePostingBranch.Uncertain;
+/** Posting input or dispatch checkpoint is invalid. */
+export const CreatePostingBranchDefect = CreatePostingBranch.Defect;
+/** Manifest definition for createPosting. */
+export const CreatePostingDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createPosting" },
+  branches: [
+    { id: "created", description: "Lever confirmed the new posting." },
+    { id: "providerRejected", description: "Lever conclusively rejected the create.", optional: true },
+    { id: "uncertain", description: "Lever may have created the posting but no ID was confirmed at the send cap.", optional: true },
+    { id: "defect", description: "Posting input or dispatch checkpoint is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createPosting. */
+export const CreatePostingMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for updatePosting. */
+export const UpdatePostingBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** Lever confirmed the requested title and state. */
+export const UpdatePostingBranchUpdated = UpdatePostingBranch.Updated;
+/** Lever did not expose the posting. */
+export const UpdatePostingBranchNotFound = UpdatePostingBranch.NotFound;
+/** Lever conclusively rejected the update. */
+export const UpdatePostingBranchProviderRejected = UpdatePostingBranch.ProviderRejected;
+/** Posting input or credentials are invalid. */
+export const UpdatePostingBranchDefect = UpdatePostingBranch.Defect;
+/** Manifest definition for updatePosting. */
+export const UpdatePostingDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updatePosting" },
+  branches: [
+    { id: "updated", description: "Lever confirmed the requested title and state." },
+    { id: "notFound", description: "Lever did not expose the posting.", optional: true },
+    { id: "providerRejected", description: "Lever conclusively rejected the update.", optional: true },
+    { id: "defect", description: "Posting input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updatePosting. */
+export const UpdatePostingMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for getNote. */
+export const GetNoteBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Lever returned the note. */
+export const GetNoteBranchFound = GetNoteBranch.Found;
+/** Lever did not expose the note. */
+export const GetNoteBranchNotFound = GetNoteBranch.NotFound;
+/** Lever rejected the read. */
+export const GetNoteBranchProviderRejected = GetNoteBranch.ProviderRejected;
+/** Lever returned invalid note metadata. */
+export const GetNoteBranchInvalidResponse = GetNoteBranch.InvalidResponse;
+/** Note or opportunity ID is invalid. */
+export const GetNoteBranchDefect = GetNoteBranch.Defect;
+/** Manifest definition for getNote. */
+export const GetNoteDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getNote" },
+  branches: [
+    { id: "found", description: "Lever returned the note." },
+    { id: "notFound", description: "Lever did not expose the note.", optional: true },
+    { id: "providerRejected", description: "Lever rejected the read.", optional: true },
+    { id: "invalidResponse", description: "Lever returned invalid note metadata.", optional: true },
+    { id: "defect", description: "Note or opportunity ID is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getNote. */
+export const GetNoteMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listNotes. */
+export const ListNotesBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Lever returned the notes. */
+export const ListNotesBranchListed = ListNotesBranch.Listed;
+/** Lever rejected the read. */
+export const ListNotesBranchProviderRejected = ListNotesBranch.ProviderRejected;
+/** Lever returned invalid notes JSON. */
+export const ListNotesBranchInvalidResponse = ListNotesBranch.InvalidResponse;
+/** Opportunity ID is invalid. */
+export const ListNotesBranchDefect = ListNotesBranch.Defect;
+/** Manifest definition for listNotes. */
+export const ListNotesDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listNotes" },
+  branches: [
+    { id: "listed", description: "Lever returned the notes." },
+    { id: "providerRejected", description: "Lever rejected the read.", optional: true },
+    { id: "invalidResponse", description: "Lever returned invalid notes JSON.", optional: true },
+    { id: "defect", description: "Opportunity ID is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listNotes. */
+export const ListNotesMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for createNote. */
+export const CreateNoteBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** Lever confirmed the note ID. */
+export const CreateNoteBranchCreated = CreateNoteBranch.Created;
+/** Lever rejected note creation. */
+export const CreateNoteBranchProviderRejected = CreateNoteBranch.ProviderRejected;
+/** The note may exist but Lever did not confirm its ID at the send cap. */
+export const CreateNoteBranchUncertain = CreateNoteBranch.Uncertain;
+/** Input or dispatch checkpoint is invalid. */
+export const CreateNoteBranchDefect = CreateNoteBranch.Defect;
+/** Manifest definition for createNote. */
+export const CreateNoteDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createNote" },
+  branches: [
+    { id: "created", description: "Lever confirmed the note ID." },
+    { id: "providerRejected", description: "Lever rejected note creation.", optional: true },
+    { id: "uncertain", description: "The note may exist but Lever did not confirm its ID at the send cap.", optional: true },
+    { id: "defect", description: "Input or dispatch checkpoint is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createNote. */
+export const CreateNoteMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for updateNote. */
+export const UpdateNoteBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** Lever confirmed the note ID. */
+export const UpdateNoteBranchUpdated = UpdateNoteBranch.Updated;
+/** Lever did not expose the note. */
+export const UpdateNoteBranchNotFound = UpdateNoteBranch.NotFound;
+/** Lever rejected note replacement. */
+export const UpdateNoteBranchProviderRejected = UpdateNoteBranch.ProviderRejected;
+/** Input or credentials are invalid. */
+export const UpdateNoteBranchDefect = UpdateNoteBranch.Defect;
+/** Manifest definition for updateNote. */
+export const UpdateNoteDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateNote" },
+  branches: [
+    { id: "updated", description: "Lever confirmed the note ID." },
+    { id: "notFound", description: "Lever did not expose the note.", optional: true },
+    { id: "providerRejected", description: "Lever rejected note replacement.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updateNote. */
+export const UpdateNoteMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for deleteNote. */
+export const DeleteNoteBranch = {
+  Deleted: "deleted",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** Lever deleted the note or it was already absent. */
+export const DeleteNoteBranchDeleted = DeleteNoteBranch.Deleted;
+/** Lever rejected deletion. */
+export const DeleteNoteBranchProviderRejected = DeleteNoteBranch.ProviderRejected;
+/** Input or credentials are invalid. */
+export const DeleteNoteBranchDefect = DeleteNoteBranch.Defect;
+/** Manifest definition for deleteNote. */
+export const DeleteNoteDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteNote" },
+  branches: [
+    { id: "deleted", description: "Lever deleted the note or it was already absent." },
+    { id: "providerRejected", description: "Lever rejected deletion.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deleteNote. */
+export const DeleteNoteMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for getInterview. */
+export const GetInterviewBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Lever returned the interview. */
+export const GetInterviewBranchFound = GetInterviewBranch.Found;
+/** Lever did not expose the interview. */
+export const GetInterviewBranchNotFound = GetInterviewBranch.NotFound;
+/** Lever rejected the read. */
+export const GetInterviewBranchProviderRejected = GetInterviewBranch.ProviderRejected;
+/** Lever returned invalid interview JSON. */
+export const GetInterviewBranchInvalidResponse = GetInterviewBranch.InvalidResponse;
+/** Interview or opportunity ID is invalid. */
+export const GetInterviewBranchDefect = GetInterviewBranch.Defect;
+/** Manifest definition for getInterview. */
+export const GetInterviewDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getInterview" },
+  branches: [
+    { id: "found", description: "Lever returned the interview." },
+    { id: "notFound", description: "Lever did not expose the interview.", optional: true },
+    { id: "providerRejected", description: "Lever rejected the read.", optional: true },
+    { id: "invalidResponse", description: "Lever returned invalid interview JSON.", optional: true },
+    { id: "defect", description: "Interview or opportunity ID is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getInterview. */
+export const GetInterviewMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listInterviews. */
+export const ListInterviewsBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Lever returned the interviews. */
+export const ListInterviewsBranchListed = ListInterviewsBranch.Listed;
+/** Lever rejected the read. */
+export const ListInterviewsBranchProviderRejected = ListInterviewsBranch.ProviderRejected;
+/** Lever returned invalid interviews JSON. */
+export const ListInterviewsBranchInvalidResponse = ListInterviewsBranch.InvalidResponse;
+/** Opportunity ID is invalid. */
+export const ListInterviewsBranchDefect = ListInterviewsBranch.Defect;
+/** Manifest definition for listInterviews. */
+export const ListInterviewsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listInterviews" },
+  branches: [
+    { id: "listed", description: "Lever returned the interviews." },
+    { id: "providerRejected", description: "Lever rejected the read.", optional: true },
+    { id: "invalidResponse", description: "Lever returned invalid interviews JSON.", optional: true },
+    { id: "defect", description: "Opportunity ID is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listInterviews. */
+export const ListInterviewsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for createInterview. */
+export const CreateInterviewBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** Lever confirmed the interview ID. */
+export const CreateInterviewBranchCreated = CreateInterviewBranch.Created;
+/** Lever rejected scheduling. */
+export const CreateInterviewBranchProviderRejected = CreateInterviewBranch.ProviderRejected;
+/** The interview may exist but its ID was not confirmed at the send cap. */
+export const CreateInterviewBranchUncertain = CreateInterviewBranch.Uncertain;
+/** Input or dispatch checkpoint is invalid. */
+export const CreateInterviewBranchDefect = CreateInterviewBranch.Defect;
+/** Manifest definition for createInterview. */
+export const CreateInterviewDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createInterview" },
+  branches: [
+    { id: "created", description: "Lever confirmed the interview ID." },
+    { id: "providerRejected", description: "Lever rejected scheduling.", optional: true },
+    { id: "uncertain", description: "The interview may exist but its ID was not confirmed at the send cap.", optional: true },
+    { id: "defect", description: "Input or dispatch checkpoint is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createInterview. */
+export const CreateInterviewMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for updateInterview. */
+export const UpdateInterviewBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** Lever confirmed the replacement. */
+export const UpdateInterviewBranchUpdated = UpdateInterviewBranch.Updated;
+/** Lever did not expose the interview. */
+export const UpdateInterviewBranchNotFound = UpdateInterviewBranch.NotFound;
+/** Lever rejected the replacement. */
+export const UpdateInterviewBranchProviderRejected = UpdateInterviewBranch.ProviderRejected;
+/** Input or credentials are invalid. */
+export const UpdateInterviewBranchDefect = UpdateInterviewBranch.Defect;
+/** Manifest definition for updateInterview. */
+export const UpdateInterviewDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateInterview" },
+  branches: [
+    { id: "updated", description: "Lever confirmed the replacement." },
+    { id: "notFound", description: "Lever did not expose the interview.", optional: true },
+    { id: "providerRejected", description: "Lever rejected the replacement.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updateInterview. */
+export const UpdateInterviewMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for deleteInterview. */
+export const DeleteInterviewBranch = {
+  Deleted: "deleted",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** The interview is absent. */
+export const DeleteInterviewBranchDeleted = DeleteInterviewBranch.Deleted;
+/** Lever rejected deletion. */
+export const DeleteInterviewBranchProviderRejected = DeleteInterviewBranch.ProviderRejected;
+/** Input or credentials are invalid. */
+export const DeleteInterviewBranchDefect = DeleteInterviewBranch.Defect;
+/** Manifest definition for deleteInterview. */
+export const DeleteInterviewDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteInterview" },
+  branches: [
+    { id: "deleted", description: "The interview is absent." },
+    { id: "providerRejected", description: "Lever rejected deletion.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deleteInterview. */
+export const DeleteInterviewMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for getUser. */
+export const GetUserBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Lever returned the user. */
+export const GetUserBranchFound = GetUserBranch.Found;
+/** Lever did not expose the user. */
+export const GetUserBranchNotFound = GetUserBranch.NotFound;
+/** Lever rejected the read. */
+export const GetUserBranchProviderRejected = GetUserBranch.ProviderRejected;
+/** Lever returned invalid user JSON. */
+export const GetUserBranchInvalidResponse = GetUserBranch.InvalidResponse;
+/** User ID or credentials are invalid. */
+export const GetUserBranchDefect = GetUserBranch.Defect;
+/** Manifest definition for getUser. */
+export const GetUserDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getUser" },
+  branches: [
+    { id: "found", description: "Lever returned the user." },
+    { id: "notFound", description: "Lever did not expose the user.", optional: true },
+    { id: "providerRejected", description: "Lever rejected the read.", optional: true },
+    { id: "invalidResponse", description: "Lever returned invalid user JSON.", optional: true },
+    { id: "defect", description: "User ID or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getUser. */
+export const GetUserMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listUsers. */
+export const ListUsersBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Lever returned the users. */
+export const ListUsersBranchListed = ListUsersBranch.Listed;
+/** Lever rejected the read. */
+export const ListUsersBranchProviderRejected = ListUsersBranch.ProviderRejected;
+/** Lever returned invalid users JSON. */
+export const ListUsersBranchInvalidResponse = ListUsersBranch.InvalidResponse;
+/** Email filter or credentials are invalid. */
+export const ListUsersBranchDefect = ListUsersBranch.Defect;
+/** Manifest definition for listUsers. */
+export const ListUsersDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listUsers" },
+  branches: [
+    { id: "listed", description: "Lever returned the users." },
+    { id: "providerRejected", description: "Lever rejected the read.", optional: true },
+    { id: "invalidResponse", description: "Lever returned invalid users JSON.", optional: true },
+    { id: "defect", description: "Email filter or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listUsers. */
+export const ListUsersMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for createUser. */
+export const CreateUserBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** Lever confirmed the user ID. */
+export const CreateUserBranchCreated = CreateUserBranch.Created;
+/** Lever rejected user creation. */
+export const CreateUserBranchProviderRejected = CreateUserBranch.ProviderRejected;
+/** The user may exist but its ID was not confirmed at the send cap. */
+export const CreateUserBranchUncertain = CreateUserBranch.Uncertain;
+/** Input or dispatch checkpoint is invalid. */
+export const CreateUserBranchDefect = CreateUserBranch.Defect;
+/** Manifest definition for createUser. */
+export const CreateUserDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createUser" },
+  branches: [
+    { id: "created", description: "Lever confirmed the user ID." },
+    { id: "providerRejected", description: "Lever rejected user creation.", optional: true },
+    { id: "uncertain", description: "The user may exist but its ID was not confirmed at the send cap.", optional: true },
+    { id: "defect", description: "Input or dispatch checkpoint is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createUser. */
+export const CreateUserMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for updateUser. */
+export const UpdateUserBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** Lever confirmed the user replacement. */
+export const UpdateUserBranchUpdated = UpdateUserBranch.Updated;
+/** Lever did not expose the user. */
+export const UpdateUserBranchNotFound = UpdateUserBranch.NotFound;
+/** Lever rejected the replacement. */
+export const UpdateUserBranchProviderRejected = UpdateUserBranch.ProviderRejected;
+/** Input or credentials are invalid. */
+export const UpdateUserBranchDefect = UpdateUserBranch.Defect;
+/** Manifest definition for updateUser. */
+export const UpdateUserDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateUser" },
+  branches: [
+    { id: "updated", description: "Lever confirmed the user replacement." },
+    { id: "notFound", description: "Lever did not expose the user.", optional: true },
+    { id: "providerRejected", description: "Lever rejected the replacement.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updateUser. */
+export const UpdateUserMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for deactivateUser. */
+export const DeactivateUserBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** The user is inactive. */
+export const DeactivateUserBranchUpdated = DeactivateUserBranch.Updated;
+/** Lever did not expose the user. */
+export const DeactivateUserBranchNotFound = DeactivateUserBranch.NotFound;
+/** Lever rejected deactivation. */
+export const DeactivateUserBranchProviderRejected = DeactivateUserBranch.ProviderRejected;
+/** User ID or credentials are invalid. */
+export const DeactivateUserBranchDefect = DeactivateUserBranch.Defect;
+/** Manifest definition for deactivateUser. */
+export const DeactivateUserDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deactivateUser" },
+  branches: [
+    { id: "updated", description: "The user is inactive." },
+    { id: "notFound", description: "Lever did not expose the user.", optional: true },
+    { id: "providerRejected", description: "Lever rejected deactivation.", optional: true },
+    { id: "defect", description: "User ID or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deactivateUser. */
+export const DeactivateUserMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for reactivateUser. */
+export const ReactivateUserBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** The user is active. */
+export const ReactivateUserBranchUpdated = ReactivateUserBranch.Updated;
+/** Lever did not expose the user. */
+export const ReactivateUserBranchNotFound = ReactivateUserBranch.NotFound;
+/** Lever rejected reactivation. */
+export const ReactivateUserBranchProviderRejected = ReactivateUserBranch.ProviderRejected;
+/** User ID or credentials are invalid. */
+export const ReactivateUserBranchDefect = ReactivateUserBranch.Defect;
+/** Manifest definition for reactivateUser. */
+export const ReactivateUserDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "reactivateUser" },
+  branches: [
+    { id: "updated", description: "The user is active." },
+    { id: "notFound", description: "Lever did not expose the user.", optional: true },
+    { id: "providerRejected", description: "Lever rejected reactivation.", optional: true },
+    { id: "defect", description: "User ID or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for reactivateUser. */
+export const ReactivateUserMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;

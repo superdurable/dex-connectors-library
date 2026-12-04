@@ -5,30 +5,121 @@
 from typing import Any
 
 import httpx
-from dex_connectors.sdk import ConnectionRef, Query, Call, SecretString
+from dex_connectors.sdk import ConnectionRef, Mutation, Query, Call, SecretString
 from dex_connectors.sdk.projectconfig import ConnectionKey, LoadedProject
 
 from ..client import Client, Config, Credentials
-from .definitions import CONNECTOR_ID, GET_TRANSFER_DEFINITION
-from ..models import GetTransferInput, TransferStatus
+from .definitions import CONNECTOR_ID, CANCEL_TRANSFER_DEFINITION, CREATE_BALANCE_DEFINITION, CREATE_QUOTE_DEFINITION, CREATE_TRANSFER_DEFINITION, GET_BALANCE_DEFINITION, GET_EXCHANGE_RATES_DEFINITION, GET_PROFILE_DEFINITION, GET_QUOTE_DEFINITION, GET_TRANSFER_DEFINITION, LIST_AVAILABLE_BALANCE_CURRENCIES_DEFINITION, LIST_BALANCES_DEFINITION, LIST_PAYIN_CURRENCIES_DEFINITION, LIST_PROFILES_DEFINITION, LIST_RECIPIENTS_DEFINITION
+from ..models import BalanceSummary, BalancesOutput, CancelTransferInput, CreateBalanceInput, CreateQuoteInput, CreateTransferInput, ExchangeRatesOutput, GetBalanceInput, GetExchangeRatesInput, GetProfileInput, GetQuoteInput, GetTransferInput, ListBalancesInput, ListPayinCurrenciesInput, ListProfilesInput, ListRecipientsInput, PayinCurrenciesOutput, ProfileSummary, ProfilesOutput, QuoteSummary, RecipientsOutput, TransferStatus
 
 class Connection:
 
-    __slots__ = ('_get_transfer', '_client', 'reference')
+    __slots__ = ('_list_profiles', '_get_profile', '_get_balance', '_create_balance', '_list_balances', '_list_available_balance_currencies', '_list_payin_currencies', '_list_recipients', '_get_exchange_rates', '_create_quote', '_get_quote', '_create_transfer', '_cancel_transfer', '_get_transfer', '_client', 'reference')
 
     def __init__(self,
         reference: ConnectionRef,
+        list_profiles: Query[ListProfilesInput, ProfilesOutput],
+        get_profile: Query[GetProfileInput, ProfileSummary],
+        get_balance: Query[GetBalanceInput, BalanceSummary],
+        create_balance: Mutation[CreateBalanceInput, BalanceSummary],
+        list_balances: Query[ListBalancesInput, BalancesOutput],
+        list_available_balance_currencies: Query[ListPayinCurrenciesInput, PayinCurrenciesOutput],
+        list_payin_currencies: Query[ListPayinCurrenciesInput, PayinCurrenciesOutput],
+        list_recipients: Query[ListRecipientsInput, RecipientsOutput],
+        get_exchange_rates: Query[GetExchangeRatesInput, ExchangeRatesOutput],
+        create_quote: Mutation[CreateQuoteInput, QuoteSummary],
+        get_quote: Query[GetQuoteInput, QuoteSummary],
+        create_transfer: Mutation[CreateTransferInput, TransferStatus],
+        cancel_transfer: Mutation[CancelTransferInput, TransferStatus],
         get_transfer: Query[GetTransferInput, TransferStatus],
         client: Client | None = None,
     ) -> None:
         reference.validate()
-        if reference.provider != CONNECTOR_ID or get_transfer is None:
+        if reference.provider != CONNECTOR_ID or list_profiles is None or get_profile is None or get_balance is None or create_balance is None or list_balances is None or list_available_balance_currencies is None or list_payin_currencies is None or list_recipients is None or get_exchange_rates is None or create_quote is None or get_quote is None or create_transfer is None or cancel_transfer is None or get_transfer is None:
             raise ValueError("Wise Platform connection provider and operations are required")
+        if list_profiles.definition().operation != LIST_PROFILES_DEFINITION.operation:
+            raise ValueError("Wise Platform connection operation identity differs")
+        if get_profile.definition().operation != GET_PROFILE_DEFINITION.operation:
+            raise ValueError("Wise Platform connection operation identity differs")
+        if get_balance.definition().operation != GET_BALANCE_DEFINITION.operation:
+            raise ValueError("Wise Platform connection operation identity differs")
+        if create_balance.definition().operation != CREATE_BALANCE_DEFINITION.operation:
+            raise ValueError("Wise Platform connection operation identity differs")
+        if list_balances.definition().operation != LIST_BALANCES_DEFINITION.operation:
+            raise ValueError("Wise Platform connection operation identity differs")
+        if list_available_balance_currencies.definition().operation != LIST_AVAILABLE_BALANCE_CURRENCIES_DEFINITION.operation:
+            raise ValueError("Wise Platform connection operation identity differs")
+        if list_payin_currencies.definition().operation != LIST_PAYIN_CURRENCIES_DEFINITION.operation:
+            raise ValueError("Wise Platform connection operation identity differs")
+        if list_recipients.definition().operation != LIST_RECIPIENTS_DEFINITION.operation:
+            raise ValueError("Wise Platform connection operation identity differs")
+        if get_exchange_rates.definition().operation != GET_EXCHANGE_RATES_DEFINITION.operation:
+            raise ValueError("Wise Platform connection operation identity differs")
+        if create_quote.definition().operation != CREATE_QUOTE_DEFINITION.operation:
+            raise ValueError("Wise Platform connection operation identity differs")
+        if get_quote.definition().operation != GET_QUOTE_DEFINITION.operation:
+            raise ValueError("Wise Platform connection operation identity differs")
+        if create_transfer.definition().operation != CREATE_TRANSFER_DEFINITION.operation:
+            raise ValueError("Wise Platform connection operation identity differs")
+        if cancel_transfer.definition().operation != CANCEL_TRANSFER_DEFINITION.operation:
+            raise ValueError("Wise Platform connection operation identity differs")
         if get_transfer.definition().operation != GET_TRANSFER_DEFINITION.operation:
             raise ValueError("Wise Platform connection operation identity differs")
         self.reference = reference
+        self._list_profiles = list_profiles
+        self._get_profile = get_profile
+        self._get_balance = get_balance
+        self._create_balance = create_balance
+        self._list_balances = list_balances
+        self._list_available_balance_currencies = list_available_balance_currencies
+        self._list_payin_currencies = list_payin_currencies
+        self._list_recipients = list_recipients
+        self._get_exchange_rates = get_exchange_rates
+        self._create_quote = create_quote
+        self._get_quote = get_quote
+        self._create_transfer = create_transfer
+        self._cancel_transfer = cancel_transfer
         self._get_transfer = get_transfer
         self._client = client
+
+    def list_profiles(self) -> Query[ListProfilesInput, ProfilesOutput]:
+        return self._list_profiles
+
+    def get_profile(self) -> Query[GetProfileInput, ProfileSummary]:
+        return self._get_profile
+
+    def get_balance(self) -> Query[GetBalanceInput, BalanceSummary]:
+        return self._get_balance
+
+    def create_balance(self) -> Mutation[CreateBalanceInput, BalanceSummary]:
+        return self._create_balance
+
+    def list_balances(self) -> Query[ListBalancesInput, BalancesOutput]:
+        return self._list_balances
+
+    def list_available_balance_currencies(self) -> Query[ListPayinCurrenciesInput, PayinCurrenciesOutput]:
+        return self._list_available_balance_currencies
+
+    def list_payin_currencies(self) -> Query[ListPayinCurrenciesInput, PayinCurrenciesOutput]:
+        return self._list_payin_currencies
+
+    def list_recipients(self) -> Query[ListRecipientsInput, RecipientsOutput]:
+        return self._list_recipients
+
+    def get_exchange_rates(self) -> Query[GetExchangeRatesInput, ExchangeRatesOutput]:
+        return self._get_exchange_rates
+
+    def create_quote(self) -> Mutation[CreateQuoteInput, QuoteSummary]:
+        return self._create_quote
+
+    def get_quote(self) -> Query[GetQuoteInput, QuoteSummary]:
+        return self._get_quote
+
+    def create_transfer(self) -> Mutation[CreateTransferInput, TransferStatus]:
+        return self._create_transfer
+
+    def cancel_transfer(self) -> Mutation[CancelTransferInput, TransferStatus]:
+        return self._cancel_transfer
 
     def get_transfer(self) -> Query[GetTransferInput, TransferStatus]:
         return self._get_transfer
@@ -49,16 +140,29 @@ setattr(Connection, '__module__', 'dex_connectors.wise.connection')
 def new_connection(client: Client, reference: ConnectionRef) -> Connection:
     if client is None:
         raise ValueError("Wise Platform client is required")
-    return Connection(reference, client.get_transfer(), client)
+    return Connection(reference, client.list_profiles(), client.get_profile(), client.get_balance(), client.create_balance(), client.list_balances(), client.list_available_balance_currencies(), client.list_payin_currencies(), client.list_recipients(), client.get_exchange_rates(), client.create_quote(), client.get_quote(), client.create_transfer(), client.cancel_transfer(), client.get_transfer(), client)
 
 setattr(new_connection, '__module__', 'dex_connectors.wise.connection')
 
 
 def new_connection_with_operations(
+    list_profiles: Query[ListProfilesInput, ProfilesOutput],
+    get_profile: Query[GetProfileInput, ProfileSummary],
+    get_balance: Query[GetBalanceInput, BalanceSummary],
+    create_balance: Mutation[CreateBalanceInput, BalanceSummary],
+    list_balances: Query[ListBalancesInput, BalancesOutput],
+    list_available_balance_currencies: Query[ListPayinCurrenciesInput, PayinCurrenciesOutput],
+    list_payin_currencies: Query[ListPayinCurrenciesInput, PayinCurrenciesOutput],
+    list_recipients: Query[ListRecipientsInput, RecipientsOutput],
+    get_exchange_rates: Query[GetExchangeRatesInput, ExchangeRatesOutput],
+    create_quote: Mutation[CreateQuoteInput, QuoteSummary],
+    get_quote: Query[GetQuoteInput, QuoteSummary],
+    create_transfer: Mutation[CreateTransferInput, TransferStatus],
+    cancel_transfer: Mutation[CancelTransferInput, TransferStatus],
     get_transfer: Query[GetTransferInput, TransferStatus],
     reference: ConnectionRef,
 ) -> Connection:
-    return Connection(reference, get_transfer)
+    return Connection(reference, list_profiles, get_profile, get_balance, create_balance, list_balances, list_available_balance_currencies, list_payin_currencies, list_recipients, get_exchange_rates, create_quote, get_quote, create_transfer, cancel_transfer, get_transfer)
 
 setattr(new_connection_with_operations, '__module__', 'dex_connectors.wise.connection')
 

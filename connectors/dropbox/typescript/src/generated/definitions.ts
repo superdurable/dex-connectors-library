@@ -170,6 +170,158 @@ export const UploadFileDefinition: MutationDefinition = {
     { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
   ],
   stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
 };
 /** Manifest metadata for uploadFile. */
 export const UploadFileMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for searchFiles. */
+export const SearchFilesBranch = {
+  Found: "found",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Dropbox returned a search page. */
+export const SearchFilesBranchFound = SearchFilesBranch.Found;
+/** Dropbox conclusively rejected the search. */
+export const SearchFilesBranchProviderRejected = SearchFilesBranch.ProviderRejected;
+/** Dropbox returned malformed or oversized search results. */
+export const SearchFilesBranchInvalidResponse = SearchFilesBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const SearchFilesBranchDefect = SearchFilesBranch.Defect;
+/** Manifest definition for searchFiles. */
+export const SearchFilesDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "searchFiles" },
+  branches: [
+    { id: "found", description: "Dropbox returned a search page." },
+    { id: "providerRejected", description: "Dropbox conclusively rejected the search.", optional: true },
+    { id: "invalidResponse", description: "Dropbox returned malformed or oversized search results.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for searchFiles. */
+export const SearchFilesMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for ensureFolder. */
+export const EnsureFolderBranch = {
+  Ensured: "ensured",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Dropbox created the folder or confirmed it already exists. */
+export const EnsureFolderBranchEnsured = EnsureFolderBranch.Ensured;
+/** Dropbox conclusively rejected the folder request. */
+export const EnsureFolderBranchProviderRejected = EnsureFolderBranch.ProviderRejected;
+/** Dropbox returned malformed or oversized folder metadata. */
+export const EnsureFolderBranchInvalidResponse = EnsureFolderBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const EnsureFolderBranchDefect = EnsureFolderBranch.Defect;
+/** Manifest definition for ensureFolder. */
+export const EnsureFolderDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "ensureFolder" },
+  branches: [
+    { id: "ensured", description: "Dropbox created the folder or confirmed it already exists." },
+    { id: "providerRejected", description: "Dropbox conclusively rejected the folder request.", optional: true },
+    { id: "invalidResponse", description: "Dropbox returned malformed or oversized folder metadata.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for ensureFolder. */
+export const EnsureFolderMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for deletePath. */
+export const DeletePathBranch = {
+  Deleted: "deleted",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Dropbox deleted the path or confirmed it was already absent. */
+export const DeletePathBranchDeleted = DeletePathBranch.Deleted;
+/** Dropbox conclusively rejected the deletion. */
+export const DeletePathBranchProviderRejected = DeletePathBranch.ProviderRejected;
+/** Dropbox returned malformed or oversized deletion metadata. */
+export const DeletePathBranchInvalidResponse = DeletePathBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const DeletePathBranchDefect = DeletePathBranch.Defect;
+/** Manifest definition for deletePath. */
+export const DeletePathDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deletePath" },
+  branches: [
+    { id: "deleted", description: "Dropbox deleted the path or confirmed it was already absent." },
+    { id: "providerRejected", description: "Dropbox conclusively rejected the deletion.", optional: true },
+    { id: "invalidResponse", description: "Dropbox returned malformed or oversized deletion metadata.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deletePath. */
+export const DeletePathMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for copyPath. */
+export const CopyPathBranch = {
+  Copied: "copied",
+  ProviderRejected: "providerRejected",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** Dropbox confirmed the destination entry. */
+export const CopyPathBranchCopied = CopyPathBranch.Copied;
+/** Dropbox conclusively rejected the copy. */
+export const CopyPathBranchProviderRejected = CopyPathBranch.ProviderRejected;
+/** A copy may have completed but its destination cannot be attributed to this call. */
+export const CopyPathBranchUncertain = CopyPathBranch.Uncertain;
+/** Local paths, credentials, or dispatch checkpoint are invalid. */
+export const CopyPathBranchDefect = CopyPathBranch.Defect;
+/** Manifest definition for copyPath. */
+export const CopyPathDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "copyPath" },
+  branches: [
+    { id: "copied", description: "Dropbox confirmed the destination entry." },
+    { id: "providerRejected", description: "Dropbox conclusively rejected the copy.", optional: true },
+    { id: "uncertain", description: "A copy may have completed but its destination cannot be attributed to this call.", optional: true },
+    { id: "defect", description: "Local paths, credentials, or dispatch checkpoint are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for copyPath. */
+export const CopyPathMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for movePath. */
+export const MovePathBranch = {
+  Moved: "moved",
+  ProviderRejected: "providerRejected",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** Dropbox confirmed the destination entry. */
+export const MovePathBranchMoved = MovePathBranch.Moved;
+/** Dropbox conclusively rejected the move. */
+export const MovePathBranchProviderRejected = MovePathBranch.ProviderRejected;
+/** A move may have completed but its destination cannot be attributed to this call. */
+export const MovePathBranchUncertain = MovePathBranch.Uncertain;
+/** Local paths, credentials, or dispatch checkpoint are invalid. */
+export const MovePathBranchDefect = MovePathBranch.Defect;
+/** Manifest definition for movePath. */
+export const MovePathDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "movePath" },
+  branches: [
+    { id: "moved", description: "Dropbox confirmed the destination entry." },
+    { id: "providerRejected", description: "Dropbox conclusively rejected the move.", optional: true },
+    { id: "uncertain", description: "A move may have completed but its destination cannot be attributed to this call.", optional: true },
+    { id: "defect", description: "Local paths, credentials, or dispatch checkpoint are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for movePath. */
+export const MovePathMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;

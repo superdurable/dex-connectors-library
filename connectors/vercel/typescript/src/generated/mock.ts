@@ -2,11 +2,11 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { branchCase, retryCase, type Case, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
+import { branchCase, retryCase, uncertainCase, type Case, newMutation, type MockMutation, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
-import type { ListDeploymentsInput, Deployment, DeploymentsPagePagination, DeploymentsPage, GetDeploymentInput } from './models.js';
-import { ListDeploymentsInputSchema, DeploymentSchema, DeploymentsPagePaginationSchema, DeploymentsPageSchema, GetDeploymentInputSchema } from './models.js';
-import { ProviderID, ListDeploymentsDefinition, GetDeploymentDefinition } from './definitions.js';
+import type { ListDeploymentsInput, Deployment, DeploymentsPagePagination, DeploymentsPage, GetDeploymentInput, CancelDeploymentInput, DeleteDeploymentInput, DeletedDeployment, ListProjectsInput, Project, ProjectsPagePagination, ProjectsPage, GetProjectInput, CreateProjectInput, UpdateProjectInput, DeleteProjectInput, DeletedProject, ListProjectDomainsInput, ProjectDomain, ProjectDomainsPagePagination, ProjectDomainsPage, ProjectDomainInput, UpdateProjectDomainInput, RemovedProjectDomain } from './models.js';
+import { parseExactIntegerJSON, ListDeploymentsInputSchema, DeploymentSchema, DeploymentsPagePaginationSchema, DeploymentsPageSchema, GetDeploymentInputSchema, CancelDeploymentInputSchema, DeleteDeploymentInputSchema, DeletedDeploymentSchema, ListProjectsInputSchema, ProjectSchema, ProjectsPagePaginationSchema, ProjectsPageSchema, GetProjectInputSchema, CreateProjectInputSchema, UpdateProjectInputSchema, DeleteProjectInputSchema, DeletedProjectSchema, ListProjectDomainsInputSchema, ProjectDomainSchema, ProjectDomainsPagePaginationSchema, ProjectDomainsPageSchema, ProjectDomainInputSchema, UpdateProjectDomainInputSchema, RemovedProjectDomainSchema } from './models.js';
+import { ProviderID, ListDeploymentsDefinition, GetDeploymentDefinition, CancelDeploymentDefinition, DeleteDeploymentDefinition, ListProjectsDefinition, GetProjectDefinition, CreateProjectDefinition, UpdateProjectDefinition, DeleteProjectDefinition, ListProjectDomainsDefinition, GetProjectDomainDefinition, AddProjectDomainDefinition, UpdateProjectDomainDefinition, RemoveProjectDomainDefinition, VerifyProjectDomainDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
 /** Go zero value for ListDeploymentsInput in scripted cases. */
@@ -35,6 +35,93 @@ export const emptyDeploymentsPage: DeploymentsPage = DeploymentsPageSchema.parse
 export const emptyGetDeploymentInput: GetDeploymentInput = GetDeploymentInputSchema.parse({
   "idOrUrl": '',
 });
+/** Go zero value for CancelDeploymentInput in scripted cases. */
+export const emptyCancelDeploymentInput: CancelDeploymentInput = CancelDeploymentInputSchema.parse({
+  "deploymentId": '',
+});
+/** Go zero value for DeleteDeploymentInput in scripted cases. */
+export const emptyDeleteDeploymentInput: DeleteDeploymentInput = DeleteDeploymentInputSchema.parse({
+  "deploymentId": '',
+});
+/** Go zero value for DeletedDeployment in scripted cases. */
+export const emptyDeletedDeployment: DeletedDeployment = DeletedDeploymentSchema.parse({
+  "deploymentId": '',
+});
+/** Go zero value for ListProjectsInput in scripted cases. */
+export const emptyListProjectsInput: ListProjectsInput = ListProjectsInputSchema.parse({
+});
+/** Go zero value for Project in scripted cases. */
+export const emptyProject: Project = ProjectSchema.parse({
+  "id": '',
+  "name": '',
+  "framework": '',
+});
+/** Go zero value for ProjectsPagePagination in scripted cases. */
+export const emptyProjectsPagePagination: ProjectsPagePagination = ProjectsPagePaginationSchema.parse({
+  "next": null,
+});
+/** Go zero value for ProjectsPage in scripted cases. */
+export const emptyProjectsPage: ProjectsPage = ProjectsPageSchema.parse({
+  "projects": [],
+  "pagination": emptyProjectsPagePagination,
+});
+/** Go zero value for GetProjectInput in scripted cases. */
+export const emptyGetProjectInput: GetProjectInput = GetProjectInputSchema.parse({
+  "projectId": '',
+});
+/** Go zero value for CreateProjectInput in scripted cases. */
+export const emptyCreateProjectInput: CreateProjectInput = CreateProjectInputSchema.parse({
+  "name": '',
+});
+/** Go zero value for UpdateProjectInput in scripted cases. */
+export const emptyUpdateProjectInput: UpdateProjectInput = UpdateProjectInputSchema.parse({
+  "projectId": '',
+  "name": '',
+});
+/** Go zero value for DeleteProjectInput in scripted cases. */
+export const emptyDeleteProjectInput: DeleteProjectInput = DeleteProjectInputSchema.parse({
+  "projectId": '',
+});
+/** Go zero value for DeletedProject in scripted cases. */
+export const emptyDeletedProject: DeletedProject = DeletedProjectSchema.parse({
+  "projectId": '',
+});
+/** Go zero value for ListProjectDomainsInput in scripted cases. */
+export const emptyListProjectDomainsInput: ListProjectDomainsInput = ListProjectDomainsInputSchema.parse({
+  "projectId": '',
+});
+/** Go zero value for ProjectDomain in scripted cases. */
+export const emptyProjectDomain: ProjectDomain = ProjectDomainSchema.parse({
+  "name": '',
+  "projectId": '',
+  "gitBranch": '',
+  "verified": false,
+});
+/** Go zero value for ProjectDomainsPagePagination in scripted cases. */
+export const emptyProjectDomainsPagePagination: ProjectDomainsPagePagination = ProjectDomainsPagePaginationSchema.parse({
+  "next": null,
+});
+/** Go zero value for ProjectDomainsPage in scripted cases. */
+export const emptyProjectDomainsPage: ProjectDomainsPage = ProjectDomainsPageSchema.parse({
+  "domains": [],
+  "pagination": emptyProjectDomainsPagePagination,
+});
+/** Go zero value for ProjectDomainInput in scripted cases. */
+export const emptyProjectDomainInput: ProjectDomainInput = ProjectDomainInputSchema.parse({
+  "projectId": '',
+  "domain": '',
+});
+/** Go zero value for UpdateProjectDomainInput in scripted cases. */
+export const emptyUpdateProjectDomainInput: UpdateProjectDomainInput = UpdateProjectDomainInputSchema.parse({
+  "projectId": '',
+  "domain": '',
+  "gitBranch": '',
+});
+/** Go zero value for RemovedProjectDomain in scripted cases. */
+export const emptyRemovedProjectDomain: RemovedProjectDomain = RemovedProjectDomainSchema.parse({
+  "projectId": '',
+  "name": '',
+});
 
 /** Script the listed branch. */
 export function listDeploymentsListed(value: DeploymentsPage, failure?: Failure): Case<DeploymentsPage> { return branchCase("listed", value, failure); }
@@ -48,7 +135,7 @@ export function listDeploymentsDefect(value: DeploymentsPage, failure?: Failure)
 export function listDeploymentsRetry(failure: Failure, retryAfterMs = 0): Case<DeploymentsPage> { return retryCase(failure, retryAfterMs); }
 /** Manifest scenario listedDefault for listDeployments. */
 export function listDeploymentsListedDefault(): Case<DeploymentsPage> {
-  const value = DeploymentsPageSchema.parse({"deployments":[{"created":1761436800000,"id":"","name":"meridian-web","readyState":"","state":"READY","uid":"dpl_meridian1","url":"meridian-web.vercel.app"}],"pagination":{"next":null}});
+  const value = DeploymentsPageSchema.parse(parseExactIntegerJSON("{\"deployments\":[{\"created\":1761436800000,\"id\":\"\",\"name\":\"meridian-web\",\"readyState\":\"\",\"state\":\"READY\",\"uid\":\"dpl_meridian1\",\"url\":\"meridian-web.vercel.app\"}],\"pagination\":{\"next\":null}}"));
   return branchCase("listed", value);
 }
 /** Default listDeployments scenario. */
@@ -68,29 +155,323 @@ export function getDeploymentDefect(value: Deployment, failure?: Failure): Case<
 export function getDeploymentRetry(failure: Failure, retryAfterMs = 0): Case<Deployment> { return retryCase(failure, retryAfterMs); }
 /** Manifest scenario foundDefault for getDeployment. */
 export function getDeploymentFoundDefault(): Case<Deployment> {
-  const value = DeploymentSchema.parse({"created":1761436800000,"id":"","name":"meridian-web","readyState":"","state":"READY","uid":"dpl_meridian1","url":"meridian-web.vercel.app"});
+  const value = DeploymentSchema.parse(parseExactIntegerJSON("{\"created\":1761436800000,\"id\":\"\",\"name\":\"meridian-web\",\"readyState\":\"\",\"state\":\"READY\",\"uid\":\"dpl_meridian1\",\"url\":\"meridian-web.vercel.app\"}"));
   return branchCase("found", value);
 }
 /** Default getDeployment scenario. */
 export function getDeploymentDefault(): Case<Deployment> { return getDeploymentFoundDefault(); }
 
+/** Script the canceled branch. */
+export function cancelDeploymentCanceled(value: Deployment, failure?: Failure): Case<Deployment> { return branchCase("canceled", value, failure); }
+/** Script the notFound branch. */
+export function cancelDeploymentNotFound(value: Deployment, failure?: Failure): Case<Deployment> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function cancelDeploymentProviderRejected(value: Deployment, failure?: Failure): Case<Deployment> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function cancelDeploymentInvalidResponse(value: Deployment, failure?: Failure): Case<Deployment> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function cancelDeploymentDefect(value: Deployment, failure?: Failure): Case<Deployment> { return branchCase("defect", value, failure); }
+/** Script a safe retry of cancelDeployment. */
+export function cancelDeploymentRetry(failure: Failure, retryAfterMs = 0): Case<Deployment> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario canceledDefault for cancelDeployment. */
+export function cancelDeploymentCanceledDefault(): Case<Deployment> {
+  const value = DeploymentSchema.parse(parseExactIntegerJSON("{\"created\":0,\"id\":\"\",\"name\":\"meridian-web\",\"readyState\":\"CANCELED\",\"state\":\"\",\"uid\":\"dpl_meridian1\",\"url\":\"\"}"));
+  return branchCase("canceled", value);
+}
+/** Default cancelDeployment scenario. */
+export function cancelDeploymentDefault(): Case<Deployment> { return cancelDeploymentCanceledDefault(); }
+
+/** Script the deleted branch. */
+export function deleteDeploymentDeleted(value: DeletedDeployment, failure?: Failure): Case<DeletedDeployment> { return branchCase("deleted", value, failure); }
+/** Script the providerRejected branch. */
+export function deleteDeploymentProviderRejected(value: DeletedDeployment, failure?: Failure): Case<DeletedDeployment> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function deleteDeploymentDefect(value: DeletedDeployment, failure?: Failure): Case<DeletedDeployment> { return branchCase("defect", value, failure); }
+/** Script a safe retry of deleteDeployment. */
+export function deleteDeploymentRetry(failure: Failure, retryAfterMs = 0): Case<DeletedDeployment> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario deletedDefault for deleteDeployment. */
+export function deleteDeploymentDeletedDefault(): Case<DeletedDeployment> {
+  const value = DeletedDeploymentSchema.parse(parseExactIntegerJSON("{\"deploymentId\":\"dpl_meridian1\"}"));
+  return branchCase("deleted", value);
+}
+/** Default deleteDeployment scenario. */
+export function deleteDeploymentDefault(): Case<DeletedDeployment> { return deleteDeploymentDeletedDefault(); }
+
+/** Script the listed branch. */
+export function listProjectsListed(value: ProjectsPage, failure?: Failure): Case<ProjectsPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listProjectsProviderRejected(value: ProjectsPage, failure?: Failure): Case<ProjectsPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listProjectsInvalidResponse(value: ProjectsPage, failure?: Failure): Case<ProjectsPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listProjectsDefect(value: ProjectsPage, failure?: Failure): Case<ProjectsPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listProjects. */
+export function listProjectsRetry(failure: Failure, retryAfterMs = 0): Case<ProjectsPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listProjects. */
+export function listProjectsListedDefault(): Case<ProjectsPage> {
+  const value = ProjectsPageSchema.parse(parseExactIntegerJSON("{\"pagination\":{\"next\":null},\"projects\":[{\"framework\":\"\",\"id\":\"prj_meridian1\",\"name\":\"meridian-web\"}]}"));
+  return branchCase("listed", value);
+}
+/** Default listProjects scenario. */
+export function listProjectsDefault(): Case<ProjectsPage> { return listProjectsListedDefault(); }
+
+/** Script the found branch. */
+export function getProjectFound(value: Project, failure?: Failure): Case<Project> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getProjectNotFound(value: Project, failure?: Failure): Case<Project> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getProjectProviderRejected(value: Project, failure?: Failure): Case<Project> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getProjectInvalidResponse(value: Project, failure?: Failure): Case<Project> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getProjectDefect(value: Project, failure?: Failure): Case<Project> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getProject. */
+export function getProjectRetry(failure: Failure, retryAfterMs = 0): Case<Project> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getProject. */
+export function getProjectFoundDefault(): Case<Project> {
+  const value = ProjectSchema.parse(parseExactIntegerJSON("{\"framework\":\"\",\"id\":\"prj_meridian1\",\"name\":\"meridian-web\"}"));
+  return branchCase("found", value);
+}
+/** Default getProject scenario. */
+export function getProjectDefault(): Case<Project> { return getProjectFoundDefault(); }
+
+/** Script the created branch. */
+export function createProjectCreated(value: Project, failure?: Failure): Case<Project> { return branchCase("created", value, failure); }
+/** Script the providerRejected branch. */
+export function createProjectProviderRejected(value: Project, failure?: Failure): Case<Project> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function createProjectDefect(value: Project, failure?: Failure): Case<Project> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createProject. */
+export function createProjectRetry(failure: Failure, retryAfterMs = 0): Case<Project> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain createProject attempt. */
+export function createProjectUncertain(value: Project, failure: Failure): Case<Project> { return uncertainCase(value, failure); }
+/** Manifest scenario createdDefault for createProject. */
+export function createProjectCreatedDefault(): Case<Project> {
+  const value = ProjectSchema.parse(parseExactIntegerJSON("{\"framework\":\"\",\"id\":\"prj_meridian1\",\"name\":\"meridian-web\"}"));
+  return branchCase("created", value);
+}
+/** Default createProject scenario. */
+export function createProjectDefault(): Case<Project> { return createProjectCreatedDefault(); }
+
+/** Script the updated branch. */
+export function updateProjectUpdated(value: Project, failure?: Failure): Case<Project> { return branchCase("updated", value, failure); }
+/** Script the notFound branch. */
+export function updateProjectNotFound(value: Project, failure?: Failure): Case<Project> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function updateProjectProviderRejected(value: Project, failure?: Failure): Case<Project> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function updateProjectInvalidResponse(value: Project, failure?: Failure): Case<Project> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function updateProjectDefect(value: Project, failure?: Failure): Case<Project> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updateProject. */
+export function updateProjectRetry(failure: Failure, retryAfterMs = 0): Case<Project> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario updatedDefault for updateProject. */
+export function updateProjectUpdatedDefault(): Case<Project> {
+  const value = ProjectSchema.parse(parseExactIntegerJSON("{\"framework\":\"\",\"id\":\"prj_meridian1\",\"name\":\"meridian-renamed\"}"));
+  return branchCase("updated", value);
+}
+/** Default updateProject scenario. */
+export function updateProjectDefault(): Case<Project> { return updateProjectUpdatedDefault(); }
+
+/** Script the deleted branch. */
+export function deleteProjectDeleted(value: DeletedProject, failure?: Failure): Case<DeletedProject> { return branchCase("deleted", value, failure); }
+/** Script the providerRejected branch. */
+export function deleteProjectProviderRejected(value: DeletedProject, failure?: Failure): Case<DeletedProject> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function deleteProjectDefect(value: DeletedProject, failure?: Failure): Case<DeletedProject> { return branchCase("defect", value, failure); }
+/** Script a safe retry of deleteProject. */
+export function deleteProjectRetry(failure: Failure, retryAfterMs = 0): Case<DeletedProject> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario deletedDefault for deleteProject. */
+export function deleteProjectDeletedDefault(): Case<DeletedProject> {
+  const value = DeletedProjectSchema.parse(parseExactIntegerJSON("{\"projectId\":\"prj_meridian1\"}"));
+  return branchCase("deleted", value);
+}
+/** Default deleteProject scenario. */
+export function deleteProjectDefault(): Case<DeletedProject> { return deleteProjectDeletedDefault(); }
+
+/** Script the listed branch. */
+export function listProjectDomainsListed(value: ProjectDomainsPage, failure?: Failure): Case<ProjectDomainsPage> { return branchCase("listed", value, failure); }
+/** Script the notFound branch. */
+export function listProjectDomainsNotFound(value: ProjectDomainsPage, failure?: Failure): Case<ProjectDomainsPage> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function listProjectDomainsProviderRejected(value: ProjectDomainsPage, failure?: Failure): Case<ProjectDomainsPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listProjectDomainsInvalidResponse(value: ProjectDomainsPage, failure?: Failure): Case<ProjectDomainsPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listProjectDomainsDefect(value: ProjectDomainsPage, failure?: Failure): Case<ProjectDomainsPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listProjectDomains. */
+export function listProjectDomainsRetry(failure: Failure, retryAfterMs = 0): Case<ProjectDomainsPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listProjectDomains. */
+export function listProjectDomainsListedDefault(): Case<ProjectDomainsPage> {
+  const value = ProjectDomainsPageSchema.parse(parseExactIntegerJSON("{\"domains\":[{\"gitBranch\":\"\",\"name\":\"meridian.example.com\",\"projectId\":\"prj_meridian1\",\"verified\":true}],\"pagination\":{\"next\":null}}"));
+  return branchCase("listed", value);
+}
+/** Default listProjectDomains scenario. */
+export function listProjectDomainsDefault(): Case<ProjectDomainsPage> { return listProjectDomainsListedDefault(); }
+
+/** Script the found branch. */
+export function getProjectDomainFound(value: ProjectDomain, failure?: Failure): Case<ProjectDomain> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getProjectDomainNotFound(value: ProjectDomain, failure?: Failure): Case<ProjectDomain> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getProjectDomainProviderRejected(value: ProjectDomain, failure?: Failure): Case<ProjectDomain> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getProjectDomainInvalidResponse(value: ProjectDomain, failure?: Failure): Case<ProjectDomain> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getProjectDomainDefect(value: ProjectDomain, failure?: Failure): Case<ProjectDomain> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getProjectDomain. */
+export function getProjectDomainRetry(failure: Failure, retryAfterMs = 0): Case<ProjectDomain> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getProjectDomain. */
+export function getProjectDomainFoundDefault(): Case<ProjectDomain> {
+  const value = ProjectDomainSchema.parse(parseExactIntegerJSON("{\"gitBranch\":\"\",\"name\":\"meridian.example.com\",\"projectId\":\"prj_meridian1\",\"verified\":true}"));
+  return branchCase("found", value);
+}
+/** Default getProjectDomain scenario. */
+export function getProjectDomainDefault(): Case<ProjectDomain> { return getProjectDomainFoundDefault(); }
+
+/** Script the added branch. */
+export function addProjectDomainAdded(value: ProjectDomain, failure?: Failure): Case<ProjectDomain> { return branchCase("added", value, failure); }
+/** Script the providerRejected branch. */
+export function addProjectDomainProviderRejected(value: ProjectDomain, failure?: Failure): Case<ProjectDomain> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function addProjectDomainDefect(value: ProjectDomain, failure?: Failure): Case<ProjectDomain> { return branchCase("defect", value, failure); }
+/** Script a safe retry of addProjectDomain. */
+export function addProjectDomainRetry(failure: Failure, retryAfterMs = 0): Case<ProjectDomain> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain addProjectDomain attempt. */
+export function addProjectDomainUncertain(value: ProjectDomain, failure: Failure): Case<ProjectDomain> { return uncertainCase(value, failure); }
+/** Manifest scenario addedDefault for addProjectDomain. */
+export function addProjectDomainAddedDefault(): Case<ProjectDomain> {
+  const value = ProjectDomainSchema.parse(parseExactIntegerJSON("{\"gitBranch\":\"\",\"name\":\"meridian.example.com\",\"projectId\":\"prj_meridian1\",\"verified\":false}"));
+  return branchCase("added", value);
+}
+/** Default addProjectDomain scenario. */
+export function addProjectDomainDefault(): Case<ProjectDomain> { return addProjectDomainAddedDefault(); }
+
+/** Script the updated branch. */
+export function updateProjectDomainUpdated(value: ProjectDomain, failure?: Failure): Case<ProjectDomain> { return branchCase("updated", value, failure); }
+/** Script the notFound branch. */
+export function updateProjectDomainNotFound(value: ProjectDomain, failure?: Failure): Case<ProjectDomain> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function updateProjectDomainProviderRejected(value: ProjectDomain, failure?: Failure): Case<ProjectDomain> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function updateProjectDomainInvalidResponse(value: ProjectDomain, failure?: Failure): Case<ProjectDomain> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function updateProjectDomainDefect(value: ProjectDomain, failure?: Failure): Case<ProjectDomain> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updateProjectDomain. */
+export function updateProjectDomainRetry(failure: Failure, retryAfterMs = 0): Case<ProjectDomain> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario updatedDefault for updateProjectDomain. */
+export function updateProjectDomainUpdatedDefault(): Case<ProjectDomain> {
+  const value = ProjectDomainSchema.parse(parseExactIntegerJSON("{\"gitBranch\":\"staging\",\"name\":\"meridian.example.com\",\"projectId\":\"prj_meridian1\",\"verified\":true}"));
+  return branchCase("updated", value);
+}
+/** Default updateProjectDomain scenario. */
+export function updateProjectDomainDefault(): Case<ProjectDomain> { return updateProjectDomainUpdatedDefault(); }
+
+/** Script the removed branch. */
+export function removeProjectDomainRemoved(value: RemovedProjectDomain, failure?: Failure): Case<RemovedProjectDomain> { return branchCase("removed", value, failure); }
+/** Script the providerRejected branch. */
+export function removeProjectDomainProviderRejected(value: RemovedProjectDomain, failure?: Failure): Case<RemovedProjectDomain> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function removeProjectDomainDefect(value: RemovedProjectDomain, failure?: Failure): Case<RemovedProjectDomain> { return branchCase("defect", value, failure); }
+/** Script a safe retry of removeProjectDomain. */
+export function removeProjectDomainRetry(failure: Failure, retryAfterMs = 0): Case<RemovedProjectDomain> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario removedDefault for removeProjectDomain. */
+export function removeProjectDomainRemovedDefault(): Case<RemovedProjectDomain> {
+  const value = RemovedProjectDomainSchema.parse(parseExactIntegerJSON("{\"name\":\"meridian.example.com\",\"projectId\":\"prj_meridian1\"}"));
+  return branchCase("removed", value);
+}
+/** Default removeProjectDomain scenario. */
+export function removeProjectDomainDefault(): Case<RemovedProjectDomain> { return removeProjectDomainRemovedDefault(); }
+
+/** Script the verified branch. */
+export function verifyProjectDomainVerified(value: ProjectDomain, failure?: Failure): Case<ProjectDomain> { return branchCase("verified", value, failure); }
+/** Script the notFound branch. */
+export function verifyProjectDomainNotFound(value: ProjectDomain, failure?: Failure): Case<ProjectDomain> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function verifyProjectDomainProviderRejected(value: ProjectDomain, failure?: Failure): Case<ProjectDomain> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function verifyProjectDomainInvalidResponse(value: ProjectDomain, failure?: Failure): Case<ProjectDomain> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function verifyProjectDomainDefect(value: ProjectDomain, failure?: Failure): Case<ProjectDomain> { return branchCase("defect", value, failure); }
+/** Script a safe retry of verifyProjectDomain. */
+export function verifyProjectDomainRetry(failure: Failure, retryAfterMs = 0): Case<ProjectDomain> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario verifiedDefault for verifyProjectDomain. */
+export function verifyProjectDomainVerifiedDefault(): Case<ProjectDomain> {
+  const value = ProjectDomainSchema.parse(parseExactIntegerJSON("{\"gitBranch\":\"\",\"name\":\"meridian.example.com\",\"projectId\":\"prj_meridian1\",\"verified\":true}"));
+  return branchCase("verified", value);
+}
+/** Default verifyProjectDomain scenario. */
+export function verifyProjectDomainDefault(): Case<ProjectDomain> { return verifyProjectDomainVerifiedDefault(); }
+
 /** Scripted operations and manifest defaults for this connector. */
 export class GeneratedMock implements Operations {
   readonly #listDeployments: MockQuery<ListDeploymentsInput, DeploymentsPage>;
   readonly #getDeployment: MockQuery<GetDeploymentInput, Deployment>;
+  readonly #cancelDeployment: MockMutation<CancelDeploymentInput, Deployment>;
+  readonly #deleteDeployment: MockMutation<DeleteDeploymentInput, DeletedDeployment>;
+  readonly #listProjects: MockQuery<ListProjectsInput, ProjectsPage>;
+  readonly #getProject: MockQuery<GetProjectInput, Project>;
+  readonly #createProject: MockMutation<CreateProjectInput, Project>;
+  readonly #updateProject: MockMutation<UpdateProjectInput, Project>;
+  readonly #deleteProject: MockMutation<DeleteProjectInput, DeletedProject>;
+  readonly #listProjectDomains: MockQuery<ListProjectDomainsInput, ProjectDomainsPage>;
+  readonly #getProjectDomain: MockQuery<ProjectDomainInput, ProjectDomain>;
+  readonly #addProjectDomain: MockMutation<ProjectDomainInput, ProjectDomain>;
+  readonly #updateProjectDomain: MockMutation<UpdateProjectDomainInput, ProjectDomain>;
+  readonly #removeProjectDomain: MockMutation<ProjectDomainInput, RemovedProjectDomain>;
+  readonly #verifyProjectDomain: MockMutation<ProjectDomainInput, ProjectDomain>;
   readonly #connection: Connection;
 
   constructor(connectionName: string) {
     this.#listDeployments = newQuery<ListDeploymentsInput, DeploymentsPage>(ListDeploymentsDefinition).default(listDeploymentsDefault());
     this.#getDeployment = newQuery<GetDeploymentInput, Deployment>(GetDeploymentDefinition).default(getDeploymentDefault());
+    this.#cancelDeployment = newMutation<CancelDeploymentInput, Deployment>(CancelDeploymentDefinition).default(cancelDeploymentDefault());
+    this.#deleteDeployment = newMutation<DeleteDeploymentInput, DeletedDeployment>(DeleteDeploymentDefinition).default(deleteDeploymentDefault());
+    this.#listProjects = newQuery<ListProjectsInput, ProjectsPage>(ListProjectsDefinition).default(listProjectsDefault());
+    this.#getProject = newQuery<GetProjectInput, Project>(GetProjectDefinition).default(getProjectDefault());
+    this.#createProject = newMutation<CreateProjectInput, Project>(CreateProjectDefinition).default(createProjectDefault());
+    this.#updateProject = newMutation<UpdateProjectInput, Project>(UpdateProjectDefinition).default(updateProjectDefault());
+    this.#deleteProject = newMutation<DeleteProjectInput, DeletedProject>(DeleteProjectDefinition).default(deleteProjectDefault());
+    this.#listProjectDomains = newQuery<ListProjectDomainsInput, ProjectDomainsPage>(ListProjectDomainsDefinition).default(listProjectDomainsDefault());
+    this.#getProjectDomain = newQuery<ProjectDomainInput, ProjectDomain>(GetProjectDomainDefinition).default(getProjectDomainDefault());
+    this.#addProjectDomain = newMutation<ProjectDomainInput, ProjectDomain>(AddProjectDomainDefinition).default(addProjectDomainDefault());
+    this.#updateProjectDomain = newMutation<UpdateProjectDomainInput, ProjectDomain>(UpdateProjectDomainDefinition).default(updateProjectDomainDefault());
+    this.#removeProjectDomain = newMutation<ProjectDomainInput, RemovedProjectDomain>(RemoveProjectDomainDefinition).default(removeProjectDomainDefault());
+    this.#verifyProjectDomain = newMutation<ProjectDomainInput, ProjectDomain>(VerifyProjectDomainDefinition).default(verifyProjectDomainDefault());
     this.#connection = newConnectionWithOperations(this, { provider: ProviderID, name: connectionName });
   }
 
   connection(): Connection { return this.#connection; }
   listDeployments(): MockQuery<ListDeploymentsInput, DeploymentsPage> { return this.#listDeployments; }
   getDeployment(): MockQuery<GetDeploymentInput, Deployment> { return this.#getDeployment; }
+  cancelDeployment(): MockMutation<CancelDeploymentInput, Deployment> { return this.#cancelDeployment; }
+  deleteDeployment(): MockMutation<DeleteDeploymentInput, DeletedDeployment> { return this.#deleteDeployment; }
+  listProjects(): MockQuery<ListProjectsInput, ProjectsPage> { return this.#listProjects; }
+  getProject(): MockQuery<GetProjectInput, Project> { return this.#getProject; }
+  createProject(): MockMutation<CreateProjectInput, Project> { return this.#createProject; }
+  updateProject(): MockMutation<UpdateProjectInput, Project> { return this.#updateProject; }
+  deleteProject(): MockMutation<DeleteProjectInput, DeletedProject> { return this.#deleteProject; }
+  listProjectDomains(): MockQuery<ListProjectDomainsInput, ProjectDomainsPage> { return this.#listProjectDomains; }
+  getProjectDomain(): MockQuery<ProjectDomainInput, ProjectDomain> { return this.#getProjectDomain; }
+  addProjectDomain(): MockMutation<ProjectDomainInput, ProjectDomain> { return this.#addProjectDomain; }
+  updateProjectDomain(): MockMutation<UpdateProjectDomainInput, ProjectDomain> { return this.#updateProjectDomain; }
+  removeProjectDomain(): MockMutation<ProjectDomainInput, RemovedProjectDomain> { return this.#removeProjectDomain; }
+  verifyProjectDomain(): MockMutation<ProjectDomainInput, ProjectDomain> { return this.#verifyProjectDomain; }
   assertNoFailures(): void {
     this.#listDeployments.assertNoFailures();
     this.#getDeployment.assertNoFailures();
+    this.#cancelDeployment.assertNoFailures();
+    this.#deleteDeployment.assertNoFailures();
+    this.#listProjects.assertNoFailures();
+    this.#getProject.assertNoFailures();
+    this.#createProject.assertNoFailures();
+    this.#updateProject.assertNoFailures();
+    this.#deleteProject.assertNoFailures();
+    this.#listProjectDomains.assertNoFailures();
+    this.#getProjectDomain.assertNoFailures();
+    this.#addProjectDomain.assertNoFailures();
+    this.#updateProjectDomain.assertNoFailures();
+    this.#removeProjectDomain.assertNoFailures();
+    this.#verifyProjectDomain.assertNoFailures();
   }
 }

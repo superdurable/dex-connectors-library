@@ -4,13 +4,17 @@
 
 import { ConnectionRefSchema, type ConnectionRef, type Query } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
-import type { ListDocumentsInput, DocumentsPage } from './models.js';
+import type { ListDocumentsInput, DocumentsPage, GetDocumentInput, DocumentDetails, SearchDocumentsInput } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
 export interface Operations {
   /** Invoke listDocuments through this connection. */
   listDocuments(): Query<ListDocumentsInput, DocumentsPage>;
+  /** Invoke getDocument through this connection. */
+  getDocument(): Query<GetDocumentInput, DocumentDetails>;
+  /** Invoke searchDocuments through this connection. */
+  searchDocuments(): Query<SearchDocumentsInput, DocumentsPage>;
 }
 
 /** Named connector connection kept outside Flow state. */

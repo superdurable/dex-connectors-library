@@ -2,13 +2,19 @@
 // SPDX-License-Identifier: MIT
 
 import {
-  newMutationBranch, newMutationRetry, newQueryBranch, newQueryRetry,
-  type Call, type Failure, type Mutation, type MutationAttempt, type Query, type QueryAttempt,
+  definitionMaxSends, newMutationBranch, newMutationRetry, newMutationUncertain, newQueryBranch, newQueryRetry,
+  type Call, type Failure, type MutationDefinition, type Mutation, type MutationAttempt, type Query, type QueryAttempt,
 } from '@superdurable/connectors-sdk';
 import {
+  CheckpointError, DispatchNotAllowedError, InsufficientTimeError, newFence, type Decision, type Fence,
+} from '@superdurable/connectors-sdk/singledispatch';
+import {
+  CopyPathDefinition, DeletePathDefinition, EnsureFolderDefinition, MovePathDefinition, SearchFilesDefinition,
   ContinueFolderDefinition, DownloadFileDefinition, GetMetadataDefinition, ListFolderDefinition, UploadFileDefinition,
 } from './generated/definitions.js';
 import {
+  type DeletedPath, type DeletePathInput, type EnsuredFolder, type EnsureFolderInput,
+  type SearchFilesInput, type SearchFilesPage, type TransferPathInput,
   ContinueFolderInputSchema, DownloadFileInputSchema, GetMetadataInputSchema, ListFolderInputSchema,
   UploadFileInputSchema,
   type ContinueFolderInput, type DownloadedFile, type DownloadFileInput, type EntryMetadata,
@@ -212,4 +218,251 @@ function isDefiniteUploadRefusal(exchange: DropboxExchange): boolean {
   if (fields && fields.id !== undefined && fields.id !== null && fields.id !== '') return false;
   if (definiteRefusalStatuses.has(exchange.status)) return true;
   return exchange.status === 409 && typeof fields?.error_summary === 'string' && fields.error_summary !== '';
+}
+
+/** Read a bounded page of matches for one file or folder name fragment. */
+export class SearchFilesOperation implements Query<SearchFilesInput, SearchFilesPage> {
+  /** Bind the Dropbox client. */ constructor(private readonly client: DropboxClient) { if (!client) throw new TypeError('Dropbox client is required'); }
+  /** Return the generated search contract. */ definition() { return SearchFilesDefinition; }
+  /** Search once with a validated path and page size. */
+  async invoke(call: Call, input: SearchFilesInput): Promise<QueryAttempt<SearchFilesPage>> {
+    const operation = 'searchFiles';
+    const zero = { entries: [], hasMore: false };
+    const { query, path = '', maxResults = 0 } = input;
+    if (!query || /^\p{White_Space}|\p{White_Space}$/u.test(query) || Buffer.byteLength(query) > 1000 ||
+        Buffer.from(query).toString('utf8') !== query || !validPath(path, true) ||
+        !Number.isInteger(maxResults) || maxResults < 0 || maxResults > 1000)
+      return queryFailure(operation, 'defect', 'VALIDATION', 'search query, path, or page size is invalid', zero);
+    const options = { max_results: maxResults || 20, ...(path && { path }) };
+    const exchange = await this.client.postJSON(call, '/2/files/search_v2', { query, options });
+    const failed = queryDecision<SearchFilesPage>(operation, exchange, zero);
+    if (failed) return failed;
+    try { return newQueryBranch('found', decodeSearchPage(exchange.body)); }
+    catch { return queryFailure(operation, 'invalidResponse', 'PROTOCOL', 'Dropbox returned invalid JSON', zero); }
+  }
+}
+
+/** Create one absolute folder path if it is absent. */
+export class EnsureFolderOperation implements Mutation<EnsureFolderInput, EnsuredFolder> {
+  /** Bind the Dropbox client. */ constructor(private readonly client: DropboxClient) { if (!client) throw new TypeError('Dropbox client is required'); }
+  /** Return the generated folder contract. */ definition() { return EnsureFolderDefinition; }
+  /** Use the stable call ID for the receipt. */ idempotencyKey(callId: string): string { return callId; }
+  /** Ensure the folder without autorenaming. */
+  async invoke(call: Call, input: EnsureFolderInput): Promise<MutationAttempt<EnsuredFolder>> {
+    const operation = 'ensureFolder';
+    const { path } = input;
+    if (!absolutePath(path))
+      return fileBranch(operation, 'defect', { path: '' }, 'VALIDATION', 'folder path must be absolute');
+    const exchange = await this.client.postJSON(call, '/2/files/create_folder_v2', { path, autorename: false });
+    return classifyFileWrite(operation, exchange, { path }, 'ensured', 'path/conflict/folder', 'folder');
+  }
+}
+
+/** Delete one file or folder, accepting a provider-confirmed absence. */
+export class DeletePathOperation implements Mutation<DeletePathInput, DeletedPath> {
+  /** Bind the Dropbox client. */ constructor(private readonly client: DropboxClient) { if (!client) throw new TypeError('Dropbox client is required'); }
+  /** Return the generated deletion contract. */ definition() { return DeletePathDefinition; }
+  /** Use the stable call ID for the receipt. */ idempotencyKey(callId: string): string { return callId; }
+  /** Delete the selected path or ID. */
+  async invoke(call: Call, input: DeletePathInput): Promise<MutationAttempt<DeletedPath>> {
+    const operation = 'deletePath';
+    const { path } = input;
+    if (!validPath(path, false) || path.startsWith('rev:'))
+      return fileBranch(operation, 'defect', { path: '' }, 'VALIDATION', 'delete path is invalid');
+    const exchange = await this.client.postJSON(call, '/2/files/delete_v2', { path });
+    return classifyFileWrite(operation, exchange, { path }, 'deleted', 'path_lookup/not_found');
+  }
+}
+
+/** Copy to a fixed destination, checking it before a permitted resend. */
+export class CopyPathOperation implements Mutation<TransferPathInput, EntryMetadata> {
+  /** Bind the Dropbox client. */ constructor(private readonly client: DropboxClient) { if (!client) throw new TypeError('Dropbox client is required'); }
+  /** Return the generated copy contract. */ definition() { return CopyPathDefinition; }
+  /** Use the stable call ID for dispatch and receipts. */ idempotencyKey(callId: string): string { return callId; }
+  /** Copy without autorenaming the destination. */
+  invoke(call: Call, input: TransferPathInput): Promise<MutationAttempt<EntryMetadata>> {
+    return transferPath(this.client, call, input, this.definition(), '/2/files/copy_v2', 'copied');
+  }
+}
+
+/** Move to a fixed destination, checking it before a permitted resend. */
+export class MovePathOperation implements Mutation<TransferPathInput, EntryMetadata> {
+  /** Bind the Dropbox client. */ constructor(private readonly client: DropboxClient) { if (!client) throw new TypeError('Dropbox client is required'); }
+  /** Return the generated move contract. */ definition() { return MovePathDefinition; }
+  /** Use the stable call ID for dispatch and receipts. */ idempotencyKey(callId: string): string { return callId; }
+  /** Move or rename without autorenaming the destination. */
+  invoke(call: Call, input: TransferPathInput): Promise<MutationAttempt<EntryMetadata>> {
+    return transferPath(this.client, call, input, this.definition(), '/2/files/move_v2', 'moved');
+  }
+}
+
+function decodeSearchPage(body: Uint8Array): SearchFilesPage {
+  const answer = objectBody(body);
+  const cursor = requiredString(answer, 'cursor');
+  if (!Array.isArray(answer.matches) || typeof answer.has_more !== 'boolean' || answer.has_more && !cursor)
+    throw new TypeError('Dropbox search page is incomplete');
+  const entries = answer.matches.map(match => decodeEntry(match?.metadata?.metadata));
+  return { entries, hasMore: answer.has_more, ...(cursor && { cursor }) };
+}
+
+function absolutePath(path: string): boolean {
+  return path.startsWith('/') && !path.endsWith('/') && validPath(path, false);
+}
+
+function fileBranch<Output>(operation: string, branch: string, empty: Output, kind: Failure['kind'], message: string): MutationAttempt<Output> {
+  return newMutationBranch(branch, empty, {}, failure(operation, kind, message));
+}
+
+function fileRetry<Output>(operation: string, kind: Failure['kind'], message: string, delay = 0): MutationAttempt<Output> {
+  return newMutationRetry(failure(operation, kind, message), delay);
+}
+
+function definiteWriteRefusal(exchange: DropboxExchange): boolean {
+  let summary: string;
+  try {
+    const answer = objectBody(exchange.body);
+    if ('metadata' in answer) return false;
+    summary = requiredString(answer, 'error_summary');
+  } catch { return false; }
+  if (exchange.status === 409) return summary.startsWith('to/conflict/file/');
+  return !!summary && [400, 401, 403, 404, 411, 413, 414, 415, 422].includes(exchange.status);
+}
+
+function classifyFileWrite(
+  operation: string, exchange: DropboxExchange, value: { path: string }, success: string,
+  acceptedConflict: string, requiredKind = '',
+): MutationAttempt<{ path: string }> {
+  const { status, error, retryAfterMs } = exchange;
+  const zero = { path: '' };
+  if (error === 'credential')
+    return fileBranch(operation, 'defect', zero, 'AUTHENTICATION', 'connection credentials are unavailable or invalid');
+  if (error === 'refresh') return fileRetry(operation, 'AVAILABILITY', 'Dropbox credentials could not be refreshed');
+  if (error === 'request') return fileRetry(operation, 'TRANSPORT', 'Dropbox request failed');
+  if (status === 429) return fileRetry(operation, 'RATE_LIMIT', 'Dropbox rate limited the request', retryAfterMs);
+  if (status === 408 || status >= 500) return fileRetry(operation, 'AVAILABILITY', 'Dropbox is temporarily unavailable', retryAfterMs);
+  if (status === 409 && errorSummary(exchange.body).startsWith(acceptedConflict)) return newMutationBranch(success, value);
+  if (status !== 200) return !error && definiteWriteRefusal(exchange) ?
+    fileBranch(operation, 'providerRejected', zero, 'PROVIDER_REJECTION', `Dropbox rejected HTTP ${status}`) :
+    fileRetry(operation, 'AVAILABILITY', 'Dropbox write outcome is unknown', retryAfterMs);
+  if (error === 'tooLarge') return fileRetry(operation, 'RESPONSE_TOO_LARGE', 'Dropbox response exceeded the configured limit', retryAfterMs);
+  if (error) return fileRetry(operation, 'TRANSPORT', 'Dropbox response was interrupted');
+  try {
+    const entry = decodeEntry(objectBody(exchange.body).metadata);
+    if (requiredKind && entry.kind !== requiredKind) throw new TypeError('unexpected Dropbox entry kind');
+    return newMutationBranch(success, value);
+  } catch {
+    return fileRetry(operation, 'PROTOCOL', 'Dropbox returned invalid JSON', retryAfterMs);
+  }
+}
+
+function samePath(left: string, right: string): boolean {
+  const literal = left.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return new RegExp('^' + literal + '(?![\\s\\S])', 'iu').test(right);
+}
+
+async function transferPath(
+  client: DropboxClient, call: Call, input: TransferPathInput, definition: MutationDefinition, endpoint: string, success: string,
+): Promise<MutationAttempt<EntryMetadata>> {
+  const operation = definition.operation.operationId;
+  const { fromPath, toPath } = input;
+  if (!validPath(fromPath, false) || fromPath.startsWith('rev:') || !absolutePath(toPath) || samePath(fromPath, toPath))
+    return fileBranch(operation, 'defect', emptyEntryMetadata, 'VALIDATION', 'source or destination path is invalid');
+
+  const maxSends = call.maxSendsOverride ?? definitionMaxSends(definition);
+  let fence: Fence;
+  try { fence = newFence(call, definition.stepDefaults.executeMethodTimeoutMs ?? 30_000, { maxSends }); }
+  catch { return fileBranch(operation, 'defect', emptyEntryMetadata, 'LOCAL_DEFECT', 'transfer dispatch fence is unavailable'); }
+  const decision = fence.decide();
+  if (decision.kind === 'failClosed') return fileRetry(operation, 'AVAILABILITY', 'transfer checkpoint cannot be trusted');
+  const prior = decision.priorSendUpperBound ?? 0;
+  if (prior || decision.kind !== 'sendAllowed') {
+    const read = await client.postJSON(call, '/2/files/get_metadata', { path: toPath });
+    const outcome = transferReadBack(operation, success, read, decision);
+    if (outcome) return outcome;
+  }
+
+  const send = client.postJSON.bind(client, call, endpoint, { from_path: fromPath, to_path: toPath, autorename: false });
+  let exchange: DropboxExchange;
+  try { exchange = await fence.dispatch(send); }
+  catch (error) {
+    if (error instanceof CheckpointError || error instanceof InsufficientTimeError || error instanceof DispatchNotAllowedError ||
+        error instanceof AggregateError && error.errors.some(cause => cause instanceof InsufficientTimeError))
+      return fileRetry(operation, 'AVAILABILITY', 'transfer was not dispatched');
+    throw error;
+  }
+  return classifyTransfer(fence, operation, success, toPath, exchange, prior, maxSends);
+}
+
+function transferReadBack(operation: string, success: string, response: DropboxExchange, decision: Decision): MutationAttempt<EntryMetadata> | undefined {
+  const requiresConfirmation = decision.kind === 'readBackRequired';
+  if (!response.error && response.status === 200) {
+    try {
+      const entry = decodeEntry(objectBody(response.body));
+      if (decision.marker?.providerId === entry.id) return newMutationBranch(success, entry);
+      if (requiresConfirmation) return transferUncertain(operation, 'destination exists but cannot be attributed to this call');
+      return undefined;
+    } catch {
+      return fileRetry(operation, 'AVAILABILITY', 'destination read-back is unavailable', response.retryAfterMs);
+    }
+  }
+  if (!response.error && response.status === 409 && errorSummary(response.body).startsWith('path/not_found'))
+    return requiresConfirmation ? transferUncertain(operation, 'send cap reached and destination is absent') : undefined;
+  return fileRetry(operation, 'AVAILABILITY', 'destination read-back is unavailable', response.retryAfterMs);
+}
+
+async function classifyTransfer(
+  fence: Fence, operation: string, success: string, destination: string, exchange: DropboxExchange, prior: number, maxSends: number,
+): Promise<MutationAttempt<EntryMetadata>> {
+  const { error, status, retryAfterMs } = exchange;
+  if (error === 'credential') {
+    if (prior) return fileRetry(operation, 'AVAILABILITY', 'earlier transfer may have succeeded');
+    await recordResend(fence);
+    return fileBranch(operation, 'defect', emptyEntryMetadata, 'AUTHENTICATION', 'connection credentials are unavailable or invalid');
+  }
+  if (error === 'refresh') {
+    await recordResend(fence);
+    return fileRetry(operation, 'AVAILABILITY', 'Dropbox credentials could not be refreshed');
+  }
+  if (error === 'request') return fileRetry(operation, 'TRANSPORT', 'Dropbox transfer request failed');
+  if (status === 429 || status === 503) {
+    if (!await recordResend(fence)) return fileRetry(operation, 'AVAILABILITY', 'transfer retry checkpoint is unavailable');
+    return fileRetry(operation, status === 429 ? 'RATE_LIMIT' : 'AVAILABILITY', 'Dropbox did not process the transfer', retryAfterMs);
+  }
+  if (status === 408 || status >= 500)
+    return fileRetry(operation, 'AVAILABILITY', 'Dropbox transfer outcome is unknown', retryAfterMs);
+  if (status !== 200) {
+    if (error || prior || !definiteWriteRefusal(exchange)) {
+      return prior + 1 >= maxSends ? transferUncertain(operation, 'transfer outcome cannot be confirmed') :
+        fileRetry(operation, 'AVAILABILITY', 'transfer outcome is unknown', retryAfterMs);
+    }
+    if (!await recordResend(fence)) return fileRetry(operation, 'AVAILABILITY', 'refusal checkpoint unavailable');
+    return fileBranch(operation, 'providerRejected', emptyEntryMetadata, 'PROVIDER_REJECTION', `Dropbox rejected transfer with HTTP ${status}`);
+  }
+  if (error) return fileRetry(operation, 'TRANSPORT', 'Dropbox transfer response was interrupted');
+  let entry: EntryMetadata;
+  try {
+    entry = decodeEntry(objectBody(exchange.body).metadata);
+    if (!samePath(entry.pathDisplay, destination)) throw new TypeError('unexpected destination');
+  } catch {
+    return fileRetry(operation, 'PROTOCOL', 'Dropbox transfer identity was invalid');
+  }
+  try { await fence.recordProviderId(entry.id); }
+  catch (checkpointError) {
+    // The durable claim still counts this send.
+    if (!(checkpointError instanceof CheckpointError)) throw checkpointError;
+  }
+  return newMutationBranch(success, entry);
+}
+
+async function recordResend(fence: Fence): Promise<boolean> {
+  try { await fence.recordCanResend(); }
+  catch (error) {
+    if (error instanceof CheckpointError) return false;
+    throw error;
+  }
+  return true;
+}
+
+function transferUncertain(operation: string, message: string): MutationAttempt<EntryMetadata> {
+  return newMutationUncertain(emptyEntryMetadata, failure(operation, 'AVAILABILITY', message));
 }

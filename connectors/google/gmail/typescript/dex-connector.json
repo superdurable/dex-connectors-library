@@ -1,12 +1,291 @@
 {
   "connectorId": "gmail",
-  "releaseTag": "connectors/google/gmail/go/v0.30.0",
+  "releaseTag": "connectors/google/gmail/go/v0.30.1",
   "package": {
     "ecosystem": "npm",
     "name": "@superdurable/connector-google-gmail",
-    "version": "0.6.0"
+    "version": "0.7.0"
   },
   "factories": [
+    {
+      "name": "newListMessagesStep",
+      "kind": "query",
+      "operationId": "listMessages",
+      "inputType": "ListMessagesInput",
+      "description": "Search and page Gmail message identities using the mailbox query syntax.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListMessagesInput selects one page of Gmail message identities.",
+        "properties": {
+          "includeSpamTrash": {
+            "description": "IncludeSpamTrash also searches Spam and Trash when true.",
+            "type": "boolean"
+          },
+          "labelIds": {
+            "description": "LabelIDs requires every named label on a returned message.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "maxResults": {
+            "description": "MaxResults is 1 through 500; zero uses Gmail's default of 100.",
+            "type": "integer"
+          },
+          "pageToken": {
+            "description": "PageToken is the cursor returned by the preceding page.",
+            "type": "string"
+          },
+          "query": {
+            "description": "Query uses Gmail search syntax, such as from:ada@example.com is:unread.",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListThreadsStep",
+      "kind": "query",
+      "operationId": "listThreads",
+      "inputType": "ListThreadsInput",
+      "description": "Search and page Gmail thread identities.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListThreadsInput selects one page of Gmail thread identities.",
+        "properties": {
+          "includeSpamTrash": {
+            "description": "IncludeSpamTrash also searches Spam and Trash when true.",
+            "type": "boolean"
+          },
+          "labelIds": {
+            "description": "LabelIDs requires each named label on a matching thread.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "maxResults": {
+            "description": "MaxResults is 1 through 500; zero uses Gmail's default.",
+            "type": "integer"
+          },
+          "pageToken": {
+            "description": "PageToken is the cursor returned by a previous page.",
+            "type": "string"
+          },
+          "query": {
+            "description": "Query uses Gmail search syntax.",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetThreadStep",
+      "kind": "query",
+      "operationId": "getThread",
+      "inputType": "GetThreadInput",
+      "description": "Read one Gmail thread and decode its messages.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetThreadInput identifies one Gmail conversation.",
+        "properties": {
+          "threadId": {
+            "description": "ThreadID is the Gmail thread ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "threadId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListLabelsStep",
+      "kind": "query",
+      "operationId": "listLabels",
+      "inputType": "ListLabelsInput",
+      "description": "List labels visible in the connected Gmail mailbox.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListLabelsInput requests all labels visible to the connected account.",
+        "properties": {},
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetLabelStep",
+      "kind": "query",
+      "operationId": "getLabel",
+      "inputType": "GetLabelInput",
+      "description": "Read one Gmail label and its message and thread counts.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetLabelInput identifies one Gmail label.",
+        "properties": {
+          "labelId": {
+            "description": "LabelID is the immutable Gmail label ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "labelId"
+        ],
+        "type": "object"
+      }
+    },
     {
       "name": "newGetMessageStep",
       "kind": "query",

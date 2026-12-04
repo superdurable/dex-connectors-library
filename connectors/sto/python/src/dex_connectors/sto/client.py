@@ -104,7 +104,7 @@ class QueryWaybillTraceOperation:
             or not _opaque(credentials.from_code)
         ):
             return self._branch("defect", FailureKind.AUTHENTICATION)
-        content = json.dumps({"waybillNoList": [input.waybill_no]}, separators=(",", ":")).encode()
+        content = _signed_json({"waybillNoList": [input.waybill_no]}).encode()
         signature = base64.b64encode(
             md5(content + credentials.app_secret.reveal().encode(), usedforsecurity=False).digest()
         ).decode()
@@ -188,3 +188,9 @@ class QueryWaybillTraceOperation:
         return QueryAttempt.branch_result(
             "found", WaybillTrace(waybill_no=input.waybill_no, events=tuple(events)), Receipt()
         )
+
+
+def _signed_json(value: object) -> str:
+    # Go escapes HTML delimiters before computing the provider signature.
+    wire = json.dumps(value, separators=(",", ":"), ensure_ascii=False)
+    return wire.replace("&", r"\u0026").replace("<", r"\u003c").replace(">", r"\u003e")

@@ -1,11 +1,16 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
+// Copyright (c) 2026 Super Durable
+// SPDX-License-Identifier: MIT
+
 package harvest
 
 import (
 	"encoding/json"
 	"net/http"
+	"net/http/httptrace"
+	"strings"
 	"testing"
 
 	"github.com/stretchr/testify/require"
@@ -19,7 +24,18 @@ const conformanceFixturePathPrefix = ""
 func newConformanceInvoker(t *testing.T, scenario conformanceScenario, endpoint string, transport *http.Client) conformanceInvoker {
 	t.Helper()
 	connection := sdkgo.ConnectionRef{Provider: "harvest", Name: "harvest"}
-	client, err := New(Config{BaseURL: endpoint, AccountID: "123"}, sdkgo.StaticCredentialProvider[Credentials]{connection: {APIKey: sdkgo.NewSecretString("test-secret-key")}}, WithHTTPClient(transport))
+	token := "test-secret-key"
+	if strings.HasSuffix(scenario.Name, "-invalid-token") {
+		token = ""
+	}
+	config := Config{BaseURL: endpoint, AccountID: "123"}
+	if strings.HasSuffix(scenario.Name, "-byte-limit") {
+		config.MaxResponseBytes = 16
+	}
+	// Harvest counts a send once the transport obtains a connection.
+	tracedClient := *transport
+	tracedClient.Transport = &harvestReplayTransport{transport: transport.Transport, exchanges: scenario.Exchanges}
+	client, err := New(config, sdkgo.StaticCredentialProvider[Credentials]{connection: {APIKey: sdkgo.NewSecretString(token)}}, WithHTTPClient(&tracedClient))
 	require.NoError(t, err)
 	context := &harvestReplayContext{attempt: 1}
 	var priorAttempt int32
@@ -89,6 +105,22 @@ func newConformanceInvoker(t *testing.T, scenario conformanceScenario, endpoint 
 		"deleteTimeEntryExternalReference": newConformanceMutationInvocation(t, scenario.Input, context, client.DeleteTimeEntryExternalReference(), connection, scenario.CallID),
 		"stopTimeEntry":                    newConformanceMutationInvocation(t, scenario.Input, context, client.StopTimeEntry(), connection, scenario.CallID),
 	}}
+}
+
+type harvestReplayTransport struct {
+	transport http.RoundTripper
+	exchanges []conformanceExchange
+	next      int
+}
+
+func (transport *harvestReplayTransport) RoundTrip(request *http.Request) (*http.Response, error) {
+	if transport.next < len(transport.exchanges) && transport.exchanges[transport.next].TransportFailure != "before-send" {
+		if trace := httptrace.ContextClientTrace(request.Context()); trace != nil && trace.GotConn != nil {
+			trace.GotConn(httptrace.GotConnInfo{})
+		}
+	}
+	transport.next++
+	return transport.transport.RoundTrip(request)
 }
 
 type harvestReplayContext struct {

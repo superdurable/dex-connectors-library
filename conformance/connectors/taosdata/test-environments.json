@@ -1,0 +1,59 @@
+{
+  "listDatabases-origin-other-host": {
+    "url": "https://instance.example.invalid"
+  },
+  "listDatabases-origin-http": {
+    "url": "http://gw.us-central-1.gcp.cloud.tdengine.com"
+  },
+  "listDatabases-origin-port": {
+    "url": "https://gw.us-central-1.gcp.cloud.tdengine.com:443"
+  },
+  "listDatabases-origin-userinfo": {
+    "url": "https://user@gw.us-central-1.gcp.cloud.tdengine.com"
+  },
+  "listDatabases-origin-suffix": {
+    "url": "https://gw.us-central-1.gcp.cloud.tdengine.com.invalid"
+  },
+  "listDatabases-origin-path": {
+    "url": "https://gw.us-central-1.gcp.cloud.tdengine.com/metadata"
+  },
+  "listDatabases-origin-query": {
+    "url": "https://gw.us-central-1.gcp.cloud.tdengine.com?token=value"
+  },
+  "listDatabases-origin-fragment": {
+    "url": "https://gw.us-central-1.gcp.cloud.tdengine.com#part"
+  },
+  "listDatabases-origin-trailing-slash": {
+    "url": "https://gw.us-central-1.gcp.cloud.tdengine.com/"
+  },
+  "listDatabases-origin-uppercase": {
+    "url": "https://GW.us-central-1.gcp.cloud.tdengine.com"
+  },
+  "listDatabases-origin-invalid-label": {
+    "url": "https://-gw.us-central-1.gcp.cloud.tdengine.com"
+  },
+  "listDatabases-origin-empty-label": {
+    "url": "https://gw..us-central-1.gcp.cloud.tdengine.com"
+  },
+  "listDatabases-origin-long-label": {
+    "url": "https://aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.us-central-1.gcp.cloud.tdengine.com"
+  },
+  "listDatabases-origin-alternate-domain": {
+    "url": "https://db.region.cloud.taosdata.com"
+  },
+  "listDatabases-token-with-space": {
+    "token": "two words"
+  },
+  "listDatabases-token-control": {
+    "token": "abc\nxyz"
+  },
+  "listDatabases-token-non-ascii": {
+    "token": "示例"
+  },
+  "listDatabases-token-too-long": {
+    "token": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+  },
+  "listDatabases-token-punctuation": {
+    "token": "sample+/-.*~!?"
+  }
+}

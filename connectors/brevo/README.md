@@ -4,7 +4,7 @@ Install the Go module with `go get github.com/superdurable/dex-connectors-librar
 
 Moved from `github.com/superdurable/dex-connectors-library/connectors/brevo`.
 
-Brevo contact, attribute, and sender management plus transactional email for Dex. The module uses Brevo's public v3 REST API and a secret API key.
+Go, Python, and TypeScript expose all 16 Brevo operations for contacts, attributes, senders, and transactional email. Each package uses Brevo's public v3 REST API and a secret API key.
 
 | Operation | Method | Result |
 | --- | --- | --- |
@@ -41,8 +41,7 @@ The Python package is [`dex-connector-brevo`](python/README.md), imported as
 `dex_connectors.brevo`.
 
 The TypeScript package is [`@superdurable/connector-brevo`](typescript/README.md).
-Its runnable [contact sync Flow](typescript/examples/contact-sync) creates or updates
-and then reads a contact through one static Dex connection.
+The Python and TypeScript workers run contact sync and register a runnable Flow for each added operation through the static `brevo` connection in Python and `brevo-contacts` in TypeScript. See the [Python example](python/examples/contact_sync/README.md) and [TypeScript example](typescript/examples/contact-sync/README.md).
 
 ## Authorization
 
@@ -77,4 +76,4 @@ The generated `brevomock` package has realistic defaults for both operations: `s
 - [Brevo transactional email](https://developers.brevo.com/reference/send-transac-email) documents sender, recipient, inline content, template ID, and message ID fields.
 - [Brevo API key authentication](https://developers.brevo.com/docs/api-key-authentication) documents key setup and the header.
 
-Live Brevo authorization and real-provider calls have not been verified. The mock-backed real-Dex example is left to CI.
+The Python and TypeScript suites replay Go-recorded provider behavior. Local integration tests exercise the examples through a real Dex server with a fixture provider. Live Brevo authorization and provider behavior remain unverified.

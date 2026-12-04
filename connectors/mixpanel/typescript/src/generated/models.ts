@@ -3,8 +3,74 @@
 // SPDX-License-Identifier: MIT
 
 import { z } from 'zod';
+import type { Codec } from '@superdurable/dex';
 import { SecretString } from '@superdurable/connectors-sdk';
 import type { CredentialProvider } from '@superdurable/connectors-sdk';
+
+/** A signed 64-bit JSON integer. Values outside the safe number range retain their decimal token. */
+export type SignedInteger = number | Readonly<{ rawJSON: string }>;
+
+const nativeJSON = JSON as typeof JSON & {
+  rawJSON(source: string): Readonly<{ rawJSON: string }>;
+  isRawJSON(value: unknown): value is Readonly<{ rawJSON: string }>;
+};
+const signedIntegerToken = /^-?(?:0|[1-9][0-9]*)$/;
+const minimumSignedInteger = -(1n << 63n);
+const maximumSignedInteger = (1n << 63n) - 1n;
+
+/** Decode one signed Go integer from a safe number or a native raw JSON number token. */
+export function decodeSignedInteger(value: unknown): SignedInteger {
+  if (typeof value === 'number' && Number.isSafeInteger(value)) return value === 0 ? 0 : value;
+  if (!nativeJSON.isRawJSON(value) || value.rawJSON.length > 20 || !signedIntegerToken.test(value.rawJSON)) {
+    throw new TypeError('expected a signed 64-bit integer');
+  }
+  const integer = BigInt(value.rawJSON);
+  if (integer < minimumSignedInteger || integer > maximumSignedInteger) throw new RangeError('signed 64-bit integer out of range');
+  const number = Number(integer);
+  return Number.isSafeInteger(number) ? number : value;
+}
+
+const signedIntegerSchema = z.unknown().transform((value, context): SignedInteger => {
+  try { return decodeSignedInteger(value); } catch {
+    context.addIssue({ code: 'custom', message: 'expected a signed 64-bit integer' });
+    return z.NEVER;
+  }
+});
+
+/** Read provider JSON with the original syntax of every numeric token for typed field validation. */
+export function parseJSONNumberTokens(text: string): unknown {
+  return JSON.parse(text, (_key, value: unknown, context?: { source?: string }) =>
+    typeof value === 'number' && context?.source !== undefined ? nativeJSON.rawJSON(context.source) : value);
+}
+
+/** Decode JSON while retaining exact decimal tokens for integers outside JavaScript's safe range. */
+export function parseExactIntegerJSON(text: string): unknown {
+  return JSON.parse(text, (_key, field: unknown, context?: { source?: string }) =>
+    typeof field === 'number' && !Number.isSafeInteger(field) && context?.source && signedIntegerToken.test(context.source)
+      ? nativeJSON.rawJSON(context.source) : field);
+}
+
+/** JSON-wire codec for records with signed integer fields. An optional decoder validates the application type. */
+export function exactIntegerJSONCodec<T>(decode?: (value: unknown) => T): Codec<T> {
+  return {
+    typeName: 'json', wireKind: 'json',
+    encode(value) {
+      const data = JSON.stringify(value, (_key, field: unknown) => {
+        if (typeof field === 'number' && Number.isInteger(field) && !Number.isSafeInteger(field)) {
+          throw new RangeError('use a raw JSON token for integers outside the safe number range');
+        }
+        return field;
+      });
+      if (data === undefined) throw new TypeError('value cannot be encoded as JSON');
+      return { kind: 'json', data };
+    },
+    decode(wire) {
+      if (wire.kind !== 'json' || typeof wire.data !== 'string') throw new TypeError('expected Dex JSON wire data');
+      const value = parseExactIntegerJSON(wire.data);
+      return decode ? decode(value) : value as T;
+    },
+  };
+}
 
 /** Connector configuration; omitted fields use manifest defaults. */
 export interface Config {
@@ -85,7 +151,7 @@ export interface TrackEventInput {
   /** DistinctID identifies the associated user and must remain stable across retries. */
   "distinctID": string;
   /** Time is the event's Unix timestamp in seconds and must remain stable across retries. */
-  "time": number;
+  "time": SignedInteger;
   /** Properties contains optional non-secret string properties. */
   "properties"?: { [key: string]: string } | undefined;
 }
@@ -110,7 +176,7 @@ export interface ExportedEvent {
   /** DistinctID identifies the user. */
   "distinctID": string;
   /** Time is the Unix event timestamp in seconds. */
-  "time": number;
+  "time": SignedInteger;
   /** InsertID is the provider's deduplication ID. */
   "insertID": string;
 }
@@ -119,12 +185,41 @@ export interface ExportedEvents {
   /** Events contains at most the requested limit, without arbitrary properties. */
   "events": Array<ExportedEvent> | null;
 }
+/** QueryProfilesInput selects a user profile by its distinct ID. */
+export interface QueryProfilesInput {
+  /** DistinctID is the user identity in Mixpanel. */
+  "distinctID": string;
+}
+/** QueriedProfiles contains only identities, never arbitrary profile properties. */
+export interface QueriedProfiles {
+  /** DistinctIDs contains the matching profile identities. */
+  "distinctIDs": Array<string> | null;
+}
+/** ListSavedCohortsInput bounds the number of saved cohorts returned to a Flow. */
+export interface ListSavedCohortsInput {
+  /** Limit is the maximum number of cohorts, from 1 through 1000. */
+  "limit": number;
+}
+/** SavedCohort contains non-secret metadata about a saved cohort. */
+export interface SavedCohort {
+  /** ID is the Mixpanel cohort identifier. */
+  "id": SignedInteger;
+  /** Name is the cohort display name. */
+  "name": string;
+  /** Count is the current approximate member count. */
+  "count": SignedInteger;
+}
+/** SavedCohorts contains a bounded list of saved cohort metadata. */
+export interface SavedCohorts {
+  /** Cohorts are returned in Mixpanel's order. */
+  "cohorts": Array<SavedCohort> | null;
+}
 
 /** Runtime validator for TrackEventInput. */
 export const TrackEventInputSchema = z.strictObject({
   "event": z.string(),
   "distinctID": z.string(),
-  "time": z.number().int(),
+  "time": signedIntegerSchema,
   "properties": z.record(z.string(), z.string()).optional(),
 }) satisfies z.ZodType<TrackEventInput>;
 
@@ -144,7 +239,7 @@ export const ExportEventsInputSchema = z.strictObject({
 export const ExportedEventSchema = z.strictObject({
   "event": z.string(),
   "distinctID": z.string(),
-  "time": z.number().int(),
+  "time": signedIntegerSchema,
   "insertID": z.string(),
 }) satisfies z.ZodType<ExportedEvent>;
 
@@ -152,3 +247,30 @@ export const ExportedEventSchema = z.strictObject({
 export const ExportedEventsSchema = z.strictObject({
   "events": z.array(ExportedEventSchema).nullable(),
 }) satisfies z.ZodType<ExportedEvents>;
+
+/** Runtime validator for QueryProfilesInput. */
+export const QueryProfilesInputSchema = z.strictObject({
+  "distinctID": z.string(),
+}) satisfies z.ZodType<QueryProfilesInput>;
+
+/** Runtime validator for QueriedProfiles. */
+export const QueriedProfilesSchema = z.strictObject({
+  "distinctIDs": z.array(z.string()).nullable(),
+}) satisfies z.ZodType<QueriedProfiles>;
+
+/** Runtime validator for ListSavedCohortsInput. */
+export const ListSavedCohortsInputSchema = z.strictObject({
+  "limit": z.number().int(),
+}) satisfies z.ZodType<ListSavedCohortsInput>;
+
+/** Runtime validator for SavedCohort. */
+export const SavedCohortSchema = z.strictObject({
+  "id": signedIntegerSchema,
+  "name": z.string(),
+  "count": signedIntegerSchema,
+}) satisfies z.ZodType<SavedCohort>;
+
+/** Runtime validator for SavedCohorts. */
+export const SavedCohortsSchema = z.strictObject({
+  "cohorts": z.array(SavedCohortSchema).nullable(),
+}) satisfies z.ZodType<SavedCohorts>;

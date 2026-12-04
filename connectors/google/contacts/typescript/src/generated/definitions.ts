@@ -9,6 +9,39 @@ export const ConnectorID = "google-contacts";
 /** Provider identity for named connections. */
 export const ProviderID = "google-contacts";
 
+/** Branch IDs for getContactRevision. */
+export const GetContactRevisionBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Google returned the contact and source etag. */
+export const GetContactRevisionBranchFound = GetContactRevisionBranch.Found;
+/** The contact does not exist. */
+export const GetContactRevisionBranchNotFound = GetContactRevisionBranch.NotFound;
+/** Google definitively rejected the request. */
+export const GetContactRevisionBranchProviderRejected = GetContactRevisionBranch.ProviderRejected;
+/** Google returned malformed contact metadata. */
+export const GetContactRevisionBranchInvalidResponse = GetContactRevisionBranch.InvalidResponse;
+/** Local resource name or connection credentials are invalid. */
+export const GetContactRevisionBranchDefect = GetContactRevisionBranch.Defect;
+/** Manifest definition for getContactRevision. */
+export const GetContactRevisionDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getContactRevision" },
+  branches: [
+    { id: "found", description: "Google returned the contact and source etag." },
+    { id: "notFound", description: "The contact does not exist.", optional: true },
+    { id: "providerRejected", description: "Google definitively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Google returned malformed contact metadata.", optional: true },
+    { id: "defect", description: "Local resource name or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getContactRevision. */
+export const GetContactRevisionMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
 /** Branch IDs for listContacts. */
 export const ListContactsBranch = {
   Listed: "listed",
@@ -101,3 +134,63 @@ export const CreateContactDefinition: MutationDefinition = {
 };
 /** Manifest metadata for createContact. */
 export const CreateContactMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for updateContact. */
+export const UpdateContactBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  StaleRevision: "staleRevision",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** Google updated the contact. */
+export const UpdateContactBranchUpdated = UpdateContactBranch.Updated;
+/** The contact no longer exists. */
+export const UpdateContactBranchNotFound = UpdateContactBranch.NotFound;
+/** Reserved for compatibility; an unconfirmed revision now retries. */
+export const UpdateContactBranchStaleRevision = UpdateContactBranch.StaleRevision;
+/** Google definitively rejected the update. */
+export const UpdateContactBranchProviderRejected = UpdateContactBranch.ProviderRejected;
+/** Local contact input or connection credentials are invalid. */
+export const UpdateContactBranchDefect = UpdateContactBranch.Defect;
+/** Manifest definition for updateContact. */
+export const UpdateContactDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateContact" },
+  branches: [
+    { id: "updated", description: "Google updated the contact." },
+    { id: "notFound", description: "The contact no longer exists.", optional: true },
+    { id: "staleRevision", description: "Reserved for compatibility; an unconfirmed revision now retries.", optional: true },
+    { id: "providerRejected", description: "Google definitively rejected the update.", optional: true },
+    { id: "defect", description: "Local contact input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updateContact. */
+export const UpdateContactMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for deleteContact. */
+export const DeleteContactBranch = {
+  Deleted: "deleted",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** The contact is absent. */
+export const DeleteContactBranchDeleted = DeleteContactBranch.Deleted;
+/** Google definitively rejected the deletion. */
+export const DeleteContactBranchProviderRejected = DeleteContactBranch.ProviderRejected;
+/** Local resource name or connection credentials are invalid. */
+export const DeleteContactBranchDefect = DeleteContactBranch.Defect;
+/** Manifest definition for deleteContact. */
+export const DeleteContactDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteContact" },
+  branches: [
+    { id: "deleted", description: "The contact is absent." },
+    { id: "providerRejected", description: "Google definitively rejected the deletion.", optional: true },
+    { id: "defect", description: "Local resource name or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deleteContact. */
+export const DeleteContactMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;

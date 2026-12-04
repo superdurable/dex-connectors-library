@@ -21,7 +21,7 @@ it('retries a provider 503 and persists the result through real Dex', async () =
   const server = createServer((_request, response) => {
     attempts++;
     if (attempts === 1) { response.writeHead(503).end(); return; }
-    response.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify({id:"chatcmpl-synthetic",model:"360zhinao/360zhinao-pro",choices:[{message:{role:"assistant",content:"你好"},finish_reason:"stop"}],usage:{prompt_tokens:2,completion_tokens:3,total_tokens:5}}));
+    response.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify({id:"chatcmpl-synthetic",model:"360zhinao/360zhinao-pro",choices:[{message:{role:"assistant",content:"你好"},finish_reason:"stop"}],usage:{prompt_tokens:null,total_tokens:5}}));
   });
   server.listen(0, '127.0.0.1');
   await once(server, 'listening');
@@ -47,7 +47,7 @@ it('retries a provider 503 and persists the result through real Dex', async () =
     await client.startFlow(flow, flowId, {"prompt": "你好"});
     const result = await client.waitForFlow(flowId, 60_000);
     expect(result.status, result.errorMessage).toBe('completed');
-    expect(result.singleOutput()).toEqual({"text":"你好","model":"360zhinao/360zhinao-pro","responseId":"chatcmpl-synthetic","finishReason":"stop","usage":{"promptTokens":2,"completionTokens":3,"totalTokens":5}});
+    expect(result.singleOutput()).toEqual({"text":"你好","model":"360zhinao/360zhinao-pro","responseId":"chatcmpl-synthetic","finishReason":"stop","usage":{"promptTokens":0,"completionTokens":0,"totalTokens":5}});
     expect(attempts).toBe(2);
   } finally {
     await client.close(); await worker.close(); cache.close();

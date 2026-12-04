@@ -6,4 +6,4 @@ export * from './generated/definitions.js';
 export * from './generated/steps.js';
 export { Connection, newConnection, newConnectionWithOperations } from './generated/connection.js';
 export { newProjectConnection } from './project.js';
-export { SegmentClient, GetSourceOperation, type SegmentClientOptions } from './client.js';
+export { SegmentClient, GetSourceOperation, CreateSourceOperation, DeleteSourceOperation, ListSourcesOperation, UpdateSourceOperation, type SegmentClientOptions } from './client.js';

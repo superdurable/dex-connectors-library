@@ -4,6 +4,7 @@
 package databricks
 
 import (
+	"encoding/json"
 	"net/http"
 	"testing"
 
@@ -23,6 +24,14 @@ func newConformanceInvoker(t *testing.T, scenario conformanceScenario, endpoint 
 	}, WithHTTPClient(transport))
 	require.NoError(t, err)
 	createContext := singledispatchtest.NewContext("databricks-conformance", "create-job")
+	if scenario.Operation == "createJob" && len(scenario.PriorHeartbeat) > 0 {
+		priorAttempt := conformancePriorAttempt(t, scenario.PriorHeartbeat, func(checkpoint []byte) {
+			require.NoError(t, createContext.SetPersistedCheckpoint(json.RawMessage(checkpoint)))
+		})
+		for range priorAttempt {
+			createContext.AdvanceAttempt()
+		}
+	}
 	return &conformanceMappedInvoker{t: t, scenario: scenario, before: func(attempt int) {
 		if scenario.Operation == "createJob" && attempt > 1 {
 			createContext.AdvanceAttempt()

@@ -13,6 +13,9 @@ from dex_connectors.sdk.projectconfig import load_from_environment
 from dex_connectors.google_analytics import new_project_connection
 
 from .flow import CONNECTION_NAME, PropertyFlow
+from .list_data_streams import DataStreamsFlow
+from .list_properties import PropertiesFlow
+from .run_realtime_report import RealtimeReportFlow
 
 
 async def run_worker() -> None:
@@ -22,7 +25,15 @@ async def run_worker() -> None:
     cache = None
     try:
         connection = new_project_connection(project, CONNECTION_NAME)
-        registry = dex.Registry([PropertyFlow(connection)], allow_async_handlers=True)
+        registry = dex.Registry(
+            [
+                PropertiesFlow(connection),
+                RealtimeReportFlow(connection),
+                DataStreamsFlow(connection),
+                PropertyFlow(connection),
+            ],
+            allow_async_handlers=True,
+        )
         cache_directory = os.environ.get(
             "DEX_BLOB_CACHE_DIR",
             str(Path(tempfile.gettempdir()) / "dex-google-analytics-4-property-blobs"),

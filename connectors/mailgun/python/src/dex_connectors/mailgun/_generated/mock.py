@@ -5,11 +5,11 @@
 from datetime import datetime
 
 from dex_connectors.sdk import ConnectionRef, Failure, FailureKind
-from dex_connectors.sdk.connectormock import Case, Query
+from dex_connectors.sdk.connectormock import Case, Mutation, Query
 
 from ..connection import Connection, new_connection_with_operations
-from ..models import Domain, DomainsOutput, Event, EventsOutput, GetEventsInput, ListDomainsInput
-from .definitions import CONNECTOR_ID, DEFECT, GET_EVENTS_DEFINITION, INVALID_RESPONSE, LISTED, LIST_DOMAINS_DEFINITION, PROVIDER_REJECTED
+from ..models import Domain, DomainsOutput, Event, EventsOutput, GetEventsInput, ListDomainsInput, MessageHeader, SendMessageInput, SentMessage
+from .definitions import CONNECTOR_ID, DEFECT, GET_EVENTS_DEFINITION, INVALID_RESPONSE, LISTED, LIST_DOMAINS_DEFINITION, PROVIDER_REJECTED, SEND_MESSAGE_DEFINITION, SENT, UNCERTAIN
 
 def get_events_listed(value: EventsOutput, failure: Failure | None = None) -> Case[EventsOutput]:
     return Case.branch_result(LISTED, value, failure)
@@ -71,6 +71,36 @@ def list_domains_listed_default() -> Case[DomainsOutput]:
 
 setattr(list_domains_listed_default, '__module__', "dex_connectors.mailgun.mailgunmock")
 
+def send_message_sent(value: SentMessage, failure: Failure | None = None) -> Case[SentMessage]:
+    return Case.branch_result(SENT, value, failure)
+
+setattr(send_message_sent, '__module__', "dex_connectors.mailgun.mailgunmock")
+
+def send_message_provider_rejected(value: SentMessage, failure: Failure | None = None) -> Case[SentMessage]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(send_message_provider_rejected, '__module__', "dex_connectors.mailgun.mailgunmock")
+
+def send_message_uncertain(value: SentMessage, failure: Failure) -> Case[SentMessage]:
+    return Case.uncertain(value, failure)
+
+setattr(send_message_uncertain, '__module__', "dex_connectors.mailgun.mailgunmock")
+
+def send_message_defect(value: SentMessage, failure: Failure | None = None) -> Case[SentMessage]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(send_message_defect, '__module__', "dex_connectors.mailgun.mailgunmock")
+
+def send_message_retry(failure: Failure, after_seconds: float = 0) -> Case[SentMessage]:
+    return Case.retry(failure, after_seconds)
+
+setattr(send_message_retry, '__module__', "dex_connectors.mailgun.mailgunmock")
+
+def send_message_sent_default() -> Case[SentMessage]:
+    return Case.branch_result(SENT, SentMessage(id='<20261116.example@example.test>'))
+
+setattr(send_message_sent_default, '__module__', "dex_connectors.mailgun.mailgunmock")
+
 
 class Mock:
 
@@ -79,9 +109,12 @@ class Mock:
         self.get_events_script.default(get_events_listed_default())
         self.list_domains_script: Query[ListDomainsInput, DomainsOutput] = Query(LIST_DOMAINS_DEFINITION)
         self.list_domains_script.default(list_domains_listed_default())
+        self.send_message_script: Mutation[SendMessageInput, SentMessage] = Mutation(SEND_MESSAGE_DEFINITION)
+        self.send_message_script.default(send_message_sent_default())
         self._connection = new_connection_with_operations(
             get_events=self.get_events_script,
             list_domains=self.list_domains_script,
+            send_message=self.send_message_script,
             reference=ConnectionRef(CONNECTOR_ID, connection_name),
         )
 
@@ -104,4 +137,10 @@ __all__ = [
     "list_domains_defect",
     "list_domains_retry",
     "list_domains_listed_default",
+    "send_message_sent",
+    "send_message_provider_rejected",
+    "send_message_uncertain",
+    "send_message_defect",
+    "send_message_retry",
+    "send_message_sent_default",
 ]

@@ -56,7 +56,11 @@ async def test_get_dataset_details_retries_503(tmp_path: Path) -> None:
     reference = ConnectionRef("fastgpt", CONNECTION_NAME)
     credentials = Credentials(SecretString("test-secret"))
     async with httpx.AsyncClient(transport=httpx.MockTransport(answer)) as http_client:
-        provider = Client(Config(), StaticCredentialProvider({reference: credentials}), http_client)
+        provider = Client(
+            Config(timeout_seconds=0, max_response_bytes=0, base_url=""),
+            StaticCredentialProvider({reference: credentials}),
+            http_client,
+        )
         connection = new_connection(provider, reference)
         flow = GetDatasetDetailsFlow(connection)
         registry = dex.Registry([flow], allow_async_handlers=True)

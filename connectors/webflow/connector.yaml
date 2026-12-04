@@ -10,14 +10,16 @@ metadata:
 spec:
   provider: webflow
   languages:
+    java: {version: v0.1.0, operations: [listCollections, getCollection, listCollectionItems, getCollectionItem, listLiveCollectionItems, getLiveCollectionItem], triggers: []}
+    rust: {version: v0.1.0, operations: [listCollections, getCollection, listCollectionItems, getCollectionItem, listLiveCollectionItems, getLiveCollectionItem], triggers: []}
     typescript:
-      version: v0.1.0
+      version: v0.2.0
       package: "@superdurable/connector-webflow"
-      operations: [listCollectionItems, getCollectionItem]
+      operations: [listCollectionItems, getCollectionItem, listCollections, getCollection, listLiveCollectionItems, getLiveCollectionItem]
       triggers: []
     python:
-      version: v0.1.0
-      operations: [listCollectionItems, getCollectionItem]
+      version: v0.2.0
+      operations: [listCollectionItems, getCollectionItem, listCollections, getCollection, listLiveCollectionItems, getLiveCollectionItem]
       triggers: []
   codegen:
     go:

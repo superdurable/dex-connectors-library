@@ -9,26 +9,40 @@ from dex_connectors.sdk import ConnectionRef, Query, Call, SecretString
 from dex_connectors.sdk.projectconfig import ConnectionKey, LoadedProject
 
 from ..client import Client, Config, Credentials
-from .definitions import CONNECTOR_ID, LIST_MEDIA_DEFINITION
-from ..models import ListMediaInput, MediaListPage
+from .definitions import CONNECTOR_ID, GET_ACCOUNT_DEFINITION, GET_MEDIA_DEFINITION, LIST_MEDIA_DEFINITION
+from ..models import GetAccountInput, GetMediaInput, InstagramAccount, InstagramMedia, ListMediaInput, MediaListPage
 
 class Connection:
 
-    __slots__ = ('_list_media', '_client', 'reference')
+    __slots__ = ('_get_account', '_get_media', '_list_media', '_client', 'reference')
 
     def __init__(self,
         reference: ConnectionRef,
+        get_account: Query[GetAccountInput, InstagramAccount],
+        get_media: Query[GetMediaInput, InstagramMedia],
         list_media: Query[ListMediaInput, MediaListPage],
         client: Client | None = None,
     ) -> None:
         reference.validate()
-        if reference.provider != CONNECTOR_ID or list_media is None:
+        if reference.provider != CONNECTOR_ID or get_account is None or get_media is None or list_media is None:
             raise ValueError("Instagram Business connection provider and operations are required")
+        if get_account.definition().operation != GET_ACCOUNT_DEFINITION.operation:
+            raise ValueError("Instagram Business connection operation identity differs")
+        if get_media.definition().operation != GET_MEDIA_DEFINITION.operation:
+            raise ValueError("Instagram Business connection operation identity differs")
         if list_media.definition().operation != LIST_MEDIA_DEFINITION.operation:
             raise ValueError("Instagram Business connection operation identity differs")
         self.reference = reference
+        self._get_account = get_account
+        self._get_media = get_media
         self._list_media = list_media
         self._client = client
+
+    def get_account(self) -> Query[GetAccountInput, InstagramAccount]:
+        return self._get_account
+
+    def get_media(self) -> Query[GetMediaInput, InstagramMedia]:
+        return self._get_media
 
     def list_media(self) -> Query[ListMediaInput, MediaListPage]:
         return self._list_media
@@ -49,16 +63,18 @@ setattr(Connection, '__module__', 'dex_connectors.meta_instagram_business.connec
 def new_connection(client: Client, reference: ConnectionRef) -> Connection:
     if client is None:
         raise ValueError("Instagram Business client is required")
-    return Connection(reference, client.list_media(), client)
+    return Connection(reference, client.get_account(), client.get_media(), client.list_media(), client)
 
 setattr(new_connection, '__module__', 'dex_connectors.meta_instagram_business.connection')
 
 
 def new_connection_with_operations(
+    get_account: Query[GetAccountInput, InstagramAccount],
+    get_media: Query[GetMediaInput, InstagramMedia],
     list_media: Query[ListMediaInput, MediaListPage],
     reference: ConnectionRef,
 ) -> Connection:
-    return Connection(reference, list_media)
+    return Connection(reference, get_account, get_media, list_media)
 
 setattr(new_connection_with_operations, '__module__', 'dex_connectors.meta_instagram_business.connection')
 

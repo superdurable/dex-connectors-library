@@ -4,7 +4,7 @@
 
 import { ConnectionRefSchema, type ConnectionRef, type Query } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
-import type { GetEntryInput, GetEntryOutput, ListEntriesInput, ListEntriesOutput } from './models.js';
+import type { GetEntryInput, GetEntryOutput, ListEntriesInput, ListEntriesOutput, GetAssetInput, ContentfulReadOutput, ContentfulPageInput, GetContentTypeInput, GetSpaceInput } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
@@ -13,6 +13,18 @@ export interface Operations {
   getEntry(): Query<GetEntryInput, GetEntryOutput>;
   /** Invoke listEntries through this connection. */
   listEntries(): Query<ListEntriesInput, ListEntriesOutput>;
+  /** Invoke getAsset through this connection. */
+  getAsset(): Query<GetAssetInput, ContentfulReadOutput>;
+  /** Invoke listAssets through this connection. */
+  listAssets(): Query<ContentfulPageInput, ContentfulReadOutput>;
+  /** Invoke getContentType through this connection. */
+  getContentType(): Query<GetContentTypeInput, ContentfulReadOutput>;
+  /** Invoke listContentTypes through this connection. */
+  listContentTypes(): Query<ContentfulPageInput, ContentfulReadOutput>;
+  /** Invoke getSpace through this connection. */
+  getSpace(): Query<GetSpaceInput, ContentfulReadOutput>;
+  /** Invoke listLocales through this connection. */
+  listLocales(): Query<ContentfulPageInput, ContentfulReadOutput>;
 }
 
 /** Named connector connection kept outside Flow state. */

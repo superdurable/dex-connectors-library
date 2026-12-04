@@ -10,10 +10,21 @@ from dex_connectors.sdk import SecretString
 from dex_connectors.sdk.providerhttp import validate_base_url
 
 from ._generated.config import Config as _GeneratedConfig
+from ._generated.models import GetLabelInput as GetLabelInput
+from ._generated.models import GetThreadInput as GetThreadInput
+from ._generated.models import Label as Label
+from ._generated.models import LabelsList as LabelsList
+from ._generated.models import ListLabelsInput as ListLabelsInput
+from ._generated.models import ListMessagesInput as ListMessagesInput
+from ._generated.models import ListThreadsInput as ListThreadsInput
 from ._generated.models import MessageEvent as MessageEvent
+from ._generated.models import MessageIdentity as MessageIdentity
 from ._generated.models import MessageMatcher as MessageMatcher
 from ._generated.models import MessageReceivedTriggerConfiguration as MessageReceivedTriggerConfiguration
+from ._generated.models import MessagesPage as MessagesPage
 from ._generated.models import ReplyReceivedTriggerConfiguration as ReplyReceivedTriggerConfiguration
+from ._generated.models import ThreadIdentity as ThreadIdentity
+from ._generated.models import ThreadsPage as ThreadsPage
 
 
 class Config(_GeneratedConfig):
@@ -184,3 +195,12 @@ class Message:
         default_factory=list,
         metadata={"dex_json_name": "labelIds", "dex_json_omit_default": True},
     )
+
+
+@dataclass(frozen=True, slots=True)
+class Thread:
+    """A Gmail conversation with decoded messages in provider order."""
+
+    id: str = ""
+    snippet: str = field(default="", metadata={"dex_json_omit_default": True})
+    messages: tuple[Message, ...] = ()

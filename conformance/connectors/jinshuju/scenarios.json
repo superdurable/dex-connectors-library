@@ -323,6 +323,937 @@
       },
       "name": "listFormsPage-transport",
       "operation": "listFormsPage"
+    },
+    {
+      "callId": "c7e7d075-3ec1-57eb-90d1-9d3b9ab4a67e",
+      "exchanges": [
+        {
+          "body": "{\"total\":828,\"count\":1,\"data\":[{\"name\":\"需求调研表\",\"token\":\"a1B2C3\"}],\"next\":\"cursor-3\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v1/forms",
+          "query": {
+            "next": [
+              "cursor+2="
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer access-secret"
+            ]
+          },
+          "status": 401
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "count": 0,
+          "forms": [],
+          "next": "",
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "next": "cursor+2="
+      },
+      "name": "listFormsPage-unauthorized",
+      "operation": "listFormsPage"
+    },
+    {
+      "callId": "c7e7d075-3ec1-57eb-90d1-9d3b9ab4a67e",
+      "exchanges": [
+        {
+          "body": "{\"total\":828,\"count\":1,\"data\":[{\"name\":\"需求调研表\",\"token\":\"a1B2C3\"}],\"next\":\"cursor-3\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v1/forms",
+          "query": {
+            "next": [
+              "cursor+2="
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer access-secret"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHORIZATION",
+        "output": {
+          "count": 0,
+          "forms": [],
+          "next": "",
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "next": "cursor+2="
+      },
+      "name": "listFormsPage-forbidden",
+      "operation": "listFormsPage"
+    },
+    {
+      "callId": "c7e7d075-3ec1-57eb-90d1-9d3b9ab4a67e",
+      "exchanges": [
+        {
+          "body": "{\"total\":828,\"count\":1,\"data\":[{\"name\":\"需求调研表\",\"token\":\"a1B2C3\"}],\"next\":\"cursor-3\"}",
+          "headers": {
+            "Retry-After": "12"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v1/forms",
+          "query": {
+            "next": [
+              "cursor+2="
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer access-secret"
+            ]
+          },
+          "status": 408
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 12000,
+        "uncertain": false
+      },
+      "input": {
+        "next": "cursor+2="
+      },
+      "name": "listFormsPage-timeoutDelay",
+      "operation": "listFormsPage"
+    },
+    {
+      "callId": "c7e7d075-3ec1-57eb-90d1-9d3b9ab4a67e",
+      "exchanges": [
+        {
+          "body": "{\"total\":828,\"count\":1,\"data\":[{\"name\":\"需求调研表\",\"token\":\"a1B2C3\"}],\"next\":\"cursor-3\"}",
+          "headers": {
+            "Retry-After": "6"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v1/forms",
+          "query": {
+            "next": [
+              "cursor+2="
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer access-secret"
+            ]
+          },
+          "status": 429
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RATE_LIMIT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 6000,
+        "uncertain": false
+      },
+      "input": {
+        "next": "cursor+2="
+      },
+      "name": "listFormsPage-rateDelay",
+      "operation": "listFormsPage"
+    },
+    {
+      "callId": "c7e7d075-3ec1-57eb-90d1-9d3b9ab4a67e",
+      "exchanges": [
+        {
+          "body": "{\"total\":828,\"count\":1,\"data\":[{\"name\":\"需求调研表\",\"token\":\"a1B2C3\"}],\"next\":\"cursor-3\"}",
+          "headers": {
+            "Retry-After": "9"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v1/forms",
+          "query": {
+            "next": [
+              "cursor+2="
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer access-secret"
+            ]
+          },
+          "status": 503
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 9000,
+        "uncertain": false
+      },
+      "input": {
+        "next": "cursor+2="
+      },
+      "name": "listFormsPage-unavailableDelay",
+      "operation": "listFormsPage"
+    },
+    {
+      "callId": "c7e7d075-3ec1-57eb-90d1-9d3b9ab4a67e",
+      "exchanges": [
+        {
+          "body": "{",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v1/forms",
+          "query": {
+            "next": [
+              "cursor+2="
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer access-secret"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "count": 0,
+          "forms": [],
+          "next": "",
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "next": "cursor+2="
+      },
+      "name": "listFormsPage-malformed",
+      "operation": "listFormsPage"
+    },
+    {
+      "callId": "c7e7d075-3ec1-57eb-90d1-9d3b9ab4a67e",
+      "exchanges": [
+        {
+          "body": "{\"total\":828,\"count\":1,\"data\":{},\"next\":\"cursor-3\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v1/forms",
+          "query": {
+            "next": [
+              "cursor+2="
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer access-secret"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "count": 0,
+          "forms": [],
+          "next": "",
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "next": "cursor+2="
+      },
+      "name": "listFormsPage-wrongCollection",
+      "operation": "listFormsPage"
+    },
+    {
+      "callId": "c7e7d075-3ec1-57eb-90d1-9d3b9ab4a67e",
+      "exchanges": [
+        {
+          "body": "{\"total\":828,\"count\":1,\"data\":[null],\"next\":\"cursor-3\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v1/forms",
+          "query": {
+            "next": [
+              "cursor+2="
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer access-secret"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "count": 0,
+          "forms": [],
+          "next": "",
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "next": "cursor+2="
+      },
+      "name": "listFormsPage-nullRecord",
+      "operation": "listFormsPage"
+    },
+    {
+      "callId": "c7e7d075-3ec1-57eb-90d1-9d3b9ab4a67e",
+      "exchanges": [
+        {
+          "body": "{\"total\":828,\"count\":1,\"data\":[{\"name\":\"需求调研表\",\"token\":\"a1B2C3\"}],\"next\":\"cursor-3\"}{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v1/forms",
+          "query": {
+            "next": [
+              "cursor+2="
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer access-secret"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "count": 0,
+          "forms": [],
+          "next": "",
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "next": "cursor+2="
+      },
+      "name": "listFormsPage-trailingDocument",
+      "operation": "listFormsPage"
+    },
+    {
+      "callId": "c7e7d075-3ec1-57eb-90d1-9d3b9ab4a67e",
+      "exchanges": [
+        {
+          "body": "{\"TOTAL\":3,\"COUNT\":1,\"DaTa\":[{\"NAME\":\"调研\",\"TOKEN\":\"abc\"}],\"NEXT\":null}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v1/forms",
+          "query": {
+            "next": [
+              "cursor+2="
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer access-secret"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "count": 1,
+          "forms": [
+            {
+              "name": "调研",
+              "token": "abc"
+            }
+          ],
+          "next": "",
+          "total": 3
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "next": "cursor+2="
+      },
+      "name": "listFormsPage-caseInsensitive",
+      "operation": "listFormsPage"
+    },
+    {
+      "callId": "c7e7d075-3ec1-57eb-90d1-9d3b9ab4a67e",
+      "exchanges": [
+        {
+          "body": "{\"total\":828,\"count\":1,\"data\":[{\"name\":\"需求调研表\",\"token\":\"a1B2C3\"}],\"next\":\"cursor-3\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v1/forms",
+          "query": {
+            "next": [
+              "abc+!*~()'/%?="
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer access-secret"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "count": 1,
+          "forms": [
+            {
+              "name": "需求调研表",
+              "token": "a1B2C3"
+            }
+          ],
+          "next": "cursor-3",
+          "total": 828
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "next": "abc+!*~()'/%?="
+      },
+      "name": "listFormsPage-escapedCursor",
+      "operation": "listFormsPage"
+    },
+    {
+      "callId": "c7e7d075-3ec1-57eb-90d1-9d3b9ab4a67e",
+      "exchanges": [
+        {
+          "body": "{\"total\":828,\"count\":1,\"data\":[{\"name\":\"需求调研表\",\"token\":\"a1B2C3\"}],\"next\":\"cursor-3\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v1/forms",
+          "query": {
+            "next": [
+              "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer access-secret"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "count": 1,
+          "forms": [
+            {
+              "name": "需求调研表",
+              "token": "a1B2C3"
+            }
+          ],
+          "next": "cursor-3",
+          "total": 828
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "next": "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX"
+      },
+      "name": "listFormsPage-maxCursor",
+      "operation": "listFormsPage"
+    },
+    {
+      "callId": "c7e7d075-3ec1-57eb-90d1-9d3b9ab4a67e",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "count": 0,
+          "forms": [],
+          "next": "",
+          "total": 0
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "next": "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX"
+      },
+      "name": "listFormsPage-oversizeCursor",
+      "operation": "listFormsPage"
+    },
+    {
+      "callId": "c7e7d075-3ec1-57eb-90d1-9d3b9ab4a67e",
+      "exchanges": [
+        {
+          "body": "{\"total\":9223372036854775807,\"count\":1,\"data\":[{\"name\":\"需求调研表\",\"token\":\"a1B2C3\"}],\"next\":\"cursor-3\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v1/forms",
+          "query": {
+            "next": [
+              "cursor+2="
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer access-secret"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "count": 1,
+          "forms": [
+            {
+              "name": "需求调研表",
+              "token": "a1B2C3"
+            }
+          ],
+          "next": "cursor-3",
+          "total": 9223372036854775807
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "next": "cursor+2="
+      },
+      "name": "listFormsPage-signedIntegerLimit",
+      "operation": "listFormsPage"
+    },
+    {
+      "callId": "c7e7d075-3ec1-57eb-90d1-9d3b9ab4a67e",
+      "exchanges": [
+        {
+          "body": "{\"total\":9223372036854775808,\"count\":1,\"data\":[{\"name\":\"需求调研表\",\"token\":\"a1B2C3\"}],\"next\":\"cursor-3\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v1/forms",
+          "query": {
+            "next": [
+              "cursor+2="
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer access-secret"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "count": 0,
+          "forms": [],
+          "next": "",
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "next": "cursor+2="
+      },
+      "name": "listFormsPage-signedIntegerOverflow",
+      "operation": "listFormsPage"
+    },
+    {
+      "callId": "c7e7d075-3ec1-57eb-90d1-9d3b9ab4a67e",
+      "exchanges": [
+        {
+          "body": "{\"total\":828.0,\"count\":1,\"data\":[{\"name\":\"需求调研表\",\"token\":\"a1B2C3\"}],\"next\":\"cursor-3\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v1/forms",
+          "query": {
+            "next": [
+              "cursor+2="
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer access-secret"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "count": 0,
+          "forms": [],
+          "next": "",
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "next": "cursor+2="
+      },
+      "name": "listFormsPage-fractionTotal",
+      "operation": "listFormsPage"
+    },
+    {
+      "callId": "c7e7d075-3ec1-57eb-90d1-9d3b9ab4a67e",
+      "exchanges": [
+        {
+          "body": "{\"total\":828,\"count\":0,\"data\":[{\"name\":\"需求调研表\",\"token\":\"a1B2C3\"}],\"next\":\"cursor-3\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v1/forms",
+          "query": {
+            "next": [
+              "cursor+2="
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer access-secret"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "count": 0,
+          "forms": [],
+          "next": "",
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "next": "cursor+2="
+      },
+      "name": "listFormsPage-missingForm",
+      "operation": "listFormsPage"
+    },
+    {
+      "callId": "c7e7d075-3ec1-57eb-90d1-9d3b9ab4a67e",
+      "exchanges": [
+        {
+          "body": "{\"total\":828,\"count\":1,\"data\":[{\"name\":\"需求调研表\",\"token\":\"a1B2C3\"}],\"next\":\"has whitespace\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v1/forms",
+          "query": {
+            "next": [
+              "cursor+2="
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer access-secret"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "count": 0,
+          "forms": [],
+          "next": "",
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "next": "cursor+2="
+      },
+      "name": "listFormsPage-invalidNext",
+      "operation": "listFormsPage"
+    },
+    {
+      "callId": "c7e7d075-3ec1-57eb-90d1-9d3b9ab4a67e",
+      "exchanges": [
+        {
+          "body": "{\"total\":828,\"count\":1,\"data\":[{\"name\":\"需求调研表\",\"token\":\"a1B2C3\"}],\"next\":\"opaque-access-secret\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v1/forms",
+          "query": {
+            "next": [
+              "cursor+2="
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer access-secret"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "count": 0,
+          "forms": [],
+          "next": "",
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "next": "cursor+2="
+      },
+      "name": "listFormsPage-echoNext",
+      "operation": "listFormsPage"
+    },
+    {
+      "callId": "c7e7d075-3ec1-57eb-90d1-9d3b9ab4a67e",
+      "exchanges": [
+        {
+          "body": "{\"total\":828,\"count\":1,\"data\":[{\"name\":\"returned access-secret\",\"token\":\"public\"}],\"next\":\"cursor-3\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v1/forms",
+          "query": {
+            "next": [
+              "cursor+2="
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer access-secret"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "count": 0,
+          "forms": [],
+          "next": "",
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "next": "cursor+2="
+      },
+      "name": "listFormsPage-echoName",
+      "operation": "listFormsPage"
+    },
+    {
+      "callId": "c7e7d075-3ec1-57eb-90d1-9d3b9ab4a67e",
+      "exchanges": [
+        {
+          "body": "{\"total\": 828, \"count\": 1, \"data\": [{\"name\": \"Survey\", \"token\": \"access-\\u0073ecret\"}], \"next\": \"cursor-3\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v1/forms",
+          "query": {
+            "next": [
+              "cursor+2="
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer access-secret"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "count": 0,
+          "forms": [],
+          "next": "",
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "next": "cursor+2="
+      },
+      "name": "listFormsPage-escapedEcho",
+      "operation": "listFormsPage"
     }
   ],
   "schemaVersion": 1

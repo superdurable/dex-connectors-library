@@ -1,13 +1,79 @@
 # Copyright (c) 2026 Super Durable
 # SPDX-License-Identifier: MIT
-"""Upstash Redis key Queries for Dex Flows."""
+"""Upstash Redis operations for Dex Flows."""
 
-from .client import Client, Config, Credentials, GetKeyOperation
+from .client import (
+    Client,
+    Config,
+    Credentials,
+    DeleteKeyOperation,
+    GetInfoOperation,
+    GetKeyOperation,
+    GetListLengthOperation,
+    ListKeysOperation,
+    PublishMessageOperation,
+    PushListItemOperation,
+    SetKeyOperation,
+)
 from .connection import Connection, new_connection, new_connection_with_operations, new_project_connection
-from .models import GetKeyInput, KeyLookup
-from .steps import new_get_key_step
+from .models import (
+    DatabaseInfo,
+    DeleteKeyInput,
+    GetInfoInput,
+    GetKeyInput,
+    GetListLengthInput,
+    KeyDeletion,
+    KeyList,
+    KeyLookup,
+    KeyWrite,
+    ListKeysInput,
+    ListLength,
+    ListPush,
+    MessagePublication,
+    PublishMessageInput,
+    PushListItemInput,
+    SetKeyInput,
+)
+from .steps import (
+    new_delete_key_step,
+    new_get_info_step,
+    new_get_key_step,
+    new_get_list_length_step,
+    new_list_keys_step,
+    new_publish_message_step,
+    new_push_list_item_step,
+    new_set_key_step,
+)
 
 __all__ = [
+    "DatabaseInfo",
+    "DeleteKeyInput",
+    "GetInfoInput",
+    "GetListLengthInput",
+    "KeyDeletion",
+    "KeyList",
+    "KeyWrite",
+    "ListKeysInput",
+    "ListLength",
+    "ListPush",
+    "MessagePublication",
+    "PublishMessageInput",
+    "PushListItemInput",
+    "SetKeyInput",
+    "new_set_key_step",
+    "new_delete_key_step",
+    "new_list_keys_step",
+    "new_get_list_length_step",
+    "new_get_info_step",
+    "new_push_list_item_step",
+    "new_publish_message_step",
+    "SetKeyOperation",
+    "DeleteKeyOperation",
+    "ListKeysOperation",
+    "GetListLengthOperation",
+    "GetInfoOperation",
+    "PushListItemOperation",
+    "PublishMessageOperation",
     "Client",
     "Config",
     "Connection",

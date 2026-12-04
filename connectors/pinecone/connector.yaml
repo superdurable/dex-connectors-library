@@ -11,13 +11,13 @@ spec:
   provider: pinecone
   languages:
     python:
-      version: v0.1.1
-      operations: [upsertVectors, queryVectors]
+      version: v0.2.0
+      operations: [upsertVectors, queryVectors, fetchVectors, listVectorIDs, describeIndexStats, updateVector, deleteVectors, clearNamespace]
       triggers: []
     typescript:
-      version: v0.1.1
+      version: v0.2.0
       package: '@superdurable/connector-pinecone'
-      operations: [upsertVectors, queryVectors]
+      operations: [upsertVectors, queryVectors, fetchVectors, listVectorIDs, describeIndexStats, updateVector, deleteVectors, clearNamespace]
       triggers: []
   codegen:
     go:

@@ -27,6 +27,7 @@ from dex_connectors.harvest import (
     Client,
     Config,
     Credentials,
+    DeleteClientInput,
     ListProjectsInput,
     ListTimeEntriesInput,
 )
@@ -157,3 +158,21 @@ def test_account_id_must_be_decimal() -> None:
     for account_id in ("", "0123", "acct"):
         with pytest.raises(ValueError):
             Client(Config(account_id=account_id), StaticCredentialProvider({}))
+
+
+@pytest.mark.asyncio
+async def test_deletion_classifies_credential_source_failure_before_dispatch() -> None:
+    class UnavailableCredentials:
+        async def resolve(self, call: Call) -> Credentials:
+            raise RuntimeError("private credential store error")
+
+    def unexpected_dispatch(request: httpx.Request) -> httpx.Response:
+        pytest.fail("credential failure dispatched a provider request")
+
+    async with httpx.AsyncClient(transport=httpx.MockTransport(unexpected_dispatch)) as http:
+        operation = Client(Config(account_id="123"), UnavailableCredentials(), http).delete_client()
+        call = Call(CallID(str(uuid4())), CONNECTION, operation.definition().operation)
+        outcome = await operation.invoke(call, DeleteClientInput(id=1))
+        assert outcome.branch == "defect"
+        assert outcome.failure is not None and outcome.failure.kind == FailureKind.AUTHENTICATION
+        assert "private credential store error" not in outcome.failure.message

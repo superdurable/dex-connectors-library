@@ -72,7 +72,7 @@ export class GetOnlineVersionOperation implements Query<GetOnlineVersionInput, G
     if ([10003, 10006, 500].includes(code)) return retry('AVAILABILITY', 'vivo reported temporary query failure');
     if (code !== 0) return branch('providerRejected', 'PROVIDER_REJECTION', `vivo rejected version request with code ${code}`);
     if (!isRecord(wire.data) || wire.data.packageName !== input.packageName || typeof wire.data.versionName !== 'string' || !wire.data.versionName) return branch('invalidResponse', 'PROTOCOL', 'vivo returned mismatched version data');
-    const versionCode = typeof wire.data.versionCode === 'string' && /^\d+$/.test(wire.data.versionCode) ? Number(wire.data.versionCode) : wire.data.versionCode;
+    const versionCode = typeof wire.data.versionCode === 'string' && /^[+-]?[0-9]+$/.test(wire.data.versionCode) ? Number(wire.data.versionCode) : wire.data.versionCode;
     if (typeof versionCode !== 'number' || !Number.isSafeInteger(versionCode) || versionCode <= 0) return branch('invalidResponse', 'PROTOCOL', 'vivo returned invalid version code');
     return newQueryBranch('found', { packageName: input.packageName, versionName: wire.data.versionName, versionCode });
   }

@@ -31,7 +31,7 @@ async def test_get_region_retries_503(tmp_path: Path) -> None:
     address = os.environ["DEX_FLOW_SERVICE_ADDRESS"]
     requests: list[httpx.Request] = []
     response_body = (
-        '{"Action":"GetRegionResponse","RetCode":0,"Regions":[{"RegionId":1,'
+        '{"Action":"GetRegionResponse","RetCode":0,"Regions":[{"RegionId":9223372036854775807,'
         '"RegionName":"Beijing","IsDefault":true,"BitMaps":"1","Region":"cn-bj","Zone":"cn-bj-01"}]}'
     )
 
@@ -57,7 +57,7 @@ async def test_get_region_retries_503(tmp_path: Path) -> None:
                 result = await asyncio.wait_for(client.wait_for_flow(flow_id, timedelta(seconds=40)), 45)
                 assert result.status == dex.FlowStatus.COMPLETED, result.error_message
                 output = result.single_output(GetRegionOutput)
-                assert output != GetRegionOutput()
+                assert [region.region_id for region in output.regions] == [2**63 - 1]
                 assert len(requests) == 2
         finally:
             await worker.stop()

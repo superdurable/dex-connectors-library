@@ -13,6 +13,7 @@ from dex_connectors.sdk.projectconfig import load_from_environment
 from dex_connectors.microsoft_onedrive import new_project_connection
 
 from .flow import CONNECTION_NAME, GetFileFlow
+from .items import CopyFileFlow, DeleteItemFlow, MoveItemFlow, RenameItemFlow
 
 
 async def run_worker() -> None:
@@ -22,7 +23,16 @@ async def run_worker() -> None:
     cache = None
     try:
         connection = new_project_connection(project, CONNECTION_NAME)
-        registry = dex.Registry([GetFileFlow(connection)], allow_async_handlers=True)
+        registry = dex.Registry(
+            [
+                GetFileFlow(connection),
+                CopyFileFlow(connection),
+                RenameItemFlow(connection),
+                MoveItemFlow(connection),
+                DeleteItemFlow(connection),
+            ],
+            allow_async_handlers=True,
+        )
         cache_directory = os.environ.get(
             "DEX_BLOB_CACHE_DIR", str(Path(tempfile.gettempdir()) / "dex-onedrive-get-file-blobs")
         )

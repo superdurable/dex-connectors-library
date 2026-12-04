@@ -5,11 +5,19 @@
 import { ConnectionRefSchema, type ConnectionRef, type Query } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
 import { newRefreshingCredentialProvider, type CredentialDecoder, type CredentialEncoder, type SharedCredentialDecoder } from '@superdurable/connectors-sdk/projectconfig';
-import type { ListTaskListsInput, TaskListsPage, ListTasksInput, TasksPage } from './models.js';
+import type { GetTaskListInput, TaskList, GetTaskInput, Task, ListLinkedResourcesInput, LinkedResourcesPage, GetLinkedResourceInput, LinkedResource, ListTaskListsInput, TaskListsPage, ListTasksInput, TasksPage } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
 export interface Operations {
+  /** Invoke getTaskList through this connection. */
+  getTaskList(): Query<GetTaskListInput, TaskList>;
+  /** Invoke getTask through this connection. */
+  getTask(): Query<GetTaskInput, Task>;
+  /** Invoke listLinkedResources through this connection. */
+  listLinkedResources(): Query<ListLinkedResourcesInput, LinkedResourcesPage>;
+  /** Invoke getLinkedResource through this connection. */
+  getLinkedResource(): Query<GetLinkedResourceInput, LinkedResource>;
   /** Invoke listTaskLists through this connection. */
   listTaskLists(): Query<ListTaskListsInput, TaskListsPage>;
   /** Invoke listTasks through this connection. */

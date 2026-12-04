@@ -119,6 +119,25 @@ public final class DispatchDecision {
         return maximumPriorSends;
     }
 
+    static boolean isValidDispatchCheckpoint(final CallId callId, final JsonNode heartbeat) {
+        if (heartbeat == null || !heartbeat.isObject()) {
+            return false;
+        }
+        JsonNode entry = heartbeat;
+        if (heartbeat.has(CHECKPOINT_MARKERS_FIELD)) {
+            final JsonNode markers = heartbeat.get(CHECKPOINT_MARKERS_FIELD);
+            if (!markers.isObject()) {
+                return false;
+            }
+            entry = markers.get(callId.value());
+            if (entry == null) {
+                return true;
+            }
+        }
+        final Marker marker = markerFromEntry(entry);
+        return marker != null && marker.getCallId().equals(callId);
+    }
+
     static Map<String, Marker> markersFromHeartbeat(final JsonNode heartbeat) {
         final Map<String, Marker> markers = new TreeMap<>();
         if (heartbeat == null || !heartbeat.isObject()) {

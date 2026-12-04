@@ -2,16 +2,34 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { ConnectionRefSchema, type ConnectionRef, type Query } from '@superdurable/connectors-sdk';
+import { ConnectionRefSchema, type ConnectionRef, type Mutation, type Query } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
 import { newRefreshingCredentialProvider, type CredentialDecoder, type CredentialEncoder, type SharedCredentialDecoder } from '@superdurable/connectors-sdk/projectconfig';
-import type { GetCustomerInput, CustomerSummary } from './models.js';
+import type { ListCustomersInput, CustomerList, GetCustomerInput, CustomerSummary, CreateCustomerInput, UpdateCustomerInput, ListVendorsInput, VendorList, GetVendorInput, VendorSummary, CreateVendorInput, UpdateVendorInput } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
 export interface Operations {
+  /** Invoke listCustomers through this connection. */
+  listCustomers(): Query<ListCustomersInput, CustomerList>;
   /** Invoke getCustomer through this connection. */
   getCustomer(): Query<GetCustomerInput, CustomerSummary>;
+  /** Invoke createCustomer through this connection. */
+  createCustomer(): Mutation<CreateCustomerInput, CustomerSummary>;
+  /** Invoke updateCustomer through this connection. */
+  updateCustomer(): Mutation<UpdateCustomerInput, CustomerSummary>;
+  /** Invoke deleteCustomer through this connection. */
+  deleteCustomer(): Mutation<GetCustomerInput, CustomerSummary>;
+  /** Invoke listVendors through this connection. */
+  listVendors(): Query<ListVendorsInput, VendorList>;
+  /** Invoke getVendor through this connection. */
+  getVendor(): Query<GetVendorInput, VendorSummary>;
+  /** Invoke createVendor through this connection. */
+  createVendor(): Mutation<CreateVendorInput, VendorSummary>;
+  /** Invoke updateVendor through this connection. */
+  updateVendor(): Mutation<UpdateVendorInput, VendorSummary>;
+  /** Invoke deleteVendor through this connection. */
+  deleteVendor(): Mutation<GetVendorInput, VendorSummary>;
 }
 
 /** Named connector connection kept outside Flow state. */

@@ -10,15 +10,17 @@ metadata:
 spec:
   provider: elasticsearch
   languages:
+    java: {version: v0.1.0, operations: [createIndex, deleteIndex, getIndex, listIndices, getDocument, indexDocument, createDocument, updateDocument, deleteDocument, searchDocuments], triggers: []}
+    rust: {version: v0.1.0, operations: [createIndex, deleteIndex, getIndex, listIndices, getDocument, indexDocument, createDocument, updateDocument, deleteDocument, searchDocuments], triggers: []}
     python:
-      version: v0.1.1
+      version: v0.2.0
       package: dex-connector-elasticsearch
-      operations: [indexDocument, deleteDocument, searchDocuments]
+      operations: [createIndex, deleteIndex, getIndex, listIndices, getDocument, indexDocument, createDocument, updateDocument, deleteDocument, searchDocuments]
       triggers: []
     typescript:
-      version: v0.1.1
+      version: v0.2.0
       package: '@superdurable/connector-elasticsearch'
-      operations: [indexDocument, deleteDocument, searchDocuments]
+      operations: [createIndex, deleteIndex, getIndex, listIndices, getDocument, indexDocument, createDocument, updateDocument, deleteDocument, searchDocuments]
       triggers: []
   codegen:
     go:

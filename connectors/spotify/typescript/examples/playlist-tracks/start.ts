@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { Client, Registry, openBlobCache, type BlobCache } from '@superdurable/dex';
 import { loadFromEnvironment } from '@superdurable/connectors-sdk/projectconfig';
-import { ListPlaylistTracksInputSchema, newProjectConnection, type PlaylistTrackPage } from '@superdurable/connector-spotify';
+import { exactIntegerJSONCodec, ListPlaylistTracksInputSchema, newProjectConnection, type PlaylistTrackPage } from '@superdurable/connector-spotify';
 import { ConnectionName, PlaylistTracksFlow } from './flow/workflow.js';
 
 async function startPlaylistTracks(): Promise<void> {
@@ -26,7 +26,7 @@ async function startPlaylistTracks(): Promise<void> {
     await client.startFlow(flow, flowId, input);
     const result = await client.waitForFlow(flowId, 90_000);
     if (result.status !== 'completed') throw new Error('Spotify list Flow did not complete');
-    process.stdout.write(`${JSON.stringify(result.singleOutput<PlaylistTrackPage>())}\n`);
+    process.stdout.write(`${JSON.stringify(result.singleOutput(exactIntegerJSONCodec<PlaylistTrackPage>()))}\n`);
   } finally {
     try { await client?.close(); } finally {
       cache?.close();

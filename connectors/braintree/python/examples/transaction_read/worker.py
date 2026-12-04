@@ -12,17 +12,46 @@ from dex_connectors.sdk.projectconfig import load_from_environment
 
 from dex_connectors.braintree import new_project_connection
 
+from . import limited_flows, operations, write_flows
 from .flow import CONNECTION_NAME, TransactionReadFlow
 
 
 async def run_worker() -> None:
-    """Load the named Dex Web connection and serve Braintree reads."""
+    """Load the named Dex Web connection and serve Braintree Flows."""
     project = await load_from_environment()
     connection = None
     cache = None
     try:
         connection = new_project_connection(project, CONNECTION_NAME)
-        registry = dex.Registry([TransactionReadFlow(connection)], allow_async_handlers=True)
+        registry = dex.Registry(
+            [
+                TransactionReadFlow(connection),
+                operations.GetDisputeFlow(connection),
+                operations.SearchDisputesFlow(connection),
+                operations.SearchTransactionsFlow(connection),
+                operations.GetCustomerFlow(connection),
+                operations.GetPaymentMethodFlow(connection),
+                operations.GetRefundFlow(connection),
+                limited_flows.AcceptDisputeFlow(connection),
+                limited_flows.CreateDisputeTextEvidenceFlow(connection),
+                limited_flows.CreateDisputeFileEvidenceFlow(connection),
+                limited_flows.FinalizeDisputeFlow(connection),
+                limited_flows.VaultPaymentMethodFlow(connection),
+                limited_flows.UpdateCreditCardCardholderNameFlow(connection),
+                limited_flows.UpdateCreditCardExpirationDateFlow(connection),
+                limited_flows.UpdateCreditCardBillingAddressFlow(connection),
+                limited_flows.CreateCustomerFlow(connection),
+                write_flows.DeleteDisputeEvidenceFlow(connection),
+                write_flows.ChargePaymentMethodFlow(connection),
+                write_flows.CaptureTransactionFlow(connection),
+                write_flows.VoidTransactionFlow(connection),
+                write_flows.RefundTransactionFlow(connection),
+                write_flows.DeletePaymentMethodFromVaultFlow(connection),
+                write_flows.UpdateCustomerFlow(connection),
+                write_flows.DeleteCustomerFlow(connection),
+            ],
+            allow_async_handlers=True,
+        )
         cache_directory = os.environ.get(
             "DEX_BLOB_CACHE_DIR",
             str(Path(tempfile.gettempdir()) / "dex-braintree-worker-inspection-blobs"),

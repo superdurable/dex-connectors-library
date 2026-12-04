@@ -51,14 +51,16 @@ class Client:
         if (
             config is None
             or credentials is None
-            or config.timeout_seconds <= 0
-            or not 0 < config.max_response_bytes <= 16 << 20
+            or config.timeout_seconds < 0
+            or config.max_response_bytes < 0
         ):
             raise ValueError("Minimax configuration and credentials are invalid")
         self.credentials = credentials
-        self.max_response_bytes = config.max_response_bytes
-        self.http_client = http_client or new_provider_http_client(config.timeout_seconds)
-        self.base_url = validate_base_url(config.base_url)
+        self.max_response_bytes = config.max_response_bytes or Config().max_response_bytes
+        self.http_client = http_client or new_provider_http_client(
+            config.timeout_seconds or Config().timeout_seconds
+        )
+        self.base_url = validate_base_url(config.base_url or Config().base_url)
 
     def get_token_plan_remains(self) -> "GetTokenPlanRemainsOperation":
         """Bind the read-only provider Query."""
@@ -134,9 +136,11 @@ class GetTokenPlanRemainsOperation:
                 return _retry(FailureKind.AVAILABILITY, "Minimax response was interrupted")
             try:
                 data: Any = json.loads(
-                    body, parse_constant=lambda _: (_ for _ in ()).throw(ValueError("invalid JSON number"))
+                    body.decode("utf-8", errors="replace"),
+                    object_pairs_hook=_provider_fields,
+                    parse_constant=_reject_nonfinite,
                 )
-                result = _decode(data, input)
+                result = _decode(data, retry_after)
             except (ValueError, TypeError, KeyError, OverflowError):
                 return _branch(INVALID_RESPONSE, FailureKind.PROTOCOL, "Minimax returned invalid data")
             if isinstance(result, QueryAttempt):
@@ -147,21 +151,26 @@ class GetTokenPlanRemainsOperation:
 
 
 def _valid_secret(value: object) -> bool:
-    return isinstance(value, str) and 0 < len(value) <= 1024 and all(32 < ord(c) < 127 for c in value)
+    return isinstance(value, str) and 0 < len(value) <= 512 and all(32 < ord(c) < 127 for c in value)
 
 
 def _decode(
-    data: Any, input: GetTokenPlanRemainsInput
+    data: Any, retry_after: float
 ) -> GetTokenPlanRemainsOutput | QueryAttempt[GetTokenPlanRemainsOutput]:
     if (
         not isinstance(data, dict)
         or not isinstance(data.get("base_resp"), dict)
-        or type(data["base_resp"].get("status_code")) is not int
+        or not _is_int64(data["base_resp"].get("status_code"))
     ):
         raise ValueError("invalid envelope")
     code = data["base_resp"]["status_code"]
+    rows = data.get("model_remains")
+    if rows is not None and (
+        not isinstance(rows, list) or any(not _has_group_field_types(row) for row in rows)
+    ):
+        raise ValueError("invalid model group fields")
     if code in (1002, 1039):
-        return _retry(FailureKind.RATE_LIMIT, "MiniMax rate limited the Token Plan request")
+        return _retry(FailureKind.RATE_LIMIT, "MiniMax rate limited the Token Plan request", retry_after)
     if code != 0:
         kind = (
             FailureKind.AUTHENTICATION
@@ -171,7 +180,6 @@ def _decode(
             else FailureKind.PROVIDER_REJECTION
         )
         return _branch(PROVIDER_REJECTED, kind, f"MiniMax rejected Token Plan usage with code {code}")
-    rows = data.get("model_remains")
     if not isinstance(rows, list) or len(rows) > 1000:
         raise ValueError("invalid groups")
     groups = []
@@ -181,8 +189,8 @@ def _decode(
             raise ValueError("invalid group")
         name, interval_end, weekly_end = (
             row.get("model_name"),
-            row.get("end_time", 0),
-            row.get("weekly_end_time", 0),
+            row.get("end_time") or 0,
+            row.get("weekly_end_time") or 0,
         )
         if (
             not isinstance(name, str)
@@ -235,3 +243,33 @@ def _retry(
     kind: FailureKind, message: str, retry_after: float = 0
 ) -> QueryAttempt[GetTokenPlanRemainsOutput]:
     return QueryAttempt.retry(Failure(kind, "minimax", "getTokenPlanRemains", message), retry_after)
+
+
+def _provider_fields(pairs: list[tuple[str, object]]) -> dict[str, object]:
+    return {key.lower(): value for key, value in pairs}
+
+
+def _reject_nonfinite(token: str) -> None:
+    raise ValueError("invalid JSON number")
+
+
+def _is_int64(value: object) -> bool:
+    return type(value) is int and -(1 << 63) <= value < (1 << 63)
+
+
+def _has_group_field_types(row: object) -> bool:
+    if row is None:
+        return True
+    if not isinstance(row, dict):
+        return False
+    return (
+        (row.get("model_name") is None or isinstance(row["model_name"], str))
+        and all(
+            row.get(key) is None or _is_int64(row[key])
+            for key in ("end_time", "weekly_end_time", "current_interval_status", "current_weekly_status")
+        )
+        and all(
+            row.get(key) is None or (type(row[key]) in (int, float) and math.isfinite(row[key]))
+            for key in ("current_interval_remaining_percent", "current_weekly_remaining_percent")
+        )
+    )

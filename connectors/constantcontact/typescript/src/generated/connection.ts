@@ -2,16 +2,48 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { ConnectionRefSchema, type ConnectionRef, type Query } from '@superdurable/connectors-sdk';
+import { ConnectionRefSchema, type ConnectionRef, type Mutation, type Query } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
 import { newRefreshingCredentialProvider, type CredentialDecoder, type CredentialEncoder, type SharedCredentialDecoder } from '@superdurable/connectors-sdk/projectconfig';
-import type { GetContactInput, ContactMetadata } from './models.js';
+import type { GetSegmentInput, SegmentMetadata, ListSegmentsInput, SegmentsPage, CreateSegmentInput, UpdateSegmentInput, DeleteSegmentInput, DeleteSegmentOutput, GetActivityInput, ActivityMetadata, ListActivitiesInput, ActivitiesPage, CreateContactInput, ContactMetadata, ListContactsInput, ContactsPage, UpdateContactInput, DeleteContactInput, DeleteContactOutput, GetContactInput, GetContactListInput, ContactListMetadata, ListContactListsInput, ContactListsPage, CreateContactListInput, UpdateContactListInput, DeleteContactListInput, DeleteContactListOutput } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
 export interface Operations {
+  /** Invoke getSegment through this connection. */
+  getSegment(): Query<GetSegmentInput, SegmentMetadata>;
+  /** Invoke listSegments through this connection. */
+  listSegments(): Query<ListSegmentsInput, SegmentsPage>;
+  /** Invoke createSegment through this connection. */
+  createSegment(): Mutation<CreateSegmentInput, SegmentMetadata>;
+  /** Invoke updateSegment through this connection. */
+  updateSegment(): Mutation<UpdateSegmentInput, SegmentMetadata>;
+  /** Invoke deleteSegment through this connection. */
+  deleteSegment(): Mutation<DeleteSegmentInput, DeleteSegmentOutput>;
+  /** Invoke getActivity through this connection. */
+  getActivity(): Query<GetActivityInput, ActivityMetadata>;
+  /** Invoke listActivities through this connection. */
+  listActivities(): Query<ListActivitiesInput, ActivitiesPage>;
+  /** Invoke createContact through this connection. */
+  createContact(): Mutation<CreateContactInput, ContactMetadata>;
+  /** Invoke listContacts through this connection. */
+  listContacts(): Query<ListContactsInput, ContactsPage>;
+  /** Invoke updateContact through this connection. */
+  updateContact(): Mutation<UpdateContactInput, ContactMetadata>;
+  /** Invoke deleteContact through this connection. */
+  deleteContact(): Mutation<DeleteContactInput, DeleteContactOutput>;
   /** Invoke getContact through this connection. */
   getContact(): Query<GetContactInput, ContactMetadata>;
+  /** Invoke getContactList through this connection. */
+  getContactList(): Query<GetContactListInput, ContactListMetadata>;
+  /** Invoke listContactLists through this connection. */
+  listContactLists(): Query<ListContactListsInput, ContactListsPage>;
+  /** Invoke createContactList through this connection. */
+  createContactList(): Mutation<CreateContactListInput, ContactListMetadata>;
+  /** Invoke updateContactList through this connection. */
+  updateContactList(): Mutation<UpdateContactListInput, ContactListMetadata>;
+  /** Invoke deleteContactList through this connection. */
+  deleteContactList(): Mutation<DeleteContactListInput, DeleteContactListOutput>;
 }
 
 /** Named connector connection kept outside Flow state. */

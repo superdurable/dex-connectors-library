@@ -103,10 +103,11 @@ var errRequest = errors.New("Dynamics 365 Sales request failed")
 var errInvalidToken = errors.New("Dynamics 365 Sales token response invalid")
 
 type providerResponse struct {
-	body       []byte
-	status     int
-	retryAfter time.Duration
-	err        error
+	isTokenResponse bool
+	body            []byte
+	status          int
+	retryAfter      time.Duration
+	err             error
 }
 
 func (client *Client) queryContacts(call sdkgo.Call, emailAddress string) providerResponse {
@@ -132,6 +133,7 @@ func (client *Client) requestDataverse(call sdkgo.Call, method, path string, bod
 	tokenRequest.Header.Set("Content-Type", "application/x-www-form-urlencoded")
 	tokenResponse := client.send(tokenRequest)
 	if tokenResponse.status != http.StatusOK || tokenResponse.err != nil {
+		tokenResponse.isTokenResponse = true
 		return tokenResponse
 	}
 	var token struct {

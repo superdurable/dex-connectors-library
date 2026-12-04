@@ -1,0 +1,42 @@
+{
+  "listWorksheets": {
+    "branches": [
+      {
+        "description": "Mingdao returned worksheet metadata.",
+        "id": "listed",
+        "optional": false
+      },
+      {
+        "description": "Mingdao rejected the app authorization.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Mingdao returned malformed or oversized metadata.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local app credentials or settings are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "mingdao",
+      "operationId": "listWorksheets"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  }
+}

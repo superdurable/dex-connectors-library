@@ -1,7 +1,7 @@
 {
   "name": "@superdurable/connector-resend",
-  "version": "0.1.1",
-  "description": "Resend email operations for Dex Flows",
+  "version": "0.2.0",
+  "description": "Resend email delivery and resource queries for Dex Flows",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/superdurable/dex-connectors-library.git",
@@ -35,17 +35,21 @@
     "LICENSE"
   ],
   "scripts": {
+    "prepack": "npm run build",
     "build": "tsup src/index.ts src/mock.ts --format esm --dts --clean",
     "typecheck": "tsc --noEmit",
     "lint": "eslint src test examples",
     "test": "npm run build && vitest run --exclude 'test/integration/**'",
     "check": "npm test && npm run typecheck && npm run lint",
     "example:welcome": "npm run build && tsx examples/welcome-email/main.ts",
+    "example:queries": "npm run build && tsx examples/resource-queries/worker.ts",
+    "integration:queries": "npm run build && vitest run test/integration/resource-queries.integration.test.ts",
     "integration:welcome": "npm run build && tsx examples/welcome-email/integration.ts"
   },
   "dependencies": {
-    "@superdurable/connectors-sdk": "0.1.0",
+    "@superdurable/connectors-sdk": "0.13.0",
     "@superdurable/dex": ">=1.28.0",
+    "tzdata": "^1.0.54",
     "zod": "^4.1.0"
   },
   "devDependencies": {

@@ -11,8 +11,8 @@ import { SecretString } from '@superdurable/connectors-sdk';
 import { Client, Registry, Worker, openBlobCache } from '@superdurable/dex';
 import { expect, it } from 'vitest';
 import { ConnectionName, UserVideosFlow } from '../../examples/videos/flow.js';
-import { KuaishouClient } from '../../src/client.js';
-import { newConnection, type UserVideosPage } from '../../src/index.js';
+import { KuaishouClient } from '@superdurable/connector-kuaishou';
+import { exactIntegerJSONCodec, newConnection, type UserVideosPage } from '@superdurable/connector-kuaishou';
 
 it('retries Kuaishou 503 through a real Dex Worker and persists the observation', async () => {
   const dexAddress = process.env.DEX_FLOW_SERVICE_ADDRESS;
@@ -20,11 +20,23 @@ it('retries Kuaishou 503 through a real Dex Worker and persists the observation'
   let requests = 0;
   const server = createServer((request, response) => {
     requests++;
-    if (request.method !== 'GET' || request.url !== '/openapi/photo/list?app_id=app123&access_token=token456&count=20' || request.headers.accept !== 'application/json') {
-      response.writeHead(400).end(); return;
+    if (
+      request.method !== 'GET' ||
+      request.url !== '/openapi/photo/list?app_id=app123&access_token=token456&count=20' ||
+      request.headers.accept !== 'application/json'
+    ) {
+      response.writeHead(400).end();
+      return;
     }
-    if (requests === 1) { response.writeHead(503).end(); return; }
-    response.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify({ result: 1, video_list: [{ photo_id: 'photo-123', caption: 'Demo', create_time: 1596629598574, like_count: 1, comment_count: 2, view_count: 3, pending: false }] }));
+    if (requests === 1) {
+      response.writeHead(503).end();
+      return;
+    }
+    response
+      .writeHead(200, { 'Content-Type': 'application/json' })
+      .end(
+        '{"result":1,"video_list":[{"photo_id":"photo-123","caption":"Demo","create_time":1596629598574,"like_count":1,"comment_count":2,"view_count":9223372036854775807,"pending":false}]}',
+      );
   });
   server.listen(0, '127.0.0.1');
   await once(server, 'listening');
@@ -32,7 +44,10 @@ it('retries Kuaishou 503 through a real Dex Worker and persists the observation'
   if (!address || typeof address === 'string') throw new Error('Kuaishou fixture port unavailable');
   const directory = await mkdtemp(join(tmpdir(), 'dex-kuaishou-ts-integration-'));
   const cache = openBlobCache({ directory, maxBytes: 64 * 1024 * 1024 });
-  const provider = new KuaishouClient({ baseUrl: `http://127.0.0.1:${address.port}` }, { resolve: async () => ({ accessToken: new SecretString('token456'), appID: 'app123' }) });
+  const provider = new KuaishouClient(
+    { baseUrl: `http://127.0.0.1:${address.port}` },
+    { resolve: async () => ({ accessToken: new SecretString('token456'), appID: 'app123' }) },
+  );
   const flow = new UserVideosFlow(newConnection(provider, { provider: 'kuaishou', name: ConnectionName }));
   const registry = new Registry([flow]);
   const worker = new Worker(registry, cache, { serverAddress: dexAddress });
@@ -44,11 +59,16 @@ it('retries Kuaishou 503 through a real Dex Worker and persists the observation'
     await client.startFlow(flow, flowId, { cursor: '' });
     const result = await client.waitForFlow(flowId, 60_000);
     expect(result.status, result.errorMessage).toBe('completed');
-    expect(result.singleOutput<UserVideosPage>()).toEqual({ videos: [{ photoID: 'photo-123', caption: 'Demo', createdAtMilliseconds: 1596629598574, likeCount: 1, commentCount: 2, viewCount: 3, pending: false }], nextCursor: 'photo-123' });
+    const page = result.singleOutput(exactIntegerJSONCodec<UserVideosPage>());
+    expect(JSON.stringify(page)).toBe(
+      '{"videos":[{"photoID":"photo-123","caption":"Demo","createdAtMilliseconds":1596629598574,"likeCount":1,"commentCount":2,"viewCount":9223372036854775807,"pending":false}],"nextCursor":"photo-123"}',
+    );
     expect(requests).toBe(2);
   } finally {
-    await client.close(); await worker.close(); cache.close();
+    await client.close();
+    await worker.close();
+    cache.close();
     await rm(directory, { recursive: true, force: true });
-    await new Promise<void>(resolve => server.close(() => resolve()));
+    await new Promise<void>((resolve) => server.close(() => resolve()));
   }
 }, 120_000);

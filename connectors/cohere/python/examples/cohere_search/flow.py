@@ -20,9 +20,6 @@ from dex_connectors.cohere import (
 
 FLOW_TYPE = "CohereSearch"
 CONNECTION_NAME = "cohere"
-_EMBED_STEP_TYPE = "EmbedSearchQuery"
-_RERANK_STEP_TYPE = "RerankSearchDocuments"
-_ANNOTATION_GROUP = {"groupId": "cohere-search", "groupLabel": "Cohere search"}
 
 
 @dataclass(frozen=True, slots=True)
@@ -63,7 +60,7 @@ class _StartRequest(dex.Step[SearchRequest]):
         if not input.query.strip() or len(input.documents) < 2:
             return dex.force_fail("query and at least two documents are required")
         _REQUEST.set(context, input)
-        return dex.go_to(dex.StepRef(_EMBED_STEP_TYPE), input)
+        return dex.go_to(dex.StepRef("EmbedSearchQuery"), input)
 
 
 # dex:group group-id:cohere-search group-label:"Cohere search"
@@ -73,7 +70,7 @@ class _AfterEmbedding(dex.Step[QueryResult[EmbedOutput]]):
         return "AfterCohereEmbedding"
 
     def execute(self, context: dex.Context, input: QueryResult[EmbedOutput]) -> dex.StepDecision:
-        return dex.go_to(dex.StepRef(_RERANK_STEP_TYPE), _REQUEST.get(context))
+        return dex.go_to(dex.StepRef("RerankSearchDocuments"), _REQUEST.get(context))
 
 
 # dex:group group-id:cohere-search group-label:"Cohere search"
@@ -96,18 +93,26 @@ class SearchFlow(dex.Flow[SearchRequest]):
         self._after_embedding = _AfterEmbedding()
         self._complete = _CompleteSearch()
         self._embed = new_embed_step(
-            step_type=_EMBED_STEP_TYPE,
+            step_type="EmbedSearchQuery",
             step_input_type=SearchRequest,
-            annotations={**_ANNOTATION_GROUP, "explanation": "Embed the search query."},
+            annotations={
+                "groupId": "cohere-search",
+                "groupLabel": "Cohere search",
+                "explanation": "Embed the search query.",
+            },
             connection=connection,
             connection_name=CONNECTION_NAME,
             map_to_operation_input=map_to_embed_input,
             embedded=self._after_embedding,
         )
         self._rerank = new_rerank_step(
-            step_type=_RERANK_STEP_TYPE,
+            step_type="RerankSearchDocuments",
             step_input_type=SearchRequest,
-            annotations={**_ANNOTATION_GROUP, "explanation": "Rank the candidate documents."},
+            annotations={
+                "groupId": "cohere-search",
+                "groupLabel": "Cohere search",
+                "explanation": "Rank the candidate documents.",
+            },
             connection=connection,
             connection_name=CONNECTION_NAME,
             map_to_operation_input=map_to_rerank_input,
@@ -116,7 +121,7 @@ class SearchFlow(dex.Flow[SearchRequest]):
 
     def get_flow_type(self) -> str:
         """Return the stable Flow identity used in Dex Web."""
-        return FLOW_TYPE
+        return "CohereSearch"
 
     def get_steps(self) -> dex.StepList[SearchRequest]:
         """Register the start, both Cohere calls, and their result Steps."""

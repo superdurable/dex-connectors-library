@@ -2,12 +2,41 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import type { QueryDefinition } from '@superdurable/connectors-sdk';
+import type { MutationDefinition, QueryDefinition } from '@superdurable/connectors-sdk';
 
 /** Stable connector identity. */
 export const ConnectorID = "oracle-netsuite";
 /** Provider identity for named connections. */
 export const ProviderID = "oracle-netsuite";
+
+/** Branch IDs for listCustomers. */
+export const ListCustomersBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** NetSuite returned a page of customers. */
+export const ListCustomersBranchListed = ListCustomersBranch.Listed;
+/** NetSuite rejected the listing. */
+export const ListCustomersBranchProviderRejected = ListCustomersBranch.ProviderRejected;
+/** NetSuite returned an invalid list. */
+export const ListCustomersBranchInvalidResponse = ListCustomersBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const ListCustomersBranchDefect = ListCustomersBranch.Defect;
+/** Manifest definition for listCustomers. */
+export const ListCustomersDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listCustomers" },
+  branches: [
+    { id: "listed", description: "NetSuite returned a page of customers." },
+    { id: "providerRejected", description: "NetSuite rejected the listing.", optional: true },
+    { id: "invalidResponse", description: "NetSuite returned an invalid list.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listCustomers. */
+export const ListCustomersMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
 
 /** Branch IDs for getCustomer. */
 export const GetCustomerBranch = {
@@ -41,3 +70,247 @@ export const GetCustomerDefinition: QueryDefinition = {
 };
 /** Manifest metadata for getCustomer. */
 export const GetCustomerMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for createCustomer. */
+export const CreateCustomerBranch = {
+  Created: "created",
+  Uncertain: "uncertain",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** NetSuite created the customer. */
+export const CreateCustomerBranchCreated = CreateCustomerBranch.Created;
+/** Customer creation may have succeeded but cannot be confirmed. */
+export const CreateCustomerBranchUncertain = CreateCustomerBranch.Uncertain;
+/** NetSuite rejected customer creation. */
+export const CreateCustomerBranchProviderRejected = CreateCustomerBranch.ProviderRejected;
+/** Customer input or credentials are invalid. */
+export const CreateCustomerBranchDefect = CreateCustomerBranch.Defect;
+/** Manifest definition for createCustomer. */
+export const CreateCustomerDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createCustomer" },
+  branches: [
+    { id: "created", description: "NetSuite created the customer." },
+    { id: "uncertain", description: "Customer creation may have succeeded but cannot be confirmed.", optional: true },
+    { id: "providerRejected", description: "NetSuite rejected customer creation.", optional: true },
+    { id: "defect", description: "Customer input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createCustomer. */
+export const CreateCustomerMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for updateCustomer. */
+export const UpdateCustomerBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** NetSuite updated the customer. */
+export const UpdateCustomerBranchUpdated = UpdateCustomerBranch.Updated;
+/** Customer is absent. */
+export const UpdateCustomerBranchNotFound = UpdateCustomerBranch.NotFound;
+/** NetSuite rejected the update. */
+export const UpdateCustomerBranchProviderRejected = UpdateCustomerBranch.ProviderRejected;
+/** Input or credentials are invalid. */
+export const UpdateCustomerBranchDefect = UpdateCustomerBranch.Defect;
+/** Manifest definition for updateCustomer. */
+export const UpdateCustomerDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateCustomer" },
+  branches: [
+    { id: "updated", description: "NetSuite updated the customer." },
+    { id: "notFound", description: "Customer is absent.", optional: true },
+    { id: "providerRejected", description: "NetSuite rejected the update.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updateCustomer. */
+export const UpdateCustomerMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for deleteCustomer. */
+export const DeleteCustomerBranch = {
+  Deleted: "deleted",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** NetSuite deleted the customer. */
+export const DeleteCustomerBranchDeleted = DeleteCustomerBranch.Deleted;
+/** Customer is absent. */
+export const DeleteCustomerBranchNotFound = DeleteCustomerBranch.NotFound;
+/** NetSuite rejected the deletion. */
+export const DeleteCustomerBranchProviderRejected = DeleteCustomerBranch.ProviderRejected;
+/** Input or credentials are invalid. */
+export const DeleteCustomerBranchDefect = DeleteCustomerBranch.Defect;
+/** Manifest definition for deleteCustomer. */
+export const DeleteCustomerDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteCustomer" },
+  branches: [
+    { id: "deleted", description: "NetSuite deleted the customer." },
+    { id: "notFound", description: "Customer is absent.", optional: true },
+    { id: "providerRejected", description: "NetSuite rejected the deletion.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deleteCustomer. */
+export const DeleteCustomerMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for listVendors. */
+export const ListVendorsBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** NetSuite returned a page of vendors. */
+export const ListVendorsBranchListed = ListVendorsBranch.Listed;
+/** NetSuite rejected the listing. */
+export const ListVendorsBranchProviderRejected = ListVendorsBranch.ProviderRejected;
+/** NetSuite returned an invalid list. */
+export const ListVendorsBranchInvalidResponse = ListVendorsBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const ListVendorsBranchDefect = ListVendorsBranch.Defect;
+/** Manifest definition for listVendors. */
+export const ListVendorsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listVendors" },
+  branches: [
+    { id: "listed", description: "NetSuite returned a page of vendors." },
+    { id: "providerRejected", description: "NetSuite rejected the listing.", optional: true },
+    { id: "invalidResponse", description: "NetSuite returned an invalid list.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listVendors. */
+export const ListVendorsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getVendor. */
+export const GetVendorBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** NetSuite returned the vendor. */
+export const GetVendorBranchFound = GetVendorBranch.Found;
+/** No accessible vendor has this internal ID. */
+export const GetVendorBranchNotFound = GetVendorBranch.NotFound;
+/** Oracle NetSuite conclusively rejected the lookup. */
+export const GetVendorBranchProviderRejected = GetVendorBranch.ProviderRejected;
+/** NetSuite returned malformed or oversized vendor JSON. */
+export const GetVendorBranchInvalidResponse = GetVendorBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const GetVendorBranchDefect = GetVendorBranch.Defect;
+/** Manifest definition for getVendor. */
+export const GetVendorDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getVendor" },
+  branches: [
+    { id: "found", description: "NetSuite returned the vendor." },
+    { id: "notFound", description: "No accessible vendor has this internal ID.", optional: true },
+    { id: "providerRejected", description: "Oracle NetSuite conclusively rejected the lookup.", optional: true },
+    { id: "invalidResponse", description: "NetSuite returned malformed or oversized vendor JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getVendor. */
+export const GetVendorMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for createVendor. */
+export const CreateVendorBranch = {
+  Created: "created",
+  Uncertain: "uncertain",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** NetSuite created the vendor. */
+export const CreateVendorBranchCreated = CreateVendorBranch.Created;
+/** Vendor creation may have succeeded but cannot be confirmed. */
+export const CreateVendorBranchUncertain = CreateVendorBranch.Uncertain;
+/** NetSuite rejected vendor creation. */
+export const CreateVendorBranchProviderRejected = CreateVendorBranch.ProviderRejected;
+/** Vendor input or credentials are invalid. */
+export const CreateVendorBranchDefect = CreateVendorBranch.Defect;
+/** Manifest definition for createVendor. */
+export const CreateVendorDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createVendor" },
+  branches: [
+    { id: "created", description: "NetSuite created the vendor." },
+    { id: "uncertain", description: "Vendor creation may have succeeded but cannot be confirmed.", optional: true },
+    { id: "providerRejected", description: "NetSuite rejected vendor creation.", optional: true },
+    { id: "defect", description: "Vendor input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createVendor. */
+export const CreateVendorMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for updateVendor. */
+export const UpdateVendorBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** NetSuite updated the vendor. */
+export const UpdateVendorBranchUpdated = UpdateVendorBranch.Updated;
+/** Vendor is absent. */
+export const UpdateVendorBranchNotFound = UpdateVendorBranch.NotFound;
+/** NetSuite rejected the update. */
+export const UpdateVendorBranchProviderRejected = UpdateVendorBranch.ProviderRejected;
+/** Input or credentials are invalid. */
+export const UpdateVendorBranchDefect = UpdateVendorBranch.Defect;
+/** Manifest definition for updateVendor. */
+export const UpdateVendorDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateVendor" },
+  branches: [
+    { id: "updated", description: "NetSuite updated the vendor." },
+    { id: "notFound", description: "Vendor is absent.", optional: true },
+    { id: "providerRejected", description: "NetSuite rejected the update.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updateVendor. */
+export const UpdateVendorMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for deleteVendor. */
+export const DeleteVendorBranch = {
+  Deleted: "deleted",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** NetSuite deleted the vendor. */
+export const DeleteVendorBranchDeleted = DeleteVendorBranch.Deleted;
+/** Vendor is absent. */
+export const DeleteVendorBranchNotFound = DeleteVendorBranch.NotFound;
+/** NetSuite rejected the deletion. */
+export const DeleteVendorBranchProviderRejected = DeleteVendorBranch.ProviderRejected;
+/** Input or credentials are invalid. */
+export const DeleteVendorBranchDefect = DeleteVendorBranch.Defect;
+/** Manifest definition for deleteVendor. */
+export const DeleteVendorDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteVendor" },
+  branches: [
+    { id: "deleted", description: "NetSuite deleted the vendor." },
+    { id: "notFound", description: "Vendor is absent.", optional: true },
+    { id: "providerRejected", description: "NetSuite rejected the deletion.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deleteVendor. */
+export const DeleteVendorMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;

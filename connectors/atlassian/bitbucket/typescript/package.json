@@ -1,8 +1,8 @@
 {
   "name": "@superdurable/connector-atlassian-bitbucket",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "license": "MIT",
-  "description": "Bitbucket read-only operations for Dex Flows",
+  "description": "Bitbucket read operations and signed repository webhooks for Dex Flows",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/superdurable/dex-connectors-library.git",
@@ -46,8 +46,9 @@
     "example:list:start": "npm run build && tsx examples/resource-read/start.ts"
   },
   "dependencies": {
-    "@superdurable/connectors-sdk": "0.2.0",
+    "@superdurable/connectors-sdk": "0.13.0",
     "@superdurable/dex": ">=1.28.0",
+    "jsonc-parser": "3.3.1",
     "zod": "^4.1.0"
   },
   "devDependencies": {

@@ -1,13 +1,13 @@
 # Copyright (c) 2026 Super Durable
 # SPDX-License-Identifier: MIT
-"""Bounded OneSpan Sign transaction reads with Go-compatible outcomes."""
+"""Bounded OneSpan Sign transaction operations with Go-compatible outcomes."""
 
 from __future__ import annotations
 
 import json
 from dataclasses import dataclass
 from datetime import UTC, datetime
-from typing import Any
+from typing import TYPE_CHECKING, Any
 from urllib.parse import quote
 
 import httpx
@@ -35,6 +35,9 @@ from ._generated.config import Config as Config
 from ._generated.config import Credentials as Credentials
 from ._generated.definitions import GET_PACKAGE_DEFINITION
 from .models import GetPackageInput, PackageStatus
+
+if TYPE_CHECKING:
+    from . import management
 
 
 @dataclass(frozen=True, slots=True)
@@ -83,7 +86,7 @@ def _decode_package(body: bytes, requested_package_id: str) -> PackageStatus:
 
 
 class Client:
-    """Resolve an API key per call and read selected package metadata."""
+    """Resolve an API key per call and send bounded requests."""
 
     def __init__(
         self,
@@ -109,12 +112,83 @@ class Client:
         """Bind the getPackage Query to this client."""
         return GetPackageOperation(self)
 
+    def list_packages(self) -> management.ListPackagesOperation:
+        """Bind the list packages operation."""
+        from .management import ListPackagesOperation
+
+        return ListPackagesOperation(self)
+
+    def create_draft_package(self) -> management.CreateDraftPackageOperation:
+        """Bind the create draft package operation."""
+        from .management import CreateDraftPackageOperation
+
+        return CreateDraftPackageOperation(self)
+
+    def update_package_name(self) -> management.UpdatePackageNameOperation:
+        """Bind the update package name operation."""
+        from .management import UpdatePackageNameOperation
+
+        return UpdatePackageNameOperation(self)
+
+    def send_package(self) -> management.SendPackageOperation:
+        """Bind the send package operation."""
+        from .management import SendPackageOperation
+
+        return SendPackageOperation(self)
+
+    def trash_package(self) -> management.TrashPackageOperation:
+        """Bind the trash package operation."""
+        from .management import TrashPackageOperation
+
+        return TrashPackageOperation(self)
+
+    def delete_package(self) -> management.DeletePackageOperation:
+        """Bind the delete package operation."""
+        from .management import DeletePackageOperation
+
+        return DeletePackageOperation(self)
+
+    def list_signer_roles(self) -> management.ListSignerRolesOperation:
+        """Bind the list signer roles operation."""
+        from .management import ListSignerRolesOperation
+
+        return ListSignerRolesOperation(self)
+
+    def get_signer_role(self) -> management.GetSignerRoleOperation:
+        """Bind the get signer role operation."""
+        from .management import GetSignerRoleOperation
+
+        return GetSignerRoleOperation(self)
+
+    def add_signer(self) -> management.AddSignerOperation:
+        """Bind the add signer operation."""
+        from .management import AddSignerOperation
+
+        return AddSignerOperation(self)
+
+    def update_signer(self) -> management.UpdateSignerOperation:
+        """Bind the update signer operation."""
+        from .management import UpdateSignerOperation
+
+        return UpdateSignerOperation(self)
+
+    def remove_signer(self) -> management.RemoveSignerOperation:
+        """Bind the remove signer operation."""
+        from .management import RemoveSignerOperation
+
+        return RemoveSignerOperation(self)
+
     async def aclose(self) -> None:
         """Close the HTTP client when this client created it."""
         if self._owns_client:
             await self.http_client.aclose()
 
     async def _get(self, call: Call, package_id: str) -> _Exchange:
+        return await self._request(call, "GET", "/packages/" + quote(package_id, safe=""))
+
+    async def _request(
+        self, call: Call, method: str, path: str, payload: dict[str, Any] | None = None
+    ) -> _Exchange:
         try:
             credential = await self.credentials.resolve(call)
             api_key = credential.api_key.reveal()
@@ -124,9 +198,10 @@ class Client:
             return _Exchange(error="credential")
         try:
             request = self.http_client.build_request(
-                "GET",
-                self.base_url + "/packages/" + quote(package_id, safe=""),
+                method,
+                self.base_url + path,
                 headers={"Accept": "application/json", "Authorization": "Basic " + api_key},
+                json=payload,
             )
             response, _ = await send_traced(self.http_client, request)
         except (ProviderTransportError, httpx.HTTPError, ValueError):

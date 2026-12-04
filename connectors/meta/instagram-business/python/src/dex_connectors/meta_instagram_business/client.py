@@ -2,7 +2,6 @@
 # SPDX-License-Identifier: MIT
 """Instagram Graph API media listing with Go-compatible provider decisions."""
 
-import json
 import re
 from dataclasses import dataclass
 from datetime import UTC, datetime
@@ -32,9 +31,16 @@ from dex_connectors.sdk.providerhttp import (
 
 from ._generated.config import Config as Config
 from ._generated.config import Credentials as Credentials
-from ._generated.definitions import LIST_MEDIA_DEFINITION
-from ._graph_error import decode_graph_error
-from .models import InstagramMedia, ListMediaInput, MediaListPage
+from ._generated.definitions import GET_ACCOUNT_DEFINITION, GET_MEDIA_DEFINITION, LIST_MEDIA_DEFINITION
+from ._graph_error import decode_graph_error, decode_graph_json, graph_fields
+from .models import (
+    GetAccountInput,
+    GetMediaInput,
+    InstagramAccount,
+    InstagramMedia,
+    ListMediaInput,
+    MediaListPage,
+)
 
 Output = TypeVar("Output")
 _NUMERIC_ID = re.compile(r"[0-9]{1,40}\Z")
@@ -81,15 +87,25 @@ class Client:
     ) -> None:
         if config is None or credentials is None:
             raise ValueError("Instagram Business configuration and credentials are required")
-        if type(config.max_response_bytes) is not int or config.max_response_bytes < 1:
+        if type(config.max_response_bytes) is not int or config.max_response_bytes < 0:
             raise ValueError("Meta response limit must be positive")
-        if config.timeout_seconds <= 0:
+        if config.timeout_seconds < 0:
             raise ValueError("Meta timeout must be positive")
-        self.base_url = validate_base_url(config.base_url).rstrip("/")
-        self.max_response_bytes = config.max_response_bytes
+        self.base_url = validate_base_url(config.base_url or Config().base_url).rstrip("/")
+        self.max_response_bytes = config.max_response_bytes or Config().max_response_bytes
         self.credentials = credentials
-        self.http_client = http_client or new_provider_http_client(config.timeout_seconds)
+        self.http_client = http_client or new_provider_http_client(
+            config.timeout_seconds or Config().timeout_seconds
+        )
         self._owns_client = http_client is None
+
+    def get_account(self) -> "GetAccountOperation":
+        """Bind the professional account metadata query."""
+        return GetAccountOperation(self)
+
+    def get_media(self) -> "GetMediaOperation":
+        """Bind the individual media metadata query."""
+        return GetMediaOperation(self)
 
     def list_media(self) -> "ListMediaOperation":
         """Bind the media Query."""
@@ -107,7 +123,7 @@ class Client:
             access_token = credential.user_access_token.reveal()
             if not is_header_safe_credential(access_token):
                 raise ValueError("invalid User token")
-        except (ValueError, LookupError, OSError, AttributeError):
+        except Exception:
             return _decision(
                 operation,
                 "defect",
@@ -134,6 +150,19 @@ class Client:
         try:
             status = response.status_code
             retry_after = parse_retry_after(response.headers.get("Retry-After", ""), datetime.now(UTC))
+            body = b""
+            body_error: BodyTooLargeError | ProviderTransportError | None = None
+            try:
+                body = await read_bounded_body(response, self.max_response_bytes)
+            except (BodyTooLargeError, ProviderTransportError) as error:
+                body_error = error
+            if access_token.encode() in body:
+                return _decision(
+                    operation,
+                    "defect",
+                    FailureKind.AUTHENTICATION,
+                    "connection credentials are unavailable or invalid",
+                )
             if status == 429:
                 return _Outcome(
                     "",
@@ -158,19 +187,8 @@ class Client:
                     True,
                     retry_after,
                 )
-            if status >= 400:
-                try:
-                    error_body = await read_bounded_body(response, self.max_response_bytes)
-                except (BodyTooLargeError, ProviderTransportError):
-                    error_body = b""
-                if access_token.encode() in error_body:
-                    return _decision(
-                        operation,
-                        "defect",
-                        FailureKind.AUTHENTICATION,
-                        "connection credentials are unavailable or invalid",
-                    )
-                graph_error = decode_graph_error(error_body)
+            if status >= 400 and body_error is None:
+                graph_error = decode_graph_error(body)
                 if graph_error is not None and (graph_error.is_throttled or graph_error.is_transient):
                     kind = FailureKind.RATE_LIMIT if graph_error.is_throttled else FailureKind.AVAILABILITY
                     message = (
@@ -192,16 +210,14 @@ class Client:
                     FailureKind.PROVIDER_REJECTION,
                     f"Meta rejected HTTP {status}",
                 )
-            try:
-                body = await read_bounded_body(response, self.max_response_bytes)
-            except BodyTooLargeError:
+            if isinstance(body_error, BodyTooLargeError):
                 return _decision(
                     operation,
                     "invalidResponse",
                     FailureKind.RESPONSE_TOO_LARGE,
                     "Meta response exceeded the configured limit",
                 )
-            except ProviderTransportError:
+            if body_error is not None:
                 return _Outcome(
                     "",
                     Failure(
@@ -212,15 +228,8 @@ class Client:
                     ),
                     True,
                 )
-            if access_token.encode() in body:
-                return _decision(
-                    operation,
-                    "defect",
-                    FailureKind.AUTHENTICATION,
-                    "connection credentials are unavailable or invalid",
-                )
             try:
-                return json.loads(body)
+                return decode_graph_json(body)
             except (ValueError, UnicodeDecodeError):
                 return _decision(
                     operation, "invalidResponse", FailureKind.PROTOCOL, "Meta returned invalid JSON"
@@ -246,7 +255,7 @@ class ListMediaOperation:
             not isinstance(input, ListMediaInput)
             or not _numeric_id(input.ig_user_id)
             or not isinstance(input.after, str)
-            or len(input.after) > 4096
+            or len(input.after.encode("utf-8")) > 4096
             or any(char in input.after for char in "\r\n\x00")
         ):
             return _decision(
@@ -258,20 +267,21 @@ class ListMediaOperation:
         response = await self.client.get(call, "listMedia", f"/{input.ig_user_id}/media?{urlencode(query)}")
         if isinstance(response, _Outcome):
             return response.with_empty(empty)
+        response = graph_fields(response)
         if (
             not isinstance(response, dict)
             or not isinstance(response.get("data"), list)
             or len(response["data"]) > 100
         ):
             return _invalid("listMedia", empty)
-        paging = response.get("paging") or {}
+        paging = {} if response.get("paging") is None else graph_fields(response["paging"])
         if not isinstance(paging, dict):
             return _invalid("listMedia", empty)
-        cursors = paging.get("cursors") or {}
+        cursors = {} if paging.get("cursors") is None else graph_fields(paging["cursors"])
         if not isinstance(cursors, dict):
             return _invalid("listMedia", empty)
-        after = cursors.get("after") or ""
-        if not isinstance(after, str) or len(after) > 4096:
+        after = "" if cursors.get("after") is None else cursors["after"]
+        if not isinstance(after, str) or len(after.encode("utf-8")) > 4096:
             return _invalid("listMedia", empty)
         media = []
         for item in response["data"]:
@@ -282,13 +292,14 @@ class ListMediaOperation:
         return QueryAttempt.branch_result("listed", MediaListPage(tuple(media), after), Receipt())
 
 
-def _project_media(value: object) -> InstagramMedia | None:
-    if not isinstance(value, dict) or not _numeric_id(value.get("id")):
+def _project_media(payload: object) -> InstagramMedia | None:
+    value = graph_fields(payload)
+    if value is None or not _numeric_id(value.get("id")):
         return None
-    caption = value.get("caption") or ""
+    caption = "" if value.get("caption") is None else value["caption"]
     media_type = value.get("media_type")
     timestamp = value.get("timestamp")
-    permalink = value.get("permalink") or ""
+    permalink = "" if value.get("permalink") is None else value["permalink"]
     if (
         not isinstance(caption, str)
         or not isinstance(media_type, str)
@@ -300,3 +311,72 @@ def _project_media(value: object) -> InstagramMedia | None:
     ):
         return None
     return InstagramMedia(value["id"], caption, timestamp, permalink, media_type)
+
+
+class GetAccountOperation:
+    """Read public identity and media count for a professional Instagram account."""
+
+    def __init__(self, client: Client) -> None:
+        """Bind the Graph client used to resolve each request's credentials."""
+        self.client = client
+
+    def definition(self) -> QueryDefinition:
+        """Return the generated account query definition."""
+        return GET_ACCOUNT_DEFINITION
+
+    async def invoke(self, call: Call, input: GetAccountInput) -> QueryAttempt[InstagramAccount]:
+        """Read one account or classify the Graph failure with an empty account result."""
+        empty = InstagramAccount()
+        if not isinstance(input, GetAccountInput) or not _numeric_id(input.ig_user_id):
+            return _decision(
+                "getAccount", "defect", FailureKind.VALIDATION, "Instagram account ID is invalid"
+            ).with_empty(empty)
+        response = await self.client.get(
+            call, "getAccount", f"/{input.ig_user_id}?" + urlencode({"fields": "id,username,media_count"})
+        )
+        if isinstance(response, _Outcome):
+            return response.with_empty(empty)
+        fields = graph_fields(response)
+        if fields is None:
+            return _invalid("getAccount", empty)
+        count, username = fields.get("media_count"), fields.get("username")
+        if (
+            not _numeric_id(fields.get("id"))
+            or not isinstance(username, str)
+            or not username
+            or type(count) is not int
+            or not 0 <= count < 1 << 63
+        ):
+            return _invalid("getAccount", empty)
+        return QueryAttempt.branch_result("found", InstagramAccount(fields["id"], username, count), Receipt())
+
+
+class GetMediaOperation:
+    """Read one accessible media object, projecting its public fields."""
+
+    def __init__(self, client: Client) -> None:
+        """Bind the Graph client used to resolve each request's credentials."""
+        self.client = client
+
+    def definition(self) -> QueryDefinition:
+        """Return the generated individual media query definition."""
+        return GET_MEDIA_DEFINITION
+
+    async def invoke(self, call: Call, input: GetMediaInput) -> QueryAttempt[InstagramMedia]:
+        """Read one media object or classify the Graph failure with an empty media result."""
+        empty = InstagramMedia()
+        if not isinstance(input, GetMediaInput) or not _numeric_id(input.media_id):
+            return _decision(
+                "getMedia", "defect", FailureKind.VALIDATION, "Instagram media ID is invalid"
+            ).with_empty(empty)
+        response = await self.client.get(
+            call,
+            "getMedia",
+            f"/{input.media_id}?" + urlencode({"fields": "id,caption,media_type,timestamp,permalink"}),
+        )
+        if isinstance(response, _Outcome):
+            return response.with_empty(empty)
+        media = _project_media(response)
+        if media is None:
+            return _invalid("getMedia", empty)
+        return QueryAttempt.branch_result("found", media, Receipt())

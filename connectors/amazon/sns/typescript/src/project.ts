@@ -4,12 +4,12 @@
 import { SecretString, type CredentialProvider } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
 import { z } from 'zod';
-import { AmazonSNSClient } from './client.js';
+import { AmazonSNSClient, type AmazonSNSClientOptions } from './client.js';
 import { newProjectConnection as generatedProjectConnection } from './generated/connection.js';
 import type { Config, Credentials } from './generated/models.js';
 
 /** Open one named Amazon SNS connection from Dex project configuration. */
-export function newProjectConnection(project: LoadedProject, connectionName: string) {
+export function newProjectConnection(project: LoadedProject, connectionName: string, options: AmazonSNSClientOptions = {}) {
   return generatedProjectConnection(project, connectionName, (loadedProject, name) => {
     const selected = loadedProject.configuration.connections.find(entry => entry.connectorId === 'amazon-sns' && entry.connectionName === name);
     if (!selected) throw new TypeError('Amazon SNS project connection is not configured');
@@ -28,7 +28,7 @@ export function newProjectConnection(project: LoadedProject, connectionName: str
         return { accessKeyId: new SecretString(privateFields.access_key_id), secretAccessKey: new SecretString(privateFields.secret_access_key), sessionToken: new SecretString(typeof privateFields.session_token === 'string' ? privateFields.session_token : '') };
       },
     };
-    return new AmazonSNSClient(config, credentials);
+    return new AmazonSNSClient(config, credentials, options);
   });
 }
 

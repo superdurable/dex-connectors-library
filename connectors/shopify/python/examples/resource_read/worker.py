@@ -13,16 +13,43 @@ from dex_connectors.sdk.projectconfig import load_from_environment
 from dex_connectors.shopify import new_project_connection
 
 from .flow import CONNECTION_NAME, ResourceReadFlow
+from .operations import (
+    CountOrdersFlow,
+    CreateOrderFlow,
+    CreateProductFlow,
+    DeleteOrderFlow,
+    DeleteProductFlow,
+    GetProductFlow,
+    ListOrdersFlow,
+    ListProductsFlow,
+    UpdateOrderFlow,
+    UpdateProductFlow,
+)
 
 
 async def run_worker() -> None:
-    """Load the named Dex Web connection and serve Shopify resource reads."""
+    """Load the named Dex Web connection and serve Shopify resource Flows."""
     project = await load_from_environment()
     connection = None
     cache = None
     try:
         connection = new_project_connection(project, CONNECTION_NAME)
-        registry = dex.Registry([ResourceReadFlow(connection)], allow_async_handlers=True)
+        registry = dex.Registry(
+            [
+                ResourceReadFlow(connection),
+                ListOrdersFlow(connection),
+                CountOrdersFlow(connection),
+                CreateOrderFlow(connection),
+                UpdateOrderFlow(connection),
+                DeleteOrderFlow(connection),
+                GetProductFlow(connection),
+                ListProductsFlow(connection),
+                CreateProductFlow(connection),
+                UpdateProductFlow(connection),
+                DeleteProductFlow(connection),
+            ],
+            allow_async_handlers=True,
+        )
         cache_directory = os.environ.get(
             "DEX_BLOB_CACHE_DIR", str(Path(tempfile.gettempdir()) / "dex-shopify-resource-read-blobs")
         )

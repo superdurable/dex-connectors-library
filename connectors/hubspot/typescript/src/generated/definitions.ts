@@ -142,3 +142,64 @@ export const UpdateObjectDefinition: MutationDefinition = {
 };
 /** Manifest metadata for updateObject. */
 export const UpdateObjectMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for createObject. */
+export const CreateObjectBranch = {
+  Created: "created",
+  Conflict: "conflict",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+  Uncertain: "uncertain",
+} as const;
+/** HubSpot created the CRM record. */
+export const CreateObjectBranchCreated = CreateObjectBranch.Created;
+/** A unique property conflicts with an existing record. */
+export const CreateObjectBranchConflict = CreateObjectBranch.Conflict;
+/** HubSpot conclusively rejected the create. */
+export const CreateObjectBranchProviderRejected = CreateObjectBranch.ProviderRejected;
+/** The local input or connection is invalid. */
+export const CreateObjectBranchDefect = CreateObjectBranch.Defect;
+/** A bounded create could not be confirmed after its send cap. */
+export const CreateObjectBranchUncertain = CreateObjectBranch.Uncertain;
+/** Manifest definition for createObject. */
+export const CreateObjectDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createObject" },
+  branches: [
+    { id: "created", description: "HubSpot created the CRM record." },
+    { id: "conflict", description: "A unique property conflicts with an existing record.", optional: true },
+    { id: "providerRejected", description: "HubSpot conclusively rejected the create.", optional: true },
+    { id: "defect", description: "The local input or connection is invalid.", optional: true },
+    { id: "uncertain", description: "A bounded create could not be confirmed after its send cap.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createObject. */
+export const CreateObjectMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for deleteObject. */
+export const DeleteObjectBranch = {
+  Deleted: "deleted",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** The record is archived or was already absent. */
+export const DeleteObjectBranchDeleted = DeleteObjectBranch.Deleted;
+/** HubSpot conclusively rejected the archive. */
+export const DeleteObjectBranchProviderRejected = DeleteObjectBranch.ProviderRejected;
+/** The local input or connection is invalid. */
+export const DeleteObjectBranchDefect = DeleteObjectBranch.Defect;
+/** Manifest definition for deleteObject. */
+export const DeleteObjectDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteObject" },
+  branches: [
+    { id: "deleted", description: "The record is archived or was already absent." },
+    { id: "providerRejected", description: "HubSpot conclusively rejected the archive.", optional: true },
+    { id: "defect", description: "The local input or connection is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deleteObject. */
+export const DeleteObjectMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;

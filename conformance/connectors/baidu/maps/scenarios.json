@@ -588,6 +588,1053 @@
       },
       "name": "geocodeAddress-transportFailure",
       "operation": "geocodeAddress"
+    },
+    {
+      "callId": "23964667-f125-55a0-af43-e1ed5094c1e6",
+      "exchanges": [
+        {
+          "body": "{\"status\":0,\"result\":{\"location\":{\"lng\":116.30783584945,\"lat\":40.056583335558},\"precise\":1,\"confidence\":80,\"comprehension\":100,\"level\":\"门址\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/geocoding/v3/",
+          "query": {
+            "address": [
+              "界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界AA"
+            ],
+            "ak": [
+              "test-baidu-server-ak-123"
+            ],
+            "output": [
+              "json"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "geocoded",
+        "failureKind": "",
+        "output": {
+          "comprehension": 100,
+          "confidence": 80,
+          "latitude": 40.056583335558,
+          "level": "门址",
+          "longitude": 116.30783584945,
+          "precise": true
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "address": "界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界AA"
+      },
+      "name": "geocodeAddress-address-byte-limit",
+      "operation": "geocodeAddress"
+    },
+    {
+      "callId": "5841b55c-725b-5e0c-91f4-57de494f8a9d",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "comprehension": 0,
+          "confidence": 0,
+          "latitude": 0,
+          "level": "",
+          "longitude": 0,
+          "precise": false
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "address": "界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界"
+      },
+      "name": "geocodeAddress-address-over-limit",
+      "operation": "geocodeAddress"
+    },
+    {
+      "callId": "ae9e31ec-65e7-5031-b31c-f6984b582426",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "comprehension": 0,
+          "confidence": 0,
+          "latitude": 0,
+          "level": "",
+          "longitude": 0,
+          "precise": false
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "address": "road",
+        "city": "界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界"
+      },
+      "name": "geocodeAddress-city-over-limit",
+      "operation": "geocodeAddress"
+    },
+    {
+      "callId": "e76f6a52-5767-5499-82c4-0d2e745bdf47",
+      "exchanges": [
+        {
+          "body": "{\"status\":0,\"result\":{\"location\":{\"lng\":116.30783584945,\"lat\":40.056583335558},\"precise\":1,\"confidence\":80,\"comprehension\":100,\"level\":\"门址\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/geocoding/v3/",
+          "query": {
+            "address": [
+              "中 \u0026 1/2+3?*~"
+            ],
+            "ak": [
+              "test-baidu-server-ak-123"
+            ],
+            "city": [
+              "城 市"
+            ],
+            "output": [
+              "json"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "geocoded",
+        "failureKind": "",
+        "output": {
+          "comprehension": 100,
+          "confidence": 80,
+          "latitude": 40.056583335558,
+          "level": "门址",
+          "longitude": 116.30783584945,
+          "precise": true
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "address": "中 \u0026 1/2+3?*~",
+        "city": "城 市"
+      },
+      "name": "geocodeAddress-encoded-address",
+      "operation": "geocodeAddress"
+    },
+    {
+      "callId": "2db5db1d-56b7-5fe4-8592-3f260c3ab03c",
+      "exchanges": [
+        {
+          "body": "{\"status\":0,\"result\":{\"location\":{\"lng\":116.30783584945,\"lat\":40.056583335558},\"precise\":1,\"confidence\":80,\"comprehension\":100,\"level\":\"门址\"}}",
+          "headers": {
+            "Retry-After": "3"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/geocoding/v3/",
+          "query": {
+            "address": [
+              "北京市海淀区上地十街10号"
+            ],
+            "ak": [
+              "test-baidu-server-ak-123"
+            ],
+            "city": [
+              "北京市"
+            ],
+            "output": [
+              "json"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 408
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 3000,
+        "uncertain": false
+      },
+      "input": {
+        "address": "北京市海淀区上地十街10号",
+        "city": "北京市"
+      },
+      "name": "geocodeAddress-http-timeout",
+      "operation": "geocodeAddress"
+    },
+    {
+      "callId": "1c106c92-f4ab-50ab-85ac-89d15cd5935b",
+      "exchanges": [
+        {
+          "body": "{\"status\":0,\"result\":{\"location\":{\"lng\":116.30783584945,\"lat\":40.056583335558},\"precise\":1,\"confidence\":80,\"comprehension\":100,\"level\":\"门址\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/geocoding/v3/",
+          "query": {
+            "address": [
+              "北京市海淀区上地十街10号"
+            ],
+            "ak": [
+              "test-baidu-server-ak-123"
+            ],
+            "city": [
+              "北京市"
+            ],
+            "output": [
+              "json"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "comprehension": 0,
+          "confidence": 0,
+          "latitude": 0,
+          "level": "",
+          "longitude": 0,
+          "precise": false
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "address": "北京市海淀区上地十街10号",
+        "city": "北京市"
+      },
+      "name": "geocodeAddress-http-forbidden",
+      "operation": "geocodeAddress"
+    },
+    {
+      "callId": "31e13e33-d473-5c98-b306-87f5adb03e55",
+      "exchanges": [
+        {
+          "body": "{\"status\":1}",
+          "headers": {
+            "Retry-After": "7"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/geocoding/v3/",
+          "query": {
+            "address": [
+              "北京市海淀区上地十街10号"
+            ],
+            "ak": [
+              "test-baidu-server-ak-123"
+            ],
+            "city": [
+              "北京市"
+            ],
+            "output": [
+              "json"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 7000,
+        "uncertain": false
+      },
+      "input": {
+        "address": "北京市海淀区上地十街10号",
+        "city": "北京市"
+      },
+      "name": "geocodeAddress-provider-code-1",
+      "operation": "geocodeAddress"
+    },
+    {
+      "callId": "ba29ab4e-f2f2-5191-9af0-ec6e49d3110b",
+      "exchanges": [
+        {
+          "body": "{\"status\":2}",
+          "headers": {
+            "Retry-After": "7"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/geocoding/v3/",
+          "query": {
+            "address": [
+              "北京市海淀区上地十街10号"
+            ],
+            "ak": [
+              "test-baidu-server-ak-123"
+            ],
+            "city": [
+              "北京市"
+            ],
+            "output": [
+              "json"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "VALIDATION",
+        "output": {
+          "comprehension": 0,
+          "confidence": 0,
+          "latitude": 0,
+          "level": "",
+          "longitude": 0,
+          "precise": false
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "address": "北京市海淀区上地十街10号",
+        "city": "北京市"
+      },
+      "name": "geocodeAddress-provider-code-2",
+      "operation": "geocodeAddress"
+    },
+    {
+      "callId": "9506bd9e-c911-580f-b625-c290fbb418d2",
+      "exchanges": [
+        {
+          "body": "{\"status\":3}",
+          "headers": {
+            "Retry-After": "7"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/geocoding/v3/",
+          "query": {
+            "address": [
+              "北京市海淀区上地十街10号"
+            ],
+            "ak": [
+              "test-baidu-server-ak-123"
+            ],
+            "city": [
+              "北京市"
+            ],
+            "output": [
+              "json"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHORIZATION",
+        "output": {
+          "comprehension": 0,
+          "confidence": 0,
+          "latitude": 0,
+          "level": "",
+          "longitude": 0,
+          "precise": false
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "address": "北京市海淀区上地十街10号",
+        "city": "北京市"
+      },
+      "name": "geocodeAddress-provider-code-3",
+      "operation": "geocodeAddress"
+    },
+    {
+      "callId": "61b94bda-ff94-510b-8687-bc17517278a3",
+      "exchanges": [
+        {
+          "body": "{\"status\":5}",
+          "headers": {
+            "Retry-After": "7"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/geocoding/v3/",
+          "query": {
+            "address": [
+              "北京市海淀区上地十街10号"
+            ],
+            "ak": [
+              "test-baidu-server-ak-123"
+            ],
+            "city": [
+              "北京市"
+            ],
+            "output": [
+              "json"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "comprehension": 0,
+          "confidence": 0,
+          "latitude": 0,
+          "level": "",
+          "longitude": 0,
+          "precise": false
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "address": "北京市海淀区上地十街10号",
+        "city": "北京市"
+      },
+      "name": "geocodeAddress-provider-code-5",
+      "operation": "geocodeAddress"
+    },
+    {
+      "callId": "20d954eb-b1bc-50e9-951d-031fc352f800",
+      "exchanges": [
+        {
+          "body": "{\"status\":102}",
+          "headers": {
+            "Retry-After": "7"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/geocoding/v3/",
+          "query": {
+            "address": [
+              "北京市海淀区上地十街10号"
+            ],
+            "ak": [
+              "test-baidu-server-ak-123"
+            ],
+            "city": [
+              "北京市"
+            ],
+            "output": [
+              "json"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHORIZATION",
+        "output": {
+          "comprehension": 0,
+          "confidence": 0,
+          "latitude": 0,
+          "level": "",
+          "longitude": 0,
+          "precise": false
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "address": "北京市海淀区上地十街10号",
+        "city": "北京市"
+      },
+      "name": "geocodeAddress-provider-code-102",
+      "operation": "geocodeAddress"
+    },
+    {
+      "callId": "5761c25d-8bfc-533c-82dc-4c9b939bf598",
+      "exchanges": [
+        {
+          "body": "{\"status\":241}",
+          "headers": {
+            "Retry-After": "7"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/geocoding/v3/",
+          "query": {
+            "address": [
+              "北京市海淀区上地十街10号"
+            ],
+            "ak": [
+              "test-baidu-server-ak-123"
+            ],
+            "city": [
+              "北京市"
+            ],
+            "output": [
+              "json"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHORIZATION",
+        "output": {
+          "comprehension": 0,
+          "confidence": 0,
+          "latitude": 0,
+          "level": "",
+          "longitude": 0,
+          "precise": false
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "address": "北京市海淀区上地十街10号",
+        "city": "北京市"
+      },
+      "name": "geocodeAddress-provider-code-241",
+      "operation": "geocodeAddress"
+    },
+    {
+      "callId": "cbb61758-1d40-5a57-a650-ab8de83fd156",
+      "exchanges": [
+        {
+          "body": "{\"status\":399}",
+          "headers": {
+            "Retry-After": "7"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/geocoding/v3/",
+          "query": {
+            "address": [
+              "北京市海淀区上地十街10号"
+            ],
+            "ak": [
+              "test-baidu-server-ak-123"
+            ],
+            "city": [
+              "北京市"
+            ],
+            "output": [
+              "json"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "QUOTA_EXHAUSTED",
+        "output": {
+          "comprehension": 0,
+          "confidence": 0,
+          "latitude": 0,
+          "level": "",
+          "longitude": 0,
+          "precise": false
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "address": "北京市海淀区上地十街10号",
+        "city": "北京市"
+      },
+      "name": "geocodeAddress-provider-code-399",
+      "operation": "geocodeAddress"
+    },
+    {
+      "callId": "35c9d289-4fea-5738-bc5d-13d68c0f8e2f",
+      "exchanges": [
+        {
+          "body": "{\"status\":501}",
+          "headers": {
+            "Retry-After": "7"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/geocoding/v3/",
+          "query": {
+            "address": [
+              "北京市海淀区上地十街10号"
+            ],
+            "ak": [
+              "test-baidu-server-ak-123"
+            ],
+            "city": [
+              "北京市"
+            ],
+            "output": [
+              "json"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "comprehension": 0,
+          "confidence": 0,
+          "latitude": 0,
+          "level": "",
+          "longitude": 0,
+          "precise": false
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "address": "北京市海淀区上地十街10号",
+        "city": "北京市"
+      },
+      "name": "geocodeAddress-provider-code-501",
+      "operation": "geocodeAddress"
+    },
+    {
+      "callId": "47affb12-1b75-5275-8d73-ba9b9733a26b",
+      "exchanges": [
+        {
+          "body": "{\"status\":0,\"result\":{\"location\":{\"lng\":-180,\"lat\":90},\"precise\":0,\"confidence\":0,\"comprehension\":0,\"level\":\"门址\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/geocoding/v3/",
+          "query": {
+            "address": [
+              "北京市海淀区上地十街10号"
+            ],
+            "ak": [
+              "test-baidu-server-ak-123"
+            ],
+            "city": [
+              "北京市"
+            ],
+            "output": [
+              "json"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "geocoded",
+        "failureKind": "",
+        "output": {
+          "comprehension": 0,
+          "confidence": 0,
+          "latitude": 90,
+          "level": "门址",
+          "longitude": -180,
+          "precise": false
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "address": "北京市海淀区上地十街10号",
+        "city": "北京市"
+      },
+      "name": "geocodeAddress-precision-zero",
+      "operation": "geocodeAddress"
+    },
+    {
+      "callId": "67770ed6-d2d9-5689-bf64-5ffe0abe3200",
+      "exchanges": [
+        {
+          "body": "{\"status\":0,\"result\":{\"location\":{\"lng\":116.30783584945,\"lat\":40.056583335558},\"precise\":2,\"confidence\":80,\"comprehension\":100,\"level\":\"门址\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/geocoding/v3/",
+          "query": {
+            "address": [
+              "北京市海淀区上地十街10号"
+            ],
+            "ak": [
+              "test-baidu-server-ak-123"
+            ],
+            "city": [
+              "北京市"
+            ],
+            "output": [
+              "json"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "comprehension": 0,
+          "confidence": 0,
+          "latitude": 0,
+          "level": "",
+          "longitude": 0,
+          "precise": false
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "address": "北京市海淀区上地十街10号",
+        "city": "北京市"
+      },
+      "name": "geocodeAddress-invalid-precise",
+      "operation": "geocodeAddress"
+    },
+    {
+      "callId": "470d45ee-d7fd-5a7d-8ca3-32446b3a0ee8",
+      "exchanges": [
+        {
+          "body": "{\"status\":0,\"result\":{\"location\":{\"lng\":116.30783584945,\"lat\":40.056583335558},\"precise\":1,\"confidence\":101,\"comprehension\":100,\"level\":\"门址\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/geocoding/v3/",
+          "query": {
+            "address": [
+              "北京市海淀区上地十街10号"
+            ],
+            "ak": [
+              "test-baidu-server-ak-123"
+            ],
+            "city": [
+              "北京市"
+            ],
+            "output": [
+              "json"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "comprehension": 0,
+          "confidence": 0,
+          "latitude": 0,
+          "level": "",
+          "longitude": 0,
+          "precise": false
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "address": "北京市海淀区上地十街10号",
+        "city": "北京市"
+      },
+      "name": "geocodeAddress-invalid-confidence",
+      "operation": "geocodeAddress"
+    },
+    {
+      "callId": "68068faf-46f2-5273-a275-4b6a1489750a",
+      "exchanges": [
+        {
+          "body": "{\"status\":0,\"result\":{\"location\":{\"lng\":116.30783584945,\"lat\":40.056583335558},\"precise\":1,\"confidence\":80,\"comprehension\":-1,\"level\":\"门址\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/geocoding/v3/",
+          "query": {
+            "address": [
+              "北京市海淀区上地十街10号"
+            ],
+            "ak": [
+              "test-baidu-server-ak-123"
+            ],
+            "city": [
+              "北京市"
+            ],
+            "output": [
+              "json"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "comprehension": 0,
+          "confidence": 0,
+          "latitude": 0,
+          "level": "",
+          "longitude": 0,
+          "precise": false
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "address": "北京市海淀区上地十街10号",
+        "city": "北京市"
+      },
+      "name": "geocodeAddress-invalid-comprehension",
+      "operation": "geocodeAddress"
+    },
+    {
+      "callId": "1c2a8da3-e8db-54a6-a2e6-4db98f3ffee0",
+      "exchanges": [
+        {
+          "body": "{\"status\":0,\"result\":{\"location\":{\"lat\":45},\"precise\":1,\"confidence\":80,\"comprehension\":100,\"level\":\"门址\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/geocoding/v3/",
+          "query": {
+            "address": [
+              "北京市海淀区上地十街10号"
+            ],
+            "ak": [
+              "test-baidu-server-ak-123"
+            ],
+            "city": [
+              "北京市"
+            ],
+            "output": [
+              "json"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "comprehension": 0,
+          "confidence": 0,
+          "latitude": 0,
+          "level": "",
+          "longitude": 0,
+          "precise": false
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "address": "北京市海淀区上地十街10号",
+        "city": "北京市"
+      },
+      "name": "geocodeAddress-missing-longitude",
+      "operation": "geocodeAddress"
+    },
+    {
+      "callId": "bb1c854d-d2e2-5fbf-b7a6-72eeab33a782",
+      "exchanges": [
+        {
+          "body": "{\"status\":0,\"result\":{\"location\":{\"lng\":-181,\"lat\":45},\"precise\":1,\"confidence\":80,\"comprehension\":100,\"level\":\"门址\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/geocoding/v3/",
+          "query": {
+            "address": [
+              "北京市海淀区上地十街10号"
+            ],
+            "ak": [
+              "test-baidu-server-ak-123"
+            ],
+            "city": [
+              "北京市"
+            ],
+            "output": [
+              "json"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "comprehension": 0,
+          "confidence": 0,
+          "latitude": 0,
+          "level": "",
+          "longitude": 0,
+          "precise": false
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "address": "北京市海淀区上地十街10号",
+        "city": "北京市"
+      },
+      "name": "geocodeAddress-invalid-longitude",
+      "operation": "geocodeAddress"
+    },
+    {
+      "callId": "27696248-53de-5744-9c64-074e3325e52e",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "comprehension": 0,
+          "confidence": 0,
+          "latitude": 0,
+          "level": "",
+          "longitude": 0,
+          "precise": false
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "address": "北京市海淀区上地十街10号",
+        "city": "北京市"
+      },
+      "name": "geocodeAddress-credential-unavailable",
+      "operation": "geocodeAddress"
     }
   ],
   "schemaVersion": 1

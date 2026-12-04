@@ -17,19 +17,34 @@ import connector_scenarios as conformance  # type: ignore[import-not-found]  # n
 SCENARIOS = [
     scenario
     for scenario in conformance.load_scenarios(ROOT / "conformance/connectors/greenhouse/scenarios.json")
-    if scenario["operation"] == "getCandidate"
 ]
 CONNECTION = sdk.ConnectionRef("greenhouse", "greenhouse")
-TEST_CREDENTIALS = greenhouse.Credentials(
-    "sample-client-id", sdk.SecretString("sample-client-secret"), sdk.SecretString("sample-access-token")
-)
 ADAPTER = conformance.PythonOperationAdapter(
     "greenhouse",
     CONNECTION,
     greenhouse,
-    lambda http_client, _recorder: greenhouse.Client(
-        greenhouse.Config(base_url="http://127.0.0.1:8848/v3"),
-        conformance.static_credentials(CONNECTION, TEST_CREDENTIALS),
+    lambda http_client, recorder: greenhouse.Client(
+        greenhouse.Config(
+            base_url="http://127.0.0.1:12345/v3",
+            max_response_bytes=16
+            if recorder.scenario["name"]
+            in ("listCandidates-oversized", "listCandidates-server-before-body-limit")
+            else 1 << 20,
+        ),
+        conformance.static_credentials(
+            CONNECTION,
+            greenhouse.Credentials(
+                "sample-client-id",
+                sdk.SecretString(
+                    ""
+                    if recorder.scenario["name"] == "getCandidate-shared-credential"
+                    else "sample-client-secret"
+                ),
+                sdk.SecretString(
+                    "" if recorder.scenario["name"] == "getCandidate-missing-token" else "sample-access-token"
+                ),
+            ),
+        ),
         http_client,
     ),
 )

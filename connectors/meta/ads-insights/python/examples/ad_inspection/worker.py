@@ -13,6 +13,10 @@ from dex_connectors.sdk.projectconfig import load_from_environment
 from dex_connectors.meta_ads_insights import new_project_connection
 
 from .flow import CONNECTION_NAME, AdInspectionFlow
+from .get_insights import GetInsightsFlow
+from .list_ad_sets import ListAdSetsFlow
+from .list_ads import ListAdsFlow
+from .list_campaigns import ListCampaignsFlow
 
 
 async def run_worker() -> None:
@@ -22,7 +26,16 @@ async def run_worker() -> None:
     cache = None
     try:
         connection = new_project_connection(project, CONNECTION_NAME)
-        registry = dex.Registry([AdInspectionFlow(connection)], allow_async_handlers=True)
+        registry = dex.Registry(
+            [
+                AdInspectionFlow(connection),
+                ListAdsFlow(connection),
+                ListAdSetsFlow(connection),
+                ListCampaignsFlow(connection),
+                GetInsightsFlow(connection),
+            ],
+            allow_async_handlers=True,
+        )
         cache_directory = os.environ.get(
             "DEX_BLOB_CACHE_DIR",
             str(Path(tempfile.gettempdir()) / "dex-meta-ads-insights-media-blobs"),

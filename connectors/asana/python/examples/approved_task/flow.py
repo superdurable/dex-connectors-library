@@ -27,7 +27,6 @@ from dex_connectors.asana import (
 )
 
 CONNECTION_NAME = "asana-tasks"
-FLOW_TYPE = "AsanaApprovedTaskPython"
 
 
 @dataclass(frozen=True, slots=True)
@@ -155,7 +154,6 @@ class ApprovedTaskFlow(dex.Flow[ApprovedTaskRequest]):
         """Bind every provider operation at Worker registration."""
         if connection.reference.name != CONNECTION_NAME:
             raise ValueError("approved task Flow requires the asana-tasks connection")
-        annotations = {"groupId": "approved-task", "groupLabel": "Approved task"}
         self.record = RecordApprovedTask()
         self.listed = ProjectTasksListed()
         self.created = ApprovedTaskCreated()
@@ -165,7 +163,11 @@ class ApprovedTaskFlow(dex.Flow[ApprovedTaskRequest]):
         self.list_tasks = new_list_tasks_step(
             step_type="ListApprovedProjectTasks",
             step_input_type=ApprovedTaskRequest,
-            annotations={**annotations, "explanation": "Read one project task page before creation."},
+            annotations={
+                "groupId": "approved-task",
+                "groupLabel": "Approved task",
+                "explanation": "Read one project task page before creation.",
+            },
             connection=connection,
             connection_name=CONNECTION_NAME,
             map_to_operation_input=lambda request: ListTasksInput(
@@ -176,7 +178,11 @@ class ApprovedTaskFlow(dex.Flow[ApprovedTaskRequest]):
         self.create_task = new_create_task_step(
             step_type="CreateApprovedTask",
             step_input_type=ApprovedTaskRequest,
-            annotations={**annotations, "explanation": "Create one task in the selected project."},
+            annotations={
+                "groupId": "approved-task",
+                "groupLabel": "Approved task",
+                "explanation": "Create one task in the selected project.",
+            },
             connection=connection,
             connection_name=CONNECTION_NAME,
             map_to_operation_input=lambda request: CreateTaskInput(
@@ -187,7 +193,11 @@ class ApprovedTaskFlow(dex.Flow[ApprovedTaskRequest]):
         self.update_task = new_update_task_step(
             step_type="MoveApprovedTask",
             step_input_type=UpdateTaskInput,
-            annotations={**annotations, "explanation": "Move the task to the approved section."},
+            annotations={
+                "groupId": "approved-task",
+                "groupLabel": "Approved task",
+                "explanation": "Move the task to the approved section.",
+            },
             connection=connection,
             connection_name=CONNECTION_NAME,
             map_to_operation_input=lambda input: input,
@@ -196,7 +206,11 @@ class ApprovedTaskFlow(dex.Flow[ApprovedTaskRequest]):
         self.add_comment = new_add_comment_step(
             step_type="CommentOnApprovedTask",
             step_input_type=AddCommentInput,
-            annotations={**annotations, "explanation": "Add the approval comment once."},
+            annotations={
+                "groupId": "approved-task",
+                "groupLabel": "Approved task",
+                "explanation": "Add the approval comment once.",
+            },
             connection=connection,
             connection_name=CONNECTION_NAME,
             map_to_operation_input=lambda input: input,
@@ -205,7 +219,11 @@ class ApprovedTaskFlow(dex.Flow[ApprovedTaskRequest]):
         self.get_task = new_get_task_step(
             step_type="ReadApprovedTask",
             step_input_type=GetTaskInput,
-            annotations={**annotations, "explanation": "Read the final task details."},
+            annotations={
+                "groupId": "approved-task",
+                "groupLabel": "Approved task",
+                "explanation": "Read the final task details.",
+            },
             connection=connection,
             connection_name=CONNECTION_NAME,
             map_to_operation_input=lambda input: input,
@@ -214,7 +232,7 @@ class ApprovedTaskFlow(dex.Flow[ApprovedTaskRequest]):
 
     def get_flow_type(self) -> str:
         """Return the stable Dex Flow identity."""
-        return FLOW_TYPE
+        return "AsanaApprovedTaskPython"
 
     def get_steps(self) -> dex.StepList[ApprovedTaskRequest]:
         """Register all five provider Steps and their happy-path transitions."""

@@ -13,3 +13,5 @@ The [runnable Flow](go/examples/lookup-app-id/) starts with `{"packageName":"com
 The [TypeScript package](typescript/) offers the same `lookupAppID` Query and a [runnable Dex Worker/Client Flow](typescript/examples/basic/) backed by Go-recorded provider replay tests.
 
 The [Python package](python/) implements `lookupAppID` and replays the Go-recorded provider scenarios. Its checked-in Flow tests retry and persistence against a real Dex Worker and Client.
+
+The [Java](java/) and [Rust](rust/) packages include runnable Workers for the same lookup and replay the Go provider scenarios.

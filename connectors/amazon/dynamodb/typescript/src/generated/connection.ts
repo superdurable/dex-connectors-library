@@ -2,15 +2,23 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { ConnectionRefSchema, type ConnectionRef, type Query } from '@superdurable/connectors-sdk';
+import { ConnectionRefSchema, type ConnectionRef, type Mutation, type Query } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
-import type { GetItemInput, ItemResult } from './models.js';
+import type { GetItemInput, ItemResult, PutItemInput, ItemWriteResult, UpdateItemInput, DeleteItemInput, ScanItemsInput, ItemPage } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
 export interface Operations {
   /** Invoke getItem through this connection. */
   getItem(): Query<GetItemInput, ItemResult>;
+  /** Invoke putItem through this connection. */
+  putItem(): Mutation<PutItemInput, ItemWriteResult>;
+  /** Invoke updateItem through this connection. */
+  updateItem(): Mutation<UpdateItemInput, ItemWriteResult>;
+  /** Invoke deleteItem through this connection. */
+  deleteItem(): Mutation<DeleteItemInput, ItemWriteResult>;
+  /** Invoke scanItems through this connection. */
+  scanItems(): Query<ScanItemsInput, ItemPage>;
 }
 
 /** Named connector connection kept outside Flow state. */

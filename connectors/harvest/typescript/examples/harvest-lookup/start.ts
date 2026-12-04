@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { Client, Registry, openBlobCache } from '@superdurable/dex';
 import { loadFromEnvironment } from '@superdurable/connectors-sdk/projectconfig';
-import { ListProjectsInputSchema, newProjectConnection, type TimeEntryPage } from '../../src/index.js';
+import { exactIntegerJSONCodec, ListProjectsInputSchema, newProjectConnection, type TimeEntryPage } from '../../src/index.js';
 import { ConnectionName, HarvestLookupFlow } from './flow.js';
 
 try {
@@ -24,7 +24,7 @@ try {
     await client.startFlow(flow, flowId, input);
     const result = await client.waitForFlow(flowId, 90_000);
     if (result.status !== 'completed') throw new Error('Harvest lookup Flow did not complete');
-    process.stdout.write(`${JSON.stringify(result.singleOutput<TimeEntryPage>())}\n`);
+    process.stdout.write(`${JSON.stringify(result.singleOutput(exactIntegerJSONCodec<TimeEntryPage>()))}\n`);
   } finally {
     await client.close();
     cache.close();

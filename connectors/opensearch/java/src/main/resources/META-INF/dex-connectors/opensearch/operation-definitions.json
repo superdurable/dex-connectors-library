@@ -1,0 +1,176 @@
+{
+  "deleteDocument": {
+    "branches": [
+      {
+        "description": "The document is absent, whether deleted now or already missing.",
+        "id": "absent",
+        "optional": false
+      },
+      {
+        "description": "The requested index does not exist.",
+        "id": "indexNotFound",
+        "optional": true
+      },
+      {
+        "description": "OpenSearch conclusively rejected the deletion.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Local document ID or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "maxSends": 0,
+    "operation": {
+      "connectorId": "opensearch",
+      "operationId": "deleteDocument"
+    },
+    "repeatOnUnknown": "safe",
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "getDocument": {
+    "branches": [
+      {
+        "description": "OpenSearch returned the document.",
+        "id": "found",
+        "optional": false
+      },
+      {
+        "description": "The document does not exist.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "The index does not exist.",
+        "id": "indexNotFound",
+        "optional": true
+      },
+      {
+        "description": "OpenSearch denied retrieval.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "OpenSearch returned invalid document data.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Index, document ID, or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "opensearch",
+      "operationId": "getDocument"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "indexDocument": {
+    "branches": [
+      {
+        "description": "OpenSearch stored the requested document at the stable ID.",
+        "id": "indexed",
+        "optional": false
+      },
+      {
+        "description": "OpenSearch conclusively rejected the document replacement.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Local document input or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "maxSends": 0,
+    "operation": {
+      "connectorId": "opensearch",
+      "operationId": "indexDocument"
+    },
+    "repeatOnUnknown": "safe",
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "searchDocuments": {
+    "branches": [
+      {
+        "description": "OpenSearch returned a search page, possibly empty.",
+        "id": "found",
+        "optional": false
+      },
+      {
+        "description": "The requested index does not exist.",
+        "id": "indexNotFound",
+        "optional": true
+      },
+      {
+        "description": "OpenSearch conclusively rejected the search.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "OpenSearch returned malformed or oversized search data.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "opensearch",
+      "operationId": "searchDocuments"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  }
+}

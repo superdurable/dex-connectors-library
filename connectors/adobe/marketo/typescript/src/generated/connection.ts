@@ -2,16 +2,46 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { ConnectionRefSchema, type ConnectionRef, type Query } from '@superdurable/connectors-sdk';
+import { ConnectionRefSchema, type ConnectionRef, type Mutation, type Query } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
 import { newRefreshingCredentialProvider, type CredentialDecoder, type CredentialEncoder, type SharedCredentialDecoder } from '@superdurable/connectors-sdk/projectconfig';
-import type { GetLeadInput, LeadProfile } from './models.js';
+import type { GetOpportunityByExternalIDInput, OpportunityProfile, CreateOpportunityInput, OpportunityWriteResult, UpsertOpportunityInput, DeleteOpportunityInput, DeletedOpportunity, GetCompanyByExternalIDInput, CompanyProfile, CreateCompanyInput, CompanyWriteResult, UpsertCompanyInput, DeleteCompanyInput, DeletedCompany, GetActivityPagingTokenInput, ActivityPagingToken, ListActivityTypesInput, ActivityTypes, ListActivitiesInput, ActivityPage, CreateLeadInput, CreatedLead, UpsertLeadByEmailInput, SyncedLead, GetLeadInput, LeadProfile, FindLeadsByEmailInput, LeadProfilesPage, UpdateLeadInput, UpdatedLead } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
 export interface Operations {
+  /** Invoke getOpportunityByExternalID through this connection. */
+  getOpportunityByExternalID(): Query<GetOpportunityByExternalIDInput, OpportunityProfile>;
+  /** Invoke createOpportunity through this connection. */
+  createOpportunity(): Mutation<CreateOpportunityInput, OpportunityWriteResult>;
+  /** Invoke upsertOpportunity through this connection. */
+  upsertOpportunity(): Mutation<UpsertOpportunityInput, OpportunityWriteResult>;
+  /** Invoke deleteOpportunity through this connection. */
+  deleteOpportunity(): Mutation<DeleteOpportunityInput, DeletedOpportunity>;
+  /** Invoke getCompanyByExternalID through this connection. */
+  getCompanyByExternalID(): Query<GetCompanyByExternalIDInput, CompanyProfile>;
+  /** Invoke createCompany through this connection. */
+  createCompany(): Mutation<CreateCompanyInput, CompanyWriteResult>;
+  /** Invoke upsertCompany through this connection. */
+  upsertCompany(): Mutation<UpsertCompanyInput, CompanyWriteResult>;
+  /** Invoke deleteCompany through this connection. */
+  deleteCompany(): Mutation<DeleteCompanyInput, DeletedCompany>;
+  /** Invoke getActivityPagingToken through this connection. */
+  getActivityPagingToken(): Query<GetActivityPagingTokenInput, ActivityPagingToken>;
+  /** Invoke listActivityTypes through this connection. */
+  listActivityTypes(): Query<ListActivityTypesInput, ActivityTypes>;
+  /** Invoke listActivities through this connection. */
+  listActivities(): Query<ListActivitiesInput, ActivityPage>;
+  /** Invoke createLead through this connection. */
+  createLead(): Mutation<CreateLeadInput, CreatedLead>;
+  /** Invoke upsertLeadByEmail through this connection. */
+  upsertLeadByEmail(): Mutation<UpsertLeadByEmailInput, SyncedLead>;
   /** Invoke getLead through this connection. */
   getLead(): Query<GetLeadInput, LeadProfile>;
+  /** Invoke findLeadsByEmail through this connection. */
+  findLeadsByEmail(): Query<FindLeadsByEmailInput, LeadProfilesPage>;
+  /** Invoke updateLead through this connection. */
+  updateLead(): Mutation<UpdateLeadInput, UpdatedLead>;
 }
 
 /** Named connector connection kept outside Flow state. */

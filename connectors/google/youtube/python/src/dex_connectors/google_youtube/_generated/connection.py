@@ -11,16 +11,30 @@ from dex_connectors.sdk.projectconfig.provider import RefreshingCredentialProvid
 from dex_connectors.sdk.oauthtoken import ManifestCredentialRefreshDriver
 
 from ..client import Client, Config, Credentials
-from .definitions import CONNECTOR_ID, PROVIDER, ADD_PLAYLIST_ITEM_DEFINITION, GET_CHANNEL_DEFINITION, GET_VIDEO_DEFINITION, LIST_PLAYLIST_ITEMS_DEFINITION, SEARCH_VIDEOS_DEFINITION
+from .definitions import CONNECTOR_ID, PROVIDER, ADD_PLAYLIST_ITEM_DEFINITION, CREATE_PLAYLIST_DEFINITION, DELETE_PLAYLIST_DEFINITION, DELETE_PLAYLIST_ITEM_DEFINITION, DELETE_VIDEO_DEFINITION, GET_CHANNEL_DEFINITION, GET_PLAYLIST_DEFINITION, GET_PLAYLIST_ITEM_DEFINITION, GET_VIDEO_DEFINITION, LIST_CHANNELS_DEFINITION, LIST_PLAYLISTS_DEFINITION, LIST_PLAYLIST_ITEMS_DEFINITION, LIST_VIDEOS_DEFINITION, LIST_VIDEO_CATEGORIES_DEFINITION, RATE_VIDEO_DEFINITION, SEARCH_VIDEOS_DEFINITION, UPDATE_CHANNEL_DEFINITION, UPDATE_PLAYLIST_DEFINITION, UPDATE_VIDEO_DEFINITION
 from .refresh import AUTHORIZATION, CREDENTIAL_FIELDS
-from ..models import AddPlaylistItemInput, AddedPlaylistItem, Channel, GetChannelInput, GetVideoInput, ListPlaylistItemsInput, PlaylistItemPage, SearchVideosInput, Video, VideoSearchPage
+from ..models import AddPlaylistItemInput, AddedPlaylistItem, Channel, ChannelsPage, CreatePlaylistInput, DeletedPlaylist, DeletedPlaylistItem, DeletedVideo, GetChannelInput, GetPlaylistInput, GetVideoInput, ListChannelsInput, ListPlaylistItemsInput, ListPlaylistsInput, ListVideoCategoriesInput, ListVideosInput, Playlist, PlaylistItem, PlaylistItemIDInput, PlaylistItemPage, PlaylistsPage, RateVideoInput, RatedVideo, SearchVideosInput, UpdateChannelInput, UpdatePlaylistInput, UpdateVideoInput, UpdatedChannelDescription, UpdatedVideo, Video, VideoCategoriesPage, VideoSearchPage, VideosPage
 
 class Connection:
 
-    __slots__ = ('_search_videos', '_get_video', '_get_channel', '_list_playlist_items', '_add_playlist_item', '_client', 'reference')
+    __slots__ = ('_list_channels', '_update_channel', '_list_videos', '_list_video_categories', '_rate_video', '_delete_video', '_update_video', '_create_playlist', '_get_playlist_item', '_delete_playlist_item', '_get_playlist', '_list_playlists', '_update_playlist', '_delete_playlist', '_search_videos', '_get_video', '_get_channel', '_list_playlist_items', '_add_playlist_item', '_client', 'reference')
 
     def __init__(self,
         reference: ConnectionRef,
+        list_channels: Query[ListChannelsInput, ChannelsPage],
+        update_channel: Mutation[UpdateChannelInput, UpdatedChannelDescription],
+        list_videos: Query[ListVideosInput, VideosPage],
+        list_video_categories: Query[ListVideoCategoriesInput, VideoCategoriesPage],
+        rate_video: Mutation[RateVideoInput, RatedVideo],
+        delete_video: Mutation[GetVideoInput, DeletedVideo],
+        update_video: Mutation[UpdateVideoInput, UpdatedVideo],
+        create_playlist: Mutation[CreatePlaylistInput, Playlist],
+        get_playlist_item: Query[PlaylistItemIDInput, PlaylistItem],
+        delete_playlist_item: Mutation[PlaylistItemIDInput, DeletedPlaylistItem],
+        get_playlist: Query[GetPlaylistInput, Playlist],
+        list_playlists: Query[ListPlaylistsInput, PlaylistsPage],
+        update_playlist: Mutation[UpdatePlaylistInput, Playlist],
+        delete_playlist: Mutation[GetPlaylistInput, DeletedPlaylist],
         search_videos: Query[SearchVideosInput, VideoSearchPage],
         get_video: Query[GetVideoInput, Video],
         get_channel: Query[GetChannelInput, Channel],
@@ -29,8 +43,36 @@ class Connection:
         client: Client | None = None,
     ) -> None:
         reference.validate()
-        if reference.provider != PROVIDER or search_videos is None or get_video is None or get_channel is None or list_playlist_items is None or add_playlist_item is None:
+        if reference.provider != PROVIDER or list_channels is None or update_channel is None or list_videos is None or list_video_categories is None or rate_video is None or delete_video is None or update_video is None or create_playlist is None or get_playlist_item is None or delete_playlist_item is None or get_playlist is None or list_playlists is None or update_playlist is None or delete_playlist is None or search_videos is None or get_video is None or get_channel is None or list_playlist_items is None or add_playlist_item is None:
             raise ValueError("YouTube connection provider and operations are required")
+        if list_channels.definition().operation != LIST_CHANNELS_DEFINITION.operation:
+            raise ValueError("YouTube connection operation identity differs")
+        if update_channel.definition().operation != UPDATE_CHANNEL_DEFINITION.operation:
+            raise ValueError("YouTube connection operation identity differs")
+        if list_videos.definition().operation != LIST_VIDEOS_DEFINITION.operation:
+            raise ValueError("YouTube connection operation identity differs")
+        if list_video_categories.definition().operation != LIST_VIDEO_CATEGORIES_DEFINITION.operation:
+            raise ValueError("YouTube connection operation identity differs")
+        if rate_video.definition().operation != RATE_VIDEO_DEFINITION.operation:
+            raise ValueError("YouTube connection operation identity differs")
+        if delete_video.definition().operation != DELETE_VIDEO_DEFINITION.operation:
+            raise ValueError("YouTube connection operation identity differs")
+        if update_video.definition().operation != UPDATE_VIDEO_DEFINITION.operation:
+            raise ValueError("YouTube connection operation identity differs")
+        if create_playlist.definition().operation != CREATE_PLAYLIST_DEFINITION.operation:
+            raise ValueError("YouTube connection operation identity differs")
+        if get_playlist_item.definition().operation != GET_PLAYLIST_ITEM_DEFINITION.operation:
+            raise ValueError("YouTube connection operation identity differs")
+        if delete_playlist_item.definition().operation != DELETE_PLAYLIST_ITEM_DEFINITION.operation:
+            raise ValueError("YouTube connection operation identity differs")
+        if get_playlist.definition().operation != GET_PLAYLIST_DEFINITION.operation:
+            raise ValueError("YouTube connection operation identity differs")
+        if list_playlists.definition().operation != LIST_PLAYLISTS_DEFINITION.operation:
+            raise ValueError("YouTube connection operation identity differs")
+        if update_playlist.definition().operation != UPDATE_PLAYLIST_DEFINITION.operation:
+            raise ValueError("YouTube connection operation identity differs")
+        if delete_playlist.definition().operation != DELETE_PLAYLIST_DEFINITION.operation:
+            raise ValueError("YouTube connection operation identity differs")
         if search_videos.definition().operation != SEARCH_VIDEOS_DEFINITION.operation:
             raise ValueError("YouTube connection operation identity differs")
         if get_video.definition().operation != GET_VIDEO_DEFINITION.operation:
@@ -42,12 +84,68 @@ class Connection:
         if add_playlist_item.definition().operation != ADD_PLAYLIST_ITEM_DEFINITION.operation:
             raise ValueError("YouTube connection operation identity differs")
         self.reference = reference
+        self._list_channels = list_channels
+        self._update_channel = update_channel
+        self._list_videos = list_videos
+        self._list_video_categories = list_video_categories
+        self._rate_video = rate_video
+        self._delete_video = delete_video
+        self._update_video = update_video
+        self._create_playlist = create_playlist
+        self._get_playlist_item = get_playlist_item
+        self._delete_playlist_item = delete_playlist_item
+        self._get_playlist = get_playlist
+        self._list_playlists = list_playlists
+        self._update_playlist = update_playlist
+        self._delete_playlist = delete_playlist
         self._search_videos = search_videos
         self._get_video = get_video
         self._get_channel = get_channel
         self._list_playlist_items = list_playlist_items
         self._add_playlist_item = add_playlist_item
         self._client = client
+
+    def list_channels(self) -> Query[ListChannelsInput, ChannelsPage]:
+        return self._list_channels
+
+    def update_channel(self) -> Mutation[UpdateChannelInput, UpdatedChannelDescription]:
+        return self._update_channel
+
+    def list_videos(self) -> Query[ListVideosInput, VideosPage]:
+        return self._list_videos
+
+    def list_video_categories(self) -> Query[ListVideoCategoriesInput, VideoCategoriesPage]:
+        return self._list_video_categories
+
+    def rate_video(self) -> Mutation[RateVideoInput, RatedVideo]:
+        return self._rate_video
+
+    def delete_video(self) -> Mutation[GetVideoInput, DeletedVideo]:
+        return self._delete_video
+
+    def update_video(self) -> Mutation[UpdateVideoInput, UpdatedVideo]:
+        return self._update_video
+
+    def create_playlist(self) -> Mutation[CreatePlaylistInput, Playlist]:
+        return self._create_playlist
+
+    def get_playlist_item(self) -> Query[PlaylistItemIDInput, PlaylistItem]:
+        return self._get_playlist_item
+
+    def delete_playlist_item(self) -> Mutation[PlaylistItemIDInput, DeletedPlaylistItem]:
+        return self._delete_playlist_item
+
+    def get_playlist(self) -> Query[GetPlaylistInput, Playlist]:
+        return self._get_playlist
+
+    def list_playlists(self) -> Query[ListPlaylistsInput, PlaylistsPage]:
+        return self._list_playlists
+
+    def update_playlist(self) -> Mutation[UpdatePlaylistInput, Playlist]:
+        return self._update_playlist
+
+    def delete_playlist(self) -> Mutation[GetPlaylistInput, DeletedPlaylist]:
+        return self._delete_playlist
 
     def search_videos(self) -> Query[SearchVideosInput, VideoSearchPage]:
         return self._search_videos
@@ -80,12 +178,26 @@ setattr(Connection, '__module__', 'dex_connectors.google_youtube.connection')
 def new_connection(client: Client, reference: ConnectionRef) -> Connection:
     if client is None:
         raise ValueError("YouTube client is required")
-    return Connection(reference, client.search_videos(), client.get_video(), client.get_channel(), client.list_playlist_items(), client.add_playlist_item(), client)
+    return Connection(reference, client.list_channels(), client.update_channel(), client.list_videos(), client.list_video_categories(), client.rate_video(), client.delete_video(), client.update_video(), client.create_playlist(), client.get_playlist_item(), client.delete_playlist_item(), client.get_playlist(), client.list_playlists(), client.update_playlist(), client.delete_playlist(), client.search_videos(), client.get_video(), client.get_channel(), client.list_playlist_items(), client.add_playlist_item(), client)
 
 setattr(new_connection, '__module__', 'dex_connectors.google_youtube.connection')
 
 
 def new_connection_with_operations(
+    list_channels: Query[ListChannelsInput, ChannelsPage],
+    update_channel: Mutation[UpdateChannelInput, UpdatedChannelDescription],
+    list_videos: Query[ListVideosInput, VideosPage],
+    list_video_categories: Query[ListVideoCategoriesInput, VideoCategoriesPage],
+    rate_video: Mutation[RateVideoInput, RatedVideo],
+    delete_video: Mutation[GetVideoInput, DeletedVideo],
+    update_video: Mutation[UpdateVideoInput, UpdatedVideo],
+    create_playlist: Mutation[CreatePlaylistInput, Playlist],
+    get_playlist_item: Query[PlaylistItemIDInput, PlaylistItem],
+    delete_playlist_item: Mutation[PlaylistItemIDInput, DeletedPlaylistItem],
+    get_playlist: Query[GetPlaylistInput, Playlist],
+    list_playlists: Query[ListPlaylistsInput, PlaylistsPage],
+    update_playlist: Mutation[UpdatePlaylistInput, Playlist],
+    delete_playlist: Mutation[GetPlaylistInput, DeletedPlaylist],
     search_videos: Query[SearchVideosInput, VideoSearchPage],
     get_video: Query[GetVideoInput, Video],
     get_channel: Query[GetChannelInput, Channel],
@@ -93,7 +205,7 @@ def new_connection_with_operations(
     add_playlist_item: Mutation[AddPlaylistItemInput, AddedPlaylistItem],
     reference: ConnectionRef,
 ) -> Connection:
-    return Connection(reference, search_videos, get_video, get_channel, list_playlist_items, add_playlist_item)
+    return Connection(reference, list_channels, update_channel, list_videos, list_video_categories, rate_video, delete_video, update_video, create_playlist, get_playlist_item, delete_playlist_item, get_playlist, list_playlists, update_playlist, delete_playlist, search_videos, get_video, get_channel, list_playlist_items, add_playlist_item)
 
 setattr(new_connection_with_operations, '__module__', 'dex_connectors.google_youtube.connection')
 

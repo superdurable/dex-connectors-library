@@ -64,10 +64,14 @@ export function decodeCredentials(value: unknown): Credentials {
 /** Host-owned source of private connector credentials. */
 export type CredentialSource = CredentialProvider<Credentials>;
 
-/** GetBoardInput selects a board by its non-secret ID. */
-export interface GetBoardInput {
-  /** BoardID is the ID after /board/ in a Miro board URL. */
-  "boardId": string;
+/** ListBoardsInput selects one page of accessible boards. */
+export interface ListBoardsInput {
+  /** Query searches names and descriptions; blank lists all accessible boards. */
+  "query"?: string | undefined;
+  /** Offset is the zero-based starting index; zero starts at the first board. */
+  "offset": number;
+  /** Limit is the number of boards per page, from 1 to 50. */
+  "limit": number;
 }
 /** BoardMetadata excludes the board description, policy, owner, and members. */
 export interface BoardMetadata {
@@ -76,14 +80,145 @@ export interface BoardMetadata {
   /** Name is the board title. */
   "name": string;
 }
+/** BoardsPage contains one Miro board page. */
+export interface BoardsPage {
+  /** Boards contains the returned board identities and names. */
+  "boards": Array<BoardMetadata> | null;
+  /** Offset is the zero-based starting index of this page. */
+  "offset": number;
+  /** Total is the provider-reported count of matching boards. */
+  "total": number;
+}
+/** ListBoardItemsInput selects one cursor page of board items. */
+export interface ListBoardItemsInput {
+  /** BoardID is the ID after /board/ in a Miro board URL. */
+  "boardId": string;
+  /** Cursor is the previous page's cursor; blank starts at the first page. */
+  "cursor"?: string | undefined;
+  /** Limit is the number of items per page, from 10 to 50. */
+  "limit": number;
+}
+/** BoardItemMetadata identifies one board item and its visible content. */
+export interface BoardItemMetadata {
+  /** ID is the item's stable Miro ID. */
+  "id": string;
+  /** Type is the provider item type, such as sticky_note or shape. */
+  "type": string;
+  /** Content is text or HTML content when the item exposes it. */
+  "content"?: string | undefined;
+}
+/** BoardItemsPage contains one cursor page of board items. */
+export interface BoardItemsPage {
+  /** Items contains the returned item identities and text content. */
+  "items": Array<BoardItemMetadata> | null;
+  /** Cursor is passed to ListBoardItems for the next page; blank ends pagination. */
+  "cursor": string;
+}
+/** GetBoardItemInput selects one item from a board. */
+export interface GetBoardItemInput {
+  /** BoardID is the ID after /board/ in a Miro board URL. */
+  "boardId": string;
+  /** ItemID is the stable ID returned by ListBoardItems. */
+  "itemId": string;
+}
+/** ListBoardMembersInput selects one page of board members. */
+export interface ListBoardMembersInput {
+  /** BoardID is the ID after /board/ in a Miro board URL. */
+  "boardId": string;
+  /** Offset is the zero-based starting index; zero starts at the first member. */
+  "offset": number;
+  /** Limit is the number of members per page, from 1 to 50. */
+  "limit": number;
+}
+/** BoardMember identifies a board member and their role. */
+export interface BoardMember {
+  /** ID is the stable Miro member ID. */
+  "id": string;
+  /** Role is the member's board role. */
+  "role": string;
+}
+/** BoardMembersPage contains one member page. */
+export interface BoardMembersPage {
+  /** Members contains the returned member identities and roles. */
+  "members": Array<BoardMember> | null;
+  /** Offset is the zero-based starting index of this page. */
+  "offset": number;
+  /** Total is the provider-reported count of board members. */
+  "total": number;
+}
+/** GetBoardInput selects a board by its non-secret ID. */
+export interface GetBoardInput {
+  /** BoardID is the ID after /board/ in a Miro board URL. */
+  "boardId": string;
+}
 
-/** Runtime validator for GetBoardInput. */
-export const GetBoardInputSchema = z.strictObject({
-  "boardId": z.string(),
-}) satisfies z.ZodType<GetBoardInput>;
+/** Runtime validator for ListBoardsInput. */
+export const ListBoardsInputSchema = z.strictObject({
+  "query": z.string().optional(),
+  "offset": z.number().int(),
+  "limit": z.number().int(),
+}) satisfies z.ZodType<ListBoardsInput>;
 
 /** Runtime validator for BoardMetadata. */
 export const BoardMetadataSchema = z.strictObject({
   "id": z.string(),
   "name": z.string(),
 }) satisfies z.ZodType<BoardMetadata>;
+
+/** Runtime validator for BoardsPage. */
+export const BoardsPageSchema = z.strictObject({
+  "boards": z.array(BoardMetadataSchema).nullable(),
+  "offset": z.number().int(),
+  "total": z.number().int(),
+}) satisfies z.ZodType<BoardsPage>;
+
+/** Runtime validator for ListBoardItemsInput. */
+export const ListBoardItemsInputSchema = z.strictObject({
+  "boardId": z.string(),
+  "cursor": z.string().optional(),
+  "limit": z.number().int(),
+}) satisfies z.ZodType<ListBoardItemsInput>;
+
+/** Runtime validator for BoardItemMetadata. */
+export const BoardItemMetadataSchema = z.strictObject({
+  "id": z.string(),
+  "type": z.string(),
+  "content": z.string().optional(),
+}) satisfies z.ZodType<BoardItemMetadata>;
+
+/** Runtime validator for BoardItemsPage. */
+export const BoardItemsPageSchema = z.strictObject({
+  "items": z.array(BoardItemMetadataSchema).nullable(),
+  "cursor": z.string(),
+}) satisfies z.ZodType<BoardItemsPage>;
+
+/** Runtime validator for GetBoardItemInput. */
+export const GetBoardItemInputSchema = z.strictObject({
+  "boardId": z.string(),
+  "itemId": z.string(),
+}) satisfies z.ZodType<GetBoardItemInput>;
+
+/** Runtime validator for ListBoardMembersInput. */
+export const ListBoardMembersInputSchema = z.strictObject({
+  "boardId": z.string(),
+  "offset": z.number().int(),
+  "limit": z.number().int(),
+}) satisfies z.ZodType<ListBoardMembersInput>;
+
+/** Runtime validator for BoardMember. */
+export const BoardMemberSchema = z.strictObject({
+  "id": z.string(),
+  "role": z.string(),
+}) satisfies z.ZodType<BoardMember>;
+
+/** Runtime validator for BoardMembersPage. */
+export const BoardMembersPageSchema = z.strictObject({
+  "members": z.array(BoardMemberSchema).nullable(),
+  "offset": z.number().int(),
+  "total": z.number().int(),
+}) satisfies z.ZodType<BoardMembersPage>;
+
+/** Runtime validator for GetBoardInput. */
+export const GetBoardInputSchema = z.strictObject({
+  "boardId": z.string(),
+}) satisfies z.ZodType<GetBoardInput>;

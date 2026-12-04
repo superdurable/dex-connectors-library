@@ -24,7 +24,7 @@ Use Node.js 22 or 24 and Dex TypeScript SDK 1.28.0 or later. The connector's `sp
 
 Create a restricted `rk_test_` or `rk_live_` key in [Stripe Dashboard > Developers > API keys](https://dashboard.stripe.com/apikeys). For PaymentIntent reads and refunds, grant PaymentIntent, Charge, and Refund read access plus Refund write access. Choose **API key only** in Dex Web Connections if the application uses only these API operations. Choose **API key and webhook** only when a separate webhook receiver is configured, and store the matching `whsec_` signing secret in that connection. Keep test and live modes aligned.
 
-This TypeScript package provides the five API operations only. The `checkoutSessionUpdated` Trigger and webhook receiver are currently available in Go; **API key only** is the recommended TypeScript connection method.
+Choose **API key only** for the five operations or **API key and webhook** to receive signed Checkout Session events.
 
 Load the project's connection at Worker startup with `loadFromEnvironment` from `@superdurable/connectors-sdk/projectconfig`, then call `newProjectConnection(project, ConnectionName)` with a static name defined by the application. Ordinary settings are pinned at startup; the private key is resolved immediately before each provider request. Never put the key in Flow input, Attributes, results, Streams, logs, or mock reports. For isolated tests, pass a `StaticCredentialProvider` holding a `SecretString` to `StripeClient` and bind it with `newConnection`.
 
@@ -63,3 +63,34 @@ All three writes are `repeatOnUnknown: safe`. Only HTTP 400, 401, 403, 404, 411,
 Queries return `found`, `notFound`, `providerRejected`, `invalidResponse`, or `defect`. Writes return their happy path (`created` or `refunded`), `providerRejected`, `uncertain`, `invalidResponse`, or `defect`. Every route except the happy path is optional; an unwired route fails the Flow when selected. Provider response bodies are bounded; an oversized successful read selects `invalidResponse` and an oversized successful write selects `uncertain`, while oversized error responses to reads use HTTP status and headers for classification. The provider transport pins checked DNS addresses, rejects unsafe destinations, and does not follow redirects.
 
 No live Stripe credentials are included with this package. The integration test runs the example Flow through a real Dex Worker and Client against a local Stripe HTTP fixture, including keyed retry and an unwired rejection. It does not verify live Stripe authorization, key permissions, Checkout settlement, or refund reconciliation against a real Stripe account.
+
+## Receive Checkout Session events
+
+The [checkout recorder](examples/checkout-recorder/main.ts) runs a webhook receiver and a Dex Worker.
+Each matching Stripe event starts one Flow with a stable ID derived from the event ID.
+The receiver verifies the signature on the original HTTP body and records the event in each
+matching binding’s project inbox before acknowledging it. Restarting with the same project
+replays pending delivery. A duplicate notification refers to the same Flow.
+
+1. Start `dexcli dev -open=false` and load the [recorder Flow](examples/checkout-recorder/flow/workflow.ts) into Dex Web Connections.
+2. Configure its `stripe` connection using **API key and webhook**. In Stripe Workbench, create a
+   snapshot event destination for your account pointing to your public HTTPS URL at
+   `/webhooks/stripe`. Save the matching mode’s API key and the destination's signing secret
+   in Dex Web. [Stripe webhook setup](https://docs.stripe.com/webhooks)
+3. Configure the `checkout-events` binding. Its optional `eventTypes` list accepts
+   `checkout.session.completed`, `checkout.session.async_payment_succeeded`,
+   `checkout.session.async_payment_failed`, and `checkout.session.expired`. An empty list
+   receives all four. Subscribe the Stripe destination to the events you intend to receive.
+4. Set `DEX_CONNECTOR_CONFIG_FILE` to the project file and run `npm ci && npm run build && npx tsx examples/checkout-recorder/main.ts`
+   from this package. The local listener defaults to `127.0.0.1:8852`.
+   Use `WEBHOOK_BIND_ADDRESS` to change it and `/readyz` to check binding readiness.
+
+The local integration test runs against a real Dex server using signed fixture deliveries.
+Run `npm run test:integration` with `DEX_FLOW_SERVICE_ADDRESS` set to that server.
+
+Generate the recorder's Flow Definition Graph from the package directory after installing dependencies.
+
+```sh
+dexcli visualize examples/checkout-recorder/flow/workflow.ts --language typescript --schema-version 2.0 \
+  --lint app --open=false --json --out /tmp/stripe-typescript-recorder --typescript-compiler ./node_modules/typescript
+```

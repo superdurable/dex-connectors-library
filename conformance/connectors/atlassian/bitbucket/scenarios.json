@@ -7556,6 +7556,429 @@
       },
       "name": "updatePullRequestTitle-transportFailure",
       "operation": "updatePullRequestTitle"
+    },
+    {
+      "callId": "f0c78e8a-7ca7-5b3a-805b-763fa9a9a89c",
+      "exchanges": [
+        {
+          "body": "{\"type\":\"error\",\"error\":{\"message\":\"Bitbucket refused the request\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/2.0/repositories/meridian/api/refs/branches",
+          "requestBody": {
+            "name": "feature/tests",
+            "target": {
+              "hash": "0123456789abcdef0123456789abcdef01234567"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "name": "",
+          "target": {
+            "hash": ""
+          }
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "f0c78e8a-7ca7-5b3a-805b-763fa9a9a89c",
+      "input": {
+        "name": "feature/tests",
+        "repository": "api",
+        "targetHash": "0123456789abcdef0123456789abcdef01234567",
+        "workspace": "meridian"
+      },
+      "name": "createBranch-definite-refusal",
+      "operation": "createBranch"
+    },
+    {
+      "callId": "f0c78e8a-7ca7-5b3a-805b-763fa9a9a89c",
+      "exchanges": [
+        {
+          "body": "{\"type\":\"error\",\"error\":{\"message\":\"Bitbucket refused the request\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/2.0/repositories/meridian/api/refs/branches",
+          "requestBody": {
+            "name": "feature/tests",
+            "target": {
+              "hash": "0123456789abcdef0123456789abcdef01234567"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "notFound",
+        "failureKind": "NOT_FOUND",
+        "output": {
+          "name": "",
+          "target": {
+            "hash": ""
+          }
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "f0c78e8a-7ca7-5b3a-805b-763fa9a9a89c",
+      "input": {
+        "name": "feature/tests",
+        "repository": "api",
+        "targetHash": "0123456789abcdef0123456789abcdef01234567",
+        "workspace": "meridian"
+      },
+      "name": "createBranch-definite-not-found",
+      "operation": "createBranch"
+    },
+    {
+      "callId": "caa7a933-3db4-57f4-be52-7128d381c4b2",
+      "exchanges": [
+        {
+          "body": "{\"type\":\"error\",\"error\":{\"message\":\"Bitbucket refused the request\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/2.0/repositories/meridian/api/refs/branches/feature/tests",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "name": "",
+          "repository": "",
+          "workspace": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "caa7a933-3db4-57f4-be52-7128d381c4b2",
+      "input": {
+        "name": "feature/tests",
+        "repository": "api",
+        "workspace": "meridian"
+      },
+      "name": "deleteBranch-definite-refusal",
+      "operation": "deleteBranch"
+    },
+    {
+      "callId": "caa7a933-3db4-57f4-be52-7128d381c4b2",
+      "exchanges": [
+        {
+          "body": "{\"type\":\"error\",\"error\":{\"message\":\"Bitbucket refused the request\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/2.0/repositories/meridian/api/refs/branches/feature/tests",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "notFound",
+        "failureKind": "NOT_FOUND",
+        "output": {
+          "name": "",
+          "repository": "",
+          "workspace": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "caa7a933-3db4-57f4-be52-7128d381c4b2",
+      "input": {
+        "name": "feature/tests",
+        "repository": "api",
+        "workspace": "meridian"
+      },
+      "name": "deleteBranch-definite-not-found",
+      "operation": "deleteBranch"
+    },
+    {
+      "callId": "505db72d-58a9-5eb5-a5d0-afd666136526",
+      "exchanges": [
+        {
+          "body": "{\"type\":\"error\",\"error\":{\"message\":\"Bitbucket refused the request\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/2.0/repositories/meridian/api/pullrequests/7/comments",
+          "requestBody": {
+            "content": {
+              "raw": "Looks good"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 400
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "heartbeat": {
+          "attempt": 1,
+          "callId": "505db72d-58a9-5eb5-a5d0-afd666136526",
+          "state": "canResend"
+        },
+        "output": {
+          "content": {
+            "raw": ""
+          },
+          "deleted": false,
+          "id": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "505db72d-58a9-5eb5-a5d0-afd666136526",
+      "input": {
+        "pullRequestId": 7,
+        "raw": "Looks good",
+        "repository": "api",
+        "workspace": "meridian"
+      },
+      "name": "createPullRequestComment-definite-refusal",
+      "operation": "createPullRequestComment"
+    },
+    {
+      "callId": "43e9f805-9cdf-5ae1-b089-9e5682419fd4",
+      "exchanges": [
+        {
+          "body": "{\"type\":\"error\",\"error\":{\"message\":\"Bitbucket refused the request\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/2.0/repositories/meridian/api",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHORIZATION",
+        "output": {
+          "repository": "",
+          "workspace": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "43e9f805-9cdf-5ae1-b089-9e5682419fd4",
+      "input": {
+        "repository": "api",
+        "workspace": "meridian"
+      },
+      "name": "deleteRepository-definite-refusal",
+      "operation": "deleteRepository"
+    },
+    {
+      "callId": "43e9f805-9cdf-5ae1-b089-9e5682419fd4",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/2.0/repositories/meridian/api",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ]
+          },
+          "status": 204
+        }
+      ],
+      "expected": {
+        "branch": "deleted",
+        "failureKind": "",
+        "output": {
+          "repository": "api",
+          "workspace": "meridian"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "43e9f805-9cdf-5ae1-b089-9e5682419fd4",
+      "input": {
+        "repository": "api",
+        "workspace": "meridian"
+      },
+      "name": "deleteRepository-confirmed-204",
+      "operation": "deleteRepository"
+    },
+    {
+      "callId": "6abaa63c-239a-55af-befd-c135ce7ce0de",
+      "exchanges": [
+        {
+          "body": "{\"id\":9223372036854775807,\"title\":\"Add client tests\",\"state\":\"OPEN\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/2.0/repositories/meridian/api/pullrequests/9223372036854775807",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "id": 9223372036854775807,
+          "state": "OPEN",
+          "title": "Add client tests"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pullRequestId": 9223372036854775807,
+        "repository": "api",
+        "workspace": "meridian"
+      },
+      "name": "getPullRequest-exact-int64",
+      "operation": "getPullRequest"
+    },
+    {
+      "callId": "2d630d2f-da21-5e15-82ed-aab830761e39",
+      "exchanges": [
+        {
+          "body": "{\"id\":9223372036854775807,\"content\":{\"raw\":\"Looks good\"},\"deleted\":false}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/2.0/repositories/meridian/api/pullrequests/7/comments/9223372036854775807",
+          "requestBody": {
+            "content": {
+              "raw": "Looks good"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "updated",
+        "failureKind": "",
+        "output": {
+          "content": {
+            "raw": "Looks good"
+          },
+          "deleted": false,
+          "id": 9223372036854775807
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "2d630d2f-da21-5e15-82ed-aab830761e39",
+      "input": {
+        "commentId": 9223372036854775807,
+        "pullRequestId": 7,
+        "raw": "Looks good",
+        "repository": "api",
+        "workspace": "meridian"
+      },
+      "name": "updatePullRequestComment-exact-int64",
+      "operation": "updatePullRequestComment"
     }
   ],
   "schemaVersion": 1

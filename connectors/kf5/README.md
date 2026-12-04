@@ -9,3 +9,7 @@ The [runnable Dex example](go/examples/get-ticket/) uses a synthetic mock and do
 The [TypeScript runnable Flow](typescript/examples/basic/README.md) uses the same provider contract and Go-recorded conformance scenarios.
 
 The [Python package](python/) mirrors the Go Query and includes a [runnable Dex Worker/Client Flow](python/examples/get_ticket/) and Go scenario replay. Real provider credentials and live API behavior remain unverified.
+
+## Java and Rust
+
+The [Java package](java/README.md) and [Rust crate](rust/README.md) implement `getTicket` with the same 64-bit IDs and branches as Go. Each includes a runnable Worker for the `kf5` project connection. A provider that returns connection credentials in a selected metadata field causes `defect` before the field can enter Flow state.

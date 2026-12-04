@@ -4,9 +4,214 @@
   "package": {
     "ecosystem": "npm",
     "name": "@superdurable/connector-google-gemini",
-    "version": "0.1.0"
+    "version": "0.2.0"
   },
   "factories": [
+    {
+      "name": "newListFileSearchStoresStep",
+      "kind": "query",
+      "operationId": "listFileSearchStores",
+      "inputType": "ListFileSearchStoresInput",
+      "description": "List one page of File Search stores owned by the API key's project.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListFileSearchStoresInput requests one bounded page of stores.",
+        "properties": {
+          "pageSize": {
+            "description": "PageSize is the desired number of stores; zero uses the provider default.",
+            "type": "integer"
+          },
+          "pageToken": {
+            "description": "PageToken is the cursor returned by a previous page; blank starts at the beginning.",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetFileSearchStoreStep",
+      "kind": "query",
+      "operationId": "getFileSearchStore",
+      "inputType": "GetFileSearchStoreInput",
+      "description": "Get one File Search store by its resource name.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetFileSearchStoreInput identifies one store by its provider resource name.",
+        "properties": {
+          "name": {
+            "description": "Name is a name such as fileSearchStores/my-store-abc123.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newCreateFileSearchStoreStep",
+      "kind": "mutation",
+      "operationId": "createFileSearchStore",
+      "inputType": "CreateFileSearchStoreInput",
+      "description": "Create a File Search store with a display name and optional embedding model.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateFileSearchStoreInput describes the store to create.",
+        "properties": {
+          "displayName": {
+            "description": "DisplayName is a nonempty human-readable name of at most 512 characters.",
+            "type": "string"
+          },
+          "embeddingModel": {
+            "description": "EmbeddingModel is optional and has the form models/{model-id}.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "displayName"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newDeleteFileSearchStoreStep",
+      "kind": "mutation",
+      "operationId": "deleteFileSearchStore",
+      "inputType": "DeleteFileSearchStoreInput",
+      "description": "Delete a File Search store by its resource name, optionally deleting its documents.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteFileSearchStoreInput identifies a store and whether to delete its documents.",
+        "properties": {
+          "force": {
+            "description": "Force also deletes the store's documents when true.",
+            "type": "boolean"
+          },
+          "name": {
+            "description": "Name is the provider resource name of the store.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "type": "object"
+      }
+    },
     {
       "name": "newGenerateContentStep",
       "kind": "query",

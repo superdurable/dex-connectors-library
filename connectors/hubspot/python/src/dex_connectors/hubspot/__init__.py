@@ -5,9 +5,12 @@
 from .client import Client, Config, Credentials
 from .connection import Connection, new_connection, new_connection_with_operations, new_project_connection
 from .models import (
+    CreateObjectInput,
     CRMObject,
     CRMObjectChangedEvent,
     CRMObjectChangedTriggerConfiguration,
+    DeletedObject,
+    DeleteObjectInput,
     GetObjectInput,
     ObjectPage,
     SearchFilter,
@@ -19,6 +22,8 @@ from .models import (
     UpsertObjectInput,
 )
 from .steps import (
+    new_create_object_step,
+    new_delete_object_step,
     new_get_object_step,
     new_search_objects_step,
     new_update_object_step,
@@ -72,6 +77,9 @@ __all__ = [
     "new_crm_object_trigger_runner",
     "new_project_crm_object_trigger_runner",
     "validate_crm_object_changed_trigger_configuration",
+    "CreateObjectInput",
+    "DeletedObject",
+    "DeleteObjectInput",
     "GetObjectInput",
     "ObjectPage",
     "SearchFilter",
@@ -81,6 +89,8 @@ __all__ = [
     "UpdateObjectInput",
     "UpsertObjectInput",
     "UpsertedObject",
+    "new_create_object_step",
+    "new_delete_object_step",
     "new_get_object_step",
     "new_search_objects_step",
     "new_update_object_step",

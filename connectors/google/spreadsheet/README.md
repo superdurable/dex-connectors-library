@@ -20,15 +20,17 @@ The Google Sheets Connector exposes operation-specific Dex Step factories:
 | `getValues` | Query | Reads one bounded A1 range as formatted values | `read` | Go, Python, TypeScript |
 | `findRow` | Query | Finds the one row whose key column holds a stable key | `found` | Go, Python, TypeScript |
 | `upsertRow` | Mutation | Replaces the row with a stable key, or appends it when absent | `upserted` | Go, Python, TypeScript |
-| `getSpreadsheet` | Query | Reads spreadsheet title and tab IDs | `found` | Go |
-| `createSpreadsheet` | Mutation | Creates a titled spreadsheet with a bounded three-send budget | `created` | Go |
-| `deleteSpreadsheet` | Mutation | Permanently deletes an app-accessible spreadsheet through Drive | `deleted` | Go |
-| `createSheet` | Mutation | Adds a tab with a stable call-derived tab ID, allowing safe retries | `created` | Go |
-| `deleteSheet` | Mutation | Deletes a tab by numeric ID; a missing tab is already deleted | `deleted` | Go |
-| `clearValues` | Mutation | Clears an A1 range without changing formatting | `cleared` | Go |
-| `appendRow` | Mutation | Appends RAW values with a three-send cap because duplicates are possible | `appended` | Go |
-| `updateRow` | Mutation | Replaces an absolute row with RAW values | `updated` | Go |
+| `getSpreadsheet` | Query | Reads spreadsheet title and tab IDs | `found` | Go, Python, TypeScript |
+| `createSpreadsheet` | Mutation | Creates a titled spreadsheet with a bounded three-send budget | `created` | Go, Python, TypeScript |
+| `deleteSpreadsheet` | Mutation | Permanently deletes an app-accessible spreadsheet through Drive | `deleted` | Go, Python, TypeScript |
+| `createSheet` | Mutation | Adds a tab with a stable call-derived tab ID, allowing safe retries | `created` | Go, Python, TypeScript |
+| `deleteSheet` | Mutation | Deletes a tab by numeric ID; a missing tab is already deleted | `deleted` | Go, Python, TypeScript |
+| `clearValues` | Mutation | Clears an A1 range without changing formatting | `cleared` | Go, Python, TypeScript |
+| `appendRow` | Mutation | Appends RAW values with a three-send cap because duplicates are possible | `appended` | Go, Python, TypeScript |
+| `updateRow` | Mutation | Replaces an absolute row with RAW values | `updated` | Go, Python, TypeScript |
 | `rowAdded` | Trigger | Each row appended below the last processed row of one picked tab | | Go, Python, TypeScript |
+
+The `appendRow` factory keeps its retired `invalidResponse` branch for existing bindings. An unconfirmed append with malformed metadata retries within the send budget and selects `uncertain` at the cap.
 
 It uses a separate `google-sheets-oauth` Connection with the least-privilege
 `drive.file` scope. A Google Picker grant selects each accessible spreadsheet;
@@ -161,16 +163,14 @@ delivered. Use it only in tests or applications without project storage.
 
 The Trigger is verified against a fake Sheets server through a real Dex
 Worker; polling a live Google spreadsheet, including its `values:batchGet`
-responses for whole-row ranges, has not been verified. Only the Go module
-implements `rowAdded`; the Python and TypeScript packages do not.
+responses for whole-row ranges, has not been verified. Go, Python, and TypeScript implement `rowAdded`.
 
 The `ui/` package builds the credential-safe Studio setup bundle published as
 `connector-ui.tgz` with the Connector release.
 
 ## Python package
 
-Install `dex-connector-google-spreadsheet==0.2.1` to use the Python `getValues`,
-`findRow`, and `upsertRow` Step factories and the `rowAdded` Trigger. The package uses the manifest-generated
+The `dex-connector-google-spreadsheet` package provides all eleven Python Step factories and the `rowAdded` Trigger. The package uses the manifest-generated
 OAuth refresh driver and project connection. Its
 [`upsert_contact` example](python/examples/upsert_contact/README.md) binds the
 static `google-sheets-contacts` connection and verifies retry, deduplication

@@ -15,8 +15,16 @@ const conformanceEndpointPath = ""
 const conformanceFixturePathPrefix = ""
 
 func newConformanceInvoker(t *testing.T, scenario conformanceScenario, endpoint string, transport *http.Client) conformanceInvoker {
-	client, err := New(Config{BaseURL: endpoint}, sdkgo.StaticCredentialProvider[Credentials]{
-		testConnection: {APIKey: sdkgo.NewSecretString(testAPIKey)},
+	config := Config{BaseURL: endpoint}
+	if scenario.Name == "getForecast-oversized" {
+		config.MaxResponseBytes = 16
+	}
+	key := testAPIKey
+	if scenario.Name == "getCurrentWeather-missing-key" {
+		key = ""
+	}
+	client, err := New(config, sdkgo.StaticCredentialProvider[Credentials]{
+		testConnection: {APIKey: sdkgo.NewSecretString(key)},
 	}, WithHTTPClient(transport))
 	require.NoError(t, err)
 	return &conformanceMappedInvoker{t: t, scenario: scenario, actions: map[string]conformanceOperationInvocation{

@@ -558,6 +558,652 @@
       "input": {},
       "name": "listOrganizations-listTransportFailure",
       "operation": "listOrganizations"
+    },
+    {
+      "callId": "f70e82b8-7fcf-58b4-8ba6-1e49a2a4150d",
+      "exchanges": [
+        {
+          "body": "{\"success\":true,\"data\":{\"accessToken\":\"synthetic-token\",\"userId\":\"123456\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/v1/auth/token",
+          "requestBody": {
+            "apiKey": "sk_test_123",
+            "appId": "app_test_123"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"success\":true,\"data\":[]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v1/org/list",
+          "query": {
+            "userId": [
+              "123456"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer synthetic-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "organizations": []
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listOrganizations-zeroOrganizations",
+      "operation": "listOrganizations"
+    },
+    {
+      "callId": "38cd0a14-6593-5e43-8f36-83d9d800fb4c",
+      "exchanges": [
+        {
+          "body": "{\"success\":true,\"data\":{\"accessToken\":\"synthetic-token\",\"userId\":\"123456\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/v1/auth/token",
+          "requestBody": {
+            "apiKey": "sk_test_123",
+            "appId": "app_test_123"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"success\":true,\"data\":[{\"orgId\":\"000937\",\"name\":\"示例\",\"entityType\":\"SELF_EMPLOYED\",\"certifyStatus\":\"UNVERIFIED\",\"legalName\":\"private\",\"unifiedCode\":\"private\"},{\"orgId\":\"1002\",\"name\":\"二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二AB\",\"entityType\":\"SELF_EMPLOYED\",\"certifyStatus\":\"UNVERIFIED\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v1/org/list",
+          "query": {
+            "userId": [
+              "123456"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer synthetic-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "organizations": [
+            {
+              "certifyStatus": "UNVERIFIED",
+              "entityType": "SELF_EMPLOYED",
+              "id": "000937",
+              "name": "示例"
+            },
+            {
+              "certifyStatus": "UNVERIFIED",
+              "entityType": "SELF_EMPLOYED",
+              "id": "1002",
+              "name": "二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二AB"
+            }
+          ]
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listOrganizations-publicFieldsOnly",
+      "operation": "listOrganizations"
+    },
+    {
+      "callId": "88359666-9946-5e15-ac57-ea1fa96694c8",
+      "exchanges": [
+        {
+          "body": "{\"success\":true,\"data\":{\"accessToken\":\"synthetic-token\",\"userId\":\"123456\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/v1/auth/token",
+          "requestBody": {
+            "apiKey": "sk_test_123",
+            "appId": "app_test_123"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"success\":true,\"data\":[{\"orgId\":\"000937\",\"name\":\"二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二二\",\"entityType\":\"SELF_EMPLOYED\",\"certifyStatus\":\"UNVERIFIED\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v1/org/list",
+          "query": {
+            "userId": [
+              "123456"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer synthetic-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "organizations": []
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listOrganizations-oversizeUTF8Name",
+      "operation": "listOrganizations"
+    },
+    {
+      "callId": "2f8cd657-7785-5220-aaf5-5d591cda90e2",
+      "exchanges": [
+        {
+          "body": "{\"success\":true,\"data\":{\"accessToken\":\"synthetic-token\",\"userId\":\"123456\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/v1/auth/token",
+          "requestBody": {
+            "apiKey": "sk_test_123",
+            "appId": "app_test_123"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"success\":true,\"data\":[{\"orgId\":\"demo\",\"name\":\"示例\",\"entityType\":\"SELF_EMPLOYED\",\"certifyStatus\":\"UNVERIFIED\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v1/org/list",
+          "query": {
+            "userId": [
+              "123456"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer synthetic-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "organizations": []
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listOrganizations-nonnumericOrganizationID",
+      "operation": "listOrganizations"
+    },
+    {
+      "callId": "6853aa5d-3072-5eec-a9bd-75f7b2cfa1ff",
+      "exchanges": [
+        {
+          "body": "{\"success\":true,\"data\":{\"accessToken\":\"synthetic-token\",\"userId\":\"123456\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/v1/auth/token",
+          "requestBody": {
+            "apiKey": "sk_test_123",
+            "appId": "app_test_123"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"success\":true,\"data\":[{\"orgId\":\"000937\",\"name\":\"示例\",\"entityType\":[\"COMPANY\"],\"certifyStatus\":\"UNVERIFIED\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v1/org/list",
+          "query": {
+            "userId": [
+              "123456"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer synthetic-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "organizations": []
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listOrganizations-arrayEntityType",
+      "operation": "listOrganizations"
+    },
+    {
+      "callId": "09bf73c5-a15d-51a8-9018-2a0261581f9c",
+      "exchanges": [
+        {
+          "body": "{\"success\":true,\"data\":{\"accessToken\":\"synthetic-token\",\"userId\":\"123456\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/v1/auth/token",
+          "requestBody": {
+            "apiKey": "sk_test_123",
+            "appId": "app_test_123"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"success\":true,\"data\":[{\"orgId\":\"000937\",\"name\":\"示例\",\"entityType\":\"SELF_EMPLOYED\",\"certifyStatus\":\"review\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v1/org/list",
+          "query": {
+            "userId": [
+              "123456"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer synthetic-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "organizations": []
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listOrganizations-invalidCertification",
+      "operation": "listOrganizations"
+    },
+    {
+      "callId": "da107fad-d4d3-5dbc-9ef4-b20e413fb88f",
+      "exchanges": [
+        {
+          "body": "{\"success\":true,\"data\":{\"userId\":\"11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111\",\"accessToken\":\"synthetic-token\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/v1/auth/token",
+          "requestBody": {
+            "apiKey": "sk_test_123",
+            "appId": "app_test_123"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "organizations": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listOrganizations-overlongUserID",
+      "operation": "listOrganizations"
+    },
+    {
+      "callId": "eaf1368d-de95-5c73-9f71-807050aaf9da",
+      "exchanges": [
+        {
+          "body": "{\"success\":true,\"data\":{\"userId\":\"ю\",\"accessToken\":\"synthetic-token\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/v1/auth/token",
+          "requestBody": {
+            "apiKey": "sk_test_123",
+            "appId": "app_test_123"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "organizations": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listOrganizations-nondecimalUserID",
+      "operation": "listOrganizations"
+    },
+    {
+      "callId": "e9af4bb1-a7a6-521b-8da2-05b17c615182",
+      "exchanges": [
+        {
+          "body": "{\"success\":true,\"data\":{\"userId\":\"123\",\"accessToken\":\"synthetic token\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/v1/auth/token",
+          "requestBody": {
+            "apiKey": "sk_test_123",
+            "appId": "app_test_123"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "organizations": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listOrganizations-tokenWithSpaces",
+      "operation": "listOrganizations"
+    },
+    {
+      "callId": "ab8ba70b-cf44-58a7-ba3b-ec793ca26dc8",
+      "exchanges": [
+        {
+          "body": "{\"success\":false,\"code\":4010}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/v1/auth/token",
+          "requestBody": {
+            "apiKey": "sk_test_123",
+            "appId": "app_test_123"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "organizations": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listOrganizations-numericAuthFailure",
+      "operation": "listOrganizations"
+    },
+    {
+      "callId": "5a08da0a-cafa-5b83-a5b3-83f7019c3e83",
+      "exchanges": [
+        {
+          "body": "{\"success\":true,\"data\":{\"accessToken\":\"synthetic-token\",\"userId\":\"123456\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/v1/auth/token",
+          "requestBody": {
+            "apiKey": "sk_test_123",
+            "appId": "app_test_123"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"success\":false,\"code\":\"5000\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v1/org/list",
+          "query": {
+            "userId": [
+              "123456"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer synthetic-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 2,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listOrganizations-organizationBusinessRetry",
+      "operation": "listOrganizations"
+    },
+    {
+      "callId": "621a8c6f-34da-5bb3-957a-4e6cbd384110",
+      "exchanges": [
+        {
+          "body": "{\"success\":true,\"data\":{\"accessToken\":\"synthetic-token\",\"userId\":\"123456\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/v1/auth/token",
+          "requestBody": {
+            "apiKey": "sk_test_123",
+            "appId": "app_test_123"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"success\":false,\"code\":{\"detail\":\"synthetic private provider detail\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v1/org/list",
+          "query": {
+            "userId": [
+              "123456"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer synthetic-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "organizations": []
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listOrganizations-privateErrorCode",
+      "operation": "listOrganizations"
     }
   ],
   "schemaVersion": 1

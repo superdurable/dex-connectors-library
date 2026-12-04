@@ -20,14 +20,18 @@ from dex_connectors.plaid import (
     Config,
     Credentials,
     GetAccountsInput,
+    ItemRemoval,
+    ItemSummary,
     new_connection,
 )
 
 from .flow import CONNECTION_NAME, AccountsInspectionFlow
+from .item_disconnection import DisconnectItemRequest, ItemDisconnectionFlow
+from .item_inspection import InspectItemRequest, ItemInspectionFlow
 
 
 @pytest.mark.asyncio
-async def test_accounts_inspection_retries_503(tmp_path: Path) -> None:
+async def test_plaid_item_lifecycle(tmp_path: Path) -> None:
     """Run the checked-in Flow across real Dex retry and persistence boundaries."""
     address = os.environ["DEX_FLOW_SERVICE_ADDRESS"]
     requests: list[httpx.Request] = []
@@ -35,10 +39,16 @@ async def test_accounts_inspection_retries_503(tmp_path: Path) -> None:
     def answer(request: httpx.Request) -> httpx.Response:
         requests.append(request)
         assert request.method == "POST"
-        assert request.url.path == "/api/accounts/get"
         assert request.headers["PLAID-CLIENT-ID"] == "sample-plaid-client-id"
         assert request.headers["PLAID-SECRET"] == "sample-plaid-secret"
         assert request.read() == b'{"access_token":"sample-plaid-access-token"}'
+        if request.url.path == "/api/item/get":
+            return httpx.Response(200, json={"item": {"item_id": "item_123456", "products": ["auth"]}})
+        if request.url.path == "/api/item/remove":
+            if sum(sent.url.path == request.url.path for sent in requests) == 1:
+                return httpx.Response(200, json={})
+            return httpx.Response(400, json={"error_type": "ITEM_ERROR", "error_code": "ITEM_NOT_FOUND"})
+        assert request.url.path == "/api/accounts/get"
         if len(requests) == 1:
             return httpx.Response(503)
         return httpx.Response(
@@ -63,7 +73,9 @@ async def test_accounts_inspection_retries_503(tmp_path: Path) -> None:
         )
         connection = new_connection(provider, reference)
         flow = AccountsInspectionFlow(connection)
-        registry = dex.Registry([flow], allow_async_handlers=True)
+        item_lookup = ItemInspectionFlow(connection)
+        disconnection = ItemDisconnectionFlow(connection)
+        registry = dex.Registry([flow, item_lookup, disconnection], allow_async_handlers=True)
         cache = dex.open_blob_cache(dex.BlobCacheConfig(str(tmp_path / "blobs"), 1 << 24))
         worker = dex.AsyncWorker(registry, cache, dex.WorkerOptions(server_address=address))
         worker_task = asyncio.create_task(worker.start())
@@ -79,6 +91,22 @@ async def test_accounts_inspection_retries_503(tmp_path: Path) -> None:
                     AccountSummary("account_123456", "depository", "checking"),
                 )
                 assert len(requests) == 2
+                lookup_id = f"plaid-item-{uuid4().hex}"
+                await client.start_flow(item_lookup, lookup_id, InspectItemRequest())
+                lookup = await asyncio.wait_for(client.wait_for_flow(lookup_id, timedelta(seconds=25)), 30)
+                assert lookup.status == dex.FlowStatus.COMPLETED, lookup.error_message
+                assert lookup.single_output(ItemSummary) == ItemSummary("item_123456", "", ("auth",))
+                assert [request.url.path for request in requests[2:]] == ["/api/item/get"]
+
+                removal_id = f"plaid-removal-{uuid4().hex}"
+                await client.start_flow(disconnection, removal_id, DisconnectItemRequest())
+                removal = await asyncio.wait_for(client.wait_for_flow(removal_id, timedelta(seconds=25)), 30)
+                assert removal.status == dex.FlowStatus.COMPLETED, removal.error_message
+                assert removal.single_output(ItemRemoval) == ItemRemoval(True)
+                assert [request.url.path for request in requests[3:]] == [
+                    "/api/item/remove",
+                    "/api/item/remove",
+                ]
         finally:
             await worker.stop()
             await worker_task

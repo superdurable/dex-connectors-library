@@ -14,21 +14,29 @@ ROOT = Path(__file__).parents[4]
 sys.path.insert(0, str(ROOT / "conformance/runners/python"))
 import connector_scenarios as conformance  # noqa: E402
 
-SCENARIOS = [
-    scenario
-    for scenario in conformance.load_scenarios(ROOT / "conformance/connectors/mailgun/scenarios.json")
-    if scenario["operation"] in {"getEvents", "listDomains"}
-]
+SCENARIOS = conformance.load_scenarios(ROOT / "conformance/connectors/mailgun/scenarios.json")
 CONNECTION = sdk.ConnectionRef("mailgun", "mailgun")
 ADAPTER = conformance.PythonOperationAdapter(
     "mailgun",
     CONNECTION,
     mailgun,
-    lambda http_client, _: mailgun.Client(
-        mailgun.Config(base_url="http://127.0.0.1"),
-        conformance.static_credentials(CONNECTION, mailgun.Credentials(sdk.SecretString("test-key-123"))),
+    lambda http_client, recorder: mailgun.Client(
+        mailgun.Config(
+            base_url="http://127.0.0.1",
+            max_response_bytes=16 if recorder.scenario["name"] == "sendMessage-oversized" else 1048576,
+        ),
+        conformance.static_credentials(
+            CONNECTION,
+            mailgun.Credentials(
+                sdk.SecretString(
+                    "" if recorder.scenario["name"].endswith("-missing-credentials") else "test-key-123"
+                )
+            ),
+        ),
         http_client,
     ),
+    with_context=True,
+    decode_input_with_dex=True,
 )
 
 

@@ -15,3 +15,9 @@ The [TypeScript package](typescript/) provides the same `searchDomainAssets` Que
 ## Python
 
 The first Python package is [`python/`](python/README.md). It implements the same read-only Query and replays the Go-recorded provider scenarios. Its runnable Flow includes a real Dex Worker and Client integration test.
+
+## Java and Rust
+
+The [Java package](java/) and [Rust crate](rust/) expose the same exact-domain
+Query and typed Step factory. Both include a runnable Worker and replay the
+Go-recorded requests, output, and retry decisions.

@@ -2,16 +2,15 @@
 
 ## Python package
 
-The Python package `dex-connector-microsoft-excel` (`v0.1.1`) provides
-`new_get_table_rows_step`, `new_get_values_step`, `new_update_values_step`,
-and `new_append_table_rows_step` from `dex_connectors.microsoft_excel`.
-It uses the same Microsoft OAuth connection and operation branches as Go.
-The [Python approval decision example](python/examples/approval_decision/README.md)
-runs all four operations with a static `approvals` connection. Its integration
-test verifies the Flow through a real Dex Worker and Client against a local
-Microsoft Graph stand-in. Live Microsoft workbook behavior remains unverified.
+The Python package `dex-connector-microsoft-excel` (`v0.2.0`) exposes
+operation-specific Step factories for all nine Excel operations. It uses the
+same Microsoft OAuth connection and branches as Go. The
+[Python approval and discovery examples](python/examples/approval_decision/README.md)
+use the static `approvals` connection and run through a real Dex Worker and
+Client against a local Microsoft Graph stand-in. Live Microsoft workbook
+behavior remains unverified.
 
-Install the Go module with `go get github.com/superdurable/dex-connectors-library/connectors/microsoft/excel/go@v0.25.0`.
+Install the Go module with `go get github.com/superdurable/dex-connectors-library/connectors/microsoft/excel/go@v0.25.1`.
 
 Moved from `github.com/superdurable/dex-connectors-library/connectors/microsoft/excel`.
 
@@ -320,7 +319,7 @@ table column listing in one Flow started from Dex Web: it reads an approval-poli
 decides a spending request, appends the decision to a decision log keyed by
 request ID, writes the latest decision to a summary range, and reads it back.
 
-The [TypeScript example](typescript/examples/approval-decision/README.md) exposes the same four connector operations through typed Dex Flows with the static `approvals` connection. Its real Dex integration test uses an inert Graph fixture, and its Go-recorded provider conformance fixture covers every operation branch, retry, transport failure, and the append send cap. The TypeScript package is `@superdurable/connector-microsoft-excel` v0.1.1 and uses Connector SDK 0.12.0. It adds no new React, Connector Studio, directory UI, or authorization fields. Live Microsoft OAuth and workbook requests remain unverified for this port. Go's independent eight second token refresh deadline awaits the separate Connector SDK 0.8.0 manifest timeout follow-up.
+The [TypeScript example](typescript/examples/approval-decision/README.md) exposes all nine connector operations through typed Dex Flows with the static `approvals` connection. Its real Dex integration test uses an inert Graph fixture, and its Go-recorded provider conformance fixture covers every operation branch, retry, transport failure, and the append send cap. The TypeScript package is `@superdurable/connector-microsoft-excel` v0.2.0 and uses Connector SDK 0.12.0. It adds no new React, Connector Studio, directory UI, or authorization fields. Live Microsoft OAuth and workbook requests remain unverified for this port.
 
 ## Not in this release
 

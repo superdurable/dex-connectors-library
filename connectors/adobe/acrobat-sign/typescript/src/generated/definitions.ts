@@ -2,12 +2,77 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import type { QueryDefinition } from '@superdurable/connectors-sdk';
+import type { MutationDefinition, QueryDefinition } from '@superdurable/connectors-sdk';
 
 /** Stable connector identity. */
 export const ConnectorID = "adobe-acrobat-sign";
 /** Provider identity for named connections. */
 export const ProviderID = "adobe-acrobat-sign";
+
+/** Branch IDs for createAgreementReminder. */
+export const CreateAgreementReminderBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** Acrobat Sign created the reminder. */
+export const CreateAgreementReminderBranchCreated = CreateAgreementReminderBranch.Created;
+/** Acrobat Sign conclusively rejected the reminder. */
+export const CreateAgreementReminderBranchProviderRejected = CreateAgreementReminderBranch.ProviderRejected;
+/** The reminder may have been created but could not be confirmed. */
+export const CreateAgreementReminderBranchUncertain = CreateAgreementReminderBranch.Uncertain;
+/** The agreement or participant IDs are invalid. */
+export const CreateAgreementReminderBranchDefect = CreateAgreementReminderBranch.Defect;
+/** Manifest definition for createAgreementReminder. */
+export const CreateAgreementReminderDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createAgreementReminder" },
+  branches: [
+    { id: "created", description: "Acrobat Sign created the reminder." },
+    { id: "providerRejected", description: "Acrobat Sign conclusively rejected the reminder.", optional: true },
+    { id: "uncertain", description: "The reminder may have been created but could not be confirmed.", optional: true },
+    { id: "defect", description: "The agreement or participant IDs are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createAgreementReminder. */
+export const CreateAgreementReminderMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for cancelAgreement. */
+export const CancelAgreementBranch = {
+  Cancelled: "cancelled",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** The agreement is cancelled or was already cancelled. */
+export const CancelAgreementBranchCancelled = CancelAgreementBranch.Cancelled;
+/** Acrobat Sign did not expose the agreement. */
+export const CancelAgreementBranchNotFound = CancelAgreementBranch.NotFound;
+/** Acrobat Sign refused cancellation of this agreement. */
+export const CancelAgreementBranchProviderRejected = CancelAgreementBranch.ProviderRejected;
+/** Acrobat Sign returned malformed or unsafe metadata. */
+export const CancelAgreementBranchInvalidResponse = CancelAgreementBranch.InvalidResponse;
+/** The agreement ID or connection is invalid. */
+export const CancelAgreementBranchDefect = CancelAgreementBranch.Defect;
+/** Manifest definition for cancelAgreement. */
+export const CancelAgreementDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "cancelAgreement" },
+  branches: [
+    { id: "cancelled", description: "The agreement is cancelled or was already cancelled." },
+    { id: "notFound", description: "Acrobat Sign did not expose the agreement.", optional: true },
+    { id: "providerRejected", description: "Acrobat Sign refused cancellation of this agreement.", optional: true },
+    { id: "invalidResponse", description: "Acrobat Sign returned malformed or unsafe metadata.", optional: true },
+    { id: "defect", description: "The agreement ID or connection is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for cancelAgreement. */
+export const CancelAgreementMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
 
 /** Branch IDs for getAgreement. */
 export const GetAgreementBranch = {
@@ -41,3 +106,66 @@ export const GetAgreementDefinition: QueryDefinition = {
 };
 /** Manifest metadata for getAgreement. */
 export const GetAgreementMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listAgreements. */
+export const ListAgreementsBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Acrobat Sign returned the agreement page. */
+export const ListAgreementsBranchListed = ListAgreementsBranch.Listed;
+/** Acrobat Sign conclusively rejected discovery or listing. */
+export const ListAgreementsBranchProviderRejected = ListAgreementsBranch.ProviderRejected;
+/** Acrobat Sign returned malformed or oversized JSON. */
+export const ListAgreementsBranchInvalidResponse = ListAgreementsBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const ListAgreementsBranchDefect = ListAgreementsBranch.Defect;
+/** Manifest definition for listAgreements. */
+export const ListAgreementsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listAgreements" },
+  branches: [
+    { id: "listed", description: "Acrobat Sign returned the agreement page." },
+    { id: "providerRejected", description: "Acrobat Sign conclusively rejected discovery or listing.", optional: true },
+    { id: "invalidResponse", description: "Acrobat Sign returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listAgreements. */
+export const ListAgreementsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for updateAgreementVisibility. */
+export const UpdateAgreementVisibilityBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Acrobat Sign set the requested agreement visibility. */
+export const UpdateAgreementVisibilityBranchUpdated = UpdateAgreementVisibilityBranch.Updated;
+/** Acrobat Sign did not expose the agreement. */
+export const UpdateAgreementVisibilityBranchNotFound = UpdateAgreementVisibilityBranch.NotFound;
+/** Acrobat Sign conclusively rejected the visibility change. */
+export const UpdateAgreementVisibilityBranchProviderRejected = UpdateAgreementVisibilityBranch.ProviderRejected;
+/** Acrobat Sign returned an unsafe discovery response. */
+export const UpdateAgreementVisibilityBranchInvalidResponse = UpdateAgreementVisibilityBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const UpdateAgreementVisibilityBranchDefect = UpdateAgreementVisibilityBranch.Defect;
+/** Manifest definition for updateAgreementVisibility. */
+export const UpdateAgreementVisibilityDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateAgreementVisibility" },
+  branches: [
+    { id: "updated", description: "Acrobat Sign set the requested agreement visibility." },
+    { id: "notFound", description: "Acrobat Sign did not expose the agreement.", optional: true },
+    { id: "providerRejected", description: "Acrobat Sign conclusively rejected the visibility change.", optional: true },
+    { id: "invalidResponse", description: "Acrobat Sign returned an unsafe discovery response.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updateAgreementVisibility. */
+export const UpdateAgreementVisibilityMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;

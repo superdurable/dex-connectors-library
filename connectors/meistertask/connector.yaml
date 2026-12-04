@@ -6,19 +6,19 @@ metadata:
   description: Read and manage MeisterTask tasks and project work.
   company: MeisterTask
   categories: [project-management]
-  version: v0.2.0
+  version: v0.2.1
 spec:
   provider: meistertask
   languages:
     python:
-      version: v0.1.0
+      version: v0.2.0
       package: dex-connector-meistertask
-      operations: [getTask]
+      operations: [listChecklistItems, getChecklistItem, updateChecklistItem, deleteChecklistItem, createChecklistItem, listTaskChecklists, getChecklist, updateChecklist, deleteChecklist, createTaskChecklist, listProjectLabels, listTaskLabels, removeTaskLabel, addTaskLabel, listComments, getComment, deleteComment, createComment, listSections, getSection, updateSection, createSection, listProjects, getProject, updateProject, createProject, listTasks, getTask, updateTask, createTask]
       triggers: []
     typescript:
-      version: v0.1.0
+      version: v0.2.0
       package: "@superdurable/connector-meistertask"
-      operations: [getTask]
+      operations: [listChecklistItems, getChecklistItem, updateChecklistItem, deleteChecklistItem, createChecklistItem, listTaskChecklists, getChecklist, updateChecklist, deleteChecklist, createTaskChecklist, listProjectLabels, listTaskLabels, removeTaskLabel, addTaskLabel, listComments, getComment, deleteComment, createComment, listSections, getSection, updateSection, createSection, listProjects, getProject, updateProject, createProject, listTasks, getTask, updateTask, createTask]
       triggers: []
   codegen:
     go:
@@ -33,12 +33,12 @@ spec:
       - name: timeout
         goName: Timeout
         type: duration
-        description: Maximum duration of one API request as a positive Go duration such as 15s. Blank uses the displayed default; increase for slow task reads.
+        description: Maximum duration of one API request as a positive Go duration. Blank uses the displayed default; increase only for slow MeisterTask responses.
         default: 15s
       - name: maxResponseBytes
         goName: MaxResponseBytes
         type: integer
-        description: Maximum complete task response in bytes as a positive integer. Blank uses the displayed default; increase for unusually large task metadata.
+        description: Maximum complete API response in bytes as a positive integer. Blank uses the displayed default; increase for unusually large resource pages.
         default: 1048576
   auth:
     type: apiKey

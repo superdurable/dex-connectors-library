@@ -2,13 +2,37 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { ConnectionRefSchema, type ConnectionRef, type Query } from '@superdurable/connectors-sdk';
+import { ConnectionRefSchema, type ConnectionRef, type Mutation, type Query } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
-import type { GetPaymentInput, PaymentStatus } from './models.js';
+import type { ListPaymentLinksInput, PaymentLinkPage, GetPaymentLinkInput, PaymentLinkSummary, CreatePaymentLinkInput, CancelPaymentLinkInput, ListRefundsInput, RefundPage, GetRefundInput, RefundStatus, CreateNormalRefundInput, ListPaymentsInput, PaymentPage, CapturePaymentInput, PaymentStatus, ListOrdersInput, OrderPage, GetOrderInput, OrderSummary, CreateOrderInput, GetPaymentInput } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
 export interface Operations {
+  /** Invoke listPaymentLinks through this connection. */
+  listPaymentLinks(): Query<ListPaymentLinksInput, PaymentLinkPage>;
+  /** Invoke getPaymentLink through this connection. */
+  getPaymentLink(): Query<GetPaymentLinkInput, PaymentLinkSummary>;
+  /** Invoke createPaymentLink through this connection. */
+  createPaymentLink(): Mutation<CreatePaymentLinkInput, PaymentLinkSummary>;
+  /** Invoke cancelPaymentLink through this connection. */
+  cancelPaymentLink(): Mutation<CancelPaymentLinkInput, PaymentLinkSummary>;
+  /** Invoke listRefunds through this connection. */
+  listRefunds(): Query<ListRefundsInput, RefundPage>;
+  /** Invoke getRefund through this connection. */
+  getRefund(): Query<GetRefundInput, RefundStatus>;
+  /** Invoke createNormalRefund through this connection. */
+  createNormalRefund(): Mutation<CreateNormalRefundInput, RefundStatus>;
+  /** Invoke listPayments through this connection. */
+  listPayments(): Query<ListPaymentsInput, PaymentPage>;
+  /** Invoke capturePayment through this connection. */
+  capturePayment(): Mutation<CapturePaymentInput, PaymentStatus>;
+  /** Invoke listOrders through this connection. */
+  listOrders(): Query<ListOrdersInput, OrderPage>;
+  /** Invoke getOrder through this connection. */
+  getOrder(): Query<GetOrderInput, OrderSummary>;
+  /** Invoke createOrder through this connection. */
+  createOrder(): Mutation<CreateOrderInput, OrderSummary>;
   /** Invoke getPayment through this connection. */
   getPayment(): Query<GetPaymentInput, PaymentStatus>;
 }

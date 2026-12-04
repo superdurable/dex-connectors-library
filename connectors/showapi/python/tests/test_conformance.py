@@ -20,8 +20,11 @@ CONNECTION = sdk.ConnectionRef("showapi", "showapi")
 
 def make_client(client: object, recorder: conformance.ExchangeRecorder) -> connector.Client:
     """Build the Query using synthetic recorded credentials."""
-    config = connector.Config()
-    credentials = connector.Credentials(sdk.SecretString("secretKey"))
+    config = connector.Config(
+        max_response_bytes=8 if recorder.scenario["name"].endswith("-oversized") else 1 << 20
+    )
+    key = "" if recorder.scenario["name"].endswith("-invalid-key") else "secretKey"
+    credentials = connector.Credentials(sdk.SecretString(key))
     return connector.Client(config, conformance.static_credentials(CONNECTION, credentials), client)
 
 

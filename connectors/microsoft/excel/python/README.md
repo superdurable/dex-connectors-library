@@ -1,15 +1,14 @@
 # Microsoft Excel Python connector
 
-Install `dex-connector-microsoft-excel==0.1.1`. The import path is
+Install `dex-connector-microsoft-excel==0.2.0`. The import path is
 `dex_connectors.microsoft_excel`. The package requires `dex-connectors-sdk`
 0.12.0 or newer below 1, and Dex Python SDK 1.28.0 or newer.
 
-The package implements four Graph Excel operations: `getTableRows`, `getValues`,
-`updateValues`, and `appendTableRows`. Use the operation-specific
-`new_get_table_rows_step`, `new_get_values_step`, `new_update_values_step`, and
-`new_append_table_rows_step` factories. The checked-in
-[approval decision Flow](examples/approval_decision/flow.py) is the runnable
-application example. Its static Dex Web `ConnectionName` is `approvals`.
+The package implements all nine Graph Excel operations. Use the
+operation-specific `new_*_step` factories for workbook discovery, exact table
+row matching, worksheet creation, range reads and writes, and table appends.
+The [approval and discovery examples](examples/approval_decision/README.md)
+use the static Dex Web connection `approvals`.
 
 Configure a Microsoft Entra work or school account using the
 [connector authorization guide](../README.md#microsoft-setup). OAuth refresh,
@@ -34,3 +33,5 @@ directory. The test binds a local Graph stand-in on an OS-assigned port and
 runs a real Dex Worker and Client. `uv run pytest tests` runs the Go-recorded
 provider replay and generated OAuth refresh agreement. Real Microsoft
 workbook reads and writes have not been verified.
+
+Custom operation bindings upgrading to version 0.2.0 must supply all nine operations. The built-in client binds them automatically.

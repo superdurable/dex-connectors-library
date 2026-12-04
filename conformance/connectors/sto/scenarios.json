@@ -615,6 +615,201 @@
       },
       "name": "queryWaybillTrace-defect",
       "operation": "queryWaybillTrace"
+    },
+    {
+      "callId": "5c3f3522-1dcd-5313-b7c3-a1bd82e6ba94",
+      "exchanges": [
+        {
+          "body": "{\"success\":true,\"data\":{\"A\u003c\u0026+\\\"%/\\\\42\":[{\"waybillNo\":\"A\u003c\u0026+\\\"%/\\\\42\",\"scanType\":\"收件\",\"opTime\":\"2020-02-18 17:20:08\",\"opOrgName\":\"青浦重固网点\"}]}}",
+          "form": {
+            "api_name": [
+              "STO_TRACE_QUERY_COMMON"
+            ],
+            "content": [
+              "{\"waybillNoList\":[\"A\\u003c\\u0026+\\\"%/\\\\42\"]}"
+            ],
+            "data_digest": [
+              "Kk/ZuA1QywfJxPzl5c5T5A=="
+            ],
+            "from_appkey": [
+              "app123"
+            ],
+            "from_code": [
+              "resource123"
+            ],
+            "to_appkey": [
+              "sto_trace_query"
+            ],
+            "to_code": [
+              "sto_trace_query"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/gateway/link.do",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "events": [
+            {
+              "opOrgName": "青浦重固网点",
+              "opTime": "2020-02-18 17:20:08",
+              "scanType": "收件"
+            }
+          ],
+          "waybillNo": "A\u003c\u0026+\"%/\\42"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "waybillNo": "A\u003c\u0026+\"%/\\42"
+      },
+      "name": "queryWaybillTrace-signedOpaqueIdentifier",
+      "operation": "queryWaybillTrace"
+    },
+    {
+      "callId": "6e5e1fd9-3015-56c6-a8e0-a0b890584ccc",
+      "exchanges": [
+        {
+          "body": "{\"success\":true,\"data\":{\"884000400421364\":[{\"waybillNo\":\"884000400421364\",\"scanType\":\"收件\",\"opTime\":\"2020-02-18 17:20:08\",\"opOrgName\":\"青浦重固网点\",\"recipientPhone\":\"fixture-only\"}]}}",
+          "form": {
+            "api_name": [
+              "STO_TRACE_QUERY_COMMON"
+            ],
+            "content": [
+              "{\"waybillNoList\":[\"884000400421364\"]}"
+            ],
+            "data_digest": [
+              "qajJZOOGeLGF4j+mKgAaEA=="
+            ],
+            "from_appkey": [
+              "app123"
+            ],
+            "from_code": [
+              "resource123"
+            ],
+            "to_appkey": [
+              "sto_trace_query"
+            ],
+            "to_code": [
+              "sto_trace_query"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/gateway/link.do",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "events": [
+            {
+              "opOrgName": "青浦重固网点",
+              "opTime": "2020-02-18 17:20:08",
+              "scanType": "收件"
+            }
+          ],
+          "waybillNo": "884000400421364"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "waybillNo": "884000400421364"
+      },
+      "name": "queryWaybillTrace-projectedEvent",
+      "operation": "queryWaybillTrace"
+    },
+    {
+      "callId": "0e628f8c-842d-5ef6-b351-786ab555d3e9",
+      "exchanges": [
+        {
+          "body": "{\"success\":true,\"data\":{\"884000400421364\":[]}}",
+          "form": {
+            "api_name": [
+              "STO_TRACE_QUERY_COMMON"
+            ],
+            "content": [
+              "{\"waybillNoList\":[\"884000400421364\"]}"
+            ],
+            "data_digest": [
+              "qajJZOOGeLGF4j+mKgAaEA=="
+            ],
+            "from_appkey": [
+              "app123"
+            ],
+            "from_code": [
+              "resource123"
+            ],
+            "to_appkey": [
+              "sto_trace_query"
+            ],
+            "to_code": [
+              "sto_trace_query"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/gateway/link.do",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "events": [],
+          "waybillNo": "884000400421364"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "waybillNo": "884000400421364"
+      },
+      "name": "queryWaybillTrace-emptyEvents",
+      "operation": "queryWaybillTrace"
     }
   ],
   "schemaVersion": 1

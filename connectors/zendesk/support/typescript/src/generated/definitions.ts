@@ -9,6 +9,625 @@ export const ConnectorID = "zendesk-support";
 /** Provider identity for named connections. */
 export const ProviderID = "zendesk";
 
+/** Branch IDs for listTickets. */
+export const ListTicketsBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Zendesk returned one ticket page. */
+export const ListTicketsBranchListed = ListTicketsBranch.Listed;
+/** Zendesk rejected the list. */
+export const ListTicketsBranchProviderRejected = ListTicketsBranch.ProviderRejected;
+/** Zendesk returned malformed or oversized JSON. */
+export const ListTicketsBranchInvalidResponse = ListTicketsBranch.InvalidResponse;
+/** Page input or credentials are invalid. */
+export const ListTicketsBranchDefect = ListTicketsBranch.Defect;
+/** Manifest definition for listTickets. */
+export const ListTicketsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listTickets" },
+  branches: [
+    { id: "listed", description: "Zendesk returned one ticket page." },
+    { id: "providerRejected", description: "Zendesk rejected the list.", optional: true },
+    { id: "invalidResponse", description: "Zendesk returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Page input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listTickets. */
+export const ListTicketsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for deleteTicket. */
+export const DeleteTicketBranch = {
+  Deleted: "deleted",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** Zendesk accepted the ticket deletion. */
+export const DeleteTicketBranchDeleted = DeleteTicketBranch.Deleted;
+/** The ticket does not exist. */
+export const DeleteTicketBranchNotFound = DeleteTicketBranch.NotFound;
+/** Zendesk rejected the delete. */
+export const DeleteTicketBranchProviderRejected = DeleteTicketBranch.ProviderRejected;
+/** Ticket ID or credentials are invalid. */
+export const DeleteTicketBranchDefect = DeleteTicketBranch.Defect;
+/** Manifest definition for deleteTicket. */
+export const DeleteTicketDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteTicket" },
+  branches: [
+    { id: "deleted", description: "Zendesk accepted the ticket deletion." },
+    { id: "notFound", description: "The ticket does not exist.", optional: true },
+    { id: "providerRejected", description: "Zendesk rejected the delete.", optional: true },
+    { id: "defect", description: "Ticket ID or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deleteTicket. */
+export const DeleteTicketMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for recoverSuspendedTicket. */
+export const RecoverSuspendedTicketBranch = {
+  Recovered: "recovered",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+  Uncertain: "uncertain",
+} as const;
+/** Zendesk recovered the suspended ticket. */
+export const RecoverSuspendedTicketBranchRecovered = RecoverSuspendedTicketBranch.Recovered;
+/** The suspended ticket does not exist. */
+export const RecoverSuspendedTicketBranchNotFound = RecoverSuspendedTicketBranch.NotFound;
+/** Zendesk rejected the recovery. */
+export const RecoverSuspendedTicketBranchProviderRejected = RecoverSuspendedTicketBranch.ProviderRejected;
+/** Suspended ticket ID or credentials are invalid. */
+export const RecoverSuspendedTicketBranchDefect = RecoverSuspendedTicketBranch.Defect;
+/** The recovery may have succeeded but could not be confirmed. */
+export const RecoverSuspendedTicketBranchUncertain = RecoverSuspendedTicketBranch.Uncertain;
+/** Manifest definition for recoverSuspendedTicket. */
+export const RecoverSuspendedTicketDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "recoverSuspendedTicket" },
+  branches: [
+    { id: "recovered", description: "Zendesk recovered the suspended ticket." },
+    { id: "notFound", description: "The suspended ticket does not exist.", optional: true },
+    { id: "providerRejected", description: "Zendesk rejected the recovery.", optional: true },
+    { id: "defect", description: "Suspended ticket ID or credentials are invalid.", optional: true },
+    { id: "uncertain", description: "The recovery may have succeeded but could not be confirmed.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for recoverSuspendedTicket. */
+export const RecoverSuspendedTicketMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for listTicketFields. */
+export const ListTicketFieldsBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Zendesk returned one ticket-field page. */
+export const ListTicketFieldsBranchListed = ListTicketFieldsBranch.Listed;
+/** Zendesk rejected the request. */
+export const ListTicketFieldsBranchProviderRejected = ListTicketFieldsBranch.ProviderRejected;
+/** Zendesk returned malformed or oversized JSON. */
+export const ListTicketFieldsBranchInvalidResponse = ListTicketFieldsBranch.InvalidResponse;
+/** Page input or credentials are invalid. */
+export const ListTicketFieldsBranchDefect = ListTicketFieldsBranch.Defect;
+/** Manifest definition for listTicketFields. */
+export const ListTicketFieldsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listTicketFields" },
+  branches: [
+    { id: "listed", description: "Zendesk returned one ticket-field page." },
+    { id: "providerRejected", description: "Zendesk rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Zendesk returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Page input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listTicketFields. */
+export const ListTicketFieldsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getTicketField. */
+export const GetTicketFieldBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Zendesk returned the ticket field. */
+export const GetTicketFieldBranchFound = GetTicketFieldBranch.Found;
+/** The ticket field does not exist. */
+export const GetTicketFieldBranchNotFound = GetTicketFieldBranch.NotFound;
+/** Zendesk rejected the request. */
+export const GetTicketFieldBranchProviderRejected = GetTicketFieldBranch.ProviderRejected;
+/** Zendesk returned malformed or oversized JSON. */
+export const GetTicketFieldBranchInvalidResponse = GetTicketFieldBranch.InvalidResponse;
+/** Field ID or credentials are invalid. */
+export const GetTicketFieldBranchDefect = GetTicketFieldBranch.Defect;
+/** Manifest definition for getTicketField. */
+export const GetTicketFieldDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getTicketField" },
+  branches: [
+    { id: "found", description: "Zendesk returned the ticket field." },
+    { id: "notFound", description: "The ticket field does not exist.", optional: true },
+    { id: "providerRejected", description: "Zendesk rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Zendesk returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Field ID or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getTicketField. */
+export const GetTicketFieldMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listUsers. */
+export const ListUsersBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Zendesk returned one user page. */
+export const ListUsersBranchListed = ListUsersBranch.Listed;
+/** Zendesk rejected the list. */
+export const ListUsersBranchProviderRejected = ListUsersBranch.ProviderRejected;
+/** Zendesk returned malformed or oversized JSON. */
+export const ListUsersBranchInvalidResponse = ListUsersBranch.InvalidResponse;
+/** Page input or credentials are invalid. */
+export const ListUsersBranchDefect = ListUsersBranch.Defect;
+/** Manifest definition for listUsers. */
+export const ListUsersDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listUsers" },
+  branches: [
+    { id: "listed", description: "Zendesk returned one user page." },
+    { id: "providerRejected", description: "Zendesk rejected the list.", optional: true },
+    { id: "invalidResponse", description: "Zendesk returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Page input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listUsers. */
+export const ListUsersMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getUser. */
+export const GetUserBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Zendesk returned the user. */
+export const GetUserBranchFound = GetUserBranch.Found;
+/** The user does not exist. */
+export const GetUserBranchNotFound = GetUserBranch.NotFound;
+/** Zendesk rejected the read. */
+export const GetUserBranchProviderRejected = GetUserBranch.ProviderRejected;
+/** Zendesk returned malformed or oversized JSON. */
+export const GetUserBranchInvalidResponse = GetUserBranch.InvalidResponse;
+/** User ID or credentials are invalid. */
+export const GetUserBranchDefect = GetUserBranch.Defect;
+/** Manifest definition for getUser. */
+export const GetUserDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getUser" },
+  branches: [
+    { id: "found", description: "Zendesk returned the user." },
+    { id: "notFound", description: "The user does not exist.", optional: true },
+    { id: "providerRejected", description: "Zendesk rejected the read.", optional: true },
+    { id: "invalidResponse", description: "Zendesk returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "User ID or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getUser. */
+export const GetUserMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for searchUsers. */
+export const SearchUsersBranch = {
+  Searched: "searched",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Zendesk returned one matching user page. */
+export const SearchUsersBranchSearched = SearchUsersBranch.Searched;
+/** Zendesk rejected the search. */
+export const SearchUsersBranchProviderRejected = SearchUsersBranch.ProviderRejected;
+/** Zendesk returned malformed or oversized JSON. */
+export const SearchUsersBranchInvalidResponse = SearchUsersBranch.InvalidResponse;
+/** Search input or credentials are invalid. */
+export const SearchUsersBranchDefect = SearchUsersBranch.Defect;
+/** Manifest definition for searchUsers. */
+export const SearchUsersDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "searchUsers" },
+  branches: [
+    { id: "searched", description: "Zendesk returned one matching user page." },
+    { id: "providerRejected", description: "Zendesk rejected the search.", optional: true },
+    { id: "invalidResponse", description: "Zendesk returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Search input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for searchUsers. */
+export const SearchUsersMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for createUser. */
+export const CreateUserBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+  Uncertain: "uncertain",
+} as const;
+/** Zendesk created or confirmed this end user. */
+export const CreateUserBranchCreated = CreateUserBranch.Created;
+/** Zendesk conclusively rejected the create. */
+export const CreateUserBranchProviderRejected = CreateUserBranch.ProviderRejected;
+/** User input or credentials are invalid. */
+export const CreateUserBranchDefect = CreateUserBranch.Defect;
+/** The create may have succeeded but could not be confirmed. */
+export const CreateUserBranchUncertain = CreateUserBranch.Uncertain;
+/** Manifest definition for createUser. */
+export const CreateUserDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createUser" },
+  branches: [
+    { id: "created", description: "Zendesk created or confirmed this end user." },
+    { id: "providerRejected", description: "Zendesk conclusively rejected the create.", optional: true },
+    { id: "defect", description: "User input or credentials are invalid.", optional: true },
+    { id: "uncertain", description: "The create may have succeeded but could not be confirmed.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createUser. */
+export const CreateUserMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for updateUser. */
+export const UpdateUserBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** Zendesk returned the updated user. */
+export const UpdateUserBranchUpdated = UpdateUserBranch.Updated;
+/** The user does not exist. */
+export const UpdateUserBranchNotFound = UpdateUserBranch.NotFound;
+/** Zendesk rejected the update. */
+export const UpdateUserBranchProviderRejected = UpdateUserBranch.ProviderRejected;
+/** User input or credentials are invalid. */
+export const UpdateUserBranchDefect = UpdateUserBranch.Defect;
+/** Manifest definition for updateUser. */
+export const UpdateUserDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateUser" },
+  branches: [
+    { id: "updated", description: "Zendesk returned the updated user." },
+    { id: "notFound", description: "The user does not exist.", optional: true },
+    { id: "providerRejected", description: "Zendesk rejected the update.", optional: true },
+    { id: "defect", description: "User input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updateUser. */
+export const UpdateUserMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for deleteUser. */
+export const DeleteUserBranch = {
+  Deleted: "deleted",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** Zendesk accepted the user deletion. */
+export const DeleteUserBranchDeleted = DeleteUserBranch.Deleted;
+/** The user does not exist. */
+export const DeleteUserBranchNotFound = DeleteUserBranch.NotFound;
+/** Zendesk rejected the deletion. */
+export const DeleteUserBranchProviderRejected = DeleteUserBranch.ProviderRejected;
+/** User ID or credentials are invalid. */
+export const DeleteUserBranchDefect = DeleteUserBranch.Defect;
+/** Manifest definition for deleteUser. */
+export const DeleteUserDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteUser" },
+  branches: [
+    { id: "deleted", description: "Zendesk accepted the user deletion." },
+    { id: "notFound", description: "The user does not exist.", optional: true },
+    { id: "providerRejected", description: "Zendesk rejected the deletion.", optional: true },
+    { id: "defect", description: "User ID or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deleteUser. */
+export const DeleteUserMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for listOrganizations. */
+export const ListOrganizationsBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Zendesk returned one organization page. */
+export const ListOrganizationsBranchListed = ListOrganizationsBranch.Listed;
+/** Zendesk rejected the list. */
+export const ListOrganizationsBranchProviderRejected = ListOrganizationsBranch.ProviderRejected;
+/** Zendesk returned malformed or oversized JSON. */
+export const ListOrganizationsBranchInvalidResponse = ListOrganizationsBranch.InvalidResponse;
+/** Page input or credentials are invalid. */
+export const ListOrganizationsBranchDefect = ListOrganizationsBranch.Defect;
+/** Manifest definition for listOrganizations. */
+export const ListOrganizationsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listOrganizations" },
+  branches: [
+    { id: "listed", description: "Zendesk returned one organization page." },
+    { id: "providerRejected", description: "Zendesk rejected the list.", optional: true },
+    { id: "invalidResponse", description: "Zendesk returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Page input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listOrganizations. */
+export const ListOrganizationsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for countOrganizations. */
+export const CountOrganizationsBranch = {
+  Counted: "counted",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Zendesk returned the approximate count. */
+export const CountOrganizationsBranchCounted = CountOrganizationsBranch.Counted;
+/** Zendesk rejected the count. */
+export const CountOrganizationsBranchProviderRejected = CountOrganizationsBranch.ProviderRejected;
+/** Zendesk returned malformed or oversized JSON. */
+export const CountOrganizationsBranchInvalidResponse = CountOrganizationsBranch.InvalidResponse;
+/** Credentials or connector configuration are invalid. */
+export const CountOrganizationsBranchDefect = CountOrganizationsBranch.Defect;
+/** Manifest definition for countOrganizations. */
+export const CountOrganizationsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "countOrganizations" },
+  branches: [
+    { id: "counted", description: "Zendesk returned the approximate count." },
+    { id: "providerRejected", description: "Zendesk rejected the count.", optional: true },
+    { id: "invalidResponse", description: "Zendesk returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Credentials or connector configuration are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for countOrganizations. */
+export const CountOrganizationsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getOrganization. */
+export const GetOrganizationBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Zendesk returned the organization. */
+export const GetOrganizationBranchFound = GetOrganizationBranch.Found;
+/** The organization does not exist. */
+export const GetOrganizationBranchNotFound = GetOrganizationBranch.NotFound;
+/** Zendesk rejected the read. */
+export const GetOrganizationBranchProviderRejected = GetOrganizationBranch.ProviderRejected;
+/** Zendesk returned malformed or oversized JSON. */
+export const GetOrganizationBranchInvalidResponse = GetOrganizationBranch.InvalidResponse;
+/** Organization ID or credentials are invalid. */
+export const GetOrganizationBranchDefect = GetOrganizationBranch.Defect;
+/** Manifest definition for getOrganization. */
+export const GetOrganizationDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getOrganization" },
+  branches: [
+    { id: "found", description: "Zendesk returned the organization." },
+    { id: "notFound", description: "The organization does not exist.", optional: true },
+    { id: "providerRejected", description: "Zendesk rejected the read.", optional: true },
+    { id: "invalidResponse", description: "Zendesk returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Organization ID or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getOrganization. */
+export const GetOrganizationMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getOrganizationRelated. */
+export const GetOrganizationRelatedBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Zendesk returned organization-related counts. */
+export const GetOrganizationRelatedBranchFound = GetOrganizationRelatedBranch.Found;
+/** The organization does not exist. */
+export const GetOrganizationRelatedBranchNotFound = GetOrganizationRelatedBranch.NotFound;
+/** Zendesk rejected the read. */
+export const GetOrganizationRelatedBranchProviderRejected = GetOrganizationRelatedBranch.ProviderRejected;
+/** Zendesk returned malformed or oversized JSON. */
+export const GetOrganizationRelatedBranchInvalidResponse = GetOrganizationRelatedBranch.InvalidResponse;
+/** Organization ID or credentials are invalid. */
+export const GetOrganizationRelatedBranchDefect = GetOrganizationRelatedBranch.Defect;
+/** Manifest definition for getOrganizationRelated. */
+export const GetOrganizationRelatedDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getOrganizationRelated" },
+  branches: [
+    { id: "found", description: "Zendesk returned organization-related counts." },
+    { id: "notFound", description: "The organization does not exist.", optional: true },
+    { id: "providerRejected", description: "Zendesk rejected the read.", optional: true },
+    { id: "invalidResponse", description: "Zendesk returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Organization ID or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getOrganizationRelated. */
+export const GetOrganizationRelatedMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listUserOrganizations. */
+export const ListUserOrganizationsBranch = {
+  Listed: "listed",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Zendesk returned one organization page for the user. */
+export const ListUserOrganizationsBranchListed = ListUserOrganizationsBranch.Listed;
+/** The user does not exist. */
+export const ListUserOrganizationsBranchNotFound = ListUserOrganizationsBranch.NotFound;
+/** Zendesk rejected the list. */
+export const ListUserOrganizationsBranchProviderRejected = ListUserOrganizationsBranch.ProviderRejected;
+/** Zendesk returned malformed or oversized JSON. */
+export const ListUserOrganizationsBranchInvalidResponse = ListUserOrganizationsBranch.InvalidResponse;
+/** User ID or page input is invalid. */
+export const ListUserOrganizationsBranchDefect = ListUserOrganizationsBranch.Defect;
+/** Manifest definition for listUserOrganizations. */
+export const ListUserOrganizationsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listUserOrganizations" },
+  branches: [
+    { id: "listed", description: "Zendesk returned one organization page for the user." },
+    { id: "notFound", description: "The user does not exist.", optional: true },
+    { id: "providerRejected", description: "Zendesk rejected the list.", optional: true },
+    { id: "invalidResponse", description: "Zendesk returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "User ID or page input is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listUserOrganizations. */
+export const ListUserOrganizationsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getUserRelated. */
+export const GetUserRelatedBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Zendesk returned user-related counts. */
+export const GetUserRelatedBranchFound = GetUserRelatedBranch.Found;
+/** The user does not exist. */
+export const GetUserRelatedBranchNotFound = GetUserRelatedBranch.NotFound;
+/** Zendesk rejected the read. */
+export const GetUserRelatedBranchProviderRejected = GetUserRelatedBranch.ProviderRejected;
+/** Zendesk returned malformed or oversized JSON. */
+export const GetUserRelatedBranchInvalidResponse = GetUserRelatedBranch.InvalidResponse;
+/** User ID or credentials are invalid. */
+export const GetUserRelatedBranchDefect = GetUserRelatedBranch.Defect;
+/** Manifest definition for getUserRelated. */
+export const GetUserRelatedDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getUserRelated" },
+  branches: [
+    { id: "found", description: "Zendesk returned user-related counts." },
+    { id: "notFound", description: "The user does not exist.", optional: true },
+    { id: "providerRejected", description: "Zendesk rejected the read.", optional: true },
+    { id: "invalidResponse", description: "Zendesk returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "User ID or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getUserRelated. */
+export const GetUserRelatedMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for createOrganization. */
+export const CreateOrganizationBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+  Uncertain: "uncertain",
+} as const;
+/** Zendesk created or confirmed this organization. */
+export const CreateOrganizationBranchCreated = CreateOrganizationBranch.Created;
+/** Zendesk conclusively rejected the create. */
+export const CreateOrganizationBranchProviderRejected = CreateOrganizationBranch.ProviderRejected;
+/** Organization input or credentials are invalid. */
+export const CreateOrganizationBranchDefect = CreateOrganizationBranch.Defect;
+/** The create may have succeeded but could not be confirmed. */
+export const CreateOrganizationBranchUncertain = CreateOrganizationBranch.Uncertain;
+/** Manifest definition for createOrganization. */
+export const CreateOrganizationDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createOrganization" },
+  branches: [
+    { id: "created", description: "Zendesk created or confirmed this organization." },
+    { id: "providerRejected", description: "Zendesk conclusively rejected the create.", optional: true },
+    { id: "defect", description: "Organization input or credentials are invalid.", optional: true },
+    { id: "uncertain", description: "The create may have succeeded but could not be confirmed.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createOrganization. */
+export const CreateOrganizationMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for updateOrganization. */
+export const UpdateOrganizationBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** Zendesk returned the updated organization. */
+export const UpdateOrganizationBranchUpdated = UpdateOrganizationBranch.Updated;
+/** The organization does not exist. */
+export const UpdateOrganizationBranchNotFound = UpdateOrganizationBranch.NotFound;
+/** Zendesk rejected the update. */
+export const UpdateOrganizationBranchProviderRejected = UpdateOrganizationBranch.ProviderRejected;
+/** Organization input or credentials are invalid. */
+export const UpdateOrganizationBranchDefect = UpdateOrganizationBranch.Defect;
+/** Manifest definition for updateOrganization. */
+export const UpdateOrganizationDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateOrganization" },
+  branches: [
+    { id: "updated", description: "Zendesk returned the updated organization." },
+    { id: "notFound", description: "The organization does not exist.", optional: true },
+    { id: "providerRejected", description: "Zendesk rejected the update.", optional: true },
+    { id: "defect", description: "Organization input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updateOrganization. */
+export const UpdateOrganizationMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for deleteOrganization. */
+export const DeleteOrganizationBranch = {
+  Deleted: "deleted",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** Zendesk accepted the organization deletion. */
+export const DeleteOrganizationBranchDeleted = DeleteOrganizationBranch.Deleted;
+/** The organization does not exist. */
+export const DeleteOrganizationBranchNotFound = DeleteOrganizationBranch.NotFound;
+/** Zendesk rejected the deletion. */
+export const DeleteOrganizationBranchProviderRejected = DeleteOrganizationBranch.ProviderRejected;
+/** Organization ID or credentials are invalid. */
+export const DeleteOrganizationBranchDefect = DeleteOrganizationBranch.Defect;
+/** Manifest definition for deleteOrganization. */
+export const DeleteOrganizationDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteOrganization" },
+  branches: [
+    { id: "deleted", description: "Zendesk accepted the organization deletion." },
+    { id: "notFound", description: "The organization does not exist.", optional: true },
+    { id: "providerRejected", description: "Zendesk rejected the deletion.", optional: true },
+    { id: "defect", description: "Organization ID or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deleteOrganization. */
+export const DeleteOrganizationMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
 /** Branch IDs for searchTickets. */
 export const SearchTicketsBranch = {
   Searched: "searched",

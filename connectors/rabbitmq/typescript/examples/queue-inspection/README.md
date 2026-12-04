@@ -10,3 +10,11 @@ Generate and lint the Flow Definition Graph 2.0 from the same directory. The loc
 ln -s ../.. node_modules/@superdurable/connector-rabbitmq
 dexcli visualize examples/queue-inspection/flow.ts --language typescript --schema-version 2.0 --lint app --json --out /tmp/rabbitmq-typescript-fdg --open=false
 ```
+
+## Publish a message
+
+The same Worker serves `RabbitMQPublishMessageTypeScript`. Start it with a unique Flow ID and input `{"virtualHost":"/","exchange":"","routingKey":"work","payload":"hello"}`. Declare the destination queue first and grant the connection user write access to the exchange. The example allows two possible sends. A lost confirmation may cause a duplicate. The Flow completes with `{"routed":true}` when RabbitMQ confirms delivery to a queue.
+
+```bash
+dexcli visualize examples/queue-inspection/publish-flow.ts --language typescript --schema-version 2.0 --lint app --json --out /tmp/rabbitmq-publish-typescript-fdg --open=false
+```

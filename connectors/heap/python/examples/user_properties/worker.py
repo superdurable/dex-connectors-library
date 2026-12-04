@@ -12,6 +12,8 @@ from dex_connectors.sdk.projectconfig import load_from_environment
 
 from dex_connectors.heap import new_project_connection
 
+from .account_properties import AccountPropertiesFlow
+from .event import EventFlow
 from .flow import CONNECTION_NAME, UserPropertiesFlow
 
 
@@ -22,7 +24,10 @@ async def run_worker() -> None:
     cache = None
     try:
         connection = new_project_connection(project, CONNECTION_NAME)
-        registry = dex.Registry([UserPropertiesFlow(connection)], allow_async_handlers=True)
+        registry = dex.Registry(
+            [UserPropertiesFlow(connection), AccountPropertiesFlow(connection), EventFlow(connection)],
+            allow_async_handlers=True,
+        )
         cache_directory = os.environ.get(
             "DEX_BLOB_CACHE_DIR",
             str(Path(tempfile.gettempdir()) / "dex-heap-user-properties-blobs"),

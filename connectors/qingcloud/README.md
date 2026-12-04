@@ -15,3 +15,5 @@ The [TypeScript package](typescript/) includes a [runnable Dex Flow](typescript/
 ## Python
 
 The [Python package](python/) provides the same signed zones Query and a runnable Dex Worker example.
+
+The [Java package](java/) and [Rust crate](rust/) include typed DescribeZones Steps and runnable Workers. Both use the same named QingCloud connection and return the zone list and total count.

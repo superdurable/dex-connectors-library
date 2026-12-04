@@ -3,8 +3,74 @@
 // SPDX-License-Identifier: MIT
 
 import { z } from 'zod';
+import type { Codec } from '@superdurable/dex';
 import { SecretString } from '@superdurable/connectors-sdk';
 import type { CredentialProvider } from '@superdurable/connectors-sdk';
+
+/** A signed 64-bit JSON integer. Values outside the safe number range retain their decimal token. */
+export type SignedInteger = number | Readonly<{ rawJSON: string }>;
+
+const nativeJSON = JSON as typeof JSON & {
+  rawJSON(source: string): Readonly<{ rawJSON: string }>;
+  isRawJSON(value: unknown): value is Readonly<{ rawJSON: string }>;
+};
+const signedIntegerToken = /^-?(?:0|[1-9][0-9]*)$/;
+const minimumSignedInteger = -(1n << 63n);
+const maximumSignedInteger = (1n << 63n) - 1n;
+
+/** Decode one signed Go integer from a safe number or a native raw JSON number token. */
+export function decodeSignedInteger(value: unknown): SignedInteger {
+  if (typeof value === 'number' && Number.isSafeInteger(value)) return value === 0 ? 0 : value;
+  if (!nativeJSON.isRawJSON(value) || value.rawJSON.length > 20 || !signedIntegerToken.test(value.rawJSON)) {
+    throw new TypeError('expected a signed 64-bit integer');
+  }
+  const integer = BigInt(value.rawJSON);
+  if (integer < minimumSignedInteger || integer > maximumSignedInteger) throw new RangeError('signed 64-bit integer out of range');
+  const number = Number(integer);
+  return Number.isSafeInteger(number) ? number : value;
+}
+
+const signedIntegerSchema = z.unknown().transform((value, context): SignedInteger => {
+  try { return decodeSignedInteger(value); } catch {
+    context.addIssue({ code: 'custom', message: 'expected a signed 64-bit integer' });
+    return z.NEVER;
+  }
+});
+
+/** Read provider JSON with the original syntax of every numeric token for typed field validation. */
+export function parseJSONNumberTokens(text: string): unknown {
+  return JSON.parse(text, (_key, value: unknown, context?: { source?: string }) =>
+    typeof value === 'number' && context?.source !== undefined ? nativeJSON.rawJSON(context.source) : value);
+}
+
+/** Decode JSON while retaining exact decimal tokens for integers outside JavaScript's safe range. */
+export function parseExactIntegerJSON(text: string): unknown {
+  return JSON.parse(text, (_key, field: unknown, context?: { source?: string }) =>
+    typeof field === 'number' && !Number.isSafeInteger(field) && context?.source && signedIntegerToken.test(context.source)
+      ? nativeJSON.rawJSON(context.source) : field);
+}
+
+/** JSON-wire codec for records with signed integer fields. An optional decoder validates the application type. */
+export function exactIntegerJSONCodec<T>(decode?: (value: unknown) => T): Codec<T> {
+  return {
+    typeName: 'json', wireKind: 'json',
+    encode(value) {
+      const data = JSON.stringify(value, (_key, field: unknown) => {
+        if (typeof field === 'number' && Number.isInteger(field) && !Number.isSafeInteger(field)) {
+          throw new RangeError('use a raw JSON token for integers outside the safe number range');
+        }
+        return field;
+      });
+      if (data === undefined) throw new TypeError('value cannot be encoded as JSON');
+      return { kind: 'json', data };
+    },
+    decode(wire) {
+      if (wire.kind !== 'json' || typeof wire.data !== 'string') throw new TypeError('expected Dex JSON wire data');
+      const value = parseExactIntegerJSON(wire.data);
+      return decode ? decode(value) : value as T;
+    },
+  };
+}
 
 /** Connector configuration; omitted fields use manifest defaults. */
 export interface Config {
@@ -64,6 +130,716 @@ export function decodeCredentials(value: unknown): Credentials {
 /** Host-owned source of private connector credentials. */
 export type CredentialSource = CredentialProvider<Credentials>;
 
+/** EcommerceOrderLineItemInput describes one store product line in major currency units. */
+export interface EcommerceOrderLineItemInput {
+  /** StoreLineItemID is the stable external line ID. */
+  "storeLineItemId": string;
+  /** ProductStorePrimaryID identifies the purchased store product or variant. */
+  "productStorePrimaryId": string;
+  /** Name is the purchased product's display name. */
+  "name": string;
+  /** Quantity is a positive count of purchased units. */
+  "quantity": number;
+  /** PriceAmount is the non-negative unit price in major currency units. */
+  "priceAmount": string;
+}
+/** UpsertEcommerceOrderInput identifies a store order and its absolute commercial state. */
+export interface UpsertEcommerceOrderInput {
+  /** ConnectionID is the numeric Deep Data connection ID. */
+  "connectionId": string;
+  /** StoreOrderID is the stable order ID in the external store. */
+  "storeOrderId": string;
+  /** StoreCustomerID is the stable customer ID in the external store. */
+  "storeCustomerId": string;
+  /** Email is the purchasing contact's email address. */
+  "email": string;
+  /** CreatedAt is the store creation timestamp in RFC3339 format. */
+  "createdAt": string;
+  /** Currency is the three-letter ISO currency code. */
+  "currency": string;
+  /** FinalAmount is the non-negative total in major currency units, with up to four decimal places. */
+  "finalAmount": string;
+  /** CreationSource is REAL_TIME or HISTORICAL; REAL_TIME can start order automations. */
+  "creationSource": string;
+  /** Status is the provider's normalized order status. */
+  "status": string;
+  /** LineItems optionally replaces the order's product lines; nil lets the provider retain its default behavior. */
+  "lineItems"?: Array<EcommerceOrderLineItemInput> | undefined;
+}
+/** EcommerceOrderUpsertMetadata confirms the provider's keyed order identity. */
+export interface EcommerceOrderUpsertMetadata {
+  /** ConnectionID is the provider's ecommerce connection ID. */
+  "connectionId": string;
+  /** StoreOrderID is the stable external order ID. */
+  "storeOrderId": string;
+  /** Email is the contact email returned for this order. */
+  "email": string;
+}
+/** ListEcommerceOrdersInput filters Deep Data orders. */
+export interface ListEcommerceOrdersInput {
+  /** ConnectionID optionally filters by numeric ecommerce connection ID. */
+  "connectionId"?: string | undefined;
+  /** ExternalID optionally filters by store order ID. */
+  "externalId"?: string | undefined;
+  /** Email optionally filters by buyer email address. */
+  "email"?: string | undefined;
+  /** Offset skips this many orders. */
+  "offset"?: number | undefined;
+  /** Limit caps the returned orders; zero uses the provider default, at most 100. */
+  "limit"?: number | undefined;
+}
+/** EcommerceOrderMetadata contains a bounded order summary without addresses or links. */
+export interface EcommerceOrderMetadata {
+  /** ID is the numeric provider order ID. */
+  "id": string;
+  /** ConnectionID is the owning ecommerce integration. */
+  "connectionId": string;
+  /** ExternalID is the store order ID. */
+  "externalId": string;
+  /** CustomerID is the associated Deep Data customer ID. */
+  "customerId": string;
+  /** Email is the buyer email address. */
+  "email": string;
+  /** Currency is the three-letter ISO currency code. */
+  "currency": string;
+  /** TotalMinor is the order total in minor currency units. */
+  "totalMinor": number;
+  /** State is the provider order state code. */
+  "state": number;
+}
+/** EcommerceOrdersPage contains orders matching the requested filters. */
+export interface EcommerceOrdersPage {
+  /** Orders contains the selected order summaries. */
+  "orders": Array<EcommerceOrderMetadata> | null;
+  /** Total is the provider's matching order count. */
+  "total": number;
+}
+/** GetEcommerceOrderInput selects one order by numeric provider ID. */
+export interface GetEcommerceOrderInput {
+  /** OrderID is the numeric Deep Data order ID. */
+  "orderId": string;
+}
+/** ListEcommerceOrderProductsInput selects one page of Deep Data order products. */
+export interface ListEcommerceOrderProductsInput {
+  /** Offset skips this many order products. */
+  "offset"?: number | undefined;
+  /** Limit caps the returned products; zero uses the provider default, at most 100. */
+  "limit"?: number | undefined;
+}
+/** EcommerceOrderProductMetadata summarizes one order line item without provider links. */
+export interface EcommerceOrderProductMetadata {
+  /** ID is the numeric order-product ID. */
+  "id": string;
+  /** OrderID is the associated Deep Data order ID. */
+  "orderId": string;
+  /** ExternalID is the store product identifier. */
+  "externalId": string;
+  /** Name is the product display name. */
+  "name": string;
+  /** PriceMinor is this line's price in minor currency units. */
+  "priceMinor": number;
+  /** Quantity is the number of units on this line. */
+  "quantity": number;
+}
+/** EcommerceOrderProductsPage contains one order-product collection. */
+export interface EcommerceOrderProductsPage {
+  /** Products contains the selected line items. */
+  "products": Array<EcommerceOrderProductMetadata> | null;
+  /** Total is the provider's matching item count, or the returned count if absent. */
+  "total": number;
+}
+/** GetEcommerceOrderProductInput selects one line item by numeric provider ID. */
+export interface GetEcommerceOrderProductInput {
+  /** ProductID is the numeric Deep Data order-product ID. */
+  "productId": string;
+}
+/** ListProductsForEcommerceOrderInput selects one order's line items. */
+export interface ListProductsForEcommerceOrderInput {
+  /** OrderID is the numeric Deep Data order ID. */
+  "orderId": string;
+  /** Offset skips this many products for the selected order. */
+  "offset"?: number | undefined;
+  /** Limit caps the returned products; zero uses the provider default, at most 100. */
+  "limit"?: number | undefined;
+}
+/** ListEcommerceCustomersInput filters Deep Data customers. */
+export interface ListEcommerceCustomersInput {
+  /** ConnectionID optionally filters by numeric ecommerce connection ID. */
+  "connectionId"?: string | undefined;
+  /** ExternalID optionally filters by store customer ID. */
+  "externalId"?: string | undefined;
+  /** Email optionally filters by customer email address. */
+  "email"?: string | undefined;
+  /** Offset skips this many customers. */
+  "offset"?: number | undefined;
+  /** Limit caps the returned customers; zero uses the provider default, at most 100. */
+  "limit"?: number | undefined;
+}
+/** EcommerceCustomerMetadata identifies one store customer without aggregate or provider links. */
+export interface EcommerceCustomerMetadata {
+  /** ID is the numeric provider customer ID. */
+  "id": string;
+  /** ConnectionID is the owning ecommerce connection. */
+  "connectionId": string;
+  /** ExternalID is the store's customer identifier. */
+  "externalId": string;
+  /** Email is the customer's email address. */
+  "email": string;
+}
+/** EcommerceCustomersPage contains customers matching the requested filters. */
+export interface EcommerceCustomersPage {
+  /** Customers contains the matching customer identities. */
+  "customers": Array<EcommerceCustomerMetadata> | null;
+  /** Total is the provider's matching customer count. */
+  "total": number;
+}
+/** GetEcommerceCustomerInput selects one customer by numeric provider ID. */
+export interface GetEcommerceCustomerInput {
+  /** CustomerID is the numeric Deep Data customer ID. */
+  "customerId": string;
+}
+/** CreateEcommerceCustomerInput creates one Deep Data store customer. */
+export interface CreateEcommerceCustomerInput {
+  /** ConnectionID is the numeric ecommerce connection ID. */
+  "connectionId": string;
+  /** ExternalID is the customer's ID in the external store. */
+  "externalId": string;
+  /** Email is the customer's email address. */
+  "email": string;
+}
+/** UpdateEcommerceCustomerInput replaces a store customer's identity fields. */
+export interface UpdateEcommerceCustomerInput {
+  /** CustomerID is the numeric provider customer ID. */
+  "customerId": string;
+  /** ExternalID replaces the store customer ID when supplied. */
+  "externalId"?: string | undefined;
+  /** Email replaces the customer email when supplied. */
+  "email"?: string | undefined;
+}
+/** DeleteEcommerceCustomerInput selects one store customer for removal. */
+export interface DeleteEcommerceCustomerInput {
+  /** CustomerID is the numeric provider customer ID. */
+  "customerId": string;
+}
+/** EcommerceCustomerDeletion confirms a Deep Data customer is absent. */
+export interface EcommerceCustomerDeletion {
+  /** CustomerID is the customer removed or already absent. */
+  "customerId": string;
+  /** Deleted is true when the customer is absent. */
+  "deleted": boolean;
+}
+/** ListConnectionsInput filters Deep Data ecommerce integrations. */
+export interface ListConnectionsInput {
+  /** Service optionally filters by the integration's service name. */
+  "service"?: string | undefined;
+  /** ExternalID optionally filters by the store identifier in that service. */
+  "externalId"?: string | undefined;
+  /** Offset skips this many connections. */
+  "offset"?: number | undefined;
+  /** Limit caps the returned connections; zero uses the provider default, at most 100. */
+  "limit"?: number | undefined;
+}
+/** ConnectionMetadata identifies one ecommerce integration without provider links. */
+export interface ConnectionMetadata {
+  /** ID is the numeric provider connection ID. */
+  "id": string;
+  /** Service is the external commerce service name. */
+  "service": string;
+  /** ExternalID is the store identifier in that service. */
+  "externalId": string;
+  /** Name is the integration's display name. */
+  "name": string;
+  /** ListID is the optional list that receives ecommerce contacts. */
+  "listId": string;
+}
+/** ConnectionsPage contains connections matching the requested filters. */
+export interface ConnectionsPage {
+  /** Connections contains the matching connection metadata. */
+  "connections": Array<ConnectionMetadata> | null;
+  /** Total is the provider's matching connection count. */
+  "total": number;
+}
+/** GetConnectionInput selects one ecommerce connection by numeric ID. */
+export interface GetConnectionInput {
+  /** ConnectionID is the numeric provider connection ID. */
+  "connectionId": string;
+}
+/** CreateConnectionInput creates one Deep Data ecommerce integration. */
+export interface CreateConnectionInput {
+  /** Service is the external commerce service name. */
+  "service": string;
+  /** ExternalID is the store identifier within that service. */
+  "externalId": string;
+  /** Name is the connection's display name. */
+  "name": string;
+  /** ListID is the optional numeric contact list ID. */
+  "listId"?: string | undefined;
+}
+/** UpdateConnectionInput replaces selected ecommerce connection fields. */
+export interface UpdateConnectionInput {
+  /** ConnectionID is the numeric provider connection ID. */
+  "connectionId": string;
+  /** Service replaces the integration service name when supplied. */
+  "service"?: string | undefined;
+  /** ExternalID replaces the store identifier when supplied. */
+  "externalId"?: string | undefined;
+  /** Name replaces the display name when supplied. */
+  "name"?: string | undefined;
+  /** ListID replaces the assigned contact list when supplied. */
+  "listId"?: string | undefined;
+}
+/** DeleteConnectionInput selects one ecommerce connection for removal. */
+export interface DeleteConnectionInput {
+  /** ConnectionID is the numeric provider connection ID. */
+  "connectionId": string;
+}
+/** ConnectionDeletion confirms the selected connection is absent. */
+export interface ConnectionDeletion {
+  /** ConnectionID is the connection removed or already absent. */
+  "connectionId": string;
+  /** Deleted is true when the connection is absent. */
+  "deleted": boolean;
+}
+/** ListAccountContactsInput selects one page of account-contact links. */
+export interface ListAccountContactsInput {
+  /** AccountID optionally filters by numeric CRM account ID. */
+  "accountId"?: string | undefined;
+  /** ContactID optionally filters by numeric contact ID. */
+  "contactId"?: string | undefined;
+  /** Offset is the zero-based number of links to skip. */
+  "offset"?: number | undefined;
+  /** Limit is the maximum link count; zero uses 20 and 100 is the maximum. */
+  "limit"?: number | undefined;
+}
+/** AccountContactAssociation identifies a contact's CRM account link. */
+export interface AccountContactAssociation {
+  /** ID is the numeric provider link ID. */
+  "id": string;
+  /** AccountID is the linked CRM account. */
+  "accountId": string;
+  /** ContactID is the linked contact. */
+  "contactId": string;
+  /** JobTitle is the contact's optional role at the account. */
+  "jobTitle": string;
+}
+/** AccountContactsPage contains one offset-based page of account-contact links. */
+export interface AccountContactsPage {
+  /** Associations contains the selected links. */
+  "associations": Array<AccountContactAssociation> | null;
+  /** Offset is the requested zero-based offset. */
+  "offset": number;
+  /** Limit is the requested maximum count. */
+  "limit": number;
+  /** Total is the provider's matching link count. */
+  "total": number;
+}
+/** GetAccountContactInput selects one link by numeric provider ID. */
+export interface GetAccountContactInput {
+  /** AssociationID is the numeric account-contact link ID. */
+  "associationId": string;
+}
+/** CreateAccountContactInput links one contact to one CRM account. */
+export interface CreateAccountContactInput {
+  /** AccountID is the numeric target account ID. */
+  "accountId": string;
+  /** ContactID is the numeric contact ID; ActiveCampaign allows one account per contact. */
+  "contactId": string;
+  /** JobTitle is the contact's optional role at that account. */
+  "jobTitle"?: string | undefined;
+}
+/** UpdateAccountContactInput replaces a link's job title or account assignment. */
+export interface UpdateAccountContactInput {
+  /** AssociationID is the numeric link ID. */
+  "associationId": string;
+  /** AccountID moves the contact to this numeric account when supplied. */
+  "accountId"?: string | undefined;
+  /** JobTitle replaces the contact's role; blank clears it. */
+  "jobTitle"?: string | undefined;
+}
+/** DeleteAccountContactInput selects one link for removal. */
+export interface DeleteAccountContactInput {
+  /** AssociationID is the numeric link ID. */
+  "associationId": string;
+}
+/** AccountContactDeletion confirms that a link is absent. */
+export interface AccountContactDeletion {
+  /** AssociationID is the link removed or already absent. */
+  "associationId": string;
+  /** Deleted is true when the link is absent. */
+  "deleted": boolean;
+}
+/** ListAccountsInput selects one page of CRM accounts. */
+export interface ListAccountsInput {
+  /** Offset is the zero-based number of accounts to skip. */
+  "offset"?: number | undefined;
+  /** Limit is the maximum account count; zero uses 20 and 100 is the maximum. */
+  "limit"?: number | undefined;
+}
+/** AccountMetadata contains the public CRM account identity and website. */
+export interface AccountMetadata {
+  /** ID is the numeric provider account ID. */
+  "id": string;
+  /** Name is the account's display name. */
+  "name": string;
+  /** AccountURL is the optional company website URL. */
+  "accountUrl": string;
+}
+/** AccountsPage contains one offset-based page of CRM accounts. */
+export interface AccountsPage {
+  /** Accounts contains the selected account metadata. */
+  "accounts": Array<AccountMetadata> | null;
+  /** Offset is the requested zero-based offset. */
+  "offset": number;
+  /** Limit is the requested maximum count. */
+  "limit": number;
+  /** Total is the provider's matching account count. */
+  "total": number;
+}
+/** GetAccountInput selects one account by numeric provider ID. */
+export interface GetAccountInput {
+  /** AccountID is the numeric CRM account ID. */
+  "accountId": string;
+}
+/** CreateAccountInput creates a CRM account by its name and optional website. */
+export interface CreateAccountInput {
+  /** Name is the account's 1–250-character display name. */
+  "name": string;
+  /** AccountURL is the optional public company website. */
+  "accountUrl"?: string | undefined;
+}
+/** UpdateAccountInput replaces selected account fields by numeric ID. */
+export interface UpdateAccountInput {
+  /** AccountID is the numeric CRM account ID. */
+  "accountId": string;
+  /** Name replaces the name when supplied. */
+  "name"?: string | undefined;
+  /** AccountURL replaces the website when supplied; blank clears it. */
+  "accountUrl"?: string | undefined;
+}
+/** DeleteAccountInput selects one CRM account for deletion. */
+export interface DeleteAccountInput {
+  /** AccountID is the numeric CRM account ID. */
+  "accountId": string;
+}
+/** AccountDeletion confirms the selected account is absent. */
+export interface AccountDeletion {
+  /** AccountID is the account removed or already absent. */
+  "accountId": string;
+  /** Deleted is true when the account is absent. */
+  "deleted": boolean;
+}
+/** ListContactListMembershipsInput selects one page of a contact's list memberships. */
+export interface ListContactListMembershipsInput {
+  /** ContactID is the numeric provider contact ID. */
+  "contactId": string;
+  /** Offset is the zero-based number of memberships to skip. */
+  "offset"?: number | undefined;
+  /** Limit is the maximum membership count; zero uses 20 and 100 is the maximum. */
+  "limit"?: number | undefined;
+}
+/** ContactListMembership contains one contact's subscription status on a list. */
+export interface ContactListMembership {
+  /** ID is the provider membership ID; empty when an absent membership already satisfies unsubscribe. */
+  "id": string;
+  /** ContactID is the owning contact ID. */
+  "contactId": string;
+  /** ListID is the subscribed list ID. */
+  "listId": string;
+  /** Status is 1 for active and 2 for unsubscribed; reads may also return 0 unconfirmed or 3 bounced. */
+  "status": number;
+}
+/** ContactListMembershipsPage is one page of a contact's list memberships. */
+export interface ContactListMembershipsPage {
+  /** Memberships contains the selected membership records. */
+  "memberships": Array<ContactListMembership> | null;
+  /** ContactID is the selected contact ID. */
+  "contactId": string;
+  /** Offset is the requested zero-based offset. */
+  "offset": number;
+  /** Limit is the requested maximum count. */
+  "limit": number;
+  /** Total is the provider's matching membership count. */
+  "total": number;
+}
+/** SetContactListMembershipInput selects a contact and email list. */
+export interface SetContactListMembershipInput {
+  /** ContactID is the numeric provider contact ID. */
+  "contactId": string;
+  /** ListID is the numeric provider email list ID. */
+  "listId": string;
+}
+/** ListContactTagsInput selects one contact's tag associations. */
+export interface ListContactTagsInput {
+  /** ContactID is the numeric provider contact ID. */
+  "contactId": string;
+}
+/** ContactTagAssociation identifies one contact-to-tag relationship. */
+export interface ContactTagAssociation {
+  /** AssociationID is the provider relationship ID. */
+  "associationId": string;
+  /** ContactID is the owning contact ID. */
+  "contactId": string;
+  /** TagID is the applied tag definition ID. */
+  "tagId": string;
+}
+/** ContactTagAssociations lists one contact's applied tag identities. */
+export interface ContactTagAssociations {
+  /** ContactID is the selected contact ID. */
+  "contactId": string;
+  /** Tags contains the tag associations visible on the contact. */
+  "tags": Array<ContactTagAssociation> | null;
+}
+/** ApplyTagToContactInput applies an existing tag to one contact. */
+export interface ApplyTagToContactInput {
+  /** ContactID is the numeric provider contact ID. */
+  "contactId": string;
+  /** TagID is the numeric ID of an existing tag definition. */
+  "tagId": string;
+}
+/** RemoveTagFromContactInput removes one tag from one contact. */
+export interface RemoveTagFromContactInput {
+  /** ContactID is the numeric provider contact ID. */
+  "contactId": string;
+  /** TagID is the numeric provider tag ID. */
+  "tagId": string;
+}
+/** ContactTagRemoval confirms that a tag is absent from one contact. */
+export interface ContactTagRemoval {
+  /** ContactID is the selected contact ID. */
+  "contactId": string;
+  /** TagID is the selected tag definition ID. */
+  "tagId": string;
+  /** Removed is true when the relationship is absent after the call. */
+  "removed": boolean;
+}
+/** ListDealNotesInput selects one page of notes attached to a deal. */
+export interface ListDealNotesInput {
+  /** DealID is the numeric provider deal ID. */
+  "dealId": string;
+  /** Offset is the zero-based number of notes to skip. */
+  "offset"?: number | undefined;
+  /** Limit is the maximum note count; zero uses 20 and 100 is the maximum. */
+  "limit"?: number | undefined;
+}
+/** DealNoteMetadata contains one deal note without author or relationship links. */
+export interface DealNoteMetadata {
+  /** ID is the stable provider note ID. */
+  "id": string;
+  /** DealID is the deal owning the note. */
+  "dealId": string;
+  /** Text is the note body. */
+  "text": string;
+}
+/** DealNotesPage is one offset-based page of deal notes. */
+export interface DealNotesPage {
+  /** Notes contains the selected notes. */
+  "notes": Array<DealNoteMetadata> | null;
+  /** Offset is the requested zero-based offset. */
+  "offset": number;
+  /** Limit is the requested maximum count. */
+  "limit": number;
+  /** Total is the provider's matching note count. */
+  "total": number;
+}
+/** GetDealNoteInput selects one deal note by its numeric note ID. */
+export interface GetDealNoteInput {
+  /** NoteID is the provider note ID. */
+  "noteId": string;
+}
+/** CreateDealNoteInput adds text to one deal. */
+export interface CreateDealNoteInput {
+  /** DealID is the numeric provider deal ID. */
+  "dealId": string;
+  /** Text is the non-empty note body. */
+  "text": string;
+}
+/** UpdateDealNoteInput replaces an existing deal note's text. */
+export interface UpdateDealNoteInput {
+  /** DealID is the numeric provider deal ID. */
+  "dealId": string;
+  /** NoteID is the numeric provider note ID. */
+  "noteId": string;
+  /** Text is the complete replacement note body. */
+  "text": string;
+}
+/** ListDealsInput selects one offset-based page of deals. */
+export interface ListDealsInput {
+  /** Offset is the zero-based number of deals to skip. */
+  "offset"?: number | undefined;
+  /** Limit is the requested page size; zero uses the provider's default. */
+  "limit"?: number | undefined;
+}
+/** DealMetadata contains selected deal fields without embedded contacts or links. */
+export interface DealMetadata {
+  /** ID is the stable provider deal ID. */
+  "id": string;
+  /** Title is the deal's display title. */
+  "title": string;
+  /** ContactID is the primary contact's numeric ID, when visible. */
+  "contactId": string;
+  /** StageID is the deal stage's numeric ID, when visible. */
+  "stageId": string;
+  /** ValueMinor is the deal value in the currency's minor unit, when visible. */
+  "valueMinor": SignedInteger;
+  /** Currency is the ISO currency code, when visible. */
+  "currency": string;
+  /** Status is 0 for open, 1 for won, and 2 for lost. */
+  "status": SignedInteger;
+}
+/** DealsPage is one offset-based page of deal metadata. */
+export interface DealsPage {
+  /** Deals contains the selected deal records. */
+  "deals": Array<DealMetadata> | null;
+  /** Offset is the requested zero-based offset. */
+  "offset": number;
+  /** Limit is the requested page size. */
+  "limit": number;
+  /** Total is the provider's matching deal count. */
+  "total": number;
+}
+/** GetDealInput selects one numeric ActiveCampaign deal ID. */
+export interface GetDealInput {
+  /** DealID is the provider ID from a Deals page or API. */
+  "dealId": string;
+}
+/** CreateDealInput creates a deal for one primary contact in a pipeline stage. */
+export interface CreateDealInput {
+  /** Title is the deal title. */
+  "title": string;
+  /** ContactID is the numeric primary contact ID. */
+  "contactId": string;
+  /** PipelineID is the numeric deal pipeline ID. */
+  "pipelineId": string;
+  /** StageID is the numeric stage ID in the pipeline. */
+  "stageId": string;
+  /** ValueMinor is the deal value in the currency's minor unit. */
+  "valueMinor": SignedInteger;
+  /** Currency is a three-letter ISO currency code. */
+  "currency": string;
+}
+/** UpdateDealInput replaces selected absolute fields on one deal. */
+export interface UpdateDealInput {
+  /** DealID is the numeric provider deal ID. */
+  "dealId": string;
+  /** Title replaces the deal title when supplied. */
+  "title"?: string | undefined;
+  /** StageID moves the deal to this numeric stage when supplied. */
+  "stageId"?: string | undefined;
+  /** ValueMinor replaces the deal value in minor currency units when supplied. */
+  "valueMinor"?: SignedInteger | undefined;
+  /** Currency replaces the three-letter ISO currency code when supplied. */
+  "currency"?: string | undefined;
+  /** Status replaces the status: 0 open, 1 won, or 2 lost. */
+  "status"?: SignedInteger | undefined;
+}
+/** DeleteDealInput selects one deal for removal. */
+export interface DeleteDealInput {
+  /** DealID is the numeric provider deal ID. */
+  "dealId": string;
+}
+/** DealDeletion confirms the selected deal is absent. */
+export interface DealDeletion {
+  /** DealID is the deal removed or already absent. */
+  "dealId": string;
+  /** Deleted is true when the deal is absent after the call. */
+  "deleted": boolean;
+}
+/** ListTagsInput selects one page of contact tag definitions. */
+export interface ListTagsInput {
+  /** Offset is the zero-based number of tags to skip. */
+  "offset"?: number | undefined;
+  /** Limit is the maximum tag count; zero uses 20 and 100 is the maximum. */
+  "limit"?: number | undefined;
+}
+/** TagMetadata contains a tag definition without links or contact relationships. */
+export interface TagMetadata {
+  /** ID is the stable provider tag ID. */
+  "id": string;
+  /** Name is the tag's display name. */
+  "name": string;
+  /** Description is the tag's optional human-readable description. */
+  "description": string;
+  /** TagType is always contact for these operations. */
+  "tagType": string;
+}
+/** TagsPage is one offset-based page of contact tag definitions. */
+export interface TagsPage {
+  /** Tags contains the selected tag definitions. */
+  "tags": Array<TagMetadata> | null;
+  /** Offset is the requested zero-based offset. */
+  "offset": number;
+  /** Limit is the requested maximum count. */
+  "limit": number;
+  /** Total is the provider's matching tag count. */
+  "total": number;
+}
+/** GetTagInput selects a tag by its numeric ActiveCampaign ID. */
+export interface GetTagInput {
+  /** TagID is the numeric ID from the Tags page or API. */
+  "tagId": string;
+}
+/** CreateTagInput creates a contact tag definition identified by its name. */
+export interface CreateTagInput {
+  /** Name is a 1–250-character contact tag name without commas, line breaks, markup, or emoji. */
+  "name": string;
+  /** Description is optional text shown with the tag. */
+  "description"?: string | undefined;
+}
+/** UpdateTagInput replaces a contact tag's name and description by ID. */
+export interface UpdateTagInput {
+  /** TagID is the numeric provider tag ID. */
+  "tagId": string;
+  /** Name is the complete replacement tag name. */
+  "name": string;
+  /** Description is the complete replacement description; blank clears it. */
+  "description": string;
+}
+/** DeleteTagInput selects a tag definition for removal from the account and all contacts. */
+export interface DeleteTagInput {
+  /** TagID is the numeric provider tag ID. */
+  "tagId": string;
+}
+/** TagDeletion confirms the target tag is absent; deletion affects all tagged contacts. */
+export interface TagDeletion {
+  /** TagID is the tag removed or already absent. */
+  "tagId": string;
+  /** Deleted is true when the tag is absent after the call. */
+  "deleted": boolean;
+}
+/** ListListsInput selects one offset-based page of email lists. */
+export interface ListListsInput {
+  /** Offset is the zero-based number of lists to skip. */
+  "offset"?: number | undefined;
+  /** Limit is the maximum list count; zero uses 20 and 100 is the maximum. */
+  "limit"?: number | undefined;
+}
+/** ListMetadata contains an email list's identity and subscriber counts. */
+export interface ListMetadata {
+  /** ID is the stable provider list ID. */
+  "id": string;
+  /** Name is the list's display name. */
+  "name": string;
+  /** ActiveSubscribers counts contacts with active subscriptions; zero for getList, which omits this counter. */
+  "activeSubscribers": number;
+  /** NonDeletedSubscribers counts subscriptions in all non-deleted states; zero for getList, which omits this counter. */
+  "nonDeletedSubscribers": number;
+}
+/** ListsPage is one offset-based page of email lists. */
+export interface ListsPage {
+  /** Lists contains the selected email lists. */
+  "lists": Array<ListMetadata> | null;
+  /** Offset is the requested zero-based offset. */
+  "offset": number;
+  /** Limit is the requested maximum count. */
+  "limit": number;
+  /** Total is the provider's matching list count. */
+  "total": number;
+}
+/** GetListInput selects a list by its numeric ActiveCampaign ID. */
+export interface GetListInput {
+  /** ListID is the numeric ID from the Lists page or API. */
+  "listId": string;
+}
 /** ListContactsInput selects an offset-based page of at most 100 contacts. */
 export interface ListContactsInput {
   /** Offset is the zero-based number of contacts to skip; zero starts at the first contact. */
@@ -98,6 +874,581 @@ export interface GetContactInput {
   /** ContactID is the numeric ID from the Contacts page or API. */
   "contactId": string;
 }
+/** SyncContactInput creates or updates a contact identified by its email address. */
+export interface SyncContactInput {
+  /** Email is the contact's email address and the upsert identity. */
+  "email": string;
+  /** FirstName replaces the given name when supplied; nil leaves it unchanged. */
+  "firstName"?: string | undefined;
+  /** LastName replaces the family name when supplied; nil leaves it unchanged. */
+  "lastName"?: string | undefined;
+}
+/** UpdateContactInput replaces selected contact fields by provider ID. */
+export interface UpdateContactInput {
+  /** ContactID is the numeric ID shown by ActiveCampaign's Contacts page. */
+  "contactId": string;
+  /** Email replaces the email when supplied; nil leaves it unchanged. */
+  "email"?: string | undefined;
+  /** FirstName replaces the given name when supplied; nil leaves it unchanged. */
+  "firstName"?: string | undefined;
+  /** LastName replaces the family name when supplied; nil leaves it unchanged. */
+  "lastName"?: string | undefined;
+}
+
+/** Runtime validator for EcommerceOrderLineItemInput. */
+export const EcommerceOrderLineItemInputSchema = z.strictObject({
+  "storeLineItemId": z.string(),
+  "productStorePrimaryId": z.string(),
+  "name": z.string(),
+  "quantity": z.number().int(),
+  "priceAmount": z.string(),
+}) satisfies z.ZodType<EcommerceOrderLineItemInput>;
+
+/** Runtime validator for UpsertEcommerceOrderInput. */
+export const UpsertEcommerceOrderInputSchema = z.strictObject({
+  "connectionId": z.string(),
+  "storeOrderId": z.string(),
+  "storeCustomerId": z.string(),
+  "email": z.string(),
+  "createdAt": z.string(),
+  "currency": z.string(),
+  "finalAmount": z.string(),
+  "creationSource": z.string(),
+  "status": z.string(),
+  "lineItems": z.array(EcommerceOrderLineItemInputSchema).optional(),
+}) satisfies z.ZodType<UpsertEcommerceOrderInput>;
+
+/** Runtime validator for EcommerceOrderUpsertMetadata. */
+export const EcommerceOrderUpsertMetadataSchema = z.strictObject({
+  "connectionId": z.string(),
+  "storeOrderId": z.string(),
+  "email": z.string(),
+}) satisfies z.ZodType<EcommerceOrderUpsertMetadata>;
+
+/** Runtime validator for ListEcommerceOrdersInput. */
+export const ListEcommerceOrdersInputSchema = z.strictObject({
+  "connectionId": z.string().optional(),
+  "externalId": z.string().optional(),
+  "email": z.string().optional(),
+  "offset": z.number().int().optional(),
+  "limit": z.number().int().optional(),
+}) satisfies z.ZodType<ListEcommerceOrdersInput>;
+
+/** Runtime validator for EcommerceOrderMetadata. */
+export const EcommerceOrderMetadataSchema = z.strictObject({
+  "id": z.string(),
+  "connectionId": z.string(),
+  "externalId": z.string(),
+  "customerId": z.string(),
+  "email": z.string(),
+  "currency": z.string(),
+  "totalMinor": z.number().int(),
+  "state": z.number().int(),
+}) satisfies z.ZodType<EcommerceOrderMetadata>;
+
+/** Runtime validator for EcommerceOrdersPage. */
+export const EcommerceOrdersPageSchema = z.strictObject({
+  "orders": z.array(EcommerceOrderMetadataSchema).nullable(),
+  "total": z.number().int(),
+}) satisfies z.ZodType<EcommerceOrdersPage>;
+
+/** Runtime validator for GetEcommerceOrderInput. */
+export const GetEcommerceOrderInputSchema = z.strictObject({
+  "orderId": z.string(),
+}) satisfies z.ZodType<GetEcommerceOrderInput>;
+
+/** Runtime validator for ListEcommerceOrderProductsInput. */
+export const ListEcommerceOrderProductsInputSchema = z.strictObject({
+  "offset": z.number().int().optional(),
+  "limit": z.number().int().optional(),
+}) satisfies z.ZodType<ListEcommerceOrderProductsInput>;
+
+/** Runtime validator for EcommerceOrderProductMetadata. */
+export const EcommerceOrderProductMetadataSchema = z.strictObject({
+  "id": z.string(),
+  "orderId": z.string(),
+  "externalId": z.string(),
+  "name": z.string(),
+  "priceMinor": z.number().int(),
+  "quantity": z.number().int(),
+}) satisfies z.ZodType<EcommerceOrderProductMetadata>;
+
+/** Runtime validator for EcommerceOrderProductsPage. */
+export const EcommerceOrderProductsPageSchema = z.strictObject({
+  "products": z.array(EcommerceOrderProductMetadataSchema).nullable(),
+  "total": z.number().int(),
+}) satisfies z.ZodType<EcommerceOrderProductsPage>;
+
+/** Runtime validator for GetEcommerceOrderProductInput. */
+export const GetEcommerceOrderProductInputSchema = z.strictObject({
+  "productId": z.string(),
+}) satisfies z.ZodType<GetEcommerceOrderProductInput>;
+
+/** Runtime validator for ListProductsForEcommerceOrderInput. */
+export const ListProductsForEcommerceOrderInputSchema = z.strictObject({
+  "orderId": z.string(),
+  "offset": z.number().int().optional(),
+  "limit": z.number().int().optional(),
+}) satisfies z.ZodType<ListProductsForEcommerceOrderInput>;
+
+/** Runtime validator for ListEcommerceCustomersInput. */
+export const ListEcommerceCustomersInputSchema = z.strictObject({
+  "connectionId": z.string().optional(),
+  "externalId": z.string().optional(),
+  "email": z.string().optional(),
+  "offset": z.number().int().optional(),
+  "limit": z.number().int().optional(),
+}) satisfies z.ZodType<ListEcommerceCustomersInput>;
+
+/** Runtime validator for EcommerceCustomerMetadata. */
+export const EcommerceCustomerMetadataSchema = z.strictObject({
+  "id": z.string(),
+  "connectionId": z.string(),
+  "externalId": z.string(),
+  "email": z.string(),
+}) satisfies z.ZodType<EcommerceCustomerMetadata>;
+
+/** Runtime validator for EcommerceCustomersPage. */
+export const EcommerceCustomersPageSchema = z.strictObject({
+  "customers": z.array(EcommerceCustomerMetadataSchema).nullable(),
+  "total": z.number().int(),
+}) satisfies z.ZodType<EcommerceCustomersPage>;
+
+/** Runtime validator for GetEcommerceCustomerInput. */
+export const GetEcommerceCustomerInputSchema = z.strictObject({
+  "customerId": z.string(),
+}) satisfies z.ZodType<GetEcommerceCustomerInput>;
+
+/** Runtime validator for CreateEcommerceCustomerInput. */
+export const CreateEcommerceCustomerInputSchema = z.strictObject({
+  "connectionId": z.string(),
+  "externalId": z.string(),
+  "email": z.string(),
+}) satisfies z.ZodType<CreateEcommerceCustomerInput>;
+
+/** Runtime validator for UpdateEcommerceCustomerInput. */
+export const UpdateEcommerceCustomerInputSchema = z.strictObject({
+  "customerId": z.string(),
+  "externalId": z.string().optional(),
+  "email": z.string().optional(),
+}) satisfies z.ZodType<UpdateEcommerceCustomerInput>;
+
+/** Runtime validator for DeleteEcommerceCustomerInput. */
+export const DeleteEcommerceCustomerInputSchema = z.strictObject({
+  "customerId": z.string(),
+}) satisfies z.ZodType<DeleteEcommerceCustomerInput>;
+
+/** Runtime validator for EcommerceCustomerDeletion. */
+export const EcommerceCustomerDeletionSchema = z.strictObject({
+  "customerId": z.string(),
+  "deleted": z.boolean(),
+}) satisfies z.ZodType<EcommerceCustomerDeletion>;
+
+/** Runtime validator for ListConnectionsInput. */
+export const ListConnectionsInputSchema = z.strictObject({
+  "service": z.string().optional(),
+  "externalId": z.string().optional(),
+  "offset": z.number().int().optional(),
+  "limit": z.number().int().optional(),
+}) satisfies z.ZodType<ListConnectionsInput>;
+
+/** Runtime validator for ConnectionMetadata. */
+export const ConnectionMetadataSchema = z.strictObject({
+  "id": z.string(),
+  "service": z.string(),
+  "externalId": z.string(),
+  "name": z.string(),
+  "listId": z.string(),
+}) satisfies z.ZodType<ConnectionMetadata>;
+
+/** Runtime validator for ConnectionsPage. */
+export const ConnectionsPageSchema = z.strictObject({
+  "connections": z.array(ConnectionMetadataSchema).nullable(),
+  "total": z.number().int(),
+}) satisfies z.ZodType<ConnectionsPage>;
+
+/** Runtime validator for GetConnectionInput. */
+export const GetConnectionInputSchema = z.strictObject({
+  "connectionId": z.string(),
+}) satisfies z.ZodType<GetConnectionInput>;
+
+/** Runtime validator for CreateConnectionInput. */
+export const CreateConnectionInputSchema = z.strictObject({
+  "service": z.string(),
+  "externalId": z.string(),
+  "name": z.string(),
+  "listId": z.string().optional(),
+}) satisfies z.ZodType<CreateConnectionInput>;
+
+/** Runtime validator for UpdateConnectionInput. */
+export const UpdateConnectionInputSchema = z.strictObject({
+  "connectionId": z.string(),
+  "service": z.string().optional(),
+  "externalId": z.string().optional(),
+  "name": z.string().optional(),
+  "listId": z.string().optional(),
+}) satisfies z.ZodType<UpdateConnectionInput>;
+
+/** Runtime validator for DeleteConnectionInput. */
+export const DeleteConnectionInputSchema = z.strictObject({
+  "connectionId": z.string(),
+}) satisfies z.ZodType<DeleteConnectionInput>;
+
+/** Runtime validator for ConnectionDeletion. */
+export const ConnectionDeletionSchema = z.strictObject({
+  "connectionId": z.string(),
+  "deleted": z.boolean(),
+}) satisfies z.ZodType<ConnectionDeletion>;
+
+/** Runtime validator for ListAccountContactsInput. */
+export const ListAccountContactsInputSchema = z.strictObject({
+  "accountId": z.string().optional(),
+  "contactId": z.string().optional(),
+  "offset": z.number().int().optional(),
+  "limit": z.number().int().optional(),
+}) satisfies z.ZodType<ListAccountContactsInput>;
+
+/** Runtime validator for AccountContactAssociation. */
+export const AccountContactAssociationSchema = z.strictObject({
+  "id": z.string(),
+  "accountId": z.string(),
+  "contactId": z.string(),
+  "jobTitle": z.string(),
+}) satisfies z.ZodType<AccountContactAssociation>;
+
+/** Runtime validator for AccountContactsPage. */
+export const AccountContactsPageSchema = z.strictObject({
+  "associations": z.array(AccountContactAssociationSchema).nullable(),
+  "offset": z.number().int(),
+  "limit": z.number().int(),
+  "total": z.number().int(),
+}) satisfies z.ZodType<AccountContactsPage>;
+
+/** Runtime validator for GetAccountContactInput. */
+export const GetAccountContactInputSchema = z.strictObject({
+  "associationId": z.string(),
+}) satisfies z.ZodType<GetAccountContactInput>;
+
+/** Runtime validator for CreateAccountContactInput. */
+export const CreateAccountContactInputSchema = z.strictObject({
+  "accountId": z.string(),
+  "contactId": z.string(),
+  "jobTitle": z.string().optional(),
+}) satisfies z.ZodType<CreateAccountContactInput>;
+
+/** Runtime validator for UpdateAccountContactInput. */
+export const UpdateAccountContactInputSchema = z.strictObject({
+  "associationId": z.string(),
+  "accountId": z.string().optional(),
+  "jobTitle": z.string().optional(),
+}) satisfies z.ZodType<UpdateAccountContactInput>;
+
+/** Runtime validator for DeleteAccountContactInput. */
+export const DeleteAccountContactInputSchema = z.strictObject({
+  "associationId": z.string(),
+}) satisfies z.ZodType<DeleteAccountContactInput>;
+
+/** Runtime validator for AccountContactDeletion. */
+export const AccountContactDeletionSchema = z.strictObject({
+  "associationId": z.string(),
+  "deleted": z.boolean(),
+}) satisfies z.ZodType<AccountContactDeletion>;
+
+/** Runtime validator for ListAccountsInput. */
+export const ListAccountsInputSchema = z.strictObject({
+  "offset": z.number().int().optional(),
+  "limit": z.number().int().optional(),
+}) satisfies z.ZodType<ListAccountsInput>;
+
+/** Runtime validator for AccountMetadata. */
+export const AccountMetadataSchema = z.strictObject({
+  "id": z.string(),
+  "name": z.string(),
+  "accountUrl": z.string(),
+}) satisfies z.ZodType<AccountMetadata>;
+
+/** Runtime validator for AccountsPage. */
+export const AccountsPageSchema = z.strictObject({
+  "accounts": z.array(AccountMetadataSchema).nullable(),
+  "offset": z.number().int(),
+  "limit": z.number().int(),
+  "total": z.number().int(),
+}) satisfies z.ZodType<AccountsPage>;
+
+/** Runtime validator for GetAccountInput. */
+export const GetAccountInputSchema = z.strictObject({
+  "accountId": z.string(),
+}) satisfies z.ZodType<GetAccountInput>;
+
+/** Runtime validator for CreateAccountInput. */
+export const CreateAccountInputSchema = z.strictObject({
+  "name": z.string(),
+  "accountUrl": z.string().optional(),
+}) satisfies z.ZodType<CreateAccountInput>;
+
+/** Runtime validator for UpdateAccountInput. */
+export const UpdateAccountInputSchema = z.strictObject({
+  "accountId": z.string(),
+  "name": z.string().optional(),
+  "accountUrl": z.string().optional(),
+}) satisfies z.ZodType<UpdateAccountInput>;
+
+/** Runtime validator for DeleteAccountInput. */
+export const DeleteAccountInputSchema = z.strictObject({
+  "accountId": z.string(),
+}) satisfies z.ZodType<DeleteAccountInput>;
+
+/** Runtime validator for AccountDeletion. */
+export const AccountDeletionSchema = z.strictObject({
+  "accountId": z.string(),
+  "deleted": z.boolean(),
+}) satisfies z.ZodType<AccountDeletion>;
+
+/** Runtime validator for ListContactListMembershipsInput. */
+export const ListContactListMembershipsInputSchema = z.strictObject({
+  "contactId": z.string(),
+  "offset": z.number().int().optional(),
+  "limit": z.number().int().optional(),
+}) satisfies z.ZodType<ListContactListMembershipsInput>;
+
+/** Runtime validator for ContactListMembership. */
+export const ContactListMembershipSchema = z.strictObject({
+  "id": z.string(),
+  "contactId": z.string(),
+  "listId": z.string(),
+  "status": z.number().int(),
+}) satisfies z.ZodType<ContactListMembership>;
+
+/** Runtime validator for ContactListMembershipsPage. */
+export const ContactListMembershipsPageSchema = z.strictObject({
+  "memberships": z.array(ContactListMembershipSchema).nullable(),
+  "contactId": z.string(),
+  "offset": z.number().int(),
+  "limit": z.number().int(),
+  "total": z.number().int(),
+}) satisfies z.ZodType<ContactListMembershipsPage>;
+
+/** Runtime validator for SetContactListMembershipInput. */
+export const SetContactListMembershipInputSchema = z.strictObject({
+  "contactId": z.string(),
+  "listId": z.string(),
+}) satisfies z.ZodType<SetContactListMembershipInput>;
+
+/** Runtime validator for ListContactTagsInput. */
+export const ListContactTagsInputSchema = z.strictObject({
+  "contactId": z.string(),
+}) satisfies z.ZodType<ListContactTagsInput>;
+
+/** Runtime validator for ContactTagAssociation. */
+export const ContactTagAssociationSchema = z.strictObject({
+  "associationId": z.string(),
+  "contactId": z.string(),
+  "tagId": z.string(),
+}) satisfies z.ZodType<ContactTagAssociation>;
+
+/** Runtime validator for ContactTagAssociations. */
+export const ContactTagAssociationsSchema = z.strictObject({
+  "contactId": z.string(),
+  "tags": z.array(ContactTagAssociationSchema).nullable(),
+}) satisfies z.ZodType<ContactTagAssociations>;
+
+/** Runtime validator for ApplyTagToContactInput. */
+export const ApplyTagToContactInputSchema = z.strictObject({
+  "contactId": z.string(),
+  "tagId": z.string(),
+}) satisfies z.ZodType<ApplyTagToContactInput>;
+
+/** Runtime validator for RemoveTagFromContactInput. */
+export const RemoveTagFromContactInputSchema = z.strictObject({
+  "contactId": z.string(),
+  "tagId": z.string(),
+}) satisfies z.ZodType<RemoveTagFromContactInput>;
+
+/** Runtime validator for ContactTagRemoval. */
+export const ContactTagRemovalSchema = z.strictObject({
+  "contactId": z.string(),
+  "tagId": z.string(),
+  "removed": z.boolean(),
+}) satisfies z.ZodType<ContactTagRemoval>;
+
+/** Runtime validator for ListDealNotesInput. */
+export const ListDealNotesInputSchema = z.strictObject({
+  "dealId": z.string(),
+  "offset": z.number().int().optional(),
+  "limit": z.number().int().optional(),
+}) satisfies z.ZodType<ListDealNotesInput>;
+
+/** Runtime validator for DealNoteMetadata. */
+export const DealNoteMetadataSchema = z.strictObject({
+  "id": z.string(),
+  "dealId": z.string(),
+  "text": z.string(),
+}) satisfies z.ZodType<DealNoteMetadata>;
+
+/** Runtime validator for DealNotesPage. */
+export const DealNotesPageSchema = z.strictObject({
+  "notes": z.array(DealNoteMetadataSchema).nullable(),
+  "offset": z.number().int(),
+  "limit": z.number().int(),
+  "total": z.number().int(),
+}) satisfies z.ZodType<DealNotesPage>;
+
+/** Runtime validator for GetDealNoteInput. */
+export const GetDealNoteInputSchema = z.strictObject({
+  "noteId": z.string(),
+}) satisfies z.ZodType<GetDealNoteInput>;
+
+/** Runtime validator for CreateDealNoteInput. */
+export const CreateDealNoteInputSchema = z.strictObject({
+  "dealId": z.string(),
+  "text": z.string(),
+}) satisfies z.ZodType<CreateDealNoteInput>;
+
+/** Runtime validator for UpdateDealNoteInput. */
+export const UpdateDealNoteInputSchema = z.strictObject({
+  "dealId": z.string(),
+  "noteId": z.string(),
+  "text": z.string(),
+}) satisfies z.ZodType<UpdateDealNoteInput>;
+
+/** Runtime validator for ListDealsInput. */
+export const ListDealsInputSchema = z.strictObject({
+  "offset": z.number().int().optional(),
+  "limit": z.number().int().optional(),
+}) satisfies z.ZodType<ListDealsInput>;
+
+/** Runtime validator for DealMetadata. */
+export const DealMetadataSchema = z.strictObject({
+  "id": z.string(),
+  "title": z.string(),
+  "contactId": z.string(),
+  "stageId": z.string(),
+  "valueMinor": signedIntegerSchema,
+  "currency": z.string(),
+  "status": signedIntegerSchema,
+}) satisfies z.ZodType<DealMetadata>;
+
+/** Runtime validator for DealsPage. */
+export const DealsPageSchema = z.strictObject({
+  "deals": z.array(DealMetadataSchema).nullable(),
+  "offset": z.number().int(),
+  "limit": z.number().int(),
+  "total": z.number().int(),
+}) satisfies z.ZodType<DealsPage>;
+
+/** Runtime validator for GetDealInput. */
+export const GetDealInputSchema = z.strictObject({
+  "dealId": z.string(),
+}) satisfies z.ZodType<GetDealInput>;
+
+/** Runtime validator for CreateDealInput. */
+export const CreateDealInputSchema = z.strictObject({
+  "title": z.string(),
+  "contactId": z.string(),
+  "pipelineId": z.string(),
+  "stageId": z.string(),
+  "valueMinor": signedIntegerSchema,
+  "currency": z.string(),
+}) satisfies z.ZodType<CreateDealInput>;
+
+/** Runtime validator for UpdateDealInput. */
+export const UpdateDealInputSchema = z.strictObject({
+  "dealId": z.string(),
+  "title": z.string().optional(),
+  "stageId": z.string().optional(),
+  "valueMinor": signedIntegerSchema.optional(),
+  "currency": z.string().optional(),
+  "status": signedIntegerSchema.optional(),
+}) satisfies z.ZodType<UpdateDealInput>;
+
+/** Runtime validator for DeleteDealInput. */
+export const DeleteDealInputSchema = z.strictObject({
+  "dealId": z.string(),
+}) satisfies z.ZodType<DeleteDealInput>;
+
+/** Runtime validator for DealDeletion. */
+export const DealDeletionSchema = z.strictObject({
+  "dealId": z.string(),
+  "deleted": z.boolean(),
+}) satisfies z.ZodType<DealDeletion>;
+
+/** Runtime validator for ListTagsInput. */
+export const ListTagsInputSchema = z.strictObject({
+  "offset": z.number().int().optional(),
+  "limit": z.number().int().optional(),
+}) satisfies z.ZodType<ListTagsInput>;
+
+/** Runtime validator for TagMetadata. */
+export const TagMetadataSchema = z.strictObject({
+  "id": z.string(),
+  "name": z.string(),
+  "description": z.string(),
+  "tagType": z.string(),
+}) satisfies z.ZodType<TagMetadata>;
+
+/** Runtime validator for TagsPage. */
+export const TagsPageSchema = z.strictObject({
+  "tags": z.array(TagMetadataSchema).nullable(),
+  "offset": z.number().int(),
+  "limit": z.number().int(),
+  "total": z.number().int(),
+}) satisfies z.ZodType<TagsPage>;
+
+/** Runtime validator for GetTagInput. */
+export const GetTagInputSchema = z.strictObject({
+  "tagId": z.string(),
+}) satisfies z.ZodType<GetTagInput>;
+
+/** Runtime validator for CreateTagInput. */
+export const CreateTagInputSchema = z.strictObject({
+  "name": z.string(),
+  "description": z.string().optional(),
+}) satisfies z.ZodType<CreateTagInput>;
+
+/** Runtime validator for UpdateTagInput. */
+export const UpdateTagInputSchema = z.strictObject({
+  "tagId": z.string(),
+  "name": z.string(),
+  "description": z.string(),
+}) satisfies z.ZodType<UpdateTagInput>;
+
+/** Runtime validator for DeleteTagInput. */
+export const DeleteTagInputSchema = z.strictObject({
+  "tagId": z.string(),
+}) satisfies z.ZodType<DeleteTagInput>;
+
+/** Runtime validator for TagDeletion. */
+export const TagDeletionSchema = z.strictObject({
+  "tagId": z.string(),
+  "deleted": z.boolean(),
+}) satisfies z.ZodType<TagDeletion>;
+
+/** Runtime validator for ListListsInput. */
+export const ListListsInputSchema = z.strictObject({
+  "offset": z.number().int().optional(),
+  "limit": z.number().int().optional(),
+}) satisfies z.ZodType<ListListsInput>;
+
+/** Runtime validator for ListMetadata. */
+export const ListMetadataSchema = z.strictObject({
+  "id": z.string(),
+  "name": z.string(),
+  "activeSubscribers": z.number().int(),
+  "nonDeletedSubscribers": z.number().int(),
+}) satisfies z.ZodType<ListMetadata>;
+
+/** Runtime validator for ListsPage. */
+export const ListsPageSchema = z.strictObject({
+  "lists": z.array(ListMetadataSchema).nullable(),
+  "offset": z.number().int(),
+  "limit": z.number().int(),
+  "total": z.number().int(),
+}) satisfies z.ZodType<ListsPage>;
+
+/** Runtime validator for GetListInput. */
+export const GetListInputSchema = z.strictObject({
+  "listId": z.string(),
+}) satisfies z.ZodType<GetListInput>;
 
 /** Runtime validator for ListContactsInput. */
 export const ListContactsInputSchema = z.strictObject({
@@ -125,3 +1476,18 @@ export const ContactsPageSchema = z.strictObject({
 export const GetContactInputSchema = z.strictObject({
   "contactId": z.string(),
 }) satisfies z.ZodType<GetContactInput>;
+
+/** Runtime validator for SyncContactInput. */
+export const SyncContactInputSchema = z.strictObject({
+  "email": z.string(),
+  "firstName": z.string().optional(),
+  "lastName": z.string().optional(),
+}) satisfies z.ZodType<SyncContactInput>;
+
+/** Runtime validator for UpdateContactInput. */
+export const UpdateContactInputSchema = z.strictObject({
+  "contactId": z.string(),
+  "email": z.string().optional(),
+  "firstName": z.string().optional(),
+  "lastName": z.string().optional(),
+}) satisfies z.ZodType<UpdateContactInput>;

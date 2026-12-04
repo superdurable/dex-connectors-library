@@ -99,6 +99,156 @@ export function decodeSharedCredentials(value: unknown): Credentials {
 /** Host-owned source of private connector credentials. */
 export type CredentialSource = RefreshingCredentialProvider<Credentials>;
 
+/** PublishMessageInput sends one UTF-8 text message. */
+export interface PublishMessageInput {
+  /** Topic is the full topic resource name. */
+  "topic": string;
+  /** Text is the non-empty UTF-8 payload, encoded as base64 on the wire. */
+  "text": string;
+  /** Attributes are optional message metadata. */
+  "attributes"?: { [key: string]: string } | undefined;
+}
+/** PublishedMessage identifies a message accepted by Pub/Sub. */
+export interface PublishedMessage {
+  /** MessageID is the provider-assigned message identity. */
+  "messageId": string;
+}
+/** PullMessagesInput selects a bounded batch from a pull subscription. */
+export interface PullMessagesInput {
+  /** Subscription is the full subscription resource name. */
+  "subscription": string;
+  /** MaxMessages is the maximum messages to return, from 1 through 1000. */
+  "maxMessages": number;
+}
+/** PulledMessage is the provider's base64-encoded message payload and metadata. */
+export interface PulledMessage {
+  /** MessageID is the provider's message identity. */
+  "messageId": string;
+  /** Data is the base64-encoded message payload. */
+  "data"?: string | undefined;
+  /** Attributes are provider message metadata. */
+  "attributes"?: { [key: string]: string } | undefined;
+}
+/** ReceivedMessage pairs a message with its temporary acknowledgement ID. */
+export interface ReceivedMessage {
+  /** AckID is passed to AcknowledgeMessages before its deadline. */
+  "ackId": string;
+  /** Message is the delivered payload. */
+  "message": PulledMessage;
+}
+/** PulledMessages is one bounded pull response. */
+export interface PulledMessages {
+  /** ReceivedMessages contains the currently available deliveries. */
+  "receivedMessages": Array<ReceivedMessage> | null;
+}
+/** AcknowledgeMessagesInput confirms a bounded set of deliveries. */
+export interface AcknowledgeMessagesInput {
+  /** Subscription is the full subscription resource name. */
+  "subscription": string;
+  /** AckIDs are temporary IDs returned by PullMessages. */
+  "ackIds": Array<string> | null;
+}
+/** AcknowledgedMessages reports how many IDs were submitted. */
+export interface AcknowledgedMessages {
+  /** AcknowledgedCount is the number of IDs submitted to Pub/Sub. */
+  "acknowledgedCount": number;
+}
+/** ListSubscriptionsInput selects one project page. */
+export interface ListSubscriptionsInput {
+  /** ProjectID is the Google Cloud project ID. */
+  "projectId": string;
+  /** PageSize is 1 through 100; zero uses the provider default. */
+  "pageSize"?: number | undefined;
+  /** PageToken is a token from a previous page. */
+  "pageToken"?: string | undefined;
+}
+/** Subscription is the supported pull subscription configuration. */
+export interface Subscription {
+  /** Name is the full subscription resource name. */
+  "name": string;
+  /** Topic is the full source topic resource name. */
+  "topic": string;
+  /** AckDeadlineSeconds is the provider's acknowledgement deadline in seconds. */
+  "ackDeadlineSeconds"?: number | undefined;
+  /** Labels are provider metadata labels. */
+  "labels"?: { [key: string]: string } | undefined;
+}
+/** SubscriptionsPage contains one bounded list page. */
+export interface SubscriptionsPage {
+  /** Subscriptions are the returned subscriptions. */
+  "subscriptions": Array<Subscription> | null;
+  /** NextPageToken is passed to a later list request. */
+  "nextPageToken"?: string | undefined;
+}
+/** GetSubscriptionInput identifies a subscription. */
+export interface GetSubscriptionInput {
+  /** Name is the full subscription resource name. */
+  "name": string;
+}
+/** CreateSubscriptionInput creates a pull subscription at a stable name. */
+export interface CreateSubscriptionInput {
+  /** Name is the full subscription resource name. */
+  "name": string;
+  /** Topic is the full topic resource name. */
+  "topic": string;
+  /** AckDeadlineSeconds is 10 through 600, or zero for the provider default. */
+  "ackDeadlineSeconds"?: number | undefined;
+  /** Labels are optional provider labels. */
+  "labels"?: { [key: string]: string } | undefined;
+}
+/** UpdateSubscriptionLabelsInput replaces all labels of one subscription. */
+export interface UpdateSubscriptionLabelsInput {
+  /** Name is the full subscription resource name. */
+  "name": string;
+  /** Labels is the complete replacement map; empty clears the labels. */
+  "labels": { [key: string]: string } | null;
+}
+/** DeleteSubscriptionInput identifies one subscription to delete. */
+export interface DeleteSubscriptionInput {
+  /** Name is the full subscription resource name. */
+  "name": string;
+}
+/** DeletedSubscription confirms the requested resource name. */
+export interface DeletedSubscription {
+  /** Name is the requested subscription resource name. */
+  "name": string;
+}
+/** GetTopicInput identifies one Pub/Sub topic. */
+export interface GetTopicInput {
+  /** Name is a full projects/{project}/topics/{topic} resource name. */
+  "name": string;
+}
+/** Topic identifies a Pub/Sub topic by its full resource name. */
+export interface Topic {
+  /** Name has the form projects/{project-id}/topics/{topic-id}. */
+  "name": string;
+  /** Labels are the topic's provider labels when returned. */
+  "labels"?: { [key: string]: string } | undefined;
+}
+/** CreateTopicInput creates a topic at a stable name. */
+export interface CreateTopicInput {
+  /** Name is the full resource name chosen by the caller. */
+  "name": string;
+  /** Labels are optional provider labels assigned at creation. */
+  "labels"?: { [key: string]: string } | undefined;
+}
+/** UpdateTopicLabelsInput replaces all labels of an existing topic. */
+export interface UpdateTopicLabelsInput {
+  /** Name is the full resource name of the topic. */
+  "name": string;
+  /** Labels is the complete replacement map; an empty map clears all labels. */
+  "labels": { [key: string]: string } | null;
+}
+/** DeleteTopicInput identifies a topic to delete. */
+export interface DeleteTopicInput {
+  /** Name is the full resource name of the topic. */
+  "name": string;
+}
+/** DeletedTopic confirms the topic name removed by the request. */
+export interface DeletedTopic {
+  /** Name is the requested topic name. */
+  "name": string;
+}
 /** ListTopicsInput selects one bounded page of topics in a Google Cloud project. */
 export interface ListTopicsInput {
   /** ProjectID is the Google Cloud project ID shown in Pub/Sub Topics. */
@@ -108,13 +258,6 @@ export interface ListTopicsInput {
   /** PageToken is returned by the previous page; blank selects the first page. */
   "pageToken"?: string | undefined;
 }
-/** Topic identifies a Pub/Sub topic by its full resource name. */
-export interface Topic {
-  /** Name has the form projects/{project-id}/topics/{topic-id}. */
-  "name": string;
-  /** Labels are the topic's provider labels when returned. */
-  "labels"?: { [key: string]: string } | undefined;
-}
 /** TopicsPage holds one page of topic names and its next cursor. */
 export interface TopicsPage {
   /** Topics are visible to the authorized Google identity. */
@@ -123,18 +266,142 @@ export interface TopicsPage {
   "nextPageToken": string;
 }
 
-/** Runtime validator for ListTopicsInput. */
-export const ListTopicsInputSchema = z.strictObject({
+/** Runtime validator for PublishMessageInput. */
+export const PublishMessageInputSchema = z.strictObject({
+  "topic": z.string(),
+  "text": z.string(),
+  "attributes": z.record(z.string(), z.string()).optional(),
+}) satisfies z.ZodType<PublishMessageInput>;
+
+/** Runtime validator for PublishedMessage. */
+export const PublishedMessageSchema = z.strictObject({
+  "messageId": z.string(),
+}) satisfies z.ZodType<PublishedMessage>;
+
+/** Runtime validator for PullMessagesInput. */
+export const PullMessagesInputSchema = z.strictObject({
+  "subscription": z.string(),
+  "maxMessages": z.number().int(),
+}) satisfies z.ZodType<PullMessagesInput>;
+
+/** Runtime validator for PulledMessage. */
+export const PulledMessageSchema = z.strictObject({
+  "messageId": z.string(),
+  "data": z.string().optional(),
+  "attributes": z.record(z.string(), z.string()).optional(),
+}) satisfies z.ZodType<PulledMessage>;
+
+/** Runtime validator for ReceivedMessage. */
+export const ReceivedMessageSchema = z.strictObject({
+  "ackId": z.string(),
+  "message": PulledMessageSchema,
+}) satisfies z.ZodType<ReceivedMessage>;
+
+/** Runtime validator for PulledMessages. */
+export const PulledMessagesSchema = z.strictObject({
+  "receivedMessages": z.array(ReceivedMessageSchema).nullable(),
+}) satisfies z.ZodType<PulledMessages>;
+
+/** Runtime validator for AcknowledgeMessagesInput. */
+export const AcknowledgeMessagesInputSchema = z.strictObject({
+  "subscription": z.string(),
+  "ackIds": z.array(z.string()).nullable(),
+}) satisfies z.ZodType<AcknowledgeMessagesInput>;
+
+/** Runtime validator for AcknowledgedMessages. */
+export const AcknowledgedMessagesSchema = z.strictObject({
+  "acknowledgedCount": z.number().int(),
+}) satisfies z.ZodType<AcknowledgedMessages>;
+
+/** Runtime validator for ListSubscriptionsInput. */
+export const ListSubscriptionsInputSchema = z.strictObject({
   "projectId": z.string(),
   "pageSize": z.number().int().optional(),
   "pageToken": z.string().optional(),
-}) satisfies z.ZodType<ListTopicsInput>;
+}) satisfies z.ZodType<ListSubscriptionsInput>;
+
+/** Runtime validator for Subscription. */
+export const SubscriptionSchema = z.strictObject({
+  "name": z.string(),
+  "topic": z.string(),
+  "ackDeadlineSeconds": z.number().int().optional(),
+  "labels": z.record(z.string(), z.string()).optional(),
+}) satisfies z.ZodType<Subscription>;
+
+/** Runtime validator for SubscriptionsPage. */
+export const SubscriptionsPageSchema = z.strictObject({
+  "subscriptions": z.array(SubscriptionSchema).nullable(),
+  "nextPageToken": z.string().optional(),
+}) satisfies z.ZodType<SubscriptionsPage>;
+
+/** Runtime validator for GetSubscriptionInput. */
+export const GetSubscriptionInputSchema = z.strictObject({
+  "name": z.string(),
+}) satisfies z.ZodType<GetSubscriptionInput>;
+
+/** Runtime validator for CreateSubscriptionInput. */
+export const CreateSubscriptionInputSchema = z.strictObject({
+  "name": z.string(),
+  "topic": z.string(),
+  "ackDeadlineSeconds": z.number().int().optional(),
+  "labels": z.record(z.string(), z.string()).optional(),
+}) satisfies z.ZodType<CreateSubscriptionInput>;
+
+/** Runtime validator for UpdateSubscriptionLabelsInput. */
+export const UpdateSubscriptionLabelsInputSchema = z.strictObject({
+  "name": z.string(),
+  "labels": z.record(z.string(), z.string()).nullable(),
+}) satisfies z.ZodType<UpdateSubscriptionLabelsInput>;
+
+/** Runtime validator for DeleteSubscriptionInput. */
+export const DeleteSubscriptionInputSchema = z.strictObject({
+  "name": z.string(),
+}) satisfies z.ZodType<DeleteSubscriptionInput>;
+
+/** Runtime validator for DeletedSubscription. */
+export const DeletedSubscriptionSchema = z.strictObject({
+  "name": z.string(),
+}) satisfies z.ZodType<DeletedSubscription>;
+
+/** Runtime validator for GetTopicInput. */
+export const GetTopicInputSchema = z.strictObject({
+  "name": z.string(),
+}) satisfies z.ZodType<GetTopicInput>;
 
 /** Runtime validator for Topic. */
 export const TopicSchema = z.strictObject({
   "name": z.string(),
   "labels": z.record(z.string(), z.string()).optional(),
 }) satisfies z.ZodType<Topic>;
+
+/** Runtime validator for CreateTopicInput. */
+export const CreateTopicInputSchema = z.strictObject({
+  "name": z.string(),
+  "labels": z.record(z.string(), z.string()).optional(),
+}) satisfies z.ZodType<CreateTopicInput>;
+
+/** Runtime validator for UpdateTopicLabelsInput. */
+export const UpdateTopicLabelsInputSchema = z.strictObject({
+  "name": z.string(),
+  "labels": z.record(z.string(), z.string()).nullable(),
+}) satisfies z.ZodType<UpdateTopicLabelsInput>;
+
+/** Runtime validator for DeleteTopicInput. */
+export const DeleteTopicInputSchema = z.strictObject({
+  "name": z.string(),
+}) satisfies z.ZodType<DeleteTopicInput>;
+
+/** Runtime validator for DeletedTopic. */
+export const DeletedTopicSchema = z.strictObject({
+  "name": z.string(),
+}) satisfies z.ZodType<DeletedTopic>;
+
+/** Runtime validator for ListTopicsInput. */
+export const ListTopicsInputSchema = z.strictObject({
+  "projectId": z.string(),
+  "pageSize": z.number().int().optional(),
+  "pageToken": z.string().optional(),
+}) satisfies z.ZodType<ListTopicsInput>;
 
 /** Runtime validator for TopicsPage. */
 export const TopicsPageSchema = z.strictObject({

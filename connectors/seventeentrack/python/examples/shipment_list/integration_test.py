@@ -17,12 +17,11 @@ from dex_connectors.seventeentrack import (
     Client,
     Config,
     Credentials,
-    ListTrackedShipmentsInput,
     TrackedShipmentPage,
     new_connection,
 )
 
-from .flow import CONNECTION_NAME, ListTrackedShipmentsFlow
+from .flow import CONNECTION_NAME, ListTrackedShipmentsFlow, ShipmentPageSelection
 
 
 @pytest.mark.asyncio
@@ -38,14 +37,14 @@ async def test_shipment_list_retries_503(tmp_path: Path) -> None:
         return httpx.Response(
             200,
             json={
-                "code": 0,
-                "page": {"data_total": 43, "page_no": 2, "page_size": 40},
+                "CODE": 0,
+                "page": {"data_total": 43, "page_no": 2},
                 "data": {
                     "accepted": [
                         {
                             "number": "RR123456789CN",
                             "carrier": 3011,
-                            "package_status": "InTransit",
+                            "PACKAGE_STATUS": "InTransit",
                             "tracking_status": "Tracking",
                         }
                     ]
@@ -67,7 +66,7 @@ async def test_shipment_list_retries_503(tmp_path: Path) -> None:
             await worker.wait_pull_registered(timeout=15)
             async with dex.AsyncClient(registry, cache, dex.ClientOptions(server_address=address)) as client:
                 flow_id = f"seventeentrack-python-{uuid4().hex}"
-                await client.start_flow(flow, flow_id, ListTrackedShipmentsInput(page_number=2))
+                await client.start_flow(flow, flow_id, ShipmentPageSelection(page_number=2))
                 result = await asyncio.wait_for(client.wait_for_flow(flow_id, timedelta(seconds=25)), 30)
                 assert result.status == dex.FlowStatus.COMPLETED, result.error_message
                 assert result.single_output(TrackedShipmentPage).shipments[0].number == "RR123456789CN"

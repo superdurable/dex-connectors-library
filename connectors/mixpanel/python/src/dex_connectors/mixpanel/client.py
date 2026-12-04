@@ -1,6 +1,6 @@
 # Copyright (c) 2026 Super Durable
 # SPDX-License-Identifier: MIT
-"""Mixpanel deduplicated event imports and bounded raw exports with Go-compatible classification."""
+"""Mixpanel event imports, raw exports, and Query API reads with Go-compatible failure classification."""
 
 import base64
 import hashlib
@@ -9,7 +9,7 @@ import re
 from dataclasses import dataclass
 from datetime import UTC, date, datetime
 from datetime import timedelta as timedelta
-from typing import Any
+from typing import Any, TypeVar
 from urllib.parse import urlencode
 
 import httpx
@@ -59,10 +59,25 @@ from ._generated.definitions import EXPORT_EVENTS_OPERATION_ID as EXPORT_EVENTS_
 from ._generated.definitions import EXPORTED as EXPORTED
 from ._generated.definitions import IMPORTED as IMPORTED
 from ._generated.definitions import INVALID_RESPONSE as INVALID_RESPONSE
+from ._generated.definitions import LIST_SAVED_COHORTS_DEFINITION as LIST_SAVED_COHORTS_DEFINITION
+from ._generated.definitions import LISTED as LISTED
 from ._generated.definitions import PROVIDER_REJECTED as PROVIDER_REJECTED
+from ._generated.definitions import QUERIED as QUERIED
+from ._generated.definitions import QUERY_PROFILES_DEFINITION as QUERY_PROFILES_DEFINITION
 from ._generated.definitions import TRACK_EVENT_DEFINITION as TRACK_EVENT_DEFINITION
 from ._generated.definitions import TRACK_EVENT_OPERATION_ID as TRACK_EVENT_OPERATION_ID
-from .models import EventImportResult, ExportedEvent, ExportedEvents, ExportEventsInput, TrackEventInput
+from .models import (
+    EventImportResult,
+    ExportedEvent,
+    ExportedEvents,
+    ExportEventsInput,
+    ListSavedCohortsInput,
+    QueriedProfiles,
+    QueryProfilesInput,
+    SavedCohort,
+    SavedCohorts,
+    TrackEventInput,
+)
 
 _DEFAULT_BASE_URL = "https://api.mixpanel.com"
 _DEFAULT_EXPORT_BASE_URL = "https://data.mixpanel.com/api/2.0"
@@ -113,6 +128,7 @@ class Client:
             raise ValueError("Mixpanel project ID must be positive")
         self.base_url = validate_base_url(config.base_url or _DEFAULT_BASE_URL)
         self.export_base_url = validate_base_url(config.export_base_url or _DEFAULT_EXPORT_BASE_URL)
+        self.query_base_url = validate_base_url(config.query_base_url or "https://mixpanel.com/api/query")
         self.project_id = config.project_id
         self.max_response_bytes = config.max_response_bytes or _DEFAULT_MAX_RESPONSE_BYTES
         self.credentials = credentials
@@ -127,6 +143,14 @@ class Client:
     def export_events(self) -> "ExportEventsOperation":
         """Bind the bounded raw export Query to this client."""
         return ExportEventsOperation(self)
+
+    def query_profiles(self) -> "QueryProfilesOperation":
+        """Bind a read of profile identities for one distinct ID."""
+        return QueryProfilesOperation(self)
+
+    def list_saved_cohorts(self) -> "ListSavedCohortsOperation":
+        """Bind a bounded read of saved cohort metadata."""
+        return ListSavedCohortsOperation(self)
 
     async def aclose(self) -> None:
         """Close the owned provider HTTP client after application shutdown."""
@@ -161,7 +185,9 @@ class Client:
             "Authorization": "Basic " + basic,
             "Accept": "text/plain" if method == "GET" else "application/json",
         }
-        if method == "POST":
+        if operation == "queryProfiles":
+            headers["Content-Type"] = "application/x-www-form-urlencoded"
+        elif method == "POST" and body:
             headers["Content-Type"] = "application/json"
         try:
             request = self.http_client.build_request(method, address, content=body, headers=headers)
@@ -219,7 +245,7 @@ class TrackEventOperation:
             or not isinstance(input.distinct_id, str)
             or not input.distinct_id.strip()
             or type(input.time) is not int
-            or input.time <= 0
+            or not 0 < input.time < (1 << 63)
             or len(str(call.idempotency_key or "")) != 36
         ):
             return _mutation_branch(
@@ -240,9 +266,15 @@ class TrackEventOperation:
                 )
             properties[key] = value
         try:
-            payload = json.dumps(
-                [{"event": input.event, "properties": properties}], separators=(",", ":")
-            ).encode()
+            payload = (
+                json.dumps(
+                    [{"event": input.event, "properties": properties}],
+                    separators=(",", ":"),
+                    ensure_ascii=False,
+                )
+                .translate({ord(char): f"\\u{ord(char):04x}" for char in "<>&\u2028\u2029"})
+                .encode()
+            )
         except (TypeError, ValueError):
             payload = b""
         if not payload or len(payload) >= _MAX_IMPORT_PAYLOAD_BYTES:
@@ -323,7 +355,13 @@ class ExportEventsOperation:
             if not line.strip():
                 continue
             try:
-                event = _decode_exported_event(json.loads(line))
+                event = _decode_exported_event(
+                    json.loads(
+                        line.decode("utf-8", "replace"),
+                        object_hook=_lowercase_fields,
+                        parse_constant=_reject_json_constant,
+                    )
+                )
             except (ValueError, TypeError, UnicodeDecodeError):
                 return _query_branch(
                     INVALID_RESPONSE, FailureKind.PROTOCOL, "Mixpanel returned invalid JSONL"
@@ -353,12 +391,18 @@ def _is_valid_export_input(input: ExportEventsInput) -> bool:
 
 def _is_import_confirmation(body: bytes) -> bool:
     try:
-        answer = json.loads(body)
+        answer = json.loads(
+            body.decode("utf-8", "replace"),
+            object_hook=_lowercase_fields,
+            parse_constant=_reject_json_constant,
+        )
     except (ValueError, UnicodeDecodeError):
         return False
     return (
         isinstance(answer, dict)
+        and type(answer.get("code")) is int
         and answer.get("code") == 200
+        and type(answer.get("num_records_imported")) is int
         and answer.get("num_records_imported") == 1
         and answer.get("status") == "OK"
     )
@@ -368,12 +412,16 @@ def _decode_exported_event(document: Any) -> ExportedEvent:
     if not isinstance(document, dict):
         raise ValueError
     event = document.get("event")
-    properties = document.get("properties") or {}
+    properties = document.get("properties")
+    if properties is None:
+        properties = {}
     if not isinstance(event, str) or not event or not isinstance(properties, dict):
         raise ValueError
-    distinct_id = properties.get("distinct_id") or ""
-    time = properties.get("time") or 0
-    insert_id = properties.get("$insert_id") or ""
+    distinct_id = properties.get("distinct_id")
+    insert_id = properties.get("$insert_id")
+    distinct_id = "" if distinct_id is None else distinct_id
+    insert_id = "" if insert_id is None else insert_id
+    time = _wire_integer(properties.get("time"))
     if not isinstance(distinct_id, str) or not isinstance(insert_id, str) or type(time) is not int:
         raise ValueError
     return ExportedEvent(event, distinct_id, time, insert_id)
@@ -424,3 +472,181 @@ def _mutation_branch(branch: str, kind: FailureKind, message: str) -> MutationAt
     return MutationAttempt.branch_result(
         branch, EventImportResult(), Receipt(), _failure(TRACK_EVENT_OPERATION_ID, kind, message)
     )
+
+
+class QueryProfilesOperation:
+    """Read at most one identity, excluding private profile properties."""
+
+    def __init__(self, client: Client) -> None:
+        if client is None:
+            raise ValueError("Mixpanel client is required")
+        self.client = client
+
+    def definition(self) -> QueryDefinition:
+        """Return the profile query identity, branches, and retry defaults."""
+        return QUERY_PROFILES_DEFINITION
+
+    async def invoke(self, call: Call, input: QueryProfilesInput) -> QueryAttempt[QueriedProfiles]:
+        """Query one distinct ID and preserve the spelling of numeric identities."""
+        operation = "queryProfiles"
+        empty = QueriedProfiles()
+        if (
+            not isinstance(input, QueryProfilesInput)
+            or not isinstance(input.distinct_id, str)
+            or not input.distinct_id.strip()
+        ):
+            return QueryAttempt.branch_result(
+                DEFECT,
+                empty,
+                Receipt(),
+                _failure(operation, FailureKind.VALIDATION, "distinctID is required"),
+            )
+        address = f"{self.client.query_base_url}/engage?project_id={self.client.project_id}"
+        form = urlencode({"distinct_id": input.distinct_id}).encode()
+        reply = await self.client.send(call, operation, "POST", address, form)
+        if not isinstance(reply, _ProviderReply) or reply.status != 200:
+            return _query_api_failure(operation, "profile", empty, reply)
+        try:
+            envelope = json.loads(
+                reply.body.decode("utf-8", "replace"),
+                parse_int=str,
+                parse_float=str,
+                parse_constant=_reject_json_constant,
+                object_hook=_lowercase_fields,
+            )
+            if not isinstance(envelope, dict) or envelope.get("status") != "ok":
+                raise ValueError
+            rows = envelope.get("results")
+            if (
+                not isinstance(rows, list)
+                or len(rows) > 1
+                or (rows and rows[0] is not None and not isinstance(rows[0], dict))
+            ):
+                raise ValueError
+        except (ValueError, RecursionError):
+            return QueryAttempt.branch_result(
+                INVALID_RESPONSE,
+                empty,
+                Receipt(),
+                _failure(
+                    operation, FailureKind.PROTOCOL, "Mixpanel returned an invalid profile query response"
+                ),
+            )
+        if not rows:
+            return QueryAttempt.branch_result(QUERIED, empty, Receipt())
+        identity = (rows[0] or {}).get("$distinct_id")
+        if not isinstance(identity, str) or not identity:
+            return QueryAttempt.branch_result(
+                INVALID_RESPONSE,
+                empty,
+                Receipt(),
+                _failure(operation, FailureKind.PROTOCOL, "Mixpanel returned an invalid profile identity"),
+            )
+        return QueryAttempt.branch_result(QUERIED, QueriedProfiles((identity,)), Receipt())
+
+
+class ListSavedCohortsOperation:
+    """Read cohort ID, name, and count in provider order."""
+
+    def __init__(self, client: Client) -> None:
+        if client is None:
+            raise ValueError("Mixpanel client is required")
+        self.client = client
+
+    def definition(self) -> QueryDefinition:
+        """Return the saved cohort query identity, branches, and retry defaults."""
+        return LIST_SAVED_COHORTS_DEFINITION
+
+    async def invoke(self, call: Call, input: ListSavedCohortsInput) -> QueryAttempt[SavedCohorts]:
+        """Validate the entire provider response before applying the caller's limit."""
+        operation = "listSavedCohorts"
+        empty = SavedCohorts()
+        if (
+            not isinstance(input, ListSavedCohortsInput)
+            or type(input.limit) is not int
+            or not 1 <= input.limit <= 1000
+        ):
+            return QueryAttempt.branch_result(
+                DEFECT,
+                empty,
+                Receipt(),
+                _failure(operation, FailureKind.VALIDATION, "limit must be from 1 through 1000"),
+            )
+        address = f"{self.client.query_base_url}/cohorts/list?project_id={self.client.project_id}"
+        reply = await self.client.send(call, operation, "POST", address, None)
+        if not isinstance(reply, _ProviderReply) or reply.status != 200:
+            return _query_api_failure(operation, "cohort", empty, reply)
+        try:
+            rows = json.loads(
+                reply.body.decode("utf-8", "replace"),
+                parse_constant=_reject_json_constant,
+                object_hook=_lowercase_fields,
+            )
+            if not isinstance(rows, list):
+                raise ValueError
+            cohorts = tuple(_saved_cohort(row) for row in rows)
+        except (ValueError, RecursionError):
+            return QueryAttempt.branch_result(
+                INVALID_RESPONSE,
+                empty,
+                Receipt(),
+                _failure(operation, FailureKind.PROTOCOL, "Mixpanel returned invalid saved cohorts"),
+            )
+        if any(cohort.id <= 0 or not cohort.name or cohort.count < 0 for cohort in cohorts):
+            return QueryAttempt.branch_result(
+                INVALID_RESPONSE,
+                empty,
+                Receipt(),
+                _failure(operation, FailureKind.PROTOCOL, "Mixpanel returned invalid cohort metadata"),
+            )
+        return QueryAttempt.branch_result(LISTED, SavedCohorts(cohorts[: input.limit]), Receipt())
+
+
+Output = TypeVar("Output")
+
+
+def _query_api_failure(
+    operation: str, resource: str, empty: Output, reply: _ProviderReply | Failure | tuple[Failure, float]
+) -> QueryAttempt[Output]:
+    if isinstance(reply, tuple):
+        return QueryAttempt.retry(reply[0], reply[1])
+    if isinstance(reply, Failure):
+        branch = DEFECT if _is_local_failure(reply) else INVALID_RESPONSE
+        return QueryAttempt.branch_result(branch, empty, Receipt(), reply)
+    return QueryAttempt.branch_result(
+        PROVIDER_REJECTED,
+        empty,
+        Receipt(),
+        _failure(
+            operation,
+            _rejection_kind(reply.status),
+            f"Mixpanel rejected {resource} query with HTTP {reply.status}",
+        ),
+    )
+
+
+def _lowercase_fields(fields: dict[str, Any]) -> dict[str, Any]:
+    return {name.lower(): value for name, value in fields.items()}
+
+
+def _reject_json_constant(token: str) -> None:
+    raise ValueError("Invalid JSON number")
+
+
+def _saved_cohort(row: object) -> SavedCohort:
+    if row is None:
+        return SavedCohort()
+    if not isinstance(row, dict):
+        raise ValueError
+    name = row.get("name")
+    if name is not None and not isinstance(name, str):
+        raise ValueError
+    return SavedCohort(_wire_integer(row.get("id")), name or "", _wire_integer(row.get("count")))
+
+
+def _wire_integer(value: object) -> int:
+    if value is None:
+        return 0
+    if type(value) is not int or not -(1 << 63) <= value < (1 << 63):
+        raise ValueError
+    return value

@@ -3,8 +3,74 @@
 // SPDX-License-Identifier: MIT
 
 import { z } from 'zod';
+import type { Codec } from '@superdurable/dex';
 import { SecretString } from '@superdurable/connectors-sdk';
 import type { CredentialProvider } from '@superdurable/connectors-sdk';
+
+/** A signed 64-bit JSON integer. Values outside the safe number range retain their decimal token. */
+export type SignedInteger = number | Readonly<{ rawJSON: string }>;
+
+const nativeJSON = JSON as typeof JSON & {
+  rawJSON(source: string): Readonly<{ rawJSON: string }>;
+  isRawJSON(value: unknown): value is Readonly<{ rawJSON: string }>;
+};
+const signedIntegerToken = /^-?(?:0|[1-9][0-9]*)$/;
+const minimumSignedInteger = -(1n << 63n);
+const maximumSignedInteger = (1n << 63n) - 1n;
+
+/** Decode one signed Go integer from a safe number or a native raw JSON number token. */
+export function decodeSignedInteger(value: unknown): SignedInteger {
+  if (typeof value === 'number' && Number.isSafeInteger(value)) return value === 0 ? 0 : value;
+  if (!nativeJSON.isRawJSON(value) || value.rawJSON.length > 20 || !signedIntegerToken.test(value.rawJSON)) {
+    throw new TypeError('expected a signed 64-bit integer');
+  }
+  const integer = BigInt(value.rawJSON);
+  if (integer < minimumSignedInteger || integer > maximumSignedInteger) throw new RangeError('signed 64-bit integer out of range');
+  const number = Number(integer);
+  return Number.isSafeInteger(number) ? number : value;
+}
+
+const signedIntegerSchema = z.unknown().transform((value, context): SignedInteger => {
+  try { return decodeSignedInteger(value); } catch {
+    context.addIssue({ code: 'custom', message: 'expected a signed 64-bit integer' });
+    return z.NEVER;
+  }
+});
+
+/** Read provider JSON with the original syntax of every numeric token for typed field validation. */
+export function parseJSONNumberTokens(text: string): unknown {
+  return JSON.parse(text, (_key, value: unknown, context?: { source?: string }) =>
+    typeof value === 'number' && context?.source !== undefined ? nativeJSON.rawJSON(context.source) : value);
+}
+
+/** Decode JSON while retaining exact decimal tokens for integers outside JavaScript's safe range. */
+export function parseExactIntegerJSON(text: string): unknown {
+  return JSON.parse(text, (_key, field: unknown, context?: { source?: string }) =>
+    typeof field === 'number' && !Number.isSafeInteger(field) && context?.source && signedIntegerToken.test(context.source)
+      ? nativeJSON.rawJSON(context.source) : field);
+}
+
+/** JSON-wire codec for records with signed integer fields. An optional decoder validates the application type. */
+export function exactIntegerJSONCodec<T>(decode?: (value: unknown) => T): Codec<T> {
+  return {
+    typeName: 'json', wireKind: 'json',
+    encode(value) {
+      const data = JSON.stringify(value, (_key, field: unknown) => {
+        if (typeof field === 'number' && Number.isInteger(field) && !Number.isSafeInteger(field)) {
+          throw new RangeError('use a raw JSON token for integers outside the safe number range');
+        }
+        return field;
+      });
+      if (data === undefined) throw new TypeError('value cannot be encoded as JSON');
+      return { kind: 'json', data };
+    },
+    decode(wire) {
+      if (wire.kind !== 'json' || typeof wire.data !== 'string') throw new TypeError('expected Dex JSON wire data');
+      const value = parseExactIntegerJSON(wire.data);
+      return decode ? decode(value) : value as T;
+    },
+  };
+}
 
 /** Connector configuration; omitted fields use manifest defaults. */
 export interface Config {
@@ -72,14 +138,14 @@ export type CredentialSource = CredentialProvider<Credentials>;
 /** ListOrdersInput selects one WooCommerce order page. */
 export interface ListOrdersInput {
   /** Page is one-based; zero uses the provider default. */
-  "page"?: number | undefined;
+  "page"?: SignedInteger | undefined;
   /** PerPage bounds one page to 100; zero uses the provider default. */
-  "perPage"?: number | undefined;
+  "perPage"?: SignedInteger | undefined;
 }
 /** Order is a minimal WooCommerce order summary without customer data. */
 export interface Order {
   /** ID is the numeric WooCommerce order ID. */
-  "id": number;
+  "id": SignedInteger;
   /** Status is the provider order status. */
   "status": string;
   /** Total is the decimal order total. */
@@ -95,18 +161,148 @@ export interface OrderPage {
 /** GetOrderInput identifies one WooCommerce order. */
 export interface GetOrderInput {
   /** OrderID is the numeric WooCommerce order ID. */
-  "orderId": number;
+  "orderId": SignedInteger;
+}
+/** OrderLineItem identifies a product and quantity in an order request. */
+export interface OrderLineItem {
+  /** ProductID is the WooCommerce product ID. */
+  "product_id": SignedInteger;
+  /** Quantity is the number of units ordered. */
+  "quantity": SignedInteger;
+}
+/** CreateOrderInput describes a new WooCommerce order. */
+export interface CreateOrderInput {
+  /** CustomerID is an existing customer ID; zero creates a guest order. */
+  "customerId"?: SignedInteger | undefined;
+  /** LineItems contains at least one product with a positive quantity. */
+  "lineItems": Array<OrderLineItem> | null;
+  /** Status is a provider order status; blank uses the provider default. */
+  "status"?: string | undefined;
+}
+/** UpdateOrderInput replaces the status of an existing order. */
+export interface UpdateOrderInput {
+  /** OrderID identifies the order. */
+  "orderId": SignedInteger;
+  /** Status is the replacement provider order status. */
+  "status": string;
+}
+/** ListCustomersInput selects a customer page. */
+export interface ListCustomersInput {
+  /** Page is one-based; zero uses the provider default. */
+  "page"?: SignedInteger | undefined;
+  /** PerPage is at most 100; zero uses the provider default. */
+  "perPage"?: SignedInteger | undefined;
+}
+/** Customer is the public, non-secret part of one WooCommerce customer. */
+export interface Customer {
+  /** ID is the provider customer ID. */
+  "id": SignedInteger;
+  /** Email is the customer's email address. */
+  "email": string;
+  /** FirstName is the customer's first name. */
+  "first_name": string;
+  /** LastName is the customer's last name. */
+  "last_name": string;
+}
+/** CustomerPage contains one page of customers. */
+export interface CustomerPage {
+  /** Customers contains the returned customers, possibly none. */
+  "customers": Array<Customer> | null;
+}
+/** GetCustomerInput identifies one customer. */
+export interface GetCustomerInput {
+  /** CustomerID is the numeric provider ID. */
+  "customerId": SignedInteger;
+}
+/** CreateCustomerInput describes a new customer. */
+export interface CreateCustomerInput {
+  /** Email is the new customer's email address. */
+  "email": string;
+  /** FirstName is the optional first name. */
+  "firstName"?: string | undefined;
+  /** LastName is the optional last name. */
+  "lastName"?: string | undefined;
+}
+/** UpdateCustomerInput replaces one customer's name fields. */
+export interface UpdateCustomerInput {
+  /** CustomerID identifies the customer. */
+  "customerId": SignedInteger;
+  /** FirstName replaces the first name. */
+  "firstName": string;
+  /** LastName replaces the last name. */
+  "lastName": string;
+}
+/** DeleteCustomerInput identifies one customer to permanently delete. */
+export interface DeleteCustomerInput {
+  /** CustomerID identifies the customer. */
+  "customerId": SignedInteger;
+}
+/** ListProductsInput selects one product page. */
+export interface ListProductsInput {
+  /** Page is one-based; zero uses the provider default. */
+  "page"?: SignedInteger | undefined;
+  /** PerPage is at most 100; zero uses the provider default. */
+  "perPage"?: SignedInteger | undefined;
+}
+/** Product is a minimal public product summary. */
+export interface Product {
+  /** ID is the provider product ID. */
+  "id": SignedInteger;
+  /** Name is the provider product name. */
+  "name": string;
+  /** SKU is the merchant stock-keeping unit. */
+  "sku": string;
+  /** RegularPrice is a decimal amount in the store currency. */
+  "regular_price": string;
+}
+/** ProductPage contains one page of products. */
+export interface ProductPage {
+  /** Products contains the returned products, possibly none. */
+  "products": Array<Product> | null;
+}
+/** GetProductInput identifies one product. */
+export interface GetProductInput {
+  /** ProductID is the numeric provider ID. */
+  "productId": SignedInteger;
+}
+/** CreateProductInput describes a new simple product. */
+export interface CreateProductInput {
+  /** Name is the displayed product name. */
+  "name": string;
+  /** SKU is a merchant-unique stock-keeping unit. */
+  "sku": string;
+  /** RegularPrice is a decimal amount in the store currency. */
+  "regularPrice": string;
+}
+/** UpdateProductInput replaces product display and price fields. */
+export interface UpdateProductInput {
+  /** ProductID identifies the product. */
+  "productId": SignedInteger;
+  /** Name is the replacement displayed name. */
+  "name": string;
+  /** RegularPrice is a decimal amount in the store currency. */
+  "regularPrice": string;
+}
+/** DeleteProductInput identifies one product to permanently delete. */
+export interface DeleteProductInput {
+  /** ProductID identifies the product. */
+  "productId": SignedInteger;
+}
+/** DeleteOrderInput identifies an order to permanently delete. */
+export interface DeleteOrderInput {
+  /** OrderID identifies the order. */
+  "orderId": SignedInteger;
 }
 
 /** Runtime validator for ListOrdersInput. */
 export const ListOrdersInputSchema = z.strictObject({
-  "page": z.number().int().optional(),
-  "perPage": z.number().int().optional(),
+  "page": signedIntegerSchema.optional(),
+  "perPage": signedIntegerSchema.optional(),
 }) satisfies z.ZodType<ListOrdersInput>;
 
 /** Runtime validator for Order. */
 export const OrderSchema = z.strictObject({
-  "id": z.number().int(),
+  "id": signedIntegerSchema,
   "status": z.string(),
   "total": z.string(),
   "currency": z.string(),
@@ -119,5 +315,115 @@ export const OrderPageSchema = z.strictObject({
 
 /** Runtime validator for GetOrderInput. */
 export const GetOrderInputSchema = z.strictObject({
-  "orderId": z.number().int(),
+  "orderId": signedIntegerSchema,
 }) satisfies z.ZodType<GetOrderInput>;
+
+/** Runtime validator for OrderLineItem. */
+export const OrderLineItemSchema = z.strictObject({
+  "product_id": signedIntegerSchema,
+  "quantity": signedIntegerSchema,
+}) satisfies z.ZodType<OrderLineItem>;
+
+/** Runtime validator for CreateOrderInput. */
+export const CreateOrderInputSchema = z.strictObject({
+  "customerId": signedIntegerSchema.optional(),
+  "lineItems": z.array(OrderLineItemSchema).nullable(),
+  "status": z.string().optional(),
+}) satisfies z.ZodType<CreateOrderInput>;
+
+/** Runtime validator for UpdateOrderInput. */
+export const UpdateOrderInputSchema = z.strictObject({
+  "orderId": signedIntegerSchema,
+  "status": z.string(),
+}) satisfies z.ZodType<UpdateOrderInput>;
+
+/** Runtime validator for ListCustomersInput. */
+export const ListCustomersInputSchema = z.strictObject({
+  "page": signedIntegerSchema.optional(),
+  "perPage": signedIntegerSchema.optional(),
+}) satisfies z.ZodType<ListCustomersInput>;
+
+/** Runtime validator for Customer. */
+export const CustomerSchema = z.strictObject({
+  "id": signedIntegerSchema,
+  "email": z.string(),
+  "first_name": z.string(),
+  "last_name": z.string(),
+}) satisfies z.ZodType<Customer>;
+
+/** Runtime validator for CustomerPage. */
+export const CustomerPageSchema = z.strictObject({
+  "customers": z.array(CustomerSchema).nullable(),
+}) satisfies z.ZodType<CustomerPage>;
+
+/** Runtime validator for GetCustomerInput. */
+export const GetCustomerInputSchema = z.strictObject({
+  "customerId": signedIntegerSchema,
+}) satisfies z.ZodType<GetCustomerInput>;
+
+/** Runtime validator for CreateCustomerInput. */
+export const CreateCustomerInputSchema = z.strictObject({
+  "email": z.string(),
+  "firstName": z.string().optional(),
+  "lastName": z.string().optional(),
+}) satisfies z.ZodType<CreateCustomerInput>;
+
+/** Runtime validator for UpdateCustomerInput. */
+export const UpdateCustomerInputSchema = z.strictObject({
+  "customerId": signedIntegerSchema,
+  "firstName": z.string(),
+  "lastName": z.string(),
+}) satisfies z.ZodType<UpdateCustomerInput>;
+
+/** Runtime validator for DeleteCustomerInput. */
+export const DeleteCustomerInputSchema = z.strictObject({
+  "customerId": signedIntegerSchema,
+}) satisfies z.ZodType<DeleteCustomerInput>;
+
+/** Runtime validator for ListProductsInput. */
+export const ListProductsInputSchema = z.strictObject({
+  "page": signedIntegerSchema.optional(),
+  "perPage": signedIntegerSchema.optional(),
+}) satisfies z.ZodType<ListProductsInput>;
+
+/** Runtime validator for Product. */
+export const ProductSchema = z.strictObject({
+  "id": signedIntegerSchema,
+  "name": z.string(),
+  "sku": z.string(),
+  "regular_price": z.string(),
+}) satisfies z.ZodType<Product>;
+
+/** Runtime validator for ProductPage. */
+export const ProductPageSchema = z.strictObject({
+  "products": z.array(ProductSchema).nullable(),
+}) satisfies z.ZodType<ProductPage>;
+
+/** Runtime validator for GetProductInput. */
+export const GetProductInputSchema = z.strictObject({
+  "productId": signedIntegerSchema,
+}) satisfies z.ZodType<GetProductInput>;
+
+/** Runtime validator for CreateProductInput. */
+export const CreateProductInputSchema = z.strictObject({
+  "name": z.string(),
+  "sku": z.string(),
+  "regularPrice": z.string(),
+}) satisfies z.ZodType<CreateProductInput>;
+
+/** Runtime validator for UpdateProductInput. */
+export const UpdateProductInputSchema = z.strictObject({
+  "productId": signedIntegerSchema,
+  "name": z.string(),
+  "regularPrice": z.string(),
+}) satisfies z.ZodType<UpdateProductInput>;
+
+/** Runtime validator for DeleteProductInput. */
+export const DeleteProductInputSchema = z.strictObject({
+  "productId": signedIntegerSchema,
+}) satisfies z.ZodType<DeleteProductInput>;
+
+/** Runtime validator for DeleteOrderInput. */
+export const DeleteOrderInputSchema = z.strictObject({
+  "orderId": signedIntegerSchema,
+}) satisfies z.ZodType<DeleteOrderInput>;

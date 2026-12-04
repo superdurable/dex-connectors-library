@@ -2,12 +2,47 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import type { QueryDefinition } from '@superdurable/connectors-sdk';
+import type { MutationDefinition, QueryDefinition } from '@superdurable/connectors-sdk';
 
 /** Stable connector identity. */
 export const ConnectorID = "rabbitmq";
 /** Provider identity for named connections. */
 export const ProviderID = "rabbitmq";
+
+/** Branch IDs for publishMessage. */
+export const PublishMessageBranch = {
+  Published: "published",
+  Unroutable: "unroutable",
+  ProviderRejected: "providerRejected",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** RabbitMQ routed the message to at least one queue. */
+export const PublishMessageBranchPublished = PublishMessageBranch.Published;
+/** RabbitMQ accepted the message but routed it to no queue. */
+export const PublishMessageBranchUnroutable = PublishMessageBranch.Unroutable;
+/** RabbitMQ conclusively rejected the publish request. */
+export const PublishMessageBranchProviderRejected = PublishMessageBranch.ProviderRejected;
+/** The publish outcome could not be confirmed within the send limit. */
+export const PublishMessageBranchUncertain = PublishMessageBranch.Uncertain;
+/** The publish input or credentials are invalid. */
+export const PublishMessageBranchDefect = PublishMessageBranch.Defect;
+/** Manifest definition for publishMessage. */
+export const PublishMessageDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "publishMessage" },
+  branches: [
+    { id: "published", description: "RabbitMQ routed the message to at least one queue." },
+    { id: "unroutable", description: "RabbitMQ accepted the message but routed it to no queue.", optional: true },
+    { id: "providerRejected", description: "RabbitMQ conclusively rejected the publish request.", optional: true },
+    { id: "uncertain", description: "The publish outcome could not be confirmed within the send limit.", optional: true },
+    { id: "defect", description: "The publish input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for publishMessage. */
+export const PublishMessageMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
 
 /** Branch IDs for getQueueMetrics. */
 export const GetQueueMetricsBranch = {

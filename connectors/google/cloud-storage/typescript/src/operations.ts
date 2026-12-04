@@ -122,7 +122,8 @@ export class UploadObjectOperation implements Mutation<UploadObjectInput, Storag
 /** Only these statuses prove Google refused the request; any other one is unknown. */
 const definiteRefusalStatuses = new Set([400, 401, 403, 404, 411, 413, 414, 415, 422]);
 
-function classifyRead<Output>(operation: string, exchange: StorageExchange, empty: Output): QueryAttempt<Output> | undefined {
+/** Classify one bounded Cloud Storage read. */
+export function classifyRead<Output>(operation: string, exchange: StorageExchange, empty: Output): QueryAttempt<Output> | undefined {
   if (exchange.error === 'credential') return queryBranch(operation, 'defect', empty, 'AUTHENTICATION', 'connection credentials are unavailable or invalid');
   if (exchange.error === 'redirect') return queryBranch(operation, 'invalidResponse', empty, 'PROTOCOL', 'Google returned an unsafe download redirect');
   if (exchange.error === 'request' || exchange.error === 'refresh') return queryRetry(operation, 'TRANSPORT', 'Google Cloud Storage request failed');
@@ -132,23 +133,32 @@ function classifyRead<Output>(operation: string, exchange: StorageExchange, empt
   if (exchange.error === 'tooLarge') return queryBranch(operation, 'invalidResponse', empty, 'RESPONSE_TOO_LARGE', 'Google response exceeded the configured limit');
   return undefined;
 }
-function projectObject(value: unknown, name: string): StorageObject | undefined {
+/** Read object identity and generation from a provider reply. */
+export function projectObject(value: unknown, name: string): StorageObject | undefined {
   if (!isObject(value) || value.name !== name || !validGeneration(value.generation)) return undefined;
   return { name, generation: value.generation };
 }
-function validBucket(value: unknown): value is string { return typeof value === 'string' && bucketPattern.test(value); }
-function validGeneration(value: unknown): value is string { return typeof value === 'string' && generationPattern.test(value); }
-function validText(value: unknown, maxBytes: number): value is string { return typeof value === 'string' && Buffer.byteLength(value) <= maxBytes && !/[\r\n]/.test(value); }
-function validObjectName(value: unknown): value is string { return validText(value, 1024) && value !== ''; }
+/** Validate a Cloud Storage bucket name. */
+export function validBucket(value: unknown): value is string { return typeof value === 'string' && bucketPattern.test(value); }
+/** Validate a decimal generation identifier. */
+export function validGeneration(value: unknown): value is string { return typeof value === 'string' && generationPattern.test(value); }
+/** Validate bounded provider text without line breaks. */
+export function validText(value: unknown, maxBytes: number): value is string { return typeof value === 'string' && Buffer.byteLength(value) <= maxBytes && !/[\r\n]/.test(value); }
+/** Validate a nonempty object name. */
+export function validObjectName(value: unknown): value is string { return validText(value, 1024) && value !== ''; }
 function validContentType(value: unknown): value is string { return typeof value === 'string' && value.length > 0 && value.length <= 256 && !/[\r\n]/.test(value) && /^[^\s/;]+\/[^\s/;]+(?:\s*;.*)?$/.test(value); }
-function isObject(value: unknown): value is Record<string, unknown> { return typeof value === 'object' && value !== null && !Array.isArray(value); }
-function parseJSON(body: Uint8Array): unknown { try { return JSON.parse(Buffer.from(body).toString('utf8')) as unknown; } catch { return undefined; } }
+/** Report whether a provider value is a JSON object. */
+export function isObject(value: unknown): value is Record<string, unknown> { return typeof value === 'object' && value !== null && !Array.isArray(value); }
+/** Decode a bounded JSON response. */
+export function parseJSON(body: Uint8Array): unknown { try { return JSON.parse(Buffer.from(body).toString('utf8')) as unknown; } catch { return undefined; } }
 function failure(operation: string, kind: Failure['kind'], message: string): Failure { return { kind, provider: 'google-cloud-storage', operation, message }; }
-function queryBranch<Output>(operation: string, branch: string, empty: Output, kind: Failure['kind'], message: string): QueryAttempt<Output> { return newQueryBranch(branch, empty, {}, failure(operation, kind, message)); }
+/** Build a classified Cloud Storage query branch. */
+export function queryBranch<Output>(operation: string, branch: string, empty: Output, kind: Failure['kind'], message: string): QueryAttempt<Output> { return newQueryBranch(branch, empty, {}, failure(operation, kind, message)); }
 function queryRetry<Output>(operation: string, kind: Failure['kind'], message: string, delay = 0): QueryAttempt<Output> { return newQueryRetry(failure(operation, kind, message), delay); }
 function mutationBranch(branch: string, empty: StorageObject, kind: Failure['kind'], message: string): MutationAttempt<StorageObject> { return newMutationBranch(branch, empty, {}, failure('uploadObject', kind, message)); }
 function mutationRetry(kind: Failure['kind'], message: string, delay = 0): MutationAttempt<StorageObject> { return newMutationRetry(failure('uploadObject', kind, message), delay); }
-function encodeQueryValues(values: Record<string, readonly string[]>): string {
+/** Encode sorted provider query values. */
+export function encodeQueryValues(values: Record<string, readonly string[]>): string {
   const escape = (value: string): string => encodeURIComponent(value).replace(/[!'()*]/g, character => `%${character.charCodeAt(0).toString(16).toUpperCase()}`).replace(/%20/g, '+');
   const fields: string[] = [];
   for (const key of Object.keys(values).sort()) for (const value of values[key] ?? []) fields.push(`${escape(key)}=${escape(value)}`);

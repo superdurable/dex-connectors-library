@@ -149,10 +149,13 @@ class Client:
             finally:
                 await response.aclose()
 
-    async def forget_token(self, credentials: Credentials) -> None:
+    async def forget_token(self, credentials: Credentials, rejected: str | None = None) -> None:
         """Discard an expired token so the next retry acquires a fresh one."""
         async with self.token_lock:
-            self.tokens.pop(_token_cache_key(credentials), None)
+            key = _token_cache_key(credentials)
+            cached = self.tokens.get(key)
+            if cached and (rejected is None or cached[0] == rejected):
+                self.tokens.pop(key)
 
 
 class GetBehaviorSummaryOperation:
@@ -231,7 +234,7 @@ class GetBehaviorSummaryOperation:
             if error_number == -1:
                 return _retry(FailureKind.AVAILABILITY, "Douyin analytics is temporarily unavailable")
             if error_number == 28001008:
-                await self.client.forget_token(credentials)
+                await self.client.forget_token(credentials, token)
                 return _retry(FailureKind.AUTHENTICATION, "Douyin token expired; renew authentication")
             if error_number != 0:
                 return _branch(
@@ -291,9 +294,28 @@ def _classify_http(status: int, headers: httpx.Headers) -> QueryAttempt[GetBehav
     return _branch(PROVIDER_REJECTED, kind, f"Douyin rejected request with HTTP {status}")
 
 
+_COUNT_FIELDS = ("active_user_num", "new_user_num", "total_user_num", "open_time", "share_time")
+
+
+def _signed_integer(value: object) -> bool:
+    return type(value) is int and -(1 << 63) <= value <= _MAX_INT64
+
+
+def _wire_fields(items: list[tuple[str, Any]]) -> dict[str, Any]:
+    return {name.lower(): value for name, value in items}
+
+
+def _invalid_number(value: str) -> None:
+    raise ValueError("Invalid JSON number")
+
+
 def _decode_token(body: bytes) -> dict[str, Any] | None:
     try:
-        wire: Any = json.loads(body.decode("utf-8"))
+        wire: Any = json.loads(
+            body.decode("utf-8", errors="replace"),
+            object_pairs_hook=_wire_fields,
+            parse_constant=_invalid_number,
+        )
     except (UnicodeDecodeError, ValueError):
         return None
     if not isinstance(wire, dict) or not isinstance(wire.get("data"), dict):
@@ -301,22 +323,38 @@ def _decode_token(body: bytes) -> dict[str, Any] | None:
     data = wire["data"]
     if type(data.get("error_code")) is not int or not -(1 << 63) <= data["error_code"] <= _MAX_INT64:
         return None
-    if "access_token" in data and not isinstance(data["access_token"], str):
+    if data.get("access_token") is not None and not isinstance(data["access_token"], str):
         return None
-    if "expires_in" in data and data["expires_in"] is not None and type(data["expires_in"]) is not int:
+    if data.get("expires_in") is not None and not _signed_integer(data["expires_in"]):
         return None
     return cast(dict[str, Any], data)
 
 
 def _decode_report(body: bytes) -> dict[str, Any] | None:
     try:
-        wire: Any = json.loads(body.decode("utf-8"))
+        wire: Any = json.loads(
+            body.decode("utf-8", errors="replace"),
+            object_pairs_hook=_wire_fields,
+            parse_constant=_invalid_number,
+        )
     except (UnicodeDecodeError, ValueError):
         return None
     if not isinstance(wire, dict) or type(wire.get("err_no")) is not int:
         return None
     if not -(1 << 63) <= wire["err_no"] <= _MAX_INT64:
         return None
+    data = wire.get("data")
+    if data is not None:
+        if not isinstance(data, dict):
+            return None
+        counts = data.get("sum")
+        if counts is not None and (
+            not isinstance(counts, dict)
+            or any(
+                counts.get(name) is not None and not _signed_integer(counts[name]) for name in _COUNT_FIELDS
+            )
+        ):
+            return None
     return wire
 
 
@@ -325,8 +363,7 @@ def _decode_summary(wire: dict[str, Any]) -> GetBehaviorSummaryOutput | None:
     summary = data.get("sum") if isinstance(data, dict) else None
     if not isinstance(summary, dict):
         return None
-    names = ("active_user_num", "new_user_num", "total_user_num", "open_time", "share_time")
-    values = [summary.get(name) for name in names]
+    values = [summary.get(name) for name in _COUNT_FIELDS]
     if any(type(value) is not int or not 0 <= value <= _MAX_INT64 for value in values):
         return None
     return GetBehaviorSummaryOutput(*(cast(int, value) for value in values))

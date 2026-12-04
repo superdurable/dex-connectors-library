@@ -2,10 +2,184 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { goToBranch, newQueryStep, type Query, type QueryResult, type QueryStep, type QueryStepConfig } from '@superdurable/connectors-sdk';
+import { goToBranch, newMutationStep, type Mutation, type MutationResult, type MutationStep, type MutationStepConfig, newQueryStep, type Query, type QueryResult, type QueryStep, type QueryStepConfig } from '@superdurable/connectors-sdk';
 import type { StepTarget } from '@superdurable/dex';
 import type { Connection } from './connection.js';
-import type { SearchUsersInput, UserSearchPage } from './models.js';
+import type { QueryChartInput, ChartResult, ActiveUserCountsInput, ActiveUserCounts, GetUserActivityInput, UserActivity, UnsetUserPropertyInput, IdentifiedUser, TrackEventInput, TrackedEvent, IdentifyUserInput, SearchUsersInput, UserSearchPage } from './models.js';
+
+/** Configuration for the queryChart connector Step. */
+export interface QueryChartStepConfig<StepInput, OperationInput = QueryChartInput, OperationOutput = ChartResult> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ queryChart(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Amplitude returned chart results. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** The saved chart does not exist. */
+  missing?: StepTarget<QueryResult<OperationOutput>>;
+  /** Amplitude refused the chart query. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Amplitude returned invalid chart JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** The chart ID or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the queryChart Step from a named connection. */
+export function newQueryChartStep<StepInput, OperationInput = QueryChartInput, OperationOutput = ChartResult>(configuration: QueryChartStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, missing, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.queryChart(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(missing ? [goToBranch("missing", missing)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getActiveUserCounts connector Step. */
+export interface GetActiveUserCountsStepConfig<StepInput, OperationInput = ActiveUserCountsInput, OperationOutput = ActiveUserCounts> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getActiveUserCounts(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Amplitude returned user count series. */
+  counted: StepTarget<QueryResult<OperationOutput>>;
+  /** Amplitude refused the metric query. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Amplitude returned invalid metric JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Dates, metric, interval, or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getActiveUserCounts Step from a named connection. */
+export function newGetActiveUserCountsStep<StepInput, OperationInput = ActiveUserCountsInput, OperationOutput = ActiveUserCounts>(configuration: GetActiveUserCountsStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, counted, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getActiveUserCounts(), connection: connection.reference, branches: [
+    goToBranch("counted", counted),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getUserActivity connector Step. */
+export interface GetUserActivityStepConfig<StepInput, OperationInput = GetUserActivityInput, OperationOutput = UserActivity> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getUserActivity(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Amplitude returned the user's activity summary. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** Amplitude has no activity for this user. */
+  missing?: StepTarget<QueryResult<OperationOutput>>;
+  /** Amplitude refused the activity read. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Amplitude returned invalid activity JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** The Amplitude ID or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getUserActivity Step from a named connection. */
+export function newGetUserActivityStep<StepInput, OperationInput = GetUserActivityInput, OperationOutput = UserActivity>(configuration: GetUserActivityStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, missing, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getUserActivity(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(missing ? [goToBranch("missing", missing)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the unsetUserProperty connector Step. */
+export interface UnsetUserPropertyStepConfig<StepInput, OperationInput = UnsetUserPropertyInput, OperationOutput = IdentifiedUser> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ unsetUserProperty(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Amplitude accepted the property removal. */
+  unset: StepTarget<MutationResult<OperationOutput>>;
+  /** Amplitude conclusively refused the removal. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** The user, property, or connection is invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the unsetUserProperty Step from a named connection. */
+export function newUnsetUserPropertyStep<StepInput, OperationInput = UnsetUserPropertyInput, OperationOutput = IdentifiedUser>(configuration: UnsetUserPropertyStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, unset, providerRejected, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.unsetUserProperty(), connection: connection.reference, branches: [
+    goToBranch("unset", unset),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the trackEvent connector Step. */
+export interface TrackEventStepConfig<StepInput, OperationInput = TrackEventInput, OperationOutput = TrackedEvent> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ trackEvent(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Amplitude ingested the event. */
+  tracked: StepTarget<MutationResult<OperationOutput>>;
+  /** Amplitude conclusively rejected the event. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** The event or connection is invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the trackEvent Step from a named connection. */
+export function newTrackEventStep<StepInput, OperationInput = TrackEventInput, OperationOutput = TrackedEvent>(configuration: TrackEventStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, tracked, providerRejected, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.trackEvent(), connection: connection.reference, branches: [
+    goToBranch("tracked", tracked),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the identifyUser connector Step. */
+export interface IdentifyUserStepConfig<StepInput, OperationInput = IdentifyUserInput, OperationOutput = IdentifiedUser> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ identifyUser(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Amplitude accepted the property replacement. */
+  identified: StepTarget<MutationResult<OperationOutput>>;
+  /** Amplitude conclusively rejected the property update. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** The user, property, or connection is invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the identifyUser Step from a named connection. */
+export function newIdentifyUserStep<StepInput, OperationInput = IdentifyUserInput, OperationOutput = IdentifiedUser>(configuration: IdentifyUserStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, identified, providerRejected, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.identifyUser(), connection: connection.reference, branches: [
+    goToBranch("identified", identified),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
 
 /** Configuration for the searchUsers connector Step. */
 export interface SearchUsersStepConfig<StepInput, OperationInput = SearchUsersInput, OperationOutput = UserSearchPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {

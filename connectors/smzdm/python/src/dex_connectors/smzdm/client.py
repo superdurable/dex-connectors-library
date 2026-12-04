@@ -48,6 +48,39 @@ def _retry(kind: FailureKind, message: str, delay: float = 0) -> QueryAttempt[Pr
     return QueryAttempt.retry(Failure(kind, "smzdm", "searchProducts", message), delay)
 
 
+def _valid_data_types(data: Any) -> bool:
+    if data is None:
+        return True
+    if not isinstance(data, dict):
+        return False
+    total, rows = data.get("total_num"), data.get("rows")
+    if total is not None and (type(total) is not int or not -(2**63) <= total < 2**63):
+        return False
+    return rows is None or (
+        isinstance(rows, list)
+        and all(
+            row is None
+            or (
+                isinstance(row, dict)
+                and (row.get("title") is None or isinstance(row["title"], str))
+                and (row.get("pro_price") is None or _finite_price(row["pro_price"]))
+            )
+            for row in rows
+        )
+    )
+
+
+def _finite_price(value: Any) -> bool:
+    try:
+        return type(value) in (int, float) and math.isfinite(value)
+    except OverflowError:
+        return False
+
+
+def _provider_fields(fields: list[tuple[str, Any]]) -> dict[str, Any]:
+    return {name.lower(): value for name, value in fields}
+
+
 def _valid_credential(value: str) -> bool:
     return (
         bool(value)
@@ -89,17 +122,21 @@ class Client:
         if (
             config is None
             or credentials is None
-            or config.timeout_seconds <= 0
-            or config.max_response_bytes <= 0
+            or config.timeout_seconds < 0
+            or config.max_response_bytes < 0
         ):
             raise ValueError("SMZDM configuration and credential source are required")
-        if not _valid_text(config.request_from, 128):
+        defaults = Config()
+        request_from = config.request_from or defaults.request_from
+        if not _valid_text(request_from, 128) or len(request_from.encode("utf-8")) > 128:
             raise ValueError("SMZDM request source is invalid")
-        self.base_url = validate_base_url(config.base_url)
-        self.request_from = config.request_from
-        self.max_response_bytes = config.max_response_bytes
+        self.base_url = validate_base_url(config.base_url or defaults.base_url)
+        self.request_from = request_from
+        self.max_response_bytes = config.max_response_bytes or defaults.max_response_bytes
         self.credentials = credentials
-        self.http_client = http_client or new_provider_http_client(config.timeout_seconds)
+        self.http_client = http_client or new_provider_http_client(
+            config.timeout_seconds or defaults.timeout_seconds
+        )
         self._owns_client = http_client is None
         self.clock = clock or (lambda: datetime.now(UTC))
 
@@ -191,7 +228,7 @@ class SearchProductsOperation:
         if status != 200:
             return _branch("providerRejected", _classify_status(status), "SMZDM rejected product search")
         try:
-            wire: Any = json.loads(body)
+            wire: Any = json.loads(body, object_pairs_hook=_provider_fields)
         except (ValueError, UnicodeDecodeError):
             return _branch(
                 "invalidResponse", FailureKind.PROTOCOL, "SMZDM returned invalid product-search data"
@@ -200,6 +237,8 @@ class SearchProductsOperation:
             return _branch(
                 "invalidResponse", FailureKind.PROTOCOL, "SMZDM returned invalid product-search data"
             )
+        if not wire["status"] and not _valid_data_types(wire.get("data")):
+            return _branch("invalidResponse", FailureKind.PROTOCOL, "SMZDM returned invalid data types")
         if not wire["status"]:
             return _branch(
                 "providerRejected", FailureKind.PROVIDER_REJECTION, "SMZDM rejected product search"
@@ -207,7 +246,7 @@ class SearchProductsOperation:
         data = wire.get("data")
         total = data.get("total_num") if isinstance(data, dict) else None
         rows = data.get("rows") if isinstance(data, dict) else None
-        if type(total) is not int or total < 0 or not isinstance(rows, list) or len(rows) > 20:
+        if type(total) is not int or not 0 <= total < 2**63 or not isinstance(rows, list) or len(rows) > 20:
             return _branch(
                 "invalidResponse", FailureKind.PROTOCOL, "SMZDM returned invalid product-search data"
             )
@@ -217,14 +256,15 @@ class SearchProductsOperation:
                 not isinstance(row, dict)
                 or not isinstance(row.get("title"), str)
                 or not row["title"]
-                or type(row.get("pro_price")) not in (int, float)
-                or not math.isfinite(row["pro_price"])
+                or not _finite_price(row.get("pro_price"))
                 or row["pro_price"] < 0
             ):
                 return _branch(
                     "invalidResponse", FailureKind.PROTOCOL, "SMZDM returned invalid product-search data"
                 )
             products.append(Product(title=row["title"], price_yuan=float(row["pro_price"])))
+        if any(app_key in product.title or app_secret in product.title for product in products):
+            return _branch("defect", FailureKind.AUTHENTICATION, "SMZDM product contained a credential")
         return QueryAttempt.branch_result(
             "listed", ProductPage(total=total, products=tuple(products)), Receipt()
         )

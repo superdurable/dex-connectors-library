@@ -1,0 +1,42 @@
+{
+  "searchWeb": {
+    "branches": [
+      {
+        "description": "Bocha returned public web search results.",
+        "id": "found",
+        "optional": false
+      },
+      {
+        "description": "Bocha rejected the Key or query.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Bocha returned malformed or oversized search data.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "The local query or API Key is invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "bocha",
+      "operationId": "searchWeb"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 2000000000,
+        "MaximumAttempts": 2,
+        "MaximumInterval": 10000000000,
+        "TotalDuration": 60000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  }
+}

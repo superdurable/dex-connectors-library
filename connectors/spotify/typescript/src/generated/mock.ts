@@ -4,18 +4,125 @@
 
 import { branchCase, retryCase, type Case, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
-import type { ListPlaylistTracksInput, PlaylistArtist, PlaylistAlbum, PlaylistTrack, PlaylistTrackPage } from './models.js';
-import { ListPlaylistTracksInputSchema, PlaylistArtistSchema, PlaylistAlbumSchema, PlaylistTrackSchema, PlaylistTrackPageSchema } from './models.js';
-import { ProviderID, ConnectorID, ListPlaylistTracksDefinition } from './definitions.js';
+import type { GetTrackInput, PlaylistArtist, AlbumSummary, TrackSummary, SearchTracksInput, TrackSummaryPage, GetArtistInput, ArtistSummary, ListArtistAlbumsInput, AlbumSummaryPage, SearchArtistsInput, ArtistSummaryPage, GetAlbumInput, ListAlbumTracksInput, AlbumTrackPage, SearchAlbumsInput, ListUserPlaylistsInput, PlaylistSummary, PlaylistSummaryPage, SearchPlaylistsInput, GetPlaylistInput, ListPlaylistTracksInput, PlaylistAlbum, PlaylistTrack, PlaylistTrackPage } from './models.js';
+import { parseExactIntegerJSON, GetTrackInputSchema, PlaylistArtistSchema, AlbumSummarySchema, TrackSummarySchema, SearchTracksInputSchema, TrackSummaryPageSchema, GetArtistInputSchema, ArtistSummarySchema, ListArtistAlbumsInputSchema, AlbumSummaryPageSchema, SearchArtistsInputSchema, ArtistSummaryPageSchema, GetAlbumInputSchema, ListAlbumTracksInputSchema, AlbumTrackPageSchema, SearchAlbumsInputSchema, ListUserPlaylistsInputSchema, PlaylistSummarySchema, PlaylistSummaryPageSchema, SearchPlaylistsInputSchema, GetPlaylistInputSchema, ListPlaylistTracksInputSchema, PlaylistAlbumSchema, PlaylistTrackSchema, PlaylistTrackPageSchema } from './models.js';
+import { ProviderID, ConnectorID, GetTrackDefinition, SearchTracksDefinition, GetArtistDefinition, ListArtistAlbumsDefinition, SearchArtistsDefinition, GetAlbumDefinition, ListAlbumTracksDefinition, SearchAlbumsDefinition, ListUserPlaylistsDefinition, SearchPlaylistsDefinition, GetPlaylistDefinition, ListPlaylistTracksDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
-/** Go zero value for ListPlaylistTracksInput in scripted cases. */
-export const emptyListPlaylistTracksInput: ListPlaylistTracksInput = ListPlaylistTracksInputSchema.parse({
-  "playlistId": '',
+/** Go zero value for GetTrackInput in scripted cases. */
+export const emptyGetTrackInput: GetTrackInput = GetTrackInputSchema.parse({
+  "trackId": '',
 });
 /** Go zero value for PlaylistArtist in scripted cases. */
 export const emptyPlaylistArtist: PlaylistArtist = PlaylistArtistSchema.parse({
   "name": '',
+});
+/** Go zero value for AlbumSummary in scripted cases. */
+export const emptyAlbumSummary: AlbumSummary = AlbumSummarySchema.parse({
+  "id": '',
+  "name": '',
+  "totalTracks": 0,
+  "artists": [],
+});
+/** Go zero value for TrackSummary in scripted cases. */
+export const emptyTrackSummary: TrackSummary = TrackSummarySchema.parse({
+  "id": '',
+  "name": '',
+  "durationMilliseconds": 0,
+  "artists": [],
+});
+/** Go zero value for SearchTracksInput in scripted cases. */
+export const emptySearchTracksInput: SearchTracksInput = SearchTracksInputSchema.parse({
+  "query": '',
+});
+/** Go zero value for TrackSummaryPage in scripted cases. */
+export const emptyTrackSummaryPage: TrackSummaryPage = TrackSummaryPageSchema.parse({
+  "tracks": [],
+  "limit": 0,
+  "offset": 0,
+  "total": 0,
+});
+/** Go zero value for GetArtistInput in scripted cases. */
+export const emptyGetArtistInput: GetArtistInput = GetArtistInputSchema.parse({
+  "artistId": '',
+});
+/** Go zero value for ArtistSummary in scripted cases. */
+export const emptyArtistSummary: ArtistSummary = ArtistSummarySchema.parse({
+  "id": '',
+  "name": '',
+  "genres": [],
+});
+/** Go zero value for ListArtistAlbumsInput in scripted cases. */
+export const emptyListArtistAlbumsInput: ListArtistAlbumsInput = ListArtistAlbumsInputSchema.parse({
+  "artistId": '',
+});
+/** Go zero value for AlbumSummaryPage in scripted cases. */
+export const emptyAlbumSummaryPage: AlbumSummaryPage = AlbumSummaryPageSchema.parse({
+  "albums": [],
+  "limit": 0,
+  "offset": 0,
+  "total": 0,
+});
+/** Go zero value for SearchArtistsInput in scripted cases. */
+export const emptySearchArtistsInput: SearchArtistsInput = SearchArtistsInputSchema.parse({
+  "query": '',
+});
+/** Go zero value for ArtistSummaryPage in scripted cases. */
+export const emptyArtistSummaryPage: ArtistSummaryPage = ArtistSummaryPageSchema.parse({
+  "artists": [],
+  "limit": 0,
+  "offset": 0,
+  "total": 0,
+});
+/** Go zero value for GetAlbumInput in scripted cases. */
+export const emptyGetAlbumInput: GetAlbumInput = GetAlbumInputSchema.parse({
+  "albumId": '',
+});
+/** Go zero value for ListAlbumTracksInput in scripted cases. */
+export const emptyListAlbumTracksInput: ListAlbumTracksInput = ListAlbumTracksInputSchema.parse({
+  "albumId": '',
+});
+/** Go zero value for AlbumTrackPage in scripted cases. */
+export const emptyAlbumTrackPage: AlbumTrackPage = AlbumTrackPageSchema.parse({
+  "albumId": '',
+  "tracks": [],
+  "limit": 0,
+  "offset": 0,
+  "total": 0,
+});
+/** Go zero value for SearchAlbumsInput in scripted cases. */
+export const emptySearchAlbumsInput: SearchAlbumsInput = SearchAlbumsInputSchema.parse({
+  "query": '',
+});
+/** Go zero value for ListUserPlaylistsInput in scripted cases. */
+export const emptyListUserPlaylistsInput: ListUserPlaylistsInput = ListUserPlaylistsInputSchema.parse({
+});
+/** Go zero value for PlaylistSummary in scripted cases. */
+export const emptyPlaylistSummary: PlaylistSummary = PlaylistSummarySchema.parse({
+  "id": '',
+  "name": '',
+  "ownerUserId": '',
+  "spotifyUrl": '',
+  "snapshotId": '',
+});
+/** Go zero value for PlaylistSummaryPage in scripted cases. */
+export const emptyPlaylistSummaryPage: PlaylistSummaryPage = PlaylistSummaryPageSchema.parse({
+  "playlists": [],
+  "limit": 0,
+  "offset": 0,
+  "total": 0,
+});
+/** Go zero value for SearchPlaylistsInput in scripted cases. */
+export const emptySearchPlaylistsInput: SearchPlaylistsInput = SearchPlaylistsInputSchema.parse({
+  "query": '',
+});
+/** Go zero value for GetPlaylistInput in scripted cases. */
+export const emptyGetPlaylistInput: GetPlaylistInput = GetPlaylistInputSchema.parse({
+  "playlistId": '',
+});
+/** Go zero value for ListPlaylistTracksInput in scripted cases. */
+export const emptyListPlaylistTracksInput: ListPlaylistTracksInput = ListPlaylistTracksInputSchema.parse({
+  "playlistId": '',
 });
 /** Go zero value for PlaylistAlbum in scripted cases. */
 export const emptyPlaylistAlbum: PlaylistAlbum = PlaylistAlbumSchema.parse({
@@ -43,6 +150,270 @@ export const emptyPlaylistTrackPage: PlaylistTrackPage = PlaylistTrackPageSchema
   "offset": 0,
   "total": 0,
 });
+
+/** Script the found branch. */
+export function getTrackFound(value: TrackSummary, failure?: Failure): Case<TrackSummary> { return branchCase("found", value, failure); }
+/** Script the authorizationRevoked branch. */
+export function getTrackAuthorizationRevoked(value: TrackSummary, failure?: Failure): Case<TrackSummary> { return branchCase("authorizationRevoked", value, failure); }
+/** Script the accessDenied branch. */
+export function getTrackAccessDenied(value: TrackSummary, failure?: Failure): Case<TrackSummary> { return branchCase("accessDenied", value, failure); }
+/** Script the notFound branch. */
+export function getTrackNotFound(value: TrackSummary, failure?: Failure): Case<TrackSummary> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getTrackProviderRejected(value: TrackSummary, failure?: Failure): Case<TrackSummary> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getTrackInvalidResponse(value: TrackSummary, failure?: Failure): Case<TrackSummary> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getTrackDefect(value: TrackSummary, failure?: Failure): Case<TrackSummary> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getTrack. */
+export function getTrackRetry(failure: Failure, retryAfterMs = 0): Case<TrackSummary> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario sampleTrack for getTrack. */
+export function getTrackSampleTrack(): Case<TrackSummary> {
+  const value = TrackSummarySchema.parse(parseExactIntegerJSON("{\"album\":{\"artists\":[{\"id\":\"0OdUWJ0sBjDrqHygGUXeCF\",\"name\":\"An Artist\"}],\"id\":\"1ATL5GLyefJaxhQzSPVrLX\",\"name\":\"An Album\",\"releaseDate\":\"2026-08-14\",\"spotifyUrl\":\"https://open.spotify.com/album/1ATL5GLyefJaxhQzSPVrLX\",\"totalTracks\":10},\"artists\":[{\"id\":\"0OdUWJ0sBjDrqHygGUXeCF\",\"name\":\"An Artist\"}],\"durationMilliseconds\":213000,\"id\":\"4iV5W9uYEdYUVa79Axb7Rh\",\"name\":\"A Song\",\"spotifyUrl\":\"https://open.spotify.com/track/4iV5W9uYEdYUVa79Axb7Rh\"}"));
+  return branchCase("found", value);
+}
+/** Default getTrack scenario. */
+export function getTrackDefault(): Case<TrackSummary> { return getTrackSampleTrack(); }
+
+/** Script the listed branch. */
+export function searchTracksListed(value: TrackSummaryPage, failure?: Failure): Case<TrackSummaryPage> { return branchCase("listed", value, failure); }
+/** Script the authorizationRevoked branch. */
+export function searchTracksAuthorizationRevoked(value: TrackSummaryPage, failure?: Failure): Case<TrackSummaryPage> { return branchCase("authorizationRevoked", value, failure); }
+/** Script the accessDenied branch. */
+export function searchTracksAccessDenied(value: TrackSummaryPage, failure?: Failure): Case<TrackSummaryPage> { return branchCase("accessDenied", value, failure); }
+/** Script the notFound branch. */
+export function searchTracksNotFound(value: TrackSummaryPage, failure?: Failure): Case<TrackSummaryPage> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function searchTracksProviderRejected(value: TrackSummaryPage, failure?: Failure): Case<TrackSummaryPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function searchTracksInvalidResponse(value: TrackSummaryPage, failure?: Failure): Case<TrackSummaryPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function searchTracksDefect(value: TrackSummaryPage, failure?: Failure): Case<TrackSummaryPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of searchTracks. */
+export function searchTracksRetry(failure: Failure, retryAfterMs = 0): Case<TrackSummaryPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario sampleTrackSearch for searchTracks. */
+export function searchTracksSampleTrackSearch(): Case<TrackSummaryPage> {
+  const value = emptyTrackSummaryPage;
+  return branchCase("listed", value);
+}
+/** Default searchTracks scenario. */
+export function searchTracksDefault(): Case<TrackSummaryPage> { return searchTracksSampleTrackSearch(); }
+
+/** Script the found branch. */
+export function getArtistFound(value: ArtistSummary, failure?: Failure): Case<ArtistSummary> { return branchCase("found", value, failure); }
+/** Script the authorizationRevoked branch. */
+export function getArtistAuthorizationRevoked(value: ArtistSummary, failure?: Failure): Case<ArtistSummary> { return branchCase("authorizationRevoked", value, failure); }
+/** Script the accessDenied branch. */
+export function getArtistAccessDenied(value: ArtistSummary, failure?: Failure): Case<ArtistSummary> { return branchCase("accessDenied", value, failure); }
+/** Script the notFound branch. */
+export function getArtistNotFound(value: ArtistSummary, failure?: Failure): Case<ArtistSummary> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getArtistProviderRejected(value: ArtistSummary, failure?: Failure): Case<ArtistSummary> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getArtistInvalidResponse(value: ArtistSummary, failure?: Failure): Case<ArtistSummary> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getArtistDefect(value: ArtistSummary, failure?: Failure): Case<ArtistSummary> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getArtist. */
+export function getArtistRetry(failure: Failure, retryAfterMs = 0): Case<ArtistSummary> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario sampleArtist for getArtist. */
+export function getArtistSampleArtist(): Case<ArtistSummary> {
+  const value = ArtistSummarySchema.parse(parseExactIntegerJSON("{\"genres\":[\"pop\"],\"id\":\"0OdUWJ0sBjDrqHygGUXeCF\",\"name\":\"An Artist\",\"spotifyUrl\":\"https://open.spotify.com/artist/0OdUWJ0sBjDrqHygGUXeCF\"}"));
+  return branchCase("found", value);
+}
+/** Default getArtist scenario. */
+export function getArtistDefault(): Case<ArtistSummary> { return getArtistSampleArtist(); }
+
+/** Script the listed branch. */
+export function listArtistAlbumsListed(value: AlbumSummaryPage, failure?: Failure): Case<AlbumSummaryPage> { return branchCase("listed", value, failure); }
+/** Script the authorizationRevoked branch. */
+export function listArtistAlbumsAuthorizationRevoked(value: AlbumSummaryPage, failure?: Failure): Case<AlbumSummaryPage> { return branchCase("authorizationRevoked", value, failure); }
+/** Script the accessDenied branch. */
+export function listArtistAlbumsAccessDenied(value: AlbumSummaryPage, failure?: Failure): Case<AlbumSummaryPage> { return branchCase("accessDenied", value, failure); }
+/** Script the notFound branch. */
+export function listArtistAlbumsNotFound(value: AlbumSummaryPage, failure?: Failure): Case<AlbumSummaryPage> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function listArtistAlbumsProviderRejected(value: AlbumSummaryPage, failure?: Failure): Case<AlbumSummaryPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listArtistAlbumsInvalidResponse(value: AlbumSummaryPage, failure?: Failure): Case<AlbumSummaryPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listArtistAlbumsDefect(value: AlbumSummaryPage, failure?: Failure): Case<AlbumSummaryPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listArtistAlbums. */
+export function listArtistAlbumsRetry(failure: Failure, retryAfterMs = 0): Case<AlbumSummaryPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario sampleArtistAlbums for listArtistAlbums. */
+export function listArtistAlbumsSampleArtistAlbums(): Case<AlbumSummaryPage> {
+  const value = emptyAlbumSummaryPage;
+  return branchCase("listed", value);
+}
+/** Default listArtistAlbums scenario. */
+export function listArtistAlbumsDefault(): Case<AlbumSummaryPage> { return listArtistAlbumsSampleArtistAlbums(); }
+
+/** Script the listed branch. */
+export function searchArtistsListed(value: ArtistSummaryPage, failure?: Failure): Case<ArtistSummaryPage> { return branchCase("listed", value, failure); }
+/** Script the authorizationRevoked branch. */
+export function searchArtistsAuthorizationRevoked(value: ArtistSummaryPage, failure?: Failure): Case<ArtistSummaryPage> { return branchCase("authorizationRevoked", value, failure); }
+/** Script the accessDenied branch. */
+export function searchArtistsAccessDenied(value: ArtistSummaryPage, failure?: Failure): Case<ArtistSummaryPage> { return branchCase("accessDenied", value, failure); }
+/** Script the notFound branch. */
+export function searchArtistsNotFound(value: ArtistSummaryPage, failure?: Failure): Case<ArtistSummaryPage> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function searchArtistsProviderRejected(value: ArtistSummaryPage, failure?: Failure): Case<ArtistSummaryPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function searchArtistsInvalidResponse(value: ArtistSummaryPage, failure?: Failure): Case<ArtistSummaryPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function searchArtistsDefect(value: ArtistSummaryPage, failure?: Failure): Case<ArtistSummaryPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of searchArtists. */
+export function searchArtistsRetry(failure: Failure, retryAfterMs = 0): Case<ArtistSummaryPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario sampleArtistSearch for searchArtists. */
+export function searchArtistsSampleArtistSearch(): Case<ArtistSummaryPage> {
+  const value = emptyArtistSummaryPage;
+  return branchCase("listed", value);
+}
+/** Default searchArtists scenario. */
+export function searchArtistsDefault(): Case<ArtistSummaryPage> { return searchArtistsSampleArtistSearch(); }
+
+/** Script the found branch. */
+export function getAlbumFound(value: AlbumSummary, failure?: Failure): Case<AlbumSummary> { return branchCase("found", value, failure); }
+/** Script the authorizationRevoked branch. */
+export function getAlbumAuthorizationRevoked(value: AlbumSummary, failure?: Failure): Case<AlbumSummary> { return branchCase("authorizationRevoked", value, failure); }
+/** Script the accessDenied branch. */
+export function getAlbumAccessDenied(value: AlbumSummary, failure?: Failure): Case<AlbumSummary> { return branchCase("accessDenied", value, failure); }
+/** Script the notFound branch. */
+export function getAlbumNotFound(value: AlbumSummary, failure?: Failure): Case<AlbumSummary> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getAlbumProviderRejected(value: AlbumSummary, failure?: Failure): Case<AlbumSummary> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getAlbumInvalidResponse(value: AlbumSummary, failure?: Failure): Case<AlbumSummary> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getAlbumDefect(value: AlbumSummary, failure?: Failure): Case<AlbumSummary> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getAlbum. */
+export function getAlbumRetry(failure: Failure, retryAfterMs = 0): Case<AlbumSummary> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario sampleAlbum for getAlbum. */
+export function getAlbumSampleAlbum(): Case<AlbumSummary> {
+  const value = AlbumSummarySchema.parse(parseExactIntegerJSON("{\"artists\":[{\"id\":\"0OdUWJ0sBjDrqHygGUXeCF\",\"name\":\"An Artist\"}],\"id\":\"1ATL5GLyefJaxhQzSPVrLX\",\"name\":\"An Album\",\"releaseDate\":\"2026-08-14\",\"spotifyUrl\":\"https://open.spotify.com/album/1ATL5GLyefJaxhQzSPVrLX\",\"totalTracks\":10}"));
+  return branchCase("found", value);
+}
+/** Default getAlbum scenario. */
+export function getAlbumDefault(): Case<AlbumSummary> { return getAlbumSampleAlbum(); }
+
+/** Script the listed branch. */
+export function listAlbumTracksListed(value: AlbumTrackPage, failure?: Failure): Case<AlbumTrackPage> { return branchCase("listed", value, failure); }
+/** Script the authorizationRevoked branch. */
+export function listAlbumTracksAuthorizationRevoked(value: AlbumTrackPage, failure?: Failure): Case<AlbumTrackPage> { return branchCase("authorizationRevoked", value, failure); }
+/** Script the accessDenied branch. */
+export function listAlbumTracksAccessDenied(value: AlbumTrackPage, failure?: Failure): Case<AlbumTrackPage> { return branchCase("accessDenied", value, failure); }
+/** Script the notFound branch. */
+export function listAlbumTracksNotFound(value: AlbumTrackPage, failure?: Failure): Case<AlbumTrackPage> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function listAlbumTracksProviderRejected(value: AlbumTrackPage, failure?: Failure): Case<AlbumTrackPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listAlbumTracksInvalidResponse(value: AlbumTrackPage, failure?: Failure): Case<AlbumTrackPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listAlbumTracksDefect(value: AlbumTrackPage, failure?: Failure): Case<AlbumTrackPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listAlbumTracks. */
+export function listAlbumTracksRetry(failure: Failure, retryAfterMs = 0): Case<AlbumTrackPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario sampleAlbumTracks for listAlbumTracks. */
+export function listAlbumTracksSampleAlbumTracks(): Case<AlbumTrackPage> {
+  const value = emptyAlbumTrackPage;
+  return branchCase("listed", value);
+}
+/** Default listAlbumTracks scenario. */
+export function listAlbumTracksDefault(): Case<AlbumTrackPage> { return listAlbumTracksSampleAlbumTracks(); }
+
+/** Script the listed branch. */
+export function searchAlbumsListed(value: AlbumSummaryPage, failure?: Failure): Case<AlbumSummaryPage> { return branchCase("listed", value, failure); }
+/** Script the authorizationRevoked branch. */
+export function searchAlbumsAuthorizationRevoked(value: AlbumSummaryPage, failure?: Failure): Case<AlbumSummaryPage> { return branchCase("authorizationRevoked", value, failure); }
+/** Script the accessDenied branch. */
+export function searchAlbumsAccessDenied(value: AlbumSummaryPage, failure?: Failure): Case<AlbumSummaryPage> { return branchCase("accessDenied", value, failure); }
+/** Script the notFound branch. */
+export function searchAlbumsNotFound(value: AlbumSummaryPage, failure?: Failure): Case<AlbumSummaryPage> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function searchAlbumsProviderRejected(value: AlbumSummaryPage, failure?: Failure): Case<AlbumSummaryPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function searchAlbumsInvalidResponse(value: AlbumSummaryPage, failure?: Failure): Case<AlbumSummaryPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function searchAlbumsDefect(value: AlbumSummaryPage, failure?: Failure): Case<AlbumSummaryPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of searchAlbums. */
+export function searchAlbumsRetry(failure: Failure, retryAfterMs = 0): Case<AlbumSummaryPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario sampleAlbumSearch for searchAlbums. */
+export function searchAlbumsSampleAlbumSearch(): Case<AlbumSummaryPage> {
+  const value = emptyAlbumSummaryPage;
+  return branchCase("listed", value);
+}
+/** Default searchAlbums scenario. */
+export function searchAlbumsDefault(): Case<AlbumSummaryPage> { return searchAlbumsSampleAlbumSearch(); }
+
+/** Script the listed branch. */
+export function listUserPlaylistsListed(value: PlaylistSummaryPage, failure?: Failure): Case<PlaylistSummaryPage> { return branchCase("listed", value, failure); }
+/** Script the authorizationRevoked branch. */
+export function listUserPlaylistsAuthorizationRevoked(value: PlaylistSummaryPage, failure?: Failure): Case<PlaylistSummaryPage> { return branchCase("authorizationRevoked", value, failure); }
+/** Script the accessDenied branch. */
+export function listUserPlaylistsAccessDenied(value: PlaylistSummaryPage, failure?: Failure): Case<PlaylistSummaryPage> { return branchCase("accessDenied", value, failure); }
+/** Script the notFound branch. */
+export function listUserPlaylistsNotFound(value: PlaylistSummaryPage, failure?: Failure): Case<PlaylistSummaryPage> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function listUserPlaylistsProviderRejected(value: PlaylistSummaryPage, failure?: Failure): Case<PlaylistSummaryPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listUserPlaylistsInvalidResponse(value: PlaylistSummaryPage, failure?: Failure): Case<PlaylistSummaryPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listUserPlaylistsDefect(value: PlaylistSummaryPage, failure?: Failure): Case<PlaylistSummaryPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listUserPlaylists. */
+export function listUserPlaylistsRetry(failure: Failure, retryAfterMs = 0): Case<PlaylistSummaryPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario sampleUserPlaylists for listUserPlaylists. */
+export function listUserPlaylistsSampleUserPlaylists(): Case<PlaylistSummaryPage> {
+  const value = emptyPlaylistSummaryPage;
+  return branchCase("listed", value);
+}
+/** Default listUserPlaylists scenario. */
+export function listUserPlaylistsDefault(): Case<PlaylistSummaryPage> { return listUserPlaylistsSampleUserPlaylists(); }
+
+/** Script the listed branch. */
+export function searchPlaylistsListed(value: PlaylistSummaryPage, failure?: Failure): Case<PlaylistSummaryPage> { return branchCase("listed", value, failure); }
+/** Script the authorizationRevoked branch. */
+export function searchPlaylistsAuthorizationRevoked(value: PlaylistSummaryPage, failure?: Failure): Case<PlaylistSummaryPage> { return branchCase("authorizationRevoked", value, failure); }
+/** Script the accessDenied branch. */
+export function searchPlaylistsAccessDenied(value: PlaylistSummaryPage, failure?: Failure): Case<PlaylistSummaryPage> { return branchCase("accessDenied", value, failure); }
+/** Script the notFound branch. */
+export function searchPlaylistsNotFound(value: PlaylistSummaryPage, failure?: Failure): Case<PlaylistSummaryPage> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function searchPlaylistsProviderRejected(value: PlaylistSummaryPage, failure?: Failure): Case<PlaylistSummaryPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function searchPlaylistsInvalidResponse(value: PlaylistSummaryPage, failure?: Failure): Case<PlaylistSummaryPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function searchPlaylistsDefect(value: PlaylistSummaryPage, failure?: Failure): Case<PlaylistSummaryPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of searchPlaylists. */
+export function searchPlaylistsRetry(failure: Failure, retryAfterMs = 0): Case<PlaylistSummaryPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario samplePlaylistSearch for searchPlaylists. */
+export function searchPlaylistsSamplePlaylistSearch(): Case<PlaylistSummaryPage> {
+  const value = emptyPlaylistSummaryPage;
+  return branchCase("listed", value);
+}
+/** Default searchPlaylists scenario. */
+export function searchPlaylistsDefault(): Case<PlaylistSummaryPage> { return searchPlaylistsSamplePlaylistSearch(); }
+
+/** Script the found branch. */
+export function getPlaylistFound(value: PlaylistSummary, failure?: Failure): Case<PlaylistSummary> { return branchCase("found", value, failure); }
+/** Script the authorizationRevoked branch. */
+export function getPlaylistAuthorizationRevoked(value: PlaylistSummary, failure?: Failure): Case<PlaylistSummary> { return branchCase("authorizationRevoked", value, failure); }
+/** Script the accessDenied branch. */
+export function getPlaylistAccessDenied(value: PlaylistSummary, failure?: Failure): Case<PlaylistSummary> { return branchCase("accessDenied", value, failure); }
+/** Script the notFound branch. */
+export function getPlaylistNotFound(value: PlaylistSummary, failure?: Failure): Case<PlaylistSummary> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getPlaylistProviderRejected(value: PlaylistSummary, failure?: Failure): Case<PlaylistSummary> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getPlaylistInvalidResponse(value: PlaylistSummary, failure?: Failure): Case<PlaylistSummary> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getPlaylistDefect(value: PlaylistSummary, failure?: Failure): Case<PlaylistSummary> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getPlaylist. */
+export function getPlaylistRetry(failure: Failure, retryAfterMs = 0): Case<PlaylistSummary> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario samplePlaylist for getPlaylist. */
+export function getPlaylistSamplePlaylist(): Case<PlaylistSummary> {
+  const value = PlaylistSummarySchema.parse(parseExactIntegerJSON("{\"id\":\"3cEYpjA9oz9GiPac4AsH4n\",\"name\":\"Example Playlist\",\"ownerUserId\":\"sample-user\",\"public\":true,\"snapshotId\":\"sample-snapshot\",\"spotifyUrl\":\"https://open.spotify.com/playlist/3cEYpjA9oz9GiPac4AsH4n\"}"));
+  return branchCase("found", value);
+}
+/** Default getPlaylist scenario. */
+export function getPlaylistDefault(): Case<PlaylistSummary> { return getPlaylistSamplePlaylist(); }
 
 /** Script the listed branch. */
 export function listPlaylistTracksListed(value: PlaylistTrackPage, failure?: Failure): Case<PlaylistTrackPage> { return branchCase("listed", value, failure); }
@@ -90,17 +461,61 @@ export function listPlaylistTracksInvalidPlaylistRequest(): Case<PlaylistTrackPa
 
 /** Scripted operations and manifest defaults for this connector. */
 export class GeneratedMock implements Operations {
+  readonly #getTrack: MockQuery<GetTrackInput, TrackSummary>;
+  readonly #searchTracks: MockQuery<SearchTracksInput, TrackSummaryPage>;
+  readonly #getArtist: MockQuery<GetArtistInput, ArtistSummary>;
+  readonly #listArtistAlbums: MockQuery<ListArtistAlbumsInput, AlbumSummaryPage>;
+  readonly #searchArtists: MockQuery<SearchArtistsInput, ArtistSummaryPage>;
+  readonly #getAlbum: MockQuery<GetAlbumInput, AlbumSummary>;
+  readonly #listAlbumTracks: MockQuery<ListAlbumTracksInput, AlbumTrackPage>;
+  readonly #searchAlbums: MockQuery<SearchAlbumsInput, AlbumSummaryPage>;
+  readonly #listUserPlaylists: MockQuery<ListUserPlaylistsInput, PlaylistSummaryPage>;
+  readonly #searchPlaylists: MockQuery<SearchPlaylistsInput, PlaylistSummaryPage>;
+  readonly #getPlaylist: MockQuery<GetPlaylistInput, PlaylistSummary>;
   readonly #listPlaylistTracks: MockQuery<ListPlaylistTracksInput, PlaylistTrackPage>;
   readonly #connection: Connection;
 
   constructor(connectionName: string) {
+    this.#getTrack = newQuery<GetTrackInput, TrackSummary>(GetTrackDefinition).default(getTrackDefault());
+    this.#searchTracks = newQuery<SearchTracksInput, TrackSummaryPage>(SearchTracksDefinition).default(searchTracksDefault());
+    this.#getArtist = newQuery<GetArtistInput, ArtistSummary>(GetArtistDefinition).default(getArtistDefault());
+    this.#listArtistAlbums = newQuery<ListArtistAlbumsInput, AlbumSummaryPage>(ListArtistAlbumsDefinition).default(listArtistAlbumsDefault());
+    this.#searchArtists = newQuery<SearchArtistsInput, ArtistSummaryPage>(SearchArtistsDefinition).default(searchArtistsDefault());
+    this.#getAlbum = newQuery<GetAlbumInput, AlbumSummary>(GetAlbumDefinition).default(getAlbumDefault());
+    this.#listAlbumTracks = newQuery<ListAlbumTracksInput, AlbumTrackPage>(ListAlbumTracksDefinition).default(listAlbumTracksDefault());
+    this.#searchAlbums = newQuery<SearchAlbumsInput, AlbumSummaryPage>(SearchAlbumsDefinition).default(searchAlbumsDefault());
+    this.#listUserPlaylists = newQuery<ListUserPlaylistsInput, PlaylistSummaryPage>(ListUserPlaylistsDefinition).default(listUserPlaylistsDefault());
+    this.#searchPlaylists = newQuery<SearchPlaylistsInput, PlaylistSummaryPage>(SearchPlaylistsDefinition).default(searchPlaylistsDefault());
+    this.#getPlaylist = newQuery<GetPlaylistInput, PlaylistSummary>(GetPlaylistDefinition).default(getPlaylistDefault());
     this.#listPlaylistTracks = newQuery<ListPlaylistTracksInput, PlaylistTrackPage>(ListPlaylistTracksDefinition).default(listPlaylistTracksDefault());
     this.#connection = newConnectionWithOperations(this, { provider: ProviderID, name: connectionName });
   }
 
   connection(): Connection { return this.#connection; }
+  getTrack(): MockQuery<GetTrackInput, TrackSummary> { return this.#getTrack; }
+  searchTracks(): MockQuery<SearchTracksInput, TrackSummaryPage> { return this.#searchTracks; }
+  getArtist(): MockQuery<GetArtistInput, ArtistSummary> { return this.#getArtist; }
+  listArtistAlbums(): MockQuery<ListArtistAlbumsInput, AlbumSummaryPage> { return this.#listArtistAlbums; }
+  searchArtists(): MockQuery<SearchArtistsInput, ArtistSummaryPage> { return this.#searchArtists; }
+  getAlbum(): MockQuery<GetAlbumInput, AlbumSummary> { return this.#getAlbum; }
+  listAlbumTracks(): MockQuery<ListAlbumTracksInput, AlbumTrackPage> { return this.#listAlbumTracks; }
+  searchAlbums(): MockQuery<SearchAlbumsInput, AlbumSummaryPage> { return this.#searchAlbums; }
+  listUserPlaylists(): MockQuery<ListUserPlaylistsInput, PlaylistSummaryPage> { return this.#listUserPlaylists; }
+  searchPlaylists(): MockQuery<SearchPlaylistsInput, PlaylistSummaryPage> { return this.#searchPlaylists; }
+  getPlaylist(): MockQuery<GetPlaylistInput, PlaylistSummary> { return this.#getPlaylist; }
   listPlaylistTracks(): MockQuery<ListPlaylistTracksInput, PlaylistTrackPage> { return this.#listPlaylistTracks; }
   assertNoFailures(): void {
+    this.#getTrack.assertNoFailures();
+    this.#searchTracks.assertNoFailures();
+    this.#getArtist.assertNoFailures();
+    this.#listArtistAlbums.assertNoFailures();
+    this.#searchArtists.assertNoFailures();
+    this.#getAlbum.assertNoFailures();
+    this.#listAlbumTracks.assertNoFailures();
+    this.#searchAlbums.assertNoFailures();
+    this.#listUserPlaylists.assertNoFailures();
+    this.#searchPlaylists.assertNoFailures();
+    this.#getPlaylist.assertNoFailures();
     this.#listPlaylistTracks.assertNoFailures();
   }
 }

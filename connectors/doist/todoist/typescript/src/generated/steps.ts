@@ -5,7 +5,69 @@
 import { goToBranch, newMutationStep, type Mutation, type MutationResult, type MutationStep, type MutationStepConfig, newQueryStep, type Query, type QueryResult, type QueryStep, type QueryStepConfig } from '@superdurable/connectors-sdk';
 import type { StepTarget } from '@superdurable/dex';
 import type { Connection } from './connection.js';
-import type { GetTaskInput, Task, UpdateTaskInput, ListTasksInput, TaskPage, CreateTaskInput, DeleteTaskInput, DeleteTaskOutcome } from './models.js';
+import type { CloseTaskInput, ClosedTask, ReopenTaskInput, ReopenedTask, GetTaskInput, Task, UpdateTaskInput, ListTasksInput, TaskPage, CreateTaskInput, DeleteTaskInput, DeleteTaskOutcome } from './models.js';
+
+/** Configuration for the closeTask connector Step. */
+export interface CloseTaskStepConfig<StepInput, OperationInput = CloseTaskInput, OperationOutput = ClosedTask> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ closeTask(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Todoist confirmed the close command. */
+  closed: StepTarget<MutationResult<OperationOutput>>;
+  /** Todoist found no task with that ID. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Todoist definitively rejected closing the task. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the closeTask Step from a named connection. */
+export function newCloseTaskStep<StepInput, OperationInput = CloseTaskInput, OperationOutput = ClosedTask>(configuration: CloseTaskStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, closed, notFound, providerRejected, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.closeTask(), connection: connection.reference, branches: [
+    goToBranch("closed", closed),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the reopenTask connector Step. */
+export interface ReopenTaskStepConfig<StepInput, OperationInput = ReopenTaskInput, OperationOutput = ReopenedTask> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ reopenTask(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Todoist acknowledged reopening or a read-back found the task active. */
+  reopened: StepTarget<MutationResult<OperationOutput>>;
+  /** Todoist found no task with that ID. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Todoist definitively denied reopening. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the reopenTask Step from a named connection. */
+export function newReopenTaskStep<StepInput, OperationInput = ReopenTaskInput, OperationOutput = ReopenedTask>(configuration: ReopenTaskStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, reopened, notFound, providerRejected, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.reopenTask(), connection: connection.reference, branches: [
+    goToBranch("reopened", reopened),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
 
 /** Configuration for the getTask connector Step. */
 export interface GetTaskStepConfig<StepInput, OperationInput = GetTaskInput, OperationOutput = Task> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {

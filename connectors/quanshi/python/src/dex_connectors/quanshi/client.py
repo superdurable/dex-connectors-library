@@ -240,7 +240,7 @@ class ListRoomsOperation:
             identifier, name, capacity, status = (
                 item.get("roomId"),
                 item.get("roomName"),
-                item.get("roomCapacity"),
+                0 if item.get("roomCapacity") is None else item["roomCapacity"],
                 item.get("roomStatus"),
             )
             if (
@@ -249,7 +249,8 @@ class ListRoomsOperation:
                 or identifier <= 0
                 or not isinstance(name, str)
                 or not name
-                or len(name) > 512
+                or any(secret in name for secret in (app_id, app_secret, token))
+                or len(name.encode("utf-8", errors="replace")) > 512
                 or not isinstance(capacity, int)
                 or isinstance(capacity, bool)
                 or capacity < 0

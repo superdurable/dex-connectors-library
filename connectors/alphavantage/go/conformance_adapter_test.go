@@ -5,6 +5,7 @@ package alphavantage
 
 import (
 	"net/http"
+	"strings"
 	"testing"
 
 	"github.com/stretchr/testify/require"
@@ -15,9 +16,15 @@ const conformanceEndpointPath = ""
 const conformanceFixturePathPrefix = ""
 
 func newConformanceInvoker(t *testing.T, scenario conformanceScenario, endpoint string, transport *http.Client) conformanceInvoker {
-	client, err := New(Config{BaseURL: endpoint}, sdkgo.StaticCredentialProvider[Credentials]{
-		testConnection: {APIKey: sdkgo.NewSecretString(testAPIKey)},
-	}, WithHTTPClient(transport))
+	config := Config{BaseURL: endpoint}
+	if strings.HasSuffix(scenario.Name, "-over-limit") {
+		config.MaxResponseBytes = 12
+	}
+	credentials := sdkgo.StaticCredentialProvider[Credentials]{testConnection: {APIKey: sdkgo.NewSecretString(testAPIKey)}}
+	if strings.HasSuffix(scenario.Name, "-missing-key") {
+		delete(credentials, testConnection)
+	}
+	client, err := New(config, credentials, WithHTTPClient(transport))
 	require.NoError(t, err)
 	return &conformanceMappedInvoker{t: t, scenario: scenario, actions: map[string]conformanceOperationInvocation{
 		"getGlobalQuote":          newConformanceQueryInvocation(t, scenario.Input, queryContext{}, client.GetGlobalQuote(), testConnection),

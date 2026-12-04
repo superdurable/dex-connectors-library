@@ -30,3 +30,7 @@ dexcli visualize flow/workflow.ts --language typescript --schema-version 2.0 --l
 ```
 
 The provider fixture verifies Dex execution and optional-branch failure. Live provider behavior remains unverified.
+
+The same Worker serves `OpenWeatherMapTypeScriptForecast` with the coordinates and units from
+`input.example.json`. It returns the full forecast page. Substitute `flow/forecast.ts` in the
+graph command above to render the forecast Flow.

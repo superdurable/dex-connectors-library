@@ -13,16 +13,57 @@ from dex_connectors.sdk.projectconfig import load_from_environment
 from dex_connectors.eventbrite import new_project_connection
 
 from .flow import CONNECTION_NAME, OrganizationInspectionFlow
+from .operations import (
+    CancelEventFlow,
+    CopyEventFlow,
+    CreateEventFlow,
+    CreateTicketClassFlow,
+    DeleteEventFlow,
+    GetEventFlow,
+    GetOrderFlow,
+    GetTicketClassFlow,
+    ListAttendeesByEventFlow,
+    ListAttendeesByOrganizationFlow,
+    ListOrdersByEventFlow,
+    ListOrdersByOrganizationFlow,
+    ListTicketClassesFlow,
+    PublishEventFlow,
+    UnpublishEventFlow,
+    UpdateEventFlow,
+    UpdateTicketClassFlow,
+)
 
 
 async def run_worker() -> None:
-    """Load the named Dex Web connection and serve Eventbrite reads."""
+    """Load the named Dex Web connection and serve Eventbrite Flows."""
     project = await load_from_environment()
     connection = None
     cache = None
     try:
         connection = new_project_connection(project, CONNECTION_NAME)
-        registry = dex.Registry([OrganizationInspectionFlow(connection)], allow_async_handlers=True)
+        registry = dex.Registry(
+            [
+                OrganizationInspectionFlow(connection),
+                GetEventFlow(connection),
+                PublishEventFlow(connection),
+                CreateEventFlow(connection),
+                CopyEventFlow(connection),
+                UpdateEventFlow(connection),
+                UnpublishEventFlow(connection),
+                CancelEventFlow(connection),
+                DeleteEventFlow(connection),
+                ListAttendeesByEventFlow(connection),
+                ListAttendeesByOrganizationFlow(connection),
+                GetOrderFlow(connection),
+                ListOrdersByEventFlow(connection),
+                ListOrdersByOrganizationFlow(connection),
+                GetTicketClassFlow(connection),
+                ListTicketClassesFlow(connection),
+                UpdateTicketClassFlow(connection),
+                CreateTicketClassFlow(connection),
+            ],
+            allow_async_handlers=True,
+        )
         cache_directory = os.environ.get(
             "DEX_BLOB_CACHE_DIR",
             str(Path(tempfile.gettempdir()) / "dex-eventbrite-organization-inspection-blobs"),

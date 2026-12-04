@@ -54,7 +54,9 @@ export class GetWaybillBalanceOperation implements Query<GetWaybillBalanceInput,
     const partnerID = revealCredential(credentials.partnerID);
     const baimaSecret = revealCredential(credentials.baimaSecret);
     if (![appKey, appSecret, partnerID, baimaSecret].every(isValidCredential)) return branch('defect', 'AUTHENTICATION');
-    const body = new TextEncoder().encode(JSON.stringify({ appid: appKey, partner_id: partnerID, secret: baimaSecret, type: 'common' }));
+    const json = JSON.stringify({ appid: appKey, partner_id: partnerID, secret: baimaSecret, type: 'common' });
+    const body = new TextEncoder().encode(json.replace(/[<>&\u2028\u2029]/gu, char =>
+      '\\u' + char.charCodeAt(0).toString(16).padStart(4, '0')));
     const sign = createHash('md5').update(body).update('_').update(appSecret).digest('hex');
     let response: ProviderResponse;
     try {
@@ -92,11 +94,16 @@ function retryDelay(headers: ProviderResponse['headers']): number {
   const value = headers['retry-after']; return parseRetryAfter(Array.isArray(value) ? value[0] ?? '' : value ?? '');
 }
 function revealCredential(value: unknown): string { return value instanceof SecretString ? value.reveal() : ''; }
-function isValidCredential(value: string): boolean { return value.length > 0 && value.length <= 1024 && /^[!-~]+$/.test(value); }
+function isValidCredential(value: string): boolean { return value.length > 0 && Buffer.byteLength(value, 'utf8') <= 1024 &&
+    !/^\p{White_Space}|\p{White_Space}$/u.test(value) &&
+    Array.from(value).every(char => {
+      const code = char.codePointAt(0)!;
+      return code >= 32 && code !== 127 && (code < 0xd800 || code > 0xdfff);
+    }); }
 function isRecord(value: unknown): value is Record<string, unknown> { return typeof value === 'object' && value !== null && !Array.isArray(value); }
 function parseCount(value: unknown): number | undefined {
-  if (typeof value !== 'string' || value.length === 0 || value.length > 19 || !/^[0-9]+$/.test(value)) return undefined;
-  const count = Number(value); return Number.isSafeInteger(count) && count >= 0 ? count : undefined;
+  if (typeof value !== 'string' || value.length === 0 || value.length > 19 || !/^[+-]?[0-9]+$/.test(value)) return undefined;
+  const count = Number(value); return Number.isSafeInteger(count) && count >= 0 ? Math.abs(count) : undefined;
 }
 function failure(kind: Failure['kind']): Failure { return { provider: 'yunda', operation: 'getWaybillBalance', kind, message: 'Yunda balance request failed' }; }
 function branch(id: string, kind: Failure['kind']): QueryAttempt<GetWaybillBalanceOutput> { return newQueryBranch(id, emptyOutput, {}, failure(kind)); }

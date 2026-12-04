@@ -12,7 +12,7 @@ from dex_connectors.sdk.projectconfig import load_from_environment
 
 from dex_connectors.hubspot import new_project_connection
 
-from .flow import CONNECTION_NAME, ReadContactFlow
+from .flow import CONNECTION_NAME, CreateAndArchiveFlow, ReadContactFlow
 
 
 async def main() -> None:
@@ -23,7 +23,9 @@ async def main() -> None:
         dex.BlobCacheConfig(str(Path(tempfile.gettempdir()) / "dex-hubspot-python-blobs"), 1 << 30)
     )
     try:
-        registry = dex.Registry([ReadContactFlow(connection)], allow_async_handlers=True)
+        registry = dex.Registry(
+            [ReadContactFlow(connection), CreateAndArchiveFlow(connection)], allow_async_handlers=True
+        )
         options = dex.WorkerOptions(
             server_address=os.environ.get("DEX_FLOW_SERVICE_ADDRESS", "localhost:8801")
         )

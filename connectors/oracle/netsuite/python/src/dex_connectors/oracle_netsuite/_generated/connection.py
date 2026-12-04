@@ -5,36 +5,99 @@
 from typing import Any
 
 import httpx
-from dex_connectors.sdk import ConnectionRef, Query, Call, SecretString, CredentialRefreshDriver
+from dex_connectors.sdk import ConnectionRef, Mutation, Query, Call, SecretString, CredentialRefreshDriver
 from dex_connectors.sdk.projectconfig import ConnectionKey, LoadedProject
 from dex_connectors.sdk.projectconfig.provider import RefreshingCredentialProvider
 from dex_connectors.sdk.oauthtoken import ManifestCredentialRefreshDriver
 
 from ..client import Client, Config, Credentials
-from .definitions import CONNECTOR_ID, GET_CUSTOMER_DEFINITION
+from .definitions import CONNECTOR_ID, CREATE_CUSTOMER_DEFINITION, CREATE_VENDOR_DEFINITION, DELETE_CUSTOMER_DEFINITION, DELETE_VENDOR_DEFINITION, GET_CUSTOMER_DEFINITION, GET_VENDOR_DEFINITION, LIST_CUSTOMERS_DEFINITION, LIST_VENDORS_DEFINITION, UPDATE_CUSTOMER_DEFINITION, UPDATE_VENDOR_DEFINITION
 from .refresh import AUTHORIZATION, CREDENTIAL_FIELDS
-from ..models import CustomerSummary, GetCustomerInput
+from ..models import CreateCustomerInput, CreateVendorInput, CustomerList, CustomerSummary, GetCustomerInput, GetVendorInput, ListCustomersInput, ListVendorsInput, UpdateCustomerInput, UpdateVendorInput, VendorList, VendorSummary
 
 class Connection:
 
-    __slots__ = ('_get_customer', '_client', 'reference')
+    __slots__ = ('_list_customers', '_get_customer', '_create_customer', '_update_customer', '_delete_customer', '_list_vendors', '_get_vendor', '_create_vendor', '_update_vendor', '_delete_vendor', '_client', 'reference')
 
     def __init__(self,
         reference: ConnectionRef,
+        list_customers: Query[ListCustomersInput, CustomerList],
         get_customer: Query[GetCustomerInput, CustomerSummary],
+        create_customer: Mutation[CreateCustomerInput, CustomerSummary],
+        update_customer: Mutation[UpdateCustomerInput, CustomerSummary],
+        delete_customer: Mutation[GetCustomerInput, CustomerSummary],
+        list_vendors: Query[ListVendorsInput, VendorList],
+        get_vendor: Query[GetVendorInput, VendorSummary],
+        create_vendor: Mutation[CreateVendorInput, VendorSummary],
+        update_vendor: Mutation[UpdateVendorInput, VendorSummary],
+        delete_vendor: Mutation[GetVendorInput, VendorSummary],
         client: Client | None = None,
     ) -> None:
         reference.validate()
-        if reference.provider != CONNECTOR_ID or get_customer is None:
+        if reference.provider != CONNECTOR_ID or list_customers is None or get_customer is None or create_customer is None or update_customer is None or delete_customer is None or list_vendors is None or get_vendor is None or create_vendor is None or update_vendor is None or delete_vendor is None:
             raise ValueError("Oracle NetSuite connection provider and operations are required")
+        if list_customers.definition().operation != LIST_CUSTOMERS_DEFINITION.operation:
+            raise ValueError("Oracle NetSuite connection operation identity differs")
         if get_customer.definition().operation != GET_CUSTOMER_DEFINITION.operation:
             raise ValueError("Oracle NetSuite connection operation identity differs")
+        if create_customer.definition().operation != CREATE_CUSTOMER_DEFINITION.operation:
+            raise ValueError("Oracle NetSuite connection operation identity differs")
+        if update_customer.definition().operation != UPDATE_CUSTOMER_DEFINITION.operation:
+            raise ValueError("Oracle NetSuite connection operation identity differs")
+        if delete_customer.definition().operation != DELETE_CUSTOMER_DEFINITION.operation:
+            raise ValueError("Oracle NetSuite connection operation identity differs")
+        if list_vendors.definition().operation != LIST_VENDORS_DEFINITION.operation:
+            raise ValueError("Oracle NetSuite connection operation identity differs")
+        if get_vendor.definition().operation != GET_VENDOR_DEFINITION.operation:
+            raise ValueError("Oracle NetSuite connection operation identity differs")
+        if create_vendor.definition().operation != CREATE_VENDOR_DEFINITION.operation:
+            raise ValueError("Oracle NetSuite connection operation identity differs")
+        if update_vendor.definition().operation != UPDATE_VENDOR_DEFINITION.operation:
+            raise ValueError("Oracle NetSuite connection operation identity differs")
+        if delete_vendor.definition().operation != DELETE_VENDOR_DEFINITION.operation:
+            raise ValueError("Oracle NetSuite connection operation identity differs")
         self.reference = reference
+        self._list_customers = list_customers
         self._get_customer = get_customer
+        self._create_customer = create_customer
+        self._update_customer = update_customer
+        self._delete_customer = delete_customer
+        self._list_vendors = list_vendors
+        self._get_vendor = get_vendor
+        self._create_vendor = create_vendor
+        self._update_vendor = update_vendor
+        self._delete_vendor = delete_vendor
         self._client = client
+
+    def list_customers(self) -> Query[ListCustomersInput, CustomerList]:
+        return self._list_customers
 
     def get_customer(self) -> Query[GetCustomerInput, CustomerSummary]:
         return self._get_customer
+
+    def create_customer(self) -> Mutation[CreateCustomerInput, CustomerSummary]:
+        return self._create_customer
+
+    def update_customer(self) -> Mutation[UpdateCustomerInput, CustomerSummary]:
+        return self._update_customer
+
+    def delete_customer(self) -> Mutation[GetCustomerInput, CustomerSummary]:
+        return self._delete_customer
+
+    def list_vendors(self) -> Query[ListVendorsInput, VendorList]:
+        return self._list_vendors
+
+    def get_vendor(self) -> Query[GetVendorInput, VendorSummary]:
+        return self._get_vendor
+
+    def create_vendor(self) -> Mutation[CreateVendorInput, VendorSummary]:
+        return self._create_vendor
+
+    def update_vendor(self) -> Mutation[UpdateVendorInput, VendorSummary]:
+        return self._update_vendor
+
+    def delete_vendor(self) -> Mutation[GetVendorInput, VendorSummary]:
+        return self._delete_vendor
 
     async def aclose(self) -> None:
         if self._client is not None:
@@ -52,16 +115,25 @@ setattr(Connection, '__module__', 'dex_connectors.oracle_netsuite.connection')
 def new_connection(client: Client, reference: ConnectionRef) -> Connection:
     if client is None:
         raise ValueError("Oracle NetSuite client is required")
-    return Connection(reference, client.get_customer(), client)
+    return Connection(reference, client.list_customers(), client.get_customer(), client.create_customer(), client.update_customer(), client.delete_customer(), client.list_vendors(), client.get_vendor(), client.create_vendor(), client.update_vendor(), client.delete_vendor(), client)
 
 setattr(new_connection, '__module__', 'dex_connectors.oracle_netsuite.connection')
 
 
 def new_connection_with_operations(
+    list_customers: Query[ListCustomersInput, CustomerList],
     get_customer: Query[GetCustomerInput, CustomerSummary],
+    create_customer: Mutation[CreateCustomerInput, CustomerSummary],
+    update_customer: Mutation[UpdateCustomerInput, CustomerSummary],
+    delete_customer: Mutation[GetCustomerInput, CustomerSummary],
+    list_vendors: Query[ListVendorsInput, VendorList],
+    get_vendor: Query[GetVendorInput, VendorSummary],
+    create_vendor: Mutation[CreateVendorInput, VendorSummary],
+    update_vendor: Mutation[UpdateVendorInput, VendorSummary],
+    delete_vendor: Mutation[GetVendorInput, VendorSummary],
     reference: ConnectionRef,
 ) -> Connection:
-    return Connection(reference, get_customer)
+    return Connection(reference, list_customers, get_customer, create_customer, update_customer, delete_customer, list_vendors, get_vendor, create_vendor, update_vendor, delete_vendor)
 
 setattr(new_connection_with_operations, '__module__', 'dex_connectors.oracle_netsuite.connection')
 

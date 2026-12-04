@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { Registry, Worker, openBlobCache } from '@superdurable/dex';
 import { loadFromEnvironment } from '@superdurable/connectors-sdk/projectconfig';
-import { newProjectConnection } from '../../src/index.js';
+import { newProjectConnection } from '@superdurable/connector-jinshuju';
 import { ConnectionName, JinshujuInspectionFlow } from './flow.js';
 
 /** Serve the Jinshuju example Flow. */

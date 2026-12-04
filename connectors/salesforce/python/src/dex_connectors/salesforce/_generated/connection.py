@@ -11,13 +11,13 @@ from dex_connectors.sdk.projectconfig.provider import RefreshingCredentialProvid
 from dex_connectors.sdk.oauthtoken import ManifestCredentialRefreshDriver
 
 from ..client import Client, Config, Credentials
-from .definitions import CONNECTOR_ID, GET_RECORD_DEFINITION, QUERY_RECORDS_DEFINITION, UPDATE_RECORD_DEFINITION, UPSERT_RECORD_BY_EXTERNAL_ID_DEFINITION
+from .definitions import CONNECTOR_ID, CREATE_RECORD_DEFINITION, DELETE_RECORD_DEFINITION, GET_RECORD_DEFINITION, QUERY_RECORDS_DEFINITION, UPDATE_RECORD_DEFINITION, UPSERT_RECORD_BY_EXTERNAL_ID_DEFINITION
 from .refresh import AUTHORIZATION, CREDENTIAL_FIELDS
-from ..models import GetRecordInput, QueryRecordsInput, QueryRecordsOutput, Record, UpdateRecordInput, UpdateRecordOutput, UpsertRecordByExternalIDInput, UpsertRecordByExternalIDOutput
+from ..models import CreateRecordInput, CreateRecordOutput, DeleteRecordInput, DeleteRecordOutput, GetRecordInput, QueryRecordsInput, QueryRecordsOutput, Record, UpdateRecordInput, UpdateRecordOutput, UpsertRecordByExternalIDInput, UpsertRecordByExternalIDOutput
 
 class Connection:
 
-    __slots__ = ('_query_records', '_get_record', '_upsert_record_by_external_id', '_update_record', '_client', 'reference')
+    __slots__ = ('_query_records', '_get_record', '_upsert_record_by_external_id', '_update_record', '_create_record', '_delete_record', '_client', 'reference')
 
     def __init__(self,
         reference: ConnectionRef,
@@ -25,10 +25,12 @@ class Connection:
         get_record: Query[GetRecordInput, Record],
         upsert_record_by_external_id: Mutation[UpsertRecordByExternalIDInput, UpsertRecordByExternalIDOutput],
         update_record: Mutation[UpdateRecordInput, UpdateRecordOutput],
+        create_record: Mutation[CreateRecordInput, CreateRecordOutput],
+        delete_record: Mutation[DeleteRecordInput, DeleteRecordOutput],
         client: Client | None = None,
     ) -> None:
         reference.validate()
-        if reference.provider != CONNECTOR_ID or query_records is None or get_record is None or upsert_record_by_external_id is None or update_record is None:
+        if reference.provider != CONNECTOR_ID or query_records is None or get_record is None or upsert_record_by_external_id is None or update_record is None or create_record is None or delete_record is None:
             raise ValueError("Salesforce connection provider and operations are required")
         if query_records.definition().operation != QUERY_RECORDS_DEFINITION.operation:
             raise ValueError("Salesforce connection operation identity differs")
@@ -38,11 +40,17 @@ class Connection:
             raise ValueError("Salesforce connection operation identity differs")
         if update_record.definition().operation != UPDATE_RECORD_DEFINITION.operation:
             raise ValueError("Salesforce connection operation identity differs")
+        if create_record.definition().operation != CREATE_RECORD_DEFINITION.operation:
+            raise ValueError("Salesforce connection operation identity differs")
+        if delete_record.definition().operation != DELETE_RECORD_DEFINITION.operation:
+            raise ValueError("Salesforce connection operation identity differs")
         self.reference = reference
         self._query_records = query_records
         self._get_record = get_record
         self._upsert_record_by_external_id = upsert_record_by_external_id
         self._update_record = update_record
+        self._create_record = create_record
+        self._delete_record = delete_record
         self._client = client
 
     def query_records(self) -> Query[QueryRecordsInput, QueryRecordsOutput]:
@@ -56,6 +64,12 @@ class Connection:
 
     def update_record(self) -> Mutation[UpdateRecordInput, UpdateRecordOutput]:
         return self._update_record
+
+    def create_record(self) -> Mutation[CreateRecordInput, CreateRecordOutput]:
+        return self._create_record
+
+    def delete_record(self) -> Mutation[DeleteRecordInput, DeleteRecordOutput]:
+        return self._delete_record
 
     async def aclose(self) -> None:
         if self._client is not None:
@@ -73,7 +87,7 @@ setattr(Connection, '__module__', 'dex_connectors.salesforce.connection')
 def new_connection(client: Client, reference: ConnectionRef) -> Connection:
     if client is None:
         raise ValueError("Salesforce client is required")
-    return Connection(reference, client.query_records(), client.get_record(), client.upsert_record_by_external_id(), client.update_record(), client)
+    return Connection(reference, client.query_records(), client.get_record(), client.upsert_record_by_external_id(), client.update_record(), client.create_record(), client.delete_record(), client)
 
 setattr(new_connection, '__module__', 'dex_connectors.salesforce.connection')
 
@@ -83,9 +97,11 @@ def new_connection_with_operations(
     get_record: Query[GetRecordInput, Record],
     upsert_record_by_external_id: Mutation[UpsertRecordByExternalIDInput, UpsertRecordByExternalIDOutput],
     update_record: Mutation[UpdateRecordInput, UpdateRecordOutput],
+    create_record: Mutation[CreateRecordInput, CreateRecordOutput],
+    delete_record: Mutation[DeleteRecordInput, DeleteRecordOutput],
     reference: ConnectionRef,
 ) -> Connection:
-    return Connection(reference, query_records, get_record, upsert_record_by_external_id, update_record)
+    return Connection(reference, query_records, get_record, upsert_record_by_external_id, update_record, create_record, delete_record)
 
 setattr(new_connection_with_operations, '__module__', 'dex_connectors.salesforce.connection')
 

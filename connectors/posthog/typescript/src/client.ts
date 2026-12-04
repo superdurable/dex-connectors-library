@@ -12,9 +12,10 @@ import {
   BodyTooLargeError, isHeaderSafeCredential, parseRetryAfter, sendProviderRequest, validateBaseURL,
   type ProviderRequest, type ProviderResponse,
 } from '@superdurable/connectors-sdk/providerhttp';
-import { CaptureEventDefinition, ListInsightsDefinition } from './generated/definitions.js';
+import { CaptureEventDefinition, ListInsightsDefinition, CreateAliasDefinition, IdentifyPersonDefinition, TrackPageViewDefinition, TrackScreenViewDefinition } from './generated/definitions.js';
 import {
   isCredentialMaterialError,
+  type CreateAliasInput, type IdentifyPersonInput, type TrackPageViewInput, type TrackScreenViewInput,
   type CaptureEventInput, type CapturedEvent, type Config, type Credentials, type InsightMetadata, type InsightsPage, type ListInsightsInput,
 } from './generated/models.js';
 
@@ -58,6 +59,14 @@ export class PostHogClient {
 
   /** Bind a deduplicated event Mutation. */
   captureEvent(): CaptureEventOperation { return new CaptureEventOperation(this); }
+  /** Bind the createAlias Mutation. */
+  createAlias(): CreateAliasOperation { return new CreateAliasOperation(this); }
+  /** Bind the identifyPerson Mutation. */
+  identifyPerson(): IdentifyPersonOperation { return new IdentifyPersonOperation(this); }
+  /** Bind the trackPageView Mutation. */
+  trackPageView(): TrackPageViewOperation { return new TrackPageViewOperation(this); }
+  /** Bind the trackScreenView Mutation. */
+  trackScreenView(): TrackScreenViewOperation { return new TrackScreenViewOperation(this); }
   /** Bind a bounded saved insight Query. */
   listInsights(): ListInsightsOperation { return new ListInsightsOperation(this); }
 
@@ -122,55 +131,132 @@ export class PostHogClient {
   }
 }
 
-/** Send a stable PostHog capture event. */
-export class CaptureEventOperation implements Mutation<CaptureEventInput, CapturedEvent> {
-  /** Bind the provider client. */ constructor(private readonly client: PostHogClient) {}
-  /** Return the generated Mutation contract. */ definition() { return CaptureEventDefinition; }
+class CaptureOperation {
+  /** Bind the provider client. */
+  constructor(protected readonly client: PostHogClient) {}
+
   /** Derive Go's UUID-shaped SHA-256 identity from the Dex call ID. */
   idempotencyKey(callId: string): string {
     const hex = createHash('sha256').update(callId, 'utf8').digest('hex').slice(0, 32);
     return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
   }
+}
+
+/** Send a stable PostHog capture event. */
+export class CaptureEventOperation extends CaptureOperation implements Mutation<CaptureEventInput, CapturedEvent> {
+  /** Return the generated Mutation contract. */
+  definition() { return CaptureEventDefinition; }
+
   /** Validate, submit, and classify one event with a stable timestamp. */
   async invoke(call: Call, input: CaptureEventInput): Promise<MutationAttempt<CapturedEvent>> {
-    if (!validEvent(input) || call.idempotencyKey?.length !== 36)
-      return eventFailure('defect', 'VALIDATION', 'event, distinct ID, or stable call identity is invalid');
-    const timestamp = canonicalTimestamp(input.timestamp);
-    if (!timestamp) return eventFailure('defect', 'VALIDATION', 'timestamp must be an RFC3339 instant');
-    const resolution = await this.client.resolveProjectToken(call);
-    if (!('token' in resolution)) {
-      if (resolution.isTransient) return eventRetry('AVAILABILITY', 'PostHog project token is temporarily unavailable');
-      return eventFailure('defect', 'AUTHENTICATION', 'PostHog project token is unavailable or invalid');
+    if (!input || !validText(input.event, 256) || (input.properties != null && !validProperties(input.properties))) {
+      return eventFailure('captureEvent', 'defect', 'VALIDATION', 'event or event properties are invalid');
     }
-    const token = resolution.token;
-    let body: Uint8Array;
-    try {
-      body = Buffer.from(JSON.stringify({ token, event: input.event, distinct_id: input.distinctId,
-        timestamp, uuid: call.idempotencyKey, ...(input.properties && Object.keys(input.properties).length ? { properties: input.properties } : {}) }));
-    } catch { return eventFailure('defect', 'VALIDATION', 'event payload exceeds the limit'); }
-    if (body.byteLength > 1 << 20) return eventFailure('defect', 'VALIDATION', 'event payload exceeds the limit');
-    const exchange = await this.client.exchange(call, 'POST', `${this.client.captureUrl}/i/v0/e/`,
-      { Accept: 'application/json', 'Content-Type': 'application/json' }, body);
-    if ('transportFailure' in exchange) return eventRetry('TRANSPORT', 'PostHog capture response is unavailable');
-    const { response, tooLarge } = exchange;
-    const retryAfter = this.client.retryAfter(response);
-    if (response.status === 429) return eventRetry('RATE_LIMIT', 'PostHog rate limited capture', retryAfter);
-    if (response.status === 408 || response.status >= 500) return eventRetry('AVAILABILITY', 'PostHog capture is temporarily unavailable', retryAfter);
-    // The event uuid deduplicates a resend, so an unknown answer retries.
-    if (response.status !== 200 && !definiteRefusalStatuses.has(response.status))
-      return eventRetry('AVAILABILITY', `PostHog answered capture with HTTP ${response.status}, so its outcome is unknown`, retryAfter);
-    if (response.status !== 200) return eventFailure('providerRejected', rejectionKind(response.status), `PostHog rejected capture with HTTP ${response.status}`);
-    if (tooLarge || response.body.byteLength > this.client.maxResponseBytes)
-      return eventRetry('RESPONSE_TOO_LARGE', 'PostHog capture confirmation exceeded the limit');
-    let answer: unknown;
-    try { answer = JSON.parse(Buffer.from(response.body).toString('utf8')); }
-    catch { return eventRetry('PROTOCOL', 'PostHog capture confirmation is unusable'); }
-    if (!isRecord(answer) || answer.status !== 'Ok') return eventRetry('PROTOCOL', 'PostHog capture confirmation is unusable');
-    if (answer.quota_limited !== undefined && answer.quota_limited !== null &&
-      JSON.stringify(answer.quota_limited) !== '[]' && JSON.stringify(answer.quota_limited) !== '{}')
-      return eventFailure('quotaLimited', 'PROVIDER_REJECTION', 'PostHog reported an event quota limit');
-    return newMutationBranch('accepted', { eventId: call.idempotencyKey, accepted: true });
+    return capture(this.client, call, 'captureEvent', input.event, input.distinctId, input.timestamp, input.properties);
   }
+}
+
+/** Submit the PostHog createAlias event with a stable UUID. */
+export class CreateAliasOperation extends CaptureOperation implements Mutation<CreateAliasInput, CapturedEvent> {
+  /** Return the generated Mutation contract. */
+  definition() { return CreateAliasDefinition; }
+
+  /** Validate the operation input and send one provider attempt. */
+  async invoke(call: Call, input: CreateAliasInput): Promise<MutationAttempt<CapturedEvent>> {
+    if (!input || !validText(input.alias, 512) || input.alias === input.distinctId) {
+      return eventFailure('createAlias', 'defect', 'VALIDATION', 'alias is invalid or equals the distinct ID');
+    }
+    return capture(this.client, call, 'createAlias', '$create_alias', input.distinctId, input.timestamp, { 'alias': input.alias });
+  }
+}
+
+/** Submit the PostHog identifyPerson event with a stable UUID. */
+export class IdentifyPersonOperation extends CaptureOperation implements Mutation<IdentifyPersonInput, CapturedEvent> {
+  /** Return the generated Mutation contract. */
+  definition() { return IdentifyPersonDefinition; }
+
+  /** Validate the operation input and send one provider attempt. */
+  async invoke(call: Call, input: IdentifyPersonInput): Promise<MutationAttempt<CapturedEvent>> {
+    if (!input || !input.properties || !validProperties(input.properties) || Object.keys(input.properties).length < 1 || Object.keys(input.properties).length > 100) {
+      return eventFailure('identifyPerson', 'defect', 'VALIDATION', 'person properties are empty or invalid');
+    }
+    return capture(this.client, call, 'identifyPerson', '$identify', input.distinctId, input.timestamp, { '$set': input.properties });
+  }
+}
+
+/** Submit the PostHog trackPageView event with a stable UUID. */
+export class TrackPageViewOperation extends CaptureOperation implements Mutation<TrackPageViewInput, CapturedEvent> {
+  /** Return the generated Mutation contract. */
+  definition() { return TrackPageViewDefinition; }
+
+  /** Validate the operation input and send one provider attempt. */
+  async invoke(call: Call, input: TrackPageViewInput): Promise<MutationAttempt<CapturedEvent>> {
+    if (!input || !validPageURL(input.url)) {
+      return eventFailure('trackPageView', 'defect', 'VALIDATION', 'page URL must be HTTPS without credentials, query, or fragment');
+    }
+    return capture(this.client, call, 'trackPageView', '$pageview', input.distinctId, input.timestamp, { '$current_url': input.url });
+  }
+}
+
+/** Submit the PostHog trackScreenView event with a stable UUID. */
+export class TrackScreenViewOperation extends CaptureOperation implements Mutation<TrackScreenViewInput, CapturedEvent> {
+  /** Return the generated Mutation contract. */
+  definition() { return TrackScreenViewDefinition; }
+
+  /** Validate the operation input and send one provider attempt. */
+  async invoke(call: Call, input: TrackScreenViewInput): Promise<MutationAttempt<CapturedEvent>> {
+    if (!input || !validText(input.name, 256)) {
+      return eventFailure('trackScreenView', 'defect', 'VALIDATION', 'screen name is invalid');
+    }
+    return capture(this.client, call, 'trackScreenView', '$screen', input.distinctId, input.timestamp, { '$screen_name': input.name });
+  }
+}
+
+async function capture(client: PostHogClient, call: Call, operation: string, event: string,
+  distinctId: string, eventTimestamp: string, properties: Record<string, unknown> | null | undefined): Promise<MutationAttempt<CapturedEvent>> {
+  if (!validText(distinctId, 512) || call.idempotencyKey?.length !== 36) {
+    return eventFailure(operation, 'defect', 'VALIDATION', 'distinct ID or stable call identity is invalid');
+  }
+  const timestamp = canonicalTimestamp(eventTimestamp);
+  if (!timestamp) return eventFailure(operation, 'defect', 'VALIDATION', 'timestamp must be an RFC3339 instant');
+  const resolution = await client.resolveProjectToken(call);
+  if (!('token' in resolution)) {
+    if (operation === 'captureEvent' && resolution.isTransient) return eventRetry(operation, 'AVAILABILITY', 'PostHog project token is temporarily unavailable');
+    return eventFailure(operation, 'defect', 'AUTHENTICATION', 'PostHog project token is unavailable or invalid');
+  }
+  const token = resolution.token;
+  let body: Uint8Array;
+  try {
+    const document = JSON.stringify({ token, event, distinct_id: distinctId, timestamp, uuid: call.idempotencyKey,
+      ...(properties && Object.keys(properties).length ? { properties } : {}) });
+    body = Buffer.from(document.replace(/[<>&\u2028\u2029]/g, character =>
+      `\\u${character.charCodeAt(0).toString(16).padStart(4, '0')}`));
+  } catch { return eventFailure(operation, 'defect', 'VALIDATION', 'event payload exceeds the limit'); }
+  if (body.byteLength > 1 << 20) return eventFailure(operation, 'defect', 'VALIDATION', 'event payload exceeds the limit');
+  const exchange = await client.exchange(call, 'POST', `${client.captureUrl}/i/v0/e/`,
+    { Accept: 'application/json', 'Content-Type': 'application/json' }, body);
+  if ('transportFailure' in exchange) return eventRetry(operation, 'TRANSPORT', 'PostHog capture response is unavailable');
+  const { response, tooLarge } = exchange;
+  const retryAfter = client.retryAfter(response);
+  if (response.status === 429) return eventRetry(operation, 'RATE_LIMIT', 'PostHog rate limited capture', retryAfter);
+  if (response.status === 408 || response.status >= 500) return eventRetry(operation, 'AVAILABILITY', 'PostHog capture is temporarily unavailable', retryAfter);
+  if (response.status !== 200) {
+    if (definiteRefusalStatuses.has(response.status) && (operation === 'captureEvent' ||
+      (!tooLarge && response.body.byteLength <= client.maxResponseBytes && hasRefusalEvidence(response.body)))) {
+      return eventFailure(operation, 'providerRejected', rejectionKind(response.status), `PostHog rejected capture with HTTP ${response.status}`);
+    }
+    return eventRetry(operation, 'AVAILABILITY', `PostHog capture outcome is unknown after HTTP ${response.status}`, retryAfter);
+  }
+  if (tooLarge || response.body.byteLength > client.maxResponseBytes)
+    return eventRetry(operation, 'RESPONSE_TOO_LARGE', 'PostHog capture confirmation exceeded the limit');
+  let answer: unknown;
+  try { answer = JSON.parse(Buffer.from(response.body).toString('utf8')); }
+  catch { return eventRetry(operation, 'PROTOCOL', 'PostHog capture confirmation is unusable'); }
+  if (!isRecord(answer) || answer.status !== 'Ok') return eventRetry(operation, 'PROTOCOL', 'PostHog capture confirmation is unusable');
+  if (answer.quota_limited !== undefined && answer.quota_limited !== null &&
+    JSON.stringify(answer.quota_limited) !== '[]' && JSON.stringify(answer.quota_limited) !== '{}')
+    return eventFailure(operation, 'quotaLimited', 'PROVIDER_REJECTION', 'PostHog reported an event quota limit');
+  return newMutationBranch('accepted', { eventId: call.idempotencyKey, accepted: true });
 }
 
 /** List saved insight IDs and names for one PostHog project. */
@@ -213,20 +299,52 @@ export class ListInsightsOperation implements Query<ListInsightsInput, InsightsP
   }
 }
 
-function validEvent(input: CaptureEventInput): boolean {
-  if (!input || typeof input.event !== 'string' || !input.event.trim() ||
-    typeof input.distinctId !== 'string' || !input.distinctId.trim() ||
-    Buffer.byteLength(input.event) > 256 || Buffer.byteLength(input.distinctId) > 512) return false;
-  return Object.entries(input.properties ?? {}).every(([name, value]) =>
-    !!name.trim() && !name.startsWith('$') && !['token', 'api_key', 'password', 'secret'].includes(name.toLowerCase()) &&
-    Buffer.byteLength(name) <= 128 && typeof value === 'string' && Buffer.byteLength(value) <= 4096);
+function validText(value: unknown, byteLimit: number): value is string {
+  return typeof value === 'string' && !!value.trim() && !/[\uD800-\uDFFF]/u.test(value) &&
+    Buffer.byteLength(value) <= byteLimit;
+}
+
+function validProperties(value: unknown): value is Record<string, string> {
+  return isRecord(value) && Object.entries(value).every(([name, item]) =>
+    validText(name, 128) && !name.startsWith('$') && !['token', 'api_key', 'password', 'secret'].includes(name.toLowerCase()) &&
+    typeof item === 'string' && !/[\uD800-\uDFFF]/u.test(item) && Buffer.byteLength(item) <= 4096);
+}
+
+function validPageURL(value: unknown): value is string {
+  if (typeof value !== 'string' || Buffer.byteLength(value) > 2048 || value !== value.trim() ||
+      !/^https:\/\/[^/]+/.test(value)) return false;
+  try {
+    const url = new URL(value);
+    const authority = value.slice('https://'.length).split(/[/?#]/, 1)[0];
+    return !!url.hostname && !authority?.includes('@') && !url.search && !url.hash;
+  } catch { return false; }
+}
+
+function hasRefusalEvidence(body: Uint8Array): boolean {
+  let answer: unknown;
+  try { answer = JSON.parse(Buffer.from(body).toString('utf8')); }
+  catch { return false; }
+  if (!isRecord(answer)) return false;
+  const fields = [answer.error, answer.detail, answer.message];
+  return fields.every(value => value == null || typeof value === 'string') &&
+    fields.some(value => typeof value === 'string' && !!value.trim());
 }
 
 function canonicalTimestamp(value: string): string | undefined {
-  if (typeof value !== 'string' || !/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?(?:Z|[+-]\d\d:\d\d)$/.test(value)) return undefined;
-  const milliseconds = Date.parse(value);
-  if (!Number.isFinite(milliseconds) || milliseconds === 0) return undefined;
-  return new Date(milliseconds).toISOString().replace(/\.000Z$/, 'Z');
+  if (typeof value !== 'string') return undefined;
+  const match = /^(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d)(?:[.,](\d+))?(Z|[+-]\d\d:\d\d)$/.exec(value);
+  if (!match) return undefined;
+  const local = match[1];
+  const offset = match[3];
+  if (!local || !offset) return undefined;
+  const localMilliseconds = Date.parse(local + 'Z');
+  const milliseconds = Date.parse(local + offset);
+  if (!Number.isFinite(localMilliseconds) || !Number.isFinite(milliseconds) ||
+      new Date(localMilliseconds).toISOString().slice(0, 19) !== local) return undefined;
+  const fraction = (match[2] ?? '').slice(0, 9).replace(/0+$/, '');
+  const utc = new Date(milliseconds).toISOString().replace(/\.000Z$/, '');
+  if (!fraction && utc === '0001-01-01T00:00:00') return undefined;
+  return utc + (fraction ? `.${fraction}` : '') + 'Z';
 }
 
 function decodePage(value: unknown, offset: number, limit: number): InsightsPage | undefined {
@@ -259,11 +377,11 @@ function rejectionKind(status: number): Failure['kind'] {
 function failure(operation: string, kind: Failure['kind'], message: string): Failure {
   return { kind, provider: 'posthog', operation, message };
 }
-function eventFailure(branch: string, kind: Failure['kind'], message: string): MutationAttempt<CapturedEvent> {
-  return newMutationBranch(branch, emptyEvent, {}, failure('captureEvent', kind, message));
+function eventFailure(operation: string, branch: string, kind: Failure['kind'], message: string): MutationAttempt<CapturedEvent> {
+  return newMutationBranch(branch, emptyEvent, {}, failure(operation, kind, message));
 }
-function eventRetry(kind: Failure['kind'], message: string, after = 0): MutationAttempt<CapturedEvent> {
-  return newMutationRetry(failure('captureEvent', kind, message), after);
+function eventRetry(operation: string, kind: Failure['kind'], message: string, after = 0): MutationAttempt<CapturedEvent> {
+  return newMutationRetry(failure(operation, kind, message), after);
 }
 function pageFailure(branch: string, kind: Failure['kind'], message: string): QueryAttempt<InsightsPage> {
   return newQueryBranch(branch, emptyPage, {}, failure('listInsights', kind, message));

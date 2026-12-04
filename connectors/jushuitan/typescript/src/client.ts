@@ -37,11 +37,10 @@ export class JushuitanClient {
     const request: ProviderRequest = { url: 'https://openapi.jushuitan.com/open/shops/query', method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8', Accept: 'application/json' }, body: new TextEncoder().encode(form.toString()), timeoutMs: this.timeoutMs, maxResponseBytes: this.maxResponseBytes, addressPolicy: 'publicHTTPS', signal: call.context.cancellationSignal };
     let response: ProviderResponse;
     try { response = await this.send(request); } catch (error) {
-      if (error instanceof BodyTooLargeError && error.status !== undefined) return { response: { status: error.status, headers: error.headers ?? {}, body: new Uint8Array() }, error: 'tooLarge', retryAfterMs: 0 };
+      if (error instanceof BodyTooLargeError && error.status !== undefined) return { response: { status: error.status, headers: error.headers ?? {}, body: new Uint8Array() }, error: 'tooLarge', retryAfterMs: retryDelay(error.headers ?? {}) };
       return { error: 'transport', retryAfterMs: 0 };
     }
-    const retryAfterValue = Object.entries(response.headers).find(([key]) => key.toLowerCase() === 'retry-after')?.[1];
-    return { response, error: response.body.length > this.maxResponseBytes ? 'tooLarge' : undefined, retryAfterMs: parseRetryAfter(Array.isArray(retryAfterValue) ? retryAfterValue[0] ?? '' : retryAfterValue ?? '') };
+    return { response, error: response.body.length > this.maxResponseBytes ? 'tooLarge' : undefined, retryAfterMs: retryDelay(response.headers) };
   }
 }
 /** Classify one Jushuitan shop page. */
@@ -60,20 +59,45 @@ export class ListShopsOperation implements Query<ListShopsInput, ListShopsOutput
     if (status !== 200) return branch('providerRejected', status === 401 ? 'AUTHENTICATION' : status === 403 ? 'AUTHORIZATION' : 'PROVIDER_REJECTION');
     if (exchange.error === 'tooLarge') return branch('invalidResponse', 'RESPONSE_TOO_LARGE');
     let wire: unknown;
-    try { wire = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(body)) as unknown; } catch { return branch('invalidResponse', 'PROTOCOL'); }
+    try { wire = JSON.parse(new TextDecoder('utf-8', { ignoreBOM: true }).decode(body), decodeProviderField) as unknown; } catch { return branch('invalidResponse', 'PROTOCOL'); }
     if (!isRecord(wire) || !Number.isInteger(wire.code)) return branch('invalidResponse', 'PROTOCOL');
+    const page = wire.data;
+    if (page != null) {
+      if (!isRecord(page)
+        || (page.page_index != null && !Number.isSafeInteger(page.page_index))
+        || (page.page_size != null && !Number.isSafeInteger(page.page_size))
+        || (page.has_next != null && typeof page.has_next !== 'boolean')
+        || (page.datas != null && (!Array.isArray(page.datas) || !page.datas.every(validShopFields)))) {
+        return branch('invalidResponse', 'PROTOCOL');
+      }
+    }
     if (wire.code === 199 || wire.code === 200) return retry('RATE_LIMIT');
     if (wire.code === 150) return retry('AVAILABILITY');
     if (wire.code !== 0) return branch('providerRejected', wire.code === 100 ? 'AUTHENTICATION' : wire.code === 110 || wire.code === 190 ? 'AUTHORIZATION' : 'PROVIDER_REJECTION');
-    const page = wire.data;
     if (!isRecord(page) || page.page_index !== input.pageIndex || !Number.isSafeInteger(page.page_size) || (page.page_size as number) < 1 || (page.page_size as number) > 100 || typeof page.has_next !== 'boolean' || !Array.isArray(page.datas)) return branch('invalidResponse', 'PROTOCOL');
     const shops: Shop[] = [];
     for (const item of page.datas) {
-      if (!isRecord(item) || !Number.isSafeInteger(item.shop_id) || (item.shop_id as number) <= 0 || typeof item.shop_name !== 'string' || !item.shop_name || (item.shop_site !== undefined && typeof item.shop_site !== 'string')) return branch('invalidResponse', 'PROTOCOL');
+      if (!isRecord(item) || !Number.isSafeInteger(item.shop_id) || (item.shop_id as number) <= 0 || typeof item.shop_name !== 'string' || !item.shop_name || (item.shop_site != null && typeof item.shop_site !== 'string')) return branch('invalidResponse', 'PROTOCOL');
       shops.push({ shopId: item.shop_id as number, name: item.shop_name, site: typeof item.shop_site === 'string' ? item.shop_site : '' });
     }
     return newQueryBranch('found', { pageIndex: input.pageIndex, pageSize: page.page_size as number, hasNext: page.has_next, shops });
   }
+}
+function retryDelay(headers: ProviderResponse['headers']): number {
+  const value = Object.entries(headers).find(([name]) => name.toLowerCase() === 'retry-after')?.[1];
+  return parseRetryAfter(Array.isArray(value) ? value[0] ?? '' : value ?? '');
+}
+function validShopFields(item: unknown): boolean {
+  if (item == null) return true;
+  return isRecord(item)
+    && (item.shop_id == null || Number.isSafeInteger(item.shop_id))
+    && (item.shop_name == null || typeof item.shop_name === 'string')
+    && (item.shop_site == null || typeof item.shop_site === 'string');
+}
+function decodeProviderField(_key: string, value: unknown, context?: { source?: string }): unknown {
+  if (isRecord(value)) return Object.fromEntries(Object.entries(value).map(([name, field]) => [name.toLowerCase(), field]));
+  if (typeof value === 'number' && context?.source && !/^-?\d+$/.test(context.source)) return NaN;
+  return value;
 }
 function isRecord(value: unknown): value is Record<string, unknown> { return typeof value === 'object' && value !== null && !Array.isArray(value); }
 function failure(kind: Failure['kind']): Failure { return { provider: 'jushuitan', operation: 'listShops', kind, message: 'Jushuitan provider request failed' }; }

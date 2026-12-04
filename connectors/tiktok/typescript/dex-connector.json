@@ -4,9 +4,757 @@
   "package": {
     "ecosystem": "npm",
     "name": "@superdurable/connector-tiktok-business",
-    "version": "0.1.0"
+    "version": "0.2.0"
   },
   "factories": [
+    {
+      "name": "newCreateAdStep",
+      "kind": "mutation",
+      "operationId": "createAd",
+      "inputType": "CreateAdInput",
+      "description": "Create one regular single-video ad in an ad group.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateAdInput creates one regular single-video ad.",
+        "properties": {
+          "adgroupId": {
+            "description": "AdgroupID is the parent ad group ID.",
+            "type": "string"
+          },
+          "advertiserId": {
+            "description": "AdvertiserID is the decimal ad account ID.",
+            "type": "string"
+          },
+          "callToAction": {
+            "description": "CallToAction is a provider CTA such as LEARN_MORE.",
+            "type": "string"
+          },
+          "identityId": {
+            "description": "IdentityID is the authorized TikTok identity.",
+            "type": "string"
+          },
+          "identityType": {
+            "description": "IdentityType is the provider identity type, such as CUSTOMIZED_USER.",
+            "type": "string"
+          },
+          "imageId": {
+            "description": "ImageID identifies the video's cover image.",
+            "type": "string"
+          },
+          "landingPageUrl": {
+            "description": "LandingPageURL is the public HTTPS destination without credentials.",
+            "type": "string"
+          },
+          "name": {
+            "description": "Name is the ad display name.",
+            "type": "string"
+          },
+          "text": {
+            "description": "Text is the visible ad copy.",
+            "type": "string"
+          },
+          "videoId": {
+            "description": "VideoID identifies a video uploaded to TikTok's creative library.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "adgroupId",
+          "advertiserId",
+          "callToAction",
+          "identityId",
+          "identityType",
+          "imageId",
+          "landingPageUrl",
+          "name",
+          "text",
+          "videoId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newUpdateAdStep",
+      "kind": "mutation",
+      "operationId": "updateAd",
+      "inputType": "UpdateAdInput",
+      "description": "Patch a regular ad's name or text.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateAdInput patches one regular ad's name or text.",
+        "properties": {
+          "adId": {
+            "description": "AdID is the selected ad ID.",
+            "type": "string"
+          },
+          "adgroupId": {
+            "description": "AdgroupID is the parent ad group ID.",
+            "type": "string"
+          },
+          "advertiserId": {
+            "description": "AdvertiserID is the decimal ad account ID.",
+            "type": "string"
+          },
+          "name": {
+            "description": "Name is an optional replacement display name.",
+            "type": "string"
+          },
+          "text": {
+            "description": "Text is optional replacement ad copy.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "adId",
+          "adgroupId",
+          "advertiserId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newCreateAdgroupStep",
+      "kind": "mutation",
+      "operationId": "createAdgroup",
+      "inputType": "CreateAdgroupInput",
+      "description": "Create a regular ad group in a campaign.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateAdgroupInput creates one regular ad group.",
+        "properties": {
+          "advertiserId": {
+            "description": "AdvertiserID is the decimal ad account ID.",
+            "type": "string"
+          },
+          "billingEvent": {
+            "description": "BillingEvent is TikTok's billing event.",
+            "type": "string"
+          },
+          "budget": {
+            "description": "Budget is the ad group budget in advertiser currency.",
+            "type": "number"
+          },
+          "budgetMode": {
+            "description": "BudgetMode is the TikTok budget mode.",
+            "type": "string"
+          },
+          "campaignId": {
+            "description": "CampaignID is the parent campaign ID.",
+            "type": "string"
+          },
+          "locationIds": {
+            "description": "LocationIDs are optional TikTok target region IDs.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "name": {
+            "description": "Name is the ad group display name.",
+            "type": "string"
+          },
+          "optimizationGoal": {
+            "description": "OptimizationGoal is TikTok's optimization goal.",
+            "type": "string"
+          },
+          "pacing": {
+            "description": "Pacing is TikTok's delivery pacing mode.",
+            "type": "string"
+          },
+          "scheduleEndTime": {
+            "description": "ScheduleEndTime is the optional provider-formatted end time.",
+            "type": "string"
+          },
+          "scheduleStartTime": {
+            "description": "ScheduleStartTime is the provider-formatted start time.",
+            "type": "string"
+          },
+          "scheduleType": {
+            "description": "ScheduleType is TikTok's delivery schedule type.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "advertiserId",
+          "billingEvent",
+          "budget",
+          "budgetMode",
+          "campaignId",
+          "name",
+          "optimizationGoal",
+          "pacing",
+          "scheduleStartTime",
+          "scheduleType"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newUpdateAdgroupStep",
+      "kind": "mutation",
+      "operationId": "updateAdgroup",
+      "inputType": "UpdateAdgroupInput",
+      "description": "Replace an ad group name or budget.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateAdgroupInput replaces selected ad group settings.",
+        "properties": {
+          "adgroupId": {
+            "description": "AdgroupID is the decimal ad group ID.",
+            "type": "string"
+          },
+          "advertiserId": {
+            "description": "AdvertiserID is the decimal ad account ID.",
+            "type": "string"
+          },
+          "budget": {
+            "description": "Budget is an optional replacement amount in advertiser currency; nil leaves it unchanged.",
+            "type": "number"
+          },
+          "name": {
+            "description": "Name is an optional replacement display name; nil leaves it unchanged.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "adgroupId",
+          "advertiserId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newCreateCampaignStep",
+      "kind": "mutation",
+      "operationId": "createCampaign",
+      "inputType": "CreateCampaignInput",
+      "description": "Create a regular campaign for an authorized advertiser.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateCampaignInput creates one regular campaign with the minimum provider fields.",
+        "properties": {
+          "advertiserId": {
+            "description": "AdvertiserID is the decimal ad account ID.",
+            "type": "string"
+          },
+          "budget": {
+            "description": "Budget is the campaign budget in advertiser currency; zero omits it.",
+            "type": "number"
+          },
+          "budgetMode": {
+            "description": "BudgetMode is a TikTok mode such as BUDGET_MODE_TOTAL; blank omits campaign-level budgeting.",
+            "type": "string"
+          },
+          "name": {
+            "description": "Name is the campaign display name.",
+            "type": "string"
+          },
+          "objectiveType": {
+            "description": "ObjectiveType is a TikTok objective such as LEAD_GENERATION.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "advertiserId",
+          "name",
+          "objectiveType"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newUpdateCampaignStep",
+      "kind": "mutation",
+      "operationId": "updateCampaign",
+      "inputType": "UpdateCampaignInput",
+      "description": "Replace a campaign name or budget.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateCampaignInput replaces selected campaign settings.",
+        "properties": {
+          "advertiserId": {
+            "description": "AdvertiserID is the decimal ad account ID.",
+            "type": "string"
+          },
+          "budget": {
+            "description": "Budget is an optional replacement amount in advertiser currency; nil leaves it unchanged.",
+            "type": "number"
+          },
+          "campaignId": {
+            "description": "CampaignID is the decimal campaign ID.",
+            "type": "string"
+          },
+          "name": {
+            "description": "Name is an optional replacement display name; nil leaves it unchanged.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "advertiserId",
+          "campaignId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newUpdateCampaignStatusStep",
+      "kind": "mutation",
+      "operationId": "updateCampaignStatus",
+      "inputType": "UpdateCampaignStatusInput",
+      "description": "Set one campaign's operation status to ENABLE, DISABLE, or DELETE.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateCampaignStatusInput sets one campaign's operation status.",
+        "properties": {
+          "advertiserId": {
+            "description": "AdvertiserID is the decimal ad account ID.",
+            "type": "string"
+          },
+          "campaignId": {
+            "description": "CampaignID is the decimal campaign ID.",
+            "type": "string"
+          },
+          "operationStatus": {
+            "description": "OperationStatus is ENABLE, DISABLE, or DELETE.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "advertiserId",
+          "campaignId",
+          "operationStatus"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newUpdateAdgroupStatusStep",
+      "kind": "mutation",
+      "operationId": "updateAdgroupStatus",
+      "inputType": "UpdateAdgroupStatusInput",
+      "description": "Set one adgroup's operation status to ENABLE, DISABLE, or DELETE.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateAdgroupStatusInput sets one ad group's operation status.",
+        "properties": {
+          "adgroupId": {
+            "description": "AdgroupID is the decimal ad group ID.",
+            "type": "string"
+          },
+          "advertiserId": {
+            "description": "AdvertiserID is the decimal ad account ID.",
+            "type": "string"
+          },
+          "operationStatus": {
+            "description": "OperationStatus is ENABLE, DISABLE, or DELETE.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "adgroupId",
+          "advertiserId",
+          "operationStatus"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newUpdateAdStatusStep",
+      "kind": "mutation",
+      "operationId": "updateAdStatus",
+      "inputType": "UpdateAdStatusInput",
+      "description": "Set one ad's operation status to ENABLE, DISABLE, or DELETE.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateAdStatusInput sets one ad's operation status.",
+        "properties": {
+          "adId": {
+            "description": "AdID is the decimal ad ID.",
+            "type": "string"
+          },
+          "advertiserId": {
+            "description": "AdvertiserID is the decimal ad account ID.",
+            "type": "string"
+          },
+          "operationStatus": {
+            "description": "OperationStatus is ENABLE, DISABLE, or DELETE.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "adId",
+          "advertiserId",
+          "operationStatus"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListAdgroupsStep",
+      "kind": "query",
+      "operationId": "listAdgroups",
+      "inputType": "ListAdgroupsInput",
+      "description": "Read one page of ad group IDs and names for an authorized advertiser.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListAdgroupsInput selects one advertiser ad group page.",
+        "properties": {
+          "advertiserId": {
+            "description": "AdvertiserID is the decimal ad account ID from TikTok Ads Manager.",
+            "type": "string"
+          },
+          "page": {
+            "description": "Page starts at one; zero uses one.",
+            "type": "integer"
+          },
+          "pageSize": {
+            "description": "PageSize accepts 1 through 1000 campaigns; zero uses ten.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "advertiserId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListAdsStep",
+      "kind": "query",
+      "operationId": "listAds",
+      "inputType": "ListAdsInput",
+      "description": "Read one page of ad IDs and names for an authorized advertiser.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListAdsInput selects one advertiser ad page.",
+        "properties": {
+          "advertiserId": {
+            "description": "AdvertiserID is the decimal ad account ID from TikTok Ads Manager.",
+            "type": "string"
+          },
+          "page": {
+            "description": "Page starts at one; zero uses one.",
+            "type": "integer"
+          },
+          "pageSize": {
+            "description": "PageSize accepts 1 through 1000 campaigns; zero uses ten.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "advertiserId"
+        ],
+        "type": "object"
+      }
+    },
     {
       "name": "newListCampaignsStep",
       "kind": "query",

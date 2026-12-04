@@ -12,7 +12,7 @@ import { Client, Registry, Worker, openBlobCache } from '@superdurable/dex';
 import { expect, it } from 'vitest';
 import { ConnectionName, DeviceListFlow } from '../../examples/device-list/flow.js';
 import { AqaraClient } from '../../src/client.js';
-import { newConnection, type DevicePage } from '../../src/index.js';
+import { exactIntegerJSONCodec, parseExactIntegerJSON, newConnection, type DevicePage } from '../../src/index.js';
 import { signDeviceRequest } from '../../src/signature.js';
 
 it('retries signed Aqara 503 through Dex and persists the device page', async () => {
@@ -36,7 +36,7 @@ it('retries signed Aqara 503 through Dex and persists the device page', async ()
       const body = JSON.parse(Buffer.concat(chunks).toString('utf8')) as unknown;
       if (JSON.stringify(body) !== JSON.stringify({ intent: 'query.device.info', data: { pageNum: 1, pageSize: 50 } })) { response.writeHead(400).end(); return; }
       if (requests === 1) { response.writeHead(503).end(); return; }
-      response.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify({ code: 0, result: { totalCount: 1, data: [{ did: 'lumi.1', model: 'lumi.gateway.aqhm01', deviceName: 'Hub', state: 1, modelType: 1, firmwareVersion: '3.2.6' }] } }));
+      response.writeHead(200, { 'Content-Type': 'application/json' }).end('{"code":0,"result":{"totalCount":9223372036854775807,"data":[{"did":"lumi.1","model":"lumi.gateway.aqhm01","deviceName":"Hub","state":1,"modelType":9007199254740993,"firmwareVersion":"3.2.6"}]}}');
     });
   });
   server.listen(0, '127.0.0.1');
@@ -57,7 +57,7 @@ it('retries signed Aqara 503 through Dex and persists the device page', async ()
     await client.startFlow(flow, flowId, { pageNum: 1, pageSize: 50 });
     const result = await client.waitForFlow(flowId, 60_000);
     expect(result.status, result.errorMessage).toBe('completed');
-    expect(result.singleOutput<DevicePage>()).toEqual({ totalCount: 1, pageNum: 1, pageSize: 50, devices: [{ deviceId: 'lumi.1', deviceName: 'Hub', model: 'lumi.gateway.aqhm01', modelType: 1, online: true, firmwareVersion: '3.2.6', positionId: '', parentDeviceId: '', timeZone: '' }] });
+    expect(result.singleOutput(exactIntegerJSONCodec<DevicePage>())).toEqual({ totalCount: parseExactIntegerJSON("9223372036854775807"), pageNum: 1, pageSize: 50, devices: [{ deviceId: 'lumi.1', deviceName: 'Hub', model: 'lumi.gateway.aqhm01', modelType: parseExactIntegerJSON("9007199254740993"), online: true, firmwareVersion: '3.2.6', positionId: '', parentDeviceId: '', timeZone: '' }] });
     expect(requests).toBe(2);
     expect(nonces.size).toBe(2);
   } finally {

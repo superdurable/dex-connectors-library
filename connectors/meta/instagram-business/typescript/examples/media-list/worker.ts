@@ -6,13 +6,14 @@ import { join } from 'node:path';
 import { Registry, Worker, openBlobCache } from '@superdurable/dex';
 import { loadFromEnvironment } from '@superdurable/connectors-sdk/projectconfig';
 import { newProjectConnection } from '../../src/index.js';
+import { AccountMediaFlow } from './account-media.js';
 import { ConnectionName, MediaListFlow } from './flow.js';
 
 /** Run the Instagram Business example with its static project connection. */
 export async function runInstagramBusinessWorker(signal: AbortSignal): Promise<void> {
   const project = await loadFromEnvironment();
   const connection = newProjectConnection(project, ConnectionName);
-  const registry = new Registry([new MediaListFlow(connection)]);
+  const registry = new Registry([new MediaListFlow(connection),new AccountMediaFlow(connection)]);
   const blobCache = openBlobCache({ directory: process.env.DEX_BLOB_CACHE_DIR || join(tmpdir(), 'dex-instagram-business-ts-blobs'), maxBytes: 1 << 30 });
   const worker = new Worker(registry, blobCache, { serverAddress: process.env.DEX_FLOW_SERVICE_ADDRESS || '127.0.0.1:8801' });
   try {

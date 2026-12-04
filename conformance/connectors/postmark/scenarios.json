@@ -8404,6 +8404,138 @@
       ],
       "name": "retryInboundMessage-cap-uncertain",
       "operation": "retryInboundMessage"
+    },
+    {
+      "callId": "3b84b4c0-f6ae-568d-8693-14736c05a1a2",
+      "exchanges": [
+        {
+          "body": "{\"ID\":9007199254740993,\"Type\":\"HardBounce\",\"Email\":\"recipient@example.com\",\"Inactive\":true,\"CanActivate\":true}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/bounces/9007199254740993",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-postmark/0.1"
+            ],
+            "X-Postmark-Server-Token": [
+              "test-secret-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "CanActivate": true,
+          "Email": "recipient@example.com",
+          "ID": 9007199254740993,
+          "Inactive": true,
+          "Type": "HardBounce"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "bounceId": 9007199254740993
+      },
+      "name": "getBounce-exact-provider-id",
+      "operation": "getBounce"
+    },
+    {
+      "callId": "3b84b4c0-f6ae-568d-8693-14736c05a1a2",
+      "exchanges": [
+        {
+          "body": "{\"errorcode\":701}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/messages/inbound/cc5727a0-ea30-4e79-baea-aa43c9628ac4/details",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-postmark/0.1"
+            ],
+            "X-Postmark-Server-Token": [
+              "test-secret-token"
+            ]
+          },
+          "status": 422
+        }
+      ],
+      "expected": {
+        "branch": "notFound",
+        "failureKind": "NOT_FOUND",
+        "output": {
+          "From": "",
+          "MessageID": "",
+          "Status": "",
+          "Subject": "",
+          "To": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "messageId": "cc5727a0-ea30-4e79-baea-aa43c9628ac4"
+      },
+      "name": "getInboundMessageDetails-lowercase-not-found-code",
+      "operation": "getInboundMessageDetails"
+    },
+    {
+      "callId": "3b84b4c0-f6ae-568d-8693-14736c05a1a2",
+      "exchanges": [
+        {
+          "body": "{\"ErrorCode\":701.0}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/messages/inbound/cc5727a0-ea30-4e79-baea-aa43c9628ac4/details",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-postmark/0.1"
+            ],
+            "X-Postmark-Server-Token": [
+              "test-secret-token"
+            ]
+          },
+          "status": 422
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "From": "",
+          "MessageID": "",
+          "Status": "",
+          "Subject": "",
+          "To": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "messageId": "cc5727a0-ea30-4e79-baea-aa43c9628ac4"
+      },
+      "name": "getInboundMessageDetails-non-integer-refusal-code",
+      "operation": "getInboundMessageDetails"
     }
   ],
   "schemaVersion": 1

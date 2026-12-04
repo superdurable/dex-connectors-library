@@ -1,5 +1,8 @@
 # Freshdesk Connector
 
+The [Rust](rust/README.md) and [Java](java/README.md) packages support all
+five ticket operations and the `ticketChanged` polling trigger.
+
 Install the Go module with `go get github.com/superdurable/dex-connectors-library/connectors/freshworks/freshdesk/go@v0.24.1`.
 
 Moved from `github.com/superdurable/dex-connectors-library/connectors/freshworks/freshdesk`.

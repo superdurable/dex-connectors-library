@@ -26,6 +26,155 @@ For limited Go creates without a provider idempotency key, read-back can detect
 absence or a conflict. Matching user-supplied fields cannot prove which call
 created a resource, so an ambiguous matching result selects `uncertain`.
 
+## Resource queries by language
+
+Python, TypeScript, Java and Rust implement all 58 Go queries and 71 mutations on the static `resend` connection, including `sendEmail` and `sendBatchEmails`.
+
+| Resource | Queries |
+| --- | --- |
+| Sent and received email | `getEmail`, `listEmails`, `getReceivedEmail`, `listReceivedEmails` |
+| Email attachments | `getEmailAttachment`, `listEmailAttachments`, `getReceivedEmailAttachment`, `listReceivedEmailAttachments` |
+| Contacts and segments | `getContact`, `listContacts`, `getSegment`, `listSegments`, `listContactSegments`, `listSegmentContacts` |
+| Contact imports and suppressions | `getContactImport`, `listContactImports`, `getSuppression`, `listSuppressions` |
+| Sending domains | `getDomain`, `listDomains`, `getDomainClaim` |
+| Contact properties | `getContactProperty`, `listContactProperties` |
+| Event types | `getEvent`, `listEvents` |
+| Subscription topics | `getTopic`, `listTopics`, `getContactTopics` |
+| Broadcasts | `getBroadcast`, `listBroadcasts`, `listBroadcastClickedLinks`, `listBroadcastRecipients` |
+| Templates | `getTemplate`, `listTemplates` |
+| Webhooks and deliveries | `getWebhook`, `listWebhooks`, `getWebhookEvent`, `listWebhookEvents`, `listWebhookEventAttempts` |
+| Inboxes | `getInbox`, `listInboxes`, `getInboxThread`, `listInboxLabels`, `getInboxAgent` |
+| Inbox threads and drafts | `listInboxThreads`, `searchInboxThreads`, `listInboxThreadEmails`, `getInboxThreadEmail`, `listInboxDrafts`, `getInboxDraft` |
+| Automations | `getAutomation`, `listAutomations`, `getAutomationRun`, `listAutomationRuns` |
+| Usage and email metrics | `getUsage`, `getEmailMetrics` |
+| API request logs | `getLog`, `listLogs` |
+
+Usage queries return both daily and monthly counters by default. Selecting a single period zeros the other counters. Email metrics preserve provider-defined keys in totals and dimensional rows.
+
+Event lookups preserve the spelling and case of payload keys in `schema`. Contact property lookups return the provider’s `fallback_value`. Numeric defaults follow the Go connector’s binary64 precision.
+
+All five languages expose deletion Steps for contacts, domains, topics, segments, contact properties, broadcasts, templates, suppressions, webhooks, events, automations, inboxes, inbox labels, inbox threads, and inbox drafts. Each sends a bodyless HTTP DELETE and returns the provider's acknowledgement on the `deleted` branch. An inbox thread acknowledgement can carry `deleted: false` when the thread was already moved. A named Resend refusal selects `notFound` for HTTP 404 or `providerRejected` for another definite rejection. An ambiguous response retries under the Step policy.
+
+Each example accepts its typed operation input, including the parent resource identifiers for nested lookups. For example, the attachment Flow takes `emailId` and `attachmentId`, and `getContact` takes an ID or email in `idOrEmail`. Paged queries accept an optional `limit` and exclusive `after` cursor. A domain cursor requires a positive limit. Inbox labels return a single list. Automation and contact-import pages accept an optional `status`, automation runs also accept comma-separated statuses, and suppression pages accept an optional `origin`. The connection needs read access to the selected resource.
+
+Seven resource actions use a bodyless POST. Removing a contact from a segment uses DELETE and requires a positive deletion acknowledgement. Each Step escapes the supplied resource ID as a single URL path segment. A successful stop requires the automation status `disabled`. Domain claim verification requires the claim ID and name. An incomplete acknowledgement retries within the Step policy.
+
+| Operation | Successful branch |
+| --- | --- |
+| `stopAutomation` | `stopped` |
+| `publishTemplate` | `published` |
+| `cancelBroadcast` | `cancelled` |
+| `verifyDomain` | `verificationStarted` |
+| `cancelScheduledEmail` | `cancelled` |
+| `verifyDomainClaim` | `verificationStarted` |
+| `addContactToSegment` | `added` |
+| `removeContactFromSegment` | `removed` |
+
+The seventeen PATCH Steps select `updated` when Resend confirms the update. They send PATCH without a provider idempotency header. Optional fields are omitted when unset. Explicit false tracking settings and supported empty strings are sent to Resend.
+
+| Operation | Fields sent |
+| --- | --- |
+| `updateContact` | Replaces first name, last name and unsubscribe status together. Empty names clear the stored values. |
+| `updateDomain` | Sends selected tracking flags, tracking subdomain, TLS mode and sending or receiving capabilities. At least one capability must remain enabled when both are supplied. |
+| `updateSegment` | Replaces the segment name. |
+| `updateTopic` | Sends selected name, description and visibility. Name and description limits are measured in UTF-8 bytes. |
+| `updateInbox` | Sends the internal name, the sender name, or both. An empty sender name clears it. |
+| `updateInboxLabel` | Sends the label name, its six-digit hexadecimal color prefixed with `#`, or both. |
+| `updateInboxThread` | Sends the read flag, folder, or both. Use `false` to mark the thread unread. Folders are `inbox`, `archive`, `spam`, and `trash`. |
+| `updateInboxAgent` | Sends instructions, tone, or enabled actions. Use `clearInstructions` or `clearTone` to clear that setting. An empty action list disables all actions. |
+| `updateBroadcast` | Updates selected draft fields. Name, segment, sender and subject must contain text when supplied. An empty reply-to list clears reply addresses. |
+| `updateWebhook` | Changes the HTTPS endpoint, subscribed events, or delivery status. Supply at least one event when replacing subscriptions. Status accepts `enabled` and `disabled`. The result contains the webhook ID. |
+| `updateInboxDraft` | Replaces the selected recipient lists, subject or body fields. An empty list clears that recipient list, and an empty string clears the corresponding content. |
+| `updateEvent` | Replaces the event's field definitions with the supplied map, including an empty map. Set `clearSchema` with a null schema to remove the definition. Field types are `string`, `number`, `boolean`, and `date`. |
+| `updateScheduledEmail` | Replaces a scheduled email's send time. Supply an RFC 3339 timestamp with an offset or `Z`. The Step preserves the supplied offset and fractional seconds. |
+| `updateContactProperty` | Replaces a property's fallback value with a string or a finite JSON number. An empty string and numeric zero are valid. JSON numbers follow Go's binary64 decoding. |
+| `updateContactTopics` | Sends each topic ID with its `opt_in` or `opt_out` choice in input order. Omitted, null and empty lists all send an empty topics array. The Flow returns the contact ID and subscriptions reported by Resend. |
+| `updateTemplate` | Changes selected template fields. An empty reply-to or variable list clears it. A variable may omit its fallback or supply any JSON value, including null. |
+| `updateAutomation` | Changes the name, status or graph. Supply steps and connections together when replacing the graph. Include a trigger among the 1–150 uniquely keyed steps and reference those keys in connections. |
+
+`addInboxThreadLabels` posts 1–10 label IDs. `setInboxThreadLabels` replaces the label set with a PUT of up to 100 IDs. An explicit empty list sends `[]` to clear all labels. An omitted or null list sends `null`. `removeInboxThreadLabel` deletes one label by ID. All three return the labels reported by Resend. [Python example](python/examples/resource_queries/set_inbox_thread_labels.py) · [TypeScript example](typescript/examples/resource-queries/set-inbox-thread-labels.ts) · [Java example](java/examples/io/superdurable/dexconnectors/resend/SetInboxThreadLabelsFlow.java) · [Rust example](rust/examples/set_inbox_thread_labels.rs)
+
+The draft update examples show how to bind the operation to a Worker. [Python](python/examples/resource_queries/update_inbox_draft.py) · [TypeScript](typescript/examples/resource-queries/update-inbox-draft.ts) · [Java](java/examples/io/superdurable/dexconnectors/resend/UpdateInboxDraftFlow.java) · [Rust](rust/examples/update_inbox_draft.rs)
+
+The domain update examples use the static `resend` connection. [Python](python/examples/resource_queries/update_domain.py) · [TypeScript](typescript/examples/resource-queries/update-domain.ts) · [Java](java/examples/io/superdurable/dexconnectors/resend/UpdateDomainFlow.java) · [Rust](rust/examples/update_domain.rs)
+
+`batchRemoveSuppressions` takes 1–100 suppression IDs or email addresses. The Step selects `removed` after every returned row confirms deletion. The Worker examples show how to bind each mutation.
+
+| Operation | Python | TypeScript | Java | Rust |
+| --- | --- | --- | --- | --- |
+| `updateTemplate` | [Flow](python/examples/resource_queries/update_template.py) | [Flow](typescript/examples/resource-queries/update-template.ts) | [Flow](java/examples/io/superdurable/dexconnectors/resend/UpdateTemplateFlow.java) | [Flow](rust/examples/update_template.rs) |
+| `updateAutomation` | [Flow](python/examples/resource_queries/update_automation.py) | [Flow](typescript/examples/resource-queries/update-automation.ts) | [Flow](java/examples/io/superdurable/dexconnectors/resend/UpdateAutomationFlow.java) | [Flow](rust/examples/update_automation.rs) |
+| `batchRemoveSuppressions` | [Flow](python/examples/resource_queries/batch_remove_suppressions.py) | [Flow](typescript/examples/resource-queries/batch-remove-suppressions.ts) | [Flow](java/examples/io/superdurable/dexconnectors/resend/BatchRemoveSuppressionsFlow.java) | [Flow](rust/examples/batch_remove_suppressions.rs) |
+
+The inbox message mutations reuse the Dex call ID as the Resend `Idempotency-Key` on every attempt. For a draft without recipients, supply a subject or message body. A reply needs text or HTML, and a forward needs at least one nonblank recipient. Sending a saved draft takes its inbox and draft identifiers.
+
+| Operation | Python Flow | TypeScript Flow | Java Flow | Rust Flow |
+| --- | --- | --- | --- | --- |
+| `replyInboxThreadEmail` | [Python](python/examples/resource_queries/reply_inbox_thread_email.py) | [TypeScript](typescript/examples/resource-queries/reply-inbox-thread-email.ts) | [Java](java/examples/io/superdurable/dexconnectors/resend/ReplyInboxThreadEmailFlow.java) | [Rust](rust/examples/reply_inbox_thread_email.rs) |
+| `forwardInboxThreadEmail` | [Python](python/examples/resource_queries/forward_inbox_thread_email.py) | [TypeScript](typescript/examples/resource-queries/forward-inbox-thread-email.ts) | [Java](java/examples/io/superdurable/dexconnectors/resend/ForwardInboxThreadEmailFlow.java) | [Rust](rust/examples/forward_inbox_thread_email.rs) |
+| `createInboxDraft` | [Python](python/examples/resource_queries/create_inbox_draft.py) | [TypeScript](typescript/examples/resource-queries/create-inbox-draft.ts) | [Java](java/examples/io/superdurable/dexconnectors/resend/CreateInboxDraftFlow.java) | [Rust](rust/examples/create_inbox_draft.rs) |
+| `sendInboxDraft` | [Python](python/examples/resource_queries/send_inbox_draft.py) | [TypeScript](typescript/examples/resource-queries/send-inbox-draft.ts) | [Java](java/examples/io/superdurable/dexconnectors/resend/SendInboxDraftFlow.java) | [Rust](rust/examples/send_inbox_draft.rs) |
+
+All five languages support the following operations with bounded retries. Their Step factories use the manifest’s send limit. Resend has no request-specific lookup for these writes, so an unconfirmed final send selects the `uncertain` branch.
+
+| Operation | Python Flow | TypeScript Flow | Java Flow | Rust Flow |
+| --- | --- | --- | --- | --- |
+| `duplicateAutomation` | [Python](python/examples/resource_queries/duplicate_automation.py) | [TypeScript](typescript/examples/resource-queries/duplicate-automation.ts) | [Java](java/examples/io/superdurable/dexconnectors/resend/DuplicateAutomationFlow.java) | [Rust](rust/examples/duplicate_automation.rs) |
+| `duplicateBroadcast` | [Python](python/examples/resource_queries/duplicate_broadcast.py) | [TypeScript](typescript/examples/resource-queries/duplicate-broadcast.ts) | [Java](java/examples/io/superdurable/dexconnectors/resend/DuplicateBroadcastFlow.java) | [Rust](rust/examples/duplicate_broadcast.rs) |
+| `duplicateTemplate` | [Python](python/examples/resource_queries/duplicate_template.py) | [TypeScript](typescript/examples/resource-queries/duplicate-template.ts) | [Java](java/examples/io/superdurable/dexconnectors/resend/DuplicateTemplateFlow.java) | [Rust](rust/examples/duplicate_template.rs) |
+| `replayWebhookEvent` | [Python](python/examples/resource_queries/replay_webhook_event.py) | [TypeScript](typescript/examples/resource-queries/replay-webhook-event.ts) | [Java](java/examples/io/superdurable/dexconnectors/resend/ReplayWebhookEventFlow.java) | [Rust](rust/examples/replay_webhook_event.rs) |
+| `sendEvent` | [Python](python/examples/resource_queries/send_event.py) | [TypeScript](typescript/examples/resource-queries/send-event.ts) | [Java](java/examples/io/superdurable/dexconnectors/resend/SendEventFlow.java) | [Rust](rust/examples/send_event.rs) |
+
+The five operations below look up the affected resource after an ambiguous write, before resending. A temporary lookup failure retries the read without sending another write. Even a matching resource can predate the request. Once the send limit is reached, a completed lookup leaves the outcome `uncertain`. All packages use the Go provider’s Unicode simple-fold classes for email comparison. Regenerate the shared table from `go/` with `go run ./internal/writecasefold > ../unicode-simple-fold.json`, then refresh the Python package copy from the repository root with `go run ./cmd/connectorctl generate --lang python connectors/resend/connector.yaml`. Batch suppression checks email addresses in input order and stops at the first missing or conflicting record. An unscheduled broadcast sends an empty POST body. Its historical `invalidResponse` branch remains available for existing Flow definitions. A malformed acknowledgement follows the same recovery path as a lost reply.
+
+| Operation | Python Flow | TypeScript Flow | Java Flow | Rust Flow |
+| --- | --- | --- | --- | --- |
+| `createContact` | [Python](python/examples/resource_queries/create_contact.py) | [TypeScript](typescript/examples/resource-queries/create-contact.ts) | [Java](java/examples/io/superdurable/dexconnectors/resend/CreateContactFlow.java) | [Rust](rust/examples/create_contact.rs) |
+| `createInbox` | [Python](python/examples/resource_queries/create_inbox.py) | [TypeScript](typescript/examples/resource-queries/create-inbox.ts) | [Java](java/examples/io/superdurable/dexconnectors/resend/CreateInboxFlow.java) | [Rust](rust/examples/create_inbox.rs) |
+| `createSuppression` | [Python](python/examples/resource_queries/create_suppression.py) | [TypeScript](typescript/examples/resource-queries/create-suppression.ts) | [Java](java/examples/io/superdurable/dexconnectors/resend/CreateSuppressionFlow.java) | [Rust](rust/examples/create_suppression.rs) |
+| `batchAddSuppressions` | [Python](python/examples/resource_queries/batch_add_suppressions.py) | [TypeScript](typescript/examples/resource-queries/batch-add-suppressions.ts) | [Java](java/examples/io/superdurable/dexconnectors/resend/BatchAddSuppressionsFlow.java) | [Rust](rust/examples/batch_add_suppressions.rs) |
+| `sendBroadcast` | [Python](python/examples/resource_queries/send_broadcast.py) | [TypeScript](typescript/examples/resource-queries/send-broadcast.ts) | [Java](java/examples/io/superdurable/dexconnectors/resend/SendBroadcastFlow.java) | [Rust](rust/examples/send_broadcast.rs) |
+
+The following creation operations inspect Resend collections after an ambiguous write. Segment, topic and contact-property lookups follow at most 100 pages and restart at the first page after a lookup failure. Domain and domain-claim creation inspect the domain list. A matching domain name leads to a claim lookup for that domain ID. An incomplete list without a matching domain defers another write. Inbox label creation reads the labels for the specified inbox. A matching name can predate the request, so an unconfirmed write at the send limit selects `uncertain`.
+
+| Operation | Python Flow | TypeScript Flow | Java Flow | Rust Flow |
+| --- | --- | --- | --- | --- |
+| `createDomain` | [Python](python/examples/resource_queries/create_domain.py) | [TypeScript](typescript/examples/resource-queries/create-domain.ts) | [Java](java/examples/io/superdurable/dexconnectors/resend/CreateDomainFlow.java) | [Rust](rust/examples/create_domain.rs) |
+| `createDomainClaim` | [Python](python/examples/resource_queries/create_domain_claim.py) | [TypeScript](typescript/examples/resource-queries/create-domain-claim.ts) | [Java](java/examples/io/superdurable/dexconnectors/resend/CreateDomainClaimFlow.java) | [Rust](rust/examples/create_domain_claim.rs) |
+| `createInboxLabel` | [Python](python/examples/resource_queries/create_inbox_label.py) | [TypeScript](typescript/examples/resource-queries/create-inbox-label.ts) | [Java](java/examples/io/superdurable/dexconnectors/resend/CreateInboxLabelFlow.java) | [Rust](rust/examples/create_inbox_label.rs) |
+| `createSegment` | [Python](python/examples/resource_queries/create_segment.py) | [TypeScript](typescript/examples/resource-queries/create-segment.ts) | [Java](java/examples/io/superdurable/dexconnectors/resend/CreateSegmentFlow.java) | [Rust](rust/examples/create_segment.rs) |
+| `createTopic` | [Python](python/examples/resource_queries/create_topic.py) | [TypeScript](typescript/examples/resource-queries/create-topic.ts) | [Java](java/examples/io/superdurable/dexconnectors/resend/CreateTopicFlow.java) | [Rust](rust/examples/create_topic.rs) |
+| `createContactProperty` | [Python](python/examples/resource_queries/create_contact_property.py) | [TypeScript](typescript/examples/resource-queries/create-contact-property.ts) | [Java](java/examples/io/superdurable/dexconnectors/resend/CreateContactPropertyFlow.java) | [Rust](rust/examples/create_contact_property.rs) |
+
+Webhook creation checks the HTTPS endpoint and ordered event list across subscription pages after an ambiguous write. Its output contains only the webhook ID. See the [Python](python/examples/resource_queries/create_webhook.py), [TypeScript](typescript/examples/resource-queries/create-webhook.ts), [Java](java/examples/io/superdurable/dexconnectors/resend/CreateWebhookFlow.java), and [Rust](rust/examples/create_webhook.rs) Flows.
+
+Event creation accepts an optional flat schema. Omit it to leave the schema unspecified, or supply an empty map to send an empty schema. Recovery checks the exact event name, field names, and types across pages. See the [Python](python/examples/resource_queries/create_event.py), [TypeScript](typescript/examples/resource-queries/create-event.ts), [Java](java/examples/io/superdurable/dexconnectors/resend/CreateEventFlow.java), and [Rust](rust/examples/create_event.rs) Flows.
+
+Broadcast creation always makes a draft. After an ambiguous write it reads the first broadcast with the requested name. Template creation checks matching names and aliases against the stored content and variables. Automation creation checks the name, effective status, and ordered graph. Both follow collection pages to detect duplicate matches. The examples below expose the same operations in each language.
+
+| Operation | Python Flow | TypeScript Flow | Java Flow | Rust Flow |
+| --- | --- | --- | --- | --- |
+| `createBroadcast` | [Python](python/examples/resource_queries/create_broadcast.py) | [TypeScript](typescript/examples/resource-queries/create-broadcast.ts) | [Java](java/examples/io/superdurable/dexconnectors/resend/CreateBroadcastFlow.java) | [Rust](rust/examples/create_broadcast.rs) |
+| `createTemplate` | [Python](python/examples/resource_queries/create_template.py) | [TypeScript](typescript/examples/resource-queries/create-template.ts) | [Java](java/examples/io/superdurable/dexconnectors/resend/CreateTemplateFlow.java) | [Rust](rust/examples/create_template.rs) |
+| `createAutomation` | [Python](python/examples/resource_queries/create_automation.py) | [TypeScript](typescript/examples/resource-queries/create-automation.ts) | [Java](java/examples/io/superdurable/dexconnectors/resend/CreateAutomationFlow.java) | [Rust](rust/examples/create_automation.rs) |
+
+The [Java Worker](java/examples/io/superdurable/dexconnectors/resend/ResendWorker.java) loads the `resend` connection from the Dex project. It also accepts an explicit `RESEND_API_KEY` environment override. Run `./gradlew resendWorker` in `java/` to serve all 129 Flows. Start `JavaResendGetContact` to look up one contact. Applications that load Dex project settings can bind the connection with `ResendClient.fromProject(project, "resend")`.
+
+Each [Rust example](rust/examples) serves one Flow using the named Dex Web project connection. Run `cargo run --example get_contact` in `rust/` and start `RustResendGetContact`. Both languages read `DEX_FLOW_SERVICE_ADDRESS` for the Dex server address.
+
+With a local Dex service running, use `./gradlew test dexDevTest` in `java/` and `cargo test --all-targets` in `rust/`. Tests replay the Go-recorded HTTP exchanges and run every example through a provider retry and a completed Dex Flow. Generate all Flow Definition Graphs from the connector directory with these commands.
+
+```sh
+for flow in java/examples/io/superdurable/dexconnectors/resend/*Flow.java; do
+  dexcli visualize "$flow" --language java --schema-version 2.0 --lint app --json --open=false --out "/tmp/resend-$(basename "$flow" .java)"
+done
+for flow in rust/examples/*.rs; do
+  dexcli visualize "$flow" --language rust --schema-version 2.0 --lint app --json --open=false --out "/tmp/resend-$(basename "$flow" .rs)"
+done
+```
+
+Dex CLI v1.48.0 leaves the SDK Query and Mutation Steps unresolved in these graphs and omits their outgoing transitions. Java also reports an unresolved start input and unreachable completion Step. The Worker tests verify the actual transitions. Live Resend account access still needs provider authorization.
+
 ## Operations
 
 | Operation | Kind | Output |
@@ -172,8 +321,8 @@ generated query factory through real Dex with a provider mock.
 The five new Go queries use the `safe` repeat tier and bounded HTTP responses.
 List inputs accept a 1–100 item `limit`; zero uses Resend's default for emails
 and contacts, or retrieves all domains. `after` is an exclusive ID cursor;
-domain pages require `limit` when using it. These operations are Go-only in
-this release; Python and TypeScript retain their declared email capabilities.
+domain pages require `limit` when using it. Java and Rust also implement
+these five queries, as do Python and TypeScript.
 
 The five new Go writes use `safe` repeat semantics: contact fields and delivery
 time are absolute replacements; deletion and cancellation converge on one
@@ -215,6 +364,8 @@ the provider ID of every queued email in input order. The operation uses the
 retry overrides shorter than that retention period. See
 [Resend batch sending](https://resend.com/docs/api-reference/emails/send-batch-emails)
 and the runnable [`send-batch-emails` Flow](go/examples/send-batch-emails/README.md).
+
+The batch operation checks the acknowledgement count before selecting the sent branch and preserves the provider’s ID order. After a timeout or an ambiguous acknowledgement, Dex retries with the same provider key. A structured refusal such as an HTTP 422 with a Resend error name selects `providerRejected`. The runnable examples use the static `resend` connection. [Go](go/examples/send-batch-emails/) · [Python](python/examples/resource_queries/send_batch_emails.py) · [TypeScript](typescript/examples/resource-queries/send-batch-emails.ts) · [Java](java/examples/io/superdurable/dexconnectors/resend/SendBatchEmailsFlow.java) · [Rust](rust/examples/send_batch_emails.rs)
 
 ## Authorization
 

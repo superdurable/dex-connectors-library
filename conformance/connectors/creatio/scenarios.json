@@ -3984,7 +3984,7 @@
       "operation": "createActivity"
     },
     {
-      "callId": "e0000014-7d03-53ce-a1ec-a6acdb3d007b",
+      "callId": "ec07c8e3-8162-5291-ab6f-0c52530b8c2a",
       "exchanges": [
         {
           "body": "",
@@ -4024,7 +4024,7 @@
         "retryAfterMs": 0,
         "uncertain": false
       },
-      "idempotencyKey": "e0000014-7d03-53ce-a1ec-a6acdb3d007b",
+      "idempotencyKey": "ec07c8e3-8162-5291-ab6f-0c52530b8c2a",
       "input": {
         "due": "2026-11-17T09:30:00Z",
         "start": "2026-11-17T09:00:00Z",
@@ -4034,7 +4034,7 @@
       "operation": "createActivity"
     },
     {
-      "callId": "e0000015-7d03-53ce-a1ec-a6acdb3d007b",
+      "callId": "ec07c8e3-8162-5291-ab6f-0c52530b8c2a",
       "exchanges": [
         {
           "body": "",
@@ -4074,7 +4074,7 @@
         "retryAfterMs": 0,
         "uncertain": false
       },
-      "idempotencyKey": "e0000015-7d03-53ce-a1ec-a6acdb3d007b",
+      "idempotencyKey": "ec07c8e3-8162-5291-ab6f-0c52530b8c2a",
       "input": {
         "due": "2026-11-17T09:30:00Z",
         "start": "2026-11-17T09:00:00Z",
@@ -4084,7 +4084,7 @@
       "operation": "createActivity"
     },
     {
-      "callId": "e0000016-7d03-53ce-a1ec-a6acdb3d007b",
+      "callId": "ec07c8e3-8162-5291-ab6f-0c52530b8c2a",
       "exchanges": [
         {
           "keyMode": "absent",
@@ -4123,7 +4123,7 @@
         "retryAfterMs": 0,
         "uncertain": false
       },
-      "idempotencyKey": "e0000016-7d03-53ce-a1ec-a6acdb3d007b",
+      "idempotencyKey": "ec07c8e3-8162-5291-ab6f-0c52530b8c2a",
       "input": {
         "due": "2026-11-17T09:30:00Z",
         "start": "2026-11-17T09:00:00Z",
@@ -5513,7 +5513,7 @@
       "operation": "createOpportunity"
     },
     {
-      "callId": "d0000014-7d03-53ce-a1ec-a6acdb3d007b",
+      "callId": "190f7c2d-2997-512f-924c-ceba899157f8",
       "exchanges": [
         {
           "body": "",
@@ -5554,7 +5554,7 @@
         "retryAfterMs": 0,
         "uncertain": false
       },
-      "idempotencyKey": "d0000014-7d03-53ce-a1ec-a6acdb3d007b",
+      "idempotencyKey": "190f7c2d-2997-512f-924c-ceba899157f8",
       "input": {
         "accountId": "59f2ffca-b4ae-4545-82e6-58830db5077b",
         "contactId": "90a68db5-cb3a-4f64-bb60-c0a934ee7600",
@@ -5565,7 +5565,7 @@
       "operation": "createOpportunity"
     },
     {
-      "callId": "d0000015-7d03-53ce-a1ec-a6acdb3d007b",
+      "callId": "190f7c2d-2997-512f-924c-ceba899157f8",
       "exchanges": [
         {
           "body": "",
@@ -5606,7 +5606,7 @@
         "retryAfterMs": 0,
         "uncertain": false
       },
-      "idempotencyKey": "d0000015-7d03-53ce-a1ec-a6acdb3d007b",
+      "idempotencyKey": "190f7c2d-2997-512f-924c-ceba899157f8",
       "input": {
         "accountId": "59f2ffca-b4ae-4545-82e6-58830db5077b",
         "contactId": "90a68db5-cb3a-4f64-bb60-c0a934ee7600",
@@ -5617,7 +5617,7 @@
       "operation": "createOpportunity"
     },
     {
-      "callId": "d0000016-7d03-53ce-a1ec-a6acdb3d007b",
+      "callId": "190f7c2d-2997-512f-924c-ceba899157f8",
       "exchanges": [
         {
           "keyMode": "absent",
@@ -5657,7 +5657,7 @@
         "retryAfterMs": 0,
         "uncertain": false
       },
-      "idempotencyKey": "d0000016-7d03-53ce-a1ec-a6acdb3d007b",
+      "idempotencyKey": "190f7c2d-2997-512f-924c-ceba899157f8",
       "input": {
         "accountId": "59f2ffca-b4ae-4545-82e6-58830db5077b",
         "contactId": "90a68db5-cb3a-4f64-bb60-c0a934ee7600",
@@ -7733,6 +7733,1434 @@
       },
       "name": "deleteLead-transportFailure",
       "operation": "deleteLead"
+    },
+    {
+      "callId": "64079e6d-b2fa-5c74-959d-bce27cb77615",
+      "exchanges": [
+        {
+          "body": "{\"error\":{\"message\":\"Record does not exist\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PATCH",
+          "path": "/0/odata/Lead(59f2ffca-b4ae-4545-82e6-58830db5077b)",
+          "requestBody": {
+            "LeadName": "Example Lead"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-access-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "notFound",
+        "failureKind": "NOT_FOUND",
+        "output": {
+          "id": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "64079e6d-b2fa-5c74-959d-bce27cb77615",
+      "input": {
+        "leadId": "59f2ffca-b4ae-4545-82e6-58830db5077b",
+        "name": "Example Lead"
+      },
+      "name": "updateLead-confirmed-not-found",
+      "operation": "updateLead"
+    },
+    {
+      "callId": "64079e6d-b2fa-5c74-959d-bce27cb77615",
+      "exchanges": [
+        {
+          "body": "{\"error\":{\"message\":\"Access denied\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PATCH",
+          "path": "/0/odata/Lead(59f2ffca-b4ae-4545-82e6-58830db5077b)",
+          "requestBody": {
+            "LeadName": "Example Lead"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-access-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "id": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "64079e6d-b2fa-5c74-959d-bce27cb77615",
+      "input": {
+        "leadId": "59f2ffca-b4ae-4545-82e6-58830db5077b",
+        "name": "Example Lead"
+      },
+      "name": "updateLead-confirmed-refusal",
+      "operation": "updateLead"
+    },
+    {
+      "callId": "58206f65-5eda-56ee-be17-a421cad740a9",
+      "exchanges": [
+        {
+          "body": "{\"error\":{\"message\":\"Record does not exist\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/0/odata/Lead(59f2ffca-b4ae-4545-82e6-58830db5077b)",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-access-token"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "notFound",
+        "failureKind": "NOT_FOUND",
+        "output": {
+          "id": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "58206f65-5eda-56ee-be17-a421cad740a9",
+      "input": {
+        "leadId": "59f2ffca-b4ae-4545-82e6-58830db5077b"
+      },
+      "name": "deleteLead-confirmed-not-found",
+      "operation": "deleteLead"
+    },
+    {
+      "callId": "58206f65-5eda-56ee-be17-a421cad740a9",
+      "exchanges": [
+        {
+          "body": "{\"error\":{\"message\":\"Access denied\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/0/odata/Lead(59f2ffca-b4ae-4545-82e6-58830db5077b)",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-access-token"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "id": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "58206f65-5eda-56ee-be17-a421cad740a9",
+      "input": {
+        "leadId": "59f2ffca-b4ae-4545-82e6-58830db5077b"
+      },
+      "name": "deleteLead-confirmed-refusal",
+      "operation": "deleteLead"
+    },
+    {
+      "callId": "76209174-4ddf-5a31-8736-bf9f25b58c56",
+      "exchanges": [
+        {
+          "body": "{\"Id\":\"59f2ffca-b4ae-4545-82e6-58830db5077b\",\"LeadName\":\"Example Lead\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/0/odata/Lead(59f2ffca-b4ae-4545-82e6-58830db5077b)",
+          "query": {
+            "$select": [
+              "Id,LeadName"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-access-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "created",
+        "failureKind": "",
+        "output": {
+          "id": "59f2ffca-b4ae-4545-82e6-58830db5077b",
+          "name": "Example Lead"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "76209174-4ddf-5a31-8736-bf9f25b58c56",
+      "input": {
+        "name": "Example Lead"
+      },
+      "name": "createLead-saved-id-read-back",
+      "operation": "createLead",
+      "priorHeartbeat": {
+        "attempt": 1,
+        "callId": "76209174-4ddf-5a31-8736-bf9f25b58c56",
+        "providerId": "59f2ffca-b4ae-4545-82e6-58830db5077b",
+        "sendCount": 1,
+        "state": "claimed"
+      }
+    },
+    {
+      "callId": "a7f6b6e1-924f-5476-9c72-69d0dc131bcc",
+      "exchanges": [
+        {
+          "body": "{\"error\":{\"message\":\"Record does not exist\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PATCH",
+          "path": "/0/odata/Account(59f2ffca-b4ae-4545-82e6-58830db5077b)",
+          "requestBody": {
+            "Name": "Example Company"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-access-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "notFound",
+        "failureKind": "NOT_FOUND",
+        "output": {
+          "id": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "a7f6b6e1-924f-5476-9c72-69d0dc131bcc",
+      "input": {
+        "accountId": "59f2ffca-b4ae-4545-82e6-58830db5077b",
+        "name": "Example Company"
+      },
+      "name": "updateAccount-confirmed-not-found",
+      "operation": "updateAccount"
+    },
+    {
+      "callId": "a7f6b6e1-924f-5476-9c72-69d0dc131bcc",
+      "exchanges": [
+        {
+          "body": "{\"error\":{\"message\":\"Access denied\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PATCH",
+          "path": "/0/odata/Account(59f2ffca-b4ae-4545-82e6-58830db5077b)",
+          "requestBody": {
+            "Name": "Example Company"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-access-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "id": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "a7f6b6e1-924f-5476-9c72-69d0dc131bcc",
+      "input": {
+        "accountId": "59f2ffca-b4ae-4545-82e6-58830db5077b",
+        "name": "Example Company"
+      },
+      "name": "updateAccount-confirmed-refusal",
+      "operation": "updateAccount"
+    },
+    {
+      "callId": "cc81b24b-6346-5d36-94f4-d2762b5ffd0e",
+      "exchanges": [
+        {
+          "body": "{\"error\":{\"message\":\"Record does not exist\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/0/odata/Account(59f2ffca-b4ae-4545-82e6-58830db5077b)",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-access-token"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "notFound",
+        "failureKind": "NOT_FOUND",
+        "output": {
+          "id": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "cc81b24b-6346-5d36-94f4-d2762b5ffd0e",
+      "input": {
+        "accountId": "59f2ffca-b4ae-4545-82e6-58830db5077b"
+      },
+      "name": "deleteAccount-confirmed-not-found",
+      "operation": "deleteAccount"
+    },
+    {
+      "callId": "cc81b24b-6346-5d36-94f4-d2762b5ffd0e",
+      "exchanges": [
+        {
+          "body": "{\"error\":{\"message\":\"Access denied\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/0/odata/Account(59f2ffca-b4ae-4545-82e6-58830db5077b)",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-access-token"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "id": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "cc81b24b-6346-5d36-94f4-d2762b5ffd0e",
+      "input": {
+        "accountId": "59f2ffca-b4ae-4545-82e6-58830db5077b"
+      },
+      "name": "deleteAccount-confirmed-refusal",
+      "operation": "deleteAccount"
+    },
+    {
+      "callId": "43f3c9a3-7d03-53ce-a1ec-a6acdb3d007b",
+      "exchanges": [
+        {
+          "body": "{\"Id\":\"59f2ffca-b4ae-4545-82e6-58830db5077b\",\"Name\":\"Example Company\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/0/odata/Account(59f2ffca-b4ae-4545-82e6-58830db5077b)",
+          "query": {
+            "$select": [
+              "Id,Name"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-access-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "created",
+        "failureKind": "",
+        "output": {
+          "id": "59f2ffca-b4ae-4545-82e6-58830db5077b",
+          "name": "Example Company"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "43f3c9a3-7d03-53ce-a1ec-a6acdb3d007b",
+      "input": {
+        "name": "Example Company"
+      },
+      "name": "createAccount-saved-id-read-back",
+      "operation": "createAccount",
+      "priorHeartbeat": {
+        "attempt": 1,
+        "callId": "43f3c9a3-7d03-53ce-a1ec-a6acdb3d007b",
+        "providerId": "59f2ffca-b4ae-4545-82e6-58830db5077b",
+        "sendCount": 1,
+        "state": "claimed"
+      }
+    },
+    {
+      "callId": "2b0bf06e-6327-56ce-bb6c-61ddece7cd60",
+      "exchanges": [
+        {
+          "body": "{\"error\":{\"message\":\"Record does not exist\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PATCH",
+          "path": "/0/odata/Activity(59f2ffca-b4ae-4545-82e6-58830db5077b)",
+          "requestBody": {
+            "Due": "2026-11-17T10:30:00Z",
+            "Start": "2026-11-17T10:00:00Z",
+            "Title": "Example Company"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-access-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "notFound",
+        "failureKind": "NOT_FOUND",
+        "output": {
+          "id": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "2b0bf06e-6327-56ce-bb6c-61ddece7cd60",
+      "input": {
+        "activityId": "59f2ffca-b4ae-4545-82e6-58830db5077b",
+        "due": "2026-11-17T10:30:00Z",
+        "start": "2026-11-17T10:00:00Z",
+        "title": "Example Company"
+      },
+      "name": "updateActivity-confirmed-not-found",
+      "operation": "updateActivity"
+    },
+    {
+      "callId": "2b0bf06e-6327-56ce-bb6c-61ddece7cd60",
+      "exchanges": [
+        {
+          "body": "{\"error\":{\"message\":\"Access denied\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PATCH",
+          "path": "/0/odata/Activity(59f2ffca-b4ae-4545-82e6-58830db5077b)",
+          "requestBody": {
+            "Due": "2026-11-17T10:30:00Z",
+            "Start": "2026-11-17T10:00:00Z",
+            "Title": "Example Company"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-access-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "id": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "2b0bf06e-6327-56ce-bb6c-61ddece7cd60",
+      "input": {
+        "activityId": "59f2ffca-b4ae-4545-82e6-58830db5077b",
+        "due": "2026-11-17T10:30:00Z",
+        "start": "2026-11-17T10:00:00Z",
+        "title": "Example Company"
+      },
+      "name": "updateActivity-confirmed-refusal",
+      "operation": "updateActivity"
+    },
+    {
+      "callId": "861df14a-cf46-5f1a-8ed8-25d7552b8512",
+      "exchanges": [
+        {
+          "body": "{\"error\":{\"message\":\"Record does not exist\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/0/odata/Activity(59f2ffca-b4ae-4545-82e6-58830db5077b)",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-access-token"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "notFound",
+        "failureKind": "NOT_FOUND",
+        "output": {
+          "id": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "861df14a-cf46-5f1a-8ed8-25d7552b8512",
+      "input": {
+        "activityId": "59f2ffca-b4ae-4545-82e6-58830db5077b"
+      },
+      "name": "deleteActivity-confirmed-not-found",
+      "operation": "deleteActivity"
+    },
+    {
+      "callId": "861df14a-cf46-5f1a-8ed8-25d7552b8512",
+      "exchanges": [
+        {
+          "body": "{\"error\":{\"message\":\"Access denied\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/0/odata/Activity(59f2ffca-b4ae-4545-82e6-58830db5077b)",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-access-token"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "id": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "861df14a-cf46-5f1a-8ed8-25d7552b8512",
+      "input": {
+        "activityId": "59f2ffca-b4ae-4545-82e6-58830db5077b"
+      },
+      "name": "deleteActivity-confirmed-refusal",
+      "operation": "deleteActivity"
+    },
+    {
+      "callId": "ec07c8e3-8162-5291-ab6f-0c52530b8c2a",
+      "exchanges": [
+        {
+          "body": "{\"Id\":\"59f2ffca-b4ae-4545-82e6-58830db5077b\",\"Title\":\"Example Company\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/0/odata/Activity(59f2ffca-b4ae-4545-82e6-58830db5077b)",
+          "query": {
+            "$select": [
+              "Id,Title"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-access-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "created",
+        "failureKind": "",
+        "output": {
+          "id": "59f2ffca-b4ae-4545-82e6-58830db5077b",
+          "title": "Example Company"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "ec07c8e3-8162-5291-ab6f-0c52530b8c2a",
+      "input": {
+        "due": "2026-11-17T09:30:00Z",
+        "start": "2026-11-17T09:00:00Z",
+        "title": "Example Company"
+      },
+      "name": "createActivity-saved-id-read-back",
+      "operation": "createActivity",
+      "priorHeartbeat": {
+        "attempt": 1,
+        "callId": "ec07c8e3-8162-5291-ab6f-0c52530b8c2a",
+        "providerId": "59f2ffca-b4ae-4545-82e6-58830db5077b",
+        "sendCount": 1,
+        "state": "claimed"
+      }
+    },
+    {
+      "callId": "a2b72029-b090-5890-87ca-bf7e63f67f94",
+      "exchanges": [
+        {
+          "body": "{\"error\":{\"message\":\"Record does not exist\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PATCH",
+          "path": "/0/odata/Opportunity(59f2ffca-b4ae-4545-82e6-58830db5077b)",
+          "requestBody": {
+            "AccountId": "59f2ffca-b4ae-4545-82e6-58830db5077b",
+            "ContactId": "90a68db5-cb3a-4f64-bb60-c0a934ee7600",
+            "Name": "Example Opportunity",
+            "OwnerId": "90a68db5-cb3a-4f64-bb60-c0a934ee7600"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-access-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "notFound",
+        "failureKind": "NOT_FOUND",
+        "output": {
+          "id": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "a2b72029-b090-5890-87ca-bf7e63f67f94",
+      "input": {
+        "accountId": "59f2ffca-b4ae-4545-82e6-58830db5077b",
+        "contactId": "90a68db5-cb3a-4f64-bb60-c0a934ee7600",
+        "name": "Example Opportunity",
+        "opportunityId": "59f2ffca-b4ae-4545-82e6-58830db5077b",
+        "ownerId": "90a68db5-cb3a-4f64-bb60-c0a934ee7600"
+      },
+      "name": "updateOpportunity-confirmed-not-found",
+      "operation": "updateOpportunity"
+    },
+    {
+      "callId": "a2b72029-b090-5890-87ca-bf7e63f67f94",
+      "exchanges": [
+        {
+          "body": "{\"error\":{\"message\":\"Access denied\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PATCH",
+          "path": "/0/odata/Opportunity(59f2ffca-b4ae-4545-82e6-58830db5077b)",
+          "requestBody": {
+            "AccountId": "59f2ffca-b4ae-4545-82e6-58830db5077b",
+            "ContactId": "90a68db5-cb3a-4f64-bb60-c0a934ee7600",
+            "Name": "Example Opportunity",
+            "OwnerId": "90a68db5-cb3a-4f64-bb60-c0a934ee7600"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-access-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "id": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "a2b72029-b090-5890-87ca-bf7e63f67f94",
+      "input": {
+        "accountId": "59f2ffca-b4ae-4545-82e6-58830db5077b",
+        "contactId": "90a68db5-cb3a-4f64-bb60-c0a934ee7600",
+        "name": "Example Opportunity",
+        "opportunityId": "59f2ffca-b4ae-4545-82e6-58830db5077b",
+        "ownerId": "90a68db5-cb3a-4f64-bb60-c0a934ee7600"
+      },
+      "name": "updateOpportunity-confirmed-refusal",
+      "operation": "updateOpportunity"
+    },
+    {
+      "callId": "6d5d0159-a297-5863-a600-b16a620690f3",
+      "exchanges": [
+        {
+          "body": "{\"error\":{\"message\":\"Record does not exist\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/0/odata/Opportunity(59f2ffca-b4ae-4545-82e6-58830db5077b)",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-access-token"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "notFound",
+        "failureKind": "NOT_FOUND",
+        "output": {
+          "id": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "6d5d0159-a297-5863-a600-b16a620690f3",
+      "input": {
+        "opportunityId": "59f2ffca-b4ae-4545-82e6-58830db5077b"
+      },
+      "name": "deleteOpportunity-confirmed-not-found",
+      "operation": "deleteOpportunity"
+    },
+    {
+      "callId": "6d5d0159-a297-5863-a600-b16a620690f3",
+      "exchanges": [
+        {
+          "body": "{\"error\":{\"message\":\"Access denied\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/0/odata/Opportunity(59f2ffca-b4ae-4545-82e6-58830db5077b)",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-access-token"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "id": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "6d5d0159-a297-5863-a600-b16a620690f3",
+      "input": {
+        "opportunityId": "59f2ffca-b4ae-4545-82e6-58830db5077b"
+      },
+      "name": "deleteOpportunity-confirmed-refusal",
+      "operation": "deleteOpportunity"
+    },
+    {
+      "callId": "190f7c2d-2997-512f-924c-ceba899157f8",
+      "exchanges": [
+        {
+          "body": "{\"Id\":\"59f2ffca-b4ae-4545-82e6-58830db5077b\",\"Name\":\"Example Opportunity\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/0/odata/Opportunity(59f2ffca-b4ae-4545-82e6-58830db5077b)",
+          "query": {
+            "$select": [
+              "Id,Name"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-access-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "created",
+        "failureKind": "",
+        "output": {
+          "id": "59f2ffca-b4ae-4545-82e6-58830db5077b",
+          "name": "Example Opportunity"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "190f7c2d-2997-512f-924c-ceba899157f8",
+      "input": {
+        "accountId": "59f2ffca-b4ae-4545-82e6-58830db5077b",
+        "contactId": "90a68db5-cb3a-4f64-bb60-c0a934ee7600",
+        "name": "Example Opportunity",
+        "ownerId": "90a68db5-cb3a-4f64-bb60-c0a934ee7600"
+      },
+      "name": "createOpportunity-saved-id-read-back",
+      "operation": "createOpportunity",
+      "priorHeartbeat": {
+        "attempt": 1,
+        "callId": "190f7c2d-2997-512f-924c-ceba899157f8",
+        "providerId": "59f2ffca-b4ae-4545-82e6-58830db5077b",
+        "sendCount": 1,
+        "state": "claimed"
+      }
+    },
+    {
+      "callId": "2f5d0391-3d4d-5c44-89d8-b57983ed7744",
+      "exchanges": [
+        {
+          "body": "{\"error\":{\"message\":\"Record does not exist\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PATCH",
+          "path": "/0/odata/Contact(90a68db5-cb3a-4f64-bb60-c0a934ee7600)",
+          "requestBody": {
+            "Email": "ada@example.com",
+            "Name": "Ada Lovelace"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-access-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "notFound",
+        "failureKind": "NOT_FOUND",
+        "output": {
+          "id": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "2f5d0391-3d4d-5c44-89d8-b57983ed7744",
+      "input": {
+        "contactId": "90a68db5-cb3a-4f64-bb60-c0a934ee7600",
+        "email": "ada@example.com",
+        "name": "Ada Lovelace"
+      },
+      "name": "updateContact-confirmed-not-found",
+      "operation": "updateContact"
+    },
+    {
+      "callId": "2f5d0391-3d4d-5c44-89d8-b57983ed7744",
+      "exchanges": [
+        {
+          "body": "{\"error\":{\"message\":\"Access denied\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PATCH",
+          "path": "/0/odata/Contact(90a68db5-cb3a-4f64-bb60-c0a934ee7600)",
+          "requestBody": {
+            "Email": "ada@example.com",
+            "Name": "Ada Lovelace"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-access-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "id": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "2f5d0391-3d4d-5c44-89d8-b57983ed7744",
+      "input": {
+        "contactId": "90a68db5-cb3a-4f64-bb60-c0a934ee7600",
+        "email": "ada@example.com",
+        "name": "Ada Lovelace"
+      },
+      "name": "updateContact-confirmed-refusal",
+      "operation": "updateContact"
+    },
+    {
+      "callId": "7ca6dbe0-1f51-56b5-ab67-2ab51c5450b7",
+      "exchanges": [
+        {
+          "body": "{\"error\":{\"message\":\"Record does not exist\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/0/odata/Contact(90a68db5-cb3a-4f64-bb60-c0a934ee7600)",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-access-token"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "notFound",
+        "failureKind": "NOT_FOUND",
+        "output": {
+          "id": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "7ca6dbe0-1f51-56b5-ab67-2ab51c5450b7",
+      "input": {
+        "contactId": "90a68db5-cb3a-4f64-bb60-c0a934ee7600"
+      },
+      "name": "deleteContact-confirmed-not-found",
+      "operation": "deleteContact"
+    },
+    {
+      "callId": "7ca6dbe0-1f51-56b5-ab67-2ab51c5450b7",
+      "exchanges": [
+        {
+          "body": "{\"error\":{\"message\":\"Access denied\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/0/odata/Contact(90a68db5-cb3a-4f64-bb60-c0a934ee7600)",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-access-token"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "id": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "7ca6dbe0-1f51-56b5-ab67-2ab51c5450b7",
+      "input": {
+        "contactId": "90a68db5-cb3a-4f64-bb60-c0a934ee7600"
+      },
+      "name": "deleteContact-confirmed-refusal",
+      "operation": "deleteContact"
+    },
+    {
+      "callId": "83ca2323-99f9-57e7-af61-667ae96aa0e3",
+      "exchanges": [
+        {
+          "body": "{\"Id\":\"90a68db5-cb3a-4f64-bb60-c0a934ee7600\",\"Name\":\"Ada Lovelace\",\"Email\":\"ada@example.com\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/0/odata/Contact(90a68db5-cb3a-4f64-bb60-c0a934ee7600)",
+          "query": {
+            "$select": [
+              "Id,Name,Email"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-access-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "created",
+        "failureKind": "",
+        "output": {
+          "email": "ada@example.com",
+          "id": "90a68db5-cb3a-4f64-bb60-c0a934ee7600",
+          "name": "Ada Lovelace"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "83ca2323-99f9-57e7-af61-667ae96aa0e3",
+      "input": {
+        "email": "ada@example.com",
+        "name": "Ada Lovelace"
+      },
+      "name": "createContact-saved-id-read-back",
+      "operation": "createContact",
+      "priorHeartbeat": {
+        "attempt": 1,
+        "callId": "83ca2323-99f9-57e7-af61-667ae96aa0e3",
+        "providerId": "90a68db5-cb3a-4f64-bb60-c0a934ee7600",
+        "sendCount": 1,
+        "state": "claimed"
+      }
+    },
+    {
+      "callId": "ec07c8e3-8162-5291-ab6f-0c52530b8c2a",
+      "exchanges": [
+        {
+          "body": "{\"Id\":\"59f2ffca-b4ae-4545-82e6-58830db5077b\",\"Title\":\"Example Company\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/0/odata/Activity",
+          "requestBody": {
+            "Due": "2026-03-11T11:00:00.000000002Z",
+            "Start": "2026-03-11T12:00:00.000000001+01:00",
+            "Title": "Precise interval"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-access-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 201
+        }
+      ],
+      "expected": {
+        "branch": "created",
+        "failureKind": "",
+        "heartbeat": {
+          "attempt": 1,
+          "callId": "ec07c8e3-8162-5291-ab6f-0c52530b8c2a",
+          "providerId": "59f2ffca-b4ae-4545-82e6-58830db5077b",
+          "sendCount": 1,
+          "state": "claimed"
+        },
+        "output": {
+          "id": "59f2ffca-b4ae-4545-82e6-58830db5077b",
+          "title": "Example Company"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "ec07c8e3-8162-5291-ab6f-0c52530b8c2a",
+      "input": {
+        "due": "2026-03-11T11:00:00.000000002Z",
+        "start": "2026-03-11T12:00:00.000000001+01:00",
+        "title": "Precise interval"
+      },
+      "name": "createActivity-nanosecond-range",
+      "operation": "createActivity"
+    },
+    {
+      "callId": "2f5d0391-3d4d-5c44-89d8-b57983ed7744",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PATCH",
+          "path": "/0/odata/Contact(90a68db5-cb3a-4f64-bb60-c0a934ee7600)",
+          "requestBody": {
+            "Email": ""
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-access-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 204
+        }
+      ],
+      "expected": {
+        "branch": "updated",
+        "failureKind": "",
+        "output": {
+          "id": "90a68db5-cb3a-4f64-bb60-c0a934ee7600"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "2f5d0391-3d4d-5c44-89d8-b57983ed7744",
+      "input": {
+        "contactId": "90a68db5-cb3a-4f64-bb60-c0a934ee7600",
+        "email": ""
+      },
+      "name": "updateContact-clear-email",
+      "operation": "updateContact"
+    },
+    {
+      "attempts": 4,
+      "callId": "83ca2323-99f9-57e7-af61-667ae96aa0e3",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/0/odata/Contact",
+          "requestBody": {
+            "Email": "ada@example.com",
+            "Name": "Ada Lovelace"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-access-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 500
+        },
+        {
+          "body": "{\"value\":[]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/0/odata/Contact",
+          "query": {
+            "$filter": [
+              "Name eq 'Ada Lovelace' and Email eq 'ada@example.com'"
+            ],
+            "$select": [
+              "Id,Name,Email"
+            ],
+            "$top": [
+              "2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-access-token"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/0/odata/Contact",
+          "requestBody": {
+            "Email": "ada@example.com",
+            "Name": "Ada Lovelace"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-access-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 500
+        },
+        {
+          "body": "{\"value\":[]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/0/odata/Contact",
+          "query": {
+            "$filter": [
+              "Name eq 'Ada Lovelace' and Email eq 'ada@example.com'"
+            ],
+            "$select": [
+              "Id,Name,Email"
+            ],
+            "$top": [
+              "2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-access-token"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/0/odata/Contact",
+          "requestBody": {
+            "Email": "ada@example.com",
+            "Name": "Ada Lovelace"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-access-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 500
+        },
+        {
+          "body": "{\"value\":[]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/0/odata/Contact",
+          "query": {
+            "$filter": [
+              "Name eq 'Ada Lovelace' and Email eq 'ada@example.com'"
+            ],
+            "$select": [
+              "Id,Name,Email"
+            ],
+            "$top": [
+              "2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-access-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "uncertain",
+        "failureKind": "TRANSPORT",
+        "output": {
+          "email": "",
+          "id": "",
+          "name": ""
+        },
+        "requestCount": 6,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": true
+      },
+      "idempotencyKey": "83ca2323-99f9-57e7-af61-667ae96aa0e3",
+      "input": {
+        "email": "ada@example.com",
+        "name": "Ada Lovelace"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "TRANSPORT",
+          "heartbeat": {
+            "attempt": 1,
+            "callId": "83ca2323-99f9-57e7-af61-667ae96aa0e3",
+            "sendCount": 1,
+            "state": "claimed"
+          },
+          "retryAfterMs": 0
+        },
+        {
+          "exchangeCount": 3,
+          "failureKind": "TRANSPORT",
+          "heartbeat": {
+            "attempt": 2,
+            "callId": "83ca2323-99f9-57e7-af61-667ae96aa0e3",
+            "sendCount": 2,
+            "state": "claimed"
+          },
+          "retryAfterMs": 0
+        },
+        {
+          "exchangeCount": 5,
+          "failureKind": "TRANSPORT",
+          "heartbeat": {
+            "attempt": 3,
+            "callId": "83ca2323-99f9-57e7-af61-667ae96aa0e3",
+            "sendCount": 3,
+            "state": "claimed"
+          },
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "createContact-send-cap-from-first-attempt",
+      "operation": "createContact"
     }
   ],
   "schemaVersion": 1

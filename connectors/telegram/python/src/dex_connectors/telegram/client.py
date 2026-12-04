@@ -6,7 +6,7 @@ import json
 import re
 from dataclasses import dataclass
 from datetime import UTC, datetime
-from typing import Any
+from typing import TYPE_CHECKING, Any
 from urllib.parse import urlencode
 
 import httpx
@@ -91,6 +91,11 @@ class Exchange:
     retry_after: float = 0
     error: str = ""
     request_sent: bool = False
+    header_retry_after: float = 0
+
+
+if TYPE_CHECKING:
+    from . import management
 
 
 class Client:
@@ -118,6 +123,132 @@ class Client:
     def get_chat(self) -> "GetChatOperation":
         """Bind the read-only chat metadata Query."""
         return GetChatOperation(self)
+
+    def edit_message_text(self) -> "management.EditMessageTextOperation":
+        """Bind the edit message text operation."""
+        from .management import EditMessageTextOperation
+
+        return EditMessageTextOperation(self)
+
+    def delete_message(self) -> "management.DeleteMessageOperation":
+        """Bind the delete message operation."""
+        from .management import DeleteMessageOperation
+
+        return DeleteMessageOperation(self)
+
+    def pin_chat_message(self) -> "management.PinChatMessageOperation":
+        """Bind the pin chat message operation."""
+        from .management import PinChatMessageOperation
+
+        return PinChatMessageOperation(self)
+
+    def unpin_chat_message(self) -> "management.UnpinChatMessageOperation":
+        """Bind the unpin chat message operation."""
+        from .management import UnpinChatMessageOperation
+
+        return UnpinChatMessageOperation(self)
+
+    def send_chat_action(self) -> "management.SendChatActionOperation":
+        """Bind the send chat action operation."""
+        from .management import SendChatActionOperation
+
+        return SendChatActionOperation(self)
+
+    def answer_callback_query(self) -> "management.AnswerCallbackQueryOperation":
+        """Bind the answer callback query operation."""
+        from .management import AnswerCallbackQueryOperation
+
+        return AnswerCallbackQueryOperation(self)
+
+    def answer_inline_query(self) -> "management.AnswerInlineQueryOperation":
+        """Bind the answer inline query operation."""
+        from .management import AnswerInlineQueryOperation
+
+        return AnswerInlineQueryOperation(self)
+
+    def get_file(self) -> "management.GetFileOperation":
+        """Bind the get file operation."""
+        from .management import GetFileOperation
+
+        return GetFileOperation(self)
+
+    def get_chat_administrators(self) -> "management.GetChatAdministratorsOperation":
+        """Bind the get chat administrators operation."""
+        from .management import GetChatAdministratorsOperation
+
+        return GetChatAdministratorsOperation(self)
+
+    def get_chat_member(self) -> "management.GetChatMemberOperation":
+        """Bind the get chat member operation."""
+        from .management import GetChatMemberOperation
+
+        return GetChatMemberOperation(self)
+
+    def leave_chat(self) -> "management.LeaveChatOperation":
+        """Bind the leave chat operation."""
+        from .management import LeaveChatOperation
+
+        return LeaveChatOperation(self)
+
+    def set_chat_description(self) -> "management.SetChatDescriptionOperation":
+        """Bind the set chat description operation."""
+        from .management import SetChatDescriptionOperation
+
+        return SetChatDescriptionOperation(self)
+
+    def set_chat_title(self) -> "management.SetChatTitleOperation":
+        """Bind the set chat title operation."""
+        from .management import SetChatTitleOperation
+
+        return SetChatTitleOperation(self)
+
+    def send_animation(self) -> "management.SendAnimationOperation":
+        """Bind the send animation operation."""
+        from .management import SendAnimationOperation
+
+        return SendAnimationOperation(self)
+
+    def send_audio(self) -> "management.SendAudioOperation":
+        """Bind the send audio operation."""
+        from .management import SendAudioOperation
+
+        return SendAudioOperation(self)
+
+    def send_document(self) -> "management.SendDocumentOperation":
+        """Bind the send document operation."""
+        from .management import SendDocumentOperation
+
+        return SendDocumentOperation(self)
+
+    def send_photo(self) -> "management.SendPhotoOperation":
+        """Bind the send photo operation."""
+        from .management import SendPhotoOperation
+
+        return SendPhotoOperation(self)
+
+    def send_sticker(self) -> "management.SendStickerOperation":
+        """Bind the send sticker operation."""
+        from .management import SendStickerOperation
+
+        return SendStickerOperation(self)
+
+    def send_video(self) -> "management.SendVideoOperation":
+        """Bind the send video operation."""
+        from .management import SendVideoOperation
+
+        return SendVideoOperation(self)
+
+    def send_location(self) -> "management.SendLocationOperation":
+        """Bind the send location operation."""
+        from .management import SendLocationOperation
+
+        return SendLocationOperation(self)
+
+    def send_media_group(self) -> "management.SendMediaGroupOperation":
+        """Bind the send media group operation."""
+        from .management import SendMediaGroupOperation
+
+        return SendMediaGroupOperation(self)
 
     async def aclose(self) -> None:
         """Close the owned provider HTTP client after Worker shutdown."""
@@ -157,7 +288,7 @@ class Client:
         if observed_statuses is not None:
             observed_statuses.append(response.status_code)
         try:
-            retry_after = parse_retry_after(response.headers.get("Retry-After", ""), datetime.now(UTC))
+            header_retry_after = parse_retry_after(response.headers.get("Retry-After", ""), datetime.now(UTC))
             try:
                 body = await read_bounded_body(response, self.max_response_bytes)
                 read_error = ""
@@ -165,9 +296,8 @@ class Client:
                 body, read_error = b"", "too_large"
             except ProviderTransportError:
                 body, read_error = b"", "read"
-            if retry_after <= 0:
-                retry_after = _body_retry_after(body)
-            return Exchange(response.status_code, body, retry_after, read_error, True)
+            retry_after = header_retry_after or _body_retry_after(body)
+            return Exchange(response.status_code, body, retry_after, read_error, True, header_retry_after)
         finally:
             await response.aclose()
 

@@ -10,14 +10,17 @@ metadata:
 spec:
   provider: tmdb
   languages:
+    java: {version: v0.1.0, operations: [searchMovies, getMovie, searchTV, getTV, searchPeople, getPerson], triggers: []}
+    rust: {version: v0.1.0, operations: [searchMovies, getMovie, searchTV, getTV, searchPeople, getPerson], triggers: []}
     typescript:
-      version: v0.1.0
+      version: v0.2.0
+      exactIntegerModels: [GetTVInput, GetPersonInput, TVSeries, TVPage, Person, PeoplePage]
       package: "@superdurable/connector-tmdb"
-      operations: [searchMovies, getMovie]
+      operations: [searchMovies, getMovie, searchTV, getTV, searchPeople, getPerson]
       triggers: []
     python:
-      version: v0.2.0
-      operations: [searchMovies, getMovie]
+      version: v0.3.0
+      operations: [searchMovies, getMovie, searchTV, getTV, searchPeople, getPerson]
       triggers: []
   codegen:
     go:

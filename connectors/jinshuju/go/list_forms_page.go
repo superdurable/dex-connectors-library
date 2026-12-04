@@ -9,6 +9,7 @@ import (
 	"net/http"
 	"net/url"
 	"strconv"
+	"strings"
 	"time"
 
 	"github.com/superdurable/dex-connectors-library/sdkgo"
@@ -106,6 +107,14 @@ func (operation ListFormsPageOperation) Invoke(call sdkgo.Call, input ListFormsP
 			return formBranch(ListFormsPageBranchInvalidResponse, sdkgo.FailureProtocol, "Jinshuju returned incomplete form metadata")
 		}
 		output.Forms = append(output.Forms, FormMetadata{Name: form.Name, Token: form.Token})
+	}
+	for _, record := range output.Forms {
+		if strings.Contains(record.Name, credentials.AccessToken.Reveal()) || strings.Contains(record.Token, credentials.AccessToken.Reveal()) {
+			return formBranch(ListFormsPageBranchDefect, sdkgo.FailureAuthentication, "Jinshuju returned a connection credential")
+		}
+	}
+	if strings.Contains(output.Next, credentials.AccessToken.Reveal()) {
+		return formBranch(ListFormsPageBranchDefect, sdkgo.FailureAuthentication, "Jinshuju returned a connection credential")
 	}
 	return sdkgo.NewQueryBranch(ListFormsPageBranchListed, output, nil, sdkgo.Receipt{})
 }

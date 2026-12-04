@@ -108,6 +108,77 @@ export function decodeSharedCredentials(value: unknown): Credentials {
 /** Host-owned source of private connector credentials. */
 export type CredentialSource = RefreshingCredentialProvider<Credentials>;
 
+/** GetSpreadsheetInput identifies a spreadsheet selected by the application. */
+export interface GetSpreadsheetInput {
+  /** SpreadsheetID is the ID from a spreadsheet URL or Google Picker. */
+  "spreadsheetId": string;
+}
+/** SpreadsheetTab identifies one sheet within a spreadsheet. */
+export interface SpreadsheetTab {
+  /** SheetID is Google's stable numeric tab identity. */
+  "sheetId": number;
+  /** Title is the tab's current title. */
+  "title": string;
+}
+/** SpreadsheetInfo contains the spreadsheet title and tab identities. */
+export interface SpreadsheetInfo {
+  /** SpreadsheetID is Google's document identity. */
+  "spreadsheetId": string;
+  /** Title is the spreadsheet title. */
+  "title": string;
+  /** Sheets are the workbook's tabs. */
+  "sheets"?: Array<SpreadsheetTab> | undefined;
+}
+/** CreateSpreadsheetInput names a new spreadsheet. */
+export interface CreateSpreadsheetInput {
+  /** Title is the non-empty spreadsheet title. */
+  "title": string;
+}
+/** DeleteSpreadsheetInput identifies an app-accessible spreadsheet to remove. */
+export interface DeleteSpreadsheetInput {
+  /** SpreadsheetID is the ID from a spreadsheet URL or Google Picker. */
+  "spreadsheetId": string;
+}
+/** DeletedSpreadsheet confirms the requested spreadsheet identity. */
+export interface DeletedSpreadsheet {
+  /** SpreadsheetID is the document requested for permanent deletion. */
+  "spreadsheetId": string;
+}
+/** CreateSheetInput names a tab in an existing spreadsheet. */
+export interface CreateSheetInput {
+  /** SpreadsheetID identifies the document. */
+  "spreadsheetId": string;
+  /** Title names the new tab. */
+  "title": string;
+}
+/** DeleteSheetInput identifies a tab by Google's stable numeric ID. */
+export interface DeleteSheetInput {
+  /** SpreadsheetID identifies the document. */
+  "spreadsheetId": string;
+  /** SheetID identifies the tab within the document. */
+  "sheetId": number;
+}
+/** DeletedSheet confirms the removed tab identity. */
+export interface DeletedSheet {
+  /** SpreadsheetID identifies the document. */
+  "spreadsheetId": string;
+  /** SheetID identifies the removed tab. */
+  "sheetId": number;
+}
+/** ClearValuesInput selects an A1 range to clear. */
+export interface ClearValuesInput {
+  /** SpreadsheetID identifies the document. */
+  "spreadsheetId": string;
+  /** Range is A1 notation, including the tab name. */
+  "range": string;
+}
+/** ClearedValues identifies the range Google cleared. */
+export interface ClearedValues {
+  /** SpreadsheetID identifies the document. */
+  "spreadsheetId": string;
+  /** ClearedRange is the cleared A1 range returned by Google. */
+  "clearedRange": string;
+}
 /** GetValuesInput contains the provider request fields for get values. */
 export interface GetValuesInput {
   /** SpreadsheetID is the Google Sheets spreadsheet identifier. */
@@ -144,6 +215,33 @@ export interface FindRowOutput {
   /** ConflictingRows is the conflicting rows returned by Google Sheets. */
   "conflictingRows"?: Array<number> | undefined;
 }
+/** AppendRowInput contains one row of RAW cell values to append. */
+export interface AppendRowInput {
+  /** SpreadsheetID identifies the document. */
+  "spreadsheetId": string;
+  /** SheetName identifies the worksheet tab. */
+  "sheetName": string;
+  /** Values are the cells written from column A. */
+  "values": Array<string> | null;
+}
+/** RowWriteResult locates the row accepted by Google. */
+export interface RowWriteResult {
+  /** RowNumber is the one-based row position. */
+  "rowNumber": number;
+  /** UpdatedRange is the A1 range written by Google. */
+  "updatedRange": string;
+}
+/** UpdateRowInput contains an absolute row replacement. */
+export interface UpdateRowInput {
+  /** SpreadsheetID identifies the document. */
+  "spreadsheetId": string;
+  /** SheetName identifies the worksheet tab. */
+  "sheetName": string;
+  /** RowNumber is the one-based row position. */
+  "rowNumber": number;
+  /** Values are the cells written from column A. */
+  "values": Array<string> | null;
+}
 /** UpsertRowInput contains the provider request fields for upsert row. */
 export interface UpsertRowInput {
   /** SpreadsheetID is the Google Sheets spreadsheet identifier. */
@@ -166,6 +264,69 @@ export interface UpsertRowOutput {
   /** UpdatedRange is the updated range returned by Google Sheets. */
   "updatedRange": string;
 }
+
+/** Runtime validator for GetSpreadsheetInput. */
+export const GetSpreadsheetInputSchema = z.strictObject({
+  "spreadsheetId": z.string(),
+}) satisfies z.ZodType<GetSpreadsheetInput>;
+
+/** Runtime validator for SpreadsheetTab. */
+export const SpreadsheetTabSchema = z.strictObject({
+  "sheetId": z.number().int(),
+  "title": z.string(),
+}) satisfies z.ZodType<SpreadsheetTab>;
+
+/** Runtime validator for SpreadsheetInfo. */
+export const SpreadsheetInfoSchema = z.strictObject({
+  "spreadsheetId": z.string(),
+  "title": z.string(),
+  "sheets": z.array(SpreadsheetTabSchema).optional(),
+}) satisfies z.ZodType<SpreadsheetInfo>;
+
+/** Runtime validator for CreateSpreadsheetInput. */
+export const CreateSpreadsheetInputSchema = z.strictObject({
+  "title": z.string(),
+}) satisfies z.ZodType<CreateSpreadsheetInput>;
+
+/** Runtime validator for DeleteSpreadsheetInput. */
+export const DeleteSpreadsheetInputSchema = z.strictObject({
+  "spreadsheetId": z.string(),
+}) satisfies z.ZodType<DeleteSpreadsheetInput>;
+
+/** Runtime validator for DeletedSpreadsheet. */
+export const DeletedSpreadsheetSchema = z.strictObject({
+  "spreadsheetId": z.string(),
+}) satisfies z.ZodType<DeletedSpreadsheet>;
+
+/** Runtime validator for CreateSheetInput. */
+export const CreateSheetInputSchema = z.strictObject({
+  "spreadsheetId": z.string(),
+  "title": z.string(),
+}) satisfies z.ZodType<CreateSheetInput>;
+
+/** Runtime validator for DeleteSheetInput. */
+export const DeleteSheetInputSchema = z.strictObject({
+  "spreadsheetId": z.string(),
+  "sheetId": z.number().int(),
+}) satisfies z.ZodType<DeleteSheetInput>;
+
+/** Runtime validator for DeletedSheet. */
+export const DeletedSheetSchema = z.strictObject({
+  "spreadsheetId": z.string(),
+  "sheetId": z.number().int(),
+}) satisfies z.ZodType<DeletedSheet>;
+
+/** Runtime validator for ClearValuesInput. */
+export const ClearValuesInputSchema = z.strictObject({
+  "spreadsheetId": z.string(),
+  "range": z.string(),
+}) satisfies z.ZodType<ClearValuesInput>;
+
+/** Runtime validator for ClearedValues. */
+export const ClearedValuesSchema = z.strictObject({
+  "spreadsheetId": z.string(),
+  "clearedRange": z.string(),
+}) satisfies z.ZodType<ClearedValues>;
 
 /** Runtime validator for GetValuesInput. */
 export const GetValuesInputSchema = z.strictObject({
@@ -194,6 +355,27 @@ export const FindRowOutputSchema = z.strictObject({
   "values": z.record(z.string(), z.string()).optional(),
   "conflictingRows": z.array(z.number().int()).optional(),
 }) satisfies z.ZodType<FindRowOutput>;
+
+/** Runtime validator for AppendRowInput. */
+export const AppendRowInputSchema = z.strictObject({
+  "spreadsheetId": z.string(),
+  "sheetName": z.string(),
+  "values": z.array(z.string()).nullable(),
+}) satisfies z.ZodType<AppendRowInput>;
+
+/** Runtime validator for RowWriteResult. */
+export const RowWriteResultSchema = z.strictObject({
+  "rowNumber": z.number().int(),
+  "updatedRange": z.string(),
+}) satisfies z.ZodType<RowWriteResult>;
+
+/** Runtime validator for UpdateRowInput. */
+export const UpdateRowInputSchema = z.strictObject({
+  "spreadsheetId": z.string(),
+  "sheetName": z.string(),
+  "rowNumber": z.number().int(),
+  "values": z.array(z.string()).nullable(),
+}) satisfies z.ZodType<UpdateRowInput>;
 
 /** Runtime validator for UpsertRowInput. */
 export const UpsertRowInputSchema = z.strictObject({

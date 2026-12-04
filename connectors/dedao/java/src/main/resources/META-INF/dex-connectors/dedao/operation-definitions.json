@@ -1,0 +1,42 @@
+{
+  "getNoteTaskStatus": {
+    "branches": [
+      {
+        "description": "Get Note returned the task status.",
+        "id": "found",
+        "optional": false
+      },
+      {
+        "description": "Get Note rejected the credentials or task request.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Get Note returned malformed or oversized status data.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local credentials or task ID are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "dedao",
+      "operationId": "getNoteTaskStatus"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  }
+}

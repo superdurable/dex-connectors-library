@@ -1133,6 +1133,214 @@
       },
       "name": "deleteFunction-transportFailure",
       "operation": "deleteFunction"
+    },
+    {
+      "callId": "99a0d038-0bd0-51a3-8bd0-5922fe10b874",
+      "exchanges": [
+        {
+          "body": "{\"Functions\":[],\"NextMarker\":\"tail\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/2015-03-31/functions",
+          "query": {
+            "Marker": [
+              "a +/\u0026=~%测试"
+            ],
+            "MaxItems": [
+              "50"
+            ]
+          },
+          "requestHeaders": {
+            "Authorization": [
+              "AWS4-HMAC-SHA256 Credential=AKIALAMBDACONNECTOR/20261030/eu-west-1/lambda/aws4_request, SignedHeaders=host;x-amz-date, Signature=d7c3d6fcc092025b13b58365a1cd7725afc5e3c14b4f26bd1fb95e5de6078d1e"
+            ],
+            "X-Amz-Date": [
+              "20261030T000000Z"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "functions": [],
+          "nextMarker": "tail"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "marker": "a +/\u0026=~%测试",
+        "maxItems": 50
+      },
+      "name": "listFunctions-escaped-marker",
+      "operation": "listFunctions"
+    },
+    {
+      "callId": "584541d3-b0c1-5cc7-a4be-7f76d887fdef",
+      "exchanges": [
+        {
+          "body": "{\"FunctionName\":\"example-function\",\"FunctionArn\":\"arn:example\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/2015-03-31/functions/example-function/configuration",
+          "requestBody": {
+            "Description": "\u003c\u0026\u003e 中文\u2028"
+          },
+          "requestHeaders": {
+            "Authorization": [
+              "AWS4-HMAC-SHA256 Credential=AKIALAMBDACONNECTOR/20261030/eu-west-1/lambda/aws4_request, SignedHeaders=content-length;content-type;host;x-amz-date, Signature=1176ba16d9a1ccba101361352dba1b550fecd41de58d3ef32fe2c222acbe3011"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "X-Amz-Date": [
+              "20261030T000000Z"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "updated",
+        "failureKind": "",
+        "output": {
+          "arn": "arn:example",
+          "name": "example-function"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "584541d3-b0c1-5cc7-a4be-7f76d887fdef",
+      "input": {
+        "description": "\u003c\u0026\u003e 中文\u2028",
+        "functionName": "example-function"
+      },
+      "name": "updateFunctionDescription-escaped-description",
+      "operation": "updateFunctionDescription"
+    },
+    {
+      "callId": "d4caef42-2ddc-5e7d-8a4f-79bbd2f5fad9",
+      "exchanges": [
+        {
+          "body": "{\"FunctionName\":\"other\",\"FunctionArn\":\"arn:other\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/2015-03-31/functions/example-function/configuration",
+          "requestBody": {
+            "Description": "Example worker"
+          },
+          "requestHeaders": {
+            "Authorization": [
+              "AWS4-HMAC-SHA256 Credential=AKIALAMBDACONNECTOR/20261030/eu-west-1/lambda/aws4_request, SignedHeaders=content-length;content-type;host;x-amz-date, Signature=ac99f361f6dba438e0bad57df51c36af8fb48607b6b23d09cb099f599afb86bf"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "X-Amz-Date": [
+              "20261030T000000Z"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "d4caef42-2ddc-5e7d-8a4f-79bbd2f5fad9",
+      "input": {
+        "description": "Example worker",
+        "functionName": "example-function"
+      },
+      "name": "updateFunctionDescription-name-mismatch",
+      "operation": "updateFunctionDescription"
+    },
+    {
+      "callId": "9e94eaf1-01aa-5a30-b312-b1122ee4864a",
+      "exchanges": [
+        {
+          "body": "{\"message\":\"denied\",\"FunctionArn\":\"arn:example\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/2015-03-31/functions/example-function",
+          "requestHeaders": {
+            "Authorization": [
+              "AWS4-HMAC-SHA256 Credential=AKIALAMBDACONNECTOR/20261030/eu-west-1/lambda/aws4_request, SignedHeaders=host;x-amz-date, Signature=cbffe6588869d4dd08c3e592567752b6d8784b595b004e027a2f6f087a5e4809"
+            ],
+            "X-Amz-Date": [
+              "20261030T000000Z"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "TRANSPORT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "9e94eaf1-01aa-5a30-b312-b1122ee4864a",
+      "input": {
+        "functionName": "example-function"
+      },
+      "name": "deleteFunction-conflicting-refusal",
+      "operation": "deleteFunction"
+    },
+    {
+      "callId": "276defaa-2a1b-51b3-b3a9-c90f8ad52393",
+      "exchanges": [
+        {
+          "body": "{\"message\":\"missing\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/2015-03-31/functions/example-function",
+          "requestHeaders": {
+            "Authorization": [
+              "AWS4-HMAC-SHA256 Credential=AKIALAMBDACONNECTOR/20261030/eu-west-1/lambda/aws4_request, SignedHeaders=host;x-amz-date, Signature=cbffe6588869d4dd08c3e592567752b6d8784b595b004e027a2f6f087a5e4809"
+            ],
+            "X-Amz-Date": [
+              "20261030T000000Z"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "deleted",
+        "failureKind": "",
+        "output": {
+          "applied": true
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "276defaa-2a1b-51b3-b3a9-c90f8ad52393",
+      "input": {
+        "functionName": "example-function"
+      },
+      "name": "deleteFunction-already-absent",
+      "operation": "deleteFunction"
     }
   ],
   "schemaVersion": 1

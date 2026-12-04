@@ -14,11 +14,7 @@ ROOT = Path(__file__).parents[4]
 sys.path.insert(0, str(ROOT / "conformance/runners/python"))
 import connector_scenarios as conformance  # noqa: E402
 
-SCENARIOS = [
-    scenario
-    for scenario in conformance.load_scenarios(ROOT / "conformance/connectors/smartsheet/scenarios.json")
-    if scenario["operation"] in {"listSheets", "getSheet"}
-]
+SCENARIOS = conformance.load_scenarios(ROOT / "conformance/connectors/smartsheet/scenarios.json")
 CONNECTION = sdk.ConnectionRef("smartsheet", "smartsheet")
 ADAPTER = conformance.PythonOperationAdapter(
     "smartsheet",
@@ -31,6 +27,8 @@ ADAPTER = conformance.PythonOperationAdapter(
         ),
         client,
     ),
+    with_context=True,
+    decode_input_with_dex=True,
 )
 
 

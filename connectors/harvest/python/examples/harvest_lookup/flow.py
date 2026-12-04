@@ -20,9 +20,6 @@ from dex_connectors.harvest import (
 
 FLOW_TYPE = "HarvestLookup"
 CONNECTION_NAME = "harvest"
-_FIRST_STEP_TYPE = "ReadHarvestFirst"
-_SECOND_STEP_TYPE = "ReadHarvestSecond"
-_ANNOTATION_GROUP = {"groupId": "harvest-lookup", "groupLabel": "Harvest lookup"}
 
 
 @dataclass(frozen=True, slots=True)
@@ -58,7 +55,7 @@ class _StartRequest(dex.Step[HarvestLookupRequest]):
     def execute(self, context: dex.Context, input: HarvestLookupRequest) -> dex.StepDecision:
         if not 0 <= input.per_page <= 2000:
             return dex.force_fail("perPage must be 0 to 2000")
-        return dex.go_to(dex.StepRef(_FIRST_STEP_TYPE), input)
+        return dex.go_to(dex.StepRef("ReadHarvestFirst"), input)
 
 
 # dex:group group-id:harvest-lookup group-label:"Harvest lookup"
@@ -68,7 +65,7 @@ class _AfterFirst(dex.Step[QueryResult[ProjectPage]]):
         return "AfterHarvestFirst"
 
     def execute(self, context: dex.Context, input: QueryResult[ProjectPage]) -> dex.StepDecision:
-        return dex.go_to(dex.StepRef(_SECOND_STEP_TYPE), input)
+        return dex.go_to(dex.StepRef("ReadHarvestSecond"), input)
 
 
 # dex:group group-id:harvest-lookup group-label:"Harvest lookup"
@@ -91,18 +88,26 @@ class HarvestLookupFlow(dex.Flow[HarvestLookupRequest]):
         self._after_first = _AfterFirst()
         self._complete = _CompleteLookup()
         self._projects = new_list_projects_step(
-            step_type=_FIRST_STEP_TYPE,
+            step_type="ReadHarvestFirst",
             step_input_type=HarvestLookupRequest,
-            annotations={**_ANNOTATION_GROUP, "explanation": "Read Harvest records."},
+            annotations={
+                "groupId": "harvest-lookup",
+                "groupLabel": "Harvest lookup",
+                "explanation": "Read Harvest records.",
+            },
             connection=connection,
             connection_name=CONNECTION_NAME,
             map_to_operation_input=map_to_list_projects_input,
             listed=self._after_first,
         )
         self._time_entries = new_list_time_entries_step(
-            step_type=_SECOND_STEP_TYPE,
+            step_type="ReadHarvestSecond",
             step_input_type=QueryResult[ProjectPage],
-            annotations={**_ANNOTATION_GROUP, "explanation": "Read the related Harvest resource."},
+            annotations={
+                "groupId": "harvest-lookup",
+                "groupLabel": "Harvest lookup",
+                "explanation": "Read the related Harvest resource.",
+            },
             connection=connection,
             connection_name=CONNECTION_NAME,
             map_to_operation_input=map_to_list_time_entries_input,
@@ -111,7 +116,7 @@ class HarvestLookupFlow(dex.Flow[HarvestLookupRequest]):
 
     def get_flow_type(self) -> str:
         """Return the stable Flow identity used in Dex Web."""
-        return FLOW_TYPE
+        return "HarvestLookup"
 
     def get_steps(self) -> dex.StepList[HarvestLookupRequest]:
         """Register the start, both Harvest reads, and their result Steps."""

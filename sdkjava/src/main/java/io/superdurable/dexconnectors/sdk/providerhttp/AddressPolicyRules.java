@@ -27,6 +27,10 @@ final class AddressPolicyRules {
 
     static String refusalReason(final byte[] rawAddress, final String scheme, final AddressPolicy policy) {
         final byte[] address = IpAddressLiterals.canonical(rawAddress);
+        if (policy == AddressPolicy.LOOPBACK_ONLY) {
+            return IpAddressLiterals.isLoopback(address) && ("http".equals(scheme) || "https".equals(scheme))
+                    ? "" : "only HTTP or HTTPS loopback addresses are allowed";
+        }
         boolean isPrivate = IpAddressLiterals.isLoopback(address);
         for (int index = 0; index < PRIVATE_NETWORKS.length; index++) {
             isPrivate |= IpAddressLiterals.isInNetwork(address, PRIVATE_NETWORKS[index], PRIVATE_PREFIXES[index]);

@@ -5,33 +5,75 @@
 from typing import Any
 
 import httpx
-from dex_connectors.sdk import ConnectionRef, Query, Call, SecretString
+from dex_connectors.sdk import ConnectionRef, Mutation, Query, Call, SecretString
 from dex_connectors.sdk.projectconfig import ConnectionKey, LoadedProject
 
 from ..client import Client, Config, Credentials
-from .definitions import CONNECTOR_ID, GET_USER_DEFINITION
-from ..models import GetUserInput, UserIdentity
+from .definitions import CONNECTOR_ID, DELETE_USER_DEFINITION, GET_USER_BY_ID_DEFINITION, GET_USER_DEFINITION, SUBSCRIBE_USER_TO_LIST_DEFINITION, TRACK_EVENT_DEFINITION, UNSUBSCRIBE_USER_FROM_LIST_DEFINITION, UPSERT_USER_DEFINITION
+from ..models import DeleteUserInput, GetUserByIDInput, GetUserInput, SubscribeUserToListInput, TrackEventInput, UnsubscribeUserFromListInput, UpsertUserInput, UserIdentity, UserWriteResult
 
 class Connection:
 
-    __slots__ = ('_get_user', '_client', 'reference')
+    __slots__ = ('_get_user', '_get_user_by_id', '_track_event', '_subscribe_user_to_list', '_unsubscribe_user_from_list', '_upsert_user', '_delete_user', '_client', 'reference')
 
     def __init__(self,
         reference: ConnectionRef,
         get_user: Query[GetUserInput, UserIdentity],
+        get_user_by_id: Query[GetUserByIDInput, UserIdentity],
+        track_event: Mutation[TrackEventInput, UserWriteResult],
+        subscribe_user_to_list: Mutation[SubscribeUserToListInput, UserWriteResult],
+        unsubscribe_user_from_list: Mutation[UnsubscribeUserFromListInput, UserWriteResult],
+        upsert_user: Mutation[UpsertUserInput, UserWriteResult],
+        delete_user: Mutation[DeleteUserInput, UserWriteResult],
         client: Client | None = None,
     ) -> None:
         reference.validate()
-        if reference.provider != CONNECTOR_ID or get_user is None:
+        if reference.provider != CONNECTOR_ID or get_user is None or get_user_by_id is None or track_event is None or subscribe_user_to_list is None or unsubscribe_user_from_list is None or upsert_user is None or delete_user is None:
             raise ValueError("Iterable connection provider and operations are required")
         if get_user.definition().operation != GET_USER_DEFINITION.operation:
             raise ValueError("Iterable connection operation identity differs")
+        if get_user_by_id.definition().operation != GET_USER_BY_ID_DEFINITION.operation:
+            raise ValueError("Iterable connection operation identity differs")
+        if track_event.definition().operation != TRACK_EVENT_DEFINITION.operation:
+            raise ValueError("Iterable connection operation identity differs")
+        if subscribe_user_to_list.definition().operation != SUBSCRIBE_USER_TO_LIST_DEFINITION.operation:
+            raise ValueError("Iterable connection operation identity differs")
+        if unsubscribe_user_from_list.definition().operation != UNSUBSCRIBE_USER_FROM_LIST_DEFINITION.operation:
+            raise ValueError("Iterable connection operation identity differs")
+        if upsert_user.definition().operation != UPSERT_USER_DEFINITION.operation:
+            raise ValueError("Iterable connection operation identity differs")
+        if delete_user.definition().operation != DELETE_USER_DEFINITION.operation:
+            raise ValueError("Iterable connection operation identity differs")
         self.reference = reference
         self._get_user = get_user
+        self._get_user_by_id = get_user_by_id
+        self._track_event = track_event
+        self._subscribe_user_to_list = subscribe_user_to_list
+        self._unsubscribe_user_from_list = unsubscribe_user_from_list
+        self._upsert_user = upsert_user
+        self._delete_user = delete_user
         self._client = client
 
     def get_user(self) -> Query[GetUserInput, UserIdentity]:
         return self._get_user
+
+    def get_user_by_id(self) -> Query[GetUserByIDInput, UserIdentity]:
+        return self._get_user_by_id
+
+    def track_event(self) -> Mutation[TrackEventInput, UserWriteResult]:
+        return self._track_event
+
+    def subscribe_user_to_list(self) -> Mutation[SubscribeUserToListInput, UserWriteResult]:
+        return self._subscribe_user_to_list
+
+    def unsubscribe_user_from_list(self) -> Mutation[UnsubscribeUserFromListInput, UserWriteResult]:
+        return self._unsubscribe_user_from_list
+
+    def upsert_user(self) -> Mutation[UpsertUserInput, UserWriteResult]:
+        return self._upsert_user
+
+    def delete_user(self) -> Mutation[DeleteUserInput, UserWriteResult]:
+        return self._delete_user
 
     async def aclose(self) -> None:
         if self._client is not None:
@@ -49,16 +91,22 @@ setattr(Connection, '__module__', 'dex_connectors.iterable.connection')
 def new_connection(client: Client, reference: ConnectionRef) -> Connection:
     if client is None:
         raise ValueError("Iterable client is required")
-    return Connection(reference, client.get_user(), client)
+    return Connection(reference, client.get_user(), client.get_user_by_id(), client.track_event(), client.subscribe_user_to_list(), client.unsubscribe_user_from_list(), client.upsert_user(), client.delete_user(), client)
 
 setattr(new_connection, '__module__', 'dex_connectors.iterable.connection')
 
 
 def new_connection_with_operations(
     get_user: Query[GetUserInput, UserIdentity],
+    get_user_by_id: Query[GetUserByIDInput, UserIdentity],
+    track_event: Mutation[TrackEventInput, UserWriteResult],
+    subscribe_user_to_list: Mutation[SubscribeUserToListInput, UserWriteResult],
+    unsubscribe_user_from_list: Mutation[UnsubscribeUserFromListInput, UserWriteResult],
+    upsert_user: Mutation[UpsertUserInput, UserWriteResult],
+    delete_user: Mutation[DeleteUserInput, UserWriteResult],
     reference: ConnectionRef,
 ) -> Connection:
-    return Connection(reference, get_user)
+    return Connection(reference, get_user, get_user_by_id, track_event, subscribe_user_to_list, unsubscribe_user_from_list, upsert_user, delete_user)
 
 setattr(new_connection_with_operations, '__module__', 'dex_connectors.iterable.connection')
 

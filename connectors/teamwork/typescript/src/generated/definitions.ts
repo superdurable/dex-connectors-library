@@ -2,12 +2,168 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import type { QueryDefinition } from '@superdurable/connectors-sdk';
+import type { MutationDefinition, QueryDefinition } from '@superdurable/connectors-sdk';
 
 /** Stable connector identity. */
 export const ConnectorID = "teamwork";
 /** Provider identity for named connections. */
 export const ProviderID = "teamwork";
+
+/** Branch IDs for listProjects. */
+export const ListProjectsBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Teamwork returned the project page. */
+export const ListProjectsBranchListed = ListProjectsBranch.Listed;
+/** Teamwork conclusively rejected the lookup. */
+export const ListProjectsBranchProviderRejected = ListProjectsBranch.ProviderRejected;
+/** Teamwork returned malformed or oversized JSON. */
+export const ListProjectsBranchInvalidResponse = ListProjectsBranch.InvalidResponse;
+/** Local page input or credentials are invalid. */
+export const ListProjectsBranchDefect = ListProjectsBranch.Defect;
+/** Manifest definition for listProjects. */
+export const ListProjectsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listProjects" },
+  branches: [
+    { id: "listed", description: "Teamwork returned the project page." },
+    { id: "providerRejected", description: "Teamwork conclusively rejected the lookup.", optional: true },
+    { id: "invalidResponse", description: "Teamwork returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local page input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listProjects. */
+export const ListProjectsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getProject. */
+export const GetProjectBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Teamwork returned the project. */
+export const GetProjectBranchFound = GetProjectBranch.Found;
+/** The project is absent or inaccessible. */
+export const GetProjectBranchNotFound = GetProjectBranch.NotFound;
+/** Teamwork conclusively rejected the lookup. */
+export const GetProjectBranchProviderRejected = GetProjectBranch.ProviderRejected;
+/** Teamwork returned malformed or oversized JSON. */
+export const GetProjectBranchInvalidResponse = GetProjectBranch.InvalidResponse;
+/** Local project ID or credentials are invalid. */
+export const GetProjectBranchDefect = GetProjectBranch.Defect;
+/** Manifest definition for getProject. */
+export const GetProjectDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getProject" },
+  branches: [
+    { id: "found", description: "Teamwork returned the project." },
+    { id: "notFound", description: "The project is absent or inaccessible.", optional: true },
+    { id: "providerRejected", description: "Teamwork conclusively rejected the lookup.", optional: true },
+    { id: "invalidResponse", description: "Teamwork returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local project ID or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getProject. */
+export const GetProjectMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for createProject. */
+export const CreateProjectBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** Teamwork created the project. */
+export const CreateProjectBranchCreated = CreateProjectBranch.Created;
+/** Teamwork conclusively rejected the create. */
+export const CreateProjectBranchProviderRejected = CreateProjectBranch.ProviderRejected;
+/** The create could not be confirmed after the send cap. */
+export const CreateProjectBranchUncertain = CreateProjectBranch.Uncertain;
+/** Local project name or credentials are invalid. */
+export const CreateProjectBranchDefect = CreateProjectBranch.Defect;
+/** Manifest definition for createProject. */
+export const CreateProjectDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createProject" },
+  branches: [
+    { id: "created", description: "Teamwork created the project." },
+    { id: "providerRejected", description: "Teamwork conclusively rejected the create.", optional: true },
+    { id: "uncertain", description: "The create could not be confirmed after the send cap.", optional: true },
+    { id: "defect", description: "Local project name or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createProject. */
+export const CreateProjectMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for updateProject. */
+export const UpdateProjectBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Teamwork updated the project. */
+export const UpdateProjectBranchUpdated = UpdateProjectBranch.Updated;
+/** The project is absent or inaccessible. */
+export const UpdateProjectBranchNotFound = UpdateProjectBranch.NotFound;
+/** Teamwork conclusively rejected the update. */
+export const UpdateProjectBranchProviderRejected = UpdateProjectBranch.ProviderRejected;
+/** Teamwork returned malformed or oversized JSON. */
+export const UpdateProjectBranchInvalidResponse = UpdateProjectBranch.InvalidResponse;
+/** Local project input or credentials are invalid. */
+export const UpdateProjectBranchDefect = UpdateProjectBranch.Defect;
+/** Manifest definition for updateProject. */
+export const UpdateProjectDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateProject" },
+  branches: [
+    { id: "updated", description: "Teamwork updated the project." },
+    { id: "notFound", description: "The project is absent or inaccessible.", optional: true },
+    { id: "providerRejected", description: "Teamwork conclusively rejected the update.", optional: true },
+    { id: "invalidResponse", description: "Teamwork returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local project input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updateProject. */
+export const UpdateProjectMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for listTasks. */
+export const ListTasksBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Teamwork returned the task page. */
+export const ListTasksBranchListed = ListTasksBranch.Listed;
+/** Teamwork conclusively rejected the lookup. */
+export const ListTasksBranchProviderRejected = ListTasksBranch.ProviderRejected;
+/** Teamwork returned malformed or oversized JSON. */
+export const ListTasksBranchInvalidResponse = ListTasksBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const ListTasksBranchDefect = ListTasksBranch.Defect;
+/** Manifest definition for listTasks. */
+export const ListTasksDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listTasks" },
+  branches: [
+    { id: "listed", description: "Teamwork returned the task page." },
+    { id: "providerRejected", description: "Teamwork conclusively rejected the lookup.", optional: true },
+    { id: "invalidResponse", description: "Teamwork returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listTasks. */
+export const ListTasksMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
 
 /** Branch IDs for getTask. */
 export const GetTaskBranch = {
@@ -41,3 +197,94 @@ export const GetTaskDefinition: QueryDefinition = {
 };
 /** Manifest metadata for getTask. */
 export const GetTaskMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for createTask. */
+export const CreateTaskBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** Teamwork created the task. */
+export const CreateTaskBranchCreated = CreateTaskBranch.Created;
+/** Teamwork conclusively rejected the create. */
+export const CreateTaskBranchProviderRejected = CreateTaskBranch.ProviderRejected;
+/** The create could not be confirmed after the send cap. */
+export const CreateTaskBranchUncertain = CreateTaskBranch.Uncertain;
+/** Local input or connection credentials are invalid. */
+export const CreateTaskBranchDefect = CreateTaskBranch.Defect;
+/** Manifest definition for createTask. */
+export const CreateTaskDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createTask" },
+  branches: [
+    { id: "created", description: "Teamwork created the task." },
+    { id: "providerRejected", description: "Teamwork conclusively rejected the create.", optional: true },
+    { id: "uncertain", description: "The create could not be confirmed after the send cap.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createTask. */
+export const CreateTaskMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for updateTask. */
+export const UpdateTaskBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Teamwork updated the task. */
+export const UpdateTaskBranchUpdated = UpdateTaskBranch.Updated;
+/** Teamwork did not expose the task. */
+export const UpdateTaskBranchNotFound = UpdateTaskBranch.NotFound;
+/** Teamwork conclusively rejected the update. */
+export const UpdateTaskBranchProviderRejected = UpdateTaskBranch.ProviderRejected;
+/** Teamwork returned malformed or oversized JSON. */
+export const UpdateTaskBranchInvalidResponse = UpdateTaskBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const UpdateTaskBranchDefect = UpdateTaskBranch.Defect;
+/** Manifest definition for updateTask. */
+export const UpdateTaskDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateTask" },
+  branches: [
+    { id: "updated", description: "Teamwork updated the task." },
+    { id: "notFound", description: "Teamwork did not expose the task.", optional: true },
+    { id: "providerRejected", description: "Teamwork conclusively rejected the update.", optional: true },
+    { id: "invalidResponse", description: "Teamwork returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updateTask. */
+export const UpdateTaskMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for deleteTask. */
+export const DeleteTaskBranch = {
+  Deleted: "deleted",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** Teamwork deleted or had already deleted the task. */
+export const DeleteTaskBranchDeleted = DeleteTaskBranch.Deleted;
+/** Teamwork conclusively rejected the delete. */
+export const DeleteTaskBranchProviderRejected = DeleteTaskBranch.ProviderRejected;
+/** Local input or connection credentials are invalid. */
+export const DeleteTaskBranchDefect = DeleteTaskBranch.Defect;
+/** Manifest definition for deleteTask. */
+export const DeleteTaskDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteTask" },
+  branches: [
+    { id: "deleted", description: "Teamwork deleted or had already deleted the task." },
+    { id: "providerRejected", description: "Teamwork conclusively rejected the delete.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deleteTask. */
+export const DeleteTaskMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;

@@ -5,13 +5,27 @@
 import { ConnectionRefSchema, type ConnectionRef, type Query } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
 import { newRefreshingCredentialProvider, type CredentialDecoder, type CredentialEncoder, type SharedCredentialDecoder } from '@superdurable/connectors-sdk/projectconfig';
-import type { ListAdAccountsInput, AdAccountsPage } from './models.js';
+import type { ListAdAccountsInput, AdAccountsPage, ListCampaignGroupsInput, CampaignGroupsPage, ListCampaignsInput, CampaignsPage, ListCreativesInput, CreativesPage, GetAdAccountInput, AdAccount, GetCampaignGroupInput, CampaignGroup, GetCampaignInput, Campaign, GetCreativeInput, Creative } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
 export interface Operations {
   /** Invoke listAdAccounts through this connection. */
   listAdAccounts(): Query<ListAdAccountsInput, AdAccountsPage>;
+  /** Invoke listCampaignGroups through this connection. */
+  listCampaignGroups(): Query<ListCampaignGroupsInput, CampaignGroupsPage>;
+  /** Invoke listCampaigns through this connection. */
+  listCampaigns(): Query<ListCampaignsInput, CampaignsPage>;
+  /** Invoke listCreatives through this connection. */
+  listCreatives(): Query<ListCreativesInput, CreativesPage>;
+  /** Invoke getAdAccount through this connection. */
+  getAdAccount(): Query<GetAdAccountInput, AdAccount>;
+  /** Invoke getCampaignGroup through this connection. */
+  getCampaignGroup(): Query<GetCampaignGroupInput, CampaignGroup>;
+  /** Invoke getCampaign through this connection. */
+  getCampaign(): Query<GetCampaignInput, Campaign>;
+  /** Invoke getCreative through this connection. */
+  getCreative(): Query<GetCreativeInput, Creative>;
 }
 
 /** Named connector connection kept outside Flow state. */

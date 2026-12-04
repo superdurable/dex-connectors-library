@@ -8,8 +8,14 @@ The [runnable Dex Flow](go/examples/shop/README.md) demonstrates a static connec
 
 ## Python
 
-The [Python package](python/README.md) implements `queryShop` and includes a [runnable Dex Flow](python/examples/shop/README.md). Its 15 Go-recorded scenarios cover private-safe outputs, Retry, provider branches, redirect refusal, and local validation. No live EasyAPI account has been authorized for this port.
+The [Python package](python/README.md) implements `queryShop` and includes a [runnable Dex Flow](python/examples/shop/README.md). Its Go-recorded scenarios cover private-safe outputs, Retry, provider branches, redirect refusal, and local validation. No live EasyAPI account has been authorized for this port.
 
 ## TypeScript
 
-The [TypeScript package](typescript/README.md) implements `queryShop` with a [runnable Dex Flow](typescript/examples/basic/README.md). Its 15 Go-recorded scenarios cover filtered output, Retry, rejection, redirect refusal, and local validation; its integration test verifies retry and persistence through a real Worker and Client.
+The [TypeScript package](typescript/README.md) implements `queryShop` with a [runnable Dex Flow](typescript/examples/basic/README.md). Its Go-recorded scenarios cover filtered output, Retry, rejection, redirect refusal, and local validation; its integration test verifies retry and persistence through a real Worker and Client.
+
+## Java and Rust
+
+The [Java package](java/README.md) and [Rust crate](rust/README.md) expose the same `queryShop` Step. Both examples load the static `easyapi` connection and complete with the company’s service metadata. [Java Flow](java/examples/io/superdurable/dexconnectors/easyapi/QueryShopFlow.java) · [Rust Flow](rust/examples/query_shop.rs)
+
+All five implementations preserve signed 64-bit company IDs, enforce the provider field limits in UTF-8 bytes and reject private data echoed into the name or expiry. TypeScript v0.2 represents IDs beyond the safe integer range as exact JSON number tokens. The [TypeScript Flow](typescript/examples/basic/flow.ts) uses the package codec to persist those IDs.

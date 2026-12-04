@@ -1,6 +1,6 @@
 {
   "name": "@superdurable/connector-qingcloud",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "license": "MIT",
   "description": "Qingcloud describeZones connector for Dex TypeScript applications",
   "repository": {
@@ -37,9 +37,9 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint src test examples",
     "test": "vitest run --exclude test/integration/**",
-    "test:integration": "vitest run test/integration/*.integration.test.ts",
-    "example:worker": "tsx examples/basic/worker.ts",
-    "example:start": "tsx examples/basic/start.ts",
+    "test:integration": "npm run build && vitest run test/integration/*.integration.test.ts",
+    "example:worker": "npm run build && tsx examples/basic/worker.ts",
+    "example:start": "npm run build && tsx examples/basic/start.ts",
     "check": "npm run typecheck && npm run lint && npm test && npm run build"
   },
   "dependencies": {

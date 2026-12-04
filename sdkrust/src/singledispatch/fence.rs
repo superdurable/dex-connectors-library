@@ -17,7 +17,7 @@ use crate::types::Call;
 
 use super::markers::{
     Decision, DecisionKind, MINIMUM_MAX_SENDS, Marker, State, checkpoint_heartbeat,
-    decide_dispatch, markers_from_heartbeat, validate_max_sends,
+    decide_dispatch, is_valid_dispatch_checkpoint, markers_from_heartbeat, validate_max_sends,
 };
 
 const DEFAULT_WRITE_WINDOW_FRACTION: f64 = 7.0 / 12.0;
@@ -68,6 +68,13 @@ struct FenceState {
     marker: Option<Marker>,
 }
 
+#[derive(Clone, Copy)]
+enum CheckpointRequirement {
+    Any,
+    Object,
+    DispatchMarker,
+}
+
 /// Fences one non-idempotent provider send in a synchronous Execute attempt.
 ///
 /// Construct one Fence per logical Call and attempt. Call [`Fence::decide`] before resolving
@@ -84,6 +91,7 @@ struct FenceState {
 /// Unlike Python, a synchronous send cannot be cancelled at the write deadline: `send`
 /// receives the deadline and must bound its own I/O by it, as [`crate::providerhttp`] does.
 pub struct Fence<'call> {
+    checkpoint_requirement: CheckpointRequirement,
     call: &'call Call<'call>,
     step_attempt: &'call (dyn StepAttemptAccess + 'call),
     attempt: u32,
@@ -110,6 +118,45 @@ impl<'call> Fence<'call> {
             max_sends,
             DEFAULT_WRITE_WINDOW_FRACTION,
         )
+    }
+
+    /// Creates a Fence that fails closed on a stored scalar or array before permitting a send.
+    ///
+    /// Use this for operations restoring a prior connector version that decoded heartbeat
+    /// values into objects. An absent or JSON null heartbeat follows the usual missing-marker
+    /// rule. Other object checkpoints retain their usual per-Call handling.
+    ///
+    /// # Errors
+    ///
+    /// Returns the same validation errors as [`Fence::new`].
+    pub fn new_requiring_object_checkpoint(
+        call: &'call Call<'call>,
+        execute_timeout: Duration,
+        max_sends: u32,
+    ) -> Result<Self, ValidationError> {
+        Ok(Self {
+            checkpoint_requirement: CheckpointRequirement::Object,
+            ..Self::new(call, execute_timeout, max_sends)?
+        })
+    }
+
+    /// Creates a Fence for a Step whose prior heartbeat must contain a dispatch checkpoint.
+    ///
+    /// A malformed checkpoint or a legacy flat marker belonging to another Call fails closed.
+    /// Multi-Call maps may lack an entry for this Call. The normal send cap then bounds prior sends.
+    ///
+    /// # Errors
+    ///
+    /// Returns the same validation errors as [`Fence::new`].
+    pub fn new_requiring_dispatch_checkpoint(
+        call: &'call Call<'call>,
+        execute_timeout: Duration,
+        max_sends: u32,
+    ) -> Result<Self, ValidationError> {
+        Ok(Self {
+            checkpoint_requirement: CheckpointRequirement::DispatchMarker,
+            ..Self::new(call, execute_timeout, max_sends)?
+        })
     }
 
     /// Creates a Fence whose write window is `write_window_fraction` of the Execute timeout.
@@ -148,6 +195,7 @@ impl<'call> Fence<'call> {
         }
         let started_at = Instant::now();
         Ok(Self {
+            checkpoint_requirement: CheckpointRequirement::Any,
             call,
             step_attempt,
             attempt,
@@ -171,14 +219,17 @@ impl<'call> Fence<'call> {
 
     /// Reads this call's prior checkpoint entry before any credential or provider lookup.
     ///
-    /// A heartbeat whose entries cannot be decoded counts as no marker; an error reading the
-    /// heartbeat fails closed, as in sdkgo.
+    /// By default, an undecodable entry counts as a missing marker. A failed read or a
+    /// checkpoint rejected by the selected validation policy fails closed.
     pub fn decide(&self) -> Decision {
         let mut state = self.lock_state();
         if let Some(decision) = &state.decision {
             return decision.clone();
         }
         let decision = match self.previous_heartbeat() {
+            Ok(Some(previous)) if !self.accepts_checkpoint(&previous) => {
+                Decision::fail_closed(None, "invalid single-dispatch checkpoint")
+            }
             Ok(previous) => decide_dispatch(
                 &self.call.id,
                 self.attempt,
@@ -356,6 +407,16 @@ impl<'call> Fence<'call> {
             state,
             provider_id: provider_id.to_string(),
             send_count,
+        }
+    }
+
+    fn accepts_checkpoint(&self, previous: &JsonValue) -> bool {
+        match self.checkpoint_requirement {
+            CheckpointRequirement::Any => true,
+            CheckpointRequirement::Object => previous.is_null() || previous.is_object(),
+            CheckpointRequirement::DispatchMarker => {
+                is_valid_dispatch_checkpoint(previous, &self.call.id)
+            }
         }
     }
 

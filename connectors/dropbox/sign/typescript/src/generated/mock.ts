@@ -2,11 +2,11 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { branchCase, retryCase, type Case, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
+import { branchCase, retryCase, uncertainCase, type Case, newMutation, type MockMutation, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
-import type { GetSignatureRequestInput, SignatureRequestStatus } from './models.js';
-import { GetSignatureRequestInputSchema, SignatureRequestStatusSchema } from './models.js';
-import { ProviderID, GetSignatureRequestDefinition } from './definitions.js';
+import type { GetSignatureRequestInput, SignatureRequestStatus, ListSignatureRequestsInput, SignatureRequestPage, SignatureRequestSigner, SendSignatureRequestInput, SendSignatureRequestWithTemplateInput, CancellationQueued, RemindSignatureRequestInput, UpdateSignerNameInput, UpdatedSignerName, ListTemplatesInput, TemplateMetadata, TemplatesPage, TemplateIdentityInput, DeletedTemplate } from './models.js';
+import { GetSignatureRequestInputSchema, SignatureRequestStatusSchema, ListSignatureRequestsInputSchema, SignatureRequestPageSchema, SignatureRequestSignerSchema, SendSignatureRequestInputSchema, SendSignatureRequestWithTemplateInputSchema, CancellationQueuedSchema, RemindSignatureRequestInputSchema, UpdateSignerNameInputSchema, UpdatedSignerNameSchema, ListTemplatesInputSchema, TemplateMetadataSchema, TemplatesPageSchema, TemplateIdentityInputSchema, DeletedTemplateSchema } from './models.js';
+import { ProviderID, GetSignatureRequestDefinition, ListSignatureRequestsDefinition, SendSignatureRequestDefinition, SendSignatureRequestWithTemplateDefinition, CancelIncompleteSignatureRequestDefinition, RemindSignatureRequestDefinition, UpdateSignerNameDefinition, ListTemplatesDefinition, GetTemplateDefinition, DeleteTemplateDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
 /** Go zero value for GetSignatureRequestInput in scripted cases. */
@@ -20,6 +20,76 @@ export const emptySignatureRequestStatus: SignatureRequestStatus = SignatureRequ
   "isComplete": false,
   "isDeclined": false,
   "hasError": false,
+});
+/** Go zero value for ListSignatureRequestsInput in scripted cases. */
+export const emptyListSignatureRequestsInput: ListSignatureRequestsInput = ListSignatureRequestsInputSchema.parse({
+});
+/** Go zero value for SignatureRequestPage in scripted cases. */
+export const emptySignatureRequestPage: SignatureRequestPage = SignatureRequestPageSchema.parse({
+  "requests": [],
+  "page": 0,
+  "totalPages": 0,
+});
+/** Go zero value for SignatureRequestSigner in scripted cases. */
+export const emptySignatureRequestSigner: SignatureRequestSigner = SignatureRequestSignerSchema.parse({
+  "emailAddress": '',
+  "name": '',
+});
+/** Go zero value for SendSignatureRequestInput in scripted cases. */
+export const emptySendSignatureRequestInput: SendSignatureRequestInput = SendSignatureRequestInputSchema.parse({
+  "fileUrls": [],
+  "signers": [],
+  "title": '',
+});
+/** Go zero value for SendSignatureRequestWithTemplateInput in scripted cases. */
+export const emptySendSignatureRequestWithTemplateInput: SendSignatureRequestWithTemplateInput = SendSignatureRequestWithTemplateInputSchema.parse({
+  "templateIds": [],
+  "signers": [],
+});
+/** Go zero value for CancellationQueued in scripted cases. */
+export const emptyCancellationQueued: CancellationQueued = CancellationQueuedSchema.parse({
+  "signatureRequestId": '',
+  "queued": false,
+});
+/** Go zero value for RemindSignatureRequestInput in scripted cases. */
+export const emptyRemindSignatureRequestInput: RemindSignatureRequestInput = RemindSignatureRequestInputSchema.parse({
+  "signatureRequestId": '',
+  "emailAddress": '',
+});
+/** Go zero value for UpdateSignerNameInput in scripted cases. */
+export const emptyUpdateSignerNameInput: UpdateSignerNameInput = UpdateSignerNameInputSchema.parse({
+  "signatureRequestId": '',
+  "signatureId": '',
+  "name": '',
+});
+/** Go zero value for UpdatedSignerName in scripted cases. */
+export const emptyUpdatedSignerName: UpdatedSignerName = UpdatedSignerNameSchema.parse({
+  "signatureRequestId": '',
+  "updated": false,
+});
+/** Go zero value for ListTemplatesInput in scripted cases. */
+export const emptyListTemplatesInput: ListTemplatesInput = ListTemplatesInputSchema.parse({
+});
+/** Go zero value for TemplateMetadata in scripted cases. */
+export const emptyTemplateMetadata: TemplateMetadata = TemplateMetadataSchema.parse({
+  "id": '',
+  "title": '',
+  "signerRoles": [],
+});
+/** Go zero value for TemplatesPage in scripted cases. */
+export const emptyTemplatesPage: TemplatesPage = TemplatesPageSchema.parse({
+  "templates": [],
+  "page": 0,
+  "totalPages": 0,
+});
+/** Go zero value for TemplateIdentityInput in scripted cases. */
+export const emptyTemplateIdentityInput: TemplateIdentityInput = TemplateIdentityInputSchema.parse({
+  "templateId": '',
+});
+/** Go zero value for DeletedTemplate in scripted cases. */
+export const emptyDeletedTemplate: DeletedTemplate = DeletedTemplateSchema.parse({
+  "templateId": '',
+  "deleted": false,
 });
 
 /** Script the found branch. */
@@ -42,19 +112,219 @@ export function getSignatureRequestFoundDefault(): Case<SignatureRequestStatus> 
 /** Default getSignatureRequest scenario. */
 export function getSignatureRequestDefault(): Case<SignatureRequestStatus> { return getSignatureRequestFoundDefault(); }
 
+/** Script the listed branch. */
+export function listSignatureRequestsListed(value: SignatureRequestPage, failure?: Failure): Case<SignatureRequestPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listSignatureRequestsProviderRejected(value: SignatureRequestPage, failure?: Failure): Case<SignatureRequestPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listSignatureRequestsInvalidResponse(value: SignatureRequestPage, failure?: Failure): Case<SignatureRequestPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listSignatureRequestsDefect(value: SignatureRequestPage, failure?: Failure): Case<SignatureRequestPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listSignatureRequests. */
+export function listSignatureRequestsRetry(failure: Failure, retryAfterMs = 0): Case<SignatureRequestPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listSignatureRequests. */
+export function listSignatureRequestsListedDefault(): Case<SignatureRequestPage> {
+  const value = SignatureRequestPageSchema.parse({"page":1,"requests":[{"hasError":false,"id":"fa5c8a0b0f492d768749333ad6fcc214c111e967","isComplete":false,"isDeclined":false,"title":"Example agreement"}],"totalPages":1});
+  return branchCase("listed", value);
+}
+/** Default listSignatureRequests scenario. */
+export function listSignatureRequestsDefault(): Case<SignatureRequestPage> { return listSignatureRequestsListedDefault(); }
+
+/** Script the sent branch. */
+export function sendSignatureRequestSent(value: SignatureRequestStatus, failure?: Failure): Case<SignatureRequestStatus> { return branchCase("sent", value, failure); }
+/** Script the providerRejected branch. */
+export function sendSignatureRequestProviderRejected(value: SignatureRequestStatus, failure?: Failure): Case<SignatureRequestStatus> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function sendSignatureRequestDefect(value: SignatureRequestStatus, failure?: Failure): Case<SignatureRequestStatus> { return branchCase("defect", value, failure); }
+/** Script a safe retry of sendSignatureRequest. */
+export function sendSignatureRequestRetry(failure: Failure, retryAfterMs = 0): Case<SignatureRequestStatus> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain sendSignatureRequest attempt. */
+export function sendSignatureRequestUncertain(value: SignatureRequestStatus, failure: Failure): Case<SignatureRequestStatus> { return uncertainCase(value, failure); }
+/** Manifest scenario sentDocument for sendSignatureRequest. */
+export function sendSignatureRequestSentDocument(): Case<SignatureRequestStatus> {
+  const value = SignatureRequestStatusSchema.parse({"hasError":false,"id":"fa5c8a0b0f492d768749333ad6fcc214c111e967","isComplete":false,"isDeclined":false,"title":"Example agreement"});
+  return branchCase("sent", value);
+}
+/** Default sendSignatureRequest scenario. */
+export function sendSignatureRequestDefault(): Case<SignatureRequestStatus> { return sendSignatureRequestSentDocument(); }
+
+/** Script the sent branch. */
+export function sendSignatureRequestWithTemplateSent(value: SignatureRequestStatus, failure?: Failure): Case<SignatureRequestStatus> { return branchCase("sent", value, failure); }
+/** Script the providerRejected branch. */
+export function sendSignatureRequestWithTemplateProviderRejected(value: SignatureRequestStatus, failure?: Failure): Case<SignatureRequestStatus> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function sendSignatureRequestWithTemplateDefect(value: SignatureRequestStatus, failure?: Failure): Case<SignatureRequestStatus> { return branchCase("defect", value, failure); }
+/** Script a safe retry of sendSignatureRequestWithTemplate. */
+export function sendSignatureRequestWithTemplateRetry(failure: Failure, retryAfterMs = 0): Case<SignatureRequestStatus> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain sendSignatureRequestWithTemplate attempt. */
+export function sendSignatureRequestWithTemplateUncertain(value: SignatureRequestStatus, failure: Failure): Case<SignatureRequestStatus> { return uncertainCase(value, failure); }
+/** Manifest scenario sentTemplate for sendSignatureRequestWithTemplate. */
+export function sendSignatureRequestWithTemplateSentTemplate(): Case<SignatureRequestStatus> {
+  const value = SignatureRequestStatusSchema.parse({"hasError":false,"id":"fa5c8a0b0f492d768749333ad6fcc214c111e967","isComplete":false,"isDeclined":false,"title":"Example agreement"});
+  return branchCase("sent", value);
+}
+/** Default sendSignatureRequestWithTemplate scenario. */
+export function sendSignatureRequestWithTemplateDefault(): Case<SignatureRequestStatus> { return sendSignatureRequestWithTemplateSentTemplate(); }
+
+/** Script the queued branch. */
+export function cancelIncompleteSignatureRequestQueued(value: CancellationQueued, failure?: Failure): Case<CancellationQueued> { return branchCase("queued", value, failure); }
+/** Script the notFound branch. */
+export function cancelIncompleteSignatureRequestNotFound(value: CancellationQueued, failure?: Failure): Case<CancellationQueued> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function cancelIncompleteSignatureRequestProviderRejected(value: CancellationQueued, failure?: Failure): Case<CancellationQueued> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function cancelIncompleteSignatureRequestDefect(value: CancellationQueued, failure?: Failure): Case<CancellationQueued> { return branchCase("defect", value, failure); }
+/** Script a safe retry of cancelIncompleteSignatureRequest. */
+export function cancelIncompleteSignatureRequestRetry(failure: Failure, retryAfterMs = 0): Case<CancellationQueued> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario cancellationQueued for cancelIncompleteSignatureRequest. */
+export function cancelIncompleteSignatureRequestCancellationQueued(): Case<CancellationQueued> {
+  const value = CancellationQueuedSchema.parse({"queued":true,"signatureRequestId":"fa5c8a0b0f492d768749333ad6fcc214c111e967"});
+  return branchCase("queued", value);
+}
+/** Default cancelIncompleteSignatureRequest scenario. */
+export function cancelIncompleteSignatureRequestDefault(): Case<CancellationQueued> { return cancelIncompleteSignatureRequestCancellationQueued(); }
+
+/** Script the reminded branch. */
+export function remindSignatureRequestReminded(value: SignatureRequestStatus, failure?: Failure): Case<SignatureRequestStatus> { return branchCase("reminded", value, failure); }
+/** Script the providerRejected branch. */
+export function remindSignatureRequestProviderRejected(value: SignatureRequestStatus, failure?: Failure): Case<SignatureRequestStatus> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function remindSignatureRequestDefect(value: SignatureRequestStatus, failure?: Failure): Case<SignatureRequestStatus> { return branchCase("defect", value, failure); }
+/** Script a safe retry of remindSignatureRequest. */
+export function remindSignatureRequestRetry(failure: Failure, retryAfterMs = 0): Case<SignatureRequestStatus> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain remindSignatureRequest attempt. */
+export function remindSignatureRequestUncertain(value: SignatureRequestStatus, failure: Failure): Case<SignatureRequestStatus> { return uncertainCase(value, failure); }
+/** Manifest scenario reminderSent for remindSignatureRequest. */
+export function remindSignatureRequestReminderSent(): Case<SignatureRequestStatus> {
+  const value = SignatureRequestStatusSchema.parse({"hasError":false,"id":"fa5c8a0b0f492d768749333ad6fcc214c111e967","isComplete":false,"isDeclined":false,"title":"Example agreement"});
+  return branchCase("reminded", value);
+}
+/** Default remindSignatureRequest scenario. */
+export function remindSignatureRequestDefault(): Case<SignatureRequestStatus> { return remindSignatureRequestReminderSent(); }
+
+/** Script the updated branch. */
+export function updateSignerNameUpdated(value: UpdatedSignerName, failure?: Failure): Case<UpdatedSignerName> { return branchCase("updated", value, failure); }
+/** Script the notFound branch. */
+export function updateSignerNameNotFound(value: UpdatedSignerName, failure?: Failure): Case<UpdatedSignerName> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function updateSignerNameProviderRejected(value: UpdatedSignerName, failure?: Failure): Case<UpdatedSignerName> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function updateSignerNameInvalidResponse(value: UpdatedSignerName, failure?: Failure): Case<UpdatedSignerName> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function updateSignerNameDefect(value: UpdatedSignerName, failure?: Failure): Case<UpdatedSignerName> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updateSignerName. */
+export function updateSignerNameRetry(failure: Failure, retryAfterMs = 0): Case<UpdatedSignerName> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario updatedDefault for updateSignerName. */
+export function updateSignerNameUpdatedDefault(): Case<UpdatedSignerName> {
+  const value = UpdatedSignerNameSchema.parse({"signatureRequestId":"fa5c8a0b0f492d768749333ad6fcc214c111e967","updated":true});
+  return branchCase("updated", value);
+}
+/** Default updateSignerName scenario. */
+export function updateSignerNameDefault(): Case<UpdatedSignerName> { return updateSignerNameUpdatedDefault(); }
+
+/** Script the listed branch. */
+export function listTemplatesListed(value: TemplatesPage, failure?: Failure): Case<TemplatesPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listTemplatesProviderRejected(value: TemplatesPage, failure?: Failure): Case<TemplatesPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listTemplatesInvalidResponse(value: TemplatesPage, failure?: Failure): Case<TemplatesPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listTemplatesDefect(value: TemplatesPage, failure?: Failure): Case<TemplatesPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listTemplates. */
+export function listTemplatesRetry(failure: Failure, retryAfterMs = 0): Case<TemplatesPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario templatePage for listTemplates. */
+export function listTemplatesTemplatePage(): Case<TemplatesPage> {
+  const value = TemplatesPageSchema.parse({"page":1,"templates":[{"id":"template-1","signerRoles":["Client"],"title":"Example agreement"}],"totalPages":1});
+  return branchCase("listed", value);
+}
+/** Default listTemplates scenario. */
+export function listTemplatesDefault(): Case<TemplatesPage> { return listTemplatesTemplatePage(); }
+
+/** Script the found branch. */
+export function getTemplateFound(value: TemplateMetadata, failure?: Failure): Case<TemplateMetadata> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getTemplateNotFound(value: TemplateMetadata, failure?: Failure): Case<TemplateMetadata> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getTemplateProviderRejected(value: TemplateMetadata, failure?: Failure): Case<TemplateMetadata> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getTemplateInvalidResponse(value: TemplateMetadata, failure?: Failure): Case<TemplateMetadata> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getTemplateDefect(value: TemplateMetadata, failure?: Failure): Case<TemplateMetadata> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getTemplate. */
+export function getTemplateRetry(failure: Failure, retryAfterMs = 0): Case<TemplateMetadata> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario sampleTemplate for getTemplate. */
+export function getTemplateSampleTemplate(): Case<TemplateMetadata> {
+  const value = TemplateMetadataSchema.parse({"id":"template-1","signerRoles":["Client"],"title":"Example agreement"});
+  return branchCase("found", value);
+}
+/** Default getTemplate scenario. */
+export function getTemplateDefault(): Case<TemplateMetadata> { return getTemplateSampleTemplate(); }
+
+/** Script the deleted branch. */
+export function deleteTemplateDeleted(value: DeletedTemplate, failure?: Failure): Case<DeletedTemplate> { return branchCase("deleted", value, failure); }
+/** Script the providerRejected branch. */
+export function deleteTemplateProviderRejected(value: DeletedTemplate, failure?: Failure): Case<DeletedTemplate> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function deleteTemplateDefect(value: DeletedTemplate, failure?: Failure): Case<DeletedTemplate> { return branchCase("defect", value, failure); }
+/** Script a safe retry of deleteTemplate. */
+export function deleteTemplateRetry(failure: Failure, retryAfterMs = 0): Case<DeletedTemplate> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario sampleDeleted for deleteTemplate. */
+export function deleteTemplateSampleDeleted(): Case<DeletedTemplate> {
+  const value = DeletedTemplateSchema.parse({"deleted":true,"templateId":"template-1"});
+  return branchCase("deleted", value);
+}
+/** Default deleteTemplate scenario. */
+export function deleteTemplateDefault(): Case<DeletedTemplate> { return deleteTemplateSampleDeleted(); }
+
 /** Scripted operations and manifest defaults for this connector. */
 export class GeneratedMock implements Operations {
   readonly #getSignatureRequest: MockQuery<GetSignatureRequestInput, SignatureRequestStatus>;
+  readonly #listSignatureRequests: MockQuery<ListSignatureRequestsInput, SignatureRequestPage>;
+  readonly #sendSignatureRequest: MockMutation<SendSignatureRequestInput, SignatureRequestStatus>;
+  readonly #sendSignatureRequestWithTemplate: MockMutation<SendSignatureRequestWithTemplateInput, SignatureRequestStatus>;
+  readonly #cancelIncompleteSignatureRequest: MockMutation<GetSignatureRequestInput, CancellationQueued>;
+  readonly #remindSignatureRequest: MockMutation<RemindSignatureRequestInput, SignatureRequestStatus>;
+  readonly #updateSignerName: MockMutation<UpdateSignerNameInput, UpdatedSignerName>;
+  readonly #listTemplates: MockQuery<ListTemplatesInput, TemplatesPage>;
+  readonly #getTemplate: MockQuery<TemplateIdentityInput, TemplateMetadata>;
+  readonly #deleteTemplate: MockMutation<TemplateIdentityInput, DeletedTemplate>;
   readonly #connection: Connection;
 
   constructor(connectionName: string) {
     this.#getSignatureRequest = newQuery<GetSignatureRequestInput, SignatureRequestStatus>(GetSignatureRequestDefinition).default(getSignatureRequestDefault());
+    this.#listSignatureRequests = newQuery<ListSignatureRequestsInput, SignatureRequestPage>(ListSignatureRequestsDefinition).default(listSignatureRequestsDefault());
+    this.#sendSignatureRequest = newMutation<SendSignatureRequestInput, SignatureRequestStatus>(SendSignatureRequestDefinition).default(sendSignatureRequestDefault());
+    this.#sendSignatureRequestWithTemplate = newMutation<SendSignatureRequestWithTemplateInput, SignatureRequestStatus>(SendSignatureRequestWithTemplateDefinition).default(sendSignatureRequestWithTemplateDefault());
+    this.#cancelIncompleteSignatureRequest = newMutation<GetSignatureRequestInput, CancellationQueued>(CancelIncompleteSignatureRequestDefinition).default(cancelIncompleteSignatureRequestDefault());
+    this.#remindSignatureRequest = newMutation<RemindSignatureRequestInput, SignatureRequestStatus>(RemindSignatureRequestDefinition).default(remindSignatureRequestDefault());
+    this.#updateSignerName = newMutation<UpdateSignerNameInput, UpdatedSignerName>(UpdateSignerNameDefinition).default(updateSignerNameDefault());
+    this.#listTemplates = newQuery<ListTemplatesInput, TemplatesPage>(ListTemplatesDefinition).default(listTemplatesDefault());
+    this.#getTemplate = newQuery<TemplateIdentityInput, TemplateMetadata>(GetTemplateDefinition).default(getTemplateDefault());
+    this.#deleteTemplate = newMutation<TemplateIdentityInput, DeletedTemplate>(DeleteTemplateDefinition).default(deleteTemplateDefault());
     this.#connection = newConnectionWithOperations(this, { provider: ProviderID, name: connectionName });
   }
 
   connection(): Connection { return this.#connection; }
   getSignatureRequest(): MockQuery<GetSignatureRequestInput, SignatureRequestStatus> { return this.#getSignatureRequest; }
+  listSignatureRequests(): MockQuery<ListSignatureRequestsInput, SignatureRequestPage> { return this.#listSignatureRequests; }
+  sendSignatureRequest(): MockMutation<SendSignatureRequestInput, SignatureRequestStatus> { return this.#sendSignatureRequest; }
+  sendSignatureRequestWithTemplate(): MockMutation<SendSignatureRequestWithTemplateInput, SignatureRequestStatus> { return this.#sendSignatureRequestWithTemplate; }
+  cancelIncompleteSignatureRequest(): MockMutation<GetSignatureRequestInput, CancellationQueued> { return this.#cancelIncompleteSignatureRequest; }
+  remindSignatureRequest(): MockMutation<RemindSignatureRequestInput, SignatureRequestStatus> { return this.#remindSignatureRequest; }
+  updateSignerName(): MockMutation<UpdateSignerNameInput, UpdatedSignerName> { return this.#updateSignerName; }
+  listTemplates(): MockQuery<ListTemplatesInput, TemplatesPage> { return this.#listTemplates; }
+  getTemplate(): MockQuery<TemplateIdentityInput, TemplateMetadata> { return this.#getTemplate; }
+  deleteTemplate(): MockMutation<TemplateIdentityInput, DeletedTemplate> { return this.#deleteTemplate; }
   assertNoFailures(): void {
     this.#getSignatureRequest.assertNoFailures();
+    this.#listSignatureRequests.assertNoFailures();
+    this.#sendSignatureRequest.assertNoFailures();
+    this.#sendSignatureRequestWithTemplate.assertNoFailures();
+    this.#cancelIncompleteSignatureRequest.assertNoFailures();
+    this.#remindSignatureRequest.assertNoFailures();
+    this.#updateSignerName.assertNoFailures();
+    this.#listTemplates.assertNoFailures();
+    this.#getTemplate.assertNoFailures();
+    this.#deleteTemplate.assertNoFailures();
   }
 }

@@ -11,3 +11,7 @@ The [TypeScript package](typescript/) includes a [runnable Dex Flow](typescript/
 ## Python
 
 The [Python package](python/) provides the same signed application Query and a runnable Dex Worker example.
+
+## Java and Rust
+
+The [Java Worker](java/) and [Rust Worker](rust/) run the same signed application query using the `gowu` connection.

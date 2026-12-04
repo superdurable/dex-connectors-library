@@ -4,7 +4,7 @@
   "package": {
     "ecosystem": "npm",
     "name": "@superdurable/connector-linkedin-ads",
-    "version": "0.1.0"
+    "version": "0.2.0"
   },
   "factories": [
     {
@@ -54,6 +54,411 @@
             "type": "string"
           }
         },
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListCampaignGroupsStep",
+      "kind": "query",
+      "operationId": "listCampaignGroups",
+      "inputType": "ListCampaignGroupsInput",
+      "description": "Search one page of campaign groups in an account by status.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListCampaignGroupsInput selects campaign groups in one account and status.",
+        "properties": {
+          "accountId": {
+            "type": "string"
+          },
+          "pageSize": {
+            "type": "integer"
+          },
+          "pageToken": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "accountId",
+          "status"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListCampaignsStep",
+      "kind": "query",
+      "operationId": "listCampaigns",
+      "inputType": "ListCampaignsInput",
+      "description": "Search one page of campaigns in an account by status.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListCampaignsInput selects campaigns in one account and status.",
+        "properties": {
+          "accountId": {
+            "type": "string"
+          },
+          "pageSize": {
+            "type": "integer"
+          },
+          "pageToken": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "accountId",
+          "status"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListCreativesStep",
+      "kind": "query",
+      "operationId": "listCreatives",
+      "inputType": "ListCreativesInput",
+      "description": "Search one page of creatives in an account.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListCreativesInput selects creatives for one campaign in an account.",
+        "properties": {
+          "accountId": {
+            "type": "string"
+          },
+          "campaignId": {
+            "type": "string"
+          },
+          "pageSize": {
+            "type": "integer"
+          },
+          "pageToken": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "accountId",
+          "campaignId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetAdAccountStep",
+      "kind": "query",
+      "operationId": "getAdAccount",
+      "inputType": "GetAdAccountInput",
+      "description": "Read one LinkedIn Advertising account by decimal ID.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetAdAccountInput identifies one Advertising account.",
+        "properties": {
+          "id": {
+            "description": "ID is the decimal account ID from listAdAccounts.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetCampaignGroupStep",
+      "kind": "query",
+      "operationId": "getCampaignGroup",
+      "inputType": "GetCampaignGroupInput",
+      "description": "Read one campaign group in an Advertising account.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetCampaignGroupInput identifies one campaign group in an account.",
+        "properties": {
+          "accountId": {
+            "description": "AccountID is the decimal Advertising account ID.",
+            "type": "string"
+          },
+          "groupId": {
+            "description": "GroupID is the decimal campaign group ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "accountId",
+          "groupId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetCampaignStep",
+      "kind": "query",
+      "operationId": "getCampaign",
+      "inputType": "GetCampaignInput",
+      "description": "Read one campaign in an Advertising account.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetCampaignInput identifies one campaign in an account.",
+        "properties": {
+          "accountId": {
+            "description": "AccountID is the decimal Advertising account ID.",
+            "type": "string"
+          },
+          "campaignId": {
+            "description": "CampaignID is the decimal campaign ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "accountId",
+          "campaignId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetCreativeStep",
+      "kind": "query",
+      "operationId": "getCreative",
+      "inputType": "GetCreativeInput",
+      "description": "Read one creative in an Advertising account by its URN.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetCreativeInput identifies one creative in an account.",
+        "properties": {
+          "accountId": {
+            "description": "AccountID is the decimal Advertising account ID.",
+            "type": "string"
+          },
+          "creativeUrn": {
+            "description": "CreativeURN is the full sponsoredCreative URN from listCreatives.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "accountId",
+          "creativeUrn"
+        ],
         "type": "object"
       }
     }

@@ -21,12 +21,18 @@ CONNECTOR_ID = "twilio-messaging"
 PROVIDER = "twilio"
 SEND_MESSAGE_OPERATION_ID = "sendMessage"
 GET_MESSAGE_OPERATION_ID = "getMessage"
+LIST_MESSAGES_OPERATION_ID = "listMessages"
+DELETE_MESSAGE_OPERATION_ID = "deleteMessage"
+REDACT_MESSAGE_OPERATION_ID = "redactMessage"
 ACCEPTED = "accepted"
 DEFECT = "defect"
+DELETED = "deleted"
 FOUND = "found"
 INVALID_RESPONSE = "invalidResponse"
+LISTED = "listed"
 NOT_FOUND = "notFound"
 PROVIDER_REJECTED = "providerRejected"
+REDACTED = "redacted"
 UNCERTAIN = "uncertain"
 
 SEND_MESSAGE_DEFINITION = MutationDefinition(
@@ -60,6 +66,52 @@ GET_MESSAGE_DEFINITION = QueryDefinition(
         2,
         execute_retry=default_connector_step_execute_retry_policy(),
     ),
+)
+
+LIST_MESSAGES_DEFINITION = QueryDefinition(
+    OperationRef(CONNECTOR_ID, LIST_MESSAGES_OPERATION_ID),
+    (
+        BranchDefinition(LISTED, "Twilio returned the requested message page.", False),
+        BranchDefinition(PROVIDER_REJECTED, "Twilio definitively rejected the list request.", True),
+        BranchDefinition(INVALID_RESPONSE, "Twilio returned an invalid or oversized message page.", True),
+        BranchDefinition(DEFECT, "The list filters or connection are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+DELETE_MESSAGE_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, DELETE_MESSAGE_OPERATION_ID),
+    (
+        BranchDefinition(DELETED, "Twilio deleted the record or it was already absent.", False),
+        BranchDefinition(PROVIDER_REJECTED, "Twilio definitively rejected the deletion.", True),
+        BranchDefinition(DEFECT, "The message SID or connection is invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
+)
+
+REDACT_MESSAGE_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, REDACT_MESSAGE_OPERATION_ID),
+    (
+        BranchDefinition(REDACTED, "Twilio erased the stored message body.", False),
+        BranchDefinition(NOT_FOUND, "The message does not exist.", True),
+        BranchDefinition(PROVIDER_REJECTED, "Twilio definitively rejected the redaction.", True),
+        BranchDefinition(DEFECT, "The message SID or connection is invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
 )
 
 MESSAGE_RECEIVED_TRIGGER_DEFINITION = TriggerDefinition(

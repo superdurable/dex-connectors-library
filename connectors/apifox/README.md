@@ -16,3 +16,10 @@ a runnable Dex Flow and Go-recorded provider conformance scenarios.
 The [TypeScript package](typescript/README.md) implements
 `getProjectAPISummary` with a runnable Dex Flow and Go-recorded provider
 conformance scenarios.
+
+## Java and Rust
+
+The [Java package](java/README.md) and [Rust crate](rust/README.md) each provide a typed
+`getProjectAPISummary` Query Step and a runnable Worker. Both examples retry a transient
+export failure through Dex. All five languages replay the same Go-recorded requests and
+responses, including oversized exports and credentials echoed in the title or version.

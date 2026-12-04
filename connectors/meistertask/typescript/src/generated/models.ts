@@ -10,9 +10,9 @@ import type { CredentialProvider } from '@superdurable/connectors-sdk';
 export interface Config {
   /** MeisterTask API root as an absolute HTTPS URL. Blank uses the displayed endpoint; override only for a trusted local test gateway. */
   baseUrl?: string;
-  /** Maximum duration of one API request as a positive Go duration such as 15s. Blank uses the displayed default; increase for slow task reads. Runtime value in milliseconds. */
+  /** Maximum duration of one API request as a positive Go duration. Blank uses the displayed default; increase only for slow MeisterTask responses. Runtime value in milliseconds. */
   timeoutMs?: number;
-  /** Maximum complete task response in bytes as a positive integer. Blank uses the displayed default; increase for unusually large task metadata. */
+  /** Maximum complete API response in bytes as a positive integer. Blank uses the displayed default; increase for unusually large resource pages. */
   maxResponseBytes?: number;
 }
 
@@ -64,10 +64,328 @@ export function decodeCredentials(value: unknown): Credentials {
 /** Host-owned source of private connector credentials. */
 export type CredentialSource = CredentialProvider<Credentials>;
 
-/** GetTaskInput selects a task by its non-secret MeisterTask ID. */
-export interface GetTaskInput {
-  /** TaskID is the ID shown in MeisterTask Tasks or returned by the API. */
+/** ListChecklistItemsInput selects a checklist and one page of items. */
+export interface ListChecklistItemsInput {
+  /** ChecklistID is the positive parent checklist ID. */
+  "checklistId": string;
+  /** Page is one-based; zero selects the first page. */
+  "page": number;
+  /** Items is the positive page size; zero uses the provider default. */
+  "items": number;
+}
+/** ChecklistItemSummary contains one checklist item's identity and state. */
+export interface ChecklistItemSummary {
+  /** ID is the positive item ID. */
+  "id": string;
+  /** ChecklistID is the positive parent checklist ID. */
+  "checklistId": string;
+  /** Name is the item's visible name. */
+  "name": string;
+  /** Status is 1 actionable or 5 completed. */
+  "status": string;
+}
+/** ChecklistItemsPage contains one page of checklist identities. */
+export interface ChecklistItemsPage {
+  /** Items are returned in provider order. */
+  "items": Array<ChecklistItemSummary> | null;
+  /** Page is the requested one-based page number. */
+  "page": number;
+}
+/** GetChecklistItemInput selects one checklist item. */
+export interface GetChecklistItemInput {
+  /** ChecklistItemID is a positive decimal item ID. */
+  "checklistItemId": string;
+}
+/** UpdateChecklistItemInput replaces selected checklist fields. */
+export interface UpdateChecklistItemInput {
+  /** ChecklistItemID is the positive checklist ID returned by MeisterTask. */
+  "checklistItemId": string;
+  /** Name replaces the checklist name when provided; blank is invalid. */
+  "name"?: string | undefined;
+  /** Status sets 1 actionable or 5 completed. */
+  "status"?: number | undefined;
+}
+/** DeleteChecklistItemInput identifies the checklist to remove. */
+export interface DeleteChecklistItemInput {
+  /** ChecklistItemID is a positive decimal checklist ID. */
+  "checklistItemId": string;
+}
+/** DeletedChecklistItem confirms the requested checklist ID. */
+export interface DeletedChecklistItem {
+  /** ChecklistItemID is the ID submitted for deletion. */
+  "checklistItemId": string;
+}
+/** CreateChecklistItemInput names a new checklist. */
+export interface CreateChecklistItemInput {
+  /** ChecklistID is the positive parent checklist ID. */
+  "checklistId": string;
+  /** Name is the nonempty checklist name. */
+  "name": string;
+}
+/** ListTaskChecklistsInput selects a task and one page of checklists. */
+export interface ListTaskChecklistsInput {
+  /** TaskID is the positive parent task ID. */
   "taskId": string;
+  /** Page is one-based; zero selects the first page. */
+  "page": number;
+  /** Items is the positive page size; zero uses the provider default. */
+  "items": number;
+}
+/** ChecklistSummary contains task checklist identity and name. */
+export interface ChecklistSummary {
+  /** ID is the positive checklist ID. */
+  "id": string;
+  /** TaskID is the positive parent task ID. */
+  "taskId": string;
+  /** Name is the checklist's visible name. */
+  "name": string;
+}
+/** TaskChecklistsPage contains one page of checklist identities. */
+export interface TaskChecklistsPage {
+  /** Checklists are returned in provider order. */
+  "checklists": Array<ChecklistSummary> | null;
+  /** Page is the requested one-based page number. */
+  "page": number;
+}
+/** GetChecklistInput selects one checklist. */
+export interface GetChecklistInput {
+  /** ChecklistID is a positive decimal checklist ID. */
+  "checklistId": string;
+}
+/** UpdateChecklistInput replaces selected checklist fields. */
+export interface UpdateChecklistInput {
+  /** ChecklistID is the positive checklist ID returned by MeisterTask. */
+  "checklistId": string;
+  /** Name replaces the checklist name when provided; blank is invalid. */
+  "name"?: string | undefined;
+}
+/** DeleteChecklistInput identifies the checklist to remove. */
+export interface DeleteChecklistInput {
+  /** ChecklistID is a positive decimal checklist ID. */
+  "checklistId": string;
+}
+/** DeletedChecklist confirms the requested checklist ID. */
+export interface DeletedChecklist {
+  /** ChecklistID is the ID submitted for deletion. */
+  "checklistId": string;
+}
+/** CreateTaskChecklistInput names a new checklist. */
+export interface CreateTaskChecklistInput {
+  /** TaskID is the positive parent task ID. */
+  "taskId": string;
+  /** Name is the nonempty checklist name. */
+  "name": string;
+}
+/** ListProjectLabelsInput identifies a project. */
+export interface ListProjectLabelsInput {
+  /** ProjectID is the positive parent project ID. */
+  "projectId": string;
+}
+/** ProjectLabelSummary identifies one label defined in a project. */
+export interface ProjectLabelSummary {
+  /** ID is the positive label ID. */
+  "id": string;
+  /** ProjectID is the parent project ID. */
+  "projectId": string;
+  /** Name is the label's visible name. */
+  "name": string;
+}
+/** ProjectLabels contains labels defined in one project. */
+export interface ProjectLabels {
+  /** Labels are returned in provider order. */
+  "labels": Array<ProjectLabelSummary> | null;
+  /** ProjectID is the requested parent project ID. */
+  "projectId": string;
+}
+/** ListTaskLabelsInput identifies a task. */
+export interface ListTaskLabelsInput {
+  /** TaskID is the positive parent task ID. */
+  "taskId": string;
+}
+/** TaskLabelSummary identifies one label attachment. */
+export interface TaskLabelSummary {
+  /** ID is the positive task-label attachment ID. */
+  "id": string;
+  /** TaskID is the parent task ID. */
+  "taskId": string;
+  /** LabelID is the attached project label ID. */
+  "labelId": string;
+}
+/** TaskLabels contains one task's label attachments. */
+export interface TaskLabels {
+  /** Labels are returned in provider order. */
+  "labels": Array<TaskLabelSummary> | null;
+  /** TaskID is the requested parent task ID. */
+  "taskId": string;
+}
+/** RemoveTaskLabelInput identifies the attachment to remove. */
+export interface RemoveTaskLabelInput {
+  /** TaskLabelID is a positive decimal attachment ID. */
+  "taskLabelId": string;
+}
+/** RemovedTaskLabel confirms the requested attachment ID. */
+export interface RemovedTaskLabel {
+  /** TaskLabelID is the ID submitted for deletion. */
+  "taskLabelId": string;
+}
+/** AddTaskLabelInput attaches one project label to a task. */
+export interface AddTaskLabelInput {
+  /** TaskID is the positive parent task ID. */
+  "taskId": string;
+  /** LabelID is the positive project label ID. */
+  "labelId": string;
+}
+/** ListCommentsInput selects a task and one page of comments. */
+export interface ListCommentsInput {
+  /** TaskID is the positive parent task ID. */
+  "taskId": string;
+  /** Page is one-based; zero selects the first page. */
+  "page": number;
+  /** Items is the positive page size; zero uses the provider default. */
+  "items": number;
+}
+/** CommentSummary contains non-secret comment identity and attribution. */
+export interface CommentSummary {
+  /** ID is the positive comment ID. */
+  "id": string;
+  /** TaskID is the positive parent task ID. */
+  "taskId": string;
+  /** PersonID is the positive author ID. */
+  "personId": string;
+}
+/** CommentsPage contains one page of comment identities. */
+export interface CommentsPage {
+  /** Comments are returned in provider order. */
+  "comments": Array<CommentSummary> | null;
+  /** Page is the requested one-based page number. */
+  "page": number;
+}
+/** GetCommentInput selects one comment. */
+export interface GetCommentInput {
+  /** CommentID is a positive decimal comment ID. */
+  "commentId": string;
+}
+/** DeleteCommentInput identifies the comment to remove. */
+export interface DeleteCommentInput {
+  /** CommentID is a positive decimal comment ID. */
+  "commentId": string;
+}
+/** DeletedComment confirms the requested comment ID. */
+export interface DeletedComment {
+  /** CommentID is the ID submitted for deletion. */
+  "commentId": string;
+}
+/** CreateCommentInput adds Markdown text to one task. */
+export interface CreateCommentInput {
+  /** TaskID is the positive parent task ID. */
+  "taskId": string;
+  /** Text is the nonempty Markdown comment text. */
+  "text": string;
+}
+/** ListSectionsInput selects one page of sections. */
+export interface ListSectionsInput {
+  /** Page is one-based; zero selects the first page. */
+  "page": number;
+  /** Items is the positive page size; zero uses the provider default. */
+  "items": number;
+  /** Status is active, trashed, or all; blank uses active. */
+  "status": string;
+}
+/** SectionSummary contains the non-secret section identity and status. */
+export interface SectionSummary {
+  /** ID is the positive MeisterTask section ID. */
+  "id": string;
+  /** Name is the section name. */
+  "name": string;
+  /** Status is the provider's decimal status code. */
+  "status": string;
+  /** ProjectID is the positive parent project ID. */
+  "projectId": string;
+}
+/** SectionsPage contains one ordered page of section summaries. */
+export interface SectionsPage {
+  /** Sections are the sections visible to the token owner. */
+  "sections": Array<SectionSummary> | null;
+  /** Page is the requested one-based page number. */
+  "page": number;
+}
+/** GetSectionInput identifies one section. */
+export interface GetSectionInput {
+  /** SectionID is a positive decimal ID from MeisterTask Sections. */
+  "sectionId": string;
+}
+/** UpdateSectionInput replaces selected section fields. */
+export interface UpdateSectionInput {
+  /** SectionID is the positive section ID returned by MeisterTask. */
+  "sectionId": string;
+  /** Name replaces the section name when provided; blank is invalid. */
+  "name"?: string | undefined;
+  /** Status is 1 active or 2 trashed. */
+  "status"?: number | undefined;
+}
+/** CreateSectionInput names a new section. */
+export interface CreateSectionInput {
+  /** ProjectID is the positive parent project ID. */
+  "projectId": string;
+  /** Name is the nonempty section name. */
+  "name": string;
+}
+/** ListProjectsInput selects one page of projects. */
+export interface ListProjectsInput {
+  /** Page is one-based; zero selects the first page. */
+  "page": number;
+  /** Items is the positive page size; zero uses the provider default. */
+  "items": number;
+  /** Status is active, archived, or all; blank uses active. */
+  "status": string;
+}
+/** ProjectSummary contains the non-secret project identity and status. */
+export interface ProjectSummary {
+  /** ID is the positive MeisterTask project ID. */
+  "id": string;
+  /** Name is the project name. */
+  "name": string;
+  /** Status is the provider's decimal status code. */
+  "status": string;
+}
+/** ProjectsPage contains one ordered page of project summaries. */
+export interface ProjectsPage {
+  /** Projects are the projects visible to the token owner. */
+  "projects": Array<ProjectSummary> | null;
+  /** Page is the requested one-based page number. */
+  "page": number;
+}
+/** GetProjectInput identifies one project. */
+export interface GetProjectInput {
+  /** ProjectID is a positive decimal ID from MeisterTask Projects. */
+  "projectId": string;
+}
+/** UpdateProjectInput replaces selected project fields. */
+export interface UpdateProjectInput {
+  /** ProjectID is the positive project ID returned by MeisterTask. */
+  "projectId": string;
+  /** Name replaces the project name when provided; blank is invalid. */
+  "name"?: string | undefined;
+  /** Notes replaces the description; blank clears it. */
+  "notes"?: string | undefined;
+  /** Status is 1 active, 4 trashed, or 5 archived. */
+  "status"?: number | undefined;
+}
+/** CreateProjectInput names a new project. */
+export interface CreateProjectInput {
+  /** Name is the nonempty project name. */
+  "name": string;
+  /** Notes is optional plain-text project detail; blank omits it. */
+  "notes": string;
+}
+/** ListTasksInput selects one page from the MeisterTask tasks collection. */
+export interface ListTasksInput {
+  /** Page is the positive one-based page number; zero selects the first page. */
+  "page": number;
+  /** Items is the positive maximum number of tasks in a page; zero uses the provider default. */
+  "items": number;
+  /** Status filters by open, completed, completed_archived, or trashed; blank includes all statuses. */
+  "status": string;
 }
 /** TaskSummary contains the task's ID, name, and numeric status code. */
 export interface TaskSummary {
@@ -78,11 +396,318 @@ export interface TaskSummary {
   /** Status is MeisterTask's numeric status code represented as decimal text. */
   "status": string;
 }
+/** TasksPage contains one requested page of public task summaries. */
+export interface TasksPage {
+  /** Tasks is the ordered set of tasks in this response. */
+  "tasks": Array<TaskSummary> | null;
+  /** Page is the requested one-based page number. */
+  "page": number;
+}
+/** GetTaskInput selects a task by its non-secret MeisterTask ID. */
+export interface GetTaskInput {
+  /** TaskID is the ID shown in MeisterTask Tasks or returned by the API. */
+  "taskId": string;
+}
+/** UpdateTaskInput sets selected task fields to absolute values. */
+export interface UpdateTaskInput {
+  /** TaskID is the positive task ID returned by MeisterTask. */
+  "taskId": string;
+  /** Name replaces the task name when provided; an empty name is invalid. */
+  "name"?: string | undefined;
+  /** Notes replaces task notes when provided; an empty string clears them. */
+  "notes"?: string | undefined;
+  /** Status sets 1 open, 2 completed, 8 trashed, or 18 completed and archived. */
+  "status"?: number | undefined;
+  /** AssignedToID replaces the assignee with a positive person ID. */
+  "assignedToId"?: number | undefined;
+  /** SectionID moves the task to a positive destination section ID. */
+  "sectionId"?: number | undefined;
+  /** Due replaces the due date with an RFC 3339 timestamp. */
+  "due"?: string | undefined;
+}
+/** CreateTaskInput names a task and its parent section. */
+export interface CreateTaskInput {
+  /** SectionID is the positive section ID from MeisterTask. */
+  "sectionId": string;
+  /** Name is the nonempty new task name. */
+  "name": string;
+  /** Notes is optional plain-text task detail; blank creates no notes. */
+  "notes": string;
+}
 
-/** Runtime validator for GetTaskInput. */
-export const GetTaskInputSchema = z.strictObject({
+/** Runtime validator for ListChecklistItemsInput. */
+export const ListChecklistItemsInputSchema = z.strictObject({
+  "checklistId": z.string(),
+  "page": z.number().int(),
+  "items": z.number().int(),
+}) satisfies z.ZodType<ListChecklistItemsInput>;
+
+/** Runtime validator for ChecklistItemSummary. */
+export const ChecklistItemSummarySchema = z.strictObject({
+  "id": z.string(),
+  "checklistId": z.string(),
+  "name": z.string(),
+  "status": z.string(),
+}) satisfies z.ZodType<ChecklistItemSummary>;
+
+/** Runtime validator for ChecklistItemsPage. */
+export const ChecklistItemsPageSchema = z.strictObject({
+  "items": z.array(ChecklistItemSummarySchema).nullable(),
+  "page": z.number().int(),
+}) satisfies z.ZodType<ChecklistItemsPage>;
+
+/** Runtime validator for GetChecklistItemInput. */
+export const GetChecklistItemInputSchema = z.strictObject({
+  "checklistItemId": z.string(),
+}) satisfies z.ZodType<GetChecklistItemInput>;
+
+/** Runtime validator for UpdateChecklistItemInput. */
+export const UpdateChecklistItemInputSchema = z.strictObject({
+  "checklistItemId": z.string(),
+  "name": z.string().optional(),
+  "status": z.number().int().optional(),
+}) satisfies z.ZodType<UpdateChecklistItemInput>;
+
+/** Runtime validator for DeleteChecklistItemInput. */
+export const DeleteChecklistItemInputSchema = z.strictObject({
+  "checklistItemId": z.string(),
+}) satisfies z.ZodType<DeleteChecklistItemInput>;
+
+/** Runtime validator for DeletedChecklistItem. */
+export const DeletedChecklistItemSchema = z.strictObject({
+  "checklistItemId": z.string(),
+}) satisfies z.ZodType<DeletedChecklistItem>;
+
+/** Runtime validator for CreateChecklistItemInput. */
+export const CreateChecklistItemInputSchema = z.strictObject({
+  "checklistId": z.string(),
+  "name": z.string(),
+}) satisfies z.ZodType<CreateChecklistItemInput>;
+
+/** Runtime validator for ListTaskChecklistsInput. */
+export const ListTaskChecklistsInputSchema = z.strictObject({
   "taskId": z.string(),
-}) satisfies z.ZodType<GetTaskInput>;
+  "page": z.number().int(),
+  "items": z.number().int(),
+}) satisfies z.ZodType<ListTaskChecklistsInput>;
+
+/** Runtime validator for ChecklistSummary. */
+export const ChecklistSummarySchema = z.strictObject({
+  "id": z.string(),
+  "taskId": z.string(),
+  "name": z.string(),
+}) satisfies z.ZodType<ChecklistSummary>;
+
+/** Runtime validator for TaskChecklistsPage. */
+export const TaskChecklistsPageSchema = z.strictObject({
+  "checklists": z.array(ChecklistSummarySchema).nullable(),
+  "page": z.number().int(),
+}) satisfies z.ZodType<TaskChecklistsPage>;
+
+/** Runtime validator for GetChecklistInput. */
+export const GetChecklistInputSchema = z.strictObject({
+  "checklistId": z.string(),
+}) satisfies z.ZodType<GetChecklistInput>;
+
+/** Runtime validator for UpdateChecklistInput. */
+export const UpdateChecklistInputSchema = z.strictObject({
+  "checklistId": z.string(),
+  "name": z.string().optional(),
+}) satisfies z.ZodType<UpdateChecklistInput>;
+
+/** Runtime validator for DeleteChecklistInput. */
+export const DeleteChecklistInputSchema = z.strictObject({
+  "checklistId": z.string(),
+}) satisfies z.ZodType<DeleteChecklistInput>;
+
+/** Runtime validator for DeletedChecklist. */
+export const DeletedChecklistSchema = z.strictObject({
+  "checklistId": z.string(),
+}) satisfies z.ZodType<DeletedChecklist>;
+
+/** Runtime validator for CreateTaskChecklistInput. */
+export const CreateTaskChecklistInputSchema = z.strictObject({
+  "taskId": z.string(),
+  "name": z.string(),
+}) satisfies z.ZodType<CreateTaskChecklistInput>;
+
+/** Runtime validator for ListProjectLabelsInput. */
+export const ListProjectLabelsInputSchema = z.strictObject({
+  "projectId": z.string(),
+}) satisfies z.ZodType<ListProjectLabelsInput>;
+
+/** Runtime validator for ProjectLabelSummary. */
+export const ProjectLabelSummarySchema = z.strictObject({
+  "id": z.string(),
+  "projectId": z.string(),
+  "name": z.string(),
+}) satisfies z.ZodType<ProjectLabelSummary>;
+
+/** Runtime validator for ProjectLabels. */
+export const ProjectLabelsSchema = z.strictObject({
+  "labels": z.array(ProjectLabelSummarySchema).nullable(),
+  "projectId": z.string(),
+}) satisfies z.ZodType<ProjectLabels>;
+
+/** Runtime validator for ListTaskLabelsInput. */
+export const ListTaskLabelsInputSchema = z.strictObject({
+  "taskId": z.string(),
+}) satisfies z.ZodType<ListTaskLabelsInput>;
+
+/** Runtime validator for TaskLabelSummary. */
+export const TaskLabelSummarySchema = z.strictObject({
+  "id": z.string(),
+  "taskId": z.string(),
+  "labelId": z.string(),
+}) satisfies z.ZodType<TaskLabelSummary>;
+
+/** Runtime validator for TaskLabels. */
+export const TaskLabelsSchema = z.strictObject({
+  "labels": z.array(TaskLabelSummarySchema).nullable(),
+  "taskId": z.string(),
+}) satisfies z.ZodType<TaskLabels>;
+
+/** Runtime validator for RemoveTaskLabelInput. */
+export const RemoveTaskLabelInputSchema = z.strictObject({
+  "taskLabelId": z.string(),
+}) satisfies z.ZodType<RemoveTaskLabelInput>;
+
+/** Runtime validator for RemovedTaskLabel. */
+export const RemovedTaskLabelSchema = z.strictObject({
+  "taskLabelId": z.string(),
+}) satisfies z.ZodType<RemovedTaskLabel>;
+
+/** Runtime validator for AddTaskLabelInput. */
+export const AddTaskLabelInputSchema = z.strictObject({
+  "taskId": z.string(),
+  "labelId": z.string(),
+}) satisfies z.ZodType<AddTaskLabelInput>;
+
+/** Runtime validator for ListCommentsInput. */
+export const ListCommentsInputSchema = z.strictObject({
+  "taskId": z.string(),
+  "page": z.number().int(),
+  "items": z.number().int(),
+}) satisfies z.ZodType<ListCommentsInput>;
+
+/** Runtime validator for CommentSummary. */
+export const CommentSummarySchema = z.strictObject({
+  "id": z.string(),
+  "taskId": z.string(),
+  "personId": z.string(),
+}) satisfies z.ZodType<CommentSummary>;
+
+/** Runtime validator for CommentsPage. */
+export const CommentsPageSchema = z.strictObject({
+  "comments": z.array(CommentSummarySchema).nullable(),
+  "page": z.number().int(),
+}) satisfies z.ZodType<CommentsPage>;
+
+/** Runtime validator for GetCommentInput. */
+export const GetCommentInputSchema = z.strictObject({
+  "commentId": z.string(),
+}) satisfies z.ZodType<GetCommentInput>;
+
+/** Runtime validator for DeleteCommentInput. */
+export const DeleteCommentInputSchema = z.strictObject({
+  "commentId": z.string(),
+}) satisfies z.ZodType<DeleteCommentInput>;
+
+/** Runtime validator for DeletedComment. */
+export const DeletedCommentSchema = z.strictObject({
+  "commentId": z.string(),
+}) satisfies z.ZodType<DeletedComment>;
+
+/** Runtime validator for CreateCommentInput. */
+export const CreateCommentInputSchema = z.strictObject({
+  "taskId": z.string(),
+  "text": z.string(),
+}) satisfies z.ZodType<CreateCommentInput>;
+
+/** Runtime validator for ListSectionsInput. */
+export const ListSectionsInputSchema = z.strictObject({
+  "page": z.number().int(),
+  "items": z.number().int(),
+  "status": z.string(),
+}) satisfies z.ZodType<ListSectionsInput>;
+
+/** Runtime validator for SectionSummary. */
+export const SectionSummarySchema = z.strictObject({
+  "id": z.string(),
+  "name": z.string(),
+  "status": z.string(),
+  "projectId": z.string(),
+}) satisfies z.ZodType<SectionSummary>;
+
+/** Runtime validator for SectionsPage. */
+export const SectionsPageSchema = z.strictObject({
+  "sections": z.array(SectionSummarySchema).nullable(),
+  "page": z.number().int(),
+}) satisfies z.ZodType<SectionsPage>;
+
+/** Runtime validator for GetSectionInput. */
+export const GetSectionInputSchema = z.strictObject({
+  "sectionId": z.string(),
+}) satisfies z.ZodType<GetSectionInput>;
+
+/** Runtime validator for UpdateSectionInput. */
+export const UpdateSectionInputSchema = z.strictObject({
+  "sectionId": z.string(),
+  "name": z.string().optional(),
+  "status": z.number().int().optional(),
+}) satisfies z.ZodType<UpdateSectionInput>;
+
+/** Runtime validator for CreateSectionInput. */
+export const CreateSectionInputSchema = z.strictObject({
+  "projectId": z.string(),
+  "name": z.string(),
+}) satisfies z.ZodType<CreateSectionInput>;
+
+/** Runtime validator for ListProjectsInput. */
+export const ListProjectsInputSchema = z.strictObject({
+  "page": z.number().int(),
+  "items": z.number().int(),
+  "status": z.string(),
+}) satisfies z.ZodType<ListProjectsInput>;
+
+/** Runtime validator for ProjectSummary. */
+export const ProjectSummarySchema = z.strictObject({
+  "id": z.string(),
+  "name": z.string(),
+  "status": z.string(),
+}) satisfies z.ZodType<ProjectSummary>;
+
+/** Runtime validator for ProjectsPage. */
+export const ProjectsPageSchema = z.strictObject({
+  "projects": z.array(ProjectSummarySchema).nullable(),
+  "page": z.number().int(),
+}) satisfies z.ZodType<ProjectsPage>;
+
+/** Runtime validator for GetProjectInput. */
+export const GetProjectInputSchema = z.strictObject({
+  "projectId": z.string(),
+}) satisfies z.ZodType<GetProjectInput>;
+
+/** Runtime validator for UpdateProjectInput. */
+export const UpdateProjectInputSchema = z.strictObject({
+  "projectId": z.string(),
+  "name": z.string().optional(),
+  "notes": z.string().optional(),
+  "status": z.number().int().optional(),
+}) satisfies z.ZodType<UpdateProjectInput>;
+
+/** Runtime validator for CreateProjectInput. */
+export const CreateProjectInputSchema = z.strictObject({
+  "name": z.string(),
+  "notes": z.string(),
+}) satisfies z.ZodType<CreateProjectInput>;
+
+/** Runtime validator for ListTasksInput. */
+export const ListTasksInputSchema = z.strictObject({
+  "page": z.number().int(),
+  "items": z.number().int(),
+  "status": z.string(),
+}) satisfies z.ZodType<ListTasksInput>;
 
 /** Runtime validator for TaskSummary. */
 export const TaskSummarySchema = z.strictObject({
@@ -90,3 +715,32 @@ export const TaskSummarySchema = z.strictObject({
   "name": z.string(),
   "status": z.string(),
 }) satisfies z.ZodType<TaskSummary>;
+
+/** Runtime validator for TasksPage. */
+export const TasksPageSchema = z.strictObject({
+  "tasks": z.array(TaskSummarySchema).nullable(),
+  "page": z.number().int(),
+}) satisfies z.ZodType<TasksPage>;
+
+/** Runtime validator for GetTaskInput. */
+export const GetTaskInputSchema = z.strictObject({
+  "taskId": z.string(),
+}) satisfies z.ZodType<GetTaskInput>;
+
+/** Runtime validator for UpdateTaskInput. */
+export const UpdateTaskInputSchema = z.strictObject({
+  "taskId": z.string(),
+  "name": z.string().optional(),
+  "notes": z.string().optional(),
+  "status": z.number().int().optional(),
+  "assignedToId": z.number().int().optional(),
+  "sectionId": z.number().int().optional(),
+  "due": z.string().optional(),
+}) satisfies z.ZodType<UpdateTaskInput>;
+
+/** Runtime validator for CreateTaskInput. */
+export const CreateTaskInputSchema = z.strictObject({
+  "sectionId": z.string(),
+  "name": z.string(),
+  "notes": z.string(),
+}) satisfies z.ZodType<CreateTaskInput>;

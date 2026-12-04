@@ -6,7 +6,7 @@ import { ManifestCredentialRefreshDriver } from '@superdurable/connectors-sdk/oa
 import { BodyTooLargeError, ProviderTransportError, isHeaderSafeCredential, parseRetryAfter, sendProviderRequest, validateBaseURL, type ProviderRequest, type ProviderResponse } from '@superdurable/connectors-sdk/providerhttp';
 import { Authorization, CredentialFields } from './generated/refresh.js';
 import type { Config, Credentials } from './generated/models.js';
-import { ListPinsOperation } from './operations.js';
+import { GetBoardOperation, GetPinOperation, ListBoardsOperation, ListBoardPinsOperation, ListBoardSectionsOperation, ListBoardSectionPinsOperation, ListPinsOperation } from './operations.js';
 
 /** Injectable Pinterest transport and OAuth refresh dependencies. */
 export interface PinterestClientOptions {
@@ -47,7 +47,26 @@ export class PinterestClient {
     this.now = options.now ?? (() => new Date());
   }
 
-  /** Bind the pin page Query. */ listPins(): ListPinsOperation { return new ListPinsOperation(this); }
+  /** Read one board and its display name. */
+  getBoard(): GetBoardOperation { return new GetBoardOperation(this); }
+
+  /** Read one Pin, its board ID, and its title. */
+  getPin(): GetPinOperation { return new GetPinOperation(this); }
+
+  /** List one page of boards owned by the account. */
+  listBoards(): ListBoardsOperation { return new ListBoardsOperation(this); }
+
+  /** List one page of Pins on a board. */
+  listBoardPins(): ListBoardPinsOperation { return new ListBoardPinsOperation(this); }
+
+  /** List one page of sections on a board. */
+  listBoardSections(): ListBoardSectionsOperation { return new ListBoardSectionsOperation(this); }
+
+  /** List one page of Pins in a board section. */
+  listBoardSectionPins(): ListBoardSectionPinsOperation { return new ListBoardSectionPinsOperation(this); }
+
+  /** List one page of Pins owned by the account. */
+  listPins(): ListPinsOperation { return new ListPinsOperation(this); }
 
   /** Send one bounded GET with a bearer token held outside Flow state. */
   async get(call: Call, path: string): Promise<PinterestExchange> {

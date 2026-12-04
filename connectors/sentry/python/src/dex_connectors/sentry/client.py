@@ -7,7 +7,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from datetime import timedelta as timedelta
-from typing import Any, TypeVar
+from typing import TYPE_CHECKING, Any, TypeVar
 from urllib.parse import quote
 
 import httpx
@@ -115,6 +115,10 @@ class _Outcome:
     content: bytes = b""
 
 
+if TYPE_CHECKING:
+    from . import management
+
+
 class Client:
     """One redirect-safe HTTP client and call-time credential source."""
 
@@ -149,6 +153,168 @@ class Client:
         """Bind the absolute status update Mutation to this client."""
         return UpdateIssueStatusOperation(self)
 
+    def create_team(self) -> "management.CreateTeamOperation":
+        """Bind the create team operation."""
+        from .management import CreateTeamOperation
+
+        return CreateTeamOperation(self)
+
+    def get_team(self) -> "management.GetTeamOperation":
+        """Bind the get team operation."""
+        from .management import GetTeamOperation
+
+        return GetTeamOperation(self)
+
+    def list_teams(self) -> "management.ListTeamsOperation":
+        """Bind the list teams operation."""
+        from .management import ListTeamsOperation
+
+        return ListTeamsOperation(self)
+
+    def update_team(self) -> "management.UpdateTeamOperation":
+        """Bind the update team operation."""
+        from .management import UpdateTeamOperation
+
+        return UpdateTeamOperation(self)
+
+    def delete_team(self) -> "management.DeleteTeamOperation":
+        """Bind the delete team operation."""
+        from .management import DeleteTeamOperation
+
+        return DeleteTeamOperation(self)
+
+    def create_release(self) -> "management.CreateReleaseOperation":
+        """Bind the create release operation."""
+        from .management import CreateReleaseOperation
+
+        return CreateReleaseOperation(self)
+
+    def get_release(self) -> "management.GetReleaseOperation":
+        """Bind the get release operation."""
+        from .management import GetReleaseOperation
+
+        return GetReleaseOperation(self)
+
+    def list_releases(self) -> "management.ListReleasesOperation":
+        """Bind the list releases operation."""
+        from .management import ListReleasesOperation
+
+        return ListReleasesOperation(self)
+
+    def update_release(self) -> "management.UpdateReleaseOperation":
+        """Bind the update release operation."""
+        from .management import UpdateReleaseOperation
+
+        return UpdateReleaseOperation(self)
+
+    def delete_release(self) -> "management.DeleteReleaseOperation":
+        """Bind the delete release operation."""
+        from .management import DeleteReleaseOperation
+
+        return DeleteReleaseOperation(self)
+
+    def create_project(self) -> "management.CreateProjectOperation":
+        """Bind the create project operation."""
+        from .management import CreateProjectOperation
+
+        return CreateProjectOperation(self)
+
+    def assign_issue(self) -> "management.AssignIssueOperation":
+        """Bind the assign issue operation."""
+        from .management import AssignIssueOperation
+
+        return AssignIssueOperation(self)
+
+    def delete_issue(self) -> "management.DeleteIssueOperation":
+        """Bind the delete issue operation."""
+        from .management import DeleteIssueOperation
+
+        return DeleteIssueOperation(self)
+
+    def rename_project(self) -> "management.RenameProjectOperation":
+        """Bind the rename project operation."""
+        from .management import RenameProjectOperation
+
+        return RenameProjectOperation(self)
+
+    def delete_project(self) -> "management.DeleteProjectOperation":
+        """Bind the delete project operation."""
+        from .management import DeleteProjectOperation
+
+        return DeleteProjectOperation(self)
+
+    def list_issue_events(self) -> "management.ListIssueEventsOperation":
+        """Bind the list issue events operation."""
+        from .management import ListIssueEventsOperation
+
+        return ListIssueEventsOperation(self)
+
+    def get_issue_event(self) -> "management.GetIssueEventOperation":
+        """Bind the get issue event operation."""
+        from .management import GetIssueEventOperation
+
+        return GetIssueEventOperation(self)
+
+    def list_projects(self) -> "management.ListProjectsOperation":
+        """Bind the list projects operation."""
+        from .management import ListProjectsOperation
+
+        return ListProjectsOperation(self)
+
+    def get_project(self) -> "management.GetProjectOperation":
+        """Bind the get project operation."""
+        from .management import GetProjectOperation
+
+        return GetProjectOperation(self)
+
+    def list_organizations(self) -> "management.ListOrganizationsOperation":
+        """Bind the list organizations operation."""
+        from .management import ListOrganizationsOperation
+
+        return ListOrganizationsOperation(self)
+
+    def create_organization(self) -> "management.CreateOrganizationOperation":
+        """Bind the create organization operation."""
+        from .management import CreateOrganizationOperation
+
+        return CreateOrganizationOperation(self)
+
+    def get_organization(self) -> "management.GetOrganizationOperation":
+        """Bind the get organization operation."""
+        from .management import GetOrganizationOperation
+
+        return GetOrganizationOperation(self)
+
+    def update_organization(self) -> "management.UpdateOrganizationOperation":
+        """Bind the update organization operation."""
+        from .management import UpdateOrganizationOperation
+
+        return UpdateOrganizationOperation(self)
+
+    def update_issue(self) -> "management.UpdateIssueOperation":
+        """Bind the update issue operation."""
+        from .management import UpdateIssueOperation
+
+        return UpdateIssueOperation(self)
+
+    def update_project(self) -> "management.UpdateProjectOperation":
+        """Bind the update project operation."""
+        from .management import UpdateProjectOperation
+
+        return UpdateProjectOperation(self)
+
+    def list_project_events(self) -> "management.ListProjectEventsOperation":
+        """Bind the list project events operation."""
+        from .management import ListProjectEventsOperation
+
+        return ListProjectEventsOperation(self)
+
+    def get_project_event(self) -> "management.GetProjectEventOperation":
+        """Bind the get project event operation."""
+        from .management import GetProjectEventOperation
+
+        return GetProjectEventOperation(self)
+
     async def aclose(self) -> None:
         """Close the owned provider HTTP client after application shutdown."""
         await self.http_client.aclose()
@@ -163,12 +329,26 @@ class Client:
         is_mutation: bool,
     ) -> _Outcome:
         """Send once and classify exactly like the Go runQuery and runMutation helpers."""
+        token, problem = await self.resolve_token(call)
+        if problem is not None:
+            return problem
+        assert token is not None
+        response = await self.send_resolved(token, method, path, body)
+        if isinstance(response, _Outcome):
+            return response
+        try:
+            return await self._classify(response, method, has_not_found_branch, is_mutation)
+        finally:
+            await response.aclose()
+
+    async def resolve_token(self, call: Call) -> tuple[str | None, _Outcome | None]:
+        """Resolve one header-safe token immediately before a provider request."""
         try:
             credentials = await self.credentials.resolve(call)
         except Exception as error:
             if _is_terminal_credential_error(error):
-                return _defect_outcome()
-            return _Outcome(
+                return None, _defect_outcome()
+            return None, _Outcome(
                 kind=FailureKind.AVAILABILITY,
                 message="connection credentials could not be read, so nothing was sent",
                 is_retry=True,
@@ -178,7 +358,13 @@ class Client:
         except AttributeError:
             token = ""
         if not isinstance(token, str) or not token.strip() or not is_header_safe_credential(token):
-            return _defect_outcome()
+            return None, _defect_outcome()
+        return token, None
+
+    async def send_resolved(
+        self, token: str, method: str, path: str, body: bytes | None
+    ) -> httpx.Response | _Outcome:
+        """Send a redirect-safe request using the token resolved for this attempt."""
         headers = {
             "Authorization": "Bearer " + token,
             "Accept": "application/json",
@@ -196,13 +382,10 @@ class Client:
             response, _ = await send_traced(self.http_client, request)
         except ProviderTransportError:
             return _Outcome(kind=FailureKind.AVAILABILITY, message="provider request failed", is_retry=True)
-        try:
-            return await self._classify(response, has_not_found_branch, is_mutation)
-        finally:
-            await response.aclose()
+        return response
 
     async def _classify(
-        self, response: httpx.Response, has_not_found_branch: bool, is_mutation: bool
+        self, response: httpx.Response, method: str, has_not_found_branch: bool, is_mutation: bool
     ) -> _Outcome:
         status = response.status_code
         retry_after = parse_retry_after(response.headers.get("Retry-After", ""), datetime.now(UTC))
@@ -220,17 +403,25 @@ class Client:
                 retry_after_seconds=retry_after,
                 is_retry=True,
             )
-        if status == 404 and has_not_found_branch:
-            return _Outcome(NOT_FOUND, FailureKind.NOT_FOUND, "provider resource was not found")
         is_success = status in (200, 201, 202) if is_mutation else status == 200
-        if not is_success and is_mutation and status not in _DEFINITE_REFUSAL_STATUSES:
-            # The absolute status update is safe to repeat, so an unknown answer, including 409, retries.
-            return _Outcome(
-                kind=FailureKind.AVAILABILITY,
-                message=f"provider answered HTTP {status}, so the outcome is unknown",
-                is_retry=True,
-            )
+        is_success = is_success or (method == "DELETE" and status == 204)
         if not is_success:
+            if is_mutation:
+                contents = b""
+                if status in _DEFINITE_REFUSAL_STATUSES:
+                    try:
+                        contents = await read_bounded_body(response, self.max_response_bytes)
+                    except (BodyTooLargeError, ProviderTransportError):
+                        # An unreadable refusal cannot establish a definite outcome.
+                        pass
+                if not _has_refusal_detail(contents):
+                    return _Outcome(
+                        kind=FailureKind.AVAILABILITY,
+                        message=f"provider answered HTTP {status}, so the outcome is unknown",
+                        is_retry=True,
+                    )
+            if status == 404 and has_not_found_branch:
+                return _Outcome(NOT_FOUND, FailureKind.NOT_FOUND, "provider resource was not found")
             return _Outcome(
                 PROVIDER_REJECTED,
                 FailureKind.PROVIDER_REJECTION,
@@ -389,6 +580,14 @@ def _query_attempt(
 _DEFINITE_REFUSAL_STATUSES = frozenset((400, 401, 403, 404, 411, 413, 414, 415, 422))
 
 
+def _has_refusal_detail(contents: bytes) -> bool:
+    try:
+        document = _decode_object(contents)
+        return bool(_string(document, "detail")) and not _string(document, "id")
+    except (ValueError, TypeError):
+        return False
+
+
 def _is_terminal_credential_error(error: BaseException) -> bool:
     """Report a credential resolution failure that no retry fixes; every other error is transient."""
     # Imported here because the generated connection module imports this client.
@@ -434,7 +633,7 @@ def _is_text(value: object) -> bool:
 
 
 def _path_segment(value: str) -> str:
-    return quote(value, safe="")
+    return quote(value, safe="$&+:=@")
 
 
 def _issue_path(organization: str, issue_id: str) -> str:

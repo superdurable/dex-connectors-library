@@ -9,3 +9,5 @@ Generate and lint the Flow Definition Graph 2.0 from the same directory:
 ```bash
 dexcli visualize examples/partner-search/flow.ts --language typescript --schema-version 2.0 --lint app --json --out /tmp/odoo-typescript-fdg --open=false
 ```
+
+The Worker also registers one Flow per management operation in [operations.ts](operations.ts). For example, start `OdooGetContactTypeScript` through Dex Web with a contact ID from your Odoo instance, or start `OdooListRecordsTypeScript` with a model and its field names. A sample list input is `{"model":"mail.activity","fields":["summary"],"limit":5,"offset":0}`. These Flows use your API key user's permissions.

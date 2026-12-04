@@ -64,6 +64,87 @@ export function decodeCredentials(value: unknown): Credentials {
 /** Host-owned source of private connector credentials. */
 export type CredentialSource = CredentialProvider<Credentials>;
 
+/** SymbolSearchInput supplies company or ticker keywords to search. */
+export interface SymbolSearchInput {
+  /** Keywords is a nonblank company name or partial ticker. */
+  "keywords": string;
+}
+/** SymbolMatch identifies a symbol returned by Alpha Vantage. */
+export interface SymbolMatch {
+  /** Symbol is the provider ticker. */
+  "symbol": string;
+  /** Name is the company or fund name. */
+  "name": string;
+  /** Region names the market region. */
+  "region": string;
+}
+/** SymbolSearchOutput contains the provider's best matching symbols. */
+export interface SymbolSearchOutput {
+  /** Matches are ordered by provider relevance. */
+  "matches": Array<SymbolMatch> | null;
+}
+/** CurrencyPairInput identifies a fiat or crypto currency pair. */
+export interface CurrencyPairInput {
+  /** FromCurrency is the three-letter source currency code. */
+  "fromCurrency": string;
+  /** ToCurrency is the three-letter destination currency code. */
+  "toCurrency": string;
+}
+/** CurrencyExchangeRateOutput contains one provider exchange rate. */
+export interface CurrencyExchangeRateOutput {
+  /** FromCurrency is the source code. */
+  "fromCurrency": string;
+  /** ToCurrency is the destination code. */
+  "toCurrency": string;
+  /** Rate is the decimal exchange rate string. */
+  "rate": string;
+  /** LastRefreshed is the provider timestamp in its stated time zone. */
+  "lastRefreshed": string;
+}
+/** MarketStatusInput optionally filters global trading venues by region. */
+export interface MarketStatusInput {
+  /** Region is an exact provider region name; blank returns all venues. */
+  "region"?: string | undefined;
+}
+/** TradingMarket identifies a venue's current open or closed state. */
+export interface TradingMarket {
+  /** MarketType is the venue asset class. */
+  "marketType": string;
+  /** Region is the venue's geographic market. */
+  "region": string;
+  /** PrimaryExchanges lists the venue exchanges. */
+  "primaryExchanges": string;
+  /** CurrentStatus is the provider's open or closed status. */
+  "currentStatus": string;
+}
+/** MarketStatusOutput contains current global trading venue states. */
+export interface MarketStatusOutput {
+  /** Markets lists the provider venues. */
+  "markets": Array<TradingMarket> | null;
+}
+/** MarketMoversInput optionally limits each returned ticker list. */
+export interface MarketMoversInput {
+  /** Limit is the number of tickers per list, 1 to 20; zero returns all provider entries. */
+  "limit"?: number | undefined;
+}
+/** MarketMover contains a US ticker's most recent price. */
+export interface MarketMover {
+  /** Ticker is the stock ticker. */
+  "ticker": string;
+  /** Price is its decimal price string. */
+  "price": string;
+}
+/** MarketMoversOutput contains the provider's top US ticker lists. */
+export interface MarketMoversOutput {
+  /** LastUpdated is the provider's update timestamp. */
+  "lastUpdated": string;
+  /** TopGainers lists rising tickers. */
+  "topGainers": Array<MarketMover> | null;
+  /** TopLosers lists falling tickers. */
+  "topLosers": Array<MarketMover> | null;
+  /** MostActivelyTraded lists high-volume tickers. */
+  "mostActivelyTraded": Array<MarketMover> | null;
+}
 /** StockInput selects one equity symbol such as IBM. */
 export interface StockInput {
   /** Symbol is the provider equity ticker; dots and hyphens support global symbols. */
@@ -100,6 +181,74 @@ export interface DailySeriesOutput {
   /** Days are newest first. */
   "days": Array<DailyPrice> | null;
 }
+
+/** Runtime validator for SymbolSearchInput. */
+export const SymbolSearchInputSchema = z.strictObject({
+  "keywords": z.string(),
+}) satisfies z.ZodType<SymbolSearchInput>;
+
+/** Runtime validator for SymbolMatch. */
+export const SymbolMatchSchema = z.strictObject({
+  "symbol": z.string(),
+  "name": z.string(),
+  "region": z.string(),
+}) satisfies z.ZodType<SymbolMatch>;
+
+/** Runtime validator for SymbolSearchOutput. */
+export const SymbolSearchOutputSchema = z.strictObject({
+  "matches": z.array(SymbolMatchSchema).nullable(),
+}) satisfies z.ZodType<SymbolSearchOutput>;
+
+/** Runtime validator for CurrencyPairInput. */
+export const CurrencyPairInputSchema = z.strictObject({
+  "fromCurrency": z.string(),
+  "toCurrency": z.string(),
+}) satisfies z.ZodType<CurrencyPairInput>;
+
+/** Runtime validator for CurrencyExchangeRateOutput. */
+export const CurrencyExchangeRateOutputSchema = z.strictObject({
+  "fromCurrency": z.string(),
+  "toCurrency": z.string(),
+  "rate": z.string(),
+  "lastRefreshed": z.string(),
+}) satisfies z.ZodType<CurrencyExchangeRateOutput>;
+
+/** Runtime validator for MarketStatusInput. */
+export const MarketStatusInputSchema = z.strictObject({
+  "region": z.string().optional(),
+}) satisfies z.ZodType<MarketStatusInput>;
+
+/** Runtime validator for TradingMarket. */
+export const TradingMarketSchema = z.strictObject({
+  "marketType": z.string(),
+  "region": z.string(),
+  "primaryExchanges": z.string(),
+  "currentStatus": z.string(),
+}) satisfies z.ZodType<TradingMarket>;
+
+/** Runtime validator for MarketStatusOutput. */
+export const MarketStatusOutputSchema = z.strictObject({
+  "markets": z.array(TradingMarketSchema).nullable(),
+}) satisfies z.ZodType<MarketStatusOutput>;
+
+/** Runtime validator for MarketMoversInput. */
+export const MarketMoversInputSchema = z.strictObject({
+  "limit": z.number().int().optional(),
+}) satisfies z.ZodType<MarketMoversInput>;
+
+/** Runtime validator for MarketMover. */
+export const MarketMoverSchema = z.strictObject({
+  "ticker": z.string(),
+  "price": z.string(),
+}) satisfies z.ZodType<MarketMover>;
+
+/** Runtime validator for MarketMoversOutput. */
+export const MarketMoversOutputSchema = z.strictObject({
+  "lastUpdated": z.string(),
+  "topGainers": z.array(MarketMoverSchema).nullable(),
+  "topLosers": z.array(MarketMoverSchema).nullable(),
+  "mostActivelyTraded": z.array(MarketMoverSchema).nullable(),
+}) satisfies z.ZodType<MarketMoversOutput>;
 
 /** Runtime validator for StockInput. */
 export const StockInputSchema = z.strictObject({

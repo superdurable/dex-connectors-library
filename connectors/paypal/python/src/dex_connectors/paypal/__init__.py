@@ -1,6 +1,6 @@
 # Copyright (c) 2026 Super Durable
 # SPDX-License-Identifier: MIT
-"""PayPal order and transaction operations for Dex connector Steps."""
+"""PayPal order, transaction, and payout operations for Dex connector Steps."""
 
 from .client import (
     CONNECTOR_ID,
@@ -12,25 +12,62 @@ from .client import (
     LISTED,
     NOT_FOUND,
     PROVIDER_REJECTED,
+    CancelPayoutItemOperation,
     Client,
     Config,
+    CreatePayoutBatchOperation,
     Credentials,
     GetOrderOperation,
+    GetPayoutBatchOperation,
+    GetPayoutItemOperation,
     ListTransactionsOperation,
 )
 from .connection import Connection, new_connection, new_connection_with_operations, new_project_connection
 from .models import (
+    CancelPayoutItemInput,
+    CreatePayoutBatchInput,
     GetOrderInput,
+    GetPayoutBatchInput,
+    GetPayoutItemInput,
     ListTransactionsInput,
     Order,
+    PayoutAmount,
+    PayoutBatch,
+    PayoutBatchHeader,
+    PayoutItem,
+    PayoutRecipient,
     TransactionAmount,
     TransactionDetail,
     TransactionInfo,
     TransactionPage,
 )
-from .steps import new_get_order_step, new_list_transactions_step
+from .steps import (
+    new_cancel_payout_item_step,
+    new_create_payout_batch_step,
+    new_get_order_step,
+    new_get_payout_batch_step,
+    new_get_payout_item_step,
+    new_list_transactions_step,
+)
 
 __all__ = [
+    "CancelPayoutItemInput",
+    "CreatePayoutBatchInput",
+    "GetPayoutBatchInput",
+    "GetPayoutItemInput",
+    "PayoutAmount",
+    "PayoutBatch",
+    "PayoutBatchHeader",
+    "PayoutItem",
+    "PayoutRecipient",
+    "new_cancel_payout_item_step",
+    "new_create_payout_batch_step",
+    "new_get_payout_batch_step",
+    "new_get_payout_item_step",
+    "CancelPayoutItemOperation",
+    "CreatePayoutBatchOperation",
+    "GetPayoutBatchOperation",
+    "GetPayoutItemOperation",
     "Client",
     "Config",
     "Connection",

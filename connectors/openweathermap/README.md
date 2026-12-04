@@ -9,6 +9,9 @@ Read current weather and a five-day forecast by coordinates. The manifest is the
 The Python package is [`dex-connector-openweathermap`](python/README.md), imported as
 `dex_connectors.openweathermap`.
 
+The [TypeScript](typescript/README.md), [Java](java/README.md) and [Rust](rust/README.md)
+packages also expose both queries on the static `openweathermap` connection.
+
 ## Operations and provider references
 
 | Operation | Dex kind | Official API reference |

@@ -1,0 +1,42 @@
+{
+  "getEnterpriseBasicDetails": {
+    "branches": [
+      {
+        "description": "Qichacha returned enterprise registration details.",
+        "id": "fetched",
+        "optional": false
+      },
+      {
+        "description": "Qichacha rejected the credentials, API entitlement, quota, or search term.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Qichacha returned malformed or oversized data.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input or connection configuration is invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "qichacha",
+      "operationId": "getEnterpriseBasicDetails"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 2000000000,
+        "MaximumAttempts": 2,
+        "MaximumInterval": 20000000000,
+        "TotalDuration": 60000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  }
+}

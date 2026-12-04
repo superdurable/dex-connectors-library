@@ -34,3 +34,9 @@ requires a user-configured server-side AK and is not part of these tests.
 ## Python
 
 The [Python package](python/README.md) implements `geocodeAddress` with a runnable Dex Flow and Go-recorded provider scenarios. Live Baidu Maps authorization with a real server AK remains unverified.
+
+## Java and Rust
+
+The [Java Worker](java/README.md) and [Rust Worker](rust/README.md) each run
+`geocodeAddress` on the static `baidu-maps` connection. Both complete on
+`geocoded` and return Baidu Maps' best BD-09 point, confidence, and comprehension.

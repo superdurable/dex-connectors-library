@@ -2,12 +2,43 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import type { QueryDefinition } from '@superdurable/connectors-sdk';
+import type { MutationDefinition, QueryDefinition } from '@superdurable/connectors-sdk';
 
 /** Stable connector identity. */
 export const ConnectorID = "getresponse";
 /** Provider identity for named connections. */
 export const ProviderID = "getresponse";
+
+/** Branch IDs for createContact. */
+export const CreateContactBranch = {
+  Accepted: "accepted",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+  Uncertain: "uncertain",
+} as const;
+/** GetResponse accepted the contact for processing. */
+export const CreateContactBranchAccepted = CreateContactBranch.Accepted;
+/** GetResponse definitively rejected the contact. */
+export const CreateContactBranchProviderRejected = CreateContactBranch.ProviderRejected;
+/** Local input or connection credentials are invalid. */
+export const CreateContactBranchDefect = CreateContactBranch.Defect;
+/** The contact may have been queued without confirmation. */
+export const CreateContactBranchUncertain = CreateContactBranch.Uncertain;
+/** Manifest definition for createContact. */
+export const CreateContactDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createContact" },
+  branches: [
+    { id: "accepted", description: "GetResponse accepted the contact for processing." },
+    { id: "providerRejected", description: "GetResponse definitively rejected the contact.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+    { id: "uncertain", description: "The contact may have been queued without confirmation.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createContact. */
+export const CreateContactMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
 
 /** Branch IDs for listContacts. */
 export const ListContactsBranch = {
@@ -70,3 +101,67 @@ export const GetContactDefinition: QueryDefinition = {
 };
 /** Manifest metadata for getContact. */
 export const GetContactMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for updateContact. */
+export const UpdateContactBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** GetResponse updated the contact. */
+export const UpdateContactBranchUpdated = UpdateContactBranch.Updated;
+/** No contact with this ID is visible. */
+export const UpdateContactBranchNotFound = UpdateContactBranch.NotFound;
+/** GetResponse definitively rejected the request. */
+export const UpdateContactBranchProviderRejected = UpdateContactBranch.ProviderRejected;
+/** Kept for compatibility; damaged update responses now retry. */
+export const UpdateContactBranchInvalidResponse = UpdateContactBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const UpdateContactBranchDefect = UpdateContactBranch.Defect;
+/** Manifest definition for updateContact. */
+export const UpdateContactDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateContact" },
+  branches: [
+    { id: "updated", description: "GetResponse updated the contact." },
+    { id: "notFound", description: "No contact with this ID is visible.", optional: true },
+    { id: "providerRejected", description: "GetResponse definitively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Kept for compatibility; damaged update responses now retry.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updateContact. */
+export const UpdateContactMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for deleteContact. */
+export const DeleteContactBranch = {
+  Deleted: "deleted",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** GetResponse deleted the contact. */
+export const DeleteContactBranchDeleted = DeleteContactBranch.Deleted;
+/** No contact with this ID is visible. */
+export const DeleteContactBranchNotFound = DeleteContactBranch.NotFound;
+/** GetResponse definitively rejected the request. */
+export const DeleteContactBranchProviderRejected = DeleteContactBranch.ProviderRejected;
+/** Local input or connection credentials are invalid. */
+export const DeleteContactBranchDefect = DeleteContactBranch.Defect;
+/** Manifest definition for deleteContact. */
+export const DeleteContactDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteContact" },
+  branches: [
+    { id: "deleted", description: "GetResponse deleted the contact." },
+    { id: "notFound", description: "No contact with this ID is visible.", optional: true },
+    { id: "providerRejected", description: "GetResponse definitively rejected the request.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deleteContact. */
+export const DeleteContactMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;

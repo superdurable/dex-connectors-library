@@ -7,3 +7,4 @@ export * from './generated/steps.js';
 export { Connection, newConnection, newConnectionWithOperations } from './generated/connection.js';
 export { newProjectConnection } from './project.js';
 export { MailgunClient, GetEventsOperation, ListDomainsOperation, type MailgunClientOptions, type MailgunRequestSender } from './client.js';
+export { SendMessageOperation } from './send-message.js';

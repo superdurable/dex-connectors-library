@@ -51,9 +51,9 @@ type UpdateTodoInput struct {
 	// StartsOn is an optional YYYY-MM-DD date; blank clears it.
 	StartsOn string `json:"startsOn"`
 	// AssigneeIDs is the complete person ID list; an empty list clears it.
-	AssigneeIDs []string `json:"assigneeIds"`
+	AssigneeIDs []string `json:"assigneeIds" connectorInputDefault:"null"`
 	// CompletionSubscriberIDs is the complete notification list; empty clears it.
-	CompletionSubscriberIDs []string `json:"completionSubscriberIds"`
+	CompletionSubscriberIDs []string `json:"completionSubscriberIds" connectorInputDefault:"null"`
 }
 
 // RepositionTodoInput sets one to-do's absolute position and optional new parent.

@@ -6,6 +6,7 @@ import sys
 from pathlib import Path
 
 import dex_connectors.sdk as sdk
+import httpx
 import pytest
 
 import dex_connectors.meiqia as provider
@@ -18,17 +19,19 @@ SCENARIOS = conformance.load_scenarios(ROOT / "conformance/connectors/meiqia/sce
 CONNECTION = sdk.ConnectionRef("meiqia", "meiqia")
 
 
-def create_client(http_client: object, recorder: conformance.ExchangeRecorder) -> provider.Client:
-    """Bind inert fixture credentials, including the missing-credential case."""
-    import httpx
-
-    assert isinstance(http_client, httpx.AsyncClient)
-    is_defect = recorder.scenario["name"].endswith("-defect")
+def create_client(http_client: httpx.AsyncClient, recorder: conformance.ExchangeRecorder) -> provider.Client:
+    """Bind the per-scenario credentials and response limit."""
+    name = recorder.scenario["name"]
+    token = {"getConversation-missing-token": "", "getConversation-bad-token": "invalid token"}.get(
+        name, "private-token"
+    )
     credentials = provider.Credentials(
-        *((sdk.SecretString(""),) if is_defect else (sdk.SecretString("private-token"),))
+        sdk.SecretString(token),
     )
     return provider.Client(
-        provider.Config(), conformance.static_credentials(CONNECTION, credentials), http_client
+        provider.Config(max_response_bytes=16 if name == "getConversation-oversized" else 262144),
+        conformance.static_credentials(CONNECTION, credentials),
+        http_client,
     )
 
 

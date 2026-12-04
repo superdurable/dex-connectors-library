@@ -7,7 +7,7 @@ from collections.abc import Callable
 from dataclasses import dataclass as dataclass
 from datetime import UTC, datetime
 from datetime import timedelta as timedelta
-from typing import Any, TypeVar
+from typing import TYPE_CHECKING, Any, TypeVar
 from urllib.parse import quote, urlencode, urlsplit
 
 import httpx
@@ -80,6 +80,23 @@ from ._generated.definitions import (
 )
 from .models import GetPhotoInput, Photo, PhotoPage, SearchPhotosInput
 
+if TYPE_CHECKING:
+    from .download import TrackPhotoDownloadOperation
+    from .resources import (
+        GetCollectionOperation,
+        GetRandomPhotoOperation,
+        GetTopicOperation,
+        GetUserOperation,
+        ListCollectionPhotosOperation,
+        ListCollectionsOperation,
+        ListPhotosOperation,
+        ListTopicPhotosOperation,
+        ListTopicsOperation,
+        ListUserPhotosOperation,
+        SearchCollectionsOperation,
+        SearchUsersOperation,
+    )
+
 _DEFAULT_BASE_URL = "https://api.unsplash.com"
 _DEFAULT_TIMEOUT_SECONDS = 15
 _DEFAULT_MAX_RESPONSE_BYTES = 2_097_152
@@ -117,9 +134,95 @@ class Client:
         """Bind the photo lookup Query to this client."""
         return GetPhotoOperation(self)
 
+    def list_photos(self) -> "ListPhotosOperation":
+        """List photos from the public editorial feed."""
+        from .resources import ListPhotosOperation
+
+        return ListPhotosOperation(self)
+
+    def get_random_photo(self) -> "GetRandomPhotoOperation":
+        """Read one randomly selected public photo."""
+        from .resources import GetRandomPhotoOperation
+
+        return GetRandomPhotoOperation(self)
+
+    def search_collections(self) -> "SearchCollectionsOperation":
+        """Search public photo collections."""
+        from .resources import SearchCollectionsOperation
+
+        return SearchCollectionsOperation(self)
+
+    def list_collections(self) -> "ListCollectionsOperation":
+        """List public photo collections."""
+        from .resources import ListCollectionsOperation
+
+        return ListCollectionsOperation(self)
+
+    def get_collection(self) -> "GetCollectionOperation":
+        """Read one public photo collection."""
+        from .resources import GetCollectionOperation
+
+        return GetCollectionOperation(self)
+
+    def list_collection_photos(self) -> "ListCollectionPhotosOperation":
+        """List photos in a public collection."""
+        from .resources import ListCollectionPhotosOperation
+
+        return ListCollectionPhotosOperation(self)
+
+    def get_user(self) -> "GetUserOperation":
+        """Read a public photographer profile."""
+        from .resources import GetUserOperation
+
+        return GetUserOperation(self)
+
+    def list_user_photos(self) -> "ListUserPhotosOperation":
+        """List a photographer's public photos."""
+        from .resources import ListUserPhotosOperation
+
+        return ListUserPhotosOperation(self)
+
+    def search_users(self) -> "SearchUsersOperation":
+        """Search public photographer profiles."""
+        from .resources import SearchUsersOperation
+
+        return SearchUsersOperation(self)
+
+    def list_topics(self) -> "ListTopicsOperation":
+        """List public Unsplash topics."""
+        from .resources import ListTopicsOperation
+
+        return ListTopicsOperation(self)
+
+    def get_topic(self) -> "GetTopicOperation":
+        """Read a public topic by its ID or slug."""
+        from .resources import GetTopicOperation
+
+        return GetTopicOperation(self)
+
+    def list_topic_photos(self) -> "ListTopicPhotosOperation":
+        """List public photos for one topic."""
+        from .resources import ListTopicPhotosOperation
+
+        return ListTopicPhotosOperation(self)
+
+    def track_photo_download(self) -> "TrackPhotoDownloadOperation":
+        """Record an Unsplash download event."""
+        from .download import TrackPhotoDownloadOperation
+
+        return TrackPhotoDownloadOperation(self)
+
     async def aclose(self) -> None:
         """Close the owned provider HTTP client after application shutdown."""
         await self.http_client.aclose()
+
+    async def _access_key(self, call: Call) -> str:
+        try:
+            credentials = await self.credentials.resolve(call)
+        except (ValueError, LookupError, OSError, ReauthorizationRequiredError):
+            credentials = None
+        key = "" if credentials is None else credentials.access_key.reveal()
+        return key if is_header_safe_credential(key) else ""
 
     async def get(
         self,
@@ -131,14 +234,12 @@ class Client:
         not_found: str,
         rejection_message: str,
         decode: Callable[[Any], Output],
+        *,
+        public_resource: bool = False,
     ) -> QueryAttempt[Output]:
         """Send one GET and classify it exactly like the Go get helper and its callers."""
-        try:
-            credentials = await self.credentials.resolve(call)
-        except (ValueError, LookupError, OSError, ReauthorizationRequiredError):
-            credentials = None
-        key = "" if credentials is None else credentials.access_key.reveal()
-        if not key or not is_header_safe_credential(key):
+        key = await self._access_key(call)
+        if not key:
             return _failed(
                 operation,
                 DEFECT,
@@ -169,7 +270,11 @@ class Client:
                 )
             if status == 404 and not_found:
                 return _failed(
-                    operation, not_found, empty, FailureKind.NOT_FOUND, "Unsplash photo was not found"
+                    operation,
+                    not_found,
+                    empty,
+                    FailureKind.NOT_FOUND,
+                    "Unsplash resource was not found" if public_resource else "Unsplash photo was not found",
                 )
             if status != 200:
                 return _failed(
@@ -199,11 +304,15 @@ class Client:
                     INVALID_RESPONSE,
                     empty,
                     FailureKind.PROTOCOL,
-                    "Unsplash returned an invalid photo",
+                    "Unsplash returned an invalid response"
+                    if public_resource
+                    else "Unsplash returned an invalid photo",
                 )
             except (ValueError, TypeError, UnicodeDecodeError):
                 message = (
-                    "Unsplash returned an invalid search page"
+                    "Unsplash returned an invalid response"
+                    if public_resource
+                    else "Unsplash returned an invalid search page"
                     if operation == SEARCH_PHOTOS_OPERATION_ID
                     else "Unsplash returned malformed photo JSON"
                 )

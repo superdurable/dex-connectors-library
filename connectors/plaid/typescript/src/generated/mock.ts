@@ -2,13 +2,21 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { branchCase, retryCase, type Case, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
+import { branchCase, retryCase, type Case, newMutation, type MockMutation, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
-import type { GetAccountsInput, AccountSummary, AccountsSnapshot } from './models.js';
-import { GetAccountsInputSchema, AccountSummarySchema, AccountsSnapshotSchema } from './models.js';
-import { ProviderID, GetAccountsDefinition } from './definitions.js';
+import type { GetItemInput, ItemSummary, GetAccountsInput, AccountSummary, AccountsSnapshot, RemoveItemInput, ItemRemoval } from './models.js';
+import { GetItemInputSchema, ItemSummarySchema, GetAccountsInputSchema, AccountSummarySchema, AccountsSnapshotSchema, RemoveItemInputSchema, ItemRemovalSchema } from './models.js';
+import { ProviderID, GetItemDefinition, GetAccountsDefinition, RemoveItemDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
+/** Go zero value for GetItemInput in scripted cases. */
+export const emptyGetItemInput: GetItemInput = GetItemInputSchema.parse({
+});
+/** Go zero value for ItemSummary in scripted cases. */
+export const emptyItemSummary: ItemSummary = ItemSummarySchema.parse({
+  "itemId": '',
+  "products": [],
+});
 /** Go zero value for GetAccountsInput in scripted cases. */
 export const emptyGetAccountsInput: GetAccountsInput = GetAccountsInputSchema.parse({
   "itemId": '',
@@ -24,6 +32,33 @@ export const emptyAccountsSnapshot: AccountsSnapshot = AccountsSnapshotSchema.pa
   "itemId": '',
   "accounts": [],
 });
+/** Go zero value for RemoveItemInput in scripted cases. */
+export const emptyRemoveItemInput: RemoveItemInput = RemoveItemInputSchema.parse({
+});
+/** Go zero value for ItemRemoval in scripted cases. */
+export const emptyItemRemoval: ItemRemoval = ItemRemovalSchema.parse({
+  "removed": false,
+});
+
+/** Script the found branch. */
+export function getItemFound(value: ItemSummary, failure?: Failure): Case<ItemSummary> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getItemNotFound(value: ItemSummary, failure?: Failure): Case<ItemSummary> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getItemProviderRejected(value: ItemSummary, failure?: Failure): Case<ItemSummary> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getItemInvalidResponse(value: ItemSummary, failure?: Failure): Case<ItemSummary> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getItemDefect(value: ItemSummary, failure?: Failure): Case<ItemSummary> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getItem. */
+export function getItemRetry(failure: Failure, retryAfterMs = 0): Case<ItemSummary> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getItem. */
+export function getItemFoundDefault(): Case<ItemSummary> {
+  const value = ItemSummarySchema.parse({"institutionId":"ins_109508","itemId":"item_123456","products":["auth"]});
+  return branchCase("found", value);
+}
+/** Default getItem scenario. */
+export function getItemDefault(): Case<ItemSummary> { return getItemFoundDefault(); }
 
 /** Script the found branch. */
 export function getAccountsFound(value: AccountsSnapshot, failure?: Failure): Case<AccountsSnapshot> { return branchCase("found", value, failure); }
@@ -45,19 +80,43 @@ export function getAccountsFoundDefault(): Case<AccountsSnapshot> {
 /** Default getAccounts scenario. */
 export function getAccountsDefault(): Case<AccountsSnapshot> { return getAccountsFoundDefault(); }
 
+/** Script the removed branch. */
+export function removeItemRemoved(value: ItemRemoval, failure?: Failure): Case<ItemRemoval> { return branchCase("removed", value, failure); }
+/** Script the providerRejected branch. */
+export function removeItemProviderRejected(value: ItemRemoval, failure?: Failure): Case<ItemRemoval> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function removeItemDefect(value: ItemRemoval, failure?: Failure): Case<ItemRemoval> { return branchCase("defect", value, failure); }
+/** Script a safe retry of removeItem. */
+export function removeItemRetry(failure: Failure, retryAfterMs = 0): Case<ItemRemoval> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario removedDefault for removeItem. */
+export function removeItemRemovedDefault(): Case<ItemRemoval> {
+  const value = ItemRemovalSchema.parse({"removed":true});
+  return branchCase("removed", value);
+}
+/** Default removeItem scenario. */
+export function removeItemDefault(): Case<ItemRemoval> { return removeItemRemovedDefault(); }
+
 /** Scripted operations and manifest defaults for this connector. */
 export class GeneratedMock implements Operations {
+  readonly #getItem: MockQuery<GetItemInput, ItemSummary>;
   readonly #getAccounts: MockQuery<GetAccountsInput, AccountsSnapshot>;
+  readonly #removeItem: MockMutation<RemoveItemInput, ItemRemoval>;
   readonly #connection: Connection;
 
   constructor(connectionName: string) {
+    this.#getItem = newQuery<GetItemInput, ItemSummary>(GetItemDefinition).default(getItemDefault());
     this.#getAccounts = newQuery<GetAccountsInput, AccountsSnapshot>(GetAccountsDefinition).default(getAccountsDefault());
+    this.#removeItem = newMutation<RemoveItemInput, ItemRemoval>(RemoveItemDefinition).default(removeItemDefault());
     this.#connection = newConnectionWithOperations(this, { provider: ProviderID, name: connectionName });
   }
 
   connection(): Connection { return this.#connection; }
+  getItem(): MockQuery<GetItemInput, ItemSummary> { return this.#getItem; }
   getAccounts(): MockQuery<GetAccountsInput, AccountsSnapshot> { return this.#getAccounts; }
+  removeItem(): MockMutation<RemoveItemInput, ItemRemoval> { return this.#removeItem; }
   assertNoFailures(): void {
+    this.#getItem.assertNoFailures();
     this.#getAccounts.assertNoFailures();
+    this.#removeItem.assertNoFailures();
   }
 }

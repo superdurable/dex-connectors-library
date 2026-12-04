@@ -2,12 +2,160 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import type { QueryDefinition } from '@superdurable/connectors-sdk';
+import type { MutationDefinition, QueryDefinition } from '@superdurable/connectors-sdk';
 
 /** Stable connector identity. */
 export const ConnectorID = "microsoft-dynamics-365-sales";
 /** Provider identity for named connections. */
 export const ProviderID = "microsoft-dynamics-365-sales";
+
+/** Branch IDs for listAccounts. */
+export const ListAccountsBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Dataverse returned account identities. */
+export const ListAccountsBranchListed = ListAccountsBranch.Listed;
+/** Microsoft rejected the request. */
+export const ListAccountsBranchProviderRejected = ListAccountsBranch.ProviderRejected;
+/** Microsoft returned malformed or oversized JSON. */
+export const ListAccountsBranchInvalidResponse = ListAccountsBranch.InvalidResponse;
+/** The page size or connection is invalid. */
+export const ListAccountsBranchDefect = ListAccountsBranch.Defect;
+/** Manifest definition for listAccounts. */
+export const ListAccountsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listAccounts" },
+  branches: [
+    { id: "listed", description: "Dataverse returned account identities." },
+    { id: "providerRejected", description: "Microsoft rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Microsoft returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "The page size or connection is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listAccounts. */
+export const ListAccountsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getAccount. */
+export const GetAccountBranch = {
+  Found: "found",
+  Missing: "missing",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Dataverse returned the account. */
+export const GetAccountBranchFound = GetAccountBranch.Found;
+/** The account ID does not exist. */
+export const GetAccountBranchMissing = GetAccountBranch.Missing;
+/** Microsoft rejected the request. */
+export const GetAccountBranchProviderRejected = GetAccountBranch.ProviderRejected;
+/** Microsoft returned malformed or oversized JSON. */
+export const GetAccountBranchInvalidResponse = GetAccountBranch.InvalidResponse;
+/** The account ID or connection is invalid. */
+export const GetAccountBranchDefect = GetAccountBranch.Defect;
+/** Manifest definition for getAccount. */
+export const GetAccountDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getAccount" },
+  branches: [
+    { id: "found", description: "Dataverse returned the account." },
+    { id: "missing", description: "The account ID does not exist.", optional: true },
+    { id: "providerRejected", description: "Microsoft rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Microsoft returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "The account ID or connection is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getAccount. */
+export const GetAccountMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for createAccount. */
+export const CreateAccountBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Dataverse created the account. */
+export const CreateAccountBranchCreated = CreateAccountBranch.Created;
+/** Microsoft rejected account creation. */
+export const CreateAccountBranchProviderRejected = CreateAccountBranch.ProviderRejected;
+/** Microsoft returned malformed or oversized JSON. */
+export const CreateAccountBranchInvalidResponse = CreateAccountBranch.InvalidResponse;
+/** The name or connection is invalid. */
+export const CreateAccountBranchDefect = CreateAccountBranch.Defect;
+/** Manifest definition for createAccount. */
+export const CreateAccountDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createAccount" },
+  branches: [
+    { id: "created", description: "Dataverse created the account." },
+    { id: "providerRejected", description: "Microsoft rejected account creation.", optional: true },
+    { id: "invalidResponse", description: "Microsoft returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "The name or connection is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for createAccount. */
+export const CreateAccountMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for updateAccount. */
+export const UpdateAccountBranch = {
+  Updated: "updated",
+  Missing: "missing",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** Dataverse updated the account name. */
+export const UpdateAccountBranchUpdated = UpdateAccountBranch.Updated;
+/** The account ID does not exist. */
+export const UpdateAccountBranchMissing = UpdateAccountBranch.Missing;
+/** Microsoft rejected the update. */
+export const UpdateAccountBranchProviderRejected = UpdateAccountBranch.ProviderRejected;
+/** The account ID, name, or connection is invalid. */
+export const UpdateAccountBranchDefect = UpdateAccountBranch.Defect;
+/** Manifest definition for updateAccount. */
+export const UpdateAccountDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateAccount" },
+  branches: [
+    { id: "updated", description: "Dataverse updated the account name." },
+    { id: "missing", description: "The account ID does not exist.", optional: true },
+    { id: "providerRejected", description: "Microsoft rejected the update.", optional: true },
+    { id: "defect", description: "The account ID, name, or connection is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updateAccount. */
+export const UpdateAccountMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for deleteAccount. */
+export const DeleteAccountBranch = {
+  Deleted: "deleted",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** Dataverse deleted the account or it was already absent. */
+export const DeleteAccountBranchDeleted = DeleteAccountBranch.Deleted;
+/** Microsoft rejected the deletion. */
+export const DeleteAccountBranchProviderRejected = DeleteAccountBranch.ProviderRejected;
+/** The account ID or connection is invalid. */
+export const DeleteAccountBranchDefect = DeleteAccountBranch.Defect;
+/** Manifest definition for deleteAccount. */
+export const DeleteAccountDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteAccount" },
+  branches: [
+    { id: "deleted", description: "Dataverse deleted the account or it was already absent." },
+    { id: "providerRejected", description: "Microsoft rejected the deletion.", optional: true },
+    { id: "defect", description: "The account ID or connection is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deleteAccount. */
+export const DeleteAccountMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
 
 /** Branch IDs for findContact. */
 export const FindContactBranch = {

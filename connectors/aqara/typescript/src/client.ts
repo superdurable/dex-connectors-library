@@ -5,7 +5,8 @@ import { randomBytes } from 'node:crypto';
 import { SecretString, newQueryBranch, newQueryRetry, type Call, type CredentialProvider, type Failure, type Query, type QueryAttempt, type QueryDefinition } from '@superdurable/connectors-sdk';
 import { BodyTooLargeError, parseRetryAfter, sendProviderRequest, validateBaseURL, type ProviderRequest, type ProviderResponse } from '@superdurable/connectors-sdk/providerhttp';
 import { ListDevicesDefinition } from './generated/definitions.js';
-import type { Config, Credentials, Device, DevicePage, ListDevicesInput } from './generated/models.js';
+import type { Config, Credentials, Device, DevicePage, ListDevicesInput, SignedInteger } from './generated/models.js';
+import { deviceResponse } from './device-response.js';
 import { signDeviceRequest } from './signature.js';
 
 const emptyPage: DevicePage = { totalCount: 0, pageNum: 0, pageSize: 0, devices: [] };
@@ -78,7 +79,7 @@ export class ListDevicesOperation implements Query<ListDevicesInput, DevicePage>
       nonce = Buffer.from(bytes).toString('hex');
     } catch { return retry('AVAILABILITY', 'secure nonce generation failed'); }
     const timestamp = String(this.client.clock().getTime());
-    if (!/^\d+$/.test(timestamp)) return branch('defect', 'VALIDATION', 'device request is invalid');
+    if (!/^-?\d+$/.test(timestamp)) return branch('defect', 'VALIDATION', 'device request is invalid');
     const body = Buffer.from(JSON.stringify({ intent: 'query.device.info', data: { pageNum, pageSize } }), 'utf8');
     let response: ProviderResponse;
     try {
@@ -108,26 +109,26 @@ export class ListDevicesOperation implements Query<ListDevicesInput, DevicePage>
       return branch('providerRejected', kind, `Aqara rejected the query with HTTP ${response.status}`);
     }
     let document: unknown;
-    try { document = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(response.body)) as unknown; }
+    try { document = deviceResponse(response.body); }
     catch { return branch('invalidResponse', 'PROTOCOL', 'Aqara returned an invalid device response'); }
-    if (!isRecord(document) || !Number.isInteger(document.code)) return branch('invalidResponse', 'PROTOCOL', 'Aqara returned an invalid device response');
-    const code = document.code as number;
+    if (!isRecord(document) || document.code == null) return branch('invalidResponse', 'PROTOCOL', 'Aqara returned an invalid device response');
+    const code = document.code as SignedInteger;
     if (code !== 0) return classifyProviderCode(code, retryAfter(response.headers));
     const result = document.result;
     if (!isRecord(result) || !Array.isArray(result.data)) return branch('invalidResponse', 'PROTOCOL', 'Aqara returned an invalid device response');
-    const totalCount = result.totalCount === undefined ? 0 : result.totalCount;
-    if (!Number.isSafeInteger(totalCount) || (totalCount as number) < 0 || result.data.length > pageSize!) return branch('invalidResponse', 'PROTOCOL', 'Aqara returned an invalid device response');
+    const totalCount = (result.totalcount ?? 0) as SignedInteger;
+    if (BigInt(typeof totalCount === 'number' ? totalCount : totalCount.rawJSON) < 0n || result.data.length > pageSize!) return branch('invalidResponse', 'PROTOCOL', 'Aqara returned an invalid device count');
     const devices: Device[] = [];
     for (const row of result.data) {
-      if (!isRecord(row) || typeof row.did !== 'string' || !row.did || typeof row.model !== 'string' || !row.model || !Number.isInteger(row.state) || (row.state !== 0 && row.state !== 1) || !isOptionalString(row.deviceName) || !isOptionalString(row.firmwareVersion) || !isOptionalString(row.positionId) || !isOptionalString(row.parentDid) || !isOptionalString(row.timeZone) || !isOptionalInteger(row.modelType)) return branch('invalidResponse', 'PROTOCOL', 'Aqara returned an invalid device response');
+      if (!isRecord(row) || typeof row.did !== 'string' || !row.did || typeof row.model !== 'string' || !row.model || (row.state !== 0 && row.state !== 1)) return branch('invalidResponse', 'PROTOCOL', 'Aqara returned an invalid device response');
       devices.push({
-        deviceId: row.did, deviceName: optionalString(row.deviceName), model: row.model,
-        modelType: optionalInteger(row.modelType), online: row.state === 1,
-        firmwareVersion: optionalString(row.firmwareVersion), positionId: optionalString(row.positionId),
-        parentDeviceId: optionalString(row.parentDid), timeZone: optionalString(row.timeZone),
+        deviceId: row.did, deviceName: optionalString(row.devicename), model: row.model,
+        modelType: (row.modeltype ?? 0) as SignedInteger, online: row.state === 1,
+        firmwareVersion: optionalString(row.firmwareversion), positionId: optionalString(row.positionid),
+        parentDeviceId: optionalString(row.parentdid), timeZone: optionalString(row.timezone),
       });
     }
-    return newQueryBranch('listed', { totalCount: totalCount as number, pageNum: pageNum!, pageSize: pageSize!, devices });
+    return newQueryBranch('listed', { totalCount, pageNum: pageNum!, pageSize: pageSize!, devices });
   }
 }
 
@@ -137,7 +138,8 @@ function classifyEarlyStatus(status: number, headers: ProviderResponse['headers'
   if (status === 408 || status >= 500) return retry('AVAILABILITY', 'Aqara is temporarily unavailable', delay);
   return undefined;
 }
-function classifyProviderCode(code: number, delay: number): QueryAttempt<DevicePage> {
+function classifyProviderCode(code: SignedInteger, delay: number): QueryAttempt<DevicePage> {
+  if (typeof code !== 'number') return branch('providerRejected', 'PROVIDER_REJECTION', `Aqara rejected the query with code ${code.rawJSON}`);
   if (code === 429) return retry('RATE_LIMIT', 'Aqara rate limited the request', delay);
   if ([100, 104, 500, 501].includes(code)) return retry('AVAILABILITY', 'Aqara is temporarily unavailable', delay);
   const kind: Failure['kind'] = [106, 107, 108, 109, 804, 2002, 2004, 2005].includes(code) ? 'AUTHENTICATION' : [403, 603, 706, 717, 755, 756, 803, 2008, 2010, 2013, 2014].includes(code) ? 'AUTHORIZATION' : [101, 102, 103, 105, 302, 303, 304, 305, 306, 604].includes(code) ? 'VALIDATION' : 'PROVIDER_REJECTION';
@@ -148,9 +150,6 @@ function retryAfter(headers: ProviderResponse['headers']): number {
   return parseRetryAfter(Array.isArray(value) ? value[0] ?? '' : value ?? '');
 }
 function optionalString(value: unknown): string { return typeof value === 'string' ? value : ''; }
-function optionalInteger(value: unknown): number { return Number.isSafeInteger(value) ? value as number : 0; }
-function isOptionalString(value: unknown): boolean { return value === undefined || value === null || typeof value === 'string'; }
-function isOptionalInteger(value: unknown): boolean { return value === undefined || value === null || Number.isSafeInteger(value); }
 function isRecord(value: unknown): value is Record<string, unknown> { return typeof value === 'object' && value !== null && !Array.isArray(value); }
 function isValidCredential(value: unknown): boolean { return typeof value === 'string' && value.length > 0 && value.length <= 512 && /^[!-~]+$/.test(value); }
 function failure(kind: Failure['kind'], message: string): Failure { return { provider: 'aqara', operation: 'listDevices', kind, message }; }

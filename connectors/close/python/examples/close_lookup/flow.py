@@ -19,9 +19,6 @@ from dex_connectors.close import (
 
 FLOW_TYPE = "CloseLookup"
 CONNECTION_NAME = "close"
-_FIRST_STEP_TYPE = "ReadCloseFirst"
-_SECOND_STEP_TYPE = "ReadCloseSecond"
-_ANNOTATION_GROUP = {"groupId": "close-lookup", "groupLabel": "Close lookup"}
 
 
 @dataclass(frozen=True, slots=True)
@@ -57,7 +54,7 @@ class _StartRequest(dex.Step[CloseLookupRequest]):
     def execute(self, context: dex.Context, input: CloseLookupRequest) -> dex.StepDecision:
         if input.skip < 0:
             return dex.force_fail("skip must not be negative")
-        return dex.go_to(dex.StepRef(_FIRST_STEP_TYPE), input)
+        return dex.go_to(dex.StepRef("ReadCloseFirst"), input)
 
 
 # dex:group group-id:close-lookup group-label:"Close lookup"
@@ -69,7 +66,7 @@ class _AfterFirst(dex.Step[QueryResult[LeadPage]]):
     def execute(self, context: dex.Context, input: QueryResult[LeadPage]) -> dex.StepDecision:
         if not input.value.leads:
             return dex.graceful_complete(CloseLookupOutcome())
-        return dex.go_to(dex.StepRef(_SECOND_STEP_TYPE), GetLeadInput(input.value.leads[0].id))
+        return dex.go_to(dex.StepRef("ReadCloseSecond"), GetLeadInput(input.value.leads[0].id))
 
 
 # dex:group group-id:close-lookup group-label:"Close lookup"
@@ -92,18 +89,26 @@ class CloseLookupFlow(dex.Flow[CloseLookupRequest]):
         self._after_first = _AfterFirst()
         self._complete = _CompleteLookup()
         self._list = new_list_leads_step(
-            step_type=_FIRST_STEP_TYPE,
+            step_type="ReadCloseFirst",
             step_input_type=CloseLookupRequest,
-            annotations={**_ANNOTATION_GROUP, "explanation": "Read Close records."},
+            annotations={
+                "groupId": "close-lookup",
+                "groupLabel": "Close lookup",
+                "explanation": "Read Close records.",
+            },
             connection=connection,
             connection_name=CONNECTION_NAME,
             map_to_operation_input=map_to_list_leads_input,
             listed=self._after_first,
         )
         self._get = new_get_lead_step(
-            step_type=_SECOND_STEP_TYPE,
+            step_type="ReadCloseSecond",
             step_input_type=GetLeadInput,
-            annotations={**_ANNOTATION_GROUP, "explanation": "Read the related Close resource."},
+            annotations={
+                "groupId": "close-lookup",
+                "groupLabel": "Close lookup",
+                "explanation": "Read the related Close resource.",
+            },
             connection=connection,
             connection_name=CONNECTION_NAME,
             map_to_operation_input=map_to_get_lead_input,
@@ -112,7 +117,7 @@ class CloseLookupFlow(dex.Flow[CloseLookupRequest]):
 
     def get_flow_type(self) -> str:
         """Return the stable Flow identity used in Dex Web."""
-        return FLOW_TYPE
+        return "CloseLookup"
 
     def get_steps(self) -> dex.StepList[CloseLookupRequest]:
         """Register the start, both Close reads, and their result Steps."""

@@ -7,12 +7,26 @@ import { Registry, Worker, openBlobCache } from '@superdurable/dex';
 import { loadFromEnvironment } from '@superdurable/connectors-sdk/projectconfig';
 import { newProjectConnection } from '../../src/index.js';
 import { ConnectionName, AccountDiscoveryFlow } from './flow.js';
+import { ListCampaignsFlow, GetCampaignFlow, ActivateCampaignFlow, PauseCampaignFlow, ListCampaignSubscribersFlow, ListSubscriberCampaignSubscriptionsFlow, SubscribeToCampaignFlow, RemoveSubscriberFromCampaignFlow, UnsubscribeSubscriberFromAllFlow, ListSubscribersFlow, UpsertSubscriberFlow, DeleteSubscriberFlow } from './operations.js';
 
 /** Run the Drip example with its static project connection. */
 export async function runDripWorker(signal: AbortSignal): Promise<void> {
   const project = await loadFromEnvironment();
   const connection = newProjectConnection(project, ConnectionName);
-  const registry = new Registry([new AccountDiscoveryFlow(connection)]);
+  const registry = new Registry([new AccountDiscoveryFlow(connection),
+    new ListCampaignsFlow(connection),
+    new GetCampaignFlow(connection),
+    new ActivateCampaignFlow(connection),
+    new PauseCampaignFlow(connection),
+    new ListCampaignSubscribersFlow(connection),
+    new ListSubscriberCampaignSubscriptionsFlow(connection),
+    new SubscribeToCampaignFlow(connection),
+    new RemoveSubscriberFromCampaignFlow(connection),
+    new UnsubscribeSubscriberFromAllFlow(connection),
+    new ListSubscribersFlow(connection),
+    new UpsertSubscriberFlow(connection),
+    new DeleteSubscriberFlow(connection)
+  ]);
   const blobCache = openBlobCache({ directory: process.env.DEX_BLOB_CACHE_DIR || join(tmpdir(), 'dex-drip-ts-blobs'), maxBytes: 1 << 30 });
   const worker = new Worker(registry, blobCache, { serverAddress: process.env.DEX_FLOW_SERVICE_ADDRESS || '127.0.0.1:8801' });
   try {

@@ -1984,7 +1984,7 @@
       "callId": "00000000-0000-4000-8000-000000000401",
       "exchanges": [
         {
-          "body": "{\"matches\":[{\"metadata\":{\".tag\":\"metadata\",\"metadata\":{\".tag\":\"file\",\"id\":\"id:example\",\"name\":\"example.txt\",\"path_display\":\"/Projects/example.txt\"}}],\"has_more\":false,\"cursor\":null}",
+          "body": "{\"matches\":[{\"metadata\":{\".tag\":\"metadata\",\"metadata\":{\".tag\":\"file\",\"id\":\"id:example\",\"name\":\"example.txt\",\"path_display\":\"/Projects/example.txt\"}}}],\"has_more\":true,\"cursor\":\"next-search-page\"}",
           "headers": {},
           "keyMode": "absent",
           "method": "POST",
@@ -2014,11 +2014,19 @@
         }
       ],
       "expected": {
-        "branch": "invalidResponse",
-        "failureKind": "PROTOCOL",
+        "branch": "found",
+        "failureKind": "",
         "output": {
-          "entries": [],
-          "hasMore": false
+          "cursor": "next-search-page",
+          "entries": [
+            {
+              "id": "id:example",
+              "kind": "file",
+              "name": "example.txt",
+              "pathDisplay": "/Projects/example.txt"
+            }
+          ],
+          "hasMore": true
         },
         "requestCount": 1,
         "retry": false,
@@ -2437,7 +2445,7 @@
       "callId": "b6e101e6-8163-5191-a305-6d8c7fccfc6a",
       "exchanges": [
         {
-          "body": "{}",
+          "body": "{\"error_summary\":\"no_permission/\",\"error\":{\".tag\":\"no_permission\"}}",
           "headers": {},
           "keyMode": "absent",
           "method": "POST",
@@ -2464,10 +2472,13 @@
         }
       ],
       "expected": {
-        "branch": "",
-        "failureKind": "AVAILABILITY",
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "path": ""
+        },
         "requestCount": 1,
-        "retry": true,
+        "retry": false,
         "retryAfterMs": 0,
         "uncertain": false
       },
@@ -2728,7 +2739,7 @@
       "callId": "d2ac38b8-a77a-5168-a2d5-1d06856e7048",
       "exchanges": [
         {
-          "body": "{}",
+          "body": "{\"error_summary\":\"no_permission/\",\"error\":{\".tag\":\"no_permission\"}}",
           "headers": {},
           "keyMode": "absent",
           "method": "POST",
@@ -2754,10 +2765,13 @@
         }
       ],
       "expected": {
-        "branch": "",
-        "failureKind": "AVAILABILITY",
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "path": ""
+        },
         "requestCount": 1,
-        "retry": true,
+        "retry": false,
         "retryAfterMs": 0,
         "uncertain": false
       },
@@ -3971,6 +3985,327 @@
           "sendCount": 1,
           "state": "claimed"
         }
+      }
+    },
+    {
+      "callId": "b6e101e6-8163-5191-a305-6d8c7fccfc6a",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/2/files/create_folder_v2",
+          "requestBody": {
+            "autorename": false,
+            "path": "/Projects"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (https://superdurable.io)"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "b6e101e6-8163-5191-a305-6d8c7fccfc6a",
+      "input": {
+        "path": "/Projects"
+      },
+      "name": "ensureFolder-ambiguousRefusal",
+      "operation": "ensureFolder"
+    },
+    {
+      "callId": "d2ac38b8-a77a-5168-a2d5-1d06856e7048",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/2/files/delete_v2",
+          "requestBody": {
+            "path": "/Projects/example.txt"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (https://superdurable.io)"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "d2ac38b8-a77a-5168-a2d5-1d06856e7048",
+      "input": {
+        "path": "/Projects/example.txt"
+      },
+      "name": "deletePath-ambiguousRefusal",
+      "operation": "deletePath"
+    },
+    {
+      "callId": "c324f9fc-8b8c-53af-9ec4-99e336a4939d",
+      "exchanges": [
+        {
+          "body": "{\".tag\":\"file\",\"id\":\"id:copy\",\"name\":\"copy.txt\",\"path_display\":\"/copy.txt\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/2/files/get_metadata",
+          "requestBody": {
+            "path": "/copy.txt"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (https://superdurable.io)"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "copied",
+        "failureKind": "",
+        "output": {
+          "id": "id:copy",
+          "kind": "file",
+          "name": "copy.txt",
+          "pathDisplay": "/copy.txt"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "c324f9fc-8b8c-53af-9ec4-99e336a4939d",
+      "input": {
+        "fromPath": "/example.txt",
+        "toPath": "/copy.txt"
+      },
+      "name": "copyPath-confirmedByProviderId",
+      "operation": "copyPath",
+      "priorHeartbeat": {
+        "attempt": 1,
+        "callId": "c324f9fc-8b8c-53af-9ec4-99e336a4939d",
+        "providerId": "id:copy",
+        "sendCount": 1,
+        "state": "claimed"
+      }
+    },
+    {
+      "callId": "c324f9fc-8b8c-53af-9ec4-99e336a4939d",
+      "exchanges": [
+        {
+          "body": "{\".tag\":\"file\",\"id\":\"id:other\",\"name\":\"copy.txt\",\"path_display\":\"/copy.txt\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/2/files/get_metadata",
+          "requestBody": {
+            "path": "/copy.txt"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (https://superdurable.io)"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "uncertain",
+        "failureKind": "AVAILABILITY",
+        "output": {
+          "id": "",
+          "kind": "",
+          "name": "",
+          "pathDisplay": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": true
+      },
+      "idempotencyKey": "c324f9fc-8b8c-53af-9ec4-99e336a4939d",
+      "input": {
+        "fromPath": "/example.txt",
+        "toPath": "/copy.txt"
+      },
+      "name": "copyPath-unrelatedDestinationAtCap",
+      "operation": "copyPath",
+      "priorHeartbeat": {
+        "attempt": 3,
+        "callId": "c324f9fc-8b8c-53af-9ec4-99e336a4939d",
+        "providerId": "id:copy",
+        "sendCount": 3,
+        "state": "claimed"
+      }
+    },
+    {
+      "callId": "0311c703-eb62-5086-b35b-d6fde7017e5a",
+      "exchanges": [
+        {
+          "body": "{\".tag\":\"file\",\"id\":\"id:example\",\"name\":\"moved.txt\",\"path_display\":\"/moved.txt\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/2/files/get_metadata",
+          "requestBody": {
+            "path": "/moved.txt"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (https://superdurable.io)"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "moved",
+        "failureKind": "",
+        "output": {
+          "id": "id:example",
+          "kind": "file",
+          "name": "moved.txt",
+          "pathDisplay": "/moved.txt"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "0311c703-eb62-5086-b35b-d6fde7017e5a",
+      "input": {
+        "fromPath": "/example.txt",
+        "toPath": "/moved.txt"
+      },
+      "name": "movePath-confirmedByProviderId",
+      "operation": "movePath",
+      "priorHeartbeat": {
+        "attempt": 1,
+        "callId": "0311c703-eb62-5086-b35b-d6fde7017e5a",
+        "providerId": "id:example",
+        "sendCount": 1,
+        "state": "claimed"
+      }
+    },
+    {
+      "callId": "0311c703-eb62-5086-b35b-d6fde7017e5a",
+      "exchanges": [
+        {
+          "body": "{\".tag\":\"file\",\"id\":\"id:other\",\"name\":\"moved.txt\",\"path_display\":\"/moved.txt\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/2/files/get_metadata",
+          "requestBody": {
+            "path": "/moved.txt"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (https://superdurable.io)"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "uncertain",
+        "failureKind": "AVAILABILITY",
+        "output": {
+          "id": "",
+          "kind": "",
+          "name": "",
+          "pathDisplay": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": true
+      },
+      "idempotencyKey": "0311c703-eb62-5086-b35b-d6fde7017e5a",
+      "input": {
+        "fromPath": "/example.txt",
+        "toPath": "/moved.txt"
+      },
+      "name": "movePath-unrelatedDestinationAtCap",
+      "operation": "movePath",
+      "priorHeartbeat": {
+        "attempt": 3,
+        "callId": "0311c703-eb62-5086-b35b-d6fde7017e5a",
+        "providerId": "id:example",
+        "sendCount": 3,
+        "state": "claimed"
       }
     }
   ],

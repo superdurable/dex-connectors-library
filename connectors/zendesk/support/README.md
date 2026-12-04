@@ -1,6 +1,6 @@
 # Zendesk Support Connector
 
-Install the Go module with `go get github.com/superdurable/dex-connectors-library/connectors/zendesk/support/go@v0.26.0`.
+Install the Go module with `go get github.com/superdurable/dex-connectors-library/connectors/zendesk/support/go@v0.26.1`.
 
 Moved from `github.com/superdurable/dex-connectors-library/connectors/zendesk/support`.
 
@@ -536,8 +536,10 @@ Center paths in the setup guidance.
 
 ## Python package
 
-The independent `dex-connector-zendesk-support` Python `v0.3.0` package implements all four ticket operations and, from 0.2.0, the [`ticketChanged`](#ticketchanged-trigger) poll Trigger at parity with Go on the Python Connector SDK's poll Trigger kit (`dex-connectors-sdk` 0.12.0). Its cursor documents match Go's byte for byte, so Go and Python replicas can share one binding, and each ticket version keeps Go's event ID. Its [README](python/README.md), [read-ticket example](python/examples/read_ticket/README.md), and [ticket change example](python/examples/ticket_changed/README.md) show the static connection and Worker path. Go-recorded provider conformance scenarios cover Python request and outcome parity, Go-recorded export fetches cover the Trigger's requests, cursors, and events, and both examples run against a real local Dex Worker with a provider stand-in. Live Zendesk authorization and provider behavior remain unverified.
+The independent `dex-connector-zendesk-support` Python 0.4.0 package supports all 24 operations and the [`ticketChanged` Trigger](#ticketchanged-trigger). The [read-ticket Worker](python/examples/read_ticket/README.md) registers ticket, user, and organization management Flows. Its [management integration test](python/examples/read_ticket/management_integration_test.py) executes them on a local Dex Worker and Client against Go-recorded provider responses.
 
 ## TypeScript package
 
-`@superdurable/connector-zendesk-support@0.3.0` implements all four ticket operations with generated operation-specific Step factories and, from 0.2.0, the [`ticketChanged`](#ticketchanged-trigger) poll Trigger at parity with Go on `@superdurable/connectors-sdk` 0.12.0. Its cursor documents match Go's byte for byte, so Go and TypeScript replicas can share one binding, and each ticket version keeps Go's event ID. See the runnable [TypeScript customer-issue Flow](typescript/examples/customer-issue/flow.ts) and [ticket-changed Flow](typescript/examples/ticket-changed/README.md). The TypeScript conformance suite replays Go-recorded provider requests and outcomes, Go-recorded export fetches cover the Trigger's requests, cursors, and events, and both examples run through a real Dex Worker and Client against provider stand-ins. Live Zendesk authorization and API behavior are unverified.
+`@superdurable/connector-zendesk-support@0.4.0` supports all 24 operations and the [`ticketChanged` Trigger](#ticketchanged-trigger). The [customer-issue Worker](typescript/examples/customer-issue/README.md) registers ticket, user, and organization management Flows. Its [management integration test](typescript/test/integration/management-flows.integration.test.ts) executes them on a local Dex Worker and Client against Go-recorded provider responses.
+
+The Python and TypeScript [Trigger examples](#ticketchanged-trigger) use the same cursor format and event IDs as Go. Both languages replay Go recordings for operation outcomes and Trigger fetches. Live Zendesk authorization and API behavior remain unverified.

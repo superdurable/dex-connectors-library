@@ -1,0 +1,247 @@
+{
+  "getProperty": {
+    "branches": [
+      {
+        "description": "Google returned property metadata.",
+        "id": "found",
+        "optional": false
+      },
+      {
+        "description": "The property does not exist or is inaccessible.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Google definitively rejected the lookup.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Google returned malformed or oversized property JSON.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local property ID or connection credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "google-analytics-4",
+      "operationId": "getProperty"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "listAudiences": {
+    "branches": [
+      {
+        "description": "Google returned an audience page.",
+        "id": "listed",
+        "optional": false
+      },
+      {
+        "description": "Google definitively rejected the lookup.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Google returned malformed or oversized audience JSON.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local page input or connection credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "google-analytics-4",
+      "operationId": "listAudiences"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "listDataStreams": {
+    "branches": [
+      {
+        "description": "Google returned a data stream page.",
+        "id": "listed",
+        "optional": false
+      },
+      {
+        "description": "Google rejected the data stream listing.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Google returned malformed or oversized data stream JSON.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Property ID or page input is invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "google-analytics-4",
+      "operationId": "listDataStreams"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "listProperties": {
+    "branches": [
+      {
+        "description": "Google returned a property page.",
+        "id": "listed",
+        "optional": false
+      },
+      {
+        "description": "Google rejected the property listing.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Google returned malformed or oversized property JSON.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Account ID or page input is invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "google-analytics-4",
+      "operationId": "listProperties"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "runRealtimeReport": {
+    "branches": [
+      {
+        "description": "Google returned realtime report rows.",
+        "id": "reported",
+        "optional": false
+      },
+      {
+        "description": "Google rejected the realtime request.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Google returned malformed or oversized report JSON.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local report input or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "google-analytics-4",
+      "operationId": "runRealtimeReport"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "runReport": {
+    "branches": [
+      {
+        "description": "Google returned a report page.",
+        "id": "reported",
+        "optional": false
+      },
+      {
+        "description": "Google definitively rejected the report request.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Google returned malformed or oversized report JSON.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local report input or connection credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "google-analytics-4",
+      "operationId": "runReport"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  }
+}

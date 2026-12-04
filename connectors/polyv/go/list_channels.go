@@ -124,6 +124,9 @@ func (operation ListChannelsOperation) Invoke(call sdkgo.Call, _ ListChannelsInp
 				return channelCatalogBranch(ListChannelsBranchInvalidResponse, sdkgo.FailureProtocol, "Polyv returned an invalid channel ID")
 			}
 		}
+		if strings.Contains(identifier, credentials.AppSecret.Reveal()) {
+			return channelCatalogBranch(ListChannelsBranchDefect, sdkgo.FailureAuthentication, "Polyv returned the signing credential")
+		}
 		identifiers = append(identifiers, identifier)
 	}
 	return sdkgo.NewQueryBranch(ListChannelsBranchListed, ListChannelsOutput{ChannelIDs: identifiers}, nil, sdkgo.Receipt{})

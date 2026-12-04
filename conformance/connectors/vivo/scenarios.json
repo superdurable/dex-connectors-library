@@ -334,6 +334,374 @@
       },
       "name": "getOnlineVersion-defect",
       "operation": "getOnlineVersion"
+    },
+    {
+      "callId": "ea95b7c9-79c2-5190-a07b-df756c136960",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"data\":{\"packageName\":\"com.example.app\",\"versionName\":\"release\",\"versionCode\":\"+00100\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/gateway/developer/app/publish/v1/get-online-version",
+          "requestBody": {
+            "account": "test-account",
+            "bizParam": {
+              "packageName": "com.example.app"
+            },
+            "sign": "2e2fb41bf50cef85f5a7b6192ad9c4bcbe1cb5bc9dc9ddedaa851637d01a6da8",
+            "timestamp": 1731510000000
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "packageName": "com.example.app",
+          "versionCode": 100,
+          "versionName": "release"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "packageName": "com.example.app"
+      },
+      "name": "getOnlineVersion-signed-version",
+      "operation": "getOnlineVersion"
+    },
+    {
+      "callId": "d5e5d842-98d0-5bea-8eeb-e2ac6bd4e400",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"data\":{\"packageName\":\"com.example.app\",\"versionName\":\"release\",\"versionCode\":123}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/gateway/developer/app/publish/v1/get-online-version",
+          "requestBody": {
+            "account": "test-account",
+            "bizParam": {
+              "packageName": "com.example.app"
+            },
+            "sign": "2e2fb41bf50cef85f5a7b6192ad9c4bcbe1cb5bc9dc9ddedaa851637d01a6da8",
+            "timestamp": 1731510000000
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "packageName": "com.example.app",
+          "versionCode": 123,
+          "versionName": "release"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "packageName": "com.example.app"
+      },
+      "name": "getOnlineVersion-numeric-version",
+      "operation": "getOnlineVersion"
+    },
+    {
+      "callId": "7d7e1b3c-527a-5ed7-8fcd-c59463addc03",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"data\":{\"packageName\":\"com.example.app\",\"versionName\":\"release\",\"versionCode\":1.5}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/gateway/developer/app/publish/v1/get-online-version",
+          "requestBody": {
+            "account": "test-account",
+            "bizParam": {
+              "packageName": "com.example.app"
+            },
+            "sign": "2e2fb41bf50cef85f5a7b6192ad9c4bcbe1cb5bc9dc9ddedaa851637d01a6da8",
+            "timestamp": 1731510000000
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "packageName": "",
+          "versionCode": 0,
+          "versionName": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "packageName": "com.example.app"
+      },
+      "name": "getOnlineVersion-fractional-version",
+      "operation": "getOnlineVersion"
+    },
+    {
+      "callId": "57ba7709-8ba0-54dc-9475-005195baa16f",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"data\":{\"packageName\":\"com.example.app\",\"versionName\":\"release\",\"versionCode\":\"9223372036854775808\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/gateway/developer/app/publish/v1/get-online-version",
+          "requestBody": {
+            "account": "test-account",
+            "bizParam": {
+              "packageName": "com.example.app"
+            },
+            "sign": "2e2fb41bf50cef85f5a7b6192ad9c4bcbe1cb5bc9dc9ddedaa851637d01a6da8",
+            "timestamp": 1731510000000
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "packageName": "",
+          "versionCode": 0,
+          "versionName": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "packageName": "com.example.app"
+      },
+      "name": "getOnlineVersion-version-overflow",
+      "operation": "getOnlineVersion"
+    },
+    {
+      "callId": "c14c59e3-c017-5640-9ca0-3dad54c3c19c",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"data\":{\"packageName\":\"com.other.app\",\"versionName\":\"x\",\"versionCode\":1}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/gateway/developer/app/publish/v1/get-online-version",
+          "requestBody": {
+            "account": "test-account",
+            "bizParam": {
+              "packageName": "com.example.app"
+            },
+            "sign": "2e2fb41bf50cef85f5a7b6192ad9c4bcbe1cb5bc9dc9ddedaa851637d01a6da8",
+            "timestamp": 1731510000000
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "packageName": "",
+          "versionCode": 0,
+          "versionName": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "packageName": "com.example.app"
+      },
+      "name": "getOnlineVersion-package-mismatch",
+      "operation": "getOnlineVersion"
+    },
+    {
+      "callId": "fb6b4712-98f5-5f0d-9268-248a4162b5e9",
+      "exchanges": [
+        {
+          "body": "{\"code\":10003}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/gateway/developer/app/publish/v1/get-online-version",
+          "requestBody": {
+            "account": "test-account",
+            "bizParam": {
+              "packageName": "com.example.app"
+            },
+            "sign": "2e2fb41bf50cef85f5a7b6192ad9c4bcbe1cb5bc9dc9ddedaa851637d01a6da8",
+            "timestamp": 1731510000000
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "packageName": "com.example.app"
+      },
+      "name": "getOnlineVersion-provider-temporary",
+      "operation": "getOnlineVersion"
+    },
+    {
+      "callId": "52bebcc0-93ea-596a-bdf7-b58085c2f9f4",
+      "exchanges": [
+        {
+          "body": "{\"code\":11004}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/gateway/developer/app/publish/v1/get-online-version",
+          "requestBody": {
+            "account": "test-account",
+            "bizParam": {
+              "packageName": "com.example.app"
+            },
+            "sign": "2e2fb41bf50cef85f5a7b6192ad9c4bcbe1cb5bc9dc9ddedaa851637d01a6da8",
+            "timestamp": 1731510000000
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "noData",
+        "failureKind": "",
+        "output": {
+          "packageName": "com.example.app",
+          "versionCode": 0,
+          "versionName": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "packageName": "com.example.app"
+      },
+      "name": "getOnlineVersion-unpublished",
+      "operation": "getOnlineVersion"
+    },
+    {
+      "callId": "257eb94c-0f1f-5ac3-994a-a6a179f7ebdf",
+      "exchanges": [
+        {
+          "body": "null",
+          "headers": {
+            "Retry-After": "4"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/gateway/developer/app/publish/v1/get-online-version",
+          "requestBody": {
+            "account": "test-account",
+            "bizParam": {
+              "packageName": "com.example.app"
+            },
+            "sign": "2e2fb41bf50cef85f5a7b6192ad9c4bcbe1cb5bc9dc9ddedaa851637d01a6da8",
+            "timestamp": 1731510000000
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 408
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 4000,
+        "uncertain": false
+      },
+      "input": {
+        "packageName": "com.example.app"
+      },
+      "name": "getOnlineVersion-request-timeout",
+      "operation": "getOnlineVersion"
     }
   ],
   "schemaVersion": 1

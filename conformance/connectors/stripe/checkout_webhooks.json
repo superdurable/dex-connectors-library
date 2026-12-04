@@ -1,0 +1,259 @@
+[
+  {
+    "name": "checkout.session.completed",
+    "body": "{\"object\":\"event\",\"id\":\"evt_fixture\",\"type\":\"checkout.session.completed\",\"created\":1700000000,\"data\":{\"object\":{\"object\":\"checkout.session\",\"id\":\"cs_test_fixture\",\"payment_status\":\"paid\",\"amount_total\":200,\"currency\":\"usd\",\"metadata\":{\"order\":\"sample\"},\"client_secret\":\"must-be-discarded\"}}}",
+    "header": "t=1700000000,v1=54eb61e4b480d0be9f6c4f67a147bcb239276318fcb410ba583103c4aa31297d",
+    "status": 200,
+    "payload": {
+      "type": "checkout.session.completed",
+      "session": {
+        "id": "cs_test_fixture",
+        "paymentStatus": "paid",
+        "amountTotal": 200,
+        "currency": "usd",
+        "metadata": {
+          "order": "sample"
+        }
+      }
+    }
+  },
+  {
+    "name": "checkout.session.expired",
+    "body": "{\"object\":\"event\",\"id\":\"evt_fixture\",\"type\":\"checkout.session.expired\",\"created\":1700000000,\"data\":{\"object\":{\"object\":\"checkout.session\",\"id\":\"cs_test_fixture\",\"payment_status\":\"paid\",\"amount_total\":200,\"currency\":\"usd\",\"metadata\":{\"order\":\"sample\"},\"client_secret\":\"must-be-discarded\"}}}",
+    "header": "t=1700000000,v1=e704ae82dbecf2737427aa3990d36772ff3e0a68bbc146dc158be9fd83deba80",
+    "status": 200,
+    "payload": {
+      "type": "checkout.session.expired",
+      "session": {
+        "id": "cs_test_fixture",
+        "paymentStatus": "paid",
+        "amountTotal": 200,
+        "currency": "usd",
+        "metadata": {
+          "order": "sample"
+        }
+      }
+    }
+  },
+  {
+    "name": "checkout.session.async_payment_succeeded",
+    "body": "{\"object\":\"event\",\"id\":\"evt_fixture\",\"type\":\"checkout.session.async_payment_succeeded\",\"created\":1700000000,\"data\":{\"object\":{\"object\":\"checkout.session\",\"id\":\"cs_test_fixture\",\"payment_status\":\"paid\",\"amount_total\":200,\"currency\":\"usd\",\"metadata\":{\"order\":\"sample\"},\"client_secret\":\"must-be-discarded\"}}}",
+    "header": "t=1700000000,v1=f16224d2b1b39dc349bfcd64bf11c6e78eeef4f6e3e6f4bfec7f8bfc9313d9fa",
+    "status": 200,
+    "payload": {
+      "type": "checkout.session.async_payment_succeeded",
+      "session": {
+        "id": "cs_test_fixture",
+        "paymentStatus": "paid",
+        "amountTotal": 200,
+        "currency": "usd",
+        "metadata": {
+          "order": "sample"
+        }
+      }
+    }
+  },
+  {
+    "name": "checkout.session.async_payment_failed",
+    "body": "{\"object\":\"event\",\"id\":\"evt_fixture\",\"type\":\"checkout.session.async_payment_failed\",\"created\":1700000000,\"data\":{\"object\":{\"object\":\"checkout.session\",\"id\":\"cs_test_fixture\",\"payment_status\":\"paid\",\"amount_total\":200,\"currency\":\"usd\",\"metadata\":{\"order\":\"sample\"},\"client_secret\":\"must-be-discarded\"}}}",
+    "header": "t=1700000000,v1=ae619d194900c07d0f7c96472950cd8770444052025b47e85d23bf09bed88be5",
+    "status": 200,
+    "payload": {
+      "type": "checkout.session.async_payment_failed",
+      "session": {
+        "id": "cs_test_fixture",
+        "paymentStatus": "paid",
+        "amountTotal": 200,
+        "currency": "usd",
+        "metadata": {
+          "order": "sample"
+        }
+      }
+    }
+  },
+  {
+    "name": "binding excludes this event",
+    "body": "{\"object\":\"event\",\"id\":\"evt_fixture\",\"type\":\"checkout.session.completed\",\"created\":1700000000,\"data\":{\"object\":{\"object\":\"checkout.session\",\"id\":\"cs_test_fixture\",\"payment_status\":\"paid\",\"amount_total\":200,\"currency\":\"usd\",\"metadata\":{\"order\":\"sample\"},\"client_secret\":\"must-be-discarded\"}}}",
+    "header": "t=1700000000,v1=54eb61e4b480d0be9f6c4f67a147bcb239276318fcb410ba583103c4aa31297d",
+    "status": 200,
+    "eventTypes": [
+      "checkout.session.expired"
+    ],
+    "unfilteredPayload": {
+      "type": "checkout.session.completed",
+      "session": {
+        "id": "cs_test_fixture",
+        "paymentStatus": "paid",
+        "amountTotal": 200,
+        "currency": "usd",
+        "metadata": {
+          "order": "sample"
+        }
+      }
+    }
+  },
+  {
+    "name": "unrelated event",
+    "body": "{\"object\":\"event\",\"id\":\"evt_fixture\",\"type\":\"charge.succeeded\",\"created\":1700000000,\"data\":null}",
+    "header": "t=1700000000,v1=77fdd8b2e6a54fcd8b8bec87e69bf78a08f874034e14dbb0bdd02b7785fa6626",
+    "status": 200
+  },
+  {
+    "name": "missing ID",
+    "body": "{\"object\":\"event\",\"id\":\"\",\"type\":\"checkout.session.completed\",\"created\":1700000000,\"data\":{\"object\":{\"object\":\"checkout.session\",\"id\":\"cs_test_fixture\",\"payment_status\":\"paid\",\"amount_total\":200,\"currency\":\"usd\",\"metadata\":{\"order\":\"sample\"},\"client_secret\":\"must-be-discarded\"}}}",
+    "header": "t=1700000000,v1=f12759a4f647755f2f67c5ed5485a914765ba487c1f26343b5dc1c895a534558",
+    "status": 400
+  },
+  {
+    "name": "invalid object",
+    "body": "{\"object\":\"charge\",\"id\":\"evt_fixture\",\"type\":\"checkout.session.completed\",\"created\":1700000000,\"data\":{\"object\":{\"object\":\"checkout.session\",\"id\":\"cs_test_fixture\",\"payment_status\":\"paid\",\"amount_total\":200,\"currency\":\"usd\",\"metadata\":{\"order\":\"sample\"},\"client_secret\":\"must-be-discarded\"}}}",
+    "header": "t=1700000000,v1=e01fdb1bfc4e44c627021417b142d644e108de199cc426b3c6e0fe74f118b4d6",
+    "status": 400
+  },
+  {
+    "name": "invalid creation time",
+    "body": "{\"object\":\"event\",\"id\":\"evt_fixture\",\"type\":\"checkout.session.completed\",\"created\":0,\"data\":{\"object\":{\"object\":\"checkout.session\",\"id\":\"cs_test_fixture\",\"payment_status\":\"paid\",\"amount_total\":200,\"currency\":\"usd\",\"metadata\":{\"order\":\"sample\"},\"client_secret\":\"must-be-discarded\"}}}",
+    "header": "t=1700000000,v1=9f340901676e33d211ab4dac1f4bcf995d14c39da4e7e479275e3e0fb2fc8696",
+    "status": 400
+  },
+  {
+    "name": "missing session",
+    "body": "{\"object\":\"event\",\"id\":\"evt_fixture\",\"type\":\"checkout.session.completed\",\"created\":1700000000,\"data\":{}}",
+    "header": "t=1700000000,v1=6488c6df5434b20e6c48b056e684158084a52f770a6ac927a43215417f19b0ba",
+    "status": 400
+  },
+  {
+    "name": "wrong session object",
+    "body": "{\"object\":\"event\",\"id\":\"evt_fixture\",\"type\":\"checkout.session.completed\",\"created\":1700000000,\"data\":{\"object\":{\"id\":\"cs\",\"object\":\"invoice\"}}}",
+    "header": "t=1700000000,v1=cf283a45f49eeb8041d306ed2498e6afa6c4a608891f1374e8463af6b56cbed4",
+    "status": 400
+  },
+  {
+    "name": "malformed JSON",
+    "body": "{",
+    "header": "t=1700000000,v1=b9d9cd253d7da4c9a60731be452d85e9e02dd2dd8a35e07c69459365991d17eb",
+    "status": 400
+  },
+  {
+    "name": "signature mismatch",
+    "body": "{\"object\":\"event\",\"id\":\"evt_fixture\",\"type\":\"checkout.session.completed\",\"created\":1700000000,\"data\":{\"object\":{\"object\":\"checkout.session\",\"id\":\"cs_test_fixture\",\"payment_status\":\"paid\",\"amount_total\":200,\"currency\":\"usd\",\"metadata\":{\"order\":\"sample\"},\"client_secret\":\"must-be-discarded\"}}}",
+    "header": "t=1700000000,v1=54eb61e4b480d0be9f6c4f67a147bcb239276318fcb410ba583103c4aa3129ff",
+    "status": 400
+  },
+  {
+    "name": "missing signature",
+    "body": "{\"object\":\"event\",\"id\":\"evt_fixture\",\"type\":\"checkout.session.completed\",\"created\":1700000000,\"data\":{\"object\":{\"object\":\"checkout.session\",\"id\":\"cs_test_fixture\",\"payment_status\":\"paid\",\"amount_total\":200,\"currency\":\"usd\",\"metadata\":{\"order\":\"sample\"},\"client_secret\":\"must-be-discarded\"}}}",
+    "header": "",
+    "status": 400
+  },
+  {
+    "name": "outside past tolerance",
+    "body": "{\"object\":\"event\",\"id\":\"evt_fixture\",\"type\":\"checkout.session.completed\",\"created\":1700000000,\"data\":{\"object\":{\"object\":\"checkout.session\",\"id\":\"cs_test_fixture\",\"payment_status\":\"paid\",\"amount_total\":200,\"currency\":\"usd\",\"metadata\":{\"order\":\"sample\"},\"client_secret\":\"must-be-discarded\"}}}",
+    "header": "t=1699999699,v1=35d36eba09e2338cc8fd0750b61713f2aac8ad0b99628ec6f7a4d4ffe1b7138e",
+    "status": 400
+  },
+  {
+    "name": "outside future tolerance",
+    "body": "{\"object\":\"event\",\"id\":\"evt_fixture\",\"type\":\"checkout.session.completed\",\"created\":1700000000,\"data\":{\"object\":{\"object\":\"checkout.session\",\"id\":\"cs_test_fixture\",\"payment_status\":\"paid\",\"amount_total\":200,\"currency\":\"usd\",\"metadata\":{\"order\":\"sample\"},\"client_secret\":\"must-be-discarded\"}}}",
+    "header": "t=1700000301,v1=827a3cca6be45d66f36d92cd19b173fed652497f648f8356871117262919b053",
+    "status": 400
+  },
+  {
+    "name": "past tolerance boundary",
+    "body": "{\"object\":\"event\",\"id\":\"evt_fixture\",\"type\":\"checkout.session.completed\",\"created\":1700000000,\"data\":{\"object\":{\"object\":\"checkout.session\",\"id\":\"cs_test_fixture\",\"payment_status\":\"paid\",\"amount_total\":200,\"currency\":\"usd\",\"metadata\":{\"order\":\"sample\"},\"client_secret\":\"must-be-discarded\"}}}",
+    "header": "t=1699999700,v1=898f3dfc21fbda4f10296db343791fb5f89f9109fd630a3ddc75f5ab3c2e2ff4",
+    "status": 200,
+    "payload": {
+      "type": "checkout.session.completed",
+      "session": {
+        "id": "cs_test_fixture",
+        "paymentStatus": "paid",
+        "amountTotal": 200,
+        "currency": "usd",
+        "metadata": {
+          "order": "sample"
+        }
+      }
+    }
+  },
+  {
+    "name": "future tolerance boundary",
+    "body": "{\"object\":\"event\",\"id\":\"evt_fixture\",\"type\":\"checkout.session.completed\",\"created\":1700000000,\"data\":{\"object\":{\"object\":\"checkout.session\",\"id\":\"cs_test_fixture\",\"payment_status\":\"paid\",\"amount_total\":200,\"currency\":\"usd\",\"metadata\":{\"order\":\"sample\"},\"client_secret\":\"must-be-discarded\"}}}",
+    "header": "t=1700000300,v1=3bf5e9b2a22340b9cd0b61dae2a78d85f7de4276ff0e23352d490da2eb199a5a",
+    "status": 200,
+    "payload": {
+      "type": "checkout.session.completed",
+      "session": {
+        "id": "cs_test_fixture",
+        "paymentStatus": "paid",
+        "amountTotal": 200,
+        "currency": "usd",
+        "metadata": {
+          "order": "sample"
+        }
+      }
+    }
+  },
+  {
+    "name": "rotated signature",
+    "body": "{\"object\":\"event\",\"id\":\"evt_fixture\",\"type\":\"checkout.session.completed\",\"created\":1700000000,\"data\":{\"object\":{\"object\":\"checkout.session\",\"id\":\"cs_test_fixture\",\"payment_status\":\"paid\",\"amount_total\":200,\"currency\":\"usd\",\"metadata\":{\"order\":\"sample\"},\"client_secret\":\"must-be-discarded\"}}}",
+    "header": "v1=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,t=1700000000,v1=54eb61e4b480d0be9f6c4f67a147bcb239276318fcb410ba583103c4aa31297d",
+    "status": 200,
+    "payload": {
+      "type": "checkout.session.completed",
+      "session": {
+        "id": "cs_test_fixture",
+        "paymentStatus": "paid",
+        "amountTotal": 200,
+        "currency": "usd",
+        "metadata": {
+          "order": "sample"
+        }
+      }
+    }
+  },
+  {
+    "name": "timestamp canonical decimal",
+    "body": "{\"object\":\"event\",\"id\":\"evt_fixture\",\"type\":\"checkout.session.completed\",\"created\":1700000000,\"data\":{\"object\":{\"object\":\"checkout.session\",\"id\":\"cs_test_fixture\",\"payment_status\":\"paid\",\"amount_total\":200,\"currency\":\"usd\",\"metadata\":{\"order\":\"sample\"},\"client_secret\":\"must-be-discarded\"}}}",
+    "header": "t=+01700000000,v1=54eb61e4b480d0be9f6c4f67a147bcb239276318fcb410ba583103c4aa31297d",
+    "status": 200,
+    "payload": {
+      "type": "checkout.session.completed",
+      "session": {
+        "id": "cs_test_fixture",
+        "paymentStatus": "paid",
+        "amountTotal": 200,
+        "currency": "usd",
+        "metadata": {
+          "order": "sample"
+        }
+      }
+    }
+  },
+  {
+    "name": "malformed timestamp before valid timestamp",
+    "body": "{\"object\":\"event\",\"id\":\"evt_fixture\",\"type\":\"checkout.session.completed\",\"created\":1700000000,\"data\":{\"object\":{\"object\":\"checkout.session\",\"id\":\"cs_test_fixture\",\"payment_status\":\"paid\",\"amount_total\":200,\"currency\":\"usd\",\"metadata\":{\"order\":\"sample\"},\"client_secret\":\"must-be-discarded\"}}}",
+    "header": "t=broken,t=1700000000,v1=54eb61e4b480d0be9f6c4f67a147bcb239276318fcb410ba583103c4aa31297d",
+    "status": 400
+  },
+  {
+    "name": "modified raw bytes",
+    "body": "{\"object\":\"event\",\"id\":\"evt_fixture\",\"type\":\"checkout.session.completed\",\"created\":1700000000,\"data\":{\"object\":{\"object\":\"checkout.session\",\"id\":\"cs_test_fixture\",\"payment_status\":\"paid\",\"amount_total\":200,\"currency\":\"usd\",\"metadata\":{\"order\":\"sample\"},\"client_secret\":\"must-be-discarded\"}}} ",
+    "header": "t=1700000000,v1=54eb61e4b480d0be9f6c4f67a147bcb239276318fcb410ba583103c4aa31297d",
+    "status": 400
+  },
+  {
+    "name": "signed payload exceeds body limit",
+    "body": "{\"object\":\"event\",\"id\":\"evt_fixture\",\"type\":\"checkout.session.completed\",\"created\":1700000000,\"data\":{\"object\":{\"object\":\"checkout.session\",\"id\":\"cs_test_fixture\",\"payment_status\":\"paid\",\"amount_total\":200,\"currency\":\"usd\",\"metadata\":{\"order\":\"sample\"},\"client_secret\":\"must-be-discarded\"}}}",
+    "header": "t=1700000000,v1=54eb61e4b480d0be9f6c4f67a147bcb239276318fcb410ba583103c4aa31297d",
+    "status": 413,
+    "maxBodyBytes": 32
+  },
+  {
+    "name": "no verification credential",
+    "body": "{\"object\":\"event\",\"id\":\"evt_fixture\",\"type\":\"checkout.session.completed\",\"created\":1700000000,\"data\":{\"object\":{\"object\":\"checkout.session\",\"id\":\"cs_test_fixture\",\"payment_status\":\"paid\",\"amount_total\":200,\"currency\":\"usd\",\"metadata\":{\"order\":\"sample\"},\"client_secret\":\"must-be-discarded\"}}}",
+    "header": "t=1700000000,v1=54eb61e4b480d0be9f6c4f67a147bcb239276318fcb410ba583103c4aa31297d",
+    "status": 503,
+    "noSecret": true
+  }
+]

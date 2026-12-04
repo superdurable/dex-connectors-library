@@ -4,11 +4,13 @@
 
 import { ConnectionRefSchema, type ConnectionRef, type Query } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
-import type { ListLeadFormsInput, LeadFormsPage, GetLeadInput, LeadMetadata } from './models.js';
+import type { ListLeadsInput, LeadsPage, ListLeadFormsInput, LeadFormsPage, GetLeadInput, LeadMetadata } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
 export interface Operations {
+  /** Invoke listLeads through this connection. */
+  listLeads(): Query<ListLeadsInput, LeadsPage>;
   /** Invoke listLeadForms through this connection. */
   listLeadForms(): Query<ListLeadFormsInput, LeadFormsPage>;
   /** Invoke getLead through this connection. */

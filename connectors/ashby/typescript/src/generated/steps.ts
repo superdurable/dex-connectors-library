@@ -2,10 +2,1004 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { goToBranch, newQueryStep, type Query, type QueryResult, type QueryStep, type QueryStepConfig } from '@superdurable/connectors-sdk';
+import { goToBranch, newMutationStep, type Mutation, type MutationResult, type MutationStep, type MutationStepConfig, newQueryStep, type Query, type QueryResult, type QueryStep, type QueryStepConfig } from '@superdurable/connectors-sdk';
 import type { StepTarget } from '@superdurable/dex';
 import type { Connection } from './connection.js';
-import type { GetCandidateInput, CandidateProfile } from './models.js';
+import type { ListApplicationFeedbackInput, ApplicationFeedbackPage, RequestApplicationFeedbackInput, FeedbackRequestReceipt, SubmitApplicationFeedbackInput, FeedbackSubmissionReceipt, ListInterviewsInput, InterviewPage, GetInterviewInput, InterviewSummary, ListInterviewSchedulesInput, InterviewSchedulePage, GetInterviewScheduleInput, InterviewScheduleSummary, CreateInterviewScheduleInput, CancelInterviewScheduleInput, CancelInterviewEventInput, ListApplicationsInput, ApplicationPage, GetApplicationInput, ApplicationSummary, CreateApplicationInput, ChangeApplicationStageInput, TransferApplicationInput, SetApplicationSourceInput, DeleteApplicationInput, DeletedApplication, ListJobsInput, JobPage, GetJobInput, JobSummary, SearchJobsInput, JobSearchResults, CreateJobInput, UpdateJobTitleInput, SetJobStatusInput, ListCandidateNotesInput, CandidateNotePage, CreateCandidateNoteInput, CandidateNoteSummary, ListCandidateProjectsInput, CandidateProjectPage, CandidateProjectInput, CandidateProfile, SearchCandidatesInput, CandidateSearchResults, CreateCandidateInput, CandidateTagInput, ListCandidatesInput, CandidatePage, UpdateCandidateInput, GetCandidateInput } from './models.js';
+
+/** Configuration for the listApplicationFeedback connector Step. */
+export interface ListApplicationFeedbackStepConfig<StepInput, OperationInput = ListApplicationFeedbackInput, OperationOutput = ApplicationFeedbackPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listApplicationFeedback(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Ashby returned the feedback result. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** Ashby conclusively rejected the feedback request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Ashby returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local feedback input or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listApplicationFeedback Step from a named connection. */
+export function newListApplicationFeedbackStep<StepInput, OperationInput = ListApplicationFeedbackInput, OperationOutput = ApplicationFeedbackPage>(configuration: ListApplicationFeedbackStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listApplicationFeedback(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the requestApplicationFeedback connector Step. */
+export interface RequestApplicationFeedbackStepConfig<StepInput, OperationInput = RequestApplicationFeedbackInput, OperationOutput = FeedbackRequestReceipt> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ requestApplicationFeedback(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Ashby returned the feedback result. */
+  requested: StepTarget<MutationResult<OperationOutput>>;
+  /** Ashby conclusively rejected the feedback request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** The feedback request may have been created but the send cap was reached. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local feedback input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the requestApplicationFeedback Step from a named connection. */
+export function newRequestApplicationFeedbackStep<StepInput, OperationInput = RequestApplicationFeedbackInput, OperationOutput = FeedbackRequestReceipt>(configuration: RequestApplicationFeedbackStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, requested, providerRejected, uncertain, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.requestApplicationFeedback(), connection: connection.reference, branches: [
+    goToBranch("requested", requested),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the submitApplicationFeedback connector Step. */
+export interface SubmitApplicationFeedbackStepConfig<StepInput, OperationInput = SubmitApplicationFeedbackInput, OperationOutput = FeedbackSubmissionReceipt> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ submitApplicationFeedback(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Ashby returned the feedback result. */
+  submitted: StepTarget<MutationResult<OperationOutput>>;
+  /** Ashby conclusively rejected the feedback request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Ashby returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local feedback input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the submitApplicationFeedback Step from a named connection. */
+export function newSubmitApplicationFeedbackStep<StepInput, OperationInput = SubmitApplicationFeedbackInput, OperationOutput = FeedbackSubmissionReceipt>(configuration: SubmitApplicationFeedbackStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, submitted, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.submitApplicationFeedback(), connection: connection.reference, branches: [
+    goToBranch("submitted", submitted),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listInterviews connector Step. */
+export interface ListInterviewsStepConfig<StepInput, OperationInput = ListInterviewsInput, OperationOutput = InterviewPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listInterviews(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Ashby returned the interview result. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** Ashby conclusively rejected the interview request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Ashby returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local interview input or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listInterviews Step from a named connection. */
+export function newListInterviewsStep<StepInput, OperationInput = ListInterviewsInput, OperationOutput = InterviewPage>(configuration: ListInterviewsStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listInterviews(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getInterview connector Step. */
+export interface GetInterviewStepConfig<StepInput, OperationInput = GetInterviewInput, OperationOutput = InterviewSummary> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getInterview(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Ashby returned the interview result. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** Ashby conclusively rejected the interview request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Ashby returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local interview input or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getInterview Step from a named connection. */
+export function newGetInterviewStep<StepInput, OperationInput = GetInterviewInput, OperationOutput = InterviewSummary>(configuration: GetInterviewStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getInterview(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listInterviewSchedules connector Step. */
+export interface ListInterviewSchedulesStepConfig<StepInput, OperationInput = ListInterviewSchedulesInput, OperationOutput = InterviewSchedulePage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listInterviewSchedules(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Ashby returned the interview result. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** Ashby conclusively rejected the interview request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Ashby returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local interview input or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listInterviewSchedules Step from a named connection. */
+export function newListInterviewSchedulesStep<StepInput, OperationInput = ListInterviewSchedulesInput, OperationOutput = InterviewSchedulePage>(configuration: ListInterviewSchedulesStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listInterviewSchedules(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getInterviewSchedule connector Step. */
+export interface GetInterviewScheduleStepConfig<StepInput, OperationInput = GetInterviewScheduleInput, OperationOutput = InterviewScheduleSummary> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getInterviewSchedule(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Ashby returned the interview result. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** Ashby conclusively rejected the interview request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Ashby returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local interview input or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getInterviewSchedule Step from a named connection. */
+export function newGetInterviewScheduleStep<StepInput, OperationInput = GetInterviewScheduleInput, OperationOutput = InterviewScheduleSummary>(configuration: GetInterviewScheduleStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getInterviewSchedule(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the createInterviewSchedule connector Step. */
+export interface CreateInterviewScheduleStepConfig<StepInput, OperationInput = CreateInterviewScheduleInput, OperationOutput = InterviewScheduleSummary> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ createInterviewSchedule(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Ashby returned the interview result. */
+  created: StepTarget<MutationResult<OperationOutput>>;
+  /** Ashby conclusively rejected the interview request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** The interview may have been scheduled but the send cap was reached. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local interview input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the createInterviewSchedule Step from a named connection. */
+export function newCreateInterviewScheduleStep<StepInput, OperationInput = CreateInterviewScheduleInput, OperationOutput = InterviewScheduleSummary>(configuration: CreateInterviewScheduleStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, created, providerRejected, uncertain, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.createInterviewSchedule(), connection: connection.reference, branches: [
+    goToBranch("created", created),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the cancelInterviewSchedule connector Step. */
+export interface CancelInterviewScheduleStepConfig<StepInput, OperationInput = CancelInterviewScheduleInput, OperationOutput = InterviewScheduleSummary> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ cancelInterviewSchedule(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Ashby returned the interview result. */
+  cancelled: StepTarget<MutationResult<OperationOutput>>;
+  /** Ashby conclusively rejected the interview request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Ashby returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local interview input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the cancelInterviewSchedule Step from a named connection. */
+export function newCancelInterviewScheduleStep<StepInput, OperationInput = CancelInterviewScheduleInput, OperationOutput = InterviewScheduleSummary>(configuration: CancelInterviewScheduleStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, cancelled, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.cancelInterviewSchedule(), connection: connection.reference, branches: [
+    goToBranch("cancelled", cancelled),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the cancelInterviewEvent connector Step. */
+export interface CancelInterviewEventStepConfig<StepInput, OperationInput = CancelInterviewEventInput, OperationOutput = InterviewScheduleSummary> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ cancelInterviewEvent(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Ashby returned the interview result. */
+  cancelled: StepTarget<MutationResult<OperationOutput>>;
+  /** Ashby conclusively rejected the interview request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Ashby returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local interview input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the cancelInterviewEvent Step from a named connection. */
+export function newCancelInterviewEventStep<StepInput, OperationInput = CancelInterviewEventInput, OperationOutput = InterviewScheduleSummary>(configuration: CancelInterviewEventStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, cancelled, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.cancelInterviewEvent(), connection: connection.reference, branches: [
+    goToBranch("cancelled", cancelled),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listApplications connector Step. */
+export interface ListApplicationsStepConfig<StepInput, OperationInput = ListApplicationsInput, OperationOutput = ApplicationPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listApplications(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Ashby returned the application result. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** Ashby conclusively rejected the application request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Ashby returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local application input or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listApplications Step from a named connection. */
+export function newListApplicationsStep<StepInput, OperationInput = ListApplicationsInput, OperationOutput = ApplicationPage>(configuration: ListApplicationsStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listApplications(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getApplication connector Step. */
+export interface GetApplicationStepConfig<StepInput, OperationInput = GetApplicationInput, OperationOutput = ApplicationSummary> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getApplication(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Ashby returned the application result. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** Ashby conclusively rejected the application request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Ashby returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local application input or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getApplication Step from a named connection. */
+export function newGetApplicationStep<StepInput, OperationInput = GetApplicationInput, OperationOutput = ApplicationSummary>(configuration: GetApplicationStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getApplication(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the createApplication connector Step. */
+export interface CreateApplicationStepConfig<StepInput, OperationInput = CreateApplicationInput, OperationOutput = ApplicationSummary> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ createApplication(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Ashby returned the application result. */
+  created: StepTarget<MutationResult<OperationOutput>>;
+  /** Ashby conclusively rejected the application request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** The application may have been created but the bounded send cap was reached. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local application input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the createApplication Step from a named connection. */
+export function newCreateApplicationStep<StepInput, OperationInput = CreateApplicationInput, OperationOutput = ApplicationSummary>(configuration: CreateApplicationStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, created, providerRejected, uncertain, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.createApplication(), connection: connection.reference, branches: [
+    goToBranch("created", created),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the changeApplicationStage connector Step. */
+export interface ChangeApplicationStageStepConfig<StepInput, OperationInput = ChangeApplicationStageInput, OperationOutput = ApplicationSummary> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ changeApplicationStage(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Ashby returned the application result. */
+  changed: StepTarget<MutationResult<OperationOutput>>;
+  /** Ashby conclusively rejected the application request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** A stage automation may have run but the application stage could not be confirmed. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local application input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the changeApplicationStage Step from a named connection. */
+export function newChangeApplicationStageStep<StepInput, OperationInput = ChangeApplicationStageInput, OperationOutput = ApplicationSummary>(configuration: ChangeApplicationStageStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, changed, providerRejected, uncertain, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.changeApplicationStage(), connection: connection.reference, branches: [
+    goToBranch("changed", changed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the transferApplication connector Step. */
+export interface TransferApplicationStepConfig<StepInput, OperationInput = TransferApplicationInput, OperationOutput = ApplicationSummary> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ transferApplication(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Ashby returned the application result. */
+  transferred: StepTarget<MutationResult<OperationOutput>>;
+  /** Ashby conclusively rejected the application request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Ashby returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local application input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the transferApplication Step from a named connection. */
+export function newTransferApplicationStep<StepInput, OperationInput = TransferApplicationInput, OperationOutput = ApplicationSummary>(configuration: TransferApplicationStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, transferred, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.transferApplication(), connection: connection.reference, branches: [
+    goToBranch("transferred", transferred),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the setApplicationSource connector Step. */
+export interface SetApplicationSourceStepConfig<StepInput, OperationInput = SetApplicationSourceInput, OperationOutput = ApplicationSummary> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ setApplicationSource(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Ashby returned the application result. */
+  set: StepTarget<MutationResult<OperationOutput>>;
+  /** Ashby conclusively rejected the application request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Ashby returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local application input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the setApplicationSource Step from a named connection. */
+export function newSetApplicationSourceStep<StepInput, OperationInput = SetApplicationSourceInput, OperationOutput = ApplicationSummary>(configuration: SetApplicationSourceStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, set, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.setApplicationSource(), connection: connection.reference, branches: [
+    goToBranch("set", set),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the deleteApplication connector Step. */
+export interface DeleteApplicationStepConfig<StepInput, OperationInput = DeleteApplicationInput, OperationOutput = DeletedApplication> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ deleteApplication(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Ashby returned the application result. */
+  deleted: StepTarget<MutationResult<OperationOutput>>;
+  /** Ashby conclusively rejected the application request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Ashby returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local application input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the deleteApplication Step from a named connection. */
+export function newDeleteApplicationStep<StepInput, OperationInput = DeleteApplicationInput, OperationOutput = DeletedApplication>(configuration: DeleteApplicationStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, deleted, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.deleteApplication(), connection: connection.reference, branches: [
+    goToBranch("deleted", deleted),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listJobs connector Step. */
+export interface ListJobsStepConfig<StepInput, OperationInput = ListJobsInput, OperationOutput = JobPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listJobs(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Ashby returned the job result. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** Ashby conclusively rejected the job request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Ashby returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local job input or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listJobs Step from a named connection. */
+export function newListJobsStep<StepInput, OperationInput = ListJobsInput, OperationOutput = JobPage>(configuration: ListJobsStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listJobs(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getJob connector Step. */
+export interface GetJobStepConfig<StepInput, OperationInput = GetJobInput, OperationOutput = JobSummary> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getJob(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Ashby returned the job result. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** Ashby conclusively rejected the job request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Ashby returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local job input or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getJob Step from a named connection. */
+export function newGetJobStep<StepInput, OperationInput = GetJobInput, OperationOutput = JobSummary>(configuration: GetJobStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getJob(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the searchJobs connector Step. */
+export interface SearchJobsStepConfig<StepInput, OperationInput = SearchJobsInput, OperationOutput = JobSearchResults> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ searchJobs(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Ashby returned the job result. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** Ashby conclusively rejected the job request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Ashby returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local job input or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the searchJobs Step from a named connection. */
+export function newSearchJobsStep<StepInput, OperationInput = SearchJobsInput, OperationOutput = JobSearchResults>(configuration: SearchJobsStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.searchJobs(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the createJob connector Step. */
+export interface CreateJobStepConfig<StepInput, OperationInput = CreateJobInput, OperationOutput = JobSummary> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ createJob(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Ashby returned the job result. */
+  created: StepTarget<MutationResult<OperationOutput>>;
+  /** Ashby conclusively rejected the job request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** The job may have been created but the bounded send cap was reached. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local job input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the createJob Step from a named connection. */
+export function newCreateJobStep<StepInput, OperationInput = CreateJobInput, OperationOutput = JobSummary>(configuration: CreateJobStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, created, providerRejected, uncertain, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.createJob(), connection: connection.reference, branches: [
+    goToBranch("created", created),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the updateJobTitle connector Step. */
+export interface UpdateJobTitleStepConfig<StepInput, OperationInput = UpdateJobTitleInput, OperationOutput = JobSummary> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ updateJobTitle(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Ashby returned the job result. */
+  updated: StepTarget<MutationResult<OperationOutput>>;
+  /** Ashby conclusively rejected the job request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Ashby returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local job input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the updateJobTitle Step from a named connection. */
+export function newUpdateJobTitleStep<StepInput, OperationInput = UpdateJobTitleInput, OperationOutput = JobSummary>(configuration: UpdateJobTitleStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, updated, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.updateJobTitle(), connection: connection.reference, branches: [
+    goToBranch("updated", updated),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the setJobStatus connector Step. */
+export interface SetJobStatusStepConfig<StepInput, OperationInput = SetJobStatusInput, OperationOutput = JobSummary> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ setJobStatus(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Ashby returned the job result. */
+  set: StepTarget<MutationResult<OperationOutput>>;
+  /** Ashby conclusively rejected the job request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Ashby returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local job input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the setJobStatus Step from a named connection. */
+export function newSetJobStatusStep<StepInput, OperationInput = SetJobStatusInput, OperationOutput = JobSummary>(configuration: SetJobStatusStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, set, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.setJobStatus(), connection: connection.reference, branches: [
+    goToBranch("set", set),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listCandidateNotes connector Step. */
+export interface ListCandidateNotesStepConfig<StepInput, OperationInput = ListCandidateNotesInput, OperationOutput = CandidateNotePage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listCandidateNotes(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Ashby returned the candidate's note page. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** Ashby conclusively rejected the note list. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Ashby returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Candidate ID or pagination fields or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listCandidateNotes Step from a named connection. */
+export function newListCandidateNotesStep<StepInput, OperationInput = ListCandidateNotesInput, OperationOutput = CandidateNotePage>(configuration: ListCandidateNotesStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listCandidateNotes(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the createCandidateNote connector Step. */
+export interface CreateCandidateNoteStepConfig<StepInput, OperationInput = CreateCandidateNoteInput, OperationOutput = CandidateNoteSummary> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ createCandidateNote(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Ashby returned the new note identity. */
+  created: StepTarget<MutationResult<OperationOutput>>;
+  /** Ashby definitively rejected the note. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** The note may have been created but the bounded send cap was reached. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+  /** Candidate ID, note content, or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the createCandidateNote Step from a named connection. */
+export function newCreateCandidateNoteStep<StepInput, OperationInput = CreateCandidateNoteInput, OperationOutput = CandidateNoteSummary>(configuration: CreateCandidateNoteStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, created, providerRejected, uncertain, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.createCandidateNote(), connection: connection.reference, branches: [
+    goToBranch("created", created),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listCandidateProjects connector Step. */
+export interface ListCandidateProjectsStepConfig<StepInput, OperationInput = ListCandidateProjectsInput, OperationOutput = CandidateProjectPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listCandidateProjects(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Ashby returned the candidate's projects. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** Ashby conclusively rejected the project list. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Ashby returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Candidate ID or page fields or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listCandidateProjects Step from a named connection. */
+export function newListCandidateProjectsStep<StepInput, OperationInput = ListCandidateProjectsInput, OperationOutput = CandidateProjectPage>(configuration: ListCandidateProjectsStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listCandidateProjects(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the addCandidateProject connector Step. */
+export interface AddCandidateProjectStepConfig<StepInput, OperationInput = CandidateProjectInput, OperationOutput = CandidateProfile> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ addCandidateProject(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Ashby returned the candidate after project association. */
+  added: StepTarget<MutationResult<OperationOutput>>;
+  /** Ashby definitively rejected the project association. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Ashby returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Candidate or project ID or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the addCandidateProject Step from a named connection. */
+export function newAddCandidateProjectStep<StepInput, OperationInput = CandidateProjectInput, OperationOutput = CandidateProfile>(configuration: AddCandidateProjectStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, added, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.addCandidateProject(), connection: connection.reference, branches: [
+    goToBranch("added", added),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the removeCandidateProject connector Step. */
+export interface RemoveCandidateProjectStepConfig<StepInput, OperationInput = CandidateProjectInput, OperationOutput = CandidateProfile> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ removeCandidateProject(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Ashby returned the candidate after removal. */
+  removed: StepTarget<MutationResult<OperationOutput>>;
+  /** Ashby definitively rejected the project removal. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Ashby returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Candidate or project ID or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the removeCandidateProject Step from a named connection. */
+export function newRemoveCandidateProjectStep<StepInput, OperationInput = CandidateProjectInput, OperationOutput = CandidateProfile>(configuration: RemoveCandidateProjectStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, removed, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.removeCandidateProject(), connection: connection.reference, branches: [
+    goToBranch("removed", removed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the searchCandidates connector Step. */
+export interface SearchCandidatesStepConfig<StepInput, OperationInput = SearchCandidatesInput, OperationOutput = CandidateSearchResults> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ searchCandidates(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Ashby returned matching candidates. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** Ashby definitively rejected the search. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Ashby returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Search fields or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the searchCandidates Step from a named connection. */
+export function newSearchCandidatesStep<StepInput, OperationInput = SearchCandidatesInput, OperationOutput = CandidateSearchResults>(configuration: SearchCandidatesStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.searchCandidates(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the createCandidate connector Step. */
+export interface CreateCandidateStepConfig<StepInput, OperationInput = CreateCandidateInput, OperationOutput = CandidateProfile> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ createCandidate(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Ashby returned the new candidate. */
+  created: StepTarget<MutationResult<OperationOutput>>;
+  /** Ashby definitively rejected the create request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Ashby may have created a candidate but the bounded send cap was reached. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+  /** Candidate name or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the createCandidate Step from a named connection. */
+export function newCreateCandidateStep<StepInput, OperationInput = CreateCandidateInput, OperationOutput = CandidateProfile>(configuration: CreateCandidateStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, created, providerRejected, uncertain, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.createCandidate(), connection: connection.reference, branches: [
+    goToBranch("created", created),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the addCandidateTag connector Step. */
+export interface AddCandidateTagStepConfig<StepInput, OperationInput = CandidateTagInput, OperationOutput = CandidateProfile> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ addCandidateTag(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Ashby returned the tagged candidate. */
+  added: StepTarget<MutationResult<OperationOutput>>;
+  /** Ashby definitively rejected the tag addition. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Ashby returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Candidate or tag ID or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the addCandidateTag Step from a named connection. */
+export function newAddCandidateTagStep<StepInput, OperationInput = CandidateTagInput, OperationOutput = CandidateProfile>(configuration: AddCandidateTagStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, added, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.addCandidateTag(), connection: connection.reference, branches: [
+    goToBranch("added", added),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the removeCandidateTag connector Step. */
+export interface RemoveCandidateTagStepConfig<StepInput, OperationInput = CandidateTagInput, OperationOutput = CandidateProfile> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ removeCandidateTag(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Ashby returned the untagged candidate. */
+  removed: StepTarget<MutationResult<OperationOutput>>;
+  /** Ashby definitively rejected the tag removal. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Ashby returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Candidate or tag ID or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the removeCandidateTag Step from a named connection. */
+export function newRemoveCandidateTagStep<StepInput, OperationInput = CandidateTagInput, OperationOutput = CandidateProfile>(configuration: RemoveCandidateTagStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, removed, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.removeCandidateTag(), connection: connection.reference, branches: [
+    goToBranch("removed", removed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listCandidates connector Step. */
+export interface ListCandidatesStepConfig<StepInput, OperationInput = ListCandidatesInput, OperationOutput = CandidatePage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listCandidates(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Ashby returned the candidate page. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** Ashby conclusively rejected the list request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Ashby returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local page input or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listCandidates Step from a named connection. */
+export function newListCandidatesStep<StepInput, OperationInput = ListCandidatesInput, OperationOutput = CandidatePage>(configuration: ListCandidatesStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listCandidates(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the updateCandidate connector Step. */
+export interface UpdateCandidateStepConfig<StepInput, OperationInput = UpdateCandidateInput, OperationOutput = CandidateProfile> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ updateCandidate(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Ashby returned the updated candidate. */
+  updated: StepTarget<MutationResult<OperationOutput>>;
+  /** Ashby did not expose the candidate. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Ashby conclusively rejected the update. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Ashby returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the updateCandidate Step from a named connection. */
+export function newUpdateCandidateStep<StepInput, OperationInput = UpdateCandidateInput, OperationOutput = CandidateProfile>(configuration: UpdateCandidateStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, updated, notFound, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.updateCandidate(), connection: connection.reference, branches: [
+    goToBranch("updated", updated),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
 
 /** Configuration for the getCandidate connector Step. */
 export interface GetCandidateStepConfig<StepInput, OperationInput = GetCandidateInput, OperationOutput = CandidateProfile> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {

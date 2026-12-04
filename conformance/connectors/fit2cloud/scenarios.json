@@ -96,7 +96,10 @@
         "retryAfterMs": 0,
         "uncertain": false
       },
-      "input": {"page": 1, "pageSize": 20},
+      "input": {
+        "page": 1,
+        "pageSize": 20
+      },
       "name": "listPosts-empty",
       "operation": "listPosts"
     },
@@ -433,6 +436,836 @@
         "pageSize": 10
       },
       "name": "listPosts-transportAfter",
+      "operation": "listPosts"
+    },
+    {
+      "callId": "43dcbb75-9606-5bf7-a6b9-9ecdd9e897a1",
+      "exchanges": [
+        {
+          "body": "{\"items\":[{\"metadata\":{\"name\":\"example-post\"},\"spec\":{\"title\":\"Example Post\",\"slug\":\"example-post\",\"publish\":true,\"visible\":\"PUBLIC\",\"owner\":\"private\"}}],\"hasNext\":true,\"page\":1,\"size\":20,\"total\":11}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/apis/content.halo.run/v1alpha1/posts",
+          "query": {
+            "page": [
+              "1"
+            ],
+            "size": [
+              "20"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer pat_private-test-key"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "nextPage": 2,
+          "posts": [
+            {
+              "name": "example-post",
+              "published": true,
+              "slug": "example-post",
+              "title": "Example Post",
+              "visibility": "PUBLIC"
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "page": 0,
+        "pageSize": 0
+      },
+      "name": "listPosts-defaultPage",
+      "operation": "listPosts"
+    },
+    {
+      "callId": "67f1ac2b-63b6-55a9-9e94-ad95bcaa3ac7",
+      "exchanges": [
+        {
+          "body": "{\"items\":[{\"metadata\":{\"name\":\"example-post\"},\"spec\":{\"title\":\"Example Post\",\"slug\":\"example-post\",\"publish\":true,\"visible\":\"PUBLIC\",\"owner\":\"private\"}}],\"hasNext\":false,\"page\":50000,\"size\":10,\"total\":11}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/apis/content.halo.run/v1alpha1/posts",
+          "query": {
+            "page": [
+              "50000"
+            ],
+            "size": [
+              "10"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer pat_private-test-key"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "nextPage": 0,
+          "posts": [
+            {
+              "name": "example-post",
+              "published": true,
+              "slug": "example-post",
+              "title": "Example Post",
+              "visibility": "PUBLIC"
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "page": 50000,
+        "pageSize": 10
+      },
+      "name": "listPosts-lastPage",
+      "operation": "listPosts"
+    },
+    {
+      "callId": "25d85521-2a60-5b4c-828c-c6e71454cbd1",
+      "exchanges": [
+        {
+          "body": "{\"items\":[{\"metadata\":{\"name\":\"example-post\"},\"spec\":{\"title\":\"Example Post\",\"slug\":\"example-post\",\"publish\":true,\"visible\":\"PUBLIC\",\"owner\":\"private\"}}],\"hasNext\":true,\"page\":50000,\"size\":10,\"total\":11}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/apis/content.halo.run/v1alpha1/posts",
+          "query": {
+            "page": [
+              "50000"
+            ],
+            "size": [
+              "10"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer pat_private-test-key"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "nextPage": 0,
+          "posts": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "page": 50000,
+        "pageSize": 10
+      },
+      "name": "listPosts-continuationBeyondLast",
+      "operation": "listPosts"
+    },
+    {
+      "callId": "21b5b00a-b9af-5865-ab3b-66cfbf5fc1ca",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "nextPage": 0,
+          "posts": []
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "page": 2,
+        "pageSize": 101
+      },
+      "name": "listPosts-invalidLimit",
+      "operation": "listPosts"
+    },
+    {
+      "callId": "3e1487b1-91fa-5b64-96ae-ef26f4e549ca",
+      "exchanges": [
+        {
+          "body": "{\"items\":[{\"metadata\":{\"name\":\"example-post\"},\"spec\":{\"title\":\"Example Post\",\"slug\":\"example-post\",\"publish\":true,\"visible\":\"PUBLIC\",\"owner\":\"private\"}}],\"hasNext\":true,\"page\":1,\"size\":10,\"total\":11}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/apis/content.halo.run/v1alpha1/posts",
+          "query": {
+            "page": [
+              "2"
+            ],
+            "size": [
+              "10"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer pat_private-test-key"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "nextPage": 0,
+          "posts": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "page": 2,
+        "pageSize": 10
+      },
+      "name": "listPosts-mismatchedPage",
+      "operation": "listPosts"
+    },
+    {
+      "callId": "268f8a0d-3977-5c49-89c4-1519989f9a68",
+      "exchanges": [
+        {
+          "body": "{\"items\":[{\"metadata\":{\"name\":\"example-post\"},\"spec\":{\"title\":\"Example Post\",\"slug\":\"example-post\",\"publish\":true,\"visible\":\"PUBLIC\",\"owner\":\"private\"}}],\"hasNext\":true,\"page\":2,\"size\":9,\"total\":11}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/apis/content.halo.run/v1alpha1/posts",
+          "query": {
+            "page": [
+              "2"
+            ],
+            "size": [
+              "10"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer pat_private-test-key"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "nextPage": 0,
+          "posts": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "page": 2,
+        "pageSize": 10
+      },
+      "name": "listPosts-mismatchedSize",
+      "operation": "listPosts"
+    },
+    {
+      "callId": "638615ac-1a77-5b56-8345-0cb5bb478fee",
+      "exchanges": [
+        {
+          "body": "{\"items\":[{\"metadata\":{\"name\":\"example-post\"},\"spec\":{\"title\":\"Example Post\",\"slug\":\"example-post\",\"publish\":true,\"visible\":\"PUBLIC\",\"owner\":\"private\"}}],\"hasNext\":true,\"page\":2,\"size\":10,\"total\":-1}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/apis/content.halo.run/v1alpha1/posts",
+          "query": {
+            "page": [
+              "2"
+            ],
+            "size": [
+              "10"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer pat_private-test-key"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "nextPage": 0,
+          "posts": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "page": 2,
+        "pageSize": 10
+      },
+      "name": "listPosts-negativeTotal",
+      "operation": "listPosts"
+    },
+    {
+      "callId": "128727a0-5a36-539f-8da2-d2e6b094182b",
+      "exchanges": [
+        {
+          "body": "{\"items\":[{\"metadata\":{\"name\":\"example-post\"},\"spec\":{\"title\":\"Example Post\",\"slug\":\"　slug\",\"publish\":true,\"visible\":\"PUBLIC\",\"owner\":\"private\"}}],\"hasNext\":true,\"page\":2,\"size\":10,\"total\":11}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/apis/content.halo.run/v1alpha1/posts",
+          "query": {
+            "page": [
+              "2"
+            ],
+            "size": [
+              "10"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer pat_private-test-key"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "nextPage": 0,
+          "posts": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "page": 2,
+        "pageSize": 10
+      },
+      "name": "listPosts-spacedSlug",
+      "operation": "listPosts"
+    },
+    {
+      "callId": "ddd6f149-b761-5db3-ade6-5654e8881924",
+      "exchanges": [
+        {
+          "body": "{\"items\":[{\"metadata\":{\"name\":\"example-post\"},\"spec\":{\"title\":\"Example Post\",\"slug\":\"example-post\",\"publish\":true,\"visible\":\"TEAM\",\"owner\":\"private\"}}],\"hasNext\":true,\"page\":2,\"size\":10,\"total\":11}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/apis/content.halo.run/v1alpha1/posts",
+          "query": {
+            "page": [
+              "2"
+            ],
+            "size": [
+              "10"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer pat_private-test-key"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "nextPage": 0,
+          "posts": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "page": 2,
+        "pageSize": 10
+      },
+      "name": "listPosts-unknownVisibility",
+      "operation": "listPosts"
+    },
+    {
+      "callId": "b50f03f6-2b40-5074-ad86-9f552b196cf4",
+      "exchanges": [
+        {
+          "body": "{\"items\":[{\"metadata\":{\"name\":\"example-post\"},\"spec\":{\"title\":\"海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海海\",\"slug\":\"example-post\",\"publish\":true,\"visible\":\"PUBLIC\",\"owner\":\"private\"}}],\"hasNext\":true,\"page\":2,\"size\":10,\"total\":11}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/apis/content.halo.run/v1alpha1/posts",
+          "query": {
+            "page": [
+              "2"
+            ],
+            "size": [
+              "10"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer pat_private-test-key"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "nextPage": 0,
+          "posts": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "page": 2,
+        "pageSize": 10
+      },
+      "name": "listPosts-oversizedTitle",
+      "operation": "listPosts"
+    },
+    {
+      "callId": "29dec921-8508-5125-ba4a-d62621c7854f",
+      "exchanges": [
+        {
+          "body": "{\"items\":[{\"metadata\":{\"name\":\"example-post\"},\"spec\":{\"title\":\"Example Post\",\"slug\":\"example-post\",\"publish\":null,\"visible\":\"PUBLIC\",\"owner\":\"private\"}}],\"hasNext\":true,\"page\":2,\"size\":10,\"total\":11}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/apis/content.halo.run/v1alpha1/posts",
+          "query": {
+            "page": [
+              "2"
+            ],
+            "size": [
+              "10"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer pat_private-test-key"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "nextPage": 3,
+          "posts": [
+            {
+              "name": "example-post",
+              "published": false,
+              "slug": "example-post",
+              "title": "Example Post",
+              "visibility": "PUBLIC"
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "page": 2,
+        "pageSize": 10
+      },
+      "name": "listPosts-nullPublication",
+      "operation": "listPosts"
+    },
+    {
+      "callId": "8add5af4-159e-5ce8-8d43-a4ce4fb66fb2",
+      "exchanges": [
+        {
+          "body": "{\"items\":[{\"metadata\":{\"name\":\"example-post\"},\"spec\":{\"title\":\"Example Post\",\"slug\":\"example-post\",\"publish\":true,\"visible\":\"PUBLIC\",\"owner\":\"private\"}}],\"hasNext\":true,\"page\":2,\"size\":10}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/apis/content.halo.run/v1alpha1/posts",
+          "query": {
+            "page": [
+              "2"
+            ],
+            "size": [
+              "10"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer pat_private-test-key"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "nextPage": 3,
+          "posts": [
+            {
+              "name": "example-post",
+              "published": true,
+              "slug": "example-post",
+              "title": "Example Post",
+              "visibility": "PUBLIC"
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "page": 2,
+        "pageSize": 10
+      },
+      "name": "listPosts-unspecifiedTotal",
+      "operation": "listPosts"
+    },
+    {
+      "callId": "437af6b1-2df0-5892-8571-bedeaba07a43",
+      "exchanges": [
+        {
+          "body": "{\"items\":[{\"metadata\":{\"name\":\"example-post\"},\"spec\":{\"title\":\"Example Post\",\"slug\":\"example-post\",\"publish\":true,\"visible\":\"PUBLIC\",\"owner\":\"private\"}}],\"hasNext\":true,\"page\":2,\"size\":10,\"total\":null}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/apis/content.halo.run/v1alpha1/posts",
+          "query": {
+            "page": [
+              "2"
+            ],
+            "size": [
+              "10"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer pat_private-test-key"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "nextPage": 3,
+          "posts": [
+            {
+              "name": "example-post",
+              "published": true,
+              "slug": "example-post",
+              "title": "Example Post",
+              "visibility": "PUBLIC"
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "page": 2,
+        "pageSize": 10
+      },
+      "name": "listPosts-nullTotal",
+      "operation": "listPosts"
+    },
+    {
+      "callId": "4428fcb8-e431-5f5d-90b8-9ade8639d633",
+      "exchanges": [
+        {
+          "body": "{\"items\":[{\"metadata\":{\"name\":\"example-post\"},\"spec\":{\"title\":\"Example Post\",\"slug\":\"slug\",\"publish\":true,\"visible\":\"PUBLIC\",\"owner\":\"private\"}}],\"hasNext\":true,\"page\":2,\"size\":10,\"total\":11}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/apis/content.halo.run/v1alpha1/posts",
+          "query": {
+            "page": [
+              "2"
+            ],
+            "size": [
+              "10"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer pat_private-test-key"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "nextPage": 0,
+          "posts": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "page": 2,
+        "pageSize": 10
+      },
+      "name": "listPosts-nextLineEdge",
+      "operation": "listPosts"
+    },
+    {
+      "callId": "dbaa5c86-6a02-5d89-96fd-a981e9feb46f",
+      "exchanges": [
+        {
+          "body": "{\"items\":[{\"metadata\":{\"name\":\"example-post\"},\"spec\":{\"title\":\"Example Post\",\"slug\":\"﻿slug\",\"publish\":true,\"visible\":\"PUBLIC\",\"owner\":\"private\"}}],\"hasNext\":true,\"page\":2,\"size\":10,\"total\":11}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/apis/content.halo.run/v1alpha1/posts",
+          "query": {
+            "page": [
+              "2"
+            ],
+            "size": [
+              "10"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer pat_private-test-key"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "nextPage": 3,
+          "posts": [
+            {
+              "name": "example-post",
+              "published": true,
+              "slug": "﻿slug",
+              "title": "Example Post",
+              "visibility": "PUBLIC"
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "page": 2,
+        "pageSize": 10
+      },
+      "name": "listPosts-byteOrderMark",
+      "operation": "listPosts"
+    },
+    {
+      "callId": "d28bc40b-85b9-5d2c-95e2-38edbc74536f",
+      "exchanges": [
+        {
+          "body": "{\"items\":[{\"metadata\":{\"name\":\"example-post\"},\"spec\":{\"title\":\"Example Post\",\"slug\":\"\\u001cslug\",\"publish\":true,\"visible\":\"PUBLIC\",\"owner\":\"private\"}}],\"hasNext\":true,\"page\":2,\"size\":10,\"total\":11}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/apis/content.halo.run/v1alpha1/posts",
+          "query": {
+            "page": [
+              "2"
+            ],
+            "size": [
+              "10"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer pat_private-test-key"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "nextPage": 3,
+          "posts": [
+            {
+              "name": "example-post",
+              "published": true,
+              "slug": "\u001cslug",
+              "title": "Example Post",
+              "visibility": "PUBLIC"
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "page": 2,
+        "pageSize": 10
+      },
+      "name": "listPosts-controlPrefix",
+      "operation": "listPosts"
+    },
+    {
+      "callId": "66162e15-333c-5763-b3ad-22d917cb3109",
+      "exchanges": [
+        {
+          "body": "{\"items\":[{\"metadata\":{\"name\":\"example-post\"},\"spec\":{\"title\":\"Example Post\",\"slug\":\"example-post\",\"publish\":true,\"visible\":\"PUBLIC\",\"owner\":\"private\"}},{\"metadata\":{\"name\":\"example-post\"},\"spec\":{\"title\":\"Example Post\",\"slug\":\"example-post\",\"publish\":true,\"visible\":\"PUBLIC\",\"owner\":\"private\"}}],\"hasNext\":true,\"page\":2,\"size\":1,\"total\":11}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/apis/content.halo.run/v1alpha1/posts",
+          "query": {
+            "page": [
+              "2"
+            ],
+            "size": [
+              "1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer pat_private-test-key"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "nextPage": 0,
+          "posts": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "page": 2,
+        "pageSize": 1
+      },
+      "name": "listPosts-multipleItems",
       "operation": "listPosts"
     }
   ],

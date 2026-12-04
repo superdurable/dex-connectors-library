@@ -23,16 +23,18 @@ def make_client(http_client: object, recorder: object) -> connector.Client:
     """Use Go recording's clock and synthetic credentials."""
     scenario = recorder.scenario  # type: ignore[attr-defined]
     defect = scenario["name"].endswith("defect")
+    app_id = "app*~+&=/id" if scenario["name"].endswith("-encoded-account") else "testappid"
+    secret = "987654321" if scenario["name"].endswith("-reflection") else "test-polyv-secret"
     return connector.Client(
-        connector.Config(max_response_bytes=5 if scenario["name"].endswith("oversized") else 2097152),
+        connector.Config(max_response_bytes=8 if scenario["name"].endswith("oversized") else 2097152),
         conformance.static_credentials(
             CONNECTION,
             connector.Credentials(
-                "" if defect else "testappid", sdk.SecretString("" if defect else "test-polyv-secret")
+                "" if defect else app_id, sdk.SecretString("" if defect else secret)
             ),
         ),
         http_client,  # type: ignore[arg-type]
-        clock=lambda: datetime(2026, 1, 1, tzinfo=UTC),
+        clock=lambda: datetime.fromisoformat(scenario["fixedClock"]).astimezone(UTC),
     )
 
 

@@ -76,7 +76,7 @@ type CreateScheduleEntryInput struct {
 	// Draft creates without publishing when true.
 	Draft bool `json:"draft,omitempty"`
 	// ParticipantIDs are Basecamp person IDs.
-	ParticipantIDs []string `json:"participantIds,omitempty"`
+	ParticipantIDs []string `json:"participantIds,omitempty" connectorInputDefault:"absent"`
 }
 
 // UpdateScheduleEntryInput replaces the selected entry's core fields.
@@ -98,7 +98,7 @@ type UpdateScheduleEntryInput struct {
 	// Status preserves active or drafted publication state.
 	Status string `json:"status"`
 	// ParticipantIDs replaces the participant list when provided; nil preserves it.
-	ParticipantIDs []string `json:"participantIds,omitempty"`
+	ParticipantIDs []string `json:"participantIds,omitempty" connectorInputDefault:"absent"`
 }
 
 // ScheduleEntryActionResult identifies the entry and applied action.

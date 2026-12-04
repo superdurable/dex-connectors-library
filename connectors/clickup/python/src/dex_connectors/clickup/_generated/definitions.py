@@ -12,6 +12,8 @@ from dex_connectors.sdk import (
     RepeatOnUnknown,
     RetryPolicy,
     StepDefaults,
+    TriggerDefinition,
+    TriggerRef,
     default_connector_step_execute_retry_policy,
 )
 
@@ -151,4 +153,9 @@ FIND_MEMBER_BY_EMAIL_DEFINITION = QueryDefinition(
         2,
         execute_retry=default_connector_step_execute_retry_policy(),
     ),
+)
+
+TASK_EVENT_TRIGGER_DEFINITION = TriggerDefinition(
+    trigger=TriggerRef(connector_id=CONNECTOR_ID, trigger_name="taskEvent"),
+    description="Receive one ClickUp task webhook event, verified with its X-Signature, such as a created task or a status change, filtered by event name.",
 )

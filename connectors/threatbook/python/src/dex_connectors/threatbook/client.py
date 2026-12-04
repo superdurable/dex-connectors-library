@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: MIT
 """threatbook provider transport and Go-compatible Query decisions."""
 
+import ipaddress
 import json
 from datetime import UTC, datetime
 from typing import Any
@@ -29,6 +30,18 @@ from ._generated.config import Config as Config
 from ._generated.config import Credentials as Credentials
 from ._generated.definitions import CHECK_IP_REPUTATION_DEFINITION
 from .models import CheckIPReputationInput, CheckIPReputationOutput
+
+
+def _canonical_address(value: str) -> str | None:
+    if not isinstance(value, str) or "%" in value:
+        return None
+    try:
+        address = ipaddress.ip_address(value)
+    except ValueError:
+        return None
+    if isinstance(address, ipaddress.IPv6Address) and address.ipv4_mapped:
+        return str(address.ipv4_mapped)
+    return str(address)
 
 
 def _branch(branch: str, kind: FailureKind, message: str) -> QueryAttempt[CheckIPReputationOutput]:
@@ -89,9 +102,12 @@ class CheckIPReputationOperation:
         self, call: Call, input: CheckIPReputationInput
     ) -> QueryAttempt[CheckIPReputationOutput]:
         """Classify transport and provider outcomes without exposing secrets."""
+        address = _canonical_address(input.ip_address)
+        if address is None:
+            return _branch("defect", FailureKind.VALIDATION, "invalid inbound IP address")
         try:
             credentials = await self.client.credentials.resolve(call)
-            request = self._build_request(input, credentials)
+            request = self._build_request(address, credentials)
         except (ValueError, LookupError, OSError, httpx.HTTPError):
             return _branch(
                 "defect", FailureKind.AUTHENTICATION, "connection credentials or request are invalid"
@@ -100,10 +116,10 @@ class CheckIPReputationOperation:
             response, _ = await send_traced(self.client.http_client, request)
         except ProviderTransportError:
             return _retry(FailureKind.AVAILABILITY, "threatbook request failed")
-        return await self._process_response(response, input, credentials)
+        return await self._process_response(response, address)
 
     async def _process_response(
-        self, response: httpx.Response, input: CheckIPReputationInput, credentials: Credentials
+        self, response: httpx.Response, address: str
     ) -> QueryAttempt[CheckIPReputationOutput]:
         try:
             delay = parse_retry_after(response.headers.get("Retry-After", ""), datetime.now(UTC))
@@ -124,6 +140,12 @@ class CheckIPReputationOperation:
                 return _retry(FailureKind.AVAILABILITY, "threatbook response was interrupted")
         finally:
             await response.aclose()
+        try:
+            document: Any = json.loads(body)
+        except (ValueError, UnicodeDecodeError):
+            document = None
+        if isinstance(document, dict) and type(document.get("response_code")) is int:
+            return self._decode(address, document, status, delay)
         if status != 200:
             kind = (
                 FailureKind.AUTHENTICATION
@@ -133,18 +155,11 @@ class CheckIPReputationOperation:
                 else FailureKind.PROVIDER_REJECTION
             )
             return _branch("providerRejected", kind, f"threatbook rejected request with HTTP {status}")
-        try:
-            document: Any = json.loads(body)
-        except (ValueError, UnicodeDecodeError):
-            return _branch("invalidResponse", FailureKind.PROTOCOL, "threatbook returned invalid JSON")
-        return self._decode(input, document)
+        return _branch("invalidResponse", FailureKind.PROTOCOL, "invalid reputation response")
 
-    def _build_request(self, input: CheckIPReputationInput, credentials: Credentials) -> httpx.Request:
-        import ipaddress
-
-        address = str(ipaddress.ip_address(input.ip_address))
+    def _build_request(self, address: str, credentials: Credentials) -> httpx.Request:
         key = credentials.api_key.reveal()
-        if not key:
+        if not 1 <= len(key) <= 1024 or any(not 33 <= ord(ch) <= 126 for ch in key):
             raise ValueError("missing API key")
         return self.client.http_client.build_request(
             "GET",
@@ -153,22 +168,25 @@ class CheckIPReputationOperation:
             headers={"Accept": "application/json"},
         )
 
-    def _decode(self, input: CheckIPReputationInput, document: Any) -> QueryAttempt[CheckIPReputationOutput]:
-        if not isinstance(document, dict) or type(document.get("response_code")) is not int:
-            return _branch("invalidResponse", FailureKind.PROTOCOL, "invalid reputation response")
+    def _decode(
+        self, address: str, document: Any, status: int, delay: float
+    ) -> QueryAttempt[CheckIPReputationOutput]:
         code = document["response_code"]
         if code == 2:
             return _branch("noData", FailureKind.NOT_FOUND, "no intelligence for IP")
         if code == -4 and document.get("verbose_msg") == "Frequent Limitation":
-            return _retry(FailureKind.RATE_LIMIT, "frequency limit reached")
+            return _retry(FailureKind.RATE_LIMIT, "frequency limit reached", delay)
         if code in (-5, -11):
-            return _retry(FailureKind.AVAILABILITY, "reputation service unavailable")
+            return _retry(FailureKind.AVAILABILITY, "reputation service unavailable", delay)
         if code != 0:
             return _branch("providerRejected", FailureKind.PROVIDER_REJECTION, "reputation request rejected")
         data = document.get("data")
-        info = data.get(input.ip_address) if isinstance(data, dict) and len(data) == 1 else None
+        if status != 200 or not isinstance(data, dict) or len(data) != 1:
+            return _branch("invalidResponse", FailureKind.PROTOCOL, "invalid reputation data")
+        resource, info = next(iter(data.items()))
         if (
-            not isinstance(info, dict)
+            _canonical_address(resource) != address
+            or not isinstance(info, dict)
             or type(info.get("is_malicious")) is not bool
             or not isinstance(info.get("judgments"), list)
         ):

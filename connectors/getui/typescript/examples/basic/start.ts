@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { Client, Registry, openBlobCache } from '@superdurable/dex';
 import { loadFromEnvironment } from '@superdurable/connectors-sdk/projectconfig';
-import { GetDailyPushReportInputSchema, newProjectConnection } from '../../src/index.js';
+import { exactIntegerJSONCodec,type GetDailyPushReportOutput, GetDailyPushReportInputSchema, newProjectConnection } from '../../src/index.js';
 import { ConnectionName, GetuiInspectionFlow } from './flow.js';
 
 const input = GetDailyPushReportInputSchema.parse(JSON.parse(process.argv[2] || '{}') as unknown);
@@ -19,5 +19,5 @@ try {
   const flowId = `getui-inspection-${randomUUID()}`;
   await client.startFlow(flow, flowId, input);
   const result = await client.waitForFlow(flowId, 60_000);
-  console.log(JSON.stringify({ flowId, status: result.status, output: result.status === 'completed' ? result.singleOutput() : undefined }));
+  console.log(JSON.stringify({ flowId, status: result.status, output: result.status === 'completed' ? result.singleOutput(exactIntegerJSONCodec<GetDailyPushReportOutput>()) : undefined }));
 } finally { await client.close(); blobCache.close(); }

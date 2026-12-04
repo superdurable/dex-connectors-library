@@ -11,14 +11,14 @@ spec:
   provider: amazon-redshift
   languages:
     python:
-      version: v0.1.0
+      version: v0.2.0
       package: dex-connector-amazon-redshift
-      operations: [getStatementResult]
+      operations: [getStatementResult, executeStatement, describeStatement, listStatements, cancelStatement]
       triggers: []
     typescript:
-      version: v0.1.0
+      version: v0.2.0
       package: '@superdurable/connector-amazon-redshift'
-      operations: [getStatementResult]
+      operations: [getStatementResult, executeStatement, describeStatement, listStatements, cancelStatement]
       triggers: []
   codegen:
     go:

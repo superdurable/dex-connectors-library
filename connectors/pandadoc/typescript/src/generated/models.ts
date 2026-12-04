@@ -78,6 +78,66 @@ export interface DocumentStatus {
   /** Status is a PandaDoc document state such as document.completed. */
   "status": string;
 }
+/** ListDocumentsInput selects a page and optional name search. */
+export interface ListDocumentsInput {
+  /** Query matches a document name or reference number; blank lists all. */
+  "query"?: string | undefined;
+  /** Count is the number of documents from 1 to 100; zero selects 50. */
+  "count"?: number | undefined;
+  /** Page starts at 1; zero selects the first page. */
+  "page"?: number | undefined;
+}
+/** DocumentPage contains one search result page. */
+export interface DocumentPage {
+  /** Results is the returned document status list. */
+  "results": Array<DocumentStatus> | null;
+  /** Count is the total matching document count. */
+  "count": number;
+}
+/** UpdateDocumentInput renames one draft document. */
+export interface UpdateDocumentInput {
+  /** DocumentID identifies the draft document. */
+  "documentId": string;
+  /** Name is its replacement name. */
+  "name": string;
+}
+/** DocumentAction confirms a document action by its ID. */
+export interface DocumentAction {
+  /** DocumentID identifies the affected document. */
+  "documentId": string;
+}
+/** DeleteDocumentInput identifies one document to remove. */
+export interface DeleteDocumentInput {
+  /** DocumentID is the provider document ID. */
+  "documentId": string;
+}
+/** DocumentRecipient assigns a recipient to a template role. */
+export interface DocumentRecipient {
+  /** Email is the recipient's address. */
+  "email": string;
+  /** Role matches a role in the selected template. */
+  "role": string;
+}
+/** CreateDocumentInput creates a document from a workspace template. */
+export interface CreateDocumentInput {
+  /** TemplateID is the ID in a PandaDoc template URL. */
+  "templateId": string;
+  /** Name is the new document name. */
+  "name": string;
+  /** Recipients assigns at least one email to the template's roles. */
+  "recipients": Array<DocumentRecipient> | null;
+}
+/** SendDocumentInput sends one draft to its assigned recipients. */
+export interface SendDocumentInput {
+  /** DocumentID identifies a draft document. */
+  "documentId": string;
+  /** Subject is the optional recipient email subject; blank uses PandaDoc's default. */
+  "subject"?: string | undefined;
+  /** Message is the optional recipient email message; blank uses PandaDoc's default. */
+  "message"?: string | undefined;
+  /** Silent disables recipient notifications when true. */
+  "silent"?: boolean | undefined;
+}
 
 /** Runtime validator for GetDocumentInput. */
 export const GetDocumentInputSchema = z.strictObject({
@@ -90,3 +150,53 @@ export const DocumentStatusSchema = z.strictObject({
   "name": z.string(),
   "status": z.string(),
 }) satisfies z.ZodType<DocumentStatus>;
+
+/** Runtime validator for ListDocumentsInput. */
+export const ListDocumentsInputSchema = z.strictObject({
+  "query": z.string().optional(),
+  "count": z.number().int().optional(),
+  "page": z.number().int().optional(),
+}) satisfies z.ZodType<ListDocumentsInput>;
+
+/** Runtime validator for DocumentPage. */
+export const DocumentPageSchema = z.strictObject({
+  "results": z.array(DocumentStatusSchema).nullable(),
+  "count": z.number().int(),
+}) satisfies z.ZodType<DocumentPage>;
+
+/** Runtime validator for UpdateDocumentInput. */
+export const UpdateDocumentInputSchema = z.strictObject({
+  "documentId": z.string(),
+  "name": z.string(),
+}) satisfies z.ZodType<UpdateDocumentInput>;
+
+/** Runtime validator for DocumentAction. */
+export const DocumentActionSchema = z.strictObject({
+  "documentId": z.string(),
+}) satisfies z.ZodType<DocumentAction>;
+
+/** Runtime validator for DeleteDocumentInput. */
+export const DeleteDocumentInputSchema = z.strictObject({
+  "documentId": z.string(),
+}) satisfies z.ZodType<DeleteDocumentInput>;
+
+/** Runtime validator for DocumentRecipient. */
+export const DocumentRecipientSchema = z.strictObject({
+  "email": z.string(),
+  "role": z.string(),
+}) satisfies z.ZodType<DocumentRecipient>;
+
+/** Runtime validator for CreateDocumentInput. */
+export const CreateDocumentInputSchema = z.strictObject({
+  "templateId": z.string(),
+  "name": z.string(),
+  "recipients": z.array(DocumentRecipientSchema).nullable(),
+}) satisfies z.ZodType<CreateDocumentInput>;
+
+/** Runtime validator for SendDocumentInput. */
+export const SendDocumentInputSchema = z.strictObject({
+  "documentId": z.string(),
+  "subject": z.string().optional(),
+  "message": z.string().optional(),
+  "silent": z.boolean().optional(),
+}) satisfies z.ZodType<SendDocumentInput>;

@@ -1,5 +1,5 @@
 # PubSub connector for Python
 
-This package implements `listTopics` with the shared [manifest](../connector.yaml) and Go-recorded provider scenarios. See the [connector guide](../README.md) for OAuth setup. The [runnable topic Flow](examples/topics/README.md) uses the static `google-pubsub` Dex Web connection and requires a project ID in its start input.
+This package implements all 13 Google Cloud Pub/Sub operations in the shared [manifest](../connector.yaml). The [runnable Flows](examples/topics/README.md) use the static `google-pubsub` Dex Web connection for topics, subscriptions, publishing, pulling, and acknowledgement. The [connector guide](../README.md) covers OAuth setup.
 
 Run `uv sync --locked`, `uv run ruff check .`, `uv run mypy --strict src`, and `uv run pytest tests` from this directory. Live PubSub authorization and Dex Web field rendering have not been verified.

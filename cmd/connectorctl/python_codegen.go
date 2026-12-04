@@ -8,10 +8,12 @@ import (
 	_ "embed"
 	"encoding/json"
 	"fmt"
+	"io/fs"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strings"
 
 	"github.com/superdurable/dex-connectors-library/internal/codegen"
@@ -31,6 +33,7 @@ type pythonCodegenInput struct {
 	PackageName            string                 `json:"packageName"`
 	MockPackageName        string                 `json:"mockPackageName"`
 	ModelAliases           map[string]string      `json:"modelAliases"`
+	CompatibilityModels    []string               `json:"compatibilityModels,omitempty"`
 	SharedRequiredFields   map[string][]string    `json:"sharedRequiredFields"`
 	HasDeclaredTokenGrants bool                   `json:"hasDeclaredTokenGrants"`
 	TimestampSource        string                 `json:"timestampSource"`
@@ -124,7 +127,11 @@ func generatedPythonFiles(manifestPath string, manifest schema.Manifest, goPacka
 	if len(mockFacades) == 1 {
 		mockPackageName = filepath.Base(filepath.Dir(mockFacades[0]))
 	}
-	input := pythonCodegenInput{Manifest: manifest, Models: models.Models, PackageName: packageName, MockPackageName: mockPackageName, ModelAliases: modelAliases, HasDeclaredTokenGrants: codegen.HasDeclaredTokenGrants(manifest)}
+	compatibilityModels, err := publishedPythonModelNames(filepath.Join(packageDirectory, "_compatibility_models.py"))
+	if err != nil {
+		return nil, err
+	}
+	input := pythonCodegenInput{CompatibilityModels: compatibilityModels, Manifest: manifest, Models: models.Models, PackageName: packageName, MockPackageName: mockPackageName, ModelAliases: modelAliases, HasDeclaredTokenGrants: codegen.HasDeclaredTokenGrants(manifest)}
 	hasSendCaps, err := hasPythonRepeatOnUnknownSendCaps(manifestPath)
 	if err != nil {
 		return nil, err
@@ -164,6 +171,62 @@ func generatedPythonFiles(manifestPath string, manifest schema.Manifest, goPacka
 					"from .._generated.mock import *\nfrom .._generated.mock import __all__ as __all__\n",
 			)
 		}
+	}
+	sharedDataFiles, err := connectorSharedDataFiles(filepath.Dir(manifestPath))
+	if err != nil {
+		return nil, err
+	}
+	for name, contents := range sharedDataFiles {
+		files[filepath.Join(packageDirectory, pythonGeneratedDataDirectory, name)] = contents
+	}
+	return files, nil
+}
+
+// rejectManifestPythonPackageSymlinks checks the python/ directory beside a manifest, even an undeclared one.
+func rejectManifestPythonPackageSymlinks(manifestPath string) error {
+	pythonPath := filepath.Join(filepath.Dir(manifestPath), "python")
+	if _, err := os.Lstat(pythonPath); os.IsNotExist(err) {
+		return nil
+	} else if err != nil {
+		return fmt.Errorf("inspect connector Python package %s: %w", pythonPath, err)
+	}
+	connectorDirectory, err := connectorDirectoryInCatalog(manifestPath)
+	if err != nil {
+		return err
+	}
+	repositoryRoot, err := filepath.Abs(filepath.Dir(manifestPath))
+	if err != nil {
+		return err
+	}
+	for range strings.Split(connectorDirectory, "/") {
+		repositoryRoot = filepath.Dir(repositoryRoot)
+	}
+	return rejectPythonPackageSymlinks(repositoryRoot, connectorDirectory)
+}
+
+// pythonGeneratedDataDirectory is generator-owned, so any file it holds that generation did not produce is stale.
+var pythonGeneratedDataDirectory = filepath.Join("_generated", "data")
+
+// Copy shared JSON because Python builds preserve symlinks.
+func connectorSharedDataFiles(connectorPath string) (map[string][]byte, error) {
+	entries, err := os.ReadDir(connectorPath)
+	if err != nil {
+		return nil, fmt.Errorf("read connector directory %s: %w", connectorPath, err)
+	}
+	files := make(map[string][]byte)
+	for _, entry := range entries {
+		if entry.IsDir() || filepath.Ext(entry.Name()) != ".json" {
+			continue
+		}
+		path := filepath.Join(connectorPath, entry.Name())
+		if err := requireRegularFile(path, "shared connector data file"); err != nil {
+			return nil, err
+		}
+		contents, err := os.ReadFile(path)
+		if err != nil {
+			return nil, fmt.Errorf("read shared connector data file %s: %w", path, err)
+		}
+		files[entry.Name()] = contents
 	}
 	return files, nil
 }
@@ -239,7 +302,8 @@ func stalePythonFiles(manifestPath string, generated map[string][]byte) ([]strin
 	if err != nil {
 		return nil, err
 	}
-	packageDirectory := filepath.Join(filepath.Dir(manifestPath), "python", "src", "dex_connectors", pythonImportPackageName(connectorDirectory), "_generated")
+	importPackageDirectory := filepath.Join(filepath.Dir(manifestPath), "python", "src", "dex_connectors", pythonImportPackageName(connectorDirectory))
+	packageDirectory := filepath.Join(importPackageDirectory, "_generated")
 	entries, err := os.ReadDir(packageDirectory)
 	if os.IsNotExist(err) {
 		return nil, nil
@@ -257,5 +321,38 @@ func stalePythonFiles(manifestPath string, generated map[string][]byte) ([]strin
 			stale = append(stale, path)
 		}
 	}
+	dataDirectory := filepath.Join(importPackageDirectory, pythonGeneratedDataDirectory)
+	dataEntries, err := os.ReadDir(dataDirectory)
+	if err != nil && !os.IsNotExist(err) {
+		return nil, fmt.Errorf("read generated Python data: %w", err)
+	}
+	for _, entry := range dataEntries {
+		path := filepath.Join(dataDirectory, entry.Name())
+		if _, expected := generated[path]; expected {
+			continue
+		}
+		subtree, err := pathsChildrenFirst(path)
+		if err != nil {
+			return nil, err
+		}
+		stale = append(stale, subtree...)
+	}
 	return stale, nil
+}
+
+// pathsChildrenFirst lists a subtree so removing paths in order empties each directory before removing it.
+func pathsChildrenFirst(root string) ([]string, error) {
+	var paths []string
+	err := filepath.WalkDir(root, func(path string, _ fs.DirEntry, walkErr error) error {
+		if walkErr != nil {
+			return walkErr
+		}
+		paths = append(paths, path)
+		return nil
+	})
+	if err != nil {
+		return nil, fmt.Errorf("list stale generated Python data %s: %w", root, err)
+	}
+	slices.Reverse(paths)
+	return paths, nil
 }

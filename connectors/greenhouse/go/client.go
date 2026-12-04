@@ -5,6 +5,8 @@
 package greenhouse
 
 import (
+	"bytes"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"net/http"
@@ -88,7 +90,7 @@ func (client *Client) getCandidates(call sdkgo.Call, query url.Values) providerR
 		}
 		return providerResponse{err: errRequest}
 	}
-	if credentials.Validate() != nil {
+	if credentials.validateSharedCredential() != nil {
 		return providerResponse{err: errCredential}
 	}
 	if !providerhttp.IsHeaderSafeCredential(credentials.AccessToken.Reveal()) {
@@ -131,5 +133,41 @@ func (client *Client) sendCandidateRequest(call sdkgo.Call, token string, query 
 	defer func() { _ = response.Body.Close() }()
 	retryAfter := providerhttp.ParseRetryAfter(response.Header.Get("Retry-After"), time.Now())
 	body, err := providerhttp.ReadBoundedBody(response.Body, client.maxResponseBytes)
-	return providerResponse{body: body, status: response.StatusCode, retryAfter: retryAfter, link: response.Header.Get("Link"), err: err}
+	link := response.Header.Get("Link")
+	if containsAccessToken(body, token) || linkContainsToken(link, token) {
+		return providerResponse{err: errCredential}
+	}
+	return providerResponse{body: body, status: response.StatusCode, retryAfter: retryAfter, link: link, err: err}
+}
+
+func linkContainsToken(link, token string) bool {
+	if strings.Contains(link, token) {
+		return true
+	}
+	for _, part := range strings.FieldsFunc(link, func(r rune) bool { return r == ',' || r == ';' || r == '&' }) {
+		if decoded, err := url.QueryUnescape(part); err == nil && strings.Contains(decoded, token) {
+			return true
+		}
+	}
+	return false
+}
+
+func containsAccessToken(body []byte, token string) bool {
+	if bytes.Contains(body, []byte(token)) {
+		return true
+	}
+	if !bytes.ContainsRune(body, '\\') {
+		return false
+	}
+	decoder := json.NewDecoder(bytes.NewReader(body))
+	decoder.UseNumber()
+	for {
+		field, err := decoder.Token()
+		if err != nil {
+			return false
+		}
+		if text, ok := field.(string); ok && strings.Contains(text, token) {
+			return true
+		}
+	}
 }

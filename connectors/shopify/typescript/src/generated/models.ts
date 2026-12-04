@@ -3,8 +3,74 @@
 // SPDX-License-Identifier: MIT
 
 import { z } from 'zod';
+import type { Codec } from '@superdurable/dex';
 import { SecretString } from '@superdurable/connectors-sdk';
 import type { CredentialProvider } from '@superdurable/connectors-sdk';
+
+/** A signed 64-bit JSON integer. Values outside the safe number range retain their decimal token. */
+export type SignedInteger = number | Readonly<{ rawJSON: string }>;
+
+const nativeJSON = JSON as typeof JSON & {
+  rawJSON(source: string): Readonly<{ rawJSON: string }>;
+  isRawJSON(value: unknown): value is Readonly<{ rawJSON: string }>;
+};
+const signedIntegerToken = /^-?(?:0|[1-9][0-9]*)$/;
+const minimumSignedInteger = -(1n << 63n);
+const maximumSignedInteger = (1n << 63n) - 1n;
+
+/** Decode one signed Go integer from a safe number or a native raw JSON number token. */
+export function decodeSignedInteger(value: unknown): SignedInteger {
+  if (typeof value === 'number' && Number.isSafeInteger(value)) return value === 0 ? 0 : value;
+  if (!nativeJSON.isRawJSON(value) || value.rawJSON.length > 20 || !signedIntegerToken.test(value.rawJSON)) {
+    throw new TypeError('expected a signed 64-bit integer');
+  }
+  const integer = BigInt(value.rawJSON);
+  if (integer < minimumSignedInteger || integer > maximumSignedInteger) throw new RangeError('signed 64-bit integer out of range');
+  const number = Number(integer);
+  return Number.isSafeInteger(number) ? number : value;
+}
+
+const signedIntegerSchema = z.unknown().transform((value, context): SignedInteger => {
+  try { return decodeSignedInteger(value); } catch {
+    context.addIssue({ code: 'custom', message: 'expected a signed 64-bit integer' });
+    return z.NEVER;
+  }
+});
+
+/** Read provider JSON with the original syntax of every numeric token for typed field validation. */
+export function parseJSONNumberTokens(text: string): unknown {
+  return JSON.parse(text, (_key, value: unknown, context?: { source?: string }) =>
+    typeof value === 'number' && context?.source !== undefined ? nativeJSON.rawJSON(context.source) : value);
+}
+
+/** Decode JSON while retaining exact decimal tokens for integers outside JavaScript's safe range. */
+export function parseExactIntegerJSON(text: string): unknown {
+  return JSON.parse(text, (_key, field: unknown, context?: { source?: string }) =>
+    typeof field === 'number' && !Number.isSafeInteger(field) && context?.source && signedIntegerToken.test(context.source)
+      ? nativeJSON.rawJSON(context.source) : field);
+}
+
+/** JSON-wire codec for records with signed integer fields. An optional decoder validates the application type. */
+export function exactIntegerJSONCodec<T>(decode?: (value: unknown) => T): Codec<T> {
+  return {
+    typeName: 'json', wireKind: 'json',
+    encode(value) {
+      const data = JSON.stringify(value, (_key, field: unknown) => {
+        if (typeof field === 'number' && Number.isInteger(field) && !Number.isSafeInteger(field)) {
+          throw new RangeError('use a raw JSON token for integers outside the safe number range');
+        }
+        return field;
+      });
+      if (data === undefined) throw new TypeError('value cannot be encoded as JSON');
+      return { kind: 'json', data };
+    },
+    decode(wire) {
+      if (wire.kind !== 'json' || typeof wire.data !== 'string') throw new TypeError('expected Dex JSON wire data');
+      const value = parseExactIntegerJSON(wire.data);
+      return decode ? decode(value) : value as T;
+    },
+  };
+}
 
 /** Connector configuration; omitted fields use manifest defaults. */
 export interface Config {
@@ -67,12 +133,12 @@ export type CredentialSource = CredentialProvider<Credentials>;
 /** GetOrderInput identifies one Shopify order. */
 export interface GetOrderInput {
   /** OrderID is the numeric Shopify order ID. */
-  "orderId": number;
+  "orderId": SignedInteger;
 }
 /** Order is a minimal Shopify order summary; protected customer data is omitted. */
 export interface Order {
   /** ID is the numeric Shopify order ID. */
-  "id": number;
+  "id": SignedInteger;
   /** Name is the human-readable order number. */
   "name": string;
   /** FinancialStatus is the payment state. */
@@ -85,7 +151,7 @@ export interface Order {
 /** ListOrdersInput selects one bounded page of Shopify orders. */
 export interface ListOrdersInput {
   /** Limit bounds one page from 1 through 250; zero uses Shopify default. */
-  "limit"?: number | undefined;
+  "limit"?: SignedInteger | undefined;
   /** PageInfo is the opaque cursor returned by a previous listOrders page. */
   "pageInfo"?: string | undefined;
   /** Status filters open, closed, cancelled, or any orders; blank means any. */
@@ -107,7 +173,7 @@ export interface ListOrdersInput {
   /** ProcessedAtMax filters orders processed on or before an RFC3339 timestamp. */
   "processedAtMax"?: string | undefined;
   /** SinceID selects orders after a numeric Shopify order ID. */
-  "sinceId"?: number | undefined;
+  "sinceId"?: SignedInteger | undefined;
   /** IDs selects a comma-separated list of numeric Shopify order IDs. */
   "ids"?: string | undefined;
   /** AttributionAppID filters orders attributed to this numeric app ID or "current". */
@@ -120,15 +186,152 @@ export interface OrderPage {
   /** NextPageInfo is the opaque cursor for the next page; blank means no next page. */
   "nextPageInfo"?: string | undefined;
 }
+/** CountOrdersInput selects the order status to count. */
+export interface CountOrdersInput {
+  /** Status filters open, closed, cancelled, or any orders; blank means any. */
+  "status"?: string | undefined;
+}
+/** OrderCount is Shopify's count of matching orders. */
+export interface OrderCount {
+  /** Count is the non-negative number of matching orders. */
+  "count": SignedInteger;
+}
+/** OrderLineItem specifies one product title, quantity, and decimal price. */
+export interface OrderLineItem {
+  /** Title is the item label shown on the order. */
+  "title": string;
+  /** Quantity is a positive number of items. */
+  "quantity": number;
+  /** Price is a nonnegative decimal amount in the shop currency. */
+  "price": string;
+}
+/** CreateOrderInput creates one unpaid order without inventory claims or receipts. */
+export interface CreateOrderInput {
+  /** LineItems must contain at least one item. */
+  "lineItems": Array<OrderLineItem> | null;
+  /** Note is optional non-secret order text. */
+  "note"?: string | undefined;
+  /** Tags is an optional comma-separated tag list. */
+  "tags"?: string | undefined;
+}
+/** UpdateOrderInput replaces an order's note and tags with supplied values. */
+export interface UpdateOrderInput {
+  /** OrderID is the numeric Shopify order ID. */
+  "orderId": SignedInteger;
+  /** Note replaces the existing note; blank clears it. */
+  "note": string;
+  /** Tags replaces the existing comma-separated tags; blank clears them. */
+  "tags": string;
+}
+/** DeleteOrderInput identifies the order to delete. */
+export interface DeleteOrderInput {
+  /** OrderID is the numeric Shopify order ID. */
+  "orderId": SignedInteger;
+}
+/** DeletedOrder identifies the removed order. */
+export interface DeletedOrder {
+  /** OrderID is the removed Shopify order ID. */
+  "orderId": SignedInteger;
+}
+/** GetProductInput identifies one product. */
+export interface GetProductInput {
+  /** ProductID is the numeric Shopify product ID. */
+  "productId": SignedInteger;
+}
+/** Product is a bounded Shopify product summary without image or variant payloads. */
+export interface Product {
+  /** ID is the numeric Shopify product ID. */
+  "id": SignedInteger;
+  /** Title is the product's display title. */
+  "title": string;
+  /** BodyHTML is the product description HTML. */
+  "body_html"?: string | undefined;
+  /** Vendor is the merchant's product vendor. */
+  "vendor"?: string | undefined;
+  /** ProductType is the merchant's product type label. */
+  "product_type"?: string | undefined;
+  /** Handle is Shopify's URL slug. */
+  "handle"?: string | undefined;
+  /** Tags is Shopify's comma-separated tag list. */
+  "tags"?: string | undefined;
+  /** Status is active, draft, or archived. */
+  "status": string;
+}
+/** ListProductsInput chooses a product page and optional first-page filters. */
+export interface ListProductsInput {
+  /** Limit bounds a page from 1 through 250; zero uses Shopify's default. */
+  "limit"?: number | undefined;
+  /** PageInfo is an opaque cursor from the previous page. */
+  "pageInfo"?: string | undefined;
+  /** IDs is a comma-separated list of numeric product IDs. */
+  "ids"?: string | undefined;
+  /** Status is active, draft, or archived; blank omits the filter. */
+  "status"?: string | undefined;
+  /** Vendor filters by the merchant's vendor label. */
+  "vendor"?: string | undefined;
+  /** ProductType filters by the merchant's product type label. */
+  "productType"?: string | undefined;
+  /** Title filters by product title. */
+  "title"?: string | undefined;
+}
+/** ProductPage contains one bounded product page and the next cursor. */
+export interface ProductPage {
+  /** Products contains the returned product summaries. */
+  "products": Array<Product> | null;
+  /** NextPageInfo is blank on the final page. */
+  "nextPageInfo"?: string | undefined;
+}
+/** CreateProductInput defines the first version of a product. */
+export interface CreateProductInput {
+  /** Title is the required nonblank product title. */
+  "title": string;
+  /** BodyHTML is optional product description HTML. */
+  "bodyHtml"?: string | undefined;
+  /** Vendor is an optional vendor label. */
+  "vendor"?: string | undefined;
+  /** ProductType is an optional product type label. */
+  "productType"?: string | undefined;
+  /** Tags is an optional comma-separated tag list. */
+  "tags"?: string | undefined;
+  /** Status is active, draft, or archived; blank uses Shopify's default. */
+  "status"?: string | undefined;
+}
+/** UpdateProductInput replaces only the product fields whose pointers are set. */
+export interface UpdateProductInput {
+  /** ProductID is the numeric Shopify product ID. */
+  "productId": SignedInteger;
+  /** Title replaces the product title when set. */
+  "title"?: string | undefined;
+  /** BodyHTML replaces the product description when set; blank clears it. */
+  "bodyHtml"?: string | undefined;
+  /** Vendor replaces the vendor label when set; blank clears it. */
+  "vendor"?: string | undefined;
+  /** ProductType replaces the product type when set; blank clears it. */
+  "productType"?: string | undefined;
+  /** Tags replaces the tag list when set; blank clears it. */
+  "tags"?: string | undefined;
+  /** Status replaces the product status when set. */
+  "status"?: string | undefined;
+}
+/** DeleteProductInput identifies the product to delete. */
+export interface DeleteProductInput {
+  /** ProductID is the numeric Shopify product ID. */
+  "productId": SignedInteger;
+}
+/** DeletedProduct identifies the removed product. */
+export interface DeletedProduct {
+  /** ProductID is the removed Shopify product ID. */
+  "productId": SignedInteger;
+}
 
 /** Runtime validator for GetOrderInput. */
 export const GetOrderInputSchema = z.strictObject({
-  "orderId": z.number().int(),
+  "orderId": signedIntegerSchema,
 }) satisfies z.ZodType<GetOrderInput>;
 
 /** Runtime validator for Order. */
 export const OrderSchema = z.strictObject({
-  "id": z.number().int(),
+  "id": signedIntegerSchema,
   "name": z.string(),
   "financial_status": z.string(),
   "total_price": z.string(),
@@ -137,7 +340,7 @@ export const OrderSchema = z.strictObject({
 
 /** Runtime validator for ListOrdersInput. */
 export const ListOrdersInputSchema = z.strictObject({
-  "limit": z.number().int().optional(),
+  "limit": signedIntegerSchema.optional(),
   "pageInfo": z.string().optional(),
   "status": z.string().optional(),
   "financialStatus": z.string().optional(),
@@ -148,7 +351,7 @@ export const ListOrdersInputSchema = z.strictObject({
   "updatedAtMax": z.string().optional(),
   "processedAtMin": z.string().optional(),
   "processedAtMax": z.string().optional(),
-  "sinceId": z.number().int().optional(),
+  "sinceId": signedIntegerSchema.optional(),
   "ids": z.string().optional(),
   "attributionAppId": z.string().optional(),
 }) satisfies z.ZodType<ListOrdersInput>;
@@ -158,3 +361,109 @@ export const OrderPageSchema = z.strictObject({
   "orders": z.array(OrderSchema).nullable(),
   "nextPageInfo": z.string().optional(),
 }) satisfies z.ZodType<OrderPage>;
+
+/** Runtime validator for CountOrdersInput. */
+export const CountOrdersInputSchema = z.strictObject({
+  "status": z.string().optional(),
+}) satisfies z.ZodType<CountOrdersInput>;
+
+/** Runtime validator for OrderCount. */
+export const OrderCountSchema = z.strictObject({
+  "count": signedIntegerSchema,
+}) satisfies z.ZodType<OrderCount>;
+
+/** Runtime validator for OrderLineItem. */
+export const OrderLineItemSchema = z.strictObject({
+  "title": z.string(),
+  "quantity": z.number().int(),
+  "price": z.string(),
+}) satisfies z.ZodType<OrderLineItem>;
+
+/** Runtime validator for CreateOrderInput. */
+export const CreateOrderInputSchema = z.strictObject({
+  "lineItems": z.array(OrderLineItemSchema).nullable(),
+  "note": z.string().optional(),
+  "tags": z.string().optional(),
+}) satisfies z.ZodType<CreateOrderInput>;
+
+/** Runtime validator for UpdateOrderInput. */
+export const UpdateOrderInputSchema = z.strictObject({
+  "orderId": signedIntegerSchema,
+  "note": z.string(),
+  "tags": z.string(),
+}) satisfies z.ZodType<UpdateOrderInput>;
+
+/** Runtime validator for DeleteOrderInput. */
+export const DeleteOrderInputSchema = z.strictObject({
+  "orderId": signedIntegerSchema,
+}) satisfies z.ZodType<DeleteOrderInput>;
+
+/** Runtime validator for DeletedOrder. */
+export const DeletedOrderSchema = z.strictObject({
+  "orderId": signedIntegerSchema,
+}) satisfies z.ZodType<DeletedOrder>;
+
+/** Runtime validator for GetProductInput. */
+export const GetProductInputSchema = z.strictObject({
+  "productId": signedIntegerSchema,
+}) satisfies z.ZodType<GetProductInput>;
+
+/** Runtime validator for Product. */
+export const ProductSchema = z.strictObject({
+  "id": signedIntegerSchema,
+  "title": z.string(),
+  "body_html": z.string().optional(),
+  "vendor": z.string().optional(),
+  "product_type": z.string().optional(),
+  "handle": z.string().optional(),
+  "tags": z.string().optional(),
+  "status": z.string(),
+}) satisfies z.ZodType<Product>;
+
+/** Runtime validator for ListProductsInput. */
+export const ListProductsInputSchema = z.strictObject({
+  "limit": z.number().int().optional(),
+  "pageInfo": z.string().optional(),
+  "ids": z.string().optional(),
+  "status": z.string().optional(),
+  "vendor": z.string().optional(),
+  "productType": z.string().optional(),
+  "title": z.string().optional(),
+}) satisfies z.ZodType<ListProductsInput>;
+
+/** Runtime validator for ProductPage. */
+export const ProductPageSchema = z.strictObject({
+  "products": z.array(ProductSchema).nullable(),
+  "nextPageInfo": z.string().optional(),
+}) satisfies z.ZodType<ProductPage>;
+
+/** Runtime validator for CreateProductInput. */
+export const CreateProductInputSchema = z.strictObject({
+  "title": z.string(),
+  "bodyHtml": z.string().optional(),
+  "vendor": z.string().optional(),
+  "productType": z.string().optional(),
+  "tags": z.string().optional(),
+  "status": z.string().optional(),
+}) satisfies z.ZodType<CreateProductInput>;
+
+/** Runtime validator for UpdateProductInput. */
+export const UpdateProductInputSchema = z.strictObject({
+  "productId": signedIntegerSchema,
+  "title": z.string().optional(),
+  "bodyHtml": z.string().optional(),
+  "vendor": z.string().optional(),
+  "productType": z.string().optional(),
+  "tags": z.string().optional(),
+  "status": z.string().optional(),
+}) satisfies z.ZodType<UpdateProductInput>;
+
+/** Runtime validator for DeleteProductInput. */
+export const DeleteProductInputSchema = z.strictObject({
+  "productId": signedIntegerSchema,
+}) satisfies z.ZodType<DeleteProductInput>;
+
+/** Runtime validator for DeletedProduct. */
+export const DeletedProductSchema = z.strictObject({
+  "productId": signedIntegerSchema,
+}) satisfies z.ZodType<DeletedProduct>;

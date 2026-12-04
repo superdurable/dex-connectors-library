@@ -992,6 +992,61 @@
         "lastName": "Lead",
         "leadId": 318581
       },
+      "name": "updateLead-emptyResultIsInconclusive",
+      "operation": "updateLead"
+    },
+    {
+      "callId": "91a83c1f-5968-56e7-882f-508b64e06547",
+      "exchanges": [
+        {
+          "body": "{\"success\":false,\"errors\":[{\"code\":\"702\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v1/leads.json",
+          "requestBody": {
+            "action": "updateOnly",
+            "input": [
+              {
+                "firstName": "Sample",
+                "id": 318581,
+                "lastName": "Lead"
+              }
+            ],
+            "lookupField": "id"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-access-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "notFound",
+        "failureKind": "NOT_FOUND",
+        "output": {
+          "id": 0,
+          "status": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "91a83c1f-5968-56e7-882f-508b64e06547",
+      "input": {
+        "firstName": "Sample",
+        "lastName": "Lead",
+        "leadId": 318581
+      },
       "name": "updateLead-notFound",
       "operation": "updateLead"
     },
@@ -1034,6 +1089,61 @@
         "failureKind": "PROTOCOL",
         "requestCount": 1,
         "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "91a83c1f-5968-56e7-882f-508b64e06547",
+      "input": {
+        "firstName": "Sample",
+        "lastName": "Lead",
+        "leadId": 318581
+      },
+      "name": "updateLead-providerErrorIsInconclusive",
+      "operation": "updateLead"
+    },
+    {
+      "callId": "91a83c1f-5968-56e7-882f-508b64e06547",
+      "exchanges": [
+        {
+          "body": "{\"success\":false,\"errors\":[{\"code\":\"1003\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v1/leads.json",
+          "requestBody": {
+            "action": "updateOnly",
+            "input": [
+              {
+                "firstName": "Sample",
+                "id": 318581,
+                "lastName": "Lead"
+              }
+            ],
+            "lookupField": "id"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-access-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "id": 0,
+          "status": ""
+        },
+        "requestCount": 1,
+        "retry": false,
         "retryAfterMs": 0,
         "uncertain": false
       },
@@ -3761,6 +3871,59 @@
         "company": "Sample Company",
         "externalCompanyId": "source-123"
       },
+      "name": "upsertCompany-providerErrorIsInconclusive",
+      "operation": "upsertCompany"
+    },
+    {
+      "callId": "42e27fcf-e865-588f-b1ef-061d03235cef",
+      "exchanges": [
+        {
+          "body": "{\"success\":false,\"errors\":[{\"code\":\"1003\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v1/companies.json",
+          "requestBody": {
+            "action": "createOrUpdate",
+            "dedupeBy": "dedupeFields",
+            "input": [
+              {
+                "company": "Sample Company",
+                "externalCompanyId": "source-123"
+              }
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-access-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "id": 0,
+          "status": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "42e27fcf-e865-588f-b1ef-061d03235cef",
+      "input": {
+        "company": "Sample Company",
+        "externalCompanyId": "source-123"
+      },
       "name": "upsertCompany-providerRejected",
       "operation": "upsertCompany"
     },
@@ -4115,6 +4278,55 @@
         "failureKind": "PROTOCOL",
         "requestCount": 1,
         "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "1992e44f-f0f9-5d52-98f4-0ebbb94dcded",
+      "input": {
+        "externalCompanyId": "source-123"
+      },
+      "name": "deleteCompany-providerErrorIsInconclusive",
+      "operation": "deleteCompany"
+    },
+    {
+      "callId": "1992e44f-f0f9-5d52-98f4-0ebbb94dcded",
+      "exchanges": [
+        {
+          "body": "{\"success\":false,\"errors\":[{\"code\":\"1003\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v1/companies/delete.json",
+          "requestBody": {
+            "deleteBy": "dedupeFields",
+            "input": [
+              {
+                "externalCompanyId": "source-123"
+              }
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-access-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "deleted": false
+        },
+        "requestCount": 1,
+        "retry": false,
         "retryAfterMs": 0,
         "uncertain": false
       },
@@ -5201,6 +5413,59 @@
         "externalOpportunityId": "source-123",
         "name": "Sample Opportunity"
       },
+      "name": "upsertOpportunity-providerErrorIsInconclusive",
+      "operation": "upsertOpportunity"
+    },
+    {
+      "callId": "abba5d3f-6072-5dd5-bd5f-225b5a85ca0a",
+      "exchanges": [
+        {
+          "body": "{\"success\":false,\"errors\":[{\"code\":\"1003\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v1/opportunities.json",
+          "requestBody": {
+            "action": "createOrUpdate",
+            "dedupeBy": "dedupeFields",
+            "input": [
+              {
+                "externalOpportunityId": "source-123",
+                "name": "Sample Opportunity"
+              }
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-access-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "marketoGUID": "",
+          "status": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "abba5d3f-6072-5dd5-bd5f-225b5a85ca0a",
+      "input": {
+        "externalOpportunityId": "source-123",
+        "name": "Sample Opportunity"
+      },
       "name": "upsertOpportunity-providerRejected",
       "operation": "upsertOpportunity"
     },
@@ -5562,6 +5827,55 @@
       "input": {
         "externalOpportunityId": "source-123"
       },
+      "name": "deleteOpportunity-providerErrorIsInconclusive",
+      "operation": "deleteOpportunity"
+    },
+    {
+      "callId": "f533e80f-f97b-5431-952c-9bbcbef908d1",
+      "exchanges": [
+        {
+          "body": "{\"success\":false,\"errors\":[{\"code\":\"1003\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v1/opportunities/delete.json",
+          "requestBody": {
+            "deleteBy": "dedupeFields",
+            "input": [
+              {
+                "externalOpportunityId": "source-123"
+              }
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-access-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "deleted": false
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "f533e80f-f97b-5431-952c-9bbcbef908d1",
+      "input": {
+        "externalOpportunityId": "source-123"
+      },
       "name": "deleteOpportunity-providerRejected",
       "operation": "deleteOpportunity"
     },
@@ -5870,6 +6184,24 @@
           "state": "claimed"
         }
       }
+    },
+    {
+      "callId": "b3d1b986-c601-5a02-b378-d1cbfea91d91",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "types": []
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listActivityTypes-credentialUnavailable",
+      "operation": "listActivityTypes"
     }
   ],
   "schemaVersion": 1

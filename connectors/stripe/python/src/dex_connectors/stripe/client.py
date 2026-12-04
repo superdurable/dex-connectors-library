@@ -7,13 +7,15 @@ import json
 import re
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, replace
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
+from decimal import Decimal
 from typing import TYPE_CHECKING
 from urllib.parse import urlsplit
 
 import httpx
 from dex_connectors.sdk import (
     Call,
+    ConnectionRef,
     CredentialProvider,
     Failure,
     FailureKind,
@@ -33,6 +35,9 @@ from dex_connectors.sdk.providerhttp import (
 from .models import CheckoutSession, Config, Credentials, PaymentIntent, Refund
 
 if TYPE_CHECKING:
+    from dex_connectors.sdk.webhooktrigger import WebhookEndpoint
+
+    from .models import CheckoutSessionEvent
     from .operations import (
         CreateACHCheckoutSessionOperation,
         CreateCardCheckoutSessionOperation,
@@ -86,7 +91,15 @@ class Client:
             raise ValueError("Stripe endpoint must use HTTPS")
         if config.max_response_bytes <= 0:
             raise ValueError("Stripe maxResponseBytes must be positive")
-        self.config = config
+        if type(config.webhook_max_body_bytes) is not int or config.webhook_max_body_bytes < 0:
+            raise ValueError("Stripe webhook body limit must be nonnegative")
+        self._webhook_tolerance = _signature_tolerance(config.webhook_signature_tolerance)
+        self._checkout_session_endpoints: dict[
+            ConnectionRef, WebhookEndpoint[Credentials, CheckoutSessionEvent]
+        ] = {}
+        self.config = replace(
+            config, webhook_max_body_bytes=config.webhook_max_body_bytes or Config().webhook_max_body_bytes
+        )
         self._endpoint = endpoint.rstrip("/")
         self._credentials = credentials
         self._http_client = http_client or new_provider_http_client(25)
@@ -463,3 +476,39 @@ def decode_refund(body: bytes) -> Refund:
     ):
         raise ValueError("Stripe response is invalid: Stripe returned an invalid refund")
     return Refund(identifier, status, _integer(decoded.get("amount")), currency)
+
+
+def _signature_tolerance(value: str | int) -> timedelta:
+    """Read a Go duration string or a persisted nanosecond count."""
+    if type(value) is bool:
+        raise ValueError("Invalid Stripe webhook signature tolerance")
+    if value in ("", 0, "0"):
+        value = Config().webhook_signature_tolerance
+    if type(value) is int:
+        nanos = Decimal(value)
+    elif isinstance(value, str):
+        units = {
+            "ns": 1,
+            "us": 1000,
+            "µs": 1000,
+            "μs": 1000,
+            "ms": 10**6,
+            "s": 10**9,
+            "m": 60 * 10**9,
+            "h": 3600 * 10**9,
+        }
+        rest = value.removeprefix("+")
+        nanos = Decimal(0)
+        while rest:
+            part = re.match(r"([0-9]+(?:[.][0-9]*)?|[.][0-9]+)(ns|us|µs|μs|ms|s|m|h)", rest)
+            if not part:
+                raise ValueError("Invalid Stripe webhook signature tolerance")
+            nanos += Decimal(part[1]) * units[part[2]]
+            rest = rest[part.end() :]
+    else:
+        raise ValueError("Invalid Stripe webhook signature tolerance")
+    if nanos == 0:
+        return timedelta(minutes=5)
+    if not 0 < nanos <= 2**63 - 1:
+        raise ValueError("Invalid Stripe webhook signature tolerance")
+    return timedelta(microseconds=int(nanos // 1000))

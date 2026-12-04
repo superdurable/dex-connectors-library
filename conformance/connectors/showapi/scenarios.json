@@ -297,6 +297,2737 @@
       },
       "name": "lookupAreaCodes-defect",
       "operation": "lookupAreaCodes"
+    },
+    {
+      "callId": "c65469e9-303a-5e78-93c3-e1c3be1d85aa",
+      "exchanges": [
+        {
+          "body": "{\"showapi_res_code\":0,\"showapi_res_body\":{\"ret_code\":0,\"list\":[{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"}]}}",
+          "form": {
+            "area": [
+              "丽江"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/9-3",
+          "query": {
+            "appKey": [
+              "secretKey"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "matches": [
+            {
+              "area": "丽江",
+              "areaCode": "530700",
+              "province": "云南"
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "area": "\r\n 丽江 "
+      },
+      "name": "lookupAreaCodes-area-trimmed",
+      "operation": "lookupAreaCodes"
+    },
+    {
+      "callId": "c65469e9-303a-5e78-93c3-e1c3be1d85aa",
+      "exchanges": [
+        {
+          "body": "{\"showapi_res_code\":0,\"showapi_res_body\":{\"ret_code\":0,\"list\":[{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"}]}}",
+          "form": {
+            "area": [
+              "~*\u0026+中/"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/9-3",
+          "query": {
+            "appKey": [
+              "secretKey"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "matches": [
+            {
+              "area": "丽江",
+              "areaCode": "530700",
+              "province": "云南"
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "area": " ~*\u0026+中/ "
+      },
+      "name": "lookupAreaCodes-area-punctuation",
+      "operation": "lookupAreaCodes"
+    },
+    {
+      "callId": "c65469e9-303a-5e78-93c3-e1c3be1d85aa",
+      "exchanges": [
+        {
+          "body": "{\"showapi_res_code\":0,\"showapi_res_body\":{\"ret_code\":0,\"list\":[{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"}]}}",
+          "form": {
+            "area": [
+              "🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/9-3",
+          "query": {
+            "appKey": [
+              "secretKey"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "matches": [
+            {
+              "area": "丽江",
+              "areaCode": "530700",
+              "province": "云南"
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "area": "🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏"
+      },
+      "name": "lookupAreaCodes-area-maximum",
+      "operation": "lookupAreaCodes"
+    },
+    {
+      "callId": "c65469e9-303a-5e78-93c3-e1c3be1d85aa",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "matches": []
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "area": "🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏🌏"
+      },
+      "name": "lookupAreaCodes-area-too-long",
+      "operation": "lookupAreaCodes"
+    },
+    {
+      "callId": "c65469e9-303a-5e78-93c3-e1c3be1d85aa",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "matches": []
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "area": "中\n国"
+      },
+      "name": "lookupAreaCodes-area-embedded-line",
+      "operation": "lookupAreaCodes"
+    },
+    {
+      "callId": "c65469e9-303a-5e78-93c3-e1c3be1d85aa",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "matches": []
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "area": " "
+      },
+      "name": "lookupAreaCodes-area-blank",
+      "operation": "lookupAreaCodes"
+    },
+    {
+      "callId": "c65469e9-303a-5e78-93c3-e1c3be1d85aa",
+      "exchanges": [
+        {
+          "body": "{\"showapi_res_code\":0,\"showapi_res_body\":{\"ret_code\":0,\"list\":[{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"}]}}",
+          "form": {
+            "area": [
+              "﻿丽江﻿"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/9-3",
+          "query": {
+            "appKey": [
+              "secretKey"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "matches": [
+            {
+              "area": "丽江",
+              "areaCode": "530700",
+              "province": "云南"
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "area": "﻿丽江﻿"
+      },
+      "name": "lookupAreaCodes-area-bom-name",
+      "operation": "lookupAreaCodes"
+    },
+    {
+      "callId": "c65469e9-303a-5e78-93c3-e1c3be1d85aa",
+      "exchanges": [
+        {
+          "body": "{\"showapi_res_code\":0,\"showapi_res_body\":{\"ret_code\":0,\"list\":[]}}",
+          "form": {
+            "area": [
+              "丽江"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/9-3",
+          "query": {
+            "appKey": [
+              "secretKey"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "matches": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "area": "丽江"
+      },
+      "name": "lookupAreaCodes-list-empty",
+      "operation": "lookupAreaCodes"
+    },
+    {
+      "callId": "c65469e9-303a-5e78-93c3-e1c3be1d85aa",
+      "exchanges": [
+        {
+          "body": "{\"showapi_res_code\":0,\"showapi_res_body\":{\"ret_code\":0,\"list\":[{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"}]}}",
+          "form": {
+            "area": [
+              "丽江"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/9-3",
+          "query": {
+            "appKey": [
+              "secretKey"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "matches": [
+            {
+              "area": "丽江",
+              "areaCode": "530700",
+              "province": "云南"
+            },
+            {
+              "area": "丽江",
+              "areaCode": "530700",
+              "province": "云南"
+            },
+            {
+              "area": "丽江",
+              "areaCode": "530700",
+              "province": "云南"
+            },
+            {
+              "area": "丽江",
+              "areaCode": "530700",
+              "province": "云南"
+            },
+            {
+              "area": "丽江",
+              "areaCode": "530700",
+              "province": "云南"
+            },
+            {
+              "area": "丽江",
+              "areaCode": "530700",
+              "province": "云南"
+            },
+            {
+              "area": "丽江",
+              "areaCode": "530700",
+              "province": "云南"
+            },
+            {
+              "area": "丽江",
+              "areaCode": "530700",
+              "province": "云南"
+            },
+            {
+              "area": "丽江",
+              "areaCode": "530700",
+              "province": "云南"
+            },
+            {
+              "area": "丽江",
+              "areaCode": "530700",
+              "province": "云南"
+            },
+            {
+              "area": "丽江",
+              "areaCode": "530700",
+              "province": "云南"
+            },
+            {
+              "area": "丽江",
+              "areaCode": "530700",
+              "province": "云南"
+            },
+            {
+              "area": "丽江",
+              "areaCode": "530700",
+              "province": "云南"
+            },
+            {
+              "area": "丽江",
+              "areaCode": "530700",
+              "province": "云南"
+            },
+            {
+              "area": "丽江",
+              "areaCode": "530700",
+              "province": "云南"
+            },
+            {
+              "area": "丽江",
+              "areaCode": "530700",
+              "province": "云南"
+            },
+            {
+              "area": "丽江",
+              "areaCode": "530700",
+              "province": "云南"
+            },
+            {
+              "area": "丽江",
+              "areaCode": "530700",
+              "province": "云南"
+            },
+            {
+              "area": "丽江",
+              "areaCode": "530700",
+              "province": "云南"
+            },
+            {
+              "area": "丽江",
+              "areaCode": "530700",
+              "province": "云南"
+            },
+            {
+              "area": "丽江",
+              "areaCode": "530700",
+              "province": "云南"
+            },
+            {
+              "area": "丽江",
+              "areaCode": "530700",
+              "province": "云南"
+            },
+            {
+              "area": "丽江",
+              "areaCode": "530700",
+              "province": "云南"
+            },
+            {
+              "area": "丽江",
+              "areaCode": "530700",
+              "province": "云南"
+            },
+            {
+              "area": "丽江",
+              "areaCode": "530700",
+              "province": "云南"
+            },
+            {
+              "area": "丽江",
+              "areaCode": "530700",
+              "province": "云南"
+            },
+            {
+              "area": "丽江",
+              "areaCode": "530700",
+              "province": "云南"
+            },
+            {
+              "area": "丽江",
+              "areaCode": "530700",
+              "province": "云南"
+            },
+            {
+              "area": "丽江",
+              "areaCode": "530700",
+              "province": "云南"
+            },
+            {
+              "area": "丽江",
+              "areaCode": "530700",
+              "province": "云南"
+            },
+            {
+              "area": "丽江",
+              "areaCode": "530700",
+              "province": "云南"
+            },
+            {
+              "area": "丽江",
+              "areaCode": "530700",
+              "province": "云南"
+            },
+            {
+              "area": "丽江",
+              "areaCode": "530700",
+              "province": "云南"
+            },
+            {
+              "area": "丽江",
+              "areaCode": "530700",
+              "province": "云南"
+            },
+            {
+              "area": "丽江",
+              "areaCode": "530700",
+              "province": "云南"
+            },
+            {
+              "area": "丽江",
+              "areaCode": "530700",
+              "province": "云南"
+            },
+            {
+              "area": "丽江",
+              "areaCode": "530700",
+              "province": "云南"
+            },
+            {
+              "area": "丽江",
+              "areaCode": "530700",
+              "province": "云南"
+            },
+            {
+              "area": "丽江",
+              "areaCode": "530700",
+              "province": "云南"
+            },
+            {
+              "area": "丽江",
+              "areaCode": "530700",
+              "province": "云南"
+            },
+            {
+              "area": "丽江",
+              "areaCode": "530700",
+              "province": "云南"
+            },
+            {
+              "area": "丽江",
+              "areaCode": "530700",
+              "province": "云南"
+            },
+            {
+              "area": "丽江",
+              "areaCode": "530700",
+              "province": "云南"
+            },
+            {
+              "area": "丽江",
+              "areaCode": "530700",
+              "province": "云南"
+            },
+            {
+              "area": "丽江",
+              "areaCode": "530700",
+              "province": "云南"
+            },
+            {
+              "area": "丽江",
+              "areaCode": "530700",
+              "province": "云南"
+            },
+            {
+              "area": "丽江",
+              "areaCode": "530700",
+              "province": "云南"
+            },
+            {
+              "area": "丽江",
+              "areaCode": "530700",
+              "province": "云南"
+            },
+            {
+              "area": "丽江",
+              "areaCode": "530700",
+              "province": "云南"
+            },
+            {
+              "area": "丽江",
+              "areaCode": "530700",
+              "province": "云南"
+            },
+            {
+              "area": "丽江",
+              "areaCode": "530700",
+              "province": "云南"
+            },
+            {
+              "area": "丽江",
+              "areaCode": "530700",
+              "province": "云南"
+            },
+            {
+              "area": "丽江",
+              "areaCode": "530700",
+              "province": "云南"
+            },
+            {
+              "area": "丽江",
+              "areaCode": "530700",
+              "province": "云南"
+            },
+            {
+              "area": "丽江",
+              "areaCode": "530700",
+              "province": "云南"
+            },
+            {
+              "area": "丽江",
+              "areaCode": "530700",
+              "province": "云南"
+            },
+            {
+              "area": "丽江",
+              "areaCode": "530700",
+              "province": "云南"
+            },
+            {
+              "area": "丽江",
+              "areaCode": "530700",
+              "province": "云南"
+            },
+            {
+              "area": "丽江",
+              "areaCode": "530700",
+              "province": "云南"
+            },
+            {
+              "area": "丽江",
+              "areaCode": "530700",
+              "province": "云南"
+            },
+            {
+              "area": "丽江",
+              "areaCode": "530700",
+              "province": "云南"
+            },
+            {
+              "area": "丽江",
+              "areaCode": "530700",
+              "province": "云南"
+            },
+            {
+              "area": "丽江",
+              "areaCode": "530700",
+              "province": "云南"
+            },
+            {
+              "area": "丽江",
+              "areaCode": "530700",
+              "province": "云南"
+            },
+            {
+              "area": "丽江",
+              "areaCode": "530700",
+              "province": "云南"
+            },
+            {
+              "area": "丽江",
+              "areaCode": "530700",
+              "province": "云南"
+            },
+            {
+              "area": "丽江",
+              "areaCode": "530700",
+              "province": "云南"
+            },
+            {
+              "area": "丽江",
+              "areaCode": "530700",
+              "province": "云南"
+            },
+            {
+              "area": "丽江",
+              "areaCode": "530700",
+              "province": "云南"
+            },
+            {
+              "area": "丽江",
+              "areaCode": "530700",
+              "province": "云南"
+            },
+            {
+              "area": "丽江",
+              "areaCode": "530700",
+              "province": "云南"
+            },
+            {
+              "area": "丽江",
+              "areaCode": "530700",
+              "province": "云南"
+            },
+            {
+              "area": "丽江",
+              "areaCode": "530700",
+              "province": "云南"
+            },
+            {
+              "area": "丽江",
+              "areaCode": "530700",
+              "province": "云南"
+            },
+            {
+              "area": "丽江",
+              "areaCode": "530700",
+              "province": "云南"
+            },
+            {
+              "area": "丽江",
+              "areaCode": "530700",
+              "province": "云南"
+            },
+            {
+              "area": "丽江",
+              "areaCode": "530700",
+              "province": "云南"
+            },
+            {
+              "area": "丽江",
+              "areaCode": "530700",
+              "province": "云南"
+            },
+            {
+              "area": "丽江",
+              "areaCode": "530700",
+              "province": "云南"
+            },
+            {
+              "area": "丽江",
+              "areaCode": "530700",
+              "province": "云南"
+            },
+            {
+              "area": "丽江",
+              "areaCode": "530700",
+              "province": "云南"
+            },
+            {
+              "area": "丽江",
+              "areaCode": "530700",
+              "province": "云南"
+            },
+            {
+              "area": "丽江",
+              "areaCode": "530700",
+              "province": "云南"
+            },
+            {
+              "area": "丽江",
+              "areaCode": "530700",
+              "province": "云南"
+            },
+            {
+              "area": "丽江",
+              "areaCode": "530700",
+              "province": "云南"
+            },
+            {
+              "area": "丽江",
+              "areaCode": "530700",
+              "province": "云南"
+            },
+            {
+              "area": "丽江",
+              "areaCode": "530700",
+              "province": "云南"
+            },
+            {
+              "area": "丽江",
+              "areaCode": "530700",
+              "province": "云南"
+            },
+            {
+              "area": "丽江",
+              "areaCode": "530700",
+              "province": "云南"
+            },
+            {
+              "area": "丽江",
+              "areaCode": "530700",
+              "province": "云南"
+            },
+            {
+              "area": "丽江",
+              "areaCode": "530700",
+              "province": "云南"
+            },
+            {
+              "area": "丽江",
+              "areaCode": "530700",
+              "province": "云南"
+            },
+            {
+              "area": "丽江",
+              "areaCode": "530700",
+              "province": "云南"
+            },
+            {
+              "area": "丽江",
+              "areaCode": "530700",
+              "province": "云南"
+            },
+            {
+              "area": "丽江",
+              "areaCode": "530700",
+              "province": "云南"
+            },
+            {
+              "area": "丽江",
+              "areaCode": "530700",
+              "province": "云南"
+            },
+            {
+              "area": "丽江",
+              "areaCode": "530700",
+              "province": "云南"
+            },
+            {
+              "area": "丽江",
+              "areaCode": "530700",
+              "province": "云南"
+            },
+            {
+              "area": "丽江",
+              "areaCode": "530700",
+              "province": "云南"
+            },
+            {
+              "area": "丽江",
+              "areaCode": "530700",
+              "province": "云南"
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "area": "丽江"
+      },
+      "name": "lookupAreaCodes-list-maximum",
+      "operation": "lookupAreaCodes"
+    },
+    {
+      "callId": "c65469e9-303a-5e78-93c3-e1c3be1d85aa",
+      "exchanges": [
+        {
+          "body": "{\"showapi_res_code\":0,\"showapi_res_body\":{\"ret_code\":0,\"list\":[{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"}]}}",
+          "form": {
+            "area": [
+              "丽江"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/9-3",
+          "query": {
+            "appKey": [
+              "secretKey"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "matches": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "area": "丽江"
+      },
+      "name": "lookupAreaCodes-list-excess",
+      "operation": "lookupAreaCodes"
+    },
+    {
+      "callId": "c65469e9-303a-5e78-93c3-e1c3be1d85aa",
+      "exchanges": [
+        {
+          "body": "{\"showapi_res_code\":0,\"showapi_res_body\":{\"ret_code\":0,\"list\":null}}",
+          "form": {
+            "area": [
+              "丽江"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/9-3",
+          "query": {
+            "appKey": [
+              "secretKey"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "matches": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "area": "丽江"
+      },
+      "name": "lookupAreaCodes-list-null",
+      "operation": "lookupAreaCodes"
+    },
+    {
+      "callId": "c65469e9-303a-5e78-93c3-e1c3be1d85aa",
+      "exchanges": [
+        {
+          "body": "{\"showapi_res_code\":0,\"showapi_res_body\":{\"ret_code\":0,\"list\":[{}]}}",
+          "form": {
+            "area": [
+              "丽江"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/9-3",
+          "query": {
+            "appKey": [
+              "secretKey"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "matches": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "area": "丽江"
+      },
+      "name": "lookupAreaCodes-list-missing-field",
+      "operation": "lookupAreaCodes"
+    },
+    {
+      "callId": "c65469e9-303a-5e78-93c3-e1c3be1d85aa",
+      "exchanges": [
+        {
+          "body": "{\"showapi_res_code\":0,\"showapi_res_body\":{\"ret_code\":0,\"list\":[null]}}",
+          "form": {
+            "area": [
+              "丽江"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/9-3",
+          "query": {
+            "appKey": [
+              "secretKey"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "matches": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "area": "丽江"
+      },
+      "name": "lookupAreaCodes-list-null-row",
+      "operation": "lookupAreaCodes"
+    },
+    {
+      "callId": "c65469e9-303a-5e78-93c3-e1c3be1d85aa",
+      "exchanges": [
+        {
+          "body": "{\"showapi_res_code\":0,\"showapi_res_body\":{\"ret_code\":0,\"list\":[{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"\"}]}}",
+          "form": {
+            "area": [
+              "丽江"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/9-3",
+          "query": {
+            "appKey": [
+              "secretKey"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "matches": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "area": "丽江"
+      },
+      "name": "lookupAreaCodes-list-empty-code",
+      "operation": "lookupAreaCodes"
+    },
+    {
+      "callId": "c65469e9-303a-5e78-93c3-e1c3be1d85aa",
+      "exchanges": [
+        {
+          "body": "{\"showapi_res_code\":0,\"showapi_res_body\":{\"ret_code\":0,\"list\":[{\"prov\":null,\"area\":\"丽江\",\"areaCode\":\"530700\"}]}}",
+          "form": {
+            "area": [
+              "丽江"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/9-3",
+          "query": {
+            "appKey": [
+              "secretKey"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "matches": [
+            {
+              "area": "丽江",
+              "areaCode": "530700",
+              "province": ""
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "area": "丽江"
+      },
+      "name": "lookupAreaCodes-list-null-province",
+      "operation": "lookupAreaCodes"
+    },
+    {
+      "callId": "c65469e9-303a-5e78-93c3-e1c3be1d85aa",
+      "exchanges": [
+        {
+          "body": "{\"showapi_res_code\":0,\"showapi_res_body\":{\"ret_code\":0,\"list\":[{\"area\":\"丽江\",\"areaCode\":\"530700\"}]}}",
+          "form": {
+            "area": [
+              "丽江"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/9-3",
+          "query": {
+            "appKey": [
+              "secretKey"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "matches": [
+            {
+              "area": "丽江",
+              "areaCode": "530700",
+              "province": ""
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "area": "丽江"
+      },
+      "name": "lookupAreaCodes-list-absent-province",
+      "operation": "lookupAreaCodes"
+    },
+    {
+      "callId": "c65469e9-303a-5e78-93c3-e1c3be1d85aa",
+      "exchanges": [
+        {
+          "body": "{\"showapi_res_code\":0,\"showapi_res_body\":{\"ret_code\":0,\"list\":[{\"prov\":3,\"area\":\"丽江\",\"areaCode\":\"530700\"}]}}",
+          "form": {
+            "area": [
+              "丽江"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/9-3",
+          "query": {
+            "appKey": [
+              "secretKey"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "matches": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "area": "丽江"
+      },
+      "name": "lookupAreaCodes-list-typed-province",
+      "operation": "lookupAreaCodes"
+    },
+    {
+      "callId": "c65469e9-303a-5e78-93c3-e1c3be1d85aa",
+      "exchanges": [
+        {
+          "body": "{\"showapi_res_code\":0,\"showapi_res_body\":{\"ret_code\":0,\"list\":[{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\"},{\"prov\":\"云南\",\"area\":\"昆明\",\"areaCode\":\"530100\"}]}}",
+          "form": {
+            "area": [
+              "丽江"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/9-3",
+          "query": {
+            "appKey": [
+              "secretKey"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "matches": [
+            {
+              "area": "丽江",
+              "areaCode": "530700",
+              "province": "云南"
+            },
+            {
+              "area": "昆明",
+              "areaCode": "530100",
+              "province": "云南"
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "area": "丽江"
+      },
+      "name": "lookupAreaCodes-list-two",
+      "operation": "lookupAreaCodes"
+    },
+    {
+      "callId": "c65469e9-303a-5e78-93c3-e1c3be1d85aa",
+      "exchanges": [
+        {
+          "body": "{\"showapi_res_code\":-1004}",
+          "form": {
+            "area": [
+              "丽江"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/9-3",
+          "query": {
+            "appKey": [
+              "secretKey"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "matches": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "area": "丽江"
+      },
+      "name": "lookupAreaCodes-system-auth",
+      "operation": "lookupAreaCodes"
+    },
+    {
+      "callId": "c65469e9-303a-5e78-93c3-e1c3be1d85aa",
+      "exchanges": [
+        {
+          "body": "{\"showapi_res_code\":-1003}",
+          "form": {
+            "area": [
+              "丽江"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/9-3",
+          "query": {
+            "appKey": [
+              "secretKey"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "matches": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "area": "丽江"
+      },
+      "name": "lookupAreaCodes-entitlement",
+      "operation": "lookupAreaCodes"
+    },
+    {
+      "callId": "c65469e9-303a-5e78-93c3-e1c3be1d85aa",
+      "exchanges": [
+        {
+          "body": "{\"showapi_res_code\":0,\"showapi_res_body\":{\"ret_code\":5}}",
+          "form": {
+            "area": [
+              "丽江"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/9-3",
+          "query": {
+            "appKey": [
+              "secretKey"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "matches": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "area": "丽江"
+      },
+      "name": "lookupAreaCodes-business",
+      "operation": "lookupAreaCodes"
+    },
+    {
+      "callId": "c65469e9-303a-5e78-93c3-e1c3be1d85aa",
+      "exchanges": [
+        {
+          "body": "{\"showapi_res_code\":true}",
+          "form": {
+            "area": [
+              "丽江"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/9-3",
+          "query": {
+            "appKey": [
+              "secretKey"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "matches": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "area": "丽江"
+      },
+      "name": "lookupAreaCodes-bad-system",
+      "operation": "lookupAreaCodes"
+    },
+    {
+      "callId": "c65469e9-303a-5e78-93c3-e1c3be1d85aa",
+      "exchanges": [
+        {
+          "body": "{\"showapi_res_body\":{}}",
+          "form": {
+            "area": [
+              "丽江"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/9-3",
+          "query": {
+            "appKey": [
+              "secretKey"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "matches": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "area": "丽江"
+      },
+      "name": "lookupAreaCodes-missing-code",
+      "operation": "lookupAreaCodes"
+    },
+    {
+      "callId": "c65469e9-303a-5e78-93c3-e1c3be1d85aa",
+      "exchanges": [
+        {
+          "body": "{\"showapi_res_code\":0,\"showapi_res_body\":{\"list\":[]}}",
+          "form": {
+            "area": [
+              "丽江"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/9-3",
+          "query": {
+            "appKey": [
+              "secretKey"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "matches": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "area": "丽江"
+      },
+      "name": "lookupAreaCodes-missing-business-code",
+      "operation": "lookupAreaCodes"
+    },
+    {
+      "callId": "c65469e9-303a-5e78-93c3-e1c3be1d85aa",
+      "exchanges": [
+        {
+          "body": "{\"showapi_res_code\":0,\"showapi_res_body\":{\"ret_code\":false,\"list\":[]}}",
+          "form": {
+            "area": [
+              "丽江"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/9-3",
+          "query": {
+            "appKey": [
+              "secretKey"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "matches": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "area": "丽江"
+      },
+      "name": "lookupAreaCodes-guidance",
+      "operation": "lookupAreaCodes"
+    },
+    {
+      "callId": "c65469e9-303a-5e78-93c3-e1c3be1d85aa",
+      "exchanges": [
+        {
+          "body": "{\"showapi_res_code\":-1004,\"showapi_res_body\":{\"ret_code\":\"9\"}}",
+          "form": {
+            "area": [
+              "丽江"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/9-3",
+          "query": {
+            "appKey": [
+              "secretKey"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "matches": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "area": "丽江"
+      },
+      "name": "lookupAreaCodes-bad-business-before-rejected",
+      "operation": "lookupAreaCodes"
+    },
+    {
+      "callId": "c65469e9-303a-5e78-93c3-e1c3be1d85aa",
+      "exchanges": [
+        {
+          "body": "{\"showapi_res_code\":2,\"showapi_res_body\":{\"list\":[{\"prov\":9,\"area\":\"丽江\",\"areaCode\":\"530700\"}]}}",
+          "form": {
+            "area": [
+              "丽江"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/9-3",
+          "query": {
+            "appKey": [
+              "secretKey"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "matches": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "area": "丽江"
+      },
+      "name": "lookupAreaCodes-bad-row-before-rejected",
+      "operation": "lookupAreaCodes"
+    },
+    {
+      "callId": "c65469e9-303a-5e78-93c3-e1c3be1d85aa",
+      "exchanges": [
+        {
+          "body": "{\"SHOWAPI_RES_CODE\":0,\"SHOWAPI_RES_BODY\":{\"RET_CODE\":0,\"LIST\":[{\"PROV\":\"云南\",\"AREA\":\"丽江\",\"AREACODE\":\"530700\"}]}}",
+          "form": {
+            "area": [
+              "丽江"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/9-3",
+          "query": {
+            "appKey": [
+              "secretKey"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "matches": [
+            {
+              "area": "丽江",
+              "areaCode": "530700",
+              "province": "云南"
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "area": "丽江"
+      },
+      "name": "lookupAreaCodes-folded-fields",
+      "operation": "lookupAreaCodes"
+    },
+    {
+      "callId": "c65469e9-303a-5e78-93c3-e1c3be1d85aa",
+      "exchanges": [
+        {
+          "body": "{\"showapi_res_code\":9223372036854775808}",
+          "form": {
+            "area": [
+              "丽江"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/9-3",
+          "query": {
+            "appKey": [
+              "secretKey"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "matches": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "area": "丽江"
+      },
+      "name": "lookupAreaCodes-oversized-integer",
+      "operation": "lookupAreaCodes"
+    },
+    {
+      "callId": "c65469e9-303a-5e78-93c3-e1c3be1d85aa",
+      "exchanges": [
+        {
+          "body": "{\"showapi_res_code\":0.0,\"showapi_res_body\":{\"ret_code\":0,\"list\":[]}}",
+          "form": {
+            "area": [
+              "丽江"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/9-3",
+          "query": {
+            "appKey": [
+              "secretKey"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "matches": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "area": "丽江"
+      },
+      "name": "lookupAreaCodes-decimal-integer",
+      "operation": "lookupAreaCodes"
+    },
+    {
+      "callId": "c65469e9-303a-5e78-93c3-e1c3be1d85aa",
+      "exchanges": [
+        {
+          "body": "{}{}",
+          "form": {
+            "area": [
+              "丽江"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/9-3",
+          "query": {
+            "appKey": [
+              "secretKey"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "matches": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "area": "丽江"
+      },
+      "name": "lookupAreaCodes-trailing",
+      "operation": "lookupAreaCodes"
+    },
+    {
+      "callId": "c65469e9-303a-5e78-93c3-e1c3be1d85aa",
+      "exchanges": [
+        {
+          "body": "null",
+          "form": {
+            "area": [
+              "丽江"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/9-3",
+          "query": {
+            "appKey": [
+              "secretKey"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "matches": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "area": "丽江"
+      },
+      "name": "lookupAreaCodes-null",
+      "operation": "lookupAreaCodes"
+    },
+    {
+      "callId": "c65469e9-303a-5e78-93c3-e1c3be1d85aa",
+      "exchanges": [
+        {
+          "body": "ignored provider body",
+          "form": {
+            "area": [
+              "丽江"
+            ]
+          },
+          "headers": {
+            "Retry-After": "6"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/9-3",
+          "query": {
+            "appKey": [
+              "secretKey"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 301
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "matches": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "area": "丽江"
+      },
+      "name": "lookupAreaCodes-http-301",
+      "operation": "lookupAreaCodes"
+    },
+    {
+      "callId": "c65469e9-303a-5e78-93c3-e1c3be1d85aa",
+      "exchanges": [
+        {
+          "body": "ignored provider body",
+          "form": {
+            "area": [
+              "丽江"
+            ]
+          },
+          "headers": {
+            "Retry-After": "6"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/9-3",
+          "query": {
+            "appKey": [
+              "secretKey"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 400
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "VALIDATION",
+        "output": {
+          "matches": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "area": "丽江"
+      },
+      "name": "lookupAreaCodes-http-400",
+      "operation": "lookupAreaCodes"
+    },
+    {
+      "callId": "c65469e9-303a-5e78-93c3-e1c3be1d85aa",
+      "exchanges": [
+        {
+          "body": "ignored provider body",
+          "form": {
+            "area": [
+              "丽江"
+            ]
+          },
+          "headers": {
+            "Retry-After": "6"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/9-3",
+          "query": {
+            "appKey": [
+              "secretKey"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 401
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "matches": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "area": "丽江"
+      },
+      "name": "lookupAreaCodes-http-401",
+      "operation": "lookupAreaCodes"
+    },
+    {
+      "callId": "c65469e9-303a-5e78-93c3-e1c3be1d85aa",
+      "exchanges": [
+        {
+          "body": "ignored provider body",
+          "form": {
+            "area": [
+              "丽江"
+            ]
+          },
+          "headers": {
+            "Retry-After": "6"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/9-3",
+          "query": {
+            "appKey": [
+              "secretKey"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHORIZATION",
+        "output": {
+          "matches": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "area": "丽江"
+      },
+      "name": "lookupAreaCodes-http-403",
+      "operation": "lookupAreaCodes"
+    },
+    {
+      "callId": "c65469e9-303a-5e78-93c3-e1c3be1d85aa",
+      "exchanges": [
+        {
+          "body": "ignored provider body",
+          "form": {
+            "area": [
+              "丽江"
+            ]
+          },
+          "headers": {
+            "Retry-After": "6"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/9-3",
+          "query": {
+            "appKey": [
+              "secretKey"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "VALIDATION",
+        "output": {
+          "matches": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "area": "丽江"
+      },
+      "name": "lookupAreaCodes-http-404",
+      "operation": "lookupAreaCodes"
+    },
+    {
+      "callId": "c65469e9-303a-5e78-93c3-e1c3be1d85aa",
+      "exchanges": [
+        {
+          "body": "ignored provider body",
+          "form": {
+            "area": [
+              "丽江"
+            ]
+          },
+          "headers": {
+            "Retry-After": "6"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/9-3",
+          "query": {
+            "appKey": [
+              "secretKey"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 422
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "matches": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "area": "丽江"
+      },
+      "name": "lookupAreaCodes-http-422",
+      "operation": "lookupAreaCodes"
+    },
+    {
+      "callId": "c65469e9-303a-5e78-93c3-e1c3be1d85aa",
+      "exchanges": [
+        {
+          "body": "ignored provider body",
+          "form": {
+            "area": [
+              "丽江"
+            ]
+          },
+          "headers": {
+            "Retry-After": "6"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/9-3",
+          "query": {
+            "appKey": [
+              "secretKey"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 408
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 6000,
+        "uncertain": false
+      },
+      "input": {
+        "area": "丽江"
+      },
+      "name": "lookupAreaCodes-http-408",
+      "operation": "lookupAreaCodes"
+    },
+    {
+      "callId": "c65469e9-303a-5e78-93c3-e1c3be1d85aa",
+      "exchanges": [
+        {
+          "body": "ignored provider body",
+          "form": {
+            "area": [
+              "丽江"
+            ]
+          },
+          "headers": {
+            "Retry-After": "6"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/9-3",
+          "query": {
+            "appKey": [
+              "secretKey"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 429
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RATE_LIMIT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 6000,
+        "uncertain": false
+      },
+      "input": {
+        "area": "丽江"
+      },
+      "name": "lookupAreaCodes-http-429",
+      "operation": "lookupAreaCodes"
+    },
+    {
+      "callId": "c65469e9-303a-5e78-93c3-e1c3be1d85aa",
+      "exchanges": [
+        {
+          "body": "ignored provider body",
+          "form": {
+            "area": [
+              "丽江"
+            ]
+          },
+          "headers": {
+            "Retry-After": "6"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/9-3",
+          "query": {
+            "appKey": [
+              "secretKey"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 500
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 6000,
+        "uncertain": false
+      },
+      "input": {
+        "area": "丽江"
+      },
+      "name": "lookupAreaCodes-http-500",
+      "operation": "lookupAreaCodes"
+    },
+    {
+      "callId": "c65469e9-303a-5e78-93c3-e1c3be1d85aa",
+      "exchanges": [
+        {
+          "body": "ignored provider body",
+          "form": {
+            "area": [
+              "丽江"
+            ]
+          },
+          "headers": {
+            "Retry-After": "6"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/9-3",
+          "query": {
+            "appKey": [
+              "secretKey"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 503
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 6000,
+        "uncertain": false
+      },
+      "input": {
+        "area": "丽江"
+      },
+      "name": "lookupAreaCodes-http-503",
+      "operation": "lookupAreaCodes"
+    },
+    {
+      "callId": "c65469e9-303a-5e78-93c3-e1c3be1d85aa",
+      "exchanges": [
+        {
+          "body": "more than eight bytes",
+          "form": {
+            "area": [
+              "丽江"
+            ]
+          },
+          "headers": {
+            "Retry-After": "9"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/9-3",
+          "query": {
+            "appKey": [
+              "secretKey"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "RESPONSE_TOO_LARGE",
+        "output": {
+          "matches": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "area": "丽江"
+      },
+      "name": "lookupAreaCodes-http-200-oversized",
+      "operation": "lookupAreaCodes"
+    },
+    {
+      "callId": "c65469e9-303a-5e78-93c3-e1c3be1d85aa",
+      "exchanges": [
+        {
+          "body": "more than eight bytes",
+          "form": {
+            "area": [
+              "丽江"
+            ]
+          },
+          "headers": {
+            "Retry-After": "9"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/9-3",
+          "query": {
+            "appKey": [
+              "secretKey"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "RESPONSE_TOO_LARGE",
+        "output": {
+          "matches": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "area": "丽江"
+      },
+      "name": "lookupAreaCodes-http-403-oversized",
+      "operation": "lookupAreaCodes"
+    },
+    {
+      "callId": "c65469e9-303a-5e78-93c3-e1c3be1d85aa",
+      "exchanges": [
+        {
+          "body": "more than eight bytes",
+          "form": {
+            "area": [
+              "丽江"
+            ]
+          },
+          "headers": {
+            "Retry-After": "9"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/9-3",
+          "query": {
+            "appKey": [
+              "secretKey"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 408
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 9000,
+        "uncertain": false
+      },
+      "input": {
+        "area": "丽江"
+      },
+      "name": "lookupAreaCodes-http-408-oversized",
+      "operation": "lookupAreaCodes"
+    },
+    {
+      "callId": "c65469e9-303a-5e78-93c3-e1c3be1d85aa",
+      "exchanges": [
+        {
+          "body": "more than eight bytes",
+          "form": {
+            "area": [
+              "丽江"
+            ]
+          },
+          "headers": {
+            "Retry-After": "9"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/9-3",
+          "query": {
+            "appKey": [
+              "secretKey"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 429
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RATE_LIMIT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 9000,
+        "uncertain": false
+      },
+      "input": {
+        "area": "丽江"
+      },
+      "name": "lookupAreaCodes-http-429-oversized",
+      "operation": "lookupAreaCodes"
+    },
+    {
+      "callId": "c65469e9-303a-5e78-93c3-e1c3be1d85aa",
+      "exchanges": [
+        {
+          "body": "more than eight bytes",
+          "form": {
+            "area": [
+              "丽江"
+            ]
+          },
+          "headers": {
+            "Retry-After": "9"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/9-3",
+          "query": {
+            "appKey": [
+              "secretKey"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 503
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 9000,
+        "uncertain": false
+      },
+      "input": {
+        "area": "丽江"
+      },
+      "name": "lookupAreaCodes-http-503-oversized",
+      "operation": "lookupAreaCodes"
+    },
+    {
+      "callId": "c65469e9-303a-5e78-93c3-e1c3be1d85aa",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "matches": []
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "area": "丽江"
+      },
+      "name": "lookupAreaCodes-valid-area-invalid-key",
+      "operation": "lookupAreaCodes"
+    },
+    {
+      "callId": "c65469e9-303a-5e78-93c3-e1c3be1d85aa",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "matches": []
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "area": " "
+      },
+      "name": "lookupAreaCodes-blank-area-invalid-key",
+      "operation": "lookupAreaCodes"
     }
   ],
   "schemaVersion": 1

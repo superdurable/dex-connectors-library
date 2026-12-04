@@ -2,13 +2,55 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { branchCase, retryCase, type Case, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
+import { branchCase, retryCase, type Case, newMutation, type MockMutation, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
-import type { GetOrderInput, Order, ListTransactionsInput, TransactionAmount, TransactionInfo, TransactionDetail, TransactionPage } from './models.js';
-import { GetOrderInputSchema, OrderSchema, ListTransactionsInputSchema, TransactionAmountSchema, TransactionInfoSchema, TransactionDetailSchema, TransactionPageSchema } from './models.js';
-import { ProviderID, GetOrderDefinition, ListTransactionsDefinition } from './definitions.js';
+import type { GetPayoutBatchInput, PayoutBatchHeader, PayoutItem, PayoutBatch, GetPayoutItemInput, PayoutAmount, PayoutRecipient, CreatePayoutBatchInput, CancelPayoutItemInput, GetOrderInput, Order, ListTransactionsInput, TransactionAmount, TransactionInfo, TransactionDetail, TransactionPage } from './models.js';
+import { GetPayoutBatchInputSchema, PayoutBatchHeaderSchema, PayoutItemSchema, PayoutBatchSchema, GetPayoutItemInputSchema, PayoutAmountSchema, PayoutRecipientSchema, CreatePayoutBatchInputSchema, CancelPayoutItemInputSchema, GetOrderInputSchema, OrderSchema, ListTransactionsInputSchema, TransactionAmountSchema, TransactionInfoSchema, TransactionDetailSchema, TransactionPageSchema } from './models.js';
+import { ProviderID, GetPayoutBatchDefinition, GetPayoutItemDefinition, CreatePayoutBatchDefinition, CancelPayoutItemDefinition, GetOrderDefinition, ListTransactionsDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
+/** Go zero value for GetPayoutBatchInput in scripted cases. */
+export const emptyGetPayoutBatchInput: GetPayoutBatchInput = GetPayoutBatchInputSchema.parse({
+  "batchId": '',
+});
+/** Go zero value for PayoutBatchHeader in scripted cases. */
+export const emptyPayoutBatchHeader: PayoutBatchHeader = PayoutBatchHeaderSchema.parse({
+  "payout_batch_id": '',
+  "batch_status": '',
+});
+/** Go zero value for PayoutItem in scripted cases. */
+export const emptyPayoutItem: PayoutItem = PayoutItemSchema.parse({
+  "payout_item_id": '',
+  "transaction_status": '',
+});
+/** Go zero value for PayoutBatch in scripted cases. */
+export const emptyPayoutBatch: PayoutBatch = PayoutBatchSchema.parse({
+  "batch_header": emptyPayoutBatchHeader,
+});
+/** Go zero value for GetPayoutItemInput in scripted cases. */
+export const emptyGetPayoutItemInput: GetPayoutItemInput = GetPayoutItemInputSchema.parse({
+  "itemId": '',
+});
+/** Go zero value for PayoutAmount in scripted cases. */
+export const emptyPayoutAmount: PayoutAmount = PayoutAmountSchema.parse({
+  "currency": '',
+  "value": '',
+});
+/** Go zero value for PayoutRecipient in scripted cases. */
+export const emptyPayoutRecipient: PayoutRecipient = PayoutRecipientSchema.parse({
+  "recipient_type": '',
+  "receiver": '',
+  "amount": emptyPayoutAmount,
+});
+/** Go zero value for CreatePayoutBatchInput in scripted cases. */
+export const emptyCreatePayoutBatchInput: CreatePayoutBatchInput = CreatePayoutBatchInputSchema.parse({
+  "emailSubject": '',
+  "items": [],
+});
+/** Go zero value for CancelPayoutItemInput in scripted cases. */
+export const emptyCancelPayoutItemInput: CancelPayoutItemInput = CancelPayoutItemInputSchema.parse({
+  "itemId": '',
+});
 /** Go zero value for GetOrderInput in scripted cases. */
 export const emptyGetOrderInput: GetOrderInput = GetOrderInputSchema.parse({
   "orderId": '',
@@ -44,6 +86,84 @@ export const emptyTransactionPage: TransactionPage = TransactionPageSchema.parse
   "page": 0,
   "total_pages": 0,
 });
+
+/** Script the found branch. */
+export function getPayoutBatchFound(value: PayoutBatch, failure?: Failure): Case<PayoutBatch> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getPayoutBatchNotFound(value: PayoutBatch, failure?: Failure): Case<PayoutBatch> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getPayoutBatchProviderRejected(value: PayoutBatch, failure?: Failure): Case<PayoutBatch> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getPayoutBatchInvalidResponse(value: PayoutBatch, failure?: Failure): Case<PayoutBatch> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getPayoutBatchDefect(value: PayoutBatch, failure?: Failure): Case<PayoutBatch> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getPayoutBatch. */
+export function getPayoutBatchRetry(failure: Failure, retryAfterMs = 0): Case<PayoutBatch> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario defaultAnswer for getPayoutBatch. */
+export function getPayoutBatchDefaultAnswer(): Case<PayoutBatch> {
+  const value = PayoutBatchSchema.parse({"batch_header":{"batch_status":"SUCCESS","payout_batch_id":"BATCH101"},"items":[]});
+  return branchCase("found", value);
+}
+/** Default getPayoutBatch scenario. */
+export function getPayoutBatchDefault(): Case<PayoutBatch> { return getPayoutBatchDefaultAnswer(); }
+
+/** Script the found branch. */
+export function getPayoutItemFound(value: PayoutItem, failure?: Failure): Case<PayoutItem> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getPayoutItemNotFound(value: PayoutItem, failure?: Failure): Case<PayoutItem> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getPayoutItemProviderRejected(value: PayoutItem, failure?: Failure): Case<PayoutItem> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getPayoutItemInvalidResponse(value: PayoutItem, failure?: Failure): Case<PayoutItem> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getPayoutItemDefect(value: PayoutItem, failure?: Failure): Case<PayoutItem> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getPayoutItem. */
+export function getPayoutItemRetry(failure: Failure, retryAfterMs = 0): Case<PayoutItem> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario defaultAnswer for getPayoutItem. */
+export function getPayoutItemDefaultAnswer(): Case<PayoutItem> {
+  const value = PayoutItemSchema.parse({"payout_item_id":"ITEM101","transaction_status":"SUCCESS"});
+  return branchCase("found", value);
+}
+/** Default getPayoutItem scenario. */
+export function getPayoutItemDefault(): Case<PayoutItem> { return getPayoutItemDefaultAnswer(); }
+
+/** Script the created branch. */
+export function createPayoutBatchCreated(value: PayoutBatch, failure?: Failure): Case<PayoutBatch> { return branchCase("created", value, failure); }
+/** Script the providerRejected branch. */
+export function createPayoutBatchProviderRejected(value: PayoutBatch, failure?: Failure): Case<PayoutBatch> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function createPayoutBatchInvalidResponse(value: PayoutBatch, failure?: Failure): Case<PayoutBatch> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function createPayoutBatchDefect(value: PayoutBatch, failure?: Failure): Case<PayoutBatch> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createPayoutBatch. */
+export function createPayoutBatchRetry(failure: Failure, retryAfterMs = 0): Case<PayoutBatch> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario defaultAnswer for createPayoutBatch. */
+export function createPayoutBatchDefaultAnswer(): Case<PayoutBatch> {
+  const value = PayoutBatchSchema.parse({"batch_header":{"batch_status":"PENDING","payout_batch_id":"BATCH101"}});
+  return branchCase("created", value);
+}
+/** Default createPayoutBatch scenario. */
+export function createPayoutBatchDefault(): Case<PayoutBatch> { return createPayoutBatchDefaultAnswer(); }
+
+/** Script the canceled branch. */
+export function cancelPayoutItemCanceled(value: PayoutItem, failure?: Failure): Case<PayoutItem> { return branchCase("canceled", value, failure); }
+/** Script the notFound branch. */
+export function cancelPayoutItemNotFound(value: PayoutItem, failure?: Failure): Case<PayoutItem> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function cancelPayoutItemProviderRejected(value: PayoutItem, failure?: Failure): Case<PayoutItem> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function cancelPayoutItemInvalidResponse(value: PayoutItem, failure?: Failure): Case<PayoutItem> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function cancelPayoutItemDefect(value: PayoutItem, failure?: Failure): Case<PayoutItem> { return branchCase("defect", value, failure); }
+/** Script a safe retry of cancelPayoutItem. */
+export function cancelPayoutItemRetry(failure: Failure, retryAfterMs = 0): Case<PayoutItem> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario defaultAnswer for cancelPayoutItem. */
+export function cancelPayoutItemDefaultAnswer(): Case<PayoutItem> {
+  const value = PayoutItemSchema.parse({"payout_item_id":"ITEM101","transaction_status":"RETURNED"});
+  return branchCase("canceled", value);
+}
+/** Default cancelPayoutItem scenario. */
+export function cancelPayoutItemDefault(): Case<PayoutItem> { return cancelPayoutItemDefaultAnswer(); }
 
 /** Script the found branch. */
 export function getOrderFound(value: Order, failure?: Failure): Case<Order> { return branchCase("found", value, failure); }
@@ -87,20 +207,36 @@ export function listTransactionsDefault(): Case<TransactionPage> { return listTr
 
 /** Scripted operations and manifest defaults for this connector. */
 export class GeneratedMock implements Operations {
+  readonly #getPayoutBatch: MockQuery<GetPayoutBatchInput, PayoutBatch>;
+  readonly #getPayoutItem: MockQuery<GetPayoutItemInput, PayoutItem>;
+  readonly #createPayoutBatch: MockMutation<CreatePayoutBatchInput, PayoutBatch>;
+  readonly #cancelPayoutItem: MockMutation<CancelPayoutItemInput, PayoutItem>;
   readonly #getOrder: MockQuery<GetOrderInput, Order>;
   readonly #listTransactions: MockQuery<ListTransactionsInput, TransactionPage>;
   readonly #connection: Connection;
 
   constructor(connectionName: string) {
+    this.#getPayoutBatch = newQuery<GetPayoutBatchInput, PayoutBatch>(GetPayoutBatchDefinition).default(getPayoutBatchDefault());
+    this.#getPayoutItem = newQuery<GetPayoutItemInput, PayoutItem>(GetPayoutItemDefinition).default(getPayoutItemDefault());
+    this.#createPayoutBatch = newMutation<CreatePayoutBatchInput, PayoutBatch>(CreatePayoutBatchDefinition).default(createPayoutBatchDefault());
+    this.#cancelPayoutItem = newMutation<CancelPayoutItemInput, PayoutItem>(CancelPayoutItemDefinition).default(cancelPayoutItemDefault());
     this.#getOrder = newQuery<GetOrderInput, Order>(GetOrderDefinition).default(getOrderDefault());
     this.#listTransactions = newQuery<ListTransactionsInput, TransactionPage>(ListTransactionsDefinition).default(listTransactionsDefault());
     this.#connection = newConnectionWithOperations(this, { provider: ProviderID, name: connectionName });
   }
 
   connection(): Connection { return this.#connection; }
+  getPayoutBatch(): MockQuery<GetPayoutBatchInput, PayoutBatch> { return this.#getPayoutBatch; }
+  getPayoutItem(): MockQuery<GetPayoutItemInput, PayoutItem> { return this.#getPayoutItem; }
+  createPayoutBatch(): MockMutation<CreatePayoutBatchInput, PayoutBatch> { return this.#createPayoutBatch; }
+  cancelPayoutItem(): MockMutation<CancelPayoutItemInput, PayoutItem> { return this.#cancelPayoutItem; }
   getOrder(): MockQuery<GetOrderInput, Order> { return this.#getOrder; }
   listTransactions(): MockQuery<ListTransactionsInput, TransactionPage> { return this.#listTransactions; }
   assertNoFailures(): void {
+    this.#getPayoutBatch.assertNoFailures();
+    this.#getPayoutItem.assertNoFailures();
+    this.#createPayoutBatch.assertNoFailures();
+    this.#cancelPayoutItem.assertNoFailures();
     this.#getOrder.assertNoFailures();
     this.#listTransactions.assertNoFailures();
   }

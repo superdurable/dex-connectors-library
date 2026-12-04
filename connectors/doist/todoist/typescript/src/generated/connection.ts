@@ -4,11 +4,15 @@
 
 import { ConnectionRefSchema, type ConnectionRef, type Mutation, type Query } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
-import type { GetTaskInput, Task, UpdateTaskInput, ListTasksInput, TaskPage, CreateTaskInput, DeleteTaskInput, DeleteTaskOutcome } from './models.js';
+import type { CloseTaskInput, ClosedTask, ReopenTaskInput, ReopenedTask, GetTaskInput, Task, UpdateTaskInput, ListTasksInput, TaskPage, CreateTaskInput, DeleteTaskInput, DeleteTaskOutcome } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
 export interface Operations {
+  /** Invoke closeTask through this connection. */
+  closeTask(): Mutation<CloseTaskInput, ClosedTask>;
+  /** Invoke reopenTask through this connection. */
+  reopenTask(): Mutation<ReopenTaskInput, ReopenedTask>;
   /** Invoke getTask through this connection. */
   getTask(): Query<GetTaskInput, Task>;
   /** Invoke updateTaskContent through this connection. */

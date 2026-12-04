@@ -12,17 +12,42 @@ from dex_connectors.sdk.projectconfig import load_from_environment
 
 from dex_connectors.basecamp import new_project_connection
 
+from .create_message import CreateMessageFlow
+from .create_project import CreateProjectFlow
+from .create_schedule_entry import CreateScheduleEntryFlow
+from .create_todo import CreateTodoFlow
+from .create_todo_list import CreateTodoListFlow
+from .enroll_person import EnrollPersonFlow
 from .flow import CONNECTION_NAME, AccountsFlow
+from .resource_actions import ResourceActionFlow
+from .resources import ResourceFlow
+from .update_schedule_entry import UpdateScheduleEntryFlow
+from .update_todo import UpdateTodoFlow
 
 
 async def run_worker() -> None:
-    """Load the named Dex Web connection and serve Basecamp reads."""
+    """Load the named Dex Web connection and serve Basecamp account operations."""
     project = await load_from_environment()
     connection = None
     cache = None
     try:
         connection = new_project_connection(project, CONNECTION_NAME)
-        registry = dex.Registry([AccountsFlow(connection)], allow_async_handlers=True)
+        registry = dex.Registry(
+            [
+                AccountsFlow(connection),
+                ResourceFlow(connection),
+                ResourceActionFlow(connection),
+                CreateProjectFlow(connection),
+                CreateTodoListFlow(connection),
+                CreateTodoFlow(connection),
+                CreateMessageFlow(connection),
+                CreateScheduleEntryFlow(connection),
+                EnrollPersonFlow(connection),
+                UpdateTodoFlow(connection),
+                UpdateScheduleEntryFlow(connection),
+            ],
+            allow_async_handlers=True,
+        )
         cache_directory = os.environ.get(
             "DEX_BLOB_CACHE_DIR",
             str(Path(tempfile.gettempdir()) / "dex-basecamp-python-page-blobs"),

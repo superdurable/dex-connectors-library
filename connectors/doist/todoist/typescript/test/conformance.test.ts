@@ -6,11 +6,9 @@ import { RetryError, runMutation, SecretString, type Call, type Mutation } from 
 import { ProviderTransportError, type ProviderRequest } from '@superdurable/connectors-sdk/providerhttp';
 import { answerRecordedRequest, ExchangeRecorder, invokeProductionMutation, loadScenarios, replay, scenarioCall, type HeartbeatContext, type Scenario } from '../../../../../conformance/runners/typescript/connector_scenarios.js';
 import { TodoistClient } from '../src/client.js';
-import { CreateTaskInputSchema, DeleteTaskInputSchema, GetTaskInputSchema, ListTasksInputSchema, UpdateTaskInputSchema } from '../src/generated/models.js';
+import { CloseTaskInputSchema, ReopenTaskInputSchema, CreateTaskInputSchema, DeleteTaskInputSchema, GetTaskInputSchema, ListTasksInputSchema, UpdateTaskInputSchema } from '../src/generated/models.js';
 
-const supportedOperations = new Set(['getTask', 'updateTaskContent', 'listTasks', 'createTask', 'deleteTask']);
-const scenarios = loadScenarios(new URL('../../../../../conformance/connectors/doist/todoist/scenarios.json', import.meta.url))
-  .filter(scenario => supportedOperations.has(scenario.operation));
+const scenarios = loadScenarios(new URL('../../../../../conformance/connectors/doist/todoist/scenarios.json', import.meta.url));
 const connection = { provider: 'todoist', name: 'todoist' };
 
 it.each(scenarios)('matches Go conformance: $name', scenario => replay(scenario, invokeTodoist));
@@ -32,5 +30,7 @@ async function invokeTodoist(scenario: Scenario, recorder: ExchangeRecorder, con
   if (scenario.operation === 'listTasks') return client.listTasks().invoke(call, ListTasksInputSchema.parse(scenario.input));
   if (scenario.operation === 'createTask') return productionMutation(client.createTask(), call, CreateTaskInputSchema.parse(scenario.input), scenario.idempotencyKey!);
   if (scenario.operation === 'deleteTask') return productionMutation(client.deleteTask(), call, DeleteTaskInputSchema.parse(scenario.input), scenario.idempotencyKey!);
+  if (scenario.operation === 'closeTask') return productionMutation(client.closeTask(), call, CloseTaskInputSchema.parse(scenario.input), scenario.idempotencyKey!);
+  if (scenario.operation === 'reopenTask') return productionMutation(client.reopenTask(), call, ReopenTaskInputSchema.parse(scenario.input), scenario.idempotencyKey!);
   throw new Error(`unknown Todoist operation ${scenario.operation}`);
 }

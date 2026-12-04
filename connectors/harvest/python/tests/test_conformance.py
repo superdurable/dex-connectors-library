@@ -17,7 +17,6 @@ import connector_scenarios as conformance  # noqa: E402
 SCENARIOS = [
     scenario
     for scenario in conformance.load_scenarios(ROOT / "conformance/connectors/harvest/scenarios.json")
-    if scenario["operation"] in {"listProjects", "listTimeEntries"}
 ]
 CONNECTION = sdk.ConnectionRef("harvest", "harvest")
 ADAPTER = conformance.PythonOperationAdapter(
@@ -25,12 +24,27 @@ ADAPTER = conformance.PythonOperationAdapter(
     CONNECTION,
     connector,
     lambda http_client, recorder: connector.Client(
-        connector.Config(account_id="123", base_url="http://127.0.0.1:12345"),
+        connector.Config(
+            account_id="123",
+            base_url="http://127.0.0.1:12345",
+            max_response_bytes=16 if recorder.scenario["name"].endswith("-byte-limit") else 0,
+        ),
         conformance.static_credentials(
-            CONNECTION, connector.Credentials(api_key=sdk.SecretString("test-secret-key"))
+            CONNECTION,
+            connector.Credentials(
+                api_key=sdk.SecretString(
+                    "" if recorder.scenario["name"].endswith("-invalid-token") else "test-secret-key"
+                )
+            ),
         ),
         http_client,
     ),
+    with_context=True,
+    decode_input_with_dex=True,
+    input_types={
+        "stopTimeEntry": connector.TimeEntryActionInput,
+        "deleteTimeEntryExternalReference": connector.DeleteTimeEntryInput,
+    },
 )
 
 

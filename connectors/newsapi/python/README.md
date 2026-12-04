@@ -1,14 +1,13 @@
 # NewsAPI Python connector
 
-`dex-connector-newsapi` provides the `dex_connectors.newsapi` Query operation for
-NewsAPI's [everything endpoint](https://newsapi.org/docs/endpoints/everything).
-It searches one page of articles and returns typed article data. The connector
-ID and connection provider are both `newsapi`.
+`dex-connector-newsapi` provides three read-only Queries. Use `new_search_articles_step`
+to search historical articles, `new_get_top_headlines_step` to fetch current headlines,
+and `new_list_sources_step` to find publishers. The connector ID is `newsapi`.
 
 ## Install
 
 ```sh
-uv add dex-connector-newsapi==0.1.0
+uv add dex-connector-newsapi==0.2.0
 ```
 
 The package requires `dex-connectors-sdk==0.1.0` and `dex-python-sdk>=1.28.0`.
@@ -92,13 +91,35 @@ Article text is untrusted provider content. Escape titles, descriptions, and
 content before rendering HTML. A NewsAPI `[Removed]` article is returned
 unchanged. Nullable article fields remain `None` when the provider sends null.
 
+## Publisher headlines
+
+The [publisher headlines Flow](examples/publisher_headlines/flow.py) accepts optional
+`country`, `language`, and `category` filters. Blank filters list all publishers.
+The Flow takes up to twenty returned IDs and requests one headline page. An empty
+directory completes with an empty page. The Flow persists the result in
+`newsapi-publisher-headlines`.
+
+For a standalone headline Query, choose source IDs or country/category filters.
+You can add a keyword to either. Page numbers start at one. Omitting the page size
+requests 20 headlines. The required routes are `listed` for publishers and
+`found` for headlines. Both Queries use the same credential and optional error routes
+as article search.
+
+Start the example Worker with `uv run python -m examples.company_news.worker` from
+this package, then start `NewsAPIPublisherHeadlinesPython` in Dex Web. To inspect
+its graph, run the following with the package installed.
+
+```sh
+dexcli visualize examples/publisher_headlines/flow.py --language python --python .venv/bin/python --schema-version 2.0 --lint app --open=false
+```
+
 ## Local tests
 
 From the repository root, after installing the core SDK and Dex:
 
 ```sh
 uv run --project connectors/newsapi/python pytest connectors/newsapi/python/tests
-DEX_FLOW_SERVICE_ADDRESS=localhost:8801 uv run --project connectors/newsapi/python pytest connectors/newsapi/python/integration/company_news.py
+DEX_FLOW_SERVICE_ADDRESS=localhost:8801 uv run --project connectors/newsapi/python pytest connectors/newsapi/python/integration/company_news.py connectors/newsapi/python/integration/publisher_headlines.py
 ```
 
 The integration test requires a running `dexcli dev` server and exercises the

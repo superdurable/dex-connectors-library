@@ -2026,6 +2026,500 @@
       },
       "name": "updateStory-safe-retry-503",
       "operation": "updateStory"
+    },
+    {
+      "callId": "88bdb82f-ddc1-54ba-a9c1-681e377abdd6",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "stories": [],
+          "total": 0
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "query": " "
+      },
+      "name": "searchStories-invalid-input",
+      "operation": "searchStories"
+    },
+    {
+      "callId": "138ce572-83a6-5670-b261-05537b9cfcc4",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "archived": false,
+          "name": "",
+          "storyId": "",
+          "storyType": "",
+          "workflowStateId": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "138ce572-83a6-5670-b261-05537b9cfcc4",
+      "input": {
+        "name": "Example story",
+        "storyType": "bug",
+        "workflowStateId": "0"
+      },
+      "name": "createStory-invalid-input",
+      "operation": "createStory"
+    },
+    {
+      "callId": "906f36e3-a68c-5b3d-83c2-702bf8ef74d8",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "archived": false,
+          "name": "",
+          "storyId": "",
+          "storyType": "",
+          "workflowStateId": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "906f36e3-a68c-5b3d-83c2-702bf8ef74d8",
+      "input": {
+        "storyId": "12345"
+      },
+      "name": "updateStory-invalid-input",
+      "operation": "updateStory"
+    },
+    {
+      "callId": "e0366573-1bc3-5b06-80e9-36a55764f26b",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "storyId": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "e0366573-1bc3-5b06-80e9-36a55764f26b",
+      "input": {
+        "storyId": "01"
+      },
+      "name": "deleteStory-invalid-input",
+      "operation": "deleteStory"
+    },
+    {
+      "callId": "4d8f7457-3bcb-51d0-9000-96de9271d6d0",
+      "exchanges": [
+        {
+          "body": "{\"data\":[],\"next\":null,\"total\":0}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/search/stories",
+          "query": {
+            "detail": [
+              "slim"
+            ],
+            "page_size": [
+              "25"
+            ],
+            "query": [
+              "status:Done café"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Shortcut-Token": [
+              "sample-shortcut-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "stories": [],
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "query": "  status:Done café  "
+      },
+      "name": "searchStories-empty-page",
+      "operation": "searchStories"
+    },
+    {
+      "callId": "138ce572-83a6-5670-b261-05537b9cfcc4",
+      "exchanges": [
+        {
+          "body": "{\"id\":12345,\"name\":\"Example story\",\"story_type\":\"feature\",\"workflow_state_id\":678,\"archived\":false,\"description\":\"private details\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/stories/12345",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Shortcut-Token": [
+              "sample-shortcut-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "created",
+        "failureKind": "",
+        "output": {
+          "archived": false,
+          "name": "Example story",
+          "storyId": "12345",
+          "storyType": "feature",
+          "workflowStateId": "678"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "138ce572-83a6-5670-b261-05537b9cfcc4",
+      "input": {
+        "name": "Example story",
+        "storyType": "feature",
+        "workflowStateId": "678"
+      },
+      "name": "createStory-recovers-recorded-story",
+      "operation": "createStory",
+      "priorHeartbeat": {
+        "attempt": 1,
+        "callId": "138ce572-83a6-5670-b261-05537b9cfcc4",
+        "providerId": "12345",
+        "sendCount": 1,
+        "state": "claimed"
+      }
+    },
+    {
+      "attempts": 2,
+      "callId": "e0366573-1bc3-5b06-80e9-36a55764f26b",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/stories/12345",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Shortcut-Token": [
+              "sample-shortcut-token"
+            ]
+          },
+          "status": 500
+        },
+        {
+          "body": "{\"message\":\"not found\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/stories/12345",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Shortcut-Token": [
+              "sample-shortcut-token"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "deleted",
+        "failureKind": "",
+        "output": {
+          "storyId": "12345"
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "e0366573-1bc3-5b06-80e9-36a55764f26b",
+      "input": {
+        "storyId": "12345"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "AVAILABILITY",
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "deleteStory-already-deleted-on-retry",
+      "operation": "deleteStory"
+    },
+    {
+      "callId": "138ce572-83a6-5670-b261-05537b9cfcc4",
+      "exchanges": [
+        {
+          "body": "{\"message\":\"workflow state does not accept chores\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/stories",
+          "requestBody": {
+            "name": "Example story",
+            "story_type": "feature",
+            "workflow_state_id": 678
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Shortcut-Token": [
+              "sample-shortcut-token"
+            ]
+          },
+          "status": 422
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "heartbeat": {
+          "attempt": 1,
+          "callId": "138ce572-83a6-5670-b261-05537b9cfcc4",
+          "state": "canResend"
+        },
+        "output": {
+          "archived": false,
+          "name": "",
+          "storyId": "",
+          "storyType": "",
+          "workflowStateId": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "138ce572-83a6-5670-b261-05537b9cfcc4",
+      "input": {
+        "name": "Example story",
+        "storyType": "feature",
+        "workflowStateId": "678"
+      },
+      "name": "createStory-definite-refusal",
+      "operation": "createStory"
+    },
+    {
+      "callId": "138ce572-83a6-5670-b261-05537b9cfcc4",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/stories",
+          "requestBody": {
+            "name": "Example story",
+            "story_type": "feature",
+            "workflow_state_id": 678
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Shortcut-Token": [
+              "sample-shortcut-token"
+            ]
+          },
+          "status": 503
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RATE_LIMIT",
+        "heartbeat": {
+          "attempt": 1,
+          "callId": "138ce572-83a6-5670-b261-05537b9cfcc4",
+          "state": "canResend"
+        },
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "138ce572-83a6-5670-b261-05537b9cfcc4",
+      "input": {
+        "name": "Example story",
+        "storyType": "feature",
+        "workflowStateId": "678"
+      },
+      "name": "createStory-retry-503",
+      "operation": "createStory"
+    },
+    {
+      "attempts": 3,
+      "callId": "138ce572-83a6-5670-b261-05537b9cfcc4",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/stories",
+          "requestBody": {
+            "name": "Example story",
+            "story_type": "feature",
+            "workflow_state_id": 678
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Shortcut-Token": [
+              "sample-shortcut-token"
+            ]
+          },
+          "status": 500
+        },
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/stories",
+          "requestBody": {
+            "name": "Example story",
+            "story_type": "feature",
+            "workflow_state_id": 678
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Shortcut-Token": [
+              "sample-shortcut-token"
+            ]
+          },
+          "status": 500
+        },
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/stories",
+          "requestBody": {
+            "name": "Example story",
+            "story_type": "feature",
+            "workflow_state_id": 678
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Shortcut-Token": [
+              "sample-shortcut-token"
+            ]
+          },
+          "status": 500
+        }
+      ],
+      "expected": {
+        "branch": "uncertain",
+        "failureKind": "AVAILABILITY",
+        "heartbeat": {
+          "attempt": 3,
+          "callId": "138ce572-83a6-5670-b261-05537b9cfcc4",
+          "sendCount": 3,
+          "state": "claimed"
+        },
+        "output": {
+          "archived": false,
+          "name": "",
+          "storyId": "",
+          "storyType": "",
+          "workflowStateId": ""
+        },
+        "requestCount": 3,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": true
+      },
+      "idempotencyKey": "138ce572-83a6-5670-b261-05537b9cfcc4",
+      "input": {
+        "name": "Example story",
+        "storyType": "feature",
+        "workflowStateId": "678"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "AVAILABILITY",
+          "heartbeat": {
+            "attempt": 1,
+            "callId": "138ce572-83a6-5670-b261-05537b9cfcc4",
+            "sendCount": 1,
+            "state": "claimed"
+          },
+          "retryAfterMs": 0
+        },
+        {
+          "exchangeCount": 2,
+          "failureKind": "AVAILABILITY",
+          "heartbeat": {
+            "attempt": 2,
+            "callId": "138ce572-83a6-5670-b261-05537b9cfcc4",
+            "sendCount": 2,
+            "state": "claimed"
+          },
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "createStory-send-cap-after-three-unknown-responses",
+      "operation": "createStory"
     }
   ],
   "schemaVersion": 1

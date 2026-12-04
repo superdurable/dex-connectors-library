@@ -15,7 +15,7 @@ it.each(scenarios)('matches Go conformance: $name', scenario => replay(scenario,
 
 async function invokeBaiduMaps(scenario: Scenario, recorder: ExchangeRecorder) {
   const send = (request: ProviderRequest) => answerRecordedRequest(recorder, request, before => new ProviderTransportError(before));
-  const credentials = new StaticCredentialProvider([[connection, { accessKey: new SecretString('test-baidu-server-ak-123') }]]);
+  const credentials = new StaticCredentialProvider([[connection, { accessKey: new SecretString(scenario.name.endsWith('-credential-unavailable') ? '' : 'test-baidu-server-ak-123') }]]);
   const client = new BaiduMapsClient({ baseUrl: 'http://127.0.0.1' }, credentials, { send });
   const call = scenarioCall(scenario, connection, 'baidu-maps', {
     flowId: 'baidu-maps-conformance', cancellationSignal: new AbortController().signal,

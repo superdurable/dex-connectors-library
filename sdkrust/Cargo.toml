@@ -24,7 +24,7 @@ rustix = { version = "1", default-features = false, features = ["std", "fs", "pr
 rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
 serde = { version = "1", features = ["derive"] }
 # preserve_order keeps provider credential and configuration member order, as Go RawMessage does.
-serde_json = { version = "1", features = ["preserve_order", "raw_value"] }
+serde_json = { version = "1", features = ["preserve_order", "raw_value", "arbitrary_precision"] }
 sha2 = "0.10"
 tracing = "0.1"
 uuid = { version = "1", features = ["v4", "v5"] }

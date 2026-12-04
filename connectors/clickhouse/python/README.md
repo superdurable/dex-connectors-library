@@ -1,3 +1,3 @@
 # ClickHouse Python connector
 
-Implements `listTables` with a typed database name, returning up to 100 sorted table names and `hasMore`. Go-recorded conformance checks exact HTTP requests, branches, retries and outputs. Configure the HTTP endpoint, database username and secret password using the [connection guide](../README.md). See the [runnable Dex Flow](examples/table_inspection/README.md). Live provider authorization remains unverified.
+Read databases, tables, and typed columns with the three [metadata Queries](../README.md). Each Query returns the first 100 items and a `hasMore` flag. Run the [example Worker](examples/table_inspection/README.md) to serve all three Flows.

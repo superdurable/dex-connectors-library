@@ -11,15 +11,15 @@ spec:
   provider: amazon-sns
   languages:
     python:
-      version: v0.1.0
+      version: v0.2.0
       package: dex-connector-amazon-sns
-      operations: [listTopics]
-      triggers: []
+      operations: [createTopic, deleteTopic, setTopicAttribute, getTopicAttributes, publishMessage, listTopics, subscribeEndpoint, listSubscriptionsByTopic, listSubscriptions, getSubscriptionAttributes, setSubscriptionAttribute, unsubscribeEndpoint]
+      triggers: [notificationReceived]
     typescript:
-      version: v0.1.0
+      version: v0.2.0
       package: '@superdurable/connector-amazon-sns'
-      operations: [listTopics]
-      triggers: []
+      operations: [createTopic, deleteTopic, setTopicAttribute, getTopicAttributes, publishMessage, listTopics, subscribeEndpoint, listSubscriptionsByTopic, listSubscriptions, getSubscriptionAttributes, setSubscriptionAttribute, unsubscribeEndpoint]
+      triggers: [notificationReceived]
   codegen:
     go:
       package: sns

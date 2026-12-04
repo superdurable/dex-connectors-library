@@ -48,6 +48,8 @@ async def test_approved_task_uses_real_dex_and_fails_unwired_optional_branch(
         requests.append(request)
         path = request.url.path
         if request.method == "GET" and path.endswith("/tasks"):
+            if request.url.params.get("project") == "1201000000000998":
+                return httpx.Response(200, json={"data": [{"gid": task_id, "completed": "false"}]})
             if request.url.params.get("project") == "1201000000000999":
                 return httpx.Response(404, json={"errors": []})
             if (
@@ -166,6 +168,18 @@ async def test_approved_task_uses_real_dex_and_fails_unwired_optional_branch(
                         )
                         assert rejected.status == dex.FlowStatus.FAILED
                         assert "notFound" in (rejected.error_message or "")
+
+                        malformed_id = f"asana-python-malformed-{uuid4().hex}"
+                        await client.start_flow(
+                            flow,
+                            malformed_id,
+                            ApprovedTaskRequest("1201000000000998", section_id, task_name, "Review."),
+                        )
+                        malformed = await asyncio.wait_for(
+                            client.wait_for_flow(malformed_id, timedelta(seconds=20)), 30
+                        )
+                        assert malformed.status == dex.FlowStatus.FAILED
+                        assert "invalidResponse" in (malformed.error_message or "")
                 finally:
                     await worker.stop()
                     await worker_task

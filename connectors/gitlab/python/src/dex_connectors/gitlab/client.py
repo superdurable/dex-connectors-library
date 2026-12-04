@@ -7,7 +7,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from datetime import timedelta as timedelta
-from typing import Any, TypeVar
+from typing import TYPE_CHECKING, Any, TypeGuard, TypeVar
 from urllib.parse import quote, urlencode
 
 import httpx
@@ -95,6 +95,9 @@ from ._generated.definitions import (
 )
 from .models import GetProjectInput, Issue, IssuesPage, ListIssuesInput, Project, UpdateIssueLabelsInput
 
+if TYPE_CHECKING:
+    from . import management
+
 _DEFAULT_BASE_URL = "https://gitlab.com/api/v4"
 _DEFAULT_TIMEOUT_SECONDS = 15
 _DEFAULT_MAX_RESPONSE_BYTES = 2_097_152
@@ -137,6 +140,14 @@ class _Success:
     value: Any
 
 
+@dataclass(frozen=True, slots=True)
+class _Exchange:
+    status: int = 0
+    body: bytes = b""
+    retry_after: float = 0
+    error: str = ""
+
+
 class Client:
     """One redirect-safe HTTP client and call-time credential source."""
 
@@ -171,6 +182,84 @@ class Client:
         """Bind the updateIssueLabels Mutation to this client."""
         return UpdateIssueLabelsOperation(self)
 
+    def create_issue(self) -> "management.CreateIssueOperation":
+        """Bind the create issue operation."""
+        from .management import CreateIssueOperation
+
+        return CreateIssueOperation(self)
+
+    def create_issue_comment(self) -> "management.CreateIssueCommentOperation":
+        """Bind the create issue comment operation."""
+        from .management import CreateIssueCommentOperation
+
+        return CreateIssueCommentOperation(self)
+
+    def get_issue(self) -> "management.GetIssueOperation":
+        """Bind the get issue operation."""
+        from .management import GetIssueOperation
+
+        return GetIssueOperation(self)
+
+    def edit_issue(self) -> "management.EditIssueOperation":
+        """Bind the edit issue operation."""
+        from .management import EditIssueOperation
+
+        return EditIssueOperation(self)
+
+    def lock_issue(self) -> "management.LockIssueOperation":
+        """Bind the lock issue operation."""
+        from .management import LockIssueOperation
+
+        return LockIssueOperation(self)
+
+    def delete_issue(self) -> "management.DeleteIssueOperation":
+        """Bind the delete issue operation."""
+        from .management import DeleteIssueOperation
+
+        return DeleteIssueOperation(self)
+
+    def create_release(self) -> "management.CreateReleaseOperation":
+        """Bind the create release operation."""
+        from .management import CreateReleaseOperation
+
+        return CreateReleaseOperation(self)
+
+    def get_release(self) -> "management.GetReleaseOperation":
+        """Bind the get release operation."""
+        from .management import GetReleaseOperation
+
+        return GetReleaseOperation(self)
+
+    def list_releases(self) -> "management.ListReleasesOperation":
+        """Bind the list releases operation."""
+        from .management import ListReleasesOperation
+
+        return ListReleasesOperation(self)
+
+    def update_release(self) -> "management.UpdateReleaseOperation":
+        """Bind the update release operation."""
+        from .management import UpdateReleaseOperation
+
+        return UpdateReleaseOperation(self)
+
+    def delete_release(self) -> "management.DeleteReleaseOperation":
+        """Bind the delete release operation."""
+        from .management import DeleteReleaseOperation
+
+        return DeleteReleaseOperation(self)
+
+    def list_repository_tree(self) -> "management.ListRepositoryTreeOperation":
+        """Bind the list repository tree operation."""
+        from .management import ListRepositoryTreeOperation
+
+        return ListRepositoryTreeOperation(self)
+
+    def list_user_projects(self) -> "management.ListUserProjectsOperation":
+        """Bind the list user projects operation."""
+        from .management import ListUserProjectsOperation
+
+        return ListUserProjectsOperation(self)
+
     async def aclose(self) -> None:
         """Close the owned provider HTTP client after application shutdown."""
         await self.http_client.aclose()
@@ -184,82 +273,100 @@ class Client:
         body: bytes | None,
         has_not_found: bool,
         decode: Callable[[Any], Any],
+        *,
+        content_type: str = "application/x-www-form-urlencoded",
     ) -> _Success | _Outcome:
-        """Send one request and classify it exactly like the Go executeQuery and executeMutation helpers."""
+        """Send one request and classify Query and repeat-safe update outcomes."""
+        result = await self._request(call, method, path, body, content_type=content_type)
+        if result.error in ("credential", "local"):
+            kind = FailureKind.AUTHENTICATION if result.error == "credential" else FailureKind.LOCAL_DEFECT
+            return _outcome(DEFECT, operation, kind, "connection or request is unavailable")
+        if not result.status or _retryable_status(result.status):
+            kind = FailureKind.RATE_LIMIT if result.status == 429 else FailureKind.AVAILABILITY
+            return _outcome(
+                "", operation, kind, "GitLab request is temporarily unavailable", True, result.retry_after
+            )
+        is_write = method == "PUT"
+        if result.status != 200:
+            if is_write and not _definite_refusal(result):
+                return _outcome(
+                    "", operation, FailureKind.AVAILABILITY, "GitLab write outcome is unknown", True
+                )
+            branch = NOT_FOUND if result.status == 404 and has_not_found else PROVIDER_REJECTED
+            kind = _STATUS_KINDS.get(result.status, FailureKind.PROVIDER_REJECTION)
+            return _outcome(branch, operation, kind, f"GitLab returned HTTP {result.status}")
+        if result.error == "too_large":
+            return _outcome(
+                "" if is_write else INVALID_RESPONSE,
+                operation,
+                FailureKind.RESPONSE_TOO_LARGE,
+                "response exceeded the configured limit",
+                is_retry=is_write,
+            )
+        if result.error:
+            return _outcome(
+                "", operation, FailureKind.AVAILABILITY, "response was interrupted", is_retry=True
+            )
+        try:
+            return _Success(decode(json.loads(result.body)))
+        except (ValueError, TypeError):
+            return _outcome(
+                "" if is_write else INVALID_RESPONSE,
+                operation,
+                FailureKind.PROTOCOL,
+                "response was malformed",
+                is_retry=is_write,
+            )
+
+    async def _credential(self, call: Call) -> tuple[str, str]:
         try:
             credentials = await self.credentials.resolve(call)
         except Exception as error:
-            if _is_terminal_credential_error(error):
-                return _outcome(
-                    DEFECT, operation, FailureKind.AUTHENTICATION, "connection credentials are unavailable"
-                )
-            return _outcome(
-                "",
-                operation,
-                FailureKind.AVAILABILITY,
-                "connection credentials could not be read, so nothing was sent",
-                is_retry=True,
-            )
+            return "", "credential" if _is_terminal_credential_error(error) else "unreadable"
         try:
             token = credentials.access_token.reveal()
         except AttributeError:
             token = ""
-        if not isinstance(token, str) or not token or not is_header_safe_credential(token):
-            return _outcome(
-                DEFECT, operation, FailureKind.AUTHENTICATION, "connection credentials are invalid"
-            )
+        if not isinstance(token, str) or not is_header_safe_credential(token):
+            return "", "credential"
+        return token, ""
+
+    async def _request(
+        self,
+        call: Call,
+        method: str,
+        path: str,
+        body: bytes | None = None,
+        *,
+        content_type: str = "application/x-www-form-urlencoded",
+        token: str | None = None,
+    ) -> _Exchange:
+        if token is None:
+            token, credential_error = await self._credential(call)
+            if credential_error:
+                return _Exchange(error=credential_error)
         headers = {"PRIVATE-TOKEN": token, "Accept": "application/json"}
         if body is not None:
-            headers["Content-Type"] = "application/x-www-form-urlencoded"
+            headers["Content-Type"] = content_type
         try:
             request = self.http_client.build_request(
                 method, self.base_url + path, content=body, headers=headers
             )
         except (httpx.HTTPError, ValueError):
-            return _outcome(DEFECT, operation, FailureKind.LOCAL_DEFECT, "request could not be built")
+            return _Exchange(error="local")
         try:
             response, _ = await send_traced(self.http_client, request)
         except ProviderTransportError:
-            return _outcome("", operation, FailureKind.AVAILABILITY, "GitLab request failed", is_retry=True)
+            return _Exchange(error="request")
         try:
-            status = response.status_code
-            if status in (408, 409, 429) or status >= 500:
-                kind = FailureKind.RATE_LIMIT if status == 429 else FailureKind.AVAILABILITY
-                retry_after = parse_retry_after(response.headers.get("Retry-After", ""), datetime.now(UTC))
-                return _outcome("", operation, kind, f"GitLab returned HTTP {status}", True, retry_after)
-            # Replacing the complete label set is safe to repeat, so the PUT retries unknown answers.
-            is_safe_write = method == "PUT"
-            if status != 200 and is_safe_write and status not in _DEFINITE_REFUSAL_STATUSES:
-                message = f"GitLab answered HTTP {status}, so the outcome is unknown"
-                return _outcome("", operation, FailureKind.AVAILABILITY, message, is_retry=True)
-            if status != 200:
-                branch = NOT_FOUND if status == 404 and has_not_found else PROVIDER_REJECTED
-                kind = _STATUS_KINDS.get(status, FailureKind.PROVIDER_REJECTION)
-                return _outcome(branch, operation, kind, f"GitLab returned HTTP {status}")
+            retry_after = parse_retry_after(response.headers.get("Retry-After", ""), datetime.now(UTC))
             try:
                 response_body = await read_bounded_body(response, self.max_response_bytes)
             except BodyTooLargeError:
-                return _outcome(
-                    "" if is_safe_write else INVALID_RESPONSE,
-                    operation,
-                    FailureKind.RESPONSE_TOO_LARGE,
-                    "response exceeded the configured limit",
-                    is_retry=is_safe_write,
-                )
+                return _Exchange(response.status_code, retry_after=retry_after, error="too_large")
             except ProviderTransportError:
-                return _outcome(
-                    "", operation, FailureKind.AVAILABILITY, "response was interrupted", is_retry=True
-                )
-            try:
-                return _Success(decode(json.loads(response_body)))
-            except (ValueError, TypeError, UnicodeDecodeError):
-                return _outcome(
-                    "" if is_safe_write else INVALID_RESPONSE,
-                    operation,
-                    FailureKind.PROTOCOL,
-                    "response was malformed",
-                    is_retry=is_safe_write,
-                )
+                return _Exchange(response.status_code, retry_after=retry_after, error="interrupted")
+            return _Exchange(response.status_code, response_body, retry_after)
         finally:
             await response.aclose()
 
@@ -371,7 +478,7 @@ def _decode_project(document: Any) -> Project:
     document = _object(document)
     project_id = _optional(document, "id", 0)
     fields = tuple(_optional(document, name, "") for name in ("name", "path_with_namespace", "web_url"))
-    if type(project_id) is not int or project_id <= 0 or not all(isinstance(value, str) for value in fields):
+    if not _go_integer(project_id) or project_id <= 0 or not all(isinstance(value, str) for value in fields):
         raise ValueError
     return Project(project_id, *fields)
 
@@ -397,14 +504,18 @@ def _decode_issue(document: Any) -> Issue:
     labels = _optional(document, "labels", [])
     web_url = _optional(document, "web_url", "")
     if (
-        type(issue_id) is not int
-        or type(issue_iid) is not int
+        not _go_integer(issue_id)
+        or not _go_integer(issue_iid)
         or not isinstance(title, str)
         or not isinstance(web_url, str)
         or not isinstance(labels, list)
     ):
         raise ValueError
     return Issue(issue_id, issue_iid, title, tuple(_label(label) for label in labels), web_url)
+
+
+def _go_integer(value: object) -> TypeGuard[int]:
+    return type(value) is int and -(1 << 63) <= value <= (1 << 63) - 1
 
 
 def _label(value: Any) -> str:
@@ -437,6 +548,22 @@ def _query_failed(operation: str, value: Output, message: str) -> QueryAttempt[O
 
 
 _DEFINITE_REFUSAL_STATUSES = frozenset((400, 401, 403, 404, 411, 413, 414, 415, 422))
+
+
+def _retryable_status(status: int) -> bool:
+    return status in (408, 409, 429) or status >= 500
+
+
+def _definite_refusal(result: _Exchange) -> bool:
+    if result.status not in _DEFINITE_REFUSAL_STATUSES or result.error:
+        return False
+    try:
+        fields = _object(json.loads(result.body))
+    except (ValueError, TypeError):
+        return False
+    return all(fields.get(name) is None for name in ("id", "iid", "tag_name")) and fields.get(
+        "message"
+    ) not in (None, "")
 
 
 def _is_terminal_credential_error(error: BaseException) -> bool:

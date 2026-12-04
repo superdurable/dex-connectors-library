@@ -6,10 +6,10 @@ import type { Call } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
 import { newProjectConnection } from '../src/project.js';
 
-function project(configuration: unknown): LoadedProject {
+function project(configuration: unknown, material: unknown = { service_account_username: 'user', service_account_secret: 'secret' }): LoadedProject {
   return {
     configuration: { connections: [{ connectorId: 'mixpanel', connectionName: 'mixpanel', provider: 'mixpanel', configuration }] },
-    resolveCredential: async () => ({ service_account_username: 'user', service_account_secret: 'secret' }),
+    resolveCredential: async () => material,
   } as unknown as LoadedProject;
 }
 
@@ -24,7 +24,7 @@ describe('Mixpanel project connection', () => {
     let requestUrl = '';
     const connection = newProjectConnection(project({
       baseUrl: 'https://api-eu.mixpanel.com', exportBaseUrl: 'https://data-eu.mixpanel.com/api/2.0',
-      projectId: 12345, timeout, maxResponseBytes: 4096,
+      queryBaseUrl: 'https://eu.mixpanel.com/api/query', projectId: 12345, timeout, maxResponseBytes: 4096,
     }), 'mixpanel', { send: async request => {
       requestTimeoutMs = request.timeoutMs ?? 0;
       requestUrl = request.url;
@@ -34,6 +34,18 @@ describe('Mixpanel project connection', () => {
     expect(requestTimeoutMs).toBe(expectedTimeoutMs);
     expect(requestUrl).toContain('https://data-eu.mixpanel.com/api/2.0/export?');
     expect(requestUrl).toContain('project_id=12345');
+    await connection.operations.queryProfiles().invoke(call, { distinctID: 'member-1' });
+    expect(requestUrl).toBe('https://eu.mixpanel.com/api/query/engage?project_id=12345');
+  });
+
+  it('rejects missing project credentials before dispatching the profile query', async () => {
+    let requests = 0;
+    const connection = newProjectConnection(project({ projectId: 12345 }, {}), 'mixpanel', {
+      send: async () => { requests++; throw new Error('unexpected request'); },
+    });
+    const attempt = await connection.operations.queryProfiles().invoke(call, { distinctID: 'member' });
+    expect(attempt).toMatchObject({ branch: 'defect', failure: { kind: 'AUTHENTICATION' } });
+    expect(requests).toBe(0);
   });
 
   it('rejects malformed project settings', () => {

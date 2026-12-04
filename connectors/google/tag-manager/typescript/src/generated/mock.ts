@@ -4,11 +4,29 @@
 
 import { branchCase, retryCase, type Case, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
-import type { ListAccountsInput, TagManagerAccount, AccountsPage, ListContainersInput, TagManagerContainer, ContainersPage, ListTagsInput, TagManagerTag, TagsPage } from './models.js';
-import { ListAccountsInputSchema, TagManagerAccountSchema, AccountsPageSchema, ListContainersInputSchema, TagManagerContainerSchema, ContainersPageSchema, ListTagsInputSchema, TagManagerTagSchema, TagsPageSchema } from './models.js';
-import { ProviderID, ListAccountsDefinition, ListContainersDefinition, ListTagsDefinition } from './definitions.js';
+import type { ResourcePathInput, TagManagerResource, ListChildResourcesInput, TagManagerResourcesPage, ListAccountsInput, TagManagerAccount, AccountsPage, ListContainersInput, TagManagerContainer, ContainersPage, ListTagsInput, TagManagerTag, TagsPage } from './models.js';
+import { ResourcePathInputSchema, TagManagerResourceSchema, ListChildResourcesInputSchema, TagManagerResourcesPageSchema, ListAccountsInputSchema, TagManagerAccountSchema, AccountsPageSchema, ListContainersInputSchema, TagManagerContainerSchema, ContainersPageSchema, ListTagsInputSchema, TagManagerTagSchema, TagsPageSchema } from './models.js';
+import { ProviderID, GetTagDefinition, ListTriggersDefinition, GetTriggerDefinition, ListVariablesDefinition, GetVariableDefinition, ListFoldersDefinition, GetFolderDefinition, ListTemplatesDefinition, GetTemplateDefinition, ListEnvironmentsDefinition, GetEnvironmentDefinition, GetVersionDefinition, GetAccountDefinition, GetContainerDefinition, ListWorkspacesDefinition, GetWorkspaceDefinition, ListAccountsDefinition, ListContainersDefinition, ListTagsDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
+/** Go zero value for ResourcePathInput in scripted cases. */
+export const emptyResourcePathInput: ResourcePathInput = ResourcePathInputSchema.parse({
+  "path": '',
+});
+/** Go zero value for TagManagerResource in scripted cases. */
+export const emptyTagManagerResource: TagManagerResource = TagManagerResourceSchema.parse({
+  "path": '',
+  "name": '',
+});
+/** Go zero value for ListChildResourcesInput in scripted cases. */
+export const emptyListChildResourcesInput: ListChildResourcesInput = ListChildResourcesInputSchema.parse({
+  "parentPath": '',
+});
+/** Go zero value for TagManagerResourcesPage in scripted cases. */
+export const emptyTagManagerResourcesPage: TagManagerResourcesPage = TagManagerResourcesPageSchema.parse({
+  "resources": [],
+  "nextPageToken": '',
+});
 /** Go zero value for ListAccountsInput in scripted cases. */
 export const emptyListAccountsInput: ListAccountsInput = ListAccountsInputSchema.parse({
 });
@@ -54,6 +72,294 @@ export const emptyTagsPage: TagsPage = TagsPageSchema.parse({
   "tags": [],
   "nextPageToken": '',
 });
+
+/** Script the found branch. */
+export function getTagFound(value: TagManagerResource, failure?: Failure): Case<TagManagerResource> { return branchCase("found", value, failure); }
+/** Script the providerRejected branch. */
+export function getTagProviderRejected(value: TagManagerResource, failure?: Failure): Case<TagManagerResource> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getTagInvalidResponse(value: TagManagerResource, failure?: Failure): Case<TagManagerResource> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getTagDefect(value: TagManagerResource, failure?: Failure): Case<TagManagerResource> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getTag. */
+export function getTagRetry(failure: Failure, retryAfterMs = 0): Case<TagManagerResource> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getTag. */
+export function getTagFoundDefault(): Case<TagManagerResource> {
+  const value = TagManagerResourceSchema.parse({"name":"Example tag","path":"accounts/123456/containers/987654/workspaces/1/tags/42"});
+  return branchCase("found", value);
+}
+/** Default getTag scenario. */
+export function getTagDefault(): Case<TagManagerResource> { return getTagFoundDefault(); }
+
+/** Script the listed branch. */
+export function listTriggersListed(value: TagManagerResourcesPage, failure?: Failure): Case<TagManagerResourcesPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listTriggersProviderRejected(value: TagManagerResourcesPage, failure?: Failure): Case<TagManagerResourcesPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listTriggersInvalidResponse(value: TagManagerResourcesPage, failure?: Failure): Case<TagManagerResourcesPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listTriggersDefect(value: TagManagerResourcesPage, failure?: Failure): Case<TagManagerResourcesPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listTriggers. */
+export function listTriggersRetry(failure: Failure, retryAfterMs = 0): Case<TagManagerResourcesPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listTriggers. */
+export function listTriggersListedDefault(): Case<TagManagerResourcesPage> {
+  const value = TagManagerResourcesPageSchema.parse({"nextPageToken":"","resources":[{"name":"Example trigger","path":"accounts/123456/containers/987654/workspaces/1/triggers/42"}]});
+  return branchCase("listed", value);
+}
+/** Default listTriggers scenario. */
+export function listTriggersDefault(): Case<TagManagerResourcesPage> { return listTriggersListedDefault(); }
+
+/** Script the found branch. */
+export function getTriggerFound(value: TagManagerResource, failure?: Failure): Case<TagManagerResource> { return branchCase("found", value, failure); }
+/** Script the providerRejected branch. */
+export function getTriggerProviderRejected(value: TagManagerResource, failure?: Failure): Case<TagManagerResource> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getTriggerInvalidResponse(value: TagManagerResource, failure?: Failure): Case<TagManagerResource> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getTriggerDefect(value: TagManagerResource, failure?: Failure): Case<TagManagerResource> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getTrigger. */
+export function getTriggerRetry(failure: Failure, retryAfterMs = 0): Case<TagManagerResource> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getTrigger. */
+export function getTriggerFoundDefault(): Case<TagManagerResource> {
+  const value = TagManagerResourceSchema.parse({"name":"Example trigger","path":"accounts/123456/containers/987654/workspaces/1/triggers/42"});
+  return branchCase("found", value);
+}
+/** Default getTrigger scenario. */
+export function getTriggerDefault(): Case<TagManagerResource> { return getTriggerFoundDefault(); }
+
+/** Script the listed branch. */
+export function listVariablesListed(value: TagManagerResourcesPage, failure?: Failure): Case<TagManagerResourcesPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listVariablesProviderRejected(value: TagManagerResourcesPage, failure?: Failure): Case<TagManagerResourcesPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listVariablesInvalidResponse(value: TagManagerResourcesPage, failure?: Failure): Case<TagManagerResourcesPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listVariablesDefect(value: TagManagerResourcesPage, failure?: Failure): Case<TagManagerResourcesPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listVariables. */
+export function listVariablesRetry(failure: Failure, retryAfterMs = 0): Case<TagManagerResourcesPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listVariables. */
+export function listVariablesListedDefault(): Case<TagManagerResourcesPage> {
+  const value = TagManagerResourcesPageSchema.parse({"nextPageToken":"","resources":[{"name":"Example variable","path":"accounts/123456/containers/987654/workspaces/1/variables/42"}]});
+  return branchCase("listed", value);
+}
+/** Default listVariables scenario. */
+export function listVariablesDefault(): Case<TagManagerResourcesPage> { return listVariablesListedDefault(); }
+
+/** Script the found branch. */
+export function getVariableFound(value: TagManagerResource, failure?: Failure): Case<TagManagerResource> { return branchCase("found", value, failure); }
+/** Script the providerRejected branch. */
+export function getVariableProviderRejected(value: TagManagerResource, failure?: Failure): Case<TagManagerResource> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getVariableInvalidResponse(value: TagManagerResource, failure?: Failure): Case<TagManagerResource> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getVariableDefect(value: TagManagerResource, failure?: Failure): Case<TagManagerResource> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getVariable. */
+export function getVariableRetry(failure: Failure, retryAfterMs = 0): Case<TagManagerResource> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getVariable. */
+export function getVariableFoundDefault(): Case<TagManagerResource> {
+  const value = TagManagerResourceSchema.parse({"name":"Example variable","path":"accounts/123456/containers/987654/workspaces/1/variables/42"});
+  return branchCase("found", value);
+}
+/** Default getVariable scenario. */
+export function getVariableDefault(): Case<TagManagerResource> { return getVariableFoundDefault(); }
+
+/** Script the listed branch. */
+export function listFoldersListed(value: TagManagerResourcesPage, failure?: Failure): Case<TagManagerResourcesPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listFoldersProviderRejected(value: TagManagerResourcesPage, failure?: Failure): Case<TagManagerResourcesPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listFoldersInvalidResponse(value: TagManagerResourcesPage, failure?: Failure): Case<TagManagerResourcesPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listFoldersDefect(value: TagManagerResourcesPage, failure?: Failure): Case<TagManagerResourcesPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listFolders. */
+export function listFoldersRetry(failure: Failure, retryAfterMs = 0): Case<TagManagerResourcesPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listFolders. */
+export function listFoldersListedDefault(): Case<TagManagerResourcesPage> {
+  const value = TagManagerResourcesPageSchema.parse({"nextPageToken":"","resources":[{"name":"Example folder","path":"accounts/123456/containers/987654/workspaces/1/folders/42"}]});
+  return branchCase("listed", value);
+}
+/** Default listFolders scenario. */
+export function listFoldersDefault(): Case<TagManagerResourcesPage> { return listFoldersListedDefault(); }
+
+/** Script the found branch. */
+export function getFolderFound(value: TagManagerResource, failure?: Failure): Case<TagManagerResource> { return branchCase("found", value, failure); }
+/** Script the providerRejected branch. */
+export function getFolderProviderRejected(value: TagManagerResource, failure?: Failure): Case<TagManagerResource> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getFolderInvalidResponse(value: TagManagerResource, failure?: Failure): Case<TagManagerResource> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getFolderDefect(value: TagManagerResource, failure?: Failure): Case<TagManagerResource> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getFolder. */
+export function getFolderRetry(failure: Failure, retryAfterMs = 0): Case<TagManagerResource> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getFolder. */
+export function getFolderFoundDefault(): Case<TagManagerResource> {
+  const value = TagManagerResourceSchema.parse({"name":"Example folder","path":"accounts/123456/containers/987654/workspaces/1/folders/42"});
+  return branchCase("found", value);
+}
+/** Default getFolder scenario. */
+export function getFolderDefault(): Case<TagManagerResource> { return getFolderFoundDefault(); }
+
+/** Script the listed branch. */
+export function listTemplatesListed(value: TagManagerResourcesPage, failure?: Failure): Case<TagManagerResourcesPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listTemplatesProviderRejected(value: TagManagerResourcesPage, failure?: Failure): Case<TagManagerResourcesPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listTemplatesInvalidResponse(value: TagManagerResourcesPage, failure?: Failure): Case<TagManagerResourcesPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listTemplatesDefect(value: TagManagerResourcesPage, failure?: Failure): Case<TagManagerResourcesPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listTemplates. */
+export function listTemplatesRetry(failure: Failure, retryAfterMs = 0): Case<TagManagerResourcesPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listTemplates. */
+export function listTemplatesListedDefault(): Case<TagManagerResourcesPage> {
+  const value = TagManagerResourcesPageSchema.parse({"nextPageToken":"","resources":[{"name":"Example template","path":"accounts/123456/containers/987654/workspaces/1/templates/42"}]});
+  return branchCase("listed", value);
+}
+/** Default listTemplates scenario. */
+export function listTemplatesDefault(): Case<TagManagerResourcesPage> { return listTemplatesListedDefault(); }
+
+/** Script the found branch. */
+export function getTemplateFound(value: TagManagerResource, failure?: Failure): Case<TagManagerResource> { return branchCase("found", value, failure); }
+/** Script the providerRejected branch. */
+export function getTemplateProviderRejected(value: TagManagerResource, failure?: Failure): Case<TagManagerResource> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getTemplateInvalidResponse(value: TagManagerResource, failure?: Failure): Case<TagManagerResource> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getTemplateDefect(value: TagManagerResource, failure?: Failure): Case<TagManagerResource> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getTemplate. */
+export function getTemplateRetry(failure: Failure, retryAfterMs = 0): Case<TagManagerResource> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getTemplate. */
+export function getTemplateFoundDefault(): Case<TagManagerResource> {
+  const value = TagManagerResourceSchema.parse({"name":"Example template","path":"accounts/123456/containers/987654/workspaces/1/templates/42"});
+  return branchCase("found", value);
+}
+/** Default getTemplate scenario. */
+export function getTemplateDefault(): Case<TagManagerResource> { return getTemplateFoundDefault(); }
+
+/** Script the listed branch. */
+export function listEnvironmentsListed(value: TagManagerResourcesPage, failure?: Failure): Case<TagManagerResourcesPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listEnvironmentsProviderRejected(value: TagManagerResourcesPage, failure?: Failure): Case<TagManagerResourcesPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listEnvironmentsInvalidResponse(value: TagManagerResourcesPage, failure?: Failure): Case<TagManagerResourcesPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listEnvironmentsDefect(value: TagManagerResourcesPage, failure?: Failure): Case<TagManagerResourcesPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listEnvironments. */
+export function listEnvironmentsRetry(failure: Failure, retryAfterMs = 0): Case<TagManagerResourcesPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listEnvironments. */
+export function listEnvironmentsListedDefault(): Case<TagManagerResourcesPage> {
+  const value = TagManagerResourcesPageSchema.parse({"nextPageToken":"","resources":[{"name":"Example environment","path":"accounts/123456/containers/987654/environments/42"}]});
+  return branchCase("listed", value);
+}
+/** Default listEnvironments scenario. */
+export function listEnvironmentsDefault(): Case<TagManagerResourcesPage> { return listEnvironmentsListedDefault(); }
+
+/** Script the found branch. */
+export function getEnvironmentFound(value: TagManagerResource, failure?: Failure): Case<TagManagerResource> { return branchCase("found", value, failure); }
+/** Script the providerRejected branch. */
+export function getEnvironmentProviderRejected(value: TagManagerResource, failure?: Failure): Case<TagManagerResource> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getEnvironmentInvalidResponse(value: TagManagerResource, failure?: Failure): Case<TagManagerResource> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getEnvironmentDefect(value: TagManagerResource, failure?: Failure): Case<TagManagerResource> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getEnvironment. */
+export function getEnvironmentRetry(failure: Failure, retryAfterMs = 0): Case<TagManagerResource> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getEnvironment. */
+export function getEnvironmentFoundDefault(): Case<TagManagerResource> {
+  const value = TagManagerResourceSchema.parse({"name":"Example environment","path":"accounts/123456/containers/987654/environments/42"});
+  return branchCase("found", value);
+}
+/** Default getEnvironment scenario. */
+export function getEnvironmentDefault(): Case<TagManagerResource> { return getEnvironmentFoundDefault(); }
+
+/** Script the found branch. */
+export function getVersionFound(value: TagManagerResource, failure?: Failure): Case<TagManagerResource> { return branchCase("found", value, failure); }
+/** Script the providerRejected branch. */
+export function getVersionProviderRejected(value: TagManagerResource, failure?: Failure): Case<TagManagerResource> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getVersionInvalidResponse(value: TagManagerResource, failure?: Failure): Case<TagManagerResource> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getVersionDefect(value: TagManagerResource, failure?: Failure): Case<TagManagerResource> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getVersion. */
+export function getVersionRetry(failure: Failure, retryAfterMs = 0): Case<TagManagerResource> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getVersion. */
+export function getVersionFoundDefault(): Case<TagManagerResource> {
+  const value = TagManagerResourceSchema.parse({"name":"Example containerVersion","path":"accounts/123456/containers/987654/versions/42"});
+  return branchCase("found", value);
+}
+/** Default getVersion scenario. */
+export function getVersionDefault(): Case<TagManagerResource> { return getVersionFoundDefault(); }
+
+/** Script the found branch. */
+export function getAccountFound(value: TagManagerResource, failure?: Failure): Case<TagManagerResource> { return branchCase("found", value, failure); }
+/** Script the providerRejected branch. */
+export function getAccountProviderRejected(value: TagManagerResource, failure?: Failure): Case<TagManagerResource> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getAccountInvalidResponse(value: TagManagerResource, failure?: Failure): Case<TagManagerResource> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getAccountDefect(value: TagManagerResource, failure?: Failure): Case<TagManagerResource> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getAccount. */
+export function getAccountRetry(failure: Failure, retryAfterMs = 0): Case<TagManagerResource> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getAccount. */
+export function getAccountFoundDefault(): Case<TagManagerResource> {
+  const value = TagManagerResourceSchema.parse({"name":"Example Account","path":"accounts/123456"});
+  return branchCase("found", value);
+}
+/** Default getAccount scenario. */
+export function getAccountDefault(): Case<TagManagerResource> { return getAccountFoundDefault(); }
+
+/** Script the found branch. */
+export function getContainerFound(value: TagManagerResource, failure?: Failure): Case<TagManagerResource> { return branchCase("found", value, failure); }
+/** Script the providerRejected branch. */
+export function getContainerProviderRejected(value: TagManagerResource, failure?: Failure): Case<TagManagerResource> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getContainerInvalidResponse(value: TagManagerResource, failure?: Failure): Case<TagManagerResource> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getContainerDefect(value: TagManagerResource, failure?: Failure): Case<TagManagerResource> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getContainer. */
+export function getContainerRetry(failure: Failure, retryAfterMs = 0): Case<TagManagerResource> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getContainer. */
+export function getContainerFoundDefault(): Case<TagManagerResource> {
+  const value = TagManagerResourceSchema.parse({"name":"Example container","path":"accounts/123456/containers/42"});
+  return branchCase("found", value);
+}
+/** Default getContainer scenario. */
+export function getContainerDefault(): Case<TagManagerResource> { return getContainerFoundDefault(); }
+
+/** Script the listed branch. */
+export function listWorkspacesListed(value: TagManagerResourcesPage, failure?: Failure): Case<TagManagerResourcesPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listWorkspacesProviderRejected(value: TagManagerResourcesPage, failure?: Failure): Case<TagManagerResourcesPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listWorkspacesInvalidResponse(value: TagManagerResourcesPage, failure?: Failure): Case<TagManagerResourcesPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listWorkspacesDefect(value: TagManagerResourcesPage, failure?: Failure): Case<TagManagerResourcesPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listWorkspaces. */
+export function listWorkspacesRetry(failure: Failure, retryAfterMs = 0): Case<TagManagerResourcesPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listWorkspaces. */
+export function listWorkspacesListedDefault(): Case<TagManagerResourcesPage> {
+  const value = TagManagerResourcesPageSchema.parse({"nextPageToken":"","resources":[{"name":"Example workspace","path":"accounts/123456/containers/987654/workspaces/42"}]});
+  return branchCase("listed", value);
+}
+/** Default listWorkspaces scenario. */
+export function listWorkspacesDefault(): Case<TagManagerResourcesPage> { return listWorkspacesListedDefault(); }
+
+/** Script the found branch. */
+export function getWorkspaceFound(value: TagManagerResource, failure?: Failure): Case<TagManagerResource> { return branchCase("found", value, failure); }
+/** Script the providerRejected branch. */
+export function getWorkspaceProviderRejected(value: TagManagerResource, failure?: Failure): Case<TagManagerResource> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getWorkspaceInvalidResponse(value: TagManagerResource, failure?: Failure): Case<TagManagerResource> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getWorkspaceDefect(value: TagManagerResource, failure?: Failure): Case<TagManagerResource> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getWorkspace. */
+export function getWorkspaceRetry(failure: Failure, retryAfterMs = 0): Case<TagManagerResource> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getWorkspace. */
+export function getWorkspaceFoundDefault(): Case<TagManagerResource> {
+  const value = TagManagerResourceSchema.parse({"name":"Example workspace","path":"accounts/123456/containers/987654/workspaces/42"});
+  return branchCase("found", value);
+}
+/** Default getWorkspace scenario. */
+export function getWorkspaceDefault(): Case<TagManagerResource> { return getWorkspaceFoundDefault(); }
 
 /** Script the listed branch. */
 export function listAccountsListed(value: AccountsPage, failure?: Failure): Case<AccountsPage> { return branchCase("listed", value, failure); }
@@ -111,12 +417,44 @@ export function listTagsDefault(): Case<TagsPage> { return listTagsListedDefault
 
 /** Scripted operations and manifest defaults for this connector. */
 export class GeneratedMock implements Operations {
+  readonly #getTag: MockQuery<ResourcePathInput, TagManagerResource>;
+  readonly #listTriggers: MockQuery<ListChildResourcesInput, TagManagerResourcesPage>;
+  readonly #getTrigger: MockQuery<ResourcePathInput, TagManagerResource>;
+  readonly #listVariables: MockQuery<ListChildResourcesInput, TagManagerResourcesPage>;
+  readonly #getVariable: MockQuery<ResourcePathInput, TagManagerResource>;
+  readonly #listFolders: MockQuery<ListChildResourcesInput, TagManagerResourcesPage>;
+  readonly #getFolder: MockQuery<ResourcePathInput, TagManagerResource>;
+  readonly #listTemplates: MockQuery<ListChildResourcesInput, TagManagerResourcesPage>;
+  readonly #getTemplate: MockQuery<ResourcePathInput, TagManagerResource>;
+  readonly #listEnvironments: MockQuery<ListChildResourcesInput, TagManagerResourcesPage>;
+  readonly #getEnvironment: MockQuery<ResourcePathInput, TagManagerResource>;
+  readonly #getVersion: MockQuery<ResourcePathInput, TagManagerResource>;
+  readonly #getAccount: MockQuery<ResourcePathInput, TagManagerResource>;
+  readonly #getContainer: MockQuery<ResourcePathInput, TagManagerResource>;
+  readonly #listWorkspaces: MockQuery<ListChildResourcesInput, TagManagerResourcesPage>;
+  readonly #getWorkspace: MockQuery<ResourcePathInput, TagManagerResource>;
   readonly #listAccounts: MockQuery<ListAccountsInput, AccountsPage>;
   readonly #listContainers: MockQuery<ListContainersInput, ContainersPage>;
   readonly #listTags: MockQuery<ListTagsInput, TagsPage>;
   readonly #connection: Connection;
 
   constructor(connectionName: string) {
+    this.#getTag = newQuery<ResourcePathInput, TagManagerResource>(GetTagDefinition).default(getTagDefault());
+    this.#listTriggers = newQuery<ListChildResourcesInput, TagManagerResourcesPage>(ListTriggersDefinition).default(listTriggersDefault());
+    this.#getTrigger = newQuery<ResourcePathInput, TagManagerResource>(GetTriggerDefinition).default(getTriggerDefault());
+    this.#listVariables = newQuery<ListChildResourcesInput, TagManagerResourcesPage>(ListVariablesDefinition).default(listVariablesDefault());
+    this.#getVariable = newQuery<ResourcePathInput, TagManagerResource>(GetVariableDefinition).default(getVariableDefault());
+    this.#listFolders = newQuery<ListChildResourcesInput, TagManagerResourcesPage>(ListFoldersDefinition).default(listFoldersDefault());
+    this.#getFolder = newQuery<ResourcePathInput, TagManagerResource>(GetFolderDefinition).default(getFolderDefault());
+    this.#listTemplates = newQuery<ListChildResourcesInput, TagManagerResourcesPage>(ListTemplatesDefinition).default(listTemplatesDefault());
+    this.#getTemplate = newQuery<ResourcePathInput, TagManagerResource>(GetTemplateDefinition).default(getTemplateDefault());
+    this.#listEnvironments = newQuery<ListChildResourcesInput, TagManagerResourcesPage>(ListEnvironmentsDefinition).default(listEnvironmentsDefault());
+    this.#getEnvironment = newQuery<ResourcePathInput, TagManagerResource>(GetEnvironmentDefinition).default(getEnvironmentDefault());
+    this.#getVersion = newQuery<ResourcePathInput, TagManagerResource>(GetVersionDefinition).default(getVersionDefault());
+    this.#getAccount = newQuery<ResourcePathInput, TagManagerResource>(GetAccountDefinition).default(getAccountDefault());
+    this.#getContainer = newQuery<ResourcePathInput, TagManagerResource>(GetContainerDefinition).default(getContainerDefault());
+    this.#listWorkspaces = newQuery<ListChildResourcesInput, TagManagerResourcesPage>(ListWorkspacesDefinition).default(listWorkspacesDefault());
+    this.#getWorkspace = newQuery<ResourcePathInput, TagManagerResource>(GetWorkspaceDefinition).default(getWorkspaceDefault());
     this.#listAccounts = newQuery<ListAccountsInput, AccountsPage>(ListAccountsDefinition).default(listAccountsDefault());
     this.#listContainers = newQuery<ListContainersInput, ContainersPage>(ListContainersDefinition).default(listContainersDefault());
     this.#listTags = newQuery<ListTagsInput, TagsPage>(ListTagsDefinition).default(listTagsDefault());
@@ -124,10 +462,42 @@ export class GeneratedMock implements Operations {
   }
 
   connection(): Connection { return this.#connection; }
+  getTag(): MockQuery<ResourcePathInput, TagManagerResource> { return this.#getTag; }
+  listTriggers(): MockQuery<ListChildResourcesInput, TagManagerResourcesPage> { return this.#listTriggers; }
+  getTrigger(): MockQuery<ResourcePathInput, TagManagerResource> { return this.#getTrigger; }
+  listVariables(): MockQuery<ListChildResourcesInput, TagManagerResourcesPage> { return this.#listVariables; }
+  getVariable(): MockQuery<ResourcePathInput, TagManagerResource> { return this.#getVariable; }
+  listFolders(): MockQuery<ListChildResourcesInput, TagManagerResourcesPage> { return this.#listFolders; }
+  getFolder(): MockQuery<ResourcePathInput, TagManagerResource> { return this.#getFolder; }
+  listTemplates(): MockQuery<ListChildResourcesInput, TagManagerResourcesPage> { return this.#listTemplates; }
+  getTemplate(): MockQuery<ResourcePathInput, TagManagerResource> { return this.#getTemplate; }
+  listEnvironments(): MockQuery<ListChildResourcesInput, TagManagerResourcesPage> { return this.#listEnvironments; }
+  getEnvironment(): MockQuery<ResourcePathInput, TagManagerResource> { return this.#getEnvironment; }
+  getVersion(): MockQuery<ResourcePathInput, TagManagerResource> { return this.#getVersion; }
+  getAccount(): MockQuery<ResourcePathInput, TagManagerResource> { return this.#getAccount; }
+  getContainer(): MockQuery<ResourcePathInput, TagManagerResource> { return this.#getContainer; }
+  listWorkspaces(): MockQuery<ListChildResourcesInput, TagManagerResourcesPage> { return this.#listWorkspaces; }
+  getWorkspace(): MockQuery<ResourcePathInput, TagManagerResource> { return this.#getWorkspace; }
   listAccounts(): MockQuery<ListAccountsInput, AccountsPage> { return this.#listAccounts; }
   listContainers(): MockQuery<ListContainersInput, ContainersPage> { return this.#listContainers; }
   listTags(): MockQuery<ListTagsInput, TagsPage> { return this.#listTags; }
   assertNoFailures(): void {
+    this.#getTag.assertNoFailures();
+    this.#listTriggers.assertNoFailures();
+    this.#getTrigger.assertNoFailures();
+    this.#listVariables.assertNoFailures();
+    this.#getVariable.assertNoFailures();
+    this.#listFolders.assertNoFailures();
+    this.#getFolder.assertNoFailures();
+    this.#listTemplates.assertNoFailures();
+    this.#getTemplate.assertNoFailures();
+    this.#listEnvironments.assertNoFailures();
+    this.#getEnvironment.assertNoFailures();
+    this.#getVersion.assertNoFailures();
+    this.#getAccount.assertNoFailures();
+    this.#getContainer.assertNoFailures();
+    this.#listWorkspaces.assertNoFailures();
+    this.#getWorkspace.assertNoFailures();
     this.#listAccounts.assertNoFailures();
     this.#listContainers.assertNoFailures();
     this.#listTags.assertNoFailures();

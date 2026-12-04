@@ -17,7 +17,7 @@ from dex_connectors.sdk import (
 )
 
 from ..connection import Connection
-from ..models import CreateFolderInput, CreateFolderOutput, DriveItem, GetFileInput, ReadFileTextInput, ReadFileTextOutput, SearchFilesInput, SearchFilesOutput, UploadFileInput, UploadFileOutput
+from ..models import CopyFileInput, CopyFileOutput, CreateFolderInput, CreateFolderOutput, DeleteItemInput, DeleteItemOutput, DriveItem, GetFileInput, MoveItemInput, MoveItemOutput, ReadFileTextInput, ReadFileTextOutput, RenameItemInput, RenameItemOutput, SearchFilesInput, SearchFilesOutput, UploadFileInput, UploadFileOutput
 
 StepInput = TypeVar("StepInput")
 
@@ -201,6 +201,8 @@ def new_upload_file_step(
     defect: dex.StepTarget[MutationResult[UploadFileOutput]] | None = None,
     result_attribute: dex.Attribute[MutationResult[UploadFileOutput]] | None = None,
     step_options_override: dex.StepOptions | None = None,
+    # Accepted for compatibility; ignored because the operation is safe to repeat.
+    max_sends_override: int | None = None,
 ) -> MutationStep[StepInput, UploadFileInput, UploadFileOutput]:
     if connection is None or connection.reference.name != connection_name:
         raise ValueError("Microsoft OneDrive and SharePoint Step connection name must match its connection reference")
@@ -254,6 +256,8 @@ def new_create_folder_step(
     defect: dex.StepTarget[MutationResult[CreateFolderOutput]] | None = None,
     result_attribute: dex.Attribute[MutationResult[CreateFolderOutput]] | None = None,
     step_options_override: dex.StepOptions | None = None,
+    # Accepted for compatibility; ignored because the operation is safe to repeat.
+    max_sends_override: int | None = None,
 ) -> MutationStep[StepInput, CreateFolderInput, CreateFolderOutput]:
     if connection is None or connection.reference.name != connection_name:
         raise ValueError("Microsoft OneDrive and SharePoint Step connection name must match its connection reference")
@@ -291,6 +295,217 @@ def new_create_folder_step(
     )
 
 setattr(new_create_folder_step, '__module__', 'dex_connectors.microsoft_onedrive.steps')
+
+def new_delete_item_step(
+    *,
+    step_type: str,
+    step_input_type: type[StepInput],
+    annotations: StepAnnotations | Mapping[str, str],
+    connection: Connection,
+    connection_name: str,
+    map_to_operation_input: Callable[[StepInput], DeleteItemInput],
+    deleted: dex.StepTarget[MutationResult[DeleteItemOutput]],
+    provider_rejected: dex.StepTarget[MutationResult[DeleteItemOutput]] | None = None,
+    defect: dex.StepTarget[MutationResult[DeleteItemOutput]] | None = None,
+    result_attribute: dex.Attribute[MutationResult[DeleteItemOutput]] | None = None,
+    step_options_override: dex.StepOptions | None = None,
+    # Accepted for compatibility; ignored because the operation is safe to repeat.
+    max_sends_override: int | None = None,
+) -> MutationStep[StepInput, DeleteItemInput, DeleteItemOutput]:
+    if connection is None or connection.reference.name != connection_name:
+        raise ValueError("Microsoft OneDrive and SharePoint Step connection name must match its connection reference")
+    if isinstance(annotations, StepAnnotations):
+        step_annotations = annotations
+    else:
+        if not isinstance(annotations, Mapping) or set(annotations) != {"groupId", "groupLabel", "explanation"}:
+            raise ValueError("Microsoft OneDrive and SharePoint Step annotations require groupId, groupLabel, and explanation")
+        if any(not isinstance(value, str) for value in annotations.values()):
+            raise ValueError("Microsoft OneDrive and SharePoint Step annotations must be strings")
+        step_annotations = StepAnnotations(annotations["groupId"], annotations["groupLabel"], annotations["explanation"])
+    branches = {
+        "deleted": deleted,
+    }
+    if provider_rejected is not None:
+        branches["providerRejected"] = provider_rejected
+    if defect is not None:
+        branches["defect"] = defect
+    return MutationStep(
+        MutationStepConfig(
+            step_type=step_type,
+            step_input_type=step_input_type,
+            annotations=step_annotations,
+            operation=_bound_operation(connection, "delete_item"),
+            connection=connection.reference,
+            map_to_operation_input=map_to_operation_input,
+            branches=branches,
+            result_attribute=result_attribute,
+            step_options_override=step_options_override,
+        )
+    )
+
+setattr(new_delete_item_step, '__module__', 'dex_connectors.microsoft_onedrive.steps')
+
+def new_rename_item_step(
+    *,
+    step_type: str,
+    step_input_type: type[StepInput],
+    annotations: StepAnnotations | Mapping[str, str],
+    connection: Connection,
+    connection_name: str,
+    map_to_operation_input: Callable[[StepInput], RenameItemInput],
+    renamed: dex.StepTarget[MutationResult[RenameItemOutput]],
+    not_found: dex.StepTarget[MutationResult[RenameItemOutput]] | None = None,
+    provider_rejected: dex.StepTarget[MutationResult[RenameItemOutput]] | None = None,
+    defect: dex.StepTarget[MutationResult[RenameItemOutput]] | None = None,
+    result_attribute: dex.Attribute[MutationResult[RenameItemOutput]] | None = None,
+    step_options_override: dex.StepOptions | None = None,
+    # Accepted for compatibility; ignored because the operation is safe to repeat.
+    max_sends_override: int | None = None,
+) -> MutationStep[StepInput, RenameItemInput, RenameItemOutput]:
+    if connection is None or connection.reference.name != connection_name:
+        raise ValueError("Microsoft OneDrive and SharePoint Step connection name must match its connection reference")
+    if isinstance(annotations, StepAnnotations):
+        step_annotations = annotations
+    else:
+        if not isinstance(annotations, Mapping) or set(annotations) != {"groupId", "groupLabel", "explanation"}:
+            raise ValueError("Microsoft OneDrive and SharePoint Step annotations require groupId, groupLabel, and explanation")
+        if any(not isinstance(value, str) for value in annotations.values()):
+            raise ValueError("Microsoft OneDrive and SharePoint Step annotations must be strings")
+        step_annotations = StepAnnotations(annotations["groupId"], annotations["groupLabel"], annotations["explanation"])
+    branches = {
+        "renamed": renamed,
+    }
+    if not_found is not None:
+        branches["notFound"] = not_found
+    if provider_rejected is not None:
+        branches["providerRejected"] = provider_rejected
+    if defect is not None:
+        branches["defect"] = defect
+    return MutationStep(
+        MutationStepConfig(
+            step_type=step_type,
+            step_input_type=step_input_type,
+            annotations=step_annotations,
+            operation=_bound_operation(connection, "rename_item"),
+            connection=connection.reference,
+            map_to_operation_input=map_to_operation_input,
+            branches=branches,
+            result_attribute=result_attribute,
+            step_options_override=step_options_override,
+        )
+    )
+
+setattr(new_rename_item_step, '__module__', 'dex_connectors.microsoft_onedrive.steps')
+
+def new_move_item_step(
+    *,
+    step_type: str,
+    step_input_type: type[StepInput],
+    annotations: StepAnnotations | Mapping[str, str],
+    connection: Connection,
+    connection_name: str,
+    map_to_operation_input: Callable[[StepInput], MoveItemInput],
+    moved: dex.StepTarget[MutationResult[MoveItemOutput]],
+    not_found: dex.StepTarget[MutationResult[MoveItemOutput]] | None = None,
+    provider_rejected: dex.StepTarget[MutationResult[MoveItemOutput]] | None = None,
+    defect: dex.StepTarget[MutationResult[MoveItemOutput]] | None = None,
+    result_attribute: dex.Attribute[MutationResult[MoveItemOutput]] | None = None,
+    step_options_override: dex.StepOptions | None = None,
+    # Accepted for compatibility; ignored because the operation is safe to repeat.
+    max_sends_override: int | None = None,
+) -> MutationStep[StepInput, MoveItemInput, MoveItemOutput]:
+    if connection is None or connection.reference.name != connection_name:
+        raise ValueError("Microsoft OneDrive and SharePoint Step connection name must match its connection reference")
+    if isinstance(annotations, StepAnnotations):
+        step_annotations = annotations
+    else:
+        if not isinstance(annotations, Mapping) or set(annotations) != {"groupId", "groupLabel", "explanation"}:
+            raise ValueError("Microsoft OneDrive and SharePoint Step annotations require groupId, groupLabel, and explanation")
+        if any(not isinstance(value, str) for value in annotations.values()):
+            raise ValueError("Microsoft OneDrive and SharePoint Step annotations must be strings")
+        step_annotations = StepAnnotations(annotations["groupId"], annotations["groupLabel"], annotations["explanation"])
+    branches = {
+        "moved": moved,
+    }
+    if not_found is not None:
+        branches["notFound"] = not_found
+    if provider_rejected is not None:
+        branches["providerRejected"] = provider_rejected
+    if defect is not None:
+        branches["defect"] = defect
+    return MutationStep(
+        MutationStepConfig(
+            step_type=step_type,
+            step_input_type=step_input_type,
+            annotations=step_annotations,
+            operation=_bound_operation(connection, "move_item"),
+            connection=connection.reference,
+            map_to_operation_input=map_to_operation_input,
+            branches=branches,
+            result_attribute=result_attribute,
+            step_options_override=step_options_override,
+        )
+    )
+
+setattr(new_move_item_step, '__module__', 'dex_connectors.microsoft_onedrive.steps')
+
+def new_copy_file_step(
+    *,
+    step_type: str,
+    step_input_type: type[StepInput],
+    annotations: StepAnnotations | Mapping[str, str],
+    connection: Connection,
+    connection_name: str,
+    map_to_operation_input: Callable[[StepInput], CopyFileInput],
+    queued: dex.StepTarget[MutationResult[CopyFileOutput]],
+    name_conflict: dex.StepTarget[MutationResult[CopyFileOutput]] | None = None,
+    provider_rejected: dex.StepTarget[MutationResult[CopyFileOutput]] | None = None,
+    invalid_response: dex.StepTarget[MutationResult[CopyFileOutput]] | None = None,
+    uncertain: dex.StepTarget[MutationResult[CopyFileOutput]] | None = None,
+    defect: dex.StepTarget[MutationResult[CopyFileOutput]] | None = None,
+    result_attribute: dex.Attribute[MutationResult[CopyFileOutput]] | None = None,
+    step_options_override: dex.StepOptions | None = None,
+    max_sends_override: int | None = None,
+) -> MutationStep[StepInput, CopyFileInput, CopyFileOutput]:
+    if connection is None or connection.reference.name != connection_name:
+        raise ValueError("Microsoft OneDrive and SharePoint Step connection name must match its connection reference")
+    if isinstance(annotations, StepAnnotations):
+        step_annotations = annotations
+    else:
+        if not isinstance(annotations, Mapping) or set(annotations) != {"groupId", "groupLabel", "explanation"}:
+            raise ValueError("Microsoft OneDrive and SharePoint Step annotations require groupId, groupLabel, and explanation")
+        if any(not isinstance(value, str) for value in annotations.values()):
+            raise ValueError("Microsoft OneDrive and SharePoint Step annotations must be strings")
+        step_annotations = StepAnnotations(annotations["groupId"], annotations["groupLabel"], annotations["explanation"])
+    branches = {
+        "queued": queued,
+    }
+    if name_conflict is not None:
+        branches["nameConflict"] = name_conflict
+    if provider_rejected is not None:
+        branches["providerRejected"] = provider_rejected
+    if invalid_response is not None:
+        branches["invalidResponse"] = invalid_response
+    if uncertain is not None:
+        branches["uncertain"] = uncertain
+    if defect is not None:
+        branches["defect"] = defect
+    return MutationStep(
+        MutationStepConfig(
+            step_type=step_type,
+            step_input_type=step_input_type,
+            annotations=step_annotations,
+            operation=_bound_operation(connection, "copy_file"),
+            connection=connection.reference,
+            map_to_operation_input=map_to_operation_input,
+            branches=branches,
+            result_attribute=result_attribute,
+            step_options_override=step_options_override,
+            max_sends_override=max_sends_override,
+        )
+    )
+
+setattr(new_copy_file_step, '__module__', 'dex_connectors.microsoft_onedrive.steps')
 
 
 def _bound_operation(connection: Connection, operation_name: str) -> Any:

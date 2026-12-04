@@ -2,9 +2,9 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { ConnectionRefSchema, type ConnectionRef, type Query } from '@superdurable/connectors-sdk';
+import { ConnectionRefSchema, type ConnectionRef, type Mutation, type Query } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
-import type { ListDeploymentsInput, DeploymentsPage, GetDeploymentInput, Deployment } from './models.js';
+import type { ListDeploymentsInput, DeploymentsPage, GetDeploymentInput, Deployment, CancelDeploymentInput, DeleteDeploymentInput, DeletedDeployment, ListProjectsInput, ProjectsPage, GetProjectInput, Project, CreateProjectInput, UpdateProjectInput, DeleteProjectInput, DeletedProject, ListProjectDomainsInput, ProjectDomainsPage, ProjectDomainInput, ProjectDomain, UpdateProjectDomainInput, RemovedProjectDomain } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
@@ -13,6 +13,32 @@ export interface Operations {
   listDeployments(): Query<ListDeploymentsInput, DeploymentsPage>;
   /** Invoke getDeployment through this connection. */
   getDeployment(): Query<GetDeploymentInput, Deployment>;
+  /** Invoke cancelDeployment through this connection. */
+  cancelDeployment(): Mutation<CancelDeploymentInput, Deployment>;
+  /** Invoke deleteDeployment through this connection. */
+  deleteDeployment(): Mutation<DeleteDeploymentInput, DeletedDeployment>;
+  /** Invoke listProjects through this connection. */
+  listProjects(): Query<ListProjectsInput, ProjectsPage>;
+  /** Invoke getProject through this connection. */
+  getProject(): Query<GetProjectInput, Project>;
+  /** Invoke createProject through this connection. */
+  createProject(): Mutation<CreateProjectInput, Project>;
+  /** Invoke updateProject through this connection. */
+  updateProject(): Mutation<UpdateProjectInput, Project>;
+  /** Invoke deleteProject through this connection. */
+  deleteProject(): Mutation<DeleteProjectInput, DeletedProject>;
+  /** Invoke listProjectDomains through this connection. */
+  listProjectDomains(): Query<ListProjectDomainsInput, ProjectDomainsPage>;
+  /** Invoke getProjectDomain through this connection. */
+  getProjectDomain(): Query<ProjectDomainInput, ProjectDomain>;
+  /** Invoke addProjectDomain through this connection. */
+  addProjectDomain(): Mutation<ProjectDomainInput, ProjectDomain>;
+  /** Invoke updateProjectDomain through this connection. */
+  updateProjectDomain(): Mutation<UpdateProjectDomainInput, ProjectDomain>;
+  /** Invoke removeProjectDomain through this connection. */
+  removeProjectDomain(): Mutation<ProjectDomainInput, RemovedProjectDomain>;
+  /** Invoke verifyProjectDomain through this connection. */
+  verifyProjectDomain(): Mutation<ProjectDomainInput, ProjectDomain>;
 }
 
 /** Named connector connection kept outside Flow state. */

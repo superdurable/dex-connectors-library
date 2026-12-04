@@ -94,6 +94,87 @@ export interface GetRowOutput {
   /** Data is the row JSON object. */
   "data": unknown | null;
 }
+/** ListDocsInput selects one page of accessible documents. */
+export interface ListDocsInput {
+  /** Limit caps returned docs at 500; zero uses the provider default. */
+  "limit"?: number | undefined;
+  /** PageToken is the opaque token from a prior page. */
+  "pageToken"?: string | undefined;
+}
+/** Doc identifies one Coda document. */
+export interface Doc {
+  /** ID is the stable document identifier. */
+  "id": string;
+  /** Name is the document's display name. */
+  "name": string;
+}
+/** DocsPage contains one bounded doc page. */
+export interface DocsPage {
+  /** Items are the returned docs. */
+  "items": Array<Doc> | null;
+  /** NextPageToken requests the following page; blank means no more pages. */
+  "nextPageToken": string;
+}
+/** GetDocInput identifies one accessible document. */
+export interface GetDocInput {
+  /** DocID is the document identifier from its URL. */
+  "docId": string;
+}
+/** ListTablesInput selects one table page within a doc. */
+export interface ListTablesInput {
+  /** DocID identifies the parent doc. */
+  "docId": string;
+  /** Limit caps returned tables at 500; zero uses the provider default. */
+  "limit"?: number | undefined;
+  /** PageToken is the opaque token from a prior page. */
+  "pageToken"?: string | undefined;
+}
+/** Table identifies a Coda table or view. */
+export interface Table {
+  /** ID is the stable table identifier. */
+  "id": string;
+  /** Name is the table's display name. */
+  "name": string;
+}
+/** TablesPage contains one bounded table page. */
+export interface TablesPage {
+  /** Items are the returned tables and views. */
+  "items": Array<Table> | null;
+  /** NextPageToken requests the following page; blank means no more pages. */
+  "nextPageToken": string;
+}
+/** GetTableInput identifies one table or view. */
+export interface GetTableInput {
+  /** DocID identifies the parent doc. */
+  "docId": string;
+  /** TableID identifies the table or view. */
+  "tableId": string;
+}
+/** ListColumnsInput selects one column page within a table. */
+export interface ListColumnsInput {
+  /** DocID identifies the parent doc. */
+  "docId": string;
+  /** TableID identifies the parent table. */
+  "tableId": string;
+  /** Limit caps returned columns at 500; zero uses the provider default. */
+  "limit"?: number | undefined;
+  /** PageToken is the opaque token from a prior page. */
+  "pageToken"?: string | undefined;
+}
+/** Column identifies a Coda table column. */
+export interface Column {
+  /** ID is the stable column identifier. */
+  "id": string;
+  /** Name is the column's display name. */
+  "name": string;
+}
+/** ColumnsPage contains one bounded column page. */
+export interface ColumnsPage {
+  /** Items are the returned columns. */
+  "items": Array<Column> | null;
+  /** NextPageToken requests the following page; blank means no more pages. */
+  "nextPageToken": string;
+}
 
 /** Runtime validator for ListRowsInput. */
 export const ListRowsInputSchema = z.strictObject({
@@ -119,3 +200,71 @@ export const GetRowInputSchema = z.strictObject({
 export const GetRowOutputSchema = z.strictObject({
   "data": z.unknown().nullable(),
 }) satisfies z.ZodType<GetRowOutput>;
+
+/** Runtime validator for ListDocsInput. */
+export const ListDocsInputSchema = z.strictObject({
+  "limit": z.number().int().optional(),
+  "pageToken": z.string().optional(),
+}) satisfies z.ZodType<ListDocsInput>;
+
+/** Runtime validator for Doc. */
+export const DocSchema = z.strictObject({
+  "id": z.string(),
+  "name": z.string(),
+}) satisfies z.ZodType<Doc>;
+
+/** Runtime validator for DocsPage. */
+export const DocsPageSchema = z.strictObject({
+  "items": z.array(DocSchema).nullable(),
+  "nextPageToken": z.string(),
+}) satisfies z.ZodType<DocsPage>;
+
+/** Runtime validator for GetDocInput. */
+export const GetDocInputSchema = z.strictObject({
+  "docId": z.string(),
+}) satisfies z.ZodType<GetDocInput>;
+
+/** Runtime validator for ListTablesInput. */
+export const ListTablesInputSchema = z.strictObject({
+  "docId": z.string(),
+  "limit": z.number().int().optional(),
+  "pageToken": z.string().optional(),
+}) satisfies z.ZodType<ListTablesInput>;
+
+/** Runtime validator for Table. */
+export const TableSchema = z.strictObject({
+  "id": z.string(),
+  "name": z.string(),
+}) satisfies z.ZodType<Table>;
+
+/** Runtime validator for TablesPage. */
+export const TablesPageSchema = z.strictObject({
+  "items": z.array(TableSchema).nullable(),
+  "nextPageToken": z.string(),
+}) satisfies z.ZodType<TablesPage>;
+
+/** Runtime validator for GetTableInput. */
+export const GetTableInputSchema = z.strictObject({
+  "docId": z.string(),
+  "tableId": z.string(),
+}) satisfies z.ZodType<GetTableInput>;
+
+/** Runtime validator for ListColumnsInput. */
+export const ListColumnsInputSchema = z.strictObject({
+  "docId": z.string(),
+  "tableId": z.string(),
+  "limit": z.number().int().optional(),
+  "pageToken": z.string().optional(),
+}) satisfies z.ZodType<ListColumnsInput>;
+
+/** Runtime validator for Column. */
+export const ColumnSchema = z.strictObject({
+  "id": z.string(),
+  "name": z.string(),
+}) satisfies z.ZodType<Column>;
+
+/** Runtime validator for ColumnsPage. */
+export const ColumnsPageSchema = z.strictObject({
+  "items": z.array(ColumnSchema).nullable(),
+  "nextPageToken": z.string(),
+}) satisfies z.ZodType<ColumnsPage>;

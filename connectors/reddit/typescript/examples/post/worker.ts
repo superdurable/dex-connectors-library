@@ -7,12 +7,21 @@ import { Registry, Worker, openBlobCache } from '@superdurable/dex';
 import { loadFromEnvironment } from '@superdurable/connectors-sdk/projectconfig';
 import { newProjectConnection } from '../../src/index.js';
 import { ConnectionName, PostFlow } from './flow.js';
+import { GetUserFlow, GetSubredditFlow, GetSubredditRulesFlow, SearchSubredditsFlow, ListSubredditsFlow, ListPostCommentsFlow } from './operations.js';
 
 /** Run the Post example with its static project connection. */
 export async function runPostWorker(signal: AbortSignal): Promise<void> {
   const project = await loadFromEnvironment();
   const connection = newProjectConnection(project, ConnectionName);
-  const registry = new Registry([new PostFlow(connection)]);
+  const registry = new Registry([
+    new PostFlow(connection),
+    new GetUserFlow(connection),
+    new GetSubredditFlow(connection),
+    new GetSubredditRulesFlow(connection),
+    new SearchSubredditsFlow(connection),
+    new ListSubredditsFlow(connection),
+    new ListPostCommentsFlow(connection),
+  ]);
   const blobCache = openBlobCache({ directory: process.env.DEX_BLOB_CACHE_DIR || join(tmpdir(), 'dex-reddit-ts-blobs'), maxBytes: 1 << 30 });
   const worker = new Worker(registry, blobCache, { serverAddress: process.env.DEX_FLOW_SERVICE_ADDRESS || '127.0.0.1:8801' });
   try {

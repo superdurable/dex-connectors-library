@@ -2,13 +2,23 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { branchCase, retryCase, type Case, newMutation, type MockMutation } from '@superdurable/connectors-sdk/connectormock';
+import { branchCase, retryCase, uncertainCase, type Case, newMutation, type MockMutation, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
-import type { ReceiveMessagesInput, MessageAttributeValue, Message, ReceivedMessages, DeleteMessageInput, DeletedMessage, ChangeMessageVisibilityInput, ChangedMessageVisibility } from './models.js';
-import { ReceiveMessagesInputSchema, MessageAttributeValueSchema, MessageSchema, ReceivedMessagesSchema, DeleteMessageInputSchema, DeletedMessageSchema, ChangeMessageVisibilityInputSchema, ChangedMessageVisibilitySchema } from './models.js';
-import { ProviderID, ConnectorID, ReceiveMessagesDefinition, DeleteMessageDefinition, ChangeMessageVisibilityDefinition } from './definitions.js';
+import type { SendMessageInput, SentMessage, ReceiveMessagesInput, MessageAttributeValue, Message, ReceivedMessages, DeleteMessageInput, DeletedMessage, ChangeMessageVisibilityInput, ChangedMessageVisibility, ListQueuesInput, QueuePage, CreateQueueInput, QueueIdentity, QueueNameInput, QueueURLInput, QueueAttributes, SetQueueAttributeInput } from './models.js';
+import { SendMessageInputSchema, SentMessageSchema, ReceiveMessagesInputSchema, MessageAttributeValueSchema, MessageSchema, ReceivedMessagesSchema, DeleteMessageInputSchema, DeletedMessageSchema, ChangeMessageVisibilityInputSchema, ChangedMessageVisibilitySchema, ListQueuesInputSchema, QueuePageSchema, CreateQueueInputSchema, QueueIdentitySchema, QueueNameInputSchema, QueueURLInputSchema, QueueAttributesSchema, SetQueueAttributeInputSchema } from './models.js';
+import { ProviderID, ConnectorID, SendMessageDefinition, ReceiveMessagesDefinition, DeleteMessageDefinition, ChangeMessageVisibilityDefinition, ListQueuesDefinition, CreateQueueDefinition, GetQueueURLDefinition, GetQueueAttributesDefinition, SetQueueAttributeDefinition, DeleteQueueDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
+/** Go zero value for SendMessageInput in scripted cases. */
+export const emptySendMessageInput: SendMessageInput = SendMessageInputSchema.parse({
+  "body": '',
+});
+/** Go zero value for SentMessage in scripted cases. */
+export const emptySentMessage: SentMessage = SentMessageSchema.parse({
+  "queueUrl": '',
+  "messageId": '',
+  "md5OfBody": '',
+});
 /** Go zero value for ReceiveMessagesInput in scripted cases. */
 export const emptyReceiveMessagesInput: ReceiveMessagesInput = ReceiveMessagesInputSchema.parse({
 });
@@ -47,6 +57,56 @@ export const emptyChangedMessageVisibility: ChangedMessageVisibility = ChangedMe
   "visibilityTimeoutSeconds": 0,
   "visibleAfter": '0001-01-01T00:00:00Z',
 });
+/** Go zero value for ListQueuesInput in scripted cases. */
+export const emptyListQueuesInput: ListQueuesInput = ListQueuesInputSchema.parse({
+});
+/** Go zero value for QueuePage in scripted cases. */
+export const emptyQueuePage: QueuePage = QueuePageSchema.parse({
+  "queueUrls": [],
+});
+/** Go zero value for CreateQueueInput in scripted cases. */
+export const emptyCreateQueueInput: CreateQueueInput = CreateQueueInputSchema.parse({
+  "queueName": '',
+});
+/** Go zero value for QueueIdentity in scripted cases. */
+export const emptyQueueIdentity: QueueIdentity = QueueIdentitySchema.parse({
+  "queueUrl": '',
+});
+/** Go zero value for QueueNameInput in scripted cases. */
+export const emptyQueueNameInput: QueueNameInput = QueueNameInputSchema.parse({
+  "queueName": '',
+});
+/** Go zero value for QueueURLInput in scripted cases. */
+export const emptyQueueURLInput: QueueURLInput = QueueURLInputSchema.parse({
+});
+/** Go zero value for QueueAttributes in scripted cases. */
+export const emptyQueueAttributes: QueueAttributes = QueueAttributesSchema.parse({
+  "queueUrl": '',
+  "attributes": {},
+});
+/** Go zero value for SetQueueAttributeInput in scripted cases. */
+export const emptySetQueueAttributeInput: SetQueueAttributeInput = SetQueueAttributeInputSchema.parse({
+  "attributeName": '',
+  "attributeValue": '',
+});
+
+/** Script the sent branch. */
+export function sendMessageSent(value: SentMessage, failure?: Failure): Case<SentMessage> { return branchCase("sent", value, failure); }
+/** Script the providerRejected branch. */
+export function sendMessageProviderRejected(value: SentMessage, failure?: Failure): Case<SentMessage> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function sendMessageDefect(value: SentMessage, failure?: Failure): Case<SentMessage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of sendMessage. */
+export function sendMessageRetry(failure: Failure, retryAfterMs = 0): Case<SentMessage> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain sendMessage attempt. */
+export function sendMessageUncertain(value: SentMessage, failure: Failure): Case<SentMessage> { return uncertainCase(value, failure); }
+/** Manifest scenario sentOrder for sendMessage. */
+export function sendMessageSentOrder(): Case<SentMessage> {
+  const value = SentMessageSchema.parse({"md5OfBody":"457ba27172a5858e4fed7600ec948c39","messageId":"order-1042","queueUrl":"https://sqs.eu-west-1.amazonaws.com/123456789012/orders"});
+  return branchCase("sent", value);
+}
+/** Default sendMessage scenario. */
+export function sendMessageDefault(): Case<SentMessage> { return sendMessageSentOrder(); }
 
 /** Script the received branch. */
 export function receiveMessagesReceived(value: ReceivedMessages, failure?: Failure): Case<ReceivedMessages> { return branchCase("received", value, failure); }
@@ -134,27 +194,163 @@ export function changeMessageVisibilityVisibilityDenied(): Case<ChangedMessageVi
   return branchCase("providerRejected", value, { kind: "AUTHORIZATION", provider: ConnectorID, operation: "changeMessageVisibility", message: "SQS denied the visibility change because the connection lacks permission." });
 }
 
+/** Script the page branch. */
+export function listQueuesPage(value: QueuePage, failure?: Failure): Case<QueuePage> { return branchCase("page", value, failure); }
+/** Script the providerRejected branch. */
+export function listQueuesProviderRejected(value: QueuePage, failure?: Failure): Case<QueuePage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listQueuesInvalidResponse(value: QueuePage, failure?: Failure): Case<QueuePage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listQueuesDefect(value: QueuePage, failure?: Failure): Case<QueuePage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listQueues. */
+export function listQueuesRetry(failure: Failure, retryAfterMs = 0): Case<QueuePage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario queuesDefault for listQueues. */
+export function listQueuesQueuesDefault(): Case<QueuePage> {
+  const value = QueuePageSchema.parse({"nextToken":"","queueUrls":["https://sqs.eu-west-1.amazonaws.com/123456789012/orders"]});
+  return branchCase("page", value);
+}
+/** Default listQueues scenario. */
+export function listQueuesDefault(): Case<QueuePage> { return listQueuesQueuesDefault(); }
+
+/** Script the created branch. */
+export function createQueueCreated(value: QueueIdentity, failure?: Failure): Case<QueueIdentity> { return branchCase("created", value, failure); }
+/** Script the providerRejected branch. */
+export function createQueueProviderRejected(value: QueueIdentity, failure?: Failure): Case<QueueIdentity> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function createQueueInvalidResponse(value: QueueIdentity, failure?: Failure): Case<QueueIdentity> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function createQueueDefect(value: QueueIdentity, failure?: Failure): Case<QueueIdentity> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createQueue. */
+export function createQueueRetry(failure: Failure, retryAfterMs = 0): Case<QueueIdentity> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario createdDefault for createQueue. */
+export function createQueueCreatedDefault(): Case<QueueIdentity> {
+  const value = QueueIdentitySchema.parse({"queueUrl":"https://sqs.eu-west-1.amazonaws.com/123456789012/orders"});
+  return branchCase("created", value);
+}
+/** Default createQueue scenario. */
+export function createQueueDefault(): Case<QueueIdentity> { return createQueueCreatedDefault(); }
+
+/** Script the found branch. */
+export function getQueueURLFound(value: QueueIdentity, failure?: Failure): Case<QueueIdentity> { return branchCase("found", value, failure); }
+/** Script the missing branch. */
+export function getQueueURLMissing(value: QueueIdentity, failure?: Failure): Case<QueueIdentity> { return branchCase("missing", value, failure); }
+/** Script the providerRejected branch. */
+export function getQueueURLProviderRejected(value: QueueIdentity, failure?: Failure): Case<QueueIdentity> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getQueueURLInvalidResponse(value: QueueIdentity, failure?: Failure): Case<QueueIdentity> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getQueueURLDefect(value: QueueIdentity, failure?: Failure): Case<QueueIdentity> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getQueueURL. */
+export function getQueueURLRetry(failure: Failure, retryAfterMs = 0): Case<QueueIdentity> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getQueueURL. */
+export function getQueueURLFoundDefault(): Case<QueueIdentity> {
+  const value = QueueIdentitySchema.parse({"queueUrl":"https://sqs.eu-west-1.amazonaws.com/123456789012/orders"});
+  return branchCase("found", value);
+}
+/** Default getQueueURL scenario. */
+export function getQueueURLDefault(): Case<QueueIdentity> { return getQueueURLFoundDefault(); }
+
+/** Script the found branch. */
+export function getQueueAttributesFound(value: QueueAttributes, failure?: Failure): Case<QueueAttributes> { return branchCase("found", value, failure); }
+/** Script the missing branch. */
+export function getQueueAttributesMissing(value: QueueAttributes, failure?: Failure): Case<QueueAttributes> { return branchCase("missing", value, failure); }
+/** Script the providerRejected branch. */
+export function getQueueAttributesProviderRejected(value: QueueAttributes, failure?: Failure): Case<QueueAttributes> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getQueueAttributesInvalidResponse(value: QueueAttributes, failure?: Failure): Case<QueueAttributes> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getQueueAttributesDefect(value: QueueAttributes, failure?: Failure): Case<QueueAttributes> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getQueueAttributes. */
+export function getQueueAttributesRetry(failure: Failure, retryAfterMs = 0): Case<QueueAttributes> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario attributesDefault for getQueueAttributes. */
+export function getQueueAttributesAttributesDefault(): Case<QueueAttributes> {
+  const value = QueueAttributesSchema.parse({"attributes":{"VisibilityTimeout":"30"},"queueUrl":"https://sqs.eu-west-1.amazonaws.com/123456789012/orders"});
+  return branchCase("found", value);
+}
+/** Default getQueueAttributes scenario. */
+export function getQueueAttributesDefault(): Case<QueueAttributes> { return getQueueAttributesAttributesDefault(); }
+
+/** Script the updated branch. */
+export function setQueueAttributeUpdated(value: QueueIdentity, failure?: Failure): Case<QueueIdentity> { return branchCase("updated", value, failure); }
+/** Script the providerRejected branch. */
+export function setQueueAttributeProviderRejected(value: QueueIdentity, failure?: Failure): Case<QueueIdentity> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function setQueueAttributeDefect(value: QueueIdentity, failure?: Failure): Case<QueueIdentity> { return branchCase("defect", value, failure); }
+/** Script a safe retry of setQueueAttribute. */
+export function setQueueAttributeRetry(failure: Failure, retryAfterMs = 0): Case<QueueIdentity> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario updatedDefault for setQueueAttribute. */
+export function setQueueAttributeUpdatedDefault(): Case<QueueIdentity> {
+  const value = QueueIdentitySchema.parse({"queueUrl":"https://sqs.eu-west-1.amazonaws.com/123456789012/orders"});
+  return branchCase("updated", value);
+}
+/** Default setQueueAttribute scenario. */
+export function setQueueAttributeDefault(): Case<QueueIdentity> { return setQueueAttributeUpdatedDefault(); }
+
+/** Script the deleted branch. */
+export function deleteQueueDeleted(value: QueueIdentity, failure?: Failure): Case<QueueIdentity> { return branchCase("deleted", value, failure); }
+/** Script the providerRejected branch. */
+export function deleteQueueProviderRejected(value: QueueIdentity, failure?: Failure): Case<QueueIdentity> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function deleteQueueDefect(value: QueueIdentity, failure?: Failure): Case<QueueIdentity> { return branchCase("defect", value, failure); }
+/** Script a safe retry of deleteQueue. */
+export function deleteQueueRetry(failure: Failure, retryAfterMs = 0): Case<QueueIdentity> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario deletedDefault for deleteQueue. */
+export function deleteQueueDeletedDefault(): Case<QueueIdentity> {
+  const value = QueueIdentitySchema.parse({"queueUrl":"https://sqs.eu-west-1.amazonaws.com/123456789012/orders"});
+  return branchCase("deleted", value);
+}
+/** Default deleteQueue scenario. */
+export function deleteQueueDefault(): Case<QueueIdentity> { return deleteQueueDeletedDefault(); }
+
 /** Scripted operations and manifest defaults for this connector. */
 export class GeneratedMock implements Operations {
+  readonly #sendMessage: MockMutation<SendMessageInput, SentMessage>;
   readonly #receiveMessages: MockMutation<ReceiveMessagesInput, ReceivedMessages>;
   readonly #deleteMessage: MockMutation<DeleteMessageInput, DeletedMessage>;
   readonly #changeMessageVisibility: MockMutation<ChangeMessageVisibilityInput, ChangedMessageVisibility>;
+  readonly #listQueues: MockQuery<ListQueuesInput, QueuePage>;
+  readonly #createQueue: MockMutation<CreateQueueInput, QueueIdentity>;
+  readonly #getQueueURL: MockQuery<QueueNameInput, QueueIdentity>;
+  readonly #getQueueAttributes: MockQuery<QueueURLInput, QueueAttributes>;
+  readonly #setQueueAttribute: MockMutation<SetQueueAttributeInput, QueueIdentity>;
+  readonly #deleteQueue: MockMutation<QueueURLInput, QueueIdentity>;
   readonly #connection: Connection;
 
   constructor(connectionName: string) {
+    this.#sendMessage = newMutation<SendMessageInput, SentMessage>(SendMessageDefinition).default(sendMessageDefault());
     this.#receiveMessages = newMutation<ReceiveMessagesInput, ReceivedMessages>(ReceiveMessagesDefinition).default(receiveMessagesDefault());
     this.#deleteMessage = newMutation<DeleteMessageInput, DeletedMessage>(DeleteMessageDefinition).default(deleteMessageDefault());
     this.#changeMessageVisibility = newMutation<ChangeMessageVisibilityInput, ChangedMessageVisibility>(ChangeMessageVisibilityDefinition).default(changeMessageVisibilityDefault());
+    this.#listQueues = newQuery<ListQueuesInput, QueuePage>(ListQueuesDefinition).default(listQueuesDefault());
+    this.#createQueue = newMutation<CreateQueueInput, QueueIdentity>(CreateQueueDefinition).default(createQueueDefault());
+    this.#getQueueURL = newQuery<QueueNameInput, QueueIdentity>(GetQueueURLDefinition).default(getQueueURLDefault());
+    this.#getQueueAttributes = newQuery<QueueURLInput, QueueAttributes>(GetQueueAttributesDefinition).default(getQueueAttributesDefault());
+    this.#setQueueAttribute = newMutation<SetQueueAttributeInput, QueueIdentity>(SetQueueAttributeDefinition).default(setQueueAttributeDefault());
+    this.#deleteQueue = newMutation<QueueURLInput, QueueIdentity>(DeleteQueueDefinition).default(deleteQueueDefault());
     this.#connection = newConnectionWithOperations(this, { provider: ProviderID, name: connectionName });
   }
 
   connection(): Connection { return this.#connection; }
+  sendMessage(): MockMutation<SendMessageInput, SentMessage> { return this.#sendMessage; }
   receiveMessages(): MockMutation<ReceiveMessagesInput, ReceivedMessages> { return this.#receiveMessages; }
   deleteMessage(): MockMutation<DeleteMessageInput, DeletedMessage> { return this.#deleteMessage; }
   changeMessageVisibility(): MockMutation<ChangeMessageVisibilityInput, ChangedMessageVisibility> { return this.#changeMessageVisibility; }
+  listQueues(): MockQuery<ListQueuesInput, QueuePage> { return this.#listQueues; }
+  createQueue(): MockMutation<CreateQueueInput, QueueIdentity> { return this.#createQueue; }
+  getQueueURL(): MockQuery<QueueNameInput, QueueIdentity> { return this.#getQueueURL; }
+  getQueueAttributes(): MockQuery<QueueURLInput, QueueAttributes> { return this.#getQueueAttributes; }
+  setQueueAttribute(): MockMutation<SetQueueAttributeInput, QueueIdentity> { return this.#setQueueAttribute; }
+  deleteQueue(): MockMutation<QueueURLInput, QueueIdentity> { return this.#deleteQueue; }
   assertNoFailures(): void {
+    this.#sendMessage.assertNoFailures();
     this.#receiveMessages.assertNoFailures();
     this.#deleteMessage.assertNoFailures();
     this.#changeMessageVisibility.assertNoFailures();
+    this.#listQueues.assertNoFailures();
+    this.#createQueue.assertNoFailures();
+    this.#getQueueURL.assertNoFailures();
+    this.#getQueueAttributes.assertNoFailures();
+    this.#setQueueAttribute.assertNoFailures();
+    this.#deleteQueue.assertNoFailures();
   }
 }

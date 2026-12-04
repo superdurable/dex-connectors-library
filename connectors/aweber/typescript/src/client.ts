@@ -74,7 +74,8 @@ export class AWeberClient {
       return failedExchange('request');
     }
     const retryAfterMs = parseRetryAfter(header(response.headers, 'retry-after'), this.now());
-    if (Buffer.from(response.body).includes(token)) return { ...failedExchange('credential'), status: response.status, retryAfterMs };
+    if (response.body.byteLength > this.maxResponseBytes) return { ...failedExchange('tooLarge'), status: response.status, retryAfterMs };
+    if (containsAccessToken(response.body, token)) return { ...failedExchange('credential'), status: response.status, retryAfterMs };
     return { status: response.status, body: response.body, retryAfterMs };
   }
 }
@@ -85,4 +86,18 @@ function failedExchange(error: NonNullable<AWeberExchange['error']>): AWeberExch
 function header(headers: ProviderResponse['headers'], name: string): string {
   const value = Object.entries(headers).find(([key]) => key.toLowerCase() === name.toLowerCase())?.[1];
   return Array.isArray(value) ? value[0] ?? '' : value ?? '';
+}
+
+function containsAccessToken(body: Uint8Array, token: string): boolean {
+  const bytes = Buffer.from(body);
+  if (bytes.includes(token)) return true;
+  if (!bytes.includes(0x5c)) return false;
+  for (const match of bytes.toString('utf8').matchAll(/"(?:[^"\\]|\\.)*"/g)) {
+    if (!match[0].includes('\\')) continue;
+    try {
+      const decoded: string = JSON.parse(match[0]);
+      if (decoded.includes(token)) return true;
+    } catch { continue; }
+  }
+  return false;
 }

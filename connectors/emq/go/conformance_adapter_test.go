@@ -5,6 +5,7 @@ package emq
 
 import (
 	"net/http"
+	"strings"
 	"testing"
 
 	"github.com/stretchr/testify/require"
@@ -18,6 +19,9 @@ func newConformanceInvoker(t *testing.T, scenario conformanceScenario, endpoint 
 	config := Config{PlatformEndpoint: endpoint}
 	if scenario.Name == "listDeployments-oversize" {
 		config.MaxResponseBytes = 64
+	}
+	if strings.HasSuffix(scenario.Name, "-smallLimit") {
+		config.MaxResponseBytes = 16
 	}
 	credentials := Credentials{PlatformAPIKey: sdkgo.NewSecretString("test-platform-key"), PlatformAPISecret: sdkgo.NewSecretString("test-platform-secret")}
 	if scenario.Name == "listDeployments-missing-key" {

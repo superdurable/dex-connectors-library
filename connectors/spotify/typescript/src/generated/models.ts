@@ -3,8 +3,74 @@
 // SPDX-License-Identifier: MIT
 
 import { z } from 'zod';
+import type { Codec } from '@superdurable/dex';
 import { SecretString } from '@superdurable/connectors-sdk';
 import type { RefreshingCredentialProvider } from '@superdurable/connectors-sdk';
+
+/** A signed 64-bit JSON integer. Values outside the safe number range retain their decimal token. */
+export type SignedInteger = number | Readonly<{ rawJSON: string }>;
+
+const nativeJSON = JSON as typeof JSON & {
+  rawJSON(source: string): Readonly<{ rawJSON: string }>;
+  isRawJSON(value: unknown): value is Readonly<{ rawJSON: string }>;
+};
+const signedIntegerToken = /^-?(?:0|[1-9][0-9]*)$/;
+const minimumSignedInteger = -(1n << 63n);
+const maximumSignedInteger = (1n << 63n) - 1n;
+
+/** Decode one signed Go integer from a safe number or a native raw JSON number token. */
+export function decodeSignedInteger(value: unknown): SignedInteger {
+  if (typeof value === 'number' && Number.isSafeInteger(value)) return value === 0 ? 0 : value;
+  if (!nativeJSON.isRawJSON(value) || value.rawJSON.length > 20 || !signedIntegerToken.test(value.rawJSON)) {
+    throw new TypeError('expected a signed 64-bit integer');
+  }
+  const integer = BigInt(value.rawJSON);
+  if (integer < minimumSignedInteger || integer > maximumSignedInteger) throw new RangeError('signed 64-bit integer out of range');
+  const number = Number(integer);
+  return Number.isSafeInteger(number) ? number : value;
+}
+
+const signedIntegerSchema = z.unknown().transform((value, context): SignedInteger => {
+  try { return decodeSignedInteger(value); } catch {
+    context.addIssue({ code: 'custom', message: 'expected a signed 64-bit integer' });
+    return z.NEVER;
+  }
+});
+
+/** Read provider JSON with the original syntax of every numeric token for typed field validation. */
+export function parseJSONNumberTokens(text: string): unknown {
+  return JSON.parse(text, (_key, value: unknown, context?: { source?: string }) =>
+    typeof value === 'number' && context?.source !== undefined ? nativeJSON.rawJSON(context.source) : value);
+}
+
+/** Decode JSON while retaining exact decimal tokens for integers outside JavaScript's safe range. */
+export function parseExactIntegerJSON(text: string): unknown {
+  return JSON.parse(text, (_key, field: unknown, context?: { source?: string }) =>
+    typeof field === 'number' && !Number.isSafeInteger(field) && context?.source && signedIntegerToken.test(context.source)
+      ? nativeJSON.rawJSON(context.source) : field);
+}
+
+/** JSON-wire codec for records with signed integer fields. An optional decoder validates the application type. */
+export function exactIntegerJSONCodec<T>(decode?: (value: unknown) => T): Codec<T> {
+  return {
+    typeName: 'json', wireKind: 'json',
+    encode(value) {
+      const data = JSON.stringify(value, (_key, field: unknown) => {
+        if (typeof field === 'number' && Number.isInteger(field) && !Number.isSafeInteger(field)) {
+          throw new RangeError('use a raw JSON token for integers outside the safe number range');
+        }
+        return field;
+      });
+      if (data === undefined) throw new TypeError('value cannot be encoded as JSON');
+      return { kind: 'json', data };
+    },
+    decode(wire) {
+      if (wire.kind !== 'json' || typeof wire.data !== 'string') throw new TypeError('expected Dex JSON wire data');
+      const value = parseExactIntegerJSON(wire.data);
+      return decode ? decode(value) : value as T;
+    },
+  };
+}
 
 const goTimeJSONPattern = /^(\d{4})-(\d{2})-(\d{2})T(\d{1,2}):(\d{2}):(\d{2})(?:[.,](\d+))?(Z|([+-])(\d{2}):(\d{2}))$/;
 
@@ -129,16 +195,12 @@ export function decodeSharedCredentials(value: unknown): Credentials {
 /** Host-owned source of private connector credentials. */
 export type CredentialSource = RefreshingCredentialProvider<Credentials>;
 
-/** ListPlaylistTracksInput selects one bounded page of Spotify playlist tracks. */
-export interface ListPlaylistTracksInput {
-  /** PlaylistID is the 22-character Spotify playlist identifier. */
-  "playlistId": string;
-  /** Market is an optional ISO 3166-1 alpha-2 country code. Spotify prefers the authorized user's country. */
+/** GetTrackInput identifies one Spotify track and an optional market. */
+export interface GetTrackInput {
+  /** TrackID is the 22-character ID from a Spotify track URL. */
+  "trackId": string;
+  /** Market is an optional two-letter ISO country code. */
   "market"?: string | undefined;
-  /** Limit is 1 through 50. Zero selects Spotify's default page size of 20. */
-  "limit"?: number | undefined;
-  /** Offset is the zero-based playlist item offset. */
-  "offset"?: number | undefined;
 }
 /** PlaylistArtist is bounded Spotify artist metadata with an attribution link. */
 export interface PlaylistArtist {
@@ -150,6 +212,240 @@ export interface PlaylistArtist {
   "spotifyUrl"?: string | undefined;
   /** Name is Spotify's unmodified artist name. */
   "name": string;
+}
+/** AlbumSummary contains album metadata and Spotify attribution links. */
+export interface AlbumSummary {
+  /** ID is the stable Spotify album identifier. */
+  "id": string;
+  /** Name is the album title. */
+  "name": string;
+  /** SpotifyURL links to the album on Spotify. */
+  "spotifyUrl"?: string | undefined;
+  /** URI is the Spotify album URI. */
+  "uri"?: string | undefined;
+  /** ReleaseDate is a year, year-month, or full date as reported by Spotify. */
+  "releaseDate"?: string | undefined;
+  /** TotalTracks is the album's track count. */
+  "totalTracks": SignedInteger;
+  /** Artists are the album artists in provider order. */
+  "artists": Array<PlaylistArtist> | null;
+}
+/** TrackSummary is bounded Spotify track metadata without audio or artwork. */
+export interface TrackSummary {
+  /** ID is the stable Spotify track identifier. */
+  "id": string;
+  /** Name is the track title. */
+  "name": string;
+  /** SpotifyURL links to the track on Spotify. */
+  "spotifyUrl"?: string | undefined;
+  /** URI is the Spotify track URI. */
+  "uri"?: string | undefined;
+  /** DurationMilliseconds is the track length in milliseconds. */
+  "durationMilliseconds": SignedInteger;
+  /** Artists are the track artists in provider order. */
+  "artists": Array<PlaylistArtist> | null;
+  /** Album is present for full tracks and omitted for album-track listings. */
+  "album"?: AlbumSummary | undefined;
+}
+/** SearchTracksInput selects one Spotify track catalog search page. */
+export interface SearchTracksInput {
+  /** Query is nonempty search text, with no secrets. */
+  "query": string;
+  /** Market is an optional two-letter ISO country code. */
+  "market"?: string | undefined;
+  /** Limit is 1 through 10 in current Spotify development mode; zero uses 10. */
+  "limit"?: number | undefined;
+  /** Offset is the zero-based page start. */
+  "offset"?: number | undefined;
+}
+/** TrackSummaryPage is one bounded page of track summaries. */
+export interface TrackSummaryPage {
+  /** Tracks are the matching tracks in provider order. */
+  "tracks": Array<TrackSummary> | null;
+  /** Limit is the page size returned by Spotify. */
+  "limit": SignedInteger;
+  /** Offset is the zero-based page start. */
+  "offset": SignedInteger;
+  /** Total is Spotify's matching track count. */
+  "total": SignedInteger;
+  /** NextOffset is the next page start, omitted at the end. */
+  "nextOffset"?: SignedInteger | undefined;
+}
+/** GetArtistInput identifies one Spotify artist. */
+export interface GetArtistInput {
+  /** ArtistID is the 22-character ID from a Spotify artist URL. */
+  "artistId": string;
+}
+/** ArtistSummary contains bounded artist metadata and a Spotify attribution link. */
+export interface ArtistSummary {
+  /** ID is the stable Spotify artist identifier. */
+  "id": string;
+  /** Name is the artist's display name. */
+  "name": string;
+  /** SpotifyURL links to the artist on Spotify. */
+  "spotifyUrl"?: string | undefined;
+  /** URI is the Spotify artist URI. */
+  "uri"?: string | undefined;
+  /** Genres are Spotify's genre labels, when present. */
+  "genres": Array<string> | null;
+}
+/** ListArtistAlbumsInput selects one page of albums associated with an artist. */
+export interface ListArtistAlbumsInput {
+  /** ArtistID is the 22-character Spotify artist identifier. */
+  "artistId": string;
+  /** Market is an optional two-letter ISO country code. */
+  "market"?: string | undefined;
+  /** IncludeGroups optionally filters album, single, appears_on, and compilation groups. */
+  "includeGroups"?: Array<string> | undefined;
+  /** Limit is 1 through 50; zero uses 20 albums. */
+  "limit"?: number | undefined;
+  /** Offset is the zero-based page start. */
+  "offset"?: number | undefined;
+}
+/** AlbumSummaryPage is one bounded page of album summaries. */
+export interface AlbumSummaryPage {
+  /** Albums are the matching albums in provider order. */
+  "albums": Array<AlbumSummary> | null;
+  /** Limit is the page size returned by Spotify. */
+  "limit": SignedInteger;
+  /** Offset is the zero-based page start. */
+  "offset": SignedInteger;
+  /** Total is Spotify's matching album count. */
+  "total": SignedInteger;
+  /** NextOffset is the next page start, omitted at the end. */
+  "nextOffset"?: SignedInteger | undefined;
+}
+/** SearchArtistsInput selects one Spotify artist catalog search page. */
+export interface SearchArtistsInput {
+  /** Query is nonempty search text, with no secrets. */
+  "query": string;
+  /** Market is an optional two-letter ISO country code. */
+  "market"?: string | undefined;
+  /** Limit is 1 through 10 in current Spotify development mode; zero uses 10. */
+  "limit"?: number | undefined;
+  /** Offset is the zero-based page start. */
+  "offset"?: number | undefined;
+}
+/** ArtistSummaryPage is one bounded page of artist summaries. */
+export interface ArtistSummaryPage {
+  /** Artists are the matching artists in provider order. */
+  "artists": Array<ArtistSummary> | null;
+  /** Limit is the page size returned by Spotify. */
+  "limit": SignedInteger;
+  /** Offset is the zero-based page start. */
+  "offset": SignedInteger;
+  /** Total is Spotify's matching artist count. */
+  "total": SignedInteger;
+  /** NextOffset is the next page start, omitted at the end. */
+  "nextOffset"?: SignedInteger | undefined;
+}
+/** GetAlbumInput identifies one Spotify album and an optional market. */
+export interface GetAlbumInput {
+  /** AlbumID is the 22-character ID from a Spotify album URL. */
+  "albumId": string;
+  /** Market is an optional two-letter ISO country code; blank uses the authorized user's country. */
+  "market"?: string | undefined;
+}
+/** ListAlbumTracksInput selects a bounded page of one album's tracks. */
+export interface ListAlbumTracksInput {
+  /** AlbumID is the 22-character Spotify album identifier. */
+  "albumId": string;
+  /** Market is an optional two-letter ISO country code. */
+  "market"?: string | undefined;
+  /** Limit is 1 through 50; zero uses 20 tracks. */
+  "limit"?: number | undefined;
+  /** Offset is the zero-based start of the page. */
+  "offset"?: number | undefined;
+}
+/** AlbumTrackPage is one bounded page of tracks from an album. */
+export interface AlbumTrackPage {
+  /** AlbumID identifies the requested album. */
+  "albumId": string;
+  /** Tracks are the available tracks in provider order. */
+  "tracks": Array<TrackSummary> | null;
+  /** Limit is the page size returned by Spotify. */
+  "limit": SignedInteger;
+  /** Offset is the zero-based page start. */
+  "offset": SignedInteger;
+  /** Total is the album's total track count. */
+  "total": SignedInteger;
+  /** NextOffset is the next page start, omitted at the end. */
+  "nextOffset"?: SignedInteger | undefined;
+}
+/** SearchAlbumsInput selects one Spotify album catalog search page. */
+export interface SearchAlbumsInput {
+  /** Query is nonempty search text, with no secrets. */
+  "query": string;
+  /** Market is an optional two-letter ISO country code. */
+  "market"?: string | undefined;
+  /** Limit is 1 through 10 in current Spotify development mode; zero uses 10. */
+  "limit"?: number | undefined;
+  /** Offset is the zero-based page start. */
+  "offset"?: number | undefined;
+}
+/** ListUserPlaylistsInput selects one page from the authenticated user's playlists. */
+export interface ListUserPlaylistsInput {
+  /** Limit is 1 through 50; zero uses 20 playlists per page. */
+  "limit"?: number | undefined;
+  /** Offset is the zero-based starting playlist position. */
+  "offset"?: number | undefined;
+}
+/** PlaylistSummary contains bounded metadata and a link back to Spotify. */
+export interface PlaylistSummary {
+  /** ID is the stable Spotify playlist identifier. */
+  "id": string;
+  /** Name is the playlist name. */
+  "name": string;
+  /** Description is the playlist owner's text, when available. */
+  "description"?: string | undefined;
+  /** OwnerUserID identifies the playlist owner. */
+  "ownerUserId": string;
+  /** SpotifyURL links to the playlist on Spotify. */
+  "spotifyUrl": string;
+  /** SnapshotID identifies the playlist version at the time of this read. */
+  "snapshotId": string;
+  /** Public indicates profile visibility; nil means Spotify did not specify it. */
+  "public"?: boolean | undefined;
+}
+/** PlaylistSummaryPage is one bounded page of playlist metadata. */
+export interface PlaylistSummaryPage {
+  /** Playlists are the available playlists in provider order. */
+  "playlists": Array<PlaylistSummary> | null;
+  /** Limit is the page size. */
+  "limit": SignedInteger;
+  /** Offset is the zero-based starting position. */
+  "offset": SignedInteger;
+  /** Total is Spotify's total matching playlist count. */
+  "total": SignedInteger;
+  /** NextOffset is the next page start, omitted at the end. */
+  "nextOffset"?: SignedInteger | undefined;
+}
+/** SearchPlaylistsInput selects one Spotify playlist catalog search page. */
+export interface SearchPlaylistsInput {
+  /** Query is nonempty search text; do not place secrets in it. */
+  "query": string;
+  /** Market is an optional two-letter ISO country code; blank uses the authorized user's country. */
+  "market"?: string | undefined;
+  /** Limit is 1 through 10 in current Spotify development mode; zero uses 10. */
+  "limit"?: number | undefined;
+  /** Offset is the zero-based starting playlist position. */
+  "offset"?: number | undefined;
+}
+/** GetPlaylistInput identifies a playlist visible to the authorized user. */
+export interface GetPlaylistInput {
+  /** PlaylistID is the 22-character Spotify playlist identifier from a Spotify playlist URL. */
+  "playlistId": string;
+}
+/** ListPlaylistTracksInput selects one bounded page of Spotify playlist tracks. */
+export interface ListPlaylistTracksInput {
+  /** PlaylistID is the 22-character Spotify playlist identifier. */
+  "playlistId": string;
+  /** Market is an optional ISO 3166-1 alpha-2 country code. Spotify prefers the authorized user's country. */
+  "market"?: string | undefined;
+  /** Limit is 1 through 50. Zero selects Spotify's default page size of 20. */
+  "limit"?: number | undefined;
+  /** Offset is the zero-based playlist item offset. */
+  "offset"?: number | undefined;
 }
 /** PlaylistAlbum is bounded Spotify album metadata with an attribution link. */
 export interface PlaylistAlbum {
@@ -171,7 +467,7 @@ export interface PlaylistAlbum {
 /** PlaylistTrack is one available Spotify track and its playlist metadata. */
 export interface PlaylistTrack {
   /** Position is the track's zero-based position in the playlist page's current snapshot. */
-  "position": number;
+  "position": SignedInteger;
   /** AddedAt is when Spotify reports the item was added. Old playlist items may omit it. */
   "addedAt"?: string | null | undefined;
   /** AddedByUserID is the Spotify user ID that added the item, when available. */
@@ -191,15 +487,15 @@ export interface PlaylistTrack {
   /** Album is the Spotify album on which the track appears. */
   "album": PlaylistAlbum;
   /** DurationMilliseconds is Spotify's track duration in milliseconds. */
-  "durationMilliseconds": number;
+  "durationMilliseconds": SignedInteger;
   /** Explicit reports Spotify's explicit-content classification. */
   "explicit": boolean;
   /** IsPlayable is Spotify's market-specific playability when the API includes it. */
   "isPlayable"?: boolean | undefined;
   /** DiscNumber is the track's disc number within the album. */
-  "discNumber": number;
+  "discNumber": SignedInteger;
   /** TrackNumber is the track's number on its disc. */
-  "trackNumber": number;
+  "trackNumber": SignedInteger;
 }
 /** PlaylistTrackPage is one bounded page of playlist tracks in Spotify order. */
 export interface PlaylistTrackPage {
@@ -208,24 +504,22 @@ export interface PlaylistTrackPage {
   /** Tracks contains available track items in playlist order. */
   "tracks": Array<PlaylistTrack> | null;
   /** SkippedItems counts unavailable or non-track items omitted from Tracks. */
-  "skippedItems": number;
+  "skippedItems": SignedInteger;
   /** Limit is Spotify's page-size value for this response. */
-  "limit": number;
+  "limit": SignedInteger;
   /** Offset is Spotify's zero-based offset for this response. */
-  "offset": number;
+  "offset": SignedInteger;
   /** Total is Spotify's current playlist item count. */
-  "total": number;
+  "total": SignedInteger;
   /** NextOffset is the next page's zero-based offset, or zero when no page follows. */
-  "nextOffset"?: number | undefined;
+  "nextOffset"?: SignedInteger | undefined;
 }
 
-/** Runtime validator for ListPlaylistTracksInput. */
-export const ListPlaylistTracksInputSchema = z.strictObject({
-  "playlistId": z.string(),
+/** Runtime validator for GetTrackInput. */
+export const GetTrackInputSchema = z.strictObject({
+  "trackId": z.string(),
   "market": z.string().optional(),
-  "limit": z.number().int().optional(),
-  "offset": z.number().int().optional(),
-}) satisfies z.ZodType<ListPlaylistTracksInput>;
+}) satisfies z.ZodType<GetTrackInput>;
 
 /** Runtime validator for PlaylistArtist. */
 export const PlaylistArtistSchema = z.strictObject({
@@ -234,6 +528,173 @@ export const PlaylistArtistSchema = z.strictObject({
   "spotifyUrl": z.string().optional(),
   "name": z.string(),
 }) satisfies z.ZodType<PlaylistArtist>;
+
+/** Runtime validator for AlbumSummary. */
+export const AlbumSummarySchema = z.strictObject({
+  "id": z.string(),
+  "name": z.string(),
+  "spotifyUrl": z.string().optional(),
+  "uri": z.string().optional(),
+  "releaseDate": z.string().optional(),
+  "totalTracks": signedIntegerSchema,
+  "artists": z.array(PlaylistArtistSchema).nullable(),
+}) satisfies z.ZodType<AlbumSummary>;
+
+/** Runtime validator for TrackSummary. */
+export const TrackSummarySchema = z.strictObject({
+  "id": z.string(),
+  "name": z.string(),
+  "spotifyUrl": z.string().optional(),
+  "uri": z.string().optional(),
+  "durationMilliseconds": signedIntegerSchema,
+  "artists": z.array(PlaylistArtistSchema).nullable(),
+  "album": AlbumSummarySchema.optional(),
+}) satisfies z.ZodType<TrackSummary>;
+
+/** Runtime validator for SearchTracksInput. */
+export const SearchTracksInputSchema = z.strictObject({
+  "query": z.string(),
+  "market": z.string().optional(),
+  "limit": z.number().int().optional(),
+  "offset": z.number().int().optional(),
+}) satisfies z.ZodType<SearchTracksInput>;
+
+/** Runtime validator for TrackSummaryPage. */
+export const TrackSummaryPageSchema = z.strictObject({
+  "tracks": z.array(TrackSummarySchema).nullable(),
+  "limit": signedIntegerSchema,
+  "offset": signedIntegerSchema,
+  "total": signedIntegerSchema,
+  "nextOffset": signedIntegerSchema.optional(),
+}) satisfies z.ZodType<TrackSummaryPage>;
+
+/** Runtime validator for GetArtistInput. */
+export const GetArtistInputSchema = z.strictObject({
+  "artistId": z.string(),
+}) satisfies z.ZodType<GetArtistInput>;
+
+/** Runtime validator for ArtistSummary. */
+export const ArtistSummarySchema = z.strictObject({
+  "id": z.string(),
+  "name": z.string(),
+  "spotifyUrl": z.string().optional(),
+  "uri": z.string().optional(),
+  "genres": z.array(z.string()).nullable(),
+}) satisfies z.ZodType<ArtistSummary>;
+
+/** Runtime validator for ListArtistAlbumsInput. */
+export const ListArtistAlbumsInputSchema = z.strictObject({
+  "artistId": z.string(),
+  "market": z.string().optional(),
+  "includeGroups": z.array(z.string()).optional(),
+  "limit": z.number().int().optional(),
+  "offset": z.number().int().optional(),
+}) satisfies z.ZodType<ListArtistAlbumsInput>;
+
+/** Runtime validator for AlbumSummaryPage. */
+export const AlbumSummaryPageSchema = z.strictObject({
+  "albums": z.array(AlbumSummarySchema).nullable(),
+  "limit": signedIntegerSchema,
+  "offset": signedIntegerSchema,
+  "total": signedIntegerSchema,
+  "nextOffset": signedIntegerSchema.optional(),
+}) satisfies z.ZodType<AlbumSummaryPage>;
+
+/** Runtime validator for SearchArtistsInput. */
+export const SearchArtistsInputSchema = z.strictObject({
+  "query": z.string(),
+  "market": z.string().optional(),
+  "limit": z.number().int().optional(),
+  "offset": z.number().int().optional(),
+}) satisfies z.ZodType<SearchArtistsInput>;
+
+/** Runtime validator for ArtistSummaryPage. */
+export const ArtistSummaryPageSchema = z.strictObject({
+  "artists": z.array(ArtistSummarySchema).nullable(),
+  "limit": signedIntegerSchema,
+  "offset": signedIntegerSchema,
+  "total": signedIntegerSchema,
+  "nextOffset": signedIntegerSchema.optional(),
+}) satisfies z.ZodType<ArtistSummaryPage>;
+
+/** Runtime validator for GetAlbumInput. */
+export const GetAlbumInputSchema = z.strictObject({
+  "albumId": z.string(),
+  "market": z.string().optional(),
+}) satisfies z.ZodType<GetAlbumInput>;
+
+/** Runtime validator for ListAlbumTracksInput. */
+export const ListAlbumTracksInputSchema = z.strictObject({
+  "albumId": z.string(),
+  "market": z.string().optional(),
+  "limit": z.number().int().optional(),
+  "offset": z.number().int().optional(),
+}) satisfies z.ZodType<ListAlbumTracksInput>;
+
+/** Runtime validator for AlbumTrackPage. */
+export const AlbumTrackPageSchema = z.strictObject({
+  "albumId": z.string(),
+  "tracks": z.array(TrackSummarySchema).nullable(),
+  "limit": signedIntegerSchema,
+  "offset": signedIntegerSchema,
+  "total": signedIntegerSchema,
+  "nextOffset": signedIntegerSchema.optional(),
+}) satisfies z.ZodType<AlbumTrackPage>;
+
+/** Runtime validator for SearchAlbumsInput. */
+export const SearchAlbumsInputSchema = z.strictObject({
+  "query": z.string(),
+  "market": z.string().optional(),
+  "limit": z.number().int().optional(),
+  "offset": z.number().int().optional(),
+}) satisfies z.ZodType<SearchAlbumsInput>;
+
+/** Runtime validator for ListUserPlaylistsInput. */
+export const ListUserPlaylistsInputSchema = z.strictObject({
+  "limit": z.number().int().optional(),
+  "offset": z.number().int().optional(),
+}) satisfies z.ZodType<ListUserPlaylistsInput>;
+
+/** Runtime validator for PlaylistSummary. */
+export const PlaylistSummarySchema = z.strictObject({
+  "id": z.string(),
+  "name": z.string(),
+  "description": z.string().optional(),
+  "ownerUserId": z.string(),
+  "spotifyUrl": z.string(),
+  "snapshotId": z.string(),
+  "public": z.boolean().optional(),
+}) satisfies z.ZodType<PlaylistSummary>;
+
+/** Runtime validator for PlaylistSummaryPage. */
+export const PlaylistSummaryPageSchema = z.strictObject({
+  "playlists": z.array(PlaylistSummarySchema).nullable(),
+  "limit": signedIntegerSchema,
+  "offset": signedIntegerSchema,
+  "total": signedIntegerSchema,
+  "nextOffset": signedIntegerSchema.optional(),
+}) satisfies z.ZodType<PlaylistSummaryPage>;
+
+/** Runtime validator for SearchPlaylistsInput. */
+export const SearchPlaylistsInputSchema = z.strictObject({
+  "query": z.string(),
+  "market": z.string().optional(),
+  "limit": z.number().int().optional(),
+  "offset": z.number().int().optional(),
+}) satisfies z.ZodType<SearchPlaylistsInput>;
+
+/** Runtime validator for GetPlaylistInput. */
+export const GetPlaylistInputSchema = z.strictObject({
+  "playlistId": z.string(),
+}) satisfies z.ZodType<GetPlaylistInput>;
+
+/** Runtime validator for ListPlaylistTracksInput. */
+export const ListPlaylistTracksInputSchema = z.strictObject({
+  "playlistId": z.string(),
+  "market": z.string().optional(),
+  "limit": z.number().int().optional(),
+  "offset": z.number().int().optional(),
+}) satisfies z.ZodType<ListPlaylistTracksInput>;
 
 /** Runtime validator for PlaylistAlbum. */
 export const PlaylistAlbumSchema = z.strictObject({
@@ -248,7 +709,7 @@ export const PlaylistAlbumSchema = z.strictObject({
 
 /** Runtime validator for PlaylistTrack. */
 export const PlaylistTrackSchema = z.strictObject({
-  "position": z.number().int(),
+  "position": signedIntegerSchema,
   "addedAt": GoTimeJSONSchema.nullable().optional(),
   "addedByUserId": z.string().optional(),
   "isLocal": z.boolean(),
@@ -258,20 +719,20 @@ export const PlaylistTrackSchema = z.strictObject({
   "name": z.string(),
   "artists": z.array(PlaylistArtistSchema).nullable(),
   "album": PlaylistAlbumSchema,
-  "durationMilliseconds": z.number().int(),
+  "durationMilliseconds": signedIntegerSchema,
   "explicit": z.boolean(),
   "isPlayable": z.boolean().optional(),
-  "discNumber": z.number().int(),
-  "trackNumber": z.number().int(),
+  "discNumber": signedIntegerSchema,
+  "trackNumber": signedIntegerSchema,
 }) satisfies z.ZodType<PlaylistTrack>;
 
 /** Runtime validator for PlaylistTrackPage. */
 export const PlaylistTrackPageSchema = z.strictObject({
   "playlistId": z.string(),
   "tracks": z.array(PlaylistTrackSchema).nullable(),
-  "skippedItems": z.number().int(),
-  "limit": z.number().int(),
-  "offset": z.number().int(),
-  "total": z.number().int(),
-  "nextOffset": z.number().int().optional(),
+  "skippedItems": signedIntegerSchema,
+  "limit": signedIntegerSchema,
+  "offset": signedIntegerSchema,
+  "total": signedIntegerSchema,
+  "nextOffset": signedIntegerSchema.optional(),
 }) satisfies z.ZodType<PlaylistTrackPage>;

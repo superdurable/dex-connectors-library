@@ -8,8 +8,8 @@ import re
 from collections.abc import Callable
 from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime, timedelta
-from typing import Any
-from urllib.parse import quote, urlsplit
+from typing import TYPE_CHECKING, Any
+from urllib.parse import quote, unquote, urlsplit
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 import httpx
@@ -69,6 +69,16 @@ from .models import (
     UpdateEventOutput,
 )
 
+if TYPE_CHECKING:
+    from .calendars import (
+        CreateCalendarOperation,
+        DeleteCalendarOperation,
+        DeleteEventOperation,
+        GetCalendarOperation,
+        ListCalendarsOperation,
+        UpdateCalendarOperation,
+    )
+
 GRAPH_BASE = "https://graph.microsoft.com/v1.0"
 PROVIDER = "outlook-calendar"
 MARKER = "String {e8548d82-fea6-423a-bad8-7b6da468e968} Name DexIdempotencyKey"
@@ -107,7 +117,8 @@ def _is_go_dot_atom(value: str) -> bool:
     if not value or value.startswith(".") or value.endswith(".") or ".." in value:
         return False
     return all(
-        character == "." or (
+        character == "."
+        or (
             (33 <= ord(character) <= 126 or ord(character) >= 128 and not 0xD800 <= ord(character) <= 0xDFFF)
             and character not in '()<>[]:;@\\,"'
         )
@@ -382,9 +393,10 @@ class Client:
             validated_local_url = validate_base_url(local_provider_url)
             parsed_local = urlsplit(validated_local_url)
             try:
-                is_loopback = parsed_local.hostname == "localhost" or ipaddress.ip_address(
-                    parsed_local.hostname or ""
-                ).is_loopback
+                is_loopback = (
+                    parsed_local.hostname == "localhost"
+                    or ipaddress.ip_address(parsed_local.hostname or "").is_loopback
+                )
             except ValueError:
                 is_loopback = parsed_local.hostname == "localhost"
             if (
@@ -438,6 +450,42 @@ class Client:
     def query_free_busy(self) -> "QueryFreeBusyOperation":
         """Bind the queryFreeBusy query."""
         return QueryFreeBusyOperation(self)
+
+    def list_calendars(self) -> "ListCalendarsOperation":
+        """Bind the list calendars operation."""
+        from .calendars import ListCalendarsOperation
+
+        return ListCalendarsOperation(self)
+
+    def get_calendar(self) -> "GetCalendarOperation":
+        """Bind the get calendar operation."""
+        from .calendars import GetCalendarOperation
+
+        return GetCalendarOperation(self)
+
+    def create_calendar(self) -> "CreateCalendarOperation":
+        """Bind the create calendar operation."""
+        from .calendars import CreateCalendarOperation
+
+        return CreateCalendarOperation(self)
+
+    def update_calendar(self) -> "UpdateCalendarOperation":
+        """Bind the update calendar operation."""
+        from .calendars import UpdateCalendarOperation
+
+        return UpdateCalendarOperation(self)
+
+    def delete_calendar(self) -> "DeleteCalendarOperation":
+        """Bind the delete calendar operation."""
+        from .calendars import DeleteCalendarOperation
+
+        return DeleteCalendarOperation(self)
+
+    def delete_event(self) -> "DeleteEventOperation":
+        """Bind the delete event operation."""
+        from .calendars import DeleteEventOperation
+
+        return DeleteEventOperation(self)
 
     async def resolve_credentials(self, call: Call, operation: str) -> tuple[Credentials, str]:
         """Resolve a current credential and the selected mailbox path.
@@ -588,14 +636,16 @@ def _calendar_path(root: str, calendar_id: str) -> str:
     return root + ("/calendars/" + _path_escape(calendar_id) if calendar_id else "/calendar")
 
 
-def _page_link(value: str) -> None:
+def _page_link(value: str, resource: str = "/calendarview") -> None:
     parsed = urlsplit(value)
+    path = unquote(parsed.path, errors="strict")
     if (
         parsed.scheme != "https"
         or parsed.netloc != "graph.microsoft.com"
         or parsed.fragment
-        or not parsed.path.startswith("/v1.0/")
-        or not parsed.path.lower().endswith("/calendarview")
+        or bool(re.search(r"%(?![0-9A-Fa-f]{2})", parsed.path))
+        or not path.startswith("/v1.0/")
+        or not path.lower().endswith(resource)
     ):
         raise ValueError(
             "pageToken must be the nextPageToken of a previous page, an https://graph.microsoft.com URL"
@@ -1232,7 +1282,12 @@ class _CreateEventAttempt:
         is_send_forbidden: bool,
     ) -> None:
         self.client, self.call, self.fence, self.input, self.key, self.display = (
-            client, call, fence, input, key, display,
+            client,
+            call,
+            fence,
+            input,
+            key,
+            display,
         )
         self.has_possible_earlier_send = has_possible_earlier_send
         self.can_resend_unknown_outcome = can_resend_unknown_outcome
@@ -1649,9 +1704,7 @@ class UpdateEventOperation:
         except (ValueError, TypeError, KeyError, AttributeError) as error:
             # The PATCH is absolute, so the retry rereads the event and finds the change if it applied.
             return MutationAttempt.retry(
-                _failure(
-                    operation, FailureKind.PROTOCOL, "provider returned an invalid event: " + str(error)
-                )
+                _failure(operation, FailureKind.PROTOCOL, "provider returned an invalid event: " + str(error))
             )
         return MutationAttempt.branch_result("updated", UpdateEventOutput(event), receipt)
 

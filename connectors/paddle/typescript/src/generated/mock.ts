@@ -2,16 +2,158 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { branchCase, retryCase, type Case, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
+import { branchCase, retryCase, uncertainCase, type Case, newMutation, type MockMutation, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
-import type { GetTransactionInput, TransactionStatus } from './models.js';
-import { GetTransactionInputSchema, TransactionStatusSchema } from './models.js';
-import { ProviderID, GetTransactionDefinition } from './definitions.js';
+import type { ListCustomersInput, PaddleCustomer, CustomerPage, CustomerIDInput, CreateCustomerInput, UpdateCustomerInput, ListDiscountsInput, PaddleDiscount, DiscountPage, DiscountIDInput, CreateDiscountInput, UpdateDiscountInput, ListProductsInput, PaddleProduct, ProductPage, ProductIDInput, CreateProductInput, UpdateProductInput, ListPricesInput, PaddlePrice, PricePage, PriceIDInput, PriceBillingCycle, CreatePriceInput, UpdatePriceInput, ListTransactionsInput, TransactionStatus, TransactionPage, CreateTransactionInput, UpdateTransactionInput, GetTransactionInput, ListSubscriptionsInput, PaddleSubscription, SubscriptionPage, SubscriptionIDInput, SetNextBillingDateInput } from './models.js';
+import { ListCustomersInputSchema, PaddleCustomerSchema, CustomerPageSchema, CustomerIDInputSchema, CreateCustomerInputSchema, UpdateCustomerInputSchema, ListDiscountsInputSchema, PaddleDiscountSchema, DiscountPageSchema, DiscountIDInputSchema, CreateDiscountInputSchema, UpdateDiscountInputSchema, ListProductsInputSchema, PaddleProductSchema, ProductPageSchema, ProductIDInputSchema, CreateProductInputSchema, UpdateProductInputSchema, ListPricesInputSchema, PaddlePriceSchema, PricePageSchema, PriceIDInputSchema, PriceBillingCycleSchema, CreatePriceInputSchema, UpdatePriceInputSchema, ListTransactionsInputSchema, TransactionStatusSchema, TransactionPageSchema, CreateTransactionInputSchema, UpdateTransactionInputSchema, GetTransactionInputSchema, ListSubscriptionsInputSchema, PaddleSubscriptionSchema, SubscriptionPageSchema, SubscriptionIDInputSchema, SetNextBillingDateInputSchema } from './models.js';
+import { ProviderID, ListCustomersDefinition, GetCustomerDefinition, CreateCustomerDefinition, UpdateCustomerDefinition, ArchiveCustomerDefinition, ListDiscountsDefinition, GetDiscountDefinition, CreateDiscountDefinition, UpdateDiscountDefinition, ArchiveDiscountDefinition, ListProductsDefinition, GetProductDefinition, CreateProductDefinition, UpdateProductDefinition, ArchiveProductDefinition, ListPricesDefinition, GetPriceDefinition, CreatePriceDefinition, UpdatePriceDefinition, ArchivePriceDefinition, ListTransactionsDefinition, CreateTransactionDefinition, UpdateTransactionDefinition, CancelTransactionDefinition, ListSubscriptionsDefinition, GetSubscriptionDefinition, SetNextBillingDateDefinition, GetTransactionDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
-/** Go zero value for GetTransactionInput in scripted cases. */
-export const emptyGetTransactionInput: GetTransactionInput = GetTransactionInputSchema.parse({
-  "transactionId": '',
+/** Go zero value for ListCustomersInput in scripted cases. */
+export const emptyListCustomersInput: ListCustomersInput = ListCustomersInputSchema.parse({
+  "perPage": 0,
+});
+/** Go zero value for PaddleCustomer in scripted cases. */
+export const emptyPaddleCustomer: PaddleCustomer = PaddleCustomerSchema.parse({
+  "id": '',
+  "email": '',
+  "name": '',
+  "status": '',
+});
+/** Go zero value for CustomerPage in scripted cases. */
+export const emptyCustomerPage: CustomerPage = CustomerPageSchema.parse({
+  "items": [],
+  "hasMore": false,
+  "nextCursor": '',
+});
+/** Go zero value for CustomerIDInput in scripted cases. */
+export const emptyCustomerIDInput: CustomerIDInput = CustomerIDInputSchema.parse({
+  "customerId": '',
+});
+/** Go zero value for CreateCustomerInput in scripted cases. */
+export const emptyCreateCustomerInput: CreateCustomerInput = CreateCustomerInputSchema.parse({
+  "email": '',
+});
+/** Go zero value for UpdateCustomerInput in scripted cases. */
+export const emptyUpdateCustomerInput: UpdateCustomerInput = UpdateCustomerInputSchema.parse({
+  "customerId": '',
+  "email": '',
+  "name": '',
+});
+/** Go zero value for ListDiscountsInput in scripted cases. */
+export const emptyListDiscountsInput: ListDiscountsInput = ListDiscountsInputSchema.parse({
+  "perPage": 0,
+});
+/** Go zero value for PaddleDiscount in scripted cases. */
+export const emptyPaddleDiscount: PaddleDiscount = PaddleDiscountSchema.parse({
+  "id": '',
+  "code": '',
+  "description": '',
+  "type": '',
+  "amount": '',
+  "status": '',
+});
+/** Go zero value for DiscountPage in scripted cases. */
+export const emptyDiscountPage: DiscountPage = DiscountPageSchema.parse({
+  "items": [],
+  "hasMore": false,
+  "nextCursor": '',
+});
+/** Go zero value for DiscountIDInput in scripted cases. */
+export const emptyDiscountIDInput: DiscountIDInput = DiscountIDInputSchema.parse({
+  "discountId": '',
+});
+/** Go zero value for CreateDiscountInput in scripted cases. */
+export const emptyCreateDiscountInput: CreateDiscountInput = CreateDiscountInputSchema.parse({
+  "code": '',
+  "description": '',
+  "amount": '',
+});
+/** Go zero value for UpdateDiscountInput in scripted cases. */
+export const emptyUpdateDiscountInput: UpdateDiscountInput = UpdateDiscountInputSchema.parse({
+  "discountId": '',
+  "description": '',
+  "amount": '',
+});
+/** Go zero value for ListProductsInput in scripted cases. */
+export const emptyListProductsInput: ListProductsInput = ListProductsInputSchema.parse({
+  "perPage": 0,
+});
+/** Go zero value for PaddleProduct in scripted cases. */
+export const emptyPaddleProduct: PaddleProduct = PaddleProductSchema.parse({
+  "id": '',
+  "name": '',
+  "taxCategory": '',
+  "status": '',
+});
+/** Go zero value for ProductPage in scripted cases. */
+export const emptyProductPage: ProductPage = ProductPageSchema.parse({
+  "items": [],
+  "hasMore": false,
+  "nextCursor": '',
+});
+/** Go zero value for ProductIDInput in scripted cases. */
+export const emptyProductIDInput: ProductIDInput = ProductIDInputSchema.parse({
+  "productId": '',
+});
+/** Go zero value for CreateProductInput in scripted cases. */
+export const emptyCreateProductInput: CreateProductInput = CreateProductInputSchema.parse({
+  "name": '',
+  "taxCategory": '',
+});
+/** Go zero value for UpdateProductInput in scripted cases. */
+export const emptyUpdateProductInput: UpdateProductInput = UpdateProductInputSchema.parse({
+  "productId": '',
+  "name": '',
+  "description": '',
+});
+/** Go zero value for ListPricesInput in scripted cases. */
+export const emptyListPricesInput: ListPricesInput = ListPricesInputSchema.parse({
+  "perPage": 0,
+});
+/** Go zero value for PaddlePrice in scripted cases. */
+export const emptyPaddlePrice: PaddlePrice = PaddlePriceSchema.parse({
+  "id": '',
+  "productId": '',
+  "description": '',
+  "amount": '',
+  "currencyCode": '',
+  "status": '',
+  "billingInterval": '',
+  "billingFrequency": 0,
+});
+/** Go zero value for PricePage in scripted cases. */
+export const emptyPricePage: PricePage = PricePageSchema.parse({
+  "items": [],
+  "hasMore": false,
+  "nextCursor": '',
+});
+/** Go zero value for PriceIDInput in scripted cases. */
+export const emptyPriceIDInput: PriceIDInput = PriceIDInputSchema.parse({
+  "priceId": '',
+});
+/** Go zero value for PriceBillingCycle in scripted cases. */
+export const emptyPriceBillingCycle: PriceBillingCycle = PriceBillingCycleSchema.parse({
+  "interval": '',
+  "frequency": 0,
+});
+/** Go zero value for CreatePriceInput in scripted cases. */
+export const emptyCreatePriceInput: CreatePriceInput = CreatePriceInputSchema.parse({
+  "productId": '',
+  "description": '',
+  "amount": '',
+  "currencyCode": '',
+});
+/** Go zero value for UpdatePriceInput in scripted cases. */
+export const emptyUpdatePriceInput: UpdatePriceInput = UpdatePriceInputSchema.parse({
+  "priceId": '',
+  "description": '',
+  "amount": '',
+  "currencyCode": '',
+});
+/** Go zero value for ListTransactionsInput in scripted cases. */
+export const emptyListTransactionsInput: ListTransactionsInput = ListTransactionsInputSchema.parse({
+  "perPage": 0,
 });
 /** Go zero value for TransactionStatus in scripted cases. */
 export const emptyTransactionStatus: TransactionStatus = TransactionStatusSchema.parse({
@@ -19,6 +161,570 @@ export const emptyTransactionStatus: TransactionStatus = TransactionStatusSchema
   "status": '',
   "currencyCode": '',
 });
+/** Go zero value for TransactionPage in scripted cases. */
+export const emptyTransactionPage: TransactionPage = TransactionPageSchema.parse({
+  "items": [],
+  "hasMore": false,
+  "nextCursor": '',
+});
+/** Go zero value for CreateTransactionInput in scripted cases. */
+export const emptyCreateTransactionInput: CreateTransactionInput = CreateTransactionInputSchema.parse({
+  "priceId": '',
+  "quantity": 0,
+});
+/** Go zero value for UpdateTransactionInput in scripted cases. */
+export const emptyUpdateTransactionInput: UpdateTransactionInput = UpdateTransactionInputSchema.parse({
+  "transactionId": '',
+  "customerId": '',
+  "addressId": '',
+});
+/** Go zero value for GetTransactionInput in scripted cases. */
+export const emptyGetTransactionInput: GetTransactionInput = GetTransactionInputSchema.parse({
+  "transactionId": '',
+});
+/** Go zero value for ListSubscriptionsInput in scripted cases. */
+export const emptyListSubscriptionsInput: ListSubscriptionsInput = ListSubscriptionsInputSchema.parse({
+  "perPage": 0,
+});
+/** Go zero value for PaddleSubscription in scripted cases. */
+export const emptyPaddleSubscription: PaddleSubscription = PaddleSubscriptionSchema.parse({
+  "id": '',
+  "status": '',
+  "nextBilledAt": '',
+});
+/** Go zero value for SubscriptionPage in scripted cases. */
+export const emptySubscriptionPage: SubscriptionPage = SubscriptionPageSchema.parse({
+  "items": [],
+  "hasMore": false,
+  "nextCursor": '',
+});
+/** Go zero value for SubscriptionIDInput in scripted cases. */
+export const emptySubscriptionIDInput: SubscriptionIDInput = SubscriptionIDInputSchema.parse({
+  "subscriptionId": '',
+});
+/** Go zero value for SetNextBillingDateInput in scripted cases. */
+export const emptySetNextBillingDateInput: SetNextBillingDateInput = SetNextBillingDateInputSchema.parse({
+  "subscriptionId": '',
+  "nextBilledAt": '',
+});
+
+/** Script the listed branch. */
+export function listCustomersListed(value: CustomerPage, failure?: Failure): Case<CustomerPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listCustomersProviderRejected(value: CustomerPage, failure?: Failure): Case<CustomerPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listCustomersInvalidResponse(value: CustomerPage, failure?: Failure): Case<CustomerPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listCustomersDefect(value: CustomerPage, failure?: Failure): Case<CustomerPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listCustomers. */
+export function listCustomersRetry(failure: Failure, retryAfterMs = 0): Case<CustomerPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listCustomers. */
+export function listCustomersListedDefault(): Case<CustomerPage> {
+  const value = CustomerPageSchema.parse({"hasMore":false,"items":[{"email":"customer@example.com","id":"ctm_01hv8wptq8987qeep44cyrewp9","name":"Sample Customer","status":"active"}],"nextCursor":""});
+  return branchCase("listed", value);
+}
+/** Default listCustomers scenario. */
+export function listCustomersDefault(): Case<CustomerPage> { return listCustomersListedDefault(); }
+
+/** Script the found branch. */
+export function getCustomerFound(value: PaddleCustomer, failure?: Failure): Case<PaddleCustomer> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getCustomerNotFound(value: PaddleCustomer, failure?: Failure): Case<PaddleCustomer> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getCustomerProviderRejected(value: PaddleCustomer, failure?: Failure): Case<PaddleCustomer> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getCustomerInvalidResponse(value: PaddleCustomer, failure?: Failure): Case<PaddleCustomer> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getCustomerDefect(value: PaddleCustomer, failure?: Failure): Case<PaddleCustomer> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getCustomer. */
+export function getCustomerRetry(failure: Failure, retryAfterMs = 0): Case<PaddleCustomer> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getCustomer. */
+export function getCustomerFoundDefault(): Case<PaddleCustomer> {
+  const value = PaddleCustomerSchema.parse({"email":"customer@example.com","id":"ctm_01hv8wptq8987qeep44cyrewp9","name":"Sample Customer","status":"active"});
+  return branchCase("found", value);
+}
+/** Default getCustomer scenario. */
+export function getCustomerDefault(): Case<PaddleCustomer> { return getCustomerFoundDefault(); }
+
+/** Script the created branch. */
+export function createCustomerCreated(value: PaddleCustomer, failure?: Failure): Case<PaddleCustomer> { return branchCase("created", value, failure); }
+/** Script the providerRejected branch. */
+export function createCustomerProviderRejected(value: PaddleCustomer, failure?: Failure): Case<PaddleCustomer> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function createCustomerDefect(value: PaddleCustomer, failure?: Failure): Case<PaddleCustomer> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createCustomer. */
+export function createCustomerRetry(failure: Failure, retryAfterMs = 0): Case<PaddleCustomer> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain createCustomer attempt. */
+export function createCustomerUncertain(value: PaddleCustomer, failure: Failure): Case<PaddleCustomer> { return uncertainCase(value, failure); }
+/** Manifest scenario createdDefault for createCustomer. */
+export function createCustomerCreatedDefault(): Case<PaddleCustomer> {
+  const value = PaddleCustomerSchema.parse({"email":"customer@example.com","id":"ctm_01hv8wptq8987qeep44cyrewp9","name":"Sample Customer","status":"active"});
+  return branchCase("created", value);
+}
+/** Default createCustomer scenario. */
+export function createCustomerDefault(): Case<PaddleCustomer> { return createCustomerCreatedDefault(); }
+
+/** Script the updated branch. */
+export function updateCustomerUpdated(value: PaddleCustomer, failure?: Failure): Case<PaddleCustomer> { return branchCase("updated", value, failure); }
+/** Script the notFound branch. */
+export function updateCustomerNotFound(value: PaddleCustomer, failure?: Failure): Case<PaddleCustomer> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function updateCustomerProviderRejected(value: PaddleCustomer, failure?: Failure): Case<PaddleCustomer> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function updateCustomerInvalidResponse(value: PaddleCustomer, failure?: Failure): Case<PaddleCustomer> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function updateCustomerDefect(value: PaddleCustomer, failure?: Failure): Case<PaddleCustomer> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updateCustomer. */
+export function updateCustomerRetry(failure: Failure, retryAfterMs = 0): Case<PaddleCustomer> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario updatedDefault for updateCustomer. */
+export function updateCustomerUpdatedDefault(): Case<PaddleCustomer> {
+  const value = PaddleCustomerSchema.parse({"email":"customer@example.com","id":"ctm_01hv8wptq8987qeep44cyrewp9","name":"Sample Customer","status":"active"});
+  return branchCase("updated", value);
+}
+/** Default updateCustomer scenario. */
+export function updateCustomerDefault(): Case<PaddleCustomer> { return updateCustomerUpdatedDefault(); }
+
+/** Script the archived branch. */
+export function archiveCustomerArchived(value: PaddleCustomer, failure?: Failure): Case<PaddleCustomer> { return branchCase("archived", value, failure); }
+/** Script the notFound branch. */
+export function archiveCustomerNotFound(value: PaddleCustomer, failure?: Failure): Case<PaddleCustomer> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function archiveCustomerProviderRejected(value: PaddleCustomer, failure?: Failure): Case<PaddleCustomer> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function archiveCustomerInvalidResponse(value: PaddleCustomer, failure?: Failure): Case<PaddleCustomer> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function archiveCustomerDefect(value: PaddleCustomer, failure?: Failure): Case<PaddleCustomer> { return branchCase("defect", value, failure); }
+/** Script a safe retry of archiveCustomer. */
+export function archiveCustomerRetry(failure: Failure, retryAfterMs = 0): Case<PaddleCustomer> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario archivedDefault for archiveCustomer. */
+export function archiveCustomerArchivedDefault(): Case<PaddleCustomer> {
+  const value = PaddleCustomerSchema.parse({"email":"customer@example.com","id":"ctm_01hv8wptq8987qeep44cyrewp9","name":"Sample Customer","status":"archived"});
+  return branchCase("archived", value);
+}
+/** Default archiveCustomer scenario. */
+export function archiveCustomerDefault(): Case<PaddleCustomer> { return archiveCustomerArchivedDefault(); }
+
+/** Script the listed branch. */
+export function listDiscountsListed(value: DiscountPage, failure?: Failure): Case<DiscountPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listDiscountsProviderRejected(value: DiscountPage, failure?: Failure): Case<DiscountPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listDiscountsInvalidResponse(value: DiscountPage, failure?: Failure): Case<DiscountPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listDiscountsDefect(value: DiscountPage, failure?: Failure): Case<DiscountPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listDiscounts. */
+export function listDiscountsRetry(failure: Failure, retryAfterMs = 0): Case<DiscountPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listDiscounts. */
+export function listDiscountsListedDefault(): Case<DiscountPage> {
+  const value = DiscountPageSchema.parse({"hasMore":false,"items":[{"amount":"10","code":"SAVE10","description":"Sample discount","id":"dsc_01gtgztp8fpchantd5g1wrksa3","status":"active","type":"percentage"}],"nextCursor":""});
+  return branchCase("listed", value);
+}
+/** Default listDiscounts scenario. */
+export function listDiscountsDefault(): Case<DiscountPage> { return listDiscountsListedDefault(); }
+
+/** Script the found branch. */
+export function getDiscountFound(value: PaddleDiscount, failure?: Failure): Case<PaddleDiscount> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getDiscountNotFound(value: PaddleDiscount, failure?: Failure): Case<PaddleDiscount> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getDiscountProviderRejected(value: PaddleDiscount, failure?: Failure): Case<PaddleDiscount> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getDiscountInvalidResponse(value: PaddleDiscount, failure?: Failure): Case<PaddleDiscount> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getDiscountDefect(value: PaddleDiscount, failure?: Failure): Case<PaddleDiscount> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getDiscount. */
+export function getDiscountRetry(failure: Failure, retryAfterMs = 0): Case<PaddleDiscount> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getDiscount. */
+export function getDiscountFoundDefault(): Case<PaddleDiscount> {
+  const value = PaddleDiscountSchema.parse({"amount":"10","code":"SAVE10","description":"Sample discount","id":"dsc_01gtgztp8fpchantd5g1wrksa3","status":"active","type":"percentage"});
+  return branchCase("found", value);
+}
+/** Default getDiscount scenario. */
+export function getDiscountDefault(): Case<PaddleDiscount> { return getDiscountFoundDefault(); }
+
+/** Script the created branch. */
+export function createDiscountCreated(value: PaddleDiscount, failure?: Failure): Case<PaddleDiscount> { return branchCase("created", value, failure); }
+/** Script the providerRejected branch. */
+export function createDiscountProviderRejected(value: PaddleDiscount, failure?: Failure): Case<PaddleDiscount> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function createDiscountDefect(value: PaddleDiscount, failure?: Failure): Case<PaddleDiscount> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createDiscount. */
+export function createDiscountRetry(failure: Failure, retryAfterMs = 0): Case<PaddleDiscount> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain createDiscount attempt. */
+export function createDiscountUncertain(value: PaddleDiscount, failure: Failure): Case<PaddleDiscount> { return uncertainCase(value, failure); }
+/** Manifest scenario createdDefault for createDiscount. */
+export function createDiscountCreatedDefault(): Case<PaddleDiscount> {
+  const value = PaddleDiscountSchema.parse({"amount":"10","code":"SAVE10","description":"Sample discount","id":"dsc_01gtgztp8fpchantd5g1wrksa3","status":"active","type":"percentage"});
+  return branchCase("created", value);
+}
+/** Default createDiscount scenario. */
+export function createDiscountDefault(): Case<PaddleDiscount> { return createDiscountCreatedDefault(); }
+
+/** Script the updated branch. */
+export function updateDiscountUpdated(value: PaddleDiscount, failure?: Failure): Case<PaddleDiscount> { return branchCase("updated", value, failure); }
+/** Script the notFound branch. */
+export function updateDiscountNotFound(value: PaddleDiscount, failure?: Failure): Case<PaddleDiscount> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function updateDiscountProviderRejected(value: PaddleDiscount, failure?: Failure): Case<PaddleDiscount> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function updateDiscountInvalidResponse(value: PaddleDiscount, failure?: Failure): Case<PaddleDiscount> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function updateDiscountDefect(value: PaddleDiscount, failure?: Failure): Case<PaddleDiscount> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updateDiscount. */
+export function updateDiscountRetry(failure: Failure, retryAfterMs = 0): Case<PaddleDiscount> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario updatedDefault for updateDiscount. */
+export function updateDiscountUpdatedDefault(): Case<PaddleDiscount> {
+  const value = PaddleDiscountSchema.parse({"amount":"10","code":"SAVE10","description":"Sample discount","id":"dsc_01gtgztp8fpchantd5g1wrksa3","status":"active","type":"percentage"});
+  return branchCase("updated", value);
+}
+/** Default updateDiscount scenario. */
+export function updateDiscountDefault(): Case<PaddleDiscount> { return updateDiscountUpdatedDefault(); }
+
+/** Script the archived branch. */
+export function archiveDiscountArchived(value: PaddleDiscount, failure?: Failure): Case<PaddleDiscount> { return branchCase("archived", value, failure); }
+/** Script the notFound branch. */
+export function archiveDiscountNotFound(value: PaddleDiscount, failure?: Failure): Case<PaddleDiscount> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function archiveDiscountProviderRejected(value: PaddleDiscount, failure?: Failure): Case<PaddleDiscount> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function archiveDiscountInvalidResponse(value: PaddleDiscount, failure?: Failure): Case<PaddleDiscount> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function archiveDiscountDefect(value: PaddleDiscount, failure?: Failure): Case<PaddleDiscount> { return branchCase("defect", value, failure); }
+/** Script a safe retry of archiveDiscount. */
+export function archiveDiscountRetry(failure: Failure, retryAfterMs = 0): Case<PaddleDiscount> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario archivedDefault for archiveDiscount. */
+export function archiveDiscountArchivedDefault(): Case<PaddleDiscount> {
+  const value = PaddleDiscountSchema.parse({"amount":"10","code":"SAVE10","description":"Sample discount","id":"dsc_01gtgztp8fpchantd5g1wrksa3","status":"archived","type":"percentage"});
+  return branchCase("archived", value);
+}
+/** Default archiveDiscount scenario. */
+export function archiveDiscountDefault(): Case<PaddleDiscount> { return archiveDiscountArchivedDefault(); }
+
+/** Script the listed branch. */
+export function listProductsListed(value: ProductPage, failure?: Failure): Case<ProductPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listProductsProviderRejected(value: ProductPage, failure?: Failure): Case<ProductPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listProductsInvalidResponse(value: ProductPage, failure?: Failure): Case<ProductPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listProductsDefect(value: ProductPage, failure?: Failure): Case<ProductPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listProducts. */
+export function listProductsRetry(failure: Failure, retryAfterMs = 0): Case<ProductPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listProducts. */
+export function listProductsListedDefault(): Case<ProductPage> {
+  const value = ProductPageSchema.parse({"hasMore":false,"items":[{"id":"pro_01htz88xpr0mm7b3ta2pjkr7w2","name":"Sample Product","status":"active","taxCategory":"standard"}],"nextCursor":""});
+  return branchCase("listed", value);
+}
+/** Default listProducts scenario. */
+export function listProductsDefault(): Case<ProductPage> { return listProductsListedDefault(); }
+
+/** Script the found branch. */
+export function getProductFound(value: PaddleProduct, failure?: Failure): Case<PaddleProduct> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getProductNotFound(value: PaddleProduct, failure?: Failure): Case<PaddleProduct> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getProductProviderRejected(value: PaddleProduct, failure?: Failure): Case<PaddleProduct> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getProductInvalidResponse(value: PaddleProduct, failure?: Failure): Case<PaddleProduct> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getProductDefect(value: PaddleProduct, failure?: Failure): Case<PaddleProduct> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getProduct. */
+export function getProductRetry(failure: Failure, retryAfterMs = 0): Case<PaddleProduct> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getProduct. */
+export function getProductFoundDefault(): Case<PaddleProduct> {
+  const value = PaddleProductSchema.parse({"id":"pro_01htz88xpr0mm7b3ta2pjkr7w2","name":"Sample Product","status":"active","taxCategory":"standard"});
+  return branchCase("found", value);
+}
+/** Default getProduct scenario. */
+export function getProductDefault(): Case<PaddleProduct> { return getProductFoundDefault(); }
+
+/** Script the created branch. */
+export function createProductCreated(value: PaddleProduct, failure?: Failure): Case<PaddleProduct> { return branchCase("created", value, failure); }
+/** Script the providerRejected branch. */
+export function createProductProviderRejected(value: PaddleProduct, failure?: Failure): Case<PaddleProduct> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function createProductDefect(value: PaddleProduct, failure?: Failure): Case<PaddleProduct> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createProduct. */
+export function createProductRetry(failure: Failure, retryAfterMs = 0): Case<PaddleProduct> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain createProduct attempt. */
+export function createProductUncertain(value: PaddleProduct, failure: Failure): Case<PaddleProduct> { return uncertainCase(value, failure); }
+/** Manifest scenario createdDefault for createProduct. */
+export function createProductCreatedDefault(): Case<PaddleProduct> {
+  const value = PaddleProductSchema.parse({"id":"pro_01htz88xpr0mm7b3ta2pjkr7w2","name":"Sample Product","status":"active","taxCategory":"standard"});
+  return branchCase("created", value);
+}
+/** Default createProduct scenario. */
+export function createProductDefault(): Case<PaddleProduct> { return createProductCreatedDefault(); }
+
+/** Script the updated branch. */
+export function updateProductUpdated(value: PaddleProduct, failure?: Failure): Case<PaddleProduct> { return branchCase("updated", value, failure); }
+/** Script the notFound branch. */
+export function updateProductNotFound(value: PaddleProduct, failure?: Failure): Case<PaddleProduct> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function updateProductProviderRejected(value: PaddleProduct, failure?: Failure): Case<PaddleProduct> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function updateProductInvalidResponse(value: PaddleProduct, failure?: Failure): Case<PaddleProduct> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function updateProductDefect(value: PaddleProduct, failure?: Failure): Case<PaddleProduct> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updateProduct. */
+export function updateProductRetry(failure: Failure, retryAfterMs = 0): Case<PaddleProduct> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario updatedDefault for updateProduct. */
+export function updateProductUpdatedDefault(): Case<PaddleProduct> {
+  const value = PaddleProductSchema.parse({"id":"pro_01htz88xpr0mm7b3ta2pjkr7w2","name":"Sample Product","status":"active","taxCategory":"standard"});
+  return branchCase("updated", value);
+}
+/** Default updateProduct scenario. */
+export function updateProductDefault(): Case<PaddleProduct> { return updateProductUpdatedDefault(); }
+
+/** Script the archived branch. */
+export function archiveProductArchived(value: PaddleProduct, failure?: Failure): Case<PaddleProduct> { return branchCase("archived", value, failure); }
+/** Script the notFound branch. */
+export function archiveProductNotFound(value: PaddleProduct, failure?: Failure): Case<PaddleProduct> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function archiveProductProviderRejected(value: PaddleProduct, failure?: Failure): Case<PaddleProduct> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function archiveProductInvalidResponse(value: PaddleProduct, failure?: Failure): Case<PaddleProduct> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function archiveProductDefect(value: PaddleProduct, failure?: Failure): Case<PaddleProduct> { return branchCase("defect", value, failure); }
+/** Script a safe retry of archiveProduct. */
+export function archiveProductRetry(failure: Failure, retryAfterMs = 0): Case<PaddleProduct> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario archivedDefault for archiveProduct. */
+export function archiveProductArchivedDefault(): Case<PaddleProduct> {
+  const value = PaddleProductSchema.parse({"id":"pro_01htz88xpr0mm7b3ta2pjkr7w2","name":"Sample Product","status":"archived","taxCategory":"standard"});
+  return branchCase("archived", value);
+}
+/** Default archiveProduct scenario. */
+export function archiveProductDefault(): Case<PaddleProduct> { return archiveProductArchivedDefault(); }
+
+/** Script the listed branch. */
+export function listPricesListed(value: PricePage, failure?: Failure): Case<PricePage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listPricesProviderRejected(value: PricePage, failure?: Failure): Case<PricePage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listPricesInvalidResponse(value: PricePage, failure?: Failure): Case<PricePage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listPricesDefect(value: PricePage, failure?: Failure): Case<PricePage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listPrices. */
+export function listPricesRetry(failure: Failure, retryAfterMs = 0): Case<PricePage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listPrices. */
+export function listPricesListedDefault(): Case<PricePage> {
+  const value = PricePageSchema.parse({"hasMore":false,"items":[{"amount":"500","billingFrequency":1,"billingInterval":"month","currencyCode":"USD","description":"Monthly price","id":"pri_01hv0vax6rv18t4tamj848ne4d","productId":"pro_01htz88xpr0mm7b3ta2pjkr7w2","status":"active"}],"nextCursor":""});
+  return branchCase("listed", value);
+}
+/** Default listPrices scenario. */
+export function listPricesDefault(): Case<PricePage> { return listPricesListedDefault(); }
+
+/** Script the found branch. */
+export function getPriceFound(value: PaddlePrice, failure?: Failure): Case<PaddlePrice> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getPriceNotFound(value: PaddlePrice, failure?: Failure): Case<PaddlePrice> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getPriceProviderRejected(value: PaddlePrice, failure?: Failure): Case<PaddlePrice> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getPriceInvalidResponse(value: PaddlePrice, failure?: Failure): Case<PaddlePrice> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getPriceDefect(value: PaddlePrice, failure?: Failure): Case<PaddlePrice> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getPrice. */
+export function getPriceRetry(failure: Failure, retryAfterMs = 0): Case<PaddlePrice> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getPrice. */
+export function getPriceFoundDefault(): Case<PaddlePrice> {
+  const value = PaddlePriceSchema.parse({"amount":"500","billingFrequency":1,"billingInterval":"month","currencyCode":"USD","description":"Monthly price","id":"pri_01hv0vax6rv18t4tamj848ne4d","productId":"pro_01htz88xpr0mm7b3ta2pjkr7w2","status":"active"});
+  return branchCase("found", value);
+}
+/** Default getPrice scenario. */
+export function getPriceDefault(): Case<PaddlePrice> { return getPriceFoundDefault(); }
+
+/** Script the created branch. */
+export function createPriceCreated(value: PaddlePrice, failure?: Failure): Case<PaddlePrice> { return branchCase("created", value, failure); }
+/** Script the providerRejected branch. */
+export function createPriceProviderRejected(value: PaddlePrice, failure?: Failure): Case<PaddlePrice> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function createPriceDefect(value: PaddlePrice, failure?: Failure): Case<PaddlePrice> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createPrice. */
+export function createPriceRetry(failure: Failure, retryAfterMs = 0): Case<PaddlePrice> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain createPrice attempt. */
+export function createPriceUncertain(value: PaddlePrice, failure: Failure): Case<PaddlePrice> { return uncertainCase(value, failure); }
+/** Manifest scenario createdDefault for createPrice. */
+export function createPriceCreatedDefault(): Case<PaddlePrice> {
+  const value = PaddlePriceSchema.parse({"amount":"500","billingFrequency":1,"billingInterval":"month","currencyCode":"USD","description":"Monthly price","id":"pri_01hv0vax6rv18t4tamj848ne4d","productId":"pro_01htz88xpr0mm7b3ta2pjkr7w2","status":"active"});
+  return branchCase("created", value);
+}
+/** Default createPrice scenario. */
+export function createPriceDefault(): Case<PaddlePrice> { return createPriceCreatedDefault(); }
+
+/** Script the updated branch. */
+export function updatePriceUpdated(value: PaddlePrice, failure?: Failure): Case<PaddlePrice> { return branchCase("updated", value, failure); }
+/** Script the notFound branch. */
+export function updatePriceNotFound(value: PaddlePrice, failure?: Failure): Case<PaddlePrice> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function updatePriceProviderRejected(value: PaddlePrice, failure?: Failure): Case<PaddlePrice> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function updatePriceInvalidResponse(value: PaddlePrice, failure?: Failure): Case<PaddlePrice> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function updatePriceDefect(value: PaddlePrice, failure?: Failure): Case<PaddlePrice> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updatePrice. */
+export function updatePriceRetry(failure: Failure, retryAfterMs = 0): Case<PaddlePrice> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario updatedDefault for updatePrice. */
+export function updatePriceUpdatedDefault(): Case<PaddlePrice> {
+  const value = PaddlePriceSchema.parse({"amount":"500","billingFrequency":1,"billingInterval":"month","currencyCode":"USD","description":"Monthly price","id":"pri_01hv0vax6rv18t4tamj848ne4d","productId":"pro_01htz88xpr0mm7b3ta2pjkr7w2","status":"active"});
+  return branchCase("updated", value);
+}
+/** Default updatePrice scenario. */
+export function updatePriceDefault(): Case<PaddlePrice> { return updatePriceUpdatedDefault(); }
+
+/** Script the archived branch. */
+export function archivePriceArchived(value: PaddlePrice, failure?: Failure): Case<PaddlePrice> { return branchCase("archived", value, failure); }
+/** Script the notFound branch. */
+export function archivePriceNotFound(value: PaddlePrice, failure?: Failure): Case<PaddlePrice> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function archivePriceProviderRejected(value: PaddlePrice, failure?: Failure): Case<PaddlePrice> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function archivePriceInvalidResponse(value: PaddlePrice, failure?: Failure): Case<PaddlePrice> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function archivePriceDefect(value: PaddlePrice, failure?: Failure): Case<PaddlePrice> { return branchCase("defect", value, failure); }
+/** Script a safe retry of archivePrice. */
+export function archivePriceRetry(failure: Failure, retryAfterMs = 0): Case<PaddlePrice> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario archivedDefault for archivePrice. */
+export function archivePriceArchivedDefault(): Case<PaddlePrice> {
+  const value = PaddlePriceSchema.parse({"amount":"500","billingFrequency":1,"billingInterval":"month","currencyCode":"USD","description":"Monthly price","id":"pri_01hv0vax6rv18t4tamj848ne4d","productId":"pro_01htz88xpr0mm7b3ta2pjkr7w2","status":"archived"});
+  return branchCase("archived", value);
+}
+/** Default archivePrice scenario. */
+export function archivePriceDefault(): Case<PaddlePrice> { return archivePriceArchivedDefault(); }
+
+/** Script the listed branch. */
+export function listTransactionsListed(value: TransactionPage, failure?: Failure): Case<TransactionPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listTransactionsProviderRejected(value: TransactionPage, failure?: Failure): Case<TransactionPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listTransactionsInvalidResponse(value: TransactionPage, failure?: Failure): Case<TransactionPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listTransactionsDefect(value: TransactionPage, failure?: Failure): Case<TransactionPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listTransactions. */
+export function listTransactionsRetry(failure: Failure, retryAfterMs = 0): Case<TransactionPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listTransactions. */
+export function listTransactionsListedDefault(): Case<TransactionPage> {
+  const value = TransactionPageSchema.parse({"hasMore":false,"items":[{"currencyCode":"USD","id":"txn_01hv8wptq8987qeep44cyrewp9","status":"completed"}],"nextCursor":""});
+  return branchCase("listed", value);
+}
+/** Default listTransactions scenario. */
+export function listTransactionsDefault(): Case<TransactionPage> { return listTransactionsListedDefault(); }
+
+/** Script the created branch. */
+export function createTransactionCreated(value: TransactionStatus, failure?: Failure): Case<TransactionStatus> { return branchCase("created", value, failure); }
+/** Script the providerRejected branch. */
+export function createTransactionProviderRejected(value: TransactionStatus, failure?: Failure): Case<TransactionStatus> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function createTransactionDefect(value: TransactionStatus, failure?: Failure): Case<TransactionStatus> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createTransaction. */
+export function createTransactionRetry(failure: Failure, retryAfterMs = 0): Case<TransactionStatus> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain createTransaction attempt. */
+export function createTransactionUncertain(value: TransactionStatus, failure: Failure): Case<TransactionStatus> { return uncertainCase(value, failure); }
+/** Manifest scenario createdDefault for createTransaction. */
+export function createTransactionCreatedDefault(): Case<TransactionStatus> {
+  const value = TransactionStatusSchema.parse({"currencyCode":"USD","id":"txn_01hv8wptq8987qeep44cyrewp9","status":"draft"});
+  return branchCase("created", value);
+}
+/** Default createTransaction scenario. */
+export function createTransactionDefault(): Case<TransactionStatus> { return createTransactionCreatedDefault(); }
+
+/** Script the updated branch. */
+export function updateTransactionUpdated(value: TransactionStatus, failure?: Failure): Case<TransactionStatus> { return branchCase("updated", value, failure); }
+/** Script the notFound branch. */
+export function updateTransactionNotFound(value: TransactionStatus, failure?: Failure): Case<TransactionStatus> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function updateTransactionProviderRejected(value: TransactionStatus, failure?: Failure): Case<TransactionStatus> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function updateTransactionInvalidResponse(value: TransactionStatus, failure?: Failure): Case<TransactionStatus> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function updateTransactionDefect(value: TransactionStatus, failure?: Failure): Case<TransactionStatus> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updateTransaction. */
+export function updateTransactionRetry(failure: Failure, retryAfterMs = 0): Case<TransactionStatus> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario updatedDefault for updateTransaction. */
+export function updateTransactionUpdatedDefault(): Case<TransactionStatus> {
+  const value = TransactionStatusSchema.parse({"currencyCode":"USD","id":"txn_01hv8wptq8987qeep44cyrewp9","status":"ready"});
+  return branchCase("updated", value);
+}
+/** Default updateTransaction scenario. */
+export function updateTransactionDefault(): Case<TransactionStatus> { return updateTransactionUpdatedDefault(); }
+
+/** Script the canceled branch. */
+export function cancelTransactionCanceled(value: TransactionStatus, failure?: Failure): Case<TransactionStatus> { return branchCase("canceled", value, failure); }
+/** Script the notFound branch. */
+export function cancelTransactionNotFound(value: TransactionStatus, failure?: Failure): Case<TransactionStatus> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function cancelTransactionProviderRejected(value: TransactionStatus, failure?: Failure): Case<TransactionStatus> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function cancelTransactionInvalidResponse(value: TransactionStatus, failure?: Failure): Case<TransactionStatus> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function cancelTransactionDefect(value: TransactionStatus, failure?: Failure): Case<TransactionStatus> { return branchCase("defect", value, failure); }
+/** Script a safe retry of cancelTransaction. */
+export function cancelTransactionRetry(failure: Failure, retryAfterMs = 0): Case<TransactionStatus> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario canceledDefault for cancelTransaction. */
+export function cancelTransactionCanceledDefault(): Case<TransactionStatus> {
+  const value = TransactionStatusSchema.parse({"currencyCode":"USD","id":"txn_01hv8wptq8987qeep44cyrewp9","status":"canceled"});
+  return branchCase("canceled", value);
+}
+/** Default cancelTransaction scenario. */
+export function cancelTransactionDefault(): Case<TransactionStatus> { return cancelTransactionCanceledDefault(); }
+
+/** Script the listed branch. */
+export function listSubscriptionsListed(value: SubscriptionPage, failure?: Failure): Case<SubscriptionPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listSubscriptionsProviderRejected(value: SubscriptionPage, failure?: Failure): Case<SubscriptionPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listSubscriptionsInvalidResponse(value: SubscriptionPage, failure?: Failure): Case<SubscriptionPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listSubscriptionsDefect(value: SubscriptionPage, failure?: Failure): Case<SubscriptionPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listSubscriptions. */
+export function listSubscriptionsRetry(failure: Failure, retryAfterMs = 0): Case<SubscriptionPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listSubscriptions. */
+export function listSubscriptionsListedDefault(): Case<SubscriptionPage> {
+  const value = SubscriptionPageSchema.parse({"hasMore":false,"items":[{"id":"sub_01hv8y5ehszzq0yv20ttx3166y","nextBilledAt":"2030-05-12T10:37:59Z","status":"active"}],"nextCursor":""});
+  return branchCase("listed", value);
+}
+/** Default listSubscriptions scenario. */
+export function listSubscriptionsDefault(): Case<SubscriptionPage> { return listSubscriptionsListedDefault(); }
+
+/** Script the found branch. */
+export function getSubscriptionFound(value: PaddleSubscription, failure?: Failure): Case<PaddleSubscription> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getSubscriptionNotFound(value: PaddleSubscription, failure?: Failure): Case<PaddleSubscription> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getSubscriptionProviderRejected(value: PaddleSubscription, failure?: Failure): Case<PaddleSubscription> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getSubscriptionInvalidResponse(value: PaddleSubscription, failure?: Failure): Case<PaddleSubscription> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getSubscriptionDefect(value: PaddleSubscription, failure?: Failure): Case<PaddleSubscription> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getSubscription. */
+export function getSubscriptionRetry(failure: Failure, retryAfterMs = 0): Case<PaddleSubscription> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getSubscription. */
+export function getSubscriptionFoundDefault(): Case<PaddleSubscription> {
+  const value = PaddleSubscriptionSchema.parse({"id":"sub_01hv8y5ehszzq0yv20ttx3166y","nextBilledAt":"2030-05-12T10:37:59Z","status":"active"});
+  return branchCase("found", value);
+}
+/** Default getSubscription scenario. */
+export function getSubscriptionDefault(): Case<PaddleSubscription> { return getSubscriptionFoundDefault(); }
+
+/** Script the updated branch. */
+export function setNextBillingDateUpdated(value: PaddleSubscription, failure?: Failure): Case<PaddleSubscription> { return branchCase("updated", value, failure); }
+/** Script the notFound branch. */
+export function setNextBillingDateNotFound(value: PaddleSubscription, failure?: Failure): Case<PaddleSubscription> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function setNextBillingDateProviderRejected(value: PaddleSubscription, failure?: Failure): Case<PaddleSubscription> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function setNextBillingDateInvalidResponse(value: PaddleSubscription, failure?: Failure): Case<PaddleSubscription> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function setNextBillingDateDefect(value: PaddleSubscription, failure?: Failure): Case<PaddleSubscription> { return branchCase("defect", value, failure); }
+/** Script a safe retry of setNextBillingDate. */
+export function setNextBillingDateRetry(failure: Failure, retryAfterMs = 0): Case<PaddleSubscription> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario updatedDefault for setNextBillingDate. */
+export function setNextBillingDateUpdatedDefault(): Case<PaddleSubscription> {
+  const value = PaddleSubscriptionSchema.parse({"id":"sub_01hv8y5ehszzq0yv20ttx3166y","nextBilledAt":"2030-06-12T10:37:59Z","status":"active"});
+  return branchCase("updated", value);
+}
+/** Default setNextBillingDate scenario. */
+export function setNextBillingDateDefault(): Case<PaddleSubscription> { return setNextBillingDateUpdatedDefault(); }
 
 /** Script the found branch. */
 export function getTransactionFound(value: TransactionStatus, failure?: Failure): Case<TransactionStatus> { return branchCase("found", value, failure); }
@@ -42,17 +748,125 @@ export function getTransactionDefault(): Case<TransactionStatus> { return getTra
 
 /** Scripted operations and manifest defaults for this connector. */
 export class GeneratedMock implements Operations {
+  readonly #listCustomers: MockQuery<ListCustomersInput, CustomerPage>;
+  readonly #getCustomer: MockQuery<CustomerIDInput, PaddleCustomer>;
+  readonly #createCustomer: MockMutation<CreateCustomerInput, PaddleCustomer>;
+  readonly #updateCustomer: MockMutation<UpdateCustomerInput, PaddleCustomer>;
+  readonly #archiveCustomer: MockMutation<CustomerIDInput, PaddleCustomer>;
+  readonly #listDiscounts: MockQuery<ListDiscountsInput, DiscountPage>;
+  readonly #getDiscount: MockQuery<DiscountIDInput, PaddleDiscount>;
+  readonly #createDiscount: MockMutation<CreateDiscountInput, PaddleDiscount>;
+  readonly #updateDiscount: MockMutation<UpdateDiscountInput, PaddleDiscount>;
+  readonly #archiveDiscount: MockMutation<DiscountIDInput, PaddleDiscount>;
+  readonly #listProducts: MockQuery<ListProductsInput, ProductPage>;
+  readonly #getProduct: MockQuery<ProductIDInput, PaddleProduct>;
+  readonly #createProduct: MockMutation<CreateProductInput, PaddleProduct>;
+  readonly #updateProduct: MockMutation<UpdateProductInput, PaddleProduct>;
+  readonly #archiveProduct: MockMutation<ProductIDInput, PaddleProduct>;
+  readonly #listPrices: MockQuery<ListPricesInput, PricePage>;
+  readonly #getPrice: MockQuery<PriceIDInput, PaddlePrice>;
+  readonly #createPrice: MockMutation<CreatePriceInput, PaddlePrice>;
+  readonly #updatePrice: MockMutation<UpdatePriceInput, PaddlePrice>;
+  readonly #archivePrice: MockMutation<PriceIDInput, PaddlePrice>;
+  readonly #listTransactions: MockQuery<ListTransactionsInput, TransactionPage>;
+  readonly #createTransaction: MockMutation<CreateTransactionInput, TransactionStatus>;
+  readonly #updateTransaction: MockMutation<UpdateTransactionInput, TransactionStatus>;
+  readonly #cancelTransaction: MockMutation<GetTransactionInput, TransactionStatus>;
+  readonly #listSubscriptions: MockQuery<ListSubscriptionsInput, SubscriptionPage>;
+  readonly #getSubscription: MockQuery<SubscriptionIDInput, PaddleSubscription>;
+  readonly #setNextBillingDate: MockMutation<SetNextBillingDateInput, PaddleSubscription>;
   readonly #getTransaction: MockQuery<GetTransactionInput, TransactionStatus>;
   readonly #connection: Connection;
 
   constructor(connectionName: string) {
+    this.#listCustomers = newQuery<ListCustomersInput, CustomerPage>(ListCustomersDefinition).default(listCustomersDefault());
+    this.#getCustomer = newQuery<CustomerIDInput, PaddleCustomer>(GetCustomerDefinition).default(getCustomerDefault());
+    this.#createCustomer = newMutation<CreateCustomerInput, PaddleCustomer>(CreateCustomerDefinition).default(createCustomerDefault());
+    this.#updateCustomer = newMutation<UpdateCustomerInput, PaddleCustomer>(UpdateCustomerDefinition).default(updateCustomerDefault());
+    this.#archiveCustomer = newMutation<CustomerIDInput, PaddleCustomer>(ArchiveCustomerDefinition).default(archiveCustomerDefault());
+    this.#listDiscounts = newQuery<ListDiscountsInput, DiscountPage>(ListDiscountsDefinition).default(listDiscountsDefault());
+    this.#getDiscount = newQuery<DiscountIDInput, PaddleDiscount>(GetDiscountDefinition).default(getDiscountDefault());
+    this.#createDiscount = newMutation<CreateDiscountInput, PaddleDiscount>(CreateDiscountDefinition).default(createDiscountDefault());
+    this.#updateDiscount = newMutation<UpdateDiscountInput, PaddleDiscount>(UpdateDiscountDefinition).default(updateDiscountDefault());
+    this.#archiveDiscount = newMutation<DiscountIDInput, PaddleDiscount>(ArchiveDiscountDefinition).default(archiveDiscountDefault());
+    this.#listProducts = newQuery<ListProductsInput, ProductPage>(ListProductsDefinition).default(listProductsDefault());
+    this.#getProduct = newQuery<ProductIDInput, PaddleProduct>(GetProductDefinition).default(getProductDefault());
+    this.#createProduct = newMutation<CreateProductInput, PaddleProduct>(CreateProductDefinition).default(createProductDefault());
+    this.#updateProduct = newMutation<UpdateProductInput, PaddleProduct>(UpdateProductDefinition).default(updateProductDefault());
+    this.#archiveProduct = newMutation<ProductIDInput, PaddleProduct>(ArchiveProductDefinition).default(archiveProductDefault());
+    this.#listPrices = newQuery<ListPricesInput, PricePage>(ListPricesDefinition).default(listPricesDefault());
+    this.#getPrice = newQuery<PriceIDInput, PaddlePrice>(GetPriceDefinition).default(getPriceDefault());
+    this.#createPrice = newMutation<CreatePriceInput, PaddlePrice>(CreatePriceDefinition).default(createPriceDefault());
+    this.#updatePrice = newMutation<UpdatePriceInput, PaddlePrice>(UpdatePriceDefinition).default(updatePriceDefault());
+    this.#archivePrice = newMutation<PriceIDInput, PaddlePrice>(ArchivePriceDefinition).default(archivePriceDefault());
+    this.#listTransactions = newQuery<ListTransactionsInput, TransactionPage>(ListTransactionsDefinition).default(listTransactionsDefault());
+    this.#createTransaction = newMutation<CreateTransactionInput, TransactionStatus>(CreateTransactionDefinition).default(createTransactionDefault());
+    this.#updateTransaction = newMutation<UpdateTransactionInput, TransactionStatus>(UpdateTransactionDefinition).default(updateTransactionDefault());
+    this.#cancelTransaction = newMutation<GetTransactionInput, TransactionStatus>(CancelTransactionDefinition).default(cancelTransactionDefault());
+    this.#listSubscriptions = newQuery<ListSubscriptionsInput, SubscriptionPage>(ListSubscriptionsDefinition).default(listSubscriptionsDefault());
+    this.#getSubscription = newQuery<SubscriptionIDInput, PaddleSubscription>(GetSubscriptionDefinition).default(getSubscriptionDefault());
+    this.#setNextBillingDate = newMutation<SetNextBillingDateInput, PaddleSubscription>(SetNextBillingDateDefinition).default(setNextBillingDateDefault());
     this.#getTransaction = newQuery<GetTransactionInput, TransactionStatus>(GetTransactionDefinition).default(getTransactionDefault());
     this.#connection = newConnectionWithOperations(this, { provider: ProviderID, name: connectionName });
   }
 
   connection(): Connection { return this.#connection; }
+  listCustomers(): MockQuery<ListCustomersInput, CustomerPage> { return this.#listCustomers; }
+  getCustomer(): MockQuery<CustomerIDInput, PaddleCustomer> { return this.#getCustomer; }
+  createCustomer(): MockMutation<CreateCustomerInput, PaddleCustomer> { return this.#createCustomer; }
+  updateCustomer(): MockMutation<UpdateCustomerInput, PaddleCustomer> { return this.#updateCustomer; }
+  archiveCustomer(): MockMutation<CustomerIDInput, PaddleCustomer> { return this.#archiveCustomer; }
+  listDiscounts(): MockQuery<ListDiscountsInput, DiscountPage> { return this.#listDiscounts; }
+  getDiscount(): MockQuery<DiscountIDInput, PaddleDiscount> { return this.#getDiscount; }
+  createDiscount(): MockMutation<CreateDiscountInput, PaddleDiscount> { return this.#createDiscount; }
+  updateDiscount(): MockMutation<UpdateDiscountInput, PaddleDiscount> { return this.#updateDiscount; }
+  archiveDiscount(): MockMutation<DiscountIDInput, PaddleDiscount> { return this.#archiveDiscount; }
+  listProducts(): MockQuery<ListProductsInput, ProductPage> { return this.#listProducts; }
+  getProduct(): MockQuery<ProductIDInput, PaddleProduct> { return this.#getProduct; }
+  createProduct(): MockMutation<CreateProductInput, PaddleProduct> { return this.#createProduct; }
+  updateProduct(): MockMutation<UpdateProductInput, PaddleProduct> { return this.#updateProduct; }
+  archiveProduct(): MockMutation<ProductIDInput, PaddleProduct> { return this.#archiveProduct; }
+  listPrices(): MockQuery<ListPricesInput, PricePage> { return this.#listPrices; }
+  getPrice(): MockQuery<PriceIDInput, PaddlePrice> { return this.#getPrice; }
+  createPrice(): MockMutation<CreatePriceInput, PaddlePrice> { return this.#createPrice; }
+  updatePrice(): MockMutation<UpdatePriceInput, PaddlePrice> { return this.#updatePrice; }
+  archivePrice(): MockMutation<PriceIDInput, PaddlePrice> { return this.#archivePrice; }
+  listTransactions(): MockQuery<ListTransactionsInput, TransactionPage> { return this.#listTransactions; }
+  createTransaction(): MockMutation<CreateTransactionInput, TransactionStatus> { return this.#createTransaction; }
+  updateTransaction(): MockMutation<UpdateTransactionInput, TransactionStatus> { return this.#updateTransaction; }
+  cancelTransaction(): MockMutation<GetTransactionInput, TransactionStatus> { return this.#cancelTransaction; }
+  listSubscriptions(): MockQuery<ListSubscriptionsInput, SubscriptionPage> { return this.#listSubscriptions; }
+  getSubscription(): MockQuery<SubscriptionIDInput, PaddleSubscription> { return this.#getSubscription; }
+  setNextBillingDate(): MockMutation<SetNextBillingDateInput, PaddleSubscription> { return this.#setNextBillingDate; }
   getTransaction(): MockQuery<GetTransactionInput, TransactionStatus> { return this.#getTransaction; }
   assertNoFailures(): void {
+    this.#listCustomers.assertNoFailures();
+    this.#getCustomer.assertNoFailures();
+    this.#createCustomer.assertNoFailures();
+    this.#updateCustomer.assertNoFailures();
+    this.#archiveCustomer.assertNoFailures();
+    this.#listDiscounts.assertNoFailures();
+    this.#getDiscount.assertNoFailures();
+    this.#createDiscount.assertNoFailures();
+    this.#updateDiscount.assertNoFailures();
+    this.#archiveDiscount.assertNoFailures();
+    this.#listProducts.assertNoFailures();
+    this.#getProduct.assertNoFailures();
+    this.#createProduct.assertNoFailures();
+    this.#updateProduct.assertNoFailures();
+    this.#archiveProduct.assertNoFailures();
+    this.#listPrices.assertNoFailures();
+    this.#getPrice.assertNoFailures();
+    this.#createPrice.assertNoFailures();
+    this.#updatePrice.assertNoFailures();
+    this.#archivePrice.assertNoFailures();
+    this.#listTransactions.assertNoFailures();
+    this.#createTransaction.assertNoFailures();
+    this.#updateTransaction.assertNoFailures();
+    this.#cancelTransaction.assertNoFailures();
+    this.#listSubscriptions.assertNoFailures();
+    this.#getSubscription.assertNoFailures();
+    this.#setNextBillingDate.assertNoFailures();
     this.#getTransaction.assertNoFailures();
   }
 }

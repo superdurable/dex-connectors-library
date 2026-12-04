@@ -12,17 +12,46 @@ from dex_connectors.sdk.projectconfig import load_from_environment
 
 from dex_connectors.close import new_project_connection
 
+from .call_inspection import CallInspectionFlow
+from .contact_inspection import ContactInspectionFlow
+from .draft_send import DraftSendFlow
+from .email_inspection import EmailInspectionFlow
 from .flow import CONNECTION_NAME, CloseLookupFlow
+from .meeting_inspection import MeetingInspectionFlow
+from .note_inspection import NoteInspectionFlow
+from .opportunity_inspection import OpportunityInspectionFlow
+from .resource_creation import CreationFlow
+from .resource_deletion import DeletionFlow
+from .resource_update import UpdateFlow
+from .sms_inspection import SMSInspectionFlow
+from .task_inspection import TaskInspectionFlow
 
 
 async def run_worker() -> None:
-    """Load the named Dex Web connection and serve Close lookups."""
+    """Load the named Dex Web connection and serve Close CRM operations."""
     project = await load_from_environment()
     connection = None
     cache = None
     try:
         connection = new_project_connection(project, CONNECTION_NAME)
-        registry = dex.Registry([CloseLookupFlow(connection)], allow_async_handlers=True)
+        registry = dex.Registry(
+            [
+                CreationFlow(connection),
+                UpdateFlow(connection),
+                DeletionFlow(connection),
+                DraftSendFlow(connection),
+                CloseLookupFlow(connection),
+                ContactInspectionFlow(connection),
+                OpportunityInspectionFlow(connection),
+                TaskInspectionFlow(connection),
+                NoteInspectionFlow(connection),
+                CallInspectionFlow(connection),
+                EmailInspectionFlow(connection),
+                SMSInspectionFlow(connection),
+                MeetingInspectionFlow(connection),
+            ],
+            allow_async_handlers=True,
+        )
         cache_directory = os.environ.get(
             "DEX_BLOB_CACHE_DIR", str(Path(tempfile.gettempdir()) / "dex-close-lookup-blobs")
         )

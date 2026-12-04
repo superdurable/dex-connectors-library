@@ -71,6 +71,49 @@ export function decodeCredentials(value: unknown): Credentials {
 /** Host-owned source of private connector credentials. */
 export type CredentialSource = CredentialProvider<Credentials>;
 
+/** CreateAliasInput associates an alias with an existing distinct ID. */
+export interface CreateAliasInput {
+  /** DistinctID is the existing, stable person identity. */
+  "distinctId": string;
+  /** Alias is the new identity to associate with the person. */
+  "alias": string;
+  /** Timestamp is the fixed event time in RFC3339 format. */
+  "timestamp": string;
+}
+/** CapturedEvent reports acceptance for processing, not confirmed ingestion. */
+export interface CapturedEvent {
+  /** EventID is the stable UUID sent to PostHog for retry deduplication. */
+  "eventId": string;
+  /** Accepted is true only when PostHog acknowledged the event without a quota limit. */
+  "accepted": boolean;
+}
+/** IdentifyPersonInput associates non-secret properties with a distinct ID. */
+export interface IdentifyPersonInput {
+  /** DistinctID is the stable person identity. */
+  "distinctId": string;
+  /** Timestamp is the fixed event time in RFC3339 format. */
+  "timestamp": string;
+  /** Properties are non-secret values to set on the person profile. */
+  "properties": { [key: string]: string } | null;
+}
+/** TrackPageViewInput captures one page view. */
+export interface TrackPageViewInput {
+  /** DistinctID is the stable person or anonymous identity. */
+  "distinctId": string;
+  /** URL is an absolute HTTPS page URL without credentials, query, or fragment. */
+  "url": string;
+  /** Timestamp is the fixed event time in RFC3339 format. */
+  "timestamp": string;
+}
+/** TrackScreenViewInput captures one named screen view. */
+export interface TrackScreenViewInput {
+  /** DistinctID is the stable person or anonymous identity. */
+  "distinctId": string;
+  /** Name is the screen name shown in PostHog paths. */
+  "name": string;
+  /** Timestamp is the fixed event time in RFC3339 format. */
+  "timestamp": string;
+}
 /** CaptureEventInput is one event with stable identity and time across retries. */
 export interface CaptureEventInput {
   /** Event is a nonempty custom event name. */
@@ -81,13 +124,6 @@ export interface CaptureEventInput {
   "timestamp": string;
   /** Properties contains non-secret string dimensions, excluding identity and person mutations. */
   "properties"?: { [key: string]: string } | undefined;
-}
-/** CapturedEvent reports acceptance for processing, not confirmed ingestion. */
-export interface CapturedEvent {
-  /** EventID is the stable UUID sent to PostHog for retry deduplication. */
-  "eventId": string;
-  /** Accepted is true only when PostHog acknowledged the event without a quota limit. */
-  "accepted": boolean;
 }
 /** ListInsightsInput selects a project and bounded offset page of saved insights. */
 export interface ListInsightsInput {
@@ -117,6 +153,40 @@ export interface InsightsPage {
   "limit": number;
 }
 
+/** Runtime validator for CreateAliasInput. */
+export const CreateAliasInputSchema = z.strictObject({
+  "distinctId": z.string(),
+  "alias": z.string(),
+  "timestamp": z.string(),
+}) satisfies z.ZodType<CreateAliasInput>;
+
+/** Runtime validator for CapturedEvent. */
+export const CapturedEventSchema = z.strictObject({
+  "eventId": z.string(),
+  "accepted": z.boolean(),
+}) satisfies z.ZodType<CapturedEvent>;
+
+/** Runtime validator for IdentifyPersonInput. */
+export const IdentifyPersonInputSchema = z.strictObject({
+  "distinctId": z.string(),
+  "timestamp": z.string(),
+  "properties": z.record(z.string(), z.string()).nullable(),
+}) satisfies z.ZodType<IdentifyPersonInput>;
+
+/** Runtime validator for TrackPageViewInput. */
+export const TrackPageViewInputSchema = z.strictObject({
+  "distinctId": z.string(),
+  "url": z.string(),
+  "timestamp": z.string(),
+}) satisfies z.ZodType<TrackPageViewInput>;
+
+/** Runtime validator for TrackScreenViewInput. */
+export const TrackScreenViewInputSchema = z.strictObject({
+  "distinctId": z.string(),
+  "name": z.string(),
+  "timestamp": z.string(),
+}) satisfies z.ZodType<TrackScreenViewInput>;
+
 /** Runtime validator for CaptureEventInput. */
 export const CaptureEventInputSchema = z.strictObject({
   "event": z.string(),
@@ -124,12 +194,6 @@ export const CaptureEventInputSchema = z.strictObject({
   "timestamp": z.string(),
   "properties": z.record(z.string(), z.string()).optional(),
 }) satisfies z.ZodType<CaptureEventInput>;
-
-/** Runtime validator for CapturedEvent. */
-export const CapturedEventSchema = z.strictObject({
-  "eventId": z.string(),
-  "accepted": z.boolean(),
-}) satisfies z.ZodType<CapturedEvent>;
 
 /** Runtime validator for ListInsightsInput. */
 export const ListInsightsInputSchema = z.strictObject({

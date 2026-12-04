@@ -2,13 +2,29 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { ConnectionRefSchema, type ConnectionRef, type Query } from '@superdurable/connectors-sdk';
+import { ConnectionRefSchema, type ConnectionRef, type Mutation, type Query } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
-import type { ListVoicesInput, ListVoicesOutput, CreateSpeechInput, CreateSpeechOutput } from './models.js';
+import type { ListModelsInput, ModelsList, ListHistoryItemsInput, HistoryItemsPage, HistoryItemIdentityInput, HistoryItemMetadata, DeletedHistoryItem, GetVoiceInput, Voice, EditVoiceMetadataInput, EditedVoiceMetadata, DeletedVoice, UpdateVoiceSettingsInput, UpdatedVoiceSettings, ListVoicesInput, ListVoicesOutput, CreateSpeechInput, CreateSpeechOutput } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
 export interface Operations {
+  /** Invoke listModels through this connection. */
+  listModels(): Query<ListModelsInput, ModelsList>;
+  /** Invoke listHistoryItems through this connection. */
+  listHistoryItems(): Query<ListHistoryItemsInput, HistoryItemsPage>;
+  /** Invoke getHistoryItem through this connection. */
+  getHistoryItem(): Query<HistoryItemIdentityInput, HistoryItemMetadata>;
+  /** Invoke deleteHistoryItem through this connection. */
+  deleteHistoryItem(): Mutation<HistoryItemIdentityInput, DeletedHistoryItem>;
+  /** Invoke getVoice through this connection. */
+  getVoice(): Query<GetVoiceInput, Voice>;
+  /** Invoke editVoiceMetadata through this connection. */
+  editVoiceMetadata(): Mutation<EditVoiceMetadataInput, EditedVoiceMetadata>;
+  /** Invoke deleteVoice through this connection. */
+  deleteVoice(): Mutation<GetVoiceInput, DeletedVoice>;
+  /** Invoke updateVoiceSettings through this connection. */
+  updateVoiceSettings(): Mutation<UpdateVoiceSettingsInput, UpdatedVoiceSettings>;
   /** Invoke listVoices through this connection. */
   listVoices(): Query<ListVoicesInput, ListVoicesOutput>;
   /** Invoke createSpeech through this connection. */

@@ -24,10 +24,10 @@ async function invokeGitHub(scenario: Scenario, recorder: ExchangeRecorder, cont
     if (response.body.length > request.maxResponseBytes!) throw new BodyTooLargeError(response.status, response.headers);
     return response;
   };
-  const accessToken = scenario.name === 'getAuthenticatedProfile-defect' ? '' : scenario.name === 'getAuthenticatedProfile-refresh-after-rejection' ? 'rejected-token' : 'manifest-access-token';
+  const accessToken = scenario.name === 'getAuthenticatedProfile-defect' ? '' : scenario.name.endsWith('-refresh-after-rejection') ? 'rejected-token' : 'manifest-access-token';
   const initialCredentials: Credentials = { authMethodId: conformanceAuthMethodId(scenario), accessToken: new SecretString(accessToken), oauthClientId: 'client-id', oauthClientSecret: new SecretString('client-secret') };
   const credentials = new StaticCredentialProvider([[connection, initialCredentials]]);
-  const credentialSource = scenario.name === 'getAuthenticatedProfile-refresh-after-rejection'
+  const credentialSource = scenario.name.endsWith('-refresh-after-rejection')
     ? { resolve: (call: Call) => credentials.resolve(call), resolveWithRefresh: (call: Call) => credentials.resolveWithRefresh(call),
         resolveAfterRejection: async () => ({ ...initialCredentials, accessToken: new SecretString('replacement-token') }) }
     : credentials;

@@ -19,7 +19,7 @@ type CreateEventInput struct {
 	// Name is the event name and cannot use Resend's reserved prefix.
 	Name string `json:"name"`
 	// Schema maps payload keys to string, number, boolean, or date.
-	Schema map[string]string `json:"schema,omitempty"`
+	Schema map[string]string `json:"schema,omitempty" connectorInputDefault:"absent"`
 }
 
 // GetEventInput selects an event type by ID or name.
@@ -41,7 +41,7 @@ type UpdateEventInput struct {
 	// Identifier is the event ID or name.
 	Identifier string `json:"identifier"`
 	// Schema replaces the flat field map when non-nil.
-	Schema *map[string]string `json:"schema"`
+	Schema *map[string]string `json:"schema" connectorInputDefault:"null"`
 	// ClearSchema removes the provider schema instead of replacing it.
 	ClearSchema bool `json:"clearSchema,omitempty"`
 }
@@ -61,7 +61,7 @@ type SendEventInput struct {
 	// Email identifies the contact; use exactly one of Email or ContactID.
 	Email string `json:"email,omitempty"`
 	// Payload supplies declared event values; do not include secrets.
-	Payload map[string]any `json:"payload,omitempty"`
+	Payload map[string]any `json:"payload,omitempty" connectorInputDefault:"absent"`
 }
 
 // EventReference identifies a created or changed event type.

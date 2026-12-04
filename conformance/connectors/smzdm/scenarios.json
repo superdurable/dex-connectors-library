@@ -378,6 +378,1195 @@
       },
       "name": "searchProducts-transport",
       "operation": "searchProducts"
+    },
+    {
+      "callId": "7d3fd026-ce4c-57e5-8102-a57705636151",
+      "exchanges": [
+        {
+          "body": "{\"status\":true,\"data\":{\"total_num\":1,\"offset\":0,\"page_size\":20,\"rows\":[{\"title\":\"Example Laptop\",\"pro_price\":99.9}]}}",
+          "headers": {
+            "Retry-After": "9"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/searchapi/search/list",
+          "query": {
+            "app_key": [
+              "123456789"
+            ],
+            "c": [
+              "new_wiki"
+            ],
+            "offset": [
+              "0"
+            ],
+            "request_from": [
+              "dex"
+            ],
+            "s": [
+              "Laptop"
+            ],
+            "sign": [
+              "D504C1B72188E346CE127B775D8D624E"
+            ],
+            "size": [
+              "20"
+            ],
+            "timestamp": [
+              "1731510000"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 408
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 9000,
+        "uncertain": false
+      },
+      "input": {
+        "keyword": "Laptop"
+      },
+      "name": "searchProducts-httpTimeout",
+      "operation": "searchProducts"
+    },
+    {
+      "callId": "6f6f3921-cc75-5dea-915b-f9fec8384222",
+      "exchanges": [
+        {
+          "body": "{\"status\":true,\"data\":{\"total_num\":1,\"offset\":0,\"page_size\":20,\"rows\":[{\"title\":\"Example Laptop\",\"pro_price\":99.9}]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/searchapi/search/list",
+          "query": {
+            "app_key": [
+              "123456789"
+            ],
+            "c": [
+              "new_wiki"
+            ],
+            "offset": [
+              "0"
+            ],
+            "request_from": [
+              "dex"
+            ],
+            "s": [
+              "Laptop"
+            ],
+            "sign": [
+              "D504C1B72188E346CE127B775D8D624E"
+            ],
+            "size": [
+              "20"
+            ],
+            "timestamp": [
+              "1731510000"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHORIZATION",
+        "output": {
+          "products": [],
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "keyword": "Laptop"
+      },
+      "name": "searchProducts-httpForbidden",
+      "operation": "searchProducts"
+    },
+    {
+      "callId": "7df36515-8f4c-5700-b5f3-59e7711518f2",
+      "exchanges": [
+        {
+          "body": "{\"status\":true,\"data\":{\"total_num\":1,\"offset\":0,\"page_size\":20,\"rows\":[{\"title\":\"Example Laptop\",\"pro_price\":99.9}]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/searchapi/search/list",
+          "query": {
+            "app_key": [
+              "123456789"
+            ],
+            "c": [
+              "new_wiki"
+            ],
+            "offset": [
+              "0"
+            ],
+            "request_from": [
+              "dex"
+            ],
+            "s": [
+              "Laptop"
+            ],
+            "sign": [
+              "D504C1B72188E346CE127B775D8D624E"
+            ],
+            "size": [
+              "20"
+            ],
+            "timestamp": [
+              "1731510000"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 401
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "products": [],
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "keyword": "Laptop"
+      },
+      "name": "searchProducts-httpUnauthorized",
+      "operation": "searchProducts"
+    },
+    {
+      "callId": "7cf11309-cb5c-5ea1-a636-b4ea1203d9f7",
+      "exchanges": [
+        {
+          "body": "{\"status\":true,\"data\":{\"total_num\":1,\"offset\":0,\"page_size\":20,\"rows\":[{\"title\":\"Example Laptop\",\"pro_price\":99.9}]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/searchapi/search/list",
+          "query": {
+            "app_key": [
+              "123456789"
+            ],
+            "c": [
+              "new_wiki"
+            ],
+            "offset": [
+              "0"
+            ],
+            "request_from": [
+              "dex"
+            ],
+            "s": [
+              "Laptop"
+            ],
+            "sign": [
+              "D504C1B72188E346CE127B775D8D624E"
+            ],
+            "size": [
+              "20"
+            ],
+            "timestamp": [
+              "1731510000"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 400
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "VALIDATION",
+        "output": {
+          "products": [],
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "keyword": "Laptop"
+      },
+      "name": "searchProducts-httpBadRequest",
+      "operation": "searchProducts"
+    },
+    {
+      "callId": "d79fda8a-fde4-5e71-93d9-ca5e92cb1b2d",
+      "exchanges": [
+        {
+          "body": "{\"status\":true,\"data\":{\"total_num\":1,\"offset\":0,\"page_size\":20,\"rows\":[{\"title\":\"Example Laptop\",\"pro_price\":99.9}]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/searchapi/search/list",
+          "query": {
+            "app_key": [
+              "123456789"
+            ],
+            "c": [
+              "new_wiki"
+            ],
+            "offset": [
+              "0"
+            ],
+            "request_from": [
+              "dex"
+            ],
+            "s": [
+              "工作手套"
+            ],
+            "sign": [
+              "0DD29D51B6ADBF571238967D0A57BE03"
+            ],
+            "size": [
+              "20"
+            ],
+            "timestamp": [
+              "1731510000"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "products": [
+            {
+              "priceYuan": 99.9,
+              "title": "Example Laptop"
+            }
+          ],
+          "total": 1
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "keyword": "工作手套"
+      },
+      "name": "searchProducts-unicodeKeyword",
+      "operation": "searchProducts"
+    },
+    {
+      "callId": "92d9919f-dab2-5b00-962a-b84bf8932f94",
+      "exchanges": [
+        {
+          "body": "{\"status\":true,\"data\":{\"total_num\":1,\"offset\":0,\"page_size\":20,\"rows\":[{\"title\":\"Example Laptop\",\"pro_price\":99.9}]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/searchapi/search/list",
+          "query": {
+            "app_key": [
+              "123456789"
+            ],
+            "c": [
+              "new_wiki"
+            ],
+            "offset": [
+              "0"
+            ],
+            "request_from": [
+              "dex"
+            ],
+            "s": [
+              "货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货"
+            ],
+            "sign": [
+              "B99FEDAE4C0E43AE084D82A209800E1C"
+            ],
+            "size": [
+              "20"
+            ],
+            "timestamp": [
+              "1731510000"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "products": [
+            {
+              "priceYuan": 99.9,
+              "title": "Example Laptop"
+            }
+          ],
+          "total": 1
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "keyword": "货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货"
+      },
+      "name": "searchProducts-keywordLimit",
+      "operation": "searchProducts"
+    },
+    {
+      "callId": "e3a5d5b9-9f8b-5255-973b-15e221eeb0e5",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "products": [],
+          "total": 0
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "keyword": "货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货"
+      },
+      "name": "searchProducts-longKeyword",
+      "operation": "searchProducts"
+    },
+    {
+      "callId": "2d59abb7-59cd-544c-ad67-2d09b84495fd",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "products": [],
+          "total": 0
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "keyword": "AB"
+      },
+      "name": "searchProducts-controlCharacter",
+      "operation": "searchProducts"
+    },
+    {
+      "callId": "b0fad022-f6da-5af0-a7c8-0d942d3ee850",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "products": [],
+          "total": 0
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "keyword": "　x"
+      },
+      "name": "searchProducts-edgeSpace",
+      "operation": "searchProducts"
+    },
+    {
+      "callId": "3afeafa4-2767-5315-a221-f5b39e408fa2",
+      "exchanges": [
+        {
+          "body": "{\"status\":true,\"data\":{\"total_num\":1,\"offset\":0,\"page_size\":20,\"rows\":[{\"title\":\"Example Laptop\",\"pro_price\":99.9}]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/searchapi/search/list",
+          "query": {
+            "app_key": [
+              "123456789"
+            ],
+            "c": [
+              "new_wiki"
+            ],
+            "offset": [
+              "0"
+            ],
+            "request_from": [
+              "dex"
+            ],
+            "s": [
+              "﻿x"
+            ],
+            "sign": [
+              "CE667776AC456ED8A091EBEE0CD0CD02"
+            ],
+            "size": [
+              "20"
+            ],
+            "timestamp": [
+              "1731510000"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "products": [
+            {
+              "priceYuan": 99.9,
+              "title": "Example Laptop"
+            }
+          ],
+          "total": 1
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "keyword": "﻿x"
+      },
+      "name": "searchProducts-byteOrderMark",
+      "operation": "searchProducts"
+    },
+    {
+      "callId": "2ded789d-4c65-5da7-8b9a-31f6d2ed5106",
+      "exchanges": [
+        {
+          "body": "{\"status\":true,\"DATA\":{\"total_num\":1,\"offset\":0,\"page_size\":20,\"rows\":[{\"TITLE\":\"Example Laptop\",\"pro_price\":99.9}]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/searchapi/search/list",
+          "query": {
+            "app_key": [
+              "123456789"
+            ],
+            "c": [
+              "new_wiki"
+            ],
+            "offset": [
+              "0"
+            ],
+            "request_from": [
+              "dex"
+            ],
+            "s": [
+              "Laptop"
+            ],
+            "sign": [
+              "D504C1B72188E346CE127B775D8D624E"
+            ],
+            "size": [
+              "20"
+            ],
+            "timestamp": [
+              "1731510000"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "products": [
+            {
+              "priceYuan": 99.9,
+              "title": "Example Laptop"
+            }
+          ],
+          "total": 1
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "keyword": "Laptop"
+      },
+      "name": "searchProducts-caseFoldedFields",
+      "operation": "searchProducts"
+    },
+    {
+      "callId": "e22143d3-88d6-5e81-8b6c-51537c8c7abb",
+      "exchanges": [
+        {
+          "body": "{\"status\":true,\"data\":{\"total_num\":1,\"offset\":0,\"page_size\":20,\"rows\":[{\"title\":\"Example Laptop\",\"pro_price\":99.9}]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/searchapi/search/list",
+          "query": {
+            "app_key": [
+              "123456789"
+            ],
+            "c": [
+              "new_wiki"
+            ],
+            "offset": [
+              "0"
+            ],
+            "request_from": [
+              "官方 + App"
+            ],
+            "s": [
+              "⚡+ \u0026%=?"
+            ],
+            "sign": [
+              "E8061CAE182B592DAC1ABC38F261D3EF"
+            ],
+            "size": [
+              "20"
+            ],
+            "timestamp": [
+              "1731510000"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "products": [
+            {
+              "priceYuan": 99.9,
+              "title": "Example Laptop"
+            }
+          ],
+          "total": 1
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "keyword": "⚡+ \u0026%=?"
+      },
+      "name": "searchProducts-customSource",
+      "operation": "searchProducts"
+    },
+    {
+      "callId": "73b82744-30a0-54bb-bdd8-231d063be9b8",
+      "exchanges": [
+        {
+          "body": "{\"status\":\"true\",\"data\":{\"total_num\":1,\"offset\":0,\"page_size\":20,\"rows\":[{\"title\":\"Example Laptop\",\"pro_price\":99.9}]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/searchapi/search/list",
+          "query": {
+            "app_key": [
+              "123456789"
+            ],
+            "c": [
+              "new_wiki"
+            ],
+            "offset": [
+              "0"
+            ],
+            "request_from": [
+              "dex"
+            ],
+            "s": [
+              "Laptop"
+            ],
+            "sign": [
+              "D504C1B72188E346CE127B775D8D624E"
+            ],
+            "size": [
+              "20"
+            ],
+            "timestamp": [
+              "1731510000"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "products": [],
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "keyword": "Laptop"
+      },
+      "name": "searchProducts-invalidStatus",
+      "operation": "searchProducts"
+    },
+    {
+      "callId": "8cb59cf5-e5b1-5eba-9c5d-34b8c00a6fa5",
+      "exchanges": [
+        {
+          "body": "{\"status\":false,\"data\":{\"rows\":\"bad\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/searchapi/search/list",
+          "query": {
+            "app_key": [
+              "123456789"
+            ],
+            "c": [
+              "new_wiki"
+            ],
+            "offset": [
+              "0"
+            ],
+            "request_from": [
+              "dex"
+            ],
+            "s": [
+              "Laptop"
+            ],
+            "sign": [
+              "D504C1B72188E346CE127B775D8D624E"
+            ],
+            "size": [
+              "20"
+            ],
+            "timestamp": [
+              "1731510000"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "products": [],
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "keyword": "Laptop"
+      },
+      "name": "searchProducts-malformedRejection",
+      "operation": "searchProducts"
+    },
+    {
+      "callId": "2a7e5af8-a041-5164-b599-ed6c0d3b7e06",
+      "exchanges": [
+        {
+          "body": "{\"status\":true,\"data\":{\"total_num\":1,\"offset\":0,\"page_size\":20,\"rows\":[{\"title\":\"Example Laptop\",\"pro_price\":99.9},{\"title\":\"Example Laptop\",\"pro_price\":99.9},{\"title\":\"Example Laptop\",\"pro_price\":99.9},{\"title\":\"Example Laptop\",\"pro_price\":99.9},{\"title\":\"Example Laptop\",\"pro_price\":99.9},{\"title\":\"Example Laptop\",\"pro_price\":99.9},{\"title\":\"Example Laptop\",\"pro_price\":99.9},{\"title\":\"Example Laptop\",\"pro_price\":99.9},{\"title\":\"Example Laptop\",\"pro_price\":99.9},{\"title\":\"Example Laptop\",\"pro_price\":99.9},{\"title\":\"Example Laptop\",\"pro_price\":99.9},{\"title\":\"Example Laptop\",\"pro_price\":99.9},{\"title\":\"Example Laptop\",\"pro_price\":99.9},{\"title\":\"Example Laptop\",\"pro_price\":99.9},{\"title\":\"Example Laptop\",\"pro_price\":99.9},{\"title\":\"Example Laptop\",\"pro_price\":99.9},{\"title\":\"Example Laptop\",\"pro_price\":99.9},{\"title\":\"Example Laptop\",\"pro_price\":99.9},{\"title\":\"Example Laptop\",\"pro_price\":99.9},{\"title\":\"Example Laptop\",\"pro_price\":99.9},{\"title\":\"Example Laptop\",\"pro_price\":99.9}]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/searchapi/search/list",
+          "query": {
+            "app_key": [
+              "123456789"
+            ],
+            "c": [
+              "new_wiki"
+            ],
+            "offset": [
+              "0"
+            ],
+            "request_from": [
+              "dex"
+            ],
+            "s": [
+              "Laptop"
+            ],
+            "sign": [
+              "D504C1B72188E346CE127B775D8D624E"
+            ],
+            "size": [
+              "20"
+            ],
+            "timestamp": [
+              "1731510000"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "products": [],
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "keyword": "Laptop"
+      },
+      "name": "searchProducts-tooManyProducts",
+      "operation": "searchProducts"
+    },
+    {
+      "callId": "e6e52352-f09b-5300-9062-2cc46999827b",
+      "exchanges": [
+        {
+          "body": "{\"status\":true,\"data\":{\"total_num\":1,\"offset\":0,\"page_size\":20,\"rows\":[{\"title\":\"Sale\",\"pro_price\":0}]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/searchapi/search/list",
+          "query": {
+            "app_key": [
+              "123456789"
+            ],
+            "c": [
+              "new_wiki"
+            ],
+            "offset": [
+              "0"
+            ],
+            "request_from": [
+              "dex"
+            ],
+            "s": [
+              "Laptop"
+            ],
+            "sign": [
+              "D504C1B72188E346CE127B775D8D624E"
+            ],
+            "size": [
+              "20"
+            ],
+            "timestamp": [
+              "1731510000"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "products": [
+            {
+              "priceYuan": 0,
+              "title": "Sale"
+            }
+          ],
+          "total": 1
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "keyword": "Laptop"
+      },
+      "name": "searchProducts-freeProduct",
+      "operation": "searchProducts"
+    },
+    {
+      "callId": "8f1b6baf-9423-52d9-81ab-9f041621232f",
+      "exchanges": [
+        {
+          "body": "{\"status\":true,\"data\":{\"total_num\":1,\"offset\":0,\"page_size\":20,\"rows\":[{\"title\":\"Sale\",\"pro_price\":-0.1}]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/searchapi/search/list",
+          "query": {
+            "app_key": [
+              "123456789"
+            ],
+            "c": [
+              "new_wiki"
+            ],
+            "offset": [
+              "0"
+            ],
+            "request_from": [
+              "dex"
+            ],
+            "s": [
+              "Laptop"
+            ],
+            "sign": [
+              "D504C1B72188E346CE127B775D8D624E"
+            ],
+            "size": [
+              "20"
+            ],
+            "timestamp": [
+              "1731510000"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "products": [],
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "keyword": "Laptop"
+      },
+      "name": "searchProducts-negativePrice",
+      "operation": "searchProducts"
+    },
+    {
+      "callId": "48958691-65ca-5278-8e89-976bd829012e",
+      "exchanges": [
+        {
+          "body": "{\"status\":true,\"data\":{\"total_num\":1,\"offset\":0,\"page_size\":20,\"rows\":[{\"title\":\"Sale\",\"pro_price\":\"9.99\"}]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/searchapi/search/list",
+          "query": {
+            "app_key": [
+              "123456789"
+            ],
+            "c": [
+              "new_wiki"
+            ],
+            "offset": [
+              "0"
+            ],
+            "request_from": [
+              "dex"
+            ],
+            "s": [
+              "Laptop"
+            ],
+            "sign": [
+              "D504C1B72188E346CE127B775D8D624E"
+            ],
+            "size": [
+              "20"
+            ],
+            "timestamp": [
+              "1731510000"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "products": [],
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "keyword": "Laptop"
+      },
+      "name": "searchProducts-stringPrice",
+      "operation": "searchProducts"
+    },
+    {
+      "callId": "487a4413-8589-57b2-8d98-079ba69b0620",
+      "exchanges": [
+        {
+          "body": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/searchapi/search/list",
+          "query": {
+            "app_key": [
+              "123456789"
+            ],
+            "c": [
+              "new_wiki"
+            ],
+            "offset": [
+              "0"
+            ],
+            "request_from": [
+              "dex"
+            ],
+            "s": [
+              "Laptop"
+            ],
+            "sign": [
+              "D504C1B72188E346CE127B775D8D624E"
+            ],
+            "size": [
+              "20"
+            ],
+            "timestamp": [
+              "1731510000"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "RESPONSE_TOO_LARGE",
+        "output": {
+          "products": [],
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "keyword": "Laptop"
+      },
+      "name": "searchProducts-oversized",
+      "operation": "searchProducts"
+    },
+    {
+      "callId": "b985117d-57a9-59d2-843f-6b1d56e47818",
+      "exchanges": [
+        {
+          "body": "{\"status\":true,\"data\":{\"total_num\":1,\"offset\":0,\"page_size\":20,\"rows\":[{\"title\":\"metadata [123456789]\",\"pro_price\":99.9}]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/searchapi/search/list",
+          "query": {
+            "app_key": [
+              "123456789"
+            ],
+            "c": [
+              "new_wiki"
+            ],
+            "offset": [
+              "0"
+            ],
+            "request_from": [
+              "dex"
+            ],
+            "s": [
+              "Laptop"
+            ],
+            "sign": [
+              "D504C1B72188E346CE127B775D8D624E"
+            ],
+            "size": [
+              "20"
+            ],
+            "timestamp": [
+              "1731510000"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "products": [],
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "keyword": "Laptop"
+      },
+      "name": "searchProducts-echoedKey",
+      "operation": "searchProducts"
+    },
+    {
+      "callId": "7a9c6db3-e40b-5419-9628-dc2e0655e574",
+      "exchanges": [
+        {
+          "body": "{\"status\":true,\"data\":{\"total_num\":1,\"offset\":0,\"page_size\":20,\"rows\":[{\"title\":\"metadata [8888888\\u0038]\",\"pro_price\":99.9}]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/searchapi/search/list",
+          "query": {
+            "app_key": [
+              "123456789"
+            ],
+            "c": [
+              "new_wiki"
+            ],
+            "offset": [
+              "0"
+            ],
+            "request_from": [
+              "dex"
+            ],
+            "s": [
+              "Laptop"
+            ],
+            "sign": [
+              "D504C1B72188E346CE127B775D8D624E"
+            ],
+            "size": [
+              "20"
+            ],
+            "timestamp": [
+              "1731510000"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "products": [],
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "keyword": "Laptop"
+      },
+      "name": "searchProducts-escapedSigningSecret",
+      "operation": "searchProducts"
     }
   ],
   "schemaVersion": 1

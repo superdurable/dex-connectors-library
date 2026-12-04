@@ -11,17 +11,19 @@ import { Client, Registry, Worker, openBlobCache } from '@superdurable/dex';
 import { SecretString } from '@superdurable/connectors-sdk';
 import { expect, it } from 'vitest';
 import { MeiqiaClient } from '../../src/client.js';
-import { newConnection, type Credentials } from '../../src/index.js';
+import { exactIntegerJSONCodec, parseExactIntegerJSON, decodeSignedInteger, newConnection, type GetConversationOutput, type Credentials } from '../../src/index.js';
 import { ConnectionName, MeiqiaInspectionFlow } from '../../examples/basic/flow.js';
 
 it('retries a provider 503 and persists the result through real Dex', async () => {
   const dexAddress = process.env.DEX_FLOW_SERVICE_ADDRESS;
   if (!dexAddress) throw new Error('set DEX_FLOW_SERVICE_ADDRESS to a running dexcli dev service');
+  const id = decodeSignedInteger(parseExactIntegerJSON('9223372036854775807'));
   let attempts = 0;
-  const server = createServer((_request, response) => {
+  const server = createServer((request, response) => {
+    expect(request.url).toBe('/v1/conversations/9223372036854775807');
     attempts++;
     if (attempts === 1) { response.writeHead(503).end(); return; }
-    response.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify({ conv_id: 123, conv_start_tm: '2026-11-13 10:00:00', conv_end_tm: '2026-11-13 10:20:00', main_channel: 'web' }));
+    response.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify({ conv_id: id, conv_start_tm: '2026-11-13 10:00:00', conv_end_tm: '2026-11-13 10:20:00', main_channel: 'web' }));
   });
   server.listen(0, '127.0.0.1');
   await once(server, 'listening');
@@ -44,10 +46,10 @@ it('retries a provider 503 and persists the result through real Dex', async () =
     await worker.start();
     await worker.waitPullRegistered({ timeoutMs: 30_000 });
     const flowId = `meiqia-typescript-${randomUUID()}`;
-    await client.startFlow(flow, flowId, { conversationID: 123 });
+    await client.startFlow(flow, flowId, { conversationID: id });
     const result = await client.waitForFlow(flowId, 60_000);
     expect(result.status, result.errorMessage).toBe('completed');
-    expect(result.singleOutput()).toEqual({"conversationID":123,"startedAt":"2026-11-13 10:00:00","endedAt":"2026-11-13 10:20:00","mainChannel":"web"});
+    expect(result.singleOutput(exactIntegerJSONCodec<GetConversationOutput>())).toEqual({"conversationID":id,"startedAt":"2026-11-13 10:00:00","endedAt":"2026-11-13 10:20:00","mainChannel":"web"});
     expect(attempts).toBe(2);
   } finally {
     await client.close(); await worker.close(); cache.close();

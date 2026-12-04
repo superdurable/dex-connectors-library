@@ -44,3 +44,10 @@ it.each([405, 409, 425, 451])('retries a write answered with unlisted HTTP %i', 
   expect(await client.indexDocument().invoke(call, { index: 'orders', documentId: 'order-1', source: { total: 1 } })).toMatchObject({ kind: 'retry' });
   expect(await client.deleteDocument().invoke(call, { index: 'orders', documentId: 'order-1' })).toMatchObject({ kind: 'retry' });
 });
+
+
+it.each(['space separated', 'tab\tseparated', 'nonascii-ø'])('rejects a password outside printable header bytes', async password => {
+  const client = new OpenSearchClient({ clusterUrl: 'http://127.0.0.1:12345' },
+    { resolve: async () => ({ username: 'dex_reader', password: new SecretString(password) }) });
+  expect(await client.authorization(call)).toBeUndefined();
+});

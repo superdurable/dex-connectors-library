@@ -11,14 +11,14 @@ spec:
   provider: braze
   languages:
     python:
-      version: v0.1.0
+      version: v0.2.0
       package: dex-connector-braze
-      operations: [getUserProfile]
+      operations: [getUserProfile, updateUserProfile, deleteUserProfile, listCampaigns, listCanvases, listSegments, triggerCampaignSend, triggerCanvasSend]
       triggers: []
     typescript:
-      version: v0.1.0
+      version: v0.2.0
       package: "@superdurable/connector-braze"
-      operations: [getUserProfile]
+      operations: [getUserProfile, updateUserProfile, deleteUserProfile, listCampaigns, listCanvases, listSegments, triggerCampaignSend, triggerCanvasSend]
       triggers: []
   codegen:
     go:

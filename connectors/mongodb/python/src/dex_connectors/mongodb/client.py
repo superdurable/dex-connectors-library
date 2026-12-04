@@ -14,7 +14,7 @@ from pymongo import AsyncMongoClient
 from ._generated.config import Config, Credentials
 
 if TYPE_CHECKING:
-    from .operations import FindDocumentsOperation
+    from .operations import AggregateDocumentsOperation, FindDocumentsOperation
 
 _DATABASE_NAME = re.compile(r"[A-Za-z_][A-Za-z0-9_-]*\Z")
 
@@ -54,6 +54,12 @@ class Client:
         from .operations import FindDocumentsOperation
 
         return FindDocumentsOperation(self)
+
+    def aggregate_documents(self) -> "AggregateDocumentsOperation":
+        """Bind the read-only aggregation Query."""
+        from .operations import AggregateDocumentsOperation
+
+        return AggregateDocumentsOperation(self)
 
     async def aclose(self) -> None:
         """Close no shared connection; each attempt owns its driver client."""

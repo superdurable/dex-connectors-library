@@ -140,6 +140,23 @@ func TestGenerateLanguagePackageManifestsAndDetectDrift(t *testing.T) {
 	require.NoError(t, err)
 	require.Contains(t, string(pythonManifest), `"factories": []`)
 	require.NoError(t, generate([]string{"--check", manifestPath}))
+	for _, language := range []string{"java", "rust"} {
+		var declaration string
+		for _, line := range strings.Split(languages, "\n") {
+			if strings.HasPrefix(strings.TrimSpace(line), language+":") {
+				declaration = "  languages:\n" + line + "\n"
+			}
+		}
+		standalone := strings.Replace(manifestSource, languages, declaration, 1)
+		require.NoError(t, os.WriteFile(manifestPath, []byte(standalone), 0o600))
+		require.NoError(t, generate([]string{manifestPath}))
+		require.NoError(t, generate([]string{"--check", manifestPath}))
+		path := filepath.Join(connectorDirectory, language, "dex-connector.json")
+		if language == "java" {
+			path = filepath.Join(javaConnectorManifestDirectory(connectorDirectory, "connectors/google/sheets"), "dex-connector.json")
+		}
+		require.FileExists(t, path)
+	}
 	manifestSource = strings.Replace(manifestSource, languages, "", 1)
 	require.NoError(t, os.WriteFile(manifestPath, []byte(manifestSource), 0o600))
 	require.ErrorContains(t, generate([]string{"--check", manifestPath}), "generated language package manifest is stale")
@@ -329,4 +346,120 @@ func generatedFactory(t *testing.T, packageManifestPath, operationID string) map
 	}
 	require.FailNow(t, "operation is missing", operationID)
 	return nil
+}
+
+func TestNativeRefreshAuthorizationLifecycle(t *testing.T) {
+	repositoryRoot := t.TempDir()
+	require.NoError(t, os.WriteFile(filepath.Join(repositoryRoot, "catalog.yaml"), []byte("connectors: []\n"), 0o600))
+	const fixtureDirectory = "connectors/acme/directory"
+	writeConnectorFixture(t, repositoryRoot, fixtureDirectory, "example.com/directory/go")
+	manifestPath := filepath.Join(repositoryRoot, fixtureDirectory, "connector.yaml")
+	manifest, err := schema.Decode(strings.NewReader(readFixtureManifest(t)))
+	require.NoError(t, err)
+	manifest.Spec.Languages = &schema.Languages{
+		Java: &schema.LanguagePackage{Version: "v0.1.0", Operations: []string{"appendRows"}},
+		Rust: &schema.LanguagePackage{Version: "v0.1.0", Operations: []string{"appendRows"}},
+	}
+	manifest.Spec.Auth = schema.Auth{}
+	require.NoError(t, json.Unmarshal([]byte(`{"type":"apiKey","refreshable":true,"guide":{"startURL":"https://example.org/setup"},"clientCredentials":{"tokenEndpoint":"https://example.org/token","tokenEndpointAuthMethod":"client_secret_post","tokenExchangeTimeout":"8s","scopes":["directory:read"]}}`), &manifest.Spec.Auth))
+	goPackage := newConnectorGoPackage(manifestPath)
+	files, err := generatedLanguageManifestFiles(manifestPath, manifest, goPackage)
+	require.NoError(t, err)
+	directory := filepath.Dir(manifestPath)
+	javaPath := filepath.Join(javaConnectorManifestDirectory(directory, fixtureDirectory), "refresh-authorization.json")
+	rustPath := filepath.Join(directory, "rust", "src", "generated_refresh_authorization.json")
+	require.NotEmpty(t, files[javaPath])
+	require.Equal(t, files[javaPath], files[rustPath])
+	var authorization map[string]any
+	require.NoError(t, json.Unmarshal(files[rustPath], &authorization))
+	require.NotContains(t, authorization, "guide")
+	grant := authorization["clientCredentials"].(map[string]any)
+	require.Equal(t, "client_secret_post", grant["tokenEndpointAuthMethod"])
+	require.Equal(t, "8s", grant["tokenExchangeTimeout"])
+	require.Equal(t, []any{"directory:read"}, grant["scopes"])
+
+	require.NoError(t, writeGeneratedFiles(files))
+	manifest.Spec.Auth.ClientCredentials = nil
+	files, err = generatedLanguageManifestFiles(manifestPath, manifest, goPackage)
+	require.NoError(t, err)
+	require.NotContains(t, files, javaPath)
+	require.NotContains(t, files, rustPath)
+	stale, err := staleLanguageManifestFiles(manifestPath, files)
+	require.NoError(t, err)
+	require.Contains(t, stale, javaPath)
+	require.Contains(t, stale, rustPath)
+}
+
+func TestGenerateNativeTriggerBindingFactories(t *testing.T) {
+	root := t.TempDir()
+	directory := filepath.Join(root, "connectors", "google", "sheets")
+	for _, subdirectory := range []string{"go", "java", "rust"} {
+		require.NoError(t, os.MkdirAll(filepath.Join(directory, subdirectory), 0o755))
+	}
+	require.NoError(t, os.WriteFile(filepath.Join(root, "catalog.yaml"), []byte("connectors: []\n"), 0o600))
+	require.NoError(t, os.WriteFile(filepath.Join(directory, "go", "go.mod"), []byte("module example.com/sheets\n\ngo 1.24\n"), 0o600))
+	require.NoError(t, os.WriteFile(filepath.Join(directory, "java", "gradle.properties"),
+		[]byte("group=io.superdurable\nartifactId=dex-connector-google-sheets\nversion=0.1.0\n"), 0o600))
+	require.NoError(t, os.WriteFile(filepath.Join(directory, "rust", "Cargo.toml"),
+		[]byte("[package]\nname=\"dex-connector-google-sheets\"\nversion=\"0.1.0\"\n"), 0o600))
+	fixture, err := os.ReadFile(filepath.Join("..", "..", "schema", "testdata", "google-oauth.yaml"))
+	require.NoError(t, err)
+	manifest := strings.Replace(string(fixture), "spec:\n", `spec:
+  languages:
+    java: {version: v0.1.0, operations: [], triggers: [rowChanged]}
+    rust: {version: v0.1.0, operations: [], triggers: [rowURLChanged]}
+  triggers:
+    - {name: rowChanged, goName: RowChanged, eventType: RowEvent, configurationType: RowConfiguration, description: 'Observe "name" changes.'}
+    - {name: rowURLChanged, goName: RowURLChanged, eventType: URLEvent, configurationType: URLConfiguration, description: 'Watch "# markers.'}
+`, 1)
+	path := filepath.Join(directory, "connector.yaml")
+	require.NoError(t, os.WriteFile(path, []byte(manifest), 0o600))
+	require.NoError(t, generate([]string{path}))
+	require.NoError(t, generate([]string{"--check", path}))
+
+	java := filepath.Join(directory, "java", "src", "main", "java", "io", "superdurable", "dexconnectors", "googlesheetsfixture", "GeneratedTriggerBindings.java")
+	rust := filepath.Join(directory, "rust", "src", "generated_trigger_bindings.rs")
+	for _, check := range []struct {
+		source, factory, literal, excluded string
+	}{
+		{java, "defineRowChangedTriggerBinding(", `"Observe \"name\" changes."`, "rowURLChanged"},
+		{rust, "define_row_url_changed_trigger_binding(", `r##"Watch "# markers."##`, "RowChangedTrigger"},
+	} {
+		contents, err := os.ReadFile(check.source)
+		require.NoError(t, err)
+		require.Contains(t, string(contents), check.factory)
+		require.Contains(t, string(contents), check.literal)
+		require.NotContains(t, string(contents), check.excluded)
+	}
+	require.NoError(t, os.WriteFile(java, []byte("stale"), 0o600))
+	require.ErrorContains(t, generate([]string{"--check", path}), "generated file is stale")
+	require.NoError(t, generate([]string{path}))
+	// Raw Rust literals cannot retain carriage returns or delimiters longer than 255 hashes.
+	for _, probe := range []struct{ yaml, escaped string }{
+		{`"line one\r\nline two"`, "\"line one\\r\nline two\""},
+		{"'quote \"" + strings.Repeat("#", 256) + "'", `"quote \"` + strings.Repeat("#", 256) + `"`},
+	} {
+		withDescription := strings.Replace(manifest, `'Watch "# markers.'`, probe.yaml, 1)
+		require.NoError(t, os.WriteFile(path, []byte(withDescription), 0o600))
+		require.NoError(t, generate([]string{"--lang", "rust", path}))
+		contents, err := os.ReadFile(rust)
+		require.NoError(t, err)
+		require.Contains(t, string(contents), probe.escaped)
+	}
+	colliding := strings.Replace(manifest, "  triggers:\n", "  triggers:\n    - {name: rowUrlChanged, goName: RowUrlChanged, eventType: RowEvent, configurationType: RowConfiguration, description: Receive another change.}\n", 1)
+	colliding = strings.Replace(colliding, "triggers: [rowURLChanged]", "triggers: [rowURLChanged, rowUrlChanged]", 1)
+	require.NoError(t, os.WriteFile(path, []byte(colliding), 0o600))
+	require.ErrorContains(t, generate([]string{path}), "same factory define_row_url_changed_trigger_binding")
+	manifest = strings.Replace(manifest, "triggers: [rowChanged]", "triggers: []", 1)
+	require.NoError(t, os.WriteFile(path, []byte(manifest), 0o600))
+	require.Error(t, generate([]string{"--check", path}))
+	require.NoError(t, generate([]string{path}))
+	require.NoFileExists(t, java)
+	require.FileExists(t, rust)
+
+	manifest = strings.Replace(manifest, "triggers: [rowURLChanged]", "triggers: []", 1)
+	require.NoError(t, os.WriteFile(path, []byte(manifest), 0o600))
+	require.NoError(t, generate([]string{path}))
+	require.NoFileExists(t, rust)
+	require.NoError(t, generate([]string{"--check", path}))
 }

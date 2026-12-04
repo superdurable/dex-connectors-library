@@ -10,6 +10,17 @@ from dex_connectors.sdk.connectormock import Mutation as Mutation
 from dex_connectors.sdk.connectormock import Query as Query
 
 from .._generated.mock import Mock as Mock
+from .._generated.mock import delete_object_deleted as delete_object_deleted
+from .._generated.mock import delete_object_deleted_default_object as delete_object_deleted_default_object
+from .._generated.mock import get_object_found as get_object_found
+from .._generated.mock import get_object_found_default_object as get_object_found_default_object
+from .._generated.mock import get_object_missing as get_object_missing
+from .._generated.mock import list_indices_listed as list_indices_listed
+from .._generated.mock import list_indices_listed_default_indices as list_indices_listed_default_indices
+from .._generated.mock import partial_update_object_updated as partial_update_object_updated
+from .._generated.mock import (
+    partial_update_object_updated_default_object as partial_update_object_updated_default_object,
+)
 from .._generated.mock import save_object_saved as save_object_saved
 from .._generated.mock import save_object_saved_default_object as _save_object_saved_default_object
 from .._generated.mock import search_searched as search_searched
@@ -41,6 +52,15 @@ def search_default_answer() -> _Case[_SearchPage]:
 
 
 __all__ = [
+    "delete_object_deleted",
+    "delete_object_deleted_default_object",
+    "get_object_found",
+    "get_object_found_default_object",
+    "get_object_missing",
+    "list_indices_listed",
+    "list_indices_listed_default_indices",
+    "partial_update_object_updated",
+    "partial_update_object_updated_default_object",
     "Mock",
     "search_searched",
     "search_default_answer",

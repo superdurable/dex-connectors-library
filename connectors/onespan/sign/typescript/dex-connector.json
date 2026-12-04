@@ -4,7 +4,7 @@
   "package": {
     "ecosystem": "npm",
     "name": "@superdurable/connector-onespan-sign",
-    "version": "0.1.0"
+    "version": "0.2.0"
   },
   "factories": [
     {
@@ -57,6 +57,645 @@
         },
         "required": [
           "packageId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListPackagesStep",
+      "kind": "query",
+      "operationId": "listPackages",
+      "inputType": "ListPackagesInput",
+      "description": "List transaction packages by status.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListPackagesInput selects an inclusive package page and status.",
+        "properties": {
+          "from": {
+            "description": "From is the one-based first package position.",
+            "type": "integer"
+          },
+          "status": {
+            "description": "Status is DRAFT, SENT, COMPLETED, DECLINED, EXPIRED, or ARCHIVED.",
+            "type": "string"
+          },
+          "to": {
+            "description": "To is the inclusive last position, at most one hundred items after From.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "from",
+          "status",
+          "to"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newCreateDraftPackageStep",
+      "kind": "mutation",
+      "operationId": "createDraftPackage",
+      "inputType": "CreateDraftPackageInput",
+      "description": "Create a draft transaction package without documents.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateDraftPackageInput names a new draft transaction.",
+        "properties": {
+          "name": {
+            "description": "Name is the non-empty transaction title.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newUpdatePackageNameStep",
+      "kind": "mutation",
+      "operationId": "updatePackageName",
+      "inputType": "UpdatePackageNameInput",
+      "description": "Set the name of a draft transaction package.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdatePackageNameInput selects a draft and its new title.",
+        "properties": {
+          "name": {
+            "description": "Name is the new non-empty title.",
+            "type": "string"
+          },
+          "packageId": {
+            "description": "PackageID is the package to update.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "packageId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newSendPackageStep",
+      "kind": "mutation",
+      "operationId": "sendPackage",
+      "inputType": "SendPackageInput",
+      "description": "Send a prepared transaction for signing.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "sent",
+          "field": "sent",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "SendPackageInput selects a prepared draft for delivery.",
+        "properties": {
+          "packageId": {
+            "description": "PackageID is the transaction to send.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "packageId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newTrashPackageStep",
+      "kind": "mutation",
+      "operationId": "trashPackage",
+      "inputType": "TrashPackageInput",
+      "description": "Move a transaction to Trash.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "trashed",
+          "field": "trashed",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "TrashPackageInput selects a transaction to move to Trash.",
+        "properties": {
+          "packageId": {
+            "description": "PackageID is the transaction ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "packageId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newDeletePackageStep",
+      "kind": "mutation",
+      "operationId": "deletePackage",
+      "inputType": "DeletePackageInput",
+      "description": "Permanently delete a transaction package.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeletePackageInput selects a transaction for permanent deletion.",
+        "properties": {
+          "packageId": {
+            "description": "PackageID is the transaction ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "packageId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListSignerRolesStep",
+      "kind": "query",
+      "operationId": "listSignerRoles",
+      "inputType": "ListSignerRolesInput",
+      "description": "List signer role IDs in a transaction.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListSignerRolesInput selects one transaction's roles.",
+        "properties": {
+          "packageId": {
+            "description": "PackageID is the transaction ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "packageId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetSignerRoleStep",
+      "kind": "query",
+      "operationId": "getSignerRole",
+      "inputType": "GetSignerRoleInput",
+      "description": "Check one signer role without returning identity details.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetSignerRoleInput selects one role in a transaction.",
+        "properties": {
+          "packageId": {
+            "description": "PackageID is the transaction ID.",
+            "type": "string"
+          },
+          "roleId": {
+            "description": "RoleID is the signer role ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "packageId",
+          "roleId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newAddSignerStep",
+      "kind": "mutation",
+      "operationId": "addSigner",
+      "inputType": "AddSignerInput",
+      "description": "Add one named signer role to a draft package.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "added",
+          "field": "added",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "AddSignerInput supplies one signer role for a draft transaction.",
+        "properties": {
+          "email": {
+            "description": "Email is the signer's delivery address; it is not returned or logged.",
+            "type": "string"
+          },
+          "firstName": {
+            "description": "FirstName is the signer's given name.",
+            "type": "string"
+          },
+          "lastName": {
+            "description": "LastName is the signer's family name.",
+            "type": "string"
+          },
+          "packageId": {
+            "description": "PackageID is the draft transaction ID.",
+            "type": "string"
+          },
+          "roleId": {
+            "description": "RoleID is a stable role identifier chosen by the application.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "email",
+          "firstName",
+          "lastName",
+          "packageId",
+          "roleId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newUpdateSignerStep",
+      "kind": "mutation",
+      "operationId": "updateSigner",
+      "inputType": "UpdateSignerInput",
+      "description": "Set a draft signer role's identity fields.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateSignerInput replaces one draft signer role's identity.",
+        "properties": {
+          "email": {
+            "description": "Email is the new delivery address.",
+            "type": "string"
+          },
+          "firstName": {
+            "description": "FirstName is the new given name.",
+            "type": "string"
+          },
+          "lastName": {
+            "description": "LastName is the new family name.",
+            "type": "string"
+          },
+          "packageId": {
+            "description": "PackageID is the draft transaction ID.",
+            "type": "string"
+          },
+          "roleId": {
+            "description": "RoleID is the signer role ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "email",
+          "firstName",
+          "lastName",
+          "packageId",
+          "roleId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newRemoveSignerStep",
+      "kind": "mutation",
+      "operationId": "removeSigner",
+      "inputType": "RemoveSignerInput",
+      "description": "Remove one signer role from a draft package.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "removed",
+          "field": "removed",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "RemoveSignerInput selects one draft signer role to remove.",
+        "properties": {
+          "packageId": {
+            "description": "PackageID is the draft transaction ID.",
+            "type": "string"
+          },
+          "roleId": {
+            "description": "RoleID is the signer role ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "packageId",
+          "roleId"
         ],
         "type": "object"
       }

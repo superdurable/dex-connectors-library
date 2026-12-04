@@ -138,6 +138,9 @@ func (operation ListRoomsOperation) Invoke(call sdkgo.Call, _ ListRoomsInput) sd
 		if item.RoomID <= 0 || item.RoomName == "" || len(item.RoomName) > 512 || item.RoomCapacity < 0 || item.RoomStatus == nil {
 			return roomBranch(ListRoomsBranchInvalidResponse, sdkgo.FailureProtocol, "Quanshi returned invalid room metadata")
 		}
+		if strings.Contains(item.RoomName, credentials.AppID.Reveal()) || strings.Contains(item.RoomName, credentials.AppSecret.Reveal()) || strings.Contains(item.RoomName, tokenWire.Data.Token) {
+			return roomBranch(ListRoomsBranchInvalidResponse, sdkgo.FailureProtocol, "Quanshi returned private authorization material in room metadata")
+		}
 		rooms = append(rooms, RoomSummary{ID: item.RoomID, Name: item.RoomName, Capacity: item.RoomCapacity, Status: *item.RoomStatus})
 	}
 	return sdkgo.NewQueryBranch(ListRoomsBranchListed, ListRoomsOutput{Rooms: rooms}, nil, sdkgo.Receipt{})

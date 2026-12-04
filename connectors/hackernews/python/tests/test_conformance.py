@@ -16,20 +16,14 @@ ROOT = Path(__file__).parents[4]
 sys.path.insert(0, str(ROOT / "conformance/runners/python"))
 import connector_scenarios as conformance  # noqa: E402
 
-# searchStories is Go only; replay just the operations this package implements.
-PYTHON_OPERATIONS = {"listStoryIDs", "getItem"}
-SCENARIOS = [
-    scenario
-    for scenario in conformance.load_scenarios(ROOT / "conformance/connectors/hackernews/scenarios.json")
-    if scenario["operation"] in PYTHON_OPERATIONS
-]
+SCENARIOS = conformance.load_scenarios(ROOT / "conformance/connectors/hackernews/scenarios.json")
 CONNECTION = sdk.ConnectionRef("hacker-news", "public")
 ADAPTER = conformance.PythonOperationAdapter(
     "hacker-news-daily",
     CONNECTION,
     connector,
     lambda http_client, recorder: connector.Client(
-        connector.Config(base_url="http://127.0.0.1:12345"),
+        connector.Config(base_url="http://127.0.0.1:12345", search_base_url="http://127.0.0.1:12345"),
         http_client,
     ),
     operation_types={"listStoryIDs": connector.ListStoryIDsOperation},

@@ -1,9 +1,9 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { newQueryBranch, type Call, type Query, type QueryAttempt } from '@superdurable/connectors-sdk';
-import type { ListSitesInput, SitesPage, ListDeploysInput, DeploysPage, Site, Deploy } from './generated/models.js';
-import { ListSitesDefinition, ListDeploysDefinition } from './generated/definitions.js';
+import { newQueryBranch, type Call, type Mutation, type Query, type QueryAttempt } from '@superdurable/connectors-sdk';
+import type { GetSiteInput, GetDeployInput, DeleteSiteInput, CancelDeployInput, DeletedSite, ListSitesInput, SitesPage, ListDeploysInput, DeploysPage, Site, Deploy } from './generated/models.js';
+import { GetSiteDefinition, GetDeployDefinition, DeleteSiteDefinition, CancelDeployDefinition, ListSitesDefinition, ListDeploysDefinition } from './generated/definitions.js';
 import { emptySites, emptyDeploys, type NetlifyClient } from './client.js';
 
 /** List sites visible to a Netlify token. */
@@ -26,6 +26,98 @@ export class ListDeploysOperation implements Query<ListDeploysInput, DeploysPage
     return this.client.query(call, 'listDeploys', `/sites/${goPathEscape(input.siteId)}/deploys`, emptyDeploys, true, body => ({ deploys: decodeArray(body, decodeDeploy) }));
   }
 }
+
+/** Invoke Netlify's getSite operation. */
+export class GetSiteOperation implements Query<GetSiteInput, Site> {
+  /** Bind a validated client. */
+  constructor(private readonly client: NetlifyClient) {}
+  /** Return the manifest operation definition. */
+  definition() { return GetSiteDefinition; }
+  /** Validate resource identifiers and classify one provider response. */
+  async invoke(call: Call, input: GetSiteInput): Promise<QueryAttempt<Site>> {
+    if (!input.siteId?.trim()) {
+      return newQueryBranch('defect', emptySite, {}, {
+        kind: 'VALIDATION', provider: 'netlify', operation: 'getSite', message: 'siteId is required',
+      });
+    }
+    return this.client.request(call, 'getSite', `/sites/${goPathEscape(input.siteId)}`, emptySite, true, body => readSite(body), 'GET', 200, 'found');
+  }
+}
+
+/** Invoke Netlify's getDeploy operation. */
+export class GetDeployOperation implements Query<GetDeployInput, Deploy> {
+  /** Bind a validated client. */
+  constructor(private readonly client: NetlifyClient) {}
+  /** Return the manifest operation definition. */
+  definition() { return GetDeployDefinition; }
+  /** Validate resource identifiers and classify one provider response. */
+  async invoke(call: Call, input: GetDeployInput): Promise<QueryAttempt<Deploy>> {
+    if (!input.siteId?.trim() || !input.deployId?.trim()) {
+      return newQueryBranch('defect', emptyDeploy, {}, {
+        kind: 'VALIDATION', provider: 'netlify', operation: 'getDeploy', message: 'siteId and deployId are required',
+      });
+    }
+    return this.client.request(call, 'getDeploy', `/sites/${goPathEscape(input.siteId)}/deploys/${goPathEscape(input.deployId)}`, emptyDeploy, true, body => readDeploy(body), 'GET', 200, 'found');
+  }
+}
+
+/** Invoke Netlify's deleteSite operation. */
+export class DeleteSiteOperation implements Mutation<DeleteSiteInput, DeletedSite> {
+  /** Bind a validated client. */
+  constructor(private readonly client: NetlifyClient) {}
+  /** Return the manifest operation definition. */
+  definition() { return DeleteSiteDefinition; }
+  /** Use the stable Dex call identity for repeated attempts. */
+  idempotencyKey(callId: string) { return callId; }
+  /** Validate resource identifiers and classify one provider response. */
+  async invoke(call: Call, input: DeleteSiteInput): Promise<QueryAttempt<DeletedSite>> {
+    if (!input.siteId?.trim()) {
+      return newQueryBranch('defect', { siteId: '' }, {}, {
+        kind: 'VALIDATION', provider: 'netlify', operation: 'deleteSite', message: 'siteId is required',
+      });
+    }
+    return this.client.request(call, 'deleteSite', `/sites/${goPathEscape(input.siteId)}`, { siteId: '' }, true, body => {
+      if (body.length) throw new Error('expected empty receipt');
+      return { siteId: input.siteId };
+    }, 'DELETE', 204, 'deleted');
+  }
+}
+
+/** Invoke Netlify's cancelDeploy operation. */
+export class CancelDeployOperation implements Mutation<CancelDeployInput, Deploy> {
+  /** Bind a validated client. */
+  constructor(private readonly client: NetlifyClient) {}
+  /** Return the manifest operation definition. */
+  definition() { return CancelDeployDefinition; }
+  /** Use the stable Dex call identity for repeated attempts. */
+  idempotencyKey(callId: string) { return callId; }
+  /** Validate resource identifiers and classify one provider response. */
+  async invoke(call: Call, input: CancelDeployInput): Promise<QueryAttempt<Deploy>> {
+    if (!input.deployId?.trim()) {
+      return newQueryBranch('defect', emptyDeploy, {}, {
+        kind: 'VALIDATION', provider: 'netlify', operation: 'cancelDeploy', message: 'deployId is required',
+      });
+    }
+    return this.client.request(call, 'cancelDeploy', `/deploys/${goPathEscape(input.deployId)}/cancel`, emptyDeploy, true, body => readDeploy(body), 'POST', 201, 'cancelled');
+  }
+}
+
+const emptySite: Site = { id: '', name: '', url: '', admin_url: '' };
+const emptyDeploy: Deploy = { id: '', site_id: '', state: '', url: '' };
+
+function readSite(body: Uint8Array): Site {
+  const site = decodeSite(JSON.parse(Buffer.from(body).toString('utf8')));
+  if (!site.id) throw new Error('missing site ID');
+  return site;
+}
+
+function readDeploy(body: Uint8Array): Deploy {
+  const document = object(JSON.parse(Buffer.from(body).toString('utf8')));
+  const deploy = decodeDeploy(document);
+  if (!deploy.id || document.error != null) throw new Error('invalid deploy receipt');
+  return deploy;
+}
+
 function newQueryValidation(): QueryAttempt<DeploysPage> {
   const failure = { kind: 'VALIDATION' as const, provider: 'netlify', operation: 'listDeploys', message: 'siteId is required' };
   return newQueryBranch('defect', emptyDeploys, {}, failure);

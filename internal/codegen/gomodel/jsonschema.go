@@ -66,7 +66,9 @@ func (builder *jsonSchemaBuilder) objectSchema(model Model) (map[string]any, err
 			property["description"] = description
 		}
 		properties[field.Name] = property
-		if !field.Optional {
+		if field.DefaultsToNullOnInput {
+			property["default"] = nil
+		} else if !field.Optional {
 			required = append(required, field.Name)
 		}
 	}

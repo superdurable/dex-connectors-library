@@ -23,6 +23,39 @@ Flow read. It exposes operation-specific Dex Step factories:
 The connector never deletes, shares, or moves documents, and this release has
 no Triggers.
 
+## Rust
+
+The Rust package implements `getDocumentText`, `createDocument`, `appendText`, and `replaceDocumentText`. The [document read Flow](rust/examples/get_document_text.rs)
+uses the `google-docs-policies` connection and returns the first tab as Markdown
+or plain text. With the Dex project environment configured, run
+`cargo run --example get_document_text` from `rust/` and start
+`RustGoogleDocsGetDocumentText` with a `documentId` and optional `format`.
+The [append Flow](rust/examples/append_text.rs) adds paragraphs. The
+[replace Flow](rust/examples/replace_document_text.rs) replaces the body or named
+placeholders. Both accept the revision ID returned by the read operation.
+The [create Flow](rust/examples/create_document.rs) accepts a title and optional initial text.
+Run `cargo run --example create_document` and start `RustGoogleDocsCreateDocument`.
+Its Worker test recovers an accepted document by ID after an incomplete Drive response.
+
+## Java
+
+The [Java read example](java/examples/io/superdurable/dexconnectors/googledocs/GetDocumentTextFlow.java)
+uses `DocsSteps.newGetDocumentTextStep` to return the first tab of a document.
+Configure the `google-docs-policies` connection in Dex Web. From `java/`, run
+`./gradlew --include-build ../../../../sdkjava docsWorker` with the Dex project
+environment configured. Start `JavaGoogleDocsGetDocumentText` with a
+`documentId` and an optional `format` of `markdown` or `plainText`.
+The [creation Flow](java/examples/io/superdurable/dexconnectors/googledocs/CreateDocumentFlow.java),
+`JavaGoogleDocsCreateDocument`, accepts a title, optional Drive folder ID, and
+initial plain text or Markdown. It looks up the stable call ID in Drive before
+creating a file and reads back accepted writes when the reply is incomplete.
+The same Worker serves `JavaGoogleDocsAppendText` and
+`JavaGoogleDocsReplaceDocumentText`. Both take a document ID and the required
+revision from the read result. The [append Flow](java/examples/io/superdurable/dexconnectors/googledocs/AppendTextFlow.java)
+adds paragraphs. The [replace Flow](java/examples/io/superdurable/dexconnectors/googledocs/ReplaceDocumentTextFlow.java)
+replaces the body or named placeholders. A retry reads the current document
+before issuing a write. Worker verification uses a local Google HTTP stand-in.
+
 ## TypeScript
 
 The TypeScript package is

@@ -24,7 +24,7 @@ def make_client(http_client: object, recorder: object) -> connector.Client:
     scenario = recorder.scenario  # type: ignore[attr-defined]
     return connector.Client(
         connector.Config(
-            max_response_bytes=5 if scenario["name"] == "queryOrderStatus-oversized" else 262144
+            max_response_bytes=16 if scenario["name"] == "queryOrderStatus-oversized" else 262144
         ),
         conformance.static_credentials(
             CONNECTION,

@@ -60,15 +60,18 @@ export class UpdateIssueStatusOperation implements Mutation<UpdateIssueStatusInp
 }
 
 function issuePath(input: { organization: string; id: string }): string { return `/organizations/${pathEscape(input.organization)}/issues/${pathEscape(input.id)}/`; }
-function pathEscape(value: string): string {
+/** Encode a path segment like Go url.PathEscape. */
+export function pathEscape(value: string): string {
   return encodeURIComponent(value).replace(/[!'()*]/g, character => `%${character.charCodeAt(0).toString(16).toUpperCase()}`)
     .replace(/%(24|26|2B|3D|3A|40)/gi, encoded => String.fromCharCode(parseInt(encoded.slice(1), 16)));
 }
-function queryEscape(value: string): string {
+/** Encode one query field like Go url.QueryEscape. */
+export function queryEscape(value: string): string {
   return encodeURIComponent(value).replace(/[!'()*]/g, character => `%${character.charCodeAt(0).toString(16).toUpperCase()}`)
     .replace(/%20/g, '+');
 }
-function decodeIssue(value: unknown): Issue {
+/** Decode an issue and require its Sentry ID. */
+export function decodeIssue(value: unknown): Issue {
   const issue = decodeIssueFields(value);
   if (!issue.id) throw new Error('issue ID missing');
   return issue;
@@ -88,7 +91,8 @@ function decodeIssueFields(value: unknown): Issue {
   };
   return { id: field('id'), shortId: field('shortId'), title: field('title'), status: field('status') };
 }
-function queryExchange<Output>(exchange: Exclude<SentryExchange, { body: Uint8Array }>, empty: Output): QueryAttempt<Output> {
+/** Convert a classified transport failure into a Query attempt. */
+export function queryExchange<Output>(exchange: Exclude<SentryExchange, { body: Uint8Array }>, empty: Output): QueryAttempt<Output> {
   if (exchange.branch === 'retry') return newQueryRetry(exchange.failure, exchange.retryAfterMs);
   return newQueryBranch(exchange.branch === 'notFound' ? 'notFound' : exchange.branch, empty, {}, exchange.failure);
 }

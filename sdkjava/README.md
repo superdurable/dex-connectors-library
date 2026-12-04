@@ -35,11 +35,12 @@ hand-written connector Step.
 | --- | --- |
 | `io.superdurable.dexconnectors.sdk` | Identities (`CallId`, `ConnectionRef`, `OperationRef`), definitions, `Query`/`Mutation`, attempts and results, `QueryStep`/`MutationStep`, credentials, progress |
 | `...sdk.singledispatch` | `Fence`, `DispatchDecision`, `Marker`: bounded single dispatch of non-idempotent writes through Dex heartbeats |
+| `...sdk.textgen` | Portable `generateText` requests and responses, body and path model-ID rules, structured-output schema and answer validation, and token usage |
 | `...sdk.connectormock` | Scripted operation mocks and the call report |
 | `...sdk.projectconfig` | Hosted project connection storage, credential broker, project credential provider |
 | `...sdk.oauthtoken`, `...sdk.providerhttp` | Manifest-driven OAuth refresh and provider HTTP |
 | `...sdk.trigger`, `...sdk.webhooktrigger`, `...sdk.relaysignature` | Trigger definitions, delivery to Dex Flows, webhook endpoints, relay signatures |
-| `...sdk.projectconfig` Trigger inbox | `TriggerInbox`, `DurableTriggerTarget`, `TriggerEventCodec`: acknowledged events kept in project storage, byte-compatible with Go |
+| `...sdk.projectconfig` Trigger inbox | `TriggerInbox`, `DurableTriggerTarget`, `TriggerEventCodec`: acknowledged events kept in project storage, byte-compatible with Go. Jackson raw JSON string values are validated and compacted while preserving numeric literals |
 | `...sdk.pollingtrigger` | `TriggerCredentialCalls`: the stable credential Call of a polling Trigger |
 
 ## Scope
@@ -69,6 +70,8 @@ Selecting local Dex Web files with `DEX_CONNECTOR_CONFIG_FILE` fails fast with
 `UnsupportedOperationException`. Connector ports such as Gmail and Slack
 inherit this limit. Local Dex Web support, with cross-language file locking, is
 planned for a later release.
+
+For manifest-based client credentials grants, a completed token request that fails transiently leaves the connection ready to retry. A rotating refresh grant can invalidate the submitted token during dispatch. The project provider requires reauthorization when that exchange has an unknown outcome. Both grant types honor explicit reauthorization errors.
 
 ## Operations
 
@@ -208,6 +211,11 @@ Step with `StepOptionsOverride`, and the send cap of a `limited` Mutation with
 `MutationStep.ConfigBuilder.maxSendsOverride` (1 to 10).
 
 ## Single dispatch
+
+Use `Fence.requiringDispatchCheckpoint(call, executeTimeout, call.getMaxSends())`
+when a write must fail closed on an unreadable checkpoint or a legacy marker
+from another call. A marker map may contain other calls. If it has no entry
+for this call, the Fence applies the normal send budget.
 
 A Mutation whose `execution.repeatOnUnknown` is `limited` or `unsafe` fences its
 provider write so an unknown outcome is never resent beyond the cap:

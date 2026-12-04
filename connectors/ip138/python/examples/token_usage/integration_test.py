@@ -17,12 +17,11 @@ from dex_connectors.ip138 import (
     Client,
     Config,
     Credentials,
-    GetTokenUsageInput,
     GetTokenUsageOutput,
     new_connection,
 )
 
-from .flow import CONNECTION_NAME, TokenUsageFlow
+from .flow import CONNECTION_NAME, TokenUsageFlow, TokenUsageRequest
 
 
 @pytest.mark.asyncio
@@ -35,7 +34,7 @@ async def test_token_usage_retries_503(tmp_path: Path) -> None:
         requests.append(request)
         if len(requests) == 1:
             return httpx.Response(503)
-        return httpx.Response(200, json={"ret": "ok", "data": {"reqs": 10, "hour": 3000, "package": 19767}})
+        return httpx.Response(200, json={"ret": "ok", "data": {"REQS": 10, "hour": 3000, "package": 19767}})
 
     reference = ConnectionRef("ip138", CONNECTION_NAME)
     credentials = Credentials(SecretString("synthetic-ip138-token"))
@@ -51,7 +50,7 @@ async def test_token_usage_retries_503(tmp_path: Path) -> None:
             await worker.wait_pull_registered(timeout=15)
             async with dex.AsyncClient(registry, cache, dex.ClientOptions(server_address=address)) as client:
                 flow_id = f"ip138-python-{uuid4().hex}"
-                await client.start_flow(flow, flow_id, GetTokenUsageInput())
+                await client.start_flow(flow, flow_id, TokenUsageRequest())
                 result = await asyncio.wait_for(client.wait_for_flow(flow_id, timedelta(seconds=25)), 30)
                 assert result.status == dex.FlowStatus.COMPLETED, result.error_message
                 output = result.single_output(GetTokenUsageOutput)

@@ -10,6 +10,7 @@ import (
 
 	"github.com/stretchr/testify/require"
 	"github.com/superdurable/dex-connectors-library/connectors/zendesk/support/go"
+	"github.com/superdurable/dex-connectors-library/sdkgo"
 )
 
 const conformanceEndpointPath = "/api/v2"
@@ -17,7 +18,11 @@ const conformanceFixturePathPrefix = "/api/v2"
 
 func newConformanceInvoker(t *testing.T, scenario conformanceScenario, endpoint string, transport *http.Client) conformanceInvoker {
 	t.Helper()
-	client, err := support.New(support.Config{Subdomain: testSubdomain}, testCredentialProvider(), support.WithAPIBaseURL(endpoint), support.WithHTTPClient(transport))
+	credentials := testCredentialProvider()
+	if scenario.Name == "countOrganizations-missing-credentials" {
+		credentials = sdkgo.StaticCredentialProvider[support.Credentials]{}
+	}
+	client, err := support.New(support.Config{Subdomain: testSubdomain}, credentials, support.WithAPIBaseURL(endpoint), support.WithHTTPClient(transport))
 	require.NoError(t, err)
 	context := newZendeskDexContext("conformance")
 	if len(scenario.PriorHeartbeat) != 0 {

@@ -7,12 +7,21 @@ import { Registry, Worker, openBlobCache } from '@superdurable/dex';
 import { loadFromEnvironment } from '@superdurable/connectors-sdk/projectconfig';
 import { newProjectConnection } from '../../src/index.js';
 import { ConnectionName, UserSearchFlow } from './flow.js';
+import { QueryChartFlow, GetActiveUserCountsFlow, GetUserActivityFlow, TrackEventFlow, IdentifyUserFlow, UnsetUserPropertyFlow } from './operations.js';
 
-/** Serve the worker inspection Flow with its static project connection. */
+/** Serve the Amplitude example Flows with its static project connection. */
 export async function runAmplitudeWorker(signal: AbortSignal): Promise<void> {
   const project = await loadFromEnvironment();
   const connection = newProjectConnection(project, ConnectionName);
-  const registry = new Registry([new UserSearchFlow(connection)]);
+  const registry = new Registry([
+    new UserSearchFlow(connection),
+    new QueryChartFlow(connection),
+    new GetActiveUserCountsFlow(connection),
+    new GetUserActivityFlow(connection),
+    new TrackEventFlow(connection),
+    new IdentifyUserFlow(connection),
+    new UnsetUserPropertyFlow(connection),
+  ]);
   const blobCache = openBlobCache({ directory: process.env.DEX_BLOB_CACHE_DIR || join(tmpdir(), 'dex-amplitude-ts-blobs'), maxBytes: 1 << 30 });
   const worker = new Worker(registry, blobCache, { serverAddress: process.env.DEX_FLOW_SERVICE_ADDRESS || '127.0.0.1:8801' });
   try {

@@ -7,7 +7,6 @@ import json
 import secrets
 from collections.abc import Callable
 from datetime import UTC, datetime
-from typing import Any
 
 import httpx
 from dex_connectors.sdk import (
@@ -29,6 +28,7 @@ from dex_connectors.sdk.providerhttp import (
     validate_base_url,
 )
 
+from ._device_response import decode_device_response
 from ._generated.config import Config as Config
 from ._generated.config import Credentials as Credentials
 from ._generated.definitions import (
@@ -216,19 +216,17 @@ def _valid_credential(value: object) -> bool:
 
 
 def _decode_page(body: bytes, page_num: int, page_size: int) -> tuple[DevicePage, int]:
-    document: Any = json.loads(
-        body, parse_constant=lambda _: (_ for _ in ()).throw(ValueError("invalid number"))
-    )
-    if not isinstance(document, dict) or type(document.get("code")) is not int:
+    document = decode_device_response(body)
+    code = document.get("code")
+    if type(code) is not int:
         raise ValueError("invalid Aqara JSON")
-    code = document["code"]
     if code != 0:
         return DevicePage(), code
     result = document.get("result")
     if not isinstance(result, dict) or not isinstance(result.get("data"), list):
         raise ValueError("invalid device count")
     items = result["data"]
-    total_count = result.get("totalCount", 0)
+    total_count = result.get("totalcount", 0)
     if type(total_count) is not int or total_count < 0 or len(items) > page_size:
         raise ValueError("invalid device count")
     devices: list[Device] = []
@@ -247,23 +245,23 @@ def _decode_page(body: bytes, page_num: int, page_size: int) -> tuple[DevicePage
             or state not in (0, 1)
         ):
             raise ValueError("invalid device identity or state")
-        fields = ("deviceName", "firmwareVersion", "positionId", "parentDid", "timeZone")
+        fields = ("devicename", "firmwareversion", "positionid", "parentdid", "timezone")
         if (
             any(not isinstance(item.get(field, ""), str) for field in fields)
-            or type(item.get("modelType", 0)) is not int
+            or type(item.get("modeltype", 0)) is not int
         ):
             raise ValueError("invalid device metadata")
         devices.append(
             Device(
                 device_id,
-                item.get("deviceName", ""),
+                item.get("devicename", ""),
                 model,
-                item.get("modelType", 0),
+                item.get("modeltype", 0),
                 state == 1,
-                item.get("firmwareVersion", ""),
-                item.get("positionId", ""),
-                item.get("parentDid", ""),
-                item.get("timeZone", ""),
+                item.get("firmwareversion", ""),
+                item.get("positionid", ""),
+                item.get("parentdid", ""),
+                item.get("timezone", ""),
             )
         )
     return DevicePage(total_count, page_num, page_size, tuple(devices)), 0

@@ -8,6 +8,7 @@ import (
 	"errors"
 	"net/http"
 	"strconv"
+	"strings"
 	"time"
 
 	"github.com/superdurable/dex-connectors-library/sdkgo"
@@ -89,6 +90,10 @@ func (operation GetConversationOperation) Invoke(call sdkgo.Call, input GetConve
 		return conversationBranch(GetConversationBranchInvalidResponse, sdkgo.FailureProtocol, "Meiqia returned invalid conversation data")
 	}
 	output := GetConversationOutput{ConversationID: wire.ConversationID, StartedAt: wire.StartedAt, EndedAt: wire.EndedAt, MainChannel: wire.MainChannel}
+	secret := credentials.AccessToken.Reveal()
+	if strings.Contains(output.StartedAt, secret) || strings.Contains(output.EndedAt, secret) || strings.Contains(output.MainChannel, secret) {
+		return conversationBranch(GetConversationBranchDefect, sdkgo.FailureAuthentication, "Meiqia returned connection credentials in metadata")
+	}
 	return sdkgo.NewQueryBranch(GetConversationBranchFound, output, nil, sdkgo.Receipt{})
 }
 

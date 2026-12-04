@@ -35,17 +35,17 @@ async def test_get_parse_status_retries_503(tmp_path: Path) -> None:
         requests.append(request)
         assert request.method == "GET"
         assert request.url.path == "/api/v2/parse/status"
-        assert request.url.params["uid"] == "task-123"
+        assert request.url.params["uid"] == "解析 +/~&*"
         assert request.headers["Authorization"] == "Bearer test-secret"
         if len(requests) == 1:
             return httpx.Response(503)
         return httpx.Response(
             200,
             json={
-                "code": "success",
+                "CODE": "success",
                 "data": {
-                    "status": "success",
-                    "progress": 100,
+                    "STATUS": "success",
+                    "PROGRESS": 100,
                     "result": {"pages": [{"md": "private document text"}]},
                     "url": "https://secret.example",
                 },
@@ -66,7 +66,7 @@ async def test_get_parse_status_retries_503(tmp_path: Path) -> None:
             await worker.wait_pull_registered(timeout=15)
             async with dex.AsyncClient(registry, cache, dex.ClientOptions(server_address=address)) as client:
                 flow_id = f"doc2x-python-{uuid4().hex}"
-                await client.start_flow(flow, flow_id, GetParseStatusInput("task-123"))
+                await client.start_flow(flow, flow_id, GetParseStatusInput("解析 +/~&*"))
                 result = await asyncio.wait_for(client.wait_for_flow(flow_id, timedelta(seconds=25)), 30)
                 assert result.status == dex.FlowStatus.COMPLETED, result.error_message
                 output = result.single_output(GetParseStatusOutput)

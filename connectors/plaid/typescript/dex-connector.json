@@ -4,9 +4,55 @@
   "package": {
     "ecosystem": "npm",
     "name": "@superdurable/connector-plaid",
-    "version": "0.1.0"
+    "version": "0.2.0"
   },
   "factories": [
+    {
+      "name": "newGetItemStep",
+      "kind": "query",
+      "operationId": "getItem",
+      "inputType": "GetItemInput",
+      "description": "Read the linked Item's ID, institution identity, and enabled products.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetItemInput reads the Item bound to this connection without additional input.",
+        "properties": {},
+        "type": "object"
+      }
+    },
     {
       "name": "newGetAccountsStep",
       "kind": "query",
@@ -58,6 +104,42 @@
         "required": [
           "itemId"
         ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newRemoveItemStep",
+      "kind": "mutation",
+      "operationId": "removeItem",
+      "inputType": "RemoveItemInput",
+      "description": "Disconnect the Item bound to this connection and invalidate its access token.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "removed",
+          "field": "removed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "RemoveItemInput removes the Item bound to this connection without additional input.",
+        "properties": {},
         "type": "object"
       }
     }

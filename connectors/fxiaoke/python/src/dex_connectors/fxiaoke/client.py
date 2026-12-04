@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: MIT
 """FXiaoke CRM object metadata transport and Go-compatible decisions."""
 
+import asyncio
 import hashlib
 import json
 import re
@@ -32,6 +33,7 @@ from dex_connectors.sdk.providerhttp import (
 from ._generated.config import Config as Config
 from ._generated.config import Credentials as Credentials
 from ._generated.definitions import LIST_OBJECT_METADATA_DEFINITION
+from ._provider_response import decode_provider_response
 from .models import ListObjectMetadataInput, ListObjectMetadataOutput, ObjectMetadata
 
 _TRANSIENT = {-1, -2, 14001, 30004, 50009}
@@ -100,6 +102,7 @@ class Client:
         self.http_client = http_client or new_provider_http_client(config.timeout_seconds)
         self._owns_client = http_client is None
         self.nonce_bytes = nonce_bytes or secrets.token_bytes
+        self._token_lock = asyncio.Lock()
         self.token_key = ""
         self.token = ""
         self.enterprise_account = ""
@@ -157,6 +160,12 @@ class Client:
     async def _access_token(
         self, credentials: Credentials
     ) -> tuple[str, str, QueryAttempt[ListObjectMetadataOutput] | None]:
+        async with self._token_lock:
+            return await self._resolve_access_token(credentials)
+
+    async def _resolve_access_token(
+        self, credentials: Credentials
+    ) -> tuple[str, str, QueryAttempt[ListObjectMetadataOutput] | None]:
         key = hashlib.sha256(
             (
                 credentials.app_id
@@ -194,7 +203,7 @@ class Client:
             return "", "", _classify_http(status, delay)
         assert response_body is not None
         try:
-            wire: Any = json.loads(response_body)
+            wire: Any = decode_provider_response(response_body, "token")
         except (ValueError, UnicodeDecodeError):
             return (
                 "",
@@ -203,7 +212,7 @@ class Client:
                     "invalidResponse", FailureKind.PROTOCOL, "FXiaoke returned an invalid token response"
                 ),
             )
-        if not isinstance(wire, dict) or type(wire.get("errorCode")) is not int:
+        if not isinstance(wire, dict) or type(wire.get("errorcode")) is not int:
             return (
                 "",
                 "",
@@ -211,7 +220,7 @@ class Client:
                     "invalidResponse", FailureKind.PROTOCOL, "FXiaoke returned an invalid token response"
                 ),
             )
-        code = wire["errorCode"]
+        code = wire["errorcode"]
         if code in _TRANSIENT:
             return (
                 "",
@@ -228,9 +237,9 @@ class Client:
                     f"FXiaoke rejected app credentials with code {code}",
                 ),
             )
-        token = wire.get("accessToken")
+        token = wire.get("accesstoken")
         account = wire.get("ea")
-        expires_in = wire.get("expiresIn")
+        expires_in = wire.get("expiresin")
         if (
             not isinstance(token, str)
             or not _valid_secret(token)
@@ -304,11 +313,11 @@ class ListObjectMetadataOperation:
         if status != 200:
             return _classify_http(status, delay)
         assert body is not None
-        return self._decode_objects(body)
+        return await self._decode_objects(body)
 
-    def _decode_objects(self, body: bytes) -> QueryAttempt[ListObjectMetadataOutput]:
+    async def _decode_objects(self, body: bytes) -> QueryAttempt[ListObjectMetadataOutput]:
         try:
-            wire: Any = json.loads(body)
+            wire: Any = decode_provider_response(body, "envelope")
         except (ValueError, UnicodeDecodeError):
             return _branch(
                 "invalidResponse", FailureKind.PROTOCOL, "FXiaoke returned invalid object metadata"
@@ -317,11 +326,12 @@ class ListObjectMetadataOperation:
             return _branch(
                 "invalidResponse", FailureKind.PROTOCOL, "FXiaoke returned invalid object metadata"
             )
-        code = wire.get("errorCode")
+        code = wire.get("errorcode")
         if type(code) is int and code != 0:
             if code == 20016:
-                self.client.token = ""
-                self.client.enterprise_account = ""
+                async with self.client._token_lock:
+                    self.client.token = ""
+                    self.client.enterprise_account = ""
                 return _retry(FailureKind.AUTHENTICATION, "FXiaoke token expired")
             if code in _TRANSIENT:
                 return _retry(FailureKind.AVAILABILITY, "FXiaoke object list is temporarily unavailable")
@@ -338,20 +348,20 @@ class ListObjectMetadataOperation:
         for item in objects:
             if (
                 not isinstance(item, dict)
-                or not isinstance(item.get("describeApiName"), str)
-                or not item["describeApiName"]
-                or not isinstance(item.get("describeDisplayName"), str)
-                or not item["describeDisplayName"]
-                or type(item.get("isActive")) is not bool
+                or not isinstance(item.get("describeapiname"), str)
+                or not item["describeapiname"]
+                or not isinstance(item.get("describedisplayname"), str)
+                or not item["describedisplayname"]
+                or type(item.get("isactive")) is not bool
             ):
                 return _branch(
                     "invalidResponse", FailureKind.PROTOCOL, "FXiaoke returned invalid object metadata"
                 )
             result.append(
                 ObjectMetadata(
-                    api_name=item["describeApiName"],
-                    display_name=item["describeDisplayName"],
-                    active=item["isActive"],
+                    api_name=item["describeapiname"],
+                    display_name=item["describedisplayname"],
+                    active=item["isactive"],
                 )
             )
         return QueryAttempt.branch_result(

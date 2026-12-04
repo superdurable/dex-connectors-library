@@ -18,9 +18,15 @@ from dex_connectors.sdk import StepAnnotations as StepAnnotations
 from ._generated.steps import (
     StepInput as StepInput,
 )
+from ._generated.steps import new_clear_namespace_step as new_clear_namespace_step
+from ._generated.steps import new_delete_vectors_step as new_delete_vectors_step
+from ._generated.steps import new_describe_index_stats_step as new_describe_index_stats_step
+from ._generated.steps import new_fetch_vectors_step as new_fetch_vectors_step
+from ._generated.steps import new_list_vector_ids_step as new_list_vector_ids_step
 from ._generated.steps import (
     new_query_vectors_step as new_query_vectors_step,
 )
+from ._generated.steps import new_update_vector_step as new_update_vector_step
 from ._generated.steps import (
     new_upsert_vectors_step as new_upsert_vectors_step,
 )

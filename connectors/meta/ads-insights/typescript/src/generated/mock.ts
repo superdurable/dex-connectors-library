@@ -4,14 +4,16 @@
 
 import { branchCase, retryCase, type Case, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
-import type { GetAdInput, AdMetadata } from './models.js';
-import { GetAdInputSchema, AdMetadataSchema } from './models.js';
-import { ProviderID, GetAdDefinition } from './definitions.js';
+import type { ListMarketingObjectsInput, AdMetadata, MarketingObjectsPage, GetInsightsInput, InsightMetrics, InsightsPage, GetAdInput } from './models.js';
+import { ListMarketingObjectsInputSchema, AdMetadataSchema, MarketingObjectsPageSchema, GetInsightsInputSchema, InsightMetricsSchema, InsightsPageSchema, GetAdInputSchema } from './models.js';
+import { ProviderID, ListAdsDefinition, ListAdSetsDefinition, ListCampaignsDefinition, GetInsightsDefinition, GetAdDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
-/** Go zero value for GetAdInput in scripted cases. */
-export const emptyGetAdInput: GetAdInput = GetAdInputSchema.parse({
-  "adId": '',
+/** Go zero value for ListMarketingObjectsInput in scripted cases. */
+export const emptyListMarketingObjectsInput: ListMarketingObjectsInput = ListMarketingObjectsInputSchema.parse({
+  "accountId": '',
+  "limit": 0,
+  "after": '',
 });
 /** Go zero value for AdMetadata in scripted cases. */
 export const emptyAdMetadata: AdMetadata = AdMetadataSchema.parse({
@@ -20,6 +22,119 @@ export const emptyAdMetadata: AdMetadata = AdMetadataSchema.parse({
   "status": '',
   "effectiveStatus": '',
 });
+/** Go zero value for MarketingObjectsPage in scripted cases. */
+export const emptyMarketingObjectsPage: MarketingObjectsPage = MarketingObjectsPageSchema.parse({
+  "objects": [],
+  "nextCursor": '',
+});
+/** Go zero value for GetInsightsInput in scripted cases. */
+export const emptyGetInsightsInput: GetInsightsInput = GetInsightsInputSchema.parse({
+  "objectId": '',
+  "datePreset": '',
+  "limit": 0,
+  "after": '',
+});
+/** Go zero value for InsightMetrics in scripted cases. */
+export const emptyInsightMetrics: InsightMetrics = InsightMetricsSchema.parse({
+  "accountId": '',
+  "campaignId": '',
+  "adSetId": '',
+  "adId": '',
+  "dateStart": '',
+  "dateStop": '',
+  "impressions": '',
+  "clicks": '',
+  "spend": '',
+});
+/** Go zero value for InsightsPage in scripted cases. */
+export const emptyInsightsPage: InsightsPage = InsightsPageSchema.parse({
+  "rows": [],
+  "nextCursor": '',
+});
+/** Go zero value for GetAdInput in scripted cases. */
+export const emptyGetAdInput: GetAdInput = GetAdInputSchema.parse({
+  "adId": '',
+});
+
+/** Script the listed branch. */
+export function listAdsListed(value: MarketingObjectsPage, failure?: Failure): Case<MarketingObjectsPage> { return branchCase("listed", value, failure); }
+/** Script the notFound branch. */
+export function listAdsNotFound(value: MarketingObjectsPage, failure?: Failure): Case<MarketingObjectsPage> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function listAdsProviderRejected(value: MarketingObjectsPage, failure?: Failure): Case<MarketingObjectsPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listAdsInvalidResponse(value: MarketingObjectsPage, failure?: Failure): Case<MarketingObjectsPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listAdsDefect(value: MarketingObjectsPage, failure?: Failure): Case<MarketingObjectsPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listAds. */
+export function listAdsRetry(failure: Failure, retryAfterMs = 0): Case<MarketingObjectsPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listAds. */
+export function listAdsListedDefault(): Case<MarketingObjectsPage> {
+  const value = MarketingObjectsPageSchema.parse({"nextCursor":"","objects":[{"effectiveStatus":"ACTIVE","id":"123456789012345","name":"Spring campaign image","status":"ACTIVE"}]});
+  return branchCase("listed", value);
+}
+/** Default listAds scenario. */
+export function listAdsDefault(): Case<MarketingObjectsPage> { return listAdsListedDefault(); }
+
+/** Script the listed branch. */
+export function listAdSetsListed(value: MarketingObjectsPage, failure?: Failure): Case<MarketingObjectsPage> { return branchCase("listed", value, failure); }
+/** Script the notFound branch. */
+export function listAdSetsNotFound(value: MarketingObjectsPage, failure?: Failure): Case<MarketingObjectsPage> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function listAdSetsProviderRejected(value: MarketingObjectsPage, failure?: Failure): Case<MarketingObjectsPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listAdSetsInvalidResponse(value: MarketingObjectsPage, failure?: Failure): Case<MarketingObjectsPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listAdSetsDefect(value: MarketingObjectsPage, failure?: Failure): Case<MarketingObjectsPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listAdSets. */
+export function listAdSetsRetry(failure: Failure, retryAfterMs = 0): Case<MarketingObjectsPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listAdSets. */
+export function listAdSetsListedDefault(): Case<MarketingObjectsPage> {
+  const value = MarketingObjectsPageSchema.parse({"nextCursor":"","objects":[{"effectiveStatus":"ACTIVE","id":"223456789012345","name":"Spring audience","status":"ACTIVE"}]});
+  return branchCase("listed", value);
+}
+/** Default listAdSets scenario. */
+export function listAdSetsDefault(): Case<MarketingObjectsPage> { return listAdSetsListedDefault(); }
+
+/** Script the listed branch. */
+export function listCampaignsListed(value: MarketingObjectsPage, failure?: Failure): Case<MarketingObjectsPage> { return branchCase("listed", value, failure); }
+/** Script the notFound branch. */
+export function listCampaignsNotFound(value: MarketingObjectsPage, failure?: Failure): Case<MarketingObjectsPage> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function listCampaignsProviderRejected(value: MarketingObjectsPage, failure?: Failure): Case<MarketingObjectsPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listCampaignsInvalidResponse(value: MarketingObjectsPage, failure?: Failure): Case<MarketingObjectsPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listCampaignsDefect(value: MarketingObjectsPage, failure?: Failure): Case<MarketingObjectsPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listCampaigns. */
+export function listCampaignsRetry(failure: Failure, retryAfterMs = 0): Case<MarketingObjectsPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listCampaigns. */
+export function listCampaignsListedDefault(): Case<MarketingObjectsPage> {
+  const value = MarketingObjectsPageSchema.parse({"nextCursor":"","objects":[{"effectiveStatus":"ACTIVE","id":"323456789012345","name":"Spring campaign","status":"ACTIVE"}]});
+  return branchCase("listed", value);
+}
+/** Default listCampaigns scenario. */
+export function listCampaignsDefault(): Case<MarketingObjectsPage> { return listCampaignsListedDefault(); }
+
+/** Script the listed branch. */
+export function getInsightsListed(value: InsightsPage, failure?: Failure): Case<InsightsPage> { return branchCase("listed", value, failure); }
+/** Script the notFound branch. */
+export function getInsightsNotFound(value: InsightsPage, failure?: Failure): Case<InsightsPage> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getInsightsProviderRejected(value: InsightsPage, failure?: Failure): Case<InsightsPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getInsightsInvalidResponse(value: InsightsPage, failure?: Failure): Case<InsightsPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getInsightsDefect(value: InsightsPage, failure?: Failure): Case<InsightsPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getInsights. */
+export function getInsightsRetry(failure: Failure, retryAfterMs = 0): Case<InsightsPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for getInsights. */
+export function getInsightsListedDefault(): Case<InsightsPage> {
+  const value = InsightsPageSchema.parse({"nextCursor":"","rows":[{"accountId":"123456789012345","adId":"","adSetId":"","campaignId":"987654321012345","clicks":"7346","dateStart":"2026-11-01","dateStop":"2026-11-07","impressions":"361324","spend":"5339.5"}]});
+  return branchCase("listed", value);
+}
+/** Default getInsights scenario. */
+export function getInsightsDefault(): Case<InsightsPage> { return getInsightsListedDefault(); }
 
 /** Script the found branch. */
 export function getAdFound(value: AdMetadata, failure?: Failure): Case<AdMetadata> { return branchCase("found", value, failure); }
@@ -43,17 +158,33 @@ export function getAdDefault(): Case<AdMetadata> { return getAdFoundDefault(); }
 
 /** Scripted operations and manifest defaults for this connector. */
 export class GeneratedMock implements Operations {
+  readonly #listAds: MockQuery<ListMarketingObjectsInput, MarketingObjectsPage>;
+  readonly #listAdSets: MockQuery<ListMarketingObjectsInput, MarketingObjectsPage>;
+  readonly #listCampaigns: MockQuery<ListMarketingObjectsInput, MarketingObjectsPage>;
+  readonly #getInsights: MockQuery<GetInsightsInput, InsightsPage>;
   readonly #getAd: MockQuery<GetAdInput, AdMetadata>;
   readonly #connection: Connection;
 
   constructor(connectionName: string) {
+    this.#listAds = newQuery<ListMarketingObjectsInput, MarketingObjectsPage>(ListAdsDefinition).default(listAdsDefault());
+    this.#listAdSets = newQuery<ListMarketingObjectsInput, MarketingObjectsPage>(ListAdSetsDefinition).default(listAdSetsDefault());
+    this.#listCampaigns = newQuery<ListMarketingObjectsInput, MarketingObjectsPage>(ListCampaignsDefinition).default(listCampaignsDefault());
+    this.#getInsights = newQuery<GetInsightsInput, InsightsPage>(GetInsightsDefinition).default(getInsightsDefault());
     this.#getAd = newQuery<GetAdInput, AdMetadata>(GetAdDefinition).default(getAdDefault());
     this.#connection = newConnectionWithOperations(this, { provider: ProviderID, name: connectionName });
   }
 
   connection(): Connection { return this.#connection; }
+  listAds(): MockQuery<ListMarketingObjectsInput, MarketingObjectsPage> { return this.#listAds; }
+  listAdSets(): MockQuery<ListMarketingObjectsInput, MarketingObjectsPage> { return this.#listAdSets; }
+  listCampaigns(): MockQuery<ListMarketingObjectsInput, MarketingObjectsPage> { return this.#listCampaigns; }
+  getInsights(): MockQuery<GetInsightsInput, InsightsPage> { return this.#getInsights; }
   getAd(): MockQuery<GetAdInput, AdMetadata> { return this.#getAd; }
   assertNoFailures(): void {
+    this.#listAds.assertNoFailures();
+    this.#listAdSets.assertNoFailures();
+    this.#listCampaigns.assertNoFailures();
+    this.#getInsights.assertNoFailures();
     this.#getAd.assertNoFailures();
   }
 }

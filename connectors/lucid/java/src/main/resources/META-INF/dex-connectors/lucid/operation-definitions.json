@@ -1,0 +1,127 @@
+{
+  "getDocument": {
+    "branches": [
+      {
+        "description": "Lucid returned the selected document.",
+        "id": "found",
+        "optional": false
+      },
+      {
+        "description": "Lucid reported the document missing.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Lucid conclusively rejected the read.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Lucid returned malformed or oversized document JSON.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Document ID or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "lucid",
+      "operationId": "getDocument"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "listDocuments": {
+    "branches": [
+      {
+        "description": "Lucid returned one document page.",
+        "id": "listed",
+        "optional": false
+      },
+      {
+        "description": "Lucid conclusively rejected the search.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Lucid returned malformed or oversized search data.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input or connection credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "lucid",
+      "operationId": "listDocuments"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "searchDocuments": {
+    "branches": [
+      {
+        "description": "Lucid returned one matching document page.",
+        "id": "listed",
+        "optional": false
+      },
+      {
+        "description": "Lucid conclusively rejected the search.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Lucid returned malformed or oversized search data.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Keywords, cursor, or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "lucid",
+      "operationId": "searchDocuments"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  }
+}

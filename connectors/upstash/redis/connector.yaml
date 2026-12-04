@@ -6,19 +6,19 @@ metadata:
   description: Read and manage Redis keys through an Upstash database REST endpoint.
   company: Upstash
   categories: [databases-storage]
-  version: v0.2.0
+  version: v0.2.1
 spec:
   provider: upstash-redis
   languages:
     python:
-      version: v0.1.0
+      version: v0.2.0
       package: dex-connector-upstash-redis
-      operations: [getKey]
+      operations: [getKey, setKey, deleteKey, listKeys, getListLength, getInfo, pushListItem, publishMessage]
       triggers: []
     typescript:
-      version: v0.1.0
+      version: v0.2.0
       package: '@superdurable/connector-upstash-redis'
-      operations: [getKey]
+      operations: [getKey, setKey, deleteKey, listKeys, getListLength, getInfo, pushListItem, publishMessage]
       triggers: []
   codegen:
     go:

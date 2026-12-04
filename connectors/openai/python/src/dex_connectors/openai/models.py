@@ -5,8 +5,19 @@
 from dataclasses import dataclass, field
 from typing import Any
 
+from ._generated.models import Conversation as Conversation
+from ._generated.models import ConversationIDRequest as ConversationIDRequest
+from ._generated.models import ConversationMessage as ConversationMessage
+from ._generated.models import CreateConversationRequest as CreateConversationRequest
+from ._generated.models import DeletedResponse as DeletedResponse
+from ._generated.models import DeleteResponseRequest as DeleteResponseRequest
+from ._generated.models import File as File
+from ._generated.models import FileIDRequest as FileIDRequest
+from ._generated.models import FilePage as FilePage
+from ._generated.models import ListFilesRequest as ListFilesRequest
 from ._generated.models import Response as Response
 from ._generated.models import RetrieveRequest as RetrieveRequest
+from ._generated.models import UpdateConversationRequest as UpdateConversationRequest
 from ._generated.models import Usage as Usage
 
 

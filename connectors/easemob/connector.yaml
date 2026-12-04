@@ -10,12 +10,15 @@ metadata:
 spec:
   provider: easemob
   languages:
+    java: {version: v0.1.0, operations: [getUserDetail], triggers: []}
+    rust: {version: v0.1.0, operations: [getUserDetail], triggers: []}
     python:
-      version: v0.1.0
+      version: v0.1.1
       operations: [getUserDetail]
       triggers: []
     typescript:
-      version: v0.1.0
+      version: v0.2.0
+      exactIntegerModels: [UserDetail]
       package: "@superdurable/connector-easemob"
       operations: [getUserDetail]
       triggers: []

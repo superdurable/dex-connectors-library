@@ -11,3 +11,5 @@ The [Python parse status Flow](python/examples/get_parse_status/) uses the same 
 Provider contract: [PDF API reference](https://doc2x.noedgeai.com/help/zh-cn/api/doc2x-api-v2-pdf-interface.html). Real provider authorization and status responses are unverified without a customer-controlled Key and existing task.
 
 The [TypeScript parse status Flow](typescript/examples/basic/) uses the same static connection and replays the Go-recorded HTTP scenarios. Its Dex integration test verifies 503 retry, persisted output, and secret-safe result through a real Worker and Client.
+
+The [Java](java/README.md) and [Rust](rust/README.md) examples read the same status and progress using the static `doc2x` connection. Both replay the Go recordings and test HTTP 503 recovery through a real Dex Worker.

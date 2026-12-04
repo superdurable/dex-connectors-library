@@ -17,6 +17,7 @@ import sys
 import tempfile
 import tarfile
 import textwrap
+import tomllib
 import unittest
 import urllib.error
 import zipfile
@@ -713,6 +714,204 @@ class ComponentReleaseTest(unittest.TestCase):
                     release.validate_language_package(str(package), language, lookup,
                                                       allow_pending_go_release=True)
 
+    def write_pending_sdk_package(self, language: str, sdk_version: str) -> Path:
+        """Write a Java or Rust newsapi package that requires sdk_version and the current Go release."""
+        package = self.repository / "connectors/newsapi" / language
+        package.mkdir(parents=True, exist_ok=True)
+        (package.parent / "connector.yaml").write_text("metadata:\n  version: v0.23.0\n", encoding="utf-8")
+        if language == "java":
+            (package / "gradle.properties").write_text(
+                "group=io.superdurable\nartifactId=dex-connector-newsapi\nversion=0.1.0\n"
+                f"dexConnectorsSdkVersion={sdk_version}\n", encoding="utf-8")
+            package_name, ecosystem = "io.superdurable:dex-connector-newsapi", "maven"
+        else:
+            (package / "Cargo.toml").write_text(
+                '[package]\nname = "dex-connector-newsapi"\nversion = "0.1.0"\n\n'
+                f'[dependencies]\ndex-connectors-sdk = "={sdk_version}"\n', encoding="utf-8")
+            package_name, ecosystem = "dex-connector-newsapi", "cargo"
+        connector_manifest = release.language_connector_manifest_path(package, language)
+        connector_manifest.parent.mkdir(parents=True, exist_ok=True)
+        connector_manifest.write_text(json.dumps({
+            "releaseTag": "connectors/newsapi/go/v0.23.0",
+            "package": {"ecosystem": ecosystem, "name": package_name, "version": "0.1.0"}, "factories": []}),
+            encoding="utf-8")
+        return package
+
+    def write_in_repository_sdks(self, java_build_line: str, rust_version: str) -> None:
+        (self.repository / "sdkjava").mkdir(exist_ok=True)
+        (self.repository / "sdkjava/build.gradle").write_text(
+            f"group = 'io.superdurable'\n{java_build_line}\n", encoding="utf-8")
+        (self.repository / "sdkrust").mkdir(exist_ok=True)
+        (self.repository / "sdkrust/Cargo.toml").write_text(
+            f'[package]\nname = "dex-connectors-sdk"\nversion = "{rust_version}"\n', encoding="utf-8")
+
+    @mock.patch.object(release, "read_declared_language_capabilities", return_value=(set(), set()))
+    def test_java_and_rust_ci_accepts_only_the_pending_in_repository_sdk_release(self, _capabilities: mock.Mock) -> None:
+        self.enter_repository()
+        self.write_in_repository_sdks("version = providers.gradleProperty('releaseVersion').getOrElse('0.1.0-SNAPSHOT')",
+                                      "0.1.0")
+        for language in ("java", "rust"):
+            with self.subTest(language=language):
+                sdk_tag = release.LANGUAGE_SDK_TAG_PREFIXES[language] + "v0.1.0"
+                package = self.write_pending_sdk_package(language, "0.1.0")
+                lookup = mock.Mock(spec=release.DependencyReleaseLookup)
+                lookup.has_tag.return_value = False
+
+                self.assertEqual(release.validate_language_package(
+                    str(package), language, lookup, allow_pending_go_release=True, allow_pending_sdk_release=True),
+                    sdk_tag)
+                lookup.release_asset_names.assert_not_called()
+                lookup.is_language_sdk_published.assert_not_called()
+                with self.assertRaisesRegex(ValueError, f"required SDK release tag is missing or not on main: {sdk_tag}"):
+                    release.validate_language_package(str(package), language, lookup, allow_pending_go_release=True)
+
+                # Only the version the in-repository SDK releases next is pending.
+                package = self.write_pending_sdk_package(language, "0.2.0")
+                with self.assertRaisesRegex(ValueError, "required SDK release tag is missing or not on main"):
+                    release.validate_language_package(str(package), language, lookup, allow_pending_go_release=True,
+                                                      allow_pending_sdk_release=True)
+
+                # An existing tag keeps every release check.
+                package = self.write_pending_sdk_package(language, "0.1.0")
+                lookup.has_tag.side_effect = lambda tag: tag == sdk_tag
+                lookup.is_tag_reachable_from_main.return_value = False
+                with self.assertRaisesRegex(ValueError, "required SDK release tag is missing or not on main"):
+                    release.validate_language_package(str(package), language, lookup, allow_pending_go_release=True,
+                                                      allow_pending_sdk_release=True)
+                lookup.is_tag_reachable_from_main.return_value = True
+                lookup.release_asset_names.return_value = frozenset()
+                with self.assertRaisesRegex(ValueError, "required SDK GitHub release is missing"):
+                    release.validate_language_package(str(package), language, lookup, allow_pending_go_release=True,
+                                                      allow_pending_sdk_release=True)
+                lookup.release_asset_names.return_value = frozenset({"language-release.json"})
+                lookup.is_language_sdk_published.return_value = False
+                with self.assertRaisesRegex(ValueError, "not published in the registry"):
+                    release.validate_language_package(str(package), language, lookup, allow_pending_go_release=True,
+                                                      allow_pending_sdk_release=True)
+                lookup.is_language_sdk_published.return_value = True
+                self.assertEqual(release.validate_language_package(
+                    str(package), language, lookup, allow_pending_go_release=True, allow_pending_sdk_release=True),
+                    sdk_tag)
+
+    @mock.patch.object(release, "read_declared_language_capabilities", return_value=(set(), set()))
+    def test_pending_sdk_release_requires_a_readable_in_repository_version(self, _capabilities: mock.Mock) -> None:
+        self.enter_repository()
+        self.write_in_repository_sdks("version = providers.gradleProperty('releaseVersion').getOrElse('0.1.0')",
+                                      "0.1.0-alpha.1")
+        lookup = mock.Mock(spec=release.DependencyReleaseLookup)
+        lookup.has_tag.return_value = False
+        for language, error in (("java", "X.Y.Z-SNAPSHOT releaseVersion default"), ("rust", "X.Y.Z package version")):
+            with self.subTest(language=language):
+                package = self.write_pending_sdk_package(language, "0.1.0")
+                with self.assertRaisesRegex(ValueError, error):
+                    release.validate_language_package(str(package), language, lookup, allow_pending_go_release=True,
+                                                      allow_pending_sdk_release=True)
+        self.write_in_repository_sdks(
+            "version = providers.gradleProperty('releaseVersion').getOrElse('0.3.0-SNAPSHOT')\n"
+            "version = providers.gradleProperty('releaseVersion').getOrElse('0.4.0-SNAPSHOT')", "0.3.0")
+        with self.assertRaisesRegex(ValueError, "must declare one X.Y.Z-SNAPSHOT"):
+            release.read_in_repository_sdk_version("java")
+        self.assertEqual("0.3.0", release.read_in_repository_sdk_version("rust"))
+        with self.assertRaisesRegex(ValueError, "only Java and Rust"):
+            release.read_in_repository_sdk_version("python")
+
+    @staticmethod
+    def rust_lock(sdk_source: str | None) -> str:
+        source_line = f'source = "{sdk_source}"\nchecksum = "00"\n' if sdk_source else ""
+        return ('version = 4\n\n[[package]]\nname = "dex-connector-newsapi"\nversion = "0.1.0"\n\n'
+                f'[[package]]\nname = "dex-connectors-sdk"\nversion = "0.1.0"\n{source_line}')
+
+    @mock.patch.object(release, "read_declared_language_capabilities", return_value=(set(), set()))
+    def test_sdk_build_mode_follows_the_pending_release_and_the_rust_lockfile(self, _capabilities: mock.Mock) -> None:
+        self.enter_repository()
+        self.write_in_repository_sdks("version = providers.gradleProperty('releaseVersion').getOrElse('0.1.0-SNAPSHOT')",
+                                      "0.1.0")
+        registry_source = "registry+https://github.com/rust-lang/crates.io-index"
+        lookup = mock.Mock(spec=release.DependencyReleaseLookup)
+        lookup.has_tag.return_value = False
+        java = self.write_pending_sdk_package("java", "0.1.0")
+        rust = self.write_pending_sdk_package("rust", "0.1.0")
+        (rust / "Cargo.lock").write_text(self.rust_lock(None), encoding="utf-8")
+
+        def build_mode(package: Path, language: str) -> str:
+            return release.validate_language_package_build_mode(str(package), language, lookup, True, True, True)
+
+        self.assertEqual(release.SDK_BUILD_MODE_IN_REPOSITORY, build_mode(java, "java"))
+        self.assertEqual(release.SDK_BUILD_MODE_IN_REPOSITORY, build_mode(rust, "rust"))
+        (rust / "Cargo.lock").write_text(self.rust_lock(registry_source), encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "from a registry before its release"):
+            build_mode(rust, "rust")
+
+        # After the SDK release: Java uses the registry; Rust follows its lockfile until it is regenerated.
+        lookup.has_tag.return_value = True
+        lookup.is_tag_reachable_from_main.return_value = True
+        lookup.release_asset_names.return_value = frozenset({"language-release.json", "connector-release.complete"})
+        lookup.is_language_sdk_published.return_value = True
+        self.assertEqual(release.SDK_BUILD_MODE_REGISTRY, build_mode(java, "java"))
+        self.assertEqual(release.SDK_BUILD_MODE_REGISTRY, build_mode(rust, "rust"))
+        (rust / "Cargo.lock").write_text(self.rust_lock(None), encoding="utf-8")
+        self.assertEqual(release.SDK_BUILD_MODE_IN_REPOSITORY, build_mode(rust, "rust"))
+        with self.assertRaisesRegex(ValueError, "does not lock dex-connectors-sdk"):
+            release.rust_lock_uses_path_sdk('version = 4\n\n[[package]]\nname = "serde"\nversion = "1.0.0"\n')
+
+    def test_has_git_tag_distinguishes_a_missing_tag_from_a_failed_query(self) -> None:
+        self.enter_repository()
+        self.git("tag", "sdkrust/v0.1.0")
+        self.assertTrue(release.has_git_tag("sdkrust/v0.1.0"))
+        self.assertFalse(release.has_git_tag("sdkrust/v0.2.0"))
+        failure = subprocess.CompletedProcess(("git",), 1, "", "error: cannot open refs: Permission denied")
+        with mock.patch.object(release, "git", return_value=failure):
+            with self.assertRaisesRegex(release.GitTagLookupError,
+                                        "cannot read git tag sdkrust/v0.1.0: error: cannot open refs"):
+                release.has_git_tag("sdkrust/v0.1.0")
+        old_git = subprocess.CompletedProcess(("git",), 129, "", "error: unknown option `exists'")
+        with mock.patch.object(release, "git", return_value=old_git):
+            with self.assertRaisesRegex(release.GitTagLookupError, "requires git 2.43 or later; upgrade git"):
+                release.has_git_tag("sdkrust/v0.1.0")
+
+    @mock.patch.object(release, "read_declared_language_capabilities", return_value=(set(), set()))
+    def test_validation_command_fails_on_a_failed_tag_query_and_wrong_toml_types(self, _capabilities: mock.Mock) -> None:
+        self.enter_repository()
+        self.write_in_repository_sdks("version = providers.gradleProperty('releaseVersion').getOrElse('0.1.0-SNAPSHOT')",
+                                      "0.1.0")
+        package = self.write_pending_sdk_package("rust", "0.1.0")
+        (package / "Cargo.lock").write_text(self.rust_lock(None), encoding="utf-8")
+        arguments = ["component_release.py", "validate-language-package", "--component-path", str(package),
+                     "--language", "rust", "--allow-pending-go-release", "--allow-pending-sdk-release",
+                     "--print-sdk-build-mode"]
+        failure = subprocess.CompletedProcess(("git",), 1, "", "error: bad ref")
+        with mock.patch.object(sys, "argv", arguments), mock.patch.object(release, "git", return_value=failure), \
+                mock.patch.object(sys, "stderr", io.StringIO()) as stderr:
+            self.assertEqual(1, release.main())
+        self.assertIn("cannot read git tag", stderr.getvalue())
+
+        lookup = mock.Mock(spec=release.DependencyReleaseLookup)
+        lookup.has_tag.return_value = False
+        (package / "Cargo.lock").write_text('version = 4\n\n[[package]]\nname = "dex-connectors-sdk"\n'
+                                            'version = "0.1.0"\nsource = "git+https://example.com/sdk"\n',
+                                            encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, r"Cargo.lock: package\[0\].source locks dex-connectors-sdk"):
+            release.validate_language_package_build_mode(str(package), "rust", lookup, True, True, True)
+        cargo = package / "Cargo.toml"
+        cargo.write_text(cargo.read_text(encoding="utf-8") + '\n[target."cfg(unix)"]\ndependencies = 1\n',
+                         encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, r'Cargo.toml: target.cfg\(unix\): dependencies must be a table'):
+            release.validate_language_package_build_mode(str(package), "rust", lookup, True, True, True)
+
+    def test_cargo_sdk_patch_config_quotes_any_sdk_path(self) -> None:
+        for name in ("it's \"quoted\" sdkrust", "emoji \U0001F600 sdkrust", "delete \x7f sdkrust"):
+            with self.subTest(name=name):
+                sdk_directory = self.repository / name
+                output = io.StringIO()
+                arguments = ["component_release.py", "cargo-sdk-patch-config", "--sdk-directory", str(sdk_directory)]
+                with mock.patch.object(sys, "argv", arguments), mock.patch.object(sys, "stdout", output):
+                    self.assertEqual(0, release.main())
+                key, value = output.getvalue().strip().split("=", 1)
+                self.assertEqual("patch.crates-io.dex-connectors-sdk.path", key)
+                self.assertEqual(str(sdk_directory.resolve()), tomllib.loads(f"path = {value}")["path"])
+                self.assertNotIn("\\ud83d", value, "a non-BMP character stays UTF-8, not a surrogate pair")
+                self.assertNotIn("\x7f", value)
+
     def test_missing_release_lookup_is_allowed_only_in_pending_mode(self) -> None:
         lookup = release.DependencyReleaseLookup("origin/main")
         with mock.patch.object(release, "release_assets", return_value=None):
@@ -757,7 +956,10 @@ class ComponentReleaseTest(unittest.TestCase):
 
     def test_connectorctl_reads_language_capabilities(self) -> None:
         manifest = SCRIPT.parents[2] / "connectors/newsapi/connector.yaml"
-        self.assertEqual(release.read_declared_language_capabilities(manifest, "python"), ({"searchArticles"}, set()))
+        self.assertEqual(
+            release.read_declared_language_capabilities(manifest, "python"),
+            ({"searchArticles", "getTopHeadlines", "listSources"}, set()),
+        )
 
     def test_connector_archives_require_matching_dex_manifest(self) -> None:
         npm_asset = self.repository / "package.tgz"

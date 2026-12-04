@@ -6,7 +6,8 @@ import { branchCase, newMutation, newQuery, retryCase, uncertainCase, type Case,
 import {
   GmailConnection, SendMessageOutputSchema, type GetMessageInput, type Message, type ReplyToMessageInput, type SendMessageInput, type SendMessageOutput,
 } from '../index.js';
-import { GetMessageDefinition, ReplyToMessageDefinition, SendMessageDefinition } from '../definitions.js';
+import { GetMessageDefinition, ReplyToMessageDefinition, SendMessageDefinition, ListMessagesDefinition, ListThreadsDefinition, GetThreadDefinition, ListLabelsDefinition, GetLabelDefinition } from '../definitions.js';
+import type { ListMessagesInput, MessagesPage, ListThreadsInput, ThreadsPage, GetThreadInput, Thread, ListLabelsInput, LabelsList, GetLabelInput, Label } from '../models.js';
 import type { SendMessageOutput as GeneratedSendMessageOutput } from '../generated/models.js';
 import * as generatedMock from '../generated/mock.js';
 export { getMessageCustomerQuestion, getMessageDeletedMessage, getMessageRevokedGrant, getMessageMalformedPayload, getMessageEmptyMessageID, getMessageRateLimited, getMessageDefault, getMessageRetry } from '../generated/mock.js';
@@ -17,13 +18,23 @@ export class GmailMock {
   readonly #sendMessage: MockMutation<SendMessageInput, SendMessageOutput>;
   readonly #replyToMessage: MockMutation<ReplyToMessageInput, SendMessageOutput>;
   readonly #connection: GmailConnection;
+  readonly #listMessages: MockQuery<ListMessagesInput, MessagesPage>;
+  readonly #listThreads: MockQuery<ListThreadsInput, ThreadsPage>;
+  readonly #getThread: MockQuery<GetThreadInput, Thread>;
+  readonly #listLabels: MockQuery<ListLabelsInput, LabelsList>;
+  readonly #getLabel: MockQuery<GetLabelInput, Label>;
 
-  /** Construct all three operation scripts under one static connection name. */
+  /** Construct the operation scripts under one static connection name. */
   constructor(connectionName: string) {
     if (!connectionName.trim()) throw new TypeError('Gmail mock connection name is required');
     this.#getMessage = newQuery<GetMessageInput, Message>(GetMessageDefinition).default(generatedMock.getMessageDefault());
     this.#sendMessage = newMutation<SendMessageInput, SendMessageOutput>(SendMessageDefinition).default(sendMessageDefault());
     this.#replyToMessage = newMutation<ReplyToMessageInput, SendMessageOutput>(ReplyToMessageDefinition).default(replyToMessageDefault());
+    this.#listMessages = newQuery<ListMessagesInput, MessagesPage>(ListMessagesDefinition).default(generatedMock.listMessagesDefault());
+    this.#listThreads = newQuery<ListThreadsInput, ThreadsPage>(ListThreadsDefinition).default(generatedMock.listThreadsDefault());
+    this.#getThread = newQuery<GetThreadInput, Thread>(GetThreadDefinition).default(generatedMock.getThreadDefault());
+    this.#listLabels = newQuery<ListLabelsInput, LabelsList>(ListLabelsDefinition).default(generatedMock.listLabelsDefault());
+    this.#getLabel = newQuery<GetLabelInput, Label>(GetLabelDefinition).default(generatedMock.getLabelDefault());
     this.#connection = new GmailConnection(this, { provider: 'google', name: connectionName });
   }
 
@@ -35,6 +46,16 @@ export class GmailMock {
   sendMessage(): MockMutation<SendMessageInput, SendMessageOutput> { return this.#sendMessage; }
   /** Script replyToMessage calls. */
   replyToMessage(): MockMutation<ReplyToMessageInput, SendMessageOutput> { return this.#replyToMessage; }
+  /** Script listMessages calls. */
+  listMessages(): MockQuery<ListMessagesInput, MessagesPage> { return this.#listMessages; }
+  /** Script listThreads calls. */
+  listThreads(): MockQuery<ListThreadsInput, ThreadsPage> { return this.#listThreads; }
+  /** Script getThread calls. */
+  getThread(): MockQuery<GetThreadInput, Thread> { return this.#getThread; }
+  /** Script listLabels calls. */
+  listLabels(): MockQuery<ListLabelsInput, LabelsList> { return this.#listLabels; }
+  /** Script getLabel calls. */
+  getLabel(): MockQuery<GetLabelInput, Label> { return this.#getLabel; }
 }
 
 function publicSendCase(scripted: Case<GeneratedSendMessageOutput>): Case<SendMessageOutput> {
@@ -87,3 +108,5 @@ export const replyToMessageReplyOutcomeUnknown = adaptGeneratedSendCase(generate
 export const replyToMessageEmptyBody = adaptGeneratedSendCase(generatedMock.replyToMessageEmptyBody);
 /** The manifest's default replyToMessage scenario. */
 export const replyToMessageDefault = adaptGeneratedSendCase(generatedMock.replyToMessageDefault);
+
+export { listMessagesDefault, listThreadsDefault, getThreadDefault, listLabelsDefault, getLabelDefault, listMessagesListedDefault, listThreadsListedDefault, getThreadFoundDefault, listLabelsListedDefault, getLabelFoundDefault } from '../generated/mock.js';

@@ -11,6 +11,18 @@ const defaultEndpoint = 'https://api2.frontapp.com';
 
 class InvalidFrontTokenError extends Error {}
 
+import {
+  GetContactOperation,
+  ListContactsOperation,
+  ListInboxesOperation,
+  ListTagsOperation,
+  ListTeammatesOperation,
+  GetMessageOperation,
+  ListConversationMessagesOperation,
+  ListConversationCommentsOperation,
+  SendNewMessageOperation,
+} from './resources.js';
+
 /** A credential failure another attempt cannot repair, including a token that failed local checks. */
 function isTerminalCredentialError(error: unknown): boolean {
   return error instanceof InvalidFrontTokenError || error instanceof ReauthorizationRequiredError || error instanceof ObjectNotFoundError
@@ -66,6 +78,25 @@ export class FrontClient {
   /** Bind the fenced reply mutation. */ replyToConversation() { return new ReplyToConversationOperation(this); }
   /** Bind the repeat-safe update mutation. */ updateConversation() { return new UpdateConversationOperation(this); }
   /** Bind the contact query. */ findContactByEmail() { return new FindContactByEmailOperation(this); }
+
+  /** Read one Front contact by its contact ID. */
+  getContact() { return new GetContactOperation(this); }
+  /** List one bounded page of Front contacts. */
+  listContacts() { return new ListContactsOperation(this); }
+  /** List the Front inboxes visible to the connection. */
+  listInboxes() { return new ListInboxesOperation(this); }
+  /** List one bounded page of Front tags. */
+  listTags() { return new ListTagsOperation(this); }
+  /** List the Front teammates visible to the connection. */
+  listTeammates() { return new ListTeammatesOperation(this); }
+  /** Read one Front message by its message ID. */
+  getMessage() { return new GetMessageOperation(this); }
+  /** List one bounded page of messages in a Front conversation. */
+  listConversationMessages() { return new ListConversationMessagesOperation(this); }
+  /** List internal comments in a Front conversation. */
+  listConversationComments() { return new ListConversationCommentsOperation(this); }
+  /** Send a message that starts a Front conversation. */
+  sendNewMessage() { return new SendNewMessageOperation(this); }
 
   /** Resolve the current token before each logical operation. */
   async resolveToken(call: Call): Promise<{ token: string } | { failure: Failure; terminal: boolean }> {

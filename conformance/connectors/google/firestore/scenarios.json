@@ -3356,6 +3356,159 @@
       },
       "name": "listDocumentDetails-transportFailure",
       "operation": "listDocumentDetails"
+    },
+    {
+      "callId": "00000000-0000-4000-8000-000000000001",
+      "exchanges": [
+        {
+          "body": "{ \"name\": \"projects/sample-project/databases/(default)/documents/events/sample-event\", \"fields\": { \"10\": {\"doubleValue\":1.40e+1}, \"2\":{\"stringValue\":\"\\u003c\"} } }",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/projects/sample-project/databases/(default)/documents/events/sample-event",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-google-firestore-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "fieldsJson": "{\"10\":{\"doubleValue\":1.40e+1},\"2\":{\"stringValue\":\"\\u003c\"}}",
+          "name": "projects/sample-project/databases/(default)/documents/events/sample-event"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "collectionId": "events",
+        "documentId": "sample-event",
+        "projectId": "sample-project"
+      },
+      "name": "getDocument-preserves-field-json",
+      "operation": "getDocument"
+    },
+    {
+      "callId": "6844fcc5-ed6b-5f30-975a-8119b2c364fc",
+      "exchanges": [
+        {
+          "body": "{\"error\":{\"code\":403.0,\"message\":\"Permission denied\",\"status\":\"PERMISSION_DENIED\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v1/projects/sample-project/databases/(default)/documents/events",
+          "query": {
+            "documentId": [
+              "sample-event"
+            ]
+          },
+          "requestBody": {
+            "fields": {
+              "dexRequestId": {
+                "stringValue": "d634eebbd986a900b8ac204b85857b43"
+              },
+              "title": {
+                "stringValue": "Hello"
+              }
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-google-firestore-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "heartbeat": {
+          "attempt": 1,
+          "callId": "6844fcc5-ed6b-5f30-975a-8119b2c364fc",
+          "sendCount": 1,
+          "state": "claimed"
+        },
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "6844fcc5-ed6b-5f30-975a-8119b2c364fc",
+      "input": {
+        "collectionId": "events",
+        "documentId": "sample-event",
+        "fieldsJson": "{\"title\":{\"stringValue\":\"Hello\"}}",
+        "projectId": "sample-project"
+      },
+      "name": "createDocument-refusal-with-fractional-code",
+      "operation": "createDocument"
+    },
+    {
+      "callId": "6844fcc5-ed6b-5f30-975a-8119b2c364fc",
+      "exchanges": [],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "heartbeat": {
+          "attempt": 1,
+          "callId": "6844fcc5-ed6b-5f30-975a-8119b2c364fc",
+          "sendCount": 1,
+          "state": "claimed"
+        },
+        "requestCount": 0,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "6844fcc5-ed6b-5f30-975a-8119b2c364fc",
+      "input": {
+        "collectionId": "events",
+        "documentId": "sample-event",
+        "fieldsJson": "{\"title\":{\"stringValue\":\"Hello\"}}",
+        "projectId": "sample-project"
+      },
+      "name": "createDocument-unavailable-credential",
+      "operation": "createDocument"
+    },
+    {
+      "callId": "6844fcc5-ed6b-5f30-975a-8119b2c364fc",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "name": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "6844fcc5-ed6b-5f30-975a-8119b2c364fc",
+      "input": {
+        "collectionId": "events",
+        "documentId": "sample-event",
+        "fieldsJson": "{\"dexRequestId\":{\"stringValue\":\"reserved\"}}",
+        "projectId": "sample-project"
+      },
+      "name": "createDocument-reserved-marker",
+      "operation": "createDocument"
     }
   ],
   "schemaVersion": 1

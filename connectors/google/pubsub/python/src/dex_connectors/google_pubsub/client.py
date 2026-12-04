@@ -6,7 +6,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from datetime import UTC, datetime
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 import httpx
 from dex_connectors.sdk import Call, CredentialProvider, ReauthorizationRequiredError
@@ -25,6 +25,7 @@ from ._generated.config import Config as Config
 from ._generated.config import Credentials as Credentials
 
 if TYPE_CHECKING:
+    from . import management
     from .operations import ListTopicsOperation
 
 
@@ -36,6 +37,7 @@ class Exchange:
     body: bytes = b""
     retry_after: float = 0
     error: str = ""
+    provably_not_sent: bool = False
 
 
 class Client:
@@ -62,29 +64,120 @@ class Client:
 
         return ListTopicsOperation(self)
 
+    def publish_message(self) -> management.PublishMessageOperation:
+        """Bind the publish message operation."""
+        from .management import PublishMessageOperation
+
+        return PublishMessageOperation(self)
+
+    def pull_messages(self) -> management.PullMessagesOperation:
+        """Bind the pull messages operation."""
+        from .management import PullMessagesOperation
+
+        return PullMessagesOperation(self)
+
+    def acknowledge_messages(self) -> management.AcknowledgeMessagesOperation:
+        """Bind the acknowledge messages operation."""
+        from .management import AcknowledgeMessagesOperation
+
+        return AcknowledgeMessagesOperation(self)
+
+    def list_subscriptions(self) -> management.ListSubscriptionsOperation:
+        """Bind the list subscriptions operation."""
+        from .management import ListSubscriptionsOperation
+
+        return ListSubscriptionsOperation(self)
+
+    def get_subscription(self) -> management.GetSubscriptionOperation:
+        """Bind the get subscription operation."""
+        from .management import GetSubscriptionOperation
+
+        return GetSubscriptionOperation(self)
+
+    def create_subscription(self) -> management.CreateSubscriptionOperation:
+        """Bind the create subscription operation."""
+        from .management import CreateSubscriptionOperation
+
+        return CreateSubscriptionOperation(self)
+
+    def update_subscription_labels(self) -> management.UpdateSubscriptionLabelsOperation:
+        """Bind the update subscription labels operation."""
+        from .management import UpdateSubscriptionLabelsOperation
+
+        return UpdateSubscriptionLabelsOperation(self)
+
+    def delete_subscription(self) -> management.DeleteSubscriptionOperation:
+        """Bind the delete subscription operation."""
+        from .management import DeleteSubscriptionOperation
+
+        return DeleteSubscriptionOperation(self)
+
+    def get_topic(self) -> management.GetTopicOperation:
+        """Bind the get topic operation."""
+        from .management import GetTopicOperation
+
+        return GetTopicOperation(self)
+
+    def create_topic(self) -> management.CreateTopicOperation:
+        """Bind the create topic operation."""
+        from .management import CreateTopicOperation
+
+        return CreateTopicOperation(self)
+
+    def update_topic_labels(self) -> management.UpdateTopicLabelsOperation:
+        """Bind the update topic labels operation."""
+        from .management import UpdateTopicLabelsOperation
+
+        return UpdateTopicLabelsOperation(self)
+
+    def delete_topic(self) -> management.DeleteTopicOperation:
+        """Bind the delete topic operation."""
+        from .management import DeleteTopicOperation
+
+        return DeleteTopicOperation(self)
+
     async def aclose(self) -> None:
         """Close the transport after Worker shutdown."""
         await self.http_client.aclose()
 
     async def get(self, call: Call, path: str) -> Exchange:
         """Send one GET without returning provider error text or tokens."""
+        return await self.request(call, "GET", path)
+
+    async def request(
+        self, call: Call, method: str, path: str, payload: dict[str, Any] | None = None
+    ) -> Exchange:
+        """Send a bounded request with dispatch evidence for retries."""
         try:
             credentials = await self.credentials.resolve(call)
         except ReauthorizationRequiredError:
-            return Exchange(error="credential")
+            return Exchange(error="credential", provably_not_sent=True)
         except (ValueError, LookupError, OSError):
-            return Exchange(error="refresh")
+            return Exchange(error="refresh", provably_not_sent=True)
         token = credentials.access_token.reveal()
         if not is_header_safe_credential(token):
-            return Exchange(error="credential")
+            return Exchange(error="credential", provably_not_sent=True)
         try:
             request = self.http_client.build_request(
-                "GET",
+                method,
                 self.base_url + path,
                 headers={"Accept": "application/json", "Authorization": "Bearer " + token},
+                json=payload,
             )
             response, _ = await send_traced(self.http_client, request)
-        except (ProviderTransportError, httpx.HTTPError, ValueError):
+        except ProviderTransportError as error:
+            retry_after = (
+                parse_retry_after(error.headers.get("Retry-After", ""), datetime.now(UTC))
+                if error.headers is not None
+                else 0
+            )
+            return Exchange(
+                error.status_code or 0,
+                retry_after=retry_after,
+                error="request",
+                provably_not_sent=error.provably_not_sent,
+            )
+        except (httpx.HTTPError, ValueError):
             return Exchange(error="request")
         try:
             retry_after = parse_retry_after(response.headers.get("Retry-After", ""), datetime.now(UTC))

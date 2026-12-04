@@ -4,9 +4,66 @@
   "package": {
     "ecosystem": "npm",
     "name": "@superdurable/connector-amazon-sqs",
-    "version": "0.1.2"
+    "version": "0.2.0"
   },
   "factories": [
+    {
+      "name": "newSendMessageStep",
+      "kind": "mutation",
+      "operationId": "sendMessage",
+      "inputType": "SendMessageInput",
+      "description": "Send one UTF-8 message to a standard or FIFO queue; a standard queue may receive duplicates after an unknown outcome, so the connector caps possible sends at three.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "sent",
+          "field": "sent",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "SendMessageInput sends one UTF-8 message to a standard or FIFO queue.",
+        "properties": {
+          "body": {
+            "description": "Body is nonempty UTF-8 text, at most 256 KiB for the default SQS queue size limit.",
+            "type": "string"
+          },
+          "messageGroupId": {
+            "description": "MessageGroupID is required for FIFO queues and optional for standard fair queues.",
+            "type": "string"
+          },
+          "queueUrl": {
+            "description": "QueueURL is the full URL from SQS Console > Queues > selected queue; blank uses defaultQueueUrl.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "body"
+        ],
+        "type": "object"
+      }
+    },
     {
       "name": "newReceiveMessagesStep",
       "kind": "mutation",
@@ -186,6 +243,315 @@
           "receiptHandle",
           "visibilityTimeoutSeconds"
         ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListQueuesStep",
+      "kind": "query",
+      "operationId": "listQueues",
+      "inputType": "ListQueuesInput",
+      "description": "List queue URLs in the selected Region, with an optional name prefix and page token.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "page",
+          "field": "page",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListQueuesInput selects a bounded page of queue URLs in the connection Region.",
+        "properties": {
+          "maxResults": {
+            "description": "MaxResults is 1–1000; zero uses 100.",
+            "type": "integer"
+          },
+          "nextToken": {
+            "description": "NextToken selects the next page; blank starts at the beginning.",
+            "type": "string"
+          },
+          "queueNamePrefix": {
+            "description": "QueueNamePrefix optionally filters names by their first characters.",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "newCreateQueueStep",
+      "kind": "mutation",
+      "operationId": "createQueue",
+      "inputType": "CreateQueueInput",
+      "description": "Create a standard or FIFO queue by name, or return its existing URL when attributes match.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateQueueInput defines a queue by name and bounded creation attributes.",
+        "properties": {
+          "attributes": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Attributes contains FifoQueue, VisibilityTimeout, ReceiveMessageWaitTimeSeconds, DelaySeconds, or MaximumMessageSize.",
+            "type": "object"
+          },
+          "queueName": {
+            "description": "QueueName is unique within the account and Region.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "queueName"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetQueueURLStep",
+      "kind": "query",
+      "operationId": "getQueueURL",
+      "inputType": "QueueNameInput",
+      "description": "Resolve a queue name to its full URL in the selected Region.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "missing",
+          "field": "missing",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "QueueNameInput identifies one queue by name.",
+        "properties": {
+          "queueName": {
+            "description": "QueueName is a standard name or a name ending in .fifo.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "queueName"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetQueueAttributesStep",
+      "kind": "query",
+      "operationId": "getQueueAttributes",
+      "inputType": "QueueURLInput",
+      "description": "Read all named settings and approximate counts for one queue.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "missing",
+          "field": "missing",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "QueueURLInput identifies an existing queue; blank uses the connection defaultQueueUrl.",
+        "properties": {
+          "queueUrl": {
+            "description": "QueueURL is the complete SQS queue URL.",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "newSetQueueAttributeStep",
+      "kind": "mutation",
+      "operationId": "setQueueAttribute",
+      "inputType": "SetQueueAttributeInput",
+      "description": "Replace one bounded queue timing or size setting with an absolute value.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "SetQueueAttributeInput replaces one bounded queue setting.",
+        "properties": {
+          "attributeName": {
+            "description": "AttributeName is VisibilityTimeout, ReceiveMessageWaitTimeSeconds, DelaySeconds, or MaximumMessageSize.",
+            "type": "string"
+          },
+          "attributeValue": {
+            "description": "AttributeValue is an integer as decimal text, in seconds or bytes according to AttributeName.",
+            "type": "string"
+          },
+          "queueUrl": {
+            "description": "QueueURL is the target queue; blank uses defaultQueueUrl.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "attributeName",
+          "attributeValue"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newDeleteQueueStep",
+      "kind": "mutation",
+      "operationId": "deleteQueue",
+      "inputType": "QueueURLInput",
+      "description": "Delete one queue by URL; repeated deletion is accepted by SQS.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "QueueURLInput identifies an existing queue; blank uses the connection defaultQueueUrl.",
+        "properties": {
+          "queueUrl": {
+            "description": "QueueURL is the complete SQS queue URL.",
+            "type": "string"
+          }
+        },
         "type": "object"
       }
     }

@@ -14,13 +14,7 @@ ROOT = Path(__file__).parents[5]
 sys.path.insert(0, str(ROOT / "conformance/runners/python"))
 import connector_scenarios as conformance  # type: ignore[import-not-found]  # noqa: E402
 
-SCENARIOS = [
-    scenario
-    for scenario in conformance.load_scenarios(
-        ROOT / "conformance/connectors/meta/ads-insights/scenarios.json"
-    )
-    if scenario["operation"] in {"getAd"}
-]
+SCENARIOS = conformance.load_scenarios(ROOT / "conformance/connectors/meta/ads-insights/scenarios.json")
 CONNECTION = sdk.ConnectionRef("meta-ads-insights", "meta-ads-insights")
 ADAPTER = conformance.PythonOperationAdapter(
     "meta-ads-insights",
@@ -34,6 +28,11 @@ ADAPTER = conformance.PythonOperationAdapter(
         http_client,
     ),
     with_context=True,
+    input_types={
+        "listAds": metaadsinsights.ListMarketingObjectsInput,
+        "listAdSets": metaadsinsights.ListMarketingObjectsInput,
+        "listCampaigns": metaadsinsights.ListMarketingObjectsInput,
+    },
 )
 
 

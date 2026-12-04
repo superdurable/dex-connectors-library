@@ -2,26 +2,340 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { branchCase, retryCase, type Case, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
+import { branchCase, retryCase, uncertainCase, type Case, newMutation, type MockMutation, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
-import type { ListTopicsInput, Topic, TopicsPage } from './models.js';
-import { ListTopicsInputSchema, TopicSchema, TopicsPageSchema } from './models.js';
-import { ProviderID, ListTopicsDefinition } from './definitions.js';
+import type { PublishMessageInput, PublishedMessage, PullMessagesInput, PulledMessage, ReceivedMessage, PulledMessages, AcknowledgeMessagesInput, AcknowledgedMessages, ListSubscriptionsInput, Subscription, SubscriptionsPage, GetSubscriptionInput, CreateSubscriptionInput, UpdateSubscriptionLabelsInput, DeleteSubscriptionInput, DeletedSubscription, GetTopicInput, Topic, CreateTopicInput, UpdateTopicLabelsInput, DeleteTopicInput, DeletedTopic, ListTopicsInput, TopicsPage } from './models.js';
+import { PublishMessageInputSchema, PublishedMessageSchema, PullMessagesInputSchema, PulledMessageSchema, ReceivedMessageSchema, PulledMessagesSchema, AcknowledgeMessagesInputSchema, AcknowledgedMessagesSchema, ListSubscriptionsInputSchema, SubscriptionSchema, SubscriptionsPageSchema, GetSubscriptionInputSchema, CreateSubscriptionInputSchema, UpdateSubscriptionLabelsInputSchema, DeleteSubscriptionInputSchema, DeletedSubscriptionSchema, GetTopicInputSchema, TopicSchema, CreateTopicInputSchema, UpdateTopicLabelsInputSchema, DeleteTopicInputSchema, DeletedTopicSchema, ListTopicsInputSchema, TopicsPageSchema } from './models.js';
+import { ProviderID, PublishMessageDefinition, PullMessagesDefinition, AcknowledgeMessagesDefinition, ListSubscriptionsDefinition, GetSubscriptionDefinition, CreateSubscriptionDefinition, UpdateSubscriptionLabelsDefinition, DeleteSubscriptionDefinition, GetTopicDefinition, CreateTopicDefinition, UpdateTopicLabelsDefinition, DeleteTopicDefinition, ListTopicsDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
-/** Go zero value for ListTopicsInput in scripted cases. */
-export const emptyListTopicsInput: ListTopicsInput = ListTopicsInputSchema.parse({
+/** Go zero value for PublishMessageInput in scripted cases. */
+export const emptyPublishMessageInput: PublishMessageInput = PublishMessageInputSchema.parse({
+  "topic": '',
+  "text": '',
+});
+/** Go zero value for PublishedMessage in scripted cases. */
+export const emptyPublishedMessage: PublishedMessage = PublishedMessageSchema.parse({
+  "messageId": '',
+});
+/** Go zero value for PullMessagesInput in scripted cases. */
+export const emptyPullMessagesInput: PullMessagesInput = PullMessagesInputSchema.parse({
+  "subscription": '',
+  "maxMessages": 0,
+});
+/** Go zero value for PulledMessage in scripted cases. */
+export const emptyPulledMessage: PulledMessage = PulledMessageSchema.parse({
+  "messageId": '',
+});
+/** Go zero value for ReceivedMessage in scripted cases. */
+export const emptyReceivedMessage: ReceivedMessage = ReceivedMessageSchema.parse({
+  "ackId": '',
+  "message": emptyPulledMessage,
+});
+/** Go zero value for PulledMessages in scripted cases. */
+export const emptyPulledMessages: PulledMessages = PulledMessagesSchema.parse({
+  "receivedMessages": [],
+});
+/** Go zero value for AcknowledgeMessagesInput in scripted cases. */
+export const emptyAcknowledgeMessagesInput: AcknowledgeMessagesInput = AcknowledgeMessagesInputSchema.parse({
+  "subscription": '',
+  "ackIds": [],
+});
+/** Go zero value for AcknowledgedMessages in scripted cases. */
+export const emptyAcknowledgedMessages: AcknowledgedMessages = AcknowledgedMessagesSchema.parse({
+  "acknowledgedCount": 0,
+});
+/** Go zero value for ListSubscriptionsInput in scripted cases. */
+export const emptyListSubscriptionsInput: ListSubscriptionsInput = ListSubscriptionsInputSchema.parse({
   "projectId": '',
+});
+/** Go zero value for Subscription in scripted cases. */
+export const emptySubscription: Subscription = SubscriptionSchema.parse({
+  "name": '',
+  "topic": '',
+});
+/** Go zero value for SubscriptionsPage in scripted cases. */
+export const emptySubscriptionsPage: SubscriptionsPage = SubscriptionsPageSchema.parse({
+  "subscriptions": [],
+});
+/** Go zero value for GetSubscriptionInput in scripted cases. */
+export const emptyGetSubscriptionInput: GetSubscriptionInput = GetSubscriptionInputSchema.parse({
+  "name": '',
+});
+/** Go zero value for CreateSubscriptionInput in scripted cases. */
+export const emptyCreateSubscriptionInput: CreateSubscriptionInput = CreateSubscriptionInputSchema.parse({
+  "name": '',
+  "topic": '',
+});
+/** Go zero value for UpdateSubscriptionLabelsInput in scripted cases. */
+export const emptyUpdateSubscriptionLabelsInput: UpdateSubscriptionLabelsInput = UpdateSubscriptionLabelsInputSchema.parse({
+  "name": '',
+  "labels": {},
+});
+/** Go zero value for DeleteSubscriptionInput in scripted cases. */
+export const emptyDeleteSubscriptionInput: DeleteSubscriptionInput = DeleteSubscriptionInputSchema.parse({
+  "name": '',
+});
+/** Go zero value for DeletedSubscription in scripted cases. */
+export const emptyDeletedSubscription: DeletedSubscription = DeletedSubscriptionSchema.parse({
+  "name": '',
+});
+/** Go zero value for GetTopicInput in scripted cases. */
+export const emptyGetTopicInput: GetTopicInput = GetTopicInputSchema.parse({
+  "name": '',
 });
 /** Go zero value for Topic in scripted cases. */
 export const emptyTopic: Topic = TopicSchema.parse({
   "name": '',
+});
+/** Go zero value for CreateTopicInput in scripted cases. */
+export const emptyCreateTopicInput: CreateTopicInput = CreateTopicInputSchema.parse({
+  "name": '',
+});
+/** Go zero value for UpdateTopicLabelsInput in scripted cases. */
+export const emptyUpdateTopicLabelsInput: UpdateTopicLabelsInput = UpdateTopicLabelsInputSchema.parse({
+  "name": '',
+  "labels": {},
+});
+/** Go zero value for DeleteTopicInput in scripted cases. */
+export const emptyDeleteTopicInput: DeleteTopicInput = DeleteTopicInputSchema.parse({
+  "name": '',
+});
+/** Go zero value for DeletedTopic in scripted cases. */
+export const emptyDeletedTopic: DeletedTopic = DeletedTopicSchema.parse({
+  "name": '',
+});
+/** Go zero value for ListTopicsInput in scripted cases. */
+export const emptyListTopicsInput: ListTopicsInput = ListTopicsInputSchema.parse({
+  "projectId": '',
 });
 /** Go zero value for TopicsPage in scripted cases. */
 export const emptyTopicsPage: TopicsPage = TopicsPageSchema.parse({
   "topics": [],
   "nextPageToken": '',
 });
+
+/** Script the published branch. */
+export function publishMessagePublished(value: PublishedMessage, failure?: Failure): Case<PublishedMessage> { return branchCase("published", value, failure); }
+/** Script the providerRejected branch. */
+export function publishMessageProviderRejected(value: PublishedMessage, failure?: Failure): Case<PublishedMessage> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function publishMessageDefect(value: PublishedMessage, failure?: Failure): Case<PublishedMessage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of publishMessage. */
+export function publishMessageRetry(failure: Failure, retryAfterMs = 0): Case<PublishedMessage> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain publishMessage attempt. */
+export function publishMessageUncertain(value: PublishedMessage, failure: Failure): Case<PublishedMessage> { return uncertainCase(value, failure); }
+/** Manifest scenario publishedDefault for publishMessage. */
+export function publishMessagePublishedDefault(): Case<PublishedMessage> {
+  const value = PublishedMessageSchema.parse({"messageId":"1234567890"});
+  return branchCase("published", value);
+}
+/** Default publishMessage scenario. */
+export function publishMessageDefault(): Case<PublishedMessage> { return publishMessagePublishedDefault(); }
+
+/** Script the pulled branch. */
+export function pullMessagesPulled(value: PulledMessages, failure?: Failure): Case<PulledMessages> { return branchCase("pulled", value, failure); }
+/** Script the notFound branch. */
+export function pullMessagesNotFound(value: PulledMessages, failure?: Failure): Case<PulledMessages> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function pullMessagesProviderRejected(value: PulledMessages, failure?: Failure): Case<PulledMessages> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function pullMessagesInvalidResponse(value: PulledMessages, failure?: Failure): Case<PulledMessages> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function pullMessagesDefect(value: PulledMessages, failure?: Failure): Case<PulledMessages> { return branchCase("defect", value, failure); }
+/** Script a safe retry of pullMessages. */
+export function pullMessagesRetry(failure: Failure, retryAfterMs = 0): Case<PulledMessages> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario pulledDefault for pullMessages. */
+export function pullMessagesPulledDefault(): Case<PulledMessages> {
+  const value = PulledMessagesSchema.parse({"receivedMessages":[{"ackId":"sample-ack-id","message":{"data":"ZXZlbnQ=","messageId":"1234567890"}}]});
+  return branchCase("pulled", value);
+}
+/** Default pullMessages scenario. */
+export function pullMessagesDefault(): Case<PulledMessages> { return pullMessagesPulledDefault(); }
+
+/** Script the acknowledged branch. */
+export function acknowledgeMessagesAcknowledged(value: AcknowledgedMessages, failure?: Failure): Case<AcknowledgedMessages> { return branchCase("acknowledged", value, failure); }
+/** Script the notFound branch. */
+export function acknowledgeMessagesNotFound(value: AcknowledgedMessages, failure?: Failure): Case<AcknowledgedMessages> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function acknowledgeMessagesProviderRejected(value: AcknowledgedMessages, failure?: Failure): Case<AcknowledgedMessages> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function acknowledgeMessagesDefect(value: AcknowledgedMessages, failure?: Failure): Case<AcknowledgedMessages> { return branchCase("defect", value, failure); }
+/** Script a safe retry of acknowledgeMessages. */
+export function acknowledgeMessagesRetry(failure: Failure, retryAfterMs = 0): Case<AcknowledgedMessages> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario acknowledgedDefault for acknowledgeMessages. */
+export function acknowledgeMessagesAcknowledgedDefault(): Case<AcknowledgedMessages> {
+  const value = AcknowledgedMessagesSchema.parse({"acknowledgedCount":1});
+  return branchCase("acknowledged", value);
+}
+/** Default acknowledgeMessages scenario. */
+export function acknowledgeMessagesDefault(): Case<AcknowledgedMessages> { return acknowledgeMessagesAcknowledgedDefault(); }
+
+/** Script the listed branch. */
+export function listSubscriptionsListed(value: SubscriptionsPage, failure?: Failure): Case<SubscriptionsPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listSubscriptionsProviderRejected(value: SubscriptionsPage, failure?: Failure): Case<SubscriptionsPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listSubscriptionsInvalidResponse(value: SubscriptionsPage, failure?: Failure): Case<SubscriptionsPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listSubscriptionsDefect(value: SubscriptionsPage, failure?: Failure): Case<SubscriptionsPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listSubscriptions. */
+export function listSubscriptionsRetry(failure: Failure, retryAfterMs = 0): Case<SubscriptionsPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listSubscriptions. */
+export function listSubscriptionsListedDefault(): Case<SubscriptionsPage> {
+  const value = SubscriptionsPageSchema.parse({"nextPageToken":"","subscriptions":[{"ackDeadlineSeconds":10,"name":"projects/sample-project/subscriptions/events-reader","topic":"projects/sample-project/topics/events"}]});
+  return branchCase("listed", value);
+}
+/** Default listSubscriptions scenario. */
+export function listSubscriptionsDefault(): Case<SubscriptionsPage> { return listSubscriptionsListedDefault(); }
+
+/** Script the found branch. */
+export function getSubscriptionFound(value: Subscription, failure?: Failure): Case<Subscription> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getSubscriptionNotFound(value: Subscription, failure?: Failure): Case<Subscription> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getSubscriptionProviderRejected(value: Subscription, failure?: Failure): Case<Subscription> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getSubscriptionInvalidResponse(value: Subscription, failure?: Failure): Case<Subscription> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getSubscriptionDefect(value: Subscription, failure?: Failure): Case<Subscription> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getSubscription. */
+export function getSubscriptionRetry(failure: Failure, retryAfterMs = 0): Case<Subscription> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getSubscription. */
+export function getSubscriptionFoundDefault(): Case<Subscription> {
+  const value = SubscriptionSchema.parse({"ackDeadlineSeconds":10,"name":"projects/sample-project/subscriptions/events-reader","topic":"projects/sample-project/topics/events"});
+  return branchCase("found", value);
+}
+/** Default getSubscription scenario. */
+export function getSubscriptionDefault(): Case<Subscription> { return getSubscriptionFoundDefault(); }
+
+/** Script the created branch. */
+export function createSubscriptionCreated(value: Subscription, failure?: Failure): Case<Subscription> { return branchCase("created", value, failure); }
+/** Script the providerRejected branch. */
+export function createSubscriptionProviderRejected(value: Subscription, failure?: Failure): Case<Subscription> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function createSubscriptionInvalidResponse(value: Subscription, failure?: Failure): Case<Subscription> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function createSubscriptionDefect(value: Subscription, failure?: Failure): Case<Subscription> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createSubscription. */
+export function createSubscriptionRetry(failure: Failure, retryAfterMs = 0): Case<Subscription> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario createdDefault for createSubscription. */
+export function createSubscriptionCreatedDefault(): Case<Subscription> {
+  const value = SubscriptionSchema.parse({"ackDeadlineSeconds":10,"name":"projects/sample-project/subscriptions/events-reader","topic":"projects/sample-project/topics/events"});
+  return branchCase("created", value);
+}
+/** Default createSubscription scenario. */
+export function createSubscriptionDefault(): Case<Subscription> { return createSubscriptionCreatedDefault(); }
+
+/** Script the updated branch. */
+export function updateSubscriptionLabelsUpdated(value: Subscription, failure?: Failure): Case<Subscription> { return branchCase("updated", value, failure); }
+/** Script the notFound branch. */
+export function updateSubscriptionLabelsNotFound(value: Subscription, failure?: Failure): Case<Subscription> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function updateSubscriptionLabelsProviderRejected(value: Subscription, failure?: Failure): Case<Subscription> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function updateSubscriptionLabelsInvalidResponse(value: Subscription, failure?: Failure): Case<Subscription> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function updateSubscriptionLabelsDefect(value: Subscription, failure?: Failure): Case<Subscription> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updateSubscriptionLabels. */
+export function updateSubscriptionLabelsRetry(failure: Failure, retryAfterMs = 0): Case<Subscription> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario updatedDefault for updateSubscriptionLabels. */
+export function updateSubscriptionLabelsUpdatedDefault(): Case<Subscription> {
+  const value = SubscriptionSchema.parse({"ackDeadlineSeconds":10,"labels":{"team":"operations"},"name":"projects/sample-project/subscriptions/events-reader","topic":"projects/sample-project/topics/events"});
+  return branchCase("updated", value);
+}
+/** Default updateSubscriptionLabels scenario. */
+export function updateSubscriptionLabelsDefault(): Case<Subscription> { return updateSubscriptionLabelsUpdatedDefault(); }
+
+/** Script the deleted branch. */
+export function deleteSubscriptionDeleted(value: DeletedSubscription, failure?: Failure): Case<DeletedSubscription> { return branchCase("deleted", value, failure); }
+/** Script the providerRejected branch. */
+export function deleteSubscriptionProviderRejected(value: DeletedSubscription, failure?: Failure): Case<DeletedSubscription> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function deleteSubscriptionDefect(value: DeletedSubscription, failure?: Failure): Case<DeletedSubscription> { return branchCase("defect", value, failure); }
+/** Script a safe retry of deleteSubscription. */
+export function deleteSubscriptionRetry(failure: Failure, retryAfterMs = 0): Case<DeletedSubscription> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario deletedDefault for deleteSubscription. */
+export function deleteSubscriptionDeletedDefault(): Case<DeletedSubscription> {
+  const value = DeletedSubscriptionSchema.parse({"name":"projects/sample-project/subscriptions/events-reader"});
+  return branchCase("deleted", value);
+}
+/** Default deleteSubscription scenario. */
+export function deleteSubscriptionDefault(): Case<DeletedSubscription> { return deleteSubscriptionDeletedDefault(); }
+
+/** Script the found branch. */
+export function getTopicFound(value: Topic, failure?: Failure): Case<Topic> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getTopicNotFound(value: Topic, failure?: Failure): Case<Topic> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getTopicProviderRejected(value: Topic, failure?: Failure): Case<Topic> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getTopicInvalidResponse(value: Topic, failure?: Failure): Case<Topic> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getTopicDefect(value: Topic, failure?: Failure): Case<Topic> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getTopic. */
+export function getTopicRetry(failure: Failure, retryAfterMs = 0): Case<Topic> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getTopic. */
+export function getTopicFoundDefault(): Case<Topic> {
+  const value = TopicSchema.parse({"labels":{"team":"operations"},"name":"projects/sample-project/topics/events"});
+  return branchCase("found", value);
+}
+/** Default getTopic scenario. */
+export function getTopicDefault(): Case<Topic> { return getTopicFoundDefault(); }
+
+/** Script the created branch. */
+export function createTopicCreated(value: Topic, failure?: Failure): Case<Topic> { return branchCase("created", value, failure); }
+/** Script the providerRejected branch. */
+export function createTopicProviderRejected(value: Topic, failure?: Failure): Case<Topic> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function createTopicInvalidResponse(value: Topic, failure?: Failure): Case<Topic> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function createTopicDefect(value: Topic, failure?: Failure): Case<Topic> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createTopic. */
+export function createTopicRetry(failure: Failure, retryAfterMs = 0): Case<Topic> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario createdDefault for createTopic. */
+export function createTopicCreatedDefault(): Case<Topic> {
+  const value = TopicSchema.parse({"labels":{"team":"operations"},"name":"projects/sample-project/topics/events"});
+  return branchCase("created", value);
+}
+/** Default createTopic scenario. */
+export function createTopicDefault(): Case<Topic> { return createTopicCreatedDefault(); }
+
+/** Script the updated branch. */
+export function updateTopicLabelsUpdated(value: Topic, failure?: Failure): Case<Topic> { return branchCase("updated", value, failure); }
+/** Script the notFound branch. */
+export function updateTopicLabelsNotFound(value: Topic, failure?: Failure): Case<Topic> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function updateTopicLabelsProviderRejected(value: Topic, failure?: Failure): Case<Topic> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function updateTopicLabelsInvalidResponse(value: Topic, failure?: Failure): Case<Topic> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function updateTopicLabelsDefect(value: Topic, failure?: Failure): Case<Topic> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updateTopicLabels. */
+export function updateTopicLabelsRetry(failure: Failure, retryAfterMs = 0): Case<Topic> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario updatedDefault for updateTopicLabels. */
+export function updateTopicLabelsUpdatedDefault(): Case<Topic> {
+  const value = TopicSchema.parse({"labels":{"team":"operations"},"name":"projects/sample-project/topics/events"});
+  return branchCase("updated", value);
+}
+/** Default updateTopicLabels scenario. */
+export function updateTopicLabelsDefault(): Case<Topic> { return updateTopicLabelsUpdatedDefault(); }
+
+/** Script the deleted branch. */
+export function deleteTopicDeleted(value: DeletedTopic, failure?: Failure): Case<DeletedTopic> { return branchCase("deleted", value, failure); }
+/** Script the providerRejected branch. */
+export function deleteTopicProviderRejected(value: DeletedTopic, failure?: Failure): Case<DeletedTopic> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function deleteTopicDefect(value: DeletedTopic, failure?: Failure): Case<DeletedTopic> { return branchCase("defect", value, failure); }
+/** Script a safe retry of deleteTopic. */
+export function deleteTopicRetry(failure: Failure, retryAfterMs = 0): Case<DeletedTopic> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario deletedDefault for deleteTopic. */
+export function deleteTopicDeletedDefault(): Case<DeletedTopic> {
+  const value = DeletedTopicSchema.parse({"name":"projects/sample-project/topics/events"});
+  return branchCase("deleted", value);
+}
+/** Default deleteTopic scenario. */
+export function deleteTopicDefault(): Case<DeletedTopic> { return deleteTopicDeletedDefault(); }
 
 /** Script the listed branch. */
 export function listTopicsListed(value: TopicsPage, failure?: Failure): Case<TopicsPage> { return branchCase("listed", value, failure); }
@@ -43,17 +357,65 @@ export function listTopicsDefault(): Case<TopicsPage> { return listTopicsListedD
 
 /** Scripted operations and manifest defaults for this connector. */
 export class GeneratedMock implements Operations {
+  readonly #publishMessage: MockMutation<PublishMessageInput, PublishedMessage>;
+  readonly #pullMessages: MockQuery<PullMessagesInput, PulledMessages>;
+  readonly #acknowledgeMessages: MockMutation<AcknowledgeMessagesInput, AcknowledgedMessages>;
+  readonly #listSubscriptions: MockQuery<ListSubscriptionsInput, SubscriptionsPage>;
+  readonly #getSubscription: MockQuery<GetSubscriptionInput, Subscription>;
+  readonly #createSubscription: MockMutation<CreateSubscriptionInput, Subscription>;
+  readonly #updateSubscriptionLabels: MockMutation<UpdateSubscriptionLabelsInput, Subscription>;
+  readonly #deleteSubscription: MockMutation<DeleteSubscriptionInput, DeletedSubscription>;
+  readonly #getTopic: MockQuery<GetTopicInput, Topic>;
+  readonly #createTopic: MockMutation<CreateTopicInput, Topic>;
+  readonly #updateTopicLabels: MockMutation<UpdateTopicLabelsInput, Topic>;
+  readonly #deleteTopic: MockMutation<DeleteTopicInput, DeletedTopic>;
   readonly #listTopics: MockQuery<ListTopicsInput, TopicsPage>;
   readonly #connection: Connection;
 
   constructor(connectionName: string) {
+    this.#publishMessage = newMutation<PublishMessageInput, PublishedMessage>(PublishMessageDefinition).default(publishMessageDefault());
+    this.#pullMessages = newQuery<PullMessagesInput, PulledMessages>(PullMessagesDefinition).default(pullMessagesDefault());
+    this.#acknowledgeMessages = newMutation<AcknowledgeMessagesInput, AcknowledgedMessages>(AcknowledgeMessagesDefinition).default(acknowledgeMessagesDefault());
+    this.#listSubscriptions = newQuery<ListSubscriptionsInput, SubscriptionsPage>(ListSubscriptionsDefinition).default(listSubscriptionsDefault());
+    this.#getSubscription = newQuery<GetSubscriptionInput, Subscription>(GetSubscriptionDefinition).default(getSubscriptionDefault());
+    this.#createSubscription = newMutation<CreateSubscriptionInput, Subscription>(CreateSubscriptionDefinition).default(createSubscriptionDefault());
+    this.#updateSubscriptionLabels = newMutation<UpdateSubscriptionLabelsInput, Subscription>(UpdateSubscriptionLabelsDefinition).default(updateSubscriptionLabelsDefault());
+    this.#deleteSubscription = newMutation<DeleteSubscriptionInput, DeletedSubscription>(DeleteSubscriptionDefinition).default(deleteSubscriptionDefault());
+    this.#getTopic = newQuery<GetTopicInput, Topic>(GetTopicDefinition).default(getTopicDefault());
+    this.#createTopic = newMutation<CreateTopicInput, Topic>(CreateTopicDefinition).default(createTopicDefault());
+    this.#updateTopicLabels = newMutation<UpdateTopicLabelsInput, Topic>(UpdateTopicLabelsDefinition).default(updateTopicLabelsDefault());
+    this.#deleteTopic = newMutation<DeleteTopicInput, DeletedTopic>(DeleteTopicDefinition).default(deleteTopicDefault());
     this.#listTopics = newQuery<ListTopicsInput, TopicsPage>(ListTopicsDefinition).default(listTopicsDefault());
     this.#connection = newConnectionWithOperations(this, { provider: ProviderID, name: connectionName });
   }
 
   connection(): Connection { return this.#connection; }
+  publishMessage(): MockMutation<PublishMessageInput, PublishedMessage> { return this.#publishMessage; }
+  pullMessages(): MockQuery<PullMessagesInput, PulledMessages> { return this.#pullMessages; }
+  acknowledgeMessages(): MockMutation<AcknowledgeMessagesInput, AcknowledgedMessages> { return this.#acknowledgeMessages; }
+  listSubscriptions(): MockQuery<ListSubscriptionsInput, SubscriptionsPage> { return this.#listSubscriptions; }
+  getSubscription(): MockQuery<GetSubscriptionInput, Subscription> { return this.#getSubscription; }
+  createSubscription(): MockMutation<CreateSubscriptionInput, Subscription> { return this.#createSubscription; }
+  updateSubscriptionLabels(): MockMutation<UpdateSubscriptionLabelsInput, Subscription> { return this.#updateSubscriptionLabels; }
+  deleteSubscription(): MockMutation<DeleteSubscriptionInput, DeletedSubscription> { return this.#deleteSubscription; }
+  getTopic(): MockQuery<GetTopicInput, Topic> { return this.#getTopic; }
+  createTopic(): MockMutation<CreateTopicInput, Topic> { return this.#createTopic; }
+  updateTopicLabels(): MockMutation<UpdateTopicLabelsInput, Topic> { return this.#updateTopicLabels; }
+  deleteTopic(): MockMutation<DeleteTopicInput, DeletedTopic> { return this.#deleteTopic; }
   listTopics(): MockQuery<ListTopicsInput, TopicsPage> { return this.#listTopics; }
   assertNoFailures(): void {
+    this.#publishMessage.assertNoFailures();
+    this.#pullMessages.assertNoFailures();
+    this.#acknowledgeMessages.assertNoFailures();
+    this.#listSubscriptions.assertNoFailures();
+    this.#getSubscription.assertNoFailures();
+    this.#createSubscription.assertNoFailures();
+    this.#updateSubscriptionLabels.assertNoFailures();
+    this.#deleteSubscription.assertNoFailures();
+    this.#getTopic.assertNoFailures();
+    this.#createTopic.assertNoFailures();
+    this.#updateTopicLabels.assertNoFailures();
+    this.#deleteTopic.assertNoFailures();
     this.#listTopics.assertNoFailures();
   }
 }

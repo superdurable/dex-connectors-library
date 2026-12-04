@@ -1,7 +1,7 @@
 {
   "name": "@superdurable/connector-mailgun",
-  "version": "0.1.0",
-  "description": "Mailgun read operations for Dex Flows",
+  "version": "0.2.0",
+  "description": "Mailgun domain and event queries and bounded email delivery for Dex Flows",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/superdurable/dex-connectors-library.git",
@@ -42,11 +42,16 @@
     "test:integration": "npm run build && vitest run test/integration/*.integration.test.ts",
     "check": "npm test && npm run typecheck && npm run lint",
     "example:events": "npm run build && tsx examples/get-events/main.ts",
-    "example:events:start": "npm run build && tsx examples/get-events/start.ts"
+    "example:events:start": "npm run build && tsx examples/get-events/start.ts",
+    "example:send": "npm run build && tsx examples/send-message/main.ts",
+    "example:send:start": "npm run build && tsx examples/send-message/start.ts",
+    "example:domains": "npm run build && tsx examples/list-domains/main.ts",
+    "example:domains:start": "npm run build && tsx examples/list-domains/start.ts"
   },
   "dependencies": {
-    "@superdurable/connectors-sdk": "0.1.0",
+    "@superdurable/connectors-sdk": "^0.13.0",
     "@superdurable/dex": ">=1.28.0",
+    "jsonc-parser": "3.3.1",
     "zod": "^4.1.0"
   },
   "devDependencies": {

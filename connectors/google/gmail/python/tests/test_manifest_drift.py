@@ -18,7 +18,12 @@ from dex_connectors.sdk import (
 
 from dex_connectors.google_gmail import Config, Credentials, gmailmock
 from dex_connectors.google_gmail.definitions import (
+    GET_LABEL_DEFINITION,
     GET_MESSAGE_DEFINITION,
+    GET_THREAD_DEFINITION,
+    LIST_LABELS_DEFINITION,
+    LIST_MESSAGES_DEFINITION,
+    LIST_THREADS_DEFINITION,
     PROVIDER,
     REPLY_TO_MESSAGE_DEFINITION,
     SEND_MESSAGE_DEFINITION,
@@ -33,6 +38,11 @@ from dex_connectors.google_gmail.refresh import (
 _CONNECTOR = Path(__file__).resolve().parents[2]
 _DEFINITIONS: dict[str, QueryDefinition | MutationDefinition] = {
     "getMessage": GET_MESSAGE_DEFINITION,
+    "listMessages": LIST_MESSAGES_DEFINITION,
+    "listThreads": LIST_THREADS_DEFINITION,
+    "getThread": GET_THREAD_DEFINITION,
+    "listLabels": LIST_LABELS_DEFINITION,
+    "getLabel": GET_LABEL_DEFINITION,
     "sendMessage": SEND_MESSAGE_DEFINITION,
     "replyToMessage": REPLY_TO_MESSAGE_DEFINITION,
 }
@@ -54,13 +64,19 @@ def _snake_case(value: str) -> str:
     return re.sub(r"([a-z0-9])([A-Z])", r"\1_\2", first).lower()
 
 
-def _manifest_output(value: object) -> dict[str, object]:
+def _manifest_output(value: object, *, nested: bool = False) -> dict[str, object]:
     assert is_dataclass(value)
     output: dict[str, object] = {}
     for model_field in fields(value):
         wire_name = model_field.metadata.get("dex_json_name", model_field.name)
         field_value = getattr(value, model_field.name)
-        if isinstance(field_value, datetime):
+        if nested and model_field.metadata.get("dex_json_omit_default") and not field_value:
+            continue
+        if isinstance(field_value, (list, tuple)):
+            output[wire_name] = [
+                _manifest_output(item, nested=True) if is_dataclass(item) else item for item in field_value
+            ]
+        elif isinstance(field_value, datetime):
             output[wire_name] = field_value.astimezone(UTC).isoformat().replace("+00:00", "Z")
         else:
             output[wire_name] = field_value

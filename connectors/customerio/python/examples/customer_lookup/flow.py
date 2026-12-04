@@ -2,6 +2,8 @@
 # SPDX-License-Identifier: MIT
 """Runnable Customerio customer lookup Flow using getCustomersByEmail."""
 
+from dataclasses import dataclass
+
 import dex
 from dex_connectors.sdk import QueryResult
 
@@ -18,6 +20,13 @@ _CALL_STEP_TYPE = "CallCustomerio"
 _RESULT = dex.Attribute("customerio-customer-lookup", CustomerLookupPage)
 
 
+@dataclass(frozen=True, slots=True)
+class CustomerLookupRequest:
+    """Start a customer lookup with an email address."""
+
+    email: str
+
+
 def map_to_operation_input(request: GetCustomersByEmailInput) -> GetCustomersByEmailInput:
     """Send the request unchanged."""
     return request
@@ -25,12 +34,12 @@ def map_to_operation_input(request: GetCustomersByEmailInput) -> GetCustomersByE
 
 # dex:group group-id:customerio group-label:"Customer.io"
 # dex:explanation text:"Start the Customerio request."
-class _StartRequest(dex.Step[GetCustomersByEmailInput]):
+class _StartRequest(dex.Step[CustomerLookupRequest]):
     def get_step_type(self) -> str:
         return "StartCustomerioRequest"
 
-    def execute(self, context: dex.Context, input: GetCustomersByEmailInput) -> dex.StepDecision:
-        return dex.go_to(dex.StepRef("CallCustomerio"), input)
+    def execute(self, context: dex.Context, input: CustomerLookupRequest) -> dex.StepDecision:
+        return dex.go_to(dex.StepRef("CallCustomerio"), GetCustomersByEmailInput(email=input.email))
 
 
 # dex:group group-id:customerio group-label:"Customer.io"
@@ -44,7 +53,7 @@ class _CompleteRequest(dex.Step[QueryResult[CustomerLookupPage]]):
         return dex.graceful_complete(input.value)
 
 
-class CustomerLookupFlow(dex.Flow[GetCustomersByEmailInput]):
+class CustomerLookupFlow(dex.Flow[CustomerLookupRequest]):
     """Read customer IDs through the static customerio connection."""
 
     def __init__(self, connection: Connection) -> None:
@@ -70,7 +79,7 @@ class CustomerLookupFlow(dex.Flow[GetCustomersByEmailInput]):
         """Return the stable Flow identity used in Dex Web."""
         return "CustomerioCustomerLookupPython"
 
-    def get_steps(self) -> dex.StepList[GetCustomersByEmailInput]:
+    def get_steps(self) -> dex.StepList[CustomerLookupRequest]:
         """Register the start, provider read, and completion Steps."""
         return dex.StepList.start_step(self._start).other_steps(self._call, self._complete)
 

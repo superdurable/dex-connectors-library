@@ -2,12 +2,1253 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import type { QueryDefinition } from '@superdurable/connectors-sdk';
+import type { MutationDefinition, QueryDefinition } from '@superdurable/connectors-sdk';
 
 /** Stable connector identity. */
 export const ConnectorID = "basecamp";
 /** Provider identity for named connections. */
 export const ProviderID = "basecamp";
+
+/** Branch IDs for createProject. */
+export const CreateProjectBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+  Uncertain: "uncertain",
+} as const;
+/** Basecamp created the project. */
+export const CreateProjectBranchCreated = CreateProjectBranch.Created;
+/** Basecamp conclusively rejected creation. */
+export const CreateProjectBranchProviderRejected = CreateProjectBranch.ProviderRejected;
+/** Project input or credentials are invalid. */
+export const CreateProjectBranchDefect = CreateProjectBranch.Defect;
+/** The outcome cannot be confirmed after the send cap. */
+export const CreateProjectBranchUncertain = CreateProjectBranch.Uncertain;
+/** Manifest definition for createProject. */
+export const CreateProjectDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createProject" },
+  branches: [
+    { id: "created", description: "Basecamp created the project." },
+    { id: "providerRejected", description: "Basecamp conclusively rejected creation.", optional: true },
+    { id: "defect", description: "Project input or credentials are invalid.", optional: true },
+    { id: "uncertain", description: "The outcome cannot be confirmed after the send cap.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createProject. */
+export const CreateProjectMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for updateProject. */
+export const UpdateProjectBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Basecamp updated the project. */
+export const UpdateProjectBranchUpdated = UpdateProjectBranch.Updated;
+/** The project does not exist. */
+export const UpdateProjectBranchNotFound = UpdateProjectBranch.NotFound;
+/** Basecamp conclusively rejected the update. */
+export const UpdateProjectBranchProviderRejected = UpdateProjectBranch.ProviderRejected;
+/** Basecamp returned unusable project JSON. */
+export const UpdateProjectBranchInvalidResponse = UpdateProjectBranch.InvalidResponse;
+/** Project input or credentials are invalid. */
+export const UpdateProjectBranchDefect = UpdateProjectBranch.Defect;
+/** Manifest definition for updateProject. */
+export const UpdateProjectDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateProject" },
+  branches: [
+    { id: "updated", description: "Basecamp updated the project." },
+    { id: "notFound", description: "The project does not exist.", optional: true },
+    { id: "providerRejected", description: "Basecamp conclusively rejected the update.", optional: true },
+    { id: "invalidResponse", description: "Basecamp returned unusable project JSON.", optional: true },
+    { id: "defect", description: "Project input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updateProject. */
+export const UpdateProjectMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for archiveProject. */
+export const ArchiveProjectBranch = {
+  Archived: "archived",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** Basecamp archived the project. */
+export const ArchiveProjectBranchArchived = ArchiveProjectBranch.Archived;
+/** The project does not exist. */
+export const ArchiveProjectBranchNotFound = ArchiveProjectBranch.NotFound;
+/** Basecamp conclusively rejected archiving. */
+export const ArchiveProjectBranchProviderRejected = ArchiveProjectBranch.ProviderRejected;
+/** IDs or credentials are invalid. */
+export const ArchiveProjectBranchDefect = ArchiveProjectBranch.Defect;
+/** Manifest definition for archiveProject. */
+export const ArchiveProjectDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "archiveProject" },
+  branches: [
+    { id: "archived", description: "Basecamp archived the project." },
+    { id: "notFound", description: "The project does not exist.", optional: true },
+    { id: "providerRejected", description: "Basecamp conclusively rejected archiving.", optional: true },
+    { id: "defect", description: "IDs or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for archiveProject. */
+export const ArchiveProjectMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for unarchiveProject. */
+export const UnarchiveProjectBranch = {
+  Active: "active",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** Basecamp restored the project. */
+export const UnarchiveProjectBranchActive = UnarchiveProjectBranch.Active;
+/** The project does not exist. */
+export const UnarchiveProjectBranchNotFound = UnarchiveProjectBranch.NotFound;
+/** Basecamp conclusively rejected restoring. */
+export const UnarchiveProjectBranchProviderRejected = UnarchiveProjectBranch.ProviderRejected;
+/** IDs or credentials are invalid. */
+export const UnarchiveProjectBranchDefect = UnarchiveProjectBranch.Defect;
+/** Manifest definition for unarchiveProject. */
+export const UnarchiveProjectDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "unarchiveProject" },
+  branches: [
+    { id: "active", description: "Basecamp restored the project." },
+    { id: "notFound", description: "The project does not exist.", optional: true },
+    { id: "providerRejected", description: "Basecamp conclusively rejected restoring.", optional: true },
+    { id: "defect", description: "IDs or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for unarchiveProject. */
+export const UnarchiveProjectMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for trashProject. */
+export const TrashProjectBranch = {
+  Trashed: "trashed",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** Basecamp trashed the project. */
+export const TrashProjectBranchTrashed = TrashProjectBranch.Trashed;
+/** The project does not exist. */
+export const TrashProjectBranchNotFound = TrashProjectBranch.NotFound;
+/** Basecamp conclusively rejected trashing. */
+export const TrashProjectBranchProviderRejected = TrashProjectBranch.ProviderRejected;
+/** IDs or credentials are invalid. */
+export const TrashProjectBranchDefect = TrashProjectBranch.Defect;
+/** Manifest definition for trashProject. */
+export const TrashProjectDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "trashProject" },
+  branches: [
+    { id: "trashed", description: "Basecamp trashed the project." },
+    { id: "notFound", description: "The project does not exist.", optional: true },
+    { id: "providerRejected", description: "Basecamp conclusively rejected trashing.", optional: true },
+    { id: "defect", description: "IDs or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for trashProject. */
+export const TrashProjectMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for listProjects. */
+export const ListProjectsBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Basecamp returned the projects. */
+export const ListProjectsBranchListed = ListProjectsBranch.Listed;
+/** Basecamp conclusively rejected the read. */
+export const ListProjectsBranchProviderRejected = ListProjectsBranch.ProviderRejected;
+/** Basecamp returned malformed or oversized project JSON. */
+export const ListProjectsBranchInvalidResponse = ListProjectsBranch.InvalidResponse;
+/** Account ID or connection credentials are invalid. */
+export const ListProjectsBranchDefect = ListProjectsBranch.Defect;
+/** Manifest definition for listProjects. */
+export const ListProjectsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listProjects" },
+  branches: [
+    { id: "listed", description: "Basecamp returned the projects." },
+    { id: "providerRejected", description: "Basecamp conclusively rejected the read.", optional: true },
+    { id: "invalidResponse", description: "Basecamp returned malformed or oversized project JSON.", optional: true },
+    { id: "defect", description: "Account ID or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listProjects. */
+export const ListProjectsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getProject. */
+export const GetProjectBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Basecamp returned the project. */
+export const GetProjectBranchFound = GetProjectBranch.Found;
+/** The project does not exist. */
+export const GetProjectBranchNotFound = GetProjectBranch.NotFound;
+/** Basecamp conclusively rejected the read. */
+export const GetProjectBranchProviderRejected = GetProjectBranch.ProviderRejected;
+/** Basecamp returned malformed or oversized project JSON. */
+export const GetProjectBranchInvalidResponse = GetProjectBranch.InvalidResponse;
+/** IDs or connection credentials are invalid. */
+export const GetProjectBranchDefect = GetProjectBranch.Defect;
+/** Manifest definition for getProject. */
+export const GetProjectDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getProject" },
+  branches: [
+    { id: "found", description: "Basecamp returned the project." },
+    { id: "notFound", description: "The project does not exist.", optional: true },
+    { id: "providerRejected", description: "Basecamp conclusively rejected the read.", optional: true },
+    { id: "invalidResponse", description: "Basecamp returned malformed or oversized project JSON.", optional: true },
+    { id: "defect", description: "IDs or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getProject. */
+export const GetProjectMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listScheduleEntries. */
+export const ListScheduleEntriesBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Basecamp returned the requested result. */
+export const ListScheduleEntriesBranchListed = ListScheduleEntriesBranch.Listed;
+/** Basecamp rejected the request. */
+export const ListScheduleEntriesBranchProviderRejected = ListScheduleEntriesBranch.ProviderRejected;
+/** Basecamp returned invalid schedule JSON. */
+export const ListScheduleEntriesBranchInvalidResponse = ListScheduleEntriesBranch.InvalidResponse;
+/** Input or credentials are invalid. */
+export const ListScheduleEntriesBranchDefect = ListScheduleEntriesBranch.Defect;
+/** Manifest definition for listScheduleEntries. */
+export const ListScheduleEntriesDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listScheduleEntries" },
+  branches: [
+    { id: "listed", description: "Basecamp returned the requested result." },
+    { id: "providerRejected", description: "Basecamp rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Basecamp returned invalid schedule JSON.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listScheduleEntries. */
+export const ListScheduleEntriesMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getScheduleEntry. */
+export const GetScheduleEntryBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Basecamp returned the requested result. */
+export const GetScheduleEntryBranchFound = GetScheduleEntryBranch.Found;
+/** The schedule entry does not exist. */
+export const GetScheduleEntryBranchNotFound = GetScheduleEntryBranch.NotFound;
+/** Basecamp rejected the request. */
+export const GetScheduleEntryBranchProviderRejected = GetScheduleEntryBranch.ProviderRejected;
+/** Basecamp returned invalid schedule JSON. */
+export const GetScheduleEntryBranchInvalidResponse = GetScheduleEntryBranch.InvalidResponse;
+/** Input or credentials are invalid. */
+export const GetScheduleEntryBranchDefect = GetScheduleEntryBranch.Defect;
+/** Manifest definition for getScheduleEntry. */
+export const GetScheduleEntryDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getScheduleEntry" },
+  branches: [
+    { id: "found", description: "Basecamp returned the requested result." },
+    { id: "notFound", description: "The schedule entry does not exist.", optional: true },
+    { id: "providerRejected", description: "Basecamp rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Basecamp returned invalid schedule JSON.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getScheduleEntry. */
+export const GetScheduleEntryMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for createScheduleEntry. */
+export const CreateScheduleEntryBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+  Uncertain: "uncertain",
+} as const;
+/** Basecamp returned the requested result. */
+export const CreateScheduleEntryBranchCreated = CreateScheduleEntryBranch.Created;
+/** Basecamp rejected the request. */
+export const CreateScheduleEntryBranchProviderRejected = CreateScheduleEntryBranch.ProviderRejected;
+/** Input or credentials are invalid. */
+export const CreateScheduleEntryBranchDefect = CreateScheduleEntryBranch.Defect;
+/** Creation cannot be confirmed after the send cap. */
+export const CreateScheduleEntryBranchUncertain = CreateScheduleEntryBranch.Uncertain;
+/** Manifest definition for createScheduleEntry. */
+export const CreateScheduleEntryDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createScheduleEntry" },
+  branches: [
+    { id: "created", description: "Basecamp returned the requested result." },
+    { id: "providerRejected", description: "Basecamp rejected the request.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+    { id: "uncertain", description: "Creation cannot be confirmed after the send cap.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createScheduleEntry. */
+export const CreateScheduleEntryMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for updateScheduleEntry. */
+export const UpdateScheduleEntryBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Basecamp returned the requested result. */
+export const UpdateScheduleEntryBranchUpdated = UpdateScheduleEntryBranch.Updated;
+/** The schedule entry does not exist. */
+export const UpdateScheduleEntryBranchNotFound = UpdateScheduleEntryBranch.NotFound;
+/** Basecamp rejected the request. */
+export const UpdateScheduleEntryBranchProviderRejected = UpdateScheduleEntryBranch.ProviderRejected;
+/** Basecamp returned invalid schedule JSON. */
+export const UpdateScheduleEntryBranchInvalidResponse = UpdateScheduleEntryBranch.InvalidResponse;
+/** Input or credentials are invalid. */
+export const UpdateScheduleEntryBranchDefect = UpdateScheduleEntryBranch.Defect;
+/** Manifest definition for updateScheduleEntry. */
+export const UpdateScheduleEntryDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateScheduleEntry" },
+  branches: [
+    { id: "updated", description: "Basecamp returned the requested result." },
+    { id: "notFound", description: "The schedule entry does not exist.", optional: true },
+    { id: "providerRejected", description: "Basecamp rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Basecamp returned invalid schedule JSON.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updateScheduleEntry. */
+export const UpdateScheduleEntryMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for trashScheduleEntry. */
+export const TrashScheduleEntryBranch = {
+  Trashed: "trashed",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** Basecamp returned the requested result. */
+export const TrashScheduleEntryBranchTrashed = TrashScheduleEntryBranch.Trashed;
+/** The schedule entry does not exist. */
+export const TrashScheduleEntryBranchNotFound = TrashScheduleEntryBranch.NotFound;
+/** Basecamp rejected the request. */
+export const TrashScheduleEntryBranchProviderRejected = TrashScheduleEntryBranch.ProviderRejected;
+/** Input or credentials are invalid. */
+export const TrashScheduleEntryBranchDefect = TrashScheduleEntryBranch.Defect;
+/** Manifest definition for trashScheduleEntry. */
+export const TrashScheduleEntryDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "trashScheduleEntry" },
+  branches: [
+    { id: "trashed", description: "Basecamp returned the requested result." },
+    { id: "notFound", description: "The schedule entry does not exist.", optional: true },
+    { id: "providerRejected", description: "Basecamp rejected the request.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for trashScheduleEntry. */
+export const TrashScheduleEntryMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for listMessages. */
+export const ListMessagesBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Basecamp returned the requested result. */
+export const ListMessagesBranchListed = ListMessagesBranch.Listed;
+/** Basecamp rejected the request. */
+export const ListMessagesBranchProviderRejected = ListMessagesBranch.ProviderRejected;
+/** Basecamp returned invalid message JSON. */
+export const ListMessagesBranchInvalidResponse = ListMessagesBranch.InvalidResponse;
+/** Input or credentials are invalid. */
+export const ListMessagesBranchDefect = ListMessagesBranch.Defect;
+/** Manifest definition for listMessages. */
+export const ListMessagesDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listMessages" },
+  branches: [
+    { id: "listed", description: "Basecamp returned the requested result." },
+    { id: "providerRejected", description: "Basecamp rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Basecamp returned invalid message JSON.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listMessages. */
+export const ListMessagesMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getMessage. */
+export const GetMessageBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Basecamp returned the requested result. */
+export const GetMessageBranchFound = GetMessageBranch.Found;
+/** The message does not exist. */
+export const GetMessageBranchNotFound = GetMessageBranch.NotFound;
+/** Basecamp rejected the request. */
+export const GetMessageBranchProviderRejected = GetMessageBranch.ProviderRejected;
+/** Basecamp returned invalid message JSON. */
+export const GetMessageBranchInvalidResponse = GetMessageBranch.InvalidResponse;
+/** Input or credentials are invalid. */
+export const GetMessageBranchDefect = GetMessageBranch.Defect;
+/** Manifest definition for getMessage. */
+export const GetMessageDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getMessage" },
+  branches: [
+    { id: "found", description: "Basecamp returned the requested result." },
+    { id: "notFound", description: "The message does not exist.", optional: true },
+    { id: "providerRejected", description: "Basecamp rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Basecamp returned invalid message JSON.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getMessage. */
+export const GetMessageMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for createMessage. */
+export const CreateMessageBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+  Uncertain: "uncertain",
+} as const;
+/** Basecamp returned the requested result. */
+export const CreateMessageBranchCreated = CreateMessageBranch.Created;
+/** Basecamp rejected the request. */
+export const CreateMessageBranchProviderRejected = CreateMessageBranch.ProviderRejected;
+/** Input or credentials are invalid. */
+export const CreateMessageBranchDefect = CreateMessageBranch.Defect;
+/** Creation cannot be confirmed after the send cap. */
+export const CreateMessageBranchUncertain = CreateMessageBranch.Uncertain;
+/** Manifest definition for createMessage. */
+export const CreateMessageDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createMessage" },
+  branches: [
+    { id: "created", description: "Basecamp returned the requested result." },
+    { id: "providerRejected", description: "Basecamp rejected the request.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+    { id: "uncertain", description: "Creation cannot be confirmed after the send cap.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createMessage. */
+export const CreateMessageMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for updateMessage. */
+export const UpdateMessageBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Basecamp returned the requested result. */
+export const UpdateMessageBranchUpdated = UpdateMessageBranch.Updated;
+/** The message does not exist. */
+export const UpdateMessageBranchNotFound = UpdateMessageBranch.NotFound;
+/** Basecamp rejected the request. */
+export const UpdateMessageBranchProviderRejected = UpdateMessageBranch.ProviderRejected;
+/** Basecamp returned invalid message JSON. */
+export const UpdateMessageBranchInvalidResponse = UpdateMessageBranch.InvalidResponse;
+/** Input or credentials are invalid. */
+export const UpdateMessageBranchDefect = UpdateMessageBranch.Defect;
+/** Manifest definition for updateMessage. */
+export const UpdateMessageDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateMessage" },
+  branches: [
+    { id: "updated", description: "Basecamp returned the requested result." },
+    { id: "notFound", description: "The message does not exist.", optional: true },
+    { id: "providerRejected", description: "Basecamp rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Basecamp returned invalid message JSON.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updateMessage. */
+export const UpdateMessageMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for publishMessage. */
+export const PublishMessageBranch = {
+  Published: "published",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Basecamp returned the requested result. */
+export const PublishMessageBranchPublished = PublishMessageBranch.Published;
+/** The message does not exist. */
+export const PublishMessageBranchNotFound = PublishMessageBranch.NotFound;
+/** Basecamp rejected the request. */
+export const PublishMessageBranchProviderRejected = PublishMessageBranch.ProviderRejected;
+/** Basecamp returned invalid message JSON. */
+export const PublishMessageBranchInvalidResponse = PublishMessageBranch.InvalidResponse;
+/** Input or credentials are invalid. */
+export const PublishMessageBranchDefect = PublishMessageBranch.Defect;
+/** Manifest definition for publishMessage. */
+export const PublishMessageDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "publishMessage" },
+  branches: [
+    { id: "published", description: "Basecamp returned the requested result." },
+    { id: "notFound", description: "The message does not exist.", optional: true },
+    { id: "providerRejected", description: "Basecamp rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Basecamp returned invalid message JSON.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for publishMessage. */
+export const PublishMessageMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for pinMessage. */
+export const PinMessageBranch = {
+  Pinned: "pinned",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** Basecamp returned the requested result. */
+export const PinMessageBranchPinned = PinMessageBranch.Pinned;
+/** The message does not exist. */
+export const PinMessageBranchNotFound = PinMessageBranch.NotFound;
+/** Basecamp rejected the request. */
+export const PinMessageBranchProviderRejected = PinMessageBranch.ProviderRejected;
+/** Input or credentials are invalid. */
+export const PinMessageBranchDefect = PinMessageBranch.Defect;
+/** Manifest definition for pinMessage. */
+export const PinMessageDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "pinMessage" },
+  branches: [
+    { id: "pinned", description: "Basecamp returned the requested result." },
+    { id: "notFound", description: "The message does not exist.", optional: true },
+    { id: "providerRejected", description: "Basecamp rejected the request.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for pinMessage. */
+export const PinMessageMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for unpinMessage. */
+export const UnpinMessageBranch = {
+  Unpinned: "unpinned",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** Basecamp returned the requested result. */
+export const UnpinMessageBranchUnpinned = UnpinMessageBranch.Unpinned;
+/** The message does not exist. */
+export const UnpinMessageBranchNotFound = UnpinMessageBranch.NotFound;
+/** Basecamp rejected the request. */
+export const UnpinMessageBranchProviderRejected = UnpinMessageBranch.ProviderRejected;
+/** Input or credentials are invalid. */
+export const UnpinMessageBranchDefect = UnpinMessageBranch.Defect;
+/** Manifest definition for unpinMessage. */
+export const UnpinMessageDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "unpinMessage" },
+  branches: [
+    { id: "unpinned", description: "Basecamp returned the requested result." },
+    { id: "notFound", description: "The message does not exist.", optional: true },
+    { id: "providerRejected", description: "Basecamp rejected the request.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for unpinMessage. */
+export const UnpinMessageMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for trashMessage. */
+export const TrashMessageBranch = {
+  Trashed: "trashed",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** Basecamp returned the requested result. */
+export const TrashMessageBranchTrashed = TrashMessageBranch.Trashed;
+/** The message does not exist. */
+export const TrashMessageBranchNotFound = TrashMessageBranch.NotFound;
+/** Basecamp rejected the request. */
+export const TrashMessageBranchProviderRejected = TrashMessageBranch.ProviderRejected;
+/** Input or credentials are invalid. */
+export const TrashMessageBranchDefect = TrashMessageBranch.Defect;
+/** Manifest definition for trashMessage. */
+export const TrashMessageDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "trashMessage" },
+  branches: [
+    { id: "trashed", description: "Basecamp returned the requested result." },
+    { id: "notFound", description: "The message does not exist.", optional: true },
+    { id: "providerRejected", description: "Basecamp rejected the request.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for trashMessage. */
+export const TrashMessageMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for listPeople. */
+export const ListPeopleBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Basecamp returned the requested result. */
+export const ListPeopleBranchListed = ListPeopleBranch.Listed;
+/** Basecamp rejected the request. */
+export const ListPeopleBranchProviderRejected = ListPeopleBranch.ProviderRejected;
+/** Basecamp returned invalid person JSON. */
+export const ListPeopleBranchInvalidResponse = ListPeopleBranch.InvalidResponse;
+/** Input or credentials are invalid. */
+export const ListPeopleBranchDefect = ListPeopleBranch.Defect;
+/** Manifest definition for listPeople. */
+export const ListPeopleDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listPeople" },
+  branches: [
+    { id: "listed", description: "Basecamp returned the requested result." },
+    { id: "providerRejected", description: "Basecamp rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Basecamp returned invalid person JSON.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listPeople. */
+export const ListPeopleMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listProjectPeople. */
+export const ListProjectPeopleBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Basecamp returned the requested result. */
+export const ListProjectPeopleBranchListed = ListProjectPeopleBranch.Listed;
+/** Basecamp rejected the request. */
+export const ListProjectPeopleBranchProviderRejected = ListProjectPeopleBranch.ProviderRejected;
+/** Basecamp returned invalid person JSON. */
+export const ListProjectPeopleBranchInvalidResponse = ListProjectPeopleBranch.InvalidResponse;
+/** Input or credentials are invalid. */
+export const ListProjectPeopleBranchDefect = ListProjectPeopleBranch.Defect;
+/** Manifest definition for listProjectPeople. */
+export const ListProjectPeopleDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listProjectPeople" },
+  branches: [
+    { id: "listed", description: "Basecamp returned the requested result." },
+    { id: "providerRejected", description: "Basecamp rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Basecamp returned invalid person JSON.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listProjectPeople. */
+export const ListProjectPeopleMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getPerson. */
+export const GetPersonBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Basecamp returned the requested result. */
+export const GetPersonBranchFound = GetPersonBranch.Found;
+/** The requested person or project does not exist. */
+export const GetPersonBranchNotFound = GetPersonBranch.NotFound;
+/** Basecamp rejected the request. */
+export const GetPersonBranchProviderRejected = GetPersonBranch.ProviderRejected;
+/** Basecamp returned invalid person JSON. */
+export const GetPersonBranchInvalidResponse = GetPersonBranch.InvalidResponse;
+/** Input or credentials are invalid. */
+export const GetPersonBranchDefect = GetPersonBranch.Defect;
+/** Manifest definition for getPerson. */
+export const GetPersonDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getPerson" },
+  branches: [
+    { id: "found", description: "Basecamp returned the requested result." },
+    { id: "notFound", description: "The requested person or project does not exist.", optional: true },
+    { id: "providerRejected", description: "Basecamp rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Basecamp returned invalid person JSON.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getPerson. */
+export const GetPersonMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for grantProjectAccess. */
+export const GrantProjectAccessBranch = {
+  Granted: "granted",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** Basecamp returned the requested result. */
+export const GrantProjectAccessBranchGranted = GrantProjectAccessBranch.Granted;
+/** The requested person or project does not exist. */
+export const GrantProjectAccessBranchNotFound = GrantProjectAccessBranch.NotFound;
+/** Basecamp rejected the request. */
+export const GrantProjectAccessBranchProviderRejected = GrantProjectAccessBranch.ProviderRejected;
+/** Input or credentials are invalid. */
+export const GrantProjectAccessBranchDefect = GrantProjectAccessBranch.Defect;
+/** Manifest definition for grantProjectAccess. */
+export const GrantProjectAccessDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "grantProjectAccess" },
+  branches: [
+    { id: "granted", description: "Basecamp returned the requested result." },
+    { id: "notFound", description: "The requested person or project does not exist.", optional: true },
+    { id: "providerRejected", description: "Basecamp rejected the request.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for grantProjectAccess. */
+export const GrantProjectAccessMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for revokeProjectAccess. */
+export const RevokeProjectAccessBranch = {
+  Revoked: "revoked",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** Basecamp returned the requested result. */
+export const RevokeProjectAccessBranchRevoked = RevokeProjectAccessBranch.Revoked;
+/** The requested person or project does not exist. */
+export const RevokeProjectAccessBranchNotFound = RevokeProjectAccessBranch.NotFound;
+/** Basecamp rejected the request. */
+export const RevokeProjectAccessBranchProviderRejected = RevokeProjectAccessBranch.ProviderRejected;
+/** Input or credentials are invalid. */
+export const RevokeProjectAccessBranchDefect = RevokeProjectAccessBranch.Defect;
+/** Manifest definition for revokeProjectAccess. */
+export const RevokeProjectAccessDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "revokeProjectAccess" },
+  branches: [
+    { id: "revoked", description: "Basecamp returned the requested result." },
+    { id: "notFound", description: "The requested person or project does not exist.", optional: true },
+    { id: "providerRejected", description: "Basecamp rejected the request.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for revokeProjectAccess. */
+export const RevokeProjectAccessMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for enrollPerson. */
+export const EnrollPersonBranch = {
+  Enrolled: "enrolled",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+  Uncertain: "uncertain",
+} as const;
+/** Basecamp returned the requested result. */
+export const EnrollPersonBranchEnrolled = EnrollPersonBranch.Enrolled;
+/** Basecamp rejected the request. */
+export const EnrollPersonBranchProviderRejected = EnrollPersonBranch.ProviderRejected;
+/** Input or credentials are invalid. */
+export const EnrollPersonBranchDefect = EnrollPersonBranch.Defect;
+/** Enrollment cannot be confirmed after the send cap. */
+export const EnrollPersonBranchUncertain = EnrollPersonBranch.Uncertain;
+/** Manifest definition for enrollPerson. */
+export const EnrollPersonDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "enrollPerson" },
+  branches: [
+    { id: "enrolled", description: "Basecamp returned the requested result." },
+    { id: "providerRejected", description: "Basecamp rejected the request.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+    { id: "uncertain", description: "Enrollment cannot be confirmed after the send cap.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for enrollPerson. */
+export const EnrollPersonMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for listTodoLists. */
+export const ListTodoListsBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Basecamp returned the requested result. */
+export const ListTodoListsBranchListed = ListTodoListsBranch.Listed;
+/** Basecamp rejected the request. */
+export const ListTodoListsBranchProviderRejected = ListTodoListsBranch.ProviderRejected;
+/** Basecamp returned invalid to-do list JSON. */
+export const ListTodoListsBranchInvalidResponse = ListTodoListsBranch.InvalidResponse;
+/** Input or credentials are invalid. */
+export const ListTodoListsBranchDefect = ListTodoListsBranch.Defect;
+/** Manifest definition for listTodoLists. */
+export const ListTodoListsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listTodoLists" },
+  branches: [
+    { id: "listed", description: "Basecamp returned the requested result." },
+    { id: "providerRejected", description: "Basecamp rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Basecamp returned invalid to-do list JSON.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listTodoLists. */
+export const ListTodoListsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getTodoList. */
+export const GetTodoListBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Basecamp returned the requested result. */
+export const GetTodoListBranchFound = GetTodoListBranch.Found;
+/** The to-do list does not exist. */
+export const GetTodoListBranchNotFound = GetTodoListBranch.NotFound;
+/** Basecamp rejected the request. */
+export const GetTodoListBranchProviderRejected = GetTodoListBranch.ProviderRejected;
+/** Basecamp returned invalid to-do list JSON. */
+export const GetTodoListBranchInvalidResponse = GetTodoListBranch.InvalidResponse;
+/** Input or credentials are invalid. */
+export const GetTodoListBranchDefect = GetTodoListBranch.Defect;
+/** Manifest definition for getTodoList. */
+export const GetTodoListDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getTodoList" },
+  branches: [
+    { id: "found", description: "Basecamp returned the requested result." },
+    { id: "notFound", description: "The to-do list does not exist.", optional: true },
+    { id: "providerRejected", description: "Basecamp rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Basecamp returned invalid to-do list JSON.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getTodoList. */
+export const GetTodoListMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for createTodoList. */
+export const CreateTodoListBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+  Uncertain: "uncertain",
+} as const;
+/** Basecamp returned the requested result. */
+export const CreateTodoListBranchCreated = CreateTodoListBranch.Created;
+/** Basecamp rejected the request. */
+export const CreateTodoListBranchProviderRejected = CreateTodoListBranch.ProviderRejected;
+/** Input or credentials are invalid. */
+export const CreateTodoListBranchDefect = CreateTodoListBranch.Defect;
+/** Creation cannot be confirmed after the send cap. */
+export const CreateTodoListBranchUncertain = CreateTodoListBranch.Uncertain;
+/** Manifest definition for createTodoList. */
+export const CreateTodoListDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createTodoList" },
+  branches: [
+    { id: "created", description: "Basecamp returned the requested result." },
+    { id: "providerRejected", description: "Basecamp rejected the request.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+    { id: "uncertain", description: "Creation cannot be confirmed after the send cap.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createTodoList. */
+export const CreateTodoListMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for updateTodoList. */
+export const UpdateTodoListBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Basecamp returned the requested result. */
+export const UpdateTodoListBranchUpdated = UpdateTodoListBranch.Updated;
+/** The to-do list does not exist. */
+export const UpdateTodoListBranchNotFound = UpdateTodoListBranch.NotFound;
+/** Basecamp rejected the request. */
+export const UpdateTodoListBranchProviderRejected = UpdateTodoListBranch.ProviderRejected;
+/** Basecamp returned invalid to-do list JSON. */
+export const UpdateTodoListBranchInvalidResponse = UpdateTodoListBranch.InvalidResponse;
+/** Input or credentials are invalid. */
+export const UpdateTodoListBranchDefect = UpdateTodoListBranch.Defect;
+/** Manifest definition for updateTodoList. */
+export const UpdateTodoListDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateTodoList" },
+  branches: [
+    { id: "updated", description: "Basecamp returned the requested result." },
+    { id: "notFound", description: "The to-do list does not exist.", optional: true },
+    { id: "providerRejected", description: "Basecamp rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Basecamp returned invalid to-do list JSON.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updateTodoList. */
+export const UpdateTodoListMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for repositionTodoList. */
+export const RepositionTodoListBranch = {
+  Repositioned: "repositioned",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** Basecamp returned the requested result. */
+export const RepositionTodoListBranchRepositioned = RepositionTodoListBranch.Repositioned;
+/** The to-do list does not exist. */
+export const RepositionTodoListBranchNotFound = RepositionTodoListBranch.NotFound;
+/** Basecamp rejected the request. */
+export const RepositionTodoListBranchProviderRejected = RepositionTodoListBranch.ProviderRejected;
+/** Input or credentials are invalid. */
+export const RepositionTodoListBranchDefect = RepositionTodoListBranch.Defect;
+/** Manifest definition for repositionTodoList. */
+export const RepositionTodoListDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "repositionTodoList" },
+  branches: [
+    { id: "repositioned", description: "Basecamp returned the requested result." },
+    { id: "notFound", description: "The to-do list does not exist.", optional: true },
+    { id: "providerRejected", description: "Basecamp rejected the request.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for repositionTodoList. */
+export const RepositionTodoListMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for trashTodoList. */
+export const TrashTodoListBranch = {
+  Trashed: "trashed",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** Basecamp returned the requested result. */
+export const TrashTodoListBranchTrashed = TrashTodoListBranch.Trashed;
+/** The to-do list does not exist. */
+export const TrashTodoListBranchNotFound = TrashTodoListBranch.NotFound;
+/** Basecamp rejected the request. */
+export const TrashTodoListBranchProviderRejected = TrashTodoListBranch.ProviderRejected;
+/** Input or credentials are invalid. */
+export const TrashTodoListBranchDefect = TrashTodoListBranch.Defect;
+/** Manifest definition for trashTodoList. */
+export const TrashTodoListDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "trashTodoList" },
+  branches: [
+    { id: "trashed", description: "Basecamp returned the requested result." },
+    { id: "notFound", description: "The to-do list does not exist.", optional: true },
+    { id: "providerRejected", description: "Basecamp rejected the request.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for trashTodoList. */
+export const TrashTodoListMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for createTodo. */
+export const CreateTodoBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+  Uncertain: "uncertain",
+} as const;
+/** Basecamp applied the request. */
+export const CreateTodoBranchCreated = CreateTodoBranch.Created;
+/** Basecamp rejected creation. */
+export const CreateTodoBranchProviderRejected = CreateTodoBranch.ProviderRejected;
+/** Input or credentials are invalid. */
+export const CreateTodoBranchDefect = CreateTodoBranch.Defect;
+/** Creation cannot be confirmed after the send cap. */
+export const CreateTodoBranchUncertain = CreateTodoBranch.Uncertain;
+/** Manifest definition for createTodo. */
+export const CreateTodoDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createTodo" },
+  branches: [
+    { id: "created", description: "Basecamp applied the request." },
+    { id: "providerRejected", description: "Basecamp rejected creation.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+    { id: "uncertain", description: "Creation cannot be confirmed after the send cap.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createTodo. */
+export const CreateTodoMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for updateTodo. */
+export const UpdateTodoBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Basecamp applied the request. */
+export const UpdateTodoBranchUpdated = UpdateTodoBranch.Updated;
+/** The to-do does not exist. */
+export const UpdateTodoBranchNotFound = UpdateTodoBranch.NotFound;
+/** Basecamp rejected replacement. */
+export const UpdateTodoBranchProviderRejected = UpdateTodoBranch.ProviderRejected;
+/** Basecamp returned invalid to-do JSON. */
+export const UpdateTodoBranchInvalidResponse = UpdateTodoBranch.InvalidResponse;
+/** Input or credentials are invalid. */
+export const UpdateTodoBranchDefect = UpdateTodoBranch.Defect;
+/** Manifest definition for updateTodo. */
+export const UpdateTodoDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateTodo" },
+  branches: [
+    { id: "updated", description: "Basecamp applied the request." },
+    { id: "notFound", description: "The to-do does not exist.", optional: true },
+    { id: "providerRejected", description: "Basecamp rejected replacement.", optional: true },
+    { id: "invalidResponse", description: "Basecamp returned invalid to-do JSON.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updateTodo. */
+export const UpdateTodoMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for completeTodo. */
+export const CompleteTodoBranch = {
+  Completed: "completed",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** Basecamp applied the request. */
+export const CompleteTodoBranchCompleted = CompleteTodoBranch.Completed;
+/** The to-do does not exist. */
+export const CompleteTodoBranchNotFound = CompleteTodoBranch.NotFound;
+/** Basecamp rejected completion. */
+export const CompleteTodoBranchProviderRejected = CompleteTodoBranch.ProviderRejected;
+/** Input or credentials are invalid. */
+export const CompleteTodoBranchDefect = CompleteTodoBranch.Defect;
+/** Manifest definition for completeTodo. */
+export const CompleteTodoDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "completeTodo" },
+  branches: [
+    { id: "completed", description: "Basecamp applied the request." },
+    { id: "notFound", description: "The to-do does not exist.", optional: true },
+    { id: "providerRejected", description: "Basecamp rejected completion.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for completeTodo. */
+export const CompleteTodoMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for uncompleteTodo. */
+export const UncompleteTodoBranch = {
+  Active: "active",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** Basecamp applied the request. */
+export const UncompleteTodoBranchActive = UncompleteTodoBranch.Active;
+/** The to-do does not exist. */
+export const UncompleteTodoBranchNotFound = UncompleteTodoBranch.NotFound;
+/** Basecamp rejected reopening. */
+export const UncompleteTodoBranchProviderRejected = UncompleteTodoBranch.ProviderRejected;
+/** Input or credentials are invalid. */
+export const UncompleteTodoBranchDefect = UncompleteTodoBranch.Defect;
+/** Manifest definition for uncompleteTodo. */
+export const UncompleteTodoDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "uncompleteTodo" },
+  branches: [
+    { id: "active", description: "Basecamp applied the request." },
+    { id: "notFound", description: "The to-do does not exist.", optional: true },
+    { id: "providerRejected", description: "Basecamp rejected reopening.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for uncompleteTodo. */
+export const UncompleteTodoMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for trashTodo. */
+export const TrashTodoBranch = {
+  Trashed: "trashed",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** Basecamp applied the request. */
+export const TrashTodoBranchTrashed = TrashTodoBranch.Trashed;
+/** The to-do does not exist. */
+export const TrashTodoBranchNotFound = TrashTodoBranch.NotFound;
+/** Basecamp rejected trashing. */
+export const TrashTodoBranchProviderRejected = TrashTodoBranch.ProviderRejected;
+/** Input or credentials are invalid. */
+export const TrashTodoBranchDefect = TrashTodoBranch.Defect;
+/** Manifest definition for trashTodo. */
+export const TrashTodoDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "trashTodo" },
+  branches: [
+    { id: "trashed", description: "Basecamp applied the request." },
+    { id: "notFound", description: "The to-do does not exist.", optional: true },
+    { id: "providerRejected", description: "Basecamp rejected trashing.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for trashTodo. */
+export const TrashTodoMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for repositionTodo. */
+export const RepositionTodoBranch = {
+  Repositioned: "repositioned",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** Basecamp applied the request. */
+export const RepositionTodoBranchRepositioned = RepositionTodoBranch.Repositioned;
+/** The to-do does not exist. */
+export const RepositionTodoBranchNotFound = RepositionTodoBranch.NotFound;
+/** Basecamp rejected repositioning. */
+export const RepositionTodoBranchProviderRejected = RepositionTodoBranch.ProviderRejected;
+/** Input or credentials are invalid. */
+export const RepositionTodoBranchDefect = RepositionTodoBranch.Defect;
+/** Manifest definition for repositionTodo. */
+export const RepositionTodoDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "repositionTodo" },
+  branches: [
+    { id: "repositioned", description: "Basecamp applied the request." },
+    { id: "notFound", description: "The to-do does not exist.", optional: true },
+    { id: "providerRejected", description: "Basecamp rejected repositioning.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for repositionTodo. */
+export const RepositionTodoMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for listTodos. */
+export const ListTodosBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Basecamp returned the to-dos. */
+export const ListTodosBranchListed = ListTodosBranch.Listed;
+/** Basecamp conclusively rejected the read. */
+export const ListTodosBranchProviderRejected = ListTodosBranch.ProviderRejected;
+/** Basecamp returned malformed or oversized to-do JSON. */
+export const ListTodosBranchInvalidResponse = ListTodosBranch.InvalidResponse;
+/** IDs or connection credentials are invalid. */
+export const ListTodosBranchDefect = ListTodosBranch.Defect;
+/** Manifest definition for listTodos. */
+export const ListTodosDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listTodos" },
+  branches: [
+    { id: "listed", description: "Basecamp returned the to-dos." },
+    { id: "providerRejected", description: "Basecamp conclusively rejected the read.", optional: true },
+    { id: "invalidResponse", description: "Basecamp returned malformed or oversized to-do JSON.", optional: true },
+    { id: "defect", description: "IDs or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listTodos. */
+export const ListTodosMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getTodo. */
+export const GetTodoBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Basecamp returned the to-do. */
+export const GetTodoBranchFound = GetTodoBranch.Found;
+/** The to-do does not exist. */
+export const GetTodoBranchNotFound = GetTodoBranch.NotFound;
+/** Basecamp conclusively rejected the read. */
+export const GetTodoBranchProviderRejected = GetTodoBranch.ProviderRejected;
+/** Basecamp returned malformed or oversized to-do JSON. */
+export const GetTodoBranchInvalidResponse = GetTodoBranch.InvalidResponse;
+/** IDs or connection credentials are invalid. */
+export const GetTodoBranchDefect = GetTodoBranch.Defect;
+/** Manifest definition for getTodo. */
+export const GetTodoDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getTodo" },
+  branches: [
+    { id: "found", description: "Basecamp returned the to-do." },
+    { id: "notFound", description: "The to-do does not exist.", optional: true },
+    { id: "providerRejected", description: "Basecamp conclusively rejected the read.", optional: true },
+    { id: "invalidResponse", description: "Basecamp returned malformed or oversized to-do JSON.", optional: true },
+    { id: "defect", description: "IDs or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getTodo. */
+export const GetTodoMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
 
 /** Branch IDs for listAccounts. */
 export const ListAccountsBranch = {

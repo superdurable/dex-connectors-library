@@ -14,11 +14,7 @@ ROOT = Path(__file__).parents[4]
 sys.path.insert(0, str(ROOT / "conformance/runners/python"))
 import connector_scenarios as conformance  # noqa: E402
 
-SCENARIOS = [
-    scenario
-    for scenario in conformance.load_scenarios(ROOT / "conformance/connectors/gitlab/scenarios.json")
-    if scenario["operation"] in {"getProject", "listIssues", "updateIssueLabels"}
-]
+SCENARIOS = conformance.load_scenarios(ROOT / "conformance/connectors/gitlab/scenarios.json")
 CONNECTION = sdk.ConnectionRef("gitlab", "gitlab")
 ADAPTER = conformance.PythonOperationAdapter(
     "gitlab",
@@ -29,6 +25,13 @@ ADAPTER = conformance.PythonOperationAdapter(
         conformance.static_credentials(CONNECTION, gitlab.Credentials(sdk.SecretString("test-accesstoken"))),
         client,
     ),
+    with_context=True,
+    decode_input_with_dex=True,
+    input_types={
+        "deleteIssue": gitlab.GetIssueInput,
+        "lockIssue": gitlab.GetIssueInput,
+        "deleteRelease": gitlab.GetReleaseInput,
+    },
 )
 
 

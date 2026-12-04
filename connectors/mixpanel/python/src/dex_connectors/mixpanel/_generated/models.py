@@ -82,3 +82,67 @@ class ExportedEvents:
 ExportedEvents.__annotations__['events'] = tuple[ExportedEvent, ...] | None
 ExportedEvents.__dataclass_fields__['events'].type = tuple[ExportedEvent, ...] | None
 setattr(ExportedEvents, '__module__', 'dex_connectors.mixpanel.models')
+
+
+# QueryProfilesInput selects a user profile by its distinct ID.
+@dataclass(frozen=True, slots=True)
+class QueryProfilesInput:
+    # DistinctID is the user identity in Mixpanel.
+    distinct_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'distinctID'})
+
+
+setattr(QueryProfilesInput, '__module__', 'dex_connectors.mixpanel.models')
+
+
+# QueriedProfiles contains only identities, never arbitrary profile properties.
+@dataclass(frozen=True, slots=True)
+class QueriedProfiles:
+    # DistinctIDs contains the matching profile identities.
+    distinct_ids: tuple[str, ...] = _dataclass_field(default=(), metadata={'dex_json_name': 'distinctIDs'})
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, 'distinct_ids', _replace_nil_slices(self.distinct_ids, 1))
+
+
+QueriedProfiles.__annotations__['distinct_ids'] = tuple[str, ...] | None
+QueriedProfiles.__dataclass_fields__['distinct_ids'].type = tuple[str, ...] | None
+setattr(QueriedProfiles, '__module__', 'dex_connectors.mixpanel.models')
+
+
+# ListSavedCohortsInput bounds the number of saved cohorts returned to a Flow.
+@dataclass(frozen=True, slots=True)
+class ListSavedCohortsInput:
+    # Limit is the maximum number of cohorts, from 1 through 1000.
+    limit: int = 0
+
+
+setattr(ListSavedCohortsInput, '__module__', 'dex_connectors.mixpanel.models')
+
+
+# SavedCohort contains non-secret metadata about a saved cohort.
+@dataclass(frozen=True, slots=True)
+class SavedCohort:
+    # ID is the Mixpanel cohort identifier.
+    id: int = 0
+    # Name is the cohort display name.
+    name: str = ''
+    # Count is the current approximate member count.
+    count: int = 0
+
+
+setattr(SavedCohort, '__module__', 'dex_connectors.mixpanel.models')
+
+
+# SavedCohorts contains a bounded list of saved cohort metadata.
+@dataclass(frozen=True, slots=True)
+class SavedCohorts:
+    # Cohorts are returned in Mixpanel's order.
+    cohorts: tuple[SavedCohort, ...] = ()
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, 'cohorts', _replace_nil_slices(self.cohorts, 1))
+
+
+SavedCohorts.__annotations__['cohorts'] = tuple[SavedCohort, ...] | None
+SavedCohorts.__dataclass_fields__['cohorts'].type = tuple[SavedCohort, ...] | None
+setattr(SavedCohorts, '__module__', 'dex_connectors.mixpanel.models')

@@ -1,13 +1,13 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { Attribute, StepList, StepRef, gracefulComplete, jsonCodec, type Context, type Flow, type PersistenceSchema, type Step, type StepDecision } from '@superdurable/dex';
+import { Attribute, StepList, StepRef, gracefulComplete, type Context, type Flow, type PersistenceSchema, type Step, type StepDecision } from '@superdurable/dex';
 import type { QueryResult } from '@superdurable/connectors-sdk';
-import { newGetRegionStep, type Connection, type GetRegionInput, type GetRegionOutput } from '../../src/index.js';
+import { exactIntegerJSONCodec, newGetRegionStep, type Connection, type GetRegionInput, type GetRegionOutput } from '../../src/index.js';
 
 /** Static Dex Web connection for this example. */
 export const ConnectionName = 'ucloud';
-const resultAttribute = new Attribute<GetRegionOutput>('ucloud-result', jsonCodec<GetRegionOutput>());
+const resultAttribute = new Attribute<GetRegionOutput>('ucloud-result', exactIntegerJSONCodec<GetRegionOutput>());
 
 /** Query UCloud through a typed connector Step. */
 export class UCloudInspectionFlow implements Flow<GetRegionInput> {
@@ -34,6 +34,7 @@ export class UCloudInspectionFlow implements Flow<GetRegionInput> {
 // dex:group group-id:result group-label:"Result"
 // dex:explanation text:"Persist the selected provider result and complete the Flow."
 class CompleteInspection implements Step<QueryResult<GetRegionOutput>> {
+  readonly inputCodec = exactIntegerJSONCodec<QueryResult<GetRegionOutput>>();
   /** Return the stable Step identity. */ getStepType(): string { return 'CompleteUCloud'; }
   /** Persist the Query result. */
   execute(context: Context, result: QueryResult<GetRegionOutput>): StepDecision {

@@ -4,11 +4,19 @@
 
 import { ConnectionRefSchema, type ConnectionRef, type Mutation, type Query } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
-import type { CaptureEventInput, CapturedEvent, ListInsightsInput, InsightsPage } from './models.js';
+import type { CreateAliasInput, CapturedEvent, IdentifyPersonInput, TrackPageViewInput, TrackScreenViewInput, CaptureEventInput, ListInsightsInput, InsightsPage } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
 export interface Operations {
+  /** Invoke createAlias through this connection. */
+  createAlias(): Mutation<CreateAliasInput, CapturedEvent>;
+  /** Invoke identifyPerson through this connection. */
+  identifyPerson(): Mutation<IdentifyPersonInput, CapturedEvent>;
+  /** Invoke trackPageView through this connection. */
+  trackPageView(): Mutation<TrackPageViewInput, CapturedEvent>;
+  /** Invoke trackScreenView through this connection. */
+  trackScreenView(): Mutation<TrackScreenViewInput, CapturedEvent>;
   /** Invoke captureEvent through this connection. */
   captureEvent(): Mutation<CaptureEventInput, CapturedEvent>;
   /** Invoke listInsights through this connection. */

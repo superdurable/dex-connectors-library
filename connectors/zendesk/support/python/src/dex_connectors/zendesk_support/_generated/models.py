@@ -16,31 +16,16 @@ def _replace_nil_slices(value: Any, depth: int) -> Any:
     return tuple(_replace_nil_slices(item, depth - 1) for item in value)
 
 
-# SearchTicketsInput selects tickets with typed filters that the connector turns
-# into one Zendesk search query. Different filters narrow each other; several
-# statuses or several tags match any of them. At least one filter is required.
+# ListTicketsInput selects one cursor page of tickets visible to the connection's agent.
 @dataclass(frozen=True, slots=True)
-class SearchTicketsInput:
-    # Statuses matches tickets in any of these Zendesk statuses. Empty matches every status.
-    statuses: tuple[str, ...] = _dataclass_field(default=(), metadata={'dex_json_omit_default': True})
-    # RequesterEmail matches tickets whose requester has this email address, such as jane@example.com.
-    requester_email: str = _dataclass_field(default='', metadata={'dex_json_name': 'requesterEmail', 'dex_json_omit_default': True})
-    # Tags matches tickets carrying any of these lowercase tags.
-    tags: tuple[str, ...] = _dataclass_field(default=(), metadata={'dex_json_omit_default': True})
-    # UpdatedSince matches tickets updated at or after this RFC 3339 instant with an explicit
-    # offset, such as 2026-01-21T00:00:00Z. Blank applies no time filter.
-    updated_since: str = _dataclass_field(default='', metadata={'dex_json_name': 'updatedSince', 'dex_json_omit_default': True})
-    # Text holds up to 32 plain keywords that must all appear in the ticket's subject,
-    # description, or comments. Search operators such as : < > = " * and a leading - or +
-    # are rejected, so the text cannot change the other filters. Blank matches any text.
-    text: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
-    # PageSize is 1 to MaxSearchPageSize tickets; zero uses DefaultSearchPageSize.
+class ListTicketsInput:
+    # PageSize is 1 through 100; zero uses 25.
     page_size: int = _dataclass_field(default=0, metadata={'dex_json_name': 'pageSize', 'dex_json_omit_default': True})
-    # Cursor is a previous page's NextCursor. Zendesk expires it one hour after that page was returned.
+    # Cursor is the NextCursor from a previous page; blank starts at the first page.
     cursor: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
 
 
-setattr(SearchTicketsInput, '__module__', 'dex_connectors.zendesk_support.models')
+setattr(ListTicketsInput, '__module__', 'dex_connectors.zendesk_support.models')
 
 
 # Ticket is the connector's view of one Zendesk ticket. Zendesk's API URL,
@@ -107,6 +92,604 @@ class Ticket:
 
 
 setattr(Ticket, '__module__', 'dex_connectors.zendesk_support.models')
+
+
+# ListTicketsOutput is one cursor page of tickets.
+@dataclass(frozen=True, slots=True)
+class ListTicketsOutput:
+    # Tickets are tickets visible on this page.
+    tickets: tuple[Ticket, ...] = ()
+    # NextCursor is blank when no later page is available.
+    next_cursor: str = _dataclass_field(default='', metadata={'dex_json_name': 'nextCursor'})
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, 'tickets', _replace_nil_slices(self.tickets, 1))
+
+
+ListTicketsOutput.__annotations__['tickets'] = tuple[Ticket, ...] | None
+ListTicketsOutput.__dataclass_fields__['tickets'].type = tuple[Ticket, ...] | None
+setattr(ListTicketsOutput, '__module__', 'dex_connectors.zendesk_support.models')
+
+
+# DeleteTicketInput selects one ticket for soft deletion.
+@dataclass(frozen=True, slots=True)
+class DeleteTicketInput:
+    # TicketID is the positive Zendesk ticket ID.
+    ticket_id: int = _dataclass_field(default=0, metadata={'dex_json_name': 'ticketId'})
+
+
+setattr(DeleteTicketInput, '__module__', 'dex_connectors.zendesk_support.models')
+
+
+# DeleteTicketOutput identifies the soft-deleted ticket.
+@dataclass(frozen=True, slots=True)
+class DeleteTicketOutput:
+    # TicketID is the deleted ticket's ID.
+    ticket_id: int = _dataclass_field(default=0, metadata={'dex_json_name': 'ticketId'})
+
+
+setattr(DeleteTicketOutput, '__module__', 'dex_connectors.zendesk_support.models')
+
+
+# RecoverSuspendedTicketInput identifies one suspended ticket to recover.
+@dataclass(frozen=True, slots=True)
+class RecoverSuspendedTicketInput:
+    # SuspendedTicketID is the positive ID of the suspended ticket, not its eventual ticket ID.
+    suspended_ticket_id: int = _dataclass_field(default=0, metadata={'dex_json_name': 'suspendedTicketId'})
+
+
+setattr(RecoverSuspendedTicketInput, '__module__', 'dex_connectors.zendesk_support.models')
+
+
+# RecoverSuspendedTicketOutput contains the recovered ticket.
+@dataclass(frozen=True, slots=True)
+class RecoverSuspendedTicketOutput:
+    # Ticket is the ticket Zendesk recovered or a confirmed earlier recovery.
+    ticket: Ticket
+
+
+setattr(RecoverSuspendedTicketOutput, '__module__', 'dex_connectors.zendesk_support.models')
+
+
+# ListTicketFieldsInput selects a cursor page of ticket fields.
+@dataclass(frozen=True, slots=True)
+class ListTicketFieldsInput:
+    # PageSize is 1 through 100; zero uses 25.
+    page_size: int = _dataclass_field(default=0, metadata={'dex_json_name': 'pageSize', 'dex_json_omit_default': True})
+    # Cursor is the NextCursor from a prior page; blank begins at the first page.
+    cursor: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+
+
+setattr(ListTicketFieldsInput, '__module__', 'dex_connectors.zendesk_support.models')
+
+
+# TicketField is safe ticket-field metadata returned by Zendesk.
+@dataclass(frozen=True, slots=True)
+class TicketField:
+    # ID is the stable Zendesk ticket-field ID.
+    id: int = 0
+    # Title is the name agents see in Zendesk.
+    title: str = ''
+    # Type is the Zendesk field type, such as subject or text.
+    type: str = ''
+    # Active reports whether the field is currently enabled.
+    active: bool = False
+    # Required reports whether agents must supply this field.
+    required: bool = False
+
+
+setattr(TicketField, '__module__', 'dex_connectors.zendesk_support.models')
+
+
+# ListTicketFieldsOutput contains one field page and its next cursor.
+@dataclass(frozen=True, slots=True)
+class ListTicketFieldsOutput:
+    # Fields is the ticket-field metadata on this page.
+    fields: tuple[TicketField, ...] = ()
+    # NextCursor is blank when no later page exists.
+    next_cursor: str = _dataclass_field(default='', metadata={'dex_json_name': 'nextCursor'})
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, 'fields', _replace_nil_slices(self.fields, 1))
+
+
+ListTicketFieldsOutput.__annotations__['fields'] = tuple[TicketField, ...] | None
+ListTicketFieldsOutput.__dataclass_fields__['fields'].type = tuple[TicketField, ...] | None
+setattr(ListTicketFieldsOutput, '__module__', 'dex_connectors.zendesk_support.models')
+
+
+# GetTicketFieldInput identifies one ticket field.
+@dataclass(frozen=True, slots=True)
+class GetTicketFieldInput:
+    # FieldID is the positive Zendesk ticket-field ID.
+    field_id: int = _dataclass_field(default=0, metadata={'dex_json_name': 'fieldId'})
+
+
+setattr(GetTicketFieldInput, '__module__', 'dex_connectors.zendesk_support.models')
+
+
+# GetTicketFieldOutput contains the requested field.
+@dataclass(frozen=True, slots=True)
+class GetTicketFieldOutput:
+    # Field is the safe ticket-field metadata.
+    field: TicketField = _dataclass_field(default_factory=TicketField)
+
+
+setattr(GetTicketFieldOutput, '__module__', 'dex_connectors.zendesk_support.models')
+
+
+# ListUsersInput selects one cursor page of users.
+@dataclass(frozen=True, slots=True)
+class ListUsersInput:
+    # PageSize is 1 through 100; zero uses 25.
+    page_size: int = _dataclass_field(default=0, metadata={'dex_json_name': 'pageSize', 'dex_json_omit_default': True})
+    # Cursor is the previous page's NextCursor; blank begins at the first page.
+    cursor: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+
+
+setattr(ListUsersInput, '__module__', 'dex_connectors.zendesk_support.models')
+
+
+# User is the end-user profile data this connector returns to a Flow.
+@dataclass(frozen=True, slots=True)
+class User:
+    # ID is the positive Zendesk user ID.
+    id: int = 0
+    # Name is the user's display name.
+    name: str = ''
+    # Email is the user's primary email when one is available.
+    email: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+    # ExternalID is the account-unique application identifier when assigned.
+    external_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'externalId', 'dex_json_omit_default': True})
+    # Role is the Zendesk role, usually end-user.
+    role: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+    # OrganizationID is the default organization ID when assigned.
+    organization_id: int = _dataclass_field(default=0, metadata={'dex_json_name': 'organizationId', 'dex_json_omit_default': True})
+    # Phone is the user's phone number when one is available.
+    phone: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+    # Tags are the user's Zendesk tags when user tagging is enabled.
+    tags: tuple[str, ...] = _dataclass_field(default=(), metadata={'dex_json_omit_default': True})
+    # Suspended reports whether the user is suspended.
+    suspended: bool = False
+
+
+setattr(User, '__module__', 'dex_connectors.zendesk_support.models')
+
+
+# ListUsersOutput contains one user page.
+@dataclass(frozen=True, slots=True)
+class ListUsersOutput:
+    # Users is the page of users visible to the agent.
+    users: tuple[User, ...] = ()
+    # NextCursor is blank when no later page exists.
+    next_cursor: str = _dataclass_field(default='', metadata={'dex_json_name': 'nextCursor'})
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, 'users', _replace_nil_slices(self.users, 1))
+
+
+ListUsersOutput.__annotations__['users'] = tuple[User, ...] | None
+ListUsersOutput.__dataclass_fields__['users'].type = tuple[User, ...] | None
+setattr(ListUsersOutput, '__module__', 'dex_connectors.zendesk_support.models')
+
+
+# GetUserInput identifies one user by ID.
+@dataclass(frozen=True, slots=True)
+class GetUserInput:
+    # UserID is the positive Zendesk user ID.
+    user_id: int = _dataclass_field(default=0, metadata={'dex_json_name': 'userId'})
+
+
+setattr(GetUserInput, '__module__', 'dex_connectors.zendesk_support.models')
+
+
+# GetUserOutput contains one user.
+@dataclass(frozen=True, slots=True)
+class GetUserOutput:
+    # User is the requested user.
+    user: User = _dataclass_field(default_factory=User)
+
+
+setattr(GetUserOutput, '__module__', 'dex_connectors.zendesk_support.models')
+
+
+# SearchUsersInput selects one offset page of users matching a Zendesk query.
+@dataclass(frozen=True, slots=True)
+class SearchUsersInput:
+    # Query is a nonempty Zendesk user search term or expression.
+    query: str = ''
+    # Page is 1 through 400; zero begins at page 1.
+    page: int = _dataclass_field(default=0, metadata={'dex_json_omit_default': True})
+    # PageSize is 1 through 100; zero uses 25.
+    page_size: int = _dataclass_field(default=0, metadata={'dex_json_name': 'pageSize', 'dex_json_omit_default': True})
+
+
+setattr(SearchUsersInput, '__module__', 'dex_connectors.zendesk_support.models')
+
+
+# SearchUsersOutput contains one search page.
+@dataclass(frozen=True, slots=True)
+class SearchUsersOutput:
+    # Users are the matched users on this page.
+    users: tuple[User, ...] = ()
+    # NextPage is zero when no later page exists.
+    next_page: int = _dataclass_field(default=0, metadata={'dex_json_name': 'nextPage'})
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, 'users', _replace_nil_slices(self.users, 1))
+
+
+SearchUsersOutput.__annotations__['users'] = tuple[User, ...] | None
+SearchUsersOutput.__dataclass_fields__['users'].type = tuple[User, ...] | None
+setattr(SearchUsersOutput, '__module__', 'dex_connectors.zendesk_support.models')
+
+
+# CreateUserInput creates an end user with an optional account-unique application identifier.
+@dataclass(frozen=True, slots=True)
+class CreateUserInput:
+    # Name is the end user's nonempty display name.
+    name: str = ''
+    # Email is one bare email address.
+    email: str = ''
+    # ExternalID is a stable account-unique identifier; blank derives one from the Dex call ID.
+    external_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'externalId', 'dex_json_omit_default': True})
+
+
+setattr(CreateUserInput, '__module__', 'dex_connectors.zendesk_support.models')
+
+
+# CreateUserOutput contains the created or confirmed end user.
+@dataclass(frozen=True, slots=True)
+class CreateUserOutput:
+    # User is the end user Zendesk returned.
+    user: User = _dataclass_field(default_factory=User)
+
+
+setattr(CreateUserOutput, '__module__', 'dex_connectors.zendesk_support.models')
+
+
+# UpdateUserInput replaces selected fields of one end user.
+@dataclass(frozen=True, slots=True)
+class UpdateUserInput:
+    # UserID is the positive Zendesk user ID.
+    user_id: int = _dataclass_field(default=0, metadata={'dex_json_name': 'userId'})
+    # Name replaces the display name when supplied.
+    name: str | None = _dataclass_field(default=None, metadata={'dex_json_omit_default': True})
+    # Phone replaces the phone number when supplied.
+    phone: str | None = _dataclass_field(default=None, metadata={'dex_json_omit_default': True})
+    # Tags replaces all user tags when supplied.
+    tags: tuple[str, ...] | None = _dataclass_field(default=None, metadata={'dex_json_omit_default': True})
+    # Suspended replaces the suspension state when supplied.
+    suspended: bool | None = _dataclass_field(default=None, metadata={'dex_json_omit_default': True})
+
+    def __post_init__(self) -> None:
+        if self.tags is not None:
+            object.__setattr__(self, 'tags', _replace_nil_slices(self.tags, 1))
+
+
+UpdateUserInput.__annotations__['tags'] = tuple[str, ...] | None
+UpdateUserInput.__dataclass_fields__['tags'].type = tuple[str, ...] | None
+setattr(UpdateUserInput, '__module__', 'dex_connectors.zendesk_support.models')
+
+
+# UpdateUserOutput contains the updated user.
+@dataclass(frozen=True, slots=True)
+class UpdateUserOutput:
+    # User is the user Zendesk returned after the update.
+    user: User = _dataclass_field(default_factory=User)
+
+
+setattr(UpdateUserOutput, '__module__', 'dex_connectors.zendesk_support.models')
+
+
+# DeleteUserInput identifies a user for deletion.
+@dataclass(frozen=True, slots=True)
+class DeleteUserInput:
+    # UserID is the positive Zendesk user ID.
+    user_id: int = _dataclass_field(default=0, metadata={'dex_json_name': 'userId'})
+
+
+setattr(DeleteUserInput, '__module__', 'dex_connectors.zendesk_support.models')
+
+
+# DeleteUserOutput identifies the deleted user.
+@dataclass(frozen=True, slots=True)
+class DeleteUserOutput:
+    # UserID is the deleted user ID.
+    user_id: int = _dataclass_field(default=0, metadata={'dex_json_name': 'userId'})
+
+
+setattr(DeleteUserOutput, '__module__', 'dex_connectors.zendesk_support.models')
+
+
+# ListOrganizationsInput selects one cursor page of organizations.
+@dataclass(frozen=True, slots=True)
+class ListOrganizationsInput:
+    # PageSize is 1 through 100; zero uses 25.
+    page_size: int = _dataclass_field(default=0, metadata={'dex_json_name': 'pageSize', 'dex_json_omit_default': True})
+    # Cursor is a previous NextCursor; blank begins at the first page.
+    cursor: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+
+
+setattr(ListOrganizationsInput, '__module__', 'dex_connectors.zendesk_support.models')
+
+
+# Organization is the safe organization metadata returned to a Flow.
+@dataclass(frozen=True, slots=True)
+class Organization:
+    # ID is the positive Zendesk organization ID.
+    id: int = 0
+    # Name is the organization's Zendesk name.
+    name: str = ''
+    # ExternalID is the optional account-unique application identifier.
+    external_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'externalId', 'dex_json_omit_default': True})
+    # DomainNames are domains associated with the organization.
+    domain_names: tuple[str, ...] = _dataclass_field(default=(), metadata={'dex_json_name': 'domainNames', 'dex_json_omit_default': True})
+    # Tags are the organization's routing tags.
+    tags: tuple[str, ...] = _dataclass_field(default=(), metadata={'dex_json_omit_default': True})
+    # GroupID is the default ticket group when assigned.
+    group_id: int = _dataclass_field(default=0, metadata={'dex_json_name': 'groupId', 'dex_json_omit_default': True})
+    # SharedTickets reports whether members can see each other's tickets.
+    shared_tickets: bool = _dataclass_field(default=False, metadata={'dex_json_name': 'sharedTickets'})
+    # SharedComments reports whether members can see each other's comments.
+    shared_comments: bool = _dataclass_field(default=False, metadata={'dex_json_name': 'sharedComments'})
+
+
+setattr(Organization, '__module__', 'dex_connectors.zendesk_support.models')
+
+
+# ListOrganizationsOutput contains one organization page.
+@dataclass(frozen=True, slots=True)
+class ListOrganizationsOutput:
+    # Organizations are visible on this page.
+    organizations: tuple[Organization, ...] = ()
+    # NextCursor is blank when no later page exists.
+    next_cursor: str = _dataclass_field(default='', metadata={'dex_json_name': 'nextCursor'})
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, 'organizations', _replace_nil_slices(self.organizations, 1))
+
+
+ListOrganizationsOutput.__annotations__['organizations'] = tuple[Organization, ...] | None
+ListOrganizationsOutput.__dataclass_fields__['organizations'].type = tuple[Organization, ...] | None
+setattr(ListOrganizationsOutput, '__module__', 'dex_connectors.zendesk_support.models')
+
+
+# CountOrganizationsInput requires no parameters.
+@dataclass(frozen=True, slots=True)
+class CountOrganizationsInput:
+    pass
+
+
+setattr(CountOrganizationsInput, '__module__', 'dex_connectors.zendesk_support.models')
+
+
+# CountOrganizationsOutput contains Zendesk's approximate count.
+@dataclass(frozen=True, slots=True)
+class CountOrganizationsOutput:
+    # Count may lag when an account has more than 100000 organizations.
+    count: int = 0
+
+
+setattr(CountOrganizationsOutput, '__module__', 'dex_connectors.zendesk_support.models')
+
+
+# GetOrganizationInput selects one organization.
+@dataclass(frozen=True, slots=True)
+class GetOrganizationInput:
+    # OrganizationID is the positive Zendesk organization ID.
+    organization_id: int = _dataclass_field(default=0, metadata={'dex_json_name': 'organizationId'})
+
+
+setattr(GetOrganizationInput, '__module__', 'dex_connectors.zendesk_support.models')
+
+
+# GetOrganizationOutput contains one organization.
+@dataclass(frozen=True, slots=True)
+class GetOrganizationOutput:
+    # Organization is the requested organization.
+    organization: Organization = _dataclass_field(default_factory=Organization)
+
+
+setattr(GetOrganizationOutput, '__module__', 'dex_connectors.zendesk_support.models')
+
+
+# GetOrganizationRelatedInput selects an organization for related counts.
+@dataclass(frozen=True, slots=True)
+class GetOrganizationRelatedInput:
+    # OrganizationID is the positive Zendesk organization ID.
+    organization_id: int = _dataclass_field(default=0, metadata={'dex_json_name': 'organizationId'})
+
+
+setattr(GetOrganizationRelatedInput, '__module__', 'dex_connectors.zendesk_support.models')
+
+
+# GetOrganizationRelatedOutput contains related ticket and user counts.
+@dataclass(frozen=True, slots=True)
+class GetOrganizationRelatedOutput:
+    # TicketsCount is the count of tickets for the organization.
+    tickets_count: int = _dataclass_field(default=0, metadata={'dex_json_name': 'ticketsCount'})
+    # UsersCount is the count of users in the organization.
+    users_count: int = _dataclass_field(default=0, metadata={'dex_json_name': 'usersCount'})
+
+
+setattr(GetOrganizationRelatedOutput, '__module__', 'dex_connectors.zendesk_support.models')
+
+
+# ListUserOrganizationsInput selects an organization's cursor page for a user.
+@dataclass(frozen=True, slots=True)
+class ListUserOrganizationsInput:
+    # UserID is the positive Zendesk user ID.
+    user_id: int = _dataclass_field(default=0, metadata={'dex_json_name': 'userId'})
+    # PageSize is 1 through 100; zero uses 25.
+    page_size: int = _dataclass_field(default=0, metadata={'dex_json_name': 'pageSize', 'dex_json_omit_default': True})
+    # Cursor is a prior NextCursor; blank begins at the first page.
+    cursor: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+
+
+setattr(ListUserOrganizationsInput, '__module__', 'dex_connectors.zendesk_support.models')
+
+
+# ListUserOrganizationsOutput contains one user-organization page.
+@dataclass(frozen=True, slots=True)
+class ListUserOrganizationsOutput:
+    # Organizations are associated with the selected user.
+    organizations: tuple[Organization, ...] = ()
+    # NextCursor is blank when no later page exists.
+    next_cursor: str = _dataclass_field(default='', metadata={'dex_json_name': 'nextCursor'})
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, 'organizations', _replace_nil_slices(self.organizations, 1))
+
+
+ListUserOrganizationsOutput.__annotations__['organizations'] = tuple[Organization, ...] | None
+ListUserOrganizationsOutput.__dataclass_fields__['organizations'].type = tuple[Organization, ...] | None
+setattr(ListUserOrganizationsOutput, '__module__', 'dex_connectors.zendesk_support.models')
+
+
+# GetUserRelatedInput selects a user for related counts.
+@dataclass(frozen=True, slots=True)
+class GetUserRelatedInput:
+    # UserID is the positive Zendesk user ID.
+    user_id: int = _dataclass_field(default=0, metadata={'dex_json_name': 'userId'})
+
+
+setattr(GetUserRelatedInput, '__module__', 'dex_connectors.zendesk_support.models')
+
+
+# GetUserRelatedOutput contains ticket and subscription counts for a user.
+@dataclass(frozen=True, slots=True)
+class GetUserRelatedOutput:
+    # AssignedTickets counts tickets assigned to the user.
+    assigned_tickets: int = _dataclass_field(default=0, metadata={'dex_json_name': 'assignedTickets'})
+    # RequestedTickets counts tickets requested by the user.
+    requested_tickets: int = _dataclass_field(default=0, metadata={'dex_json_name': 'requestedTickets'})
+    # CCDTickets counts tickets on which the user is a collaborator.
+    ccd_tickets: int = _dataclass_field(default=0, metadata={'dex_json_name': 'ccdTickets'})
+    # OrganizationSubscriptions counts organizations the user subscribes to.
+    organization_subscriptions: int = _dataclass_field(default=0, metadata={'dex_json_name': 'organizationSubscriptions'})
+
+
+setattr(GetUserRelatedOutput, '__module__', 'dex_connectors.zendesk_support.models')
+
+
+# CreateOrganizationInput creates an organization with an optional application identifier.
+@dataclass(frozen=True, slots=True)
+class CreateOrganizationInput:
+    # Name is the nonempty Zendesk organization name.
+    name: str = ''
+    # ExternalID is account-unique; blank derives one from the Dex call ID.
+    external_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'externalId', 'dex_json_omit_default': True})
+    # DomainNames are domains Zendesk uses for automatic organization matching.
+    domain_names: tuple[str, ...] | None = _dataclass_field(default=None, metadata={'dex_json_name': 'domainNames', 'dex_json_omit_default': True})
+
+    def __post_init__(self) -> None:
+        if self.domain_names is not None:
+            object.__setattr__(self, 'domain_names', _replace_nil_slices(self.domain_names, 1))
+
+
+CreateOrganizationInput.__annotations__['domain_names'] = tuple[str, ...] | None
+CreateOrganizationInput.__dataclass_fields__['domain_names'].type = tuple[str, ...] | None
+setattr(CreateOrganizationInput, '__module__', 'dex_connectors.zendesk_support.models')
+
+
+# CreateOrganizationOutput contains the created or confirmed organization.
+@dataclass(frozen=True, slots=True)
+class CreateOrganizationOutput:
+    # Organization is the organization Zendesk returned.
+    organization: Organization = _dataclass_field(default_factory=Organization)
+
+
+setattr(CreateOrganizationOutput, '__module__', 'dex_connectors.zendesk_support.models')
+
+
+# UpdateOrganizationInput replaces selected organization fields.
+@dataclass(frozen=True, slots=True)
+class UpdateOrganizationInput:
+    # OrganizationID is the positive Zendesk organization ID.
+    organization_id: int = _dataclass_field(default=0, metadata={'dex_json_name': 'organizationId'})
+    # Name replaces the organization name when supplied.
+    name: str | None = _dataclass_field(default=None, metadata={'dex_json_omit_default': True})
+    # DomainNames replaces domain matching rules when supplied.
+    domain_names: tuple[str, ...] | None = _dataclass_field(default=None, metadata={'dex_json_name': 'domainNames', 'dex_json_omit_default': True})
+    # Tags replaces organization tags when supplied.
+    tags: tuple[str, ...] | None = _dataclass_field(default=None, metadata={'dex_json_omit_default': True})
+    # GroupID replaces the default ticket group when supplied.
+    group_id: int | None = _dataclass_field(default=None, metadata={'dex_json_name': 'groupId', 'dex_json_omit_default': True})
+    # SharedTickets replaces the member ticket-sharing setting when supplied.
+    shared_tickets: bool | None = _dataclass_field(default=None, metadata={'dex_json_name': 'sharedTickets', 'dex_json_omit_default': True})
+    # SharedComments replaces the member comment-sharing setting when supplied.
+    shared_comments: bool | None = _dataclass_field(default=None, metadata={'dex_json_name': 'sharedComments', 'dex_json_omit_default': True})
+
+    def __post_init__(self) -> None:
+        if self.domain_names is not None:
+            object.__setattr__(self, 'domain_names', _replace_nil_slices(self.domain_names, 1))
+        if self.tags is not None:
+            object.__setattr__(self, 'tags', _replace_nil_slices(self.tags, 1))
+
+
+UpdateOrganizationInput.__annotations__['domain_names'] = tuple[str, ...] | None
+UpdateOrganizationInput.__dataclass_fields__['domain_names'].type = tuple[str, ...] | None
+UpdateOrganizationInput.__annotations__['tags'] = tuple[str, ...] | None
+UpdateOrganizationInput.__dataclass_fields__['tags'].type = tuple[str, ...] | None
+setattr(UpdateOrganizationInput, '__module__', 'dex_connectors.zendesk_support.models')
+
+
+# UpdateOrganizationOutput contains the updated organization.
+@dataclass(frozen=True, slots=True)
+class UpdateOrganizationOutput:
+    # Organization is the organization Zendesk returned after the update.
+    organization: Organization = _dataclass_field(default_factory=Organization)
+
+
+setattr(UpdateOrganizationOutput, '__module__', 'dex_connectors.zendesk_support.models')
+
+
+# DeleteOrganizationInput identifies an organization for deletion.
+@dataclass(frozen=True, slots=True)
+class DeleteOrganizationInput:
+    # OrganizationID is the positive Zendesk organization ID.
+    organization_id: int = _dataclass_field(default=0, metadata={'dex_json_name': 'organizationId'})
+
+
+setattr(DeleteOrganizationInput, '__module__', 'dex_connectors.zendesk_support.models')
+
+
+# DeleteOrganizationOutput identifies the deleted organization.
+@dataclass(frozen=True, slots=True)
+class DeleteOrganizationOutput:
+    # OrganizationID is the deleted organization's ID.
+    organization_id: int = _dataclass_field(default=0, metadata={'dex_json_name': 'organizationId'})
+
+
+setattr(DeleteOrganizationOutput, '__module__', 'dex_connectors.zendesk_support.models')
+
+
+# SearchTicketsInput selects tickets with typed filters that the connector turns
+# into one Zendesk search query. Different filters narrow each other; several
+# statuses or several tags match any of them. At least one filter is required.
+@dataclass(frozen=True, slots=True)
+class SearchTicketsInput:
+    # Statuses matches tickets in any of these Zendesk statuses. Empty matches every status.
+    statuses: tuple[str, ...] = _dataclass_field(default=(), metadata={'dex_json_omit_default': True})
+    # RequesterEmail matches tickets whose requester has this email address, such as jane@example.com.
+    requester_email: str = _dataclass_field(default='', metadata={'dex_json_name': 'requesterEmail', 'dex_json_omit_default': True})
+    # Tags matches tickets carrying any of these lowercase tags.
+    tags: tuple[str, ...] = _dataclass_field(default=(), metadata={'dex_json_omit_default': True})
+    # UpdatedSince matches tickets updated at or after this RFC 3339 instant with an explicit
+    # offset, such as 2026-01-21T00:00:00Z. Blank applies no time filter.
+    updated_since: str = _dataclass_field(default='', metadata={'dex_json_name': 'updatedSince', 'dex_json_omit_default': True})
+    # Text holds up to 32 plain keywords that must all appear in the ticket's subject,
+    # description, or comments. Search operators such as : < > = " * and a leading - or +
+    # are rejected, so the text cannot change the other filters. Blank matches any text.
+    text: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+    # PageSize is 1 to MaxSearchPageSize tickets; zero uses DefaultSearchPageSize.
+    page_size: int = _dataclass_field(default=0, metadata={'dex_json_name': 'pageSize', 'dex_json_omit_default': True})
+    # Cursor is a previous page's NextCursor. Zendesk expires it one hour after that page was returned.
+    cursor: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+
+
+setattr(SearchTicketsInput, '__module__', 'dex_connectors.zendesk_support.models')
 
 
 # SearchTicketsOutput is one page of matching tickets. Zendesk's export search orders

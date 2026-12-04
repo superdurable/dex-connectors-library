@@ -36,6 +36,18 @@ else:
 PYPI_FIRST_PUBLISH_LIMIT = 3
 GITHUB_FIRST_RELEASE_LIMIT = 15
 GO_RELEASE_LIMIT = 15
+# Their SDKs release outside this workflow, so their packages wait until the required SDK tag exists.
+SDK_RELEASE_DEFERRAL_LANGUAGES = ("java", "rust")
+SDK_RELEASE_PENDING = "sdk_release_pending"
+SDK_RELEASE_INCOMPLETE = "sdk_release_incomplete"
+SDK_REGISTRY_PENDING = "sdk_registry_pending"
+SDK_RELEASE_LOOKUP_FAILURE = "sdk_release_lookup_failure"
+RUST_REGISTRY_LOCK_PENDING = "rust_registry_lock_pending"
+SDK_REQUIREMENT_INVALID = "sdk_requirement_invalid"
+SDK_RELEASE_NOT_ON_MAIN = "sdk_release_not_on_main"
+RUST_TAGGED_PATH_LOCK = "rust_tagged_path_lock"
+# A rejected package is reported as failed and never built, so it cannot stop other packages' publication.
+SDK_RELEASE_REJECT_REASONS = frozenset({SDK_REQUIREMENT_INVALID, SDK_RELEASE_NOT_ON_MAIN, RUST_TAGGED_PATH_LOCK})
 # Tagged versions are repairs that are never deferred, so they come first.
 GO_RELEASE_STATE_ORDER = {"tagged": 0, "update": 1, "first_release": 2}
 CONNECTOR_RELEASE_COMPLETE = "connector-release.complete"
@@ -441,6 +453,89 @@ def select_go_releases(items: list[dict[str, str]], go_release_limit: int,
     return {"selected": selected, "deferred": deferred}
 
 
+def import_component_release():
+    """Import component_release lazily; publish jobs copy this script without it."""
+    if __package__:
+        from . import component_release
+    else:
+        import component_release
+    return component_release
+
+
+class SDKReleaseHoldFinder:
+    """Finds why a Java or Rust package cannot release now, checking each SDK tag's release state once per run.
+
+    Calling it with a language matrix item returns (reason, detail), or None when the package can release. A
+    reason in SDK_RELEASE_REJECT_REASONS rejects the package; any other defers it. The package is read from the
+    source its build uses: the language tag when it exists, as in a repair, else the planned checkout.
+    """
+
+    def __init__(self, lookup=None) -> None:
+        self.component_release = import_component_release()
+        self.lookup = lookup or self.component_release.DependencyReleaseLookup("origin/main")
+        self.sdk_release_states: dict[str, tuple[str, str] | None] = {}
+
+    def __call__(self, item: dict[str, str]) -> tuple[str, str] | None:
+        component_release = self.component_release
+        language = item["language"]
+        package_path = f"{item['directory']}/{language}"
+        language_tag = item["tag_prefix"] + item["version"]
+        try:
+            is_tagged = self.lookup.has_tag(language_tag)
+        except component_release.GitTagLookupError as error:
+            return SDK_RELEASE_LOOKUP_FAILURE, str(error)
+        read_source_file = (component_release.git_revision_file_reader(f"refs/tags/{language_tag}")
+                            if is_tagged else component_release.read_working_tree_file)
+        try:
+            sdk_tag = component_release.java_or_rust_sdk_release_tag(package_path, language, read_source_file)
+            lock_path = f"{package_path}/Cargo.lock"
+            lock_uses_path_sdk = language == "rust" and component_release.rust_lock_uses_path_sdk(
+                read_source_file(lock_path), lock_path)
+        except (OSError, ValueError, tomllib.TOMLDecodeError) as error:
+            return SDK_REQUIREMENT_INVALID, f"its SDK requirement cannot be read: {error}"
+        # No SDK release can fix a tag's lockfile, so this rejection precedes every SDK wait.
+        if lock_uses_path_sdk and is_tagged:
+            return (RUST_TAGGED_PATH_LOCK,
+                    f"{lock_path} at {language_tag} locks the SDK as a path source, so this tag can never publish; "
+                    "commit a Cargo.lock that locks the crates.io SDK and release a new connector version")
+        sdk_release_state = self.read_sdk_release_state(sdk_tag, language)
+        if sdk_release_state is not None:
+            return sdk_release_state
+        if lock_uses_path_sdk:
+            return (RUST_REGISTRY_LOCK_PENDING,
+                    f"{lock_path} still locks the SDK as a path source; regenerate it against {sdk_tag}")
+        return None
+
+    def read_sdk_release_state(self, sdk_tag: str, language: str) -> tuple[str, str] | None:
+        """Return the cached hold that an SDK tag's release state imposes, or None when the SDK is ready."""
+        if sdk_tag not in self.sdk_release_states:
+            self.sdk_release_states[sdk_tag] = self.look_up_sdk_release_state(sdk_tag, language)
+        return self.sdk_release_states[sdk_tag]
+
+    def look_up_sdk_release_state(self, sdk_tag: str, language: str) -> tuple[str, str] | None:
+        component_release = self.component_release
+        try:
+            if not self.lookup.has_tag(sdk_tag):
+                if component_release.sdk_tag_names_in_repository_version(sdk_tag, language):
+                    return SDK_RELEASE_PENDING, f"its required SDK release {sdk_tag} does not exist yet"
+                return (SDK_REQUIREMENT_INVALID,
+                        f"it requires {sdk_tag}, which is neither released nor the in-repository SDK")
+        except component_release.GitTagLookupError as error:
+            return SDK_RELEASE_LOOKUP_FAILURE, str(error)
+        except (OSError, ValueError, tomllib.TOMLDecodeError) as error:
+            return SDK_REQUIREMENT_INVALID, f"the in-repository {language} SDK version cannot be read: {error}"
+        try:
+            if not self.lookup.is_tag_reachable_from_main(sdk_tag):
+                return SDK_RELEASE_NOT_ON_MAIN, f"its required SDK release {sdk_tag} is not reachable from main"
+            if LANGUAGE_RELEASE_MANIFEST not in self.lookup.release_asset_names(sdk_tag, allow_missing=True):
+                return SDK_RELEASE_INCOMPLETE, f"the {sdk_tag} GitHub release has no {LANGUAGE_RELEASE_MANIFEST} yet"
+            if not self.lookup.is_language_sdk_published(language, sdk_tag.rsplit("/v", 1)[1]):
+                return SDK_REGISTRY_PENDING, f"the registry does not serve {sdk_tag} yet"
+        except (OSError, ValueError, RuntimeError) as error:
+            return SDK_RELEASE_LOOKUP_FAILURE, f"cannot check {sdk_tag}: {error}"
+        return None
+
+
 def select_release_matrices(items: list[dict[str, str]], first_publish_limit: int,
                             *, github_release_limit: int = GITHUB_FIRST_RELEASE_LIMIT,
                             completed_tags: set[str] | None = None,
@@ -450,11 +545,14 @@ def select_release_matrices(items: list[dict[str, str]], first_publish_limit: in
                             project_exists=has_registry_project,
                             pypi_release_exists=has_pypi_release_files,
                             pending_upload_directory: str | None = None,
-                            include_pending_pypi: bool = True) -> dict[str, object]:
+                            include_pending_pypi: bool = True,
+                            sdk_release_hold=None) -> dict[str, object]:
     """Queue Python first releases for GitHub first and completed releases missing from PyPI for upload.
 
     ``pending_upload_directory`` limits pending uploads to that exact connector directory.
     A package of a connector in ``deferred_go_directories`` waits with its Go release, whose tag it requires.
+    A Java or Rust package held by ``sdk_release_hold`` waits as deferred, or is rejected when its SDK
+    requirement is invalid; rejected packages are never built.
     """
     # Zero pauses new PyPI projects; uploads to existing projects continue.
     if first_publish_limit < 0:
@@ -468,6 +566,7 @@ def select_release_matrices(items: list[dict[str, str]], first_publish_limit: in
     first: list[dict[str, str]] = []
     github_first: list[dict[str, str]] = []
     deferred: list[dict[str, str]] = []
+    rejected: list[dict[str, str]] = []
     pypi_pending = select_pending_pypi_uploads(
         completed, first_publish_limit, deferred, release_created_at=release_created_at or {},
         release_package=release_package or read_release_package, project_exists=project_exists,
@@ -479,6 +578,29 @@ def select_release_matrices(items: list[dict[str, str]], first_publish_limit: in
         if item["directory"] in deferred_go_directories:
             item["defer_reason"] = "go_release_deferred"
             deferred.append(item)
+            continue
+        if item["language"] in SDK_RELEASE_DEFERRAL_LANGUAGES:
+            if sdk_release_hold is None:
+                sdk_release_hold = SDKReleaseHoldFinder()
+            hold = sdk_release_hold(item)
+        else:
+            hold = None
+        if hold:
+            reason, detail = hold
+            if reason in SDK_RELEASE_REJECT_REASONS:
+                print(f"::error::Not releasing {item['tag_prefix']}{item['version']} ({reason}): {detail}",
+                      file=sys.stderr)
+                item["reject_reason"] = reason
+                rejected.append(item)
+            elif reason == SDK_RELEASE_LOOKUP_FAILURE:
+                print(f"::warning::Deferring {item['tag_prefix']}{item['version']} after an infrastructure lookup "
+                      f"failure: {detail}", file=sys.stderr)
+                item["defer_reason"] = reason
+                deferred.append(item)
+            else:
+                print(f"::notice::Deferring {item['tag_prefix']}{item['version']} ({reason}): {detail}.")
+                item["defer_reason"] = reason
+                deferred.append(item)
             continue
         try:
             has_project = project_exists(item["language"], item["package"])
@@ -505,8 +627,9 @@ def select_release_matrices(items: list[dict[str, str]], first_publish_limit: in
     for index, item in enumerate(updates + first + github_first):
         item["artifact_index"] = index
     return {"updates": updates, "first": first, "github_first": github_first, "pypi_pending": pypi_pending,
-            "deferred": deferred,
-            "pending_count": len(updates) + len(first) + len(github_first) + len(pypi_pending) + len(deferred)}
+            "deferred": deferred, "rejected": rejected,
+            "pending_count": len(updates) + len(first) + len(github_first) + len(pypi_pending) + len(deferred)
+            + len(rejected)}
 
 
 def select_pending_pypi_uploads(completed_tags: set[str], first_publish_limit: int, deferred: list[dict[str, str]],
@@ -608,6 +731,11 @@ def defer_beyond_matrix_limit(queues: list[list[dict[str, str]]], deferred: list
         remaining -= len(queue)
 
 
+def count_sdk_lookup_failures(selection: dict[str, object]) -> int:
+    """Count packages deferred because an SDK tag, GitHub, or registry lookup failed after its retries."""
+    return sum(1 for item in selection["deferred"] if item.get("defer_reason") == SDK_RELEASE_LOOKUP_FAILURE)
+
+
 def write_selection_outputs(output_path: Path, selection: dict[str, object],
                             go_selection: dict[str, list[dict[str, str]]]) -> None:
     built = selection["updates"] + selection["first"] + selection["github_first"]
@@ -622,6 +750,8 @@ def write_selection_outputs(output_path: Path, selection: dict[str, object],
         output.write(f"language_count={len(built)}\n")
         output.write(f"language_matrix={json.dumps({'include': built}, separators=(',', ':'))}\n")
         output.write(f"pending_count={selection['pending_count']}\n")
+        output.write(f"rejected_count={len(selection.get('rejected', []))}\n")
+        output.write(f"sdk_lookup_failure_count={count_sdk_lookup_failures(selection)}\n")
 
 
 def write_pending_pypi_selection_outputs(output_path: Path, pending: list[dict[str, str]],
@@ -1010,7 +1140,9 @@ def pypi_published_language_tags(items: list[dict[str, str]], completed_tags: se
     return published
 
 
-def summarize(expected: list[dict[str, str]], results_directory: Path, deferred: list[dict[str, str]]) -> dict[str, object]:
+def summarize(expected: list[dict[str, str]], results_directory: Path, deferred: list[dict[str, str]],
+              rejected: list[dict[str, str]] = ()) -> dict[str, object]:
+    """Classify each selected, deferred, and rejected language release; a rejected one is failed with its reason."""
     results: dict[str, dict[str, str]] = {}
     for result_file in results_directory.rglob("release-result.json"):
         result = json.loads(result_file.read_text(encoding="utf-8"))
@@ -1024,6 +1156,11 @@ def summarize(expected: list[dict[str, str]], results_directory: Path, deferred:
     deferred_tags: list[str] = []
     deferred_reasons: dict[str, str] = {}
     failed: list[str] = []
+    failed_reasons: dict[str, str] = {}
+    for item in rejected:
+        tag = item["tag_prefix"] + item["version"]
+        failed.append(tag)
+        failed_reasons[tag] = item.get("reject_reason", "unspecified")
     for item in deferred:
         tag = item["tag_prefix"] + item["version"]
         if item.get("github_released"):
@@ -1048,6 +1185,7 @@ def summarize(expected: list[dict[str, str]], results_directory: Path, deferred:
             failed.append(tag)
     return {"published": published, "pypi_pending": pypi_pending, "pypi_pending_reasons": pypi_pending_reasons,
             "deferred": deferred_tags, "deferred_reasons": deferred_reasons, "failed": failed,
+            "failed_reasons": failed_reasons,
             "pending_count": len(pypi_pending) + len(deferred_tags) + len(failed)}
 
 
@@ -1065,9 +1203,10 @@ def write_step_summary(path: Path, summary: dict[str, object]) -> None:
     with path.open("a", encoding="utf-8") as output:
         output.write("## Language releases\n\n")
         for status, reasons in (("published", None), ("pypi_pending", "pypi_pending_reasons"),
-                                ("deferred", "deferred_reasons"), ("failed", None)):
+                                ("deferred", "deferred_reasons"), ("failed", "failed_reasons")):
             tags = summary[status]
-            labels = [f"{tag} ({summary[reasons][tag]})" for tag in tags] if reasons else tags
+            reason_by_tag = summary.get(reasons, {}) if reasons else {}
+            labels = [f"{tag} ({reason_by_tag[tag]})" if tag in reason_by_tag else tag for tag in tags]
             output.write(f"- {status}: {len(tags)} — {', '.join(labels) or 'none'}\n")
         output.write(f"- pending: {summary['pending_count']}\n")
 
@@ -1196,6 +1335,7 @@ def main() -> int:
                 for item in items:
                     item["defer_reason"] = "release_inventory_unavailable"
                 selection = {"updates": [], "first": [], "github_first": [], "pypi_pending": [], "deferred": items,
+                             "rejected": [],
                              "pending_count": len(items)}
             else:
                 selection = select_release_matrices(items, args.first_publish_limit,
@@ -1216,7 +1356,7 @@ def main() -> int:
             print(f"Language release selection: {len(selection['updates'])} updates, "
                   f"{len(selection['first'])} first publishes, {len(selection['github_first'])} GitHub-first "
                   f"Python releases, {len(selection['pypi_pending'])} pending PyPI uploads, "
-                  f"{len(selection['deferred'])} deferred")
+                  f"{len(selection['deferred'])} deferred, {len(selection['rejected'])} rejected")
         elif args.command == "registry-version-state":
             is_published = has_registry_version(args.language, args.package, args.version)
             with args.github_output.open("a", encoding="utf-8") as output:
@@ -1321,7 +1461,8 @@ def main() -> int:
             selection = json.loads(args.selection.read_text(encoding="utf-8"))
             expected = (selection["updates"] + selection["first"] + selection.get("github_first", [])
                         + selection.get("pypi_pending", []))
-            summary = summarize(expected, args.results_directory, selection["deferred"])
+            summary = summarize(expected, args.results_directory, selection["deferred"],
+                                selection.get("rejected", []))
             with args.github_output.open("a", encoding="utf-8") as output:
                 output.write(f"result={json.dumps(summary, separators=(',', ':'))}\n")
                 output.write(f"pending_count={summary['pending_count']}\n")

@@ -96,7 +96,11 @@ class GetTicketOperation:
     async def invoke(self, call: Call, input: GetTicketInput) -> QueryAttempt[GetTicketOutput]:
         """Classify transport and provider outcomes without exposing secrets."""
         try:
-            if input.ticket_id <= 0:
+            if (
+                not isinstance(input, GetTicketInput)
+                or type(input.ticket_id) is not int
+                or not 1 <= input.ticket_id <= 2**63 - 1
+            ):
                 return _branch("defect", FailureKind.VALIDATION, "KF5 requires a positive ticket ID")
             credentials = await self.client.credentials.resolve(call)
             email = credentials.email.reveal()
@@ -104,7 +108,7 @@ class GetTicketOperation:
             if (
                 not re.fullmatch(r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?", credentials.subdomain)
                 or not _ascii_value(email, 254)
-                or "@" not in email
+                or email.count("@") != 1
                 or not _ascii_value(token, 1024)
             ):
                 return _branch(
@@ -155,21 +159,32 @@ class GetTicketOperation:
             document: Any = json.loads(body)
         except (ValueError, UnicodeDecodeError):
             return _branch("invalidResponse", FailureKind.PROTOCOL, "KF5 returned invalid JSON")
-        ticket = document.get("ticket") if isinstance(document, dict) else None
+        fields = {key.lower(): value for key, value in document.items()} if isinstance(document, dict) else {}
+        record = fields.get("ticket")
+        if not isinstance(record, dict):
+            return _branch("invalidResponse", FailureKind.PROTOCOL, "KF5 returned invalid ticket data")
+        ticket = {key.lower(): "" if value is None else value for key, value in record.items()}
         if (
-            not isinstance(ticket, dict)
-            or type(ticket.get("id")) is not int
+            type(ticket.get("id")) is not int
             or ticket["id"] != input.ticket_id
             or ticket.get("status") not in ("new", "open", "pending", "solved", "closed")
             or not all(
                 isinstance(ticket.get(k, ""), str) for k in ("priority", "type", "created_at", "updated_at")
             )
-            or len(ticket.get("priority", "")) > 30
-            or len(ticket.get("type", "")) > 30
-            or len(ticket.get("created_at", "")) > 40
-            or len(ticket.get("updated_at", "")) > 40
+            or len(ticket.get("priority", "").encode()) > 30
+            or len(ticket.get("type", "").encode()) > 30
+            or len(ticket.get("created_at", "").encode()) > 40
+            or len(ticket.get("updated_at", "").encode()) > 40
         ):
             return _branch("invalidResponse", FailureKind.PROTOCOL, "KF5 returned invalid ticket data")
+        if any(
+            secret in ticket.get(field, "")
+            for field in ("status", "priority", "type", "created_at", "updated_at")
+            for secret in (email, token)
+        ):
+            return _branch(
+                "defect", FailureKind.AUTHENTICATION, "KF5 returned connection credentials in metadata"
+            )
         return QueryAttempt.branch_result(
             "found",
             GetTicketOutput(

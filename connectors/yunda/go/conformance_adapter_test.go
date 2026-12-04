@@ -23,6 +23,7 @@ func newConformanceInvoker(t *testing.T, scenario conformanceScenario, endpoint 
         PartnerID: sdkgo.NewSecretString("REDACTED_PARTNER_ID"),
         BaimaSecret: sdkgo.NewSecretString("REDACTED_BAIMA_SECRET"),
     }
+    if scenario.Name == "getWaybillBalance-escaped-partner" { credentials.PartnerID = sdkgo.NewSecretString("合伙人<&>🚚 A") }
     if scenario.Name == "getWaybillBalance-defect" { credentials = Credentials{} }
     configuration := Config{}
     if scenario.Name == "getWaybillBalance-oversized" { configuration.MaxResponseBytes = 16 }

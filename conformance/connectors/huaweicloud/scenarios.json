@@ -818,6 +818,1257 @@
       "input": {},
       "name": "listAccessibleProjects-availability503Auth",
       "operation": "listAccessibleProjects"
+    },
+    {
+      "callId": "d2bf9ee3-4114-5ef4-8d6a-eb4e2da2c5e0",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {
+            "X-Subject-Token": "synthetic-test-token"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v3/auth/tokens",
+          "requestBody": {
+            "auth": {
+              "identity": {
+                "methods": [
+                  "password"
+                ],
+                "password": {
+                  "user": {
+                    "domain": {
+                      "name": "example-account"
+                    },
+                    "name": "example-user",
+                    "password": "synthetic-test-password"
+                  }
+                }
+              },
+              "scope": {
+                "domain": {
+                  "name": "example-account"
+                }
+              }
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json;charset=utf8"
+            ]
+          },
+          "status": 201
+        },
+        {
+          "body": "{\"projects\": [{\"id\": \"p\", \"enabled\": false, \"domain_id\": \"d\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v3/auth/projects",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json;charset=utf8"
+            ],
+            "X-Auth-Token": [
+              "synthetic-test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "projects": [
+            {
+              "domainId": "d",
+              "enabled": false,
+              "id": "p",
+              "name": ""
+            }
+          ]
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listAccessibleProjects-missing-name",
+      "operation": "listAccessibleProjects"
+    },
+    {
+      "callId": "fa3b55d6-9f97-59a1-8f21-f9a921f7de09",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {
+            "X-Subject-Token": "synthetic-test-token"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v3/auth/tokens",
+          "requestBody": {
+            "auth": {
+              "identity": {
+                "methods": [
+                  "password"
+                ],
+                "password": {
+                  "user": {
+                    "domain": {
+                      "name": "example-account"
+                    },
+                    "name": "example-user",
+                    "password": "synthetic-test-password"
+                  }
+                }
+              },
+              "scope": {
+                "domain": {
+                  "name": "example-account"
+                }
+              }
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json;charset=utf8"
+            ]
+          },
+          "status": 201
+        },
+        {
+          "body": "{\"projects\": [{\"id\": \"p\", \"enabled\": false, \"domain_id\": \"d\", \"name\": null}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v3/auth/projects",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json;charset=utf8"
+            ],
+            "X-Auth-Token": [
+              "synthetic-test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "projects": [
+            {
+              "domainId": "d",
+              "enabled": false,
+              "id": "p",
+              "name": ""
+            }
+          ]
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listAccessibleProjects-null-name",
+      "operation": "listAccessibleProjects"
+    },
+    {
+      "callId": "b5e84e22-dc20-51ec-8d03-b47a6c57160a",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {
+            "X-Subject-Token": "synthetic-test-token"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v3/auth/tokens",
+          "requestBody": {
+            "auth": {
+              "identity": {
+                "methods": [
+                  "password"
+                ],
+                "password": {
+                  "user": {
+                    "domain": {
+                      "name": "example-account"
+                    },
+                    "name": "example-user",
+                    "password": "synthetic-test-password"
+                  }
+                }
+              },
+              "scope": {
+                "domain": {
+                  "name": "example-account"
+                }
+              }
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json;charset=utf8"
+            ]
+          },
+          "status": 201
+        },
+        {
+          "body": "{\"projects\": [{\"id\": \"p\", \"enabled\": false, \"domain_id\": \"d\", \"name\": 5}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v3/auth/projects",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json;charset=utf8"
+            ],
+            "X-Auth-Token": [
+              "synthetic-test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "projects": []
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listAccessibleProjects-nontext-name",
+      "operation": "listAccessibleProjects"
+    },
+    {
+      "callId": "6f676390-2513-502f-80b4-e54c8238a434",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {
+            "X-Subject-Token": "synthetic-test-token"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v3/auth/tokens",
+          "requestBody": {
+            "auth": {
+              "identity": {
+                "methods": [
+                  "password"
+                ],
+                "password": {
+                  "user": {
+                    "domain": {
+                      "name": "example-account"
+                    },
+                    "name": "example-user",
+                    "password": "synthetic-test-password"
+                  }
+                }
+              },
+              "scope": {
+                "domain": {
+                  "name": "example-account"
+                }
+              }
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json;charset=utf8"
+            ]
+          },
+          "status": 201
+        },
+        {
+          "body": "{\"projects\": [{\"id\": \"p\", \"enabled\": \"false\", \"domain_id\": \"d\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v3/auth/projects",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json;charset=utf8"
+            ],
+            "X-Auth-Token": [
+              "synthetic-test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "projects": []
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listAccessibleProjects-string-enabled",
+      "operation": "listAccessibleProjects"
+    },
+    {
+      "callId": "87f3d33d-d7c4-5146-bd9b-ed7a592663a2",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {
+            "X-Subject-Token": "synthetic-test-token"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v3/auth/tokens",
+          "requestBody": {
+            "auth": {
+              "identity": {
+                "methods": [
+                  "password"
+                ],
+                "password": {
+                  "user": {
+                    "domain": {
+                      "name": "example-account"
+                    },
+                    "name": "example-user",
+                    "password": "synthetic-test-password"
+                  }
+                }
+              },
+              "scope": {
+                "domain": {
+                  "name": "example-account"
+                }
+              }
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json;charset=utf8"
+            ]
+          },
+          "status": 201
+        },
+        {
+          "body": "{\"projects\": [{\"id\": \"p\", \"enabled\": false, \"domain_id\": \"\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v3/auth/projects",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json;charset=utf8"
+            ],
+            "X-Auth-Token": [
+              "synthetic-test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "projects": []
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listAccessibleProjects-missing-domain",
+      "operation": "listAccessibleProjects"
+    },
+    {
+      "callId": "a19695d3-c6a4-5bba-b8cd-b8d4ab72a3b9",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {
+            "X-Subject-Token": "synthetic-test-token"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v3/auth/tokens",
+          "requestBody": {
+            "auth": {
+              "identity": {
+                "methods": [
+                  "password"
+                ],
+                "password": {
+                  "user": {
+                    "domain": {
+                      "name": "example-account"
+                    },
+                    "name": "example-user",
+                    "password": "synthetic-test-password"
+                  }
+                }
+              },
+              "scope": {
+                "domain": {
+                  "name": "example-account"
+                }
+              }
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json;charset=utf8"
+            ]
+          },
+          "status": 201
+        },
+        {
+          "body": "{\"projects\": [null]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v3/auth/projects",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json;charset=utf8"
+            ],
+            "X-Auth-Token": [
+              "synthetic-test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "projects": []
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listAccessibleProjects-null-project",
+      "operation": "listAccessibleProjects"
+    },
+    {
+      "callId": "1b96f98a-6138-521e-b815-fb674daacc86",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {
+            "X-Subject-Token": "synthetic-test-token"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v3/auth/tokens",
+          "requestBody": {
+            "auth": {
+              "identity": {
+                "methods": [
+                  "password"
+                ],
+                "password": {
+                  "user": {
+                    "domain": {
+                      "name": "example-account"
+                    },
+                    "name": "example-user",
+                    "password": "synthetic-test-password"
+                  }
+                }
+              },
+              "scope": {
+                "domain": {
+                  "name": "example-account"
+                }
+              }
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json;charset=utf8"
+            ]
+          },
+          "status": 201
+        },
+        {
+          "body": "{\"PROJECTS\": [{\"ID\": \"a\", \"NAME\": \"一\", \"DOMAIN_ID\": \"b\", \"ENABLED\": false}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v3/auth/projects",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json;charset=utf8"
+            ],
+            "X-Auth-Token": [
+              "synthetic-test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "projects": [
+            {
+              "domainId": "b",
+              "enabled": false,
+              "id": "a",
+              "name": "一"
+            }
+          ]
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listAccessibleProjects-case-insensitive-fields",
+      "operation": "listAccessibleProjects"
+    },
+    {
+      "callId": "0c785137-f182-5e55-af5e-6bfde1af4dde",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {
+            "X-Subject-Token": "synthetic-test-token"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v3/auth/tokens",
+          "requestBody": {
+            "auth": {
+              "identity": {
+                "methods": [
+                  "password"
+                ],
+                "password": {
+                  "user": {
+                    "domain": {
+                      "name": "example-account"
+                    },
+                    "name": "example-user",
+                    "password": "synthetic-test-password"
+                  }
+                }
+              },
+              "scope": {
+                "domain": {
+                  "name": "example-account"
+                }
+              }
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json;charset=utf8"
+            ]
+          },
+          "status": 201
+        },
+        {
+          "body": "{\"projects\": [{\"id\": \"z\", \"enabled\": false, \"domain_id\": \"d\", \"name\": \"first\", \"privateNote\": \"synthetic-private-data\"}, {\"id\": \"a\", \"enabled\": false, \"domain_id\": \"d\", \"name\": \"second\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v3/auth/projects",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json;charset=utf8"
+            ],
+            "X-Auth-Token": [
+              "synthetic-test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "projects": [
+            {
+              "domainId": "d",
+              "enabled": false,
+              "id": "z",
+              "name": "first"
+            },
+            {
+              "domainId": "d",
+              "enabled": false,
+              "id": "a",
+              "name": "second"
+            }
+          ]
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listAccessibleProjects-ordered-projects",
+      "operation": "listAccessibleProjects"
+    },
+    {
+      "callId": "d32441a6-c6b0-5a99-8c3c-27329446de87",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {
+            "X-Subject-Token": "synthetic-test-token"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v3/auth/tokens",
+          "requestBody": {
+            "auth": {
+              "identity": {
+                "methods": [
+                  "password"
+                ],
+                "password": {
+                  "user": {
+                    "domain": {
+                      "name": "example-account"
+                    },
+                    "name": "example-user",
+                    "password": "synthetic-test-password"
+                  }
+                }
+              },
+              "scope": {
+                "domain": {
+                  "name": "example-account"
+                }
+              }
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json;charset=utf8"
+            ]
+          },
+          "status": 201
+        },
+        {
+          "body": "{\"projects\": null}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v3/auth/projects",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json;charset=utf8"
+            ],
+            "X-Auth-Token": [
+              "synthetic-test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "projects": []
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listAccessibleProjects-null-list",
+      "operation": "listAccessibleProjects"
+    },
+    {
+      "callId": "22a8f31f-235c-55e9-9acb-0d9f962e68c5",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {
+            "X-Subject-Token": "synthetic-test-token"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v3/auth/tokens",
+          "requestBody": {
+            "auth": {
+              "identity": {
+                "methods": [
+                  "password"
+                ],
+                "password": {
+                  "user": {
+                    "domain": {
+                      "name": "example-account"
+                    },
+                    "name": "example-user",
+                    "password": "synthetic-test-password"
+                  }
+                }
+              },
+              "scope": {
+                "domain": {
+                  "name": "example-account"
+                }
+              }
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json;charset=utf8"
+            ]
+          },
+          "status": 201
+        },
+        {
+          "body": "{\"projects\":[]} trailing",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v3/auth/projects",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json;charset=utf8"
+            ],
+            "X-Auth-Token": [
+              "synthetic-test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "projects": []
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listAccessibleProjects-invalid-json",
+      "operation": "listAccessibleProjects"
+    },
+    {
+      "callId": "eef05941-1354-50ba-9b9f-a3628bba406e",
+      "exchanges": [
+        {
+          "body": "{\"error\":{\"message\":\"denied\"}}",
+          "headers": {
+            "X-Subject-Token": "synthetic-test-token"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v3/auth/tokens",
+          "requestBody": {
+            "auth": {
+              "identity": {
+                "methods": [
+                  "password"
+                ],
+                "password": {
+                  "user": {
+                    "domain": {
+                      "name": "example-account"
+                    },
+                    "name": "example-user",
+                    "password": "synthetic-test-password"
+                  }
+                }
+              },
+              "scope": {
+                "domain": {
+                  "name": "example-account"
+                }
+              }
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json;charset=utf8"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "projects": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listAccessibleProjects-wrong-token-status",
+      "operation": "listAccessibleProjects"
+    },
+    {
+      "callId": "d07bd8e3-406d-5460-8625-99cc2e8276c5",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {
+            "X-Subject-Token": "synthetic test token"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v3/auth/tokens",
+          "requestBody": {
+            "auth": {
+              "identity": {
+                "methods": [
+                  "password"
+                ],
+                "password": {
+                  "user": {
+                    "domain": {
+                      "name": "example-account"
+                    },
+                    "name": "example-user",
+                    "password": "synthetic-test-password"
+                  }
+                }
+              },
+              "scope": {
+                "domain": {
+                  "name": "example-account"
+                }
+              }
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json;charset=utf8"
+            ]
+          },
+          "status": 201
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "projects": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listAccessibleProjects-token-with-space",
+      "operation": "listAccessibleProjects"
+    },
+    {
+      "callId": "749721fd-0f1f-52ff-a557-34610886f6ae",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {
+            "X-Subject-Token": "synthetic-test-token"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v3/auth/tokens",
+          "requestBody": {
+            "auth": {
+              "identity": {
+                "methods": [
+                  "password"
+                ],
+                "password": {
+                  "user": {
+                    "domain": {
+                      "name": "example-account"
+                    },
+                    "name": "example-user",
+                    "password": "synthetic-test-password"
+                  }
+                }
+              },
+              "scope": {
+                "domain": {
+                  "name": "example-account"
+                }
+              }
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json;charset=utf8"
+            ]
+          },
+          "status": 201
+        },
+        {
+          "body": "{\"projects\":[{\"id\":\"project-123\",\"name\":\"Example Project\",\"enabled\":true,\"domain_id\":\"domain-123\"}]}",
+          "headers": {
+            "Retry-After": "6"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v3/auth/projects",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json;charset=utf8"
+            ],
+            "X-Auth-Token": [
+              "synthetic-test-token"
+            ]
+          },
+          "status": 429
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RATE_LIMIT",
+        "requestCount": 2,
+        "retry": true,
+        "retryAfterMs": 6000,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listAccessibleProjects-project-rate-limit",
+      "operation": "listAccessibleProjects"
+    },
+    {
+      "callId": "32b5f4d0-3e4c-5889-bce8-774251fb87fb",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {
+            "X-Subject-Token": "synthetic-test-token"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v3/auth/tokens",
+          "requestBody": {
+            "auth": {
+              "identity": {
+                "methods": [
+                  "password"
+                ],
+                "password": {
+                  "user": {
+                    "domain": {
+                      "name": "example-account"
+                    },
+                    "name": "example-user",
+                    "password": "synthetic-test-password"
+                  }
+                }
+              },
+              "scope": {
+                "domain": {
+                  "name": "example-account"
+                }
+              }
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json;charset=utf8"
+            ]
+          },
+          "status": 201
+        },
+        {
+          "body": "{\"projects\":[{\"id\":\"project-123\",\"name\":\"Example Project\",\"enabled\":true,\"domain_id\":\"domain-123\"}]}",
+          "headers": {
+            "Retry-After": "2"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v3/auth/projects",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json;charset=utf8"
+            ],
+            "X-Auth-Token": [
+              "synthetic-test-token"
+            ]
+          },
+          "status": 408
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 2,
+        "retry": true,
+        "retryAfterMs": 2000,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listAccessibleProjects-project-timeout",
+      "operation": "listAccessibleProjects"
+    },
+    {
+      "callId": "7da0b832-e84d-533d-bbce-45efca3c62b3",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {
+            "X-Subject-Token": "synthetic-test-token"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v3/auth/tokens",
+          "requestBody": {
+            "auth": {
+              "identity": {
+                "methods": [
+                  "password"
+                ],
+                "password": {
+                  "user": {
+                    "domain": {
+                      "name": "example-account"
+                    },
+                    "name": "example-user",
+                    "password": "synthetic-test-password"
+                  }
+                }
+              },
+              "scope": {
+                "domain": {
+                  "name": "example-account"
+                }
+              }
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json;charset=utf8"
+            ]
+          },
+          "status": 201
+        },
+        {
+          "body": "{\"projects\":[{\"id\":\"project-123\",\"name\":\"Example Project\",\"enabled\":true,\"domain_id\":\"domain-123\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v3/auth/projects",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json;charset=utf8"
+            ],
+            "X-Auth-Token": [
+              "synthetic-test-token"
+            ]
+          },
+          "status": 500
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 2,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listAccessibleProjects-project-server-error",
+      "operation": "listAccessibleProjects"
+    },
+    {
+      "callId": "ea1f4aa6-0bf3-5736-a8bc-ec45ce3ca1ba",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "projects": []
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listAccessibleProjects-wide-credential",
+      "operation": "listAccessibleProjects"
+    },
+    {
+      "callId": "ba8c5541-e4a1-5dd8-b921-05030bc50451",
+      "exchanges": [
+        {
+          "body": "{\"long_field\":\"response exceeds limit\"}",
+          "headers": {
+            "Retry-After": "7"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v3/auth/tokens",
+          "requestBody": {
+            "auth": {
+              "identity": {
+                "methods": [
+                  "password"
+                ],
+                "password": {
+                  "user": {
+                    "domain": {
+                      "name": "example-account"
+                    },
+                    "name": "example-user",
+                    "password": "synthetic-test-password"
+                  }
+                }
+              },
+              "scope": {
+                "domain": {
+                  "name": "example-account"
+                }
+              }
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json;charset=utf8"
+            ]
+          },
+          "status": 429
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RATE_LIMIT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 7000,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listAccessibleProjects-throttled-oversizedAuth",
+      "operation": "listAccessibleProjects"
     }
   ],
   "schemaVersion": 1

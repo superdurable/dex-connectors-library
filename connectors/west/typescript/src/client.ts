@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
+import { decodeDomainPage } from './domain_page_text.js';
 import { createHash } from 'node:crypto';
 import { SecretString, newQueryBranch, newQueryRetry, type Call, type CredentialProvider, type Failure, type Query, type QueryAttempt, type QueryDefinition } from '@superdurable/connectors-sdk';
 import { BodyTooLargeError, parseRetryAfter, sendProviderRequest, type ProviderRequest, type ProviderResponse } from '@superdurable/connectors-sdk/providerhttp';
@@ -51,27 +52,20 @@ export class WestClient {
     let response: ProviderResponse;
     try { response = await this.send(request); }
     catch (error) {
-      if (error instanceof BodyTooLargeError && error.status === 200) return branch('invalidResponse', 'RESPONSE_TOO_LARGE');
+      if (error instanceof BodyTooLargeError) {
+        return retryStatus(error.status, error.headers ?? {}) ?? branch('invalidResponse', 'RESPONSE_TOO_LARGE');
+      }
       return retry('AVAILABILITY');
     }
-    const retryAfter = Object.entries(response.headers).find(([name]) => name.toLowerCase() === 'retry-after')?.[1];
-    const delay = parseRetryAfter(Array.isArray(retryAfter) ? retryAfter[0] ?? '' : retryAfter ?? '');
-    if (response.status === 429) return retry('RATE_LIMIT', delay);
-    if (response.status === 408 || response.status >= 500) return retry('AVAILABILITY', delay);
+    const temporary = retryStatus(response.status, response.headers);
+    if (temporary) return temporary;
     if (response.body.length > this.maxResponseBytes) return branch('invalidResponse', 'RESPONSE_TOO_LARGE');
     if (response.status !== 200) return branch('providerRejected', response.status === 401 ? 'AUTHENTICATION' : response.status === 403 ? 'AUTHORIZATION' : 'PROVIDER_REJECTION');
-    let data: unknown;
-    try { data = JSON.parse(new TextDecoder('gbk', { fatal: true }).decode(response.body)) as unknown; }
-    catch { return branch('invalidResponse', 'PROTOCOL'); }
-    if (!isRecord(data) || typeof data.result !== 'number' || !Number.isInteger(data.result)) return branch('invalidResponse', 'PROTOCOL');
-    if (data.result !== 200) return branch('providerRejected', 'PROVIDER_REJECTION');
-    if (!isRecord(data.data) || !Array.isArray(data.data.items) || data.data.items.length > limit || !validCount(data.data.pageno) || !validCount(data.data.totalpages) || !validCount(data.data.total)) return branch('invalidResponse', 'PROTOCOL');
-    const domains: NonNullable<ListDomainsOutput['domains']> = [];
-    for (const item of data.data.items) {
-      if (!isRecord(item) || typeof item.domain !== 'string' || !item.domain || item.domain.length > 253 || item.domain.trim() !== item.domain || typeof item.expdate !== 'string' || !item.expdate || item.expdate.length > 64) return branch('invalidResponse', 'PROTOCOL');
-      domains.push({ name: item.domain, expiresAt: item.expdate });
+    try {
+      return domainPage(response.body, limit);
+    } catch {
+      return branch('invalidResponse', 'PROTOCOL');
     }
-    return newQueryBranch('listed', { domains, page: data.data.pageno, totalPages: data.data.totalpages, total: data.data.total });
   }
 }
 /** Read a single reseller domain page. */
@@ -80,9 +74,50 @@ export class ListDomainsOperation implements Query<ListDomainsInput, ListDomains
   /** Return the generated Query contract. */ definition(): QueryDefinition { return ListDomainsDefinition; }
   /** Invoke one safe provider read. */ invoke(call: Call, input: ListDomainsInput): Promise<QueryAttempt<ListDomainsOutput>> { return this.client.request(call, input); }
 }
-function validPart(value: string): boolean { return Boolean(value) && value.length <= 512 && value.trim() === value && [...value].every(character => character.charCodeAt(0) > 0x20 && character.charCodeAt(0) !== 0x7f); }
-function validCount(value: unknown): value is number { return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0; }
-function isRecord(value: unknown): value is Record<string, unknown> { return typeof value === 'object' && value !== null && !Array.isArray(value); }
+function domainPage(body: Uint8Array, limit: number): QueryAttempt<ListDomainsOutput> {
+  const decoded = decodeDomainPage(body);
+  const wire = fields(JSON.parse(decoded, (_key: string, value: unknown, context?: {source?: string}) => {
+    if (typeof value !== 'number' || !context?.source) return value;
+    if (!/^-?\d+$/.test(context.source)) return NaN;
+    const integer = BigInt(context.source);
+    return integer < -(1n << 63n) || integer >= 1n << 63n ? NaN : value;
+  }));
+  if (wire.result == null) throw new Error('missing result');
+  const result = integer(wire.result);
+  const data = fields(wire.data);
+  const page = integer(data.pageno), totalPages = integer(data.totalpages), total = integer(data.total);
+  const items: unknown = data.items ?? [];
+  if (!Array.isArray(items)) throw new Error('invalid domain page');
+  const domains = items.map((item: unknown) => {
+    const row = fields(item);
+    const name = row.domain ?? '', expiresAt = row.expdate ?? '';
+    if (typeof name !== 'string' || typeof expiresAt !== 'string') throw new Error('invalid domain record');
+    return {name, expiresAt};
+  });
+  if (result !== 200) return branch('providerRejected', 'PROVIDER_REJECTION');
+  if (wire.data == null || domains.length > limit || Math.min(page, totalPages, total) < 0 ||
+      domains.some(d => !d.name || Buffer.byteLength(d.name) > 253 || hasEdgeSpace(d.name) ||
+        !d.expiresAt || Buffer.byteLength(d.expiresAt) > 64)) throw new Error('invalid domain page');
+  return newQueryBranch('listed', { domains, page, totalPages, total });
+}
+function fields(value: unknown): Record<string, unknown> {
+  if (value == null) return {};
+  if (typeof value !== 'object' || Array.isArray(value)) throw new Error('invalid provider object');
+  return Object.fromEntries(Object.entries(value).map(([k,v]) => [k.toLowerCase().replace(/ſ/g,'s'),v]));
+}
+function integer(value: unknown): number {
+  if (value == null) return 0;
+  if (typeof value !== 'number' || !Number.isInteger(value)) throw new Error('invalid provider integer');
+  return value;
+}
+function hasEdgeSpace(value: string): boolean { return /^\p{White_Space}|\p{White_Space}$/u.test(value); }
+function validPart(value: string): boolean { return Boolean(value) && Buffer.byteLength(value) <= 512 && !hasEdgeSpace(value) && [...value].every(character => character.charCodeAt(0) > 0x20 && character.charCodeAt(0) !== 0x7f); }
+function retryStatus(status: number | undefined, headers: ProviderResponse['headers']): QueryAttempt<ListDomainsOutput> | undefined {
+  if (status === undefined || (status !== 408 && status !== 429 && status < 500)) return undefined;
+  const header = Object.entries(headers).find(([name]) => name.toLowerCase() === 'retry-after')?.[1];
+  const delay = parseRetryAfter(Array.isArray(header) ? header[0] ?? '' : header ?? '');
+  return retry(status === 429 ? 'RATE_LIMIT' : 'AVAILABILITY', delay);
+}
 function failure(kind: Failure['kind']): Failure { return { provider: 'west', operation: 'listDomains', kind, message: 'West domain request failed' }; }
 function branch(name: string, kind: Failure['kind']): QueryAttempt<ListDomainsOutput> { return newQueryBranch(name, empty, {}, failure(kind)); }
 function retry(kind: Failure['kind'], delay = 0): QueryAttempt<ListDomainsOutput> { return newQueryRetry(failure(kind), delay); }

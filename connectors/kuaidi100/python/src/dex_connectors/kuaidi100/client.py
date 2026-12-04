@@ -171,7 +171,13 @@ class QueryTrackingOperation:
                 ):
                     raise ValueError("incomplete tracking data")
                 events = tuple(TrackingEvent(item["time"], item["context"]) for item in events_wire)
-                if any(not event.time or not event.content for event in events):
+                if any(
+                    not isinstance(event.time, str)
+                    or not event.time
+                    or not isinstance(event.content, str)
+                    or not event.content
+                    for event in events
+                ):
                     raise ValueError("incomplete tracking event")
             except (KeyError, TypeError, ValueError):
                 return _branch(

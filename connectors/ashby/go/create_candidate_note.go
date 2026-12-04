@@ -101,6 +101,9 @@ func (operation CreateCandidateNoteOperation) Invoke(call sdkgo.Call, input Crea
 		return sdkgo.NewMutationRetry[CandidateNoteSummary](createCandidateNoteFailure(sdkgo.FailureProtocol, "Ashby accepted candidate note creation but returned an unusable response"), 0)
 	}
 	if rejectionCode != "" {
+		if !isDefiniteAshbyBusinessRefusal(response.body) {
+			return sdkgo.NewMutationRetry[CandidateNoteSummary](createCandidateNoteFailure(sdkgo.FailureTransport, "Ashby write response does not prove refusal"), 0)
+		}
 		if decision.MaximumPriorSends > 0 {
 			return sdkgo.NewMutationRetry[CandidateNoteSummary](createCandidateNoteFailure(sdkgo.FailureProviderRejection, "an earlier Ashby candidate note create may have succeeded"), 0)
 		}

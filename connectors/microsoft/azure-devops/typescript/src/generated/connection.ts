@@ -4,11 +4,13 @@
 
 import { ConnectionRefSchema, type ConnectionRef, type Query } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
-import type { ListProjectsInput, Projects, GetWorkItemInput, WorkItemMetadata } from './models.js';
+import type { QueryWorkItemsInput, WorkItemIDs, ListProjectsInput, Projects, GetWorkItemInput, WorkItemMetadata } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
 export interface Operations {
+  /** Invoke queryWorkItems through this connection. */
+  queryWorkItems(): Query<QueryWorkItemsInput, WorkItemIDs>;
   /** Invoke listProjects through this connection. */
   listProjects(): Query<ListProjectsInput, Projects>;
   /** Invoke getWorkItem through this connection. */

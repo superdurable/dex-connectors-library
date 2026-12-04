@@ -10,12 +10,12 @@ metadata:
 spec:
   languages:
     python:
-      version: v0.1.0
-      operations: [listContactViews, getContact]
+      version: v0.2.0
+      operations: [listContactViews, getContact, listContacts, createContact, updateContact, deleteContact, listAccountViews, getAccount, listAccounts, createAccount, updateAccount, deleteAccount, listDealViews, getDeal, listDeals, createDeal, updateDeal, deleteDeal, createNote, updateNote, deleteNote, getAppointment, listAppointments, createAppointment, updateAppointment, deleteAppointment, getSalesActivity, listSalesActivities, createSalesActivity, updateSalesActivity, deleteSalesActivity]
       triggers: []
     typescript:
-      version: v0.1.0
-      operations: [listContactViews, getContact]
+      version: v0.2.0
+      operations: [listContactViews, getContact, listContacts, createContact, updateContact, deleteContact, listAccountViews, getAccount, listAccounts, createAccount, updateAccount, deleteAccount, listDealViews, getDeal, listDeals, createDeal, updateDeal, deleteDeal, createNote, updateNote, deleteNote, getAppointment, listAppointments, createAppointment, updateAppointment, deleteAppointment, getSalesActivity, listSalesActivities, createSalesActivity, updateSalesActivity, deleteSalesActivity]
       triggers: []
   provider: freshsales
   codegen:

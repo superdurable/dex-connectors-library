@@ -2,22 +2,401 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { branchCase, retryCase, type Case, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
+import { branchCase, retryCase, type Case, newMutation, type MockMutation, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
-import type { GetAccountInput, AccountIdentity } from './models.js';
-import { GetAccountInputSchema, AccountIdentitySchema } from './models.js';
-import { ProviderID, GetAccountDefinition } from './definitions.js';
+import type { ListInvoicesInput, InvoiceSummary, InvoicePage, GetInvoiceInput, ListPlansInput, PlanSummary, PlanPage, GetPlanInput, CreatePlanInput, RenamePlanInput, DeletePlanInput, DeletedPlan, ListSubscriptionsInput, SubscriptionSummary, SubscriptionPage, GetSubscriptionInput, CancelSubscriptionInput, ReactivateSubscriptionInput, ListAccountsInput, AccountIdentity, AccountPage, SetAccountTimeZoneInput, AccountTimeZone, ReactivateAccountInput, AccountLifecycle, CreateAccountInput, GetAccountInput } from './models.js';
+import { parseExactIntegerJSON, ListInvoicesInputSchema, InvoiceSummarySchema, InvoicePageSchema, GetInvoiceInputSchema, ListPlansInputSchema, PlanSummarySchema, PlanPageSchema, GetPlanInputSchema, CreatePlanInputSchema, RenamePlanInputSchema, DeletePlanInputSchema, DeletedPlanSchema, ListSubscriptionsInputSchema, SubscriptionSummarySchema, SubscriptionPageSchema, GetSubscriptionInputSchema, CancelSubscriptionInputSchema, ReactivateSubscriptionInputSchema, ListAccountsInputSchema, AccountIdentitySchema, AccountPageSchema, SetAccountTimeZoneInputSchema, AccountTimeZoneSchema, ReactivateAccountInputSchema, AccountLifecycleSchema, CreateAccountInputSchema, GetAccountInputSchema } from './models.js';
+import { ProviderID, ListInvoicesDefinition, GetInvoiceDefinition, ListPlansDefinition, GetPlanDefinition, CreatePlanDefinition, RenamePlanDefinition, DeletePlanDefinition, ListSubscriptionsDefinition, GetSubscriptionDefinition, CancelSubscriptionDefinition, ReactivateSubscriptionDefinition, ListAccountsDefinition, SetAccountTimeZoneDefinition, ReactivateAccountDefinition, CreateAccountDefinition, GetAccountDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
-/** Go zero value for GetAccountInput in scripted cases. */
-export const emptyGetAccountInput: GetAccountInput = GetAccountInputSchema.parse({
-  "accountId": '',
+/** Go zero value for ListInvoicesInput in scripted cases. */
+export const emptyListInvoicesInput: ListInvoicesInput = ListInvoicesInputSchema.parse({
+  "limit": 0,
+});
+/** Go zero value for InvoiceSummary in scripted cases. */
+export const emptyInvoiceSummary: InvoiceSummary = InvoiceSummarySchema.parse({
+  "id": '',
+  "state": '',
+});
+/** Go zero value for InvoicePage in scripted cases. */
+export const emptyInvoicePage: InvoicePage = InvoicePageSchema.parse({
+  "invoices": [],
+  "hasMore": false,
+});
+/** Go zero value for GetInvoiceInput in scripted cases. */
+export const emptyGetInvoiceInput: GetInvoiceInput = GetInvoiceInputSchema.parse({
+  "invoiceId": '',
+});
+/** Go zero value for ListPlansInput in scripted cases. */
+export const emptyListPlansInput: ListPlansInput = ListPlansInputSchema.parse({
+  "limit": 0,
+});
+/** Go zero value for PlanSummary in scripted cases. */
+export const emptyPlanSummary: PlanSummary = PlanSummarySchema.parse({
+  "id": '',
+  "code": '',
+  "name": '',
+});
+/** Go zero value for PlanPage in scripted cases. */
+export const emptyPlanPage: PlanPage = PlanPageSchema.parse({
+  "plans": [],
+  "hasMore": false,
+});
+/** Go zero value for GetPlanInput in scripted cases. */
+export const emptyGetPlanInput: GetPlanInput = GetPlanInputSchema.parse({
+  "planId": '',
+});
+/** Go zero value for CreatePlanInput in scripted cases. */
+export const emptyCreatePlanInput: CreatePlanInput = CreatePlanInputSchema.parse({
+  "codePrefix": '',
+  "name": '',
+  "currencyCode": '',
+  "unitAmount": 0,
+  "intervalUnit": '',
+  "intervalLength": 0,
+});
+/** Go zero value for RenamePlanInput in scripted cases. */
+export const emptyRenamePlanInput: RenamePlanInput = RenamePlanInputSchema.parse({
+  "planId": '',
+  "name": '',
+});
+/** Go zero value for DeletePlanInput in scripted cases. */
+export const emptyDeletePlanInput: DeletePlanInput = DeletePlanInputSchema.parse({
+  "planId": '',
+});
+/** Go zero value for DeletedPlan in scripted cases. */
+export const emptyDeletedPlan: DeletedPlan = DeletedPlanSchema.parse({
+  "id": '',
+});
+/** Go zero value for ListSubscriptionsInput in scripted cases. */
+export const emptyListSubscriptionsInput: ListSubscriptionsInput = ListSubscriptionsInputSchema.parse({
+  "limit": 0,
+});
+/** Go zero value for SubscriptionSummary in scripted cases. */
+export const emptySubscriptionSummary: SubscriptionSummary = SubscriptionSummarySchema.parse({
+  "id": '',
+  "state": '',
+});
+/** Go zero value for SubscriptionPage in scripted cases. */
+export const emptySubscriptionPage: SubscriptionPage = SubscriptionPageSchema.parse({
+  "subscriptions": [],
+  "hasMore": false,
+});
+/** Go zero value for GetSubscriptionInput in scripted cases. */
+export const emptyGetSubscriptionInput: GetSubscriptionInput = GetSubscriptionInputSchema.parse({
+  "subscriptionId": '',
+});
+/** Go zero value for CancelSubscriptionInput in scripted cases. */
+export const emptyCancelSubscriptionInput: CancelSubscriptionInput = CancelSubscriptionInputSchema.parse({
+  "subscriptionId": '',
+});
+/** Go zero value for ReactivateSubscriptionInput in scripted cases. */
+export const emptyReactivateSubscriptionInput: ReactivateSubscriptionInput = ReactivateSubscriptionInputSchema.parse({
+  "subscriptionId": '',
+});
+/** Go zero value for ListAccountsInput in scripted cases. */
+export const emptyListAccountsInput: ListAccountsInput = ListAccountsInputSchema.parse({
+  "limit": 0,
 });
 /** Go zero value for AccountIdentity in scripted cases. */
 export const emptyAccountIdentity: AccountIdentity = AccountIdentitySchema.parse({
   "id": '',
   "code": '',
 });
+/** Go zero value for AccountPage in scripted cases. */
+export const emptyAccountPage: AccountPage = AccountPageSchema.parse({
+  "accounts": [],
+  "hasMore": false,
+});
+/** Go zero value for SetAccountTimeZoneInput in scripted cases. */
+export const emptySetAccountTimeZoneInput: SetAccountTimeZoneInput = SetAccountTimeZoneInputSchema.parse({
+  "accountId": '',
+  "timeZone": '',
+});
+/** Go zero value for AccountTimeZone in scripted cases. */
+export const emptyAccountTimeZone: AccountTimeZone = AccountTimeZoneSchema.parse({
+  "id": '',
+  "code": '',
+  "timeZone": '',
+});
+/** Go zero value for ReactivateAccountInput in scripted cases. */
+export const emptyReactivateAccountInput: ReactivateAccountInput = ReactivateAccountInputSchema.parse({
+  "accountId": '',
+});
+/** Go zero value for AccountLifecycle in scripted cases. */
+export const emptyAccountLifecycle: AccountLifecycle = AccountLifecycleSchema.parse({
+  "id": '',
+  "code": '',
+  "state": '',
+});
+/** Go zero value for CreateAccountInput in scripted cases. */
+export const emptyCreateAccountInput: CreateAccountInput = CreateAccountInputSchema.parse({
+  "codePrefix": '',
+});
+/** Go zero value for GetAccountInput in scripted cases. */
+export const emptyGetAccountInput: GetAccountInput = GetAccountInputSchema.parse({
+  "accountId": '',
+});
+
+/** Script the listed branch. */
+export function listInvoicesListed(value: InvoicePage, failure?: Failure): Case<InvoicePage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listInvoicesProviderRejected(value: InvoicePage, failure?: Failure): Case<InvoicePage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listInvoicesInvalidResponse(value: InvoicePage, failure?: Failure): Case<InvoicePage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listInvoicesDefect(value: InvoicePage, failure?: Failure): Case<InvoicePage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listInvoices. */
+export function listInvoicesRetry(failure: Failure, retryAfterMs = 0): Case<InvoicePage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listInvoices. */
+export function listInvoicesListedDefault(): Case<InvoicePage> {
+  const value = InvoicePageSchema.parse(parseExactIntegerJSON("{\"hasMore\":false,\"invoices\":[{\"id\":\"e28zov4fw0v2\",\"state\":\"open\"}]}"));
+  return branchCase("listed", value);
+}
+/** Default listInvoices scenario. */
+export function listInvoicesDefault(): Case<InvoicePage> { return listInvoicesListedDefault(); }
+
+/** Script the found branch. */
+export function getInvoiceFound(value: InvoiceSummary, failure?: Failure): Case<InvoiceSummary> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getInvoiceNotFound(value: InvoiceSummary, failure?: Failure): Case<InvoiceSummary> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getInvoiceProviderRejected(value: InvoiceSummary, failure?: Failure): Case<InvoiceSummary> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getInvoiceInvalidResponse(value: InvoiceSummary, failure?: Failure): Case<InvoiceSummary> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getInvoiceDefect(value: InvoiceSummary, failure?: Failure): Case<InvoiceSummary> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getInvoice. */
+export function getInvoiceRetry(failure: Failure, retryAfterMs = 0): Case<InvoiceSummary> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getInvoice. */
+export function getInvoiceFoundDefault(): Case<InvoiceSummary> {
+  const value = InvoiceSummarySchema.parse(parseExactIntegerJSON("{\"id\":\"e28zov4fw0v2\",\"state\":\"open\"}"));
+  return branchCase("found", value);
+}
+/** Default getInvoice scenario. */
+export function getInvoiceDefault(): Case<InvoiceSummary> { return getInvoiceFoundDefault(); }
+
+/** Script the listed branch. */
+export function listPlansListed(value: PlanPage, failure?: Failure): Case<PlanPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listPlansProviderRejected(value: PlanPage, failure?: Failure): Case<PlanPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listPlansInvalidResponse(value: PlanPage, failure?: Failure): Case<PlanPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listPlansDefect(value: PlanPage, failure?: Failure): Case<PlanPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listPlans. */
+export function listPlansRetry(failure: Failure, retryAfterMs = 0): Case<PlanPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listPlans. */
+export function listPlansListedDefault(): Case<PlanPage> {
+  const value = PlanPageSchema.parse(parseExactIntegerJSON("{\"hasMore\":false,\"plans\":[{\"code\":\"standard\",\"id\":\"e28zov4fw0v2\",\"name\":\"Standard\"}]}"));
+  return branchCase("listed", value);
+}
+/** Default listPlans scenario. */
+export function listPlansDefault(): Case<PlanPage> { return listPlansListedDefault(); }
+
+/** Script the found branch. */
+export function getPlanFound(value: PlanSummary, failure?: Failure): Case<PlanSummary> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getPlanNotFound(value: PlanSummary, failure?: Failure): Case<PlanSummary> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getPlanProviderRejected(value: PlanSummary, failure?: Failure): Case<PlanSummary> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getPlanInvalidResponse(value: PlanSummary, failure?: Failure): Case<PlanSummary> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getPlanDefect(value: PlanSummary, failure?: Failure): Case<PlanSummary> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getPlan. */
+export function getPlanRetry(failure: Failure, retryAfterMs = 0): Case<PlanSummary> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getPlan. */
+export function getPlanFoundDefault(): Case<PlanSummary> {
+  const value = PlanSummarySchema.parse(parseExactIntegerJSON("{\"code\":\"standard\",\"id\":\"e28zov4fw0v2\",\"name\":\"Standard\"}"));
+  return branchCase("found", value);
+}
+/** Default getPlan scenario. */
+export function getPlanDefault(): Case<PlanSummary> { return getPlanFoundDefault(); }
+
+/** Script the created branch. */
+export function createPlanCreated(value: PlanSummary, failure?: Failure): Case<PlanSummary> { return branchCase("created", value, failure); }
+/** Script the providerRejected branch. */
+export function createPlanProviderRejected(value: PlanSummary, failure?: Failure): Case<PlanSummary> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function createPlanDefect(value: PlanSummary, failure?: Failure): Case<PlanSummary> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createPlan. */
+export function createPlanRetry(failure: Failure, retryAfterMs = 0): Case<PlanSummary> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario createdDefault for createPlan. */
+export function createPlanCreatedDefault(): Case<PlanSummary> {
+  const value = PlanSummarySchema.parse(parseExactIntegerJSON("{\"code\":\"standard_0123456789abcdef0123456789abcdef\",\"id\":\"e28zov4fw0v2\",\"name\":\"Standard\"}"));
+  return branchCase("created", value);
+}
+/** Default createPlan scenario. */
+export function createPlanDefault(): Case<PlanSummary> { return createPlanCreatedDefault(); }
+
+/** Script the renamed branch. */
+export function renamePlanRenamed(value: PlanSummary, failure?: Failure): Case<PlanSummary> { return branchCase("renamed", value, failure); }
+/** Script the providerRejected branch. */
+export function renamePlanProviderRejected(value: PlanSummary, failure?: Failure): Case<PlanSummary> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function renamePlanDefect(value: PlanSummary, failure?: Failure): Case<PlanSummary> { return branchCase("defect", value, failure); }
+/** Script a safe retry of renamePlan. */
+export function renamePlanRetry(failure: Failure, retryAfterMs = 0): Case<PlanSummary> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario renamedDefault for renamePlan. */
+export function renamePlanRenamedDefault(): Case<PlanSummary> {
+  const value = PlanSummarySchema.parse(parseExactIntegerJSON("{\"code\":\"standard\",\"id\":\"e28zov4fw0v2\",\"name\":\"Standard Plus\"}"));
+  return branchCase("renamed", value);
+}
+/** Default renamePlan scenario. */
+export function renamePlanDefault(): Case<PlanSummary> { return renamePlanRenamedDefault(); }
+
+/** Script the deleted branch. */
+export function deletePlanDeleted(value: DeletedPlan, failure?: Failure): Case<DeletedPlan> { return branchCase("deleted", value, failure); }
+/** Script the providerRejected branch. */
+export function deletePlanProviderRejected(value: DeletedPlan, failure?: Failure): Case<DeletedPlan> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function deletePlanDefect(value: DeletedPlan, failure?: Failure): Case<DeletedPlan> { return branchCase("defect", value, failure); }
+/** Script a safe retry of deletePlan. */
+export function deletePlanRetry(failure: Failure, retryAfterMs = 0): Case<DeletedPlan> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario deletedDefault for deletePlan. */
+export function deletePlanDeletedDefault(): Case<DeletedPlan> {
+  const value = DeletedPlanSchema.parse(parseExactIntegerJSON("{\"id\":\"e28zov4fw0v2\"}"));
+  return branchCase("deleted", value);
+}
+/** Default deletePlan scenario. */
+export function deletePlanDefault(): Case<DeletedPlan> { return deletePlanDeletedDefault(); }
+
+/** Script the listed branch. */
+export function listSubscriptionsListed(value: SubscriptionPage, failure?: Failure): Case<SubscriptionPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listSubscriptionsProviderRejected(value: SubscriptionPage, failure?: Failure): Case<SubscriptionPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listSubscriptionsInvalidResponse(value: SubscriptionPage, failure?: Failure): Case<SubscriptionPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listSubscriptionsDefect(value: SubscriptionPage, failure?: Failure): Case<SubscriptionPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listSubscriptions. */
+export function listSubscriptionsRetry(failure: Failure, retryAfterMs = 0): Case<SubscriptionPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listSubscriptions. */
+export function listSubscriptionsListedDefault(): Case<SubscriptionPage> {
+  const value = SubscriptionPageSchema.parse(parseExactIntegerJSON("{\"hasMore\":false,\"subscriptions\":[{\"id\":\"e28zov4fw0v2\",\"state\":\"active\"}]}"));
+  return branchCase("listed", value);
+}
+/** Default listSubscriptions scenario. */
+export function listSubscriptionsDefault(): Case<SubscriptionPage> { return listSubscriptionsListedDefault(); }
+
+/** Script the found branch. */
+export function getSubscriptionFound(value: SubscriptionSummary, failure?: Failure): Case<SubscriptionSummary> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getSubscriptionNotFound(value: SubscriptionSummary, failure?: Failure): Case<SubscriptionSummary> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getSubscriptionProviderRejected(value: SubscriptionSummary, failure?: Failure): Case<SubscriptionSummary> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getSubscriptionInvalidResponse(value: SubscriptionSummary, failure?: Failure): Case<SubscriptionSummary> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getSubscriptionDefect(value: SubscriptionSummary, failure?: Failure): Case<SubscriptionSummary> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getSubscription. */
+export function getSubscriptionRetry(failure: Failure, retryAfterMs = 0): Case<SubscriptionSummary> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getSubscription. */
+export function getSubscriptionFoundDefault(): Case<SubscriptionSummary> {
+  const value = SubscriptionSummarySchema.parse(parseExactIntegerJSON("{\"id\":\"e28zov4fw0v2\",\"state\":\"active\"}"));
+  return branchCase("found", value);
+}
+/** Default getSubscription scenario. */
+export function getSubscriptionDefault(): Case<SubscriptionSummary> { return getSubscriptionFoundDefault(); }
+
+/** Script the cancelled branch. */
+export function cancelSubscriptionCancelled(value: SubscriptionSummary, failure?: Failure): Case<SubscriptionSummary> { return branchCase("cancelled", value, failure); }
+/** Script the providerRejected branch. */
+export function cancelSubscriptionProviderRejected(value: SubscriptionSummary, failure?: Failure): Case<SubscriptionSummary> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function cancelSubscriptionDefect(value: SubscriptionSummary, failure?: Failure): Case<SubscriptionSummary> { return branchCase("defect", value, failure); }
+/** Script a safe retry of cancelSubscription. */
+export function cancelSubscriptionRetry(failure: Failure, retryAfterMs = 0): Case<SubscriptionSummary> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario cancelledDefault for cancelSubscription. */
+export function cancelSubscriptionCancelledDefault(): Case<SubscriptionSummary> {
+  const value = SubscriptionSummarySchema.parse(parseExactIntegerJSON("{\"id\":\"e28zov4fw0v2\",\"state\":\"canceled\"}"));
+  return branchCase("cancelled", value);
+}
+/** Default cancelSubscription scenario. */
+export function cancelSubscriptionDefault(): Case<SubscriptionSummary> { return cancelSubscriptionCancelledDefault(); }
+
+/** Script the reactivated branch. */
+export function reactivateSubscriptionReactivated(value: SubscriptionSummary, failure?: Failure): Case<SubscriptionSummary> { return branchCase("reactivated", value, failure); }
+/** Script the providerRejected branch. */
+export function reactivateSubscriptionProviderRejected(value: SubscriptionSummary, failure?: Failure): Case<SubscriptionSummary> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function reactivateSubscriptionDefect(value: SubscriptionSummary, failure?: Failure): Case<SubscriptionSummary> { return branchCase("defect", value, failure); }
+/** Script a safe retry of reactivateSubscription. */
+export function reactivateSubscriptionRetry(failure: Failure, retryAfterMs = 0): Case<SubscriptionSummary> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario reactivatedDefault for reactivateSubscription. */
+export function reactivateSubscriptionReactivatedDefault(): Case<SubscriptionSummary> {
+  const value = SubscriptionSummarySchema.parse(parseExactIntegerJSON("{\"id\":\"e28zov4fw0v2\",\"state\":\"active\"}"));
+  return branchCase("reactivated", value);
+}
+/** Default reactivateSubscription scenario. */
+export function reactivateSubscriptionDefault(): Case<SubscriptionSummary> { return reactivateSubscriptionReactivatedDefault(); }
+
+/** Script the listed branch. */
+export function listAccountsListed(value: AccountPage, failure?: Failure): Case<AccountPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listAccountsProviderRejected(value: AccountPage, failure?: Failure): Case<AccountPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listAccountsInvalidResponse(value: AccountPage, failure?: Failure): Case<AccountPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listAccountsDefect(value: AccountPage, failure?: Failure): Case<AccountPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listAccounts. */
+export function listAccountsRetry(failure: Failure, retryAfterMs = 0): Case<AccountPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listAccounts. */
+export function listAccountsListedDefault(): Case<AccountPage> {
+  const value = AccountPageSchema.parse(parseExactIntegerJSON("{\"accounts\":[{\"code\":\"acme-corp\",\"id\":\"e28zov4fw0v2\"}],\"hasMore\":false}"));
+  return branchCase("listed", value);
+}
+/** Default listAccounts scenario. */
+export function listAccountsDefault(): Case<AccountPage> { return listAccountsListedDefault(); }
+
+/** Script the updated branch. */
+export function setAccountTimeZoneUpdated(value: AccountTimeZone, failure?: Failure): Case<AccountTimeZone> { return branchCase("updated", value, failure); }
+/** Script the providerRejected branch. */
+export function setAccountTimeZoneProviderRejected(value: AccountTimeZone, failure?: Failure): Case<AccountTimeZone> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function setAccountTimeZoneDefect(value: AccountTimeZone, failure?: Failure): Case<AccountTimeZone> { return branchCase("defect", value, failure); }
+/** Script a safe retry of setAccountTimeZone. */
+export function setAccountTimeZoneRetry(failure: Failure, retryAfterMs = 0): Case<AccountTimeZone> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario updatedDefault for setAccountTimeZone. */
+export function setAccountTimeZoneUpdatedDefault(): Case<AccountTimeZone> {
+  const value = AccountTimeZoneSchema.parse(parseExactIntegerJSON("{\"code\":\"acme-corp\",\"id\":\"e28zov4fw0v2\",\"timeZone\":\"America/Los_Angeles\"}"));
+  return branchCase("updated", value);
+}
+/** Default setAccountTimeZone scenario. */
+export function setAccountTimeZoneDefault(): Case<AccountTimeZone> { return setAccountTimeZoneUpdatedDefault(); }
+
+/** Script the reactivated branch. */
+export function reactivateAccountReactivated(value: AccountLifecycle, failure?: Failure): Case<AccountLifecycle> { return branchCase("reactivated", value, failure); }
+/** Script the providerRejected branch. */
+export function reactivateAccountProviderRejected(value: AccountLifecycle, failure?: Failure): Case<AccountLifecycle> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function reactivateAccountDefect(value: AccountLifecycle, failure?: Failure): Case<AccountLifecycle> { return branchCase("defect", value, failure); }
+/** Script a safe retry of reactivateAccount. */
+export function reactivateAccountRetry(failure: Failure, retryAfterMs = 0): Case<AccountLifecycle> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario reactivatedDefault for reactivateAccount. */
+export function reactivateAccountReactivatedDefault(): Case<AccountLifecycle> {
+  const value = AccountLifecycleSchema.parse(parseExactIntegerJSON("{\"code\":\"acme-corp\",\"id\":\"e28zov4fw0v2\",\"state\":\"active\"}"));
+  return branchCase("reactivated", value);
+}
+/** Default reactivateAccount scenario. */
+export function reactivateAccountDefault(): Case<AccountLifecycle> { return reactivateAccountReactivatedDefault(); }
+
+/** Script the created branch. */
+export function createAccountCreated(value: AccountIdentity, failure?: Failure): Case<AccountIdentity> { return branchCase("created", value, failure); }
+/** Script the providerRejected branch. */
+export function createAccountProviderRejected(value: AccountIdentity, failure?: Failure): Case<AccountIdentity> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function createAccountDefect(value: AccountIdentity, failure?: Failure): Case<AccountIdentity> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createAccount. */
+export function createAccountRetry(failure: Failure, retryAfterMs = 0): Case<AccountIdentity> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario createdDefault for createAccount. */
+export function createAccountCreatedDefault(): Case<AccountIdentity> {
+  const value = AccountIdentitySchema.parse(parseExactIntegerJSON("{\"code\":\"dex_0123456789abcdef0123456789abcdef\",\"id\":\"e28zov4fw0v2\"}"));
+  return branchCase("created", value);
+}
+/** Default createAccount scenario. */
+export function createAccountDefault(): Case<AccountIdentity> { return createAccountCreatedDefault(); }
 
 /** Script the found branch. */
 export function getAccountFound(value: AccountIdentity, failure?: Failure): Case<AccountIdentity> { return branchCase("found", value, failure); }
@@ -33,7 +412,7 @@ export function getAccountDefect(value: AccountIdentity, failure?: Failure): Cas
 export function getAccountRetry(failure: Failure, retryAfterMs = 0): Case<AccountIdentity> { return retryCase(failure, retryAfterMs); }
 /** Manifest scenario foundDefault for getAccount. */
 export function getAccountFoundDefault(): Case<AccountIdentity> {
-  const value = AccountIdentitySchema.parse({"code":"acme-corp","id":"e28zov4fw0v2"});
+  const value = AccountIdentitySchema.parse(parseExactIntegerJSON("{\"code\":\"acme-corp\",\"id\":\"e28zov4fw0v2\"}"));
   return branchCase("found", value);
 }
 /** Default getAccount scenario. */
@@ -41,17 +420,77 @@ export function getAccountDefault(): Case<AccountIdentity> { return getAccountFo
 
 /** Scripted operations and manifest defaults for this connector. */
 export class GeneratedMock implements Operations {
+  readonly #listInvoices: MockQuery<ListInvoicesInput, InvoicePage>;
+  readonly #getInvoice: MockQuery<GetInvoiceInput, InvoiceSummary>;
+  readonly #listPlans: MockQuery<ListPlansInput, PlanPage>;
+  readonly #getPlan: MockQuery<GetPlanInput, PlanSummary>;
+  readonly #createPlan: MockMutation<CreatePlanInput, PlanSummary>;
+  readonly #renamePlan: MockMutation<RenamePlanInput, PlanSummary>;
+  readonly #deletePlan: MockMutation<DeletePlanInput, DeletedPlan>;
+  readonly #listSubscriptions: MockQuery<ListSubscriptionsInput, SubscriptionPage>;
+  readonly #getSubscription: MockQuery<GetSubscriptionInput, SubscriptionSummary>;
+  readonly #cancelSubscription: MockMutation<CancelSubscriptionInput, SubscriptionSummary>;
+  readonly #reactivateSubscription: MockMutation<ReactivateSubscriptionInput, SubscriptionSummary>;
+  readonly #listAccounts: MockQuery<ListAccountsInput, AccountPage>;
+  readonly #setAccountTimeZone: MockMutation<SetAccountTimeZoneInput, AccountTimeZone>;
+  readonly #reactivateAccount: MockMutation<ReactivateAccountInput, AccountLifecycle>;
+  readonly #createAccount: MockMutation<CreateAccountInput, AccountIdentity>;
   readonly #getAccount: MockQuery<GetAccountInput, AccountIdentity>;
   readonly #connection: Connection;
 
   constructor(connectionName: string) {
+    this.#listInvoices = newQuery<ListInvoicesInput, InvoicePage>(ListInvoicesDefinition).default(listInvoicesDefault());
+    this.#getInvoice = newQuery<GetInvoiceInput, InvoiceSummary>(GetInvoiceDefinition).default(getInvoiceDefault());
+    this.#listPlans = newQuery<ListPlansInput, PlanPage>(ListPlansDefinition).default(listPlansDefault());
+    this.#getPlan = newQuery<GetPlanInput, PlanSummary>(GetPlanDefinition).default(getPlanDefault());
+    this.#createPlan = newMutation<CreatePlanInput, PlanSummary>(CreatePlanDefinition).default(createPlanDefault());
+    this.#renamePlan = newMutation<RenamePlanInput, PlanSummary>(RenamePlanDefinition).default(renamePlanDefault());
+    this.#deletePlan = newMutation<DeletePlanInput, DeletedPlan>(DeletePlanDefinition).default(deletePlanDefault());
+    this.#listSubscriptions = newQuery<ListSubscriptionsInput, SubscriptionPage>(ListSubscriptionsDefinition).default(listSubscriptionsDefault());
+    this.#getSubscription = newQuery<GetSubscriptionInput, SubscriptionSummary>(GetSubscriptionDefinition).default(getSubscriptionDefault());
+    this.#cancelSubscription = newMutation<CancelSubscriptionInput, SubscriptionSummary>(CancelSubscriptionDefinition).default(cancelSubscriptionDefault());
+    this.#reactivateSubscription = newMutation<ReactivateSubscriptionInput, SubscriptionSummary>(ReactivateSubscriptionDefinition).default(reactivateSubscriptionDefault());
+    this.#listAccounts = newQuery<ListAccountsInput, AccountPage>(ListAccountsDefinition).default(listAccountsDefault());
+    this.#setAccountTimeZone = newMutation<SetAccountTimeZoneInput, AccountTimeZone>(SetAccountTimeZoneDefinition).default(setAccountTimeZoneDefault());
+    this.#reactivateAccount = newMutation<ReactivateAccountInput, AccountLifecycle>(ReactivateAccountDefinition).default(reactivateAccountDefault());
+    this.#createAccount = newMutation<CreateAccountInput, AccountIdentity>(CreateAccountDefinition).default(createAccountDefault());
     this.#getAccount = newQuery<GetAccountInput, AccountIdentity>(GetAccountDefinition).default(getAccountDefault());
     this.#connection = newConnectionWithOperations(this, { provider: ProviderID, name: connectionName });
   }
 
   connection(): Connection { return this.#connection; }
+  listInvoices(): MockQuery<ListInvoicesInput, InvoicePage> { return this.#listInvoices; }
+  getInvoice(): MockQuery<GetInvoiceInput, InvoiceSummary> { return this.#getInvoice; }
+  listPlans(): MockQuery<ListPlansInput, PlanPage> { return this.#listPlans; }
+  getPlan(): MockQuery<GetPlanInput, PlanSummary> { return this.#getPlan; }
+  createPlan(): MockMutation<CreatePlanInput, PlanSummary> { return this.#createPlan; }
+  renamePlan(): MockMutation<RenamePlanInput, PlanSummary> { return this.#renamePlan; }
+  deletePlan(): MockMutation<DeletePlanInput, DeletedPlan> { return this.#deletePlan; }
+  listSubscriptions(): MockQuery<ListSubscriptionsInput, SubscriptionPage> { return this.#listSubscriptions; }
+  getSubscription(): MockQuery<GetSubscriptionInput, SubscriptionSummary> { return this.#getSubscription; }
+  cancelSubscription(): MockMutation<CancelSubscriptionInput, SubscriptionSummary> { return this.#cancelSubscription; }
+  reactivateSubscription(): MockMutation<ReactivateSubscriptionInput, SubscriptionSummary> { return this.#reactivateSubscription; }
+  listAccounts(): MockQuery<ListAccountsInput, AccountPage> { return this.#listAccounts; }
+  setAccountTimeZone(): MockMutation<SetAccountTimeZoneInput, AccountTimeZone> { return this.#setAccountTimeZone; }
+  reactivateAccount(): MockMutation<ReactivateAccountInput, AccountLifecycle> { return this.#reactivateAccount; }
+  createAccount(): MockMutation<CreateAccountInput, AccountIdentity> { return this.#createAccount; }
   getAccount(): MockQuery<GetAccountInput, AccountIdentity> { return this.#getAccount; }
   assertNoFailures(): void {
+    this.#listInvoices.assertNoFailures();
+    this.#getInvoice.assertNoFailures();
+    this.#listPlans.assertNoFailures();
+    this.#getPlan.assertNoFailures();
+    this.#createPlan.assertNoFailures();
+    this.#renamePlan.assertNoFailures();
+    this.#deletePlan.assertNoFailures();
+    this.#listSubscriptions.assertNoFailures();
+    this.#getSubscription.assertNoFailures();
+    this.#cancelSubscription.assertNoFailures();
+    this.#reactivateSubscription.assertNoFailures();
+    this.#listAccounts.assertNoFailures();
+    this.#setAccountTimeZone.assertNoFailures();
+    this.#reactivateAccount.assertNoFailures();
+    this.#createAccount.assertNoFailures();
     this.#getAccount.assertNoFailures();
   }
 }

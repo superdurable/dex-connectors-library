@@ -5,7 +5,7 @@
 import { branchCase, retryCase, type Case, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
 import type { GetConversationInput, GetConversationOutput } from './models.js';
-import { GetConversationInputSchema, GetConversationOutputSchema } from './models.js';
+import { parseExactIntegerJSON, GetConversationInputSchema, GetConversationOutputSchema } from './models.js';
 import { ProviderID, ConnectorID, GetConversationDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
@@ -35,7 +35,7 @@ export function getConversationDefect(value: GetConversationOutput, failure?: Fa
 export function getConversationRetry(failure: Failure, retryAfterMs = 0): Case<GetConversationOutput> { return retryCase(failure, retryAfterMs); }
 /** Manifest scenario sampleConversation for getConversation. */
 export function getConversationSampleConversation(): Case<GetConversationOutput> {
-  const value = GetConversationOutputSchema.parse({"conversationID":123,"endedAt":"2026-11-13 10:20:00","mainChannel":"web","startedAt":"2026-11-13 10:00:00"});
+  const value = GetConversationOutputSchema.parse(parseExactIntegerJSON("{\"conversationID\":123,\"endedAt\":\"2026-11-13 10:20:00\",\"mainChannel\":\"web\",\"startedAt\":\"2026-11-13 10:00:00\"}"));
   return branchCase("found", value);
 }
 /** Default getConversation scenario. */

@@ -1,0 +1,42 @@
+{
+  "queryOrderStatus": {
+    "branches": [
+      {
+        "description": "Dada returned the order's current delivery status.",
+        "id": "found",
+        "optional": false
+      },
+      {
+        "description": "Dada conclusively rejected the status query.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Dada returned malformed or oversized status JSON.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "The local credentials or order ID are missing or invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "dada",
+      "operationId": "queryOrderStatus"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  }
+}

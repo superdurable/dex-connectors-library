@@ -1,8 +1,8 @@
 {
   "name": "@superdurable/connector-square",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "license": "MIT",
-  "description": "Square read-only connector for Dex TypeScript applications",
+  "description": "Square connector for Dex TypeScript applications",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/superdurable/dex-connectors-library.git",
@@ -35,14 +35,14 @@
     "build": "tsup src/index.ts src/mock.ts --format esm --dts --clean",
     "typecheck": "tsc --noEmit",
     "lint": "eslint src test examples",
-    "test": "vitest run --exclude test/integration/**",
+    "test": "vitest run --exclude 'test/integration/**'",
     "check": "npm run typecheck && npm run lint && npm test && npm run build",
     "test:integration": "npm run build && vitest run test/integration/*.integration.test.ts",
     "example:read": "npm run build && tsx examples/resource-read/main.ts",
     "example:read:start": "npm run build && tsx examples/resource-read/start.ts"
   },
   "dependencies": {
-    "@superdurable/connectors-sdk": "0.1.0",
+    "@superdurable/connectors-sdk": "0.13.0",
     "@superdurable/dex": ">=1.28.0",
     "zod": "^4.1.0"
   },

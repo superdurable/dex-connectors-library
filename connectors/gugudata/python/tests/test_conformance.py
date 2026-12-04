@@ -21,9 +21,16 @@ ADAPTER = conformance.PythonOperationAdapter(
     CONNECTION,
     gugudata,
     lambda http_client, recorder: gugudata.Client(
-        gugudata.Config(),
+        gugudata.Config(max_response_bytes=8 if recorder.scenario["name"].endswith("-oversize") else 262144),
         conformance.static_credentials(
-            CONNECTION, gugudata.Credentials(sdk.SecretString("test-gugudata-app-key"))
+            CONNECTION,
+            gugudata.Credentials(
+                sdk.SecretString(
+                    ""
+                    if recorder.scenario["name"].endswith("-missing-credentials")
+                    else "test-gugudata-app-key"
+                )
+            ),
         ),
         http_client,
     ),

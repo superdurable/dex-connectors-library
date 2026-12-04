@@ -63,7 +63,7 @@ type CreateMessageInput struct {
 	// Publish posts immediately when true; false saves a draft without notifying.
 	Publish bool `json:"publish,omitempty"`
 	// SubscriberIDs are notified on publication; nil uses Basecamp's all-project default.
-	SubscriberIDs []string `json:"subscriberIds,omitempty"`
+	SubscriberIDs []string `json:"subscriberIds,omitempty" connectorInputDefault:"absent"`
 }
 
 // UpdateMessageInput replaces a message's subject and content.

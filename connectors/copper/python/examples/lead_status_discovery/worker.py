@@ -12,17 +12,54 @@ from dex_connectors.sdk.projectconfig import load_from_environment
 
 from dex_connectors.copper import new_project_connection
 
+from . import limited_flows, operations, safe_flows
 from .flow import CONNECTION_NAME, LeadStatusDiscoveryFlow
 
 
 async def run_worker() -> None:
-    """Load the named Dex Web connection and serve Copper reads."""
+    """Load the named Dex Web connection and serve Copper Flows."""
     project = await load_from_environment()
     connection = None
     cache = None
     try:
         connection = new_project_connection(project, CONNECTION_NAME)
-        registry = dex.Registry([LeadStatusDiscoveryFlow(connection)], allow_async_handlers=True)
+        registry = dex.Registry(
+            [
+                LeadStatusDiscoveryFlow(connection),
+                operations.GetCompanyFlow(connection),
+                operations.ListCompaniesFlow(connection),
+                operations.GetPersonFlow(connection),
+                operations.ListPeopleFlow(connection),
+                operations.ListCustomerSourcesFlow(connection),
+                operations.ListUsersFlow(connection),
+                operations.ListTasksFlow(connection),
+                operations.GetTaskFlow(connection),
+                operations.ListProjectsFlow(connection),
+                operations.GetProjectFlow(connection),
+                operations.ListOpportunitiesFlow(connection),
+                operations.GetOpportunityFlow(connection),
+                operations.ListLeadsFlow(connection),
+                safe_flows.UpdateCompanyFlow(connection),
+                safe_flows.DeleteCompanyFlow(connection),
+                safe_flows.UpdatePersonFlow(connection),
+                safe_flows.DeletePersonFlow(connection),
+                safe_flows.UpdateTaskFlow(connection),
+                safe_flows.DeleteTaskFlow(connection),
+                safe_flows.UpdateProjectFlow(connection),
+                safe_flows.DeleteProjectFlow(connection),
+                safe_flows.UpdateOpportunityFlow(connection),
+                safe_flows.DeleteOpportunityFlow(connection),
+                safe_flows.UpdateLeadFlow(connection),
+                safe_flows.DeleteLeadFlow(connection),
+                limited_flows.CreateCompanyFlow(connection),
+                limited_flows.CreatePersonFlow(connection),
+                limited_flows.CreateTaskFlow(connection),
+                limited_flows.CreateProjectFlow(connection),
+                limited_flows.CreateOpportunityFlow(connection),
+                limited_flows.CreateLeadFlow(connection),
+            ],
+            allow_async_handlers=True,
+        )
         cache_directory = os.environ.get(
             "DEX_BLOB_CACHE_DIR",
             str(Path(tempfile.gettempdir()) / "dex-copper-lead-status-discovery-blobs"),

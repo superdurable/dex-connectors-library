@@ -13,16 +13,39 @@ from dex_connectors.sdk.projectconfig import load_from_environment
 from dex_connectors.reddit import new_project_connection
 
 from .flow import CONNECTION_NAME, PostFlow
+from .operations import (
+    GetSubredditFlow,
+    GetSubredditRulesFlow,
+    GetUserFlow,
+    ListPostCommentsFlow,
+    ListSubredditPostsFlow,
+    ListSubredditsFlow,
+    SearchPostsFlow,
+    SearchSubredditsFlow,
+)
 
 
 async def run_worker() -> None:
-    """Load the named Dex Web connection and serve Reddit reads."""
+    """Load the named Dex Web connection and serve the Reddit example Flows."""
     project = await load_from_environment()
     connection = None
     cache = None
     try:
         connection = new_project_connection(project, CONNECTION_NAME)
-        registry = dex.Registry([PostFlow(connection)], allow_async_handlers=True)
+        registry = dex.Registry(
+            [
+                PostFlow(connection),
+                GetUserFlow(connection),
+                GetSubredditFlow(connection),
+                GetSubredditRulesFlow(connection),
+                SearchSubredditsFlow(connection),
+                ListSubredditsFlow(connection),
+                ListPostCommentsFlow(connection),
+                ListSubredditPostsFlow(connection),
+                SearchPostsFlow(connection),
+            ],
+            allow_async_handlers=True,
+        )
         cache_directory = os.environ.get(
             "DEX_BLOB_CACHE_DIR",
             str(Path(tempfile.gettempdir()) / "dex-reddit-python-post-blobs"),

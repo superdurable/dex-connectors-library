@@ -1,0 +1,42 @@
+{
+  "translateText": {
+    "branches": [
+      {
+        "description": "NiuTrans returned translated text.",
+        "id": "translated",
+        "optional": false
+      },
+      {
+        "description": "NiuTrans rejected the key, quota, text, or language pair.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "NiuTrans returned malformed or oversized data.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local text, language code, or connection credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "niutrans",
+      "operationId": "translateText"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 2000000000,
+        "MaximumAttempts": 2,
+        "MaximumInterval": 10000000000,
+        "TotalDuration": 60000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  }
+}

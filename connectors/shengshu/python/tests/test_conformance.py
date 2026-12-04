@@ -21,8 +21,17 @@ ADAPTER = conformance.PythonOperationAdapter(
     CONNECTION,
     shengshu,
     lambda http_client, recorder: shengshu.Client(
-        shengshu.Config(),
-        conformance.static_credentials(CONNECTION, shengshu.Credentials(sdk.SecretString("secret-api-key")))
+        shengshu.Config(
+            max_response_bytes=16 if recorder.scenario["name"].endswith("-oversize") else 1048576
+        ),
+        conformance.static_credentials(
+            CONNECTION,
+            shengshu.Credentials(
+                sdk.SecretString(
+                    "" if recorder.scenario["name"].endswith("-credential-unavailable") else "secret-api-key"
+                )
+            ),
+        )
         if recorder.scenario["name"] != "getTaskStatus-defect"
         else sdk.StaticCredentialProvider({}),
         http_client,

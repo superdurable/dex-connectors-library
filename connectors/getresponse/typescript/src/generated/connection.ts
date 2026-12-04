@@ -2,17 +2,23 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { ConnectionRefSchema, type ConnectionRef, type Query } from '@superdurable/connectors-sdk';
+import { ConnectionRefSchema, type ConnectionRef, type Mutation, type Query } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
-import type { ListContactsInput, ContactsPage, GetContactInput, ContactMetadata } from './models.js';
+import type { CreateContactInput, CreateContactOutput, ListContactsInput, ContactsPage, GetContactInput, ContactMetadata, UpdateContactInput, DeleteContactInput, DeleteContactOutput } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
 export interface Operations {
+  /** Invoke createContact through this connection. */
+  createContact(): Mutation<CreateContactInput, CreateContactOutput>;
   /** Invoke listContacts through this connection. */
   listContacts(): Query<ListContactsInput, ContactsPage>;
   /** Invoke getContact through this connection. */
   getContact(): Query<GetContactInput, ContactMetadata>;
+  /** Invoke updateContact through this connection. */
+  updateContact(): Mutation<UpdateContactInput, ContactMetadata>;
+  /** Invoke deleteContact through this connection. */
+  deleteContact(): Mutation<DeleteContactInput, DeleteContactOutput>;
 }
 
 /** Named connector connection kept outside Flow state. */

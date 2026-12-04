@@ -4,11 +4,19 @@
 
 import { ConnectionRefSchema, type ConnectionRef, type Query } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
-import type { GetContractInput, ContractStatus } from './models.js';
+import type { ListContractsInput, ContractPage, ListContractTasksInput, ContractTaskList, ListContractAmendmentsInput, ContractAmendmentPage, ListTerminationReasonsInput, TerminationReasonPage, GetContractInput, ContractStatus } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
 export interface Operations {
+  /** Invoke listContracts through this connection. */
+  listContracts(): Query<ListContractsInput, ContractPage>;
+  /** Invoke listContractTasks through this connection. */
+  listContractTasks(): Query<ListContractTasksInput, ContractTaskList>;
+  /** Invoke listContractAmendments through this connection. */
+  listContractAmendments(): Query<ListContractAmendmentsInput, ContractAmendmentPage>;
+  /** Invoke listTerminationReasons through this connection. */
+  listTerminationReasons(): Query<ListTerminationReasonsInput, TerminationReasonPage>;
   /** Invoke getContract through this connection. */
   getContract(): Query<GetContractInput, ContractStatus>;
 }

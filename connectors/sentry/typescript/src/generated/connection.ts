@@ -4,17 +4,71 @@
 
 import { ConnectionRefSchema, type ConnectionRef, type Mutation, type Query } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
-import type { ListIssuesInput, IssuePage, GetIssueInput, Issue, UpdateIssueStatusInput } from './models.js';
+import type { CreateTeamInput, Team, GetTeamInput, ListTeamsInput, TeamPage, UpdateTeamInput, DeleteTeamInput, DeletedTeam, CreateReleaseInput, Release, GetReleaseInput, ListReleasesInput, ReleasePage, UpdateReleaseInput, DeleteReleaseInput, DeletedRelease, CreateProjectInput, Project, AssignIssueInput, Issue, DeleteIssueInput, DeletedIssue, RenameProjectInput, DeleteProjectInput, DeletedProject, ListIssuesInput, IssuePage, GetIssueInput, UpdateIssueStatusInput, ListIssueEventsInput, IssueEventPage, GetIssueEventInput, IssueEvent, ListProjectsInput, ProjectPage, GetProjectInput, ListOrganizationsInput, OrganizationPage, CreateOrganizationInput, Organization, GetOrganizationInput, UpdateOrganizationInput, UpdateIssueInput, UpdateProjectInput, ListProjectEventsInput, GetProjectEventInput } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
 export interface Operations {
+  /** Invoke createTeam through this connection. */
+  createTeam(): Mutation<CreateTeamInput, Team>;
+  /** Invoke getTeam through this connection. */
+  getTeam(): Query<GetTeamInput, Team>;
+  /** Invoke listTeams through this connection. */
+  listTeams(): Query<ListTeamsInput, TeamPage>;
+  /** Invoke updateTeam through this connection. */
+  updateTeam(): Mutation<UpdateTeamInput, Team>;
+  /** Invoke deleteTeam through this connection. */
+  deleteTeam(): Mutation<DeleteTeamInput, DeletedTeam>;
+  /** Invoke createRelease through this connection. */
+  createRelease(): Mutation<CreateReleaseInput, Release>;
+  /** Invoke getRelease through this connection. */
+  getRelease(): Query<GetReleaseInput, Release>;
+  /** Invoke listReleases through this connection. */
+  listReleases(): Query<ListReleasesInput, ReleasePage>;
+  /** Invoke updateRelease through this connection. */
+  updateRelease(): Mutation<UpdateReleaseInput, Release>;
+  /** Invoke deleteRelease through this connection. */
+  deleteRelease(): Mutation<DeleteReleaseInput, DeletedRelease>;
+  /** Invoke createProject through this connection. */
+  createProject(): Mutation<CreateProjectInput, Project>;
+  /** Invoke assignIssue through this connection. */
+  assignIssue(): Mutation<AssignIssueInput, Issue>;
+  /** Invoke deleteIssue through this connection. */
+  deleteIssue(): Mutation<DeleteIssueInput, DeletedIssue>;
+  /** Invoke renameProject through this connection. */
+  renameProject(): Mutation<RenameProjectInput, Project>;
+  /** Invoke deleteProject through this connection. */
+  deleteProject(): Mutation<DeleteProjectInput, DeletedProject>;
   /** Invoke listIssues through this connection. */
   listIssues(): Query<ListIssuesInput, IssuePage>;
   /** Invoke getIssue through this connection. */
   getIssue(): Query<GetIssueInput, Issue>;
   /** Invoke updateIssueStatus through this connection. */
   updateIssueStatus(): Mutation<UpdateIssueStatusInput, Issue>;
+  /** Invoke listIssueEvents through this connection. */
+  listIssueEvents(): Query<ListIssueEventsInput, IssueEventPage>;
+  /** Invoke getIssueEvent through this connection. */
+  getIssueEvent(): Query<GetIssueEventInput, IssueEvent>;
+  /** Invoke listProjects through this connection. */
+  listProjects(): Query<ListProjectsInput, ProjectPage>;
+  /** Invoke getProject through this connection. */
+  getProject(): Query<GetProjectInput, Project>;
+  /** Invoke listOrganizations through this connection. */
+  listOrganizations(): Query<ListOrganizationsInput, OrganizationPage>;
+  /** Invoke createOrganization through this connection. */
+  createOrganization(): Mutation<CreateOrganizationInput, Organization>;
+  /** Invoke getOrganization through this connection. */
+  getOrganization(): Query<GetOrganizationInput, Organization>;
+  /** Invoke updateOrganization through this connection. */
+  updateOrganization(): Mutation<UpdateOrganizationInput, Organization>;
+  /** Invoke updateIssue through this connection. */
+  updateIssue(): Mutation<UpdateIssueInput, Issue>;
+  /** Invoke updateProject through this connection. */
+  updateProject(): Mutation<UpdateProjectInput, Project>;
+  /** Invoke listProjectEvents through this connection. */
+  listProjectEvents(): Query<ListProjectEventsInput, IssueEventPage>;
+  /** Invoke getProjectEvent through this connection. */
+  getProjectEvent(): Query<GetProjectEventInput, IssueEvent>;
 }
 
 /** Named connector connection kept outside Flow state. */

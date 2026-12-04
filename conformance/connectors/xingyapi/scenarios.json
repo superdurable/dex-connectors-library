@@ -359,6 +359,2030 @@
       },
       "name": "getInstanceOnlineStatus-oversized",
       "operation": "getInstanceOnlineStatus"
+    },
+    {
+      "callId": "2c37c54b-1db5-5215-90af-e9cb3e7a6dcf",
+      "exchanges": [
+        {
+          "body": "{\"ok\":true,\"code\":0,\"data\":{\"uin\":0}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/personal/getInfo",
+          "requestBody": {
+            "instance_guid": "inst_example123"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "X-Nebula-Key": [
+              "test-secret"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "checked",
+        "failureKind": "",
+        "output": {
+          "accountID": "",
+          "isOnline": false
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "instanceGUID": "inst_example123"
+      },
+      "name": "getInstanceOnlineStatus-uin-zero",
+      "operation": "getInstanceOnlineStatus"
+    },
+    {
+      "callId": "2c37c54b-1db5-5215-90af-e9cb3e7a6dcf",
+      "exchanges": [
+        {
+          "body": "{\"ok\":true,\"code\":0,\"data\":{\"uin\":\"0\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/personal/getInfo",
+          "requestBody": {
+            "instance_guid": "inst_example123"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "X-Nebula-Key": [
+              "test-secret"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "checked",
+        "failureKind": "",
+        "output": {
+          "accountID": "",
+          "isOnline": false
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "instanceGUID": "inst_example123"
+      },
+      "name": "getInstanceOnlineStatus-uin-quoted-zero",
+      "operation": "getInstanceOnlineStatus"
+    },
+    {
+      "callId": "2c37c54b-1db5-5215-90af-e9cb3e7a6dcf",
+      "exchanges": [
+        {
+          "body": "{\"ok\":true,\"code\":0,\"data\":{\"uin\":\"00\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/personal/getInfo",
+          "requestBody": {
+            "instance_guid": "inst_example123"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "X-Nebula-Key": [
+              "test-secret"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "checked",
+        "failureKind": "",
+        "output": {
+          "accountID": "00",
+          "isOnline": true
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "instanceGUID": "inst_example123"
+      },
+      "name": "getInstanceOnlineStatus-uin-leading-zero",
+      "operation": "getInstanceOnlineStatus"
+    },
+    {
+      "callId": "2c37c54b-1db5-5215-90af-e9cb3e7a6dcf",
+      "exchanges": [
+        {
+          "body": "{\"ok\":true,\"code\":0,\"data\":{\"uin\":\"\\u0031\\u0032\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/personal/getInfo",
+          "requestBody": {
+            "instance_guid": "inst_example123"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "X-Nebula-Key": [
+              "test-secret"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "checked",
+        "failureKind": "",
+        "output": {
+          "accountID": "12",
+          "isOnline": true
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "instanceGUID": "inst_example123"
+      },
+      "name": "getInstanceOnlineStatus-uin-quoted-escape",
+      "operation": "getInstanceOnlineStatus"
+    },
+    {
+      "callId": "2c37c54b-1db5-5215-90af-e9cb3e7a6dcf",
+      "exchanges": [
+        {
+          "body": "{\"ok\":true,\"code\":0,\"data\":{\"uin\":\"9007199254740993\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/personal/getInfo",
+          "requestBody": {
+            "instance_guid": "inst_example123"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "X-Nebula-Key": [
+              "test-secret"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "checked",
+        "failureKind": "",
+        "output": {
+          "accountID": "9007199254740993",
+          "isOnline": true
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "instanceGUID": "inst_example123"
+      },
+      "name": "getInstanceOnlineStatus-uin-quoted-wide",
+      "operation": "getInstanceOnlineStatus"
+    },
+    {
+      "callId": "2c37c54b-1db5-5215-90af-e9cb3e7a6dcf",
+      "exchanges": [
+        {
+          "body": "{\"ok\":true,\"code\":0,\"data\":{\"uin\":99999999999999999999}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/personal/getInfo",
+          "requestBody": {
+            "instance_guid": "inst_example123"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "X-Nebula-Key": [
+              "test-secret"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "checked",
+        "failureKind": "",
+        "output": {
+          "accountID": "99999999999999999999",
+          "isOnline": true
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "instanceGUID": "inst_example123"
+      },
+      "name": "getInstanceOnlineStatus-uin-twenty",
+      "operation": "getInstanceOnlineStatus"
+    },
+    {
+      "callId": "2c37c54b-1db5-5215-90af-e9cb3e7a6dcf",
+      "exchanges": [
+        {
+          "body": "{\"ok\":true,\"code\":0,\"data\":{\"uin\":100000000000000000000}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/personal/getInfo",
+          "requestBody": {
+            "instance_guid": "inst_example123"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "X-Nebula-Key": [
+              "test-secret"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "accountID": "",
+          "isOnline": false
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "instanceGUID": "inst_example123"
+      },
+      "name": "getInstanceOnlineStatus-uin-twenty-one",
+      "operation": "getInstanceOnlineStatus"
+    },
+    {
+      "callId": "2c37c54b-1db5-5215-90af-e9cb3e7a6dcf",
+      "exchanges": [
+        {
+          "body": "{\"ok\":true,\"code\":0,\"data\":{\"uin\":1e3}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/personal/getInfo",
+          "requestBody": {
+            "instance_guid": "inst_example123"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "X-Nebula-Key": [
+              "test-secret"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "accountID": "",
+          "isOnline": false
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "instanceGUID": "inst_example123"
+      },
+      "name": "getInstanceOnlineStatus-uin-scientific",
+      "operation": "getInstanceOnlineStatus"
+    },
+    {
+      "callId": "2c37c54b-1db5-5215-90af-e9cb3e7a6dcf",
+      "exchanges": [
+        {
+          "body": "{\"ok\":true,\"code\":0,\"data\":{\"uin\":1.2}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/personal/getInfo",
+          "requestBody": {
+            "instance_guid": "inst_example123"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "X-Nebula-Key": [
+              "test-secret"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "accountID": "",
+          "isOnline": false
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "instanceGUID": "inst_example123"
+      },
+      "name": "getInstanceOnlineStatus-uin-fraction",
+      "operation": "getInstanceOnlineStatus"
+    },
+    {
+      "callId": "2c37c54b-1db5-5215-90af-e9cb3e7a6dcf",
+      "exchanges": [
+        {
+          "body": "{\"ok\":true,\"code\":0,\"data\":{\"uin\":-0}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/personal/getInfo",
+          "requestBody": {
+            "instance_guid": "inst_example123"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "X-Nebula-Key": [
+              "test-secret"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "accountID": "",
+          "isOnline": false
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "instanceGUID": "inst_example123"
+      },
+      "name": "getInstanceOnlineStatus-uin-negative-zero",
+      "operation": "getInstanceOnlineStatus"
+    },
+    {
+      "callId": "2c37c54b-1db5-5215-90af-e9cb3e7a6dcf",
+      "exchanges": [
+        {
+          "body": "{\"ok\":true,\"code\":0,\"data\":{\"uin\":-7}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/personal/getInfo",
+          "requestBody": {
+            "instance_guid": "inst_example123"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "X-Nebula-Key": [
+              "test-secret"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "accountID": "",
+          "isOnline": false
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "instanceGUID": "inst_example123"
+      },
+      "name": "getInstanceOnlineStatus-uin-negative",
+      "operation": "getInstanceOnlineStatus"
+    },
+    {
+      "callId": "2c37c54b-1db5-5215-90af-e9cb3e7a6dcf",
+      "exchanges": [
+        {
+          "body": "{\"ok\":true,\"code\":0,\"data\":{\"uin\":\"+1\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/personal/getInfo",
+          "requestBody": {
+            "instance_guid": "inst_example123"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "X-Nebula-Key": [
+              "test-secret"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "accountID": "",
+          "isOnline": false
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "instanceGUID": "inst_example123"
+      },
+      "name": "getInstanceOnlineStatus-uin-plus",
+      "operation": "getInstanceOnlineStatus"
+    },
+    {
+      "callId": "2c37c54b-1db5-5215-90af-e9cb3e7a6dcf",
+      "exchanges": [
+        {
+          "body": "{\"ok\":true,\"code\":0,\"data\":{\"uin\":{}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/personal/getInfo",
+          "requestBody": {
+            "instance_guid": "inst_example123"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "X-Nebula-Key": [
+              "test-secret"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "accountID": "",
+          "isOnline": false
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "instanceGUID": "inst_example123"
+      },
+      "name": "getInstanceOnlineStatus-uin-object",
+      "operation": "getInstanceOnlineStatus"
+    },
+    {
+      "callId": "2c37c54b-1db5-5215-90af-e9cb3e7a6dcf",
+      "exchanges": [
+        {
+          "body": "{\"ok\":true,\"code\":0,\"data\":{\"uin\":null}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/personal/getInfo",
+          "requestBody": {
+            "instance_guid": "inst_example123"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "X-Nebula-Key": [
+              "test-secret"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "accountID": "",
+          "isOnline": false
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "instanceGUID": "inst_example123"
+      },
+      "name": "getInstanceOnlineStatus-uin-null",
+      "operation": "getInstanceOnlineStatus"
+    },
+    {
+      "callId": "2c37c54b-1db5-5215-90af-e9cb3e7a6dcf",
+      "exchanges": [
+        {
+          "body": "{\"ok\":true,\"code\":0,\"private\":{\"uin\":7},\"data\":{\"profile\":{\"uin\":8},\"uin\":9007199254740993}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/personal/getInfo",
+          "requestBody": {
+            "instance_guid": "inst_example123"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "X-Nebula-Key": [
+              "test-secret"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "checked",
+        "failureKind": "",
+        "output": {
+          "accountID": "9007199254740993",
+          "isOnline": true
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "instanceGUID": "inst_example123"
+      },
+      "name": "getInstanceOnlineStatus-nested-decoy",
+      "operation": "getInstanceOnlineStatus"
+    },
+    {
+      "callId": "2c37c54b-1db5-5215-90af-e9cb3e7a6dcf",
+      "exchanges": [
+        {
+          "body": "{\"ok\":true,\"code\":0,\"private\":{\"uin\":7},\"data\":{}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/personal/getInfo",
+          "requestBody": {
+            "instance_guid": "inst_example123"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "X-Nebula-Key": [
+              "test-secret"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "accountID": "",
+          "isOnline": false
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "instanceGUID": "inst_example123"
+      },
+      "name": "getInstanceOnlineStatus-missing-with-decoy",
+      "operation": "getInstanceOnlineStatus"
+    },
+    {
+      "callId": "2c37c54b-1db5-5215-90af-e9cb3e7a6dcf",
+      "exchanges": [
+        {
+          "body": "{\"OK\":true,\"CODE\":0,\"DATA\":{\"UIN\":\"008\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/personal/getInfo",
+          "requestBody": {
+            "instance_guid": "inst_example123"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "X-Nebula-Key": [
+              "test-secret"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "checked",
+        "failureKind": "",
+        "output": {
+          "accountID": "008",
+          "isOnline": true
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "instanceGUID": "inst_example123"
+      },
+      "name": "getInstanceOnlineStatus-folded",
+      "operation": "getInstanceOnlineStatus"
+    },
+    {
+      "callId": "2c37c54b-1db5-5215-90af-e9cb3e7a6dcf",
+      "exchanges": [
+        {
+          "body": "{\"ok\":true,\"code\":0,\"data\":{\"uin\":3,\"UIN\":4,\"uin\":5}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/personal/getInfo",
+          "requestBody": {
+            "instance_guid": "inst_example123"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "X-Nebula-Key": [
+              "test-secret"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "checked",
+        "failureKind": "",
+        "output": {
+          "accountID": "5",
+          "isOnline": true
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "instanceGUID": "inst_example123"
+      },
+      "name": "getInstanceOnlineStatus-duplicate-id",
+      "operation": "getInstanceOnlineStatus"
+    },
+    {
+      "callId": "2c37c54b-1db5-5215-90af-e9cb3e7a6dcf",
+      "exchanges": [
+        {
+          "body": "{\"ok\":true,\"code\":0,\"data\":{\"uin\":7},\"DATA\":{}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/personal/getInfo",
+          "requestBody": {
+            "instance_guid": "inst_example123"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "X-Nebula-Key": [
+              "test-secret"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "checked",
+        "failureKind": "",
+        "output": {
+          "accountID": "7",
+          "isOnline": true
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "instanceGUID": "inst_example123"
+      },
+      "name": "getInstanceOnlineStatus-duplicate-data",
+      "operation": "getInstanceOnlineStatus"
+    },
+    {
+      "callId": "2c37c54b-1db5-5215-90af-e9cb3e7a6dcf",
+      "exchanges": [
+        {
+          "body": "{\"ok\":true,\"code\":0,\"data\":{\"uin\":7},\"DATA\":null,\"data\":{}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/personal/getInfo",
+          "requestBody": {
+            "instance_guid": "inst_example123"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "X-Nebula-Key": [
+              "test-secret"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "accountID": "",
+          "isOnline": false
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "instanceGUID": "inst_example123"
+      },
+      "name": "getInstanceOnlineStatus-duplicate-null-data",
+      "operation": "getInstanceOnlineStatus"
+    },
+    {
+      "callId": "2c37c54b-1db5-5215-90af-e9cb3e7a6dcf",
+      "exchanges": [
+        {
+          "body": "{\"code\":\"zero\",\"code\":0,\"ok\":true,\"data\":{\"uin\":123}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/personal/getInfo",
+          "requestBody": {
+            "instance_guid": "inst_example123"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "X-Nebula-Key": [
+              "test-secret"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "accountID": "",
+          "isOnline": false
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "instanceGUID": "inst_example123"
+      },
+      "name": "getInstanceOnlineStatus-duplicate-invalid-code",
+      "operation": "getInstanceOnlineStatus"
+    },
+    {
+      "callId": "2c37c54b-1db5-5215-90af-e9cb3e7a6dcf",
+      "exchanges": [
+        {
+          "body": "{\"code\":50001,\"ok\":false,\"message\":\"no account is currently logged in on this device\",\"MESSAGE\":null}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/personal/getInfo",
+          "requestBody": {
+            "instance_guid": "inst_example123"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "X-Nebula-Key": [
+              "test-secret"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "checked",
+        "failureKind": "",
+        "output": {
+          "accountID": "",
+          "isOnline": false
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "instanceGUID": "inst_example123"
+      },
+      "name": "getInstanceOnlineStatus-case-null-message",
+      "operation": "getInstanceOnlineStatus"
+    },
+    {
+      "callId": "2c37c54b-1db5-5215-90af-e9cb3e7a6dcf",
+      "exchanges": [
+        {
+          "body": "{\"ok\":true,\"code\":-0,\"data\":{\"uin\":\"-0\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/personal/getInfo",
+          "requestBody": {
+            "instance_guid": "inst_example123"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "X-Nebula-Key": [
+              "test-secret"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "accountID": "",
+          "isOnline": false
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "instanceGUID": "inst_example123"
+      },
+      "name": "getInstanceOnlineStatus-code-negative-zero",
+      "operation": "getInstanceOnlineStatus"
+    },
+    {
+      "callId": "2c37c54b-1db5-5215-90af-e9cb3e7a6dcf",
+      "exchanges": [
+        {
+          "body": "{\"ok\":true,\"code\":0.0,\"data\":{\"uin\":1}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/personal/getInfo",
+          "requestBody": {
+            "instance_guid": "inst_example123"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "X-Nebula-Key": [
+              "test-secret"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "accountID": "",
+          "isOnline": false
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "instanceGUID": "inst_example123"
+      },
+      "name": "getInstanceOnlineStatus-code-decimal",
+      "operation": "getInstanceOnlineStatus"
+    },
+    {
+      "callId": "2c37c54b-1db5-5215-90af-e9cb3e7a6dcf",
+      "exchanges": [
+        {
+          "body": "{\"code\":9223372036854775808,\"ok\":false}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/personal/getInfo",
+          "requestBody": {
+            "instance_guid": "inst_example123"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "X-Nebula-Key": [
+              "test-secret"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "accountID": "",
+          "isOnline": false
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "instanceGUID": "inst_example123"
+      },
+      "name": "getInstanceOnlineStatus-code-overflow",
+      "operation": "getInstanceOnlineStatus"
+    },
+    {
+      "callId": "2c37c54b-1db5-5215-90af-e9cb3e7a6dcf",
+      "exchanges": [
+        {
+          "body": "{\"code\":50000,\"ok\":false,\"data\":[]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/personal/getInfo",
+          "requestBody": {
+            "instance_guid": "inst_example123"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "X-Nebula-Key": [
+              "test-secret"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "accountID": "",
+          "isOnline": false
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "instanceGUID": "inst_example123"
+      },
+      "name": "getInstanceOnlineStatus-invalid-data-before-code",
+      "operation": "getInstanceOnlineStatus"
+    },
+    {
+      "callId": "2c37c54b-1db5-5215-90af-e9cb3e7a6dcf",
+      "exchanges": [
+        {
+          "body": "{\"code\":40301,\"ok\":false,\"message\":false}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/personal/getInfo",
+          "requestBody": {
+            "instance_guid": "inst_example123"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "X-Nebula-Key": [
+              "test-secret"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "accountID": "",
+          "isOnline": false
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "instanceGUID": "inst_example123"
+      },
+      "name": "getInstanceOnlineStatus-invalid-message-before-code",
+      "operation": "getInstanceOnlineStatus"
+    },
+    {
+      "callId": "2c37c54b-1db5-5215-90af-e9cb3e7a6dcf",
+      "exchanges": [
+        {
+          "body": "{\"ok\":true,\"data\":{\"uin\":1}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/personal/getInfo",
+          "requestBody": {
+            "instance_guid": "inst_example123"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "X-Nebula-Key": [
+              "test-secret"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "accountID": "",
+          "isOnline": false
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "instanceGUID": "inst_example123"
+      },
+      "name": "getInstanceOnlineStatus-missing-code",
+      "operation": "getInstanceOnlineStatus"
+    },
+    {
+      "callId": "2c37c54b-1db5-5215-90af-e9cb3e7a6dcf",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"ok\":null}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/personal/getInfo",
+          "requestBody": {
+            "instance_guid": "inst_example123"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "X-Nebula-Key": [
+              "test-secret"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "accountID": "",
+          "isOnline": false
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "instanceGUID": "inst_example123"
+      },
+      "name": "getInstanceOnlineStatus-null-ok",
+      "operation": "getInstanceOnlineStatus"
+    },
+    {
+      "callId": "2c37c54b-1db5-5215-90af-e9cb3e7a6dcf",
+      "exchanges": [
+        {
+          "body": "{\"ok\":false,\"code\":401,\"message\":\"test-secret\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/personal/getInfo",
+          "requestBody": {
+            "instance_guid": "inst_example123"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "X-Nebula-Key": [
+              "test-secret"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "accountID": "",
+          "isOnline": false
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "instanceGUID": "inst_example123"
+      },
+      "name": "getInstanceOnlineStatus-bad-authentication",
+      "operation": "getInstanceOnlineStatus"
+    },
+    {
+      "callId": "2c37c54b-1db5-5215-90af-e9cb3e7a6dcf",
+      "exchanges": [
+        {
+          "body": "{\"ok\":false,\"code\":40301}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/personal/getInfo",
+          "requestBody": {
+            "instance_guid": "inst_example123"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "X-Nebula-Key": [
+              "test-secret"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHORIZATION",
+        "output": {
+          "accountID": "",
+          "isOnline": false
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "instanceGUID": "inst_example123"
+      },
+      "name": "getInstanceOnlineStatus-bad-authorization",
+      "operation": "getInstanceOnlineStatus"
+    },
+    {
+      "callId": "2c37c54b-1db5-5215-90af-e9cb3e7a6dcf",
+      "exchanges": [
+        {
+          "body": "{\"ok\":false,\"code\":50001,\"message\":\"other\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/personal/getInfo",
+          "requestBody": {
+            "instance_guid": "inst_example123"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "X-Nebula-Key": [
+              "test-secret"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "accountID": "",
+          "isOnline": false
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "instanceGUID": "inst_example123"
+      },
+      "name": "getInstanceOnlineStatus-other-offline",
+      "operation": "getInstanceOnlineStatus"
+    },
+    {
+      "callId": "2c37c54b-1db5-5215-90af-e9cb3e7a6dcf",
+      "exchanges": [
+        {
+          "body": "{\"ok\":false,\"code\":0,\"data\":{\"uin\":\"25\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/personal/getInfo",
+          "requestBody": {
+            "instance_guid": "inst_example123"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "X-Nebula-Key": [
+              "test-secret"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "accountID": "",
+          "isOnline": false
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "instanceGUID": "inst_example123"
+      },
+      "name": "getInstanceOnlineStatus-inconsistent",
+      "operation": "getInstanceOnlineStatus"
+    },
+    {
+      "callId": "2c37c54b-1db5-5215-90af-e9cb3e7a6dcf",
+      "exchanges": [
+        {
+          "body": "{\"ok\":true,\"code\":0}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/personal/getInfo",
+          "requestBody": {
+            "instance_guid": "inst_example123"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "X-Nebula-Key": [
+              "test-secret"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "accountID": "",
+          "isOnline": false
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "instanceGUID": "inst_example123"
+      },
+      "name": "getInstanceOnlineStatus-missing-data",
+      "operation": "getInstanceOnlineStatus"
+    },
+    {
+      "callId": "2c37c54b-1db5-5215-90af-e9cb3e7a6dcf",
+      "exchanges": [
+        {
+          "body": "{\"ok\":false,\"code\":401} {}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/personal/getInfo",
+          "requestBody": {
+            "instance_guid": "inst_example123"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "X-Nebula-Key": [
+              "test-secret"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "accountID": "",
+          "isOnline": false
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "instanceGUID": "inst_example123"
+      },
+      "name": "getInstanceOnlineStatus-trailing",
+      "operation": "getInstanceOnlineStatus"
+    },
+    {
+      "callId": "2c37c54b-1db5-5215-90af-e9cb3e7a6dcf",
+      "exchanges": [
+        {
+          "body": "{\"ok\":false,\"code\":50000}",
+          "headers": {
+            "Retry-After": "7"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/personal/getInfo",
+          "requestBody": {
+            "instance_guid": "inst_example123"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "X-Nebula-Key": [
+              "test-secret"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 7000,
+        "uncertain": false
+      },
+      "input": {
+        "instanceGUID": "inst_example123"
+      },
+      "name": "getInstanceOnlineStatus-upstream-delay",
+      "operation": "getInstanceOnlineStatus"
+    },
+    {
+      "callId": "2c37c54b-1db5-5215-90af-e9cb3e7a6dcf",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "accountID": "",
+          "isOnline": false
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "instanceGUID": ""
+      },
+      "name": "getInstanceOnlineStatus-input-empty",
+      "operation": "getInstanceOnlineStatus"
+    },
+    {
+      "callId": "2c37c54b-1db5-5215-90af-e9cb3e7a6dcf",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "accountID": "",
+          "isOnline": false
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "instanceGUID": "bad"
+      },
+      "name": "getInstanceOnlineStatus-input-prefix",
+      "operation": "getInstanceOnlineStatus"
+    },
+    {
+      "callId": "2c37c54b-1db5-5215-90af-e9cb3e7a6dcf",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "accountID": "",
+          "isOnline": false
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "instanceGUID": "inst_a\n"
+      },
+      "name": "getInstanceOnlineStatus-input-newline",
+      "operation": "getInstanceOnlineStatus"
+    },
+    {
+      "callId": "2c37c54b-1db5-5215-90af-e9cb3e7a6dcf",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "accountID": "",
+          "isOnline": false
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "instanceGUID": "inst_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      },
+      "name": "getInstanceOnlineStatus-input-too-long",
+      "operation": "getInstanceOnlineStatus"
+    },
+    {
+      "callId": "2c37c54b-1db5-5215-90af-e9cb3e7a6dcf",
+      "exchanges": [
+        {
+          "body": "{\"ok\":true,\"code\":0,\"data\":{\"uin\":\"01\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/personal/getInfo",
+          "requestBody": {
+            "instance_guid": "inst_-_A4-_A4-_A4-_A4-_A4-_A4-_A4-_A4-_A4-_A4-_A4-_A4-_A4-_A4-_A4-_A4-_A4-_A4-_A4-_A4-_A4-_A4-_A4-_A4-_A4-_A4-_A4-_A4-_A4-_A4-_A4-_A4"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "X-Nebula-Key": [
+              "test-secret"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "checked",
+        "failureKind": "",
+        "output": {
+          "accountID": "01",
+          "isOnline": true
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "instanceGUID": "inst_-_A4-_A4-_A4-_A4-_A4-_A4-_A4-_A4-_A4-_A4-_A4-_A4-_A4-_A4-_A4-_A4-_A4-_A4-_A4-_A4-_A4-_A4-_A4-_A4-_A4-_A4-_A4-_A4-_A4-_A4-_A4-_A4"
+      },
+      "name": "getInstanceOnlineStatus-max-guid",
+      "operation": "getInstanceOnlineStatus"
+    },
+    {
+      "callId": "2c37c54b-1db5-5215-90af-e9cb3e7a6dcf",
+      "exchanges": [
+        {
+          "body": "this body is ignored",
+          "headers": {
+            "Retry-After": "6"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/personal/getInfo",
+          "requestBody": {
+            "instance_guid": "inst_example123"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "X-Nebula-Key": [
+              "test-secret"
+            ]
+          },
+          "status": 301
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "accountID": "",
+          "isOnline": false
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "instanceGUID": "inst_example123"
+      },
+      "name": "getInstanceOnlineStatus-http-301",
+      "operation": "getInstanceOnlineStatus"
+    },
+    {
+      "callId": "2c37c54b-1db5-5215-90af-e9cb3e7a6dcf",
+      "exchanges": [
+        {
+          "body": "this body is ignored",
+          "headers": {
+            "Retry-After": "6"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/personal/getInfo",
+          "requestBody": {
+            "instance_guid": "inst_example123"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "X-Nebula-Key": [
+              "test-secret"
+            ]
+          },
+          "status": 400
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "accountID": "",
+          "isOnline": false
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "instanceGUID": "inst_example123"
+      },
+      "name": "getInstanceOnlineStatus-http-400",
+      "operation": "getInstanceOnlineStatus"
+    },
+    {
+      "callId": "2c37c54b-1db5-5215-90af-e9cb3e7a6dcf",
+      "exchanges": [
+        {
+          "body": "this body is ignored",
+          "headers": {
+            "Retry-After": "6"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/personal/getInfo",
+          "requestBody": {
+            "instance_guid": "inst_example123"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "X-Nebula-Key": [
+              "test-secret"
+            ]
+          },
+          "status": 401
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "accountID": "",
+          "isOnline": false
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "instanceGUID": "inst_example123"
+      },
+      "name": "getInstanceOnlineStatus-http-401",
+      "operation": "getInstanceOnlineStatus"
+    },
+    {
+      "callId": "2c37c54b-1db5-5215-90af-e9cb3e7a6dcf",
+      "exchanges": [
+        {
+          "body": "this body is ignored",
+          "headers": {
+            "Retry-After": "6"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/personal/getInfo",
+          "requestBody": {
+            "instance_guid": "inst_example123"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "X-Nebula-Key": [
+              "test-secret"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHORIZATION",
+        "output": {
+          "accountID": "",
+          "isOnline": false
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "instanceGUID": "inst_example123"
+      },
+      "name": "getInstanceOnlineStatus-http-403",
+      "operation": "getInstanceOnlineStatus"
+    },
+    {
+      "callId": "2c37c54b-1db5-5215-90af-e9cb3e7a6dcf",
+      "exchanges": [
+        {
+          "body": "this body is ignored",
+          "headers": {
+            "Retry-After": "6"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/personal/getInfo",
+          "requestBody": {
+            "instance_guid": "inst_example123"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "X-Nebula-Key": [
+              "test-secret"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "accountID": "",
+          "isOnline": false
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "instanceGUID": "inst_example123"
+      },
+      "name": "getInstanceOnlineStatus-http-404",
+      "operation": "getInstanceOnlineStatus"
+    },
+    {
+      "callId": "2c37c54b-1db5-5215-90af-e9cb3e7a6dcf",
+      "exchanges": [
+        {
+          "body": "this body is ignored",
+          "headers": {
+            "Retry-After": "6"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/personal/getInfo",
+          "requestBody": {
+            "instance_guid": "inst_example123"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "X-Nebula-Key": [
+              "test-secret"
+            ]
+          },
+          "status": 408
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 6000,
+        "uncertain": false
+      },
+      "input": {
+        "instanceGUID": "inst_example123"
+      },
+      "name": "getInstanceOnlineStatus-http-408",
+      "operation": "getInstanceOnlineStatus"
+    },
+    {
+      "callId": "2c37c54b-1db5-5215-90af-e9cb3e7a6dcf",
+      "exchanges": [
+        {
+          "body": "this body is ignored",
+          "headers": {
+            "Retry-After": "6"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/personal/getInfo",
+          "requestBody": {
+            "instance_guid": "inst_example123"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "X-Nebula-Key": [
+              "test-secret"
+            ]
+          },
+          "status": 500
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 6000,
+        "uncertain": false
+      },
+      "input": {
+        "instanceGUID": "inst_example123"
+      },
+      "name": "getInstanceOnlineStatus-http-500",
+      "operation": "getInstanceOnlineStatus"
     }
   ],
   "schemaVersion": 1

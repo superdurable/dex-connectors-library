@@ -5,33 +5,37 @@
 from typing import Any
 
 import httpx
-from dex_connectors.sdk import ConnectionRef, Query, Call, SecretString
+from dex_connectors.sdk import ConnectionRef, Mutation, Query, Call, SecretString
 from dex_connectors.sdk.projectconfig import ConnectionKey, LoadedProject
 
 from ..client import Client, Config, Credentials
-from .definitions import CONNECTOR_ID, GET_EVENTS_DEFINITION, LIST_DOMAINS_DEFINITION
-from ..models import DomainsOutput, EventsOutput, GetEventsInput, ListDomainsInput
+from .definitions import CONNECTOR_ID, GET_EVENTS_DEFINITION, LIST_DOMAINS_DEFINITION, SEND_MESSAGE_DEFINITION
+from ..models import DomainsOutput, EventsOutput, GetEventsInput, ListDomainsInput, SendMessageInput, SentMessage
 
 class Connection:
 
-    __slots__ = ('_get_events', '_list_domains', '_client', 'reference')
+    __slots__ = ('_get_events', '_list_domains', '_send_message', '_client', 'reference')
 
     def __init__(self,
         reference: ConnectionRef,
         get_events: Query[GetEventsInput, EventsOutput],
         list_domains: Query[ListDomainsInput, DomainsOutput],
+        send_message: Mutation[SendMessageInput, SentMessage],
         client: Client | None = None,
     ) -> None:
         reference.validate()
-        if reference.provider != CONNECTOR_ID or get_events is None or list_domains is None:
+        if reference.provider != CONNECTOR_ID or get_events is None or list_domains is None or send_message is None:
             raise ValueError("Mailgun connection provider and operations are required")
         if get_events.definition().operation != GET_EVENTS_DEFINITION.operation:
             raise ValueError("Mailgun connection operation identity differs")
         if list_domains.definition().operation != LIST_DOMAINS_DEFINITION.operation:
             raise ValueError("Mailgun connection operation identity differs")
+        if send_message.definition().operation != SEND_MESSAGE_DEFINITION.operation:
+            raise ValueError("Mailgun connection operation identity differs")
         self.reference = reference
         self._get_events = get_events
         self._list_domains = list_domains
+        self._send_message = send_message
         self._client = client
 
     def get_events(self) -> Query[GetEventsInput, EventsOutput]:
@@ -39,6 +43,9 @@ class Connection:
 
     def list_domains(self) -> Query[ListDomainsInput, DomainsOutput]:
         return self._list_domains
+
+    def send_message(self) -> Mutation[SendMessageInput, SentMessage]:
+        return self._send_message
 
     async def aclose(self) -> None:
         if self._client is not None:
@@ -56,7 +63,7 @@ setattr(Connection, '__module__', 'dex_connectors.mailgun.connection')
 def new_connection(client: Client, reference: ConnectionRef) -> Connection:
     if client is None:
         raise ValueError("Mailgun client is required")
-    return Connection(reference, client.get_events(), client.list_domains(), client)
+    return Connection(reference, client.get_events(), client.list_domains(), client.send_message(), client)
 
 setattr(new_connection, '__module__', 'dex_connectors.mailgun.connection')
 
@@ -64,9 +71,10 @@ setattr(new_connection, '__module__', 'dex_connectors.mailgun.connection')
 def new_connection_with_operations(
     get_events: Query[GetEventsInput, EventsOutput],
     list_domains: Query[ListDomainsInput, DomainsOutput],
+    send_message: Mutation[SendMessageInput, SentMessage],
     reference: ConnectionRef,
 ) -> Connection:
-    return Connection(reference, get_events, list_domains)
+    return Connection(reference, get_events, list_domains, send_message)
 
 setattr(new_connection_with_operations, '__module__', 'dex_connectors.mailgun.connection')
 

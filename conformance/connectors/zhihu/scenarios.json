@@ -328,6 +328,2118 @@
       "input": {},
       "name": "listQuotas-defect",
       "operation": "listQuotas"
+    },
+    {
+      "callId": "eedcc05a-a311-5a84-8889-564b6efa3a8d",
+      "exchanges": [
+        {
+          "body": "{\"Code\":30001}",
+          "headers": {
+            "Retry-After": "Fri, 02 Jan 2026 03:04:16 GMT"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v1/quota",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer secretTestToken"
+            ],
+            "X-Request-Timestamp": [
+              "1767323045"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RATE_LIMIT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 11000,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-02T03:04:05Z",
+      "input": {},
+      "name": "listQuotas-bodyRate",
+      "operation": "listQuotas"
+    },
+    {
+      "callId": "9c7e985e-6524-562e-9e11-6cda4b023a5c",
+      "exchanges": [
+        {
+          "body": "{\"Code\":90001}",
+          "headers": {
+            "Retry-After": "Fri, 02 Jan 2026 03:04:16 GMT"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v1/quota",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer secretTestToken"
+            ],
+            "X-Request-Timestamp": [
+              "1767323045"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 11000,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-02T03:04:05Z",
+      "input": {},
+      "name": "listQuotas-bodyUnavailable",
+      "operation": "listQuotas"
+    },
+    {
+      "callId": "200c83b5-f2e9-5ec2-b692-55a038d7b40b",
+      "exchanges": [
+        {
+          "body": "{\"Code\":20001}",
+          "headers": {
+            "Retry-After": "Fri, 02 Jan 2026 03:04:16 GMT"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v1/quota",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer secretTestToken"
+            ],
+            "X-Request-Timestamp": [
+              "1767323045"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "quotas": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-02T03:04:05Z",
+      "input": {},
+      "name": "listQuotas-bodyAuthentication",
+      "operation": "listQuotas"
+    },
+    {
+      "callId": "9aca0c8b-b512-5cd3-8a10-44cd6fd1409f",
+      "exchanges": [
+        {
+          "body": "{\"Code\":10001}",
+          "headers": {
+            "Retry-After": "Fri, 02 Jan 2026 03:04:16 GMT"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v1/quota",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer secretTestToken"
+            ],
+            "X-Request-Timestamp": [
+              "1767323045"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "VALIDATION",
+        "output": {
+          "quotas": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-02T03:04:05Z",
+      "input": {},
+      "name": "listQuotas-bodyValidation",
+      "operation": "listQuotas"
+    },
+    {
+      "callId": "d88f4d85-1960-505e-bf4c-003c8488fdcd",
+      "exchanges": [
+        {
+          "body": "{\"Code\":-11}",
+          "headers": {
+            "Retry-After": "Fri, 02 Jan 2026 03:04:16 GMT"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v1/quota",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer secretTestToken"
+            ],
+            "X-Request-Timestamp": [
+              "1767323045"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "quotas": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-02T03:04:05Z",
+      "input": {},
+      "name": "listQuotas-otherCode",
+      "operation": "listQuotas"
+    },
+    {
+      "callId": "e35ed1db-b963-5028-ae1a-e261a0c5eab4",
+      "exchanges": [
+        {
+          "body": "{\"Code\":0,\"Data\":[{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488}]}",
+          "headers": {
+            "Retry-After": "4"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v1/quota",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer secretTestToken"
+            ],
+            "X-Request-Timestamp": [
+              "1767323045"
+            ]
+          },
+          "status": 408
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 4000,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-02T03:04:05Z",
+      "input": {},
+      "name": "listQuotas-timeout",
+      "operation": "listQuotas"
+    },
+    {
+      "callId": "58bbc79c-f1e4-51dc-8ff9-8e39f661f719",
+      "exchanges": [
+        {
+          "body": "{\"Code\":0,\"Data\":[{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v1/quota",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer secretTestToken"
+            ],
+            "X-Request-Timestamp": [
+              "1767323045"
+            ]
+          },
+          "status": 400
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "VALIDATION",
+        "output": {
+          "quotas": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-02T03:04:05Z",
+      "input": {},
+      "name": "listQuotas-badRequest",
+      "operation": "listQuotas"
+    },
+    {
+      "callId": "c7d6064c-c8c5-5f04-b0d6-533b60e78e5a",
+      "exchanges": [
+        {
+          "body": "{\"Code\":0,\"Data\":[{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v1/quota",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer secretTestToken"
+            ],
+            "X-Request-Timestamp": [
+              "1767323045"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "VALIDATION",
+        "output": {
+          "quotas": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-02T03:04:05Z",
+      "input": {},
+      "name": "listQuotas-missing",
+      "operation": "listQuotas"
+    },
+    {
+      "callId": "4b9cb263-160f-50a3-90e3-13f76e1e4c54",
+      "exchanges": [
+        {
+          "body": "{\"Code\":0,\"Data\":[{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v1/quota",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer secretTestToken"
+            ],
+            "X-Request-Timestamp": [
+              "1767323045"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHORIZATION",
+        "output": {
+          "quotas": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-02T03:04:05Z",
+      "input": {},
+      "name": "listQuotas-forbidden",
+      "operation": "listQuotas"
+    },
+    {
+      "callId": "d3ac9880-0686-5d98-ac2c-cdd9abe219f7",
+      "exchanges": [
+        {
+          "body": "{\"Code\":0,\"Data\":[{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v1/quota",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer secretTestToken"
+            ],
+            "X-Request-Timestamp": [
+              "1767323045"
+            ]
+          },
+          "status": 418
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "quotas": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-02T03:04:05Z",
+      "input": {},
+      "name": "listQuotas-teapot",
+      "operation": "listQuotas"
+    },
+    {
+      "callId": "bd22245b-b384-52e7-b440-e49041ae7d1b",
+      "exchanges": [
+        {
+          "body": "{\"Code\":0,\"Data\":[{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488}]}",
+          "headers": {
+            "Retry-After": "9"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v1/quota",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer secretTestToken"
+            ],
+            "X-Request-Timestamp": [
+              "1767323045"
+            ]
+          },
+          "status": 429
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RATE_LIMIT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 9000,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-02T03:04:05Z",
+      "input": {},
+      "name": "listQuotas-rate-smallLimit",
+      "operation": "listQuotas"
+    },
+    {
+      "callId": "cc9fc153-2486-54b8-af35-addbcf5e67d9",
+      "exchanges": [
+        {
+          "body": "{\"Code\":0,\"Data\":[{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488}]}",
+          "headers": {
+            "Retry-After": "7"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v1/quota",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer secretTestToken"
+            ],
+            "X-Request-Timestamp": [
+              "1767323045"
+            ]
+          },
+          "status": 500
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 7000,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-02T03:04:05Z",
+      "input": {},
+      "name": "listQuotas-unavailable-smallLimit",
+      "operation": "listQuotas"
+    },
+    {
+      "callId": "cb61a51e-b666-5fff-8651-1db0e945f072",
+      "exchanges": [
+        {
+          "body": "{\"Code\":0,\"Data\":[{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v1/quota",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer secretTestToken"
+            ],
+            "X-Request-Timestamp": [
+              "1767323045"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "RESPONSE_TOO_LARGE",
+        "output": {
+          "quotas": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-02T03:04:05Z",
+      "input": {},
+      "name": "listQuotas-forbidden-smallLimit",
+      "operation": "listQuotas"
+    },
+    {
+      "callId": "a5858d00-8fb9-54bf-a173-f3274c1ec192",
+      "exchanges": [
+        {
+          "body": "{\"Code\":0,\"Data\":null}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v1/quota",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer secretTestToken"
+            ],
+            "X-Request-Timestamp": [
+              "1767323045"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "quotas": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-02T03:04:05Z",
+      "input": {},
+      "name": "listQuotas-noList",
+      "operation": "listQuotas"
+    },
+    {
+      "callId": "9e00b8e3-e1f7-516f-a4e0-cb12bbd0f530",
+      "exchanges": [
+        {
+          "body": "{\"Code\":0,\"Data\":{}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v1/quota",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer secretTestToken"
+            ],
+            "X-Request-Timestamp": [
+              "1767323045"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "quotas": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-02T03:04:05Z",
+      "input": {},
+      "name": "listQuotas-noData",
+      "operation": "listQuotas"
+    },
+    {
+      "callId": "70610109-6f75-5f60-b51b-7539ce2776e0",
+      "exchanges": [
+        {
+          "body": "{\"Code\":0,\"Data\":[{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v1/quota",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer secretTestToken"
+            ],
+            "X-Request-Timestamp": [
+              "1767323045"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "quotas": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-02T03:04:05Z",
+      "input": {},
+      "name": "listQuotas-tooMany",
+      "operation": "listQuotas"
+    },
+    {
+      "callId": "400fce9e-92ad-5548-88bf-4cac48fca7e5",
+      "exchanges": [
+        {
+          "body": "{\"Code\":0,\"Data\":[{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v1/quota",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer secretTestToken"
+            ],
+            "X-Request-Timestamp": [
+              "1767323045"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "quotas": [
+            {
+              "apiId": "knowledge",
+              "apiName": "Knowledge Base",
+              "remainingQuota": 488,
+              "totalQuota": 500,
+              "totalUsed": 12
+            },
+            {
+              "apiId": "knowledge",
+              "apiName": "Knowledge Base",
+              "remainingQuota": 488,
+              "totalQuota": 500,
+              "totalUsed": 12
+            },
+            {
+              "apiId": "knowledge",
+              "apiName": "Knowledge Base",
+              "remainingQuota": 488,
+              "totalQuota": 500,
+              "totalUsed": 12
+            },
+            {
+              "apiId": "knowledge",
+              "apiName": "Knowledge Base",
+              "remainingQuota": 488,
+              "totalQuota": 500,
+              "totalUsed": 12
+            },
+            {
+              "apiId": "knowledge",
+              "apiName": "Knowledge Base",
+              "remainingQuota": 488,
+              "totalQuota": 500,
+              "totalUsed": 12
+            },
+            {
+              "apiId": "knowledge",
+              "apiName": "Knowledge Base",
+              "remainingQuota": 488,
+              "totalQuota": 500,
+              "totalUsed": 12
+            },
+            {
+              "apiId": "knowledge",
+              "apiName": "Knowledge Base",
+              "remainingQuota": 488,
+              "totalQuota": 500,
+              "totalUsed": 12
+            },
+            {
+              "apiId": "knowledge",
+              "apiName": "Knowledge Base",
+              "remainingQuota": 488,
+              "totalQuota": 500,
+              "totalUsed": 12
+            },
+            {
+              "apiId": "knowledge",
+              "apiName": "Knowledge Base",
+              "remainingQuota": 488,
+              "totalQuota": 500,
+              "totalUsed": 12
+            },
+            {
+              "apiId": "knowledge",
+              "apiName": "Knowledge Base",
+              "remainingQuota": 488,
+              "totalQuota": 500,
+              "totalUsed": 12
+            },
+            {
+              "apiId": "knowledge",
+              "apiName": "Knowledge Base",
+              "remainingQuota": 488,
+              "totalQuota": 500,
+              "totalUsed": 12
+            },
+            {
+              "apiId": "knowledge",
+              "apiName": "Knowledge Base",
+              "remainingQuota": 488,
+              "totalQuota": 500,
+              "totalUsed": 12
+            },
+            {
+              "apiId": "knowledge",
+              "apiName": "Knowledge Base",
+              "remainingQuota": 488,
+              "totalQuota": 500,
+              "totalUsed": 12
+            },
+            {
+              "apiId": "knowledge",
+              "apiName": "Knowledge Base",
+              "remainingQuota": 488,
+              "totalQuota": 500,
+              "totalUsed": 12
+            },
+            {
+              "apiId": "knowledge",
+              "apiName": "Knowledge Base",
+              "remainingQuota": 488,
+              "totalQuota": 500,
+              "totalUsed": 12
+            },
+            {
+              "apiId": "knowledge",
+              "apiName": "Knowledge Base",
+              "remainingQuota": 488,
+              "totalQuota": 500,
+              "totalUsed": 12
+            },
+            {
+              "apiId": "knowledge",
+              "apiName": "Knowledge Base",
+              "remainingQuota": 488,
+              "totalQuota": 500,
+              "totalUsed": 12
+            },
+            {
+              "apiId": "knowledge",
+              "apiName": "Knowledge Base",
+              "remainingQuota": 488,
+              "totalQuota": 500,
+              "totalUsed": 12
+            },
+            {
+              "apiId": "knowledge",
+              "apiName": "Knowledge Base",
+              "remainingQuota": 488,
+              "totalQuota": 500,
+              "totalUsed": 12
+            },
+            {
+              "apiId": "knowledge",
+              "apiName": "Knowledge Base",
+              "remainingQuota": 488,
+              "totalQuota": 500,
+              "totalUsed": 12
+            },
+            {
+              "apiId": "knowledge",
+              "apiName": "Knowledge Base",
+              "remainingQuota": 488,
+              "totalQuota": 500,
+              "totalUsed": 12
+            },
+            {
+              "apiId": "knowledge",
+              "apiName": "Knowledge Base",
+              "remainingQuota": 488,
+              "totalQuota": 500,
+              "totalUsed": 12
+            },
+            {
+              "apiId": "knowledge",
+              "apiName": "Knowledge Base",
+              "remainingQuota": 488,
+              "totalQuota": 500,
+              "totalUsed": 12
+            },
+            {
+              "apiId": "knowledge",
+              "apiName": "Knowledge Base",
+              "remainingQuota": 488,
+              "totalQuota": 500,
+              "totalUsed": 12
+            },
+            {
+              "apiId": "knowledge",
+              "apiName": "Knowledge Base",
+              "remainingQuota": 488,
+              "totalQuota": 500,
+              "totalUsed": 12
+            },
+            {
+              "apiId": "knowledge",
+              "apiName": "Knowledge Base",
+              "remainingQuota": 488,
+              "totalQuota": 500,
+              "totalUsed": 12
+            },
+            {
+              "apiId": "knowledge",
+              "apiName": "Knowledge Base",
+              "remainingQuota": 488,
+              "totalQuota": 500,
+              "totalUsed": 12
+            },
+            {
+              "apiId": "knowledge",
+              "apiName": "Knowledge Base",
+              "remainingQuota": 488,
+              "totalQuota": 500,
+              "totalUsed": 12
+            },
+            {
+              "apiId": "knowledge",
+              "apiName": "Knowledge Base",
+              "remainingQuota": 488,
+              "totalQuota": 500,
+              "totalUsed": 12
+            },
+            {
+              "apiId": "knowledge",
+              "apiName": "Knowledge Base",
+              "remainingQuota": 488,
+              "totalQuota": 500,
+              "totalUsed": 12
+            },
+            {
+              "apiId": "knowledge",
+              "apiName": "Knowledge Base",
+              "remainingQuota": 488,
+              "totalQuota": 500,
+              "totalUsed": 12
+            },
+            {
+              "apiId": "knowledge",
+              "apiName": "Knowledge Base",
+              "remainingQuota": 488,
+              "totalQuota": 500,
+              "totalUsed": 12
+            },
+            {
+              "apiId": "knowledge",
+              "apiName": "Knowledge Base",
+              "remainingQuota": 488,
+              "totalQuota": 500,
+              "totalUsed": 12
+            },
+            {
+              "apiId": "knowledge",
+              "apiName": "Knowledge Base",
+              "remainingQuota": 488,
+              "totalQuota": 500,
+              "totalUsed": 12
+            },
+            {
+              "apiId": "knowledge",
+              "apiName": "Knowledge Base",
+              "remainingQuota": 488,
+              "totalQuota": 500,
+              "totalUsed": 12
+            },
+            {
+              "apiId": "knowledge",
+              "apiName": "Knowledge Base",
+              "remainingQuota": 488,
+              "totalQuota": 500,
+              "totalUsed": 12
+            },
+            {
+              "apiId": "knowledge",
+              "apiName": "Knowledge Base",
+              "remainingQuota": 488,
+              "totalQuota": 500,
+              "totalUsed": 12
+            },
+            {
+              "apiId": "knowledge",
+              "apiName": "Knowledge Base",
+              "remainingQuota": 488,
+              "totalQuota": 500,
+              "totalUsed": 12
+            },
+            {
+              "apiId": "knowledge",
+              "apiName": "Knowledge Base",
+              "remainingQuota": 488,
+              "totalQuota": 500,
+              "totalUsed": 12
+            },
+            {
+              "apiId": "knowledge",
+              "apiName": "Knowledge Base",
+              "remainingQuota": 488,
+              "totalQuota": 500,
+              "totalUsed": 12
+            },
+            {
+              "apiId": "knowledge",
+              "apiName": "Knowledge Base",
+              "remainingQuota": 488,
+              "totalQuota": 500,
+              "totalUsed": 12
+            },
+            {
+              "apiId": "knowledge",
+              "apiName": "Knowledge Base",
+              "remainingQuota": 488,
+              "totalQuota": 500,
+              "totalUsed": 12
+            },
+            {
+              "apiId": "knowledge",
+              "apiName": "Knowledge Base",
+              "remainingQuota": 488,
+              "totalQuota": 500,
+              "totalUsed": 12
+            },
+            {
+              "apiId": "knowledge",
+              "apiName": "Knowledge Base",
+              "remainingQuota": 488,
+              "totalQuota": 500,
+              "totalUsed": 12
+            },
+            {
+              "apiId": "knowledge",
+              "apiName": "Knowledge Base",
+              "remainingQuota": 488,
+              "totalQuota": 500,
+              "totalUsed": 12
+            },
+            {
+              "apiId": "knowledge",
+              "apiName": "Knowledge Base",
+              "remainingQuota": 488,
+              "totalQuota": 500,
+              "totalUsed": 12
+            },
+            {
+              "apiId": "knowledge",
+              "apiName": "Knowledge Base",
+              "remainingQuota": 488,
+              "totalQuota": 500,
+              "totalUsed": 12
+            },
+            {
+              "apiId": "knowledge",
+              "apiName": "Knowledge Base",
+              "remainingQuota": 488,
+              "totalQuota": 500,
+              "totalUsed": 12
+            },
+            {
+              "apiId": "knowledge",
+              "apiName": "Knowledge Base",
+              "remainingQuota": 488,
+              "totalQuota": 500,
+              "totalUsed": 12
+            },
+            {
+              "apiId": "knowledge",
+              "apiName": "Knowledge Base",
+              "remainingQuota": 488,
+              "totalQuota": 500,
+              "totalUsed": 12
+            },
+            {
+              "apiId": "knowledge",
+              "apiName": "Knowledge Base",
+              "remainingQuota": 488,
+              "totalQuota": 500,
+              "totalUsed": 12
+            },
+            {
+              "apiId": "knowledge",
+              "apiName": "Knowledge Base",
+              "remainingQuota": 488,
+              "totalQuota": 500,
+              "totalUsed": 12
+            },
+            {
+              "apiId": "knowledge",
+              "apiName": "Knowledge Base",
+              "remainingQuota": 488,
+              "totalQuota": 500,
+              "totalUsed": 12
+            },
+            {
+              "apiId": "knowledge",
+              "apiName": "Knowledge Base",
+              "remainingQuota": 488,
+              "totalQuota": 500,
+              "totalUsed": 12
+            },
+            {
+              "apiId": "knowledge",
+              "apiName": "Knowledge Base",
+              "remainingQuota": 488,
+              "totalQuota": 500,
+              "totalUsed": 12
+            },
+            {
+              "apiId": "knowledge",
+              "apiName": "Knowledge Base",
+              "remainingQuota": 488,
+              "totalQuota": 500,
+              "totalUsed": 12
+            },
+            {
+              "apiId": "knowledge",
+              "apiName": "Knowledge Base",
+              "remainingQuota": 488,
+              "totalQuota": 500,
+              "totalUsed": 12
+            },
+            {
+              "apiId": "knowledge",
+              "apiName": "Knowledge Base",
+              "remainingQuota": 488,
+              "totalQuota": 500,
+              "totalUsed": 12
+            },
+            {
+              "apiId": "knowledge",
+              "apiName": "Knowledge Base",
+              "remainingQuota": 488,
+              "totalQuota": 500,
+              "totalUsed": 12
+            },
+            {
+              "apiId": "knowledge",
+              "apiName": "Knowledge Base",
+              "remainingQuota": 488,
+              "totalQuota": 500,
+              "totalUsed": 12
+            },
+            {
+              "apiId": "knowledge",
+              "apiName": "Knowledge Base",
+              "remainingQuota": 488,
+              "totalQuota": 500,
+              "totalUsed": 12
+            },
+            {
+              "apiId": "knowledge",
+              "apiName": "Knowledge Base",
+              "remainingQuota": 488,
+              "totalQuota": 500,
+              "totalUsed": 12
+            },
+            {
+              "apiId": "knowledge",
+              "apiName": "Knowledge Base",
+              "remainingQuota": 488,
+              "totalQuota": 500,
+              "totalUsed": 12
+            },
+            {
+              "apiId": "knowledge",
+              "apiName": "Knowledge Base",
+              "remainingQuota": 488,
+              "totalQuota": 500,
+              "totalUsed": 12
+            },
+            {
+              "apiId": "knowledge",
+              "apiName": "Knowledge Base",
+              "remainingQuota": 488,
+              "totalQuota": 500,
+              "totalUsed": 12
+            },
+            {
+              "apiId": "knowledge",
+              "apiName": "Knowledge Base",
+              "remainingQuota": 488,
+              "totalQuota": 500,
+              "totalUsed": 12
+            },
+            {
+              "apiId": "knowledge",
+              "apiName": "Knowledge Base",
+              "remainingQuota": 488,
+              "totalQuota": 500,
+              "totalUsed": 12
+            },
+            {
+              "apiId": "knowledge",
+              "apiName": "Knowledge Base",
+              "remainingQuota": 488,
+              "totalQuota": 500,
+              "totalUsed": 12
+            },
+            {
+              "apiId": "knowledge",
+              "apiName": "Knowledge Base",
+              "remainingQuota": 488,
+              "totalQuota": 500,
+              "totalUsed": 12
+            },
+            {
+              "apiId": "knowledge",
+              "apiName": "Knowledge Base",
+              "remainingQuota": 488,
+              "totalQuota": 500,
+              "totalUsed": 12
+            },
+            {
+              "apiId": "knowledge",
+              "apiName": "Knowledge Base",
+              "remainingQuota": 488,
+              "totalQuota": 500,
+              "totalUsed": 12
+            },
+            {
+              "apiId": "knowledge",
+              "apiName": "Knowledge Base",
+              "remainingQuota": 488,
+              "totalQuota": 500,
+              "totalUsed": 12
+            },
+            {
+              "apiId": "knowledge",
+              "apiName": "Knowledge Base",
+              "remainingQuota": 488,
+              "totalQuota": 500,
+              "totalUsed": 12
+            },
+            {
+              "apiId": "knowledge",
+              "apiName": "Knowledge Base",
+              "remainingQuota": 488,
+              "totalQuota": 500,
+              "totalUsed": 12
+            },
+            {
+              "apiId": "knowledge",
+              "apiName": "Knowledge Base",
+              "remainingQuota": 488,
+              "totalQuota": 500,
+              "totalUsed": 12
+            },
+            {
+              "apiId": "knowledge",
+              "apiName": "Knowledge Base",
+              "remainingQuota": 488,
+              "totalQuota": 500,
+              "totalUsed": 12
+            },
+            {
+              "apiId": "knowledge",
+              "apiName": "Knowledge Base",
+              "remainingQuota": 488,
+              "totalQuota": 500,
+              "totalUsed": 12
+            },
+            {
+              "apiId": "knowledge",
+              "apiName": "Knowledge Base",
+              "remainingQuota": 488,
+              "totalQuota": 500,
+              "totalUsed": 12
+            },
+            {
+              "apiId": "knowledge",
+              "apiName": "Knowledge Base",
+              "remainingQuota": 488,
+              "totalQuota": 500,
+              "totalUsed": 12
+            },
+            {
+              "apiId": "knowledge",
+              "apiName": "Knowledge Base",
+              "remainingQuota": 488,
+              "totalQuota": 500,
+              "totalUsed": 12
+            },
+            {
+              "apiId": "knowledge",
+              "apiName": "Knowledge Base",
+              "remainingQuota": 488,
+              "totalQuota": 500,
+              "totalUsed": 12
+            },
+            {
+              "apiId": "knowledge",
+              "apiName": "Knowledge Base",
+              "remainingQuota": 488,
+              "totalQuota": 500,
+              "totalUsed": 12
+            },
+            {
+              "apiId": "knowledge",
+              "apiName": "Knowledge Base",
+              "remainingQuota": 488,
+              "totalQuota": 500,
+              "totalUsed": 12
+            },
+            {
+              "apiId": "knowledge",
+              "apiName": "Knowledge Base",
+              "remainingQuota": 488,
+              "totalQuota": 500,
+              "totalUsed": 12
+            },
+            {
+              "apiId": "knowledge",
+              "apiName": "Knowledge Base",
+              "remainingQuota": 488,
+              "totalQuota": 500,
+              "totalUsed": 12
+            },
+            {
+              "apiId": "knowledge",
+              "apiName": "Knowledge Base",
+              "remainingQuota": 488,
+              "totalQuota": 500,
+              "totalUsed": 12
+            },
+            {
+              "apiId": "knowledge",
+              "apiName": "Knowledge Base",
+              "remainingQuota": 488,
+              "totalQuota": 500,
+              "totalUsed": 12
+            },
+            {
+              "apiId": "knowledge",
+              "apiName": "Knowledge Base",
+              "remainingQuota": 488,
+              "totalQuota": 500,
+              "totalUsed": 12
+            },
+            {
+              "apiId": "knowledge",
+              "apiName": "Knowledge Base",
+              "remainingQuota": 488,
+              "totalQuota": 500,
+              "totalUsed": 12
+            },
+            {
+              "apiId": "knowledge",
+              "apiName": "Knowledge Base",
+              "remainingQuota": 488,
+              "totalQuota": 500,
+              "totalUsed": 12
+            },
+            {
+              "apiId": "knowledge",
+              "apiName": "Knowledge Base",
+              "remainingQuota": 488,
+              "totalQuota": 500,
+              "totalUsed": 12
+            },
+            {
+              "apiId": "knowledge",
+              "apiName": "Knowledge Base",
+              "remainingQuota": 488,
+              "totalQuota": 500,
+              "totalUsed": 12
+            },
+            {
+              "apiId": "knowledge",
+              "apiName": "Knowledge Base",
+              "remainingQuota": 488,
+              "totalQuota": 500,
+              "totalUsed": 12
+            },
+            {
+              "apiId": "knowledge",
+              "apiName": "Knowledge Base",
+              "remainingQuota": 488,
+              "totalQuota": 500,
+              "totalUsed": 12
+            },
+            {
+              "apiId": "knowledge",
+              "apiName": "Knowledge Base",
+              "remainingQuota": 488,
+              "totalQuota": 500,
+              "totalUsed": 12
+            },
+            {
+              "apiId": "knowledge",
+              "apiName": "Knowledge Base",
+              "remainingQuota": 488,
+              "totalQuota": 500,
+              "totalUsed": 12
+            },
+            {
+              "apiId": "knowledge",
+              "apiName": "Knowledge Base",
+              "remainingQuota": 488,
+              "totalQuota": 500,
+              "totalUsed": 12
+            },
+            {
+              "apiId": "knowledge",
+              "apiName": "Knowledge Base",
+              "remainingQuota": 488,
+              "totalQuota": 500,
+              "totalUsed": 12
+            },
+            {
+              "apiId": "knowledge",
+              "apiName": "Knowledge Base",
+              "remainingQuota": 488,
+              "totalQuota": 500,
+              "totalUsed": 12
+            },
+            {
+              "apiId": "knowledge",
+              "apiName": "Knowledge Base",
+              "remainingQuota": 488,
+              "totalQuota": 500,
+              "totalUsed": 12
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-02T03:04:05Z",
+      "input": {},
+      "name": "listQuotas-listBoundary",
+      "operation": "listQuotas"
+    },
+    {
+      "callId": "d4ee8e2d-e65b-51b9-a8ec-cd05a3bb6811",
+      "exchanges": [
+        {
+          "body": "{\"Code\":0,\"Data\":[null]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v1/quota",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer secretTestToken"
+            ],
+            "X-Request-Timestamp": [
+              "1767323045"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "quotas": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-02T03:04:05Z",
+      "input": {},
+      "name": "listQuotas-oneNull",
+      "operation": "listQuotas"
+    },
+    {
+      "callId": "45056d54-1c0f-55d6-9906-1d75dcd3db42",
+      "exchanges": [
+        {
+          "body": "{\"Code\":0,\"Data\":[{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":-1,\"RemainingQuota\":488}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v1/quota",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer secretTestToken"
+            ],
+            "X-Request-Timestamp": [
+              "1767323045"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "quotas": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-02T03:04:05Z",
+      "input": {},
+      "name": "listQuotas-negative",
+      "operation": "listQuotas"
+    },
+    {
+      "callId": "82c5a365-646d-5d6e-b250-28c1b161127c",
+      "exchanges": [
+        {
+          "body": "{\"Code\":0,\"Data\":[{\"APIID\":\"\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v1/quota",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer secretTestToken"
+            ],
+            "X-Request-Timestamp": [
+              "1767323045"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "quotas": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-02T03:04:05Z",
+      "input": {},
+      "name": "listQuotas-emptyApi",
+      "operation": "listQuotas"
+    },
+    {
+      "callId": "0e3c1db2-7986-5fb1-bd1d-9d525c3fba76",
+      "exchanges": [
+        {
+          "body": "{\"Code\":0,\"Data\":[{\"APIID\":\"knowledge\",\"APIName\":45,\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v1/quota",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer secretTestToken"
+            ],
+            "X-Request-Timestamp": [
+              "1767323045"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "quotas": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-02T03:04:05Z",
+      "input": {},
+      "name": "listQuotas-numericName",
+      "operation": "listQuotas"
+    },
+    {
+      "callId": "036fe8ab-4549-5f4a-a675-a07abb5bcbe7",
+      "exchanges": [
+        {
+          "body": "{\"Code\":0,\"Data\":[{\"APIID\":\"knowledge\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v1/quota",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer secretTestToken"
+            ],
+            "X-Request-Timestamp": [
+              "1767323045"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "quotas": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-02T03:04:05Z",
+      "input": {},
+      "name": "listQuotas-missingQuota",
+      "operation": "listQuotas"
+    },
+    {
+      "callId": "ab144a01-f20a-5744-a7cf-a78c9f13dad3",
+      "exchanges": [
+        {
+          "body": "{\"Code\":0,\"Data\":[{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":\"3\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v1/quota",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer secretTestToken"
+            ],
+            "X-Request-Timestamp": [
+              "1767323045"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "quotas": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-02T03:04:05Z",
+      "input": {},
+      "name": "listQuotas-quotedCount",
+      "operation": "listQuotas"
+    },
+    {
+      "callId": "5b92f333-416e-526c-b74b-7d354bca029a",
+      "exchanges": [
+        {
+          "body": "{\"Code\":0,\"Data\":[{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":9223372036854775808,\"RemainingQuota\":488}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v1/quota",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer secretTestToken"
+            ],
+            "X-Request-Timestamp": [
+              "1767323045"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "quotas": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-02T03:04:05Z",
+      "input": {},
+      "name": "listQuotas-countOverflow",
+      "operation": "listQuotas"
+    },
+    {
+      "callId": "6dfa7bdf-c433-575e-8a11-a5611746f306",
+      "exchanges": [
+        {
+          "body": "{\"Code\":0,\"Data\":[{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":0,\"RemainingQuota\":0}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v1/quota",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer secretTestToken"
+            ],
+            "X-Request-Timestamp": [
+              "1767323045"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "quotas": [
+            {
+              "apiId": "knowledge",
+              "apiName": "Knowledge Base",
+              "remainingQuota": 0,
+              "totalQuota": 500,
+              "totalUsed": 0
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-02T03:04:05Z",
+      "input": {},
+      "name": "listQuotas-zero",
+      "operation": "listQuotas"
+    },
+    {
+      "callId": "cd2b78a4-3c78-5bbc-999b-e372af5bb260",
+      "exchanges": [
+        {
+          "body": "{\"Code\":0,\"Data\":[{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":9007199254740991,\"TotalUsed\":12,\"RemainingQuota\":488}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v1/quota",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer secretTestToken"
+            ],
+            "X-Request-Timestamp": [
+              "1767323045"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "quotas": [
+            {
+              "apiId": "knowledge",
+              "apiName": "Knowledge Base",
+              "remainingQuota": 488,
+              "totalQuota": 9007199254740991,
+              "totalUsed": 12
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-02T03:04:05Z",
+      "input": {},
+      "name": "listQuotas-largestSafeCount",
+      "operation": "listQuotas"
+    },
+    {
+      "callId": "b7f04111-59fc-5d0b-bfaa-ac0598086af5",
+      "exchanges": [
+        {
+          "body": "{\"Code\":0,\"Data\":[{\"APIID\":\"z\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"knowledge\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488},{\"APIID\":\"z\",\"APIName\":\"Knowledge Base\",\"TotalQuota\":500,\"TotalUsed\":12,\"RemainingQuota\":488}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v1/quota",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer secretTestToken"
+            ],
+            "X-Request-Timestamp": [
+              "1767323045"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "quotas": [
+            {
+              "apiId": "z",
+              "apiName": "Knowledge Base",
+              "remainingQuota": 488,
+              "totalQuota": 500,
+              "totalUsed": 12
+            },
+            {
+              "apiId": "knowledge",
+              "apiName": "Knowledge Base",
+              "remainingQuota": 488,
+              "totalQuota": 500,
+              "totalUsed": 12
+            },
+            {
+              "apiId": "z",
+              "apiName": "Knowledge Base",
+              "remainingQuota": 488,
+              "totalQuota": 500,
+              "totalUsed": 12
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-02T03:04:05Z",
+      "input": {},
+      "name": "listQuotas-providerOrder",
+      "operation": "listQuotas"
+    },
+    {
+      "callId": "57a03dca-4460-59a0-ab2b-e3b44271479d",
+      "exchanges": [
+        {
+          "body": "{\"CODE\":0,\"data\":[{\"apiid\":\"knowledge\",\"apiname\":\"Knowledge Base\",\"totalquota\":500,\"totalused\":12,\"remainingquota\":488}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v1/quota",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer secretTestToken"
+            ],
+            "X-Request-Timestamp": [
+              "1767323045"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "quotas": [
+            {
+              "apiId": "knowledge",
+              "apiName": "Knowledge Base",
+              "remainingQuota": 488,
+              "totalQuota": 500,
+              "totalUsed": 12
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-02T03:04:05Z",
+      "input": {},
+      "name": "listQuotas-caseFolded",
+      "operation": "listQuotas"
+    },
+    {
+      "callId": "ef2b6273-fa68-5cc0-8518-1f3a0b17e456",
+      "exchanges": [
+        {
+          "body": "{\"CODE\":30001,\"data\":[{\"apiId\":false}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v1/quota",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer secretTestToken"
+            ],
+            "X-Request-Timestamp": [
+              "1767323045"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "quotas": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-02T03:04:05Z",
+      "input": {},
+      "name": "listQuotas-typedBeforeError",
+      "operation": "listQuotas"
+    },
+    {
+      "callId": "62a75b2b-2a33-5b97-a995-f00e345ac7ca",
+      "exchanges": [
+        {
+          "body": "{\"Code\":90001,\"Data\":[null]}",
+          "headers": {
+            "Retry-After": "8"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v1/quota",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer secretTestToken"
+            ],
+            "X-Request-Timestamp": [
+              "1767323045"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 8000,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-02T03:04:05Z",
+      "input": {},
+      "name": "listQuotas-nullItemOnError",
+      "operation": "listQuotas"
+    },
+    {
+      "callId": "57c86718-0692-59a0-ae12-637a0b56a0eb",
+      "exchanges": [
+        {
+          "body": "{\"Code\":9223372036854775807}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v1/quota",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer secretTestToken"
+            ],
+            "X-Request-Timestamp": [
+              "1767323045"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "quotas": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-02T03:04:05Z",
+      "input": {},
+      "name": "listQuotas-int64Code",
+      "operation": "listQuotas"
+    },
+    {
+      "callId": "d1fe2ce1-34d0-5355-b1d5-722a67430e32",
+      "exchanges": [
+        {
+          "body": "{\"Code\":9223372036854775808}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v1/quota",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer secretTestToken"
+            ],
+            "X-Request-Timestamp": [
+              "1767323045"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "quotas": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-02T03:04:05Z",
+      "input": {},
+      "name": "listQuotas-overflowCode",
+      "operation": "listQuotas"
+    },
+    {
+      "callId": "19c1ee39-ef49-5327-ae34-7b26ca8cd8a1",
+      "exchanges": [
+        {
+          "body": "{\"Code\":3.0001e4}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v1/quota",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer secretTestToken"
+            ],
+            "X-Request-Timestamp": [
+              "1767323045"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "quotas": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-02T03:04:05Z",
+      "input": {},
+      "name": "listQuotas-exponentCode",
+      "operation": "listQuotas"
+    },
+    {
+      "callId": "e3250fed-5221-5713-9414-3aca6943717a",
+      "exchanges": [
+        {
+          "body": "{\"Code\":0,\"Data\":[{\"APIID\":\"x\",\"APIName\":\"Y\",\"TotalQuota\":1,\"TotalUsed\":0.0,\"RemainingQuota\":1}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v1/quota",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer secretTestToken"
+            ],
+            "X-Request-Timestamp": [
+              "1767323045"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "quotas": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-02T03:04:05Z",
+      "input": {},
+      "name": "listQuotas-fractionalQuota",
+      "operation": "listQuotas"
+    },
+    {
+      "callId": "c59edda8-7adb-5610-8b1c-0c3bda9571ec",
+      "exchanges": [
+        {
+          "body": "{\"Code\":0,\"Data\":[]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v1/quota",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer secretTestToken"
+            ],
+            "X-Request-Timestamp": [
+              "-1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "quotas": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "1969-12-31T23:59:59.500Z",
+      "input": {},
+      "name": "listQuotas-negativeEpoch",
+      "operation": "listQuotas"
     }
   ],
   "schemaVersion": 1

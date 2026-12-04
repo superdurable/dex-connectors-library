@@ -2,12 +2,381 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import type { QueryDefinition } from '@superdurable/connectors-sdk';
+import type { MutationDefinition, QueryDefinition } from '@superdurable/connectors-sdk';
 
 /** Stable connector identity. */
 export const ConnectorID = "google-pubsub";
 /** Provider identity for named connections. */
 export const ProviderID = "google-pubsub";
+
+/** Branch IDs for publishMessage. */
+export const PublishMessageBranch = {
+  Published: "published",
+  ProviderRejected: "providerRejected",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** Pub/Sub accepted the message. */
+export const PublishMessageBranchPublished = PublishMessageBranch.Published;
+/** Pub/Sub conclusively rejected the message. */
+export const PublishMessageBranchProviderRejected = PublishMessageBranch.ProviderRejected;
+/** The send cap was reached without confirmation. */
+export const PublishMessageBranchUncertain = PublishMessageBranch.Uncertain;
+/** Local message input or credentials are invalid. */
+export const PublishMessageBranchDefect = PublishMessageBranch.Defect;
+/** Manifest definition for publishMessage. */
+export const PublishMessageDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "publishMessage" },
+  branches: [
+    { id: "published", description: "Pub/Sub accepted the message." },
+    { id: "providerRejected", description: "Pub/Sub conclusively rejected the message.", optional: true },
+    { id: "uncertain", description: "The send cap was reached without confirmation.", optional: true },
+    { id: "defect", description: "Local message input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for publishMessage. */
+export const PublishMessageMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for pullMessages. */
+export const PullMessagesBranch = {
+  Pulled: "pulled",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Pub/Sub returned the available messages. */
+export const PullMessagesBranchPulled = PullMessagesBranch.Pulled;
+/** The subscription does not exist. */
+export const PullMessagesBranchNotFound = PullMessagesBranch.NotFound;
+/** Pub/Sub conclusively rejected the pull. */
+export const PullMessagesBranchProviderRejected = PullMessagesBranch.ProviderRejected;
+/** Pub/Sub returned malformed pull JSON. */
+export const PullMessagesBranchInvalidResponse = PullMessagesBranch.InvalidResponse;
+/** Local pull input or credentials are invalid. */
+export const PullMessagesBranchDefect = PullMessagesBranch.Defect;
+/** Manifest definition for pullMessages. */
+export const PullMessagesDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "pullMessages" },
+  branches: [
+    { id: "pulled", description: "Pub/Sub returned the available messages." },
+    { id: "notFound", description: "The subscription does not exist.", optional: true },
+    { id: "providerRejected", description: "Pub/Sub conclusively rejected the pull.", optional: true },
+    { id: "invalidResponse", description: "Pub/Sub returned malformed pull JSON.", optional: true },
+    { id: "defect", description: "Local pull input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for pullMessages. */
+export const PullMessagesMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for acknowledgeMessages. */
+export const AcknowledgeMessagesBranch = {
+  Acknowledged: "acknowledged",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** Pub/Sub acknowledged the message IDs. */
+export const AcknowledgeMessagesBranchAcknowledged = AcknowledgeMessagesBranch.Acknowledged;
+/** The subscription does not exist. */
+export const AcknowledgeMessagesBranchNotFound = AcknowledgeMessagesBranch.NotFound;
+/** Pub/Sub conclusively rejected the acknowledgement. */
+export const AcknowledgeMessagesBranchProviderRejected = AcknowledgeMessagesBranch.ProviderRejected;
+/** Local acknowledgement input or credentials are invalid. */
+export const AcknowledgeMessagesBranchDefect = AcknowledgeMessagesBranch.Defect;
+/** Manifest definition for acknowledgeMessages. */
+export const AcknowledgeMessagesDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "acknowledgeMessages" },
+  branches: [
+    { id: "acknowledged", description: "Pub/Sub acknowledged the message IDs." },
+    { id: "notFound", description: "The subscription does not exist.", optional: true },
+    { id: "providerRejected", description: "Pub/Sub conclusively rejected the acknowledgement.", optional: true },
+    { id: "defect", description: "Local acknowledgement input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for acknowledgeMessages. */
+export const AcknowledgeMessagesMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for listSubscriptions. */
+export const ListSubscriptionsBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Pub/Sub returned the subscription page. */
+export const ListSubscriptionsBranchListed = ListSubscriptionsBranch.Listed;
+/** Pub/Sub conclusively rejected the read. */
+export const ListSubscriptionsBranchProviderRejected = ListSubscriptionsBranch.ProviderRejected;
+/** Pub/Sub returned malformed subscription JSON. */
+export const ListSubscriptionsBranchInvalidResponse = ListSubscriptionsBranch.InvalidResponse;
+/** Local project input or credentials are invalid. */
+export const ListSubscriptionsBranchDefect = ListSubscriptionsBranch.Defect;
+/** Manifest definition for listSubscriptions. */
+export const ListSubscriptionsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listSubscriptions" },
+  branches: [
+    { id: "listed", description: "Pub/Sub returned the subscription page." },
+    { id: "providerRejected", description: "Pub/Sub conclusively rejected the read.", optional: true },
+    { id: "invalidResponse", description: "Pub/Sub returned malformed subscription JSON.", optional: true },
+    { id: "defect", description: "Local project input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listSubscriptions. */
+export const ListSubscriptionsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getSubscription. */
+export const GetSubscriptionBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Pub/Sub returned the subscription. */
+export const GetSubscriptionBranchFound = GetSubscriptionBranch.Found;
+/** The subscription does not exist. */
+export const GetSubscriptionBranchNotFound = GetSubscriptionBranch.NotFound;
+/** Pub/Sub conclusively rejected the read. */
+export const GetSubscriptionBranchProviderRejected = GetSubscriptionBranch.ProviderRejected;
+/** Pub/Sub returned malformed subscription JSON. */
+export const GetSubscriptionBranchInvalidResponse = GetSubscriptionBranch.InvalidResponse;
+/** Local subscription name or credentials are invalid. */
+export const GetSubscriptionBranchDefect = GetSubscriptionBranch.Defect;
+/** Manifest definition for getSubscription. */
+export const GetSubscriptionDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getSubscription" },
+  branches: [
+    { id: "found", description: "Pub/Sub returned the subscription." },
+    { id: "notFound", description: "The subscription does not exist.", optional: true },
+    { id: "providerRejected", description: "Pub/Sub conclusively rejected the read.", optional: true },
+    { id: "invalidResponse", description: "Pub/Sub returned malformed subscription JSON.", optional: true },
+    { id: "defect", description: "Local subscription name or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getSubscription. */
+export const GetSubscriptionMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for createSubscription. */
+export const CreateSubscriptionBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Pub/Sub created or confirmed the subscription. */
+export const CreateSubscriptionBranchCreated = CreateSubscriptionBranch.Created;
+/** Pub/Sub conclusively rejected the create. */
+export const CreateSubscriptionBranchProviderRejected = CreateSubscriptionBranch.ProviderRejected;
+/** Pub/Sub returned malformed subscription JSON. */
+export const CreateSubscriptionBranchInvalidResponse = CreateSubscriptionBranch.InvalidResponse;
+/** Local subscription input or credentials are invalid. */
+export const CreateSubscriptionBranchDefect = CreateSubscriptionBranch.Defect;
+/** Manifest definition for createSubscription. */
+export const CreateSubscriptionDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createSubscription" },
+  branches: [
+    { id: "created", description: "Pub/Sub created or confirmed the subscription." },
+    { id: "providerRejected", description: "Pub/Sub conclusively rejected the create.", optional: true },
+    { id: "invalidResponse", description: "Pub/Sub returned malformed subscription JSON.", optional: true },
+    { id: "defect", description: "Local subscription input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for createSubscription. */
+export const CreateSubscriptionMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for updateSubscriptionLabels. */
+export const UpdateSubscriptionLabelsBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Pub/Sub replaced the subscription labels. */
+export const UpdateSubscriptionLabelsBranchUpdated = UpdateSubscriptionLabelsBranch.Updated;
+/** The subscription does not exist. */
+export const UpdateSubscriptionLabelsBranchNotFound = UpdateSubscriptionLabelsBranch.NotFound;
+/** Pub/Sub conclusively rejected the update. */
+export const UpdateSubscriptionLabelsBranchProviderRejected = UpdateSubscriptionLabelsBranch.ProviderRejected;
+/** Pub/Sub returned malformed subscription JSON. */
+export const UpdateSubscriptionLabelsBranchInvalidResponse = UpdateSubscriptionLabelsBranch.InvalidResponse;
+/** Local subscription input or credentials are invalid. */
+export const UpdateSubscriptionLabelsBranchDefect = UpdateSubscriptionLabelsBranch.Defect;
+/** Manifest definition for updateSubscriptionLabels. */
+export const UpdateSubscriptionLabelsDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateSubscriptionLabels" },
+  branches: [
+    { id: "updated", description: "Pub/Sub replaced the subscription labels." },
+    { id: "notFound", description: "The subscription does not exist.", optional: true },
+    { id: "providerRejected", description: "Pub/Sub conclusively rejected the update.", optional: true },
+    { id: "invalidResponse", description: "Pub/Sub returned malformed subscription JSON.", optional: true },
+    { id: "defect", description: "Local subscription input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updateSubscriptionLabels. */
+export const UpdateSubscriptionLabelsMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for deleteSubscription. */
+export const DeleteSubscriptionBranch = {
+  Deleted: "deleted",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** Pub/Sub deleted the subscription or it was already absent. */
+export const DeleteSubscriptionBranchDeleted = DeleteSubscriptionBranch.Deleted;
+/** Pub/Sub conclusively rejected the delete. */
+export const DeleteSubscriptionBranchProviderRejected = DeleteSubscriptionBranch.ProviderRejected;
+/** Local subscription name or credentials are invalid. */
+export const DeleteSubscriptionBranchDefect = DeleteSubscriptionBranch.Defect;
+/** Manifest definition for deleteSubscription. */
+export const DeleteSubscriptionDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteSubscription" },
+  branches: [
+    { id: "deleted", description: "Pub/Sub deleted the subscription or it was already absent." },
+    { id: "providerRejected", description: "Pub/Sub conclusively rejected the delete.", optional: true },
+    { id: "defect", description: "Local subscription name or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deleteSubscription. */
+export const DeleteSubscriptionMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for getTopic. */
+export const GetTopicBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Pub/Sub returned the topic. */
+export const GetTopicBranchFound = GetTopicBranch.Found;
+/** No topic has that name. */
+export const GetTopicBranchNotFound = GetTopicBranch.NotFound;
+/** Pub/Sub conclusively rejected the read. */
+export const GetTopicBranchProviderRejected = GetTopicBranch.ProviderRejected;
+/** Pub/Sub returned malformed or oversized topic JSON. */
+export const GetTopicBranchInvalidResponse = GetTopicBranch.InvalidResponse;
+/** Local topic name or credentials are invalid. */
+export const GetTopicBranchDefect = GetTopicBranch.Defect;
+/** Manifest definition for getTopic. */
+export const GetTopicDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getTopic" },
+  branches: [
+    { id: "found", description: "Pub/Sub returned the topic." },
+    { id: "notFound", description: "No topic has that name.", optional: true },
+    { id: "providerRejected", description: "Pub/Sub conclusively rejected the read.", optional: true },
+    { id: "invalidResponse", description: "Pub/Sub returned malformed or oversized topic JSON.", optional: true },
+    { id: "defect", description: "Local topic name or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getTopic. */
+export const GetTopicMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for createTopic. */
+export const CreateTopicBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Pub/Sub created the topic or a retry confirmed it exists. */
+export const CreateTopicBranchCreated = CreateTopicBranch.Created;
+/** Pub/Sub conclusively rejected the create. */
+export const CreateTopicBranchProviderRejected = CreateTopicBranch.ProviderRejected;
+/** Pub/Sub returned malformed topic JSON. */
+export const CreateTopicBranchInvalidResponse = CreateTopicBranch.InvalidResponse;
+/** Local topic name, labels, or credentials are invalid. */
+export const CreateTopicBranchDefect = CreateTopicBranch.Defect;
+/** Manifest definition for createTopic. */
+export const CreateTopicDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createTopic" },
+  branches: [
+    { id: "created", description: "Pub/Sub created the topic or a retry confirmed it exists." },
+    { id: "providerRejected", description: "Pub/Sub conclusively rejected the create.", optional: true },
+    { id: "invalidResponse", description: "Pub/Sub returned malformed topic JSON.", optional: true },
+    { id: "defect", description: "Local topic name, labels, or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for createTopic. */
+export const CreateTopicMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for updateTopicLabels. */
+export const UpdateTopicLabelsBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Pub/Sub replaced the topic labels. */
+export const UpdateTopicLabelsBranchUpdated = UpdateTopicLabelsBranch.Updated;
+/** The topic does not exist. */
+export const UpdateTopicLabelsBranchNotFound = UpdateTopicLabelsBranch.NotFound;
+/** Pub/Sub conclusively rejected the update. */
+export const UpdateTopicLabelsBranchProviderRejected = UpdateTopicLabelsBranch.ProviderRejected;
+/** Pub/Sub returned malformed topic JSON. */
+export const UpdateTopicLabelsBranchInvalidResponse = UpdateTopicLabelsBranch.InvalidResponse;
+/** Local topic name, labels, or credentials are invalid. */
+export const UpdateTopicLabelsBranchDefect = UpdateTopicLabelsBranch.Defect;
+/** Manifest definition for updateTopicLabels. */
+export const UpdateTopicLabelsDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateTopicLabels" },
+  branches: [
+    { id: "updated", description: "Pub/Sub replaced the topic labels." },
+    { id: "notFound", description: "The topic does not exist.", optional: true },
+    { id: "providerRejected", description: "Pub/Sub conclusively rejected the update.", optional: true },
+    { id: "invalidResponse", description: "Pub/Sub returned malformed topic JSON.", optional: true },
+    { id: "defect", description: "Local topic name, labels, or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updateTopicLabels. */
+export const UpdateTopicLabelsMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for deleteTopic. */
+export const DeleteTopicBranch = {
+  Deleted: "deleted",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** Pub/Sub deleted the topic or it was already absent. */
+export const DeleteTopicBranchDeleted = DeleteTopicBranch.Deleted;
+/** Pub/Sub conclusively rejected the delete. */
+export const DeleteTopicBranchProviderRejected = DeleteTopicBranch.ProviderRejected;
+/** Local topic name or credentials are invalid. */
+export const DeleteTopicBranchDefect = DeleteTopicBranch.Defect;
+/** Manifest definition for deleteTopic. */
+export const DeleteTopicDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteTopic" },
+  branches: [
+    { id: "deleted", description: "Pub/Sub deleted the topic or it was already absent." },
+    { id: "providerRejected", description: "Pub/Sub conclusively rejected the delete.", optional: true },
+    { id: "defect", description: "Local topic name or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deleteTopic. */
+export const DeleteTopicMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
 
 /** Branch IDs for listTopics. */
 export const ListTopicsBranch = {

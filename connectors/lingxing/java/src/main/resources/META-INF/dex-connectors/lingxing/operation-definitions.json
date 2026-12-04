@@ -1,0 +1,42 @@
+{
+  "listStores": {
+    "branches": [
+      {
+        "description": "Lingxing returned authorized Amazon stores, possibly empty.",
+        "id": "listed",
+        "optional": false
+      },
+      {
+        "description": "Lingxing rejected credentials, allowlist, plan, or request.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Lingxing returned malformed or oversized token/store data.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local AppID or AppSecret is invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "lingxing",
+      "operationId": "listStores"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  }
+}

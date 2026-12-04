@@ -10,6 +10,8 @@ metadata:
 spec:
   provider: atlassian
   languages:
+    java: {version: v0.1.0, operations: [searchPages, getPage, createPage, updatePage, addComment], triggers: [pageChanged]}
+    rust: {version: v0.1.0, operations: [searchPages, getPage, addComment, createPage, updatePage], triggers: [pageChanged]}
     typescript:
       version: v0.2.1
       package: '@superdurable/connector-atlassian-confluence'

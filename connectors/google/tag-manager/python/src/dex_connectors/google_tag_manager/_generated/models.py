@@ -13,6 +13,57 @@ def _replace_nil_slices(value: Any, depth: int) -> Any:
     return tuple(_replace_nil_slices(item, depth - 1) for item in value)
 
 
+# ResourcePathInput selects a resource path returned by a Tag Manager list operation.
+@dataclass(frozen=True, slots=True)
+class ResourcePathInput:
+    # Path is an API relative path, such as accounts/123456.
+    path: str = ''
+
+
+setattr(ResourcePathInput, '__module__', 'dex_connectors.google_tag_manager.models')
+
+
+# TagManagerResource projects only a resource's identity and display name.
+@dataclass(frozen=True, slots=True)
+class TagManagerResource:
+    # Path is Google's stable API relative resource path.
+    path: str = ''
+    # Name is the display name in Tag Manager.
+    name: str = ''
+
+
+setattr(TagManagerResource, '__module__', 'dex_connectors.google_tag_manager.models')
+
+
+# ListChildResourcesInput selects one page of resources below a container or workspace.
+@dataclass(frozen=True, slots=True)
+class ListChildResourcesInput:
+    # ParentPath is the API relative path returned by a parent list operation.
+    parent_path: str = _dataclass_field(default='', metadata={'dex_json_name': 'parentPath'})
+    # PageToken is Google's opaque next-page cursor; blank selects the first page.
+    page_token: str = _dataclass_field(default='', metadata={'dex_json_name': 'pageToken', 'dex_json_omit_default': True})
+
+
+setattr(ListChildResourcesInput, '__module__', 'dex_connectors.google_tag_manager.models')
+
+
+# TagManagerResourcesPage is a bounded page of projected resource identities.
+@dataclass(frozen=True, slots=True)
+class TagManagerResourcesPage:
+    # Resources are resource paths and names, without configuration or secrets.
+    resources: tuple[TagManagerResource, ...] = ()
+    # NextPageToken is blank on the final page.
+    next_page_token: str = _dataclass_field(default='', metadata={'dex_json_name': 'nextPageToken'})
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, 'resources', _replace_nil_slices(self.resources, 1))
+
+
+TagManagerResourcesPage.__annotations__['resources'] = tuple[TagManagerResource, ...] | None
+TagManagerResourcesPage.__dataclass_fields__['resources'].type = tuple[TagManagerResource, ...] | None
+setattr(TagManagerResourcesPage, '__module__', 'dex_connectors.google_tag_manager.models')
+
+
 # ListAccountsInput selects one page of accounts visible to the connected user.
 @dataclass(frozen=True, slots=True)
 class ListAccountsInput:

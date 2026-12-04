@@ -6,19 +6,19 @@ metadata:
   description: Read, create, update, and delete Wrike tasks through API v4.
   company: Wrike
   categories: [project-management]
-  version: v0.2.0
+  version: v0.2.1
 spec:
   provider: wrike
   languages:
     python:
-      version: v0.1.0
+      version: v0.2.0
       package: dex-connector-wrike
-      operations: [getTask]
+      operations: [createTask, deleteTask, getTask, listTasks, updateTask]
       triggers: []
     typescript:
-      version: v0.1.0
+      version: v0.2.0
       package: "@superdurable/connector-wrike"
-      operations: [getTask]
+      operations: [createTask, deleteTask, getTask, listTasks, updateTask]
       triggers: []
   codegen:
     go:
@@ -83,7 +83,7 @@ spec:
       branches:
         - {id: created, goName: Created, description: Wrike created the task.}
         - {id: providerRejected, goName: ProviderRejected, description: Wrike conclusively rejected the creation., optional: true}
-        - {id: invalidResponse, goName: InvalidResponse, description: Wrike returned malformed or oversized JSON., optional: true}
+        - {id: invalidResponse, goName: InvalidResponse, description: Unusable create responses retry within the send cap., optional: true, retired: true, retiredReason: "An unusable response cannot confirm a create. The operation retries within the send cap and then selects uncertain."}
         - {id: defect, goName: Defect, description: Local input or connection credentials are invalid., optional: true}
         - {id: uncertain, goName: Uncertain, description: The send cap was reached without confirmation., optional: true}
       mocks:

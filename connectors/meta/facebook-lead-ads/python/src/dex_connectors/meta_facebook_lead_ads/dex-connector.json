@@ -1,12 +1,70 @@
 {
   "connectorId": "facebook-lead-ads",
-  "releaseTag": "connectors/meta/facebook-lead-ads/go/v0.2.0",
+  "releaseTag": "connectors/meta/facebook-lead-ads/go/v0.2.1",
   "package": {
     "ecosystem": "pypi",
     "name": "dex-connector-meta-facebook-lead-ads",
-    "version": "0.1.0"
+    "version": "0.2.0"
   },
   "factories": [
+    {
+      "name": "new_list_leads_step",
+      "kind": "query",
+      "operationId": "listLeads",
+      "inputType": "ListLeadsInput",
+      "description": "Read one page of lead identities for a Page lead form, without answer fields.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListLeadsInput selects one page of leads from a Page lead form.",
+        "properties": {
+          "after": {
+            "description": "After is an opaque cursor from an earlier page; blank starts at the first page.",
+            "type": "string"
+          },
+          "formId": {
+            "description": "FormID is the numeric form ID returned by listLeadForms.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "formId"
+        ],
+        "type": "object"
+      }
+    },
     {
       "name": "new_list_lead_forms_step",
       "kind": "query",

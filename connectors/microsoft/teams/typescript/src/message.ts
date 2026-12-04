@@ -11,18 +11,26 @@ const chatID = /^19:[A-Za-z0-9._-]{1,256}@[A-Za-z0-9.]{1,64}$/;
 const goTimestamp = /^(\d{4})-(\d{2})-(\d{2})T(\d{1,2}):(\d{2}):(\d{2})(?:[.,](\d+))?(Z|([+-])(\d{2}):(\d{2}))$/;
 const blockTags = new Set(['p', 'div', 'li', 'tr', 'blockquote', 'pre', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'ul', 'ol', 'table']);
 
+/** Validate the team GUID accepted by Graph operations. */
+export function validateTeamID(team: string): void {
+  if (teamID.exec(team)?.[0] !== team) throw new TypeError('teamId must be a team GUID such as fbe2bf47-16c8-47cf-b4a5-4b9b187c508b');
+}
+/** Validate the Graph channel ID format. */
+export function validateChannelID(channel: string): void {
+  if (channelID.exec(channel)?.[0] !== channel) throw new TypeError('channelId must be a channel ID such as 19:4a95f7d8db4c4e7fae857bcebe0623e6@thread.tacv2');
+}
 /** Validate the team and channel ID forms accepted by Graph operations. */
 export function validateTeamChannel(team: string, channel: string): void {
-  if (!teamID.test(team)) throw new TypeError('teamId must be a team GUID such as fbe2bf47-16c8-47cf-b4a5-4b9b187c508b');
-  if (!channelID.test(channel)) throw new TypeError('channelId must be a channel ID such as 19:4a95f7d8db4c4e7fae857bcebe0623e6@thread.tacv2');
+  validateTeamID(team);
+  validateChannelID(channel);
 }
 /** Validate a decimal Teams message ID. */
 export function validateMessageID(field: string, value: string): void {
-  if (!messageID.test(value)) throw new TypeError(`${field} must be a decimal Teams message ID such as 1616989510408`);
+  if (messageID.exec(value)?.[0] !== value) throw new TypeError(`${field} must be a decimal Teams message ID such as 1616989510408`);
 }
 /** Validate a chat ID. */
 export function validateChatID(value: string): void {
-  if (!chatID.test(value)) throw new TypeError('chatId must be a chat ID such as 19:meeting_MjdhNjM4YzUtYzExZi00@thread.v2');
+  if (chatID.exec(value)?.[0] !== value) throw new TypeError('chatId must be a chat ID such as 19:meeting_MjdhNjM4YzUtYzExZi00@thread.v2');
 }
 /** Return the Graph channel messages path. */
 export function channelMessagesPath(team: string, channel: string): string {

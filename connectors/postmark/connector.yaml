@@ -11,13 +11,14 @@ spec:
   provider: postmark
   languages:
     python:
-      version: v0.3.0
-      operations: [listOutboundMessages, getMessageDetails]
+      version: v0.4.0
+      operations: [listOutboundMessages, getMessageDetails, sendEmail, listTemplates, getTemplate, createTemplate, updateTemplate, deleteTemplate, listBounces, getBounce, activateBounce, listSuppressions, createSuppression, deleteSuppression, sendEmailWithTemplate, listInboundMessages, getInboundMessageDetails, bypassInboundMessage, retryInboundMessage]
       triggers: []
     typescript:
-      version: v0.2.0
+      version: v0.3.0
       package: "@superdurable/connector-postmark"
-      operations: [listOutboundMessages, getMessageDetails]
+      exactIntegerModels: [ListOutboundMessagesInput, MessagePage, Template, TemplatePage, ListTemplatesInput, Bounce, BouncePage, ListBouncesInput, GetBounceInput, ActivateBounceInput, InboundMessagePage, ListInboundMessagesInput]
+      operations: [listOutboundMessages, getMessageDetails, sendEmail, listTemplates, getTemplate, createTemplate, updateTemplate, deleteTemplate, listBounces, getBounce, activateBounce, listSuppressions, createSuppression, deleteSuppression, sendEmailWithTemplate, listInboundMessages, getInboundMessageDetails, bypassInboundMessage, retryInboundMessage]
       triggers: []
   codegen:
     go:

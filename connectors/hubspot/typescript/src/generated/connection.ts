@@ -5,7 +5,7 @@
 import { ConnectionRefSchema, type ConnectionRef, type Mutation, type Query } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
 import { newRefreshingCredentialProvider, type CredentialDecoder, type CredentialEncoder, type SharedCredentialDecoder } from '@superdurable/connectors-sdk/projectconfig';
-import type { SearchObjectsInput, ObjectPage, GetObjectInput, CRMObject, UpsertObjectInput, UpsertedObject, UpdateObjectInput } from './models.js';
+import type { SearchObjectsInput, ObjectPage, GetObjectInput, CRMObject, UpsertObjectInput, UpsertedObject, UpdateObjectInput, CreateObjectInput, DeleteObjectInput, DeletedObject } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
@@ -18,6 +18,10 @@ export interface Operations {
   upsertObject(): Mutation<UpsertObjectInput, UpsertedObject>;
   /** Invoke updateObject through this connection. */
   updateObject(): Mutation<UpdateObjectInput, CRMObject>;
+  /** Invoke createObject through this connection. */
+  createObject(): Mutation<CreateObjectInput, CRMObject>;
+  /** Invoke deleteObject through this connection. */
+  deleteObject(): Mutation<DeleteObjectInput, DeletedObject>;
 }
 
 /** Named connector connection kept outside Flow state. */

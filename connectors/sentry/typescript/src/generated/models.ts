@@ -3,8 +3,74 @@
 // SPDX-License-Identifier: MIT
 
 import { z } from 'zod';
+import type { Codec } from '@superdurable/dex';
 import { SecretString } from '@superdurable/connectors-sdk';
 import type { CredentialProvider } from '@superdurable/connectors-sdk';
+
+/** A signed 64-bit JSON integer. Values outside the safe number range retain their decimal token. */
+export type SignedInteger = number | Readonly<{ rawJSON: string }>;
+
+const nativeJSON = JSON as typeof JSON & {
+  rawJSON(source: string): Readonly<{ rawJSON: string }>;
+  isRawJSON(value: unknown): value is Readonly<{ rawJSON: string }>;
+};
+const signedIntegerToken = /^-?(?:0|[1-9][0-9]*)$/;
+const minimumSignedInteger = -(1n << 63n);
+const maximumSignedInteger = (1n << 63n) - 1n;
+
+/** Decode one signed Go integer from a safe number or a native raw JSON number token. */
+export function decodeSignedInteger(value: unknown): SignedInteger {
+  if (typeof value === 'number' && Number.isSafeInteger(value)) return value === 0 ? 0 : value;
+  if (!nativeJSON.isRawJSON(value) || value.rawJSON.length > 20 || !signedIntegerToken.test(value.rawJSON)) {
+    throw new TypeError('expected a signed 64-bit integer');
+  }
+  const integer = BigInt(value.rawJSON);
+  if (integer < minimumSignedInteger || integer > maximumSignedInteger) throw new RangeError('signed 64-bit integer out of range');
+  const number = Number(integer);
+  return Number.isSafeInteger(number) ? number : value;
+}
+
+const signedIntegerSchema = z.unknown().transform((value, context): SignedInteger => {
+  try { return decodeSignedInteger(value); } catch {
+    context.addIssue({ code: 'custom', message: 'expected a signed 64-bit integer' });
+    return z.NEVER;
+  }
+});
+
+/** Read provider JSON with the original syntax of every numeric token for typed field validation. */
+export function parseJSONNumberTokens(text: string): unknown {
+  return JSON.parse(text, (_key, value: unknown, context?: { source?: string }) =>
+    typeof value === 'number' && context?.source !== undefined ? nativeJSON.rawJSON(context.source) : value);
+}
+
+/** Decode JSON while retaining exact decimal tokens for integers outside JavaScript's safe range. */
+export function parseExactIntegerJSON(text: string): unknown {
+  return JSON.parse(text, (_key, field: unknown, context?: { source?: string }) =>
+    typeof field === 'number' && !Number.isSafeInteger(field) && context?.source && signedIntegerToken.test(context.source)
+      ? nativeJSON.rawJSON(context.source) : field);
+}
+
+/** JSON-wire codec for records with signed integer fields. An optional decoder validates the application type. */
+export function exactIntegerJSONCodec<T>(decode?: (value: unknown) => T): Codec<T> {
+  return {
+    typeName: 'json', wireKind: 'json',
+    encode(value) {
+      const data = JSON.stringify(value, (_key, field: unknown) => {
+        if (typeof field === 'number' && Number.isInteger(field) && !Number.isSafeInteger(field)) {
+          throw new RangeError('use a raw JSON token for integers outside the safe number range');
+        }
+        return field;
+      });
+      if (data === undefined) throw new TypeError('value cannot be encoded as JSON');
+      return { kind: 'json', data };
+    },
+    decode(wire) {
+      if (wire.kind !== 'json' || typeof wire.data !== 'string') throw new TypeError('expected Dex JSON wire data');
+      const value = parseExactIntegerJSON(wire.data);
+      return decode ? decode(value) : value as T;
+    },
+  };
+}
 
 /** Connector configuration; omitted fields use manifest defaults. */
 export interface Config {
@@ -64,12 +130,169 @@ export function decodeCredentials(value: unknown): Credentials {
 /** Host-owned source of private connector credentials. */
 export type CredentialSource = CredentialProvider<Credentials>;
 
-/** ListIssuesInput selects one organization's current issues. */
-export interface ListIssuesInput {
+/** CreateTeamInput creates a team with a stable slug. */
+export interface CreateTeamInput {
+  /** Organization is the organization slug. */
+  "organization": string;
+  /** Slug is the new team slug. */
+  "slug": string;
+  /** Name is the new team's display name. */
+  "name": string;
+}
+/** Team contains selected Sentry team metadata. */
+export interface Team {
+  /** ID is the stable Sentry team ID. */
+  "id": string;
+  /** Slug is the team's organization-local URL identifier. */
+  "slug": string;
+  /** Name is the team's display name. */
+  "name": string;
+}
+/** GetTeamInput selects one team. */
+export interface GetTeamInput {
+  /** Organization is the organization slug. */
+  "organization": string;
+  /** Slug is the team slug. */
+  "slug": string;
+}
+/** ListTeamsInput selects one team page. */
+export interface ListTeamsInput {
+  /** Organization is the organization slug. */
+  "organization": string;
+  /** Cursor is Sentry's opaque page cursor; blank starts at the first page. */
+  "cursor"?: string | undefined;
+  /** Query filters teams by name or slug. */
+  "query"?: string | undefined;
+}
+/** TeamPage contains one provider page of teams. */
+export interface TeamPage {
+  /** Teams contains the returned teams. */
+  "teams": Array<Team> | null;
+}
+/** UpdateTeamInput replaces a team's slug and name. */
+export interface UpdateTeamInput {
+  /** Organization is the organization slug. */
+  "organization": string;
+  /** Slug is the current team slug. */
+  "slug": string;
+  /** NewSlug is the desired team slug. */
+  "newSlug": string;
+  /** Name is the desired display name. */
+  "name": string;
+}
+/** DeleteTeamInput selects a team for asynchronous deletion. */
+export interface DeleteTeamInput {
+  /** Organization is the organization slug. */
+  "organization": string;
+  /** Slug is the team slug. */
+  "slug": string;
+}
+/** DeletedTeam identifies a team accepted for deletion. */
+export interface DeletedTeam {
+  /** Slug is the team slug. */
+  "slug": string;
+}
+/** CreateReleaseInput creates a version for one project. */
+export interface CreateReleaseInput {
+  /** Organization is the organization slug. */
+  "organization": string;
+  /** Project is the project slug. */
+  "project": string;
+  /** Version is the new release version. */
+  "version": string;
+}
+/** ReleaseProject identifies an associated Sentry project. */
+export interface ReleaseProject {
+  /** Slug is the project slug. */
+  "slug": string;
+}
+/** Release contains the version and selected metadata of a Sentry release. */
+export interface Release {
+  /** Version is the release identifier unique in the organization. */
+  "version": string;
+  /** Status is open or archived. */
+  "status": string;
+  /** Ref is the associated commit reference when present. */
+  "ref"?: string | undefined;
+  /** URL points to the source release when present. */
+  "url"?: string | undefined;
+  /** Projects lists projects associated with this version. */
+  "projects"?: Array<ReleaseProject> | undefined;
+}
+/** GetReleaseInput selects one release by version. */
+export interface GetReleaseInput {
+  /** Organization is the organization slug. */
+  "organization": string;
+  /** Version is the release version. */
+  "version": string;
+}
+/** ListReleasesInput selects a release page. */
+export interface ListReleasesInput {
+  /** Organization is the organization slug. */
+  "organization": string;
+  /** Cursor is Sentry's opaque page cursor; blank starts at the first page. */
+  "cursor"?: string | undefined;
+  /** Query filters versions by a case-insensitive substring. */
+  "query"?: string | undefined;
+}
+/** ReleasePage contains one provider page of releases. */
+export interface ReleasePage {
+  /** Releases contains one page of releases. */
+  "releases": Array<Release> | null;
+}
+/** UpdateReleaseInput sets absolute release metadata by version. */
+export interface UpdateReleaseInput {
+  /** Organization is the organization slug. */
+  "organization": string;
+  /** Version is the release version. */
+  "version": string;
+  /** Status is open or archived. */
+  "status": string;
+  /** Ref sets an optional commit reference when nonempty. */
+  "ref"?: string | undefined;
+  /** URL sets an optional release URL when nonempty. */
+  "url"?: string | undefined;
+}
+/** DeleteReleaseInput selects one release for permanent deletion. */
+export interface DeleteReleaseInput {
+  /** Organization is the organization slug. */
+  "organization": string;
+  /** Version is the release version. */
+  "version": string;
+}
+/** DeletedRelease confirms accepted deletion of one version. */
+export interface DeletedRelease {
+  /** Version is the deleted release version. */
+  "version": string;
+}
+/** CreateProjectInput creates a project under a Sentry team. */
+export interface CreateProjectInput {
   /** Organization is the Sentry organization slug. */
   "organization": string;
-  /** Query is the provider search expression. */
-  "query": string;
+  /** Team is the owning Sentry team slug. */
+  "team": string;
+  /** Name is the project display name. */
+  "name": string;
+  /** Slug is a stable project slug unique within the organization. */
+  "slug": string;
+}
+/** Project contains selected Sentry project fields. */
+export interface Project {
+  /** ID is the stable Sentry project ID. */
+  "id": string;
+  /** Slug is the project URL slug. */
+  "slug": string;
+  /** Name is the project display name. */
+  "name": string;
+}
+/** AssignIssueInput selects one issue and its desired assignee. */
+export interface AssignIssueInput {
+  /** Organization is the Sentry organization slug. */
+  "organization": string;
+  /** ID is the issue ID. */
+  "id": string;
+  /** AssignedTo is a user ID, user email, or team:<team ID>. */
+  "assignedTo": string;
 }
 /** Issue contains selected issue metadata. */
 export interface Issue {
@@ -81,6 +304,46 @@ export interface Issue {
   "title": string;
   /** Status is the provider's current status. */
   "status": string;
+}
+/** DeleteIssueInput selects one issue for asynchronous deletion. */
+export interface DeleteIssueInput {
+  /** Organization is the Sentry organization slug. */
+  "organization": string;
+  /** ID is the issue ID. */
+  "id": string;
+}
+/** DeletedIssue records an accepted issue deletion. */
+export interface DeletedIssue {
+  /** ID is the queued issue ID. */
+  "id": string;
+}
+/** RenameProjectInput selects a project and its new display name. */
+export interface RenameProjectInput {
+  /** Organization is the Sentry organization slug. */
+  "organization": string;
+  /** Slug is the current project slug. */
+  "slug": string;
+  /** Name is the desired display name. */
+  "name": string;
+}
+/** DeleteProjectInput selects one project for asynchronous deletion. */
+export interface DeleteProjectInput {
+  /** Organization is the Sentry organization slug. */
+  "organization": string;
+  /** Slug is the project slug. */
+  "slug": string;
+}
+/** DeletedProject records an accepted project deletion. */
+export interface DeletedProject {
+  /** Slug is the queued project slug. */
+  "slug": string;
+}
+/** ListIssuesInput selects one organization's current issues. */
+export interface ListIssuesInput {
+  /** Organization is the Sentry organization slug. */
+  "organization": string;
+  /** Query is the provider search expression. */
+  "query": string;
 }
 /** IssuePage is one organization issue response page. */
 export interface IssuePage {
@@ -103,12 +366,291 @@ export interface UpdateIssueStatusInput {
   /** Status is the provider's current status. */
   "status": string;
 }
+/** ListIssueEventsInput selects one issue's events and an optional Sentry cursor. */
+export interface ListIssueEventsInput {
+  /** Organization is the Sentry organization slug. */
+  "organization": string;
+  /** IssueID is the stable Sentry issue ID. */
+  "issueId": string;
+  /** Cursor is the opaque next-page cursor; blank starts at the first page. */
+  "cursor"?: string | undefined;
+}
+/** IssueEvent contains selected Sentry event fields. */
+export interface IssueEvent {
+  /** ID is the stable Sentry event ID. */
+  "id": string;
+  /** Title is the event's display title. */
+  "title": string;
+  /** Message is the event's short message. */
+  "message": string;
+}
+/** IssueEventPage contains one Sentry issue event page. */
+export interface IssueEventPage {
+  /** Events contains the returned issue events. */
+  "events": Array<IssueEvent> | null;
+}
+/** GetIssueEventInput selects one issue event by ID or latest, oldest, or recommended. */
+export interface GetIssueEventInput {
+  /** Organization is the Sentry organization slug. */
+  "organization": string;
+  /** IssueID is the stable Sentry issue ID. */
+  "issueId": string;
+  /** EventID is the event ID or latest, oldest, or recommended. */
+  "eventId": string;
+}
+/** ListProjectsInput selects an organization's projects. */
+export interface ListProjectsInput {
+  /** Organization is the Sentry organization slug. */
+  "organization": string;
+  /** Cursor is the opaque next-page cursor; blank starts at the first page. */
+  "cursor"?: string | undefined;
+  /** Query filters projects by name or slug; blank lists all accessible projects. */
+  "query"?: string | undefined;
+}
+/** ProjectPage contains one Sentry project page. */
+export interface ProjectPage {
+  /** Projects contains the returned projects. */
+  "projects": Array<Project> | null;
+}
+/** GetProjectInput selects one organization project. */
+export interface GetProjectInput {
+  /** Organization is the Sentry organization slug. */
+  "organization": string;
+  /** Slug is the project slug. */
+  "slug": string;
+}
+/** ListOrganizationsInput selects organizations visible to the token. */
+export interface ListOrganizationsInput {
+  /** Cursor is the opaque next-page cursor; blank starts at the first page. */
+  "cursor"?: string | undefined;
+}
+/** Organization contains selected Sentry organization fields. */
+export interface Organization {
+  /** ID is the stable Sentry organization ID. */
+  "id": string;
+  /** Slug is the organization URL slug. */
+  "slug": string;
+  /** Name is the organization display name. */
+  "name": string;
+}
+/** OrganizationPage contains one Sentry organization page. */
+export interface OrganizationPage {
+  /** Organizations contains the returned organizations. */
+  "organizations": Array<Organization> | null;
+}
+/** CreateOrganizationInput creates an organization for the authenticated Sentry user. */
+export interface CreateOrganizationInput {
+  /** Slug is the new globally unique organization slug. */
+  "slug": string;
+  /** Name is the organization display name. */
+  "name": string;
+  /** AgreeTerms confirms the user agrees to Sentry's terms and privacy policy. */
+  "agreeTerms": boolean;
+}
+/** GetOrganizationInput selects an organization. */
+export interface GetOrganizationInput {
+  /** Slug is the organization slug. */
+  "slug": string;
+}
+/** UpdateOrganizationInput replaces an organization's slug and name. */
+export interface UpdateOrganizationInput {
+  /** Slug is the current organization slug. */
+  "slug": string;
+  /** NewSlug is the desired organization slug. */
+  "newSlug": string;
+  /** Name is the desired display name. */
+  "name": string;
+}
+/** UpdateIssueInput sets selected absolute issue fields; nil fields are omitted. */
+export interface UpdateIssueInput {
+  /** Organization is the organization slug. */
+  "organization": string;
+  /** ID is the issue ID. */
+  "id": string;
+  /** Status is resolved, unresolved, ignored, or resolvedInNextRelease. */
+  "status"?: string | undefined;
+  /** AssignedTo is the user ID, email, or team identifier. */
+  "assignedTo"?: string | undefined;
+  /** HasSeen records whether the connected user has viewed the issue. */
+  "hasSeen"?: boolean | undefined;
+  /** IsBookmarked sets the connected user's bookmark state. */
+  "isBookmarked"?: boolean | undefined;
+  /** IsPublic sets public issue visibility. */
+  "isPublic"?: boolean | undefined;
+  /** IsSubscribed sets the connected user's subscription state. */
+  "isSubscribed"?: boolean | undefined;
+}
+/** UpdateProjectInput sets selected absolute project fields; nil fields are omitted. */
+export interface UpdateProjectInput {
+  /** Organization is the organization slug. */
+  "organization": string;
+  /** Slug is the current project slug. */
+  "slug": string;
+  /** NewSlug is the desired project slug. */
+  "newSlug"?: string | undefined;
+  /** Name is the desired display name. */
+  "name"?: string | undefined;
+  /** Team is the desired owning team slug. */
+  "team"?: string | undefined;
+  /** Platform is the Sentry platform identifier. */
+  "platform"?: string | undefined;
+  /** IsBookmarked sets the connected user's bookmark state. */
+  "isBookmarked"?: boolean | undefined;
+  /** DigestsMinDelay is the minimum issue digest delay in seconds. */
+  "digestsMinDelay"?: SignedInteger | undefined;
+  /** DigestsMaxDelay is the maximum issue digest delay in seconds. */
+  "digestsMaxDelay"?: SignedInteger | undefined;
+}
+/** ListProjectEventsInput selects one page of project error events. */
+export interface ListProjectEventsInput {
+  /** Organization is the organization slug. */
+  "organization": string;
+  /** Project is the project slug. */
+  "project": string;
+  /** Cursor is the opaque provider pagination cursor. */
+  "cursor"?: string | undefined;
+}
+/** GetProjectEventInput selects one project event by its provider ID. */
+export interface GetProjectEventInput {
+  /** Organization is the organization slug. */
+  "organization": string;
+  /** Project is the project slug. */
+  "project": string;
+  /** EventID is the 32-character hexadecimal event ID. */
+  "eventId": string;
+}
 
-/** Runtime validator for ListIssuesInput. */
-export const ListIssuesInputSchema = z.strictObject({
+/** Runtime validator for CreateTeamInput. */
+export const CreateTeamInputSchema = z.strictObject({
   "organization": z.string(),
-  "query": z.string(),
-}) satisfies z.ZodType<ListIssuesInput>;
+  "slug": z.string(),
+  "name": z.string(),
+}) satisfies z.ZodType<CreateTeamInput>;
+
+/** Runtime validator for Team. */
+export const TeamSchema = z.strictObject({
+  "id": z.string(),
+  "slug": z.string(),
+  "name": z.string(),
+}) satisfies z.ZodType<Team>;
+
+/** Runtime validator for GetTeamInput. */
+export const GetTeamInputSchema = z.strictObject({
+  "organization": z.string(),
+  "slug": z.string(),
+}) satisfies z.ZodType<GetTeamInput>;
+
+/** Runtime validator for ListTeamsInput. */
+export const ListTeamsInputSchema = z.strictObject({
+  "organization": z.string(),
+  "cursor": z.string().optional(),
+  "query": z.string().optional(),
+}) satisfies z.ZodType<ListTeamsInput>;
+
+/** Runtime validator for TeamPage. */
+export const TeamPageSchema = z.strictObject({
+  "teams": z.array(TeamSchema).nullable(),
+}) satisfies z.ZodType<TeamPage>;
+
+/** Runtime validator for UpdateTeamInput. */
+export const UpdateTeamInputSchema = z.strictObject({
+  "organization": z.string(),
+  "slug": z.string(),
+  "newSlug": z.string(),
+  "name": z.string(),
+}) satisfies z.ZodType<UpdateTeamInput>;
+
+/** Runtime validator for DeleteTeamInput. */
+export const DeleteTeamInputSchema = z.strictObject({
+  "organization": z.string(),
+  "slug": z.string(),
+}) satisfies z.ZodType<DeleteTeamInput>;
+
+/** Runtime validator for DeletedTeam. */
+export const DeletedTeamSchema = z.strictObject({
+  "slug": z.string(),
+}) satisfies z.ZodType<DeletedTeam>;
+
+/** Runtime validator for CreateReleaseInput. */
+export const CreateReleaseInputSchema = z.strictObject({
+  "organization": z.string(),
+  "project": z.string(),
+  "version": z.string(),
+}) satisfies z.ZodType<CreateReleaseInput>;
+
+/** Runtime validator for ReleaseProject. */
+export const ReleaseProjectSchema = z.strictObject({
+  "slug": z.string(),
+}) satisfies z.ZodType<ReleaseProject>;
+
+/** Runtime validator for Release. */
+export const ReleaseSchema = z.strictObject({
+  "version": z.string(),
+  "status": z.string(),
+  "ref": z.string().optional(),
+  "url": z.string().optional(),
+  "projects": z.array(ReleaseProjectSchema).optional(),
+}) satisfies z.ZodType<Release>;
+
+/** Runtime validator for GetReleaseInput. */
+export const GetReleaseInputSchema = z.strictObject({
+  "organization": z.string(),
+  "version": z.string(),
+}) satisfies z.ZodType<GetReleaseInput>;
+
+/** Runtime validator for ListReleasesInput. */
+export const ListReleasesInputSchema = z.strictObject({
+  "organization": z.string(),
+  "cursor": z.string().optional(),
+  "query": z.string().optional(),
+}) satisfies z.ZodType<ListReleasesInput>;
+
+/** Runtime validator for ReleasePage. */
+export const ReleasePageSchema = z.strictObject({
+  "releases": z.array(ReleaseSchema).nullable(),
+}) satisfies z.ZodType<ReleasePage>;
+
+/** Runtime validator for UpdateReleaseInput. */
+export const UpdateReleaseInputSchema = z.strictObject({
+  "organization": z.string(),
+  "version": z.string(),
+  "status": z.string(),
+  "ref": z.string().optional(),
+  "url": z.string().optional(),
+}) satisfies z.ZodType<UpdateReleaseInput>;
+
+/** Runtime validator for DeleteReleaseInput. */
+export const DeleteReleaseInputSchema = z.strictObject({
+  "organization": z.string(),
+  "version": z.string(),
+}) satisfies z.ZodType<DeleteReleaseInput>;
+
+/** Runtime validator for DeletedRelease. */
+export const DeletedReleaseSchema = z.strictObject({
+  "version": z.string(),
+}) satisfies z.ZodType<DeletedRelease>;
+
+/** Runtime validator for CreateProjectInput. */
+export const CreateProjectInputSchema = z.strictObject({
+  "organization": z.string(),
+  "team": z.string(),
+  "name": z.string(),
+  "slug": z.string(),
+}) satisfies z.ZodType<CreateProjectInput>;
+
+/** Runtime validator for Project. */
+export const ProjectSchema = z.strictObject({
+  "id": z.string(),
+  "slug": z.string(),
+  "name": z.string(),
+}) satisfies z.ZodType<Project>;
+
+/** Runtime validator for AssignIssueInput. */
+export const AssignIssueInputSchema = z.strictObject({
+  "organization": z.string(),
+  "id": z.string(),
+  "assignedTo": z.string(),
+}) satisfies z.ZodType<AssignIssueInput>;
 
 /** Runtime validator for Issue. */
 export const IssueSchema = z.strictObject({
@@ -117,6 +659,41 @@ export const IssueSchema = z.strictObject({
   "title": z.string(),
   "status": z.string(),
 }) satisfies z.ZodType<Issue>;
+
+/** Runtime validator for DeleteIssueInput. */
+export const DeleteIssueInputSchema = z.strictObject({
+  "organization": z.string(),
+  "id": z.string(),
+}) satisfies z.ZodType<DeleteIssueInput>;
+
+/** Runtime validator for DeletedIssue. */
+export const DeletedIssueSchema = z.strictObject({
+  "id": z.string(),
+}) satisfies z.ZodType<DeletedIssue>;
+
+/** Runtime validator for RenameProjectInput. */
+export const RenameProjectInputSchema = z.strictObject({
+  "organization": z.string(),
+  "slug": z.string(),
+  "name": z.string(),
+}) satisfies z.ZodType<RenameProjectInput>;
+
+/** Runtime validator for DeleteProjectInput. */
+export const DeleteProjectInputSchema = z.strictObject({
+  "organization": z.string(),
+  "slug": z.string(),
+}) satisfies z.ZodType<DeleteProjectInput>;
+
+/** Runtime validator for DeletedProject. */
+export const DeletedProjectSchema = z.strictObject({
+  "slug": z.string(),
+}) satisfies z.ZodType<DeletedProject>;
+
+/** Runtime validator for ListIssuesInput. */
+export const ListIssuesInputSchema = z.strictObject({
+  "organization": z.string(),
+  "query": z.string(),
+}) satisfies z.ZodType<ListIssuesInput>;
 
 /** Runtime validator for IssuePage. */
 export const IssuePageSchema = z.strictObject({
@@ -135,3 +712,122 @@ export const UpdateIssueStatusInputSchema = z.strictObject({
   "id": z.string(),
   "status": z.string(),
 }) satisfies z.ZodType<UpdateIssueStatusInput>;
+
+/** Runtime validator for ListIssueEventsInput. */
+export const ListIssueEventsInputSchema = z.strictObject({
+  "organization": z.string(),
+  "issueId": z.string(),
+  "cursor": z.string().optional(),
+}) satisfies z.ZodType<ListIssueEventsInput>;
+
+/** Runtime validator for IssueEvent. */
+export const IssueEventSchema = z.strictObject({
+  "id": z.string(),
+  "title": z.string(),
+  "message": z.string(),
+}) satisfies z.ZodType<IssueEvent>;
+
+/** Runtime validator for IssueEventPage. */
+export const IssueEventPageSchema = z.strictObject({
+  "events": z.array(IssueEventSchema).nullable(),
+}) satisfies z.ZodType<IssueEventPage>;
+
+/** Runtime validator for GetIssueEventInput. */
+export const GetIssueEventInputSchema = z.strictObject({
+  "organization": z.string(),
+  "issueId": z.string(),
+  "eventId": z.string(),
+}) satisfies z.ZodType<GetIssueEventInput>;
+
+/** Runtime validator for ListProjectsInput. */
+export const ListProjectsInputSchema = z.strictObject({
+  "organization": z.string(),
+  "cursor": z.string().optional(),
+  "query": z.string().optional(),
+}) satisfies z.ZodType<ListProjectsInput>;
+
+/** Runtime validator for ProjectPage. */
+export const ProjectPageSchema = z.strictObject({
+  "projects": z.array(ProjectSchema).nullable(),
+}) satisfies z.ZodType<ProjectPage>;
+
+/** Runtime validator for GetProjectInput. */
+export const GetProjectInputSchema = z.strictObject({
+  "organization": z.string(),
+  "slug": z.string(),
+}) satisfies z.ZodType<GetProjectInput>;
+
+/** Runtime validator for ListOrganizationsInput. */
+export const ListOrganizationsInputSchema = z.strictObject({
+  "cursor": z.string().optional(),
+}) satisfies z.ZodType<ListOrganizationsInput>;
+
+/** Runtime validator for Organization. */
+export const OrganizationSchema = z.strictObject({
+  "id": z.string(),
+  "slug": z.string(),
+  "name": z.string(),
+}) satisfies z.ZodType<Organization>;
+
+/** Runtime validator for OrganizationPage. */
+export const OrganizationPageSchema = z.strictObject({
+  "organizations": z.array(OrganizationSchema).nullable(),
+}) satisfies z.ZodType<OrganizationPage>;
+
+/** Runtime validator for CreateOrganizationInput. */
+export const CreateOrganizationInputSchema = z.strictObject({
+  "slug": z.string(),
+  "name": z.string(),
+  "agreeTerms": z.boolean(),
+}) satisfies z.ZodType<CreateOrganizationInput>;
+
+/** Runtime validator for GetOrganizationInput. */
+export const GetOrganizationInputSchema = z.strictObject({
+  "slug": z.string(),
+}) satisfies z.ZodType<GetOrganizationInput>;
+
+/** Runtime validator for UpdateOrganizationInput. */
+export const UpdateOrganizationInputSchema = z.strictObject({
+  "slug": z.string(),
+  "newSlug": z.string(),
+  "name": z.string(),
+}) satisfies z.ZodType<UpdateOrganizationInput>;
+
+/** Runtime validator for UpdateIssueInput. */
+export const UpdateIssueInputSchema = z.strictObject({
+  "organization": z.string(),
+  "id": z.string(),
+  "status": z.string().optional(),
+  "assignedTo": z.string().optional(),
+  "hasSeen": z.boolean().optional(),
+  "isBookmarked": z.boolean().optional(),
+  "isPublic": z.boolean().optional(),
+  "isSubscribed": z.boolean().optional(),
+}) satisfies z.ZodType<UpdateIssueInput>;
+
+/** Runtime validator for UpdateProjectInput. */
+export const UpdateProjectInputSchema = z.strictObject({
+  "organization": z.string(),
+  "slug": z.string(),
+  "newSlug": z.string().optional(),
+  "name": z.string().optional(),
+  "team": z.string().optional(),
+  "platform": z.string().optional(),
+  "isBookmarked": z.boolean().optional(),
+  "digestsMinDelay": signedIntegerSchema.optional(),
+  "digestsMaxDelay": signedIntegerSchema.optional(),
+}) satisfies z.ZodType<UpdateProjectInput>;
+
+/** Runtime validator for ListProjectEventsInput. */
+export const ListProjectEventsInputSchema = z.strictObject({
+  "organization": z.string(),
+  "project": z.string(),
+  "cursor": z.string().optional(),
+}) satisfies z.ZodType<ListProjectEventsInput>;
+
+/** Runtime validator for GetProjectEventInput. */
+export const GetProjectEventInputSchema = z.strictObject({
+  "organization": z.string(),
+  "project": z.string(),
+  "eventId": z.string(),
+}) satisfies z.ZodType<GetProjectEventInput>;

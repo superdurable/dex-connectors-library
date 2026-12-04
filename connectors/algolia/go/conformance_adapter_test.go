@@ -14,6 +14,13 @@ import (
 const conformanceEndpointPath = "/1"
 const conformanceFixturePathPrefix = "/1"
 
+type conformanceAttemptContext struct {
+	providerContext
+	attempt int32
+}
+
+func (context *conformanceAttemptContext) Attempt() int32 { return context.attempt }
+
 type conformanceTransportOption struct{ transport *http.Client }
 
 func (option conformanceTransportOption) applyClientOption(client *Client) {
@@ -25,12 +32,15 @@ func newConformanceInvoker(t *testing.T, scenario conformanceScenario, endpoint 
 		testConnection: {ApplicationID: "TESTAPP", APIKey: sdkgo.NewSecretString("algolia-test-key")},
 	}, conformanceTransportOption{transport})
 	require.NoError(t, err)
-	return &conformanceMappedInvoker{t: t, scenario: scenario, actions: map[string]conformanceOperationInvocation{
-		"getObject": newConformanceQueryInvocation(t, scenario.Input, providerContext{}, client.GetObject(), testConnection),
-		"listIndices": newConformanceQueryInvocation(t, scenario.Input, providerContext{}, client.ListIndices(), testConnection),
-		"search": newConformanceQueryInvocation(t, scenario.Input, providerContext{}, client.Search(), testConnection),
-		"saveObject": newConformanceMutationInvocation(t, scenario.Input, providerContext{}, client.SaveObject(), testConnection, scenario.CallID),
-		"partialUpdateObject": newConformanceMutationInvocation(t, scenario.Input, providerContext{}, client.PartialUpdateObject(), testConnection, scenario.CallID),
-		"deleteObject": newConformanceMutationInvocation(t, scenario.Input, providerContext{}, client.DeleteObject(), testConnection, scenario.CallID),
+	mutationContext := &conformanceAttemptContext{}
+	return &conformanceMappedInvoker{t: t, scenario: scenario, before: func(attempt int) {
+		mutationContext.attempt = int32(attempt)
+	}, actions: map[string]conformanceOperationInvocation{
+		"getObject":           newConformanceQueryInvocation(t, scenario.Input, providerContext{}, client.GetObject(), testConnection),
+		"listIndices":         newConformanceQueryInvocation(t, scenario.Input, providerContext{}, client.ListIndices(), testConnection),
+		"search":              newConformanceQueryInvocation(t, scenario.Input, providerContext{}, client.Search(), testConnection),
+		"saveObject":          newConformanceMutationInvocation(t, scenario.Input, mutationContext, client.SaveObject(), testConnection, scenario.CallID),
+		"partialUpdateObject": newConformanceMutationInvocation(t, scenario.Input, mutationContext, client.PartialUpdateObject(), testConnection, scenario.CallID),
+		"deleteObject":        newConformanceMutationInvocation(t, scenario.Input, mutationContext, client.DeleteObject(), testConnection, scenario.CallID),
 	}}
 }

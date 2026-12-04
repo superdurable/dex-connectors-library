@@ -1015,12 +1015,11 @@
       ],
       "expected": {
         "branch": "",
-        "failureKind": "AVAILABILITY",
+        "failureKind": "TRANSPORT",
         "heartbeat": {
           "attempt": 1,
           "callId": "e7bdcb6c-cb08-5311-91de-419b1da9bb39",
-          "sendCount": 1,
-          "state": "claimed"
+          "state": "canResend"
         },
         "requestCount": 0,
         "retry": true,
@@ -1874,6 +1873,178 @@
       },
       "name": "deleteContact-transportFailure",
       "operation": "deleteContact"
+    },
+    {
+      "attempts": 3,
+      "callId": "e7bdcb6c-cb08-5311-91de-419b1da9bb39",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/contacts",
+          "requestBody": {
+            "campaign": {
+              "campaignId": "abc123"
+            },
+            "email": "ada@example.com",
+            "name": "Ada"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "X-Auth-Token": [
+              "api-key test-token"
+            ]
+          },
+          "status": 500
+        },
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/contacts",
+          "requestBody": {
+            "campaign": {
+              "campaignId": "abc123"
+            },
+            "email": "ada@example.com",
+            "name": "Ada"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "X-Auth-Token": [
+              "api-key test-token"
+            ]
+          },
+          "status": 500
+        },
+        {
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/contacts",
+          "requestBody": {
+            "campaign": {
+              "campaignId": "abc123"
+            },
+            "email": "ada@example.com",
+            "name": "Ada"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "X-Auth-Token": [
+              "api-key test-token"
+            ]
+          },
+          "transportFailure": "before-send"
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "TRANSPORT",
+        "heartbeat": {
+          "attempt": 3,
+          "callId": "e7bdcb6c-cb08-5311-91de-419b1da9bb39",
+          "sendCount": 2,
+          "state": "canResend"
+        },
+        "requestCount": 2,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "e7bdcb6c-cb08-5311-91de-419b1da9bb39",
+      "input": {
+        "campaignId": "abc123",
+        "email": "ada@example.com",
+        "name": "Ada"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "AVAILABILITY",
+          "heartbeat": {
+            "attempt": 1,
+            "callId": "e7bdcb6c-cb08-5311-91de-419b1da9bb39",
+            "sendCount": 1,
+            "state": "claimed"
+          },
+          "retryAfterMs": 0
+        },
+        {
+          "exchangeCount": 2,
+          "failureKind": "AVAILABILITY",
+          "heartbeat": {
+            "attempt": 2,
+            "callId": "e7bdcb6c-cb08-5311-91de-419b1da9bb39",
+            "sendCount": 2,
+            "state": "claimed"
+          },
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "createContact-before-send-on-final-allowed-send",
+      "operation": "createContact"
+    },
+    {
+      "callId": "773b3dba-145b-5099-8538-6a5fa13150a1",
+      "exchanges": [
+        {
+          "body": "{\"contactId\":\"wrong456\",\"email\":\"ada@example.com\",\"name\":\"Ada Byron\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/contacts/abc123",
+          "requestBody": {
+            "email": "ada@example.com",
+            "name": "Ada Byron"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "X-Auth-Token": [
+              "api-key test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "773b3dba-145b-5099-8538-6a5fa13150a1",
+      "input": {
+        "contactId": "abc123",
+        "email": "ada@example.com",
+        "name": "Ada Byron"
+      },
+      "name": "updateContact-wrong-response-identity",
+      "operation": "updateContact"
     }
   ],
   "schemaVersion": 1

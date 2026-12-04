@@ -2,7 +2,8 @@
 // SPDX-License-Identifier: MIT
 
 import { SecretString, newQueryBranch, newQueryRetry, type Call, type CredentialProvider, type Failure, type Query, type QueryAttempt, type QueryDefinition } from '@superdurable/connectors-sdk';
-import { BodyTooLargeError, isHeaderSafeCredential, parseRetryAfter, sendProviderRequest, validateBaseURL, type ProviderRequest, type ProviderResponse } from '@superdurable/connectors-sdk/providerhttp';
+import { BodyTooLargeError, ProviderTransportError, isHeaderSafeCredential, parseRetryAfter, sendProviderRequest, validateBaseURL, type ProviderRequest, type ProviderResponse } from '@superdurable/connectors-sdk/providerhttp';
+import { CreateAccountOperation, DeleteAccountOperation, GetAccountOperation, ListAccountsOperation, UpdateAccountOperation } from './accounts.js';
 import { FindContactDefinition } from './generated/definitions.js';
 import type { Config, Credentials, Contact, FindContactInput } from './generated/models.js';
 
@@ -15,7 +16,13 @@ export interface MicrosoftDynamics365SalesClientOptions {
   /** Provider sender; omitted uses the SDK transport. */ send?: (request: ProviderRequest) => Promise<ProviderResponse>;
   /** Token endpoint; omitted uses the Entra tenant endpoint. */ tokenEndpoint?: string;
 }
-interface Exchange { status: number; body: Uint8Array; retryAfterMs: number; error?: 'credential' | 'request' | 'tooLarge' | 'invalidToken' }
+export interface Exchange {
+  /** HTTP status, or zero before response headers. */ status: number;
+  /** Bounded response body. */ body: Uint8Array;
+  /** Retry delay from the provider, in milliseconds. */ retryAfterMs: number;
+  /** Client-side failure classification. */ error?: 'credential' | 'request' | 'interrupted' | 'tooLarge' | 'invalidToken';
+  /** The request stopped at Entra before reaching Dataverse. */ isTokenResponse?: boolean;
+}
 
 /** Dataverse client that acquires a fresh Entra token for each Query attempt. */
 export class MicrosoftDynamics365SalesClient {
@@ -48,6 +55,16 @@ export class MicrosoftDynamics365SalesClient {
 
   /** Bind the findContact Query. */ findContact(): FindContactOperation { return new FindContactOperation(this); }
 
+  /** Bind the listAccounts operation. */ listAccounts(): ListAccountsOperation { return new ListAccountsOperation(this); }
+
+  /** Bind the getAccount operation. */ getAccount(): GetAccountOperation { return new GetAccountOperation(this); }
+
+  /** Bind the createAccount operation. */ createAccount(): CreateAccountOperation { return new CreateAccountOperation(this); }
+
+  /** Bind the updateAccount operation. */ updateAccount(): UpdateAccountOperation { return new UpdateAccountOperation(this); }
+
+  /** Bind the deleteAccount operation. */ deleteAccount(): DeleteAccountOperation { return new DeleteAccountOperation(this); }
+
   private async request(call: Call, method: string, url: string, headers: Record<string, string>, body?: Uint8Array): Promise<Exchange> {
     const request: ProviderRequest = { url, method, headers, ...(body ? { body } : {}),
       maxResponseBytes: this.maxResponseBytes, timeoutMs: this.timeoutMs,
@@ -60,6 +77,9 @@ export class MicrosoftDynamics365SalesClient {
       if (error instanceof BodyTooLargeError && error.status !== undefined) {
         response = { status: error.status, headers: error.headers ?? {}, body: new Uint8Array() };
         isTooLarge = true;
+      } else if (error instanceof ProviderTransportError && error.status !== undefined) {
+        return { ...emptyExchange('interrupted'), status: error.status,
+          retryAfterMs: parseRetryAfter(header(error.headers ?? {}, 'retry-after')) };
       } else return emptyExchange('request');
     }
     const retryAfterMs = parseRetryAfter(header(response.headers, 'retry-after'));
@@ -68,8 +88,9 @@ export class MicrosoftDynamics365SalesClient {
     return { status: response.status, body: response.body, retryAfterMs };
   }
 
-  /** Acquire a token and query at most two matching contacts. */
-  async queryContacts(call: Call, emailAddress: string): Promise<Exchange> {
+  /** Mint one token and send a bounded request to the configured Dataverse origin. */
+  async requestDataverse(call: Call, method: 'GET' | 'PATCH' | 'DELETE', path: string, body?: Uint8Array, condition?: Readonly<Record<string, string>>): Promise<Exchange> {
+    if (!path.startsWith('/api/data/v9.2/')) return emptyExchange('request');
     let clientSecret: string;
     try {
       const credentials = await this.credentials.resolve(call, call.context.cancellationSignal);
@@ -78,7 +99,7 @@ export class MicrosoftDynamics365SalesClient {
     if (!isHeaderSafeCredential(clientSecret)) return emptyExchange('credential');
     const form = new URLSearchParams({ client_id: this.clientId, client_secret: clientSecret, scope: `${this.environmentUrl}/.default`, grant_type: 'client_credentials' }).toString();
     const token = await this.request(call, 'POST', this.tokenEndpoint, { 'Content-Type': 'application/x-www-form-urlencoded' }, Buffer.from(form));
-    if (token.status !== 200 || token.error) return token;
+    if (token.status !== 200 || token.error) return { ...token, isTokenResponse: true };
     let accessToken: string;
     try {
       const parsed: unknown = JSON.parse(Buffer.from(token.body).toString('utf8'));
@@ -88,9 +109,17 @@ export class MicrosoftDynamics365SalesClient {
         return { ...emptyExchange('invalidToken'), status: 200 };
       accessToken = fields.access_token;
     } catch { return { ...emptyExchange('invalidToken'), status: 200 }; }
+    return this.request(call, method, this.environmentUrl + path, {
+      Authorization: `Bearer ${accessToken}`, Accept: 'application/json',
+      'OData-Version': '4.0', 'OData-MaxVersion': '4.0', ...condition,
+    }, body);
+  }
+
+  /** Acquire a token and query at most two matching contacts. */
+  async queryContacts(call: Call, emailAddress: string): Promise<Exchange> {
     const filter = `emailaddress1 eq '${emailAddress.replaceAll("'", "''")}'`;
     const query = new URLSearchParams({ '$select': 'contactid,fullname,emailaddress1', '$filter': filter, '$top': '2' }).toString();
-    return this.request(call, 'GET', `${this.environmentUrl}/api/data/v9.2/contacts?${query}`, { Authorization: `Bearer ${accessToken}`, Accept: 'application/json', 'OData-Version': '4.0', 'OData-MaxVersion': '4.0' });
+    return this.requestDataverse(call, 'GET', `/api/data/v9.2/contacts?${query}`);
   }
 
 }
@@ -110,6 +139,7 @@ export class FindContactOperation implements Query<FindContactInput, Contact> {
     if (exchange.status === 408 || exchange.status >= 500) return retry('AVAILABILITY', 'Microsoft is temporarily unavailable', exchange.retryAfterMs);
     if (exchange.error === 'tooLarge') return terminal('invalidResponse', 'RESPONSE_TOO_LARGE', 'Microsoft response exceeded the configured limit');
     if (exchange.error === 'invalidToken') return terminal('invalidResponse', 'PROTOCOL', 'Entra returned an invalid access token');
+    if (exchange.error === 'interrupted') return retry('TRANSPORT', 'Microsoft response was interrupted');
     if (exchange.status !== 200) return terminal('providerRejected', 'PROVIDER_REJECTION', `Microsoft rejected HTTP ${exchange.status}`);
     let records: unknown;
     try {

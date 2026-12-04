@@ -2,16 +2,151 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { branchCase, retryCase, type Case, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
+import { branchCase, retryCase, uncertainCase, type Case, newMutation, type MockMutation, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
-import type { ListCampaignsInput, CampaignSummary, CampaignsPage } from './models.js';
-import { ListCampaignsInputSchema, CampaignSummarySchema, CampaignsPageSchema } from './models.js';
-import { ProviderID, ListCampaignsDefinition } from './definitions.js';
+import type { ListAdsInput, AdSummary, AdsPage, GetAdInput, CreateResponsiveSearchAdInput, AdMutationResult, UpdateAdInput, DeleteAdInput, ListKeywordsInput, KeywordSummary, KeywordsPage, GetKeywordInput, CreateKeywordInput, KeywordMutationResult, UpdateKeywordInput, DeleteKeywordInput, ListAdGroupsInput, AdGroupSummary, AdGroupsPage, GetAdGroupInput, CreateAdGroupInput, AdGroupMutationResult, UpdateAdGroupInput, DeleteAdGroupInput, GetCampaignInput, CampaignSummary, CreateCampaignInput, CampaignMutationResult, UpdateCampaignInput, DeleteCampaignInput, ListCampaignsInput, CampaignsPage } from './models.js';
+import { ListAdsInputSchema, AdSummarySchema, AdsPageSchema, GetAdInputSchema, CreateResponsiveSearchAdInputSchema, AdMutationResultSchema, UpdateAdInputSchema, DeleteAdInputSchema, ListKeywordsInputSchema, KeywordSummarySchema, KeywordsPageSchema, GetKeywordInputSchema, CreateKeywordInputSchema, KeywordMutationResultSchema, UpdateKeywordInputSchema, DeleteKeywordInputSchema, ListAdGroupsInputSchema, AdGroupSummarySchema, AdGroupsPageSchema, GetAdGroupInputSchema, CreateAdGroupInputSchema, AdGroupMutationResultSchema, UpdateAdGroupInputSchema, DeleteAdGroupInputSchema, GetCampaignInputSchema, CampaignSummarySchema, CreateCampaignInputSchema, CampaignMutationResultSchema, UpdateCampaignInputSchema, DeleteCampaignInputSchema, ListCampaignsInputSchema, CampaignsPageSchema } from './models.js';
+import { ProviderID, ListAdsDefinition, GetAdDefinition, CreateResponsiveSearchAdDefinition, UpdateAdDefinition, DeleteAdDefinition, ListKeywordsDefinition, GetKeywordDefinition, CreateKeywordDefinition, UpdateKeywordDefinition, DeleteKeywordDefinition, ListAdGroupsDefinition, GetAdGroupDefinition, CreateAdGroupDefinition, UpdateAdGroupDefinition, DeleteAdGroupDefinition, GetCampaignDefinition, CreateCampaignDefinition, UpdateCampaignDefinition, DeleteCampaignDefinition, ListCampaignsDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
-/** Go zero value for ListCampaignsInput in scripted cases. */
-export const emptyListCampaignsInput: ListCampaignsInput = ListCampaignsInputSchema.parse({
+/** Go zero value for ListAdsInput in scripted cases. */
+export const emptyListAdsInput: ListAdsInput = ListAdsInputSchema.parse({
   "accountId": '',
+  "adGroupId": '',
+});
+/** Go zero value for AdSummary in scripted cases. */
+export const emptyAdSummary: AdSummary = AdSummarySchema.parse({
+  "id": '',
+  "status": '',
+  "finalUrl": '',
+});
+/** Go zero value for AdsPage in scripted cases. */
+export const emptyAdsPage: AdsPage = AdsPageSchema.parse({
+  "ads": [],
+});
+/** Go zero value for GetAdInput in scripted cases. */
+export const emptyGetAdInput: GetAdInput = GetAdInputSchema.parse({
+  "accountId": '',
+  "adGroupId": '',
+  "adId": '',
+});
+/** Go zero value for CreateResponsiveSearchAdInput in scripted cases. */
+export const emptyCreateResponsiveSearchAdInput: CreateResponsiveSearchAdInput = CreateResponsiveSearchAdInputSchema.parse({
+  "accountId": '',
+  "adGroupId": '',
+  "finalUrl": '',
+  "headlines": [],
+  "descriptions": [],
+});
+/** Go zero value for AdMutationResult in scripted cases. */
+export const emptyAdMutationResult: AdMutationResult = AdMutationResultSchema.parse({
+  "adId": '',
+});
+/** Go zero value for UpdateAdInput in scripted cases. */
+export const emptyUpdateAdInput: UpdateAdInput = UpdateAdInputSchema.parse({
+  "accountId": '',
+  "adGroupId": '',
+  "adId": '',
+  "status": '',
+});
+/** Go zero value for DeleteAdInput in scripted cases. */
+export const emptyDeleteAdInput: DeleteAdInput = DeleteAdInputSchema.parse({
+  "accountId": '',
+  "adGroupId": '',
+  "adId": '',
+});
+/** Go zero value for ListKeywordsInput in scripted cases. */
+export const emptyListKeywordsInput: ListKeywordsInput = ListKeywordsInputSchema.parse({
+  "accountId": '',
+  "adGroupId": '',
+});
+/** Go zero value for KeywordSummary in scripted cases. */
+export const emptyKeywordSummary: KeywordSummary = KeywordSummarySchema.parse({
+  "id": '',
+  "text": '',
+  "matchType": '',
+  "status": '',
+});
+/** Go zero value for KeywordsPage in scripted cases. */
+export const emptyKeywordsPage: KeywordsPage = KeywordsPageSchema.parse({
+  "keywords": [],
+});
+/** Go zero value for GetKeywordInput in scripted cases. */
+export const emptyGetKeywordInput: GetKeywordInput = GetKeywordInputSchema.parse({
+  "accountId": '',
+  "adGroupId": '',
+  "keywordId": '',
+});
+/** Go zero value for CreateKeywordInput in scripted cases. */
+export const emptyCreateKeywordInput: CreateKeywordInput = CreateKeywordInputSchema.parse({
+  "accountId": '',
+  "adGroupId": '',
+  "text": '',
+  "matchType": '',
+});
+/** Go zero value for KeywordMutationResult in scripted cases. */
+export const emptyKeywordMutationResult: KeywordMutationResult = KeywordMutationResultSchema.parse({
+  "keywordId": '',
+});
+/** Go zero value for UpdateKeywordInput in scripted cases. */
+export const emptyUpdateKeywordInput: UpdateKeywordInput = UpdateKeywordInputSchema.parse({
+  "accountId": '',
+  "adGroupId": '',
+  "keywordId": '',
+});
+/** Go zero value for DeleteKeywordInput in scripted cases. */
+export const emptyDeleteKeywordInput: DeleteKeywordInput = DeleteKeywordInputSchema.parse({
+  "accountId": '',
+  "adGroupId": '',
+  "keywordId": '',
+});
+/** Go zero value for ListAdGroupsInput in scripted cases. */
+export const emptyListAdGroupsInput: ListAdGroupsInput = ListAdGroupsInputSchema.parse({
+  "accountId": '',
+  "campaignId": '',
+});
+/** Go zero value for AdGroupSummary in scripted cases. */
+export const emptyAdGroupSummary: AdGroupSummary = AdGroupSummarySchema.parse({
+  "id": '',
+  "name": '',
+  "status": '',
+});
+/** Go zero value for AdGroupsPage in scripted cases. */
+export const emptyAdGroupsPage: AdGroupsPage = AdGroupsPageSchema.parse({
+  "adGroups": [],
+});
+/** Go zero value for GetAdGroupInput in scripted cases. */
+export const emptyGetAdGroupInput: GetAdGroupInput = GetAdGroupInputSchema.parse({
+  "accountId": '',
+  "campaignId": '',
+  "adGroupId": '',
+});
+/** Go zero value for CreateAdGroupInput in scripted cases. */
+export const emptyCreateAdGroupInput: CreateAdGroupInput = CreateAdGroupInputSchema.parse({
+  "accountId": '',
+  "campaignId": '',
+  "name": '',
+});
+/** Go zero value for AdGroupMutationResult in scripted cases. */
+export const emptyAdGroupMutationResult: AdGroupMutationResult = AdGroupMutationResultSchema.parse({
+  "adGroupId": '',
+});
+/** Go zero value for UpdateAdGroupInput in scripted cases. */
+export const emptyUpdateAdGroupInput: UpdateAdGroupInput = UpdateAdGroupInputSchema.parse({
+  "accountId": '',
+  "campaignId": '',
+  "adGroupId": '',
+});
+/** Go zero value for DeleteAdGroupInput in scripted cases. */
+export const emptyDeleteAdGroupInput: DeleteAdGroupInput = DeleteAdGroupInputSchema.parse({
+  "accountId": '',
+  "campaignId": '',
+  "adGroupId": '',
+});
+/** Go zero value for GetCampaignInput in scripted cases. */
+export const emptyGetCampaignInput: GetCampaignInput = GetCampaignInputSchema.parse({
+  "accountId": '',
+  "campaignId": '',
 });
 /** Go zero value for CampaignSummary in scripted cases. */
 export const emptyCampaignSummary: CampaignSummary = CampaignSummarySchema.parse({
@@ -20,10 +155,385 @@ export const emptyCampaignSummary: CampaignSummary = CampaignSummarySchema.parse
   "campaignType": '',
   "status": '',
 });
+/** Go zero value for CreateCampaignInput in scripted cases. */
+export const emptyCreateCampaignInput: CreateCampaignInput = CreateCampaignInputSchema.parse({
+  "accountId": '',
+  "name": '',
+  "dailyBudget": 0,
+  "timeZone": '',
+});
+/** Go zero value for CampaignMutationResult in scripted cases. */
+export const emptyCampaignMutationResult: CampaignMutationResult = CampaignMutationResultSchema.parse({
+  "campaignId": '',
+});
+/** Go zero value for UpdateCampaignInput in scripted cases. */
+export const emptyUpdateCampaignInput: UpdateCampaignInput = UpdateCampaignInputSchema.parse({
+  "accountId": '',
+  "campaignId": '',
+});
+/** Go zero value for DeleteCampaignInput in scripted cases. */
+export const emptyDeleteCampaignInput: DeleteCampaignInput = DeleteCampaignInputSchema.parse({
+  "accountId": '',
+  "campaignId": '',
+});
+/** Go zero value for ListCampaignsInput in scripted cases. */
+export const emptyListCampaignsInput: ListCampaignsInput = ListCampaignsInputSchema.parse({
+  "accountId": '',
+});
 /** Go zero value for CampaignsPage in scripted cases. */
 export const emptyCampaignsPage: CampaignsPage = CampaignsPageSchema.parse({
   "campaigns": [],
 });
+
+/** Script the listed branch. */
+export function listAdsListed(value: AdsPage, failure?: Failure): Case<AdsPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listAdsProviderRejected(value: AdsPage, failure?: Failure): Case<AdsPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listAdsInvalidResponse(value: AdsPage, failure?: Failure): Case<AdsPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listAdsDefect(value: AdsPage, failure?: Failure): Case<AdsPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listAds. */
+export function listAdsRetry(failure: Failure, retryAfterMs = 0): Case<AdsPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listAds. */
+export function listAdsListedDefault(): Case<AdsPage> {
+  const value = AdsPageSchema.parse({"ads":[{"finalUrl":"https://example.com","id":"55","status":"Paused"}]});
+  return branchCase("listed", value);
+}
+/** Default listAds scenario. */
+export function listAdsDefault(): Case<AdsPage> { return listAdsListedDefault(); }
+
+/** Script the found branch. */
+export function getAdFound(value: AdSummary, failure?: Failure): Case<AdSummary> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getAdNotFound(value: AdSummary, failure?: Failure): Case<AdSummary> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getAdProviderRejected(value: AdSummary, failure?: Failure): Case<AdSummary> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getAdInvalidResponse(value: AdSummary, failure?: Failure): Case<AdSummary> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getAdDefect(value: AdSummary, failure?: Failure): Case<AdSummary> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getAd. */
+export function getAdRetry(failure: Failure, retryAfterMs = 0): Case<AdSummary> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getAd. */
+export function getAdFoundDefault(): Case<AdSummary> {
+  const value = AdSummarySchema.parse({"finalUrl":"https://example.com","id":"55","status":"Paused"});
+  return branchCase("found", value);
+}
+/** Default getAd scenario. */
+export function getAdDefault(): Case<AdSummary> { return getAdFoundDefault(); }
+
+/** Script the created branch. */
+export function createResponsiveSearchAdCreated(value: AdMutationResult, failure?: Failure): Case<AdMutationResult> { return branchCase("created", value, failure); }
+/** Script the providerRejected branch. */
+export function createResponsiveSearchAdProviderRejected(value: AdMutationResult, failure?: Failure): Case<AdMutationResult> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function createResponsiveSearchAdDefect(value: AdMutationResult, failure?: Failure): Case<AdMutationResult> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createResponsiveSearchAd. */
+export function createResponsiveSearchAdRetry(failure: Failure, retryAfterMs = 0): Case<AdMutationResult> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain createResponsiveSearchAd attempt. */
+export function createResponsiveSearchAdUncertain(value: AdMutationResult, failure: Failure): Case<AdMutationResult> { return uncertainCase(value, failure); }
+/** Manifest scenario createdDefault for createResponsiveSearchAd. */
+export function createResponsiveSearchAdCreatedDefault(): Case<AdMutationResult> {
+  const value = AdMutationResultSchema.parse({"adId":"55"});
+  return branchCase("created", value);
+}
+/** Default createResponsiveSearchAd scenario. */
+export function createResponsiveSearchAdDefault(): Case<AdMutationResult> { return createResponsiveSearchAdCreatedDefault(); }
+
+/** Script the updated branch. */
+export function updateAdUpdated(value: AdMutationResult, failure?: Failure): Case<AdMutationResult> { return branchCase("updated", value, failure); }
+/** Script the providerRejected branch. */
+export function updateAdProviderRejected(value: AdMutationResult, failure?: Failure): Case<AdMutationResult> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function updateAdInvalidResponse(value: AdMutationResult, failure?: Failure): Case<AdMutationResult> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function updateAdDefect(value: AdMutationResult, failure?: Failure): Case<AdMutationResult> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updateAd. */
+export function updateAdRetry(failure: Failure, retryAfterMs = 0): Case<AdMutationResult> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario updatedDefault for updateAd. */
+export function updateAdUpdatedDefault(): Case<AdMutationResult> {
+  const value = AdMutationResultSchema.parse({"adId":"55"});
+  return branchCase("updated", value);
+}
+/** Default updateAd scenario. */
+export function updateAdDefault(): Case<AdMutationResult> { return updateAdUpdatedDefault(); }
+
+/** Script the deleted branch. */
+export function deleteAdDeleted(value: AdMutationResult, failure?: Failure): Case<AdMutationResult> { return branchCase("deleted", value, failure); }
+/** Script the providerRejected branch. */
+export function deleteAdProviderRejected(value: AdMutationResult, failure?: Failure): Case<AdMutationResult> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function deleteAdInvalidResponse(value: AdMutationResult, failure?: Failure): Case<AdMutationResult> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function deleteAdDefect(value: AdMutationResult, failure?: Failure): Case<AdMutationResult> { return branchCase("defect", value, failure); }
+/** Script a safe retry of deleteAd. */
+export function deleteAdRetry(failure: Failure, retryAfterMs = 0): Case<AdMutationResult> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario deletedDefault for deleteAd. */
+export function deleteAdDeletedDefault(): Case<AdMutationResult> {
+  const value = AdMutationResultSchema.parse({"adId":"55"});
+  return branchCase("deleted", value);
+}
+/** Default deleteAd scenario. */
+export function deleteAdDefault(): Case<AdMutationResult> { return deleteAdDeletedDefault(); }
+
+/** Script the listed branch. */
+export function listKeywordsListed(value: KeywordsPage, failure?: Failure): Case<KeywordsPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listKeywordsProviderRejected(value: KeywordsPage, failure?: Failure): Case<KeywordsPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listKeywordsInvalidResponse(value: KeywordsPage, failure?: Failure): Case<KeywordsPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listKeywordsDefect(value: KeywordsPage, failure?: Failure): Case<KeywordsPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listKeywords. */
+export function listKeywordsRetry(failure: Failure, retryAfterMs = 0): Case<KeywordsPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listKeywords. */
+export function listKeywordsListedDefault(): Case<KeywordsPage> {
+  const value = KeywordsPageSchema.parse({"keywords":[{"id":"44","matchType":"Exact","status":"Paused","text":"example shoes"}]});
+  return branchCase("listed", value);
+}
+/** Default listKeywords scenario. */
+export function listKeywordsDefault(): Case<KeywordsPage> { return listKeywordsListedDefault(); }
+
+/** Script the found branch. */
+export function getKeywordFound(value: KeywordSummary, failure?: Failure): Case<KeywordSummary> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getKeywordNotFound(value: KeywordSummary, failure?: Failure): Case<KeywordSummary> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getKeywordProviderRejected(value: KeywordSummary, failure?: Failure): Case<KeywordSummary> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getKeywordInvalidResponse(value: KeywordSummary, failure?: Failure): Case<KeywordSummary> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getKeywordDefect(value: KeywordSummary, failure?: Failure): Case<KeywordSummary> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getKeyword. */
+export function getKeywordRetry(failure: Failure, retryAfterMs = 0): Case<KeywordSummary> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getKeyword. */
+export function getKeywordFoundDefault(): Case<KeywordSummary> {
+  const value = KeywordSummarySchema.parse({"id":"44","matchType":"Exact","status":"Paused","text":"example shoes"});
+  return branchCase("found", value);
+}
+/** Default getKeyword scenario. */
+export function getKeywordDefault(): Case<KeywordSummary> { return getKeywordFoundDefault(); }
+
+/** Script the created branch. */
+export function createKeywordCreated(value: KeywordMutationResult, failure?: Failure): Case<KeywordMutationResult> { return branchCase("created", value, failure); }
+/** Script the providerRejected branch. */
+export function createKeywordProviderRejected(value: KeywordMutationResult, failure?: Failure): Case<KeywordMutationResult> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function createKeywordDefect(value: KeywordMutationResult, failure?: Failure): Case<KeywordMutationResult> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createKeyword. */
+export function createKeywordRetry(failure: Failure, retryAfterMs = 0): Case<KeywordMutationResult> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain createKeyword attempt. */
+export function createKeywordUncertain(value: KeywordMutationResult, failure: Failure): Case<KeywordMutationResult> { return uncertainCase(value, failure); }
+/** Manifest scenario createdDefault for createKeyword. */
+export function createKeywordCreatedDefault(): Case<KeywordMutationResult> {
+  const value = KeywordMutationResultSchema.parse({"keywordId":"44"});
+  return branchCase("created", value);
+}
+/** Default createKeyword scenario. */
+export function createKeywordDefault(): Case<KeywordMutationResult> { return createKeywordCreatedDefault(); }
+
+/** Script the updated branch. */
+export function updateKeywordUpdated(value: KeywordMutationResult, failure?: Failure): Case<KeywordMutationResult> { return branchCase("updated", value, failure); }
+/** Script the providerRejected branch. */
+export function updateKeywordProviderRejected(value: KeywordMutationResult, failure?: Failure): Case<KeywordMutationResult> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function updateKeywordInvalidResponse(value: KeywordMutationResult, failure?: Failure): Case<KeywordMutationResult> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function updateKeywordDefect(value: KeywordMutationResult, failure?: Failure): Case<KeywordMutationResult> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updateKeyword. */
+export function updateKeywordRetry(failure: Failure, retryAfterMs = 0): Case<KeywordMutationResult> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario updatedDefault for updateKeyword. */
+export function updateKeywordUpdatedDefault(): Case<KeywordMutationResult> {
+  const value = KeywordMutationResultSchema.parse({"keywordId":"44"});
+  return branchCase("updated", value);
+}
+/** Default updateKeyword scenario. */
+export function updateKeywordDefault(): Case<KeywordMutationResult> { return updateKeywordUpdatedDefault(); }
+
+/** Script the deleted branch. */
+export function deleteKeywordDeleted(value: KeywordMutationResult, failure?: Failure): Case<KeywordMutationResult> { return branchCase("deleted", value, failure); }
+/** Script the providerRejected branch. */
+export function deleteKeywordProviderRejected(value: KeywordMutationResult, failure?: Failure): Case<KeywordMutationResult> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function deleteKeywordInvalidResponse(value: KeywordMutationResult, failure?: Failure): Case<KeywordMutationResult> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function deleteKeywordDefect(value: KeywordMutationResult, failure?: Failure): Case<KeywordMutationResult> { return branchCase("defect", value, failure); }
+/** Script a safe retry of deleteKeyword. */
+export function deleteKeywordRetry(failure: Failure, retryAfterMs = 0): Case<KeywordMutationResult> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario deletedDefault for deleteKeyword. */
+export function deleteKeywordDeletedDefault(): Case<KeywordMutationResult> {
+  const value = KeywordMutationResultSchema.parse({"keywordId":"44"});
+  return branchCase("deleted", value);
+}
+/** Default deleteKeyword scenario. */
+export function deleteKeywordDefault(): Case<KeywordMutationResult> { return deleteKeywordDeletedDefault(); }
+
+/** Script the listed branch. */
+export function listAdGroupsListed(value: AdGroupsPage, failure?: Failure): Case<AdGroupsPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listAdGroupsProviderRejected(value: AdGroupsPage, failure?: Failure): Case<AdGroupsPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listAdGroupsInvalidResponse(value: AdGroupsPage, failure?: Failure): Case<AdGroupsPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listAdGroupsDefect(value: AdGroupsPage, failure?: Failure): Case<AdGroupsPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listAdGroups. */
+export function listAdGroupsRetry(failure: Failure, retryAfterMs = 0): Case<AdGroupsPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listAdGroups. */
+export function listAdGroupsListedDefault(): Case<AdGroupsPage> {
+  const value = AdGroupsPageSchema.parse({"adGroups":[{"id":"33","name":"Example","status":"Paused"}]});
+  return branchCase("listed", value);
+}
+/** Default listAdGroups scenario. */
+export function listAdGroupsDefault(): Case<AdGroupsPage> { return listAdGroupsListedDefault(); }
+
+/** Script the found branch. */
+export function getAdGroupFound(value: AdGroupSummary, failure?: Failure): Case<AdGroupSummary> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getAdGroupNotFound(value: AdGroupSummary, failure?: Failure): Case<AdGroupSummary> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getAdGroupProviderRejected(value: AdGroupSummary, failure?: Failure): Case<AdGroupSummary> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getAdGroupInvalidResponse(value: AdGroupSummary, failure?: Failure): Case<AdGroupSummary> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getAdGroupDefect(value: AdGroupSummary, failure?: Failure): Case<AdGroupSummary> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getAdGroup. */
+export function getAdGroupRetry(failure: Failure, retryAfterMs = 0): Case<AdGroupSummary> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getAdGroup. */
+export function getAdGroupFoundDefault(): Case<AdGroupSummary> {
+  const value = AdGroupSummarySchema.parse({"id":"33","name":"Example","status":"Paused"});
+  return branchCase("found", value);
+}
+/** Default getAdGroup scenario. */
+export function getAdGroupDefault(): Case<AdGroupSummary> { return getAdGroupFoundDefault(); }
+
+/** Script the created branch. */
+export function createAdGroupCreated(value: AdGroupMutationResult, failure?: Failure): Case<AdGroupMutationResult> { return branchCase("created", value, failure); }
+/** Script the providerRejected branch. */
+export function createAdGroupProviderRejected(value: AdGroupMutationResult, failure?: Failure): Case<AdGroupMutationResult> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function createAdGroupDefect(value: AdGroupMutationResult, failure?: Failure): Case<AdGroupMutationResult> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createAdGroup. */
+export function createAdGroupRetry(failure: Failure, retryAfterMs = 0): Case<AdGroupMutationResult> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain createAdGroup attempt. */
+export function createAdGroupUncertain(value: AdGroupMutationResult, failure: Failure): Case<AdGroupMutationResult> { return uncertainCase(value, failure); }
+/** Manifest scenario createdDefault for createAdGroup. */
+export function createAdGroupCreatedDefault(): Case<AdGroupMutationResult> {
+  const value = AdGroupMutationResultSchema.parse({"adGroupId":"33"});
+  return branchCase("created", value);
+}
+/** Default createAdGroup scenario. */
+export function createAdGroupDefault(): Case<AdGroupMutationResult> { return createAdGroupCreatedDefault(); }
+
+/** Script the updated branch. */
+export function updateAdGroupUpdated(value: AdGroupMutationResult, failure?: Failure): Case<AdGroupMutationResult> { return branchCase("updated", value, failure); }
+/** Script the providerRejected branch. */
+export function updateAdGroupProviderRejected(value: AdGroupMutationResult, failure?: Failure): Case<AdGroupMutationResult> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function updateAdGroupInvalidResponse(value: AdGroupMutationResult, failure?: Failure): Case<AdGroupMutationResult> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function updateAdGroupDefect(value: AdGroupMutationResult, failure?: Failure): Case<AdGroupMutationResult> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updateAdGroup. */
+export function updateAdGroupRetry(failure: Failure, retryAfterMs = 0): Case<AdGroupMutationResult> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario updatedDefault for updateAdGroup. */
+export function updateAdGroupUpdatedDefault(): Case<AdGroupMutationResult> {
+  const value = AdGroupMutationResultSchema.parse({"adGroupId":"33"});
+  return branchCase("updated", value);
+}
+/** Default updateAdGroup scenario. */
+export function updateAdGroupDefault(): Case<AdGroupMutationResult> { return updateAdGroupUpdatedDefault(); }
+
+/** Script the deleted branch. */
+export function deleteAdGroupDeleted(value: AdGroupMutationResult, failure?: Failure): Case<AdGroupMutationResult> { return branchCase("deleted", value, failure); }
+/** Script the providerRejected branch. */
+export function deleteAdGroupProviderRejected(value: AdGroupMutationResult, failure?: Failure): Case<AdGroupMutationResult> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function deleteAdGroupInvalidResponse(value: AdGroupMutationResult, failure?: Failure): Case<AdGroupMutationResult> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function deleteAdGroupDefect(value: AdGroupMutationResult, failure?: Failure): Case<AdGroupMutationResult> { return branchCase("defect", value, failure); }
+/** Script a safe retry of deleteAdGroup. */
+export function deleteAdGroupRetry(failure: Failure, retryAfterMs = 0): Case<AdGroupMutationResult> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario deletedDefault for deleteAdGroup. */
+export function deleteAdGroupDeletedDefault(): Case<AdGroupMutationResult> {
+  const value = AdGroupMutationResultSchema.parse({"adGroupId":"33"});
+  return branchCase("deleted", value);
+}
+/** Default deleteAdGroup scenario. */
+export function deleteAdGroupDefault(): Case<AdGroupMutationResult> { return deleteAdGroupDeletedDefault(); }
+
+/** Script the found branch. */
+export function getCampaignFound(value: CampaignSummary, failure?: Failure): Case<CampaignSummary> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getCampaignNotFound(value: CampaignSummary, failure?: Failure): Case<CampaignSummary> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getCampaignProviderRejected(value: CampaignSummary, failure?: Failure): Case<CampaignSummary> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getCampaignInvalidResponse(value: CampaignSummary, failure?: Failure): Case<CampaignSummary> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getCampaignDefect(value: CampaignSummary, failure?: Failure): Case<CampaignSummary> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getCampaign. */
+export function getCampaignRetry(failure: Failure, retryAfterMs = 0): Case<CampaignSummary> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getCampaign. */
+export function getCampaignFoundDefault(): Case<CampaignSummary> {
+  const value = CampaignSummarySchema.parse({"campaignType":"Search","id":"98765","name":"Sample Search","status":"Active"});
+  return branchCase("found", value);
+}
+/** Default getCampaign scenario. */
+export function getCampaignDefault(): Case<CampaignSummary> { return getCampaignFoundDefault(); }
+
+/** Script the created branch. */
+export function createCampaignCreated(value: CampaignMutationResult, failure?: Failure): Case<CampaignMutationResult> { return branchCase("created", value, failure); }
+/** Script the providerRejected branch. */
+export function createCampaignProviderRejected(value: CampaignMutationResult, failure?: Failure): Case<CampaignMutationResult> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function createCampaignDefect(value: CampaignMutationResult, failure?: Failure): Case<CampaignMutationResult> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createCampaign. */
+export function createCampaignRetry(failure: Failure, retryAfterMs = 0): Case<CampaignMutationResult> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain createCampaign attempt. */
+export function createCampaignUncertain(value: CampaignMutationResult, failure: Failure): Case<CampaignMutationResult> { return uncertainCase(value, failure); }
+/** Manifest scenario createdDefault for createCampaign. */
+export function createCampaignCreatedDefault(): Case<CampaignMutationResult> {
+  const value = CampaignMutationResultSchema.parse({"campaignId":"98765"});
+  return branchCase("created", value);
+}
+/** Default createCampaign scenario. */
+export function createCampaignDefault(): Case<CampaignMutationResult> { return createCampaignCreatedDefault(); }
+
+/** Script the updated branch. */
+export function updateCampaignUpdated(value: CampaignMutationResult, failure?: Failure): Case<CampaignMutationResult> { return branchCase("updated", value, failure); }
+/** Script the providerRejected branch. */
+export function updateCampaignProviderRejected(value: CampaignMutationResult, failure?: Failure): Case<CampaignMutationResult> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function updateCampaignInvalidResponse(value: CampaignMutationResult, failure?: Failure): Case<CampaignMutationResult> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function updateCampaignDefect(value: CampaignMutationResult, failure?: Failure): Case<CampaignMutationResult> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updateCampaign. */
+export function updateCampaignRetry(failure: Failure, retryAfterMs = 0): Case<CampaignMutationResult> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario updatedDefault for updateCampaign. */
+export function updateCampaignUpdatedDefault(): Case<CampaignMutationResult> {
+  const value = CampaignMutationResultSchema.parse({"campaignId":"98765"});
+  return branchCase("updated", value);
+}
+/** Default updateCampaign scenario. */
+export function updateCampaignDefault(): Case<CampaignMutationResult> { return updateCampaignUpdatedDefault(); }
+
+/** Script the deleted branch. */
+export function deleteCampaignDeleted(value: CampaignMutationResult, failure?: Failure): Case<CampaignMutationResult> { return branchCase("deleted", value, failure); }
+/** Script the providerRejected branch. */
+export function deleteCampaignProviderRejected(value: CampaignMutationResult, failure?: Failure): Case<CampaignMutationResult> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function deleteCampaignInvalidResponse(value: CampaignMutationResult, failure?: Failure): Case<CampaignMutationResult> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function deleteCampaignDefect(value: CampaignMutationResult, failure?: Failure): Case<CampaignMutationResult> { return branchCase("defect", value, failure); }
+/** Script a safe retry of deleteCampaign. */
+export function deleteCampaignRetry(failure: Failure, retryAfterMs = 0): Case<CampaignMutationResult> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario deletedDefault for deleteCampaign. */
+export function deleteCampaignDeletedDefault(): Case<CampaignMutationResult> {
+  const value = CampaignMutationResultSchema.parse({"campaignId":"98765"});
+  return branchCase("deleted", value);
+}
+/** Default deleteCampaign scenario. */
+export function deleteCampaignDefault(): Case<CampaignMutationResult> { return deleteCampaignDeletedDefault(); }
 
 /** Script the listed branch. */
 export function listCampaignsListed(value: CampaignsPage, failure?: Failure): Case<CampaignsPage> { return branchCase("listed", value, failure); }
@@ -45,17 +555,93 @@ export function listCampaignsDefault(): Case<CampaignsPage> { return listCampaig
 
 /** Scripted operations and manifest defaults for this connector. */
 export class GeneratedMock implements Operations {
+  readonly #listAds: MockQuery<ListAdsInput, AdsPage>;
+  readonly #getAd: MockQuery<GetAdInput, AdSummary>;
+  readonly #createResponsiveSearchAd: MockMutation<CreateResponsiveSearchAdInput, AdMutationResult>;
+  readonly #updateAd: MockMutation<UpdateAdInput, AdMutationResult>;
+  readonly #deleteAd: MockMutation<DeleteAdInput, AdMutationResult>;
+  readonly #listKeywords: MockQuery<ListKeywordsInput, KeywordsPage>;
+  readonly #getKeyword: MockQuery<GetKeywordInput, KeywordSummary>;
+  readonly #createKeyword: MockMutation<CreateKeywordInput, KeywordMutationResult>;
+  readonly #updateKeyword: MockMutation<UpdateKeywordInput, KeywordMutationResult>;
+  readonly #deleteKeyword: MockMutation<DeleteKeywordInput, KeywordMutationResult>;
+  readonly #listAdGroups: MockQuery<ListAdGroupsInput, AdGroupsPage>;
+  readonly #getAdGroup: MockQuery<GetAdGroupInput, AdGroupSummary>;
+  readonly #createAdGroup: MockMutation<CreateAdGroupInput, AdGroupMutationResult>;
+  readonly #updateAdGroup: MockMutation<UpdateAdGroupInput, AdGroupMutationResult>;
+  readonly #deleteAdGroup: MockMutation<DeleteAdGroupInput, AdGroupMutationResult>;
+  readonly #getCampaign: MockQuery<GetCampaignInput, CampaignSummary>;
+  readonly #createCampaign: MockMutation<CreateCampaignInput, CampaignMutationResult>;
+  readonly #updateCampaign: MockMutation<UpdateCampaignInput, CampaignMutationResult>;
+  readonly #deleteCampaign: MockMutation<DeleteCampaignInput, CampaignMutationResult>;
   readonly #listCampaigns: MockQuery<ListCampaignsInput, CampaignsPage>;
   readonly #connection: Connection;
 
   constructor(connectionName: string) {
+    this.#listAds = newQuery<ListAdsInput, AdsPage>(ListAdsDefinition).default(listAdsDefault());
+    this.#getAd = newQuery<GetAdInput, AdSummary>(GetAdDefinition).default(getAdDefault());
+    this.#createResponsiveSearchAd = newMutation<CreateResponsiveSearchAdInput, AdMutationResult>(CreateResponsiveSearchAdDefinition).default(createResponsiveSearchAdDefault());
+    this.#updateAd = newMutation<UpdateAdInput, AdMutationResult>(UpdateAdDefinition).default(updateAdDefault());
+    this.#deleteAd = newMutation<DeleteAdInput, AdMutationResult>(DeleteAdDefinition).default(deleteAdDefault());
+    this.#listKeywords = newQuery<ListKeywordsInput, KeywordsPage>(ListKeywordsDefinition).default(listKeywordsDefault());
+    this.#getKeyword = newQuery<GetKeywordInput, KeywordSummary>(GetKeywordDefinition).default(getKeywordDefault());
+    this.#createKeyword = newMutation<CreateKeywordInput, KeywordMutationResult>(CreateKeywordDefinition).default(createKeywordDefault());
+    this.#updateKeyword = newMutation<UpdateKeywordInput, KeywordMutationResult>(UpdateKeywordDefinition).default(updateKeywordDefault());
+    this.#deleteKeyword = newMutation<DeleteKeywordInput, KeywordMutationResult>(DeleteKeywordDefinition).default(deleteKeywordDefault());
+    this.#listAdGroups = newQuery<ListAdGroupsInput, AdGroupsPage>(ListAdGroupsDefinition).default(listAdGroupsDefault());
+    this.#getAdGroup = newQuery<GetAdGroupInput, AdGroupSummary>(GetAdGroupDefinition).default(getAdGroupDefault());
+    this.#createAdGroup = newMutation<CreateAdGroupInput, AdGroupMutationResult>(CreateAdGroupDefinition).default(createAdGroupDefault());
+    this.#updateAdGroup = newMutation<UpdateAdGroupInput, AdGroupMutationResult>(UpdateAdGroupDefinition).default(updateAdGroupDefault());
+    this.#deleteAdGroup = newMutation<DeleteAdGroupInput, AdGroupMutationResult>(DeleteAdGroupDefinition).default(deleteAdGroupDefault());
+    this.#getCampaign = newQuery<GetCampaignInput, CampaignSummary>(GetCampaignDefinition).default(getCampaignDefault());
+    this.#createCampaign = newMutation<CreateCampaignInput, CampaignMutationResult>(CreateCampaignDefinition).default(createCampaignDefault());
+    this.#updateCampaign = newMutation<UpdateCampaignInput, CampaignMutationResult>(UpdateCampaignDefinition).default(updateCampaignDefault());
+    this.#deleteCampaign = newMutation<DeleteCampaignInput, CampaignMutationResult>(DeleteCampaignDefinition).default(deleteCampaignDefault());
     this.#listCampaigns = newQuery<ListCampaignsInput, CampaignsPage>(ListCampaignsDefinition).default(listCampaignsDefault());
     this.#connection = newConnectionWithOperations(this, { provider: ProviderID, name: connectionName });
   }
 
   connection(): Connection { return this.#connection; }
+  listAds(): MockQuery<ListAdsInput, AdsPage> { return this.#listAds; }
+  getAd(): MockQuery<GetAdInput, AdSummary> { return this.#getAd; }
+  createResponsiveSearchAd(): MockMutation<CreateResponsiveSearchAdInput, AdMutationResult> { return this.#createResponsiveSearchAd; }
+  updateAd(): MockMutation<UpdateAdInput, AdMutationResult> { return this.#updateAd; }
+  deleteAd(): MockMutation<DeleteAdInput, AdMutationResult> { return this.#deleteAd; }
+  listKeywords(): MockQuery<ListKeywordsInput, KeywordsPage> { return this.#listKeywords; }
+  getKeyword(): MockQuery<GetKeywordInput, KeywordSummary> { return this.#getKeyword; }
+  createKeyword(): MockMutation<CreateKeywordInput, KeywordMutationResult> { return this.#createKeyword; }
+  updateKeyword(): MockMutation<UpdateKeywordInput, KeywordMutationResult> { return this.#updateKeyword; }
+  deleteKeyword(): MockMutation<DeleteKeywordInput, KeywordMutationResult> { return this.#deleteKeyword; }
+  listAdGroups(): MockQuery<ListAdGroupsInput, AdGroupsPage> { return this.#listAdGroups; }
+  getAdGroup(): MockQuery<GetAdGroupInput, AdGroupSummary> { return this.#getAdGroup; }
+  createAdGroup(): MockMutation<CreateAdGroupInput, AdGroupMutationResult> { return this.#createAdGroup; }
+  updateAdGroup(): MockMutation<UpdateAdGroupInput, AdGroupMutationResult> { return this.#updateAdGroup; }
+  deleteAdGroup(): MockMutation<DeleteAdGroupInput, AdGroupMutationResult> { return this.#deleteAdGroup; }
+  getCampaign(): MockQuery<GetCampaignInput, CampaignSummary> { return this.#getCampaign; }
+  createCampaign(): MockMutation<CreateCampaignInput, CampaignMutationResult> { return this.#createCampaign; }
+  updateCampaign(): MockMutation<UpdateCampaignInput, CampaignMutationResult> { return this.#updateCampaign; }
+  deleteCampaign(): MockMutation<DeleteCampaignInput, CampaignMutationResult> { return this.#deleteCampaign; }
   listCampaigns(): MockQuery<ListCampaignsInput, CampaignsPage> { return this.#listCampaigns; }
   assertNoFailures(): void {
+    this.#listAds.assertNoFailures();
+    this.#getAd.assertNoFailures();
+    this.#createResponsiveSearchAd.assertNoFailures();
+    this.#updateAd.assertNoFailures();
+    this.#deleteAd.assertNoFailures();
+    this.#listKeywords.assertNoFailures();
+    this.#getKeyword.assertNoFailures();
+    this.#createKeyword.assertNoFailures();
+    this.#updateKeyword.assertNoFailures();
+    this.#deleteKeyword.assertNoFailures();
+    this.#listAdGroups.assertNoFailures();
+    this.#getAdGroup.assertNoFailures();
+    this.#createAdGroup.assertNoFailures();
+    this.#updateAdGroup.assertNoFailures();
+    this.#deleteAdGroup.assertNoFailures();
+    this.#getCampaign.assertNoFailures();
+    this.#createCampaign.assertNoFailures();
+    this.#updateCampaign.assertNoFailures();
+    this.#deleteCampaign.assertNoFailures();
     this.#listCampaigns.assertNoFailures();
   }
 }

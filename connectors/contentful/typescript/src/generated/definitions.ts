@@ -70,3 +70,189 @@ export const ListEntriesDefinition: QueryDefinition = {
 };
 /** Manifest metadata for listEntries. */
 export const ListEntriesMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getAsset. */
+export const GetAssetBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Contentful returned one published asset. */
+export const GetAssetBranchFound = GetAssetBranch.Found;
+/** The resource does not exist or is not published. */
+export const GetAssetBranchNotFound = GetAssetBranch.NotFound;
+/** Contentful rejected the request. */
+export const GetAssetBranchProviderRejected = GetAssetBranch.ProviderRejected;
+/** Contentful returned malformed or oversized JSON. */
+export const GetAssetBranchInvalidResponse = GetAssetBranch.InvalidResponse;
+/** Local input, configuration, or credentials are invalid. */
+export const GetAssetBranchDefect = GetAssetBranch.Defect;
+/** Manifest definition for getAsset. */
+export const GetAssetDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getAsset" },
+  branches: [
+    { id: "found", description: "Contentful returned one published asset." },
+    { id: "notFound", description: "The resource does not exist or is not published.", optional: true },
+    { id: "providerRejected", description: "Contentful rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Contentful returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input, configuration, or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getAsset. */
+export const GetAssetMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listAssets. */
+export const ListAssetsBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Contentful returned a page of published assets. */
+export const ListAssetsBranchListed = ListAssetsBranch.Listed;
+/** Contentful rejected the request. */
+export const ListAssetsBranchProviderRejected = ListAssetsBranch.ProviderRejected;
+/** Contentful returned malformed or oversized JSON. */
+export const ListAssetsBranchInvalidResponse = ListAssetsBranch.InvalidResponse;
+/** Local input, configuration, or credentials are invalid. */
+export const ListAssetsBranchDefect = ListAssetsBranch.Defect;
+/** Manifest definition for listAssets. */
+export const ListAssetsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listAssets" },
+  branches: [
+    { id: "listed", description: "Contentful returned a page of published assets." },
+    { id: "providerRejected", description: "Contentful rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Contentful returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input, configuration, or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listAssets. */
+export const ListAssetsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getContentType. */
+export const GetContentTypeBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Contentful returned one published content type. */
+export const GetContentTypeBranchFound = GetContentTypeBranch.Found;
+/** The resource does not exist or is not published. */
+export const GetContentTypeBranchNotFound = GetContentTypeBranch.NotFound;
+/** Contentful rejected the request. */
+export const GetContentTypeBranchProviderRejected = GetContentTypeBranch.ProviderRejected;
+/** Contentful returned malformed or oversized JSON. */
+export const GetContentTypeBranchInvalidResponse = GetContentTypeBranch.InvalidResponse;
+/** Local input, configuration, or credentials are invalid. */
+export const GetContentTypeBranchDefect = GetContentTypeBranch.Defect;
+/** Manifest definition for getContentType. */
+export const GetContentTypeDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getContentType" },
+  branches: [
+    { id: "found", description: "Contentful returned one published content type." },
+    { id: "notFound", description: "The resource does not exist or is not published.", optional: true },
+    { id: "providerRejected", description: "Contentful rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Contentful returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input, configuration, or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getContentType. */
+export const GetContentTypeMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listContentTypes. */
+export const ListContentTypesBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Contentful returned a page of published content types. */
+export const ListContentTypesBranchListed = ListContentTypesBranch.Listed;
+/** Contentful rejected the request. */
+export const ListContentTypesBranchProviderRejected = ListContentTypesBranch.ProviderRejected;
+/** Contentful returned malformed or oversized JSON. */
+export const ListContentTypesBranchInvalidResponse = ListContentTypesBranch.InvalidResponse;
+/** Local input, configuration, or credentials are invalid. */
+export const ListContentTypesBranchDefect = ListContentTypesBranch.Defect;
+/** Manifest definition for listContentTypes. */
+export const ListContentTypesDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listContentTypes" },
+  branches: [
+    { id: "listed", description: "Contentful returned a page of published content types." },
+    { id: "providerRejected", description: "Contentful rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Contentful returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input, configuration, or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listContentTypes. */
+export const ListContentTypesMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getSpace. */
+export const GetSpaceBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Contentful returned one space and its locales. */
+export const GetSpaceBranchFound = GetSpaceBranch.Found;
+/** The resource does not exist or is not published. */
+export const GetSpaceBranchNotFound = GetSpaceBranch.NotFound;
+/** Contentful rejected the request. */
+export const GetSpaceBranchProviderRejected = GetSpaceBranch.ProviderRejected;
+/** Contentful returned malformed or oversized JSON. */
+export const GetSpaceBranchInvalidResponse = GetSpaceBranch.InvalidResponse;
+/** Local input, configuration, or credentials are invalid. */
+export const GetSpaceBranchDefect = GetSpaceBranch.Defect;
+/** Manifest definition for getSpace. */
+export const GetSpaceDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getSpace" },
+  branches: [
+    { id: "found", description: "Contentful returned one space and its locales." },
+    { id: "notFound", description: "The resource does not exist or is not published.", optional: true },
+    { id: "providerRejected", description: "Contentful rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Contentful returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input, configuration, or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getSpace. */
+export const GetSpaceMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listLocales. */
+export const ListLocalesBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Contentful returned the locales of one environment. */
+export const ListLocalesBranchListed = ListLocalesBranch.Listed;
+/** Contentful rejected the request. */
+export const ListLocalesBranchProviderRejected = ListLocalesBranch.ProviderRejected;
+/** Contentful returned malformed or oversized JSON. */
+export const ListLocalesBranchInvalidResponse = ListLocalesBranch.InvalidResponse;
+/** Local input, configuration, or credentials are invalid. */
+export const ListLocalesBranchDefect = ListLocalesBranch.Defect;
+/** Manifest definition for listLocales. */
+export const ListLocalesDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listLocales" },
+  branches: [
+    { id: "listed", description: "Contentful returned the locales of one environment." },
+    { id: "providerRejected", description: "Contentful rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Contentful returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input, configuration, or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listLocales. */
+export const ListLocalesMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;

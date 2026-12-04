@@ -1,0 +1,342 @@
+{
+  "getCustomer": {
+    "branches": [
+      {
+        "description": "Chargebee returned the customer.",
+        "id": "found",
+        "optional": false
+      },
+      {
+        "description": "Chargebee did not find the customer.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Chargebee rejected the request.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Chargebee returned invalid JSON.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "chargebee",
+      "operationId": "getCustomer"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "getEvent": {
+    "branches": [
+      {
+        "description": "Chargebee returned the event.",
+        "id": "found",
+        "optional": false
+      },
+      {
+        "description": "Chargebee did not find a recent event.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Chargebee rejected the request.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Chargebee returned invalid JSON.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "chargebee",
+      "operationId": "getEvent"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "getInvoice": {
+    "branches": [
+      {
+        "description": "Chargebee returned the invoice.",
+        "id": "found",
+        "optional": false
+      },
+      {
+        "description": "Chargebee did not find the invoice.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Chargebee rejected the request.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Chargebee returned invalid JSON.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "chargebee",
+      "operationId": "getInvoice"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "getSubscription": {
+    "branches": [
+      {
+        "description": "Chargebee returned the subscription.",
+        "id": "found",
+        "optional": false
+      },
+      {
+        "description": "Chargebee did not expose the subscription.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Chargebee conclusively rejected the lookup.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Chargebee returned malformed or oversized JSON.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input or connection credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "chargebee",
+      "operationId": "getSubscription"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "listCustomers": {
+    "branches": [
+      {
+        "description": "Chargebee returned a customer page.",
+        "id": "listed",
+        "optional": false
+      },
+      {
+        "description": "Chargebee rejected the request.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Chargebee returned invalid JSON.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "chargebee",
+      "operationId": "listCustomers"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "listEvents": {
+    "branches": [
+      {
+        "description": "Chargebee returned an event page.",
+        "id": "listed",
+        "optional": false
+      },
+      {
+        "description": "Chargebee rejected the request.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Chargebee returned invalid JSON.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "chargebee",
+      "operationId": "listEvents"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "listInvoices": {
+    "branches": [
+      {
+        "description": "Chargebee returned an invoice page.",
+        "id": "listed",
+        "optional": false
+      },
+      {
+        "description": "Chargebee rejected the request.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Chargebee returned invalid JSON.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "chargebee",
+      "operationId": "listInvoices"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "listSubscriptions": {
+    "branches": [
+      {
+        "description": "Chargebee returned a subscription page.",
+        "id": "listed",
+        "optional": false
+      },
+      {
+        "description": "Chargebee rejected the request.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Chargebee returned invalid JSON.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "chargebee",
+      "operationId": "listSubscriptions"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  }
+}

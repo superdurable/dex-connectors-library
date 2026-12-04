@@ -11,3 +11,5 @@ Create an API key under [Vidu API Key 管理](https://platform.vidu.cn/) and ent
 The first Python package release is `v0.1.0`. See the [Python README](python/README.md) and its runnable Flow for the operation contract and local Dex verification.
 
 The [TypeScript package](typescript/) provides the same `GetTaskStatus` operation, Go-recorded conformance tests, and a runnable Dex Worker and Client example.
+
+The [Java](java/README.md) and [Rust](rust/README.md) workers read an existing task through the static `shengshu` connection. Their examples return the task metadata through the `found` branch.

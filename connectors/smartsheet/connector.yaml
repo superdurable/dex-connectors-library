@@ -6,18 +6,18 @@ metadata:
   description: Read and change Smartsheet sheets, rows, columns, folders, and workspaces with a connection-owned API key.
   company: Smartsheet
   categories: [project-management, productivity]
-  version: v0.3.0
+  version: v0.3.1
 spec:
   provider: smartsheet
   languages:
     typescript:
-      version: v0.1.0
+      version: v0.2.0
       package: '@superdurable/connector-smartsheet'
-      operations: [listSheets, getSheet]
+      operations: [listSheets, getSheet, getRow, addRow, updateRow, deleteRow, createSheetInWorkspace, createSheetInFolder, updateSheet, deleteSheet, listColumns, getColumn, addColumn, updateColumn, deleteColumn, getFolder, createFolderInWorkspace, createFolderInFolder, updateFolder, deleteFolder, listWorkspaces, getWorkspace, createWorkspace, updateWorkspace, deleteWorkspace]
       triggers: []
     python:
-      version: v0.1.0
-      operations: [listSheets, getSheet]
+      version: v0.2.0
+      operations: [listSheets, getSheet, getRow, addRow, updateRow, deleteRow, createSheetInWorkspace, createSheetInFolder, updateSheet, deleteSheet, listColumns, getColumn, addColumn, updateColumn, deleteColumn, getFolder, createFolderInWorkspace, createFolderInFolder, updateFolder, deleteFolder, listWorkspaces, getWorkspace, createWorkspace, updateWorkspace, deleteWorkspace]
       triggers: []
   codegen:
     go:
@@ -32,12 +32,12 @@ spec:
       - name: timeout
         goName: Timeout
         type: duration
-        description: "Maximum duration of one Smartsheet HTTP read, as a positive Go duration such as 15s or 1m. Blank uses the displayed default; raise it only for slow large reads."
+        description: "Maximum duration of one Smartsheet HTTP request, as a positive Go duration such as 15s or 1m. Blank uses the displayed default; raise it only for slow requests."
         default: 30s
       - name: maxResponseBytes
         goName: MaxResponseBytes
         type: integer
-        description: "Maximum bytes accepted from one Smartsheet JSON response, as a positive integer. Blank uses the displayed default; raise it for large pages or files. Oversized data selects invalidResponse."
+        description: "Maximum bytes accepted from one Smartsheet JSON response, as a positive integer. Blank uses the displayed default; raise it for large pages or files. Oversized reads select invalidResponse. Writes with incomplete confirmations follow the operation retry policy."
         default: 4194304
   auth:
     type: apiKey
@@ -52,7 +52,7 @@ spec:
       startURL: https://app.smartsheet.com
       steps:
         - "Open https://app.smartsheet.com and sign in; navigate to Account icon > Personal Settings > API Access > Generate new access token."
-        - "Create a token for the identity that may read the desired resources and copy the secret value when shown."
+        - "Create a token for the identity with permission for the resources and operations you use and copy the secret value when shown."
         - "Paste it into secret api_key. Leave baseUrl, timeout, and maxResponseBytes blank for their displayed defaults."
         - "To revoke access, delete the token on the same provider page."
   operations:

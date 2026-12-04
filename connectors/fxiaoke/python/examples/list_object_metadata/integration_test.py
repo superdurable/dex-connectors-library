@@ -17,12 +17,11 @@ from dex_connectors.fxiaoke import (
     Client,
     Config,
     Credentials,
-    ListObjectMetadataInput,
     ListObjectMetadataOutput,
     new_connection,
 )
 
-from .flow import CONNECTION_NAME, ObjectMetadataFlow
+from .flow import CONNECTION_NAME, CatalogRequest, ObjectMetadataFlow
 
 
 @pytest.mark.asyncio
@@ -81,7 +80,7 @@ async def test_list_object_metadata_retries_503(tmp_path: Path) -> None:
             await worker.wait_pull_registered(timeout=15)
             async with dex.AsyncClient(registry, cache, dex.ClientOptions(server_address=address)) as client:
                 flow_id = f"fxiaoke-python-{uuid4().hex}"
-                await client.start_flow(flow, flow_id, ListObjectMetadataInput())
+                await client.start_flow(flow, flow_id, CatalogRequest())
                 result = await asyncio.wait_for(client.wait_for_flow(flow_id, timedelta(seconds=25)), 30)
                 assert result.status == dex.FlowStatus.COMPLETED, result.error_message
                 output = result.single_output(ListObjectMetadataOutput)

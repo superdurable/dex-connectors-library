@@ -1,0 +1,42 @@
+{
+  "listCampaigns": {
+    "branches": [
+      {
+        "description": "Sensors Data returned a campaign page.",
+        "id": "listed",
+        "optional": false
+      },
+      {
+        "description": "Sensors Data denied the query.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Sensors Data returned malformed or oversized data.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local credentials or pagination are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "sensorsdata",
+      "operationId": "listCampaigns"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  }
+}

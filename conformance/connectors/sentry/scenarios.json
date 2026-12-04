@@ -3892,10 +3892,13 @@
         }
       ],
       "expected": {
-        "branch": "",
-        "failureKind": "AVAILABILITY",
+        "branch": "deleted",
+        "failureKind": "",
+        "output": {
+          "slug": "app"
+        },
         "requestCount": 1,
-        "retry": true,
+        "retry": false,
         "retryAfterMs": 0,
         "uncertain": false
       },
@@ -4010,7 +4013,7 @@
       ],
       "expected": {
         "branch": "",
-        "failureKind": "AVAILABILITY",
+        "failureKind": "PROTOCOL",
         "requestCount": 1,
         "retry": true,
         "retryAfterMs": 0,
@@ -6538,10 +6541,13 @@
         }
       ],
       "expected": {
-        "branch": "",
-        "failureKind": "AVAILABILITY",
+        "branch": "deleted",
+        "failureKind": "",
+        "output": {
+          "version": "app@1.0.0"
+        },
         "requestCount": 1,
-        "retry": true,
+        "retry": false,
         "retryAfterMs": 0,
         "uncertain": false
       },
@@ -6799,7 +6805,7 @@
       ],
       "expected": {
         "branch": "",
-        "failureKind": "AVAILABILITY",
+        "failureKind": "PROTOCOL",
         "requestCount": 1,
         "retry": true,
         "retryAfterMs": 0,
@@ -8489,10 +8495,13 @@
         }
       ],
       "expected": {
-        "branch": "",
-        "failureKind": "AVAILABILITY",
+        "branch": "deleted",
+        "failureKind": "",
+        "output": {
+          "slug": "core"
+        },
         "requestCount": 1,
-        "retry": true,
+        "retry": false,
         "retryAfterMs": 0,
         "uncertain": false
       },
@@ -8750,7 +8759,7 @@
       ],
       "expected": {
         "branch": "",
-        "failureKind": "AVAILABILITY",
+        "failureKind": "PROTOCOL",
         "requestCount": 1,
         "retry": true,
         "retryAfterMs": 0,
@@ -11743,6 +11752,865 @@
       },
       "name": "updateIssue-malformed-200-retries",
       "operation": "updateIssue"
+    },
+    {
+      "callId": "00000000-0000-4000-8000-000000000820",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "organizations": []
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listOrganizations-invalid-credentials",
+      "operation": "listOrganizations"
+    },
+    {
+      "callId": "ede5a57b-c081-5fa7-a0b6-fc4bf8e1b57a",
+      "exchanges": [
+        {
+          "body": "{\"detail\":\"Resource not found\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/organizations/acme/issues/42/",
+          "requestBody": {
+            "assignedTo": "team:7"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-sentry/0.1"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "notFound",
+        "failureKind": "NOT_FOUND",
+        "output": {
+          "id": "",
+          "shortId": "",
+          "status": "",
+          "title": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "ede5a57b-c081-5fa7-a0b6-fc4bf8e1b57a",
+      "input": {
+        "assignedTo": "team:7",
+        "id": "42",
+        "organization": "acme"
+      },
+      "name": "assignIssue-confirmed-not-found",
+      "operation": "assignIssue"
+    },
+    {
+      "callId": "ede5a57b-c081-5fa7-a0b6-fc4bf8e1b57a",
+      "exchanges": [
+        {
+          "body": "{\"detail\":\"Permission denied\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/organizations/acme/issues/42/",
+          "requestBody": {
+            "assignedTo": "team:7"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-sentry/0.1"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "id": "",
+          "shortId": "",
+          "status": "",
+          "title": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "ede5a57b-c081-5fa7-a0b6-fc4bf8e1b57a",
+      "input": {
+        "assignedTo": "team:7",
+        "id": "42",
+        "organization": "acme"
+      },
+      "name": "assignIssue-confirmed-refusal",
+      "operation": "assignIssue"
+    },
+    {
+      "callId": "8d6f1296-4dc0-52cc-876e-895481226165",
+      "exchanges": [
+        {
+          "body": "{\"detail\":\"Resource not found\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/organizations/acme/issues/42/",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-sentry/0.1"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "notFound",
+        "failureKind": "NOT_FOUND",
+        "output": {
+          "id": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "8d6f1296-4dc0-52cc-876e-895481226165",
+      "input": {
+        "id": "42",
+        "organization": "acme"
+      },
+      "name": "deleteIssue-confirmed-not-found",
+      "operation": "deleteIssue"
+    },
+    {
+      "callId": "8d6f1296-4dc0-52cc-876e-895481226165",
+      "exchanges": [
+        {
+          "body": "{\"detail\":\"Permission denied\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/organizations/acme/issues/42/",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-sentry/0.1"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "id": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "8d6f1296-4dc0-52cc-876e-895481226165",
+      "input": {
+        "id": "42",
+        "organization": "acme"
+      },
+      "name": "deleteIssue-confirmed-refusal",
+      "operation": "deleteIssue"
+    },
+    {
+      "callId": "17c5f317-4795-5e9c-8a2e-1d99d8cad03b",
+      "exchanges": [
+        {
+          "body": "{\"detail\":\"Resource not found\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/projects/acme/app/",
+          "requestBody": {
+            "name": "New name"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-sentry/0.1"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "notFound",
+        "failureKind": "NOT_FOUND",
+        "output": {
+          "id": "",
+          "name": "",
+          "slug": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "17c5f317-4795-5e9c-8a2e-1d99d8cad03b",
+      "input": {
+        "name": "New name",
+        "organization": "acme",
+        "slug": "app"
+      },
+      "name": "renameProject-confirmed-not-found",
+      "operation": "renameProject"
+    },
+    {
+      "callId": "17c5f317-4795-5e9c-8a2e-1d99d8cad03b",
+      "exchanges": [
+        {
+          "body": "{\"detail\":\"Permission denied\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/projects/acme/app/",
+          "requestBody": {
+            "name": "New name"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-sentry/0.1"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "id": "",
+          "name": "",
+          "slug": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "17c5f317-4795-5e9c-8a2e-1d99d8cad03b",
+      "input": {
+        "name": "New name",
+        "organization": "acme",
+        "slug": "app"
+      },
+      "name": "renameProject-confirmed-refusal",
+      "operation": "renameProject"
+    },
+    {
+      "callId": "ca67ca69-3705-5748-9ffa-a4ab46caa3b2",
+      "exchanges": [
+        {
+          "body": "{\"detail\":\"Resource not found\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/projects/acme/app/",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-sentry/0.1"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "notFound",
+        "failureKind": "NOT_FOUND",
+        "output": {
+          "slug": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "ca67ca69-3705-5748-9ffa-a4ab46caa3b2",
+      "input": {
+        "organization": "acme",
+        "slug": "app"
+      },
+      "name": "deleteProject-confirmed-not-found",
+      "operation": "deleteProject"
+    },
+    {
+      "callId": "ca67ca69-3705-5748-9ffa-a4ab46caa3b2",
+      "exchanges": [
+        {
+          "body": "{\"detail\":\"Permission denied\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/projects/acme/app/",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-sentry/0.1"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "slug": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "ca67ca69-3705-5748-9ffa-a4ab46caa3b2",
+      "input": {
+        "organization": "acme",
+        "slug": "app"
+      },
+      "name": "deleteProject-confirmed-refusal",
+      "operation": "deleteProject"
+    },
+    {
+      "callId": "10accadd-419a-51d4-818d-a20c0c2a2153",
+      "exchanges": [
+        {
+          "body": "{\"detail\":\"Resource not found\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/organizations/acme/",
+          "requestBody": {
+            "name": "Acme New",
+            "slug": "acme-new"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-sentry/0.1"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "notFound",
+        "failureKind": "NOT_FOUND",
+        "output": {
+          "id": "",
+          "name": "",
+          "slug": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "10accadd-419a-51d4-818d-a20c0c2a2153",
+      "input": {
+        "name": "Acme New",
+        "newSlug": "acme-new",
+        "slug": "acme"
+      },
+      "name": "updateOrganization-confirmed-not-found",
+      "operation": "updateOrganization"
+    },
+    {
+      "callId": "10accadd-419a-51d4-818d-a20c0c2a2153",
+      "exchanges": [
+        {
+          "body": "{\"detail\":\"Permission denied\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/organizations/acme/",
+          "requestBody": {
+            "name": "Acme New",
+            "slug": "acme-new"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-sentry/0.1"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "id": "",
+          "name": "",
+          "slug": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "10accadd-419a-51d4-818d-a20c0c2a2153",
+      "input": {
+        "name": "Acme New",
+        "newSlug": "acme-new",
+        "slug": "acme"
+      },
+      "name": "updateOrganization-confirmed-refusal",
+      "operation": "updateOrganization"
+    },
+    {
+      "callId": "0fb45f65-af2c-535f-a49d-40990f15506f",
+      "exchanges": [
+        {
+          "body": "{\"detail\":\"Resource not found\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/organizations/acme/issues/42/",
+          "requestBody": {
+            "assignedTo": "user@example.com",
+            "hasSeen": true,
+            "isBookmarked": true,
+            "isPublic": true,
+            "isSubscribed": true,
+            "status": "resolved"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-sentry/0.1"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "notFound",
+        "failureKind": "NOT_FOUND",
+        "output": {
+          "id": "",
+          "shortId": "",
+          "status": "",
+          "title": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "0fb45f65-af2c-535f-a49d-40990f15506f",
+      "input": {
+        "assignedTo": "user@example.com",
+        "hasSeen": true,
+        "id": "42",
+        "isBookmarked": true,
+        "isPublic": true,
+        "isSubscribed": true,
+        "organization": "acme",
+        "status": "resolved"
+      },
+      "name": "updateIssue-confirmed-not-found",
+      "operation": "updateIssue"
+    },
+    {
+      "callId": "0fb45f65-af2c-535f-a49d-40990f15506f",
+      "exchanges": [
+        {
+          "body": "{\"detail\":\"Permission denied\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/organizations/acme/issues/42/",
+          "requestBody": {
+            "assignedTo": "user@example.com",
+            "hasSeen": true,
+            "isBookmarked": true,
+            "isPublic": true,
+            "isSubscribed": true,
+            "status": "resolved"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-sentry/0.1"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "id": "",
+          "shortId": "",
+          "status": "",
+          "title": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "0fb45f65-af2c-535f-a49d-40990f15506f",
+      "input": {
+        "assignedTo": "user@example.com",
+        "hasSeen": true,
+        "id": "42",
+        "isBookmarked": true,
+        "isPublic": true,
+        "isSubscribed": true,
+        "organization": "acme",
+        "status": "resolved"
+      },
+      "name": "updateIssue-confirmed-refusal",
+      "operation": "updateIssue"
+    },
+    {
+      "callId": "b6a65bca-877d-5701-b102-ab26d28e27f1",
+      "exchanges": [
+        {
+          "body": "{\"detail\":\"Resource not found\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/projects/acme/app/",
+          "requestBody": {
+            "digestsMaxDelay": 300,
+            "digestsMinDelay": 60,
+            "isBookmarked": true,
+            "name": "App New",
+            "platform": "python",
+            "slug": "app-new",
+            "team": "core"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-sentry/0.1"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "notFound",
+        "failureKind": "NOT_FOUND",
+        "output": {
+          "id": "",
+          "name": "",
+          "slug": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "b6a65bca-877d-5701-b102-ab26d28e27f1",
+      "input": {
+        "digestsMaxDelay": 300,
+        "digestsMinDelay": 60,
+        "isBookmarked": true,
+        "name": "App New",
+        "newSlug": "app-new",
+        "organization": "acme",
+        "platform": "python",
+        "slug": "app",
+        "team": "core"
+      },
+      "name": "updateProject-confirmed-not-found",
+      "operation": "updateProject"
+    },
+    {
+      "callId": "b6a65bca-877d-5701-b102-ab26d28e27f1",
+      "exchanges": [
+        {
+          "body": "{\"detail\":\"Permission denied\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/projects/acme/app/",
+          "requestBody": {
+            "digestsMaxDelay": 300,
+            "digestsMinDelay": 60,
+            "isBookmarked": true,
+            "name": "App New",
+            "platform": "python",
+            "slug": "app-new",
+            "team": "core"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-sentry/0.1"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "id": "",
+          "name": "",
+          "slug": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "b6a65bca-877d-5701-b102-ab26d28e27f1",
+      "input": {
+        "digestsMaxDelay": 300,
+        "digestsMinDelay": 60,
+        "isBookmarked": true,
+        "name": "App New",
+        "newSlug": "app-new",
+        "organization": "acme",
+        "platform": "python",
+        "slug": "app",
+        "team": "core"
+      },
+      "name": "updateProject-confirmed-refusal",
+      "operation": "updateProject"
+    },
+    {
+      "callId": "d547a94f-cc40-5e4f-a22a-fcf743880eb5",
+      "exchanges": [
+        {
+          "body": "{\"detail\":\"Permission denied\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/organizations/",
+          "requestBody": {
+            "agreeTerms": true,
+            "name": "Acme",
+            "slug": "acme"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-sentry/0.1"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "heartbeat": {
+          "attempt": 1,
+          "callId": "d547a94f-cc40-5e4f-a22a-fcf743880eb5",
+          "state": "canResend"
+        },
+        "output": {
+          "id": "",
+          "name": "",
+          "slug": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "d547a94f-cc40-5e4f-a22a-fcf743880eb5",
+      "input": {
+        "agreeTerms": true,
+        "name": "Acme",
+        "slug": "acme"
+      },
+      "name": "createOrganization-confirmed-refusal",
+      "operation": "createOrganization"
+    },
+    {
+      "callId": "b6a65bca-877d-5701-b102-ab26d28e27f1",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"43\",\"slug\":\"app-new\",\"name\":\"App New\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/projects/acme/app/",
+          "requestBody": {
+            "digestsMaxDelay": 9223372036854775807,
+            "digestsMinDelay": 9223372036854775806,
+            "isBookmarked": false
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-sentry/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "updated",
+        "failureKind": "",
+        "output": {
+          "id": "43",
+          "name": "App New",
+          "slug": "app-new"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "b6a65bca-877d-5701-b102-ab26d28e27f1",
+      "input": {
+        "digestsMaxDelay": 9223372036854775807,
+        "digestsMinDelay": 9223372036854775806,
+        "isBookmarked": false,
+        "organization": "acme",
+        "slug": "app"
+      },
+      "name": "updateProject-exact-digest-delays",
+      "operation": "updateProject"
     }
   ],
   "schemaVersion": 1

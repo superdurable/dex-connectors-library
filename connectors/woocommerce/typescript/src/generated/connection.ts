@@ -2,9 +2,9 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { ConnectionRefSchema, type ConnectionRef, type Query } from '@superdurable/connectors-sdk';
+import { ConnectionRefSchema, type ConnectionRef, type Mutation, type Query } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
-import type { ListOrdersInput, OrderPage, GetOrderInput, Order } from './models.js';
+import type { ListOrdersInput, OrderPage, GetOrderInput, Order, CreateOrderInput, UpdateOrderInput, ListCustomersInput, CustomerPage, GetCustomerInput, Customer, CreateCustomerInput, UpdateCustomerInput, DeleteCustomerInput, ListProductsInput, ProductPage, GetProductInput, Product, CreateProductInput, UpdateProductInput, DeleteProductInput, DeleteOrderInput } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
@@ -13,6 +13,32 @@ export interface Operations {
   listOrders(): Query<ListOrdersInput, OrderPage>;
   /** Invoke getOrder through this connection. */
   getOrder(): Query<GetOrderInput, Order>;
+  /** Invoke createOrder through this connection. */
+  createOrder(): Mutation<CreateOrderInput, Order>;
+  /** Invoke updateOrder through this connection. */
+  updateOrder(): Mutation<UpdateOrderInput, Order>;
+  /** Invoke listCustomers through this connection. */
+  listCustomers(): Query<ListCustomersInput, CustomerPage>;
+  /** Invoke getCustomer through this connection. */
+  getCustomer(): Query<GetCustomerInput, Customer>;
+  /** Invoke createCustomer through this connection. */
+  createCustomer(): Mutation<CreateCustomerInput, Customer>;
+  /** Invoke updateCustomer through this connection. */
+  updateCustomer(): Mutation<UpdateCustomerInput, Customer>;
+  /** Invoke deleteCustomer through this connection. */
+  deleteCustomer(): Mutation<DeleteCustomerInput, Customer>;
+  /** Invoke listProducts through this connection. */
+  listProducts(): Query<ListProductsInput, ProductPage>;
+  /** Invoke getProduct through this connection. */
+  getProduct(): Query<GetProductInput, Product>;
+  /** Invoke createProduct through this connection. */
+  createProduct(): Mutation<CreateProductInput, Product>;
+  /** Invoke updateProduct through this connection. */
+  updateProduct(): Mutation<UpdateProductInput, Product>;
+  /** Invoke deleteProduct through this connection. */
+  deleteProduct(): Mutation<DeleteProductInput, Product>;
+  /** Invoke deleteOrder through this connection. */
+  deleteOrder(): Mutation<DeleteOrderInput, Order>;
 }
 
 /** Named connector connection kept outside Flow state. */

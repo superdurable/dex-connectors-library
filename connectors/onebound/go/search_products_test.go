@@ -74,6 +74,7 @@ func TestSearchProductsOutcomes(t *testing.T) {
 		retry  bool
 	}{
 		{"empty", 200, `{"error_code":"2000"}`, SearchProductsBranchListed, false},
+		{"credential in unknown code", 200, `{"error_code":"testKey:testSecret"}`, SearchProductsBranchProviderRejected, false},
 		{"provider code", 200, `{"error_code":"4005"}`, SearchProductsBranchProviderRejected, false},
 		{"insufficient balance", 200, `{"error_code":"4016"}`, SearchProductsBranchProviderRejected, false},
 		{"maintenance", 200, `{"error_code":"4009"}`, "", true},
@@ -101,6 +102,7 @@ func TestSearchProductsOutcomes(t *testing.T) {
 				require.Equal(t, tc.branch, result.Branch)
 				if result.Failure != nil {
 					require.NotContains(t, result.Failure.Message, "testKey")
+					require.NotContains(t, result.Failure.Message, "testSecret")
 				}
 			}
 		})

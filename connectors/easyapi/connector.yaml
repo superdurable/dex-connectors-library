@@ -6,16 +6,19 @@ metadata:
   description: Query an authorized invoicing company's service configuration.
   company: EasyAPI
   categories: [finance-payments]
-  version: v0.1.0
+  version: v0.1.1
 spec:
   provider: easyapi
   languages:
+    java: {version: v0.1.0, operations: [queryShop], triggers: []}
+    rust: {version: v0.1.0, operations: [queryShop], triggers: []}
     python:
-      version: v0.1.0
+      version: v0.1.1
       operations: [queryShop]
       triggers: []
     typescript:
-      version: v0.1.0
+      version: v0.2.0
+      exactIntegerModels: [ShopResult]
       package: "@superdurable/connector-easyapi"
       operations: [queryShop]
       triggers: []

@@ -8,8 +8,8 @@ import { join } from 'node:path';
 import { Client, Registry, Worker, openBlobCache } from '@superdurable/dex';
 import { SecretString } from '@superdurable/connectors-sdk';
 import { expect, it } from 'vitest';
-import { OceanbaseClient } from '../../src/client.js';
-import { newConnection, type Credentials } from '../../src/index.js';
+import { OceanbaseClient } from '@superdurable/connector-oceanbase';
+import { newConnection, type Credentials } from '@superdurable/connector-oceanbase';
 import { ConnectionName, OceanbaseInspectionFlow } from '../../examples/basic/flow.js';
 
 it('retries a provider 503, completes Digest auth, and persists an instance page through real Dex', async () => {

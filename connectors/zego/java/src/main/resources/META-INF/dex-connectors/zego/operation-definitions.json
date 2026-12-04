@@ -1,0 +1,42 @@
+{
+  "getRoomUserCount": {
+    "branches": [
+      {
+        "description": "ZEGO returned the current room member count.",
+        "id": "found",
+        "optional": false
+      },
+      {
+        "description": "ZEGO rejected the project or room.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "ZEGO returned malformed or oversized data.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local project credentials or RoomId are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "zego",
+      "operationId": "getRoomUserCount"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 2000000000,
+        "MaximumAttempts": 3,
+        "MaximumInterval": 30000000000,
+        "TotalDuration": 300000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  }
+}

@@ -10,9 +10,17 @@ metadata:
 spec:
   provider: snowflake
   languages:
+    java:
+      version: v0.1.0
+      operations: [submitStatement, getStatementResult, cancelStatement]
+      triggers: []
     python:
       version: v0.1.1
       package: dex-connector-snowflake
+      operations: [submitStatement, getStatementResult, cancelStatement]
+      triggers: []
+    rust:
+      version: v0.1.0
       operations: [submitStatement, getStatementResult, cancelStatement]
       triggers: []
     typescript:

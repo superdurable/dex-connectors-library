@@ -12,11 +12,7 @@ ROOT = Path(__file__).parents[5]
 sys.path.insert(0, str(ROOT / "conformance/runners/python"))
 import connector_scenarios as conformance  # noqa: E402
 
-SCENARIOS = [
-    scenario
-    for scenario in conformance.load_scenarios(ROOT / "conformance/connectors/google/gmail/scenarios.json")
-    if scenario["operation"] in {"getMessage", "sendMessage", "replyToMessage"}
-]
+SCENARIOS = conformance.load_scenarios(ROOT / "conformance/connectors/google/gmail/scenarios.json")
 CONNECTION = sdk.ConnectionRef("google", "support")
 ADAPTER = conformance.PythonOperationAdapter(
     "gmail",
@@ -24,7 +20,9 @@ ADAPTER = conformance.PythonOperationAdapter(
     gmail,
     lambda client, recorder: gmail.GmailProvider(
         gmail.Config(endpoint="http://127.0.0.1:12345/gmail/v1"),
-        conformance.static_credentials(
+        sdk.StaticCredentialProvider({})
+        if recorder.scenario["name"] == "listLabels-credential-unavailable"
+        else conformance.static_credentials(
             CONNECTION, gmail.Credentials(sdk.SecretString("gmail-token"), "owner@example.com")
         ),
         conformance.NeverRefreshCredentials(recorder),
@@ -32,6 +30,11 @@ ADAPTER = conformance.PythonOperationAdapter(
     ),
     {
         "getMessage": gmail.GetMessageOperation,
+        "listMessages": gmail.ListMessagesOperation,
+        "listThreads": gmail.ListThreadsOperation,
+        "getThread": gmail.GetThreadOperation,
+        "listLabels": gmail.ListLabelsOperation,
+        "getLabel": gmail.GetLabelOperation,
         "sendMessage": gmail.SendMessageOperation,
         "replyToMessage": gmail.ReplyToMessageOperation,
     },

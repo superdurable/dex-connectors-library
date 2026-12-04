@@ -9,3 +9,5 @@ Generate and lint the Flow Definition Graph 2.0 from the same directory:
 ```bash
 dexcli visualize examples/lead_inspection/flow.py --language python --schema-version 2.0 --lint app --json --out /tmp/adobe_marketo-python-fdg --open=false --python .venv/bin/python
 ```
+
+The same Worker serves the [Marketo management Flows](operations.py). Start `MarketoGetCompanyByExternalIDPython` with `{"externalCompanyId":"source-123"}` to read one company. Each Flow uses the same static `adobe-marketo` connection.

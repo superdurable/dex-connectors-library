@@ -116,6 +116,24 @@ export function decodeCredentials(value: unknown): Credentials {
 /** Host-owned source of private connector credentials. */
 export type CredentialSource = CredentialProvider<Credentials>;
 
+/** SendMessageInput sends one UTF-8 message to a standard or FIFO queue. */
+export interface SendMessageInput {
+  /** QueueURL is the full URL from SQS Console > Queues > selected queue; blank uses defaultQueueUrl. */
+  "queueUrl"?: string | undefined;
+  /** Body is nonempty UTF-8 text, at most 256 KiB for the default SQS queue size limit. */
+  "body": string;
+  /** MessageGroupID is required for FIFO queues and optional for standard fair queues. */
+  "messageGroupId"?: string | undefined;
+}
+/** SentMessage identifies the message SQS accepted; delivery to a consumer is asynchronous. */
+export interface SentMessage {
+  /** QueueURL is the destination queue. */
+  "queueUrl": string;
+  /** MessageID is the SQS-assigned message identity. */
+  "messageId": string;
+  /** MD5OfBody is the SQS checksum of the sent body. */
+  "md5OfBody": string;
+}
 /** ReceiveMessagesInput selects one queue and how long and how many messages to wait for. */
 export interface ReceiveMessagesInput {
   /** QueueURL is the queue URL, such as https://sqs.eu-west-1.amazonaws.com/123456789012/orders; blank uses
@@ -215,6 +233,74 @@ export interface ChangedMessageVisibility {
   /** VisibleAfter is when the message becomes visible again, measured from the Worker clock when SQS answered. */
   "visibleAfter": string;
 }
+/** ListQueuesInput selects a bounded page of queue URLs in the connection Region. */
+export interface ListQueuesInput {
+  /** QueueNamePrefix optionally filters names by their first characters. */
+  "queueNamePrefix"?: string | undefined;
+  /** MaxResults is 1–1000; zero uses 100. */
+  "maxResults"?: number | undefined;
+  /** NextToken selects the next page; blank starts at the beginning. */
+  "nextToken"?: string | undefined;
+}
+/** QueuePage contains one page of queue URLs. */
+export interface QueuePage {
+  /** QueueURLs are full URLs for queues in the connection Region. */
+  "queueUrls": Array<string> | null;
+  /** NextToken is blank after the final page. */
+  "nextToken"?: string | undefined;
+}
+/** CreateQueueInput defines a queue by name and bounded creation attributes. */
+export interface CreateQueueInput {
+  /** QueueName is unique within the account and Region. */
+  "queueName": string;
+  /** Attributes contains FifoQueue, VisibilityTimeout, ReceiveMessageWaitTimeSeconds, DelaySeconds, or MaximumMessageSize. */
+  "attributes"?: { [key: string]: string } | undefined;
+}
+/** QueueIdentity is the complete queue URL returned by SQS or used for a queue mutation. */
+export interface QueueIdentity {
+  /** QueueURL is the complete SQS queue URL. */
+  "queueUrl": string;
+}
+/** QueueNameInput identifies one queue by name. */
+export interface QueueNameInput {
+  /** QueueName is a standard name or a name ending in .fifo. */
+  "queueName": string;
+}
+/** QueueURLInput identifies an existing queue; blank uses the connection defaultQueueUrl. */
+export interface QueueURLInput {
+  /** QueueURL is the complete SQS queue URL. */
+  "queueUrl"?: string | undefined;
+}
+/** QueueAttributes contains all settings returned for a queue. */
+export interface QueueAttributes {
+  /** QueueURL is the requested queue. */
+  "queueUrl": string;
+  /** Attributes are provider named settings and approximate queue counts. */
+  "attributes": { [key: string]: string } | null;
+}
+/** SetQueueAttributeInput replaces one bounded queue setting. */
+export interface SetQueueAttributeInput {
+  /** QueueURL is the target queue; blank uses defaultQueueUrl. */
+  "queueUrl"?: string | undefined;
+  /** AttributeName is VisibilityTimeout, ReceiveMessageWaitTimeSeconds, DelaySeconds, or MaximumMessageSize. */
+  "attributeName": string;
+  /** AttributeValue is an integer as decimal text, in seconds or bytes according to AttributeName. */
+  "attributeValue": string;
+}
+
+/** Runtime validator for SendMessageInput. */
+export const SendMessageInputSchema = z.strictObject({
+  "queueUrl": z.string().optional(),
+  "body": z.string(),
+  "messageGroupId": z.string().optional(),
+}) satisfies z.ZodType<SendMessageInput>;
+
+/** Runtime validator for SentMessage. */
+export const SentMessageSchema = z.strictObject({
+  "queueUrl": z.string(),
+  "messageId": z.string(),
+  "md5OfBody": z.string(),
+}) satisfies z.ZodType<SentMessage>;
 
 /** Runtime validator for ReceiveMessagesInput. */
 export const ReceiveMessagesInputSchema = z.strictObject({
@@ -281,3 +367,50 @@ export const ChangedMessageVisibilitySchema = z.strictObject({
   "visibilityTimeoutSeconds": z.number().int(),
   "visibleAfter": GoTimeJSONSchema,
 }) satisfies z.ZodType<ChangedMessageVisibility>;
+
+/** Runtime validator for ListQueuesInput. */
+export const ListQueuesInputSchema = z.strictObject({
+  "queueNamePrefix": z.string().optional(),
+  "maxResults": z.number().int().optional(),
+  "nextToken": z.string().optional(),
+}) satisfies z.ZodType<ListQueuesInput>;
+
+/** Runtime validator for QueuePage. */
+export const QueuePageSchema = z.strictObject({
+  "queueUrls": z.array(z.string()).nullable(),
+  "nextToken": z.string().optional(),
+}) satisfies z.ZodType<QueuePage>;
+
+/** Runtime validator for CreateQueueInput. */
+export const CreateQueueInputSchema = z.strictObject({
+  "queueName": z.string(),
+  "attributes": z.record(z.string(), z.string()).optional(),
+}) satisfies z.ZodType<CreateQueueInput>;
+
+/** Runtime validator for QueueIdentity. */
+export const QueueIdentitySchema = z.strictObject({
+  "queueUrl": z.string(),
+}) satisfies z.ZodType<QueueIdentity>;
+
+/** Runtime validator for QueueNameInput. */
+export const QueueNameInputSchema = z.strictObject({
+  "queueName": z.string(),
+}) satisfies z.ZodType<QueueNameInput>;
+
+/** Runtime validator for QueueURLInput. */
+export const QueueURLInputSchema = z.strictObject({
+  "queueUrl": z.string().optional(),
+}) satisfies z.ZodType<QueueURLInput>;
+
+/** Runtime validator for QueueAttributes. */
+export const QueueAttributesSchema = z.strictObject({
+  "queueUrl": z.string(),
+  "attributes": z.record(z.string(), z.string()).nullable(),
+}) satisfies z.ZodType<QueueAttributes>;
+
+/** Runtime validator for SetQueueAttributeInput. */
+export const SetQueueAttributeInputSchema = z.strictObject({
+  "queueUrl": z.string().optional(),
+  "attributeName": z.string(),
+  "attributeValue": z.string(),
+}) satisfies z.ZodType<SetQueueAttributeInput>;

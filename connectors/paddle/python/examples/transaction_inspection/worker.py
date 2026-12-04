@@ -12,17 +12,50 @@ from dex_connectors.sdk.projectconfig import load_from_environment
 
 from dex_connectors.paddle import new_project_connection
 
+from . import limited_flows, operations, safe_flows
 from .flow import CONNECTION_NAME, TransactionInspectionFlow
 
 
 async def run_worker() -> None:
-    """Load the named Dex Web connection and serve Paddle reads."""
+    """Load the named Dex Web connection and serve Paddle Flows."""
     project = await load_from_environment()
     connection = None
     cache = None
     try:
         connection = new_project_connection(project, CONNECTION_NAME)
-        registry = dex.Registry([TransactionInspectionFlow(connection)], allow_async_handlers=True)
+        registry = dex.Registry(
+            [
+                TransactionInspectionFlow(connection),
+                operations.ListCustomersFlow(connection),
+                operations.GetCustomerFlow(connection),
+                operations.ListDiscountsFlow(connection),
+                operations.GetDiscountFlow(connection),
+                operations.ListProductsFlow(connection),
+                operations.GetProductFlow(connection),
+                operations.ListPricesFlow(connection),
+                operations.GetPriceFlow(connection),
+                operations.ListTransactionsFlow(connection),
+                operations.ListSubscriptionsFlow(connection),
+                operations.GetSubscriptionFlow(connection),
+                safe_flows.UpdateCustomerFlow(connection),
+                safe_flows.ArchiveCustomerFlow(connection),
+                safe_flows.UpdateDiscountFlow(connection),
+                safe_flows.ArchiveDiscountFlow(connection),
+                safe_flows.UpdateProductFlow(connection),
+                safe_flows.ArchiveProductFlow(connection),
+                safe_flows.UpdatePriceFlow(connection),
+                safe_flows.ArchivePriceFlow(connection),
+                safe_flows.UpdateTransactionFlow(connection),
+                safe_flows.CancelTransactionFlow(connection),
+                safe_flows.SetNextBillingDateFlow(connection),
+                limited_flows.CreateCustomerFlow(connection),
+                limited_flows.CreateDiscountFlow(connection),
+                limited_flows.CreateProductFlow(connection),
+                limited_flows.CreatePriceFlow(connection),
+                limited_flows.CreateTransactionFlow(connection),
+            ],
+            allow_async_handlers=True,
+        )
         cache_directory = os.environ.get(
             "DEX_BLOB_CACHE_DIR",
             str(Path(tempfile.gettempdir()) / "dex-paddle-transaction-inspection-blobs"),

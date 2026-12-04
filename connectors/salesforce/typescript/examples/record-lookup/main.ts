@@ -8,13 +8,14 @@ import { pathToFileURL } from 'node:url';
 import { Registry, Worker, openBlobCache } from '@superdurable/dex';
 import { loadFromEnvironment } from '@superdurable/connectors-sdk/projectconfig';
 import { newProjectConnection } from '@superdurable/connector-salesforce';
+import { ContactLifecycleFlow } from './contact-lifecycle.js';
 import { ConnectionName, SalesforceRecordLookupFlow } from './flow.js';
 
 /** Serve the checked-in Salesforce Flow on a real Dex Worker. */
 export async function runSalesforceWorker(): Promise<void> {
   const project = await loadFromEnvironment();
   const connection = newProjectConnection(project, ConnectionName);
-  const registry = new Registry([new SalesforceRecordLookupFlow(connection)]);
+  const registry = new Registry([new SalesforceRecordLookupFlow(connection), new ContactLifecycleFlow(connection)]);
   const directory = await mkdtemp(join(tmpdir(), 'salesforce-example-cache-'));
   const cache = openBlobCache({ directory, maxBytes: 64 * 1024 * 1024 });
   try {

@@ -14,11 +14,7 @@ ROOT = Path(__file__).parents[4]
 sys.path.insert(0, str(ROOT / "conformance/runners/python"))
 from connector_scenarios import PythonOperationAdapter, load_scenarios, replay  # type: ignore[import-not-found]  # noqa: E402
 
-SCENARIOS = [
-    scenario
-    for scenario in load_scenarios(ROOT / "conformance/connectors/telegram/scenarios.json")
-    if scenario["operation"] in {"sendMessage", "getChat"}
-]
+SCENARIOS = load_scenarios(ROOT / "conformance/connectors/telegram/scenarios.json")
 CONNECTION = sdk.ConnectionRef("telegram", "telegram")
 ADAPTER = PythonOperationAdapter(
     "telegram",
@@ -31,7 +27,15 @@ ADAPTER = PythonOperationAdapter(
         ),
         http_client,
     ),
+    input_types={
+        "deleteMessage": telegram.MessageReferenceInput,
+        "pinChatMessage": telegram.MessageReferenceInput,
+        "unpinChatMessage": telegram.MessageReferenceInput,
+        "getChatAdministrators": telegram.GetChatInput,
+        "leaveChat": telegram.GetChatInput,
+    },
     with_context=True,
+    decode_input_with_dex=True,
 )
 
 

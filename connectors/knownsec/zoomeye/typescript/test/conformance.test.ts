@@ -14,7 +14,7 @@ it.each(scenarios)('matches Go conformance: $name', scenario => replay(scenario,
 
 async function invokeZoomEye(scenario: Scenario, recorder: ExchangeRecorder) {
   const credentials: Array<[typeof connection, { apiKey: SecretString }]> = [[connection, { apiKey: new SecretString(scenario.name.endsWith('-defect') ? '' : 'test-zoomeye-api-key') }]];
-  const client = new ZoomEyeClient({ baseUrl: 'http://127.0.0.1:12345', maxResponseBytes: 1_048_576 }, new StaticCredentialProvider(credentials), {
+  const client = new ZoomEyeClient({ baseUrl: 'http://127.0.0.1:12345', maxResponseBytes: scenario.name.endsWith('-smallLimit') ? 16 : 65_536 }, new StaticCredentialProvider(credentials), {
     send: request => answerRecordedRequest(recorder, request, before => new ProviderTransportError(before)),
   });
   const call: Call = {

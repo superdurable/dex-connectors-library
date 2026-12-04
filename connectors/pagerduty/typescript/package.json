@@ -1,7 +1,7 @@
 {
   "name": "@superdurable/connector-pagerduty",
-  "version": "0.2.0",
-  "description": "PagerDuty incident queries for Dex Flows",
+  "version": "0.3.0",
+  "description": "PagerDuty incidents, notes, log entries, and users for Dex Flows",
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -45,7 +45,7 @@
     "example:list:start": "npm run build && tsx examples/incident-review/start.ts"
   },
   "dependencies": {
-    "@superdurable/connectors-sdk": "0.1.0",
+    "@superdurable/connectors-sdk": "0.13.0",
     "@superdurable/dex": ">=1.28.0",
     "zod": "^4.1.0"
   },

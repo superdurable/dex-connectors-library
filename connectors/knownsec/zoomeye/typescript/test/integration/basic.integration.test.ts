@@ -22,7 +22,7 @@ it('retries a provider 503 and persists the result through real Dex', async () =
   const server = createServer((_request, response) => {
     attempts++;
     if (attempts === 1) { response.writeHead(503).end(); return; }
-    response.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify({ code: 60000, data: { subscription: { plan: 'Premium', points: '30000', zoomeye_points: '10000000' } } }));
+    response.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify({ CODE: 60000, data: { subscription: { plan: 'Premium', points: '00001', zoomeye_points: '10000000' } } }));
   });
   server.listen(0, '127.0.0.1');
   await once(server, 'listening');
@@ -44,7 +44,7 @@ it('retries a provider 503 and persists the result through real Dex', async () =
     await client.startFlow(flow, flowId, {});
     const result = await client.waitForFlow(flowId, 60_000);
     expect(result.status, result.errorMessage).toBe('completed');
-    expect(result.singleOutput()).toEqual({ plan: 'Premium', generalPoints: '30000', zoomeyePoints: '10000000' });
+    expect(result.singleOutput()).toEqual({ plan: 'Premium', generalPoints: '00001', zoomeyePoints: '10000000' });
     expect(attempts).toBe(2);
   } finally {
     await client.close(); await worker.close(); cache.close();

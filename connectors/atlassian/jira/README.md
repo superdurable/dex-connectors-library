@@ -68,6 +68,23 @@ TypeScript. A real Dex integration test uses a local Jira stand-in. Live
 Atlassian authorization, site selection, and provider API behavior remain
 unverified.
 
+## Java package
+
+The [Java package](java/README.md) supports `getIssue`, `searchIssues`,
+`createIssue`, `addComment`, `transitionIssue`, and the `issueChanged`
+polling Trigger. Its examples use the same `jira` connection. The Trigger
+stores its cursor and delivery inbox in the project and establishes a
+baseline without starting Flows for existing issues.
+
+## Rust package
+
+The [Rust package](rust/README.md) supports `getIssue`, `searchIssues`,
+`createIssue`, `transitionIssue`, `addComment`, and the `issueChanged` polling Trigger.
+The runnable examples use the static `jira` connection. The
+[issue-change example](rust/examples/issue_changed.rs) uses a project-scoped
+binding with a persisted cursor and durable inbox. Its first poll establishes
+a baseline without starting Flows for existing issues.
+
 ## Atlassian setup
 
 Create one OAuth 2.0 (3LO) app at

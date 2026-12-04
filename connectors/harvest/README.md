@@ -15,6 +15,18 @@ The Python package is [`dex-connector-harvest`](python/README.md), imported as
 
 The TypeScript package is [`@superdurable/connector-harvest`](typescript/README.md), with a [runnable Harvest lookup Flow](typescript/examples/harvest-lookup/README.md).
 
+Go, Python, TypeScript, Java and Rust support all 51 Harvest operations. The [Python creation Flow](python/examples/account_creations/README.md) and [TypeScript creation Flow](typescript/examples/account-creations/README.md) accept typed inputs for all ten create operations. Java and Rust provide one runnable Flow for each operation.
+
+The [Python account-records example](python/examples/account_records/README.md) and [TypeScript account-records example](typescript/examples/account-records/README.md) expose all 20 read operations through the static `harvest` connection.
+
+The [Java Worker](java/README.md) registers a typed Flow for each of the same 20 reads. The [Rust package](rust/README.md) provides a runnable Worker for each query.
+
+Python, TypeScript, Java and Rust also support all ten resource deletion operations. A confirmed 404 on a later Dex attempt completes the deletion and returns the requested ID.
+
+The same four packages support all ten absolute record updates. Omit a field to preserve its value. Successful PATCH operations return the updated Harvest record.
+
+The `stopTimeEntry` Step accepts a positive time entry ID and returns the confirmed entry on `stopped`. After an unconfirmed request, the next attempt reads the timer first. A stopped timer completes immediately. A running timer receives another stop request. A missing timer selects `notFound`.
+
 ## Operations
 
 | Operation | Official API reference |

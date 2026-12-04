@@ -4,9 +4,627 @@
   "package": {
     "ecosystem": "pypi",
     "name": "dex-connector-razorpay",
-    "version": "0.1.0"
+    "version": "0.2.0"
   },
   "factories": [
+    {
+      "name": "new_list_payment_links_step",
+      "kind": "query",
+      "operationId": "listPaymentLinks",
+      "inputType": "ListPaymentLinksInput",
+      "description": "List standard payment links with safe metadata.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListPaymentLinksInput optionally narrows the list to one merchant reference.",
+        "properties": {
+          "referenceId": {
+            "description": "ReferenceID is an exact reference ID; blank lists all links within the response limit.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "referenceId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_get_payment_link_step",
+      "kind": "query",
+      "operationId": "getPaymentLink",
+      "inputType": "GetPaymentLinkInput",
+      "description": "Read one standard payment link by ID.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetPaymentLinkInput selects a standard link by ID.",
+        "properties": {
+          "paymentLinkId": {
+            "description": "PaymentLinkID is the exact ID prefixed plink_.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "paymentLinkId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_create_payment_link_step",
+      "kind": "mutation",
+      "operationId": "createPaymentLink",
+      "inputType": "CreatePaymentLinkInput",
+      "description": "Create a standard payment link without sending notifications.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreatePaymentLinkInput supplies a standard link amount and currency.",
+        "properties": {
+          "amount": {
+            "description": "Amount is the positive requested amount in currency subunits.",
+            "type": "integer"
+          },
+          "currencyCode": {
+            "description": "CurrencyCode is the uppercase ISO 4217 code.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "amount",
+          "currencyCode"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_cancel_payment_link_step",
+      "kind": "mutation",
+      "operationId": "cancelPaymentLink",
+      "inputType": "CancelPaymentLinkInput",
+      "description": "Cancel one unpaid standard payment link.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "cancelled",
+          "field": "cancelled",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CancelPaymentLinkInput selects an unpaid standard link to cancel.",
+        "properties": {
+          "paymentLinkId": {
+            "description": "PaymentLinkID is the exact ID prefixed plink_.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "paymentLinkId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_list_refunds_step",
+      "kind": "query",
+      "operationId": "listRefunds",
+      "inputType": "ListRefundsInput",
+      "description": "List one bounded page of refund statuses.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListRefundsInput selects one bounded refund page.",
+        "properties": {
+          "count": {
+            "description": "Count is the page size from 1 to 100.",
+            "type": "integer"
+          },
+          "skip": {
+            "description": "Skip is the non-negative collection offset.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "count",
+          "skip"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_get_refund_step",
+      "kind": "query",
+      "operationId": "getRefund",
+      "inputType": "GetRefundInput",
+      "description": "Read one refund by ID.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetRefundInput selects a refund by its ID.",
+        "properties": {
+          "refundId": {
+            "description": "RefundID is the exact ID prefixed rfnd_.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "refundId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_create_normal_refund_step",
+      "kind": "mutation",
+      "operationId": "createNormalRefund",
+      "inputType": "CreateNormalRefundInput",
+      "description": "Create a normal refund using Razorpay's idempotency header.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateNormalRefundInput identifies one captured payment and a positive refund amount.",
+        "properties": {
+          "amount": {
+            "description": "Amount is the requested refund in currency subunits.",
+            "type": "integer"
+          },
+          "paymentId": {
+            "description": "PaymentID is the exact pay_ ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "amount",
+          "paymentId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_list_payments_step",
+      "kind": "query",
+      "operationId": "listPayments",
+      "inputType": "ListPaymentsInput",
+      "description": "List one bounded page of payment statuses.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListPaymentsInput selects one bounded page of payments.",
+        "properties": {
+          "count": {
+            "description": "Count is the page size from 1 to 100.",
+            "type": "integer"
+          },
+          "skip": {
+            "description": "Skip is the non-negative collection offset.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "count",
+          "skip"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_capture_payment_step",
+      "kind": "mutation",
+      "operationId": "capturePayment",
+      "inputType": "CapturePaymentInput",
+      "description": "Capture one authorized payment for its full amount.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "captured",
+          "field": "captured",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CapturePaymentInput names the authorized payment and full amount to capture.",
+        "properties": {
+          "amount": {
+            "description": "Amount is the full authorized amount in currency subunits.",
+            "type": "integer"
+          },
+          "currencyCode": {
+            "description": "CurrencyCode is the uppercase ISO 4217 code of the payment.",
+            "type": "string"
+          },
+          "paymentId": {
+            "description": "PaymentID is the exact pay_ ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "amount",
+          "currencyCode",
+          "paymentId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_list_orders_step",
+      "kind": "query",
+      "operationId": "listOrders",
+      "inputType": "ListOrdersInput",
+      "description": "List one bounded page of order summaries.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListOrdersInput selects a bounded page of orders.",
+        "properties": {
+          "count": {
+            "description": "Count is the page size from 1 to 100.",
+            "type": "integer"
+          },
+          "skip": {
+            "description": "Skip is the non-negative offset into the order collection.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "count",
+          "skip"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_get_order_step",
+      "kind": "query",
+      "operationId": "getOrder",
+      "inputType": "GetOrderInput",
+      "description": "Read one order by ID.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetOrderInput selects a Razorpay order by its ID.",
+        "properties": {
+          "orderId": {
+            "description": "OrderID is the exact ID prefixed order_.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "orderId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_create_order_step",
+      "kind": "mutation",
+      "operationId": "createOrder",
+      "inputType": "CreateOrderInput",
+      "description": "Create an order with a call-derived unique receipt for safe retries.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateOrderInput specifies an order amount and ISO 4217 currency.",
+        "properties": {
+          "amount": {
+            "description": "Amount is the positive order amount in the currency's smallest subunit.",
+            "type": "integer"
+          },
+          "currencyCode": {
+            "description": "CurrencyCode is a three-letter uppercase ISO 4217 code.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "amount",
+          "currencyCode"
+        ],
+        "type": "object"
+      }
+    },
     {
       "name": "new_get_payment_step",
       "kind": "query",

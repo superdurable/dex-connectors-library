@@ -13,16 +13,35 @@ from dex_connectors.sdk.projectconfig import load_from_environment
 from dex_connectors.iterable import new_project_connection
 
 from .flow import CONNECTION_NAME, UserInspectionFlow
+from .operations import (
+    DeleteUserFlow,
+    GetUserByIDFlow,
+    SubscribeUserToListFlow,
+    TrackEventFlow,
+    UnsubscribeUserFromListFlow,
+    UpsertUserFlow,
+)
 
 
 async def run_worker() -> None:
-    """Load the named Dex Web connection and serve Iterable reads."""
+    """Load the named Dex Web connection and serve the Iterable example Flows."""
     project = await load_from_environment()
     connection = None
     cache = None
     try:
         connection = new_project_connection(project, CONNECTION_NAME)
-        registry = dex.Registry([UserInspectionFlow(connection)], allow_async_handlers=True)
+        registry = dex.Registry(
+            [
+                UserInspectionFlow(connection),
+                GetUserByIDFlow(connection),
+                TrackEventFlow(connection),
+                SubscribeUserToListFlow(connection),
+                UnsubscribeUserFromListFlow(connection),
+                UpsertUserFlow(connection),
+                DeleteUserFlow(connection),
+            ],
+            allow_async_handlers=True,
+        )
         cache_directory = os.environ.get(
             "DEX_BLOB_CACHE_DIR",
             str(Path(tempfile.gettempdir()) / "dex-iterable-user-inspection-blobs"),

@@ -95,6 +95,212 @@ export interface ContactMetadata {
   /** EmailAddress is the contact's email address when available. */
   "emailAddress": string;
 }
+/** ListContactsInput selects a one-based page from a Freshsales contact view. */
+export interface ListContactsInput {
+  "viewId": string;
+  "page"?: number | undefined;
+}
+/** ContactsPage contains one page of contact identities and the provider total. */
+export interface ContactsPage {
+  "contacts": Array<ContactMetadata> | null;
+  "page": number;
+  "total": number;
+}
+/** CreateContactInput contains the contact names and optional email. */
+export interface CreateContactInput {
+  "firstName": string;
+  "lastName": string;
+  "emailAddress"?: string | undefined;
+}
+/** UpdateContactInput replaces a contact's first and last names. */
+export interface UpdateContactInput {
+  "contactId": string;
+  "firstName": string;
+  "lastName": string;
+}
+/** DeleteContactInput identifies the contact to remove. */
+export interface DeleteContactInput {
+  "contactId": string;
+}
+/** DeletedContact confirms that a contact ID is absent. */
+export interface DeletedContact {
+  "contactId": string;
+  "deleted": boolean;
+}
+/** ListAccountViewsInput requests accessible sales account views. */
+export interface ListAccountViewsInput {
+}
+/** CRMViewMetadata identifies a provider filter view. */
+export interface CRMViewMetadata {
+  "id": number;
+  "name": string;
+}
+/** CRMViews lists provider filter views. */
+export interface CRMViews {
+  "views": Array<CRMViewMetadata> | null;
+}
+/** GetAccountInput identifies one sales account. */
+export interface GetAccountInput {
+  "accountId": string;
+}
+/** CRMRecordMetadata contains a sales account or deal identity and name. */
+export interface CRMRecordMetadata {
+  "id": number;
+  "name": string;
+}
+/** ListAccountsInput selects a one-based page of a sales account view. */
+export interface ListAccountsInput {
+  "viewId": string;
+  "page"?: number | undefined;
+}
+/** CRMRecordsPage contains one page of sales accounts or deals. */
+export interface CRMRecordsPage {
+  "records": Array<CRMRecordMetadata> | null;
+  "page": number;
+  "total": number;
+}
+/** CreateAccountInput names one new sales account. */
+export interface CreateAccountInput {
+  "name": string;
+}
+/** UpdateAccountInput replaces one sales account name. */
+export interface UpdateAccountInput {
+  "accountId": string;
+  "name": string;
+}
+/** DeleteAccountInput identifies the sales account to delete. */
+export interface DeleteAccountInput {
+  "accountId": string;
+}
+/** DeletedCRMRecord confirms a sales account or deal ID is absent. */
+export interface DeletedCRMRecord {
+  "id": number;
+  "deleted": boolean;
+}
+/** ListDealViewsInput requests accessible deal views. */
+export interface ListDealViewsInput {
+}
+/** GetDealInput identifies one deal. */
+export interface GetDealInput {
+  "dealId": string;
+}
+/** ListDealsInput selects a one-based page of a deal view. */
+export interface ListDealsInput {
+  "viewId": string;
+  "page"?: number | undefined;
+}
+/** CreateDealInput names a deal, its decimal amount, and its existing sales account. */
+export interface CreateDealInput {
+  "name": string;
+  "amount": string;
+  "salesAccountId": string;
+}
+/** UpdateDealInput replaces one deal name. */
+export interface UpdateDealInput {
+  "dealId": string;
+  "name": string;
+}
+/** DeleteDealInput identifies the deal to delete. */
+export interface DeleteDealInput {
+  "dealId": string;
+}
+/** CreateNoteInput attaches text to a contact, sales account, or deal. */
+export interface CreateNoteInput {
+  "description": string;
+  "targetType": string;
+  "targetId": string;
+}
+/** NoteMetadata contains a note identity and text. */
+export interface NoteMetadata {
+  "id": number;
+  "description": string;
+}
+/** UpdateNoteInput replaces text on an existing note. */
+export interface UpdateNoteInput {
+  "noteId": string;
+  "description": string;
+}
+/** DeleteNoteInput identifies a note to delete. */
+export interface DeleteNoteInput {
+  "noteId": string;
+}
+/** GetAppointmentInput identifies one appointment. */
+export interface GetAppointmentInput {
+  "appointmentId": string;
+}
+/** AppointmentMetadata contains the provider identity and scheduled time range. */
+export interface AppointmentMetadata {
+  "id": number;
+  "title": string;
+  "fromDate": string;
+  "endDate": string;
+}
+/** ListAppointmentsInput selects open or completed appointments and a one-based page. */
+export interface ListAppointmentsInput {
+  "filter": string;
+  "page"?: number | undefined;
+}
+/** AppointmentPage contains one filtered page and the provider total. */
+export interface AppointmentPage {
+  "appointments": Array<AppointmentMetadata> | null;
+  "total": number;
+}
+/** CreateAppointmentInput schedules a titled appointment for a CRM record. */
+export interface CreateAppointmentInput {
+  "title": string;
+  "fromDate": string;
+  "endDate": string;
+  "targetType": string;
+  "targetId": string;
+}
+/** UpdateAppointmentInput replaces an appointment title. */
+export interface UpdateAppointmentInput {
+  "appointmentId": string;
+  "title": string;
+}
+/** DeleteAppointmentInput identifies an appointment to delete. */
+export interface DeleteAppointmentInput {
+  "appointmentId": string;
+}
+/** GetSalesActivityInput identifies one sales activity. */
+export interface GetSalesActivityInput {
+  "salesActivityId": string;
+}
+/** SalesActivityMetadata contains the provider identity and scheduled time range. */
+export interface SalesActivityMetadata {
+  "id": number;
+  "title": string;
+  "startDate": string;
+  "endDate": string;
+}
+/** ListSalesActivitiesInput selects a one-based page. */
+export interface ListSalesActivitiesInput {
+  "page"?: number | undefined;
+}
+/** SalesActivityPage contains one page and the provider total. */
+export interface SalesActivityPage {
+  "activities": Array<SalesActivityMetadata> | null;
+  "total": number;
+}
+/** CreateSalesActivityInput schedules a titled sales activity for a CRM record. */
+export interface CreateSalesActivityInput {
+  "title": string;
+  "startDate": string;
+  "endDate": string;
+  "targetType": string;
+  "targetId": string;
+  "ownerId": string;
+  "activityTypeId": string;
+}
+/** UpdateSalesActivityInput replaces a sales activity title. */
+export interface UpdateSalesActivityInput {
+  "salesActivityId": string;
+  "title": string;
+}
+/** DeleteSalesActivityInput identifies a sales activity to delete. */
+export interface DeleteSalesActivityInput {
+  "salesActivityId": string;
+}
 
 /** Runtime validator for ListContactViewsInput. */
 export const ListContactViewsInputSchema = z.strictObject({
@@ -123,3 +329,250 @@ export const ContactMetadataSchema = z.strictObject({
   "lastName": z.string(),
   "emailAddress": z.string(),
 }) satisfies z.ZodType<ContactMetadata>;
+
+/** Runtime validator for ListContactsInput. */
+export const ListContactsInputSchema = z.strictObject({
+  "viewId": z.string(),
+  "page": z.number().int().optional(),
+}) satisfies z.ZodType<ListContactsInput>;
+
+/** Runtime validator for ContactsPage. */
+export const ContactsPageSchema = z.strictObject({
+  "contacts": z.array(ContactMetadataSchema).nullable(),
+  "page": z.number().int(),
+  "total": z.number().int(),
+}) satisfies z.ZodType<ContactsPage>;
+
+/** Runtime validator for CreateContactInput. */
+export const CreateContactInputSchema = z.strictObject({
+  "firstName": z.string(),
+  "lastName": z.string(),
+  "emailAddress": z.string().optional(),
+}) satisfies z.ZodType<CreateContactInput>;
+
+/** Runtime validator for UpdateContactInput. */
+export const UpdateContactInputSchema = z.strictObject({
+  "contactId": z.string(),
+  "firstName": z.string(),
+  "lastName": z.string(),
+}) satisfies z.ZodType<UpdateContactInput>;
+
+/** Runtime validator for DeleteContactInput. */
+export const DeleteContactInputSchema = z.strictObject({
+  "contactId": z.string(),
+}) satisfies z.ZodType<DeleteContactInput>;
+
+/** Runtime validator for DeletedContact. */
+export const DeletedContactSchema = z.strictObject({
+  "contactId": z.string(),
+  "deleted": z.boolean(),
+}) satisfies z.ZodType<DeletedContact>;
+
+/** Runtime validator for ListAccountViewsInput. */
+export const ListAccountViewsInputSchema = z.strictObject({
+}) satisfies z.ZodType<ListAccountViewsInput>;
+
+/** Runtime validator for CRMViewMetadata. */
+export const CRMViewMetadataSchema = z.strictObject({
+  "id": z.number().int(),
+  "name": z.string(),
+}) satisfies z.ZodType<CRMViewMetadata>;
+
+/** Runtime validator for CRMViews. */
+export const CRMViewsSchema = z.strictObject({
+  "views": z.array(CRMViewMetadataSchema).nullable(),
+}) satisfies z.ZodType<CRMViews>;
+
+/** Runtime validator for GetAccountInput. */
+export const GetAccountInputSchema = z.strictObject({
+  "accountId": z.string(),
+}) satisfies z.ZodType<GetAccountInput>;
+
+/** Runtime validator for CRMRecordMetadata. */
+export const CRMRecordMetadataSchema = z.strictObject({
+  "id": z.number().int(),
+  "name": z.string(),
+}) satisfies z.ZodType<CRMRecordMetadata>;
+
+/** Runtime validator for ListAccountsInput. */
+export const ListAccountsInputSchema = z.strictObject({
+  "viewId": z.string(),
+  "page": z.number().int().optional(),
+}) satisfies z.ZodType<ListAccountsInput>;
+
+/** Runtime validator for CRMRecordsPage. */
+export const CRMRecordsPageSchema = z.strictObject({
+  "records": z.array(CRMRecordMetadataSchema).nullable(),
+  "page": z.number().int(),
+  "total": z.number().int(),
+}) satisfies z.ZodType<CRMRecordsPage>;
+
+/** Runtime validator for CreateAccountInput. */
+export const CreateAccountInputSchema = z.strictObject({
+  "name": z.string(),
+}) satisfies z.ZodType<CreateAccountInput>;
+
+/** Runtime validator for UpdateAccountInput. */
+export const UpdateAccountInputSchema = z.strictObject({
+  "accountId": z.string(),
+  "name": z.string(),
+}) satisfies z.ZodType<UpdateAccountInput>;
+
+/** Runtime validator for DeleteAccountInput. */
+export const DeleteAccountInputSchema = z.strictObject({
+  "accountId": z.string(),
+}) satisfies z.ZodType<DeleteAccountInput>;
+
+/** Runtime validator for DeletedCRMRecord. */
+export const DeletedCRMRecordSchema = z.strictObject({
+  "id": z.number().int(),
+  "deleted": z.boolean(),
+}) satisfies z.ZodType<DeletedCRMRecord>;
+
+/** Runtime validator for ListDealViewsInput. */
+export const ListDealViewsInputSchema = z.strictObject({
+}) satisfies z.ZodType<ListDealViewsInput>;
+
+/** Runtime validator for GetDealInput. */
+export const GetDealInputSchema = z.strictObject({
+  "dealId": z.string(),
+}) satisfies z.ZodType<GetDealInput>;
+
+/** Runtime validator for ListDealsInput. */
+export const ListDealsInputSchema = z.strictObject({
+  "viewId": z.string(),
+  "page": z.number().int().optional(),
+}) satisfies z.ZodType<ListDealsInput>;
+
+/** Runtime validator for CreateDealInput. */
+export const CreateDealInputSchema = z.strictObject({
+  "name": z.string(),
+  "amount": z.string(),
+  "salesAccountId": z.string(),
+}) satisfies z.ZodType<CreateDealInput>;
+
+/** Runtime validator for UpdateDealInput. */
+export const UpdateDealInputSchema = z.strictObject({
+  "dealId": z.string(),
+  "name": z.string(),
+}) satisfies z.ZodType<UpdateDealInput>;
+
+/** Runtime validator for DeleteDealInput. */
+export const DeleteDealInputSchema = z.strictObject({
+  "dealId": z.string(),
+}) satisfies z.ZodType<DeleteDealInput>;
+
+/** Runtime validator for CreateNoteInput. */
+export const CreateNoteInputSchema = z.strictObject({
+  "description": z.string(),
+  "targetType": z.string(),
+  "targetId": z.string(),
+}) satisfies z.ZodType<CreateNoteInput>;
+
+/** Runtime validator for NoteMetadata. */
+export const NoteMetadataSchema = z.strictObject({
+  "id": z.number().int(),
+  "description": z.string(),
+}) satisfies z.ZodType<NoteMetadata>;
+
+/** Runtime validator for UpdateNoteInput. */
+export const UpdateNoteInputSchema = z.strictObject({
+  "noteId": z.string(),
+  "description": z.string(),
+}) satisfies z.ZodType<UpdateNoteInput>;
+
+/** Runtime validator for DeleteNoteInput. */
+export const DeleteNoteInputSchema = z.strictObject({
+  "noteId": z.string(),
+}) satisfies z.ZodType<DeleteNoteInput>;
+
+/** Runtime validator for GetAppointmentInput. */
+export const GetAppointmentInputSchema = z.strictObject({
+  "appointmentId": z.string(),
+}) satisfies z.ZodType<GetAppointmentInput>;
+
+/** Runtime validator for AppointmentMetadata. */
+export const AppointmentMetadataSchema = z.strictObject({
+  "id": z.number().int(),
+  "title": z.string(),
+  "fromDate": z.string(),
+  "endDate": z.string(),
+}) satisfies z.ZodType<AppointmentMetadata>;
+
+/** Runtime validator for ListAppointmentsInput. */
+export const ListAppointmentsInputSchema = z.strictObject({
+  "filter": z.string(),
+  "page": z.number().int().optional(),
+}) satisfies z.ZodType<ListAppointmentsInput>;
+
+/** Runtime validator for AppointmentPage. */
+export const AppointmentPageSchema = z.strictObject({
+  "appointments": z.array(AppointmentMetadataSchema).nullable(),
+  "total": z.number().int(),
+}) satisfies z.ZodType<AppointmentPage>;
+
+/** Runtime validator for CreateAppointmentInput. */
+export const CreateAppointmentInputSchema = z.strictObject({
+  "title": z.string(),
+  "fromDate": z.string(),
+  "endDate": z.string(),
+  "targetType": z.string(),
+  "targetId": z.string(),
+}) satisfies z.ZodType<CreateAppointmentInput>;
+
+/** Runtime validator for UpdateAppointmentInput. */
+export const UpdateAppointmentInputSchema = z.strictObject({
+  "appointmentId": z.string(),
+  "title": z.string(),
+}) satisfies z.ZodType<UpdateAppointmentInput>;
+
+/** Runtime validator for DeleteAppointmentInput. */
+export const DeleteAppointmentInputSchema = z.strictObject({
+  "appointmentId": z.string(),
+}) satisfies z.ZodType<DeleteAppointmentInput>;
+
+/** Runtime validator for GetSalesActivityInput. */
+export const GetSalesActivityInputSchema = z.strictObject({
+  "salesActivityId": z.string(),
+}) satisfies z.ZodType<GetSalesActivityInput>;
+
+/** Runtime validator for SalesActivityMetadata. */
+export const SalesActivityMetadataSchema = z.strictObject({
+  "id": z.number().int(),
+  "title": z.string(),
+  "startDate": z.string(),
+  "endDate": z.string(),
+}) satisfies z.ZodType<SalesActivityMetadata>;
+
+/** Runtime validator for ListSalesActivitiesInput. */
+export const ListSalesActivitiesInputSchema = z.strictObject({
+  "page": z.number().int().optional(),
+}) satisfies z.ZodType<ListSalesActivitiesInput>;
+
+/** Runtime validator for SalesActivityPage. */
+export const SalesActivityPageSchema = z.strictObject({
+  "activities": z.array(SalesActivityMetadataSchema).nullable(),
+  "total": z.number().int(),
+}) satisfies z.ZodType<SalesActivityPage>;
+
+/** Runtime validator for CreateSalesActivityInput. */
+export const CreateSalesActivityInputSchema = z.strictObject({
+  "title": z.string(),
+  "startDate": z.string(),
+  "endDate": z.string(),
+  "targetType": z.string(),
+  "targetId": z.string(),
+  "ownerId": z.string(),
+  "activityTypeId": z.string(),
+}) satisfies z.ZodType<CreateSalesActivityInput>;
+
+/** Runtime validator for UpdateSalesActivityInput. */
+export const UpdateSalesActivityInputSchema = z.strictObject({
+  "salesActivityId": z.string(),
+  "title": z.string(),
+}) satisfies z.ZodType<UpdateSalesActivityInput>;
+
+/** Runtime validator for DeleteSalesActivityInput. */
+export const DeleteSalesActivityInputSchema = z.strictObject({
+  "salesActivityId": z.string(),
+}) satisfies z.ZodType<DeleteSalesActivityInput>;

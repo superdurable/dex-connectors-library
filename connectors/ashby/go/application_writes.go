@@ -309,6 +309,9 @@ func (client *Client) executeLimitedApplicationWrite(call sdkgo.Call, operationN
 		return sdkgo.NewMutationRetry[ApplicationSummary](failure(sdkgo.FailureProtocol, "Ashby accepted an application write but returned an unusable response"), 0)
 	}
 	if code != "" {
+		if !isDefiniteAshbyBusinessRefusal(response.body) {
+			return sdkgo.NewMutationRetry[ApplicationSummary](failure(sdkgo.FailureTransport, "Ashby write response does not prove refusal"), 0)
+		}
 		if decision.MaximumPriorSends > 0 {
 			return sdkgo.NewMutationRetry[ApplicationSummary](failure(sdkgo.FailureTransport, "earlier possible write remains unconfirmed"), 0)
 		}

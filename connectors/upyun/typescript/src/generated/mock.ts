@@ -5,7 +5,7 @@
 import { branchCase, retryCase, type Case, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
 import type { GetServiceUsageInput, ServiceUsage } from './models.js';
-import { GetServiceUsageInputSchema, ServiceUsageSchema } from './models.js';
+import { parseExactIntegerJSON, GetServiceUsageInputSchema, ServiceUsageSchema } from './models.js';
 import { ProviderID, GetServiceUsageDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
@@ -29,7 +29,7 @@ export function getServiceUsageDefect(value: ServiceUsage, failure?: Failure): C
 export function getServiceUsageRetry(failure: Failure, retryAfterMs = 0): Case<ServiceUsage> { return retryCase(failure, retryAfterMs); }
 /** Manifest scenario readDefault for getServiceUsage. */
 export function getServiceUsageReadDefault(): Case<ServiceUsage> {
-  const value = ServiceUsageSchema.parse({"bytes":1024});
+  const value = ServiceUsageSchema.parse(parseExactIntegerJSON("{\"bytes\":1024}"));
   return branchCase("read", value);
 }
 /** Default getServiceUsage scenario. */

@@ -15,10 +15,10 @@ import (
 const conformanceEndpointPath = ""
 const conformanceFixturePathPrefix = ""
 
-type conformanceClockOption struct{}
+type conformanceClockOption struct{ hour int }
 
-func (conformanceClockOption) applyClientOption(client *Client) {
-	client.clock = func() time.Time { return time.Date(2026, 11, 16, 12, 0, 0, 0, chinaTime) }
+func (option conformanceClockOption) applyClientOption(client *Client) {
+	client.clock = func() time.Time { return time.Date(2026, 11, 16, option.hour, 0, 0, 0, chinaTime) }
 }
 
 func newConformanceInvoker(t *testing.T, scenario conformanceScenario, _ string, transport *http.Client) conformanceInvoker {
@@ -30,7 +30,14 @@ func newConformanceInvoker(t *testing.T, scenario conformanceScenario, _ string,
 	if scenario.Name == "getBehaviorSummary-missing-secret" {
 		credentials = Credentials{ClientKey: "tt-test-app"}
 	}
-	client, err := New(config, sdkgo.StaticCredentialProvider[Credentials]{testConnection: credentials}, WithHTTPClient(transport), conformanceClockOption{})
+	hour := 12
+	if scenario.Name == "getBehaviorSummary-cutoff-at-ten" {
+		hour = 10
+	}
+	if scenario.Name == "getBehaviorSummary-cutoff-before-ten" {
+		hour = 9
+	}
+	client, err := New(config, sdkgo.StaticCredentialProvider[Credentials]{testConnection: credentials}, WithHTTPClient(transport), conformanceClockOption{hour})
 	require.NoError(t, err)
 	return &conformanceMappedInvoker{t: t, scenario: scenario, actions: map[string]conformanceOperationInvocation{
 		"getBehaviorSummary": newConformanceQueryInvocation(t, scenario.Input, queryContext{}, client.GetBehaviorSummary(), testConnection),

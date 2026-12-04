@@ -66,10 +66,20 @@ export class GetShopBasicOperation implements Query<GetShopBasicInput, ShopBasic
     if (status !== 200) return branch('providerRejected', 'PROVIDER_REJECTION');
     let wire: unknown;
     try { wire = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(body)) as unknown; } catch { wire = undefined; }
-    if (!isObject(wire) || typeof wire.success !== 'boolean') return branch('invalidResponse', 'PROTOCOL');
-    if (!wire.success) return wire.code === 161400100 ? retry('AVAILABILITY', exchange.retryAfterMs) : branch('providerRejected', 'PROVIDER_REJECTION');
-    if (wire.code !== 200 || !isObject(wire.data)) return branch('invalidResponse', 'PROTOCOL');
-    const data = wire.data;
+    if (!isObject(wire)) return branch('invalidResponse', 'PROTOCOL');
+    const envelope = lowercaseFields(wire);
+    if (envelope.data != null && !isObject(envelope.data)) return branch('invalidResponse', 'PROTOCOL');
+    const data = isObject(envelope.data) ? lowercaseFields(envelope.data) : {};
+    if ((envelope.success != null && typeof envelope.success !== 'boolean') ||
+        [envelope.code, data.sid, data.role, data.line_of_business].some(value => value != null && !Number.isSafeInteger(value)) ||
+        [envelope.message, data.name, data.logo, data.url].some(value => value != null && typeof value !== 'string')) {
+      return branch('invalidResponse', 'PROTOCOL');
+    }
+    if (!envelope.success) {
+      if (envelope.code === 161400100) return retry('AVAILABILITY', exchange.retryAfterMs);
+      return envelope.success === false ? branch('providerRejected', 'PROVIDER_REJECTION') : branch('invalidResponse', 'PROTOCOL');
+    }
+    if (envelope.code !== 200) return branch('invalidResponse', 'PROTOCOL');
     if (!Number.isSafeInteger(data.sid) || (data.sid as number) <= 0 || typeof data.name !== 'string' || !data.name) return branch('invalidResponse', 'PROTOCOL');
     const output: ShopBasic = { shopID: data.sid as number, name: data.name, role: typeof data.role === 'number' ? data.role : 0, lineOfBusiness: typeof data.line_of_business === 'number' ? data.line_of_business : 0 };
     if (typeof data.logo === 'string' && data.logo) output.logo = data.logo;
@@ -78,6 +88,9 @@ export class GetShopBasicOperation implements Query<GetShopBasicInput, ShopBasic
   }
 }
 
+function lowercaseFields(fields: Record<string, unknown>): Record<string, unknown> {
+  return Object.fromEntries(Object.entries(fields).map(([key, value]) => [key.toLowerCase(), value]));
+}
 function isObject(value: unknown): value is Record<string, unknown> { return typeof value === 'object' && value !== null && !Array.isArray(value); }
 function header(headers: ProviderResponse['headers'], name: string): string { const value = Object.entries(headers).find(([key]) => key.toLowerCase() === name)?.[1]; return Array.isArray(value) ? value[0] ?? '' : value ?? ''; }
 function failure(kind: Failure['kind']): Failure { return { provider: 'youzan', operation: 'getShopBasic', kind, message: 'Youzan shop query failed' }; }

@@ -18,6 +18,7 @@ func TestNewMessageRefusalRequiresProviderEvidence(t *testing.T) {
 		{name: "documented refusal", status: http.StatusForbidden, body: `{"_error":{"status":403,"title":"Forbidden","message":"Send denied"}}`, want: true},
 		{name: "empty body", status: http.StatusForbidden},
 		{name: "contradictory body", status: http.StatusForbidden, body: `{"_error":{"status":403,"title":"Forbidden","message":"Send denied"},"uid":"msg_123"}`},
+		{name: "contradictory message UID", status: http.StatusForbidden, body: `{"_error":{"status":403,"title":"Forbidden","message":"Send denied"},"message_uid":"msg_123"}`},
 		{name: "conflict", status: http.StatusConflict, body: `{"_error":{"status":409,"title":"Conflict","message":"Unknown"}}`},
 		{name: "other client error", status: http.StatusMethodNotAllowed, body: `{"_error":{"status":405,"title":"Invalid","message":"Unknown"}}`},
 	} {

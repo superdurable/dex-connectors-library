@@ -2,9 +2,9 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { ConnectionRefSchema, type ConnectionRef, type Query } from '@superdurable/connectors-sdk';
+import { ConnectionRefSchema, type ConnectionRef, type Mutation, type Query } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
-import type { ListContactIDsInput, ContactIDsPage, GetContactInput, ContactMetadata } from './models.js';
+import type { ListContactIDsInput, ContactIDsPage, GetContactInput, ContactMetadata, SearchContactIDsInput, CreateContactInput, UpdateContactInput, DeleteContactInput, DeletedContact, ListContactNotesInput, ContactNotesPage, GetContactNoteInput, ContactNote, CreateContactNoteInput, UpdateContactNoteInput, DeleteContactNoteInput, DeletedContactNote } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
@@ -13,6 +13,24 @@ export interface Operations {
   listContactIDs(): Query<ListContactIDsInput, ContactIDsPage>;
   /** Invoke getContact through this connection. */
   getContact(): Query<GetContactInput, ContactMetadata>;
+  /** Invoke searchContactIDs through this connection. */
+  searchContactIDs(): Query<SearchContactIDsInput, ContactIDsPage>;
+  /** Invoke createContact through this connection. */
+  createContact(): Mutation<CreateContactInput, ContactMetadata>;
+  /** Invoke updateContact through this connection. */
+  updateContact(): Mutation<UpdateContactInput, ContactMetadata>;
+  /** Invoke deleteContact through this connection. */
+  deleteContact(): Mutation<DeleteContactInput, DeletedContact>;
+  /** Invoke listContactNotes through this connection. */
+  listContactNotes(): Query<ListContactNotesInput, ContactNotesPage>;
+  /** Invoke getContactNote through this connection. */
+  getContactNote(): Query<GetContactNoteInput, ContactNote>;
+  /** Invoke createContactNote through this connection. */
+  createContactNote(): Mutation<CreateContactNoteInput, ContactNote>;
+  /** Invoke updateContactNote through this connection. */
+  updateContactNote(): Mutation<UpdateContactNoteInput, ContactNote>;
+  /** Invoke deleteContactNote through this connection. */
+  deleteContactNote(): Mutation<DeleteContactNoteInput, DeletedContactNote>;
 }
 
 /** Named connector connection kept outside Flow state. */

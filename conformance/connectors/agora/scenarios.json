@@ -237,6 +237,1015 @@
       "input": {},
       "name": "listRunningAgents-transportFailure",
       "operation": "listRunningAgents"
+    },
+    {
+      "callId": "a07de48a-6f68-4933-b912-2dc48b44092a",
+      "exchanges": [
+        {
+          "body": "{\"status\":\"ok\",\"data\":{\"count\":0,\"list\":[]},\"meta\":{\"total\":0}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/conversational-ai-agent/v2/projects/1234567890abcdef1234567890abcdef/agents",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic Y3VzdG9tZXItaWQ6Y3VzdG9tZXItc2VjcmV0"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "agents": [],
+          "count": 0,
+          "cursor": "",
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listRunningAgents-empty-page",
+      "operation": "listRunningAgents"
+    },
+    {
+      "callId": "a07de48a-6f68-4933-b912-2dc48b44092a",
+      "exchanges": [
+        {
+          "body": "{\"status\":\"ok\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/conversational-ai-agent/v2/projects/1234567890abcdef1234567890abcdef/agents",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic Y3VzdG9tZXItaWQ6Y3VzdG9tZXItc2VjcmV0"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "agents": [],
+          "count": 0,
+          "cursor": "",
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listRunningAgents-missing-data",
+      "operation": "listRunningAgents"
+    },
+    {
+      "callId": "a07de48a-6f68-4933-b912-2dc48b44092a",
+      "exchanges": [
+        {
+          "body": "{\"status\":\"ok\",\"data\":{\"count\":1,\"list\":[]},\"meta\":{\"total\":1}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/conversational-ai-agent/v2/projects/1234567890abcdef1234567890abcdef/agents",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic Y3VzdG9tZXItaWQ6Y3VzdG9tZXItc2VjcmV0"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "agents": [],
+          "count": 0,
+          "cursor": "",
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listRunningAgents-count-mismatch",
+      "operation": "listRunningAgents"
+    },
+    {
+      "callId": "a07de48a-6f68-4933-b912-2dc48b44092a",
+      "exchanges": [
+        {
+          "body": "{\"status\":\"ok\",\"data\":{\"list\":[{\"agent_id\":\"agent-123\",\"status\":\"STOPPED\",\"start_ts\":1735035893}],\"count\":1},\"meta\":{\"total\":2,\"cursor\":\"next\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/conversational-ai-agent/v2/projects/1234567890abcdef1234567890abcdef/agents",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic Y3VzdG9tZXItaWQ6Y3VzdG9tZXItc2VjcmV0"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "agents": [],
+          "count": 0,
+          "cursor": "",
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listRunningAgents-stopped-agent",
+      "operation": "listRunningAgents"
+    },
+    {
+      "callId": "a07de48a-6f68-4933-b912-2dc48b44092a",
+      "exchanges": [
+        {
+          "body": "{\"data\":",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/conversational-ai-agent/v2/projects/1234567890abcdef1234567890abcdef/agents",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic Y3VzdG9tZXItaWQ6Y3VzdG9tZXItc2VjcmV0"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "agents": [],
+          "count": 0,
+          "cursor": "",
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listRunningAgents-malformed",
+      "operation": "listRunningAgents"
+    },
+    {
+      "callId": "a07de48a-6f68-4933-b912-2dc48b44092a",
+      "exchanges": [
+        {
+          "body": "{\"status\":\"ok\",\"data\":{\"list\":[{\"agent_id\":\"agent-123\",\"status\":\"RUNNING\",\"start_ts\":1735035893}],\"count\":1},\"meta\":{\"total\":2,\"cursor\":\"next\"}} {}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/conversational-ai-agent/v2/projects/1234567890abcdef1234567890abcdef/agents",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic Y3VzdG9tZXItaWQ6Y3VzdG9tZXItc2VjcmV0"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "agents": [],
+          "count": 0,
+          "cursor": "",
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listRunningAgents-trailing",
+      "operation": "listRunningAgents"
+    },
+    {
+      "callId": "a07de48a-6f68-4933-b912-2dc48b44092a",
+      "exchanges": [
+        {
+          "body": "{\"status\":\"ok\",\"data\":{\"list\":[]},\"meta\":{}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/conversational-ai-agent/v2/projects/1234567890abcdef1234567890abcdef/agents",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic Y3VzdG9tZXItaWQ6Y3VzdG9tZXItc2VjcmV0"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "agents": [],
+          "count": 0,
+          "cursor": "",
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listRunningAgents-implicit-zero-counts",
+      "operation": "listRunningAgents"
+    },
+    {
+      "callId": "a07de48a-6f68-4933-b912-2dc48b44092a",
+      "exchanges": [
+        {
+          "body": "{\"status\":\"ok\",\"data\":{\"list\":[],\"count\":null},\"meta\":{\"total\":null,\"cursor\":null}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/conversational-ai-agent/v2/projects/1234567890abcdef1234567890abcdef/agents",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic Y3VzdG9tZXItaWQ6Y3VzdG9tZXItc2VjcmV0"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "agents": [],
+          "count": 0,
+          "cursor": "",
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listRunningAgents-null-counts",
+      "operation": "listRunningAgents"
+    },
+    {
+      "callId": "a07de48a-6f68-4933-b912-2dc48b44092a",
+      "exchanges": [
+        {
+          "body": "{\"StAtUs\":\"ok\",\"data\":{\"list\":[{\"AGENT_ID\":\"agent-123\",\"StAtUs\":\"RUNNING\",\"StArT_Ts\":1735035893}],\"count\":1},\"meta\":{\"total\":2,\"Cursor\":\"next\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/conversational-ai-agent/v2/projects/1234567890abcdef1234567890abcdef/agents",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic Y3VzdG9tZXItaWQ6Y3VzdG9tZXItc2VjcmV0"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "agents": [
+            {
+              "agentId": "agent-123",
+              "startTimestamp": 1735035893,
+              "status": "RUNNING"
+            }
+          ],
+          "count": 1,
+          "cursor": "next",
+          "total": 2
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listRunningAgents-case-insensitive-keys",
+      "operation": "listRunningAgents"
+    },
+    {
+      "callId": "a07de48a-6f68-4933-b912-2dc48b44092a",
+      "exchanges": [
+        {
+          "body": "{\"status\":\"ok\",\"data\":{\"list\":[{\"agent_id\":\"agent-123\",\"status\":\"RUNNING\",\"start_ts\":1735035893},{\"agent_id\":\"agent-123\",\"status\":\"RUNNING\",\"start_ts\":1735035893},{\"agent_id\":\"agent-123\",\"status\":\"RUNNING\",\"start_ts\":1735035893},{\"agent_id\":\"agent-123\",\"status\":\"RUNNING\",\"start_ts\":1735035893},{\"agent_id\":\"agent-123\",\"status\":\"RUNNING\",\"start_ts\":1735035893},{\"agent_id\":\"agent-123\",\"status\":\"RUNNING\",\"start_ts\":1735035893},{\"agent_id\":\"agent-123\",\"status\":\"RUNNING\",\"start_ts\":1735035893},{\"agent_id\":\"agent-123\",\"status\":\"RUNNING\",\"start_ts\":1735035893},{\"agent_id\":\"agent-123\",\"status\":\"RUNNING\",\"start_ts\":1735035893},{\"agent_id\":\"agent-123\",\"status\":\"RUNNING\",\"start_ts\":1735035893},{\"agent_id\":\"agent-123\",\"status\":\"RUNNING\",\"start_ts\":1735035893},{\"agent_id\":\"agent-123\",\"status\":\"RUNNING\",\"start_ts\":1735035893},{\"agent_id\":\"agent-123\",\"status\":\"RUNNING\",\"start_ts\":1735035893},{\"agent_id\":\"agent-123\",\"status\":\"RUNNING\",\"start_ts\":1735035893},{\"agent_id\":\"agent-123\",\"status\":\"RUNNING\",\"start_ts\":1735035893},{\"agent_id\":\"agent-123\",\"status\":\"RUNNING\",\"start_ts\":1735035893},{\"agent_id\":\"agent-123\",\"status\":\"RUNNING\",\"start_ts\":1735035893},{\"agent_id\":\"agent-123\",\"status\":\"RUNNING\",\"start_ts\":1735035893},{\"agent_id\":\"agent-123\",\"status\":\"RUNNING\",\"start_ts\":1735035893},{\"agent_id\":\"agent-123\",\"status\":\"RUNNING\",\"start_ts\":1735035893}],\"count\":20},\"meta\":{\"total\":20}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/conversational-ai-agent/v2/projects/1234567890abcdef1234567890abcdef/agents",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic Y3VzdG9tZXItaWQ6Y3VzdG9tZXItc2VjcmV0"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "agents": [
+            {
+              "agentId": "agent-123",
+              "startTimestamp": 1735035893,
+              "status": "RUNNING"
+            },
+            {
+              "agentId": "agent-123",
+              "startTimestamp": 1735035893,
+              "status": "RUNNING"
+            },
+            {
+              "agentId": "agent-123",
+              "startTimestamp": 1735035893,
+              "status": "RUNNING"
+            },
+            {
+              "agentId": "agent-123",
+              "startTimestamp": 1735035893,
+              "status": "RUNNING"
+            },
+            {
+              "agentId": "agent-123",
+              "startTimestamp": 1735035893,
+              "status": "RUNNING"
+            },
+            {
+              "agentId": "agent-123",
+              "startTimestamp": 1735035893,
+              "status": "RUNNING"
+            },
+            {
+              "agentId": "agent-123",
+              "startTimestamp": 1735035893,
+              "status": "RUNNING"
+            },
+            {
+              "agentId": "agent-123",
+              "startTimestamp": 1735035893,
+              "status": "RUNNING"
+            },
+            {
+              "agentId": "agent-123",
+              "startTimestamp": 1735035893,
+              "status": "RUNNING"
+            },
+            {
+              "agentId": "agent-123",
+              "startTimestamp": 1735035893,
+              "status": "RUNNING"
+            },
+            {
+              "agentId": "agent-123",
+              "startTimestamp": 1735035893,
+              "status": "RUNNING"
+            },
+            {
+              "agentId": "agent-123",
+              "startTimestamp": 1735035893,
+              "status": "RUNNING"
+            },
+            {
+              "agentId": "agent-123",
+              "startTimestamp": 1735035893,
+              "status": "RUNNING"
+            },
+            {
+              "agentId": "agent-123",
+              "startTimestamp": 1735035893,
+              "status": "RUNNING"
+            },
+            {
+              "agentId": "agent-123",
+              "startTimestamp": 1735035893,
+              "status": "RUNNING"
+            },
+            {
+              "agentId": "agent-123",
+              "startTimestamp": 1735035893,
+              "status": "RUNNING"
+            },
+            {
+              "agentId": "agent-123",
+              "startTimestamp": 1735035893,
+              "status": "RUNNING"
+            },
+            {
+              "agentId": "agent-123",
+              "startTimestamp": 1735035893,
+              "status": "RUNNING"
+            },
+            {
+              "agentId": "agent-123",
+              "startTimestamp": 1735035893,
+              "status": "RUNNING"
+            },
+            {
+              "agentId": "agent-123",
+              "startTimestamp": 1735035893,
+              "status": "RUNNING"
+            }
+          ],
+          "count": 20,
+          "cursor": "",
+          "total": 20
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listRunningAgents-page-limit",
+      "operation": "listRunningAgents"
+    },
+    {
+      "callId": "a07de48a-6f68-4933-b912-2dc48b44092a",
+      "exchanges": [
+        {
+          "body": "{\"status\":\"ok\",\"data\":{\"list\":[{\"agent_id\":\"agent-123\",\"status\":\"RUNNING\",\"start_ts\":1735035893},{\"agent_id\":\"agent-123\",\"status\":\"RUNNING\",\"start_ts\":1735035893},{\"agent_id\":\"agent-123\",\"status\":\"RUNNING\",\"start_ts\":1735035893},{\"agent_id\":\"agent-123\",\"status\":\"RUNNING\",\"start_ts\":1735035893},{\"agent_id\":\"agent-123\",\"status\":\"RUNNING\",\"start_ts\":1735035893},{\"agent_id\":\"agent-123\",\"status\":\"RUNNING\",\"start_ts\":1735035893},{\"agent_id\":\"agent-123\",\"status\":\"RUNNING\",\"start_ts\":1735035893},{\"agent_id\":\"agent-123\",\"status\":\"RUNNING\",\"start_ts\":1735035893},{\"agent_id\":\"agent-123\",\"status\":\"RUNNING\",\"start_ts\":1735035893},{\"agent_id\":\"agent-123\",\"status\":\"RUNNING\",\"start_ts\":1735035893},{\"agent_id\":\"agent-123\",\"status\":\"RUNNING\",\"start_ts\":1735035893},{\"agent_id\":\"agent-123\",\"status\":\"RUNNING\",\"start_ts\":1735035893},{\"agent_id\":\"agent-123\",\"status\":\"RUNNING\",\"start_ts\":1735035893},{\"agent_id\":\"agent-123\",\"status\":\"RUNNING\",\"start_ts\":1735035893},{\"agent_id\":\"agent-123\",\"status\":\"RUNNING\",\"start_ts\":1735035893},{\"agent_id\":\"agent-123\",\"status\":\"RUNNING\",\"start_ts\":1735035893},{\"agent_id\":\"agent-123\",\"status\":\"RUNNING\",\"start_ts\":1735035893},{\"agent_id\":\"agent-123\",\"status\":\"RUNNING\",\"start_ts\":1735035893},{\"agent_id\":\"agent-123\",\"status\":\"RUNNING\",\"start_ts\":1735035893},{\"agent_id\":\"agent-123\",\"status\":\"RUNNING\",\"start_ts\":1735035893},{\"agent_id\":\"agent-123\",\"status\":\"RUNNING\",\"start_ts\":1735035893}],\"count\":21},\"meta\":{\"total\":21}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/conversational-ai-agent/v2/projects/1234567890abcdef1234567890abcdef/agents",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic Y3VzdG9tZXItaWQ6Y3VzdG9tZXItc2VjcmV0"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "agents": [],
+          "count": 0,
+          "cursor": "",
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listRunningAgents-too-many-agents",
+      "operation": "listRunningAgents"
+    },
+    {
+      "callId": "a07de48a-6f68-4933-b912-2dc48b44092a",
+      "exchanges": [
+        {
+          "body": "{\"status\":\"ok\",\"data\":{\"list\":[{\"agent_id\":\"agent-123\",\"status\":\"RUNNING\",\"start_ts\":1e3}],\"count\":1},\"meta\":{\"total\":2,\"cursor\":\"next\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/conversational-ai-agent/v2/projects/1234567890abcdef1234567890abcdef/agents",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic Y3VzdG9tZXItaWQ6Y3VzdG9tZXItc2VjcmV0"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "agents": [],
+          "count": 0,
+          "cursor": "",
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listRunningAgents-timestamp-exponent",
+      "operation": "listRunningAgents"
+    },
+    {
+      "callId": "a07de48a-6f68-4933-b912-2dc48b44092a",
+      "exchanges": [
+        {
+          "body": "{\"status\":\"ok\",\"data\":{\"list\":[{\"agent_id\":\"agent-123\",\"status\":\"RUNNING\",\"start_ts\":9223372036854775808}],\"count\":1},\"meta\":{\"total\":2,\"cursor\":\"next\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/conversational-ai-agent/v2/projects/1234567890abcdef1234567890abcdef/agents",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic Y3VzdG9tZXItaWQ6Y3VzdG9tZXItc2VjcmV0"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "agents": [],
+          "count": 0,
+          "cursor": "",
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listRunningAgents-timestamp-i64-overflow",
+      "operation": "listRunningAgents"
+    },
+    {
+      "callId": "a07de48a-6f68-4933-b912-2dc48b44092a",
+      "exchanges": [
+        {
+          "body": "{\"status\":\"ok\",\"data\":{\"list\":[{\"agent_id\":\"agent-123\",\"status\":\"RUNNING\",\"start_ts\":1735035893}],\"count\":1},\"meta\":{\"total\":0,\"cursor\":\"next\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/conversational-ai-agent/v2/projects/1234567890abcdef1234567890abcdef/agents",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic Y3VzdG9tZXItaWQ6Y3VzdG9tZXItc2VjcmV0"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "agents": [],
+          "count": 0,
+          "cursor": "",
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listRunningAgents-total-below-count",
+      "operation": "listRunningAgents"
+    },
+    {
+      "callId": "a07de48a-6f68-4933-b912-2dc48b44092a",
+      "exchanges": [
+        {
+          "body": "{\"status\":\"ok\",\"data\":{\"list\":{}},\"meta\":{}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/conversational-ai-agent/v2/projects/1234567890abcdef1234567890abcdef/agents",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic Y3VzdG9tZXItaWQ6Y3VzdG9tZXItc2VjcmV0"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "agents": [],
+          "count": 0,
+          "cursor": "",
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listRunningAgents-non-array-list",
+      "operation": "listRunningAgents"
+    },
+    {
+      "callId": "a07de48a-6f68-4933-b912-2dc48b44092a",
+      "exchanges": [
+        {
+          "body": "{\"status\":\"ok\",\"data\":{\"list\":[{\"agent_id\":\"agent-123\",\"status\":\"RUNNING\",\"start_ts\":1735035893}],\"count\":1},\"meta\":{\"total\":2,\"cursor\":2}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/conversational-ai-agent/v2/projects/1234567890abcdef1234567890abcdef/agents",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic Y3VzdG9tZXItaWQ6Y3VzdG9tZXItc2VjcmV0"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "agents": [],
+          "count": 0,
+          "cursor": "",
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listRunningAgents-non-string-cursor",
+      "operation": "listRunningAgents"
+    },
+    {
+      "callId": "a07de48a-6f68-4933-b912-2dc48b44092a",
+      "exchanges": [
+        {
+          "body": "{\"status\":\"ok\",\"data\":{\"list\":[{\"agent_id\":\"\",\"status\":\"RUNNING\",\"start_ts\":1735035893}],\"count\":1},\"meta\":{\"total\":2,\"cursor\":\"next\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/conversational-ai-agent/v2/projects/1234567890abcdef1234567890abcdef/agents",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic Y3VzdG9tZXItaWQ6Y3VzdG9tZXItc2VjcmV0"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "agents": [],
+          "count": 0,
+          "cursor": "",
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listRunningAgents-empty-agent-id",
+      "operation": "listRunningAgents"
+    },
+    {
+      "callId": "a07de48a-6f68-4933-b912-2dc48b44092a",
+      "exchanges": [
+        {
+          "body": "{\"status\":\"ok\",\"data\":{\"list\":[{\"agent_id\":\"agent-123\",\"status\":\"RUNNING\",\"start_ts\":0}],\"count\":1},\"meta\":{\"total\":2,\"cursor\":\"next\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/conversational-ai-agent/v2/projects/1234567890abcdef1234567890abcdef/agents",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic Y3VzdG9tZXItaWQ6Y3VzdG9tZXItc2VjcmV0"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "agents": [],
+          "count": 0,
+          "cursor": "",
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listRunningAgents-zero-agent-start",
+      "operation": "listRunningAgents"
+    },
+    {
+      "callId": "a07de48a-6f68-4933-b912-2dc48b44092a",
+      "exchanges": [
+        {
+          "body": "﻿{\"status\":\"ok\",\"data\":{\"list\":[{\"agent_id\":\"agent-123\",\"status\":\"RUNNING\",\"start_ts\":1735035893}],\"count\":1},\"meta\":{\"total\":2,\"cursor\":\"next\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/conversational-ai-agent/v2/projects/1234567890abcdef1234567890abcdef/agents",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic Y3VzdG9tZXItaWQ6Y3VzdG9tZXItc2VjcmV0"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "agents": [],
+          "count": 0,
+          "cursor": "",
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listRunningAgents-utf8-bom",
+      "operation": "listRunningAgents"
+    },
+    {
+      "callId": "a07de48a-6f68-4933-b912-2dc48b44092a",
+      "exchanges": [
+        {
+          "body": "{\"status\":\"ok\",\"data\":{\"list\":[{\"agent_id\":\"agent-123\",\"status\":\"RUNNING\",\"start_ts\":1735035893}],\"count\":1},\"meta\":{\"total\":2,\"cursor\":\"next\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/conversational-ai-agent/v2/projects/1234567890abcdef1234567890abcdef/agents",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic Y3VzdG9tZXItaWQ6Y3VzdG9tZXItc2VjcmV0"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "RESPONSE_TOO_LARGE",
+        "output": {
+          "agents": [],
+          "count": 0,
+          "cursor": "",
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listRunningAgents-oversized",
+      "operation": "listRunningAgents"
+    },
+    {
+      "callId": "a07de48a-6f68-4933-b912-2dc48b44092a",
+      "exchanges": [
+        {
+          "body": "{\"status\":\"ok\",\"data\":{\"list\":[{\"agent_id\":\"agent-123\",\"status\":\"RUNNING\",\"start_ts\":1735035893}],\"count\":1},\"meta\":{\"total\":2,\"cursor\":\"next\"}}",
+          "headers": {
+            "Retry-After": "3"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/conversational-ai-agent/v2/projects/1234567890abcdef1234567890abcdef/agents",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic Y3VzdG9tZXItaWQ6Y3VzdG9tZXItc2VjcmV0"
+            ]
+          },
+          "status": 401
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "RESPONSE_TOO_LARGE",
+        "output": {
+          "agents": [],
+          "count": 0,
+          "cursor": "",
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listRunningAgents-refused-smallLimit",
+      "operation": "listRunningAgents"
+    },
+    {
+      "callId": "a07de48a-6f68-4933-b912-2dc48b44092a",
+      "exchanges": [
+        {
+          "body": "{\"status\":\"ok\",\"data\":{\"list\":[{\"agent_id\":\"agent-123\",\"status\":\"RUNNING\",\"start_ts\":1735035893}],\"count\":1},\"meta\":{\"total\":2,\"cursor\":\"next\"}}",
+          "headers": {
+            "Retry-After": "3"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/conversational-ai-agent/v2/projects/1234567890abcdef1234567890abcdef/agents",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic Y3VzdG9tZXItaWQ6Y3VzdG9tZXItc2VjcmV0"
+            ]
+          },
+          "status": 429
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RATE_LIMIT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 3000,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listRunningAgents-rate-limit-smallLimit",
+      "operation": "listRunningAgents"
+    },
+    {
+      "callId": "a07de48a-6f68-4933-b912-2dc48b44092a",
+      "exchanges": [
+        {
+          "body": "{\"status\":\"ok\",\"data\":{\"list\":[{\"agent_id\":\"agent-123\",\"status\":\"RUNNING\",\"start_ts\":1735035893}],\"count\":1},\"meta\":{\"total\":2,\"cursor\":\"next\"}}",
+          "headers": {
+            "Retry-After": "3"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/conversational-ai-agent/v2/projects/1234567890abcdef1234567890abcdef/agents",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic Y3VzdG9tZXItaWQ6Y3VzdG9tZXItc2VjcmV0"
+            ]
+          },
+          "status": 408
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 3000,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listRunningAgents-timeout-smallLimit",
+      "operation": "listRunningAgents"
+    },
+    {
+      "callId": "a07de48a-6f68-4933-b912-2dc48b44092a",
+      "exchanges": [
+        {
+          "body": "{\"status\":\"ok\",\"data\":{\"list\":[{\"agent_id\":\"agent-123\",\"status\":\"RUNNING\",\"start_ts\":1735035893}],\"count\":1},\"meta\":{\"total\":2,\"cursor\":\"next\"}}",
+          "headers": {
+            "Retry-After": "3"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/conversational-ai-agent/v2/projects/1234567890abcdef1234567890abcdef/agents",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic Y3VzdG9tZXItaWQ6Y3VzdG9tZXItc2VjcmV0"
+            ]
+          },
+          "status": 500
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 3000,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listRunningAgents-unavailable-smallLimit",
+      "operation": "listRunningAgents"
     }
   ],
   "schemaVersion": 1

@@ -6,6 +6,7 @@ import base64
 import hashlib
 import json
 import re
+from dataclasses import dataclass
 from datetime import UTC, datetime
 from urllib.parse import urlencode
 
@@ -33,6 +34,12 @@ from ._generated.config import Config as Config
 from ._generated.config import Credentials as Credentials
 from ._generated.definitions import QUERY_TRACKING_DEFINITION
 from .models import QueryTrackingInput, QueryTrackingOutput, TrackingEvent
+
+
+@dataclass(frozen=True)
+class _JSONNumber:
+    # Open-ended numeric state codes retain their original wire spelling.
+    text: str
 
 
 def _branch(branch: str, kind: FailureKind, message: str) -> QueryAttempt[QueryTrackingOutput]:
@@ -152,7 +159,7 @@ class QueryTrackingOperation:
             except ProviderTransportError:
                 return _retry(FailureKind.AVAILABILITY, "KuaidiBird response was interrupted")
             try:
-                wire = json.loads(body)
+                wire = json.loads(body, parse_int=_JSONNumber, parse_float=_JSONNumber)
                 if not isinstance(wire, dict) or type(wire.get("Success")) is not bool:
                     raise ValueError("invalid tracking payload")
             except (TypeError, ValueError, UnicodeDecodeError):
@@ -169,8 +176,8 @@ class QueryTrackingOperation:
                 )
             try:
                 state = wire.get("State")
-                if type(state) is int or type(state) is float:
-                    state = str(state)
+                if isinstance(state, _JSONNumber):
+                    state = state.text
                 if (
                     not isinstance(state, str)
                     or not state
@@ -183,7 +190,13 @@ class QueryTrackingOperation:
                 events = tuple(
                     TrackingEvent(item["AcceptTime"], item["AcceptStation"]) for item in wire["Traces"]
                 )
-                if any(not event.time or not event.content for event in events):
+                if any(
+                    not isinstance(event.time, str)
+                    or not event.time
+                    or not isinstance(event.content, str)
+                    or not event.content
+                    for event in events
+                ):
                     raise ValueError("incomplete tracking event")
             except (KeyError, TypeError, ValueError):
                 return _branch(

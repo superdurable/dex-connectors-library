@@ -21,7 +21,7 @@ it('retries a provider 503 and persists the result through real Dex', async () =
   const server = createServer((_request, response) => {
     attempts++;
     if (attempts === 1) { response.writeHead(503).end(); return; }
-    response.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify({ code: 200, data: { '企业ID': 'sample-id', '企业名称': '示例企业有限公司', '统一社会信用代码': '91110108MA0074PN30', '经营状态': '存续', '行业': '商务服务业', '企业类型': '有限责任公司' } }));
+    response.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify({ CODE: 200, DATA: { '企业ID': 'sample-id', '企业名称': '示例企业有限公司', '统一社会信用代码': '91110108MA0074PN30', '经营状态': '存续', '行业': '商务服务业', '企业类型': '有限责任公司' } }));
   });
   server.listen(0, '127.0.0.1');
   await once(server, 'listening');

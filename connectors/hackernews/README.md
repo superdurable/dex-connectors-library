@@ -22,11 +22,9 @@ The Python package is [`dex-connector-hackernews`](python/README.md), imported a
 
 The TypeScript package is [`@superdurable/connector-hackernews`](typescript/README.md).
 Its [top-story Flow](typescript/examples/top-story/README.md) binds the static
-`hackernews-public` connection and uses both generated Query Step factories.
-The TypeScript package implements all three operations from v0.4.0. The
-Python package implements `listStoryIDs` and `getItem`; `searchStories` is not
-yet in Python. Go-recorded provider scenarios replay through each package for
-the operations it implements.
+`hackernews-public` connection and uses the generated feed and item Query Step factories.
+Go, Python, TypeScript, Java, and Rust implement all six Queries below.
+Each language package replays the Go-recorded requests, branches, and search results.
 
 ## Operations
 
@@ -155,7 +153,7 @@ The connector has no mutation, idempotency key, Trigger, or external write.
 | Configuration | Default | Meaning |
 | --- | --- | --- |
 | `baseUrl` | `https://hacker-news.firebaseio.com/v0` | Feed and item API base URL; HTTPS or loopback HTTP |
-| `searchBaseUrl` | `https://hn.algolia.com/api/v1` | Search API base URL for `searchStories`; HTTPS or loopback HTTP |
+| `searchBaseUrl` | `https://hn.algolia.com/api/v1` | Search API base URL for search and article threads over HTTPS or loopback HTTP |
 | `timeout` | `15s` | HTTP request timeout |
 | `maxResponseBytes` | `1048576` | Maximum response body size in bytes |
 
@@ -174,6 +172,104 @@ Every entry places its original link and HN discussion link after the summary.
 An entry that cites a sampled comment also includes that comment's permalink.
 The application builds these links from API records. The model returns IDs and
 text, and cannot supply citation URLs.
+
+## Read public feeds, items, and profiles with Java or Rust
+
+The [Java Worker](java/examples/io/superdurable/dexconnectors/hackernews/StoryFeedWorker.java)
+and [Rust Worker](rust/examples/story_feed.rs) each run a Flow that reads two IDs
+from the top Hacker News feed using `listStoryIDs`. The public API requires no credentials.
+
+Start Dex with `dexcli dev -open=false`. From the connector's `java/` or
+`rust/` directory, run the corresponding command. Set
+`DEX_FLOW_SERVICE_ADDRESS` when Dex uses an address other than `127.0.0.1:8801`.
+
+```sh
+# java/
+./gradlew storyFeedWorker --args=--read
+
+# rust/
+cargo run --example story_feed -- --read
+```
+
+Each command prints the story IDs, whether the feed contains more IDs, and
+the UTC observation time. Omit `--read` to leave the Worker serving Flows.
+
+The [Java item author Flow](java/examples/io/superdurable/dexconnectors/hackernews/ItemAuthorWorker.java)
+and [Rust item author Flow](rust/examples/item_author.rs) call `getItem`, then pass the
+returned username to `getUser`. Start either Flow with a positive item ID that has
+a public author. Each prints the canonical public profile URL. The client can also
+read the full Flow result, including creation time, karma, profile HTML and
+submitted IDs. Escape or sanitize provider HTML before displaying it.
+
+```sh
+# java/
+./gradlew itemAuthorWorker --args='--read 8863'
+
+# rust/
+cargo run --example item_author -- --read 8863
+```
+
+To generate the FDG 2.0 files, run these commands from the connector directory.
+The current Java analyzer reports inherited Query Step handlers as missing.
+The Rust analyzer reports an unresolved Query Step type. Both examples have real
+Worker and Client tests that verify routing and retries.
+
+```sh
+dexcli visualize java/examples/io/superdurable/dexconnectors/hackernews/ItemAuthorWorker.java --schema-version 2.0 --lint app --json --open=false --out /tmp/hackernews-item-author-java
+dexcli visualize rust/examples/item_author.rs --schema-version 2.0 --lint app --json --open=false --out /tmp/hackernews-item-author-rust
+```
+
+The Java and Rust article thread Workers accept a positive Hacker News item ID.
+They print its discussion URL and top-level comment count. The Flow result
+contains the full indexed comment tree. Run these commands from the language package.
+
+```sh
+# java/
+./gradlew articleThreadWorker --args='--read 8863'
+
+# rust/
+cargo run --example article_thread -- --read 8863
+```
+
+Generate the article thread graphs from the connector directory. The current
+Java analyzer reports the inherited Query handler as missing. The Rust analyzer
+writes the graph with an unresolved Query Step type warning.
+
+```sh
+dexcli visualize java/examples/io/superdurable/dexconnectors/hackernews/ArticleThreadWorker.java --schema-version 2.0 --lint app --json --open=false --out /tmp/hackernews-thread-java
+dexcli visualize rust/examples/article_thread.rs --schema-version 2.0 --lint app --json --open=false --out /tmp/hackernews-thread-rust
+```
+
+### Keyword searches in Java and Rust
+
+The keyword search Workers read a two-hit page. Story search always applies
+the story tag. Item search includes stories, comments, polls, and poll options.
+The Flow result includes the hits and the next page number. With Dex running,
+run from the respective language package.
+
+```sh
+# java/
+./gradlew storySearchWorker --args='--read compiler'
+./gradlew itemSearchWorker --args='--read compiler'
+
+# rust/
+cargo run --example story_search -- --read compiler
+cargo run --example item_search -- --read compiler
+```
+
+Omit the read arguments to serve the named Worker. Generate the FDG 2.0 files
+from the connector directory with the following commands. The Java and Rust
+analyzers report the same inherited handler and Query Step type diagnostics
+described above.
+
+```sh
+for kind in Story Item; do
+  dexcli visualize "java/examples/io/superdurable/dexconnectors/hackernews/${kind}SearchWorker.java" --schema-version 2.0 --lint app --json --open=false --out "/tmp/hackernews-${kind}-java"
+done
+for kind in story item; do
+  dexcli visualize "rust/examples/${kind}_search.rs" --schema-version 2.0 --lint app --json --open=false --out "/tmp/hackernews-${kind}-rust"
+done
+```
 
 ## Verification
 

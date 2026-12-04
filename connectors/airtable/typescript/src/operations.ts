@@ -1,10 +1,11 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { newMutationBranch, newMutationRetry, newQueryBranch, newQueryRetry, type Call, type Failure, type Mutation, type MutationAttempt, type Query, type QueryAttempt, type ReceiptDraft } from '@superdurable/connectors-sdk';
+import { Fence, CheckpointError, InsufficientTimeError } from "@superdurable/connectors-sdk/singledispatch";
+import { newMutationUncertain, newMutationBranch, newMutationRetry, newQueryBranch, newQueryRetry, type Call, type Failure, type Mutation, type MutationAttempt, type Query, type QueryAttempt, type ReceiptDraft } from '@superdurable/connectors-sdk';
 import type { AirtableClient, ExchangeFailure } from './client.js';
-import { GetRecordDefinition, ListRecordsDefinition, UpdateRecordsDefinition, UpsertRecordsDefinition } from './generated/definitions.js';
-import type { FieldEqualityFilter, GetRecordInput, ListRecordsInput, Record as AirtableRecord, RecordPage, UpdatedRecords, UpdateRecordsInput, UpsertedRecords, UpsertRecordsInput } from './generated/models.js';
+import { CreateRecordDefinition, DeleteRecordDefinition, GetRecordDefinition, ListRecordsDefinition, UpdateRecordsDefinition, UpsertRecordsDefinition } from './generated/definitions.js';
+import type { CreateRecordInput, DeletedRecord, DeleteRecordInput, FieldEqualityFilter, GetRecordInput, ListRecordsInput, Record as AirtableRecord, RecordPage, UpdatedRecords, UpdateRecordsInput, UpsertedRecords, UpsertRecordsInput } from './generated/models.js';
 
 const baseIdPattern = /^app[0-9A-Za-z]{14}$/;
 const recordIdPattern = /^rec[0-9A-Za-z]{14}$/;
@@ -56,6 +57,114 @@ export class GetRecordOperation implements Query<GetRecordInput, AirtableRecord>
   }
 }
 
+/** Append a record with bounded resends and recovery by the last confirmed record ID. */
+export class CreateRecordOperation implements Mutation<CreateRecordInput, AirtableRecord> {
+  /** Bind the authenticated Airtable client. */
+  constructor(private readonly client: AirtableClient) {}
+  /** Return the manifest definition. */
+  definition() { return CreateRecordDefinition; }
+  /** Correlate repeated sends with a single durable call ID. */
+  idempotencyKey(callId: string) { return callId; }
+  /** Read back a saved record before considering another POST. */
+  async invoke(call: Call, input: CreateRecordInput): Promise<MutationAttempt<AirtableRecord>> {
+    const operation = 'createRecord';
+    try {
+      validateBaseAndTable(input.baseId, input.tableIdOrName);
+      validateWrittenFields('record', input.fields ?? null);
+    } catch (error) { return mutationDefect(operation, zeroRecord, error); }
+    const cap = call.maxSendsOverride ?? CreateRecordDefinition.maxSends ?? 3;
+    const failure = (kind: Failure['kind'], message: string): Failure => ({ kind, provider: 'airtable', operation, message });
+    const unavailable = failure('AVAILABILITY', 'Airtable create checkpoint is unavailable');
+    let fence: Fence;
+    try { fence = new Fence(call, CreateRecordDefinition.stepDefaults.executeMethodTimeoutMs ?? 30_000, { maxSends: cap }); }
+    catch { return newMutationBranch('defect', zeroRecord, {}, failure('LOCAL_DEFECT', 'Invalid create checkpoint')); }
+    const decision = fence.decide();
+    const prior = decision.priorSendUpperBound;
+    if (decision.kind === 'failClosed' || prior === undefined) return newMutationRetry(unavailable);
+    const saved = decision.marker?.providerId;
+    const path = recordPath(input);
+    if (saved) {
+      const read = await this.client.exchange(call, operation, input.baseId, saved, 'GET', path + '/' + encodeURIComponent(saved));
+      if ('outcome' in read) {
+        if (read.outcome.disposition !== 'notFound') return newMutationRetry(read.outcome.failure, read.outcome.retryAfterMs);
+      } else {
+        try {
+          const record = decodeRecord(decodeObject(read.response.body));
+          if (record.id !== saved) throw new Error('Mismatched record ID');
+          return newMutationBranch('created', record, this.client.receipt(call, saved));
+        } catch { return newMutationRetry(failure('PROTOCOL', 'Invalid Airtable create read-back')); }
+      }
+    }
+    if (decision.kind === 'readBackRequired') return newMutationUncertain(zeroRecord, failure('TRANSPORT', 'An earlier Airtable create may have succeeded'), this.client.receipt(call, saved ?? ''));
+    const body = { fields: input.fields, ...(input.typecast ? { typecast: true } : {}) };
+    let unknownFailure: Failure;
+    let receipt = this.client.receipt(call, '');
+    try {
+      const result = await fence.dispatch(signal => this.client.exchange(call, operation, input.baseId, '', 'POST', path, body, signal));
+      if ('outcome' in result) {
+        const outcome = result.outcome;
+        unknownFailure = outcome.failure;
+        receipt = outcome.receipt;
+        const canRetry = outcome.disposition === 'retry' && (outcome.failure.kind === 'RATE_LIMIT' || outcome.status === 503 || !receipt.callId);
+        const defect = prior === 0 && outcome.disposition === 'defect' && !receipt.callId;
+        const refused = prior === 0 && outcome.hasProviderError && definiteRefusalStatuses.has(outcome.status ?? 0);
+        if (canRetry || defect || refused) {
+          try { await fence.recordCanResend(); } catch { return newMutationRetry(unavailable); }
+          if (canRetry) return newMutationRetry(outcome.failure, outcome.retryAfterMs);
+          return newMutationBranch(defect ? 'defect' : 'providerRejected', zeroRecord, receipt, outcome.failure);
+        }
+      } else {
+        try {
+          const record = decodeRecord(decodeObject(result.response.body));
+          try { await fence.recordProviderId(record.id); } catch { /* The response already confirmed this attempt. */ }
+          return newMutationBranch('created', record, this.client.receipt(call, record.id));
+        } catch { unknownFailure = failure('PROTOCOL', 'Airtable create response was invalid'); }
+      }
+    } catch (error) {
+      if (error instanceof InsufficientTimeError || error instanceof CheckpointError) return newMutationRetry(unavailable);
+      unknownFailure = failure('TRANSPORT', 'Airtable did not return a complete response');
+    }
+    return prior + 1 >= cap ? newMutationUncertain(zeroRecord, unknownFailure, receipt) : newMutationRetry(unknownFailure);
+  }
+}
+
+/** Delete a single Airtable record by its stable ID. */
+export class DeleteRecordOperation implements Mutation<DeleteRecordInput, DeletedRecord> {
+  /** Bind the authenticated client. */
+  constructor(private readonly client: AirtableClient) {}
+  /** Return the manifest definition. */
+  definition() { return DeleteRecordDefinition; }
+  /** Correlate repeated requests with the Dex call ID. */
+  idempotencyKey(callId: string): string { return callId; }
+  /** Delete the record and validate the returned confirmation. */
+  async invoke(call: Call, input: DeleteRecordInput): Promise<MutationAttempt<DeletedRecord>> {
+    const operation = 'deleteRecord';
+    const empty = { recordId: '' };
+    try {
+      validateBaseAndTable(input.baseId, input.tableIdOrName);
+      if (!recordIdPattern.test(input.recordId)) throw new Error('recordId must be an Airtable record ID');
+    } catch (error) { return mutationDefect(operation, empty, error); }
+    const path = `${recordPath(input)}/${encodeURIComponent(input.recordId)}`;
+    const result = await this.client.exchange(call, operation, input.baseId, input.recordId, 'DELETE', path);
+    const deleted = { recordId: input.recordId };
+    if ('outcome' in result) {
+      const outcome = result.outcome;
+      const repeated = call.context.attempt > 1;
+      if (outcome.disposition === 'notFound' && outcome.hasProviderError && !repeated) {
+        return newMutationBranch('alreadyAbsent', deleted, outcome.receipt, outcome.failure);
+      }
+      if ((outcome.status !== undefined && (repeated || !outcome.hasProviderError)) ||
+          (repeated && outcome.disposition === 'defect')) return newMutationRetry(outcome.failure, outcome.retryAfterMs);
+      return mutationOutcome(outcome, empty, 'providerRejected');
+    }
+    try {
+      const confirmation = decodeObject(result.response.body);
+      if (confirmation.id !== input.recordId || confirmation.deleted !== true) throw new Error('Airtable returned an invalid deletion confirmation');
+    } catch (error) { return unusableAnswerRetry(operation, error); }
+    return newMutationBranch('deleted', deleted, this.client.receipt(call, input.recordId));
+  }
+}
+
 /** Mutation that replaces records by stable merge fields. */
 export class UpsertRecordsOperation implements Mutation<UpsertRecordsInput, UpsertedRecords> {
   /** Bind one authenticated client. */ constructor(private readonly client: AirtableClient) {}
@@ -101,7 +210,7 @@ export class UpdateRecordsOperation implements Mutation<UpdateRecordsInput, Upda
       if (!Array.isArray(body.records) || body.records.length !== input.records?.length) throw new Error('invalid update response');
       const records = body.records.map(decodeRecord);
       const requestedIds = new Set(input.records!.map(record => record.id));
-      if (records.some(record => !requestedIds.has(record.id))) throw new Error('unexpected updated record');
+      if (records.some(record => !requestedIds.delete(record.id))) throw new Error('unexpected updated record');
       const partialSuccessReasons = decodePartialSuccessReasons(body.details);
       return newMutationBranch('updated', { records, ...(partialSuccessReasons.length ? { partialSuccessReasons } : {}) }, this.client.receipt(call, objectId));
     } catch (error) { return unusableAnswerRetry('updateRecords', error); }

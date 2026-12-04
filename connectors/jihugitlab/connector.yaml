@@ -6,11 +6,13 @@ metadata:
   description: List projects joined by the token owner on JihuLab or a JiHu GitLab deployment.
   company: JiHu GitLab
   categories: [developer-tools]
-  version: v0.1.0
+  version: v0.1.1
 spec:
   languages:
-    python: {version: v0.1.0, operations: [listMemberProjects], triggers: []}
-    typescript: {version: v0.1.0, operations: [listMemberProjects], triggers: []}
+    java: {version: v0.1.0, operations: [listMemberProjects], triggers: []}
+    rust: {version: v0.1.0, operations: [listMemberProjects], triggers: []}
+    python: {version: v0.1.1, operations: [listMemberProjects], triggers: []}
+    typescript: {version: v0.2.0, exactIntegerModels: [MemberProject], operations: [listMemberProjects], triggers: []}
   provider: jihugitlab
   codegen:
     go:

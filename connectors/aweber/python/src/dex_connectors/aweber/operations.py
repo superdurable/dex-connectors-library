@@ -27,9 +27,13 @@ def _retry(kind: FailureKind, message: str, delay: float = 0) -> QueryAttempt[Ac
     return QueryAttempt.retry(_failure(kind, message), delay)
 
 
+def _provider_fields(fields: list[tuple[str, Any]]) -> dict[str, Any]:
+    return {name.lower(): value for name, value in fields}
+
+
 def _document(body: bytes) -> dict[str, Any] | None:
     try:
-        value: Any = json.loads(body)
+        value: Any = json.loads(body, object_pairs_hook=_provider_fields)
     except (ValueError, UnicodeDecodeError):
         return None
     return value if isinstance(value, dict) else None
@@ -98,6 +102,8 @@ class ListAccountsOperation:
             return _branch("invalidResponse", FailureKind.PROTOCOL, "AWeber returned invalid account JSON")
         entries = document.get("entries")
         start, total = document.get("start"), document.get("total_size")
+        start = 0 if start is None else start
+        total = 0 if total is None else total
         if (
             not isinstance(entries, list)
             or not isinstance(start, int)
@@ -105,6 +111,7 @@ class ListAccountsOperation:
             or start != input.offset
             or not isinstance(total, int)
             or isinstance(total, bool)
+            or total > 2**63 - 1
             or total < len(entries)
         ):
             return _branch("invalidResponse", FailureKind.PROTOCOL, "AWeber returned invalid account JSON")

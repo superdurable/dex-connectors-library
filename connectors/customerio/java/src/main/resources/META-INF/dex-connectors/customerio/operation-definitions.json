@@ -1,0 +1,172 @@
+{
+  "getCampaign": {
+    "branches": [
+      {
+        "description": "Customer.io returned the campaign.",
+        "id": "found",
+        "optional": false
+      },
+      {
+        "description": "No accessible campaign has this ID.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Customer.io rejected the campaign lookup.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Customer.io returned invalid or oversized JSON.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Input or App API credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "customerio",
+      "operationId": "getCampaign"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "getCampaignMetrics": {
+    "branches": [
+      {
+        "description": "Customer.io returned campaign metric series.",
+        "id": "found",
+        "optional": false
+      },
+      {
+        "description": "No accessible campaign has this ID.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Customer.io rejected the metrics request.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Customer.io returned invalid or oversized JSON.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Input or App API credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "customerio",
+      "operationId": "getCampaignMetrics"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "getCustomersByEmail": {
+    "branches": [
+      {
+        "description": "Customer.io returned matching customer IDs, possibly empty.",
+        "id": "found",
+        "optional": false
+      },
+      {
+        "description": "Customer.io conclusively rejected the lookup.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Customer.io returned malformed or oversized JSON.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "customerio",
+      "operationId": "getCustomersByEmail"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "listCampaigns": {
+    "branches": [
+      {
+        "description": "Customer.io returned the campaign list.",
+        "id": "listed",
+        "optional": false
+      },
+      {
+        "description": "Customer.io rejected the campaign list.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Customer.io returned invalid or oversized JSON.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "App API credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "customerio",
+      "operationId": "listCampaigns"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  }
+}

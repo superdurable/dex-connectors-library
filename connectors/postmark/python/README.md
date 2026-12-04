@@ -1,6 +1,6 @@
 # Postmark connector for Python
 
-Install with `pip install dex-connector-postmark==0.3.0`. The package requires
+Install with `pip install dex-connector-postmark==0.4.0`. The package requires
 `dex-connectors-sdk==0.1.0` and `dex-python-sdk>=1.28.0`, and implements the
 manifest Queries `listOutboundMessages` and `getMessageDetails` with the same
 branches, defaults, and failure classification as the Go module.
@@ -38,3 +38,5 @@ loaded a project containing the `postmark` connection.
 `postmarkmock.Mock` scripts both Queries and defaults to the manifest mock
 answers. Run `uv run pytest tests` for provider parity and manifest contract
 checks.
+
+This package exposes all 19 operations in the [Postmark operation table](../README.md). The [runnable Flows](examples/outbound_lookup/README.md) show sends, templates, bounces, suppressions, and inbound actions.

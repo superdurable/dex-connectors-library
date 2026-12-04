@@ -12,6 +12,42 @@ from dex_connectors.sdk.connectormock import Query as Query
 from .._generated.mock import Mock as Mock
 from .._generated.mock import export_events_exported as export_events_exported
 from .._generated.mock import export_events_exported_default_events as _export_events_exported_default_events
+from .._generated.mock import (
+    list_saved_cohorts_defect as list_saved_cohorts_defect,
+)
+from .._generated.mock import (
+    list_saved_cohorts_invalid_response as list_saved_cohorts_invalid_response,
+)
+from .._generated.mock import (
+    list_saved_cohorts_listed as list_saved_cohorts_listed,
+)
+from .._generated.mock import (
+    list_saved_cohorts_listed_default_cohorts as list_saved_cohorts_listed_default_cohorts,
+)
+from .._generated.mock import (
+    list_saved_cohorts_provider_rejected as list_saved_cohorts_provider_rejected,
+)
+from .._generated.mock import (
+    list_saved_cohorts_retry as list_saved_cohorts_retry,
+)
+from .._generated.mock import (
+    query_profiles_defect as query_profiles_defect,
+)
+from .._generated.mock import (
+    query_profiles_invalid_response as query_profiles_invalid_response,
+)
+from .._generated.mock import (
+    query_profiles_provider_rejected as query_profiles_provider_rejected,
+)
+from .._generated.mock import (
+    query_profiles_queried as query_profiles_queried,
+)
+from .._generated.mock import (
+    query_profiles_queried_default_profile as query_profiles_queried_default_profile,
+)
+from .._generated.mock import (
+    query_profiles_retry as query_profiles_retry,
+)
 from .._generated.mock import track_event_imported as track_event_imported
 from .._generated.mock import track_event_imported_default_event as _track_event_imported_default_event
 from ..client import CONNECTOR_ID as CONNECTOR_ID
@@ -41,6 +77,19 @@ def track_event_default_answer() -> _Case[_EventImportResult]:
 
 
 __all__ = [
+    "query_profiles_queried",
+    "query_profiles_provider_rejected",
+    "query_profiles_invalid_response",
+    "query_profiles_defect",
+    "query_profiles_retry",
+    "query_profiles_queried_default_profile",
+    "list_saved_cohorts_listed",
+    "list_saved_cohorts_provider_rejected",
+    "list_saved_cohorts_invalid_response",
+    "list_saved_cohorts_defect",
+    "list_saved_cohorts_retry",
+    "list_saved_cohorts_listed_default_cohorts",
+
     "Mock",
     "track_event_imported",
     "track_event_default_answer",

@@ -1,22 +1,88 @@
 # Copyright (c) 2026 Super Durable
 # SPDX-License-Identifier: MIT
-"""Chargebee subscription Queries for Dex Flows."""
+"""Chargebee billing metadata Queries and Step factories for Dex Flows."""
 
-from .client import Client, Config, Credentials, GetSubscriptionOperation
+from .client import (
+    Client,
+    Config,
+    Credentials,
+    GetCustomerOperation,
+    GetEventOperation,
+    GetInvoiceOperation,
+    GetSubscriptionOperation,
+    ListCustomersOperation,
+    ListEventsOperation,
+    ListInvoicesOperation,
+    ListSubscriptionsOperation,
+)
 from .connection import Connection, new_connection, new_connection_with_operations, new_project_connection
-from .models import GetSubscriptionInput, SubscriptionStatus
-from .steps import new_get_subscription_step
+from .models import (
+    CustomerIdentity,
+    CustomerPage,
+    EventPage,
+    EventSummary,
+    GetCustomerInput,
+    GetEventInput,
+    GetInvoiceInput,
+    GetSubscriptionInput,
+    InvoicePage,
+    InvoiceStatus,
+    ListCustomersInput,
+    ListEventsInput,
+    ListInvoicesInput,
+    ListSubscriptionsInput,
+    SubscriptionPage,
+    SubscriptionStatus,
+)
+from .steps import (
+    new_get_customer_step,
+    new_get_event_step,
+    new_get_invoice_step,
+    new_get_subscription_step,
+    new_list_customers_step,
+    new_list_events_step,
+    new_list_invoices_step,
+    new_list_subscriptions_step,
+)
 
 __all__ = [
-    "SubscriptionStatus",
     "Client",
     "Config",
     "Connection",
     "Credentials",
+    "CustomerIdentity",
+    "CustomerPage",
+    "EventPage",
+    "EventSummary",
+    "GetCustomerInput",
+    "GetCustomerOperation",
+    "GetEventInput",
+    "GetEventOperation",
+    "GetInvoiceInput",
+    "GetInvoiceOperation",
     "GetSubscriptionInput",
     "GetSubscriptionOperation",
+    "InvoicePage",
+    "InvoiceStatus",
+    "ListCustomersInput",
+    "ListCustomersOperation",
+    "ListEventsInput",
+    "ListEventsOperation",
+    "ListInvoicesInput",
+    "ListInvoicesOperation",
+    "ListSubscriptionsInput",
+    "ListSubscriptionsOperation",
+    "SubscriptionPage",
+    "SubscriptionStatus",
     "new_connection",
     "new_connection_with_operations",
+    "new_get_customer_step",
+    "new_get_event_step",
+    "new_get_invoice_step",
     "new_get_subscription_step",
+    "new_list_customers_step",
+    "new_list_events_step",
+    "new_list_invoices_step",
+    "new_list_subscriptions_step",
     "new_project_connection",
 ]

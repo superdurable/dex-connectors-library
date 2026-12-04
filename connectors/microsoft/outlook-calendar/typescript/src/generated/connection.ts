@@ -5,11 +5,23 @@
 import { ConnectionRefSchema, type ConnectionRef, type Mutation, type Query } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
 import { newRefreshingCredentialProvider, type CredentialDecoder, type CredentialEncoder, type SharedCredentialDecoder } from '@superdurable/connectors-sdk/projectconfig';
-import type { ListEventsInput, ListEventsOutput, GetEventInput, Event, CreateEventInput, CreateEventOutput, UpdateEventInput, UpdateEventOutput, QueryFreeBusyInput, QueryFreeBusyOutput } from './models.js';
+import type { CreateCalendarInput, Calendar, UpdateCalendarInput, DeleteCalendarInput, DeleteCalendarOutput, ListCalendarsInput, ListCalendarsOutput, GetCalendarInput, DeleteEventInput, DeleteEventOutput, ListEventsInput, ListEventsOutput, GetEventInput, Event, CreateEventInput, CreateEventOutput, UpdateEventInput, UpdateEventOutput, QueryFreeBusyInput, QueryFreeBusyOutput } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
 export interface Operations {
+  /** Invoke createCalendar through this connection. */
+  createCalendar(): Mutation<CreateCalendarInput, Calendar>;
+  /** Invoke updateCalendar through this connection. */
+  updateCalendar(): Mutation<UpdateCalendarInput, Calendar>;
+  /** Invoke deleteCalendar through this connection. */
+  deleteCalendar(): Mutation<DeleteCalendarInput, DeleteCalendarOutput>;
+  /** Invoke listCalendars through this connection. */
+  listCalendars(): Query<ListCalendarsInput, ListCalendarsOutput>;
+  /** Invoke getCalendar through this connection. */
+  getCalendar(): Query<GetCalendarInput, Calendar>;
+  /** Invoke deleteEvent through this connection. */
+  deleteEvent(): Mutation<DeleteEventInput, DeleteEventOutput>;
   /** Invoke listEvents through this connection. */
   listEvents(): Query<ListEventsInput, ListEventsOutput>;
   /** Invoke getEvent through this connection. */

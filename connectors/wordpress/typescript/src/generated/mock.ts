@@ -4,9 +4,9 @@
 
 import { branchCase, retryCase, uncertainCase, type Case, newMutation, type MockMutation, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
-import type { CreatePostInput, CreatedPost, GetPostInput, RenderedText, Post, ListPostsInput, PostPage } from './models.js';
-import { CreatePostInputSchema, CreatedPostSchema, GetPostInputSchema, RenderedTextSchema, PostSchema, ListPostsInputSchema, PostPageSchema } from './models.js';
-import { ProviderID, CreatePostDefinition, GetPostDefinition, ListPostsDefinition } from './definitions.js';
+import type { CreatePostInput, CreatedPost, GetPostInput, RenderedText, Post, ListPostsInput, PostPage, UpdatePostInput, DeletePostInput, CreatePageInput, Page, GetPageInput, ListPagesInput, PagePage, UpdatePageInput, DeletePageInput, GetUserInput, User, ListUsersInput, UserPage, UpdateUserInput } from './models.js';
+import { parseExactIntegerJSON, CreatePostInputSchema, CreatedPostSchema, GetPostInputSchema, RenderedTextSchema, PostSchema, ListPostsInputSchema, PostPageSchema, UpdatePostInputSchema, DeletePostInputSchema, CreatePageInputSchema, PageSchema, GetPageInputSchema, ListPagesInputSchema, PagePageSchema, UpdatePageInputSchema, DeletePageInputSchema, GetUserInputSchema, UserSchema, ListUsersInputSchema, UserPageSchema, UpdateUserInputSchema } from './models.js';
+import { ProviderID, CreatePostDefinition, GetPostDefinition, ListPostsDefinition, UpdatePostDefinition, DeletePostDefinition, CreatePageDefinition, GetPageDefinition, ListPagesDefinition, UpdatePageDefinition, DeletePageDefinition, GetUserDefinition, ListUsersDefinition, UpdateUserDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
 /** Go zero value for CreatePostInput in scripted cases. */
@@ -47,6 +47,74 @@ export const emptyPostPage: PostPage = PostPageSchema.parse({
   "total": 0,
   "totalPages": 0,
 });
+/** Go zero value for UpdatePostInput in scripted cases. */
+export const emptyUpdatePostInput: UpdatePostInput = UpdatePostInputSchema.parse({
+  "postId": 0,
+  "title": '',
+  "content": '',
+  "status": '',
+});
+/** Go zero value for DeletePostInput in scripted cases. */
+export const emptyDeletePostInput: DeletePostInput = DeletePostInputSchema.parse({
+  "postId": 0,
+});
+/** Go zero value for CreatePageInput in scripted cases. */
+export const emptyCreatePageInput: CreatePageInput = CreatePageInputSchema.parse({
+  "title": '',
+  "content": '',
+});
+/** Go zero value for Page in scripted cases. */
+export const emptyPage: Page = PageSchema.parse({
+  "id": 0,
+  "slug": '',
+  "status": '',
+  "link": '',
+  "title": emptyRenderedText,
+});
+/** Go zero value for GetPageInput in scripted cases. */
+export const emptyGetPageInput: GetPageInput = GetPageInputSchema.parse({
+  "pageId": 0,
+});
+/** Go zero value for ListPagesInput in scripted cases. */
+export const emptyListPagesInput: ListPagesInput = ListPagesInputSchema.parse({
+});
+/** Go zero value for PagePage in scripted cases. */
+export const emptyPagePage: PagePage = PagePageSchema.parse({
+  "pages": [],
+});
+/** Go zero value for UpdatePageInput in scripted cases. */
+export const emptyUpdatePageInput: UpdatePageInput = UpdatePageInputSchema.parse({
+  "pageId": 0,
+  "title": '',
+  "content": '',
+  "status": '',
+});
+/** Go zero value for DeletePageInput in scripted cases. */
+export const emptyDeletePageInput: DeletePageInput = DeletePageInputSchema.parse({
+  "pageId": 0,
+});
+/** Go zero value for GetUserInput in scripted cases. */
+export const emptyGetUserInput: GetUserInput = GetUserInputSchema.parse({
+  "userId": 0,
+});
+/** Go zero value for User in scripted cases. */
+export const emptyUser: User = UserSchema.parse({
+  "id": 0,
+  "name": '',
+  "slug": '',
+});
+/** Go zero value for ListUsersInput in scripted cases. */
+export const emptyListUsersInput: ListUsersInput = ListUsersInputSchema.parse({
+});
+/** Go zero value for UserPage in scripted cases. */
+export const emptyUserPage: UserPage = UserPageSchema.parse({
+  "users": [],
+});
+/** Go zero value for UpdateUserInput in scripted cases. */
+export const emptyUpdateUserInput: UpdateUserInput = UpdateUserInputSchema.parse({
+  "userId": 0,
+  "name": '',
+});
 
 /** Script the created branch. */
 export function createPostCreated(value: CreatedPost, failure?: Failure): Case<CreatedPost> { return branchCase("created", value, failure); }
@@ -60,7 +128,7 @@ export function createPostRetry(failure: Failure, retryAfterMs = 0): Case<Create
 export function createPostUncertain(value: CreatedPost, failure: Failure): Case<CreatedPost> { return uncertainCase(value, failure); }
 /** Manifest scenario createdDraft for createPost. */
 export function createPostCreatedDraft(): Case<CreatedPost> {
-  const value = CreatedPostSchema.parse({"id":43,"status":"draft"});
+  const value = CreatedPostSchema.parse(parseExactIntegerJSON("{\"id\":43,\"status\":\"draft\"}"));
   return branchCase("created", value);
 }
 /** Default createPost scenario. */
@@ -80,7 +148,7 @@ export function getPostDefect(value: Post, failure?: Failure): Case<Post> { retu
 export function getPostRetry(failure: Failure, retryAfterMs = 0): Case<Post> { return retryCase(failure, retryAfterMs); }
 /** Manifest scenario publishedPost for getPost. */
 export function getPostPublishedPost(): Case<Post> {
-  const value = PostSchema.parse({"content":{"rendered":"\u003cp\u003eReleased.\u003c/p\u003e"},"dateGMT":"2026-11-07T12:00:00","id":42,"link":"https://example.test/meridian-release/","slug":"meridian-release","status":"publish","title":{"rendered":"Meridian release"}});
+  const value = PostSchema.parse(parseExactIntegerJSON("{\"content\":{\"rendered\":\"\\u003cp\\u003eReleased.\\u003c/p\\u003e\"},\"dateGMT\":\"2026-11-07T12:00:00\",\"id\":42,\"link\":\"https://example.test/meridian-release/\",\"slug\":\"meridian-release\",\"status\":\"publish\",\"title\":{\"rendered\":\"Meridian release\"}}"));
   return branchCase("found", value);
 }
 /** Default getPost scenario. */
@@ -98,23 +166,245 @@ export function listPostsDefect(value: PostPage, failure?: Failure): Case<PostPa
 export function listPostsRetry(failure: Failure, retryAfterMs = 0): Case<PostPage> { return retryCase(failure, retryAfterMs); }
 /** Manifest scenario publishedPosts for listPosts. */
 export function listPostsPublishedPosts(): Case<PostPage> {
-  const value = PostPageSchema.parse({"page":1,"posts":[{"content":{"rendered":"\u003cp\u003eReleased.\u003c/p\u003e"},"dateGMT":"2026-11-07T12:00:00","id":42,"link":"https://example.test/meridian-release/","slug":"meridian-release","status":"publish","title":{"rendered":"Meridian release"}}],"total":1,"totalPages":1});
+  const value = PostPageSchema.parse(parseExactIntegerJSON("{\"page\":1,\"posts\":[{\"content\":{\"rendered\":\"\\u003cp\\u003eReleased.\\u003c/p\\u003e\"},\"dateGMT\":\"2026-11-07T12:00:00\",\"id\":42,\"link\":\"https://example.test/meridian-release/\",\"slug\":\"meridian-release\",\"status\":\"publish\",\"title\":{\"rendered\":\"Meridian release\"}}],\"total\":1,\"totalPages\":1}"));
   return branchCase("listed", value);
 }
 /** Default listPosts scenario. */
 export function listPostsDefault(): Case<PostPage> { return listPostsPublishedPosts(); }
+
+/** Script the updated branch. */
+export function updatePostUpdated(value: CreatedPost, failure?: Failure): Case<CreatedPost> { return branchCase("updated", value, failure); }
+/** Script the notFound branch. */
+export function updatePostNotFound(value: CreatedPost, failure?: Failure): Case<CreatedPost> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function updatePostProviderRejected(value: CreatedPost, failure?: Failure): Case<CreatedPost> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function updatePostInvalidResponse(value: CreatedPost, failure?: Failure): Case<CreatedPost> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function updatePostDefect(value: CreatedPost, failure?: Failure): Case<CreatedPost> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updatePost. */
+export function updatePostRetry(failure: Failure, retryAfterMs = 0): Case<CreatedPost> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario defaultAnswer for updatePost. */
+export function updatePostDefaultAnswer(): Case<CreatedPost> {
+  const value = CreatedPostSchema.parse(parseExactIntegerJSON("{\"id\":42,\"status\":\"publish\"}"));
+  return branchCase("updated", value);
+}
+/** Default updatePost scenario. */
+export function updatePostDefault(): Case<CreatedPost> { return updatePostDefaultAnswer(); }
+
+/** Script the deleted branch. */
+export function deletePostDeleted(value: CreatedPost, failure?: Failure): Case<CreatedPost> { return branchCase("deleted", value, failure); }
+/** Script the notFound branch. */
+export function deletePostNotFound(value: CreatedPost, failure?: Failure): Case<CreatedPost> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function deletePostProviderRejected(value: CreatedPost, failure?: Failure): Case<CreatedPost> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function deletePostInvalidResponse(value: CreatedPost, failure?: Failure): Case<CreatedPost> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function deletePostDefect(value: CreatedPost, failure?: Failure): Case<CreatedPost> { return branchCase("defect", value, failure); }
+/** Script a safe retry of deletePost. */
+export function deletePostRetry(failure: Failure, retryAfterMs = 0): Case<CreatedPost> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario defaultAnswer for deletePost. */
+export function deletePostDefaultAnswer(): Case<CreatedPost> {
+  const value = CreatedPostSchema.parse(parseExactIntegerJSON("{\"id\":42,\"status\":\"trash\"}"));
+  return branchCase("deleted", value);
+}
+/** Default deletePost scenario. */
+export function deletePostDefault(): Case<CreatedPost> { return deletePostDefaultAnswer(); }
+
+/** Script the created branch. */
+export function createPageCreated(value: Page, failure?: Failure): Case<Page> { return branchCase("created", value, failure); }
+/** Script the notFound branch. */
+export function createPageNotFound(value: Page, failure?: Failure): Case<Page> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function createPageProviderRejected(value: Page, failure?: Failure): Case<Page> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function createPageInvalidResponse(value: Page, failure?: Failure): Case<Page> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function createPageDefect(value: Page, failure?: Failure): Case<Page> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createPage. */
+export function createPageRetry(failure: Failure, retryAfterMs = 0): Case<Page> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain createPage attempt. */
+export function createPageUncertain(value: Page, failure: Failure): Case<Page> { return uncertainCase(value, failure); }
+/** Manifest scenario defaultAnswer for createPage. */
+export function createPageDefaultAnswer(): Case<Page> {
+  const value = PageSchema.parse(parseExactIntegerJSON("{\"id\":51,\"link\":\"https://example.test/sample-page/\",\"slug\":\"sample-page\",\"status\":\"draft\",\"title\":{\"rendered\":\"Sample page\"}}"));
+  return branchCase("created", value);
+}
+/** Default createPage scenario. */
+export function createPageDefault(): Case<Page> { return createPageDefaultAnswer(); }
+
+/** Script the found branch. */
+export function getPageFound(value: Page, failure?: Failure): Case<Page> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getPageNotFound(value: Page, failure?: Failure): Case<Page> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getPageProviderRejected(value: Page, failure?: Failure): Case<Page> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getPageInvalidResponse(value: Page, failure?: Failure): Case<Page> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getPageDefect(value: Page, failure?: Failure): Case<Page> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getPage. */
+export function getPageRetry(failure: Failure, retryAfterMs = 0): Case<Page> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario defaultAnswer for getPage. */
+export function getPageDefaultAnswer(): Case<Page> {
+  const value = PageSchema.parse(parseExactIntegerJSON("{\"id\":51,\"link\":\"https://example.test/sample-page/\",\"slug\":\"sample-page\",\"status\":\"publish\",\"title\":{\"rendered\":\"Sample page\"}}"));
+  return branchCase("found", value);
+}
+/** Default getPage scenario. */
+export function getPageDefault(): Case<Page> { return getPageDefaultAnswer(); }
+
+/** Script the listed branch. */
+export function listPagesListed(value: PagePage, failure?: Failure): Case<PagePage> { return branchCase("listed", value, failure); }
+/** Script the notFound branch. */
+export function listPagesNotFound(value: PagePage, failure?: Failure): Case<PagePage> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function listPagesProviderRejected(value: PagePage, failure?: Failure): Case<PagePage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listPagesInvalidResponse(value: PagePage, failure?: Failure): Case<PagePage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listPagesDefect(value: PagePage, failure?: Failure): Case<PagePage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listPages. */
+export function listPagesRetry(failure: Failure, retryAfterMs = 0): Case<PagePage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario defaultAnswer for listPages. */
+export function listPagesDefaultAnswer(): Case<PagePage> {
+  const value = PagePageSchema.parse(parseExactIntegerJSON("{\"pages\":[{\"id\":51,\"link\":\"https://example.test/sample-page/\",\"slug\":\"sample-page\",\"status\":\"publish\",\"title\":{\"rendered\":\"Sample page\"}}]}"));
+  return branchCase("listed", value);
+}
+/** Default listPages scenario. */
+export function listPagesDefault(): Case<PagePage> { return listPagesDefaultAnswer(); }
+
+/** Script the updated branch. */
+export function updatePageUpdated(value: Page, failure?: Failure): Case<Page> { return branchCase("updated", value, failure); }
+/** Script the notFound branch. */
+export function updatePageNotFound(value: Page, failure?: Failure): Case<Page> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function updatePageProviderRejected(value: Page, failure?: Failure): Case<Page> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function updatePageInvalidResponse(value: Page, failure?: Failure): Case<Page> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function updatePageDefect(value: Page, failure?: Failure): Case<Page> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updatePage. */
+export function updatePageRetry(failure: Failure, retryAfterMs = 0): Case<Page> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario defaultAnswer for updatePage. */
+export function updatePageDefaultAnswer(): Case<Page> {
+  const value = PageSchema.parse(parseExactIntegerJSON("{\"id\":51,\"link\":\"https://example.test/sample-page/\",\"slug\":\"sample-page\",\"status\":\"publish\",\"title\":{\"rendered\":\"Sample page\"}}"));
+  return branchCase("updated", value);
+}
+/** Default updatePage scenario. */
+export function updatePageDefault(): Case<Page> { return updatePageDefaultAnswer(); }
+
+/** Script the deleted branch. */
+export function deletePageDeleted(value: Page, failure?: Failure): Case<Page> { return branchCase("deleted", value, failure); }
+/** Script the notFound branch. */
+export function deletePageNotFound(value: Page, failure?: Failure): Case<Page> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function deletePageProviderRejected(value: Page, failure?: Failure): Case<Page> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function deletePageInvalidResponse(value: Page, failure?: Failure): Case<Page> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function deletePageDefect(value: Page, failure?: Failure): Case<Page> { return branchCase("defect", value, failure); }
+/** Script a safe retry of deletePage. */
+export function deletePageRetry(failure: Failure, retryAfterMs = 0): Case<Page> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario defaultAnswer for deletePage. */
+export function deletePageDefaultAnswer(): Case<Page> {
+  const value = PageSchema.parse(parseExactIntegerJSON("{\"id\":51,\"link\":\"https://example.test/sample-page/\",\"slug\":\"sample-page\",\"status\":\"trash\",\"title\":{\"rendered\":\"Sample page\"}}"));
+  return branchCase("deleted", value);
+}
+/** Default deletePage scenario. */
+export function deletePageDefault(): Case<Page> { return deletePageDefaultAnswer(); }
+
+/** Script the found branch. */
+export function getUserFound(value: User, failure?: Failure): Case<User> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getUserNotFound(value: User, failure?: Failure): Case<User> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getUserProviderRejected(value: User, failure?: Failure): Case<User> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getUserInvalidResponse(value: User, failure?: Failure): Case<User> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getUserDefect(value: User, failure?: Failure): Case<User> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getUser. */
+export function getUserRetry(failure: Failure, retryAfterMs = 0): Case<User> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario defaultAnswer for getUser. */
+export function getUserDefaultAnswer(): Case<User> {
+  const value = UserSchema.parse(parseExactIntegerJSON("{\"id\":7,\"name\":\"Sample Editor\",\"slug\":\"sample-editor\"}"));
+  return branchCase("found", value);
+}
+/** Default getUser scenario. */
+export function getUserDefault(): Case<User> { return getUserDefaultAnswer(); }
+
+/** Script the listed branch. */
+export function listUsersListed(value: UserPage, failure?: Failure): Case<UserPage> { return branchCase("listed", value, failure); }
+/** Script the notFound branch. */
+export function listUsersNotFound(value: UserPage, failure?: Failure): Case<UserPage> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function listUsersProviderRejected(value: UserPage, failure?: Failure): Case<UserPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listUsersInvalidResponse(value: UserPage, failure?: Failure): Case<UserPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listUsersDefect(value: UserPage, failure?: Failure): Case<UserPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listUsers. */
+export function listUsersRetry(failure: Failure, retryAfterMs = 0): Case<UserPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario defaultAnswer for listUsers. */
+export function listUsersDefaultAnswer(): Case<UserPage> {
+  const value = UserPageSchema.parse(parseExactIntegerJSON("{\"users\":[{\"id\":7,\"name\":\"Sample Editor\",\"slug\":\"sample-editor\"}]}"));
+  return branchCase("listed", value);
+}
+/** Default listUsers scenario. */
+export function listUsersDefault(): Case<UserPage> { return listUsersDefaultAnswer(); }
+
+/** Script the updated branch. */
+export function updateUserUpdated(value: User, failure?: Failure): Case<User> { return branchCase("updated", value, failure); }
+/** Script the notFound branch. */
+export function updateUserNotFound(value: User, failure?: Failure): Case<User> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function updateUserProviderRejected(value: User, failure?: Failure): Case<User> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function updateUserInvalidResponse(value: User, failure?: Failure): Case<User> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function updateUserDefect(value: User, failure?: Failure): Case<User> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updateUser. */
+export function updateUserRetry(failure: Failure, retryAfterMs = 0): Case<User> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario defaultAnswer for updateUser. */
+export function updateUserDefaultAnswer(): Case<User> {
+  const value = UserSchema.parse(parseExactIntegerJSON("{\"id\":7,\"name\":\"Sample Editor\",\"slug\":\"sample-editor\"}"));
+  return branchCase("updated", value);
+}
+/** Default updateUser scenario. */
+export function updateUserDefault(): Case<User> { return updateUserDefaultAnswer(); }
 
 /** Scripted operations and manifest defaults for this connector. */
 export class GeneratedMock implements Operations {
   readonly #createPost: MockMutation<CreatePostInput, CreatedPost>;
   readonly #getPost: MockQuery<GetPostInput, Post>;
   readonly #listPosts: MockQuery<ListPostsInput, PostPage>;
+  readonly #updatePost: MockMutation<UpdatePostInput, CreatedPost>;
+  readonly #deletePost: MockMutation<DeletePostInput, CreatedPost>;
+  readonly #createPage: MockMutation<CreatePageInput, Page>;
+  readonly #getPage: MockQuery<GetPageInput, Page>;
+  readonly #listPages: MockQuery<ListPagesInput, PagePage>;
+  readonly #updatePage: MockMutation<UpdatePageInput, Page>;
+  readonly #deletePage: MockMutation<DeletePageInput, Page>;
+  readonly #getUser: MockQuery<GetUserInput, User>;
+  readonly #listUsers: MockQuery<ListUsersInput, UserPage>;
+  readonly #updateUser: MockMutation<UpdateUserInput, User>;
   readonly #connection: Connection;
 
   constructor(connectionName: string) {
     this.#createPost = newMutation<CreatePostInput, CreatedPost>(CreatePostDefinition).default(createPostDefault());
     this.#getPost = newQuery<GetPostInput, Post>(GetPostDefinition).default(getPostDefault());
     this.#listPosts = newQuery<ListPostsInput, PostPage>(ListPostsDefinition).default(listPostsDefault());
+    this.#updatePost = newMutation<UpdatePostInput, CreatedPost>(UpdatePostDefinition).default(updatePostDefault());
+    this.#deletePost = newMutation<DeletePostInput, CreatedPost>(DeletePostDefinition).default(deletePostDefault());
+    this.#createPage = newMutation<CreatePageInput, Page>(CreatePageDefinition).default(createPageDefault());
+    this.#getPage = newQuery<GetPageInput, Page>(GetPageDefinition).default(getPageDefault());
+    this.#listPages = newQuery<ListPagesInput, PagePage>(ListPagesDefinition).default(listPagesDefault());
+    this.#updatePage = newMutation<UpdatePageInput, Page>(UpdatePageDefinition).default(updatePageDefault());
+    this.#deletePage = newMutation<DeletePageInput, Page>(DeletePageDefinition).default(deletePageDefault());
+    this.#getUser = newQuery<GetUserInput, User>(GetUserDefinition).default(getUserDefault());
+    this.#listUsers = newQuery<ListUsersInput, UserPage>(ListUsersDefinition).default(listUsersDefault());
+    this.#updateUser = newMutation<UpdateUserInput, User>(UpdateUserDefinition).default(updateUserDefault());
     this.#connection = newConnectionWithOperations(this, { provider: ProviderID, name: connectionName });
   }
 
@@ -122,9 +412,29 @@ export class GeneratedMock implements Operations {
   createPost(): MockMutation<CreatePostInput, CreatedPost> { return this.#createPost; }
   getPost(): MockQuery<GetPostInput, Post> { return this.#getPost; }
   listPosts(): MockQuery<ListPostsInput, PostPage> { return this.#listPosts; }
+  updatePost(): MockMutation<UpdatePostInput, CreatedPost> { return this.#updatePost; }
+  deletePost(): MockMutation<DeletePostInput, CreatedPost> { return this.#deletePost; }
+  createPage(): MockMutation<CreatePageInput, Page> { return this.#createPage; }
+  getPage(): MockQuery<GetPageInput, Page> { return this.#getPage; }
+  listPages(): MockQuery<ListPagesInput, PagePage> { return this.#listPages; }
+  updatePage(): MockMutation<UpdatePageInput, Page> { return this.#updatePage; }
+  deletePage(): MockMutation<DeletePageInput, Page> { return this.#deletePage; }
+  getUser(): MockQuery<GetUserInput, User> { return this.#getUser; }
+  listUsers(): MockQuery<ListUsersInput, UserPage> { return this.#listUsers; }
+  updateUser(): MockMutation<UpdateUserInput, User> { return this.#updateUser; }
   assertNoFailures(): void {
     this.#createPost.assertNoFailures();
     this.#getPost.assertNoFailures();
     this.#listPosts.assertNoFailures();
+    this.#updatePost.assertNoFailures();
+    this.#deletePost.assertNoFailures();
+    this.#createPage.assertNoFailures();
+    this.#getPage.assertNoFailures();
+    this.#listPages.assertNoFailures();
+    this.#updatePage.assertNoFailures();
+    this.#deletePage.assertNoFailures();
+    this.#getUser.assertNoFailures();
+    this.#listUsers.assertNoFailures();
+    this.#updateUser.assertNoFailures();
   }
 }

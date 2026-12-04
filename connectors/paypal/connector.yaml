@@ -11,13 +11,13 @@ spec:
   provider: paypal
   languages:
     typescript:
-      version: v0.1.0
+      version: v0.2.0
       package: "@superdurable/connector-paypal"
-      operations: [listTransactions, getOrder]
+      operations: [listTransactions, getOrder, getPayoutBatch, getPayoutItem, createPayoutBatch, cancelPayoutItem]
       triggers: []
     python:
-      version: v0.1.0
-      operations: [listTransactions, getOrder]
+      version: v0.2.0
+      operations: [listTransactions, getOrder, getPayoutBatch, getPayoutItem, createPayoutBatch, cancelPayoutItem]
       triggers: []
   codegen:
     go:

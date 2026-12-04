@@ -2,9 +2,9 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { ConnectionRefSchema, type ConnectionRef, type Query } from '@superdurable/connectors-sdk';
+import { ConnectionRefSchema, type ConnectionRef, type Mutation, type Query } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
-import type { ListOutboundMessagesInput, MessagePage, GetMessageDetailsInput, MessageDetails } from './models.js';
+import type { ListOutboundMessagesInput, MessagePage, GetMessageDetailsInput, MessageDetails, SendEmailInput, SentEmail, ListTemplatesInput, TemplatePage, GetTemplateInput, Template, CreateTemplateInput, UpdateTemplateInput, DeleteTemplateInput, DeletedTemplate, ListBouncesInput, BouncePage, GetBounceInput, Bounce, ActivateBounceInput, ListSuppressionsInput, SuppressionPage, CreateSuppressionInput, SuppressionAction, DeleteSuppressionInput, SendEmailWithTemplateInput, ListInboundMessagesInput, InboundMessagePage, GetInboundMessageDetailsInput, InboundMessage, InboundMessageActionInput, InboundMessageAction } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
@@ -13,6 +13,40 @@ export interface Operations {
   listOutboundMessages(): Query<ListOutboundMessagesInput, MessagePage>;
   /** Invoke getMessageDetails through this connection. */
   getMessageDetails(): Query<GetMessageDetailsInput, MessageDetails>;
+  /** Invoke sendEmail through this connection. */
+  sendEmail(): Mutation<SendEmailInput, SentEmail>;
+  /** Invoke listTemplates through this connection. */
+  listTemplates(): Query<ListTemplatesInput, TemplatePage>;
+  /** Invoke getTemplate through this connection. */
+  getTemplate(): Query<GetTemplateInput, Template>;
+  /** Invoke createTemplate through this connection. */
+  createTemplate(): Mutation<CreateTemplateInput, Template>;
+  /** Invoke updateTemplate through this connection. */
+  updateTemplate(): Mutation<UpdateTemplateInput, Template>;
+  /** Invoke deleteTemplate through this connection. */
+  deleteTemplate(): Mutation<DeleteTemplateInput, DeletedTemplate>;
+  /** Invoke listBounces through this connection. */
+  listBounces(): Query<ListBouncesInput, BouncePage>;
+  /** Invoke getBounce through this connection. */
+  getBounce(): Query<GetBounceInput, Bounce>;
+  /** Invoke activateBounce through this connection. */
+  activateBounce(): Mutation<ActivateBounceInput, Bounce>;
+  /** Invoke listSuppressions through this connection. */
+  listSuppressions(): Query<ListSuppressionsInput, SuppressionPage>;
+  /** Invoke createSuppression through this connection. */
+  createSuppression(): Mutation<CreateSuppressionInput, SuppressionAction>;
+  /** Invoke deleteSuppression through this connection. */
+  deleteSuppression(): Mutation<DeleteSuppressionInput, SuppressionAction>;
+  /** Invoke sendEmailWithTemplate through this connection. */
+  sendEmailWithTemplate(): Mutation<SendEmailWithTemplateInput, SentEmail>;
+  /** Invoke listInboundMessages through this connection. */
+  listInboundMessages(): Query<ListInboundMessagesInput, InboundMessagePage>;
+  /** Invoke getInboundMessageDetails through this connection. */
+  getInboundMessageDetails(): Query<GetInboundMessageDetailsInput, InboundMessage>;
+  /** Invoke bypassInboundMessage through this connection. */
+  bypassInboundMessage(): Mutation<InboundMessageActionInput, InboundMessageAction>;
+  /** Invoke retryInboundMessage through this connection. */
+  retryInboundMessage(): Mutation<InboundMessageActionInput, InboundMessageAction>;
 }
 
 /** Named connector connection kept outside Flow state. */

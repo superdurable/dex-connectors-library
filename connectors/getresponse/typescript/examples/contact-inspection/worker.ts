@@ -6,13 +6,14 @@ import { join } from 'node:path';
 import { Registry, Worker, openBlobCache } from '@superdurable/dex';
 import { loadFromEnvironment } from '@superdurable/connectors-sdk/projectconfig';
 import { newProjectConnection } from '../../src/index.js';
+import { ContactMaintenanceFlow, QueueContactFlow } from './contact-writes.js';
 import { ConnectionName, ContactInspectionFlow } from './flow.js';
 
 /** Run the GetResponse example with its static project connection. */
 export async function runGetResponseWorker(signal: AbortSignal): Promise<void> {
   const project = await loadFromEnvironment();
   const connection = newProjectConnection(project, ConnectionName);
-  const registry = new Registry([new ContactInspectionFlow(connection)]);
+  const registry = new Registry([new ContactInspectionFlow(connection), new QueueContactFlow(connection), new ContactMaintenanceFlow(connection)]);
   const blobCache = openBlobCache({ directory: process.env.DEX_BLOB_CACHE_DIR || join(tmpdir(), 'dex-getresponse-ts-blobs'), maxBytes: 1 << 30 });
   const worker = new Worker(registry, blobCache, { serverAddress: process.env.DEX_FLOW_SERVICE_ADDRESS || '127.0.0.1:8801' });
   try {

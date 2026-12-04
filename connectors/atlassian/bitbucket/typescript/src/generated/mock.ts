@@ -2,16 +2,129 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { branchCase, retryCase, type Case, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
+import { branchCase, retryCase, uncertainCase, type Case, newMutation, type MockMutation, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
-import type { ListRepositoriesInput, Repository, RepositoryPage, ListPullRequestsInput, PullRequest, PullRequestPage } from './models.js';
-import { ListRepositoriesInputSchema, RepositorySchema, RepositoryPageSchema, ListPullRequestsInputSchema, PullRequestSchema, PullRequestPageSchema } from './models.js';
-import { ProviderID, ListRepositoriesDefinition, ListPullRequestsDefinition } from './definitions.js';
+import type { ListBranchesInput, BranchTarget, Branch, BranchPage, BranchRefInput, CreateBranchInput, DeletedBranch, PullRequestActionInput, PullRequestCommentContent, PullRequestCommentResolution, PullRequestComment, PullRequestCommentPage, PullRequestCommentIDInput, CreatePullRequestCommentInput, UpdatePullRequestCommentInput, DeletedPullRequestComment, CreatePullRequestInput, PullRequest, CreateRepositoryInput, Repository, UpdateRepositoryInput, DeleteRepositoryInput, DeletedRepository, GetRepositoryInput, GetPullRequestInput, UpdatePullRequestTitleInput, ListRepositoriesInput, RepositoryPage, ListPullRequestsInput, PullRequestPage } from './models.js';
+import { parseExactIntegerJSON, ListBranchesInputSchema, BranchTargetSchema, BranchSchema, BranchPageSchema, BranchRefInputSchema, CreateBranchInputSchema, DeletedBranchSchema, PullRequestActionInputSchema, PullRequestCommentContentSchema, PullRequestCommentResolutionSchema, PullRequestCommentSchema, PullRequestCommentPageSchema, PullRequestCommentIDInputSchema, CreatePullRequestCommentInputSchema, UpdatePullRequestCommentInputSchema, DeletedPullRequestCommentSchema, CreatePullRequestInputSchema, PullRequestSchema, CreateRepositoryInputSchema, RepositorySchema, UpdateRepositoryInputSchema, DeleteRepositoryInputSchema, DeletedRepositorySchema, GetRepositoryInputSchema, GetPullRequestInputSchema, UpdatePullRequestTitleInputSchema, ListRepositoriesInputSchema, RepositoryPageSchema, ListPullRequestsInputSchema, PullRequestPageSchema } from './models.js';
+import { ProviderID, ListBranchesDefinition, GetBranchDefinition, CreateBranchDefinition, DeleteBranchDefinition, ListPullRequestCommentsDefinition, GetPullRequestCommentDefinition, CreatePullRequestCommentDefinition, UpdatePullRequestCommentDefinition, DeletePullRequestCommentDefinition, ResolvePullRequestCommentDefinition, UnresolvePullRequestCommentDefinition, CreatePullRequestDefinition, MergePullRequestDefinition, DeclinePullRequestDefinition, CreateRepositoryDefinition, UpdateRepositoryDefinition, DeleteRepositoryDefinition, GetRepositoryDefinition, GetPullRequestDefinition, UpdatePullRequestTitleDefinition, ListRepositoriesDefinition, ListPullRequestsDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
-/** Go zero value for ListRepositoriesInput in scripted cases. */
-export const emptyListRepositoriesInput: ListRepositoriesInput = ListRepositoriesInputSchema.parse({
+/** Go zero value for ListBranchesInput in scripted cases. */
+export const emptyListBranchesInput: ListBranchesInput = ListBranchesInputSchema.parse({
   "workspace": '',
+  "repository": '',
+});
+/** Go zero value for BranchTarget in scripted cases. */
+export const emptyBranchTarget: BranchTarget = BranchTargetSchema.parse({
+  "hash": '',
+});
+/** Go zero value for Branch in scripted cases. */
+export const emptyBranch: Branch = BranchSchema.parse({
+  "name": '',
+  "target": emptyBranchTarget,
+});
+/** Go zero value for BranchPage in scripted cases. */
+export const emptyBranchPage: BranchPage = BranchPageSchema.parse({
+  "values": [],
+  "next": '',
+  "page": 0,
+  "pagelen": 0,
+});
+/** Go zero value for BranchRefInput in scripted cases. */
+export const emptyBranchRefInput: BranchRefInput = BranchRefInputSchema.parse({
+  "workspace": '',
+  "repository": '',
+  "name": '',
+});
+/** Go zero value for CreateBranchInput in scripted cases. */
+export const emptyCreateBranchInput: CreateBranchInput = CreateBranchInputSchema.parse({
+  "workspace": '',
+  "repository": '',
+  "name": '',
+  "targetHash": '',
+});
+/** Go zero value for DeletedBranch in scripted cases. */
+export const emptyDeletedBranch: DeletedBranch = DeletedBranchSchema.parse({
+  "workspace": '',
+  "repository": '',
+  "name": '',
+});
+/** Go zero value for PullRequestActionInput in scripted cases. */
+export const emptyPullRequestActionInput: PullRequestActionInput = PullRequestActionInputSchema.parse({
+  "workspace": '',
+  "repository": '',
+  "pullRequestId": 0,
+});
+/** Go zero value for PullRequestCommentContent in scripted cases. */
+export const emptyPullRequestCommentContent: PullRequestCommentContent = PullRequestCommentContentSchema.parse({
+  "raw": '',
+});
+/** Go zero value for PullRequestCommentResolution in scripted cases. */
+export const emptyPullRequestCommentResolution: PullRequestCommentResolution = PullRequestCommentResolutionSchema.parse({
+  "created_on": '',
+});
+/** Go zero value for PullRequestComment in scripted cases. */
+export const emptyPullRequestComment: PullRequestComment = PullRequestCommentSchema.parse({
+  "id": 0,
+  "content": emptyPullRequestCommentContent,
+  "deleted": false,
+});
+/** Go zero value for PullRequestCommentPage in scripted cases. */
+export const emptyPullRequestCommentPage: PullRequestCommentPage = PullRequestCommentPageSchema.parse({
+  "values": [],
+  "next": '',
+  "page": 0,
+  "pagelen": 0,
+});
+/** Go zero value for PullRequestCommentIDInput in scripted cases. */
+export const emptyPullRequestCommentIDInput: PullRequestCommentIDInput = PullRequestCommentIDInputSchema.parse({
+  "workspace": '',
+  "repository": '',
+  "pullRequestId": 0,
+  "commentId": 0,
+});
+/** Go zero value for CreatePullRequestCommentInput in scripted cases. */
+export const emptyCreatePullRequestCommentInput: CreatePullRequestCommentInput = CreatePullRequestCommentInputSchema.parse({
+  "workspace": '',
+  "repository": '',
+  "pullRequestId": 0,
+  "raw": '',
+});
+/** Go zero value for UpdatePullRequestCommentInput in scripted cases. */
+export const emptyUpdatePullRequestCommentInput: UpdatePullRequestCommentInput = UpdatePullRequestCommentInputSchema.parse({
+  "workspace": '',
+  "repository": '',
+  "pullRequestId": 0,
+  "commentId": 0,
+  "raw": '',
+});
+/** Go zero value for DeletedPullRequestComment in scripted cases. */
+export const emptyDeletedPullRequestComment: DeletedPullRequestComment = DeletedPullRequestCommentSchema.parse({
+  "workspace": '',
+  "repository": '',
+  "pullRequestId": 0,
+  "commentId": 0,
+});
+/** Go zero value for CreatePullRequestInput in scripted cases. */
+export const emptyCreatePullRequestInput: CreatePullRequestInput = CreatePullRequestInputSchema.parse({
+  "workspace": '',
+  "repository": '',
+  "title": '',
+  "sourceBranch": '',
+  "destinationBranch": '',
+});
+/** Go zero value for PullRequest in scripted cases. */
+export const emptyPullRequest: PullRequest = PullRequestSchema.parse({
+  "id": 0,
+  "title": '',
+  "state": '',
+});
+/** Go zero value for CreateRepositoryInput in scripted cases. */
+export const emptyCreateRepositoryInput: CreateRepositoryInput = CreateRepositoryInputSchema.parse({
+  "workspace": '',
+  "repository": '',
+  "name": '',
+  "is_private": null,
 });
 /** Go zero value for Repository in scripted cases. */
 export const emptyRepository: Repository = RepositorySchema.parse({
@@ -19,6 +132,45 @@ export const emptyRepository: Repository = RepositorySchema.parse({
   "name": '',
   "full_name": '',
   "is_private": false,
+});
+/** Go zero value for UpdateRepositoryInput in scripted cases. */
+export const emptyUpdateRepositoryInput: UpdateRepositoryInput = UpdateRepositoryInputSchema.parse({
+  "workspace": '',
+  "repository": '',
+  "name": '',
+  "is_private": null,
+});
+/** Go zero value for DeleteRepositoryInput in scripted cases. */
+export const emptyDeleteRepositoryInput: DeleteRepositoryInput = DeleteRepositoryInputSchema.parse({
+  "workspace": '',
+  "repository": '',
+});
+/** Go zero value for DeletedRepository in scripted cases. */
+export const emptyDeletedRepository: DeletedRepository = DeletedRepositorySchema.parse({
+  "workspace": '',
+  "repository": '',
+});
+/** Go zero value for GetRepositoryInput in scripted cases. */
+export const emptyGetRepositoryInput: GetRepositoryInput = GetRepositoryInputSchema.parse({
+  "workspace": '',
+  "repository": '',
+});
+/** Go zero value for GetPullRequestInput in scripted cases. */
+export const emptyGetPullRequestInput: GetPullRequestInput = GetPullRequestInputSchema.parse({
+  "workspace": '',
+  "repository": '',
+  "pullRequestId": 0,
+});
+/** Go zero value for UpdatePullRequestTitleInput in scripted cases. */
+export const emptyUpdatePullRequestTitleInput: UpdatePullRequestTitleInput = UpdatePullRequestTitleInputSchema.parse({
+  "workspace": '',
+  "repository": '',
+  "pullRequestId": 0,
+  "title": '',
+});
+/** Go zero value for ListRepositoriesInput in scripted cases. */
+export const emptyListRepositoriesInput: ListRepositoriesInput = ListRepositoriesInputSchema.parse({
+  "workspace": '',
 });
 /** Go zero value for RepositoryPage in scripted cases. */
 export const emptyRepositoryPage: RepositoryPage = RepositoryPageSchema.parse({
@@ -32,12 +184,6 @@ export const emptyListPullRequestsInput: ListPullRequestsInput = ListPullRequest
   "workspace": '',
   "repository": '',
 });
-/** Go zero value for PullRequest in scripted cases. */
-export const emptyPullRequest: PullRequest = PullRequestSchema.parse({
-  "id": 0,
-  "title": '',
-  "state": '',
-});
 /** Go zero value for PullRequestPage in scripted cases. */
 export const emptyPullRequestPage: PullRequestPage = PullRequestPageSchema.parse({
   "values": [],
@@ -45,6 +191,398 @@ export const emptyPullRequestPage: PullRequestPage = PullRequestPageSchema.parse
   "page": 0,
   "pagelen": 0,
 });
+
+/** Script the listed branch. */
+export function listBranchesListed(value: BranchPage, failure?: Failure): Case<BranchPage> { return branchCase("listed", value, failure); }
+/** Script the notFound branch. */
+export function listBranchesNotFound(value: BranchPage, failure?: Failure): Case<BranchPage> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function listBranchesProviderRejected(value: BranchPage, failure?: Failure): Case<BranchPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listBranchesInvalidResponse(value: BranchPage, failure?: Failure): Case<BranchPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listBranchesDefect(value: BranchPage, failure?: Failure): Case<BranchPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listBranches. */
+export function listBranchesRetry(failure: Failure, retryAfterMs = 0): Case<BranchPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listBranches. */
+export function listBranchesListedDefault(): Case<BranchPage> {
+  const value = BranchPageSchema.parse(parseExactIntegerJSON("{\"next\":\"\",\"page\":1,\"pagelen\":10,\"values\":[{\"name\":\"feature/tests\",\"target\":{\"hash\":\"0123456789abcdef0123456789abcdef01234567\"}}]}"));
+  return branchCase("listed", value);
+}
+/** Default listBranches scenario. */
+export function listBranchesDefault(): Case<BranchPage> { return listBranchesListedDefault(); }
+
+/** Script the found branch. */
+export function getBranchFound(value: Branch, failure?: Failure): Case<Branch> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getBranchNotFound(value: Branch, failure?: Failure): Case<Branch> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getBranchProviderRejected(value: Branch, failure?: Failure): Case<Branch> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getBranchInvalidResponse(value: Branch, failure?: Failure): Case<Branch> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getBranchDefect(value: Branch, failure?: Failure): Case<Branch> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getBranch. */
+export function getBranchRetry(failure: Failure, retryAfterMs = 0): Case<Branch> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getBranch. */
+export function getBranchFoundDefault(): Case<Branch> {
+  const value = BranchSchema.parse(parseExactIntegerJSON("{\"name\":\"feature/tests\",\"target\":{\"hash\":\"0123456789abcdef0123456789abcdef01234567\"}}"));
+  return branchCase("found", value);
+}
+/** Default getBranch scenario. */
+export function getBranchDefault(): Case<Branch> { return getBranchFoundDefault(); }
+
+/** Script the created branch. */
+export function createBranchCreated(value: Branch, failure?: Failure): Case<Branch> { return branchCase("created", value, failure); }
+/** Script the notFound branch. */
+export function createBranchNotFound(value: Branch, failure?: Failure): Case<Branch> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function createBranchProviderRejected(value: Branch, failure?: Failure): Case<Branch> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function createBranchInvalidResponse(value: Branch, failure?: Failure): Case<Branch> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function createBranchDefect(value: Branch, failure?: Failure): Case<Branch> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createBranch. */
+export function createBranchRetry(failure: Failure, retryAfterMs = 0): Case<Branch> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario createdDefault for createBranch. */
+export function createBranchCreatedDefault(): Case<Branch> {
+  const value = BranchSchema.parse(parseExactIntegerJSON("{\"name\":\"feature/tests\",\"target\":{\"hash\":\"0123456789abcdef0123456789abcdef01234567\"}}"));
+  return branchCase("created", value);
+}
+/** Default createBranch scenario. */
+export function createBranchDefault(): Case<Branch> { return createBranchCreatedDefault(); }
+
+/** Script the deleted branch. */
+export function deleteBranchDeleted(value: DeletedBranch, failure?: Failure): Case<DeletedBranch> { return branchCase("deleted", value, failure); }
+/** Script the notFound branch. */
+export function deleteBranchNotFound(value: DeletedBranch, failure?: Failure): Case<DeletedBranch> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function deleteBranchProviderRejected(value: DeletedBranch, failure?: Failure): Case<DeletedBranch> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function deleteBranchDefect(value: DeletedBranch, failure?: Failure): Case<DeletedBranch> { return branchCase("defect", value, failure); }
+/** Script a safe retry of deleteBranch. */
+export function deleteBranchRetry(failure: Failure, retryAfterMs = 0): Case<DeletedBranch> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario deletedDefault for deleteBranch. */
+export function deleteBranchDeletedDefault(): Case<DeletedBranch> {
+  const value = DeletedBranchSchema.parse(parseExactIntegerJSON("{\"name\":\"feature/tests\",\"repository\":\"api\",\"workspace\":\"meridian\"}"));
+  return branchCase("deleted", value);
+}
+/** Default deleteBranch scenario. */
+export function deleteBranchDefault(): Case<DeletedBranch> { return deleteBranchDeletedDefault(); }
+
+/** Script the listed branch. */
+export function listPullRequestCommentsListed(value: PullRequestCommentPage, failure?: Failure): Case<PullRequestCommentPage> { return branchCase("listed", value, failure); }
+/** Script the notFound branch. */
+export function listPullRequestCommentsNotFound(value: PullRequestCommentPage, failure?: Failure): Case<PullRequestCommentPage> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function listPullRequestCommentsProviderRejected(value: PullRequestCommentPage, failure?: Failure): Case<PullRequestCommentPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listPullRequestCommentsInvalidResponse(value: PullRequestCommentPage, failure?: Failure): Case<PullRequestCommentPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listPullRequestCommentsDefect(value: PullRequestCommentPage, failure?: Failure): Case<PullRequestCommentPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listPullRequestComments. */
+export function listPullRequestCommentsRetry(failure: Failure, retryAfterMs = 0): Case<PullRequestCommentPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listPullRequestComments. */
+export function listPullRequestCommentsListedDefault(): Case<PullRequestCommentPage> {
+  const value = PullRequestCommentPageSchema.parse(parseExactIntegerJSON("{\"next\":\"\",\"page\":1,\"pagelen\":10,\"values\":[{\"content\":{\"raw\":\"Looks good\"},\"deleted\":false,\"id\":3}]}"));
+  return branchCase("listed", value);
+}
+/** Default listPullRequestComments scenario. */
+export function listPullRequestCommentsDefault(): Case<PullRequestCommentPage> { return listPullRequestCommentsListedDefault(); }
+
+/** Script the found branch. */
+export function getPullRequestCommentFound(value: PullRequestComment, failure?: Failure): Case<PullRequestComment> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getPullRequestCommentNotFound(value: PullRequestComment, failure?: Failure): Case<PullRequestComment> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getPullRequestCommentProviderRejected(value: PullRequestComment, failure?: Failure): Case<PullRequestComment> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getPullRequestCommentInvalidResponse(value: PullRequestComment, failure?: Failure): Case<PullRequestComment> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getPullRequestCommentDefect(value: PullRequestComment, failure?: Failure): Case<PullRequestComment> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getPullRequestComment. */
+export function getPullRequestCommentRetry(failure: Failure, retryAfterMs = 0): Case<PullRequestComment> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getPullRequestComment. */
+export function getPullRequestCommentFoundDefault(): Case<PullRequestComment> {
+  const value = PullRequestCommentSchema.parse(parseExactIntegerJSON("{\"content\":{\"raw\":\"Looks good\"},\"deleted\":false,\"id\":3}"));
+  return branchCase("found", value);
+}
+/** Default getPullRequestComment scenario. */
+export function getPullRequestCommentDefault(): Case<PullRequestComment> { return getPullRequestCommentFoundDefault(); }
+
+/** Script the created branch. */
+export function createPullRequestCommentCreated(value: PullRequestComment, failure?: Failure): Case<PullRequestComment> { return branchCase("created", value, failure); }
+/** Script the providerRejected branch. */
+export function createPullRequestCommentProviderRejected(value: PullRequestComment, failure?: Failure): Case<PullRequestComment> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function createPullRequestCommentDefect(value: PullRequestComment, failure?: Failure): Case<PullRequestComment> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createPullRequestComment. */
+export function createPullRequestCommentRetry(failure: Failure, retryAfterMs = 0): Case<PullRequestComment> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain createPullRequestComment attempt. */
+export function createPullRequestCommentUncertain(value: PullRequestComment, failure: Failure): Case<PullRequestComment> { return uncertainCase(value, failure); }
+/** Manifest scenario createdDefault for createPullRequestComment. */
+export function createPullRequestCommentCreatedDefault(): Case<PullRequestComment> {
+  const value = PullRequestCommentSchema.parse(parseExactIntegerJSON("{\"content\":{\"raw\":\"Looks good\"},\"deleted\":false,\"id\":3}"));
+  return branchCase("created", value);
+}
+/** Default createPullRequestComment scenario. */
+export function createPullRequestCommentDefault(): Case<PullRequestComment> { return createPullRequestCommentCreatedDefault(); }
+
+/** Script the updated branch. */
+export function updatePullRequestCommentUpdated(value: PullRequestComment, failure?: Failure): Case<PullRequestComment> { return branchCase("updated", value, failure); }
+/** Script the notFound branch. */
+export function updatePullRequestCommentNotFound(value: PullRequestComment, failure?: Failure): Case<PullRequestComment> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function updatePullRequestCommentProviderRejected(value: PullRequestComment, failure?: Failure): Case<PullRequestComment> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function updatePullRequestCommentInvalidResponse(value: PullRequestComment, failure?: Failure): Case<PullRequestComment> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function updatePullRequestCommentDefect(value: PullRequestComment, failure?: Failure): Case<PullRequestComment> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updatePullRequestComment. */
+export function updatePullRequestCommentRetry(failure: Failure, retryAfterMs = 0): Case<PullRequestComment> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario updatedDefault for updatePullRequestComment. */
+export function updatePullRequestCommentUpdatedDefault(): Case<PullRequestComment> {
+  const value = PullRequestCommentSchema.parse(parseExactIntegerJSON("{\"content\":{\"raw\":\"Looks good\"},\"deleted\":false,\"id\":3}"));
+  return branchCase("updated", value);
+}
+/** Default updatePullRequestComment scenario. */
+export function updatePullRequestCommentDefault(): Case<PullRequestComment> { return updatePullRequestCommentUpdatedDefault(); }
+
+/** Script the deleted branch. */
+export function deletePullRequestCommentDeleted(value: DeletedPullRequestComment, failure?: Failure): Case<DeletedPullRequestComment> { return branchCase("deleted", value, failure); }
+/** Script the notFound branch. */
+export function deletePullRequestCommentNotFound(value: DeletedPullRequestComment, failure?: Failure): Case<DeletedPullRequestComment> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function deletePullRequestCommentProviderRejected(value: DeletedPullRequestComment, failure?: Failure): Case<DeletedPullRequestComment> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function deletePullRequestCommentDefect(value: DeletedPullRequestComment, failure?: Failure): Case<DeletedPullRequestComment> { return branchCase("defect", value, failure); }
+/** Script a safe retry of deletePullRequestComment. */
+export function deletePullRequestCommentRetry(failure: Failure, retryAfterMs = 0): Case<DeletedPullRequestComment> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario deletedDefault for deletePullRequestComment. */
+export function deletePullRequestCommentDeletedDefault(): Case<DeletedPullRequestComment> {
+  const value = DeletedPullRequestCommentSchema.parse(parseExactIntegerJSON("{\"commentId\":3,\"pullRequestId\":7,\"repository\":\"api\",\"workspace\":\"meridian\"}"));
+  return branchCase("deleted", value);
+}
+/** Default deletePullRequestComment scenario. */
+export function deletePullRequestCommentDefault(): Case<DeletedPullRequestComment> { return deletePullRequestCommentDeletedDefault(); }
+
+/** Script the resolved branch. */
+export function resolvePullRequestCommentResolved(value: PullRequestComment, failure?: Failure): Case<PullRequestComment> { return branchCase("resolved", value, failure); }
+/** Script the notFound branch. */
+export function resolvePullRequestCommentNotFound(value: PullRequestComment, failure?: Failure): Case<PullRequestComment> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function resolvePullRequestCommentProviderRejected(value: PullRequestComment, failure?: Failure): Case<PullRequestComment> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function resolvePullRequestCommentInvalidResponse(value: PullRequestComment, failure?: Failure): Case<PullRequestComment> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function resolvePullRequestCommentDefect(value: PullRequestComment, failure?: Failure): Case<PullRequestComment> { return branchCase("defect", value, failure); }
+/** Script a safe retry of resolvePullRequestComment. */
+export function resolvePullRequestCommentRetry(failure: Failure, retryAfterMs = 0): Case<PullRequestComment> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario resolvedDefault for resolvePullRequestComment. */
+export function resolvePullRequestCommentResolvedDefault(): Case<PullRequestComment> {
+  const value = PullRequestCommentSchema.parse(parseExactIntegerJSON("{\"content\":{\"raw\":\"Looks good\"},\"deleted\":false,\"id\":3,\"resolution\":{\"created_on\":\"2026-01-01T00:00:00Z\"}}"));
+  return branchCase("resolved", value);
+}
+/** Default resolvePullRequestComment scenario. */
+export function resolvePullRequestCommentDefault(): Case<PullRequestComment> { return resolvePullRequestCommentResolvedDefault(); }
+
+/** Script the unresolved branch. */
+export function unresolvePullRequestCommentUnresolved(value: PullRequestComment, failure?: Failure): Case<PullRequestComment> { return branchCase("unresolved", value, failure); }
+/** Script the notFound branch. */
+export function unresolvePullRequestCommentNotFound(value: PullRequestComment, failure?: Failure): Case<PullRequestComment> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function unresolvePullRequestCommentProviderRejected(value: PullRequestComment, failure?: Failure): Case<PullRequestComment> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function unresolvePullRequestCommentInvalidResponse(value: PullRequestComment, failure?: Failure): Case<PullRequestComment> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function unresolvePullRequestCommentDefect(value: PullRequestComment, failure?: Failure): Case<PullRequestComment> { return branchCase("defect", value, failure); }
+/** Script a safe retry of unresolvePullRequestComment. */
+export function unresolvePullRequestCommentRetry(failure: Failure, retryAfterMs = 0): Case<PullRequestComment> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario unresolvedDefault for unresolvePullRequestComment. */
+export function unresolvePullRequestCommentUnresolvedDefault(): Case<PullRequestComment> {
+  const value = PullRequestCommentSchema.parse(parseExactIntegerJSON("{\"content\":{\"raw\":\"Looks good\"},\"deleted\":false,\"id\":3}"));
+  return branchCase("unresolved", value);
+}
+/** Default unresolvePullRequestComment scenario. */
+export function unresolvePullRequestCommentDefault(): Case<PullRequestComment> { return unresolvePullRequestCommentUnresolvedDefault(); }
+
+/** Script the created branch. */
+export function createPullRequestCreated(value: PullRequest, failure?: Failure): Case<PullRequest> { return branchCase("created", value, failure); }
+/** Script the providerRejected branch. */
+export function createPullRequestProviderRejected(value: PullRequest, failure?: Failure): Case<PullRequest> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function createPullRequestDefect(value: PullRequest, failure?: Failure): Case<PullRequest> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createPullRequest. */
+export function createPullRequestRetry(failure: Failure, retryAfterMs = 0): Case<PullRequest> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain createPullRequest attempt. */
+export function createPullRequestUncertain(value: PullRequest, failure: Failure): Case<PullRequest> { return uncertainCase(value, failure); }
+/** Manifest scenario createdDefault for createPullRequest. */
+export function createPullRequestCreatedDefault(): Case<PullRequest> {
+  const value = PullRequestSchema.parse(parseExactIntegerJSON("{\"id\":8,\"state\":\"OPEN\",\"title\":\"Add client tests\"}"));
+  return branchCase("created", value);
+}
+/** Default createPullRequest scenario. */
+export function createPullRequestDefault(): Case<PullRequest> { return createPullRequestCreatedDefault(); }
+
+/** Script the merged branch. */
+export function mergePullRequestMerged(value: PullRequest, failure?: Failure): Case<PullRequest> { return branchCase("merged", value, failure); }
+/** Script the notFound branch. */
+export function mergePullRequestNotFound(value: PullRequest, failure?: Failure): Case<PullRequest> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function mergePullRequestProviderRejected(value: PullRequest, failure?: Failure): Case<PullRequest> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function mergePullRequestInvalidResponse(value: PullRequest, failure?: Failure): Case<PullRequest> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function mergePullRequestDefect(value: PullRequest, failure?: Failure): Case<PullRequest> { return branchCase("defect", value, failure); }
+/** Script a safe retry of mergePullRequest. */
+export function mergePullRequestRetry(failure: Failure, retryAfterMs = 0): Case<PullRequest> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario mergedDefault for mergePullRequest. */
+export function mergePullRequestMergedDefault(): Case<PullRequest> {
+  const value = PullRequestSchema.parse(parseExactIntegerJSON("{\"id\":7,\"state\":\"MERGED\",\"title\":\"Add client tests\"}"));
+  return branchCase("merged", value);
+}
+/** Default mergePullRequest scenario. */
+export function mergePullRequestDefault(): Case<PullRequest> { return mergePullRequestMergedDefault(); }
+
+/** Script the declined branch. */
+export function declinePullRequestDeclined(value: PullRequest, failure?: Failure): Case<PullRequest> { return branchCase("declined", value, failure); }
+/** Script the notFound branch. */
+export function declinePullRequestNotFound(value: PullRequest, failure?: Failure): Case<PullRequest> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function declinePullRequestProviderRejected(value: PullRequest, failure?: Failure): Case<PullRequest> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function declinePullRequestInvalidResponse(value: PullRequest, failure?: Failure): Case<PullRequest> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function declinePullRequestDefect(value: PullRequest, failure?: Failure): Case<PullRequest> { return branchCase("defect", value, failure); }
+/** Script a safe retry of declinePullRequest. */
+export function declinePullRequestRetry(failure: Failure, retryAfterMs = 0): Case<PullRequest> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario declinedDefault for declinePullRequest. */
+export function declinePullRequestDeclinedDefault(): Case<PullRequest> {
+  const value = PullRequestSchema.parse(parseExactIntegerJSON("{\"id\":7,\"state\":\"DECLINED\",\"title\":\"Add client tests\"}"));
+  return branchCase("declined", value);
+}
+/** Default declinePullRequest scenario. */
+export function declinePullRequestDefault(): Case<PullRequest> { return declinePullRequestDeclinedDefault(); }
+
+/** Script the created branch. */
+export function createRepositoryCreated(value: Repository, failure?: Failure): Case<Repository> { return branchCase("created", value, failure); }
+/** Script the notFound branch. */
+export function createRepositoryNotFound(value: Repository, failure?: Failure): Case<Repository> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function createRepositoryProviderRejected(value: Repository, failure?: Failure): Case<Repository> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function createRepositoryInvalidResponse(value: Repository, failure?: Failure): Case<Repository> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function createRepositoryDefect(value: Repository, failure?: Failure): Case<Repository> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createRepository. */
+export function createRepositoryRetry(failure: Failure, retryAfterMs = 0): Case<Repository> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario createdDefault for createRepository. */
+export function createRepositoryCreatedDefault(): Case<Repository> {
+  const value = RepositorySchema.parse(parseExactIntegerJSON("{\"full_name\":\"meridian/api\",\"is_private\":true,\"name\":\"Meridian API\",\"uuid\":\"{a1b2c3d4-1234-4567-89ab-1234567890ab}\"}"));
+  return branchCase("created", value);
+}
+/** Default createRepository scenario. */
+export function createRepositoryDefault(): Case<Repository> { return createRepositoryCreatedDefault(); }
+
+/** Script the updated branch. */
+export function updateRepositoryUpdated(value: Repository, failure?: Failure): Case<Repository> { return branchCase("updated", value, failure); }
+/** Script the notFound branch. */
+export function updateRepositoryNotFound(value: Repository, failure?: Failure): Case<Repository> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function updateRepositoryProviderRejected(value: Repository, failure?: Failure): Case<Repository> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function updateRepositoryInvalidResponse(value: Repository, failure?: Failure): Case<Repository> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function updateRepositoryDefect(value: Repository, failure?: Failure): Case<Repository> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updateRepository. */
+export function updateRepositoryRetry(failure: Failure, retryAfterMs = 0): Case<Repository> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario updatedDefault for updateRepository. */
+export function updateRepositoryUpdatedDefault(): Case<Repository> {
+  const value = RepositorySchema.parse(parseExactIntegerJSON("{\"full_name\":\"meridian/api\",\"is_private\":true,\"name\":\"Meridian API\",\"uuid\":\"{a1b2c3d4-1234-4567-89ab-1234567890ab}\"}"));
+  return branchCase("updated", value);
+}
+/** Default updateRepository scenario. */
+export function updateRepositoryDefault(): Case<Repository> { return updateRepositoryUpdatedDefault(); }
+
+/** Script the deleted branch. */
+export function deleteRepositoryDeleted(value: DeletedRepository, failure?: Failure): Case<DeletedRepository> { return branchCase("deleted", value, failure); }
+/** Script the notFound branch. */
+export function deleteRepositoryNotFound(value: DeletedRepository, failure?: Failure): Case<DeletedRepository> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function deleteRepositoryProviderRejected(value: DeletedRepository, failure?: Failure): Case<DeletedRepository> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function deleteRepositoryInvalidResponse(value: DeletedRepository, failure?: Failure): Case<DeletedRepository> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function deleteRepositoryDefect(value: DeletedRepository, failure?: Failure): Case<DeletedRepository> { return branchCase("defect", value, failure); }
+/** Script a safe retry of deleteRepository. */
+export function deleteRepositoryRetry(failure: Failure, retryAfterMs = 0): Case<DeletedRepository> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario deletedDefault for deleteRepository. */
+export function deleteRepositoryDeletedDefault(): Case<DeletedRepository> {
+  const value = DeletedRepositorySchema.parse(parseExactIntegerJSON("{\"repository\":\"api\",\"workspace\":\"meridian\"}"));
+  return branchCase("deleted", value);
+}
+/** Default deleteRepository scenario. */
+export function deleteRepositoryDefault(): Case<DeletedRepository> { return deleteRepositoryDeletedDefault(); }
+
+/** Script the found branch. */
+export function getRepositoryFound(value: Repository, failure?: Failure): Case<Repository> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getRepositoryNotFound(value: Repository, failure?: Failure): Case<Repository> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getRepositoryProviderRejected(value: Repository, failure?: Failure): Case<Repository> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getRepositoryInvalidResponse(value: Repository, failure?: Failure): Case<Repository> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getRepositoryDefect(value: Repository, failure?: Failure): Case<Repository> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getRepository. */
+export function getRepositoryRetry(failure: Failure, retryAfterMs = 0): Case<Repository> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getRepository. */
+export function getRepositoryFoundDefault(): Case<Repository> {
+  const value = RepositorySchema.parse(parseExactIntegerJSON("{\"full_name\":\"meridian/api\",\"is_private\":true,\"name\":\"Meridian API\",\"uuid\":\"{a1b2c3d4-1234-4567-89ab-1234567890ab}\"}"));
+  return branchCase("found", value);
+}
+/** Default getRepository scenario. */
+export function getRepositoryDefault(): Case<Repository> { return getRepositoryFoundDefault(); }
+
+/** Script the found branch. */
+export function getPullRequestFound(value: PullRequest, failure?: Failure): Case<PullRequest> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getPullRequestNotFound(value: PullRequest, failure?: Failure): Case<PullRequest> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getPullRequestProviderRejected(value: PullRequest, failure?: Failure): Case<PullRequest> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getPullRequestInvalidResponse(value: PullRequest, failure?: Failure): Case<PullRequest> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getPullRequestDefect(value: PullRequest, failure?: Failure): Case<PullRequest> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getPullRequest. */
+export function getPullRequestRetry(failure: Failure, retryAfterMs = 0): Case<PullRequest> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getPullRequest. */
+export function getPullRequestFoundDefault(): Case<PullRequest> {
+  const value = PullRequestSchema.parse(parseExactIntegerJSON("{\"id\":7,\"state\":\"OPEN\",\"title\":\"Add client tests\"}"));
+  return branchCase("found", value);
+}
+/** Default getPullRequest scenario. */
+export function getPullRequestDefault(): Case<PullRequest> { return getPullRequestFoundDefault(); }
+
+/** Script the updated branch. */
+export function updatePullRequestTitleUpdated(value: PullRequest, failure?: Failure): Case<PullRequest> { return branchCase("updated", value, failure); }
+/** Script the notFound branch. */
+export function updatePullRequestTitleNotFound(value: PullRequest, failure?: Failure): Case<PullRequest> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function updatePullRequestTitleProviderRejected(value: PullRequest, failure?: Failure): Case<PullRequest> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function updatePullRequestTitleInvalidResponse(value: PullRequest, failure?: Failure): Case<PullRequest> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function updatePullRequestTitleDefect(value: PullRequest, failure?: Failure): Case<PullRequest> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updatePullRequestTitle. */
+export function updatePullRequestTitleRetry(failure: Failure, retryAfterMs = 0): Case<PullRequest> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario updatedDefault for updatePullRequestTitle. */
+export function updatePullRequestTitleUpdatedDefault(): Case<PullRequest> {
+  const value = PullRequestSchema.parse(parseExactIntegerJSON("{\"id\":7,\"state\":\"OPEN\",\"title\":\"Add client and contract tests\"}"));
+  return branchCase("updated", value);
+}
+/** Default updatePullRequestTitle scenario. */
+export function updatePullRequestTitleDefault(): Case<PullRequest> { return updatePullRequestTitleUpdatedDefault(); }
 
 /** Script the listed branch. */
 export function listRepositoriesListed(value: RepositoryPage, failure?: Failure): Case<RepositoryPage> { return branchCase("listed", value, failure); }
@@ -60,7 +598,7 @@ export function listRepositoriesDefect(value: RepositoryPage, failure?: Failure)
 export function listRepositoriesRetry(failure: Failure, retryAfterMs = 0): Case<RepositoryPage> { return retryCase(failure, retryAfterMs); }
 /** Manifest scenario defaultAnswer for listRepositories. */
 export function listRepositoriesDefaultAnswer(): Case<RepositoryPage> {
-  const value = RepositoryPageSchema.parse({"next":"","page":1,"pagelen":10,"values":[{"full_name":"meridian/api","is_private":true,"name":"Meridian API","uuid":"{a1b2c3d4-1234-4567-89ab-1234567890ab}"}]});
+  const value = RepositoryPageSchema.parse(parseExactIntegerJSON("{\"next\":\"\",\"page\":1,\"pagelen\":10,\"values\":[{\"full_name\":\"meridian/api\",\"is_private\":true,\"name\":\"Meridian API\",\"uuid\":\"{a1b2c3d4-1234-4567-89ab-1234567890ab}\"}]}"));
   return branchCase("listed", value);
 }
 /** Default listRepositories scenario. */
@@ -80,7 +618,7 @@ export function listPullRequestsDefect(value: PullRequestPage, failure?: Failure
 export function listPullRequestsRetry(failure: Failure, retryAfterMs = 0): Case<PullRequestPage> { return retryCase(failure, retryAfterMs); }
 /** Manifest scenario defaultAnswer for listPullRequests. */
 export function listPullRequestsDefaultAnswer(): Case<PullRequestPage> {
-  const value = PullRequestPageSchema.parse({"next":"","page":1,"pagelen":10,"values":[{"id":7,"state":"OPEN","title":"Add client tests"}]});
+  const value = PullRequestPageSchema.parse(parseExactIntegerJSON("{\"next\":\"\",\"page\":1,\"pagelen\":10,\"values\":[{\"id\":7,\"state\":\"OPEN\",\"title\":\"Add client tests\"}]}"));
   return branchCase("listed", value);
 }
 /** Default listPullRequests scenario. */
@@ -88,20 +626,100 @@ export function listPullRequestsDefault(): Case<PullRequestPage> { return listPu
 
 /** Scripted operations and manifest defaults for this connector. */
 export class GeneratedMock implements Operations {
+  readonly #listBranches: MockQuery<ListBranchesInput, BranchPage>;
+  readonly #getBranch: MockQuery<BranchRefInput, Branch>;
+  readonly #createBranch: MockMutation<CreateBranchInput, Branch>;
+  readonly #deleteBranch: MockMutation<BranchRefInput, DeletedBranch>;
+  readonly #listPullRequestComments: MockQuery<PullRequestActionInput, PullRequestCommentPage>;
+  readonly #getPullRequestComment: MockQuery<PullRequestCommentIDInput, PullRequestComment>;
+  readonly #createPullRequestComment: MockMutation<CreatePullRequestCommentInput, PullRequestComment>;
+  readonly #updatePullRequestComment: MockMutation<UpdatePullRequestCommentInput, PullRequestComment>;
+  readonly #deletePullRequestComment: MockMutation<PullRequestCommentIDInput, DeletedPullRequestComment>;
+  readonly #resolvePullRequestComment: MockMutation<PullRequestCommentIDInput, PullRequestComment>;
+  readonly #unresolvePullRequestComment: MockMutation<PullRequestCommentIDInput, PullRequestComment>;
+  readonly #createPullRequest: MockMutation<CreatePullRequestInput, PullRequest>;
+  readonly #mergePullRequest: MockMutation<PullRequestActionInput, PullRequest>;
+  readonly #declinePullRequest: MockMutation<PullRequestActionInput, PullRequest>;
+  readonly #createRepository: MockMutation<CreateRepositoryInput, Repository>;
+  readonly #updateRepository: MockMutation<UpdateRepositoryInput, Repository>;
+  readonly #deleteRepository: MockMutation<DeleteRepositoryInput, DeletedRepository>;
+  readonly #getRepository: MockQuery<GetRepositoryInput, Repository>;
+  readonly #getPullRequest: MockQuery<GetPullRequestInput, PullRequest>;
+  readonly #updatePullRequestTitle: MockMutation<UpdatePullRequestTitleInput, PullRequest>;
   readonly #listRepositories: MockQuery<ListRepositoriesInput, RepositoryPage>;
   readonly #listPullRequests: MockQuery<ListPullRequestsInput, PullRequestPage>;
   readonly #connection: Connection;
 
   constructor(connectionName: string) {
+    this.#listBranches = newQuery<ListBranchesInput, BranchPage>(ListBranchesDefinition).default(listBranchesDefault());
+    this.#getBranch = newQuery<BranchRefInput, Branch>(GetBranchDefinition).default(getBranchDefault());
+    this.#createBranch = newMutation<CreateBranchInput, Branch>(CreateBranchDefinition).default(createBranchDefault());
+    this.#deleteBranch = newMutation<BranchRefInput, DeletedBranch>(DeleteBranchDefinition).default(deleteBranchDefault());
+    this.#listPullRequestComments = newQuery<PullRequestActionInput, PullRequestCommentPage>(ListPullRequestCommentsDefinition).default(listPullRequestCommentsDefault());
+    this.#getPullRequestComment = newQuery<PullRequestCommentIDInput, PullRequestComment>(GetPullRequestCommentDefinition).default(getPullRequestCommentDefault());
+    this.#createPullRequestComment = newMutation<CreatePullRequestCommentInput, PullRequestComment>(CreatePullRequestCommentDefinition).default(createPullRequestCommentDefault());
+    this.#updatePullRequestComment = newMutation<UpdatePullRequestCommentInput, PullRequestComment>(UpdatePullRequestCommentDefinition).default(updatePullRequestCommentDefault());
+    this.#deletePullRequestComment = newMutation<PullRequestCommentIDInput, DeletedPullRequestComment>(DeletePullRequestCommentDefinition).default(deletePullRequestCommentDefault());
+    this.#resolvePullRequestComment = newMutation<PullRequestCommentIDInput, PullRequestComment>(ResolvePullRequestCommentDefinition).default(resolvePullRequestCommentDefault());
+    this.#unresolvePullRequestComment = newMutation<PullRequestCommentIDInput, PullRequestComment>(UnresolvePullRequestCommentDefinition).default(unresolvePullRequestCommentDefault());
+    this.#createPullRequest = newMutation<CreatePullRequestInput, PullRequest>(CreatePullRequestDefinition).default(createPullRequestDefault());
+    this.#mergePullRequest = newMutation<PullRequestActionInput, PullRequest>(MergePullRequestDefinition).default(mergePullRequestDefault());
+    this.#declinePullRequest = newMutation<PullRequestActionInput, PullRequest>(DeclinePullRequestDefinition).default(declinePullRequestDefault());
+    this.#createRepository = newMutation<CreateRepositoryInput, Repository>(CreateRepositoryDefinition).default(createRepositoryDefault());
+    this.#updateRepository = newMutation<UpdateRepositoryInput, Repository>(UpdateRepositoryDefinition).default(updateRepositoryDefault());
+    this.#deleteRepository = newMutation<DeleteRepositoryInput, DeletedRepository>(DeleteRepositoryDefinition).default(deleteRepositoryDefault());
+    this.#getRepository = newQuery<GetRepositoryInput, Repository>(GetRepositoryDefinition).default(getRepositoryDefault());
+    this.#getPullRequest = newQuery<GetPullRequestInput, PullRequest>(GetPullRequestDefinition).default(getPullRequestDefault());
+    this.#updatePullRequestTitle = newMutation<UpdatePullRequestTitleInput, PullRequest>(UpdatePullRequestTitleDefinition).default(updatePullRequestTitleDefault());
     this.#listRepositories = newQuery<ListRepositoriesInput, RepositoryPage>(ListRepositoriesDefinition).default(listRepositoriesDefault());
     this.#listPullRequests = newQuery<ListPullRequestsInput, PullRequestPage>(ListPullRequestsDefinition).default(listPullRequestsDefault());
     this.#connection = newConnectionWithOperations(this, { provider: ProviderID, name: connectionName });
   }
 
   connection(): Connection { return this.#connection; }
+  listBranches(): MockQuery<ListBranchesInput, BranchPage> { return this.#listBranches; }
+  getBranch(): MockQuery<BranchRefInput, Branch> { return this.#getBranch; }
+  createBranch(): MockMutation<CreateBranchInput, Branch> { return this.#createBranch; }
+  deleteBranch(): MockMutation<BranchRefInput, DeletedBranch> { return this.#deleteBranch; }
+  listPullRequestComments(): MockQuery<PullRequestActionInput, PullRequestCommentPage> { return this.#listPullRequestComments; }
+  getPullRequestComment(): MockQuery<PullRequestCommentIDInput, PullRequestComment> { return this.#getPullRequestComment; }
+  createPullRequestComment(): MockMutation<CreatePullRequestCommentInput, PullRequestComment> { return this.#createPullRequestComment; }
+  updatePullRequestComment(): MockMutation<UpdatePullRequestCommentInput, PullRequestComment> { return this.#updatePullRequestComment; }
+  deletePullRequestComment(): MockMutation<PullRequestCommentIDInput, DeletedPullRequestComment> { return this.#deletePullRequestComment; }
+  resolvePullRequestComment(): MockMutation<PullRequestCommentIDInput, PullRequestComment> { return this.#resolvePullRequestComment; }
+  unresolvePullRequestComment(): MockMutation<PullRequestCommentIDInput, PullRequestComment> { return this.#unresolvePullRequestComment; }
+  createPullRequest(): MockMutation<CreatePullRequestInput, PullRequest> { return this.#createPullRequest; }
+  mergePullRequest(): MockMutation<PullRequestActionInput, PullRequest> { return this.#mergePullRequest; }
+  declinePullRequest(): MockMutation<PullRequestActionInput, PullRequest> { return this.#declinePullRequest; }
+  createRepository(): MockMutation<CreateRepositoryInput, Repository> { return this.#createRepository; }
+  updateRepository(): MockMutation<UpdateRepositoryInput, Repository> { return this.#updateRepository; }
+  deleteRepository(): MockMutation<DeleteRepositoryInput, DeletedRepository> { return this.#deleteRepository; }
+  getRepository(): MockQuery<GetRepositoryInput, Repository> { return this.#getRepository; }
+  getPullRequest(): MockQuery<GetPullRequestInput, PullRequest> { return this.#getPullRequest; }
+  updatePullRequestTitle(): MockMutation<UpdatePullRequestTitleInput, PullRequest> { return this.#updatePullRequestTitle; }
   listRepositories(): MockQuery<ListRepositoriesInput, RepositoryPage> { return this.#listRepositories; }
   listPullRequests(): MockQuery<ListPullRequestsInput, PullRequestPage> { return this.#listPullRequests; }
   assertNoFailures(): void {
+    this.#listBranches.assertNoFailures();
+    this.#getBranch.assertNoFailures();
+    this.#createBranch.assertNoFailures();
+    this.#deleteBranch.assertNoFailures();
+    this.#listPullRequestComments.assertNoFailures();
+    this.#getPullRequestComment.assertNoFailures();
+    this.#createPullRequestComment.assertNoFailures();
+    this.#updatePullRequestComment.assertNoFailures();
+    this.#deletePullRequestComment.assertNoFailures();
+    this.#resolvePullRequestComment.assertNoFailures();
+    this.#unresolvePullRequestComment.assertNoFailures();
+    this.#createPullRequest.assertNoFailures();
+    this.#mergePullRequest.assertNoFailures();
+    this.#declinePullRequest.assertNoFailures();
+    this.#createRepository.assertNoFailures();
+    this.#updateRepository.assertNoFailures();
+    this.#deleteRepository.assertNoFailures();
+    this.#getRepository.assertNoFailures();
+    this.#getPullRequest.assertNoFailures();
+    this.#updatePullRequestTitle.assertNoFailures();
     this.#listRepositories.assertNoFailures();
     this.#listPullRequests.assertNoFailures();
   }

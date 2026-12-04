@@ -8,13 +8,14 @@ import {
 import { ManifestCredentialRefreshDriver } from '@superdurable/connectors-sdk/oauthtoken';
 import { ConnectionNotSelectedError, CredentialBrokerRejectedError, ObjectNotFoundError } from '@superdurable/connectors-sdk/projectconfig';
 import {
-  BodyTooLargeError, isHeaderSafeCredential, parseRetryAfter, sendProviderRequest, validateBaseURL,
+  BodyTooLargeError, isHeaderSafeCredential, parseRetryAfter, ProviderTransportError, sendProviderRequest, validateBaseURL,
   type ProviderRequest, type ProviderResponse,
 } from '@superdurable/connectors-sdk/providerhttp';
 import { isCredentialMaterialError } from './generated/models.js';
 import { Authorization, CredentialFields } from './generated/refresh.js';
 import type { Config, Credentials } from './models.js';
 import {
+  CopyPathOperation, DeletePathOperation, EnsureFolderOperation, MovePathOperation, SearchFilesOperation,
   ContinueFolderOperation, DownloadFileOperation, GetMetadataOperation, ListFolderOperation, UploadFileOperation,
 } from './operations.js';
 
@@ -73,11 +74,21 @@ export class DropboxClient {
   /** Bind the bounded download Query. */ downloadFile(): DownloadFileOperation { return new DownloadFileOperation(this); }
   /** Bind the bounded replacement Mutation. */ uploadFile(): UploadFileOperation { return new UploadFileOperation(this); }
 
+  /** Bind the searchFiles operation. */ searchFiles(): SearchFilesOperation { return new SearchFilesOperation(this); }
+
+  /** Bind the ensureFolder operation. */ ensureFolder(): EnsureFolderOperation { return new EnsureFolderOperation(this); }
+
+  /** Bind the deletePath operation. */ deletePath(): DeletePathOperation { return new DeletePathOperation(this); }
+
+  /** Bind the copyPath operation. */ copyPath(): CopyPathOperation { return new CopyPathOperation(this); }
+
+  /** Bind the movePath operation. */ movePath(): MovePathOperation { return new MovePathOperation(this); }
+
   /** Post one JSON request to the Dropbox RPC API. */
-  postJSON(call: Call, path: string, payload: object): Promise<DropboxExchange> {
+  postJSON(call: Call, path: string, payload: object, signal = call.context.cancellationSignal): Promise<DropboxExchange> {
     return this.post(call, this.baseURL + path, Buffer.from(JSON.stringify(payload)), {
       Accept: 'application/json', 'Content-Type': 'application/json',
-    }, this.maxResponseBytes);
+    }, this.maxResponseBytes, false, signal);
   }
 
   /** Download one file using Dropbox's content endpoint. */
@@ -97,7 +108,7 @@ export class DropboxClient {
 
   private async post(
     call: Call, url: string, body: Uint8Array | undefined, headers: Record<string, string>,
-    successLimit: number, isDownload = false,
+    successLimit: number, isDownload = false, signal = call.context.cancellationSignal,
   ): Promise<DropboxExchange> {
     let credentials: Credentials;
     try {
@@ -116,7 +127,7 @@ export class DropboxClient {
         'User-Agent': 'Dex Connector (https://superdurable.io)' },
       maxResponseBytes: Math.max(successLimit, this.maxResponseBytes),
       addressPolicy: endpoint.protocol === 'http:' ? 'privateNetworkHTTP' : 'publicHTTPS',
-      timeoutMs: this.timeoutMs, signal: call.context.cancellationSignal,
+      timeoutMs: this.timeoutMs, signal,
       ...(body === undefined ? {} : { body }),
     };
     let response: ProviderResponse;
@@ -127,6 +138,10 @@ export class DropboxClient {
         const responseHeaders = error.headers ?? {};
         return { status, body: new Uint8Array(), metadata: '',
           retryAfterMs: parseRetryAfter(header(responseHeaders, 'retry-after'), this.now()), error: 'tooLarge' };
+      }
+      if (error instanceof ProviderTransportError && error.status !== undefined) {
+        return { status: error.status, body: new Uint8Array(), metadata: '',
+          retryAfterMs: parseRetryAfter(header(error.headers ?? {}, 'retry-after'), this.now()), error: 'read' };
       }
       return { status: 0, body: new Uint8Array(), metadata: '', retryAfterMs: 0, error: 'request' };
     }

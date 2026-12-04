@@ -9,7 +9,6 @@ import (
 	"errors"
 	"net/http"
 	"net/url"
-	"regexp"
 	"strconv"
 	"time"
 
@@ -65,8 +64,6 @@ type RetrieveInventoryCountOperation struct{ client *Client }
 // SetInventoryPhysicalCountOperation reconciles a catalog variation's stock.
 type SetInventoryPhysicalCountOperation struct{ client *Client }
 
-var inventoryDecimalQuantity = regexp.MustCompile(`^[0-9]+(?:\.[0-9]+)?$`)
-
 // RetrieveInventoryCount binds the retrieveInventoryCount Query to this client.
 func (client *Client) RetrieveInventoryCount() RetrieveInventoryCountOperation {
 	return RetrieveInventoryCountOperation{client}
@@ -121,7 +118,7 @@ func decodeInventoryCounts(body []byte) (InventoryCounts, error) {
 // Invoke sends one physical count with a stable UUID key and observation time.
 func (operation SetInventoryPhysicalCountOperation) Invoke(call sdkgo.Call, input SetInventoryPhysicalCountInput) sdkgo.MutationAttempt[InventoryCounts] {
 	_, timeError := time.Parse(time.RFC3339, input.OccurredAt)
-	if !validPathSegment(input.CatalogObjectID) || !validPathSegment(input.LocationID) || !inventoryDecimalQuantity.MatchString(input.Quantity) || timeError != nil {
+	if !validPathSegment(input.CatalogObjectID) || !validPathSegment(input.LocationID) || !squareDecimalQuantity.MatchString(input.Quantity) || timeError != nil {
 		return inventoryMutationDefect()
 	}
 	payload, err := json.Marshal(map[string]any{

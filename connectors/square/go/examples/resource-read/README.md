@@ -1,10 +1,10 @@
 # Square resource-read example
 
-This Flow uses the static `square` connection. By default, `square.NewListPaymentsStep` reads payments. With `recordCashPayment: true`, `square.NewCreatePaymentStep` records a cash payment. With `refundPaymentId`, `square.NewRefundPaymentStep` refunds a completed payment. With `createCustomer: true`, `square.NewCreateCustomerStep` creates a customer. With `orderLocationId`, `square.NewCreateOrderStep` creates an order. With `catalogItemName`, `square.NewUpsertCatalogObjectStep` creates a catalog item. With `inventoryVariationId`, `square.NewSetInventoryPhysicalCountStep` reconciles stock. With `invoiceOrderId`, `square.NewCreateInvoiceStep` creates a draft invoice. With `listLocations: true`, `square.NewListLocationsStep` discovers seller location IDs. Start input is typed as `Request`; the result is `Outcome`. Optional error branches are unwired and fail the Flow.
+This Flow uses the static `square` connection. By default, `square.NewListPaymentsStep` reads payments. With `recordCashPayment: true`, `square.NewCreatePaymentStep` records a cash payment. With `refundPaymentId`, `square.NewRefundPaymentStep` refunds a completed payment. With `capturePaymentId`, `square.NewCompletePaymentStep` captures an approved payment. With `createCustomer: true`, `square.NewCreateCustomerStep` creates a customer. With `orderLocationId`, `square.NewCreateOrderStep` creates an order. With `catalogItemName`, `square.NewUpsertCatalogObjectStep` creates a catalog item. With `inventoryVariationId`, `square.NewSetInventoryPhysicalCountStep` reconciles stock. With `invoiceOrderId`, `square.NewCreateInvoiceStep` creates a draft invoice. With `listLocations: true`, `square.NewListLocationsStep` discovers seller location IDs. Start input is typed as `Request`; the result is `Outcome`. Optional error branches are unwired and fail the Flow.
 
 ## Generate strict FDG 2.0
 
-From `connectors/square`:
+From `connectors/square/go`:
 
 ```sh
 mkdir -p build
@@ -19,7 +19,7 @@ From the repository root, build a local release override, then start a Dex stack
 
 ```sh
 mkdir -p /tmp/square-release
-go run ./cmd/connectorctl release-artifact --manifest connectors/square/connector.yaml --module-path github.com/superdurable/dex-connectors-library/connectors/square/go --version v0.3.0 --tag connectors/square/go/v0.3.0 --source-sha "$(git rev-parse HEAD)" --output /tmp/square-release/connector-release.json --digest-output /tmp/square-release/connector-release.json.sha256
+go run ./cmd/connectorctl release-artifact --manifest connectors/square/connector.yaml --module-path github.com/superdurable/dex-connectors-library/connectors/square/go --version v0.3.1 --tag connectors/square/go/v0.3.1 --source-sha "$(git rev-parse HEAD)" --output /tmp/square-release/connector-release.json --digest-output /tmp/square-release/connector-release.json.sha256
 dexcli dev -open=false --flow-rendering-dir "$PWD/connectors/square/go/build" --connector-release-override square=/tmp/square-release
 ```
 
@@ -42,6 +42,8 @@ To record a cash payment, enable `PAYMENTS_WRITE` in the Square application and 
 
 To refund a completed payment, start with `{"refundPaymentId":"pay_101","amountMoney":{"amount":1000,"currency":"USD"}}`. Use the payment's Square ID and a positive amount in the currency's minor unit. The connector derives the required refund idempotency key from the Dex call identity.
 
+To capture an approved payment, enable `PAYMENTS_WRITE` and `PAYMENTS_READ` and start with `{"capturePaymentId":"pay_101"}`, using the Square ID of a payment created with delayed capture (status `APPROVED`). `square.NewCompletePaymentStep` reads the payment to confirm `COMPLETED` when a response is lost or Square refuses a retried capture, so the Flow completes once the payment is captured, including by an earlier attempt.
+
 To create a customer, enable `CUSTOMERS_WRITE` and start with `{"createCustomer":true,"customerGivenName":"Ada","customerEmailAddress":"ada@example.com"}`. Square requires at least one public name or email field; the connector derives a stable idempotency key.
 
 To create an order, enable `ORDERS_WRITE`, find the seller location ID in Square Dashboard > Account & Settings > Business > Locations, and start with `{"orderLocationId":"loc_101","orderLineItemName":"Coffee","orderQuantity":"2","amountMoney":{"amount":500,"currency":"USD"}}`. The price is in the currency's minor unit. The connector derives a stable idempotency key.
@@ -54,4 +56,4 @@ To create a draft invoice, enable `INVOICES_WRITE` and `ORDERS_WRITE`, find an o
 
 To discover location IDs, enable `MERCHANT_PROFILE_READ` and start with `{"listLocations":true}`. The result includes active and inactive Square locations. Select an active ID for new orders, invoices, and inventory changes.
 
-The deterministic unit test checks input mapping and Flow identity. `workflow_mock_integration_test.go` runs read, cash write, refund, customer create, order create, catalog create, inventory reconciliation, invoice creation, and location discovery paths through a real Dex Worker using manifest mocks.
+The deterministic unit test checks input mapping and Flow identity. `workflow_mock_integration_test.go` runs read, cash write, refund, customer create, order create, catalog create, inventory reconciliation, invoice creation, and location discovery paths through a real Dex Worker using manifest mocks. `workflow_capture_retry_integration_test.go` runs the capture path through a real Dex Worker against a local Square fake: the first attempt's capture and read-back fail, each retried capture is refused, the second attempt's read-back still shows `APPROVED` so it retries, and the third attempt's read-back shows `COMPLETED`, so the Flow completes after six provider requests. Run both against `dexcli dev -open=false` with `DEX_FLOW_SERVICE_ADDRESS` set to its gRPC address and, from `connectors/square/go`, `GOWORK=off go test -tags integration ./examples/resource-read/flow/`.

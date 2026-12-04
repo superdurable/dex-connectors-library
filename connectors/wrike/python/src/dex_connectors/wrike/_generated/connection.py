@@ -5,33 +5,61 @@
 from typing import Any
 
 import httpx
-from dex_connectors.sdk import ConnectionRef, Query, Call, SecretString
+from dex_connectors.sdk import ConnectionRef, Mutation, Query, Call, SecretString
 from dex_connectors.sdk.projectconfig import ConnectionKey, LoadedProject
 
 from ..client import Client, Config, Credentials
-from .definitions import CONNECTOR_ID, GET_TASK_DEFINITION
-from ..models import GetTaskInput, TaskStatus
+from .definitions import CONNECTOR_ID, CREATE_TASK_DEFINITION, DELETE_TASK_DEFINITION, GET_TASK_DEFINITION, LIST_TASKS_DEFINITION, UPDATE_TASK_DEFINITION
+from ..models import CreateTaskInput, DeleteTaskInput, GetTaskInput, ListTasksInput, TaskPage, TaskStatus, UpdateTaskInput
 
 class Connection:
 
-    __slots__ = ('_get_task', '_client', 'reference')
+    __slots__ = ('_create_task', '_delete_task', '_get_task', '_list_tasks', '_update_task', '_client', 'reference')
 
     def __init__(self,
         reference: ConnectionRef,
+        create_task: Mutation[CreateTaskInput, TaskStatus],
+        delete_task: Mutation[DeleteTaskInput, TaskStatus],
         get_task: Query[GetTaskInput, TaskStatus],
+        list_tasks: Query[ListTasksInput, TaskPage],
+        update_task: Mutation[UpdateTaskInput, TaskStatus],
         client: Client | None = None,
     ) -> None:
         reference.validate()
-        if reference.provider != CONNECTOR_ID or get_task is None:
+        if reference.provider != CONNECTOR_ID or create_task is None or delete_task is None or get_task is None or list_tasks is None or update_task is None:
             raise ValueError("Wrike connection provider and operations are required")
+        if create_task.definition().operation != CREATE_TASK_DEFINITION.operation:
+            raise ValueError("Wrike connection operation identity differs")
+        if delete_task.definition().operation != DELETE_TASK_DEFINITION.operation:
+            raise ValueError("Wrike connection operation identity differs")
         if get_task.definition().operation != GET_TASK_DEFINITION.operation:
             raise ValueError("Wrike connection operation identity differs")
+        if list_tasks.definition().operation != LIST_TASKS_DEFINITION.operation:
+            raise ValueError("Wrike connection operation identity differs")
+        if update_task.definition().operation != UPDATE_TASK_DEFINITION.operation:
+            raise ValueError("Wrike connection operation identity differs")
         self.reference = reference
+        self._create_task = create_task
+        self._delete_task = delete_task
         self._get_task = get_task
+        self._list_tasks = list_tasks
+        self._update_task = update_task
         self._client = client
+
+    def create_task(self) -> Mutation[CreateTaskInput, TaskStatus]:
+        return self._create_task
+
+    def delete_task(self) -> Mutation[DeleteTaskInput, TaskStatus]:
+        return self._delete_task
 
     def get_task(self) -> Query[GetTaskInput, TaskStatus]:
         return self._get_task
+
+    def list_tasks(self) -> Query[ListTasksInput, TaskPage]:
+        return self._list_tasks
+
+    def update_task(self) -> Mutation[UpdateTaskInput, TaskStatus]:
+        return self._update_task
 
     async def aclose(self) -> None:
         if self._client is not None:
@@ -49,16 +77,20 @@ setattr(Connection, '__module__', 'dex_connectors.wrike.connection')
 def new_connection(client: Client, reference: ConnectionRef) -> Connection:
     if client is None:
         raise ValueError("Wrike client is required")
-    return Connection(reference, client.get_task(), client)
+    return Connection(reference, client.create_task(), client.delete_task(), client.get_task(), client.list_tasks(), client.update_task(), client)
 
 setattr(new_connection, '__module__', 'dex_connectors.wrike.connection')
 
 
 def new_connection_with_operations(
+    create_task: Mutation[CreateTaskInput, TaskStatus],
+    delete_task: Mutation[DeleteTaskInput, TaskStatus],
     get_task: Query[GetTaskInput, TaskStatus],
+    list_tasks: Query[ListTasksInput, TaskPage],
+    update_task: Mutation[UpdateTaskInput, TaskStatus],
     reference: ConnectionRef,
 ) -> Connection:
-    return Connection(reference, get_task)
+    return Connection(reference, create_task, delete_task, get_task, list_tasks, update_task)
 
 setattr(new_connection_with_operations, '__module__', 'dex_connectors.wrike.connection')
 

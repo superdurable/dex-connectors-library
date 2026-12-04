@@ -2,6 +2,8 @@
 # SPDX-License-Identifier: MIT
 """WooCommerce provider reads and Go-compatible branch classification."""
 
+from __future__ import annotations
+
 import base64
 import json
 from collections.abc import Callable
@@ -40,6 +42,7 @@ from dex_connectors.sdk.retry_policy import (
     default_connector_step_execute_retry_policy as default_connector_step_execute_retry_policy,
 )
 
+from . import operations
 from ._generated.config import Config as _GeneratedConfig
 from ._generated.config import Credentials as _GeneratedCredentials
 from ._generated.definitions import CONNECTOR_ID as CONNECTOR_ID
@@ -102,13 +105,65 @@ class Client:
             config.timeout_seconds or _DEFAULT_TIMEOUT_SECONDS
         )
 
-    def list_orders(self) -> "ListOrdersOperation":
+    def list_orders(self) -> ListOrdersOperation:
         """Bind the order page Query to this client."""
         return ListOrdersOperation(self)
 
-    def get_order(self) -> "GetOrderOperation":
+    def get_order(self) -> GetOrderOperation:
         """Bind the order lookup Query to this client."""
         return GetOrderOperation(self)
+
+    def create_order(self) -> operations.CreateOrderOperation:
+        """Bind the create order operation."""
+        return operations.CreateOrderOperation(self)
+
+    def update_order(self) -> operations.UpdateOrderOperation:
+        """Bind the update order operation."""
+        return operations.UpdateOrderOperation(self)
+
+    def list_customers(self) -> operations.ListCustomersOperation:
+        """Bind the list customers operation."""
+        return operations.ListCustomersOperation(self)
+
+    def get_customer(self) -> operations.GetCustomerOperation:
+        """Bind the get customer operation."""
+        return operations.GetCustomerOperation(self)
+
+    def create_customer(self) -> operations.CreateCustomerOperation:
+        """Bind the create customer operation."""
+        return operations.CreateCustomerOperation(self)
+
+    def update_customer(self) -> operations.UpdateCustomerOperation:
+        """Bind the update customer operation."""
+        return operations.UpdateCustomerOperation(self)
+
+    def delete_customer(self) -> operations.DeleteCustomerOperation:
+        """Bind the delete customer operation."""
+        return operations.DeleteCustomerOperation(self)
+
+    def list_products(self) -> operations.ListProductsOperation:
+        """Bind the list products operation."""
+        return operations.ListProductsOperation(self)
+
+    def get_product(self) -> operations.GetProductOperation:
+        """Bind the get product operation."""
+        return operations.GetProductOperation(self)
+
+    def create_product(self) -> operations.CreateProductOperation:
+        """Bind the create product operation."""
+        return operations.CreateProductOperation(self)
+
+    def update_product(self) -> operations.UpdateProductOperation:
+        """Bind the update product operation."""
+        return operations.UpdateProductOperation(self)
+
+    def delete_product(self) -> operations.DeleteProductOperation:
+        """Bind the delete product operation."""
+        return operations.DeleteProductOperation(self)
+
+    def delete_order(self) -> operations.DeleteOrderOperation:
+        """Bind the delete order operation."""
+        return operations.DeleteOrderOperation(self)
 
     async def aclose(self) -> None:
         """Close the owned provider HTTP client after application shutdown."""
@@ -242,13 +297,10 @@ class ListOrdersOperation:
     async def invoke(self, call: Call, input: ListOrdersInput) -> QueryAttempt[OrderPage]:
         """Validate the page, read once, then select a branch or safe retry."""
         operation = LIST_ORDERS_OPERATION_ID
-        if (
-            not isinstance(input, ListOrdersInput)
-            or type(input.page) is not int
-            or type(input.per_page) is not int
-            or input.page < 0
-            or not 0 <= input.per_page <= 100
-        ):
+        query = (
+            operations._page_query(input.page, input.per_page) if isinstance(input, ListOrdersInput) else None
+        )
+        if query is None:
             return _failed(
                 operation,
                 DEFECT,
@@ -256,11 +308,6 @@ class ListOrdersOperation:
                 FailureKind.VALIDATION,
                 "page must be positive and perPage at most 100",
             )
-        query: dict[str, str] = {}
-        if input.page > 0:
-            query["page"] = str(input.page)
-        if input.per_page > 0:
-            query["per_page"] = str(input.per_page)
         return await self.client.execute_read(
             call, operation, "/orders", query, OrderPage(), LISTED, _decode_order_page
         )
@@ -281,7 +328,7 @@ class GetOrderOperation:
     async def invoke(self, call: Call, input: GetOrderInput) -> QueryAttempt[Order]:
         """Validate the order ID, read once, then select a branch or safe retry."""
         operation = GET_ORDER_OPERATION_ID
-        if not isinstance(input, GetOrderInput) or type(input.order_id) is not int or input.order_id <= 0:
+        if not isinstance(input, GetOrderInput) or not operations._positive(input.order_id):
             return _failed(operation, DEFECT, Order(), FailureKind.VALIDATION, "orderId must be positive")
         return await self.client.execute_read(
             call, operation, f"/orders/{input.order_id}", {}, Order(), FOUND, _decode_complete_order
@@ -314,11 +361,11 @@ def _decode_complete_order(document: Any) -> Order:
 
 
 def _decode_order(document: Any) -> Order:
-    document = _object(document)
+    document = _object(document) if document is not None else {}
     order_id = document.get("id")
     if order_id is None:
         order_id = 0
-    if type(order_id) is not int:
+    if not operations._signed_int(order_id):
         raise ValueError
     return Order(
         order_id, _string(document, "status"), _string(document, "total"), _string(document, "currency")

@@ -4,9 +4,9 @@
 
 import { branchCase, retryCase, uncertainCase, type Case, newMutation, type MockMutation, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
-import type { StructuredOutput, CreateRequest, Usage, Response, RetrieveRequest } from './models.js';
-import { StructuredOutputSchema, CreateRequestSchema, UsageSchema, ResponseSchema, RetrieveRequestSchema } from './models.js';
-import { ProviderID, ConnectorID, CreateResponseDefinition, RetrieveResponseDefinition } from './definitions.js';
+import type { StructuredOutput, CreateRequest, Usage, Response, RetrieveRequest, DeleteResponseRequest, DeletedResponse, ConversationMessage, CreateConversationRequest, Conversation, ConversationIDRequest, UpdateConversationRequest, ListFilesRequest, File, FilePage, FileIDRequest } from './models.js';
+import { StructuredOutputSchema, CreateRequestSchema, UsageSchema, ResponseSchema, RetrieveRequestSchema, DeleteResponseRequestSchema, DeletedResponseSchema, ConversationMessageSchema, CreateConversationRequestSchema, ConversationSchema, ConversationIDRequestSchema, UpdateConversationRequestSchema, ListFilesRequestSchema, FileSchema, FilePageSchema, FileIDRequestSchema } from './models.js';
+import { ProviderID, ConnectorID, CreateResponseDefinition, RetrieveResponseDefinition, DeleteResponseDefinition, CreateConversationDefinition, RetrieveConversationDefinition, UpdateConversationDefinition, DeleteConversationDefinition, ListFilesDefinition, DeleteFileDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
 /** Go zero value for StructuredOutput in scripted cases. */
@@ -40,6 +40,59 @@ export const emptyResponse: Response = ResponseSchema.parse({
 /** Go zero value for RetrieveRequest in scripted cases. */
 export const emptyRetrieveRequest: RetrieveRequest = RetrieveRequestSchema.parse({
   "ResponseID": '',
+});
+/** Go zero value for DeleteResponseRequest in scripted cases. */
+export const emptyDeleteResponseRequest: DeleteResponseRequest = DeleteResponseRequestSchema.parse({
+  "responseId": '',
+});
+/** Go zero value for DeletedResponse in scripted cases. */
+export const emptyDeletedResponse: DeletedResponse = DeletedResponseSchema.parse({
+  "id": '',
+  "deleted": false,
+});
+/** Go zero value for ConversationMessage in scripted cases. */
+export const emptyConversationMessage: ConversationMessage = ConversationMessageSchema.parse({
+  "type": '',
+  "role": '',
+  "content": '',
+});
+/** Go zero value for CreateConversationRequest in scripted cases. */
+export const emptyCreateConversationRequest: CreateConversationRequest = CreateConversationRequestSchema.parse({
+});
+/** Go zero value for Conversation in scripted cases. */
+export const emptyConversation: Conversation = ConversationSchema.parse({
+  "id": '',
+  "createdAt": 0,
+  "metadata": {},
+});
+/** Go zero value for ConversationIDRequest in scripted cases. */
+export const emptyConversationIDRequest: ConversationIDRequest = ConversationIDRequestSchema.parse({
+  "conversationId": '',
+});
+/** Go zero value for UpdateConversationRequest in scripted cases. */
+export const emptyUpdateConversationRequest: UpdateConversationRequest = UpdateConversationRequestSchema.parse({
+  "conversationId": '',
+  "metadata": {},
+});
+/** Go zero value for ListFilesRequest in scripted cases. */
+export const emptyListFilesRequest: ListFilesRequest = ListFilesRequestSchema.parse({
+});
+/** Go zero value for File in scripted cases. */
+export const emptyFile: File = FileSchema.parse({
+  "id": '',
+  "filename": '',
+  "purpose": '',
+  "createdAt": 0,
+});
+/** Go zero value for FilePage in scripted cases. */
+export const emptyFilePage: FilePage = FilePageSchema.parse({
+  "files": [],
+  "hasMore": false,
+  "lastID": '',
+});
+/** Go zero value for FileIDRequest in scripted cases. */
+export const emptyFileIDRequest: FileIDRequest = FileIDRequestSchema.parse({
+  "fileId": '',
 });
 
 /** Script the completed branch. */
@@ -102,23 +155,192 @@ export function retrieveResponseRetrieveRejected(): Case<Response> {
   return branchCase("providerRejected", value, { kind: "AUTHORIZATION", provider: ConnectorID, operation: "retrieveResponse", message: "OpenAI rejected the response lookup." });
 }
 
+/** Script the deleted branch. */
+export function deleteResponseDeleted(value: DeletedResponse, failure?: Failure): Case<DeletedResponse> { return branchCase("deleted", value, failure); }
+/** Script the notFound branch. */
+export function deleteResponseNotFound(value: DeletedResponse, failure?: Failure): Case<DeletedResponse> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function deleteResponseProviderRejected(value: DeletedResponse, failure?: Failure): Case<DeletedResponse> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function deleteResponseInvalidResponse(value: DeletedResponse, failure?: Failure): Case<DeletedResponse> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function deleteResponseDefect(value: DeletedResponse, failure?: Failure): Case<DeletedResponse> { return branchCase("defect", value, failure); }
+/** Script a safe retry of deleteResponse. */
+export function deleteResponseRetry(failure: Failure, retryAfterMs = 0): Case<DeletedResponse> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario responseDeleted for deleteResponse. */
+export function deleteResponseResponseDeleted(): Case<DeletedResponse> {
+  const value = DeletedResponseSchema.parse({"deleted":true,"id":"resp_mocksummary001"});
+  return branchCase("deleted", value);
+}
+/** Default deleteResponse scenario. */
+export function deleteResponseDefault(): Case<DeletedResponse> { return deleteResponseResponseDeleted(); }
+/** Manifest scenario responseAlreadyAbsent for deleteResponse. */
+export function deleteResponseResponseAlreadyAbsent(): Case<DeletedResponse> {
+  const value = emptyDeletedResponse;
+  return branchCase("notFound", value, { kind: "NOT_FOUND", provider: ConnectorID, operation: "deleteResponse", message: "The stored response was not found." });
+}
+
+/** Script the created branch. */
+export function createConversationCreated(value: Conversation, failure?: Failure): Case<Conversation> { return branchCase("created", value, failure); }
+/** Script the providerRejected branch. */
+export function createConversationProviderRejected(value: Conversation, failure?: Failure): Case<Conversation> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function createConversationDefect(value: Conversation, failure?: Failure): Case<Conversation> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createConversation. */
+export function createConversationRetry(failure: Failure, retryAfterMs = 0): Case<Conversation> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain createConversation attempt. */
+export function createConversationUncertain(value: Conversation, failure: Failure): Case<Conversation> { return uncertainCase(value, failure); }
+/** Manifest scenario conversationCreated for createConversation. */
+export function createConversationConversationCreated(): Case<Conversation> {
+  const value = ConversationSchema.parse({"createdAt":1741900000,"id":"conv_mock001","metadata":{"topic":"demo"}});
+  return branchCase("created", value);
+}
+/** Default createConversation scenario. */
+export function createConversationDefault(): Case<Conversation> { return createConversationConversationCreated(); }
+
+/** Script the found branch. */
+export function retrieveConversationFound(value: Conversation, failure?: Failure): Case<Conversation> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function retrieveConversationNotFound(value: Conversation, failure?: Failure): Case<Conversation> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function retrieveConversationProviderRejected(value: Conversation, failure?: Failure): Case<Conversation> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function retrieveConversationInvalidResponse(value: Conversation, failure?: Failure): Case<Conversation> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function retrieveConversationDefect(value: Conversation, failure?: Failure): Case<Conversation> { return branchCase("defect", value, failure); }
+/** Script a safe retry of retrieveConversation. */
+export function retrieveConversationRetry(failure: Failure, retryAfterMs = 0): Case<Conversation> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario conversationFound for retrieveConversation. */
+export function retrieveConversationConversationFound(): Case<Conversation> {
+  const value = ConversationSchema.parse({"createdAt":1741900000,"id":"conv_mock001","metadata":{"topic":"demo"}});
+  return branchCase("found", value);
+}
+/** Default retrieveConversation scenario. */
+export function retrieveConversationDefault(): Case<Conversation> { return retrieveConversationConversationFound(); }
+
+/** Script the updated branch. */
+export function updateConversationUpdated(value: Conversation, failure?: Failure): Case<Conversation> { return branchCase("updated", value, failure); }
+/** Script the notFound branch. */
+export function updateConversationNotFound(value: Conversation, failure?: Failure): Case<Conversation> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function updateConversationProviderRejected(value: Conversation, failure?: Failure): Case<Conversation> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function updateConversationInvalidResponse(value: Conversation, failure?: Failure): Case<Conversation> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function updateConversationDefect(value: Conversation, failure?: Failure): Case<Conversation> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updateConversation. */
+export function updateConversationRetry(failure: Failure, retryAfterMs = 0): Case<Conversation> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario conversationUpdated for updateConversation. */
+export function updateConversationConversationUpdated(): Case<Conversation> {
+  const value = ConversationSchema.parse({"createdAt":1741900000,"id":"conv_mock001","metadata":{"topic":"updated"}});
+  return branchCase("updated", value);
+}
+/** Default updateConversation scenario. */
+export function updateConversationDefault(): Case<Conversation> { return updateConversationConversationUpdated(); }
+
+/** Script the deleted branch. */
+export function deleteConversationDeleted(value: DeletedResponse, failure?: Failure): Case<DeletedResponse> { return branchCase("deleted", value, failure); }
+/** Script the notFound branch. */
+export function deleteConversationNotFound(value: DeletedResponse, failure?: Failure): Case<DeletedResponse> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function deleteConversationProviderRejected(value: DeletedResponse, failure?: Failure): Case<DeletedResponse> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function deleteConversationInvalidResponse(value: DeletedResponse, failure?: Failure): Case<DeletedResponse> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function deleteConversationDefect(value: DeletedResponse, failure?: Failure): Case<DeletedResponse> { return branchCase("defect", value, failure); }
+/** Script a safe retry of deleteConversation. */
+export function deleteConversationRetry(failure: Failure, retryAfterMs = 0): Case<DeletedResponse> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario conversationDeleted for deleteConversation. */
+export function deleteConversationConversationDeleted(): Case<DeletedResponse> {
+  const value = DeletedResponseSchema.parse({"deleted":true,"id":"conv_mock001"});
+  return branchCase("deleted", value);
+}
+/** Default deleteConversation scenario. */
+export function deleteConversationDefault(): Case<DeletedResponse> { return deleteConversationConversationDeleted(); }
+
+/** Script the found branch. */
+export function listFilesFound(value: FilePage, failure?: Failure): Case<FilePage> { return branchCase("found", value, failure); }
+/** Script the providerRejected branch. */
+export function listFilesProviderRejected(value: FilePage, failure?: Failure): Case<FilePage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listFilesInvalidResponse(value: FilePage, failure?: Failure): Case<FilePage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listFilesDefect(value: FilePage, failure?: Failure): Case<FilePage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listFiles. */
+export function listFilesRetry(failure: Failure, retryAfterMs = 0): Case<FilePage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario filePage for listFiles. */
+export function listFilesFilePage(): Case<FilePage> {
+  const value = FilePageSchema.parse({"files":[{"bytes":24,"createdAt":1741900000,"filename":"summary.txt","id":"file_mock001","purpose":"user_data"}],"hasMore":false,"lastID":"file_mock001"});
+  return branchCase("found", value);
+}
+/** Default listFiles scenario. */
+export function listFilesDefault(): Case<FilePage> { return listFilesFilePage(); }
+
+/** Script the deleted branch. */
+export function deleteFileDeleted(value: DeletedResponse, failure?: Failure): Case<DeletedResponse> { return branchCase("deleted", value, failure); }
+/** Script the notFound branch. */
+export function deleteFileNotFound(value: DeletedResponse, failure?: Failure): Case<DeletedResponse> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function deleteFileProviderRejected(value: DeletedResponse, failure?: Failure): Case<DeletedResponse> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function deleteFileInvalidResponse(value: DeletedResponse, failure?: Failure): Case<DeletedResponse> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function deleteFileDefect(value: DeletedResponse, failure?: Failure): Case<DeletedResponse> { return branchCase("defect", value, failure); }
+/** Script a safe retry of deleteFile. */
+export function deleteFileRetry(failure: Failure, retryAfterMs = 0): Case<DeletedResponse> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario fileDeleted for deleteFile. */
+export function deleteFileFileDeleted(): Case<DeletedResponse> {
+  const value = DeletedResponseSchema.parse({"deleted":true,"id":"file_mock001"});
+  return branchCase("deleted", value);
+}
+/** Default deleteFile scenario. */
+export function deleteFileDefault(): Case<DeletedResponse> { return deleteFileFileDeleted(); }
+
 /** Scripted operations and manifest defaults for this connector. */
 export class GeneratedMock implements Operations {
   readonly #createResponse: MockMutation<CreateRequest, Response>;
   readonly #retrieveResponse: MockQuery<RetrieveRequest, Response>;
+  readonly #deleteResponse: MockMutation<DeleteResponseRequest, DeletedResponse>;
+  readonly #createConversation: MockMutation<CreateConversationRequest, Conversation>;
+  readonly #retrieveConversation: MockQuery<ConversationIDRequest, Conversation>;
+  readonly #updateConversation: MockMutation<UpdateConversationRequest, Conversation>;
+  readonly #deleteConversation: MockMutation<ConversationIDRequest, DeletedResponse>;
+  readonly #listFiles: MockQuery<ListFilesRequest, FilePage>;
+  readonly #deleteFile: MockMutation<FileIDRequest, DeletedResponse>;
   readonly #connection: Connection;
 
   constructor(connectionName: string) {
     this.#createResponse = newMutation<CreateRequest, Response>(CreateResponseDefinition).default(createResponseDefault());
     this.#retrieveResponse = newQuery<RetrieveRequest, Response>(RetrieveResponseDefinition).default(retrieveResponseDefault());
+    this.#deleteResponse = newMutation<DeleteResponseRequest, DeletedResponse>(DeleteResponseDefinition).default(deleteResponseDefault());
+    this.#createConversation = newMutation<CreateConversationRequest, Conversation>(CreateConversationDefinition).default(createConversationDefault());
+    this.#retrieveConversation = newQuery<ConversationIDRequest, Conversation>(RetrieveConversationDefinition).default(retrieveConversationDefault());
+    this.#updateConversation = newMutation<UpdateConversationRequest, Conversation>(UpdateConversationDefinition).default(updateConversationDefault());
+    this.#deleteConversation = newMutation<ConversationIDRequest, DeletedResponse>(DeleteConversationDefinition).default(deleteConversationDefault());
+    this.#listFiles = newQuery<ListFilesRequest, FilePage>(ListFilesDefinition).default(listFilesDefault());
+    this.#deleteFile = newMutation<FileIDRequest, DeletedResponse>(DeleteFileDefinition).default(deleteFileDefault());
     this.#connection = newConnectionWithOperations(this, { provider: ProviderID, name: connectionName });
   }
 
   connection(): Connection { return this.#connection; }
   createResponse(): MockMutation<CreateRequest, Response> { return this.#createResponse; }
   retrieveResponse(): MockQuery<RetrieveRequest, Response> { return this.#retrieveResponse; }
+  deleteResponse(): MockMutation<DeleteResponseRequest, DeletedResponse> { return this.#deleteResponse; }
+  createConversation(): MockMutation<CreateConversationRequest, Conversation> { return this.#createConversation; }
+  retrieveConversation(): MockQuery<ConversationIDRequest, Conversation> { return this.#retrieveConversation; }
+  updateConversation(): MockMutation<UpdateConversationRequest, Conversation> { return this.#updateConversation; }
+  deleteConversation(): MockMutation<ConversationIDRequest, DeletedResponse> { return this.#deleteConversation; }
+  listFiles(): MockQuery<ListFilesRequest, FilePage> { return this.#listFiles; }
+  deleteFile(): MockMutation<FileIDRequest, DeletedResponse> { return this.#deleteFile; }
   assertNoFailures(): void {
     this.#createResponse.assertNoFailures();
     this.#retrieveResponse.assertNoFailures();
+    this.#deleteResponse.assertNoFailures();
+    this.#createConversation.assertNoFailures();
+    this.#retrieveConversation.assertNoFailures();
+    this.#updateConversation.assertNoFailures();
+    this.#deleteConversation.assertNoFailures();
+    this.#listFiles.assertNoFailures();
+    this.#deleteFile.assertNoFailures();
   }
 }

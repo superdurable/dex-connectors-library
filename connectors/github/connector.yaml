@@ -10,15 +10,17 @@ metadata:
 spec:
   provider: github
   languages:
+    java: {version: v0.1.0, operations: [getAuthenticatedProfile, listPublicRepositories, listMergedPullRequests, listPullRequestFiles, listReleases, listCommits, listIssues, createIssue, setIssueState, replaceIssueLabels, createIssueComment], triggers: []}
+    rust: {version: v0.1.0, operations: [getAuthenticatedProfile, listPublicRepositories, listMergedPullRequests, listPullRequestFiles, listReleases, listCommits, listIssues, createIssue, setIssueState, replaceIssueLabels, createIssueComment], triggers: []}
     typescript:
       version: v0.3.0
       package: '@superdurable/connector-github'
       operations: [getAuthenticatedProfile, listPublicRepositories, listMergedPullRequests, listPullRequestFiles, listReleases, listCommits, listIssues, createIssue, setIssueState, replaceIssueLabels, createIssueComment, addProjectItem, setProjectItemField, listProjectItems]
       triggers: []
     python:
-      version: v0.2.0
+      version: v0.3.0
       package: dex-connector-github
-      operations: [getAuthenticatedProfile, listPublicRepositories, listMergedPullRequests, listPullRequestFiles, listReleases, listCommits]
+      operations: [getAuthenticatedProfile, listPublicRepositories, listMergedPullRequests, listPullRequestFiles, listReleases, listCommits, listIssues, createIssue, setIssueState, replaceIssueLabels, createIssueComment]
       triggers: []
   codegen:
     go:

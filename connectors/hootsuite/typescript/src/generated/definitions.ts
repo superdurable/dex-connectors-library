@@ -9,6 +9,65 @@ export const ConnectorID = "hootsuite";
 /** Provider identity for named connections. */
 export const ProviderID = "hootsuite";
 
+/** Branch IDs for getMessage. */
+export const GetMessageBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Hootsuite returned the outbound message. */
+export const GetMessageBranchFound = GetMessageBranch.Found;
+/** The message ID does not exist. */
+export const GetMessageBranchNotFound = GetMessageBranch.NotFound;
+/** Hootsuite rejected the lookup. */
+export const GetMessageBranchProviderRejected = GetMessageBranch.ProviderRejected;
+/** Hootsuite returned unusable message JSON. */
+export const GetMessageBranchInvalidResponse = GetMessageBranch.InvalidResponse;
+/** Local message ID or connection credentials are invalid. */
+export const GetMessageBranchDefect = GetMessageBranch.Defect;
+/** Manifest definition for getMessage. */
+export const GetMessageDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getMessage" },
+  branches: [
+    { id: "found", description: "Hootsuite returned the outbound message." },
+    { id: "notFound", description: "The message ID does not exist.", optional: true },
+    { id: "providerRejected", description: "Hootsuite rejected the lookup.", optional: true },
+    { id: "invalidResponse", description: "Hootsuite returned unusable message JSON.", optional: true },
+    { id: "defect", description: "Local message ID or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getMessage. */
+export const GetMessageMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for deleteMessage. */
+export const DeleteMessageBranch = {
+  Deleted: "deleted",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** The message is absent after the delete request. */
+export const DeleteMessageBranchDeleted = DeleteMessageBranch.Deleted;
+/** Hootsuite refused deletion in the current message state. */
+export const DeleteMessageBranchProviderRejected = DeleteMessageBranch.ProviderRejected;
+/** Local message ID or connection credentials are invalid. */
+export const DeleteMessageBranchDefect = DeleteMessageBranch.Defect;
+/** Manifest definition for deleteMessage. */
+export const DeleteMessageDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteMessage" },
+  branches: [
+    { id: "deleted", description: "The message is absent after the delete request." },
+    { id: "providerRejected", description: "Hootsuite refused deletion in the current message state.", optional: true },
+    { id: "defect", description: "Local message ID or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deleteMessage. */
+export const DeleteMessageMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
 /** Branch IDs for listSocialProfiles. */
 export const ListSocialProfilesBranch = {
   Listed: "listed",

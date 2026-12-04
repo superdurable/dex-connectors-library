@@ -4,9 +4,225 @@
   "package": {
     "ecosystem": "pypi",
     "name": "dex-connector-productboard",
-    "version": "0.2.0"
+    "version": "0.3.0"
   },
   "factories": [
+    {
+      "name": "new_get_feature_step",
+      "kind": "query",
+      "operationId": "getFeature",
+      "inputType": "GetFeatureInput",
+      "description": "Read a feature ID and name by its Productboard entity ID.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetFeatureInput identifies a Productboard feature.",
+        "properties": {
+          "featureId": {
+            "description": "FeatureID is the UUID shown in Productboard's feature URL or API response.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "featureId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_create_feature_step",
+      "kind": "mutation",
+      "operationId": "createFeature",
+      "inputType": "CreateFeatureInput",
+      "description": "Create a feature under a component; workspace-specific required fields may cause rejection.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateFeatureInput supplies the name of a new Productboard feature.",
+        "properties": {
+          "name": {
+            "description": "Name is the nonempty feature name in the workspace.",
+            "type": "string"
+          },
+          "parentComponentId": {
+            "description": "ParentComponentID is the UUID of the component that will contain the feature.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "parentComponentId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_rename_feature_step",
+      "kind": "mutation",
+      "operationId": "renameFeature",
+      "inputType": "RenameFeatureInput",
+      "description": "Replace one feature's name with an absolute value.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "renamed",
+          "field": "renamed",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "RenameFeatureInput replaces a feature name with a new absolute value.",
+        "properties": {
+          "featureId": {
+            "description": "FeatureID is the UUID shown in Productboard's feature URL or API response.",
+            "type": "string"
+          },
+          "name": {
+            "description": "Name is the new nonempty feature name.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "featureId",
+          "name"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_delete_feature_step",
+      "kind": "mutation",
+      "operationId": "deleteFeature",
+      "inputType": "DeleteFeatureInput",
+      "description": "Permanently delete one feature and its subfeatures by ID.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteFeatureInput identifies a feature to remove permanently.",
+        "properties": {
+          "featureId": {
+            "description": "FeatureID is the UUID shown in Productboard's feature URL or API response.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "featureId"
+        ],
+        "type": "object"
+      }
+    },
     {
       "name": "new_list_features_step",
       "kind": "query",
@@ -50,6 +266,322 @@
             "type": "string"
           }
         },
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_list_notes_step",
+      "kind": "query",
+      "operationId": "listNotes",
+      "inputType": "ListNotesInput",
+      "description": "List one page of note IDs, names, and types without note content.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListNotesInput selects a page through an opaque Productboard cursor.",
+        "properties": {
+          "pageCursor": {
+            "description": "PageCursor is blank for the first page or a previous NextCursor.",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_get_note_step",
+      "kind": "query",
+      "operationId": "getNote",
+      "inputType": "GetNoteInput",
+      "description": "Read a note ID, name, and type without note content.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetNoteInput identifies one note by UUID.",
+        "properties": {
+          "noteId": {
+            "description": "NoteID is the UUID from a Productboard note URL or API response.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "noteId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_create_text_note_step",
+      "kind": "mutation",
+      "operationId": "createTextNote",
+      "inputType": "CreateTextNoteInput",
+      "description": "Create one text note with a name and rich-text content.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateTextNoteInput supplies a text note title and rich-text body.",
+        "properties": {
+          "content": {
+            "description": "Content is Productboard-supported rich text and is never returned in the Result.",
+            "type": "string"
+          },
+          "name": {
+            "description": "Name is the nonempty note title.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "content",
+          "name"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_rename_note_step",
+      "kind": "mutation",
+      "operationId": "renameNote",
+      "inputType": "RenameNoteInput",
+      "description": "Replace a note's name with an absolute value.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "renamed",
+          "field": "renamed",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "RenameNoteInput replaces one note's name.",
+        "properties": {
+          "name": {
+            "description": "Name is the new nonempty title.",
+            "type": "string"
+          },
+          "noteId": {
+            "description": "NoteID is the UUID of the note to rename.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "noteId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_archive_note_step",
+      "kind": "mutation",
+      "operationId": "archiveNote",
+      "inputType": "ArchiveNoteInput",
+      "description": "Set a note's archived field to true.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "archived",
+          "field": "archived",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ArchiveNoteInput identifies the note to archive.",
+        "properties": {
+          "noteId": {
+            "description": "NoteID is the UUID of the note to archive.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "noteId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_delete_note_step",
+      "kind": "mutation",
+      "operationId": "deleteNote",
+      "inputType": "DeleteNoteInput",
+      "description": "Permanently delete a note and its relationships.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteNoteInput identifies the note to delete permanently.",
+        "properties": {
+          "noteId": {
+            "description": "NoteID is the UUID of the note to delete.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "noteId"
+        ],
         "type": "object"
       }
     }

@@ -11,13 +11,14 @@ spec:
   provider: campaignmonitor
   languages:
     python:
-      version: v0.1.0
-      operations: [listClients]
+      version: v0.2.0
+      operations: [listCampaigns, getCampaignSummary, createDraftCampaign, sendCampaign, sendCampaignPreview, unscheduleCampaign, deleteCampaign, listSegments, getSegment, createSegment, updateSegment, deleteSegment, getList, createList, updateList, deleteList, listSubscribers, listSubscriberLists, getSubscriber, upsertSubscriber, updateSubscriber, deleteSubscriber, unsubscribeSubscriber, listClients]
       triggers: []
     typescript:
-      version: v0.1.0
+      version: v0.2.0
       package: '@superdurable/connector-campaignmonitor'
-      operations: [listClients]
+      exactIntegerModels: [ListCampaignsInput, CampaignsPage, CampaignSummary, SegmentProfile, ListSubscribersInput, SubscribersPage]
+      operations: [listCampaigns, getCampaignSummary, createDraftCampaign, sendCampaign, sendCampaignPreview, unscheduleCampaign, deleteCampaign, listSegments, getSegment, createSegment, updateSegment, deleteSegment, getList, createList, updateList, deleteList, listSubscribers, listSubscriberLists, getSubscriber, upsertSubscriber, updateSubscriber, deleteSubscriber, unsubscribeSubscriber, listClients]
       triggers: []
   codegen:
     go:

@@ -3,8 +3,74 @@
 // SPDX-License-Identifier: MIT
 
 import { z } from 'zod';
+import type { Codec } from '@superdurable/dex';
 import { SecretString } from '@superdurable/connectors-sdk';
 import type { RefreshingCredentialProvider } from '@superdurable/connectors-sdk';
+
+/** A signed 64-bit JSON integer. Values outside the safe number range retain their decimal token. */
+export type SignedInteger = number | Readonly<{ rawJSON: string }>;
+
+const nativeJSON = JSON as typeof JSON & {
+  rawJSON(source: string): Readonly<{ rawJSON: string }>;
+  isRawJSON(value: unknown): value is Readonly<{ rawJSON: string }>;
+};
+const signedIntegerToken = /^-?(?:0|[1-9][0-9]*)$/;
+const minimumSignedInteger = -(1n << 63n);
+const maximumSignedInteger = (1n << 63n) - 1n;
+
+/** Decode one signed Go integer from a safe number or a native raw JSON number token. */
+export function decodeSignedInteger(value: unknown): SignedInteger {
+  if (typeof value === 'number' && Number.isSafeInteger(value)) return value === 0 ? 0 : value;
+  if (!nativeJSON.isRawJSON(value) || value.rawJSON.length > 20 || !signedIntegerToken.test(value.rawJSON)) {
+    throw new TypeError('expected a signed 64-bit integer');
+  }
+  const integer = BigInt(value.rawJSON);
+  if (integer < minimumSignedInteger || integer > maximumSignedInteger) throw new RangeError('signed 64-bit integer out of range');
+  const number = Number(integer);
+  return Number.isSafeInteger(number) ? number : value;
+}
+
+const signedIntegerSchema = z.unknown().transform((value, context): SignedInteger => {
+  try { return decodeSignedInteger(value); } catch {
+    context.addIssue({ code: 'custom', message: 'expected a signed 64-bit integer' });
+    return z.NEVER;
+  }
+});
+
+/** Read provider JSON with the original syntax of every numeric token for typed field validation. */
+export function parseJSONNumberTokens(text: string): unknown {
+  return JSON.parse(text, (_key, value: unknown, context?: { source?: string }) =>
+    typeof value === 'number' && context?.source !== undefined ? nativeJSON.rawJSON(context.source) : value);
+}
+
+/** Decode JSON while retaining exact decimal tokens for integers outside JavaScript's safe range. */
+export function parseExactIntegerJSON(text: string): unknown {
+  return JSON.parse(text, (_key, field: unknown, context?: { source?: string }) =>
+    typeof field === 'number' && !Number.isSafeInteger(field) && context?.source && signedIntegerToken.test(context.source)
+      ? nativeJSON.rawJSON(context.source) : field);
+}
+
+/** JSON-wire codec for records with signed integer fields. An optional decoder validates the application type. */
+export function exactIntegerJSONCodec<T>(decode?: (value: unknown) => T): Codec<T> {
+  return {
+    typeName: 'json', wireKind: 'json',
+    encode(value) {
+      const data = JSON.stringify(value, (_key, field: unknown) => {
+        if (typeof field === 'number' && Number.isInteger(field) && !Number.isSafeInteger(field)) {
+          throw new RangeError('use a raw JSON token for integers outside the safe number range');
+        }
+        return field;
+      });
+      if (data === undefined) throw new TypeError('value cannot be encoded as JSON');
+      return { kind: 'json', data };
+    },
+    decode(wire) {
+      if (wire.kind !== 'json' || typeof wire.data !== 'string') throw new TypeError('expected Dex JSON wire data');
+      const value = parseExactIntegerJSON(wire.data);
+      return decode ? decode(value) : value as T;
+    },
+  };
+}
 
 /** Connector configuration; omitted fields use manifest defaults. */
 export interface Config {
@@ -91,29 +157,55 @@ export function decodeSharedCredentials(value: unknown): Credentials {
 /** Host-owned source of private connector credentials. */
 export type CredentialSource = RefreshingCredentialProvider<Credentials>;
 
-/** GetCandidateInput selects a non-secret Greenhouse candidate ID. */
-export interface GetCandidateInput {
-  /** CandidateID is the positive integer ID from a Greenhouse candidate page or API list. */
-  "candidateId": number;
+/** ListCandidatesInput selects one page of candidate profiles. */
+export interface ListCandidatesInput {
+  /** PageSize is 1 to 500; zero selects Greenhouse's default page size. */
+  "pageSize"?: number | undefined;
+  /** Cursor is the opaque value returned by a preceding page; leave blank for the first page. */
+  "cursor"?: string | undefined;
 }
 /** CandidateProfile excludes email addresses, phone numbers, resumes, and notes. */
 export interface CandidateProfile {
   /** ID is the Greenhouse candidate ID. */
-  "id": number;
+  "id": SignedInteger;
   /** FirstName is the candidate's first name, or empty when Greenhouse stores null. */
   "firstName": string;
   /** LastName is the candidate's last name, or empty when Greenhouse stores null. */
   "lastName": string;
 }
+/** CandidateProfilesPage contains selected profile fields and an optional next cursor. */
+export interface CandidateProfilesPage {
+  /** Candidates contains only IDs and names, without contact information. */
+  "candidates": Array<CandidateProfile> | null;
+  /** NextCursor is blank when the last page has been read. */
+  "nextCursor"?: string | undefined;
+}
+/** GetCandidateInput selects a non-secret Greenhouse candidate ID. */
+export interface GetCandidateInput {
+  /** CandidateID is the positive integer ID from a Greenhouse candidate page or API list. */
+  "candidateId": SignedInteger;
+}
 
-/** Runtime validator for GetCandidateInput. */
-export const GetCandidateInputSchema = z.strictObject({
-  "candidateId": z.number().int(),
-}) satisfies z.ZodType<GetCandidateInput>;
+/** Runtime validator for ListCandidatesInput. */
+export const ListCandidatesInputSchema = z.strictObject({
+  "pageSize": z.number().int().optional(),
+  "cursor": z.string().optional(),
+}) satisfies z.ZodType<ListCandidatesInput>;
 
 /** Runtime validator for CandidateProfile. */
 export const CandidateProfileSchema = z.strictObject({
-  "id": z.number().int(),
+  "id": signedIntegerSchema,
   "firstName": z.string(),
   "lastName": z.string(),
 }) satisfies z.ZodType<CandidateProfile>;
+
+/** Runtime validator for CandidateProfilesPage. */
+export const CandidateProfilesPageSchema = z.strictObject({
+  "candidates": z.array(CandidateProfileSchema).nullable(),
+  "nextCursor": z.string().optional(),
+}) satisfies z.ZodType<CandidateProfilesPage>;
+
+/** Runtime validator for GetCandidateInput. */
+export const GetCandidateInputSchema = z.strictObject({
+  "candidateId": signedIntegerSchema,
+}) satisfies z.ZodType<GetCandidateInput>;

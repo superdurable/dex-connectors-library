@@ -35,6 +35,7 @@ import (
 	"fmt"
 	"io"
 	"log/slog"
+	"net"
 	"net/http"
 	"net/url"
 	"regexp"
@@ -242,6 +243,10 @@ func (client *Client) exchangeWithContext(ctx context.Context, call sdkgo.Call, 
 	case errors.Is(err, errResponseTooLarge):
 		return response, client.outcome(outcomeInvalidResponse, operation, sdkgo.FailureResponseTooLarge, errResponseTooLarge.Error(), receipt)
 	case err != nil:
+		var networkError *net.OpError
+		if operation == "createRecord" && errors.As(err, &networkError) && networkError.Op == "dial" {
+			receipt = sdkgo.Receipt{}
+		}
 		return response, client.outcome(outcomeRetry, operation, sdkgo.FailureTransport, "Airtable did not return a complete response", receipt)
 	case response.statusCode >= 200 && response.statusCode < 300:
 		return response, nil

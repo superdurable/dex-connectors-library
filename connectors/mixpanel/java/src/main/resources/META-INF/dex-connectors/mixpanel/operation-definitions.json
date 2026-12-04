@@ -1,0 +1,164 @@
+{
+  "exportEvents": {
+    "branches": [
+      {
+        "description": "Mixpanel returned raw events, possibly empty.",
+        "id": "exported",
+        "optional": false
+      },
+      {
+        "description": "Mixpanel rejected the export or credentials.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Mixpanel returned malformed or oversized JSONL.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "mixpanel",
+      "operationId": "exportEvents"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "listSavedCohorts": {
+    "branches": [
+      {
+        "description": "Mixpanel returned saved cohorts.",
+        "id": "listed",
+        "optional": false
+      },
+      {
+        "description": "Mixpanel rejected the cohort query.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Mixpanel returned malformed or oversized data.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "mixpanel",
+      "operationId": "listSavedCohorts"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "queryProfiles": {
+    "branches": [
+      {
+        "description": "Mixpanel returned matching profile identities.",
+        "id": "queried",
+        "optional": false
+      },
+      {
+        "description": "Mixpanel rejected the profile query.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Mixpanel returned malformed or oversized data.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "mixpanel",
+      "operationId": "queryProfiles"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "trackEvent": {
+    "branches": [
+      {
+        "description": "Mixpanel accepted the event for ingestion.",
+        "id": "imported",
+        "optional": false
+      },
+      {
+        "description": "Mixpanel rejected the event or credentials.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Kept for compatibility and no longer selected: a malformed or oversized import confirmation now retries, because the $insert_id makes a resend safe.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "maxSends": 0,
+    "operation": {
+      "connectorId": "mixpanel",
+      "operationId": "trackEvent"
+    },
+    "repeatOnUnknown": "safe",
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  }
+}

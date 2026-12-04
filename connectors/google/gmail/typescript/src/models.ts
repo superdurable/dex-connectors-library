@@ -57,3 +57,6 @@ export interface Credentials {
 
 /** Host-owned refreshing credential source required by the Gmail client. */
 export type CredentialSource = RefreshingCredentialProvider<Credentials>;
+
+export { ListMessagesInputSchema, ListThreadsInputSchema, GetThreadInputSchema, ListLabelsInputSchema, GetLabelInputSchema, MessagesPageSchema, ThreadsPageSchema, ThreadSchema, LabelsListSchema, LabelSchema, MessageIdentitySchema, ThreadIdentitySchema } from './generated/models.js';
+export type { ListMessagesInput, ListThreadsInput, GetThreadInput, ListLabelsInput, GetLabelInput, MessagesPage, ThreadsPage, Thread, LabelsList, Label, MessageIdentity, ThreadIdentity } from './generated/models.js';

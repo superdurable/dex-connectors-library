@@ -79,6 +79,13 @@ export interface DocumentSet {
   /** Documents contains JSON objects with BSON types represented by Extended JSON wrappers. */
   "documents": Array<{ [key: string]: unknown | null } | null> | null;
 }
+/** AggregateDocumentsInput selects one collection and a read-only aggregation pipeline. */
+export interface AggregateDocumentsInput {
+  /** Collection is the collection in the configured database. */
+  "collection": string;
+  /** Pipeline contains read-only aggregation stages. */
+  "pipeline": Array<{ [key: string]: unknown | null } | null> | null;
+}
 
 /** Runtime validator for FindDocumentsInput. */
 export const FindDocumentsInputSchema = z.strictObject({
@@ -90,3 +97,9 @@ export const FindDocumentsInputSchema = z.strictObject({
 export const DocumentSetSchema = z.strictObject({
   "documents": z.array(z.record(z.string(), z.unknown().nullable()).nullable()).nullable(),
 }) satisfies z.ZodType<DocumentSet>;
+
+/** Runtime validator for AggregateDocumentsInput. */
+export const AggregateDocumentsInputSchema = z.strictObject({
+  "collection": z.string(),
+  "pipeline": z.array(z.record(z.string(), z.unknown().nullable()).nullable()).nullable(),
+}) satisfies z.ZodType<AggregateDocumentsInput>;

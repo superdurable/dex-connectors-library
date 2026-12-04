@@ -29,9 +29,9 @@ UTC.
 ## Python package
 
 The `dex-connector-typeform` Python package implements `listForms`, `getForm`,
-`listResponses`, and `upsertWebhook`. Its generated connection bindings, models, Step factories, and
+`listResponses`, `upsertWebhook`, `listWebhooks`, `getWebhook`, and `deleteWebhook`. Its generated connection bindings, models, Step factories, and
 mocks follow this manifest; the hand-written client performs the Typeform API
-calls. The Python package does not yet implement `responseSubmitted`.
+calls. The [response intake example](python/examples/response_intake/README.md) receives the signed `responseSubmitted` Trigger.
 
 The runnable [form catalog example](python/examples/form_catalog/README.md)
 starts a Flow with the static `typeform-forms` connection. Its integration test
@@ -255,8 +255,8 @@ retry after the first accepted PUT.
 ## TypeScript package
 
 The independently released [`@superdurable/connector-typeform`](typescript/README.md)
-package implements `listForms`, `getForm`, `listResponses`, and `upsertWebhook`.
-The `responseSubmitted` Trigger remains Go only. The runnable TypeScript
+package implements `listForms`, `getForm`, `listResponses`, `upsertWebhook`, `listWebhooks`, `getWebhook`, and `deleteWebhook`.
+The [response recorder](typescript/examples/response-recorder/README.md) receives signed `responseSubmitted` webhooks. The runnable TypeScript
 [`listForms` Flow](typescript/examples/list-forms/README.md) uses the static
 `typeform-forms` connection. A Typeform personal access token is required for
 all operations; `webhook_secret` is optional for the three read operations and

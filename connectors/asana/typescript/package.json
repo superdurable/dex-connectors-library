@@ -1,6 +1,6 @@
 {
   "name": "@superdurable/connector-asana",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "Asana task and comment operations and the taskChanged poll Trigger for Dex",
   "repository": {
     "type": "git",

@@ -1,6 +1,6 @@
 # Amazon Lambda connector
 
-Go operations use AWS Signature Version 4:
+The connector operations use AWS Signature Version 4. The [Java package](java/README.md) and [Rust crate](rust/README.md) support all four operations.
 
 | Operation | API | Result | Repeat tier |
 | --- | --- | --- | --- |
@@ -13,4 +13,6 @@ Supply a function name of 1–64 letters, digits, underscores, or hyphens. `list
 
 In [AWS Lambda Console](https://console.aws.amazon.com/lambda), open **Functions**, select the function, and read its name and ARN from **Function overview**. The console Region selector determines the `region` connection field. In [IAM Console](https://console.aws.amazon.com/iam), open **Users > selected user > Security credentials > Access keys > Create access key**. Grant only the actions used by the Flow: `lambda:GetFunction`, `lambda:ListFunctions`, `lambda:UpdateFunctionConfiguration`, or `lambda:DeleteFunction`. ListFunctions needs an account-wide resource scope; the others can target function ARNs. Copy the access key ID and secret access key into their respective secret fields; the secret value is displayed only once. Set `session_token` as well for temporary credentials. Leave `endpoint` blank to use the regional AWS API. Leave `timeout` and `maxResponseBytes` blank for the displayed defaults. Rotate credentials through IAM when needed.
 
-Runnable examples: [Go](go/examples/function-lookup/README.md), [Python](python/examples/function_lookup/README.md), [TypeScript](typescript/examples/function-lookup/README.md). Go includes the new operations; Python and TypeScript retain `getFunction`. Tests use local fixtures and a mock-backed Dex Flow; live AWS authorization and calls have not been verified.
+Runnable examples: [Go](go/examples/function-lookup/README.md), [Python](python/examples/function_lookup/README.md), [TypeScript](typescript/examples/function-lookup/README.md). Tests use local fixtures and a mock-backed Dex Flow; live AWS authorization and calls have not been verified.
+
+The [Python](python/examples/function_lookup/) and [TypeScript](typescript/examples/function-lookup/) Workers each register separate Flows for reading, listing, updating a description, and deleting a function.

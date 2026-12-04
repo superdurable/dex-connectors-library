@@ -9,6 +9,7 @@ import (
 	"net/http"
 	"regexp"
 	"strconv"
+	"strings"
 	"time"
 
 	"github.com/superdurable/dex-connectors-library/sdkgo"
@@ -100,6 +101,11 @@ func (operation GetTicketOperation) Invoke(call sdkgo.Call, input GetTicketInput
 		return ticketBranch(GetTicketBranchInvalidResponse, sdkgo.FailureProtocol, "KF5 returned invalid ticket data")
 	}
 	output := GetTicketOutput{TicketID: wire.Ticket.ID, Status: wire.Ticket.Status, Priority: wire.Ticket.Priority, Type: wire.Ticket.Type, CreatedAt: wire.Ticket.CreatedAt, UpdatedAt: wire.Ticket.UpdatedAt}
+	for _, secret := range []string{credentials.APIToken.Reveal(), credentials.Email.Reveal()} {
+		if strings.Contains(output.Status, secret) || strings.Contains(output.Priority, secret) || strings.Contains(output.Type, secret) || strings.Contains(output.CreatedAt, secret) || strings.Contains(output.UpdatedAt, secret) {
+			return ticketBranch(GetTicketBranchDefect, sdkgo.FailureAuthentication, "KF5 returned connection credentials in metadata")
+		}
+	}
 	return sdkgo.NewQueryBranch(GetTicketBranchFound, output, nil, sdkgo.Receipt{})
 }
 

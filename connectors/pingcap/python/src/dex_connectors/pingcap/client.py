@@ -55,33 +55,42 @@ def _valid(value: str) -> bool:
 
 
 def _parse_challenge(header: str) -> dict[str, str]:
-    if len(header) > 8192 or not header.lower().startswith("digest "):
+    if len(header.encode()) > 8192 or not header.lower().startswith("digest "):
         raise ValueError("invalid Digest challenge")
     values: dict[str, str] = {}
-    text = header[7:]
-    pattern = re.compile(r'\s*([A-Za-z_-]+)\s*=\s*(?:"((?:\\.|[^"\\])*)"|([^,\s]+))\s*(?:,|$)')
-    while text:
-        match = pattern.match(text)
-        if match is None:
-            raise ValueError("invalid Digest parameter")
-        name = match.group(1).lower()
-        value = re.sub(r"\\(.)", r"\1", match.group(2)) if match.group(2) is not None else match.group(3)
-        if (
-            not value
-            or len(value) > 2048
-            or any(ord(c) < 32 or ord(c) == 127 for c in value)
-            or name in values
-        ):
-            raise ValueError("invalid Digest value")
+    rest = header[7:].strip()
+    while rest:
+        name, equals, rest = rest.partition("=")
+        name = name.strip().lower()
+        if not equals or not name or name in values:
+            raise ValueError("invalid Digest challenge")
+        rest = rest.strip()
+        if rest.startswith('"'):
+            quoted = re.match(r'^"((?:\\[\s\S]|[^"\\])*)"', rest)
+            if quoted is None:
+                raise ValueError("invalid Digest challenge")
+            value = re.sub(r"\\([\s\S])", r"\1", quoted.group(1))
+            rest = rest[quoted.end():].strip()
+        else:
+            raw, comma, tail = rest.partition(",")
+            value = raw.strip()
+            rest = comma + tail
+        if not value or len(value.encode()) > 2048 or any(ord(c) < 32 or ord(c) == 127 for c in value):
+            raise ValueError("invalid Digest challenge")
         values[name] = value
-        text = text[match.end() :]
-    if not values.get("realm") or not values.get("nonce") or values.get("stale", "").lower() == "true":
-        raise ValueError("incomplete Digest challenge")
+        if rest:
+            if not rest.startswith(","):
+                raise ValueError("invalid Digest challenge")
+            rest = rest[1:].strip()
+            if not rest:
+                raise ValueError("invalid Digest challenge")
     algorithm = values.get("algorithm", "MD5")
-    if algorithm.upper() not in ("MD5", "MD5-SESS", "SHA-256", "SHA-256-SESS") or "auth" not in values.get(
-        "qop", ""
-    ).split(","):
-        raise ValueError("unsupported Digest challenge")
+    if not values.get("realm") or not values.get("nonce") or values.get("stale", "").lower() == "true":
+        raise ValueError("invalid Digest challenge")
+    if algorithm.upper() not in {"MD5", "MD5-SESS", "SHA-256", "SHA-256-SESS"}:
+        raise ValueError("invalid Digest challenge")
+    if not any(qop.strip() == "auth" for qop in values.get("qop", "").split(",")):
+        raise ValueError("invalid Digest challenge")
     values["algorithm"] = algorithm
     return values
 

@@ -47,7 +47,7 @@ export class QueryWaybillTraceOperation implements Query<QueryWaybillTraceInput,
     const appSecret = credentials.appSecret instanceof SecretString ? credentials.appSecret.reveal() : '';
     const fromCode = credentials.fromCode;
     if (!validOpaque(appKey, 4096) || !validOpaque(appSecret, 4096) || !validOpaque(fromCode, 4096)) return branch('defect', 'AUTHENTICATION');
-    const content = JSON.stringify({ waybillNoList: [input.waybillNo] });
+    const content = signedJSON({ waybillNoList: [input.waybillNo] });
     const digest = createHash('md5').update(content).update(appSecret).digest('base64');
     const form = new URLSearchParams({ api_name: 'STO_TRACE_QUERY_COMMON', content, from_appkey: appKey, from_code: fromCode, to_appkey: 'sto_trace_query', to_code: 'sto_trace_query', data_digest: digest });
     const body = new TextEncoder().encode(form.toString());
@@ -94,3 +94,8 @@ function classifyStatus(status: number, headers: ProviderResponse['headers']): Q
 function failure(kind: Failure['kind']): Failure { return { provider: 'sto', operation: 'queryWaybillTrace', kind, message: 'STO waybill trace request failed' }; }
 function branch(id: string, kind: Failure['kind']): QueryAttempt<WaybillTrace> { return newQueryBranch(id, emptyOutput, {}, failure(kind)); }
 function retry(kind: Failure['kind'], delayMs = 0): QueryAttempt<WaybillTrace> { return newQueryRetry(failure(kind), delayMs); }
+
+function signedJSON(value: unknown): string {
+  // Go escapes HTML delimiters before computing the provider signature.
+  return JSON.stringify(value).replace(/&/g, '\\u0026').replace(/</g, '\\u003c').replace(/>/g, '\\u003e');
+}

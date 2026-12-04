@@ -100,6 +100,114 @@ export interface ContactMetadata {
   /** EmailAddress is the first email value when present. */
   "emailAddress": string;
 }
+/** SearchContactIDsInput searches contact IDs by a provider keyword. */
+export interface SearchContactIDsInput {
+  /** Keyword is the text Nimble searches across contact fields. */
+  "keyword": string;
+  /** Page is the one-based page number. */
+  "page": number;
+  /** PerPage is the page size from 1 through 100. */
+  "perPage": number;
+}
+/** CreateContactInput creates one person with a name and optional email. */
+export interface CreateContactInput {
+  /** FirstName is the person's given name; either name field must be set. */
+  "firstName"?: string | undefined;
+  /** LastName is the person's family name; either name field must be set. */
+  "lastName"?: string | undefined;
+  /** EmailAddress is the contact email; blank omits it. */
+  "emailAddress"?: string | undefined;
+}
+/** ContactFieldValue is one value in Nimble's contact field collection. */
+export interface ContactFieldValue {
+  /** Value is the field text, such as a name or email address. */
+  "value": string;
+  /** Modifier is the provider's field modifier; blank uses no modifier. */
+  "modifier"?: string | undefined;
+}
+/** UpdateContactInput replaces all Nimble contact fields with the supplied field collection. */
+export interface UpdateContactInput {
+  /** ContactID is the 24-character Nimble contact identifier. */
+  "contactId": string;
+  /** Fields is the complete replacement field collection; omitted fields are removed. */
+  "fields": { [key: string]: Array<ContactFieldValue> | null } | null;
+}
+/** DeleteContactInput identifies one Nimble contact for regular deletion. */
+export interface DeleteContactInput {
+  /** ContactID is the 24-character Nimble contact identifier. */
+  "contactId": string;
+}
+/** DeletedContact identifies the removed contact. */
+export interface DeletedContact {
+  /** ContactID is the 24-character Nimble contact identifier. */
+  "contactId": string;
+}
+/** ListContactNotesInput selects a note page for one contact. */
+export interface ListContactNotesInput {
+  /** ContactID is the 24-character Nimble contact ID. */
+  "contactId": string;
+  /** Page is the one-based page number. */
+  "page": number;
+  /** PerPage is the page size from 1 through 100. */
+  "perPage": number;
+}
+/** ContactNote is a Nimble note attached to one or more contacts. */
+export interface ContactNote {
+  /** ID is the provider's note identifier. */
+  "id": string;
+  /** Note is the complete note text. */
+  "note": string;
+  /** NotePreview is the provider's short preview text. */
+  "notePreview": string;
+}
+/** ContactNotesPage contains one page of notes and provider pagination metadata. */
+export interface ContactNotesPage {
+  /** Notes contains the returned notes, possibly empty. */
+  "notes": Array<ContactNote> | null;
+  /** Page is the one-based page number. */
+  "page": number;
+  /** Pages is the provider's total page count. */
+  "pages": number;
+  /** PerPage is the returned page size. */
+  "perPage": number;
+  /** Total is the count of matching notes. */
+  "total": number;
+}
+/** GetContactNoteInput identifies one provider note. */
+export interface GetContactNoteInput {
+  /** NoteID is the 24-character Nimble note ID. */
+  "noteId": string;
+}
+/** CreateContactNoteInput supplies one new contact note. */
+export interface CreateContactNoteInput {
+  /** ContactIDs lists one to ten 24-character contact IDs. */
+  "contactIds": Array<string> | null;
+  /** Note is the complete non-empty note text. */
+  "note": string;
+  /** NotePreview is the non-empty short preview. */
+  "notePreview": string;
+}
+/** UpdateContactNoteInput identifies and replaces a note. */
+export interface UpdateContactNoteInput {
+  /** NoteID is the 24-character note ID. */
+  "noteId": string;
+  /** ContactIDs lists one to ten 24-character contact IDs. */
+  "contactIds": Array<string> | null;
+  /** Note is the complete non-empty note text. */
+  "note": string;
+  /** NotePreview is the non-empty short preview. */
+  "notePreview": string;
+}
+/** DeleteContactNoteInput identifies one note for deletion. */
+export interface DeleteContactNoteInput {
+  /** NoteID is the 24-character Nimble note ID. */
+  "noteId": string;
+}
+/** DeletedContactNote identifies the removed note. */
+export interface DeletedContactNote {
+  /** NoteID is the 24-character Nimble note ID. */
+  "noteId": string;
+}
 
 /** Runtime validator for ListContactIDsInput. */
 export const ListContactIDsInputSchema = z.strictObject({
@@ -128,3 +236,92 @@ export const ContactMetadataSchema = z.strictObject({
   "lastName": z.string(),
   "emailAddress": z.string(),
 }) satisfies z.ZodType<ContactMetadata>;
+
+/** Runtime validator for SearchContactIDsInput. */
+export const SearchContactIDsInputSchema = z.strictObject({
+  "keyword": z.string(),
+  "page": z.number().int(),
+  "perPage": z.number().int(),
+}) satisfies z.ZodType<SearchContactIDsInput>;
+
+/** Runtime validator for CreateContactInput. */
+export const CreateContactInputSchema = z.strictObject({
+  "firstName": z.string().optional(),
+  "lastName": z.string().optional(),
+  "emailAddress": z.string().optional(),
+}) satisfies z.ZodType<CreateContactInput>;
+
+/** Runtime validator for ContactFieldValue. */
+export const ContactFieldValueSchema = z.strictObject({
+  "value": z.string(),
+  "modifier": z.string().optional(),
+}) satisfies z.ZodType<ContactFieldValue>;
+
+/** Runtime validator for UpdateContactInput. */
+export const UpdateContactInputSchema = z.strictObject({
+  "contactId": z.string(),
+  "fields": z.record(z.string(), z.array(ContactFieldValueSchema).nullable()).nullable(),
+}) satisfies z.ZodType<UpdateContactInput>;
+
+/** Runtime validator for DeleteContactInput. */
+export const DeleteContactInputSchema = z.strictObject({
+  "contactId": z.string(),
+}) satisfies z.ZodType<DeleteContactInput>;
+
+/** Runtime validator for DeletedContact. */
+export const DeletedContactSchema = z.strictObject({
+  "contactId": z.string(),
+}) satisfies z.ZodType<DeletedContact>;
+
+/** Runtime validator for ListContactNotesInput. */
+export const ListContactNotesInputSchema = z.strictObject({
+  "contactId": z.string(),
+  "page": z.number().int(),
+  "perPage": z.number().int(),
+}) satisfies z.ZodType<ListContactNotesInput>;
+
+/** Runtime validator for ContactNote. */
+export const ContactNoteSchema = z.strictObject({
+  "id": z.string(),
+  "note": z.string(),
+  "notePreview": z.string(),
+}) satisfies z.ZodType<ContactNote>;
+
+/** Runtime validator for ContactNotesPage. */
+export const ContactNotesPageSchema = z.strictObject({
+  "notes": z.array(ContactNoteSchema).nullable(),
+  "page": z.number().int(),
+  "pages": z.number().int(),
+  "perPage": z.number().int(),
+  "total": z.number().int(),
+}) satisfies z.ZodType<ContactNotesPage>;
+
+/** Runtime validator for GetContactNoteInput. */
+export const GetContactNoteInputSchema = z.strictObject({
+  "noteId": z.string(),
+}) satisfies z.ZodType<GetContactNoteInput>;
+
+/** Runtime validator for CreateContactNoteInput. */
+export const CreateContactNoteInputSchema = z.strictObject({
+  "contactIds": z.array(z.string()).nullable(),
+  "note": z.string(),
+  "notePreview": z.string(),
+}) satisfies z.ZodType<CreateContactNoteInput>;
+
+/** Runtime validator for UpdateContactNoteInput. */
+export const UpdateContactNoteInputSchema = z.strictObject({
+  "noteId": z.string(),
+  "contactIds": z.array(z.string()).nullable(),
+  "note": z.string(),
+  "notePreview": z.string(),
+}) satisfies z.ZodType<UpdateContactNoteInput>;
+
+/** Runtime validator for DeleteContactNoteInput. */
+export const DeleteContactNoteInputSchema = z.strictObject({
+  "noteId": z.string(),
+}) satisfies z.ZodType<DeleteContactNoteInput>;
+
+/** Runtime validator for DeletedContactNote. */
+export const DeletedContactNoteSchema = z.strictObject({
+  "noteId": z.string(),
+}) satisfies z.ZodType<DeletedContactNote>;

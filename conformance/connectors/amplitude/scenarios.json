@@ -40,6 +40,44 @@
       "operation": "queryChart"
     },
     {
+      "callId": "01f3d12a-9b68-5e0a-9d44-6aac18603ea6",
+      "exchanges": [
+        {
+          "body": "{ \"meta\": { \"data\": [] }, \"data\": { \"10\": 1.40e+1 , \"2\": \"\\u003c\", \"label\": \"two  spaces\" } }",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/3/chart/abc123/query",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2FtcGxlLWFtcGxpdHVkZS1hcGkta2V5OnNhbXBsZS1hbXBsaXR1ZGUtc2VjcmV0LWtleQ=="
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "chartID": "abc123",
+          "dataJSON": "{\"10\":1.40e+1,\"2\":\"\\u003c\",\"label\":\"two  spaces\"}"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "chartID": "abc123"
+      },
+      "name": "queryChart-preserves-data-encoding",
+      "operation": "queryChart"
+    },
+    {
       "callId": "c9b68062-9083-5251-a427-3449cd276700",
       "exchanges": [
         {
@@ -732,6 +770,82 @@
         "userID": "example-user"
       },
       "name": "unsetUserProperty-rejected",
+      "operation": "unsetUserProperty"
+    },
+    {
+      "attempts": 2,
+      "callId": "04a2af53-925c-538a-9f4a-6354413468e7",
+      "exchanges": [
+        {
+          "body": "{\"error\":\"failure\"}",
+          "form": {
+            "api_key": [
+              "sample-amplitude-api-key"
+            ],
+            "identification": [
+              "{\"user_id\":\"example-user\",\"user_properties\":{\"$unset\":{\"oldPlan\":\"-\"}}}"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/identify",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 500
+        },
+        {
+          "body": "{\"error\":\"denied\"}",
+          "form": {
+            "api_key": [
+              "sample-amplitude-api-key"
+            ],
+            "identification": [
+              "{\"user_id\":\"example-user\",\"user_properties\":{\"$unset\":{\"oldPlan\":\"-\"}}}"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/identify",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "TRANSPORT",
+        "requestCount": 2,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "04a2af53-925c-538a-9f4a-6354413468e7",
+      "input": {
+        "propertyName": "oldPlan",
+        "userID": "example-user"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "AVAILABILITY",
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "unsetUserProperty-rejected-after-server-failure",
       "operation": "unsetUserProperty"
     },
     {
@@ -1460,6 +1574,95 @@
       "operation": "trackEvent"
     },
     {
+      "attempts": 2,
+      "callId": "1734cffc-5461-555f-8202-4900a59cee41",
+      "exchanges": [
+        {
+          "body": "{\"error\":\"failure\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/2/httpapi",
+          "requestBody": {
+            "api_key": "sample-amplitude-api-key",
+            "events": [
+              {
+                "event_properties": {
+                  "plan": "pro"
+                },
+                "event_type": "purchase",
+                "insert_id": "1734cffc-5461-555f-8202-4900a59cee41",
+                "user_id": "example-user"
+              }
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 500
+        },
+        {
+          "body": "{\"error\":\"denied\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/2/httpapi",
+          "requestBody": {
+            "api_key": "sample-amplitude-api-key",
+            "events": [
+              {
+                "event_properties": {
+                  "plan": "pro"
+                },
+                "event_type": "purchase",
+                "insert_id": "1734cffc-5461-555f-8202-4900a59cee41",
+                "user_id": "example-user"
+              }
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "TRANSPORT",
+        "requestCount": 2,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "1734cffc-5461-555f-8202-4900a59cee41",
+      "input": {
+        "eventProperties": {
+          "plan": "pro"
+        },
+        "eventType": "purchase",
+        "userID": "example-user"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "AVAILABILITY",
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "trackEvent-rejected-after-server-failure",
+      "operation": "trackEvent"
+    },
+    {
       "callId": "1734cffc-5461-555f-8202-4900a59cee41",
       "exchanges": [],
       "expected": {
@@ -1838,6 +2041,83 @@
         "userID": "example-user"
       },
       "name": "identifyUser-rejected",
+      "operation": "identifyUser"
+    },
+    {
+      "attempts": 2,
+      "callId": "bc7ba9b7-b568-59fb-aba2-de145b948983",
+      "exchanges": [
+        {
+          "body": "{\"error\":\"failure\"}",
+          "form": {
+            "api_key": [
+              "sample-amplitude-api-key"
+            ],
+            "identification": [
+              "{\"user_id\":\"example-user\",\"user_properties\":{\"$set\":{\"plan\":\"pro\"}}}"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/identify",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 500
+        },
+        {
+          "body": "{\"error\":\"denied\"}",
+          "form": {
+            "api_key": [
+              "sample-amplitude-api-key"
+            ],
+            "identification": [
+              "{\"user_id\":\"example-user\",\"user_properties\":{\"$set\":{\"plan\":\"pro\"}}}"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/identify",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "TRANSPORT",
+        "requestCount": 2,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "bc7ba9b7-b568-59fb-aba2-de145b948983",
+      "input": {
+        "propertyName": "plan",
+        "propertyValue": "pro",
+        "userID": "example-user"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "AVAILABILITY",
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "identifyUser-rejected-after-server-failure",
       "operation": "identifyUser"
     },
     {

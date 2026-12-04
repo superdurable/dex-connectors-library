@@ -96,6 +96,98 @@ export interface GetIncidentInput {
   /** ID is the provider's stable resource identifier. */
   "id": string;
 }
+/** ListIncidentNotesInput identifies the incident whose notes are requested. */
+export interface ListIncidentNotesInput {
+  /** IncidentID is the PagerDuty incident identifier. */
+  "incidentId": string;
+}
+/** IncidentNote is a note recorded on an incident. */
+export interface IncidentNote {
+  /** ID is the PagerDuty note identifier. */
+  "id": string;
+  /** Content is the note text. */
+  "content": string;
+  /** CreatedAt is the provider timestamp. */
+  "created_at": string;
+}
+/** IncidentNotes contains notes on one incident. */
+export interface IncidentNotes {
+  /** Notes is the ordered set returned by PagerDuty. */
+  "notes": Array<IncidentNote> | null;
+}
+/** ListLogEntriesInput chooses one account log page. */
+export interface ListLogEntriesInput {
+  /** Limit is the page size from 1 through 100; zero selects 25. */
+  "limit"?: number | undefined;
+  /** Offset is the zero-based page offset. */
+  "offset"?: number | undefined;
+}
+/** LogEntry contains selected incident audit fields. */
+export interface LogEntry {
+  /** ID is the log entry identifier. */
+  "id": string;
+  /** Type identifies the event category. */
+  "type": string;
+  /** Summary describes the event. */
+  "summary": string;
+}
+/** LogEntryPage is one page of account log entries. */
+export interface LogEntryPage {
+  /** LogEntries contains the returned entries. */
+  "log_entries": Array<LogEntry> | null;
+  /** Limit is the page size. */
+  "limit": number;
+  /** Offset is the zero-based page offset. */
+  "offset": number;
+  /** More reports whether another page exists. */
+  "more": boolean;
+}
+/** GetLogEntryInput identifies a PagerDuty log entry. */
+export interface GetLogEntryInput {
+  /** ID is the log entry identifier. */
+  "id": string;
+}
+/** GetUserInput identifies a PagerDuty user. */
+export interface GetUserInput {
+  /** ID is the user identifier. */
+  "id": string;
+}
+/** User contains selected PagerDuty profile fields. */
+export interface User {
+  /** ID is the user identifier. */
+  "id": string;
+  /** Name is the display name. */
+  "name": string;
+  /** Email is the account email address. */
+  "email": string;
+}
+/** UpdateIncidentInput sets one incident to a terminal or acknowledged state. */
+export interface UpdateIncidentInput {
+  /** ID is the PagerDuty incident identifier. */
+  "id": string;
+  /** Status is acknowledged or resolved. */
+  "status": string;
+  /** FromUserEmail is an existing PagerDuty user's email address for the From header. */
+  "fromUserEmail": string;
+}
+/** CreateIncidentInput creates an incident on one service. */
+export interface CreateIncidentInput {
+  /** ServiceID identifies the PagerDuty service. */
+  "serviceId": string;
+  /** Title is the incident summary. */
+  "title": string;
+  /** FromUserEmail is an existing PagerDuty user's email address for the From header. */
+  "fromUserEmail": string;
+}
+/** CreateIncidentNoteInput adds text to one incident. */
+export interface CreateIncidentNoteInput {
+  /** IncidentID identifies the target incident. */
+  "incidentId": string;
+  /** Content is the note text. */
+  "content": string;
+  /** FromUserEmail is an existing PagerDuty user's email address for the From header. */
+  "fromUserEmail": string;
+}
 
 /** Runtime validator for ListIncidentsInput. */
 export const ListIncidentsInputSchema = z.strictObject({
@@ -122,3 +214,79 @@ export const IncidentPageSchema = z.strictObject({
 export const GetIncidentInputSchema = z.strictObject({
   "id": z.string(),
 }) satisfies z.ZodType<GetIncidentInput>;
+
+/** Runtime validator for ListIncidentNotesInput. */
+export const ListIncidentNotesInputSchema = z.strictObject({
+  "incidentId": z.string(),
+}) satisfies z.ZodType<ListIncidentNotesInput>;
+
+/** Runtime validator for IncidentNote. */
+export const IncidentNoteSchema = z.strictObject({
+  "id": z.string(),
+  "content": z.string(),
+  "created_at": z.string(),
+}) satisfies z.ZodType<IncidentNote>;
+
+/** Runtime validator for IncidentNotes. */
+export const IncidentNotesSchema = z.strictObject({
+  "notes": z.array(IncidentNoteSchema).nullable(),
+}) satisfies z.ZodType<IncidentNotes>;
+
+/** Runtime validator for ListLogEntriesInput. */
+export const ListLogEntriesInputSchema = z.strictObject({
+  "limit": z.number().int().optional(),
+  "offset": z.number().int().optional(),
+}) satisfies z.ZodType<ListLogEntriesInput>;
+
+/** Runtime validator for LogEntry. */
+export const LogEntrySchema = z.strictObject({
+  "id": z.string(),
+  "type": z.string(),
+  "summary": z.string(),
+}) satisfies z.ZodType<LogEntry>;
+
+/** Runtime validator for LogEntryPage. */
+export const LogEntryPageSchema = z.strictObject({
+  "log_entries": z.array(LogEntrySchema).nullable(),
+  "limit": z.number().int(),
+  "offset": z.number().int(),
+  "more": z.boolean(),
+}) satisfies z.ZodType<LogEntryPage>;
+
+/** Runtime validator for GetLogEntryInput. */
+export const GetLogEntryInputSchema = z.strictObject({
+  "id": z.string(),
+}) satisfies z.ZodType<GetLogEntryInput>;
+
+/** Runtime validator for GetUserInput. */
+export const GetUserInputSchema = z.strictObject({
+  "id": z.string(),
+}) satisfies z.ZodType<GetUserInput>;
+
+/** Runtime validator for User. */
+export const UserSchema = z.strictObject({
+  "id": z.string(),
+  "name": z.string(),
+  "email": z.string(),
+}) satisfies z.ZodType<User>;
+
+/** Runtime validator for UpdateIncidentInput. */
+export const UpdateIncidentInputSchema = z.strictObject({
+  "id": z.string(),
+  "status": z.string(),
+  "fromUserEmail": z.string(),
+}) satisfies z.ZodType<UpdateIncidentInput>;
+
+/** Runtime validator for CreateIncidentInput. */
+export const CreateIncidentInputSchema = z.strictObject({
+  "serviceId": z.string(),
+  "title": z.string(),
+  "fromUserEmail": z.string(),
+}) satisfies z.ZodType<CreateIncidentInput>;
+
+/** Runtime validator for CreateIncidentNoteInput. */
+export const CreateIncidentNoteInputSchema = z.strictObject({
+  "incidentId": z.string(),
+  "content": z.string(),
+  "fromUserEmail": z.string(),
+}) satisfies z.ZodType<CreateIncidentNoteInput>;

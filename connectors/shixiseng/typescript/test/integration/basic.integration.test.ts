@@ -18,7 +18,7 @@ it('retries one 503 and persists the provider result through real Dex', async ()
   const dexAddress = process.env.DEX_FLOW_SERVICE_ADDRESS;
   if (!dexAddress) throw new Error('set DEX_FLOW_SERVICE_ADDRESS to a running dexcli dev service');
   let requests = 0;
-  const bodies = [{ code: 100, msg: { industry_list: ["Technology", "Retail"] } }];
+  const bodies = [{ CODE: 100, MSG: { industry_LIST: ["教育", "互联网/游戏"] } }];
   const server = createServer((request, response) => {
     requests++;
     if (requests === 1) { response.writeHead(503).end(); return; }
@@ -50,7 +50,7 @@ it('retries one 503 and persists the provider result through real Dex', async ()
     await client.startFlow(flow, flowId, {});
     const result = await client.waitForFlow(flowId, 60_000);
     expect(result.status, result.errorMessage).toBe('completed');
-    expect(result.singleOutput()).toEqual({ industries: ["Technology", "Retail"] });
+    expect(result.singleOutput()).toEqual({ industries: ["教育", "互联网/游戏"] });
     expect(requests).toBe(2);
   } finally {
     await client.close(); await worker.close(); cache.close();

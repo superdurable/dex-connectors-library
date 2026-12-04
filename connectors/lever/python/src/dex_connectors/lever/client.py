@@ -9,7 +9,7 @@ import json
 import re
 from dataclasses import dataclass
 from datetime import UTC, datetime
-from typing import Any
+from typing import TYPE_CHECKING, Any
 from urllib.parse import quote
 
 import httpx
@@ -37,6 +37,38 @@ from ._generated.config import Config as Config
 from ._generated.config import Credentials as Credentials
 from ._generated.definitions import GET_OPPORTUNITY_DEFINITION
 from .models import GetOpportunityInput, OpportunityStage
+
+if TYPE_CHECKING:
+    from .creates import (
+        CreateInterviewOperation,
+        CreateNoteOperation,
+        CreateOpportunityOperation,
+        CreatePostingOperation,
+        CreateUserOperation,
+    )
+    from .mutations import (
+        DeactivateUserOperation,
+        DeleteInterviewOperation,
+        DeleteNoteOperation,
+        ReactivateUserOperation,
+        SetOpportunityArchiveStateOperation,
+        UpdateInterviewOperation,
+        UpdateNoteOperation,
+        UpdateOpportunityStageOperation,
+        UpdatePostingOperation,
+        UpdateUserOperation,
+    )
+    from .queries import (
+        GetInterviewOperation,
+        GetNoteOperation,
+        GetPostingOperation,
+        GetUserOperation,
+        ListInterviewsOperation,
+        ListNotesOperation,
+        ListOpportunitiesOperation,
+        ListPostingsOperation,
+        ListUsersOperation,
+    )
 
 
 @dataclass(frozen=True, slots=True)
@@ -82,7 +114,7 @@ def _decode_opportunity(body: bytes, requested_opportunity_id: str) -> Opportuni
 
 
 class Client:
-    """Resolve an API key per call and read selected opportunity metadata."""
+    """Resolve an API key per call and use the bounded Lever Data API transport."""
 
     def __init__(
         self,
@@ -108,12 +140,161 @@ class Client:
         """Bind the getOpportunity Query to this client."""
         return GetOpportunityOperation(self)
 
+    def list_opportunities(self) -> ListOpportunitiesOperation:
+        """Bind the listOpportunities Query to this client."""
+        from .queries import ListOpportunitiesOperation
+
+        return ListOpportunitiesOperation(self)
+
+    def get_posting(self) -> GetPostingOperation:
+        """Bind the getPosting Query to this client."""
+        from .queries import GetPostingOperation
+
+        return GetPostingOperation(self)
+
+    def list_postings(self) -> ListPostingsOperation:
+        """Bind the listPostings Query to this client."""
+        from .queries import ListPostingsOperation
+
+        return ListPostingsOperation(self)
+
+    def get_note(self) -> GetNoteOperation:
+        """Bind the getNote Query to this client."""
+        from .queries import GetNoteOperation
+
+        return GetNoteOperation(self)
+
+    def list_notes(self) -> ListNotesOperation:
+        """Bind the listNotes Query to this client."""
+        from .queries import ListNotesOperation
+
+        return ListNotesOperation(self)
+
+    def get_interview(self) -> GetInterviewOperation:
+        """Bind the getInterview Query to this client."""
+        from .queries import GetInterviewOperation
+
+        return GetInterviewOperation(self)
+
+    def list_interviews(self) -> ListInterviewsOperation:
+        """Bind the listInterviews Query to this client."""
+        from .queries import ListInterviewsOperation
+
+        return ListInterviewsOperation(self)
+
+    def get_user(self) -> GetUserOperation:
+        """Bind the getUser Query to this client."""
+        from .queries import GetUserOperation
+
+        return GetUserOperation(self)
+
+    def list_users(self) -> ListUsersOperation:
+        """Bind the listUsers Query to this client."""
+        from .queries import ListUsersOperation
+
+        return ListUsersOperation(self)
+
+    def update_opportunity_stage(self) -> UpdateOpportunityStageOperation:
+        """Bind the updateOpportunityStage Mutation to this client."""
+        from .mutations import UpdateOpportunityStageOperation
+
+        return UpdateOpportunityStageOperation(self)
+
+    def set_opportunity_archive_state(self) -> SetOpportunityArchiveStateOperation:
+        """Bind the setOpportunityArchiveState Mutation to this client."""
+        from .mutations import SetOpportunityArchiveStateOperation
+
+        return SetOpportunityArchiveStateOperation(self)
+
+    def update_posting(self) -> UpdatePostingOperation:
+        """Bind the updatePosting Mutation to this client."""
+        from .mutations import UpdatePostingOperation
+
+        return UpdatePostingOperation(self)
+
+    def update_note(self) -> UpdateNoteOperation:
+        """Bind the updateNote Mutation to this client."""
+        from .mutations import UpdateNoteOperation
+
+        return UpdateNoteOperation(self)
+
+    def delete_note(self) -> DeleteNoteOperation:
+        """Bind the deleteNote Mutation to this client."""
+        from .mutations import DeleteNoteOperation
+
+        return DeleteNoteOperation(self)
+
+    def update_interview(self) -> UpdateInterviewOperation:
+        """Bind the updateInterview Mutation to this client."""
+        from .mutations import UpdateInterviewOperation
+
+        return UpdateInterviewOperation(self)
+
+    def delete_interview(self) -> DeleteInterviewOperation:
+        """Bind the deleteInterview Mutation to this client."""
+        from .mutations import DeleteInterviewOperation
+
+        return DeleteInterviewOperation(self)
+
+    def update_user(self) -> UpdateUserOperation:
+        """Bind the updateUser Mutation to this client."""
+        from .mutations import UpdateUserOperation
+
+        return UpdateUserOperation(self)
+
+    def deactivate_user(self) -> DeactivateUserOperation:
+        """Bind the deactivateUser Mutation to this client."""
+        from .mutations import DeactivateUserOperation
+
+        return DeactivateUserOperation(self)
+
+    def reactivate_user(self) -> ReactivateUserOperation:
+        """Bind the reactivateUser Mutation to this client."""
+        from .mutations import ReactivateUserOperation
+
+        return ReactivateUserOperation(self)
+
+    def create_opportunity(self) -> CreateOpportunityOperation:
+        """Bind the createOpportunity Mutation to this client."""
+        from .creates import CreateOpportunityOperation
+
+        return CreateOpportunityOperation(self)
+
+    def create_posting(self) -> CreatePostingOperation:
+        """Bind the createPosting Mutation to this client."""
+        from .creates import CreatePostingOperation
+
+        return CreatePostingOperation(self)
+
+    def create_note(self) -> CreateNoteOperation:
+        """Bind the createNote Mutation to this client."""
+        from .creates import CreateNoteOperation
+
+        return CreateNoteOperation(self)
+
+    def create_interview(self) -> CreateInterviewOperation:
+        """Bind the createInterview Mutation to this client."""
+        from .creates import CreateInterviewOperation
+
+        return CreateInterviewOperation(self)
+
+    def create_user(self) -> CreateUserOperation:
+        """Bind the createUser Mutation to this client."""
+        from .creates import CreateUserOperation
+
+        return CreateUserOperation(self)
+
     async def aclose(self) -> None:
         """Close the HTTP client when this client created it."""
         if self._owns_client:
             await self.http_client.aclose()
 
     async def _get(self, call: Call, opportunity_id: str) -> _Exchange:
+        return await self._request(call, "GET", "/opportunities/" + quote(opportunity_id, safe=""))
+
+    async def _request(
+        self, call: Call, method: str, path: str, payload: dict[str, Any] | None = None,
+    ) -> _Exchange:
         try:
             credential = await self.credentials.resolve(call)
             api_key = credential.api_key.reveal()
@@ -123,8 +304,9 @@ class Client:
             return _Exchange(error="credential")
         try:
             request = self.http_client.build_request(
-                "GET",
-                self.base_url + "/opportunities/" + quote(opportunity_id, safe=""),
+                method,
+                self.base_url + path,
+                json=payload,
                 headers={
                     "Accept": "application/json",
                     "Authorization": "Basic " + base64.b64encode((api_key + ":").encode()).decode(),

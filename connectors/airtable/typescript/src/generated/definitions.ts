@@ -9,6 +9,71 @@ export const ConnectorID = "airtable";
 /** Provider identity for named connections. */
 export const ProviderID = "airtable";
 
+/** Branch IDs for createRecord. */
+export const CreateRecordBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** Airtable created and returned the record. */
+export const CreateRecordBranchCreated = CreateRecordBranch.Created;
+/** Airtable conclusively rejected the create request. */
+export const CreateRecordBranchProviderRejected = CreateRecordBranch.ProviderRejected;
+/** A previous create may have succeeded but cannot be confirmed after the send cap. */
+export const CreateRecordBranchUncertain = CreateRecordBranch.Uncertain;
+/** Local input or connector configuration is invalid. */
+export const CreateRecordBranchDefect = CreateRecordBranch.Defect;
+/** Manifest definition for createRecord. */
+export const CreateRecordDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createRecord" },
+  branches: [
+    { id: "created", description: "Airtable created and returned the record." },
+    { id: "providerRejected", description: "Airtable conclusively rejected the create request.", optional: true },
+    { id: "uncertain", description: "A previous create may have succeeded but cannot be confirmed after the send cap.", optional: true },
+    { id: "defect", description: "Local input or connector configuration is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createRecord. */
+export const CreateRecordMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for deleteRecord. */
+export const DeleteRecordBranch = {
+  Deleted: "deleted",
+  AlreadyAbsent: "alreadyAbsent",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Airtable deleted the record. */
+export const DeleteRecordBranchDeleted = DeleteRecordBranch.Deleted;
+/** The record was already absent. */
+export const DeleteRecordBranchAlreadyAbsent = DeleteRecordBranch.AlreadyAbsent;
+/** Airtable conclusively rejected the delete request. */
+export const DeleteRecordBranchProviderRejected = DeleteRecordBranch.ProviderRejected;
+/** Airtable returned an invalid delete response. */
+export const DeleteRecordBranchInvalidResponse = DeleteRecordBranch.InvalidResponse;
+/** Local input or connector configuration is invalid. */
+export const DeleteRecordBranchDefect = DeleteRecordBranch.Defect;
+/** Manifest definition for deleteRecord. */
+export const DeleteRecordDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteRecord" },
+  branches: [
+    { id: "deleted", description: "Airtable deleted the record." },
+    { id: "alreadyAbsent", description: "The record was already absent.", optional: true },
+    { id: "providerRejected", description: "Airtable conclusively rejected the delete request.", optional: true },
+    { id: "invalidResponse", description: "Airtable returned an invalid delete response.", optional: true },
+    { id: "defect", description: "Local input or connector configuration is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deleteRecord. */
+export const DeleteRecordMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
 /** Branch IDs for listRecords. */
 export const ListRecordsBranch = {
   Listed: "listed",

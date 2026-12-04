@@ -4,9 +4,250 @@
   "package": {
     "ecosystem": "pypi",
     "name": "dex-connector-microsoft-onedrive",
-    "version": "0.1.1"
+    "version": "0.2.0"
   },
   "factories": [
+    {
+      "name": "new_delete_item_step",
+      "kind": "mutation",
+      "operationId": "deleteItem",
+      "inputType": "DeleteItemInput",
+      "description": "Move one file or folder to the drive recycle bin; an already absent item is considered deleted.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteItemInput identifies one file or folder to move to the recycle bin.",
+        "properties": {
+          "driveId": {
+            "description": "DriveID is the drive ID; blank selects the signed-in user's OneDrive.",
+            "type": "string"
+          },
+          "itemId": {
+            "description": "ItemID is the file or folder ID; root cannot be deleted.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "itemId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_rename_item_step",
+      "kind": "mutation",
+      "operationId": "renameItem",
+      "inputType": "RenameItemInput",
+      "description": "Set the name of a file or folder to an absolute value, so retries converge on the same name.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "renamed",
+          "field": "renamed",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "RenameItemInput sets the absolute name of one file or folder.",
+        "properties": {
+          "driveId": {
+            "description": "DriveID is the drive ID; blank selects the signed-in user's OneDrive.",
+            "type": "string"
+          },
+          "itemId": {
+            "description": "ItemID is the file or folder ID; root cannot be renamed.",
+            "type": "string"
+          },
+          "name": {
+            "description": "Name is the desired file or folder name.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "itemId",
+          "name"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_move_item_step",
+      "kind": "mutation",
+      "operationId": "moveItem",
+      "inputType": "MoveItemInput",
+      "description": "Move a file or folder to one parent folder by absolute parent ID.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "moved",
+          "field": "moved",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "MoveItemInput sets the absolute parent folder of one file or folder.",
+        "properties": {
+          "driveId": {
+            "description": "DriveID is the drive ID; blank selects the signed-in user's OneDrive.",
+            "type": "string"
+          },
+          "itemId": {
+            "description": "ItemID is the file or folder ID; root cannot be moved.",
+            "type": "string"
+          },
+          "parentFolderId": {
+            "description": "ParentFolderID is the destination folder ID, or root.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "itemId",
+          "parentFolderId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_copy_file_step",
+      "kind": "mutation",
+      "operationId": "copyFile",
+      "inputType": "CopyFileInput",
+      "description": "Queue an asynchronous copy to a destination path and inspect that path before resending an unknown outcome.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "queued",
+          "field": "queued",
+          "optional": false
+        },
+        {
+          "id": "nameConflict",
+          "field": "name_conflict",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CopyFileInput identifies a source file and a unique destination path.",
+        "properties": {
+          "destinationDriveId": {
+            "description": "DestinationDriveID is the destination drive ID; blank selects the signed-in user's OneDrive.",
+            "type": "string"
+          },
+          "destinationFolderId": {
+            "description": "DestinationFolderID is the destination folder ID, or root.",
+            "type": "string"
+          },
+          "driveId": {
+            "description": "DriveID is the source drive; blank selects the signed-in user's OneDrive.",
+            "type": "string"
+          },
+          "itemId": {
+            "description": "ItemID is the source file ID.",
+            "type": "string"
+          },
+          "name": {
+            "description": "Name is the new file name, unique in the destination folder.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "destinationFolderId",
+          "itemId",
+          "name"
+        ],
+        "type": "object"
+      }
+    },
     {
       "name": "new_search_files_step",
       "kind": "query",

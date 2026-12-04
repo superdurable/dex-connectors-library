@@ -167,14 +167,19 @@ func decodeOrderPage(body []byte) (OrderPage, error) {
 // Invoke creates an order with one custom-priced line item.
 func (operation CreateOrderOperation) Invoke(call sdkgo.Call, input CreateOrderInput) sdkgo.MutationAttempt[Order] {
 	quantity, quantityError := strconv.ParseFloat(input.Quantity, 64)
-	if !validPathSegment(input.LocationID) || input.LineItemName == "" || quantityError != nil || quantity <= 0 || math.IsInf(quantity, 0) || math.IsNaN(quantity) || input.BasePriceMoney.Amount < 0 || input.BasePriceMoney.Currency == "" {
+	if !validPathSegment(input.LocationID) || input.LineItemName == "" || !squareDecimalQuantity.MatchString(input.Quantity) || quantityError != nil || quantity <= 0 || math.IsInf(quantity, 0) || math.IsNaN(quantity) || input.BasePriceMoney.Amount < 0 || input.BasePriceMoney.Currency == "" {
 		return orderMutationDefect("createOrder", CreateOrderBranchDefect)
 	}
 	order := map[string]any{"location_id": input.LocationID, "line_items": []map[string]any{{"name": input.LineItemName, "quantity": input.Quantity, "base_price_money": input.BasePriceMoney}}}
 	if input.ReferenceID != "" {
 		order["reference_id"] = input.ReferenceID
 	}
-	return executeOrderMutation(operation.client, call, orderWriteRequest{"createOrder", http.MethodPost, "/orders", map[string]any{"idempotency_key": call.IdempotencyKey, "order": order}, CreateOrderBranchCreated, "", CreateOrderBranchProviderRejected, CreateOrderBranchInvalidResponse, CreateOrderBranchDefect})
+	return executeOrderMutation(operation.client, call, orderWriteRequest{
+		operation: "createOrder", method: http.MethodPost, path: "/orders",
+		body:          map[string]any{"idempotency_key": call.IdempotencyKey, "order": order},
+		successBranch: CreateOrderBranchCreated, rejectedBranch: CreateOrderBranchProviderRejected,
+		invalidBranch: CreateOrderBranchInvalidResponse, defectBranch: CreateOrderBranchDefect,
+	})
 }
 
 // Invoke replaces the external reference on an open order using its current version.
@@ -183,7 +188,13 @@ func (operation UpdateOrderOperation) Invoke(call sdkgo.Call, input UpdateOrderI
 		return orderMutationDefect("updateOrder", UpdateOrderBranchDefect)
 	}
 	order := map[string]any{"version": input.Version, "reference_id": input.ReferenceID}
-	return executeOrderMutation(operation.client, call, orderWriteRequest{"updateOrder", http.MethodPut, "/orders/" + url.PathEscape(input.OrderID), map[string]any{"idempotency_key": call.IdempotencyKey, "order": order}, UpdateOrderBranchUpdated, UpdateOrderBranchNotFound, UpdateOrderBranchProviderRejected, UpdateOrderBranchInvalidResponse, UpdateOrderBranchDefect})
+	return executeOrderMutation(operation.client, call, orderWriteRequest{
+		operation: "updateOrder", method: http.MethodPut, path: "/orders/" + url.PathEscape(input.OrderID),
+		body:          map[string]any{"idempotency_key": call.IdempotencyKey, "order": order},
+		successBranch: UpdateOrderBranchUpdated, rejectedBranch: UpdateOrderBranchProviderRejected,
+		invalidBranch: UpdateOrderBranchInvalidResponse, defectBranch: UpdateOrderBranchDefect,
+		orderID: input.OrderID, referenceID: input.ReferenceID, requestedVersion: input.Version, notFoundBranch: UpdateOrderBranchNotFound,
+	})
 }
 
 func executeOrderSearch(client *Client, call sdkgo.Call, body map[string]any) sdkgo.QueryAttempt[OrderPage] {
@@ -238,6 +249,10 @@ type orderWriteRequest struct {
 	rejectedBranch sdkgo.BranchID
 	invalidBranch  sdkgo.BranchID
 	defectBranch   sdkgo.BranchID
+	orderID        string
+	referenceID    string
+	// requestedVersion is the order version an update starts from; a confirmation must be newer.
+	requestedVersion int64
 }
 
 func orderMutationDefect(operation string, branch sdkgo.BranchID) sdkgo.MutationAttempt[Order] {
@@ -257,6 +272,9 @@ func executeOrderMutation(client *Client, call sdkgo.Call, write orderWriteReque
 	request.Header.Set("Content-Type", "application/json")
 	authorization := client.authorize(call, write.operation, request, write.defectBranch, write.rejectedBranch, write.invalidBranch)
 	if authorization.failure != nil {
+		if write.hasPossibleEarlierSend(call) {
+			return sdkgo.NewMutationRetry[Order](*failureFor(write.operation, authorization.failure.Kind, "credentials are unavailable after an earlier attempt may have applied the order update"), 0)
+		}
 		return sdkgo.NewMutationBranch(authorization.branch, Order{}, authorization.failure, sdkgo.Receipt{})
 	}
 	response, err := client.httpClient.Do(request)
@@ -271,12 +289,12 @@ func executeOrderMutation(client *Client, call sdkgo.Call, write orderWriteReque
 		return sdkgo.NewMutationRetry[Order](*failureFor(write.operation, sdkgo.FailureAvailability, "provider order write is temporarily unavailable"), providerhttp.ParseRetryAfter(response.Header.Get("Retry-After"), time.Now()))
 	case response.StatusCode == http.StatusNotFound && write.notFoundBranch != "":
 		if isDefiniteSquareWriteRefusal(response, client.maxResponseBytes) {
-			return sdkgo.NewMutationBranch(write.notFoundBranch, Order{}, failureFor(write.operation, sdkgo.FailureNotFound, "order was not found"), sdkgo.Receipt{})
+			return refuseOrderWrite(client, call, write, write.notFoundBranch, failureFor(write.operation, sdkgo.FailureNotFound, "order was not found"))
 		}
 		return sdkgo.NewMutationRetry[Order](*failureFor(write.operation, sdkgo.FailureAvailability, "provider write outcome is unknown"), 0)
 	case response.StatusCode < 200 || response.StatusCode >= 300:
 		if isDefiniteSquareWriteRefusal(response, client.maxResponseBytes) {
-			return sdkgo.NewMutationBranch(write.rejectedBranch, Order{}, failureFor(write.operation, sdkgo.FailureProviderRejection, "provider rejected order write with HTTP "+strconv.Itoa(response.StatusCode)), sdkgo.Receipt{})
+			return refuseOrderWrite(client, call, write, write.rejectedBranch, failureFor(write.operation, sdkgo.FailureProviderRejection, "provider rejected order write with HTTP "+strconv.Itoa(response.StatusCode)))
 		}
 		return sdkgo.NewMutationRetry[Order](*failureFor(write.operation, sdkgo.FailureAvailability, "provider write outcome is unknown"), 0)
 	}
@@ -287,9 +305,89 @@ func executeOrderMutation(client *Client, call sdkgo.Call, write orderWriteReque
 	if err != nil {
 		return sdkgo.NewMutationRetry[Order](*failureFor(write.operation, sdkgo.FailureAvailability, "provider order response was interrupted"), 0)
 	}
-	order, err := decodeOrder(responseBody)
+	decode := decodeOrder
+	if write.orderID != "" {
+		decode = decodeConfirmationOrder
+	}
+	order, err := decode(responseBody)
 	if err != nil {
-		return sdkgo.NewMutationRetry[Order](*failureFor(write.operation, sdkgo.FailureProtocol, "provider returned invalid JSON"), 0)
+		return sdkgo.NewMutationRetry[Order](*failureFor(write.operation, sdkgo.FailureProtocol, "provider response did not confirm the requested order"), 0)
+	}
+	if write.orderID != "" && !write.confirmsOrder(order) {
+		return confirmOrderWrite(client, call, write)
 	}
 	return sdkgo.NewMutationBranch(write.successBranch, order, nil, sdkgo.Receipt{})
+}
+
+// hasPossibleEarlierSend counts every later update attempt, since async durability rules out the Fence.
+func (write orderWriteRequest) hasPossibleEarlierSend(call sdkgo.Call) bool {
+	return write.orderID != "" && call.Context != nil && call.Context.Attempt() > 1
+}
+
+// refuseOrderWrite never lets a refusal hide an earlier update; a first-attempt refusal is final.
+func refuseOrderWrite(client *Client, call sdkgo.Call, write orderWriteRequest, branch sdkgo.BranchID, failure *sdkgo.Failure) sdkgo.MutationAttempt[Order] {
+	if !write.hasPossibleEarlierSend(call) {
+		return sdkgo.NewMutationBranch(branch, Order{}, failure, sdkgo.Receipt{})
+	}
+	if confirmed, order := readOrderWriteConfirmation(client, call, write); confirmed {
+		return sdkgo.NewMutationBranch(write.successBranch, order, nil, sdkgo.Receipt{})
+	}
+	return sdkgo.NewMutationRetry[Order](*failureFor(write.operation, sdkgo.FailureAvailability, "an earlier attempt may have applied the order update, so the refusal is not final"), 0)
+}
+
+// confirmOrderWrite reads the order when a 200 may not reflect this update.
+func confirmOrderWrite(client *Client, call sdkgo.Call, write orderWriteRequest) sdkgo.MutationAttempt[Order] {
+	if confirmed, order := readOrderWriteConfirmation(client, call, write); confirmed {
+		return sdkgo.NewMutationBranch(write.successBranch, order, nil, sdkgo.Receipt{})
+	}
+	return sdkgo.NewMutationRetry[Order](*failureFor(write.operation, sdkgo.FailureProtocol, "provider response did not confirm the requested order"), 0)
+}
+
+func readOrderWriteConfirmation(client *Client, call sdkgo.Call, write orderWriteRequest) (bool, Order) {
+	request, err := http.NewRequestWithContext(call.Context, http.MethodGet, client.baseURL+write.path, nil)
+	if err != nil {
+		return false, Order{}
+	}
+	request.Header.Set("Accept", "application/json")
+	authorization := client.authorize(call, write.operation, request, write.defectBranch, write.rejectedBranch, write.invalidBranch)
+	if authorization.failure != nil {
+		return false, Order{}
+	}
+	response, err := client.httpClient.Do(request)
+	if err != nil {
+		return false, Order{}
+	}
+	defer func() { _ = response.Body.Close() }()
+	if response.StatusCode != http.StatusOK {
+		return false, Order{}
+	}
+	body, err := providerhttp.ReadBoundedBody(response.Body, client.maxResponseBytes)
+	if err != nil {
+		return false, Order{}
+	}
+	order, err := decodeConfirmationOrder(body)
+	if err != nil || !write.confirmsOrder(order) {
+		return false, Order{}
+	}
+	return true, order
+}
+
+// confirmsOrder requires the requested reference at a version committed after the requested one.
+func (write orderWriteRequest) confirmsOrder(order Order) bool {
+	return order.ID == write.orderID && order.ReferenceID == write.referenceID && order.Version > write.requestedVersion
+}
+
+// decodeConfirmationOrder accepts only an error-free envelope with an identified order.
+func decodeConfirmationOrder(body []byte) (Order, error) {
+	var envelope struct {
+		Errors json.RawMessage `json:"errors"`
+		Order  Order           `json:"order"`
+	}
+	if err := json.Unmarshal(body, &envelope); err != nil {
+		return Order{}, err
+	}
+	if hasSquareResponseErrors(envelope.Errors) || envelope.Order.ID == "" {
+		return Order{}, errors.New("order confirmation is not usable")
+	}
+	return envelope.Order, nil
 }

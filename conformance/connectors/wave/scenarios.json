@@ -9990,6 +9990,125 @@
       },
       "name": "deleteInvoice-empty-400-retry",
       "operation": "deleteInvoice"
+    },
+    {
+      "callId": "00000000-0000-4000-8000-000000002991",
+      "exchanges": [
+        {
+          "body": "{\"data\":{\"business\":{\"customers\":{\"pageInfo\":{\"currentPage\":9007199254740993,\"totalPages\":9007199254740995,\"totalCount\":9223372036854775807},\"edges\":[{\"node\":{\"id\":\"customer-1\",\"name\":\"Example Customer\"}}]}}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/graphql/public",
+          "requestBody": {
+            "query": "query ListCustomers($businessId: ID!, $page: Int!, $pageSize: Int!) { business(id: $businessId) { id customers(page: $page, pageSize: $pageSize, sort: [NAME_ASC]) { pageInfo { currentPage totalPages totalCount } edges { node { id name } } } } }",
+            "variables": {
+              "businessId": "business-1",
+              "page": 9007199254740993,
+              "pageSize": 20
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-wave-access-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "businessId": "business-1",
+          "currentPage": 9007199254740993,
+          "customers": [
+            {
+              "businessId": "business-1",
+              "id": "customer-1",
+              "name": "Example Customer"
+            }
+          ],
+          "totalCount": 9223372036854775807,
+          "totalPages": 9007199254740995
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "businessId": "business-1",
+        "page": 9007199254740993,
+        "pageSize": 20
+      },
+      "name": "listCustomers-exact-integer-pagination",
+      "operation": "listCustomers"
+    },
+    {
+      "callId": "e6fea57d-afaa-5b23-af54-b9f2ea62e900",
+      "exchanges": [
+        {
+          "body": "{\"data\":{\"productPatch\":{\"didSucceed\":true,\"inputErrors\":[],\"product\":{\"id\":\"product-1\",\"name\":\"Updated Product\",\"description\":\"Lamp\",\"unitPrice\":\"9007199254740993.0012000\",\"isArchived\":false}}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/graphql/public",
+          "requestBody": {
+            "query": "mutation UpdateProduct($input: ProductPatchInput!) { productPatch(input: $input) { didSucceed inputErrors { code } product { id name description unitPrice isArchived } } }",
+            "variables": {
+              "input": {
+                "id": "product-1",
+                "name": "Updated Product",
+                "unitPrice": "9007199254740993.00120"
+              }
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-wave-access-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "updated",
+        "failureKind": "",
+        "output": {
+          "businessId": "business-1",
+          "description": "Lamp",
+          "id": "product-1",
+          "isArchived": false,
+          "name": "Updated Product",
+          "unitPrice": "9007199254740993.0012000"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "e6fea57d-afaa-5b23-af54-b9f2ea62e900",
+      "input": {
+        "businessId": "business-1",
+        "name": "Updated Product",
+        "productId": "product-1",
+        "unitPrice": "9007199254740993.00120"
+      },
+      "name": "updateProduct-exact-decimal-price",
+      "operation": "updateProduct"
     }
   ],
   "schemaVersion": 1

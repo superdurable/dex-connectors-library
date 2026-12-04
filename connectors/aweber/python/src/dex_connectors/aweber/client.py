@@ -4,6 +4,8 @@
 
 from __future__ import annotations
 
+import json
+import re
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import TYPE_CHECKING
@@ -95,8 +97,27 @@ class Client:
                 body, read_error = b"", "too_large"
             except ProviderTransportError:
                 body, read_error = b"", "read"
-            if token.encode() in body:
+            if _contains_access_token(body, token):
                 return Exchange(response.status_code, b"", retry_after, "credential")
             return Exchange(response.status_code, body, retry_after, read_error)
         finally:
             await response.aclose()
+
+
+_JSON_STRING = re.compile(rb'"(?:[^"\\]|\\.)*"')
+
+
+def _contains_access_token(body: bytes, token: str) -> bool:
+    if token.encode() in body:
+        return True
+    if b"\\" not in body:
+        return False
+    for match in _JSON_STRING.finditer(body):
+        literal = match.group()
+        if b"\\" in literal:
+            try:
+                if token in json.loads(literal):
+                    return True
+            except (ValueError, UnicodeDecodeError):
+                continue
+    return False

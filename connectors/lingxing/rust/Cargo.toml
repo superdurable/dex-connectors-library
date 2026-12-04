@@ -1,0 +1,24 @@
+[package]
+name = "dex-connector-lingxing"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.97"
+license = "MIT"
+description = "List Lingxing authorized Amazon stores in Dex Flows"
+repository = "https://github.com/superdurable/dex-connectors-library"
+
+[dependencies]
+aes = "0.9"
+md-5 = "0.10"
+base64 = "0.22"
+uuid = {version="1", features=["v4"]}
+sha2 = "0.10"
+hex = "0.4"
+dex-connectors-sdk = "=0.1.0"
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["raw_value"] }
+
+[dev-dependencies]
+form_urlencoded = "1"
+tempfile = "3"
+tokio = { version = "1", features = ["rt", "time"] }

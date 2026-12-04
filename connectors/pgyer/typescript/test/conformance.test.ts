@@ -13,7 +13,7 @@ it.each(scenarios)('matches Go conformance: $name', scenario => replay(scenario,
 
 async function invokePgyer(scenario: Scenario, recorder: ExchangeRecorder) {
   const credentials = new StaticCredentialProvider([[connection, { apiKey: new SecretString('secretKey') }]]);
-  const client = new PgyerClient({}, credentials, { send: request => answerRecordedRequest(recorder, request, before => new ProviderTransportError(before)) });
+  const client = new PgyerClient(scenario.name === "listUploadedApps-oversized" ? { maxResponseBytes: 16 } : {}, credentials, { send: request => answerRecordedRequest(recorder, request, before => new ProviderTransportError(before)) });
   const call: Call = {
     context: { flowId: 'pgyer-conformance', cancellationSignal: new AbortController().signal } as Call['context'],
     id: scenario.callId, connection, operation: { connectorId: 'pgyer', operationId: scenario.operation },

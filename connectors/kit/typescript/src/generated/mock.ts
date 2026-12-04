@@ -2,11 +2,11 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { branchCase, retryCase, type Case, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
+import { branchCase, retryCase, uncertainCase, type Case, newMutation, type MockMutation, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
-import type { ListSubscribersInput, SubscriberMetadata, SubscribersPage, GetSubscriberInput } from './models.js';
-import { ListSubscribersInputSchema, SubscriberMetadataSchema, SubscribersPageSchema, GetSubscriberInputSchema } from './models.js';
-import { ProviderID, ListSubscribersDefinition, GetSubscriberDefinition } from './definitions.js';
+import type { ListSubscribersInput, SubscriberMetadata, SubscribersPage, GetSubscriberInput, UpsertSubscriberInput, ListTagsInput, TagMetadata, TagsPage, CreateTagInput, TagSubscriberInput, TagRemoval, ListCustomFieldsInput, CustomFieldMetadata, CustomFieldsPage, CreateCustomFieldInput, UpdateCustomFieldInput, CustomFieldIDInput, CustomFieldDeletion, ListFormsInput, FormMetadata, FormsPage, ListFormSubscribersInput, AddSubscriberToFormInput, ListSequencesInput, SequenceMetadata, SequencesPage, ListSequenceSubscribersInput, AddSubscriberToSequenceInput, ListTagSubscribersInput } from './models.js';
+import { parseExactIntegerJSON, ListSubscribersInputSchema, SubscriberMetadataSchema, SubscribersPageSchema, GetSubscriberInputSchema, UpsertSubscriberInputSchema, ListTagsInputSchema, TagMetadataSchema, TagsPageSchema, CreateTagInputSchema, TagSubscriberInputSchema, TagRemovalSchema, ListCustomFieldsInputSchema, CustomFieldMetadataSchema, CustomFieldsPageSchema, CreateCustomFieldInputSchema, UpdateCustomFieldInputSchema, CustomFieldIDInputSchema, CustomFieldDeletionSchema, ListFormsInputSchema, FormMetadataSchema, FormsPageSchema, ListFormSubscribersInputSchema, AddSubscriberToFormInputSchema, ListSequencesInputSchema, SequenceMetadataSchema, SequencesPageSchema, ListSequenceSubscribersInputSchema, AddSubscriberToSequenceInputSchema, ListTagSubscribersInputSchema } from './models.js';
+import { ProviderID, ListSubscribersDefinition, GetSubscriberDefinition, UpsertSubscriberDefinition, ListTagsDefinition, CreateTagDefinition, TagSubscriberDefinition, RemoveTagFromSubscriberDefinition, ListCustomFieldsDefinition, CreateCustomFieldDefinition, UpdateCustomFieldDefinition, DeleteCustomFieldDefinition, ListFormsDefinition, ListFormSubscribersDefinition, AddSubscriberToFormDefinition, ListSequencesDefinition, ListSequenceSubscribersDefinition, AddSubscriberToSequenceDefinition, ListTagSubscribersDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
 /** Go zero value for ListSubscribersInput in scripted cases. */
@@ -30,6 +30,124 @@ export const emptySubscribersPage: SubscribersPage = SubscribersPageSchema.parse
 export const emptyGetSubscriberInput: GetSubscriberInput = GetSubscriberInputSchema.parse({
   "subscriberId": 0,
 });
+/** Go zero value for UpsertSubscriberInput in scripted cases. */
+export const emptyUpsertSubscriberInput: UpsertSubscriberInput = UpsertSubscriberInputSchema.parse({
+  "emailAddress": '',
+  "firstName": '',
+});
+/** Go zero value for ListTagsInput in scripted cases. */
+export const emptyListTagsInput: ListTagsInput = ListTagsInputSchema.parse({
+});
+/** Go zero value for TagMetadata in scripted cases. */
+export const emptyTagMetadata: TagMetadata = TagMetadataSchema.parse({
+  "id": 0,
+  "name": '',
+});
+/** Go zero value for TagsPage in scripted cases. */
+export const emptyTagsPage: TagsPage = TagsPageSchema.parse({
+  "tags": [],
+  "nextCursor": '',
+});
+/** Go zero value for CreateTagInput in scripted cases. */
+export const emptyCreateTagInput: CreateTagInput = CreateTagInputSchema.parse({
+  "name": '',
+});
+/** Go zero value for TagSubscriberInput in scripted cases. */
+export const emptyTagSubscriberInput: TagSubscriberInput = TagSubscriberInputSchema.parse({
+  "tagId": 0,
+  "subscriberId": 0,
+});
+/** Go zero value for TagRemoval in scripted cases. */
+export const emptyTagRemoval: TagRemoval = TagRemovalSchema.parse({
+  "tagId": 0,
+  "subscriberId": 0,
+  "removed": false,
+});
+/** Go zero value for ListCustomFieldsInput in scripted cases. */
+export const emptyListCustomFieldsInput: ListCustomFieldsInput = ListCustomFieldsInputSchema.parse({
+});
+/** Go zero value for CustomFieldMetadata in scripted cases. */
+export const emptyCustomFieldMetadata: CustomFieldMetadata = CustomFieldMetadataSchema.parse({
+  "id": 0,
+  "name": '',
+  "key": '',
+  "label": '',
+});
+/** Go zero value for CustomFieldsPage in scripted cases. */
+export const emptyCustomFieldsPage: CustomFieldsPage = CustomFieldsPageSchema.parse({
+  "customFields": [],
+  "nextCursor": '',
+});
+/** Go zero value for CreateCustomFieldInput in scripted cases. */
+export const emptyCreateCustomFieldInput: CreateCustomFieldInput = CreateCustomFieldInputSchema.parse({
+  "label": '',
+});
+/** Go zero value for UpdateCustomFieldInput in scripted cases. */
+export const emptyUpdateCustomFieldInput: UpdateCustomFieldInput = UpdateCustomFieldInputSchema.parse({
+  "customFieldId": 0,
+  "label": '',
+});
+/** Go zero value for CustomFieldIDInput in scripted cases. */
+export const emptyCustomFieldIDInput: CustomFieldIDInput = CustomFieldIDInputSchema.parse({
+  "customFieldId": 0,
+});
+/** Go zero value for CustomFieldDeletion in scripted cases. */
+export const emptyCustomFieldDeletion: CustomFieldDeletion = CustomFieldDeletionSchema.parse({
+  "customFieldId": 0,
+  "deleted": false,
+});
+/** Go zero value for ListFormsInput in scripted cases. */
+export const emptyListFormsInput: ListFormsInput = ListFormsInputSchema.parse({
+});
+/** Go zero value for FormMetadata in scripted cases. */
+export const emptyFormMetadata: FormMetadata = FormMetadataSchema.parse({
+  "id": 0,
+  "name": '',
+  "type": '',
+});
+/** Go zero value for FormsPage in scripted cases. */
+export const emptyFormsPage: FormsPage = FormsPageSchema.parse({
+  "forms": [],
+  "nextCursor": '',
+});
+/** Go zero value for ListFormSubscribersInput in scripted cases. */
+export const emptyListFormSubscribersInput: ListFormSubscribersInput = ListFormSubscribersInputSchema.parse({
+  "formId": 0,
+});
+/** Go zero value for AddSubscriberToFormInput in scripted cases. */
+export const emptyAddSubscriberToFormInput: AddSubscriberToFormInput = AddSubscriberToFormInputSchema.parse({
+  "formId": 0,
+  "subscriberId": 0,
+  "referrer": '',
+});
+/** Go zero value for ListSequencesInput in scripted cases. */
+export const emptyListSequencesInput: ListSequencesInput = ListSequencesInputSchema.parse({
+});
+/** Go zero value for SequenceMetadata in scripted cases. */
+export const emptySequenceMetadata: SequenceMetadata = SequenceMetadataSchema.parse({
+  "id": 0,
+  "name": '',
+  "active": false,
+  "repeat": false,
+});
+/** Go zero value for SequencesPage in scripted cases. */
+export const emptySequencesPage: SequencesPage = SequencesPageSchema.parse({
+  "sequences": [],
+  "nextCursor": '',
+});
+/** Go zero value for ListSequenceSubscribersInput in scripted cases. */
+export const emptyListSequenceSubscribersInput: ListSequenceSubscribersInput = ListSequenceSubscribersInputSchema.parse({
+  "sequenceId": 0,
+});
+/** Go zero value for AddSubscriberToSequenceInput in scripted cases. */
+export const emptyAddSubscriberToSequenceInput: AddSubscriberToSequenceInput = AddSubscriberToSequenceInputSchema.parse({
+  "sequenceId": 0,
+  "subscriberId": 0,
+});
+/** Go zero value for ListTagSubscribersInput in scripted cases. */
+export const emptyListTagSubscribersInput: ListTagSubscribersInput = ListTagSubscribersInputSchema.parse({
+  "tagId": 0,
+});
 
 /** Script the listed branch. */
 export function listSubscribersListed(value: SubscribersPage, failure?: Failure): Case<SubscribersPage> { return branchCase("listed", value, failure); }
@@ -43,7 +161,7 @@ export function listSubscribersDefect(value: SubscribersPage, failure?: Failure)
 export function listSubscribersRetry(failure: Failure, retryAfterMs = 0): Case<SubscribersPage> { return retryCase(failure, retryAfterMs); }
 /** Manifest scenario listedDefault for listSubscribers. */
 export function listSubscribersListedDefault(): Case<SubscribersPage> {
-  const value = SubscribersPageSchema.parse({"hasNextPage":false,"nextCursor":"","perPage":20,"subscribers":[{"emailAddress":"alice@example.com","firstName":"Alice","id":204,"state":"active"}]});
+  const value = SubscribersPageSchema.parse(parseExactIntegerJSON("{\"hasNextPage\":false,\"nextCursor\":\"\",\"perPage\":20,\"subscribers\":[{\"emailAddress\":\"alice@example.com\",\"firstName\":\"Alice\",\"id\":204,\"state\":\"active\"}]}"));
   return branchCase("listed", value);
 }
 /** Default listSubscribers scenario. */
@@ -63,29 +181,399 @@ export function getSubscriberDefect(value: SubscriberMetadata, failure?: Failure
 export function getSubscriberRetry(failure: Failure, retryAfterMs = 0): Case<SubscriberMetadata> { return retryCase(failure, retryAfterMs); }
 /** Manifest scenario foundDefault for getSubscriber. */
 export function getSubscriberFoundDefault(): Case<SubscriberMetadata> {
-  const value = SubscriberMetadataSchema.parse({"emailAddress":"alice@example.com","firstName":"Alice","id":204,"state":"active"});
+  const value = SubscriberMetadataSchema.parse(parseExactIntegerJSON("{\"emailAddress\":\"alice@example.com\",\"firstName\":\"Alice\",\"id\":204,\"state\":\"active\"}"));
   return branchCase("found", value);
 }
 /** Default getSubscriber scenario. */
 export function getSubscriberDefault(): Case<SubscriberMetadata> { return getSubscriberFoundDefault(); }
 
+/** Script the upserted branch. */
+export function upsertSubscriberUpserted(value: SubscriberMetadata, failure?: Failure): Case<SubscriberMetadata> { return branchCase("upserted", value, failure); }
+/** Script the providerRejected branch. */
+export function upsertSubscriberProviderRejected(value: SubscriberMetadata, failure?: Failure): Case<SubscriberMetadata> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function upsertSubscriberInvalidResponse(value: SubscriberMetadata, failure?: Failure): Case<SubscriberMetadata> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function upsertSubscriberDefect(value: SubscriberMetadata, failure?: Failure): Case<SubscriberMetadata> { return branchCase("defect", value, failure); }
+/** Script a safe retry of upsertSubscriber. */
+export function upsertSubscriberRetry(failure: Failure, retryAfterMs = 0): Case<SubscriberMetadata> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario upsertedDefault for upsertSubscriber. */
+export function upsertSubscriberUpsertedDefault(): Case<SubscriberMetadata> {
+  const value = SubscriberMetadataSchema.parse(parseExactIntegerJSON("{\"emailAddress\":\"alice@example.com\",\"firstName\":\"Alice\",\"id\":204,\"state\":\"active\"}"));
+  return branchCase("upserted", value);
+}
+/** Default upsertSubscriber scenario. */
+export function upsertSubscriberDefault(): Case<SubscriberMetadata> { return upsertSubscriberUpsertedDefault(); }
+
+/** Script the listed branch. */
+export function listTagsListed(value: TagsPage, failure?: Failure): Case<TagsPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listTagsProviderRejected(value: TagsPage, failure?: Failure): Case<TagsPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listTagsInvalidResponse(value: TagsPage, failure?: Failure): Case<TagsPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listTagsDefect(value: TagsPage, failure?: Failure): Case<TagsPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listTags. */
+export function listTagsRetry(failure: Failure, retryAfterMs = 0): Case<TagsPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listTags. */
+export function listTagsListedDefault(): Case<TagsPage> {
+  const value = TagsPageSchema.parse(parseExactIntegerJSON("{\"nextCursor\":\"\",\"tags\":[{\"id\":12,\"name\":\"Welcome\"}]}"));
+  return branchCase("listed", value);
+}
+/** Default listTags scenario. */
+export function listTagsDefault(): Case<TagsPage> { return listTagsListedDefault(); }
+
+/** Script the created branch. */
+export function createTagCreated(value: TagMetadata, failure?: Failure): Case<TagMetadata> { return branchCase("created", value, failure); }
+/** Script the providerRejected branch. */
+export function createTagProviderRejected(value: TagMetadata, failure?: Failure): Case<TagMetadata> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function createTagInvalidResponse(value: TagMetadata, failure?: Failure): Case<TagMetadata> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function createTagDefect(value: TagMetadata, failure?: Failure): Case<TagMetadata> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createTag. */
+export function createTagRetry(failure: Failure, retryAfterMs = 0): Case<TagMetadata> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario createdDefault for createTag. */
+export function createTagCreatedDefault(): Case<TagMetadata> {
+  const value = TagMetadataSchema.parse(parseExactIntegerJSON("{\"id\":12,\"name\":\"Welcome\"}"));
+  return branchCase("created", value);
+}
+/** Default createTag scenario. */
+export function createTagDefault(): Case<TagMetadata> { return createTagCreatedDefault(); }
+
+/** Script the tagged branch. */
+export function tagSubscriberTagged(value: SubscriberMetadata, failure?: Failure): Case<SubscriberMetadata> { return branchCase("tagged", value, failure); }
+/** Script the notFound branch. */
+export function tagSubscriberNotFound(value: SubscriberMetadata, failure?: Failure): Case<SubscriberMetadata> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function tagSubscriberProviderRejected(value: SubscriberMetadata, failure?: Failure): Case<SubscriberMetadata> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function tagSubscriberInvalidResponse(value: SubscriberMetadata, failure?: Failure): Case<SubscriberMetadata> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function tagSubscriberDefect(value: SubscriberMetadata, failure?: Failure): Case<SubscriberMetadata> { return branchCase("defect", value, failure); }
+/** Script a safe retry of tagSubscriber. */
+export function tagSubscriberRetry(failure: Failure, retryAfterMs = 0): Case<SubscriberMetadata> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario taggedDefault for tagSubscriber. */
+export function tagSubscriberTaggedDefault(): Case<SubscriberMetadata> {
+  const value = SubscriberMetadataSchema.parse(parseExactIntegerJSON("{\"emailAddress\":\"alice@example.com\",\"firstName\":\"Alice\",\"id\":204,\"state\":\"active\"}"));
+  return branchCase("tagged", value);
+}
+/** Default tagSubscriber scenario. */
+export function tagSubscriberDefault(): Case<SubscriberMetadata> { return tagSubscriberTaggedDefault(); }
+
+/** Script the removed branch. */
+export function removeTagFromSubscriberRemoved(value: TagRemoval, failure?: Failure): Case<TagRemoval> { return branchCase("removed", value, failure); }
+/** Script the notFound branch. */
+export function removeTagFromSubscriberNotFound(value: TagRemoval, failure?: Failure): Case<TagRemoval> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function removeTagFromSubscriberProviderRejected(value: TagRemoval, failure?: Failure): Case<TagRemoval> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function removeTagFromSubscriberInvalidResponse(value: TagRemoval, failure?: Failure): Case<TagRemoval> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function removeTagFromSubscriberDefect(value: TagRemoval, failure?: Failure): Case<TagRemoval> { return branchCase("defect", value, failure); }
+/** Script a safe retry of removeTagFromSubscriber. */
+export function removeTagFromSubscriberRetry(failure: Failure, retryAfterMs = 0): Case<TagRemoval> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario removedDefault for removeTagFromSubscriber. */
+export function removeTagFromSubscriberRemovedDefault(): Case<TagRemoval> {
+  const value = TagRemovalSchema.parse(parseExactIntegerJSON("{\"removed\":true,\"subscriberId\":204,\"tagId\":12}"));
+  return branchCase("removed", value);
+}
+/** Default removeTagFromSubscriber scenario. */
+export function removeTagFromSubscriberDefault(): Case<TagRemoval> { return removeTagFromSubscriberRemovedDefault(); }
+
+/** Script the listed branch. */
+export function listCustomFieldsListed(value: CustomFieldsPage, failure?: Failure): Case<CustomFieldsPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listCustomFieldsProviderRejected(value: CustomFieldsPage, failure?: Failure): Case<CustomFieldsPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listCustomFieldsInvalidResponse(value: CustomFieldsPage, failure?: Failure): Case<CustomFieldsPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listCustomFieldsDefect(value: CustomFieldsPage, failure?: Failure): Case<CustomFieldsPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listCustomFields. */
+export function listCustomFieldsRetry(failure: Failure, retryAfterMs = 0): Case<CustomFieldsPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listCustomFields. */
+export function listCustomFieldsListedDefault(): Case<CustomFieldsPage> {
+  const value = CustomFieldsPageSchema.parse(parseExactIntegerJSON("{\"customFields\":[{\"id\":8,\"key\":\"interests\",\"label\":\"Interests\",\"name\":\"ck_field_8_interests\"}],\"nextCursor\":\"\"}"));
+  return branchCase("listed", value);
+}
+/** Default listCustomFields scenario. */
+export function listCustomFieldsDefault(): Case<CustomFieldsPage> { return listCustomFieldsListedDefault(); }
+
+/** Script the created branch. */
+export function createCustomFieldCreated(value: CustomFieldMetadata, failure?: Failure): Case<CustomFieldMetadata> { return branchCase("created", value, failure); }
+/** Script the providerRejected branch. */
+export function createCustomFieldProviderRejected(value: CustomFieldMetadata, failure?: Failure): Case<CustomFieldMetadata> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function createCustomFieldInvalidResponse(value: CustomFieldMetadata, failure?: Failure): Case<CustomFieldMetadata> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function createCustomFieldDefect(value: CustomFieldMetadata, failure?: Failure): Case<CustomFieldMetadata> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createCustomField. */
+export function createCustomFieldRetry(failure: Failure, retryAfterMs = 0): Case<CustomFieldMetadata> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario createdDefault for createCustomField. */
+export function createCustomFieldCreatedDefault(): Case<CustomFieldMetadata> {
+  const value = CustomFieldMetadataSchema.parse(parseExactIntegerJSON("{\"id\":8,\"key\":\"interests\",\"label\":\"Interests\",\"name\":\"ck_field_8_interests\"}"));
+  return branchCase("created", value);
+}
+/** Default createCustomField scenario. */
+export function createCustomFieldDefault(): Case<CustomFieldMetadata> { return createCustomFieldCreatedDefault(); }
+
+/** Script the updated branch. */
+export function updateCustomFieldUpdated(value: CustomFieldMetadata, failure?: Failure): Case<CustomFieldMetadata> { return branchCase("updated", value, failure); }
+/** Script the notFound branch. */
+export function updateCustomFieldNotFound(value: CustomFieldMetadata, failure?: Failure): Case<CustomFieldMetadata> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function updateCustomFieldProviderRejected(value: CustomFieldMetadata, failure?: Failure): Case<CustomFieldMetadata> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function updateCustomFieldInvalidResponse(value: CustomFieldMetadata, failure?: Failure): Case<CustomFieldMetadata> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function updateCustomFieldDefect(value: CustomFieldMetadata, failure?: Failure): Case<CustomFieldMetadata> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updateCustomField. */
+export function updateCustomFieldRetry(failure: Failure, retryAfterMs = 0): Case<CustomFieldMetadata> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario updatedDefault for updateCustomField. */
+export function updateCustomFieldUpdatedDefault(): Case<CustomFieldMetadata> {
+  const value = CustomFieldMetadataSchema.parse(parseExactIntegerJSON("{\"id\":8,\"key\":\"interests\",\"label\":\"Interests\",\"name\":\"ck_field_8_interests\"}"));
+  return branchCase("updated", value);
+}
+/** Default updateCustomField scenario. */
+export function updateCustomFieldDefault(): Case<CustomFieldMetadata> { return updateCustomFieldUpdatedDefault(); }
+
+/** Script the deleted branch. */
+export function deleteCustomFieldDeleted(value: CustomFieldDeletion, failure?: Failure): Case<CustomFieldDeletion> { return branchCase("deleted", value, failure); }
+/** Script the notFound branch. */
+export function deleteCustomFieldNotFound(value: CustomFieldDeletion, failure?: Failure): Case<CustomFieldDeletion> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function deleteCustomFieldProviderRejected(value: CustomFieldDeletion, failure?: Failure): Case<CustomFieldDeletion> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function deleteCustomFieldInvalidResponse(value: CustomFieldDeletion, failure?: Failure): Case<CustomFieldDeletion> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function deleteCustomFieldDefect(value: CustomFieldDeletion, failure?: Failure): Case<CustomFieldDeletion> { return branchCase("defect", value, failure); }
+/** Script a safe retry of deleteCustomField. */
+export function deleteCustomFieldRetry(failure: Failure, retryAfterMs = 0): Case<CustomFieldDeletion> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario deletedDefault for deleteCustomField. */
+export function deleteCustomFieldDeletedDefault(): Case<CustomFieldDeletion> {
+  const value = CustomFieldDeletionSchema.parse(parseExactIntegerJSON("{\"customFieldId\":8,\"deleted\":true}"));
+  return branchCase("deleted", value);
+}
+/** Default deleteCustomField scenario. */
+export function deleteCustomFieldDefault(): Case<CustomFieldDeletion> { return deleteCustomFieldDeletedDefault(); }
+
+/** Script the listed branch. */
+export function listFormsListed(value: FormsPage, failure?: Failure): Case<FormsPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listFormsProviderRejected(value: FormsPage, failure?: Failure): Case<FormsPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listFormsInvalidResponse(value: FormsPage, failure?: Failure): Case<FormsPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listFormsDefect(value: FormsPage, failure?: Failure): Case<FormsPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listForms. */
+export function listFormsRetry(failure: Failure, retryAfterMs = 0): Case<FormsPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listForms. */
+export function listFormsListedDefault(): Case<FormsPage> {
+  const value = FormsPageSchema.parse(parseExactIntegerJSON("{\"forms\":[{\"id\":53,\"name\":\"Sign up\",\"type\":\"embed\"}],\"nextCursor\":\"\"}"));
+  return branchCase("listed", value);
+}
+/** Default listForms scenario. */
+export function listFormsDefault(): Case<FormsPage> { return listFormsListedDefault(); }
+
+/** Script the listed branch. */
+export function listFormSubscribersListed(value: SubscribersPage, failure?: Failure): Case<SubscribersPage> { return branchCase("listed", value, failure); }
+/** Script the notFound branch. */
+export function listFormSubscribersNotFound(value: SubscribersPage, failure?: Failure): Case<SubscribersPage> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function listFormSubscribersProviderRejected(value: SubscribersPage, failure?: Failure): Case<SubscribersPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listFormSubscribersInvalidResponse(value: SubscribersPage, failure?: Failure): Case<SubscribersPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listFormSubscribersDefect(value: SubscribersPage, failure?: Failure): Case<SubscribersPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listFormSubscribers. */
+export function listFormSubscribersRetry(failure: Failure, retryAfterMs = 0): Case<SubscribersPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listFormSubscribers. */
+export function listFormSubscribersListedDefault(): Case<SubscribersPage> {
+  const value = SubscribersPageSchema.parse(parseExactIntegerJSON("{\"hasNextPage\":false,\"nextCursor\":\"\",\"perPage\":20,\"subscribers\":[{\"emailAddress\":\"alice@example.com\",\"firstName\":\"Alice\",\"id\":204,\"state\":\"active\"}]}"));
+  return branchCase("listed", value);
+}
+/** Default listFormSubscribers scenario. */
+export function listFormSubscribersDefault(): Case<SubscribersPage> { return listFormSubscribersListedDefault(); }
+
+/** Script the added branch. */
+export function addSubscriberToFormAdded(value: SubscriberMetadata, failure?: Failure): Case<SubscriberMetadata> { return branchCase("added", value, failure); }
+/** Script the notFound branch. */
+export function addSubscriberToFormNotFound(value: SubscriberMetadata, failure?: Failure): Case<SubscriberMetadata> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function addSubscriberToFormProviderRejected(value: SubscriberMetadata, failure?: Failure): Case<SubscriberMetadata> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function addSubscriberToFormInvalidResponse(value: SubscriberMetadata, failure?: Failure): Case<SubscriberMetadata> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function addSubscriberToFormDefect(value: SubscriberMetadata, failure?: Failure): Case<SubscriberMetadata> { return branchCase("defect", value, failure); }
+/** Script a safe retry of addSubscriberToForm. */
+export function addSubscriberToFormRetry(failure: Failure, retryAfterMs = 0): Case<SubscriberMetadata> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario addedDefault for addSubscriberToForm. */
+export function addSubscriberToFormAddedDefault(): Case<SubscriberMetadata> {
+  const value = SubscriberMetadataSchema.parse(parseExactIntegerJSON("{\"emailAddress\":\"alice@example.com\",\"firstName\":\"Alice\",\"id\":204,\"state\":\"active\"}"));
+  return branchCase("added", value);
+}
+/** Default addSubscriberToForm scenario. */
+export function addSubscriberToFormDefault(): Case<SubscriberMetadata> { return addSubscriberToFormAddedDefault(); }
+
+/** Script the listed branch. */
+export function listSequencesListed(value: SequencesPage, failure?: Failure): Case<SequencesPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listSequencesProviderRejected(value: SequencesPage, failure?: Failure): Case<SequencesPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listSequencesInvalidResponse(value: SequencesPage, failure?: Failure): Case<SequencesPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listSequencesDefect(value: SequencesPage, failure?: Failure): Case<SequencesPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listSequences. */
+export function listSequencesRetry(failure: Failure, retryAfterMs = 0): Case<SequencesPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listSequences. */
+export function listSequencesListedDefault(): Case<SequencesPage> {
+  const value = SequencesPageSchema.parse(parseExactIntegerJSON("{\"nextCursor\":\"\",\"sequences\":[{\"active\":true,\"id\":61,\"name\":\"Welcome series\",\"repeat\":false}]}"));
+  return branchCase("listed", value);
+}
+/** Default listSequences scenario. */
+export function listSequencesDefault(): Case<SequencesPage> { return listSequencesListedDefault(); }
+
+/** Script the listed branch. */
+export function listSequenceSubscribersListed(value: SubscribersPage, failure?: Failure): Case<SubscribersPage> { return branchCase("listed", value, failure); }
+/** Script the notFound branch. */
+export function listSequenceSubscribersNotFound(value: SubscribersPage, failure?: Failure): Case<SubscribersPage> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function listSequenceSubscribersProviderRejected(value: SubscribersPage, failure?: Failure): Case<SubscribersPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listSequenceSubscribersInvalidResponse(value: SubscribersPage, failure?: Failure): Case<SubscribersPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listSequenceSubscribersDefect(value: SubscribersPage, failure?: Failure): Case<SubscribersPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listSequenceSubscribers. */
+export function listSequenceSubscribersRetry(failure: Failure, retryAfterMs = 0): Case<SubscribersPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listSequenceSubscribers. */
+export function listSequenceSubscribersListedDefault(): Case<SubscribersPage> {
+  const value = SubscribersPageSchema.parse(parseExactIntegerJSON("{\"hasNextPage\":false,\"nextCursor\":\"\",\"perPage\":20,\"subscribers\":[{\"emailAddress\":\"alice@example.com\",\"firstName\":\"Alice\",\"id\":204,\"state\":\"active\"}]}"));
+  return branchCase("listed", value);
+}
+/** Default listSequenceSubscribers scenario. */
+export function listSequenceSubscribersDefault(): Case<SubscribersPage> { return listSequenceSubscribersListedDefault(); }
+
+/** Script the added branch. */
+export function addSubscriberToSequenceAdded(value: SubscriberMetadata, failure?: Failure): Case<SubscriberMetadata> { return branchCase("added", value, failure); }
+/** Script the notFound branch. */
+export function addSubscriberToSequenceNotFound(value: SubscriberMetadata, failure?: Failure): Case<SubscriberMetadata> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function addSubscriberToSequenceProviderRejected(value: SubscriberMetadata, failure?: Failure): Case<SubscriberMetadata> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function addSubscriberToSequenceDefect(value: SubscriberMetadata, failure?: Failure): Case<SubscriberMetadata> { return branchCase("defect", value, failure); }
+/** Script a safe retry of addSubscriberToSequence. */
+export function addSubscriberToSequenceRetry(failure: Failure, retryAfterMs = 0): Case<SubscriberMetadata> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain addSubscriberToSequence attempt. */
+export function addSubscriberToSequenceUncertain(value: SubscriberMetadata, failure: Failure): Case<SubscriberMetadata> { return uncertainCase(value, failure); }
+/** Manifest scenario addedDefault for addSubscriberToSequence. */
+export function addSubscriberToSequenceAddedDefault(): Case<SubscriberMetadata> {
+  const value = SubscriberMetadataSchema.parse(parseExactIntegerJSON("{\"emailAddress\":\"alice@example.com\",\"firstName\":\"Alice\",\"id\":204,\"state\":\"active\"}"));
+  return branchCase("added", value);
+}
+/** Default addSubscriberToSequence scenario. */
+export function addSubscriberToSequenceDefault(): Case<SubscriberMetadata> { return addSubscriberToSequenceAddedDefault(); }
+
+/** Script the listed branch. */
+export function listTagSubscribersListed(value: SubscribersPage, failure?: Failure): Case<SubscribersPage> { return branchCase("listed", value, failure); }
+/** Script the notFound branch. */
+export function listTagSubscribersNotFound(value: SubscribersPage, failure?: Failure): Case<SubscribersPage> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function listTagSubscribersProviderRejected(value: SubscribersPage, failure?: Failure): Case<SubscribersPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listTagSubscribersInvalidResponse(value: SubscribersPage, failure?: Failure): Case<SubscribersPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listTagSubscribersDefect(value: SubscribersPage, failure?: Failure): Case<SubscribersPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listTagSubscribers. */
+export function listTagSubscribersRetry(failure: Failure, retryAfterMs = 0): Case<SubscribersPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listTagSubscribers. */
+export function listTagSubscribersListedDefault(): Case<SubscribersPage> {
+  const value = SubscribersPageSchema.parse(parseExactIntegerJSON("{\"hasNextPage\":false,\"nextCursor\":\"\",\"perPage\":20,\"subscribers\":[{\"emailAddress\":\"alice@example.com\",\"firstName\":\"Alice\",\"id\":204,\"state\":\"active\"}]}"));
+  return branchCase("listed", value);
+}
+/** Default listTagSubscribers scenario. */
+export function listTagSubscribersDefault(): Case<SubscribersPage> { return listTagSubscribersListedDefault(); }
+
 /** Scripted operations and manifest defaults for this connector. */
 export class GeneratedMock implements Operations {
   readonly #listSubscribers: MockQuery<ListSubscribersInput, SubscribersPage>;
   readonly #getSubscriber: MockQuery<GetSubscriberInput, SubscriberMetadata>;
+  readonly #upsertSubscriber: MockMutation<UpsertSubscriberInput, SubscriberMetadata>;
+  readonly #listTags: MockQuery<ListTagsInput, TagsPage>;
+  readonly #createTag: MockMutation<CreateTagInput, TagMetadata>;
+  readonly #tagSubscriber: MockMutation<TagSubscriberInput, SubscriberMetadata>;
+  readonly #removeTagFromSubscriber: MockMutation<TagSubscriberInput, TagRemoval>;
+  readonly #listCustomFields: MockQuery<ListCustomFieldsInput, CustomFieldsPage>;
+  readonly #createCustomField: MockMutation<CreateCustomFieldInput, CustomFieldMetadata>;
+  readonly #updateCustomField: MockMutation<UpdateCustomFieldInput, CustomFieldMetadata>;
+  readonly #deleteCustomField: MockMutation<CustomFieldIDInput, CustomFieldDeletion>;
+  readonly #listForms: MockQuery<ListFormsInput, FormsPage>;
+  readonly #listFormSubscribers: MockQuery<ListFormSubscribersInput, SubscribersPage>;
+  readonly #addSubscriberToForm: MockMutation<AddSubscriberToFormInput, SubscriberMetadata>;
+  readonly #listSequences: MockQuery<ListSequencesInput, SequencesPage>;
+  readonly #listSequenceSubscribers: MockQuery<ListSequenceSubscribersInput, SubscribersPage>;
+  readonly #addSubscriberToSequence: MockMutation<AddSubscriberToSequenceInput, SubscriberMetadata>;
+  readonly #listTagSubscribers: MockQuery<ListTagSubscribersInput, SubscribersPage>;
   readonly #connection: Connection;
 
   constructor(connectionName: string) {
     this.#listSubscribers = newQuery<ListSubscribersInput, SubscribersPage>(ListSubscribersDefinition).default(listSubscribersDefault());
     this.#getSubscriber = newQuery<GetSubscriberInput, SubscriberMetadata>(GetSubscriberDefinition).default(getSubscriberDefault());
+    this.#upsertSubscriber = newMutation<UpsertSubscriberInput, SubscriberMetadata>(UpsertSubscriberDefinition).default(upsertSubscriberDefault());
+    this.#listTags = newQuery<ListTagsInput, TagsPage>(ListTagsDefinition).default(listTagsDefault());
+    this.#createTag = newMutation<CreateTagInput, TagMetadata>(CreateTagDefinition).default(createTagDefault());
+    this.#tagSubscriber = newMutation<TagSubscriberInput, SubscriberMetadata>(TagSubscriberDefinition).default(tagSubscriberDefault());
+    this.#removeTagFromSubscriber = newMutation<TagSubscriberInput, TagRemoval>(RemoveTagFromSubscriberDefinition).default(removeTagFromSubscriberDefault());
+    this.#listCustomFields = newQuery<ListCustomFieldsInput, CustomFieldsPage>(ListCustomFieldsDefinition).default(listCustomFieldsDefault());
+    this.#createCustomField = newMutation<CreateCustomFieldInput, CustomFieldMetadata>(CreateCustomFieldDefinition).default(createCustomFieldDefault());
+    this.#updateCustomField = newMutation<UpdateCustomFieldInput, CustomFieldMetadata>(UpdateCustomFieldDefinition).default(updateCustomFieldDefault());
+    this.#deleteCustomField = newMutation<CustomFieldIDInput, CustomFieldDeletion>(DeleteCustomFieldDefinition).default(deleteCustomFieldDefault());
+    this.#listForms = newQuery<ListFormsInput, FormsPage>(ListFormsDefinition).default(listFormsDefault());
+    this.#listFormSubscribers = newQuery<ListFormSubscribersInput, SubscribersPage>(ListFormSubscribersDefinition).default(listFormSubscribersDefault());
+    this.#addSubscriberToForm = newMutation<AddSubscriberToFormInput, SubscriberMetadata>(AddSubscriberToFormDefinition).default(addSubscriberToFormDefault());
+    this.#listSequences = newQuery<ListSequencesInput, SequencesPage>(ListSequencesDefinition).default(listSequencesDefault());
+    this.#listSequenceSubscribers = newQuery<ListSequenceSubscribersInput, SubscribersPage>(ListSequenceSubscribersDefinition).default(listSequenceSubscribersDefault());
+    this.#addSubscriberToSequence = newMutation<AddSubscriberToSequenceInput, SubscriberMetadata>(AddSubscriberToSequenceDefinition).default(addSubscriberToSequenceDefault());
+    this.#listTagSubscribers = newQuery<ListTagSubscribersInput, SubscribersPage>(ListTagSubscribersDefinition).default(listTagSubscribersDefault());
     this.#connection = newConnectionWithOperations(this, { provider: ProviderID, name: connectionName });
   }
 
   connection(): Connection { return this.#connection; }
   listSubscribers(): MockQuery<ListSubscribersInput, SubscribersPage> { return this.#listSubscribers; }
   getSubscriber(): MockQuery<GetSubscriberInput, SubscriberMetadata> { return this.#getSubscriber; }
+  upsertSubscriber(): MockMutation<UpsertSubscriberInput, SubscriberMetadata> { return this.#upsertSubscriber; }
+  listTags(): MockQuery<ListTagsInput, TagsPage> { return this.#listTags; }
+  createTag(): MockMutation<CreateTagInput, TagMetadata> { return this.#createTag; }
+  tagSubscriber(): MockMutation<TagSubscriberInput, SubscriberMetadata> { return this.#tagSubscriber; }
+  removeTagFromSubscriber(): MockMutation<TagSubscriberInput, TagRemoval> { return this.#removeTagFromSubscriber; }
+  listCustomFields(): MockQuery<ListCustomFieldsInput, CustomFieldsPage> { return this.#listCustomFields; }
+  createCustomField(): MockMutation<CreateCustomFieldInput, CustomFieldMetadata> { return this.#createCustomField; }
+  updateCustomField(): MockMutation<UpdateCustomFieldInput, CustomFieldMetadata> { return this.#updateCustomField; }
+  deleteCustomField(): MockMutation<CustomFieldIDInput, CustomFieldDeletion> { return this.#deleteCustomField; }
+  listForms(): MockQuery<ListFormsInput, FormsPage> { return this.#listForms; }
+  listFormSubscribers(): MockQuery<ListFormSubscribersInput, SubscribersPage> { return this.#listFormSubscribers; }
+  addSubscriberToForm(): MockMutation<AddSubscriberToFormInput, SubscriberMetadata> { return this.#addSubscriberToForm; }
+  listSequences(): MockQuery<ListSequencesInput, SequencesPage> { return this.#listSequences; }
+  listSequenceSubscribers(): MockQuery<ListSequenceSubscribersInput, SubscribersPage> { return this.#listSequenceSubscribers; }
+  addSubscriberToSequence(): MockMutation<AddSubscriberToSequenceInput, SubscriberMetadata> { return this.#addSubscriberToSequence; }
+  listTagSubscribers(): MockQuery<ListTagSubscribersInput, SubscribersPage> { return this.#listTagSubscribers; }
   assertNoFailures(): void {
     this.#listSubscribers.assertNoFailures();
     this.#getSubscriber.assertNoFailures();
+    this.#upsertSubscriber.assertNoFailures();
+    this.#listTags.assertNoFailures();
+    this.#createTag.assertNoFailures();
+    this.#tagSubscriber.assertNoFailures();
+    this.#removeTagFromSubscriber.assertNoFailures();
+    this.#listCustomFields.assertNoFailures();
+    this.#createCustomField.assertNoFailures();
+    this.#updateCustomField.assertNoFailures();
+    this.#deleteCustomField.assertNoFailures();
+    this.#listForms.assertNoFailures();
+    this.#listFormSubscribers.assertNoFailures();
+    this.#addSubscriberToForm.assertNoFailures();
+    this.#listSequences.assertNoFailures();
+    this.#listSequenceSubscribers.assertNoFailures();
+    this.#addSubscriberToSequence.assertNoFailures();
+    this.#listTagSubscribers.assertNoFailures();
   }
 }

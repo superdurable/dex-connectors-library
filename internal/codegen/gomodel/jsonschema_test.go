@@ -184,3 +184,56 @@ func TestJSONSchemaFailsOnMissingModels(t *testing.T) {
 		t.Error("a missing reference must fail")
 	}
 }
+
+func TestNullableInputDefaultPreservesGoWirePresence(t *testing.T) {
+	directory := filepath.Join("testdata", "models")
+	graph, err := Load(directory, []string{"NullableInputDefault"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	document, err := graph.JSONSchema("NullableInputDefault")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !reflect.DeepEqual(document["required"], []string{"required"}) {
+		t.Fatalf("required fields: %v", document["required"])
+	}
+	values := document["properties"].(map[string]any)["values"].(map[string]any)
+	if value, present := values["default"]; !present || value != nil {
+		t.Fatalf("input default: %v", values)
+	}
+	for _, field := range graph.Models[0].Fields {
+		if field.Optional || !field.Type.Nullable {
+			t.Fatalf("Go wire field changed: %+v", field)
+		}
+	}
+	if _, err := Load(directory, []string{"InvalidInputDefault"}); err == nil {
+		t.Fatal("accepted a null default on a string")
+	}
+}
+
+func TestAbsentInputDefaultPreservesGoWirePresence(t *testing.T) {
+	directory := filepath.Join("testdata", "models")
+	graph, err := Load(directory, []string{"AbsentInputDefault"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, field := range graph.Models[0].Fields {
+		if !field.DefaultsToAbsentOnInput || field.DefaultsToNullOnInput {
+			t.Fatalf("absent input default lost: %+v", field)
+		}
+	}
+	document, err := graph.JSONSchema("AbsentInputDefault")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !reflect.DeepEqual(document["required"], []string{"body"}) {
+		t.Fatalf("required Go wire fields changed: %v", document["required"])
+	}
+	if _, err := Load(directory, []string{"InvalidAbsentInputDefault"}); err == nil {
+		t.Fatal("accepted an absent default on a required map")
+	}
+	if _, err := Load(directory, []string{"InvalidArrayInputDefault"}); err == nil {
+		t.Fatal("accepted an absent default on a fixed-length array")
+	}
+}

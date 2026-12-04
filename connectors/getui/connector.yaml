@@ -9,9 +9,12 @@ metadata:
   version: v0.1.0
 spec:
   languages:
-    python: {version: v0.1.0, operations: [getDailyPushReport], triggers: []}
+    java: {version: v0.1.0, operations: [getDailyPushReport], triggers: []}
+    rust: {version: v0.1.0, operations: [getDailyPushReport], triggers: []}
+    python: {version: v0.2.0, operations: [getDailyPushReport], triggers: []}
     typescript:
-      version: v0.1.0
+      version: v0.2.0
+      exactIntegerModels: [GetDailyPushReportOutput]
       package: "@superdurable/connector-getui"
       operations: [getDailyPushReport]
       triggers: []

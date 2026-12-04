@@ -4,9 +4,107 @@
   "package": {
     "ecosystem": "pypi",
     "name": "dex-connector-doist-todoist",
-    "version": "0.1.1"
+    "version": "0.2.0"
   },
   "factories": [
+    {
+      "name": "new_close_task_step",
+      "kind": "mutation",
+      "operationId": "closeTask",
+      "inputType": "CloseTaskInput",
+      "description": "Close a task through a Sync command whose stable UUID prevents advancing a recurring task twice on retry.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "closed",
+          "field": "closed",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CloseTaskInput identifies a task to close, including a recurring task.",
+        "properties": {
+          "taskId": {
+            "description": "TaskID is Todoist's opaque task ID, not a task URL or title.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "taskId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_reopen_task_step",
+      "kind": "mutation",
+      "operationId": "reopenTask",
+      "inputType": "ReopenTaskInput",
+      "description": "Restore one completed task to active status by immutable task ID.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "reopened",
+          "field": "reopened",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ReopenTaskInput identifies a completed task to restore.",
+        "properties": {
+          "taskId": {
+            "description": "TaskID is Todoist's opaque task ID, not a URL or title.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "taskId"
+        ],
+        "type": "object"
+      }
+    },
     {
       "name": "new_get_task_step",
       "kind": "query",

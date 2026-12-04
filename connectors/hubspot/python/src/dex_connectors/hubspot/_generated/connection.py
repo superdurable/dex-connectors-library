@@ -11,13 +11,13 @@ from dex_connectors.sdk.projectconfig.provider import RefreshingCredentialProvid
 from dex_connectors.sdk.oauthtoken import ManifestCredentialRefreshDriver
 
 from ..client import Client, Config, Credentials
-from .definitions import CONNECTOR_ID, GET_OBJECT_DEFINITION, SEARCH_OBJECTS_DEFINITION, UPDATE_OBJECT_DEFINITION, UPSERT_OBJECT_DEFINITION
+from .definitions import CONNECTOR_ID, CREATE_OBJECT_DEFINITION, DELETE_OBJECT_DEFINITION, GET_OBJECT_DEFINITION, SEARCH_OBJECTS_DEFINITION, UPDATE_OBJECT_DEFINITION, UPSERT_OBJECT_DEFINITION
 from .refresh import AUTHORIZATION, CREDENTIAL_FIELDS
-from ..models import CRMObject, GetObjectInput, ObjectPage, SearchObjectsInput, UpdateObjectInput, UpsertObjectInput, UpsertedObject
+from ..models import CRMObject, CreateObjectInput, DeleteObjectInput, DeletedObject, GetObjectInput, ObjectPage, SearchObjectsInput, UpdateObjectInput, UpsertObjectInput, UpsertedObject
 
 class Connection:
 
-    __slots__ = ('_search_objects', '_get_object', '_upsert_object', '_update_object', '_client', 'reference')
+    __slots__ = ('_search_objects', '_get_object', '_upsert_object', '_update_object', '_create_object', '_delete_object', '_client', 'reference')
 
     def __init__(self,
         reference: ConnectionRef,
@@ -25,10 +25,12 @@ class Connection:
         get_object: Query[GetObjectInput, CRMObject],
         upsert_object: Mutation[UpsertObjectInput, UpsertedObject],
         update_object: Mutation[UpdateObjectInput, CRMObject],
+        create_object: Mutation[CreateObjectInput, CRMObject],
+        delete_object: Mutation[DeleteObjectInput, DeletedObject],
         client: Client | None = None,
     ) -> None:
         reference.validate()
-        if reference.provider != CONNECTOR_ID or search_objects is None or get_object is None or upsert_object is None or update_object is None:
+        if reference.provider != CONNECTOR_ID or search_objects is None or get_object is None or upsert_object is None or update_object is None or create_object is None or delete_object is None:
             raise ValueError("HubSpot connection provider and operations are required")
         if search_objects.definition().operation != SEARCH_OBJECTS_DEFINITION.operation:
             raise ValueError("HubSpot connection operation identity differs")
@@ -38,11 +40,17 @@ class Connection:
             raise ValueError("HubSpot connection operation identity differs")
         if update_object.definition().operation != UPDATE_OBJECT_DEFINITION.operation:
             raise ValueError("HubSpot connection operation identity differs")
+        if create_object.definition().operation != CREATE_OBJECT_DEFINITION.operation:
+            raise ValueError("HubSpot connection operation identity differs")
+        if delete_object.definition().operation != DELETE_OBJECT_DEFINITION.operation:
+            raise ValueError("HubSpot connection operation identity differs")
         self.reference = reference
         self._search_objects = search_objects
         self._get_object = get_object
         self._upsert_object = upsert_object
         self._update_object = update_object
+        self._create_object = create_object
+        self._delete_object = delete_object
         self._client = client
 
     def search_objects(self) -> Query[SearchObjectsInput, ObjectPage]:
@@ -56,6 +64,12 @@ class Connection:
 
     def update_object(self) -> Mutation[UpdateObjectInput, CRMObject]:
         return self._update_object
+
+    def create_object(self) -> Mutation[CreateObjectInput, CRMObject]:
+        return self._create_object
+
+    def delete_object(self) -> Mutation[DeleteObjectInput, DeletedObject]:
+        return self._delete_object
 
     async def aclose(self) -> None:
         if self._client is not None:
@@ -73,7 +87,7 @@ setattr(Connection, '__module__', 'dex_connectors.hubspot.connection')
 def new_connection(client: Client, reference: ConnectionRef) -> Connection:
     if client is None:
         raise ValueError("HubSpot client is required")
-    return Connection(reference, client.search_objects(), client.get_object(), client.upsert_object(), client.update_object(), client)
+    return Connection(reference, client.search_objects(), client.get_object(), client.upsert_object(), client.update_object(), client.create_object(), client.delete_object(), client)
 
 setattr(new_connection, '__module__', 'dex_connectors.hubspot.connection')
 
@@ -83,9 +97,11 @@ def new_connection_with_operations(
     get_object: Query[GetObjectInput, CRMObject],
     upsert_object: Mutation[UpsertObjectInput, UpsertedObject],
     update_object: Mutation[UpdateObjectInput, CRMObject],
+    create_object: Mutation[CreateObjectInput, CRMObject],
+    delete_object: Mutation[DeleteObjectInput, DeletedObject],
     reference: ConnectionRef,
 ) -> Connection:
-    return Connection(reference, search_objects, get_object, upsert_object, update_object)
+    return Connection(reference, search_objects, get_object, upsert_object, update_object, create_object, delete_object)
 
 setattr(new_connection_with_operations, '__module__', 'dex_connectors.hubspot.connection')
 

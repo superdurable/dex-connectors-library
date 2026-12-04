@@ -1,0 +1,505 @@
+{
+  "connectorId": "contentful",
+  "releaseTag": "connectors/contentful/go/v0.3.1",
+  "package": {
+    "ecosystem": "cargo",
+    "name": "dex-connector-contentful",
+    "version": "0.1.0"
+  },
+  "factories": [
+    {
+      "name": "new_get_entry_step",
+      "kind": "query",
+      "operationId": "getEntry",
+      "inputType": "GetEntryInput",
+      "description": "Get one published Contentful entry.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetEntryInput identifies one published entry.",
+        "properties": {
+          "entryId": {
+            "description": "EntryID is the published entry ID.",
+            "type": "string"
+          },
+          "environmentId": {
+            "description": "EnvironmentID is the environment ID, usually master.",
+            "type": "string"
+          },
+          "spaceId": {
+            "description": "SpaceID is the Contentful space ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "entryId",
+          "environmentId",
+          "spaceId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_list_entries_step",
+      "kind": "query",
+      "operationId": "listEntries",
+      "inputType": "ListEntriesInput",
+      "description": "List one page of published entries in a space and environment.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListEntriesInput selects one page of published entries.",
+        "properties": {
+          "environmentId": {
+            "description": "EnvironmentID is the environment ID.",
+            "type": "string"
+          },
+          "limit": {
+            "description": "Limit caps entries, from 1 through 1000; zero uses the provider default.",
+            "type": "integer"
+          },
+          "skip": {
+            "description": "Skip is the zero-based offset.",
+            "type": "integer"
+          },
+          "spaceId": {
+            "description": "SpaceID is the Contentful space ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "environmentId",
+          "spaceId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_get_asset_step",
+      "kind": "query",
+      "operationId": "getAsset",
+      "inputType": "GetAssetInput",
+      "description": "Read one published asset from the Content Delivery API.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetAssetInput identifies one published asset.",
+        "properties": {
+          "assetId": {
+            "description": "AssetID is the published asset ID.",
+            "type": "string"
+          },
+          "environmentId": {
+            "description": "EnvironmentID is the environment ID, usually master.",
+            "type": "string"
+          },
+          "spaceId": {
+            "description": "SpaceID is the Contentful space ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "assetId",
+          "environmentId",
+          "spaceId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_list_assets_step",
+      "kind": "query",
+      "operationId": "listAssets",
+      "inputType": "ContentfulPageInput",
+      "description": "Read a page of published assets from the Content Delivery API.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ContentfulPageInput selects one bounded collection page.",
+        "properties": {
+          "environmentId": {
+            "description": "EnvironmentID is the environment ID, usually master.",
+            "type": "string"
+          },
+          "limit": {
+            "description": "Limit is 1 through 1000; zero uses the provider default.",
+            "type": "integer"
+          },
+          "skip": {
+            "description": "Skip is the zero-based offset.",
+            "type": "integer"
+          },
+          "spaceId": {
+            "description": "SpaceID is the Contentful space ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "environmentId",
+          "spaceId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_get_content_type_step",
+      "kind": "query",
+      "operationId": "getContentType",
+      "inputType": "GetContentTypeInput",
+      "description": "Read one published content type from the Content Delivery API.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetContentTypeInput identifies one published content type.",
+        "properties": {
+          "contentTypeId": {
+            "description": "ContentTypeID is the content type ID.",
+            "type": "string"
+          },
+          "environmentId": {
+            "description": "EnvironmentID is the environment ID, usually master.",
+            "type": "string"
+          },
+          "spaceId": {
+            "description": "SpaceID is the Contentful space ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "contentTypeId",
+          "environmentId",
+          "spaceId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_list_content_types_step",
+      "kind": "query",
+      "operationId": "listContentTypes",
+      "inputType": "ContentfulPageInput",
+      "description": "Read a page of published content types from the Content Delivery API.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ContentfulPageInput selects one bounded collection page.",
+        "properties": {
+          "environmentId": {
+            "description": "EnvironmentID is the environment ID, usually master.",
+            "type": "string"
+          },
+          "limit": {
+            "description": "Limit is 1 through 1000; zero uses the provider default.",
+            "type": "integer"
+          },
+          "skip": {
+            "description": "Skip is the zero-based offset.",
+            "type": "integer"
+          },
+          "spaceId": {
+            "description": "SpaceID is the Contentful space ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "environmentId",
+          "spaceId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_get_space_step",
+      "kind": "query",
+      "operationId": "getSpace",
+      "inputType": "GetSpaceInput",
+      "description": "Read one space and its locales from the Content Delivery API.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetSpaceInput identifies one space visible to the delivery token.",
+        "properties": {
+          "spaceId": {
+            "description": "SpaceID is the Contentful space ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "spaceId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_list_locales_step",
+      "kind": "query",
+      "operationId": "listLocales",
+      "inputType": "ContentfulPageInput",
+      "description": "Read the locales of one environment from the Content Delivery API.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ContentfulPageInput selects one bounded collection page.",
+        "properties": {
+          "environmentId": {
+            "description": "EnvironmentID is the environment ID, usually master.",
+            "type": "string"
+          },
+          "limit": {
+            "description": "Limit is 1 through 1000; zero uses the provider default.",
+            "type": "integer"
+          },
+          "skip": {
+            "description": "Skip is the zero-based offset.",
+            "type": "integer"
+          },
+          "spaceId": {
+            "description": "SpaceID is the Contentful space ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "environmentId",
+          "spaceId"
+        ],
+        "type": "object"
+      }
+    }
+  ]
+}

@@ -10,14 +10,16 @@ metadata:
 spec:
   provider: google
   languages:
+    java: {version: v0.1.0, package: io.superdurable:dex-connector-google-gemini, operations: [generateContent, listFileSearchStores, getFileSearchStore, createFileSearchStore, deleteFileSearchStore], triggers: []}
+    rust: {version: v0.1.0, package: dex-connector-google-gemini, operations: [generateContent, listFileSearchStores, getFileSearchStore, createFileSearchStore, deleteFileSearchStore], triggers: []}
     python:
-      version: v0.1.0
-      operations: [generateContent]
+      version: v0.2.0
+      operations: [generateContent, listFileSearchStores, getFileSearchStore, createFileSearchStore, deleteFileSearchStore]
       triggers: []
     typescript:
-      version: v0.1.0
+      version: v0.2.0
       package: '@superdurable/connector-google-gemini'
-      operations: [generateContent]
+      operations: [generateContent, listFileSearchStores, getFileSearchStore, createFileSearchStore, deleteFileSearchStore]
       triggers: []
   codegen:
     go:

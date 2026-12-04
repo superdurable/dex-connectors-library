@@ -1,0 +1,81 @@
+// Copyright (c) 2026 Super Durable
+// SPDX-License-Identifier: MIT
+
+plugins {
+    id 'java-library'
+    id 'maven-publish'
+}
+
+repositories { mavenCentral() }
+
+dependencies {
+    api "io.superdurable:dex-connectors-sdk:${dexConnectorsSdkVersion}"
+    implementation 'org.jsoup:jsoup:1.24.1'
+    testImplementation 'software.amazon.awssdk:s3:2.59.11'
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.11.4'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.release = 8
+    options.encoding = 'UTF-8'
+}
+
+def fixture = file('../../../../conformance/connectors/microsoft/outlook-mail/scenarios.json')
+
+sourceSets {
+    example {
+        java.srcDirs 'examples', '../../../../sdkjava/examples/hosted-project'
+        compileClasspath += sourceSets.main.output + configurations.testRuntimeClasspath
+        runtimeClasspath += output + compileClasspath
+    }
+    test {
+        java.srcDir '../../../../conformance/runners/java'
+        compileClasspath += sourceSets.example.output
+        runtimeClasspath += sourceSets.example.output
+    }
+}
+
+java {
+    withSourcesJar()
+    withJavadocJar()
+}
+
+publishing {
+    publications {
+        connector(MavenPublication) {
+            from components.java
+            pom {
+                name = project.name
+                description = 'Typed Microsoft Graph Outlook Mail operations for Dex.'
+                url = 'https://github.com/superdurable/dex-connectors-library'
+                licenses { license { name = 'MIT'; url = 'https://opensource.org/licenses/MIT' } }
+                developers { developer { name = 'Super Durable' } }
+                scm {
+                    url = 'https://github.com/superdurable/dex-connectors-library'
+                    connection = 'scm:git:https://github.com/superdurable/dex-connectors-library.git'
+                    developerConnection = 'scm:git:ssh://git@github.com/superdurable/dex-connectors-library.git'
+                }
+            }
+        }
+    }
+}
+
+tasks.register('outlookMailWorker', JavaExec) {
+    classpath = sourceSets.example.runtimeClasspath
+    mainClass = 'io.superdurable.dexconnectors.outlookmail.OutlookMailWorker'
+}
+
+tasks.register('dexDevTest', Test) {
+    useJUnitPlatform { includeTags 'dex-dev' }
+    outputs.upToDateWhen { false }
+    testClassesDirs = sourceSets.test.output.classesDirs
+    classpath = sourceSets.test.runtimeClasspath
+    systemProperty 'outlook.conformance.fixture', fixture.absolutePath
+}
+
+test {
+    useJUnitPlatform { excludeTags 'dex-dev' }
+    inputs.file(fixture)
+    systemProperty 'outlook.conformance.fixture', fixture.absolutePath
+}

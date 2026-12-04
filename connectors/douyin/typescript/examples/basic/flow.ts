@@ -1,13 +1,13 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { Attribute, StepList, StepRef, gracefulComplete, jsonCodec, type Context, type Flow, type PersistenceSchema, type Step, type StepDecision } from '@superdurable/dex';
+import { Attribute, StepList, StepRef, gracefulComplete, type Context, type Flow, type PersistenceSchema, type Step, type StepDecision } from '@superdurable/dex';
 import type { QueryResult } from '@superdurable/connectors-sdk';
-import { newGetBehaviorSummaryStep, type Connection, type GetBehaviorSummaryInput, type GetBehaviorSummaryOutput } from '@superdurable/connector-douyin';
+import { exactIntegerJSONCodec, newGetBehaviorSummaryStep, type Connection, type GetBehaviorSummaryInput, type GetBehaviorSummaryOutput } from '@superdurable/connector-douyin';
 
 /** Static Dex Web connection for this example. */
 export const ConnectionName = 'douyin';
-const resultAttribute = new Attribute<GetBehaviorSummaryOutput>('douyin-result', jsonCodec<GetBehaviorSummaryOutput>());
+const resultAttribute = new Attribute<GetBehaviorSummaryOutput>('douyin-result', exactIntegerJSONCodec<GetBehaviorSummaryOutput>());
 
 /** Query Douyin through a typed connector Step. */
 export class DouyinInspectionFlow implements Flow<GetBehaviorSummaryInput> {
@@ -34,6 +34,7 @@ export class DouyinInspectionFlow implements Flow<GetBehaviorSummaryInput> {
 // dex:group group-id:result group-label:"Result"
 // dex:explanation text:"Persist the selected provider result and complete the Flow."
 class CompleteInspection implements Step<QueryResult<GetBehaviorSummaryOutput>> {
+  readonly inputCodec = exactIntegerJSONCodec<QueryResult<GetBehaviorSummaryOutput>>();
   /** Return the stable Step identity. */ getStepType(): string { return 'CompleteDouyin'; }
   /** Persist the Query result. */
   execute(context: Context, result: QueryResult<GetBehaviorSummaryOutput>): StepDecision {

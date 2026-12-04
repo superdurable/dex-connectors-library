@@ -12,3 +12,4 @@ export {
   DefaultPostPageLimit, ListSubredditPostsOperation, MaxPostPageLimit, MaxSearchQueryCharacters, MaxSelfTextBytes,
   MaxSubredditsPerListing, SearchPostsOperation,
 } from './post_listings.js';
+export { GetUserOperation, GetSubredditOperation, GetSubredditRulesOperation, SearchSubredditsOperation, ListSubredditsOperation, ListPostCommentsOperation } from './public_reads.js';

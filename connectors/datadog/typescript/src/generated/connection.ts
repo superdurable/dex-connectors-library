@@ -2,17 +2,25 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { ConnectionRefSchema, type ConnectionRef, type Query } from '@superdurable/connectors-sdk';
+import { ConnectionRefSchema, type ConnectionRef, type Mutation, type Query } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
-import type { QueryMetricsInput, MetricsQuery, ListMonitorsInput, MonitorsPage } from './models.js';
+import type { CreateMonitorInput, Monitor, QueryMetricsInput, MetricsQuery, ListMonitorsInput, MonitorsPage, GetMonitorInput, UpdateMonitorInput, DeleteMonitorInput, DeletedMonitor } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
 export interface Operations {
+  /** Invoke createMonitor through this connection. */
+  createMonitor(): Mutation<CreateMonitorInput, Monitor>;
   /** Invoke queryMetrics through this connection. */
   queryMetrics(): Query<QueryMetricsInput, MetricsQuery>;
   /** Invoke listMonitors through this connection. */
   listMonitors(): Query<ListMonitorsInput, MonitorsPage>;
+  /** Invoke getMonitor through this connection. */
+  getMonitor(): Query<GetMonitorInput, Monitor>;
+  /** Invoke updateMonitor through this connection. */
+  updateMonitor(): Mutation<UpdateMonitorInput, Monitor>;
+  /** Invoke deleteMonitor through this connection. */
+  deleteMonitor(): Mutation<DeleteMonitorInput, DeletedMonitor>;
 }
 
 /** Named connector connection kept outside Flow state. */

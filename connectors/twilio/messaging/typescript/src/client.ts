@@ -5,7 +5,7 @@ import { AddressRefusal, BodyTooLargeError, MaxErrorBodyBytes, ProviderStalledEr
 import { ConnectionNotSelectedError, CredentialBrokerRejectedError, ObjectNotFoundError } from '@superdurable/connectors-sdk/projectconfig';
 import { ReauthorizationRequiredError, SecretString, resolveCredentialAfterRejection, type Call, type CredentialProvider, type CredentialRefreshDriver, type Failure, type ReceiptDraft } from '@superdurable/connectors-sdk';
 import { isCredentialMaterialError, type Config, type Credentials, type Message } from './generated/models.js';
-import { GetMessageOperation, SendMessageOperation } from './operations.js';
+import { DeleteMessageOperation, GetMessageOperation, ListMessagesOperation, RedactMessageOperation, SendMessageOperation } from './operations.js';
 
 const accountPattern = /^AC[0-9a-f]{32}$/;
 const keyPattern = /^SK[0-9a-f]{32}$/;
@@ -77,6 +77,13 @@ export class TwilioClient {
 
   /** Bind the non-idempotent send mutation. */ sendMessage(): SendMessageOperation { return new SendMessageOperation(this); }
   /** Bind the message status query. */ getMessage(): GetMessageOperation { return new GetMessageOperation(this); }
+
+  /** Bind the message metadata page Query. */
+  listMessages(): ListMessagesOperation { return new ListMessagesOperation(this); }
+  /** Bind the repeat-safe message deletion Mutation. */
+  deleteMessage(): DeleteMessageOperation { return new DeleteMessageOperation(this); }
+  /** Bind the message body redaction Mutation. */
+  redactMessage(): RedactMessageOperation { return new RedactMessageOperation(this); }
 
   /** Resolve current credentials without leaking lookup errors. */
   async authorization(call: Call, operation: string): Promise<AuthorizationResult> {
@@ -193,7 +200,7 @@ export class TwilioClient {
   /** Current receipt time for Retry-After. */ currentTime(): Date { return this.now(); }
 }
 
-/** A parsed Twilio JSON document with the source text of its numeric count fields. */
+/** A parsed Twilio JSON document with the source text of its numeric count and pagination fields. */
 export interface ParsedTwilioJSON { value: unknown; rawIntegerTokens: WeakMap<object, Map<string, string>> }
 
 /** Parse Twilio JSON, keeping each count field's source text so 1e2 or 1.0 is refused as Go refuses it. */
@@ -201,7 +208,7 @@ export function parseTwilioJSON(text: string): ParsedTwilioJSON {
   const rawIntegerTokens = new WeakMap<object, Map<string, string>>();
   const parseWithSource = JSON.parse as (text: string, reviver: (this: Record<string, unknown>, key: string, value: unknown, context: { source?: string }) => unknown) => unknown;
   const value = parseWithSource(text, function (this: Record<string, unknown>, key: string, value: unknown, context: { source?: string }) {
-    if (key === 'error_code' || key === 'num_segments' || key === 'num_media') {
+    if (key === 'error_code' || key === 'num_segments' || key === 'num_media' || key === 'page' || key === 'page_size') {
       let tokens = rawIntegerTokens.get(this);
       if (!tokens) { tokens = new Map(); rawIntegerTokens.set(this, tokens); }
       tokens.set(key, context.source ?? '');
@@ -248,7 +255,8 @@ export function buildSendRequest(input: { to: string; body?: string; mediaUrls?:
   form.append('To', recipient); form.sort();
   return { recipient, sender, form };
 }
-function encodeGoForm(form: URLSearchParams): string {
+/** Encode form or query parameters using Go net/url escaping. */
+export function encodeGoForm(form: URLSearchParams): string {
   const queryEscape = (value: string) => encodeURIComponent(value).replace(/[!'()*]/g, character => `%${character.charCodeAt(0).toString(16).toUpperCase()}`).replace(/%20/g, '+');
   return [...form].map(([key, value]) => `${queryEscape(key)}=${queryEscape(value)}`).join('&');
 }

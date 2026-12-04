@@ -278,6 +278,47 @@ UpdatedRecords.__dataclass_fields__['records'].type = tuple[Record, ...] | None
 setattr(UpdatedRecords, '__module__', 'dex_connectors.airtable.models')
 
 
+# DeleteRecordInput identifies the record whose absence is requested.
+@dataclass(frozen=True, slots=True)
+class DeleteRecordInput:
+    # BaseID is the Airtable base ID.
+    base_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'baseId'})
+    # TableIDOrName identifies the table, preferably by stable ID.
+    table_id_or_name: str = _dataclass_field(default='', metadata={'dex_json_name': 'tableIdOrName'})
+    # RecordID is the Airtable record ID.
+    record_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'recordId'})
+
+
+setattr(DeleteRecordInput, '__module__', 'dex_connectors.airtable.models')
+
+
+# DeletedRecord confirms which record was removed.
+@dataclass(frozen=True, slots=True)
+class DeletedRecord:
+    # RecordID is the requested record ID.
+    record_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'recordId'})
+
+
+setattr(DeletedRecord, '__module__', 'dex_connectors.airtable.models')
+
+
+# CreateRecordInput appends one record to an Airtable table.
+# An unknown result may be resent up to MaxSends and can produce duplicates.
+@dataclass(frozen=True, slots=True)
+class CreateRecordInput:
+    # BaseID is the Airtable base ID.
+    base_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'baseId'})
+    # TableIDOrName identifies the table, preferably by stable ID.
+    table_id_or_name: str = _dataclass_field(default='', metadata={'dex_json_name': 'tableIdOrName'})
+    # Fields maps names or IDs to typed cell values.
+    fields: dict[str, Any] | None = None
+    # Typecast enables Airtable's best-effort conversion of text values.
+    typecast: bool = _dataclass_field(default=False, metadata={'dex_json_omit_default': True})
+
+
+setattr(CreateRecordInput, '__module__', 'dex_connectors.airtable.models')
+
+
 # RecordChangedEvent is one record created or changed after the last processed change of the polled table.
 @dataclass(frozen=True, slots=True)
 class RecordChangedEvent:

@@ -2,10 +2,38 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { goToBranch, newQueryStep, type Query, type QueryResult, type QueryStep, type QueryStepConfig } from '@superdurable/connectors-sdk';
+import { goToBranch, newMutationStep, type Mutation, type MutationResult, type MutationStep, type MutationStepConfig, newQueryStep, type Query, type QueryResult, type QueryStep, type QueryStepConfig } from '@superdurable/connectors-sdk';
 import type { StepTarget } from '@superdurable/dex';
 import type { Connection } from './connection.js';
-import type { GetEmailIdentityInput, EmailIdentityDetails } from './models.js';
+import type { CreateEmailIdentityInput, CreatedEmailIdentity, GetEmailIdentityInput, EmailIdentityDetails, ListEmailIdentitiesInput, EmailIdentityPage, DeleteEmailIdentityInput, DeletedEmailIdentity, SendEmailInput, SentEmail, CreateEmailTemplateInput, EmailTemplate, GetEmailTemplateInput, ListEmailTemplatesInput, EmailTemplatePage, UpdateEmailTemplateInput, DeleteEmailTemplateInput, DeletedEmailTemplate, SendTemplatedEmailInput, CreateCustomVerificationEmailTemplateInput, CustomVerificationEmailTemplate, GetCustomVerificationEmailTemplateInput, ListCustomVerificationEmailTemplatesInput, CustomVerificationEmailTemplatePage, UpdateCustomVerificationEmailTemplateInput, DeleteCustomVerificationEmailTemplateInput, SendCustomVerificationEmailInput } from './models.js';
+
+/** Configuration for the createEmailIdentity connector Step. */
+export interface CreateEmailIdentityStepConfig<StepInput, OperationInput = CreateEmailIdentityInput, OperationOutput = CreatedEmailIdentity> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ createEmailIdentity(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** SES accepted the identity for verification. */
+  created: StepTarget<MutationResult<OperationOutput>>;
+  /** SES conclusively rejected the identity creation. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** SES may have created the identity but the capped sends could not confirm it. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+  /** The identity or connection is invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the createEmailIdentity Step from a named connection. */
+export function newCreateEmailIdentityStep<StepInput, OperationInput = CreateEmailIdentityInput, OperationOutput = CreatedEmailIdentity>(configuration: CreateEmailIdentityStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, created, providerRejected, uncertain, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.createEmailIdentity(), connection: connection.reference, branches: [
+    goToBranch("created", created),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
 
 /** Configuration for the getEmailIdentity connector Step. */
 export interface GetEmailIdentityStepConfig<StepInput, OperationInput = GetEmailIdentityInput, OperationOutput = EmailIdentityDetails> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
@@ -34,6 +62,432 @@ export function newGetEmailIdentityStep<StepInput, OperationInput = GetEmailIden
     ...(missing ? [goToBranch("missing", missing)] : []),
     ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
     ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listEmailIdentities connector Step. */
+export interface ListEmailIdentitiesStepConfig<StepInput, OperationInput = ListEmailIdentitiesInput, OperationOutput = EmailIdentityPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listEmailIdentities(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** AWS returned a page of identities. */
+  page: StepTarget<QueryResult<OperationOutput>>;
+  /** AWS conclusively rejected the listing. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** AWS returned malformed or oversized identity data. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** The page size or token is invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listEmailIdentities Step from a named connection. */
+export function newListEmailIdentitiesStep<StepInput, OperationInput = ListEmailIdentitiesInput, OperationOutput = EmailIdentityPage>(configuration: ListEmailIdentitiesStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, page, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listEmailIdentities(), connection: connection.reference, branches: [
+    goToBranch("page", page),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the deleteEmailIdentity connector Step. */
+export interface DeleteEmailIdentityStepConfig<StepInput, OperationInput = DeleteEmailIdentityInput, OperationOutput = DeletedEmailIdentity> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ deleteEmailIdentity(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** The identity is absent after the deletion. */
+  deleted: StepTarget<MutationResult<OperationOutput>>;
+  /** AWS conclusively rejected the deletion. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** The identity or connection is invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the deleteEmailIdentity Step from a named connection. */
+export function newDeleteEmailIdentityStep<StepInput, OperationInput = DeleteEmailIdentityInput, OperationOutput = DeletedEmailIdentity>(configuration: DeleteEmailIdentityStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, deleted, providerRejected, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.deleteEmailIdentity(), connection: connection.reference, branches: [
+    goToBranch("deleted", deleted),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the sendEmail connector Step. */
+export interface SendEmailStepConfig<StepInput, OperationInput = SendEmailInput, OperationOutput = SentEmail> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ sendEmail(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** SES accepted the message and returned its message ID. */
+  sent: StepTarget<MutationResult<OperationOutput>>;
+  /** SES definitively rejected the sender, recipient, or content. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** The send cap was reached without confirmation; a duplicate email may have been sent. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+  /** The input or connection is invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the sendEmail Step from a named connection. */
+export function newSendEmailStep<StepInput, OperationInput = SendEmailInput, OperationOutput = SentEmail>(configuration: SendEmailStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, sent, providerRejected, uncertain, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.sendEmail(), connection: connection.reference, branches: [
+    goToBranch("sent", sent),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the createEmailTemplate connector Step. */
+export interface CreateEmailTemplateStepConfig<StepInput, OperationInput = CreateEmailTemplateInput, OperationOutput = EmailTemplate> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ createEmailTemplate(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** SES accepted the template creation. */
+  created: StepTarget<MutationResult<OperationOutput>>;
+  /** SES conclusively refused creation or the name has different content. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** The template might exist but the capped sends could not confirm it. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+  /** The template content or connection is invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the createEmailTemplate Step from a named connection. */
+export function newCreateEmailTemplateStep<StepInput, OperationInput = CreateEmailTemplateInput, OperationOutput = EmailTemplate>(configuration: CreateEmailTemplateStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, created, providerRejected, uncertain, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.createEmailTemplate(), connection: connection.reference, branches: [
+    goToBranch("created", created),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getEmailTemplate connector Step. */
+export interface GetEmailTemplateStepConfig<StepInput, OperationInput = GetEmailTemplateInput, OperationOutput = EmailTemplate> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getEmailTemplate(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** SES returned the complete template. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** The template does not exist. */
+  missing?: StepTarget<QueryResult<OperationOutput>>;
+  /** SES conclusively refused the read. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** SES returned invalid or oversized template content. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** The name or connection is invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getEmailTemplate Step from a named connection. */
+export function newGetEmailTemplateStep<StepInput, OperationInput = GetEmailTemplateInput, OperationOutput = EmailTemplate>(configuration: GetEmailTemplateStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, missing, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getEmailTemplate(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(missing ? [goToBranch("missing", missing)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listEmailTemplates connector Step. */
+export interface ListEmailTemplatesStepConfig<StepInput, OperationInput = ListEmailTemplatesInput, OperationOutput = EmailTemplatePage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listEmailTemplates(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** SES returned one page of template names. */
+  page: StepTarget<QueryResult<OperationOutput>>;
+  /** SES conclusively refused the listing. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** SES returned invalid or oversized metadata. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** The page size or token is invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listEmailTemplates Step from a named connection. */
+export function newListEmailTemplatesStep<StepInput, OperationInput = ListEmailTemplatesInput, OperationOutput = EmailTemplatePage>(configuration: ListEmailTemplatesStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, page, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listEmailTemplates(), connection: connection.reference, branches: [
+    goToBranch("page", page),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the updateEmailTemplate connector Step. */
+export interface UpdateEmailTemplateStepConfig<StepInput, OperationInput = UpdateEmailTemplateInput, OperationOutput = EmailTemplate> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ updateEmailTemplate(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** SES accepted the replacement. */
+  updated: StepTarget<MutationResult<OperationOutput>>;
+  /** SES conclusively refused the replacement. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** The name, content, or connection is invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the updateEmailTemplate Step from a named connection. */
+export function newUpdateEmailTemplateStep<StepInput, OperationInput = UpdateEmailTemplateInput, OperationOutput = EmailTemplate>(configuration: UpdateEmailTemplateStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, updated, providerRejected, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.updateEmailTemplate(), connection: connection.reference, branches: [
+    goToBranch("updated", updated),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the deleteEmailTemplate connector Step. */
+export interface DeleteEmailTemplateStepConfig<StepInput, OperationInput = DeleteEmailTemplateInput, OperationOutput = DeletedEmailTemplate> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ deleteEmailTemplate(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** The template is absent. */
+  deleted: StepTarget<MutationResult<OperationOutput>>;
+  /** SES conclusively refused deletion. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** The name or connection is invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the deleteEmailTemplate Step from a named connection. */
+export function newDeleteEmailTemplateStep<StepInput, OperationInput = DeleteEmailTemplateInput, OperationOutput = DeletedEmailTemplate>(configuration: DeleteEmailTemplateStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, deleted, providerRejected, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.deleteEmailTemplate(), connection: connection.reference, branches: [
+    goToBranch("deleted", deleted),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the sendTemplatedEmail connector Step. */
+export interface SendTemplatedEmailStepConfig<StepInput, OperationInput = SendTemplatedEmailInput, OperationOutput = SentEmail> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ sendTemplatedEmail(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** SES accepted the templated message. */
+  sent: StepTarget<MutationResult<OperationOutput>>;
+  /** SES conclusively refused the sender, template, or recipient. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** The send cap was reached without confirmation. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+  /** The sender, recipient, data, or connection is invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the sendTemplatedEmail Step from a named connection. */
+export function newSendTemplatedEmailStep<StepInput, OperationInput = SendTemplatedEmailInput, OperationOutput = SentEmail>(configuration: SendTemplatedEmailStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, sent, providerRejected, uncertain, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.sendTemplatedEmail(), connection: connection.reference, branches: [
+    goToBranch("sent", sent),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the createCustomVerificationEmailTemplate connector Step. */
+export interface CreateCustomVerificationEmailTemplateStepConfig<StepInput, OperationInput = CreateCustomVerificationEmailTemplateInput, OperationOutput = CustomVerificationEmailTemplate> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ createCustomVerificationEmailTemplate(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** SES accepted the template creation. */
+  created: StepTarget<MutationResult<OperationOutput>>;
+  /** SES conclusively rejected creation or the name has different content. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Creation may have happened but could not be confirmed. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+  /** The template content or connection is invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the createCustomVerificationEmailTemplate Step from a named connection. */
+export function newCreateCustomVerificationEmailTemplateStep<StepInput, OperationInput = CreateCustomVerificationEmailTemplateInput, OperationOutput = CustomVerificationEmailTemplate>(configuration: CreateCustomVerificationEmailTemplateStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, created, providerRejected, uncertain, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.createCustomVerificationEmailTemplate(), connection: connection.reference, branches: [
+    goToBranch("created", created),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getCustomVerificationEmailTemplate connector Step. */
+export interface GetCustomVerificationEmailTemplateStepConfig<StepInput, OperationInput = GetCustomVerificationEmailTemplateInput, OperationOutput = CustomVerificationEmailTemplate> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getCustomVerificationEmailTemplate(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** SES returned the verification template. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** The verification template is absent. */
+  missing?: StepTarget<QueryResult<OperationOutput>>;
+  /** SES refused the read. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** SES returned invalid template content. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** The name or connection is invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getCustomVerificationEmailTemplate Step from a named connection. */
+export function newGetCustomVerificationEmailTemplateStep<StepInput, OperationInput = GetCustomVerificationEmailTemplateInput, OperationOutput = CustomVerificationEmailTemplate>(configuration: GetCustomVerificationEmailTemplateStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, missing, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getCustomVerificationEmailTemplate(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(missing ? [goToBranch("missing", missing)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listCustomVerificationEmailTemplates connector Step. */
+export interface ListCustomVerificationEmailTemplatesStepConfig<StepInput, OperationInput = ListCustomVerificationEmailTemplatesInput, OperationOutput = CustomVerificationEmailTemplatePage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listCustomVerificationEmailTemplates(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** SES returned a page of verification templates. */
+  page: StepTarget<QueryResult<OperationOutput>>;
+  /** SES refused the listing. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** SES returned invalid template metadata. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** The page size or token is invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listCustomVerificationEmailTemplates Step from a named connection. */
+export function newListCustomVerificationEmailTemplatesStep<StepInput, OperationInput = ListCustomVerificationEmailTemplatesInput, OperationOutput = CustomVerificationEmailTemplatePage>(configuration: ListCustomVerificationEmailTemplatesStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, page, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listCustomVerificationEmailTemplates(), connection: connection.reference, branches: [
+    goToBranch("page", page),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the updateCustomVerificationEmailTemplate connector Step. */
+export interface UpdateCustomVerificationEmailTemplateStepConfig<StepInput, OperationInput = UpdateCustomVerificationEmailTemplateInput, OperationOutput = CustomVerificationEmailTemplate> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ updateCustomVerificationEmailTemplate(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** SES accepted the absolute replacement. */
+  updated: StepTarget<MutationResult<OperationOutput>>;
+  /** SES refused the replacement. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** The template content or connection is invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the updateCustomVerificationEmailTemplate Step from a named connection. */
+export function newUpdateCustomVerificationEmailTemplateStep<StepInput, OperationInput = UpdateCustomVerificationEmailTemplateInput, OperationOutput = CustomVerificationEmailTemplate>(configuration: UpdateCustomVerificationEmailTemplateStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, updated, providerRejected, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.updateCustomVerificationEmailTemplate(), connection: connection.reference, branches: [
+    goToBranch("updated", updated),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the deleteCustomVerificationEmailTemplate connector Step. */
+export interface DeleteCustomVerificationEmailTemplateStepConfig<StepInput, OperationInput = DeleteCustomVerificationEmailTemplateInput, OperationOutput = DeletedEmailTemplate> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ deleteCustomVerificationEmailTemplate(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** The template is absent. */
+  deleted: StepTarget<MutationResult<OperationOutput>>;
+  /** SES refused the deletion. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** The template name or connection is invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the deleteCustomVerificationEmailTemplate Step from a named connection. */
+export function newDeleteCustomVerificationEmailTemplateStep<StepInput, OperationInput = DeleteCustomVerificationEmailTemplateInput, OperationOutput = DeletedEmailTemplate>(configuration: DeleteCustomVerificationEmailTemplateStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, deleted, providerRejected, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.deleteCustomVerificationEmailTemplate(), connection: connection.reference, branches: [
+    goToBranch("deleted", deleted),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the sendCustomVerificationEmail connector Step. */
+export interface SendCustomVerificationEmailStepConfig<StepInput, OperationInput = SendCustomVerificationEmailInput, OperationOutput = SentEmail> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ sendCustomVerificationEmail(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** SES accepted the verification email. */
+  sent: StepTarget<MutationResult<OperationOutput>>;
+  /** SES refused the template or recipient. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** The send cap was reached without confirmation. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+  /** The template, recipient, or connection is invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the sendCustomVerificationEmail Step from a named connection. */
+export function newSendCustomVerificationEmailStep<StepInput, OperationInput = SendCustomVerificationEmailInput, OperationOutput = SentEmail>(configuration: SendCustomVerificationEmailStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, sent, providerRejected, uncertain, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.sendCustomVerificationEmail(), connection: connection.reference, branches: [
+    goToBranch("sent", sent),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
     ...(defect ? [goToBranch("defect", defect)] : []),
   ] });
 }

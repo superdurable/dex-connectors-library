@@ -14,11 +14,14 @@ ROOT = Path(__file__).parents[4]
 sys.path.insert(0, str(ROOT / "conformance/runners/python"))
 import connector_scenarios as conformance  # noqa: E402
 
-SCENARIOS = [
-    scenario
-    for scenario in conformance.load_scenarios(ROOT / "conformance/connectors/square/scenarios.json")
-    if scenario["operation"] in {"listPayments", "getPayment"}
-]
+MISSING_CREDENTIAL_CASES = {
+    "listPayments-defect",
+    "listRefunds-defect",
+    "listCustomers-defect",
+    "listCatalogObjects-defect",
+    "listLocations-defect",
+}
+SCENARIOS = conformance.load_scenarios(ROOT / "conformance/connectors/square/scenarios.json")
 CONNECTION = sdk.ConnectionRef("square", "square")
 ADAPTER = conformance.PythonOperationAdapter(
     "square",
@@ -30,12 +33,14 @@ ADAPTER = conformance.PythonOperationAdapter(
             CONNECTION,
             connector.Credentials(
                 access_token=sdk.SecretString(
-                    "" if recorder.scenario["name"] == "listPayments-defect" else "test-token"
+                    "" if recorder.scenario["name"] in MISSING_CREDENTIAL_CASES else "test-token"
                 )
             ),
         ),
         http_client,
     ),
+    with_context=True,
+    decode_input_with_dex=True,
 )
 
 

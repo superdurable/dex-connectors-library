@@ -4,7 +4,7 @@
   "package": {
     "ecosystem": "npm",
     "name": "@superdurable/connector-insightly",
-    "version": "0.2.0"
+    "version": "0.3.0"
   },
   "factories": [
     {
@@ -110,6 +110,414 @@
         },
         "required": [
           "contactId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListRecordsStep",
+      "kind": "query",
+      "operationId": "listRecords",
+      "inputType": "ListRecordsInput",
+      "description": "List one bounded page of contacts, leads, organisations, opportunities, projects, or tasks.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListRecordsInput selects a bounded page of primary CRM records.",
+        "properties": {
+          "recordType": {
+            "description": "RecordType selects contacts, leads, organisations, opportunities, projects, or tasks.",
+            "enum": [
+              "contacts",
+              "leads",
+              "opportunities",
+              "organisations",
+              "projects",
+              "tasks"
+            ],
+            "type": "string"
+          },
+          "skip": {
+            "description": "Skip is the number of records before this page.",
+            "type": "integer"
+          },
+          "top": {
+            "description": "Top is the page size from 1 through 500.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "recordType",
+          "top"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetRecordStep",
+      "kind": "query",
+      "operationId": "getRecord",
+      "inputType": "GetRecordInput",
+      "description": "Read one primary CRM record by its numeric ID.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetRecordInput identifies a primary CRM record.",
+        "properties": {
+          "id": {
+            "description": "ID is the positive numeric record identifier.",
+            "type": "integer"
+          },
+          "recordType": {
+            "description": "RecordType selects the CRM resource.",
+            "enum": [
+              "contacts",
+              "leads",
+              "opportunities",
+              "organisations",
+              "projects",
+              "tasks"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "recordType"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newSearchRecordsStep",
+      "kind": "query",
+      "operationId": "searchRecords",
+      "inputType": "SearchRecordsInput",
+      "description": "Search one primary CRM resource by a provider field and value.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "searched",
+          "field": "searched",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "SearchRecordsInput selects one page by an Insightly field's exact value.",
+        "properties": {
+          "fieldName": {
+            "description": "FieldName is a provider field name such as EMAIL_ADDRESS.",
+            "type": "string"
+          },
+          "fieldValue": {
+            "description": "FieldValue is the value to match.",
+            "type": "string"
+          },
+          "recordType": {
+            "description": "RecordType selects the CRM resource.",
+            "enum": [
+              "contacts",
+              "leads",
+              "opportunities",
+              "organisations",
+              "projects",
+              "tasks"
+            ],
+            "type": "string"
+          },
+          "skip": {
+            "description": "Skip is the number of records before this page.",
+            "type": "integer"
+          },
+          "top": {
+            "description": "Top is the page size from 1 through 500.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "fieldName",
+          "fieldValue",
+          "recordType",
+          "top"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newCreateRecordStep",
+      "kind": "mutation",
+      "operationId": "createRecord",
+      "inputType": "CreateRecordInput",
+      "description": "Create one primary CRM record using provider JSON fields.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateRecordInput supplies the provider fields for one new CRM record.",
+        "properties": {
+          "fields": {
+            "additionalProperties": {},
+            "description": "Fields are Insightly's uppercase JSON field names and exact JSON values.",
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "recordType": {
+            "description": "RecordType selects the CRM resource.",
+            "enum": [
+              "contacts",
+              "leads",
+              "opportunities",
+              "organisations",
+              "projects",
+              "tasks"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "fields",
+          "recordType"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newUpdateRecordStep",
+      "kind": "mutation",
+      "operationId": "updateRecord",
+      "inputType": "UpdateRecordInput",
+      "description": "Partially update one primary CRM record by its numeric ID.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateRecordInput changes the listed fields of one CRM record.",
+        "properties": {
+          "fields": {
+            "additionalProperties": {},
+            "description": "Fields are the new values, including null to clear a field.",
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "id": {
+            "description": "ID is the positive numeric record identifier.",
+            "type": "integer"
+          },
+          "recordType": {
+            "description": "RecordType selects the CRM resource.",
+            "enum": [
+              "contacts",
+              "leads",
+              "opportunities",
+              "organisations",
+              "projects",
+              "tasks"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "fields",
+          "id",
+          "recordType"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newDeleteRecordStep",
+      "kind": "mutation",
+      "operationId": "deleteRecord",
+      "inputType": "DeleteRecordInput",
+      "description": "Delete one primary CRM record by its numeric ID.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteRecordInput identifies one CRM record to remove.",
+        "properties": {
+          "id": {
+            "description": "ID is the positive numeric record identifier.",
+            "type": "integer"
+          },
+          "recordType": {
+            "description": "RecordType selects the CRM resource.",
+            "enum": [
+              "contacts",
+              "leads",
+              "opportunities",
+              "organisations",
+              "projects",
+              "tasks"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "recordType"
         ],
         "type": "object"
       }

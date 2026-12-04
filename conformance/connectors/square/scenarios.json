@@ -5897,7 +5897,7 @@
       "callId": "798174b6-eb5e-5aa3-b0e4-56f69575703c",
       "exchanges": [
         {
-          "body": "{\"order\":{\"id\":\"order_101\",\"location_id\":\"loc_101\",\"state\":\"OPEN\",\"version\":1,\"reference_id\":\"web_101\"}}",
+          "body": "{\"order\":{\"id\":\"order_101\",\"location_id\":\"loc_101\",\"state\":\"OPEN\",\"version\":2,\"reference_id\":\"web_102\"}}",
           "headers": {},
           "keyMode": "absent",
           "method": "PUT",
@@ -5932,9 +5932,9 @@
         "output": {
           "id": "order_101",
           "location_id": "loc_101",
-          "reference_id": "web_101",
+          "reference_id": "web_102",
           "state": "OPEN",
-          "version": 1
+          "version": 2
         },
         "requestCount": 1,
         "retry": false,
@@ -19067,6 +19067,3215 @@
       },
       "name": "upsertCatalogObject-safe-unknown-contradictory-success",
       "operation": "upsertCatalogObject"
+    },
+    {
+      "attempts": 2,
+      "callId": "00000000-0000-0000-0000-000000000042",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {
+            "Retry-After": "1"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/catalog/search",
+          "requestBody": {
+            "cursor": "next-token",
+            "object_types": [
+              "ITEM"
+            ],
+            "query": {
+              "text_query": {
+                "keywords": [
+                  "Coffee"
+                ]
+              }
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Square-Version": [
+              "2026-09-16"
+            ]
+          },
+          "status": 503
+        },
+        {
+          "body": "{\"objects\":[{\"id\":\"item_101\",\"type\":\"ITEM\",\"version\":1,\"item_data\":{\"name\":\"Coffee\",\"variations\":[{\"id\":\"variation_101\",\"type\":\"ITEM_VARIATION\",\"item_variation_data\":{\"item_id\":\"item_101\",\"name\":\"Regular\",\"pricing_type\":\"VARIABLE_PRICING\"}}]}}],\"cursor\":\"\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/catalog/search",
+          "requestBody": {
+            "cursor": "next-token",
+            "object_types": [
+              "ITEM"
+            ],
+            "query": {
+              "text_query": {
+                "keywords": [
+                  "Coffee"
+                ]
+              }
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Square-Version": [
+              "2026-09-16"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "cursor": "",
+          "objects": [
+            {
+              "id": "item_101",
+              "item_data": {
+                "name": "Coffee",
+                "variations": [
+                  {
+                    "id": "variation_101",
+                    "item_variation_data": {
+                      "item_id": "item_101",
+                      "name": "Regular",
+                      "pricing_type": "VARIABLE_PRICING"
+                    },
+                    "type": "ITEM_VARIATION"
+                  }
+                ]
+              },
+              "type": "ITEM",
+              "version": 1
+            }
+          ]
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "cursor": "next-token",
+        "keyword": "Coffee"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "AVAILABILITY",
+          "retryAfterMs": 1000
+        }
+      ],
+      "name": "searchCatalogObjects-unavailableThenListed",
+      "operation": "searchCatalogObjects"
+    },
+    {
+      "callId": "00000000-0000-0000-0000-000000000001",
+      "exchanges": [
+        {
+          "body": "{\"location\":{\"id\":\"loc_101\",\"latitude\":NaN}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/locations/loc_101",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ],
+            "Square-Version": [
+              "2026-09-16"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "location": {}
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "locationId": "loc_101"
+      },
+      "name": "getLocation-rejectsNonJSONNumber",
+      "operation": "getLocation"
+    },
+    {
+      "callId": "12130385-1796-519e-b276-81aabcfb0558",
+      "exchanges": [
+        {
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/payments/pay_101/cancel",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ],
+            "Square-Version": [
+              "2026-09-16"
+            ]
+          },
+          "transportFailure": "after-send"
+        },
+        {
+          "body": "{\"payment\":{\"id\":\"pay_101\",\"status\":\"CANCELED\",\"amount_money\":{\"amount\":2900,\"currency\":\"USD\"}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/payments/pay_101",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ],
+            "Square-Version": [
+              "2026-09-16"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "canceled",
+        "failureKind": "",
+        "output": {
+          "amount_money": {
+            "amount": 2900,
+            "currency": "USD"
+          },
+          "id": "pay_101",
+          "status": "CANCELED"
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "dex-a868b8e78a9cd518049172dd40ca8546e3ba353f",
+      "input": {
+        "paymentId": "pay_101"
+      },
+      "name": "cancelPayment-lostReplyThenConfirmed",
+      "operation": "cancelPayment"
+    },
+    {
+      "callId": "12130385-1796-519e-b276-81aabcfb0558",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/payments/pay_101/cancel",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ],
+            "Square-Version": [
+              "2026-09-16"
+            ]
+          },
+          "status": 500
+        },
+        {
+          "body": "{\"payment\":{\"id\":\"pay_unrelated\",\"status\":\"CANCELED\",\"amount_money\":{\"amount\":2900,\"currency\":\"USD\"}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/payments/pay_101",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ],
+            "Square-Version": [
+              "2026-09-16"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 2,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "dex-a868b8e78a9cd518049172dd40ca8546e3ba353f",
+      "input": {
+        "paymentId": "pay_101"
+      },
+      "name": "cancelPayment-readBackOfOtherPayment",
+      "operation": "cancelPayment"
+    },
+    {
+      "callId": "12130385-1796-519e-b276-81aabcfb0558",
+      "exchanges": [
+        {
+          "body": "{\"payment\":{\"id\":\"pay_101\",\"status\":\"APPROVED\",\"amount_money\":{\"amount\":2900,\"currency\":\"USD\"}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/payments/pay_101/cancel",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ],
+            "Square-Version": [
+              "2026-09-16"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "dex-a868b8e78a9cd518049172dd40ca8546e3ba353f",
+      "input": {
+        "paymentId": "pay_101"
+      },
+      "name": "cancelPayment-unconfirmedStatus",
+      "operation": "cancelPayment"
+    },
+    {
+      "callId": "653936e4-490f-5a1e-8668-9c33c27419e3",
+      "exchanges": [
+        {
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/payments/pay_101/complete",
+          "requestBody": {},
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Square-Version": [
+              "2026-09-16"
+            ]
+          },
+          "transportFailure": "after-send"
+        },
+        {
+          "body": "{\"payment\":{\"id\":\"pay_101\",\"status\":\"COMPLETED\",\"amount_money\":{\"amount\":2900,\"currency\":\"USD\"}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/payments/pay_101",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ],
+            "Square-Version": [
+              "2026-09-16"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "completed",
+        "failureKind": "",
+        "output": {
+          "amount_money": {
+            "amount": 2900,
+            "currency": "USD"
+          },
+          "id": "pay_101",
+          "status": "COMPLETED"
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "dex-b6ab832d149167cb9a6b8b7e0afc3a2876d8a1ce",
+      "input": {
+        "paymentId": "pay_101"
+      },
+      "name": "completePayment-lostReplyThenConfirmed",
+      "operation": "completePayment"
+    },
+    {
+      "callId": "653936e4-490f-5a1e-8668-9c33c27419e3",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/payments/pay_101/complete",
+          "requestBody": {},
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Square-Version": [
+              "2026-09-16"
+            ]
+          },
+          "status": 500
+        },
+        {
+          "body": "{\"payment\":{\"id\":\"pay_unrelated\",\"status\":\"COMPLETED\",\"amount_money\":{\"amount\":2900,\"currency\":\"USD\"}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/payments/pay_101",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ],
+            "Square-Version": [
+              "2026-09-16"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 2,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "dex-b6ab832d149167cb9a6b8b7e0afc3a2876d8a1ce",
+      "input": {
+        "paymentId": "pay_101"
+      },
+      "name": "completePayment-readBackOfOtherPayment",
+      "operation": "completePayment"
+    },
+    {
+      "callId": "653936e4-490f-5a1e-8668-9c33c27419e3",
+      "exchanges": [
+        {
+          "body": "{\"payment\":{\"id\":\"pay_101\",\"status\":\"APPROVED\",\"amount_money\":{\"amount\":2900,\"currency\":\"USD\"}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/payments/pay_101/complete",
+          "requestBody": {},
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Square-Version": [
+              "2026-09-16"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "dex-b6ab832d149167cb9a6b8b7e0afc3a2876d8a1ce",
+      "input": {
+        "paymentId": "pay_101"
+      },
+      "name": "completePayment-unconfirmedStatus",
+      "operation": "completePayment"
+    },
+    {
+      "attempts": 2,
+      "callId": "9cb7dbd6-6b07-53aa-b040-8cf1c0e3a053",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {
+            "Retry-After": "1"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/payments",
+          "requestBody": {
+            "amount_money": {
+              "amount": 2900,
+              "currency": "USD"
+            },
+            "idempotency_key": "dex-fe7f33cbbf305e1945a27521e0f2fbb3c15a0435",
+            "source_id": "CASH"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Square-Version": [
+              "2026-09-16"
+            ]
+          },
+          "status": 503
+        },
+        {
+          "body": "{\"payment\":{\"id\":\"pay_102\",\"status\":\"COMPLETED\",\"amount_money\":{\"amount\":2900,\"currency\":\"USD\"}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/payments",
+          "requestBody": {
+            "amount_money": {
+              "amount": 2900,
+              "currency": "USD"
+            },
+            "idempotency_key": "dex-fe7f33cbbf305e1945a27521e0f2fbb3c15a0435",
+            "source_id": "CASH"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Square-Version": [
+              "2026-09-16"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "created",
+        "failureKind": "",
+        "output": {
+          "amount_money": {
+            "amount": 2900,
+            "currency": "USD"
+          },
+          "id": "pay_102",
+          "status": "COMPLETED"
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "dex-fe7f33cbbf305e1945a27521e0f2fbb3c15a0435",
+      "input": {
+        "amountMoney": {
+          "amount": 2900,
+          "currency": "USD"
+        },
+        "sourceId": "CASH"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "AVAILABILITY",
+          "retryAfterMs": 1000
+        }
+      ],
+      "name": "createPayment-unavailableThenCreated",
+      "operation": "createPayment"
+    },
+    {
+      "callId": "1a7c6cce-6059-57bd-9f5c-27600d6119cd",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "id": "",
+          "location_id": "",
+          "state": "",
+          "version": 0
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "dex-7270d8ac55b48e4c4cbc1b3f366e232abca62aea",
+      "input": {
+        "basePriceMoney": {
+          "amount": 500,
+          "currency": "USD"
+        },
+        "lineItemName": "Coffee",
+        "locationId": "loc_101",
+        "quantity": "0x1p1",
+        "referenceId": "web_101"
+      },
+      "name": "createOrder-nonDecimalQuantity",
+      "operation": "createOrder"
+    },
+    {
+      "callId": "1b92d31b-2241-5d08-b841-5778c8f09b9d",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/customers/customer_101",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ],
+            "Square-Version": [
+              "2026-09-16"
+            ]
+          },
+          "status": 204
+        }
+      ],
+      "expected": {
+        "branch": "deleted",
+        "failureKind": "",
+        "output": {
+          "customerId": "customer_101"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "dex-921033b3f468f14d47e0647d40b5e4041705191c",
+      "input": {
+        "customerId": "customer_101"
+      },
+      "name": "deleteCustomer-noContent",
+      "operation": "deleteCustomer"
+    },
+    {
+      "callId": "43978f51-6b07-5476-b6d0-ca580c2ccbd5",
+      "exchanges": [
+        {
+          "body": "null",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/invoices/invoice_101",
+          "query": {
+            "version": [
+              "1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ],
+            "Square-Version": [
+              "2026-09-16"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "dex-562c84db9fe318cb232db22492f657bd40c37b5f",
+      "input": {
+        "invoiceId": "invoice_101",
+        "version": 1
+      },
+      "name": "deleteInvoice-nullAcknowledgement",
+      "operation": "deleteInvoice"
+    },
+    {
+      "callId": "4d1a2720-de2c-59fc-9411-8b3499bca318",
+      "exchanges": [
+        {
+          "body": "{\"counts\":[{\"catalog_object_id\":\"variation_101\",\"location_id\":\"loc_101\",\"state\":\"IN_STOCK\",\"quantity\":\"0\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/inventory/changes/batch-create",
+          "requestBody": {
+            "changes": [
+              {
+                "physical_count": {
+                  "catalog_object_id": "variation_101",
+                  "location_id": "loc_101",
+                  "occurred_at": "2026-11-17T12:00:00.012345678+02:30",
+                  "quantity": "0.000",
+                  "state": "IN_STOCK"
+                },
+                "type": "PHYSICAL_COUNT"
+              }
+            ],
+            "idempotency_key": "4d1a2720-de2c-59fc-9411-8b3499bca318"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Square-Version": [
+              "2026-09-16"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "reconciled",
+        "failureKind": "",
+        "output": {
+          "counts": [
+            {
+              "catalog_object_id": "variation_101",
+              "location_id": "loc_101",
+              "quantity": "0",
+              "state": "IN_STOCK"
+            }
+          ],
+          "cursor": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "4d1a2720-de2c-59fc-9411-8b3499bca318",
+      "input": {
+        "catalogObjectId": "variation_101",
+        "locationId": "loc_101",
+        "occurredAt": "2026-11-17T12:00:00.012345678+02:30",
+        "quantity": "0.000"
+      },
+      "name": "setInventoryPhysicalCount-zeroWithFractionalTime",
+      "operation": "setInventoryPhysicalCount"
+    },
+    {
+      "callId": "798174b6-eb5e-5aa3-b0e4-56f69575703c",
+      "exchanges": [
+        {
+          "body": "{\"order\":{\"id\":\"order_101\",\"location_id\":\"loc_101\",\"state\":\"OPEN\",\"version\":1,\"reference_id\":\"web_101\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/orders/order_101",
+          "requestBody": {
+            "idempotency_key": "dex-d82d49f3d4859c172484cd86086580b30cfd8a80",
+            "order": {
+              "reference_id": "web_102",
+              "version": 1
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Square-Version": [
+              "2026-09-16"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"order\":{\"id\":\"order_101\",\"location_id\":\"loc_101\",\"state\":\"OPEN\",\"version\":2,\"reference_id\":\"web_102\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/orders/order_101",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ],
+            "Square-Version": [
+              "2026-09-16"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "updated",
+        "failureKind": "",
+        "output": {
+          "id": "order_101",
+          "location_id": "loc_101",
+          "reference_id": "web_102",
+          "state": "OPEN",
+          "version": 2
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "dex-d82d49f3d4859c172484cd86086580b30cfd8a80",
+      "input": {
+        "orderId": "order_101",
+        "referenceId": "web_102",
+        "version": 1
+      },
+      "name": "updateOrder-staleResponseConfirmedByReadBack",
+      "operation": "updateOrder"
+    },
+    {
+      "attempts": 2,
+      "callId": "798174b6-eb5e-5aa3-b0e4-56f69575703c",
+      "exchanges": [
+        {
+          "body": "{\"order\":{\"id\":\"order_101\",\"location_id\":\"loc_101\",\"state\":\"OPEN\",\"version\":1,\"reference_id\":\"web_101\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/orders/order_101",
+          "requestBody": {
+            "idempotency_key": "dex-d82d49f3d4859c172484cd86086580b30cfd8a80",
+            "order": {
+              "reference_id": "web_102",
+              "version": 1
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Square-Version": [
+              "2026-09-16"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"order\":{\"id\":\"order_101\",\"location_id\":\"loc_101\",\"state\":\"OPEN\",\"version\":1,\"reference_id\":\"web_101\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/orders/order_101",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ],
+            "Square-Version": [
+              "2026-09-16"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"order\":{\"id\":\"order_101\",\"location_id\":\"loc_101\",\"state\":\"OPEN\",\"version\":1,\"reference_id\":\"web_101\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/orders/order_101",
+          "requestBody": {
+            "idempotency_key": "dex-d82d49f3d4859c172484cd86086580b30cfd8a80",
+            "order": {
+              "reference_id": "web_102",
+              "version": 1
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Square-Version": [
+              "2026-09-16"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"order\":{\"id\":\"order_101\",\"location_id\":\"loc_101\",\"state\":\"OPEN\",\"version\":2,\"reference_id\":\"web_102\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/orders/order_101",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ],
+            "Square-Version": [
+              "2026-09-16"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "updated",
+        "failureKind": "",
+        "output": {
+          "id": "order_101",
+          "location_id": "loc_101",
+          "reference_id": "web_102",
+          "state": "OPEN",
+          "version": 2
+        },
+        "requestCount": 4,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "dex-d82d49f3d4859c172484cd86086580b30cfd8a80",
+      "input": {
+        "orderId": "order_101",
+        "referenceId": "web_102",
+        "version": 1
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 2,
+          "failureKind": "PROTOCOL",
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "updateOrder-replayedStaleResponseThenConfirmedByReadBack",
+      "operation": "updateOrder"
+    },
+    {
+      "callId": "798174b6-eb5e-5aa3-b0e4-56f69575703c",
+      "exchanges": [
+        {
+          "body": "{\"order\":{\"id\":\"order_101\",\"location_id\":\"loc_101\",\"state\":\"OPEN\",\"version\":1,\"reference_id\":\"web_101\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/orders/order_101",
+          "requestBody": {
+            "idempotency_key": "dex-d82d49f3d4859c172484cd86086580b30cfd8a80",
+            "order": {
+              "reference_id": "web_102",
+              "version": 1
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Square-Version": [
+              "2026-09-16"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/orders/order_101",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ],
+            "Square-Version": [
+              "2026-09-16"
+            ]
+          },
+          "status": 500
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 2,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "dex-d82d49f3d4859c172484cd86086580b30cfd8a80",
+      "input": {
+        "orderId": "order_101",
+        "referenceId": "web_102",
+        "version": 1
+      },
+      "name": "updateOrder-staleResponseReadBackUnavailable",
+      "operation": "updateOrder"
+    },
+    {
+      "callId": "798174b6-eb5e-5aa3-b0e4-56f69575703c",
+      "exchanges": [
+        {
+          "body": "{\"order\":{\"id\":\"order_unrelated\",\"location_id\":\"loc_101\",\"state\":\"OPEN\",\"version\":2,\"reference_id\":\"web_102\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/orders/order_101",
+          "requestBody": {
+            "idempotency_key": "dex-d82d49f3d4859c172484cd86086580b30cfd8a80",
+            "order": {
+              "reference_id": "web_102",
+              "version": 1
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Square-Version": [
+              "2026-09-16"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"order\":{\"id\":\"order_101\",\"location_id\":\"loc_101\",\"state\":\"OPEN\",\"version\":1,\"reference_id\":\"web_101\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/orders/order_101",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ],
+            "Square-Version": [
+              "2026-09-16"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 2,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "dex-d82d49f3d4859c172484cd86086580b30cfd8a80",
+      "input": {
+        "orderId": "order_101",
+        "referenceId": "web_102",
+        "version": 1
+      },
+      "name": "updateOrder-wrongOrder",
+      "operation": "updateOrder"
+    },
+    {
+      "attempts": 2,
+      "callId": "653936e4-490f-5a1e-8668-9c33c27419e3",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/payments/pay_101/complete",
+          "requestBody": {},
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Square-Version": [
+              "2026-09-16"
+            ]
+          },
+          "status": 500
+        },
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/payments/pay_101",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ],
+            "Square-Version": [
+              "2026-09-16"
+            ]
+          },
+          "status": 500
+        },
+        {
+          "body": "{\"errors\":[{\"category\":\"INVALID_REQUEST_ERROR\",\"code\":\"BAD_REQUEST\",\"detail\":\"The payment is already completed.\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/payments/pay_101/complete",
+          "requestBody": {},
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Square-Version": [
+              "2026-09-16"
+            ]
+          },
+          "status": 400
+        },
+        {
+          "body": "{\"payment\":{\"id\":\"pay_101\",\"status\":\"COMPLETED\",\"amount_money\":{\"amount\":2900,\"currency\":\"USD\"}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/payments/pay_101",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ],
+            "Square-Version": [
+              "2026-09-16"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "completed",
+        "failureKind": "",
+        "output": {
+          "amount_money": {
+            "amount": 2900,
+            "currency": "USD"
+          },
+          "id": "pay_101",
+          "status": "COMPLETED"
+        },
+        "requestCount": 4,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "dex-b6ab832d149167cb9a6b8b7e0afc3a2876d8a1ce",
+      "input": {
+        "paymentId": "pay_101"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 2,
+          "failureKind": "AVAILABILITY",
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "completePayment-refusedAfterUnconfirmedCaptureThenConfirmed",
+      "operation": "completePayment"
+    },
+    {
+      "attempts": 2,
+      "callId": "12130385-1796-519e-b276-81aabcfb0558",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/payments/pay_101/cancel",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ],
+            "Square-Version": [
+              "2026-09-16"
+            ]
+          },
+          "status": 500
+        },
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/payments/pay_101",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ],
+            "Square-Version": [
+              "2026-09-16"
+            ]
+          },
+          "status": 500
+        },
+        {
+          "body": "{\"errors\":[{\"category\":\"INVALID_REQUEST_ERROR\",\"code\":\"BAD_REQUEST\",\"detail\":\"The payment is already canceled.\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/payments/pay_101/cancel",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ],
+            "Square-Version": [
+              "2026-09-16"
+            ]
+          },
+          "status": 400
+        },
+        {
+          "body": "{\"payment\":{\"id\":\"pay_101\",\"status\":\"CANCELED\",\"amount_money\":{\"amount\":2900,\"currency\":\"USD\"}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/payments/pay_101",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ],
+            "Square-Version": [
+              "2026-09-16"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "canceled",
+        "failureKind": "",
+        "output": {
+          "amount_money": {
+            "amount": 2900,
+            "currency": "USD"
+          },
+          "id": "pay_101",
+          "status": "CANCELED"
+        },
+        "requestCount": 4,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "dex-a868b8e78a9cd518049172dd40ca8546e3ba353f",
+      "input": {
+        "paymentId": "pay_101"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 2,
+          "failureKind": "AVAILABILITY",
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "cancelPayment-refusedAfterUnconfirmedVoidThenConfirmed",
+      "operation": "cancelPayment"
+    },
+    {
+      "attempts": 2,
+      "callId": "653936e4-490f-5a1e-8668-9c33c27419e3",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/payments/pay_101/complete",
+          "requestBody": {},
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Square-Version": [
+              "2026-09-16"
+            ]
+          },
+          "status": 500
+        },
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/payments/pay_101",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ],
+            "Square-Version": [
+              "2026-09-16"
+            ]
+          },
+          "status": 500
+        },
+        {
+          "body": "{\"errors\":[{\"category\":\"AUTHENTICATION_ERROR\",\"code\":\"UNAUTHORIZED\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/payments/pay_101/complete",
+          "requestBody": {},
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Square-Version": [
+              "2026-09-16"
+            ]
+          },
+          "status": 401
+        },
+        {
+          "body": "{\"errors\":[{\"category\":\"AUTHENTICATION_ERROR\",\"code\":\"UNAUTHORIZED\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/payments/pay_101",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ],
+            "Square-Version": [
+              "2026-09-16"
+            ]
+          },
+          "status": 401
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 4,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "dex-b6ab832d149167cb9a6b8b7e0afc3a2876d8a1ce",
+      "input": {
+        "paymentId": "pay_101"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 2,
+          "failureKind": "AVAILABILITY",
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "completePayment-unauthorizedAfterPossibleCapture",
+      "operation": "completePayment"
+    },
+    {
+      "attempts": 2,
+      "callId": "653936e4-490f-5a1e-8668-9c33c27419e3",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/payments/pay_101/complete",
+          "requestBody": {},
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Square-Version": [
+              "2026-09-16"
+            ]
+          },
+          "status": 500
+        },
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/payments/pay_101",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ],
+            "Square-Version": [
+              "2026-09-16"
+            ]
+          },
+          "status": 500
+        },
+        {
+          "body": "{\"errors\":[{\"category\":\"INVALID_REQUEST_ERROR\",\"code\":\"NOT_FOUND\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/payments/pay_101/complete",
+          "requestBody": {},
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Square-Version": [
+              "2026-09-16"
+            ]
+          },
+          "status": 404
+        },
+        {
+          "body": "{\"errors\":[{\"category\":\"INVALID_REQUEST_ERROR\",\"code\":\"NOT_FOUND\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/payments/pay_101",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ],
+            "Square-Version": [
+              "2026-09-16"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 4,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "dex-b6ab832d149167cb9a6b8b7e0afc3a2876d8a1ce",
+      "input": {
+        "paymentId": "pay_101"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 2,
+          "failureKind": "AVAILABILITY",
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "completePayment-notFoundAfterPossibleCapture",
+      "operation": "completePayment"
+    },
+    {
+      "attempts": 2,
+      "callId": "653936e4-490f-5a1e-8668-9c33c27419e3",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/payments/pay_101/complete",
+          "requestBody": {},
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Square-Version": [
+              "2026-09-16"
+            ]
+          },
+          "status": 500
+        },
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/payments/pay_101",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ],
+            "Square-Version": [
+              "2026-09-16"
+            ]
+          },
+          "status": 500
+        },
+        {
+          "body": "{\"errors\":[{\"category\":\"INVALID_REQUEST_ERROR\",\"code\":\"BAD_REQUEST\",\"detail\":\"The payment cannot be completed.\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/payments/pay_101/complete",
+          "requestBody": {},
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Square-Version": [
+              "2026-09-16"
+            ]
+          },
+          "status": 400
+        },
+        {
+          "body": "{\"payment\":{\"id\":\"pay_101\",\"status\":\"APPROVED\",\"amount_money\":{\"amount\":2900,\"currency\":\"USD\"}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/payments/pay_101",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ],
+            "Square-Version": [
+              "2026-09-16"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 4,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "dex-b6ab832d149167cb9a6b8b7e0afc3a2876d8a1ce",
+      "input": {
+        "paymentId": "pay_101"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 2,
+          "failureKind": "AVAILABILITY",
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "completePayment-refusalWithApprovedAfterPossibleCapture",
+      "operation": "completePayment"
+    },
+    {
+      "attempts": 2,
+      "callId": "12130385-1796-519e-b276-81aabcfb0558",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/payments/pay_101/cancel",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ],
+            "Square-Version": [
+              "2026-09-16"
+            ]
+          },
+          "status": 500
+        },
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/payments/pay_101",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ],
+            "Square-Version": [
+              "2026-09-16"
+            ]
+          },
+          "status": 500
+        },
+        {
+          "body": "{\"errors\":[{\"category\":\"AUTHENTICATION_ERROR\",\"code\":\"UNAUTHORIZED\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/payments/pay_101/cancel",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ],
+            "Square-Version": [
+              "2026-09-16"
+            ]
+          },
+          "status": 401
+        },
+        {
+          "body": "{\"errors\":[{\"category\":\"AUTHENTICATION_ERROR\",\"code\":\"UNAUTHORIZED\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/payments/pay_101",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ],
+            "Square-Version": [
+              "2026-09-16"
+            ]
+          },
+          "status": 401
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 4,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "dex-a868b8e78a9cd518049172dd40ca8546e3ba353f",
+      "input": {
+        "paymentId": "pay_101"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 2,
+          "failureKind": "AVAILABILITY",
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "cancelPayment-unauthorizedAfterPossibleVoid",
+      "operation": "cancelPayment"
+    },
+    {
+      "attempts": 2,
+      "callId": "12130385-1796-519e-b276-81aabcfb0558",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/payments/pay_101/cancel",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ],
+            "Square-Version": [
+              "2026-09-16"
+            ]
+          },
+          "status": 500
+        },
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/payments/pay_101",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ],
+            "Square-Version": [
+              "2026-09-16"
+            ]
+          },
+          "status": 500
+        },
+        {
+          "body": "{\"errors\":[{\"category\":\"INVALID_REQUEST_ERROR\",\"code\":\"NOT_FOUND\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/payments/pay_101/cancel",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ],
+            "Square-Version": [
+              "2026-09-16"
+            ]
+          },
+          "status": 404
+        },
+        {
+          "body": "{\"errors\":[{\"category\":\"INVALID_REQUEST_ERROR\",\"code\":\"NOT_FOUND\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/payments/pay_101",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ],
+            "Square-Version": [
+              "2026-09-16"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 4,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "dex-a868b8e78a9cd518049172dd40ca8546e3ba353f",
+      "input": {
+        "paymentId": "pay_101"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 2,
+          "failureKind": "AVAILABILITY",
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "cancelPayment-notFoundAfterPossibleVoid",
+      "operation": "cancelPayment"
+    },
+    {
+      "attempts": 2,
+      "callId": "12130385-1796-519e-b276-81aabcfb0558",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/payments/pay_101/cancel",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ],
+            "Square-Version": [
+              "2026-09-16"
+            ]
+          },
+          "status": 500
+        },
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/payments/pay_101",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ],
+            "Square-Version": [
+              "2026-09-16"
+            ]
+          },
+          "status": 500
+        },
+        {
+          "body": "{\"errors\":[{\"category\":\"INVALID_REQUEST_ERROR\",\"code\":\"BAD_REQUEST\",\"detail\":\"The payment cannot be canceled.\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/payments/pay_101/cancel",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ],
+            "Square-Version": [
+              "2026-09-16"
+            ]
+          },
+          "status": 400
+        },
+        {
+          "body": "{\"payment\":{\"id\":\"pay_101\",\"status\":\"APPROVED\",\"amount_money\":{\"amount\":2900,\"currency\":\"USD\"}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/payments/pay_101",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ],
+            "Square-Version": [
+              "2026-09-16"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 4,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "dex-a868b8e78a9cd518049172dd40ca8546e3ba353f",
+      "input": {
+        "paymentId": "pay_101"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 2,
+          "failureKind": "AVAILABILITY",
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "cancelPayment-refusalWithApprovedAfterPossibleVoid",
+      "operation": "cancelPayment"
+    },
+    {
+      "callId": "653936e4-490f-5a1e-8668-9c33c27419e3",
+      "exchanges": [
+        {
+          "body": "{\"errors\":[{\"category\":\"INVALID_REQUEST_ERROR\",\"code\":\"BAD_REQUEST\",\"detail\":\"The payment is already completed.\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/payments/pay_101/complete",
+          "requestBody": {},
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Square-Version": [
+              "2026-09-16"
+            ]
+          },
+          "status": 400
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "amount_money": {
+            "amount": 0,
+            "currency": ""
+          },
+          "id": "",
+          "status": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "dex-b6ab832d149167cb9a6b8b7e0afc3a2876d8a1ce",
+      "input": {
+        "paymentId": "pay_101"
+      },
+      "name": "completePayment-firstAttemptRefusalIsFinalWithoutReadBack",
+      "operation": "completePayment"
+    },
+    {
+      "callId": "12130385-1796-519e-b276-81aabcfb0558",
+      "exchanges": [
+        {
+          "body": "{\"errors\":[{\"category\":\"INVALID_REQUEST_ERROR\",\"code\":\"BAD_REQUEST\",\"detail\":\"The payment is already canceled.\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/payments/pay_101/cancel",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ],
+            "Square-Version": [
+              "2026-09-16"
+            ]
+          },
+          "status": 400
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "amount_money": {
+            "amount": 0,
+            "currency": ""
+          },
+          "id": "",
+          "status": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "dex-a868b8e78a9cd518049172dd40ca8546e3ba353f",
+      "input": {
+        "paymentId": "pay_101"
+      },
+      "name": "cancelPayment-firstAttemptRefusalIsFinalWithoutReadBack",
+      "operation": "cancelPayment"
+    },
+    {
+      "callId": "653936e4-490f-5a1e-8668-9c33c27419e3",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/payments/pay_101/complete",
+          "requestBody": {},
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Square-Version": [
+              "2026-09-16"
+            ]
+          },
+          "status": 500
+        },
+        {
+          "body": "{\"payment\":{\"id\":\"pay_101\",\"amount_money\":{\"amount\":2900,\"currency\":\"USD\"}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/payments/pay_101",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ],
+            "Square-Version": [
+              "2026-09-16"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 2,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "dex-b6ab832d149167cb9a6b8b7e0afc3a2876d8a1ce",
+      "input": {
+        "paymentId": "pay_101"
+      },
+      "name": "completePayment-readBackMissingStatus",
+      "operation": "completePayment"
+    },
+    {
+      "callId": "653936e4-490f-5a1e-8668-9c33c27419e3",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/payments/pay_101/complete",
+          "requestBody": {},
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Square-Version": [
+              "2026-09-16"
+            ]
+          },
+          "status": 500
+        },
+        {
+          "body": "{\"payment\":{\"id\":\"pay_101\",\"status\":\"SETTLED\",\"amount_money\":{\"amount\":2900,\"currency\":\"USD\"}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/payments/pay_101",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ],
+            "Square-Version": [
+              "2026-09-16"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 2,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "dex-b6ab832d149167cb9a6b8b7e0afc3a2876d8a1ce",
+      "input": {
+        "paymentId": "pay_101"
+      },
+      "name": "completePayment-readBackUnknownStatus",
+      "operation": "completePayment"
+    },
+    {
+      "callId": "653936e4-490f-5a1e-8668-9c33c27419e3",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/payments/pay_101/complete",
+          "requestBody": {},
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Square-Version": [
+              "2026-09-16"
+            ]
+          },
+          "status": 500
+        },
+        {
+          "body": "{\"errors\":[{\"category\":\"API_ERROR\",\"code\":\"INTERNAL_SERVER_ERROR\"}],\"payment\":{\"id\":\"pay_101\",\"status\":\"COMPLETED\",\"amount_money\":{\"amount\":2900,\"currency\":\"USD\"}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/payments/pay_101",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ],
+            "Square-Version": [
+              "2026-09-16"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 2,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "dex-b6ab832d149167cb9a6b8b7e0afc3a2876d8a1ce",
+      "input": {
+        "paymentId": "pay_101"
+      },
+      "name": "completePayment-readBackErrorsWithPayment",
+      "operation": "completePayment"
+    },
+    {
+      "callId": "12130385-1796-519e-b276-81aabcfb0558",
+      "exchanges": [
+        {
+          "body": "{\"errors\":[{\"category\":\"API_ERROR\",\"code\":\"INTERNAL_SERVER_ERROR\"}],\"payment\":{\"id\":\"pay_101\",\"status\":\"CANCELED\",\"amount_money\":{\"amount\":2900,\"currency\":\"USD\"}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/payments/pay_101/cancel",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ],
+            "Square-Version": [
+              "2026-09-16"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "dex-a868b8e78a9cd518049172dd40ca8546e3ba353f",
+      "input": {
+        "paymentId": "pay_101"
+      },
+      "name": "cancelPayment-responseErrorsWithPayment",
+      "operation": "cancelPayment"
+    },
+    {
+      "callId": "798174b6-eb5e-5aa3-b0e4-56f69575703c",
+      "exchanges": [
+        {
+          "body": "{\"order\":{\"id\":\"order_101\",\"location_id\":\"loc_101\",\"state\":\"OPEN\",\"version\":1,\"reference_id\":\"web_101\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/orders/order_101",
+          "requestBody": {
+            "idempotency_key": "dex-d82d49f3d4859c172484cd86086580b30cfd8a80",
+            "order": {
+              "reference_id": "web_102",
+              "version": 1
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Square-Version": [
+              "2026-09-16"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"order\":{\"id\":\"order_101\",\"location_id\":\"loc_101\",\"state\":\"OPEN\",\"version\":1,\"reference_id\":\"web_102\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/orders/order_101",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ],
+            "Square-Version": [
+              "2026-09-16"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 2,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "dex-d82d49f3d4859c172484cd86086580b30cfd8a80",
+      "input": {
+        "orderId": "order_101",
+        "referenceId": "web_102",
+        "version": 1
+      },
+      "name": "updateOrder-readBackMatchingReferenceAtRequestedVersion",
+      "operation": "updateOrder"
+    },
+    {
+      "callId": "798174b6-eb5e-5aa3-b0e4-56f69575703c",
+      "exchanges": [
+        {
+          "body": "{\"order\":{\"id\":\"order_101\",\"location_id\":\"loc_101\",\"state\":\"OPEN\",\"version\":1,\"reference_id\":\"web_101\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/orders/order_101",
+          "requestBody": {
+            "idempotency_key": "dex-d82d49f3d4859c172484cd86086580b30cfd8a80",
+            "order": {
+              "reference_id": "web_102",
+              "version": 1
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Square-Version": [
+              "2026-09-16"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"order\":{\"id\":\"order_101\",\"location_id\":\"loc_101\",\"state\":\"OPEN\",\"reference_id\":\"web_102\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/orders/order_101",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ],
+            "Square-Version": [
+              "2026-09-16"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 2,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "dex-d82d49f3d4859c172484cd86086580b30cfd8a80",
+      "input": {
+        "orderId": "order_101",
+        "referenceId": "web_102",
+        "version": 1
+      },
+      "name": "updateOrder-readBackMissingVersion",
+      "operation": "updateOrder"
+    },
+    {
+      "callId": "798174b6-eb5e-5aa3-b0e4-56f69575703c",
+      "exchanges": [
+        {
+          "body": "{\"order\":{\"id\":\"order_101\",\"location_id\":\"loc_101\",\"state\":\"OPEN\",\"version\":1,\"reference_id\":\"web_101\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/orders/order_101",
+          "requestBody": {
+            "idempotency_key": "dex-d82d49f3d4859c172484cd86086580b30cfd8a80",
+            "order": {
+              "reference_id": "web_102",
+              "version": 1
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Square-Version": [
+              "2026-09-16"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"order\":{\"id\":\"order_unrelated\",\"location_id\":\"loc_101\",\"state\":\"OPEN\",\"version\":2,\"reference_id\":\"web_102\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/orders/order_101",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ],
+            "Square-Version": [
+              "2026-09-16"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 2,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "dex-d82d49f3d4859c172484cd86086580b30cfd8a80",
+      "input": {
+        "orderId": "order_101",
+        "referenceId": "web_102",
+        "version": 1
+      },
+      "name": "updateOrder-readBackWrongOrderID",
+      "operation": "updateOrder"
+    },
+    {
+      "callId": "798174b6-eb5e-5aa3-b0e4-56f69575703c",
+      "exchanges": [
+        {
+          "body": "{\"order\":{\"id\":\"order_101\",\"location_id\":\"loc_101\",\"state\":\"OPEN\",\"version\":1,\"reference_id\":\"web_102\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/orders/order_101",
+          "requestBody": {
+            "idempotency_key": "dex-d82d49f3d4859c172484cd86086580b30cfd8a80",
+            "order": {
+              "reference_id": "web_102",
+              "version": 1
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Square-Version": [
+              "2026-09-16"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"order\":{\"id\":\"order_101\",\"location_id\":\"loc_101\",\"state\":\"OPEN\",\"version\":2,\"reference_id\":\"web_102\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/orders/order_101",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ],
+            "Square-Version": [
+              "2026-09-16"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "updated",
+        "failureKind": "",
+        "output": {
+          "id": "order_101",
+          "location_id": "loc_101",
+          "reference_id": "web_102",
+          "state": "OPEN",
+          "version": 2
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "dex-d82d49f3d4859c172484cd86086580b30cfd8a80",
+      "input": {
+        "orderId": "order_101",
+        "referenceId": "web_102",
+        "version": 1
+      },
+      "name": "updateOrder-responseAtRequestedVersionConfirmedByReadBack",
+      "operation": "updateOrder"
+    },
+    {
+      "callId": "798174b6-eb5e-5aa3-b0e4-56f69575703c",
+      "exchanges": [
+        {
+          "body": "{\"order\":{\"id\":\"order_101\",\"location_id\":\"loc_101\",\"state\":\"OPEN\",\"version\":1,\"reference_id\":\"web_101\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/orders/order_101",
+          "requestBody": {
+            "idempotency_key": "dex-d82d49f3d4859c172484cd86086580b30cfd8a80",
+            "order": {
+              "reference_id": "web_102",
+              "version": 1
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Square-Version": [
+              "2026-09-16"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"errors\":[{\"category\":\"API_ERROR\",\"code\":\"INTERNAL_SERVER_ERROR\"}],\"order\":{\"id\":\"order_101\",\"location_id\":\"loc_101\",\"state\":\"OPEN\",\"version\":2,\"reference_id\":\"web_102\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/orders/order_101",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ],
+            "Square-Version": [
+              "2026-09-16"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 2,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "dex-d82d49f3d4859c172484cd86086580b30cfd8a80",
+      "input": {
+        "orderId": "order_101",
+        "referenceId": "web_102",
+        "version": 1
+      },
+      "name": "updateOrder-readBackErrorsWithOrder",
+      "operation": "updateOrder"
+    },
+    {
+      "attempts": 2,
+      "callId": "798174b6-eb5e-5aa3-b0e4-56f69575703c",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/orders/order_101",
+          "requestBody": {
+            "idempotency_key": "dex-d82d49f3d4859c172484cd86086580b30cfd8a80",
+            "order": {
+              "reference_id": "web_102",
+              "version": 1
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Square-Version": [
+              "2026-09-16"
+            ]
+          },
+          "status": 500
+        },
+        {
+          "body": "{\"errors\":[{\"category\":\"AUTHENTICATION_ERROR\",\"code\":\"UNAUTHORIZED\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/orders/order_101",
+          "requestBody": {
+            "idempotency_key": "dex-d82d49f3d4859c172484cd86086580b30cfd8a80",
+            "order": {
+              "reference_id": "web_102",
+              "version": 1
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Square-Version": [
+              "2026-09-16"
+            ]
+          },
+          "status": 401
+        },
+        {
+          "body": "{\"order\":{\"id\":\"order_101\",\"location_id\":\"loc_101\",\"state\":\"OPEN\",\"version\":2,\"reference_id\":\"web_102\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/orders/order_101",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ],
+            "Square-Version": [
+              "2026-09-16"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "updated",
+        "failureKind": "",
+        "output": {
+          "id": "order_101",
+          "location_id": "loc_101",
+          "reference_id": "web_102",
+          "state": "OPEN",
+          "version": 2
+        },
+        "requestCount": 3,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "dex-d82d49f3d4859c172484cd86086580b30cfd8a80",
+      "input": {
+        "orderId": "order_101",
+        "referenceId": "web_102",
+        "version": 1
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "AVAILABILITY",
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "updateOrder-unauthorizedAfterPossibleUpdateConfirmedByReadBack",
+      "operation": "updateOrder"
+    },
+    {
+      "attempts": 2,
+      "callId": "798174b6-eb5e-5aa3-b0e4-56f69575703c",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/orders/order_101",
+          "requestBody": {
+            "idempotency_key": "dex-d82d49f3d4859c172484cd86086580b30cfd8a80",
+            "order": {
+              "reference_id": "web_102",
+              "version": 1
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Square-Version": [
+              "2026-09-16"
+            ]
+          },
+          "status": 500
+        },
+        {
+          "body": "{\"errors\":[{\"category\":\"AUTHENTICATION_ERROR\",\"code\":\"UNAUTHORIZED\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/orders/order_101",
+          "requestBody": {
+            "idempotency_key": "dex-d82d49f3d4859c172484cd86086580b30cfd8a80",
+            "order": {
+              "reference_id": "web_102",
+              "version": 1
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Square-Version": [
+              "2026-09-16"
+            ]
+          },
+          "status": 401
+        },
+        {
+          "body": "{\"errors\":[{\"category\":\"AUTHENTICATION_ERROR\",\"code\":\"UNAUTHORIZED\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/orders/order_101",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ],
+            "Square-Version": [
+              "2026-09-16"
+            ]
+          },
+          "status": 401
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 3,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "dex-d82d49f3d4859c172484cd86086580b30cfd8a80",
+      "input": {
+        "orderId": "order_101",
+        "referenceId": "web_102",
+        "version": 1
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "AVAILABILITY",
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "updateOrder-unauthorizedAfterPossibleUpdate",
+      "operation": "updateOrder"
+    },
+    {
+      "attempts": 2,
+      "callId": "798174b6-eb5e-5aa3-b0e4-56f69575703c",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/orders/order_101",
+          "requestBody": {
+            "idempotency_key": "dex-d82d49f3d4859c172484cd86086580b30cfd8a80",
+            "order": {
+              "reference_id": "web_102",
+              "version": 1
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Square-Version": [
+              "2026-09-16"
+            ]
+          },
+          "status": 500
+        },
+        {
+          "body": "{\"errors\":[{\"category\":\"INVALID_REQUEST_ERROR\",\"code\":\"NOT_FOUND\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/orders/order_101",
+          "requestBody": {
+            "idempotency_key": "dex-d82d49f3d4859c172484cd86086580b30cfd8a80",
+            "order": {
+              "reference_id": "web_102",
+              "version": 1
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Square-Version": [
+              "2026-09-16"
+            ]
+          },
+          "status": 404
+        },
+        {
+          "body": "{\"order\":{\"id\":\"order_101\",\"location_id\":\"loc_101\",\"state\":\"OPEN\",\"version\":3,\"reference_id\":\"web_102\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/orders/order_101",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ],
+            "Square-Version": [
+              "2026-09-16"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "updated",
+        "failureKind": "",
+        "output": {
+          "id": "order_101",
+          "location_id": "loc_101",
+          "reference_id": "web_102",
+          "state": "OPEN",
+          "version": 3
+        },
+        "requestCount": 3,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "dex-d82d49f3d4859c172484cd86086580b30cfd8a80",
+      "input": {
+        "orderId": "order_101",
+        "referenceId": "web_102",
+        "version": 1
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "AVAILABILITY",
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "updateOrder-notFoundAfterPossibleUpdateConfirmedByReadBack",
+      "operation": "updateOrder"
+    },
+    {
+      "attempts": 2,
+      "callId": "798174b6-eb5e-5aa3-b0e4-56f69575703c",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/orders/order_101",
+          "requestBody": {
+            "idempotency_key": "dex-d82d49f3d4859c172484cd86086580b30cfd8a80",
+            "order": {
+              "reference_id": "web_102",
+              "version": 1
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Square-Version": [
+              "2026-09-16"
+            ]
+          },
+          "status": 500
+        },
+        {
+          "body": "{\"errors\":[{\"category\":\"INVALID_REQUEST_ERROR\",\"code\":\"NOT_FOUND\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/orders/order_101",
+          "requestBody": {
+            "idempotency_key": "dex-d82d49f3d4859c172484cd86086580b30cfd8a80",
+            "order": {
+              "reference_id": "web_102",
+              "version": 1
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Square-Version": [
+              "2026-09-16"
+            ]
+          },
+          "status": 404
+        },
+        {
+          "body": "{\"errors\":[{\"category\":\"INVALID_REQUEST_ERROR\",\"code\":\"NOT_FOUND\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/orders/order_101",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ],
+            "Square-Version": [
+              "2026-09-16"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 3,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "dex-d82d49f3d4859c172484cd86086580b30cfd8a80",
+      "input": {
+        "orderId": "order_101",
+        "referenceId": "web_102",
+        "version": 1
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "AVAILABILITY",
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "updateOrder-notFoundAfterPossibleUpdate",
+      "operation": "updateOrder"
+    },
+    {
+      "attempts": 2,
+      "callId": "798174b6-eb5e-5aa3-b0e4-56f69575703c",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/orders/order_101",
+          "requestBody": {
+            "idempotency_key": "dex-d82d49f3d4859c172484cd86086580b30cfd8a80",
+            "order": {
+              "reference_id": "web_102",
+              "version": 1
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Square-Version": [
+              "2026-09-16"
+            ]
+          },
+          "status": 500
+        },
+        {
+          "body": "{\"errors\":[{\"category\":\"INVALID_REQUEST_ERROR\",\"code\":\"VERSION_MISMATCH\",\"detail\":\"The order version is stale.\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/orders/order_101",
+          "requestBody": {
+            "idempotency_key": "dex-d82d49f3d4859c172484cd86086580b30cfd8a80",
+            "order": {
+              "reference_id": "web_102",
+              "version": 1
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Square-Version": [
+              "2026-09-16"
+            ]
+          },
+          "status": 400
+        },
+        {
+          "body": "{\"order\":{\"id\":\"order_101\",\"location_id\":\"loc_101\",\"state\":\"OPEN\",\"version\":2,\"reference_id\":\"web_999\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/orders/order_101",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ],
+            "Square-Version": [
+              "2026-09-16"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 3,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "dex-d82d49f3d4859c172484cd86086580b30cfd8a80",
+      "input": {
+        "orderId": "order_101",
+        "referenceId": "web_102",
+        "version": 1
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "AVAILABILITY",
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "updateOrder-refusalWithOtherUpdateAfterPossibleUpdate",
+      "operation": "updateOrder"
     }
   ],
   "schemaVersion": 1

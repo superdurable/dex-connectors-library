@@ -7,9 +7,19 @@ import { ProviderTransportError, type ProviderRequest } from '@superdurable/conn
 import { answerRecordedRequest, ExchangeRecorder, HeartbeatContext, invokeProductionMutation, loadScenarios, replay, scenarioCall, type Scenario } from '../../../../conformance/runners/typescript/connector_scenarios.js';
 import { FrontClient } from '../src/client.js';
 import { FindContactByEmailInputSchema, GetConversationInputSchema, ReplyToConversationInputSchema, SearchConversationsInputSchema, UpdateConversationInputSchema } from '../src/generated/models.js';
+import {
+  GetContactInputSchema,
+  ListContactsInputSchema,
+  ListInboxesInputSchema,
+  ListTagsInputSchema,
+  ListTeammatesInputSchema,
+  GetMessageInputSchema,
+  ListConversationMessagesInputSchema,
+  ListConversationCommentsInputSchema,
+  SendNewMessageInputSchema,
+} from '../src/generated/models.js';
 
-const scenarios = loadScenarios(new URL('../../../../conformance/connectors/front/scenarios.json', import.meta.url))
-  .filter(scenario => ['searchConversations', 'getConversation', 'replyToConversation', 'updateConversation', 'findContactByEmail'].includes(scenario.operation));
+const scenarios = loadScenarios(new URL('../../../../conformance/connectors/front/scenarios.json', import.meta.url));
 const connection = { provider: 'front', name: 'front-test' };
 
 it.each(scenarios)('matches Go conformance: $name', scenario => replay({
@@ -31,7 +41,9 @@ async function invokeFront(scenario: Scenario, recorder: ExchangeRecorder, conte
     }
     return answerRecordedRequest(recorder, request, before => new ProviderTransportError(before));
   };
-  const client = new FrontClient({}, { resolve: async () => ({ apiToken: new SecretString('front-unit-test-token-0123456789') }) },
+  const token = ['listInboxes-defect', 'listTeammates-defect'].includes(scenario.name)
+    ? '' : 'front-unit-test-token-0123456789';
+  const client = new FrontClient({}, { resolve: async () => ({ apiToken: new SecretString(token) }) },
     { apiBaseURL: 'http://127.0.0.1:12345', send: sender });
   const call = scenarioCall(scenario, connection, 'front', context,
     { reportProgress() {}, writeText() {}, hasProgressStream: () => false, hasTextStream: () => false }) as Call;
@@ -40,5 +52,14 @@ async function invokeFront(scenario: Scenario, recorder: ExchangeRecorder, conte
   if (scenario.operation === 'replyToConversation') return productionMutation(client.replyToConversation(), call, ReplyToConversationInputSchema.parse(scenario.input), scenario.idempotencyKey!);
   if (scenario.operation === 'updateConversation') return productionMutation(client.updateConversation(), call, UpdateConversationInputSchema.parse(scenario.input), scenario.idempotencyKey!);
   if (scenario.operation === 'findContactByEmail') return client.findContactByEmail().invoke(call, FindContactByEmailInputSchema.parse(scenario.input));
+  if (scenario.operation === 'getContact') return client.getContact().invoke(call, GetContactInputSchema.parse(scenario.input));
+  if (scenario.operation === 'listContacts') return client.listContacts().invoke(call, ListContactsInputSchema.parse(scenario.input));
+  if (scenario.operation === 'listInboxes') return client.listInboxes().invoke(call, ListInboxesInputSchema.parse(scenario.input));
+  if (scenario.operation === 'listTags') return client.listTags().invoke(call, ListTagsInputSchema.parse(scenario.input));
+  if (scenario.operation === 'listTeammates') return client.listTeammates().invoke(call, ListTeammatesInputSchema.parse(scenario.input));
+  if (scenario.operation === 'getMessage') return client.getMessage().invoke(call, GetMessageInputSchema.parse(scenario.input));
+  if (scenario.operation === 'listConversationMessages') return client.listConversationMessages().invoke(call, ListConversationMessagesInputSchema.parse(scenario.input));
+  if (scenario.operation === 'listConversationComments') return client.listConversationComments().invoke(call, ListConversationCommentsInputSchema.parse(scenario.input));
+  if (scenario.operation === 'sendNewMessage') return productionMutation(client.sendNewMessage(), call, SendNewMessageInputSchema.parse(scenario.input), scenario.idempotencyKey!);
   throw new Error(`unknown Front operation ${scenario.operation}`);
 }

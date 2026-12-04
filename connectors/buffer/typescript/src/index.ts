@@ -7,3 +7,4 @@ export * from './generated/steps.js';
 export { Connection, newConnection, newConnectionWithOperations } from './generated/connection.js';
 export { newProjectConnection } from './project.js';
 export { BufferClient, GetChannelOperation, type BufferClientOptions } from './client.js';
+export { CreateIdeaOperation, ListIdeasOperation, ListOrganizationsOperation, ListChannelsOperation, GetPostOperation, ListPostsOperation, CreatePostOperation, CreateScheduledPostOperation, PublishPostNowOperation, EditPostOperation, DeletePostOperation } from './operations.js';

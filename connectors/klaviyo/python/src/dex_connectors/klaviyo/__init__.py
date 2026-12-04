@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: MIT
 """Klaviyo profile and event operations for Dex connector Steps."""
 
+from ._generated.definitions import LIST_PROFILES_DEFINITION, LISTED
 from .client import (
     ACCEPTED,
     API_REVISION,
@@ -18,10 +19,18 @@ from .client import (
     CreateEventOperation,
     Credentials,
     GetProfileOperation,
+    ListProfilesOperation,
 )
 from .connection import Connection, new_connection, new_connection_with_operations, new_project_connection
-from .models import CreateEventInput, EventAcceptance, GetProfileInput, Profile
-from .steps import new_create_event_step, new_get_profile_step
+from .models import (
+    CreateEventInput,
+    EventAcceptance,
+    GetProfileInput,
+    ListProfilesInput,
+    Profile,
+    ProfilesPage,
+)
+from .steps import new_create_event_step, new_get_profile_step, new_list_profiles_step
 
 __all__ = [
     "Client",
@@ -34,6 +43,13 @@ __all__ = [
     "GetProfileInput",
     "GetProfileOperation",
     "Profile",
+    "ListProfilesOperation",
+    "ListProfilesInput",
+    "ProfilesPage",
+    "LIST_PROFILES_DEFINITION",
+    "LISTED",
+    "new_list_profiles_step",
+
     "new_connection",
     "new_connection_with_operations",
     "new_create_event_step",

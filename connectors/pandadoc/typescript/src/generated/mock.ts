@@ -2,11 +2,11 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { branchCase, retryCase, type Case, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
+import { branchCase, retryCase, uncertainCase, type Case, newMutation, type MockMutation, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
-import type { GetDocumentInput, DocumentStatus } from './models.js';
-import { GetDocumentInputSchema, DocumentStatusSchema } from './models.js';
-import { ProviderID, GetDocumentDefinition } from './definitions.js';
+import type { GetDocumentInput, DocumentStatus, ListDocumentsInput, DocumentPage, UpdateDocumentInput, DocumentAction, DeleteDocumentInput, DocumentRecipient, CreateDocumentInput, SendDocumentInput } from './models.js';
+import { GetDocumentInputSchema, DocumentStatusSchema, ListDocumentsInputSchema, DocumentPageSchema, UpdateDocumentInputSchema, DocumentActionSchema, DeleteDocumentInputSchema, DocumentRecipientSchema, CreateDocumentInputSchema, SendDocumentInputSchema } from './models.js';
+import { ProviderID, GetDocumentDefinition, ListDocumentsDefinition, UpdateDocumentDefinition, DeleteDocumentDefinition, CreateDocumentDefinition, SendDocumentDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
 /** Go zero value for GetDocumentInput in scripted cases. */
@@ -18,6 +18,42 @@ export const emptyDocumentStatus: DocumentStatus = DocumentStatusSchema.parse({
   "id": '',
   "name": '',
   "status": '',
+});
+/** Go zero value for ListDocumentsInput in scripted cases. */
+export const emptyListDocumentsInput: ListDocumentsInput = ListDocumentsInputSchema.parse({
+});
+/** Go zero value for DocumentPage in scripted cases. */
+export const emptyDocumentPage: DocumentPage = DocumentPageSchema.parse({
+  "results": [],
+  "count": 0,
+});
+/** Go zero value for UpdateDocumentInput in scripted cases. */
+export const emptyUpdateDocumentInput: UpdateDocumentInput = UpdateDocumentInputSchema.parse({
+  "documentId": '',
+  "name": '',
+});
+/** Go zero value for DocumentAction in scripted cases. */
+export const emptyDocumentAction: DocumentAction = DocumentActionSchema.parse({
+  "documentId": '',
+});
+/** Go zero value for DeleteDocumentInput in scripted cases. */
+export const emptyDeleteDocumentInput: DeleteDocumentInput = DeleteDocumentInputSchema.parse({
+  "documentId": '',
+});
+/** Go zero value for DocumentRecipient in scripted cases. */
+export const emptyDocumentRecipient: DocumentRecipient = DocumentRecipientSchema.parse({
+  "email": '',
+  "role": '',
+});
+/** Go zero value for CreateDocumentInput in scripted cases. */
+export const emptyCreateDocumentInput: CreateDocumentInput = CreateDocumentInputSchema.parse({
+  "templateId": '',
+  "name": '',
+  "recipients": [],
+});
+/** Go zero value for SendDocumentInput in scripted cases. */
+export const emptySendDocumentInput: SendDocumentInput = SendDocumentInputSchema.parse({
+  "documentId": '',
 });
 
 /** Script the found branch. */
@@ -40,19 +76,129 @@ export function getDocumentFoundDefault(): Case<DocumentStatus> {
 /** Default getDocument scenario. */
 export function getDocumentDefault(): Case<DocumentStatus> { return getDocumentFoundDefault(); }
 
+/** Script the listed branch. */
+export function listDocumentsListed(value: DocumentPage, failure?: Failure): Case<DocumentPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listDocumentsProviderRejected(value: DocumentPage, failure?: Failure): Case<DocumentPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listDocumentsInvalidResponse(value: DocumentPage, failure?: Failure): Case<DocumentPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listDocumentsDefect(value: DocumentPage, failure?: Failure): Case<DocumentPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listDocuments. */
+export function listDocumentsRetry(failure: Failure, retryAfterMs = 0): Case<DocumentPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listDocumentsDefault for listDocuments. */
+export function listDocumentsListDocumentsDefault(): Case<DocumentPage> {
+  const value = DocumentPageSchema.parse({"count":1,"results":[{"id":"fANp5wW5EwY7AkiTkTGekZ","name":"Example agreement","status":"document.draft"}]});
+  return branchCase("listed", value);
+}
+/** Default listDocuments scenario. */
+export function listDocumentsDefault(): Case<DocumentPage> { return listDocumentsListDocumentsDefault(); }
+
+/** Script the updated branch. */
+export function updateDocumentUpdated(value: DocumentAction, failure?: Failure): Case<DocumentAction> { return branchCase("updated", value, failure); }
+/** Script the notFound branch. */
+export function updateDocumentNotFound(value: DocumentAction, failure?: Failure): Case<DocumentAction> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function updateDocumentProviderRejected(value: DocumentAction, failure?: Failure): Case<DocumentAction> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function updateDocumentDefect(value: DocumentAction, failure?: Failure): Case<DocumentAction> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updateDocument. */
+export function updateDocumentRetry(failure: Failure, retryAfterMs = 0): Case<DocumentAction> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario updateDocumentDefault for updateDocument. */
+export function updateDocumentUpdateDocumentDefault(): Case<DocumentAction> {
+  const value = DocumentActionSchema.parse({"documentId":"fANp5wW5EwY7AkiTkTGekZ"});
+  return branchCase("updated", value);
+}
+/** Default updateDocument scenario. */
+export function updateDocumentDefault(): Case<DocumentAction> { return updateDocumentUpdateDocumentDefault(); }
+
+/** Script the deleted branch. */
+export function deleteDocumentDeleted(value: DocumentAction, failure?: Failure): Case<DocumentAction> { return branchCase("deleted", value, failure); }
+/** Script the providerRejected branch. */
+export function deleteDocumentProviderRejected(value: DocumentAction, failure?: Failure): Case<DocumentAction> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function deleteDocumentDefect(value: DocumentAction, failure?: Failure): Case<DocumentAction> { return branchCase("defect", value, failure); }
+/** Script a safe retry of deleteDocument. */
+export function deleteDocumentRetry(failure: Failure, retryAfterMs = 0): Case<DocumentAction> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario deleteDocumentDefault for deleteDocument. */
+export function deleteDocumentDeleteDocumentDefault(): Case<DocumentAction> {
+  const value = DocumentActionSchema.parse({"documentId":"fANp5wW5EwY7AkiTkTGekZ"});
+  return branchCase("deleted", value);
+}
+/** Default deleteDocument scenario. */
+export function deleteDocumentDefault(): Case<DocumentAction> { return deleteDocumentDeleteDocumentDefault(); }
+
+/** Script the created branch. */
+export function createDocumentCreated(value: DocumentStatus, failure?: Failure): Case<DocumentStatus> { return branchCase("created", value, failure); }
+/** Script the providerRejected branch. */
+export function createDocumentProviderRejected(value: DocumentStatus, failure?: Failure): Case<DocumentStatus> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function createDocumentDefect(value: DocumentStatus, failure?: Failure): Case<DocumentStatus> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createDocument. */
+export function createDocumentRetry(failure: Failure, retryAfterMs = 0): Case<DocumentStatus> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain createDocument attempt. */
+export function createDocumentUncertain(value: DocumentStatus, failure: Failure): Case<DocumentStatus> { return uncertainCase(value, failure); }
+/** Manifest scenario createDocumentDefault for createDocument. */
+export function createDocumentCreateDocumentDefault(): Case<DocumentStatus> {
+  const value = DocumentStatusSchema.parse({"id":"fANp5wW5EwY7AkiTkTGekZ","name":"Example agreement","status":"document.uploaded"});
+  return branchCase("created", value);
+}
+/** Default createDocument scenario. */
+export function createDocumentDefault(): Case<DocumentStatus> { return createDocumentCreateDocumentDefault(); }
+
+/** Script the sent branch. */
+export function sendDocumentSent(value: DocumentAction, failure?: Failure): Case<DocumentAction> { return branchCase("sent", value, failure); }
+/** Script the notFound branch. */
+export function sendDocumentNotFound(value: DocumentAction, failure?: Failure): Case<DocumentAction> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function sendDocumentProviderRejected(value: DocumentAction, failure?: Failure): Case<DocumentAction> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function sendDocumentDefect(value: DocumentAction, failure?: Failure): Case<DocumentAction> { return branchCase("defect", value, failure); }
+/** Script a safe retry of sendDocument. */
+export function sendDocumentRetry(failure: Failure, retryAfterMs = 0): Case<DocumentAction> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain sendDocument attempt. */
+export function sendDocumentUncertain(value: DocumentAction, failure: Failure): Case<DocumentAction> { return uncertainCase(value, failure); }
+/** Manifest scenario sendDocumentDefault for sendDocument. */
+export function sendDocumentSendDocumentDefault(): Case<DocumentAction> {
+  const value = DocumentActionSchema.parse({"documentId":"fANp5wW5EwY7AkiTkTGekZ"});
+  return branchCase("sent", value);
+}
+/** Default sendDocument scenario. */
+export function sendDocumentDefault(): Case<DocumentAction> { return sendDocumentSendDocumentDefault(); }
+
 /** Scripted operations and manifest defaults for this connector. */
 export class GeneratedMock implements Operations {
   readonly #getDocument: MockQuery<GetDocumentInput, DocumentStatus>;
+  readonly #listDocuments: MockQuery<ListDocumentsInput, DocumentPage>;
+  readonly #updateDocument: MockMutation<UpdateDocumentInput, DocumentAction>;
+  readonly #deleteDocument: MockMutation<DeleteDocumentInput, DocumentAction>;
+  readonly #createDocument: MockMutation<CreateDocumentInput, DocumentStatus>;
+  readonly #sendDocument: MockMutation<SendDocumentInput, DocumentAction>;
   readonly #connection: Connection;
 
   constructor(connectionName: string) {
     this.#getDocument = newQuery<GetDocumentInput, DocumentStatus>(GetDocumentDefinition).default(getDocumentDefault());
+    this.#listDocuments = newQuery<ListDocumentsInput, DocumentPage>(ListDocumentsDefinition).default(listDocumentsDefault());
+    this.#updateDocument = newMutation<UpdateDocumentInput, DocumentAction>(UpdateDocumentDefinition).default(updateDocumentDefault());
+    this.#deleteDocument = newMutation<DeleteDocumentInput, DocumentAction>(DeleteDocumentDefinition).default(deleteDocumentDefault());
+    this.#createDocument = newMutation<CreateDocumentInput, DocumentStatus>(CreateDocumentDefinition).default(createDocumentDefault());
+    this.#sendDocument = newMutation<SendDocumentInput, DocumentAction>(SendDocumentDefinition).default(sendDocumentDefault());
     this.#connection = newConnectionWithOperations(this, { provider: ProviderID, name: connectionName });
   }
 
   connection(): Connection { return this.#connection; }
   getDocument(): MockQuery<GetDocumentInput, DocumentStatus> { return this.#getDocument; }
+  listDocuments(): MockQuery<ListDocumentsInput, DocumentPage> { return this.#listDocuments; }
+  updateDocument(): MockMutation<UpdateDocumentInput, DocumentAction> { return this.#updateDocument; }
+  deleteDocument(): MockMutation<DeleteDocumentInput, DocumentAction> { return this.#deleteDocument; }
+  createDocument(): MockMutation<CreateDocumentInput, DocumentStatus> { return this.#createDocument; }
+  sendDocument(): MockMutation<SendDocumentInput, DocumentAction> { return this.#sendDocument; }
   assertNoFailures(): void {
     this.#getDocument.assertNoFailures();
+    this.#listDocuments.assertNoFailures();
+    this.#updateDocument.assertNoFailures();
+    this.#deleteDocument.assertNoFailures();
+    this.#createDocument.assertNoFailures();
+    this.#sendDocument.assertNoFailures();
   }
 }

@@ -1,15 +1,16 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { SecretString, type Call, type CredentialProvider } from '@superdurable/connectors-sdk';
+import type { Call, CredentialProvider } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
 import { z } from 'zod';
 import { MixpanelClient, type MixpanelClientOptions } from './client.js';
 import { newProjectConnection as newGeneratedProjectConnection } from './generated/connection.js';
-import type { Config, Credentials } from './generated/models.js';
+import { decodeCredentials, type Config, type Credentials } from './generated/models.js';
 
 const projectSettingsSchema = z.strictObject({
   baseUrl: z.string().optional(),
+  queryBaseUrl: z.string().optional(),
   exportBaseUrl: z.string().optional(),
   projectId: z.number().int().optional(),
   timeout: z.union([z.string(), z.number().int()]).optional(),
@@ -27,6 +28,7 @@ export function newProjectConnection(project: LoadedProject, connectionName: str
       : settings.timeout !== undefined ? parseDurationMilliseconds(settings.timeout) : undefined;
     const config: Config = {
       ...(settings.baseUrl !== undefined ? { baseUrl: settings.baseUrl } : {}),
+      ...(settings.queryBaseUrl !== undefined ? { queryBaseUrl: settings.queryBaseUrl } : {}),
       ...(settings.exportBaseUrl !== undefined ? { exportBaseUrl: settings.exportBaseUrl } : {}),
       ...(settings.projectId !== undefined ? { projectId: settings.projectId } : {}),
       ...(timeoutMs !== undefined ? { timeoutMs } : {}),
@@ -36,8 +38,7 @@ export function newProjectConnection(project: LoadedProject, connectionName: str
       async resolve(call: Call, signal?: AbortSignal): Promise<Credentials> {
         void call;
         const fields = await loadedProject.resolveCredential('mixpanel', name, signal);
-        const decoded = z.object({ service_account_username: z.string().min(1), service_account_secret: z.string().min(1) }).parse(fields);
-        return { serviceAccountUsername: new SecretString(decoded.service_account_username), serviceAccountSecret: new SecretString(decoded.service_account_secret) };
+        return decodeCredentials(fields);
       },
     };
     return new MixpanelClient(config, credentials, options);

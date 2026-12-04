@@ -3,13 +3,12 @@
 
 export * from './generated/mock.js';
 
-import { newMutation, newQuery, type MockMutation, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
+import { newMutation, type MockMutation } from '@superdurable/connectors-sdk/connectormock';
 import { extractStructuredAnswer, validatePortableRequest } from '@superdurable/connectors-sdk/textgen';
 import type { Failure } from '@superdurable/connectors-sdk';
-import { newConnectionWithOperations, type Connection, type Operations } from './generated/connection.js';
-import { CreateResponseDefinition, RetrieveResponseDefinition } from './generated/definitions.js';
-import type { CreateRequest, Response, RetrieveRequest } from './generated/models.js';
-import { createResponseDefault, retrieveResponseDefault } from './generated/mock.js';
+import { CreateResponseDefinition } from './generated/definitions.js';
+import type { CreateRequest, Response } from './generated/models.js';
+import { GeneratedMock, createResponseDefault } from './generated/mock.js';
 import { isPrintableModelID } from './client.js';
 
 /** Check the request rules used by the real create operation. */
@@ -50,19 +49,17 @@ function isJSONSerializable(value: unknown, seen = new Set<object>()): boolean {
 }
 
 /** Scripted OpenAI operations with Go-equivalent create request and answer checks. */
-export class Mock implements Operations {
+export class Mock extends GeneratedMock {
   private readonly create: MockMutation<CreateRequest, Response>;
-  private readonly retrieve: MockQuery<RetrieveRequest, Response>;
-  private readonly bound: Connection;
   /** Bind one static connection name. */
   constructor(connectionName: string) {
+    super(connectionName);
     this.create = newMutation<CreateRequest, Response>(CreateResponseDefinition, { requestCheck: validateCreateResponseRequest, answerCheck: { branch: 'completed', check: validateCreateResponseAnswer } }).default(createResponseDefault());
-    this.retrieve = newQuery<RetrieveRequest, Response>(RetrieveResponseDefinition).default(retrieveResponseDefault());
-    this.bound = newConnectionWithOperations(this, { provider: 'openai', name: connectionName });
   }
-  /** Return the bound connection. */ connection(): Connection { return this.bound; }
-  /** Script the create Mutation. */ createResponse(): MockMutation<CreateRequest, Response> { return this.create; }
-  /** Script the retrieve Query. */ retrieveResponse(): MockQuery<RetrieveRequest, Response> { return this.retrieve; }
+
+  /** Script the checked create Mutation. */
+  override createResponse(): MockMutation<CreateRequest, Response> { return this.create; }
+
   /** Assert that every scripted call was consumed without a defect. */
-  assertNoFailures(): void { this.create.assertNoFailures(); this.retrieve.assertNoFailures(); }
+  override assertNoFailures(): void { this.create.assertNoFailures(); super.assertNoFailures(); }
 }

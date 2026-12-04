@@ -7,12 +7,13 @@ import { Registry, Worker, openBlobCache } from '@superdurable/dex';
 import { loadFromEnvironment } from '@superdurable/connectors-sdk/projectconfig';
 import { newProjectConnection } from '../../src/index.js';
 import { ConnectionName, ItemLookupFlow } from './flow.js';
+import { ItemLifecycleFlow, ItemScanFlow } from './lifecycle.js';
 
-/** Serve the item lookup Flow with its static project connection. */
+/** Serve the item lookup, scan, and lifecycle Flows with its static project connection. */
 export async function runAmazonDynamoDBWorker(signal: AbortSignal): Promise<void> {
   const project = await loadFromEnvironment();
   const connection = newProjectConnection(project, ConnectionName);
-  const registry = new Registry([new ItemLookupFlow(connection)]);
+  const registry = new Registry([new ItemLookupFlow(connection), new ItemScanFlow(connection), new ItemLifecycleFlow(connection)]);
   const blobCache = openBlobCache({ directory: process.env.DEX_BLOB_CACHE_DIR || join(tmpdir(), 'dex-dynamodb-ts-blobs'), maxBytes: 1 << 30 });
   const worker = new Worker(registry, blobCache, { serverAddress: process.env.DEX_FLOW_SERVICE_ADDRESS || '127.0.0.1:8801' });
   try {

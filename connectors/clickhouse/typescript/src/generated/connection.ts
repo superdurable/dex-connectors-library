@@ -4,13 +4,17 @@
 
 import { ConnectionRefSchema, type ConnectionRef, type Query } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
-import type { ListTablesInput, TablesPage } from './models.js';
+import type { ListDatabasesInput, DatabasesPage, ListTablesInput, TablesPage, ListColumnsInput, ColumnsPage } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
 export interface Operations {
+  /** Invoke listDatabases through this connection. */
+  listDatabases(): Query<ListDatabasesInput, DatabasesPage>;
   /** Invoke listTables through this connection. */
   listTables(): Query<ListTablesInput, TablesPage>;
+  /** Invoke listColumns through this connection. */
+  listColumns(): Query<ListColumnsInput, ColumnsPage>;
 }
 
 /** Named connector connection kept outside Flow state. */

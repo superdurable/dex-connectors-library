@@ -5,7 +5,501 @@
 import { goToBranch, newMutationStep, type Mutation, type MutationResult, type MutationStep, type MutationStepConfig, newQueryStep, type Query, type QueryResult, type QueryStep, type QueryStepConfig } from '@superdurable/connectors-sdk';
 import type { StepTarget } from '@superdurable/dex';
 import type { Connection } from './connection.js';
-import type { SearchVideosInput, VideoSearchPage, GetVideoInput, Video, GetChannelInput, Channel, ListPlaylistItemsInput, PlaylistItemPage, AddPlaylistItemInput, AddedPlaylistItem } from './models.js';
+import type { ListChannelsInput, ChannelsPage, UpdateChannelInput, UpdatedChannelDescription, ListVideosInput, VideosPage, ListVideoCategoriesInput, VideoCategoriesPage, RateVideoInput, RatedVideo, GetVideoInput, DeletedVideo, UpdateVideoInput, UpdatedVideo, CreatePlaylistInput, Playlist, PlaylistItemIDInput, PlaylistItem, DeletedPlaylistItem, GetPlaylistInput, ListPlaylistsInput, PlaylistsPage, UpdatePlaylistInput, DeletedPlaylist, SearchVideosInput, VideoSearchPage, Video, GetChannelInput, Channel, ListPlaylistItemsInput, PlaylistItemPage, AddPlaylistItemInput, AddedPlaylistItem } from './models.js';
+
+/** Configuration for the listChannels connector Step. */
+export interface ListChannelsStepConfig<StepInput, OperationInput = ListChannelsInput, OperationOutput = ChannelsPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listChannels(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** YouTube confirmed the channel listed result. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** The selected channel is not visible. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** YouTube daily quota is exhausted. */
+  quotaExhausted?: StepTarget<QueryResult<OperationOutput>>;
+  /** YouTube definitively rejected the request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** YouTube returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Input or connection credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listChannels Step from a named connection. */
+export function newListChannelsStep<StepInput, OperationInput = ListChannelsInput, OperationOutput = ChannelsPage>(configuration: ListChannelsStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, notFound, quotaExhausted, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listChannels(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(quotaExhausted ? [goToBranch("quotaExhausted", quotaExhausted)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the updateChannel connector Step. */
+export interface UpdateChannelStepConfig<StepInput, OperationInput = UpdateChannelInput, OperationOutput = UpdatedChannelDescription> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ updateChannel(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** YouTube confirmed the channel updated result. */
+  updated: StepTarget<MutationResult<OperationOutput>>;
+  /** The selected channel is not visible. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** YouTube daily quota is exhausted. */
+  quotaExhausted?: StepTarget<MutationResult<OperationOutput>>;
+  /** YouTube definitively rejected the request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** YouTube returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Input or connection credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the updateChannel Step from a named connection. */
+export function newUpdateChannelStep<StepInput, OperationInput = UpdateChannelInput, OperationOutput = UpdatedChannelDescription>(configuration: UpdateChannelStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, updated, notFound, quotaExhausted, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.updateChannel(), connection: connection.reference, branches: [
+    goToBranch("updated", updated),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(quotaExhausted ? [goToBranch("quotaExhausted", quotaExhausted)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listVideos connector Step. */
+export interface ListVideosStepConfig<StepInput, OperationInput = ListVideosInput, OperationOutput = VideosPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listVideos(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** YouTube confirmed the listVideos result. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** The selected video is not visible. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** YouTube daily quota is exhausted. */
+  quotaExhausted?: StepTarget<QueryResult<OperationOutput>>;
+  /** YouTube definitively rejected the request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** YouTube returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Input or connection credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listVideos Step from a named connection. */
+export function newListVideosStep<StepInput, OperationInput = ListVideosInput, OperationOutput = VideosPage>(configuration: ListVideosStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, notFound, quotaExhausted, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listVideos(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(quotaExhausted ? [goToBranch("quotaExhausted", quotaExhausted)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listVideoCategories connector Step. */
+export interface ListVideoCategoriesStepConfig<StepInput, OperationInput = ListVideoCategoriesInput, OperationOutput = VideoCategoriesPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listVideoCategories(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** YouTube confirmed the listVideoCategories result. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** The selected video is not visible. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** YouTube daily quota is exhausted. */
+  quotaExhausted?: StepTarget<QueryResult<OperationOutput>>;
+  /** YouTube definitively rejected the request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** YouTube returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Input or connection credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listVideoCategories Step from a named connection. */
+export function newListVideoCategoriesStep<StepInput, OperationInput = ListVideoCategoriesInput, OperationOutput = VideoCategoriesPage>(configuration: ListVideoCategoriesStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, notFound, quotaExhausted, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listVideoCategories(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(quotaExhausted ? [goToBranch("quotaExhausted", quotaExhausted)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the rateVideo connector Step. */
+export interface RateVideoStepConfig<StepInput, OperationInput = RateVideoInput, OperationOutput = RatedVideo> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ rateVideo(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** YouTube confirmed the rateVideo result. */
+  rated: StepTarget<MutationResult<OperationOutput>>;
+  /** The selected video is not visible. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** YouTube daily quota is exhausted. */
+  quotaExhausted?: StepTarget<MutationResult<OperationOutput>>;
+  /** YouTube definitively rejected the request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** YouTube returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Input or connection credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the rateVideo Step from a named connection. */
+export function newRateVideoStep<StepInput, OperationInput = RateVideoInput, OperationOutput = RatedVideo>(configuration: RateVideoStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, rated, notFound, quotaExhausted, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.rateVideo(), connection: connection.reference, branches: [
+    goToBranch("rated", rated),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(quotaExhausted ? [goToBranch("quotaExhausted", quotaExhausted)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the deleteVideo connector Step. */
+export interface DeleteVideoStepConfig<StepInput, OperationInput = GetVideoInput, OperationOutput = DeletedVideo> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ deleteVideo(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** YouTube confirmed the deleteVideo result. */
+  deleted: StepTarget<MutationResult<OperationOutput>>;
+  /** The selected video is not visible. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** YouTube daily quota is exhausted. */
+  quotaExhausted?: StepTarget<MutationResult<OperationOutput>>;
+  /** YouTube definitively rejected the request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** YouTube returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Input or connection credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the deleteVideo Step from a named connection. */
+export function newDeleteVideoStep<StepInput, OperationInput = GetVideoInput, OperationOutput = DeletedVideo>(configuration: DeleteVideoStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, deleted, notFound, quotaExhausted, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.deleteVideo(), connection: connection.reference, branches: [
+    goToBranch("deleted", deleted),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(quotaExhausted ? [goToBranch("quotaExhausted", quotaExhausted)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the updateVideo connector Step. */
+export interface UpdateVideoStepConfig<StepInput, OperationInput = UpdateVideoInput, OperationOutput = UpdatedVideo> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ updateVideo(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** YouTube confirmed the updateVideo result. */
+  updated: StepTarget<MutationResult<OperationOutput>>;
+  /** The selected video is not visible. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** YouTube daily quota is exhausted. */
+  quotaExhausted?: StepTarget<MutationResult<OperationOutput>>;
+  /** YouTube definitively rejected the request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** YouTube returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Input or connection credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the updateVideo Step from a named connection. */
+export function newUpdateVideoStep<StepInput, OperationInput = UpdateVideoInput, OperationOutput = UpdatedVideo>(configuration: UpdateVideoStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, updated, notFound, quotaExhausted, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.updateVideo(), connection: connection.reference, branches: [
+    goToBranch("updated", updated),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(quotaExhausted ? [goToBranch("quotaExhausted", quotaExhausted)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the createPlaylist connector Step. */
+export interface CreatePlaylistStepConfig<StepInput, OperationInput = CreatePlaylistInput, OperationOutput = Playlist> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ createPlaylist(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** YouTube confirmed the created playlist. */
+  created: StepTarget<MutationResult<OperationOutput>>;
+  /** YouTube daily quota is exhausted. */
+  quotaExhausted?: StepTarget<MutationResult<OperationOutput>>;
+  /** YouTube definitively rejected the request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** A prior create may have succeeded but could not be confirmed. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+  /** Input or connection credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the createPlaylist Step from a named connection. */
+export function newCreatePlaylistStep<StepInput, OperationInput = CreatePlaylistInput, OperationOutput = Playlist>(configuration: CreatePlaylistStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, created, quotaExhausted, providerRejected, uncertain, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.createPlaylist(), connection: connection.reference, branches: [
+    goToBranch("created", created),
+    ...(quotaExhausted ? [goToBranch("quotaExhausted", quotaExhausted)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getPlaylistItem connector Step. */
+export interface GetPlaylistItemStepConfig<StepInput, OperationInput = PlaylistItemIDInput, OperationOutput = PlaylistItem> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getPlaylistItem(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** YouTube confirmed the item found result. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** The item is not visible. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** YouTube daily quota is exhausted. */
+  quotaExhausted?: StepTarget<QueryResult<OperationOutput>>;
+  /** YouTube definitively rejected the request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** YouTube returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Input or connection credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getPlaylistItem Step from a named connection. */
+export function newGetPlaylistItemStep<StepInput, OperationInput = PlaylistItemIDInput, OperationOutput = PlaylistItem>(configuration: GetPlaylistItemStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, notFound, quotaExhausted, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getPlaylistItem(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(quotaExhausted ? [goToBranch("quotaExhausted", quotaExhausted)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the deletePlaylistItem connector Step. */
+export interface DeletePlaylistItemStepConfig<StepInput, OperationInput = PlaylistItemIDInput, OperationOutput = DeletedPlaylistItem> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ deletePlaylistItem(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** YouTube confirmed the item deleted result. */
+  deleted: StepTarget<MutationResult<OperationOutput>>;
+  /** The item is not visible. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** YouTube daily quota is exhausted. */
+  quotaExhausted?: StepTarget<MutationResult<OperationOutput>>;
+  /** YouTube definitively rejected the request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** YouTube returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Input or connection credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the deletePlaylistItem Step from a named connection. */
+export function newDeletePlaylistItemStep<StepInput, OperationInput = PlaylistItemIDInput, OperationOutput = DeletedPlaylistItem>(configuration: DeletePlaylistItemStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, deleted, notFound, quotaExhausted, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.deletePlaylistItem(), connection: connection.reference, branches: [
+    goToBranch("deleted", deleted),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(quotaExhausted ? [goToBranch("quotaExhausted", quotaExhausted)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getPlaylist connector Step. */
+export interface GetPlaylistStepConfig<StepInput, OperationInput = GetPlaylistInput, OperationOutput = Playlist> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getPlaylist(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** YouTube confirmed the getPlaylist result. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** The selected playlist is not visible. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** YouTube daily quota is exhausted. */
+  quotaExhausted?: StepTarget<QueryResult<OperationOutput>>;
+  /** YouTube definitively rejected the request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** YouTube returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Input or connection credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getPlaylist Step from a named connection. */
+export function newGetPlaylistStep<StepInput, OperationInput = GetPlaylistInput, OperationOutput = Playlist>(configuration: GetPlaylistStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, notFound, quotaExhausted, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getPlaylist(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(quotaExhausted ? [goToBranch("quotaExhausted", quotaExhausted)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listPlaylists connector Step. */
+export interface ListPlaylistsStepConfig<StepInput, OperationInput = ListPlaylistsInput, OperationOutput = PlaylistsPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listPlaylists(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** YouTube confirmed the listPlaylists result. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** The selected playlist is not visible. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** YouTube daily quota is exhausted. */
+  quotaExhausted?: StepTarget<QueryResult<OperationOutput>>;
+  /** YouTube definitively rejected the request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** YouTube returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Input or connection credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listPlaylists Step from a named connection. */
+export function newListPlaylistsStep<StepInput, OperationInput = ListPlaylistsInput, OperationOutput = PlaylistsPage>(configuration: ListPlaylistsStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, notFound, quotaExhausted, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listPlaylists(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(quotaExhausted ? [goToBranch("quotaExhausted", quotaExhausted)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the updatePlaylist connector Step. */
+export interface UpdatePlaylistStepConfig<StepInput, OperationInput = UpdatePlaylistInput, OperationOutput = Playlist> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ updatePlaylist(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** YouTube confirmed the updatePlaylist result. */
+  updated: StepTarget<MutationResult<OperationOutput>>;
+  /** The selected playlist is not visible. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** YouTube daily quota is exhausted. */
+  quotaExhausted?: StepTarget<MutationResult<OperationOutput>>;
+  /** YouTube definitively rejected the request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** YouTube returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Input or connection credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the updatePlaylist Step from a named connection. */
+export function newUpdatePlaylistStep<StepInput, OperationInput = UpdatePlaylistInput, OperationOutput = Playlist>(configuration: UpdatePlaylistStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, updated, notFound, quotaExhausted, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.updatePlaylist(), connection: connection.reference, branches: [
+    goToBranch("updated", updated),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(quotaExhausted ? [goToBranch("quotaExhausted", quotaExhausted)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the deletePlaylist connector Step. */
+export interface DeletePlaylistStepConfig<StepInput, OperationInput = GetPlaylistInput, OperationOutput = DeletedPlaylist> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ deletePlaylist(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** YouTube confirmed the deletePlaylist result. */
+  deleted: StepTarget<MutationResult<OperationOutput>>;
+  /** The selected playlist is not visible. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** YouTube daily quota is exhausted. */
+  quotaExhausted?: StepTarget<MutationResult<OperationOutput>>;
+  /** YouTube definitively rejected the request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** YouTube returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Input or connection credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the deletePlaylist Step from a named connection. */
+export function newDeletePlaylistStep<StepInput, OperationInput = GetPlaylistInput, OperationOutput = DeletedPlaylist>(configuration: DeletePlaylistStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, deleted, notFound, quotaExhausted, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.deletePlaylist(), connection: connection.reference, branches: [
+    goToBranch("deleted", deleted),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(quotaExhausted ? [goToBranch("quotaExhausted", quotaExhausted)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
 
 /** Configuration for the searchVideos connector Step. */
 export interface SearchVideosStepConfig<StepInput, OperationInput = SearchVideosInput, OperationOutput = VideoSearchPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {

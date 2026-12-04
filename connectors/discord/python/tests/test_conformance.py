@@ -14,12 +14,7 @@ ROOT = Path(__file__).parents[4]
 sys.path.insert(0, str(ROOT / "conformance/runners/python"))
 import connector_scenarios as conformance  # type: ignore[import-not-found]  # noqa: E402
 
-SUPPORTED_OPERATIONS = {"getChannel", "listChannelMessages", "createMessage", "addReaction"}
-SCENARIOS = [
-    scenario
-    for scenario in conformance.load_scenarios(ROOT / "conformance/connectors/discord/scenarios.json")
-    if scenario["operation"] in SUPPORTED_OPERATIONS
-]
+SCENARIOS = conformance.load_scenarios(ROOT / "conformance/connectors/discord/scenarios.json")
 CONNECTION = sdk.ConnectionRef("discord", "discord")
 ADAPTER = conformance.PythonOperationAdapter(
     "discord",
@@ -32,8 +27,12 @@ ADAPTER = conformance.PythonOperationAdapter(
         ),
         client,
     ),
-    # createMessage's single-dispatch fence reads each earlier attempt's heartbeat checkpoint.
     with_context=True,
+    decode_input_with_dex=True,
+    input_types={
+        "addGuildMemberRole": discord.GuildMemberRoleInput,
+        "removeGuildMemberRole": discord.GuildMemberRoleInput,
+    },
 )
 
 

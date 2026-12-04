@@ -6,19 +6,19 @@ metadata:
   description: Create and read candidates, jobs, applications, interview schedules, and feedback requests in Ashby.
   company: Ashby
   categories: [hr-recruiting]
-  version: v0.2.0
+  version: v0.2.1
 spec:
   provider: ashby
   languages:
     python:
-      version: v0.1.0
+      version: v0.2.0
       package: dex-connector-ashby
-      operations: [getCandidate]
+      operations: [listApplicationFeedback, requestApplicationFeedback, submitApplicationFeedback, listInterviews, getInterview, listInterviewSchedules, getInterviewSchedule, createInterviewSchedule, cancelInterviewSchedule, cancelInterviewEvent, listApplications, getApplication, createApplication, changeApplicationStage, transferApplication, setApplicationSource, deleteApplication, listJobs, getJob, searchJobs, createJob, updateJobTitle, setJobStatus, listCandidateNotes, createCandidateNote, listCandidateProjects, addCandidateProject, removeCandidateProject, searchCandidates, createCandidate, addCandidateTag, removeCandidateTag, listCandidates, updateCandidate, getCandidate]
       triggers: []
     typescript:
-      version: v0.1.0
+      version: v0.2.0
       package: "@superdurable/connector-ashby"
-      operations: [getCandidate]
+      operations: [listApplicationFeedback, requestApplicationFeedback, submitApplicationFeedback, listInterviews, getInterview, listInterviewSchedules, getInterviewSchedule, createInterviewSchedule, cancelInterviewSchedule, cancelInterviewEvent, listApplications, getApplication, createApplication, changeApplicationStage, transferApplication, setApplicationSource, deleteApplication, listJobs, getJob, searchJobs, createJob, updateJobTitle, setJobStatus, listCandidateNotes, createCandidateNote, listCandidateProjects, addCandidateProject, removeCandidateProject, searchCandidates, createCandidate, addCandidateTag, removeCandidateTag, listCandidates, updateCandidate, getCandidate]
       triggers: []
   codegen:
     go:

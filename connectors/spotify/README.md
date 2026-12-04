@@ -2,11 +2,7 @@
 
 Install the Go module with `go get github.com/superdurable/dex-connectors-library/connectors/spotify/go@v0.25.0`.
 
-The Python port is `dex-connector-spotify==0.2.0`. Its generated
-`new_project_connection` binds the same `listPlaylistTracks` Query and Spotify
-OAuth refresh contract. See the [Python package](python/README.md) and
-[runnable Flow](python/examples/playlist_tracks/README.md). The Python package
-release version is independent of the Go module version.
+The Python package supports all twelve Spotify Queries through the same named OAuth connection. The catalog example reads tracks, artists, albums, and playlists. The playlist tracks example preserves the track order and pagination of an owned or collaborative playlist. [Python package and runnable examples](python/README.md)
 
 Moved from `github.com/superdurable/dex-connectors-library/connectors/spotify`.
 
@@ -143,4 +139,12 @@ GOWORK=off \
 
 ## TypeScript
 
-The [`@superdurable/connector-spotify`](typescript/README.md) package implements `listPlaylistTracks` as a Dex Query Step. Its checked-in [playlist tracks example](typescript/examples/playlist-tracks/README.md) uses the static `spotify-playlist-reader` connection and stores only bounded track metadata. The TypeScript port replays the Go connector's provider scenarios and uses manifest-driven OAuth renewal.
+The TypeScript package implements all twelve catalog and playlist Queries. One Worker serves the catalog lookup and playlist tracks examples through the static `spotify-playlist-reader` connection. Its conformance suite compares every Query with Go's requests, typed results, branches, and retries. [TypeScript package and examples](typescript/README.md)
+
+## Java
+
+The Java package exposes all twelve catalog and playlist Queries. Each Query has a runnable Flow using the same `spotify-playlist-reader` connection. [Java package and Worker examples](java/README.md)
+
+## Rust
+
+The Rust package exposes all twelve Queries. Each example reads through the named OAuth connection and returns a typed result to the Flow. [Rust package and examples](rust/README.md)

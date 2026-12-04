@@ -3,8 +3,74 @@
 // SPDX-License-Identifier: MIT
 
 import { z } from 'zod';
+import type { Codec } from '@superdurable/dex';
 import { SecretString } from '@superdurable/connectors-sdk';
 import type { CredentialProvider } from '@superdurable/connectors-sdk';
+
+/** A signed 64-bit JSON integer. Values outside the safe number range retain their decimal token. */
+export type SignedInteger = number | Readonly<{ rawJSON: string }>;
+
+const nativeJSON = JSON as typeof JSON & {
+  rawJSON(source: string): Readonly<{ rawJSON: string }>;
+  isRawJSON(value: unknown): value is Readonly<{ rawJSON: string }>;
+};
+const signedIntegerToken = /^-?(?:0|[1-9][0-9]*)$/;
+const minimumSignedInteger = -(1n << 63n);
+const maximumSignedInteger = (1n << 63n) - 1n;
+
+/** Decode one signed Go integer from a safe number or a native raw JSON number token. */
+export function decodeSignedInteger(value: unknown): SignedInteger {
+  if (typeof value === 'number' && Number.isSafeInteger(value)) return value === 0 ? 0 : value;
+  if (!nativeJSON.isRawJSON(value) || value.rawJSON.length > 20 || !signedIntegerToken.test(value.rawJSON)) {
+    throw new TypeError('expected a signed 64-bit integer');
+  }
+  const integer = BigInt(value.rawJSON);
+  if (integer < minimumSignedInteger || integer > maximumSignedInteger) throw new RangeError('signed 64-bit integer out of range');
+  const number = Number(integer);
+  return Number.isSafeInteger(number) ? number : value;
+}
+
+const signedIntegerSchema = z.unknown().transform((value, context): SignedInteger => {
+  try { return decodeSignedInteger(value); } catch {
+    context.addIssue({ code: 'custom', message: 'expected a signed 64-bit integer' });
+    return z.NEVER;
+  }
+});
+
+/** Read provider JSON with the original syntax of every numeric token for typed field validation. */
+export function parseJSONNumberTokens(text: string): unknown {
+  return JSON.parse(text, (_key, value: unknown, context?: { source?: string }) =>
+    typeof value === 'number' && context?.source !== undefined ? nativeJSON.rawJSON(context.source) : value);
+}
+
+/** Decode JSON while retaining exact decimal tokens for integers outside JavaScript's safe range. */
+export function parseExactIntegerJSON(text: string): unknown {
+  return JSON.parse(text, (_key, field: unknown, context?: { source?: string }) =>
+    typeof field === 'number' && !Number.isSafeInteger(field) && context?.source && signedIntegerToken.test(context.source)
+      ? nativeJSON.rawJSON(context.source) : field);
+}
+
+/** JSON-wire codec for records with signed integer fields. An optional decoder validates the application type. */
+export function exactIntegerJSONCodec<T>(decode?: (value: unknown) => T): Codec<T> {
+  return {
+    typeName: 'json', wireKind: 'json',
+    encode(value) {
+      const data = JSON.stringify(value, (_key, field: unknown) => {
+        if (typeof field === 'number' && Number.isInteger(field) && !Number.isSafeInteger(field)) {
+          throw new RangeError('use a raw JSON token for integers outside the safe number range');
+        }
+        return field;
+      });
+      if (data === undefined) throw new TypeError('value cannot be encoded as JSON');
+      return { kind: 'json', data };
+    },
+    decode(wire) {
+      if (wire.kind !== 'json' || typeof wire.data !== 'string') throw new TypeError('expected Dex JSON wire data');
+      const value = parseExactIntegerJSON(wire.data);
+      return decode ? decode(value) : value as T;
+    },
+  };
+}
 
 /** Connector configuration; omitted fields use manifest defaults. */
 export interface Config {
@@ -64,10 +130,126 @@ export function decodeCredentials(value: unknown): Credentials {
 /** Host-owned source of private connector credentials. */
 export type CredentialSource = CredentialProvider<Credentials>;
 
-/** GetAccountInput selects a Recurly account by ID or code- prefixed account code. */
-export interface GetAccountInput {
-  /** AccountID is an account ID or a code- prefixed account code. */
-  "accountId": string;
+/** ListInvoicesInput selects a page of 1 to 200 invoices. */
+export interface ListInvoicesInput {
+  /** Limit is the requested page size from 1 to 200. */
+  "limit": number;
+}
+/** InvoiceSummary contains only the invoice ID and lifecycle state. */
+export interface InvoiceSummary {
+  /** ID is the Recurly invoice ID. */
+  "id": string;
+  /** State is the provider lifecycle state, such as active or canceled. */
+  "state": string;
+}
+/** InvoicePage contains a bounded list of invoice states. */
+export interface InvoicePage {
+  /** Invoices excludes account, billing, and payment details. */
+  "invoices": Array<InvoiceSummary> | null;
+  /** HasMore reports whether another page exists. */
+  "hasMore": boolean;
+}
+/** GetInvoiceInput selects one invoice by ID. */
+export interface GetInvoiceInput {
+  /** InvoiceID is the Recurly invoice ID. */
+  "invoiceId": string;
+}
+/** ListPlansInput selects 1 to 200 plans. */
+export interface ListPlansInput {
+  /** Limit is the requested page size from 1 to 200. */
+  "limit": number;
+}
+/** PlanSummary contains plan identity and display name without pricing internals. */
+export interface PlanSummary {
+  /** ID is the Recurly plan ID. */
+  "id": string;
+  /** Code is the stable merchant-facing plan code. */
+  "code": string;
+  /** Name is the plan name shown to subscribers. */
+  "name": string;
+}
+/** PlanPage contains a bounded page of plans. */
+export interface PlanPage {
+  /** Plans contains safe plan identity fields. */
+  "plans": Array<PlanSummary> | null;
+  /** HasMore reports whether another page exists. */
+  "hasMore": boolean;
+}
+/** GetPlanInput selects a plan by ID or code- prefixed code. */
+export interface GetPlanInput {
+  /** PlanID is the plan ID or code- prefixed code. */
+  "planId": string;
+}
+/** CreatePlanInput defines one fixed-price recurring plan. */
+export interface CreatePlanInput {
+  /** CodePrefix is a lowercase 1 to 12 character prefix for the call-derived unique code. */
+  "codePrefix": string;
+  /** Name is the subscriber-facing name of at most 255 characters. */
+  "name": string;
+  /** CurrencyCode is the uppercase ISO 4217 code. */
+  "currencyCode": string;
+  /** UnitAmount is the price in major currency units from 0 to 1000000. */
+  "unitAmount": number;
+  /** IntervalUnit is days or months. */
+  "intervalUnit": string;
+  /** IntervalLength is the positive number of interval units. */
+  "intervalLength": SignedInteger;
+}
+/** RenamePlanInput replaces the displayed name of one plan. */
+export interface RenamePlanInput {
+  /** PlanID is the plan ID or code- prefixed code. */
+  "planId": string;
+  /** Name is the new subscriber-facing name. */
+  "name": string;
+}
+/** DeletePlanInput selects a plan for removal. */
+export interface DeletePlanInput {
+  /** PlanID is the plan ID or code- prefixed code. */
+  "planId": string;
+}
+/** DeletedPlan identifies a removed plan. */
+export interface DeletedPlan {
+  /** ID is the plan ID or code- prefixed code supplied for deletion. */
+  "id": string;
+}
+/** ListSubscriptionsInput selects a page of 1 to 200 subscriptions. */
+export interface ListSubscriptionsInput {
+  /** Limit is the requested page size from 1 to 200. */
+  "limit": number;
+}
+/** SubscriptionSummary contains only the subscription ID and lifecycle state. */
+export interface SubscriptionSummary {
+  /** ID is the Recurly subscription ID. */
+  "id": string;
+  /** State is the provider lifecycle state, such as active or canceled. */
+  "state": string;
+}
+/** SubscriptionPage contains a bounded list of subscription states. */
+export interface SubscriptionPage {
+  /** Subscriptions excludes account, billing, and payment details. */
+  "subscriptions": Array<SubscriptionSummary> | null;
+  /** HasMore reports whether another page exists. */
+  "hasMore": boolean;
+}
+/** GetSubscriptionInput selects one subscription by ID. */
+export interface GetSubscriptionInput {
+  /** SubscriptionID is the Recurly subscription ID. */
+  "subscriptionId": string;
+}
+/** CancelSubscriptionInput selects one subscription to cancel at term end. */
+export interface CancelSubscriptionInput {
+  /** SubscriptionID is the active or future subscription to cancel. */
+  "subscriptionId": string;
+}
+/** ReactivateSubscriptionInput selects one canceled subscription to reactivate. */
+export interface ReactivateSubscriptionInput {
+  /** SubscriptionID is the canceled subscription to reactivate. */
+  "subscriptionId": string;
+}
+/** ListAccountsInput selects one bounded page of account identities. */
+export interface ListAccountsInput {
+  /** Limit is the number of accounts from 1 to 200. */
+  "limit": number;
 }
 /** AccountIdentity excludes contact, billing, and payment details. */
 export interface AccountIdentity {
@@ -76,14 +258,205 @@ export interface AccountIdentity {
   /** Code is the account's stable merchant-supplied code. */
   "code": string;
 }
+/** AccountPage contains only account IDs and codes. */
+export interface AccountPage {
+  /** Accounts excludes contact and billing information. */
+  "accounts": Array<AccountIdentity> | null;
+  /** HasMore reports whether Recurly has another page. */
+  "hasMore": boolean;
+}
+/** SetAccountTimeZoneInput replaces an account's preferred time zone. */
+export interface SetAccountTimeZoneInput {
+  /** AccountID is an account ID or code- prefixed code. */
+  "accountId": string;
+  /** TimeZone is a supported IANA time zone such as America/Los_Angeles. */
+  "timeZone": string;
+}
+/** AccountTimeZone contains account identity and its preferred time zone. */
+export interface AccountTimeZone {
+  /** ID is the Recurly account ID. */
+  "id": string;
+  /** Code is the stable account code. */
+  "code": string;
+  /** TimeZone is the account's preferred IANA time zone. */
+  "timeZone": string;
+}
+/** ReactivateAccountInput selects one inactive account. */
+export interface ReactivateAccountInput {
+  /** AccountID is an account ID or code- prefixed code. */
+  "accountId": string;
+}
+/** AccountLifecycle contains account identity and active state. */
+export interface AccountLifecycle {
+  /** ID is the Recurly account ID. */
+  "id": string;
+  /** Code is the stable account code. */
+  "code": string;
+  /** State is the provider lifecycle state. */
+  "state": string;
+}
+/** CreateAccountInput supplies a readable prefix for a unique call-derived account code. */
+export interface CreateAccountInput {
+  /** CodePrefix is 1 to 12 URL-safe characters; the connector appends a unique Dex Call marker. */
+  "codePrefix": string;
+}
+/** GetAccountInput selects a Recurly account by ID or code- prefixed account code. */
+export interface GetAccountInput {
+  /** AccountID is an account ID or a code- prefixed account code. */
+  "accountId": string;
+}
 
-/** Runtime validator for GetAccountInput. */
-export const GetAccountInputSchema = z.strictObject({
-  "accountId": z.string(),
-}) satisfies z.ZodType<GetAccountInput>;
+/** Runtime validator for ListInvoicesInput. */
+export const ListInvoicesInputSchema = z.strictObject({
+  "limit": z.number().int(),
+}) satisfies z.ZodType<ListInvoicesInput>;
+
+/** Runtime validator for InvoiceSummary. */
+export const InvoiceSummarySchema = z.strictObject({
+  "id": z.string(),
+  "state": z.string(),
+}) satisfies z.ZodType<InvoiceSummary>;
+
+/** Runtime validator for InvoicePage. */
+export const InvoicePageSchema = z.strictObject({
+  "invoices": z.array(InvoiceSummarySchema).nullable(),
+  "hasMore": z.boolean(),
+}) satisfies z.ZodType<InvoicePage>;
+
+/** Runtime validator for GetInvoiceInput. */
+export const GetInvoiceInputSchema = z.strictObject({
+  "invoiceId": z.string(),
+}) satisfies z.ZodType<GetInvoiceInput>;
+
+/** Runtime validator for ListPlansInput. */
+export const ListPlansInputSchema = z.strictObject({
+  "limit": z.number().int(),
+}) satisfies z.ZodType<ListPlansInput>;
+
+/** Runtime validator for PlanSummary. */
+export const PlanSummarySchema = z.strictObject({
+  "id": z.string(),
+  "code": z.string(),
+  "name": z.string(),
+}) satisfies z.ZodType<PlanSummary>;
+
+/** Runtime validator for PlanPage. */
+export const PlanPageSchema = z.strictObject({
+  "plans": z.array(PlanSummarySchema).nullable(),
+  "hasMore": z.boolean(),
+}) satisfies z.ZodType<PlanPage>;
+
+/** Runtime validator for GetPlanInput. */
+export const GetPlanInputSchema = z.strictObject({
+  "planId": z.string(),
+}) satisfies z.ZodType<GetPlanInput>;
+
+/** Runtime validator for CreatePlanInput. */
+export const CreatePlanInputSchema = z.strictObject({
+  "codePrefix": z.string(),
+  "name": z.string(),
+  "currencyCode": z.string(),
+  "unitAmount": z.number(),
+  "intervalUnit": z.string(),
+  "intervalLength": signedIntegerSchema,
+}) satisfies z.ZodType<CreatePlanInput>;
+
+/** Runtime validator for RenamePlanInput. */
+export const RenamePlanInputSchema = z.strictObject({
+  "planId": z.string(),
+  "name": z.string(),
+}) satisfies z.ZodType<RenamePlanInput>;
+
+/** Runtime validator for DeletePlanInput. */
+export const DeletePlanInputSchema = z.strictObject({
+  "planId": z.string(),
+}) satisfies z.ZodType<DeletePlanInput>;
+
+/** Runtime validator for DeletedPlan. */
+export const DeletedPlanSchema = z.strictObject({
+  "id": z.string(),
+}) satisfies z.ZodType<DeletedPlan>;
+
+/** Runtime validator for ListSubscriptionsInput. */
+export const ListSubscriptionsInputSchema = z.strictObject({
+  "limit": z.number().int(),
+}) satisfies z.ZodType<ListSubscriptionsInput>;
+
+/** Runtime validator for SubscriptionSummary. */
+export const SubscriptionSummarySchema = z.strictObject({
+  "id": z.string(),
+  "state": z.string(),
+}) satisfies z.ZodType<SubscriptionSummary>;
+
+/** Runtime validator for SubscriptionPage. */
+export const SubscriptionPageSchema = z.strictObject({
+  "subscriptions": z.array(SubscriptionSummarySchema).nullable(),
+  "hasMore": z.boolean(),
+}) satisfies z.ZodType<SubscriptionPage>;
+
+/** Runtime validator for GetSubscriptionInput. */
+export const GetSubscriptionInputSchema = z.strictObject({
+  "subscriptionId": z.string(),
+}) satisfies z.ZodType<GetSubscriptionInput>;
+
+/** Runtime validator for CancelSubscriptionInput. */
+export const CancelSubscriptionInputSchema = z.strictObject({
+  "subscriptionId": z.string(),
+}) satisfies z.ZodType<CancelSubscriptionInput>;
+
+/** Runtime validator for ReactivateSubscriptionInput. */
+export const ReactivateSubscriptionInputSchema = z.strictObject({
+  "subscriptionId": z.string(),
+}) satisfies z.ZodType<ReactivateSubscriptionInput>;
+
+/** Runtime validator for ListAccountsInput. */
+export const ListAccountsInputSchema = z.strictObject({
+  "limit": z.number().int(),
+}) satisfies z.ZodType<ListAccountsInput>;
 
 /** Runtime validator for AccountIdentity. */
 export const AccountIdentitySchema = z.strictObject({
   "id": z.string(),
   "code": z.string(),
 }) satisfies z.ZodType<AccountIdentity>;
+
+/** Runtime validator for AccountPage. */
+export const AccountPageSchema = z.strictObject({
+  "accounts": z.array(AccountIdentitySchema).nullable(),
+  "hasMore": z.boolean(),
+}) satisfies z.ZodType<AccountPage>;
+
+/** Runtime validator for SetAccountTimeZoneInput. */
+export const SetAccountTimeZoneInputSchema = z.strictObject({
+  "accountId": z.string(),
+  "timeZone": z.string(),
+}) satisfies z.ZodType<SetAccountTimeZoneInput>;
+
+/** Runtime validator for AccountTimeZone. */
+export const AccountTimeZoneSchema = z.strictObject({
+  "id": z.string(),
+  "code": z.string(),
+  "timeZone": z.string(),
+}) satisfies z.ZodType<AccountTimeZone>;
+
+/** Runtime validator for ReactivateAccountInput. */
+export const ReactivateAccountInputSchema = z.strictObject({
+  "accountId": z.string(),
+}) satisfies z.ZodType<ReactivateAccountInput>;
+
+/** Runtime validator for AccountLifecycle. */
+export const AccountLifecycleSchema = z.strictObject({
+  "id": z.string(),
+  "code": z.string(),
+  "state": z.string(),
+}) satisfies z.ZodType<AccountLifecycle>;
+
+/** Runtime validator for CreateAccountInput. */
+export const CreateAccountInputSchema = z.strictObject({
+  "codePrefix": z.string(),
+}) satisfies z.ZodType<CreateAccountInput>;
+
+/** Runtime validator for GetAccountInput. */
+export const GetAccountInputSchema = z.strictObject({
+  "accountId": z.string(),
+}) satisfies z.ZodType<GetAccountInput>;

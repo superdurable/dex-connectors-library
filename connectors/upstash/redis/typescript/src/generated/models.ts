@@ -78,6 +78,92 @@ export interface KeyLookup {
   /** Exists distinguishes a missing key from an empty string value. */
   "exists": boolean;
 }
+/** SetKeyInput replaces a Redis string and optionally sets its absolute expiration. */
+export interface SetKeyInput {
+  /** Key is the exact case-sensitive Redis key. */
+  "key": string;
+  /** Value is the complete replacement string, including an empty string. */
+  "value": string;
+  /** ExpireAtUnixSeconds is a positive Unix time in seconds; zero keeps the key indefinitely. */
+  "expireAtUnixSeconds"?: number | undefined;
+}
+/** KeyWrite identifies a key whose requested value was accepted. */
+export interface KeyWrite {
+  /** Key is the requested key. */
+  "key": string;
+}
+/** DeleteKeyInput identifies one key to remove. */
+export interface DeleteKeyInput {
+  /** Key is the exact case-sensitive Redis key. */
+  "key": string;
+}
+/** KeyDeletion reports whether a key existed when the delete ran. */
+export interface KeyDeletion {
+  /** Key is the requested key. */
+  "key": string;
+  /** Existed is true when Redis removed an existing key. */
+  "existed": boolean;
+}
+/** ListKeysInput supplies a Redis glob pattern. */
+export interface ListKeysInput {
+  /** Pattern is a Redis glob pattern such as orders:*; blank matches all keys. */
+  "pattern": string;
+}
+/** KeyList holds matching key names. */
+export interface KeyList {
+  /** Keys contains Redis key names, without values. */
+  "keys": Array<string> | null;
+}
+/** GetListLengthInput identifies one Redis list. */
+export interface GetListLengthInput {
+  /** Key is the exact case-sensitive Redis list key. */
+  "key": string;
+}
+/** ListLength reports the size of a Redis list, including zero for an absent key. */
+export interface ListLength {
+  /** Key is the requested list key. */
+  "key": string;
+  /** Length is the number of list elements. */
+  "length": number;
+}
+/** GetInfoInput requests the Redis server INFO report. */
+export interface GetInfoInput {
+}
+/** DatabaseInfo contains the Redis INFO report as returned by Upstash. */
+export interface DatabaseInfo {
+  /** Report is the textual Redis INFO response. */
+  "report": string;
+}
+/** PushListItemInput selects a list end and one value to append. */
+export interface PushListItemInput {
+  /** Key is the exact case-sensitive Redis list key. */
+  "key": string;
+  /** Value is the string pushed onto the list, including an empty string. */
+  "value": string;
+  /** Direction is left or right; blank chooses right. */
+  "direction": string;
+}
+/** ListPush reports the list size after a push. */
+export interface ListPush {
+  /** Key is the requested list key. */
+  "key": string;
+  /** Length is the resulting number of list elements. */
+  "length": number;
+}
+/** PublishMessageInput identifies a channel and one message. */
+export interface PublishMessageInput {
+  /** Channel is the exact Redis channel name. */
+  "channel": string;
+  /** Message is the string delivered to current subscribers. */
+  "message": string;
+}
+/** MessagePublication reports the subscriber count at publication time. */
+export interface MessagePublication {
+  /** Channel is the requested channel name. */
+  "channel": string;
+  /** Subscribers is the number of recipients reported by Redis. */
+  "subscribers": number;
+}
 
 /** Runtime validator for GetKeyInput. */
 export const GetKeyInputSchema = z.strictObject({
@@ -90,3 +176,81 @@ export const KeyLookupSchema = z.strictObject({
   "value": z.string(),
   "exists": z.boolean(),
 }) satisfies z.ZodType<KeyLookup>;
+
+/** Runtime validator for SetKeyInput. */
+export const SetKeyInputSchema = z.strictObject({
+  "key": z.string(),
+  "value": z.string(),
+  "expireAtUnixSeconds": z.number().int().optional(),
+}) satisfies z.ZodType<SetKeyInput>;
+
+/** Runtime validator for KeyWrite. */
+export const KeyWriteSchema = z.strictObject({
+  "key": z.string(),
+}) satisfies z.ZodType<KeyWrite>;
+
+/** Runtime validator for DeleteKeyInput. */
+export const DeleteKeyInputSchema = z.strictObject({
+  "key": z.string(),
+}) satisfies z.ZodType<DeleteKeyInput>;
+
+/** Runtime validator for KeyDeletion. */
+export const KeyDeletionSchema = z.strictObject({
+  "key": z.string(),
+  "existed": z.boolean(),
+}) satisfies z.ZodType<KeyDeletion>;
+
+/** Runtime validator for ListKeysInput. */
+export const ListKeysInputSchema = z.strictObject({
+  "pattern": z.string(),
+}) satisfies z.ZodType<ListKeysInput>;
+
+/** Runtime validator for KeyList. */
+export const KeyListSchema = z.strictObject({
+  "keys": z.array(z.string()).nullable(),
+}) satisfies z.ZodType<KeyList>;
+
+/** Runtime validator for GetListLengthInput. */
+export const GetListLengthInputSchema = z.strictObject({
+  "key": z.string(),
+}) satisfies z.ZodType<GetListLengthInput>;
+
+/** Runtime validator for ListLength. */
+export const ListLengthSchema = z.strictObject({
+  "key": z.string(),
+  "length": z.number().int(),
+}) satisfies z.ZodType<ListLength>;
+
+/** Runtime validator for GetInfoInput. */
+export const GetInfoInputSchema = z.strictObject({
+}) satisfies z.ZodType<GetInfoInput>;
+
+/** Runtime validator for DatabaseInfo. */
+export const DatabaseInfoSchema = z.strictObject({
+  "report": z.string(),
+}) satisfies z.ZodType<DatabaseInfo>;
+
+/** Runtime validator for PushListItemInput. */
+export const PushListItemInputSchema = z.strictObject({
+  "key": z.string(),
+  "value": z.string(),
+  "direction": z.string(),
+}) satisfies z.ZodType<PushListItemInput>;
+
+/** Runtime validator for ListPush. */
+export const ListPushSchema = z.strictObject({
+  "key": z.string(),
+  "length": z.number().int(),
+}) satisfies z.ZodType<ListPush>;
+
+/** Runtime validator for PublishMessageInput. */
+export const PublishMessageInputSchema = z.strictObject({
+  "channel": z.string(),
+  "message": z.string(),
+}) satisfies z.ZodType<PublishMessageInput>;
+
+/** Runtime validator for MessagePublication. */
+export const MessagePublicationSchema = z.strictObject({
+  "channel": z.string(),
+  "subscribers": z.number().int(),
+}) satisfies z.ZodType<MessagePublication>;

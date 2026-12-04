@@ -5,6 +5,7 @@ package cohere
 
 import (
 	"net/http"
+	"strings"
 	"testing"
 
 	"github.com/stretchr/testify/require"
@@ -17,8 +18,16 @@ const conformanceFixturePathPrefix = ""
 func newConformanceInvoker(t *testing.T, scenario conformanceScenario, endpoint string, transport *http.Client) conformanceInvoker {
 	t.Helper()
 	reference := sdkgo.ConnectionRef{Provider: "cohere", Name: "cohere"}
-	client, err := New(Config{BaseURL: endpoint}, sdkgo.StaticCredentialProvider[Credentials]{
-		reference: {APIKey: sdkgo.NewSecretString(testAPIKey)},
+	config := Config{BaseURL: endpoint}
+	if strings.HasSuffix(scenario.Name, "-smallLimit") {
+		config.MaxResponseBytes = 16
+	}
+	apiKey := testAPIKey
+	if strings.HasSuffix(scenario.Name, "-invalidKey") {
+		apiKey = "invalid\nkey"
+	}
+	client, err := New(config, sdkgo.StaticCredentialProvider[Credentials]{
+		reference: {APIKey: sdkgo.NewSecretString(apiKey)},
 	}, WithHTTPClient(transport))
 	require.NoError(t, err)
 	return &conformanceMappedInvoker{t: t, scenario: scenario, actions: map[string]conformanceOperationInvocation{

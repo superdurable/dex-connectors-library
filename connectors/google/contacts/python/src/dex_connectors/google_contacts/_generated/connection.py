@@ -11,23 +11,26 @@ from dex_connectors.sdk.projectconfig.provider import RefreshingCredentialProvid
 from dex_connectors.sdk.oauthtoken import ManifestCredentialRefreshDriver
 
 from ..client import Client, Config, Credentials
-from .definitions import CONNECTOR_ID, CREATE_CONTACT_DEFINITION, GET_CONTACT_DEFINITION, LIST_CONTACTS_DEFINITION
+from .definitions import CONNECTOR_ID, CREATE_CONTACT_DEFINITION, DELETE_CONTACT_DEFINITION, GET_CONTACT_DEFINITION, GET_CONTACT_REVISION_DEFINITION, LIST_CONTACTS_DEFINITION, UPDATE_CONTACT_DEFINITION
 from .refresh import AUTHORIZATION, CREDENTIAL_FIELDS
-from ..models import Contact, ContactsPage, CreateContactInput, GetContactInput, ListContactsInput
+from ..models import Contact, ContactRevision, ContactsPage, CreateContactInput, DeleteContactInput, DeletedContact, GetContactInput, ListContactsInput, UpdateContactInput
 
 class Connection:
 
-    __slots__ = ('_list_contacts', '_get_contact', '_create_contact', '_client', 'reference')
+    __slots__ = ('_list_contacts', '_get_contact', '_create_contact', '_get_contact_revision', '_update_contact', '_delete_contact', '_client', 'reference')
 
     def __init__(self,
         reference: ConnectionRef,
         list_contacts: Query[ListContactsInput, ContactsPage],
         get_contact: Query[GetContactInput, Contact],
         create_contact: Mutation[CreateContactInput, Contact],
+        get_contact_revision: Query[GetContactInput, ContactRevision],
+        update_contact: Mutation[UpdateContactInput, Contact],
+        delete_contact: Mutation[DeleteContactInput, DeletedContact],
         client: Client | None = None,
     ) -> None:
         reference.validate()
-        if reference.provider != CONNECTOR_ID or list_contacts is None or get_contact is None or create_contact is None:
+        if reference.provider != CONNECTOR_ID or list_contacts is None or get_contact is None or create_contact is None or get_contact_revision is None or update_contact is None or delete_contact is None:
             raise ValueError("Google Contacts connection provider and operations are required")
         if list_contacts.definition().operation != LIST_CONTACTS_DEFINITION.operation:
             raise ValueError("Google Contacts connection operation identity differs")
@@ -35,10 +38,19 @@ class Connection:
             raise ValueError("Google Contacts connection operation identity differs")
         if create_contact.definition().operation != CREATE_CONTACT_DEFINITION.operation:
             raise ValueError("Google Contacts connection operation identity differs")
+        if get_contact_revision.definition().operation != GET_CONTACT_REVISION_DEFINITION.operation:
+            raise ValueError("Google Contacts connection operation identity differs")
+        if update_contact.definition().operation != UPDATE_CONTACT_DEFINITION.operation:
+            raise ValueError("Google Contacts connection operation identity differs")
+        if delete_contact.definition().operation != DELETE_CONTACT_DEFINITION.operation:
+            raise ValueError("Google Contacts connection operation identity differs")
         self.reference = reference
         self._list_contacts = list_contacts
         self._get_contact = get_contact
         self._create_contact = create_contact
+        self._get_contact_revision = get_contact_revision
+        self._update_contact = update_contact
+        self._delete_contact = delete_contact
         self._client = client
 
     def list_contacts(self) -> Query[ListContactsInput, ContactsPage]:
@@ -49,6 +61,15 @@ class Connection:
 
     def create_contact(self) -> Mutation[CreateContactInput, Contact]:
         return self._create_contact
+
+    def get_contact_revision(self) -> Query[GetContactInput, ContactRevision]:
+        return self._get_contact_revision
+
+    def update_contact(self) -> Mutation[UpdateContactInput, Contact]:
+        return self._update_contact
+
+    def delete_contact(self) -> Mutation[DeleteContactInput, DeletedContact]:
+        return self._delete_contact
 
     async def aclose(self) -> None:
         if self._client is not None:
@@ -66,7 +87,7 @@ setattr(Connection, '__module__', 'dex_connectors.google_contacts.connection')
 def new_connection(client: Client, reference: ConnectionRef) -> Connection:
     if client is None:
         raise ValueError("Google Contacts client is required")
-    return Connection(reference, client.list_contacts(), client.get_contact(), client.create_contact(), client)
+    return Connection(reference, client.list_contacts(), client.get_contact(), client.create_contact(), client.get_contact_revision(), client.update_contact(), client.delete_contact(), client)
 
 setattr(new_connection, '__module__', 'dex_connectors.google_contacts.connection')
 
@@ -75,9 +96,12 @@ def new_connection_with_operations(
     list_contacts: Query[ListContactsInput, ContactsPage],
     get_contact: Query[GetContactInput, Contact],
     create_contact: Mutation[CreateContactInput, Contact],
+    get_contact_revision: Query[GetContactInput, ContactRevision],
+    update_contact: Mutation[UpdateContactInput, Contact],
+    delete_contact: Mutation[DeleteContactInput, DeletedContact],
     reference: ConnectionRef,
 ) -> Connection:
-    return Connection(reference, list_contacts, get_contact, create_contact)
+    return Connection(reference, list_contacts, get_contact, create_contact, get_contact_revision, update_contact, delete_contact)
 
 setattr(new_connection_with_operations, '__module__', 'dex_connectors.google_contacts.connection')
 

@@ -5,6 +5,7 @@ package clickhouse
 
 import (
 	"net/http"
+	"strings"
 	"testing"
 
 	"github.com/stretchr/testify/require"
@@ -21,7 +22,11 @@ func newConformanceInvoker(t *testing.T, scenario conformanceScenario, endpoint 
 	if scenario.Name == "listDatabases-defect" {
 		username = ""
 	}
-	client, err := New(Config{BaseURL: endpoint}, sdkgo.StaticCredentialProvider[Credentials]{
+	config := Config{BaseURL: endpoint}
+	if strings.HasSuffix(scenario.Name, "-smallLimit") {
+		config.MaxResponseBytes = 16
+	}
+	client, err := New(config, sdkgo.StaticCredentialProvider[Credentials]{
 		reference: {Username: username, Password: sdkgo.NewSecretString("sample-clickhouse-password")},
 	}, WithHTTPClient(transport))
 	require.NoError(t, err)

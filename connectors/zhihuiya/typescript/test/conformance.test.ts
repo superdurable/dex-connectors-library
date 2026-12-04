@@ -14,7 +14,7 @@ it.each(scenarios)('matches Go conformance: $name', scenario => replay(scenario,
 
 async function invokeZhihuiya(scenario: Scenario, recorder: ExchangeRecorder) {
   if (scenario.operation !== 'getPatentValuation') throw new Error(`unknown Zhihuiya operation ${scenario.operation}`);
-  const client = new ZhihuiyaClient(scenario.name === 'getPatentValuation-oversized' ? { maxResponseBytes: 16 } : {}, new StaticCredentialProvider([[connection, { apiKey: new SecretString('sk-private') }]]), {
+  const client = new ZhihuiyaClient(scenario.name.endsWith('-oversized') ? { maxResponseBytes: 16 } : {}, new StaticCredentialProvider([[connection, { apiKey: new SecretString(scenario.name.endsWith('-bad-key') ? 'invalid-prefix' : 'sk-private') }]]), {
     send: request => answerRecordedRequest(recorder, request, before => new ProviderTransportError(before)),
   });
   const call: Call = {

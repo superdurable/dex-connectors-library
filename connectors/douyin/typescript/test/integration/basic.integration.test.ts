@@ -11,7 +11,7 @@ import { Client, Registry, Worker, openBlobCache } from '@superdurable/dex';
 import { SecretString } from '@superdurable/connectors-sdk';
 import { expect, it } from 'vitest';
 import { DouyinClient } from '../../src/client.js';
-import { newConnection, type Credentials } from '../../src/index.js';
+import { exactIntegerJSONCodec, newConnection, type Credentials } from '../../src/index.js';
 import { ConnectionName, DouyinInspectionFlow } from '../../examples/basic/flow.js';
 
 it('retries a provider 503 and persists the result through real Dex', async () => {
@@ -22,7 +22,7 @@ it('retries a provider 503 and persists the result through real Dex', async () =
     attempts++;
     if (attempts === 1) { response.writeHead(503).end(); return; }
     if (attempts === 2) { response.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify({ data: { access_token: 'test-token', error_code: 0, expires_in: 7200 } })); return; }
-    response.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify({ err_no: 0, data: { sum: { active_user_num: 113, new_user_num: 74, total_user_num: 285227, open_time: 190, share_time: 8 } } }));
+    response.writeHead(200, { 'Content-Type': 'application/json' }).end('{"err_no":0,"data":{"sum":{"active_user_num":113,"new_user_num":74,"total_user_num":9223372036854775807,"open_time":190,"share_time":8}}}');
   });
   server.listen(0, '127.0.0.1');
   await once(server, 'listening');
@@ -44,7 +44,9 @@ it('retries a provider 503 and persists the result through real Dex', async () =
     await client.startFlow(flow, flowId, { date: '2026-11-14' });
     const result = await client.waitForFlow(flowId, 60_000);
     expect(result.status, result.errorMessage).toBe('completed');
-    expect(result.singleOutput()).toEqual({ activeUserCount: 113, newUserCount: 74, totalUserCount: 285227, openCount: 190, shareCount: 8 });
+    const counts = result.singleOutput(exactIntegerJSONCodec<Record<string, unknown>>());
+    expect(JSON.stringify(counts.totalUserCount)).toBe('9223372036854775807');
+    expect({ ...counts, totalUserCount: 0 }).toEqual({ activeUserCount: 113, newUserCount: 74, totalUserCount: 0, openCount: 190, shareCount: 8 });
     expect(attempts).toBe(3);
   } finally {
     await client.close(); await worker.close(); cache.close();

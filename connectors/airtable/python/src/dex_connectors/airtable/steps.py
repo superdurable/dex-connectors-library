@@ -2,6 +2,8 @@
 # SPDX-License-Identifier: MIT
 """Operation-specific Airtable Step factories."""
 
+from ._generated.steps import new_create_record_step as new_create_record_step
+from ._generated.steps import new_delete_record_step as new_delete_record_step
 from ._generated.steps import (
     new_get_record_step as new_get_record_step,
 )

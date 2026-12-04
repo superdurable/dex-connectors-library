@@ -1,13 +1,13 @@
 # Copyright (c) 2026 Super Durable
 # SPDX-License-Identifier: MIT
-"""Smartsheet provider reads and Go-compatible branch classification."""
+"""Smartsheet HTTP requests and Go-compatible read classification."""
 
 import json
 from collections.abc import Callable
 from dataclasses import dataclass as dataclass
 from datetime import UTC, datetime
 from datetime import timedelta as timedelta
-from typing import Any, TypeVar
+from typing import TYPE_CHECKING, Any, TypeVar
 
 import httpx
 from dex_connectors.sdk import BranchDefinition as BranchDefinition
@@ -79,11 +79,48 @@ from ._generated.definitions import (
 )
 from .models import GetSheetInput, ListSheetsInput, Sheet, SheetColumn, SheetPage, SheetRow, SheetSummary
 
+if TYPE_CHECKING:
+    from .mutations import (
+        AddColumnOperation,
+        AddRowOperation,
+        CreateFolderInFolderOperation,
+        CreateFolderInWorkspaceOperation,
+        CreateSheetInFolderOperation,
+        CreateSheetInWorkspaceOperation,
+        CreateWorkspaceOperation,
+        DeleteColumnOperation,
+        DeleteFolderOperation,
+        DeleteRowOperation,
+        DeleteSheetOperation,
+        DeleteWorkspaceOperation,
+        UpdateColumnOperation,
+        UpdateFolderOperation,
+        UpdateRowOperation,
+        UpdateSheetOperation,
+        UpdateWorkspaceOperation,
+    )
+    from .queries import (
+        GetColumnOperation,
+        GetFolderOperation,
+        GetRowOperation,
+        GetWorkspaceOperation,
+        ListColumnsOperation,
+        ListWorkspacesOperation,
+    )
+
 _DEFAULT_BASE_URL = "https://api.smartsheet.com/2.0"
 _DEFAULT_TIMEOUT_SECONDS = 30
 _DEFAULT_MAX_RESPONSE_BYTES = 4_194_304
 
 Output = TypeVar("Output")
+
+
+@dataclass(frozen=True, slots=True)
+class _Exchange:
+    status: int = 0
+    body: bytes = b""
+    retry_after: float = 0
+    error: str = ""
 
 
 class Client:
@@ -116,6 +153,144 @@ class Client:
         """Bind the sheet lookup Query to this client."""
         return GetSheetOperation(self)
 
+    def get_row(self) -> "GetRowOperation":
+        """Bind the getRow Query to this client."""
+        from .queries import GetRowOperation
+
+        return GetRowOperation(self)
+
+    def list_columns(self) -> "ListColumnsOperation":
+        """Bind the listColumns Query to this client."""
+        from .queries import ListColumnsOperation
+
+        return ListColumnsOperation(self)
+
+    def get_column(self) -> "GetColumnOperation":
+        """Bind the getColumn Query to this client."""
+        from .queries import GetColumnOperation
+
+        return GetColumnOperation(self)
+
+    def get_folder(self) -> "GetFolderOperation":
+        """Bind the getFolder Query to this client."""
+        from .queries import GetFolderOperation
+
+        return GetFolderOperation(self)
+
+    def list_workspaces(self) -> "ListWorkspacesOperation":
+        """Bind the listWorkspaces Query to this client."""
+        from .queries import ListWorkspacesOperation
+
+        return ListWorkspacesOperation(self)
+
+    def get_workspace(self) -> "GetWorkspaceOperation":
+        """Bind the getWorkspace Query to this client."""
+        from .queries import GetWorkspaceOperation
+
+        return GetWorkspaceOperation(self)
+
+    def add_row(self) -> "AddRowOperation":
+        """Bind the addRow Mutation to this client."""
+        from .mutations import AddRowOperation
+
+        return AddRowOperation(self)
+
+    def update_row(self) -> "UpdateRowOperation":
+        """Bind the updateRow Mutation to this client."""
+        from .mutations import UpdateRowOperation
+
+        return UpdateRowOperation(self)
+
+    def delete_row(self) -> "DeleteRowOperation":
+        """Bind the deleteRow Mutation to this client."""
+        from .mutations import DeleteRowOperation
+
+        return DeleteRowOperation(self)
+
+    def create_sheet_in_workspace(self) -> "CreateSheetInWorkspaceOperation":
+        """Bind the createSheetInWorkspace Mutation to this client."""
+        from .mutations import CreateSheetInWorkspaceOperation
+
+        return CreateSheetInWorkspaceOperation(self)
+
+    def create_sheet_in_folder(self) -> "CreateSheetInFolderOperation":
+        """Bind the createSheetInFolder Mutation to this client."""
+        from .mutations import CreateSheetInFolderOperation
+
+        return CreateSheetInFolderOperation(self)
+
+    def update_sheet(self) -> "UpdateSheetOperation":
+        """Bind the updateSheet Mutation to this client."""
+        from .mutations import UpdateSheetOperation
+
+        return UpdateSheetOperation(self)
+
+    def delete_sheet(self) -> "DeleteSheetOperation":
+        """Bind the deleteSheet Mutation to this client."""
+        from .mutations import DeleteSheetOperation
+
+        return DeleteSheetOperation(self)
+
+    def add_column(self) -> "AddColumnOperation":
+        """Bind the addColumn Mutation to this client."""
+        from .mutations import AddColumnOperation
+
+        return AddColumnOperation(self)
+
+    def update_column(self) -> "UpdateColumnOperation":
+        """Bind the updateColumn Mutation to this client."""
+        from .mutations import UpdateColumnOperation
+
+        return UpdateColumnOperation(self)
+
+    def delete_column(self) -> "DeleteColumnOperation":
+        """Bind the deleteColumn Mutation to this client."""
+        from .mutations import DeleteColumnOperation
+
+        return DeleteColumnOperation(self)
+
+    def create_folder_in_workspace(self) -> "CreateFolderInWorkspaceOperation":
+        """Bind the createFolderInWorkspace Mutation to this client."""
+        from .mutations import CreateFolderInWorkspaceOperation
+
+        return CreateFolderInWorkspaceOperation(self)
+
+    def create_folder_in_folder(self) -> "CreateFolderInFolderOperation":
+        """Bind the createFolderInFolder Mutation to this client."""
+        from .mutations import CreateFolderInFolderOperation
+
+        return CreateFolderInFolderOperation(self)
+
+    def update_folder(self) -> "UpdateFolderOperation":
+        """Bind the updateFolder Mutation to this client."""
+        from .mutations import UpdateFolderOperation
+
+        return UpdateFolderOperation(self)
+
+    def delete_folder(self) -> "DeleteFolderOperation":
+        """Bind the deleteFolder Mutation to this client."""
+        from .mutations import DeleteFolderOperation
+
+        return DeleteFolderOperation(self)
+
+    def create_workspace(self) -> "CreateWorkspaceOperation":
+        """Bind the createWorkspace Mutation to this client."""
+        from .mutations import CreateWorkspaceOperation
+
+        return CreateWorkspaceOperation(self)
+
+    def update_workspace(self) -> "UpdateWorkspaceOperation":
+        """Bind the updateWorkspace Mutation to this client."""
+        from .mutations import UpdateWorkspaceOperation
+
+        return UpdateWorkspaceOperation(self)
+
+    def delete_workspace(self) -> "DeleteWorkspaceOperation":
+        """Bind the deleteWorkspace Mutation to this client."""
+        from .mutations import DeleteWorkspaceOperation
+
+        return DeleteWorkspaceOperation(self)
+
     async def aclose(self) -> None:
         """Close the owned provider HTTP client after application shutdown."""
         await self.http_client.aclose()
@@ -131,89 +306,106 @@ class Client:
         decode: Callable[[Any], Output],
     ) -> QueryAttempt[Output]:
         """Send one GET and classify it exactly like the Go invokeGet helper."""
+        response = await self._request(call, "GET", path, read_error_body=False)
+        if response.error in ("credential", "invalid_credential"):
+            message = (
+                "connection credentials are unavailable"
+                if response.error == "credential"
+                else "connection credentials are invalid"
+            )
+            return _failed(operation, DEFECT, empty, FailureKind.AUTHENTICATION, message)
+        if response.error == "build":
+            return _failed(operation, DEFECT, empty, FailureKind.LOCAL_DEFECT, "request cannot be built")
+        if response.error == "request":
+            return _retry(operation, FailureKind.AVAILABILITY, "provider request failed", 0)
+        status = response.status
+        if status == 429:
+            return _retry(operation, FailureKind.RATE_LIMIT, "provider rate limit", response.retry_after)
+        if status in (408, 409) or status >= 500:
+            return _retry(
+                operation, FailureKind.AVAILABILITY, "provider temporarily unavailable", response.retry_after
+            )
+        if status == 404 and not_found != PROVIDER_REJECTED:
+            return _failed(
+                operation, not_found, empty, FailureKind.NOT_FOUND, "provider resource was not found"
+            )
+        if status == 401:
+            return _failed(
+                operation,
+                PROVIDER_REJECTED,
+                empty,
+                FailureKind.AUTHENTICATION,
+                "provider rejected the API key",
+            )
+        if status == 403:
+            return _failed(
+                operation, PROVIDER_REJECTED, empty, FailureKind.AUTHORIZATION, "provider denied the request"
+            )
+        if status != 200:
+            return _failed(
+                operation,
+                PROVIDER_REJECTED,
+                empty,
+                FailureKind.PROVIDER_REJECTION,
+                f"provider rejected HTTP {status}",
+            )
+        if response.error == "too_large":
+            return _failed(
+                operation,
+                INVALID_RESPONSE,
+                empty,
+                FailureKind.RESPONSE_TOO_LARGE,
+                "provider response exceeded configured limit",
+            )
+        if response.error:
+            return _retry(operation, FailureKind.AVAILABILITY, "provider response was interrupted", 0)
+        try:
+            value = decode(_parse_provider_json(response.body))
+        except (ValueError, TypeError, RecursionError):
+            return _failed(
+                operation, INVALID_RESPONSE, empty, FailureKind.PROTOCOL, "provider returned unusable JSON"
+            )
+        return QueryAttempt.branch_result(success, value, Receipt())
+
+    async def _request(
+        self,
+        call: Call,
+        method: str,
+        path: str,
+        payload: Any = None,
+        *,
+        read_error_body: bool = True,
+    ) -> _Exchange:
         try:
             credentials = await self.credentials.resolve(call)
         except (ValueError, LookupError, OSError, ReauthorizationRequiredError):
-            return _failed(
-                operation, DEFECT, empty, FailureKind.AUTHENTICATION, "connection credentials are unavailable"
-            )
+            return _Exchange(error="credential")
         key = credentials.api_key.reveal()
         if not key or not is_header_safe_credential(key):
-            return _failed(
-                operation, DEFECT, empty, FailureKind.AUTHENTICATION, "connection credentials are invalid"
-            )
-        headers = {
-            "Accept": "application/json",
-            "Authorization": "Bearer " + key,
-        }
+            return _Exchange(error="invalid_credential")
+        headers = {"Accept": "application/json", "Authorization": "Bearer " + key}
         try:
-            request = self.http_client.build_request("GET", self.base_url + path, headers=headers)
+            request = self.http_client.build_request(
+                method, self.base_url + path, headers=headers, json=payload
+            )
         except (httpx.HTTPError, ValueError):
-            return _failed(operation, DEFECT, empty, FailureKind.LOCAL_DEFECT, "request cannot be built")
+            return _Exchange(error="build")
         try:
             response, _ = await send_traced(self.http_client, request)
         except ProviderTransportError:
-            return _retry(operation, FailureKind.AVAILABILITY, "provider request failed", 0)
+            return _Exchange(error="request")
         try:
             status = response.status_code
-            if status != 200:
-                retry_after = parse_retry_after(response.headers.get("Retry-After", ""), datetime.now(UTC))
-                if status == 429:
-                    return _retry(operation, FailureKind.RATE_LIMIT, "provider rate limit", retry_after)
-                if status in (408, 409) or status >= 500:
-                    return _retry(
-                        operation, FailureKind.AVAILABILITY, "provider temporarily unavailable", retry_after
-                    )
-                if status == 404 and not_found != PROVIDER_REJECTED:
-                    return _failed(
-                        operation, not_found, empty, FailureKind.NOT_FOUND, "provider resource was not found"
-                    )
-                if status == 401:
-                    return _failed(
-                        operation,
-                        PROVIDER_REJECTED,
-                        empty,
-                        FailureKind.AUTHENTICATION,
-                        "provider rejected the API key",
-                    )
-                if status == 403:
-                    return _failed(
-                        operation,
-                        PROVIDER_REJECTED,
-                        empty,
-                        FailureKind.AUTHORIZATION,
-                        "provider denied the request",
-                    )
-                return _failed(
-                    operation,
-                    PROVIDER_REJECTED,
-                    empty,
-                    FailureKind.PROVIDER_REJECTION,
-                    f"provider rejected HTTP {status}",
-                )
+            delay = parse_retry_after(response.headers.get("Retry-After", ""), datetime.now(UTC))
+            if status != 200 and not read_error_body:
+                return _Exchange(status=status, retry_after=delay)
             try:
                 body = await read_bounded_body(response, self.max_response_bytes)
             except BodyTooLargeError:
-                return _failed(
-                    operation,
-                    INVALID_RESPONSE,
-                    empty,
-                    FailureKind.RESPONSE_TOO_LARGE,
-                    "provider response exceeded configured limit",
-                )
+                return _Exchange(status=status, retry_after=delay, error="too_large")
             except ProviderTransportError:
-                return _retry(operation, FailureKind.AVAILABILITY, "provider response was interrupted", 0)
-            try:
-                value = decode(json.loads(body))
-            except (ValueError, TypeError, UnicodeDecodeError):
-                return _failed(
-                    operation,
-                    INVALID_RESPONSE,
-                    empty,
-                    FailureKind.PROTOCOL,
-                    "provider returned unusable JSON",
-                )
-            return QueryAttempt.branch_result(success, value, Receipt())
+                return _Exchange(status=status, retry_after=delay, error="interrupted")
+            return _Exchange(status, body, delay)
         finally:
             await response.aclose()
 
@@ -349,6 +541,14 @@ def _string(document: dict[str, Any], name: str) -> str:
     if not isinstance(value, str):
         raise ValueError
     return value
+
+
+def _parse_provider_json(body: bytes) -> Any:
+    return json.loads(body.decode("utf-8", errors="replace"), parse_constant=_reject_non_json_number)
+
+
+def _reject_non_json_number(_: str) -> None:
+    raise ValueError("provider returned a non-JSON number")
 
 
 Config.__doc__ = "Smartsheet HTTP settings; zero or blank values use manifest defaults."

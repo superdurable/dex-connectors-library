@@ -3571,6 +3571,548 @@
       },
       "name": "getSubredditRules-transport",
       "operation": "getSubredditRules"
+    },
+    {
+      "callId": "00000000-0000-4000-8000-000000000202",
+      "exchanges": [
+        {
+          "body": "{\"reason\":\"private\",\"error\":403}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/r/example/about",
+          "query": {
+            "raw_json": [
+              "1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-reddit-token"
+            ],
+            "User-Agent": [
+              "desktop:synthetic-client-id:v0.1.0 (by /u/example)"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "unavailable",
+        "failureKind": "AUTHORIZATION",
+        "output": {
+          "id": "",
+          "name": "",
+          "subscribers": 0,
+          "title": "",
+          "url": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "subreddit": "example"
+      },
+      "name": "getSubreddit-private",
+      "operation": "getSubreddit"
+    },
+    {
+      "callId": "00000000-0000-4000-8000-000000000902",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {
+            "Location": "https://www.reddit.com/subreddits/search?q=golang"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/r/golang/about/rules",
+          "query": {
+            "raw_json": [
+              "1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-reddit-token"
+            ],
+            "User-Agent": [
+              "desktop:synthetic-client-id:v0.1.0 (by /u/example)"
+            ]
+          },
+          "status": 302
+        }
+      ],
+      "expected": {
+        "branch": "unavailable",
+        "failureKind": "NOT_FOUND",
+        "output": {
+          "rules": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "subreddit": "golang"
+      },
+      "name": "getSubredditRules-search-redirect",
+      "operation": "getSubredditRules"
+    },
+    {
+      "callId": "00000000-0000-4000-8000-000000000401",
+      "exchanges": [
+        {
+          "body": "[{\"kind\":\"Listing\",\"data\":{\"children\":[]}},{\"kind\":\"Listing\",\"data\":{\"children\":[{\"kind\":\"t1\",\"data\":{\"name\":\"t1_def456\",\"parent_id\":\"t3_abc123\",\"author\":\"example_user\",\"body\":\"Example comment\",\"permalink\":\"/r/example/comments/abc123/_/def456/\",\"score\":3}},{\"kind\":\"more\",\"data\":{\"children\":[\"child1\"]}}]}}]",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/comments/abc123",
+          "query": {
+            "depth": [
+              "1"
+            ],
+            "limit": [
+              "10"
+            ],
+            "raw_json": [
+              "1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-reddit-token"
+            ],
+            "User-Agent": [
+              "desktop:synthetic-client-id:v0.1.0 (by /u/example)"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "comments": [
+            {
+              "author": "example_user",
+              "body": "Example comment",
+              "id": "t1_def456",
+              "parentId": "t3_abc123",
+              "permalink": "https://www.reddit.com/r/example/comments/abc123/_/def456/",
+              "score": 3
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 10,
+        "postId": "t3_abc123"
+      },
+      "name": "listPostComments-skips-placeholder",
+      "operation": "listPostComments"
+    },
+    {
+      "callId": "00000000-0000-4000-8000-000000000401",
+      "exchanges": [
+        {
+          "body": "[{\"kind\":\"Listing\",\"data\":{\"children\":[]}},{\"kind\":\"Listing\",\"data\":{\"children\":[{\"kind\":\"t1\",\"data\":{\"name\":\"t1_def456\",\"parent_id\":\"t1_other\",\"author\":\"example_user\",\"body\":\"Example comment\",\"permalink\":\"/r/example/comments/abc123/_/def456/\",\"score\":3}},{\"kind\":\"more\",\"data\":{\"children\":[\"child1\"]}}]}}]",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/comments/abc123",
+          "query": {
+            "depth": [
+              "1"
+            ],
+            "limit": [
+              "10"
+            ],
+            "raw_json": [
+              "1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-reddit-token"
+            ],
+            "User-Agent": [
+              "desktop:synthetic-client-id:v0.1.0 (by /u/example)"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "comments": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 10,
+        "postId": "t3_abc123"
+      },
+      "name": "listPostComments-rejects-nested-comment",
+      "operation": "listPostComments"
+    },
+    {
+      "callId": "4ded2484-b4d6-5144-a101-0c1954028ed2",
+      "exchanges": [
+        {
+          "body": "{\"kind\":\"Listing\",\"data\":{\"after\":\"t3_1a0002\",\"dist\":2,\"modhash\":\"\",\"geo_filter\":\"\",\"children\":[{\"kind\":\"t3\",\"data\":{\"name\":\"t3_1a0003\",\"id\":\"1a0003\",\"title\":\"How do generics interact with interfaces?\",\"subreddit\":\"golang\",\"subreddit_name_prefixed\":\"r/golang\",\"author\":\"example_author_one\",\"author_fullname\":\"t2_example\",\"permalink\":\"/r/golang/comments/1a0003/how_do_generics_interact_with_interfaces/\",\"url\":\"https://www.reddit.com/r/golang/comments/1a0003/how_do_generics_interact_with_interfaces/\",\"domain\":\"self.golang\",\"is_self\":true,\"selftext\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa💡\",\"selftext_html\":null,\"score\":25,\"ups\":25,\"num_comments\":9,\"created\":1794501000.0,\"created_utc\":1794501000.0,\"over_18\":false,\"spoiler\":false,\"stickied\":false}},{\"kind\":\"t3\",\"data\":{\"name\":\"t3_1a0002\",\"id\":\"1a0002\",\"title\":\"A walkthrough of the new release notes\",\"subreddit\":\"programming\",\"subreddit_name_prefixed\":\"r/programming\",\"author\":\"example_author_two\",\"author_fullname\":\"t2_example\",\"permalink\":\"/r/programming/comments/1a0002/a_walkthrough_of_the_new_release_notes/\",\"url\":\"https://example.com/blog/release-notes\",\"domain\":\"example.com\",\"is_self\":false,\"selftext\":\"\",\"selftext_html\":null,\"score\":31,\"ups\":31,\"num_comments\":4,\"created\":1794475700.0,\"created_utc\":1794475700.0,\"over_18\":false,\"spoiler\":true,\"stickied\":false}}],\"before\":null}}",
+          "headers": {
+            "X-Ratelimit-Remaining": "98.0",
+            "X-Ratelimit-Reset": "300",
+            "X-Ratelimit-Used": "2"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/r/golang+programming/top",
+          "query": {
+            "after": [
+              "t3_1a0009"
+            ],
+            "limit": [
+              "2"
+            ],
+            "raw_json": [
+              "1"
+            ],
+            "t": [
+              "week"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-reddit-token"
+            ],
+            "User-Agent": [
+              "desktop:synthetic-client-id:v0.1.0 (by /u/example)"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "after": "t3_1a0002",
+          "posts": [
+            {
+              "author": "example_author_one",
+              "commentCount": 9,
+              "createdAt": "2026-11-12T16:30:00Z",
+              "id": "t3_1a0003",
+              "isOver18": false,
+              "isSelf": true,
+              "isSelfTextTruncated": true,
+              "isSpoiler": false,
+              "isStickied": false,
+              "permalink": "https://www.reddit.com/r/golang/comments/1a0003/how_do_generics_interact_with_interfaces/",
+              "score": 25,
+              "selfText": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "subreddit": "golang",
+              "title": "How do generics interact with interfaces?"
+            },
+            {
+              "author": "example_author_two",
+              "commentCount": 4,
+              "createdAt": "2026-11-12T09:28:20Z",
+              "id": "t3_1a0002",
+              "isOver18": false,
+              "isSelf": false,
+              "isSpoiler": true,
+              "isStickied": false,
+              "linkUrl": "https://example.com/blog/release-notes",
+              "permalink": "https://www.reddit.com/r/programming/comments/1a0002/a_walkthrough_of_the_new_release_notes/",
+              "score": 31,
+              "subreddit": "programming",
+              "title": "A walkthrough of the new release notes"
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "after": "t3_1a0009",
+        "limit": 2,
+        "sort": "top",
+        "subreddit": "golang+programming",
+        "timeWindow": "week"
+      },
+      "name": "listSubredditPosts-truncates-at-character-boundary",
+      "operation": "listSubredditPosts"
+    },
+    {
+      "callId": "4ded2484-b4d6-5144-a101-0c1954028ed2",
+      "exchanges": [
+        {
+          "body": "{\"kind\":\"Listing\",\"data\":{\"after\":\"t3_1a0002\",\"dist\":2,\"modhash\":\"\",\"geo_filter\":\"\",\"children\":[{\"kind\":\"t3\",\"data\":{\"name\":\"t3_1a0003\",\"id\":\"1a0003\",\"title\":\"How do generics interact with interfaces?\",\"subreddit\":\"golang\",\"subreddit_name_prefixed\":\"r/golang\",\"author\":\"example_author_one\",\"author_fullname\":\"t2_example\",\"permalink\":\"/r/golang/comments/1a0003/how_do_generics_interact_with_interfaces/\",\"url\":\"https://exa|mple.com/\",\"domain\":\"self.golang\",\"is_self\":false,\"selftext\":\"I want a generic **Map** function that also accepts an interface type \u0026 a constraint.\",\"selftext_html\":null,\"score\":25,\"ups\":25,\"num_comments\":9,\"created\":1794501000.0,\"created_utc\":1794501000.0,\"over_18\":false,\"spoiler\":false,\"stickied\":false}},{\"kind\":\"t3\",\"data\":{\"name\":\"t3_1a0002\",\"id\":\"1a0002\",\"title\":\"A walkthrough of the new release notes\",\"subreddit\":\"programming\",\"subreddit_name_prefixed\":\"r/programming\",\"author\":\"example_author_two\",\"author_fullname\":\"t2_example\",\"permalink\":\"/r/programming/comments/1a0002/a_walkthrough_of_the_new_release_notes/\",\"url\":\"https://example.com/blog/release-notes\",\"domain\":\"example.com\",\"is_self\":false,\"selftext\":\"\",\"selftext_html\":null,\"score\":31,\"ups\":31,\"num_comments\":4,\"created\":1794475700.0,\"created_utc\":1794475700.0,\"over_18\":false,\"spoiler\":true,\"stickied\":false}}],\"before\":null}}",
+          "headers": {
+            "X-Ratelimit-Remaining": "98.0",
+            "X-Ratelimit-Reset": "300",
+            "X-Ratelimit-Used": "2"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/r/golang+programming/top",
+          "query": {
+            "after": [
+              "t3_1a0009"
+            ],
+            "limit": [
+              "2"
+            ],
+            "raw_json": [
+              "1"
+            ],
+            "t": [
+              "week"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-reddit-token"
+            ],
+            "User-Agent": [
+              "desktop:synthetic-client-id:v0.1.0 (by /u/example)"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "after": "t3_1a0002",
+          "posts": [
+            {
+              "author": "example_author_one",
+              "commentCount": 9,
+              "createdAt": "2026-11-12T16:30:00Z",
+              "id": "t3_1a0003",
+              "isOver18": false,
+              "isSelf": false,
+              "isSpoiler": false,
+              "isStickied": false,
+              "permalink": "https://www.reddit.com/r/golang/comments/1a0003/how_do_generics_interact_with_interfaces/",
+              "score": 25,
+              "selfText": "I want a generic **Map** function that also accepts an interface type \u0026 a constraint.",
+              "subreddit": "golang",
+              "title": "How do generics interact with interfaces?"
+            },
+            {
+              "author": "example_author_two",
+              "commentCount": 4,
+              "createdAt": "2026-11-12T09:28:20Z",
+              "id": "t3_1a0002",
+              "isOver18": false,
+              "isSelf": false,
+              "isSpoiler": true,
+              "isStickied": false,
+              "linkUrl": "https://example.com/blog/release-notes",
+              "permalink": "https://www.reddit.com/r/programming/comments/1a0002/a_walkthrough_of_the_new_release_notes/",
+              "score": 31,
+              "subreddit": "programming",
+              "title": "A walkthrough of the new release notes"
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "after": "t3_1a0009",
+        "limit": 2,
+        "sort": "top",
+        "subreddit": "golang+programming",
+        "timeWindow": "week"
+      },
+      "name": "listSubredditPosts-omits-invalid-link-host",
+      "operation": "listSubredditPosts"
+    },
+    {
+      "callId": "4ded2484-b4d6-5144-a101-0c1954028ed2",
+      "exchanges": [
+        {
+          "body": "{\"kind\":\"Listing\",\"data\":{\"after\":\"t3_1a0002\",\"dist\":2,\"modhash\":\"\",\"geo_filter\":\"\",\"children\":[{\"kind\":\"t3\",\"data\":{\"name\":\"t3_1a0003\",\"id\":\"1a0003\",\"title\":\"How do generics interact with interfaces?\",\"subreddit\":\"golang\",\"subreddit_name_prefixed\":\"r/golang\",\"author\":\"example_author_one\",\"author_fullname\":\"t2_example\",\"permalink\":\"/r/golang/comments/1a0003/how_do_generics_interact_with_interfaces/\",\"url\":\"https://[::1]:80/example\",\"domain\":\"self.golang\",\"is_self\":false,\"selftext\":\"I want a generic **Map** function that also accepts an interface type \u0026 a constraint.\",\"selftext_html\":null,\"score\":25,\"ups\":25,\"num_comments\":9,\"created\":1794501000.0,\"created_utc\":1794501000.0,\"over_18\":false,\"spoiler\":false,\"stickied\":false}},{\"kind\":\"t3\",\"data\":{\"name\":\"t3_1a0002\",\"id\":\"1a0002\",\"title\":\"A walkthrough of the new release notes\",\"subreddit\":\"programming\",\"subreddit_name_prefixed\":\"r/programming\",\"author\":\"example_author_two\",\"author_fullname\":\"t2_example\",\"permalink\":\"/r/programming/comments/1a0002/a_walkthrough_of_the_new_release_notes/\",\"url\":\"https://example.com/blog/release-notes\",\"domain\":\"example.com\",\"is_self\":false,\"selftext\":\"\",\"selftext_html\":null,\"score\":31,\"ups\":31,\"num_comments\":4,\"created\":1794475700.0,\"created_utc\":1794475700.0,\"over_18\":false,\"spoiler\":true,\"stickied\":false}}],\"before\":null}}",
+          "headers": {
+            "X-Ratelimit-Remaining": "98.0",
+            "X-Ratelimit-Reset": "300",
+            "X-Ratelimit-Used": "2"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/r/golang+programming/top",
+          "query": {
+            "after": [
+              "t3_1a0009"
+            ],
+            "limit": [
+              "2"
+            ],
+            "raw_json": [
+              "1"
+            ],
+            "t": [
+              "week"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-reddit-token"
+            ],
+            "User-Agent": [
+              "desktop:synthetic-client-id:v0.1.0 (by /u/example)"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "after": "t3_1a0002",
+          "posts": [
+            {
+              "author": "example_author_one",
+              "commentCount": 9,
+              "createdAt": "2026-11-12T16:30:00Z",
+              "id": "t3_1a0003",
+              "isOver18": false,
+              "isSelf": false,
+              "isSpoiler": false,
+              "isStickied": false,
+              "linkUrl": "https://[::1]:80/example",
+              "permalink": "https://www.reddit.com/r/golang/comments/1a0003/how_do_generics_interact_with_interfaces/",
+              "score": 25,
+              "selfText": "I want a generic **Map** function that also accepts an interface type \u0026 a constraint.",
+              "subreddit": "golang",
+              "title": "How do generics interact with interfaces?"
+            },
+            {
+              "author": "example_author_two",
+              "commentCount": 4,
+              "createdAt": "2026-11-12T09:28:20Z",
+              "id": "t3_1a0002",
+              "isOver18": false,
+              "isSelf": false,
+              "isSpoiler": true,
+              "isStickied": false,
+              "linkUrl": "https://example.com/blog/release-notes",
+              "permalink": "https://www.reddit.com/r/programming/comments/1a0002/a_walkthrough_of_the_new_release_notes/",
+              "score": 31,
+              "subreddit": "programming",
+              "title": "A walkthrough of the new release notes"
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "after": "t3_1a0009",
+        "limit": 2,
+        "sort": "top",
+        "subreddit": "golang+programming",
+        "timeWindow": "week"
+      },
+      "name": "listSubredditPosts-keeps-absolute-ipv6-link",
+      "operation": "listSubredditPosts"
+    },
+    {
+      "callId": "6fc6c9fd-2ef1-56bd-8b64-ce4ef08b15ea",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {
+            "X-Ratelimit-Remaining": "0.0",
+            "X-Ratelimit-Reset": "7.2",
+            "X-Ratelimit-Used": "100"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/r/golang/new",
+          "query": {
+            "limit": [
+              "25"
+            ],
+            "raw_json": [
+              "1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-reddit-token"
+            ],
+            "User-Agent": [
+              "desktop:synthetic-client-id:v0.1.0 (by /u/example)"
+            ]
+          },
+          "status": 429
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RATE_LIMIT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 8000,
+        "uncertain": false
+      },
+      "input": {
+        "subreddit": "golang"
+      },
+      "name": "listSubredditPosts-rounds-rate-limit-reset",
+      "operation": "listSubredditPosts"
     }
   ],
   "schemaVersion": 1

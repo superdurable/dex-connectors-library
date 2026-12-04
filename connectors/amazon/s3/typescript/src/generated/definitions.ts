@@ -9,6 +9,181 @@ export const ConnectorID = "amazon-s3";
 /** Provider identity for named connections. */
 export const ProviderID = "amazon-s3";
 
+/** Branch IDs for listBuckets. */
+export const ListBucketsBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** S3 returned a page of buckets. */
+export const ListBucketsBranchListed = ListBucketsBranch.Listed;
+/** S3 conclusively rejected the bucket list. */
+export const ListBucketsBranchProviderRejected = ListBucketsBranch.ProviderRejected;
+/** S3 returned an invalid or oversized bucket list. */
+export const ListBucketsBranchInvalidResponse = ListBucketsBranch.InvalidResponse;
+/** Local input or configuration is invalid. */
+export const ListBucketsBranchDefect = ListBucketsBranch.Defect;
+/** Manifest definition for listBuckets. */
+export const ListBucketsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listBuckets" },
+  branches: [
+    { id: "listed", description: "S3 returned a page of buckets." },
+    { id: "providerRejected", description: "S3 conclusively rejected the bucket list.", optional: true },
+    { id: "invalidResponse", description: "S3 returned an invalid or oversized bucket list.", optional: true },
+    { id: "defect", description: "Local input or configuration is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listBuckets. */
+export const ListBucketsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for createBucket. */
+export const CreateBucketBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+  Uncertain: "uncertain",
+} as const;
+/** S3 accepted creation or a previous attempt was confirmed. */
+export const CreateBucketBranchCreated = CreateBucketBranch.Created;
+/** S3 refused the bucket name or permission. */
+export const CreateBucketBranchProviderRejected = CreateBucketBranch.ProviderRejected;
+/** The bucket name or connection is invalid. */
+export const CreateBucketBranchDefect = CreateBucketBranch.Defect;
+/** Bucket creation may have succeeded but the capped sends could not confirm it. */
+export const CreateBucketBranchUncertain = CreateBucketBranch.Uncertain;
+/** Manifest definition for createBucket. */
+export const CreateBucketDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createBucket" },
+  branches: [
+    { id: "created", description: "S3 accepted creation or a previous attempt was confirmed." },
+    { id: "providerRejected", description: "S3 refused the bucket name or permission.", optional: true },
+    { id: "defect", description: "The bucket name or connection is invalid.", optional: true },
+    { id: "uncertain", description: "Bucket creation may have succeeded but the capped sends could not confirm it.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createBucket. */
+export const CreateBucketMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for deleteBucket. */
+export const DeleteBucketBranch = {
+  Deleted: "deleted",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** The empty bucket is absent. */
+export const DeleteBucketBranchDeleted = DeleteBucketBranch.Deleted;
+/** S3 refused deletion, including when the bucket is not empty. */
+export const DeleteBucketBranchProviderRejected = DeleteBucketBranch.ProviderRejected;
+/** The bucket name or connection is invalid. */
+export const DeleteBucketBranchDefect = DeleteBucketBranch.Defect;
+/** Manifest definition for deleteBucket. */
+export const DeleteBucketDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteBucket" },
+  branches: [
+    { id: "deleted", description: "The empty bucket is absent." },
+    { id: "providerRejected", description: "S3 refused deletion, including when the bucket is not empty.", optional: true },
+    { id: "defect", description: "The bucket name or connection is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deleteBucket. */
+export const DeleteBucketMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for createFolder. */
+export const CreateFolderBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** The folder marker was stored. */
+export const CreateFolderBranchCreated = CreateFolderBranch.Created;
+/** S3 conclusively refused the marker write. */
+export const CreateFolderBranchProviderRejected = CreateFolderBranch.ProviderRejected;
+/** The bucket or folder prefix is invalid. */
+export const CreateFolderBranchDefect = CreateFolderBranch.Defect;
+/** Manifest definition for createFolder. */
+export const CreateFolderDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createFolder" },
+  branches: [
+    { id: "created", description: "The folder marker was stored." },
+    { id: "providerRejected", description: "S3 conclusively refused the marker write.", optional: true },
+    { id: "defect", description: "The bucket or folder prefix is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for createFolder. */
+export const CreateFolderMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for deleteFolder. */
+export const DeleteFolderBranch = {
+  Deleted: "deleted",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** No current object remains under the prefix. */
+export const DeleteFolderBranchDeleted = DeleteFolderBranch.Deleted;
+/** S3 conclusively refused a list or delete. */
+export const DeleteFolderBranchProviderRejected = DeleteFolderBranch.ProviderRejected;
+/** S3 returned an invalid or oversized list page. */
+export const DeleteFolderBranchInvalidResponse = DeleteFolderBranch.InvalidResponse;
+/** The bucket or folder prefix is invalid. */
+export const DeleteFolderBranchDefect = DeleteFolderBranch.Defect;
+/** Manifest definition for deleteFolder. */
+export const DeleteFolderDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteFolder" },
+  branches: [
+    { id: "deleted", description: "No current object remains under the prefix." },
+    { id: "providerRejected", description: "S3 conclusively refused a list or delete.", optional: true },
+    { id: "invalidResponse", description: "S3 returned an invalid or oversized list page.", optional: true },
+    { id: "defect", description: "The bucket or folder prefix is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deleteFolder. */
+export const DeleteFolderMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for listFolders. */
+export const ListFoldersBranch = {
+  Listed: "listed",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** One or more child folders or another page exists. */
+export const ListFoldersBranchListed = ListFoldersBranch.Listed;
+/** No child folder matched and no page remains. */
+export const ListFoldersBranchNotFound = ListFoldersBranch.NotFound;
+/** S3 conclusively refused the listing. */
+export const ListFoldersBranchProviderRejected = ListFoldersBranch.ProviderRejected;
+/** S3 returned an invalid or oversized page. */
+export const ListFoldersBranchInvalidResponse = ListFoldersBranch.InvalidResponse;
+/** The bucket or prefix is invalid. */
+export const ListFoldersBranchDefect = ListFoldersBranch.Defect;
+/** Manifest definition for listFolders. */
+export const ListFoldersDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listFolders" },
+  branches: [
+    { id: "listed", description: "One or more child folders or another page exists." },
+    { id: "notFound", description: "No child folder matched and no page remains.", optional: true },
+    { id: "providerRejected", description: "S3 conclusively refused the listing.", optional: true },
+    { id: "invalidResponse", description: "S3 returned an invalid or oversized page.", optional: true },
+    { id: "defect", description: "The bucket or prefix is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listFolders. */
+export const ListFoldersMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
 /** Branch IDs for listObjects. */
 export const ListObjectsBranch = {
   Found: "found",
@@ -116,6 +291,43 @@ export const GetObjectTextDefinition: QueryDefinition = {
 /** Manifest metadata for getObjectText. */
 export const GetObjectTextMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
 
+/** Branch IDs for getObjectBytes. */
+export const GetObjectBytesBranch = {
+  Read: "read",
+  NotFound: "notFound",
+  TooLarge: "tooLarge",
+  InvalidResponse: "invalidResponse",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** The complete object fits maxResponseBytes. */
+export const GetObjectBytesBranchRead = GetObjectBytesBranch.Read;
+/** The object does not exist. */
+export const GetObjectBytesBranchNotFound = GetObjectBytesBranch.NotFound;
+/** The object exceeds maxResponseBytes. */
+export const GetObjectBytesBranchTooLarge = GetObjectBytesBranch.TooLarge;
+/** S3 returned incomplete or secret-bearing bytes. */
+export const GetObjectBytesBranchInvalidResponse = GetObjectBytesBranch.InvalidResponse;
+/** S3 conclusively refused the read. */
+export const GetObjectBytesBranchProviderRejected = GetObjectBytesBranch.ProviderRejected;
+/** The object location or connection is invalid. */
+export const GetObjectBytesBranchDefect = GetObjectBytesBranch.Defect;
+/** Manifest definition for getObjectBytes. */
+export const GetObjectBytesDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getObjectBytes" },
+  branches: [
+    { id: "read", description: "The complete object fits maxResponseBytes." },
+    { id: "notFound", description: "The object does not exist.", optional: true },
+    { id: "tooLarge", description: "The object exceeds maxResponseBytes.", optional: true },
+    { id: "invalidResponse", description: "S3 returned incomplete or secret-bearing bytes.", optional: true },
+    { id: "providerRejected", description: "S3 conclusively refused the read.", optional: true },
+    { id: "defect", description: "The object location or connection is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getObjectBytes. */
+export const GetObjectBytesMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
 /** Branch IDs for putObject. */
 export const PutObjectBranch = {
   Stored: "stored",
@@ -141,6 +353,64 @@ export const PutObjectDefinition: MutationDefinition = {
     { id: "defect", description: "Local input, connection configuration, or connector definition is invalid.", optional: true },
   ],
   stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
 };
 /** Manifest metadata for putObject. */
 export const PutObjectMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for copyObject. */
+export const CopyObjectBranch = {
+  Copied: "copied",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+  Uncertain: "uncertain",
+} as const;
+/** S3 accepted the copy or read-back confirmed an earlier send. */
+export const CopyObjectBranchCopied = CopyObjectBranch.Copied;
+/** S3 conclusively refused the source or destination. */
+export const CopyObjectBranchProviderRejected = CopyObjectBranch.ProviderRejected;
+/** The object locations or copy metadata are invalid. */
+export const CopyObjectBranchDefect = CopyObjectBranch.Defect;
+/** The copy may have succeeded but read-back could not confirm it after the send cap. */
+export const CopyObjectBranchUncertain = CopyObjectBranch.Uncertain;
+/** Manifest definition for copyObject. */
+export const CopyObjectDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "copyObject" },
+  branches: [
+    { id: "copied", description: "S3 accepted the copy or read-back confirmed an earlier send." },
+    { id: "providerRejected", description: "S3 conclusively refused the source or destination.", optional: true },
+    { id: "defect", description: "The object locations or copy metadata are invalid.", optional: true },
+    { id: "uncertain", description: "The copy may have succeeded but read-back could not confirm it after the send cap.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for copyObject. */
+export const CopyObjectMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for deleteObject. */
+export const DeleteObjectBranch = {
+  Deleted: "deleted",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** S3 accepted the deletion. */
+export const DeleteObjectBranchDeleted = DeleteObjectBranch.Deleted;
+/** S3 conclusively rejected the deletion. */
+export const DeleteObjectBranchProviderRejected = DeleteObjectBranch.ProviderRejected;
+/** The object key or connection is invalid. */
+export const DeleteObjectBranchDefect = DeleteObjectBranch.Defect;
+/** Manifest definition for deleteObject. */
+export const DeleteObjectDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteObject" },
+  branches: [
+    { id: "deleted", description: "S3 accepted the deletion." },
+    { id: "providerRejected", description: "S3 conclusively rejected the deletion.", optional: true },
+    { id: "defect", description: "The object key or connection is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deleteObject. */
+export const DeleteObjectMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;

@@ -2,9 +2,9 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { ConnectionRefSchema, type ConnectionRef, type Query } from '@superdurable/connectors-sdk';
+import { ConnectionRefSchema, type ConnectionRef, type Mutation, type Query } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
-import type { SearchPhotosInput, PhotoPage, GetPhotoInput, Photo } from './models.js';
+import type { SearchPhotosInput, PhotoPage, GetPhotoInput, Photo, ListPhotosInput, PhotoList, GetRandomPhotoInput, SearchCollectionsInput, CollectionPage, ListCollectionsInput, CollectionList, GetCollectionInput, Collection, ListCollectionPhotosInput, GetUserInput, User, ListUserPhotosInput, SearchUsersInput, UserPage, ListTopicsInput, TopicList, GetTopicInput, Topic, ListTopicPhotosInput, TrackPhotoDownloadInput, TrackedPhotoDownload } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
@@ -13,6 +13,32 @@ export interface Operations {
   searchPhotos(): Query<SearchPhotosInput, PhotoPage>;
   /** Invoke getPhoto through this connection. */
   getPhoto(): Query<GetPhotoInput, Photo>;
+  /** Invoke listPhotos through this connection. */
+  listPhotos(): Query<ListPhotosInput, PhotoList>;
+  /** Invoke getRandomPhoto through this connection. */
+  getRandomPhoto(): Query<GetRandomPhotoInput, Photo>;
+  /** Invoke searchCollections through this connection. */
+  searchCollections(): Query<SearchCollectionsInput, CollectionPage>;
+  /** Invoke listCollections through this connection. */
+  listCollections(): Query<ListCollectionsInput, CollectionList>;
+  /** Invoke getCollection through this connection. */
+  getCollection(): Query<GetCollectionInput, Collection>;
+  /** Invoke listCollectionPhotos through this connection. */
+  listCollectionPhotos(): Query<ListCollectionPhotosInput, PhotoList>;
+  /** Invoke getUser through this connection. */
+  getUser(): Query<GetUserInput, User>;
+  /** Invoke listUserPhotos through this connection. */
+  listUserPhotos(): Query<ListUserPhotosInput, PhotoList>;
+  /** Invoke searchUsers through this connection. */
+  searchUsers(): Query<SearchUsersInput, UserPage>;
+  /** Invoke listTopics through this connection. */
+  listTopics(): Query<ListTopicsInput, TopicList>;
+  /** Invoke getTopic through this connection. */
+  getTopic(): Query<GetTopicInput, Topic>;
+  /** Invoke listTopicPhotos through this connection. */
+  listTopicPhotos(): Query<ListTopicPhotosInput, PhotoList>;
+  /** Invoke trackPhotoDownload through this connection. */
+  trackPhotoDownload(): Mutation<TrackPhotoDownloadInput, TrackedPhotoDownload>;
 }
 
 /** Named connector connection kept outside Flow state. */

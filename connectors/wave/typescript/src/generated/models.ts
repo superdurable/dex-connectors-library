@@ -3,8 +3,74 @@
 // SPDX-License-Identifier: MIT
 
 import { z } from 'zod';
+import type { Codec } from '@superdurable/dex';
 import { SecretString } from '@superdurable/connectors-sdk';
 import type { CredentialProvider } from '@superdurable/connectors-sdk';
+
+/** A signed 64-bit JSON integer. Values outside the safe number range retain their decimal token. */
+export type SignedInteger = number | Readonly<{ rawJSON: string }>;
+
+const nativeJSON = JSON as typeof JSON & {
+  rawJSON(source: string): Readonly<{ rawJSON: string }>;
+  isRawJSON(value: unknown): value is Readonly<{ rawJSON: string }>;
+};
+const signedIntegerToken = /^-?(?:0|[1-9][0-9]*)$/;
+const minimumSignedInteger = -(1n << 63n);
+const maximumSignedInteger = (1n << 63n) - 1n;
+
+/** Decode one signed Go integer from a safe number or a native raw JSON number token. */
+export function decodeSignedInteger(value: unknown): SignedInteger {
+  if (typeof value === 'number' && Number.isSafeInteger(value)) return value === 0 ? 0 : value;
+  if (!nativeJSON.isRawJSON(value) || value.rawJSON.length > 20 || !signedIntegerToken.test(value.rawJSON)) {
+    throw new TypeError('expected a signed 64-bit integer');
+  }
+  const integer = BigInt(value.rawJSON);
+  if (integer < minimumSignedInteger || integer > maximumSignedInteger) throw new RangeError('signed 64-bit integer out of range');
+  const number = Number(integer);
+  return Number.isSafeInteger(number) ? number : value;
+}
+
+const signedIntegerSchema = z.unknown().transform((value, context): SignedInteger => {
+  try { return decodeSignedInteger(value); } catch {
+    context.addIssue({ code: 'custom', message: 'expected a signed 64-bit integer' });
+    return z.NEVER;
+  }
+});
+
+/** Read provider JSON with the original syntax of every numeric token for typed field validation. */
+export function parseJSONNumberTokens(text: string): unknown {
+  return JSON.parse(text, (_key, value: unknown, context?: { source?: string }) =>
+    typeof value === 'number' && context?.source !== undefined ? nativeJSON.rawJSON(context.source) : value);
+}
+
+/** Decode JSON while retaining exact decimal tokens for integers outside JavaScript's safe range. */
+export function parseExactIntegerJSON(text: string): unknown {
+  return JSON.parse(text, (_key, field: unknown, context?: { source?: string }) =>
+    typeof field === 'number' && !Number.isSafeInteger(field) && context?.source && signedIntegerToken.test(context.source)
+      ? nativeJSON.rawJSON(context.source) : field);
+}
+
+/** JSON-wire codec for records with signed integer fields. An optional decoder validates the application type. */
+export function exactIntegerJSONCodec<T>(decode?: (value: unknown) => T): Codec<T> {
+  return {
+    typeName: 'json', wireKind: 'json',
+    encode(value) {
+      const data = JSON.stringify(value, (_key, field: unknown) => {
+        if (typeof field === 'number' && Number.isInteger(field) && !Number.isSafeInteger(field)) {
+          throw new RangeError('use a raw JSON token for integers outside the safe number range');
+        }
+        return field;
+      });
+      if (data === undefined) throw new TypeError('value cannot be encoded as JSON');
+      return { kind: 'json', data };
+    },
+    decode(wire) {
+      if (wire.kind !== 'json' || typeof wire.data !== 'string') throw new TypeError('expected Dex JSON wire data');
+      const value = parseExactIntegerJSON(wire.data);
+      return decode ? decode(value) : value as T;
+    },
+  };
+}
 
 /** Connector configuration; omitted fields use manifest defaults. */
 export interface Config {
@@ -80,6 +146,222 @@ export interface CustomerProfile {
   /** Name is the customer's display name. */
   "name": string;
 }
+/** ListCustomersInput selects a business and one 1-based page. */
+export interface ListCustomersInput {
+  /** BusinessID is the exact Wave business ID. */
+  "businessId": string;
+  /** Page is the 1-based page number. */
+  "page": SignedInteger;
+  /** PageSize is the number of customers, from 1 to 100. */
+  "pageSize": SignedInteger;
+}
+/** CustomerPage is one page of customers within a business. */
+export interface CustomerPage {
+  /** BusinessID identifies the queried business. */
+  "businessId": string;
+  /** Customers contains returned customer identities and names. */
+  "customers": Array<CustomerProfile> | null;
+  /** CurrentPage is the returned 1-based page. */
+  "currentPage": SignedInteger;
+  /** TotalPages is the number of available pages. */
+  "totalPages": SignedInteger;
+  /** TotalCount is the number of matching customers. */
+  "totalCount": SignedInteger;
+}
+/** CreateCustomerInput names a customer within one business. */
+export interface CreateCustomerInput {
+  /** BusinessID is the exact Wave business ID. */
+  "businessId": string;
+  /** Name is the customer's display name. */
+  "name": string;
+}
+/** UpdateCustomerInput replaces a customer's display name. */
+export interface UpdateCustomerInput {
+  /** BusinessID identifies the business for the returned profile. */
+  "businessId": string;
+  /** CustomerID is the exact Wave customer ID. */
+  "customerId": string;
+  /** Name is the replacement display name. */
+  "name": string;
+}
+/** DeleteCustomerInput identifies a customer to delete. */
+export interface DeleteCustomerInput {
+  /** CustomerID is the exact Wave customer ID. */
+  "customerId": string;
+}
+/** DeletedCustomer identifies a deleted customer. */
+export interface DeletedCustomer {
+  /** ID is the deleted Wave customer ID. */
+  "id": string;
+}
+/** ListProductsInput selects one page of products in a business. */
+export interface ListProductsInput {
+  /** BusinessID is the exact Wave business ID. */
+  "businessId": string;
+  /** Page is the 1-based page number. */
+  "page": SignedInteger;
+  /** PageSize is the number of products, from 1 to 100. */
+  "pageSize": SignedInteger;
+}
+/** ProductProfile contains public Wave product or service metadata. */
+export interface ProductProfile {
+  /** BusinessID identifies the owning business. */
+  "businessId": string;
+  /** ID is the Wave product ID. */
+  "id": string;
+  /** Name is the product display name. */
+  "name": string;
+  /** Description is optional product text. */
+  "description": string;
+  /** UnitPrice is the decimal price in the business's major currency unit. */
+  "unitPrice": string;
+  /** IsArchived reports whether the product is archived. */
+  "isArchived": boolean;
+}
+/** ProductPage is one page of Wave products. */
+export interface ProductPage {
+  /** BusinessID identifies the queried business. */
+  "businessId": string;
+  /** Products contains the returned products. */
+  "products": Array<ProductProfile> | null;
+  /** CurrentPage is the returned 1-based page. */
+  "currentPage": SignedInteger;
+  /** TotalPages is the number of available pages. */
+  "totalPages": SignedInteger;
+  /** TotalCount is the number of matching products. */
+  "totalCount": SignedInteger;
+}
+/** GetProductInput selects one product within a business. */
+export interface GetProductInput {
+  /** BusinessID is the exact Wave business ID. */
+  "businessId": string;
+  /** ProductID is the exact Wave product ID. */
+  "productId": string;
+}
+/** CreateProductInput defines a sold product and its income account. */
+export interface CreateProductInput {
+  /** BusinessID is the owning Wave business ID. */
+  "businessId": string;
+  /** Name is the new product name. */
+  "name": string;
+  /** Description is optional product text. */
+  "description"?: string | undefined;
+  /** UnitPrice is a nonnegative decimal amount in the business's major currency unit, with at most five fractional digits. */
+  "unitPrice": string;
+  /** IncomeAccountID is a Wave income account ID for a sold product. */
+  "incomeAccountId": string;
+}
+/** UpdateProductInput replaces a product's name and unit price. */
+export interface UpdateProductInput {
+  /** BusinessID identifies the business for the returned profile. */
+  "businessId": string;
+  /** ProductID is the exact Wave product ID. */
+  "productId": string;
+  /** Name is the replacement product name. */
+  "name": string;
+  /** UnitPrice is the replacement decimal price in the business's major currency unit. */
+  "unitPrice": string;
+}
+/** ArchiveProductInput identifies a product to archive. */
+export interface ArchiveProductInput {
+  /** BusinessID identifies the business for the returned profile. */
+  "businessId": string;
+  /** ProductID is the exact Wave product ID. */
+  "productId": string;
+}
+/** ListInvoicesInput selects a business and one invoice page. */
+export interface ListInvoicesInput {
+  /** BusinessID is the exact Wave business ID. */
+  "businessId": string;
+  /** Page is the 1-based page number. */
+  "page": SignedInteger;
+  /** PageSize is the number of invoices, from 1 to 100. */
+  "pageSize": SignedInteger;
+}
+/** InvoiceProfile contains public Wave invoice metadata. */
+export interface InvoiceProfile {
+  /** BusinessID identifies the queried business. */
+  "businessId": string;
+  /** ID is the Wave invoice ID. */
+  "id": string;
+  /** CustomerID identifies the invoice customer. */
+  "customerId": string;
+  /** Status is the Wave invoice status. */
+  "status": string;
+  /** Title is the invoice title. */
+  "title": string;
+  /** InvoiceNumber is the Wave invoice number. */
+  "invoiceNumber": string;
+}
+/** InvoicePage contains one page of invoices. */
+export interface InvoicePage {
+  /** BusinessID identifies the queried business. */
+  "businessId": string;
+  /** Invoices contains the returned invoices. */
+  "invoices": Array<InvoiceProfile> | null;
+  /** CurrentPage is the returned 1-based page. */
+  "currentPage": SignedInteger;
+  /** TotalPages is the number of available pages. */
+  "totalPages": SignedInteger;
+  /** TotalCount is the number of matching invoices. */
+  "totalCount": SignedInteger;
+}
+/** GetInvoiceInput selects one invoice within a business. */
+export interface GetInvoiceInput {
+  /** BusinessID is the exact Wave business ID. */
+  "businessId": string;
+  /** InvoiceID is the exact Wave invoice ID. */
+  "invoiceId": string;
+}
+/** CreateInvoiceInput creates one invoice line for a customer and product. */
+export interface CreateInvoiceInput {
+  /** BusinessID is the owning Wave business ID. */
+  "businessId": string;
+  /** CustomerID is the Wave customer ID. */
+  "customerId": string;
+  /** ProductID is the Wave product ID for the first line item. */
+  "productId": string;
+}
+/** UpdateInvoiceInput replaces an invoice title. */
+export interface UpdateInvoiceInput {
+  /** BusinessID identifies the business for the returned profile. */
+  "businessId": string;
+  /** InvoiceID is the exact Wave invoice ID. */
+  "invoiceId": string;
+  /** Title is the replacement invoice title. */
+  "title": string;
+}
+/** ApproveInvoiceInput identifies an invoice to approve. */
+export interface ApproveInvoiceInput {
+  /** BusinessID identifies the business for the returned profile. */
+  "businessId": string;
+  /** InvoiceID is the exact Wave invoice ID. */
+  "invoiceId": string;
+}
+/** DeleteInvoiceInput identifies an invoice to delete. */
+export interface DeleteInvoiceInput {
+  /** InvoiceID is the exact Wave invoice ID. */
+  "invoiceId": string;
+}
+/** DeletedInvoice identifies an invoice removed by Wave. */
+export interface DeletedInvoice {
+  /** ID is the deleted Wave invoice ID. */
+  "id": string;
+}
+/** SendInvoiceInput addresses an approved invoice email. */
+export interface SendInvoiceInput {
+  /** InvoiceID is the exact approved Wave invoice ID. */
+  "invoiceId": string;
+  /** To contains recipient email addresses. */
+  "to": Array<string> | null;
+  /** AttachPDF includes an invoice PDF in the email when true. */
+  "attachPDF": boolean;
+}
+/** SentInvoice identifies an invoice queued for email delivery. */
+export interface SentInvoice {
+  /** ID is the Wave invoice ID queued for sending. */
+  "id": string;
+}
 
 /** Runtime validator for GetCustomerInput. */
 export const GetCustomerInputSchema = z.strictObject({
@@ -93,3 +375,171 @@ export const CustomerProfileSchema = z.strictObject({
   "id": z.string(),
   "name": z.string(),
 }) satisfies z.ZodType<CustomerProfile>;
+
+/** Runtime validator for ListCustomersInput. */
+export const ListCustomersInputSchema = z.strictObject({
+  "businessId": z.string(),
+  "page": signedIntegerSchema,
+  "pageSize": signedIntegerSchema,
+}) satisfies z.ZodType<ListCustomersInput>;
+
+/** Runtime validator for CustomerPage. */
+export const CustomerPageSchema = z.strictObject({
+  "businessId": z.string(),
+  "customers": z.array(CustomerProfileSchema).nullable(),
+  "currentPage": signedIntegerSchema,
+  "totalPages": signedIntegerSchema,
+  "totalCount": signedIntegerSchema,
+}) satisfies z.ZodType<CustomerPage>;
+
+/** Runtime validator for CreateCustomerInput. */
+export const CreateCustomerInputSchema = z.strictObject({
+  "businessId": z.string(),
+  "name": z.string(),
+}) satisfies z.ZodType<CreateCustomerInput>;
+
+/** Runtime validator for UpdateCustomerInput. */
+export const UpdateCustomerInputSchema = z.strictObject({
+  "businessId": z.string(),
+  "customerId": z.string(),
+  "name": z.string(),
+}) satisfies z.ZodType<UpdateCustomerInput>;
+
+/** Runtime validator for DeleteCustomerInput. */
+export const DeleteCustomerInputSchema = z.strictObject({
+  "customerId": z.string(),
+}) satisfies z.ZodType<DeleteCustomerInput>;
+
+/** Runtime validator for DeletedCustomer. */
+export const DeletedCustomerSchema = z.strictObject({
+  "id": z.string(),
+}) satisfies z.ZodType<DeletedCustomer>;
+
+/** Runtime validator for ListProductsInput. */
+export const ListProductsInputSchema = z.strictObject({
+  "businessId": z.string(),
+  "page": signedIntegerSchema,
+  "pageSize": signedIntegerSchema,
+}) satisfies z.ZodType<ListProductsInput>;
+
+/** Runtime validator for ProductProfile. */
+export const ProductProfileSchema = z.strictObject({
+  "businessId": z.string(),
+  "id": z.string(),
+  "name": z.string(),
+  "description": z.string(),
+  "unitPrice": z.string(),
+  "isArchived": z.boolean(),
+}) satisfies z.ZodType<ProductProfile>;
+
+/** Runtime validator for ProductPage. */
+export const ProductPageSchema = z.strictObject({
+  "businessId": z.string(),
+  "products": z.array(ProductProfileSchema).nullable(),
+  "currentPage": signedIntegerSchema,
+  "totalPages": signedIntegerSchema,
+  "totalCount": signedIntegerSchema,
+}) satisfies z.ZodType<ProductPage>;
+
+/** Runtime validator for GetProductInput. */
+export const GetProductInputSchema = z.strictObject({
+  "businessId": z.string(),
+  "productId": z.string(),
+}) satisfies z.ZodType<GetProductInput>;
+
+/** Runtime validator for CreateProductInput. */
+export const CreateProductInputSchema = z.strictObject({
+  "businessId": z.string(),
+  "name": z.string(),
+  "description": z.string().optional(),
+  "unitPrice": z.string(),
+  "incomeAccountId": z.string(),
+}) satisfies z.ZodType<CreateProductInput>;
+
+/** Runtime validator for UpdateProductInput. */
+export const UpdateProductInputSchema = z.strictObject({
+  "businessId": z.string(),
+  "productId": z.string(),
+  "name": z.string(),
+  "unitPrice": z.string(),
+}) satisfies z.ZodType<UpdateProductInput>;
+
+/** Runtime validator for ArchiveProductInput. */
+export const ArchiveProductInputSchema = z.strictObject({
+  "businessId": z.string(),
+  "productId": z.string(),
+}) satisfies z.ZodType<ArchiveProductInput>;
+
+/** Runtime validator for ListInvoicesInput. */
+export const ListInvoicesInputSchema = z.strictObject({
+  "businessId": z.string(),
+  "page": signedIntegerSchema,
+  "pageSize": signedIntegerSchema,
+}) satisfies z.ZodType<ListInvoicesInput>;
+
+/** Runtime validator for InvoiceProfile. */
+export const InvoiceProfileSchema = z.strictObject({
+  "businessId": z.string(),
+  "id": z.string(),
+  "customerId": z.string(),
+  "status": z.string(),
+  "title": z.string(),
+  "invoiceNumber": z.string(),
+}) satisfies z.ZodType<InvoiceProfile>;
+
+/** Runtime validator for InvoicePage. */
+export const InvoicePageSchema = z.strictObject({
+  "businessId": z.string(),
+  "invoices": z.array(InvoiceProfileSchema).nullable(),
+  "currentPage": signedIntegerSchema,
+  "totalPages": signedIntegerSchema,
+  "totalCount": signedIntegerSchema,
+}) satisfies z.ZodType<InvoicePage>;
+
+/** Runtime validator for GetInvoiceInput. */
+export const GetInvoiceInputSchema = z.strictObject({
+  "businessId": z.string(),
+  "invoiceId": z.string(),
+}) satisfies z.ZodType<GetInvoiceInput>;
+
+/** Runtime validator for CreateInvoiceInput. */
+export const CreateInvoiceInputSchema = z.strictObject({
+  "businessId": z.string(),
+  "customerId": z.string(),
+  "productId": z.string(),
+}) satisfies z.ZodType<CreateInvoiceInput>;
+
+/** Runtime validator for UpdateInvoiceInput. */
+export const UpdateInvoiceInputSchema = z.strictObject({
+  "businessId": z.string(),
+  "invoiceId": z.string(),
+  "title": z.string(),
+}) satisfies z.ZodType<UpdateInvoiceInput>;
+
+/** Runtime validator for ApproveInvoiceInput. */
+export const ApproveInvoiceInputSchema = z.strictObject({
+  "businessId": z.string(),
+  "invoiceId": z.string(),
+}) satisfies z.ZodType<ApproveInvoiceInput>;
+
+/** Runtime validator for DeleteInvoiceInput. */
+export const DeleteInvoiceInputSchema = z.strictObject({
+  "invoiceId": z.string(),
+}) satisfies z.ZodType<DeleteInvoiceInput>;
+
+/** Runtime validator for DeletedInvoice. */
+export const DeletedInvoiceSchema = z.strictObject({
+  "id": z.string(),
+}) satisfies z.ZodType<DeletedInvoice>;
+
+/** Runtime validator for SendInvoiceInput. */
+export const SendInvoiceInputSchema = z.strictObject({
+  "invoiceId": z.string(),
+  "to": z.array(z.string()).nullable(),
+  "attachPDF": z.boolean(),
+}) satisfies z.ZodType<SendInvoiceInput>;
+
+/** Runtime validator for SentInvoice. */
+export const SentInvoiceSchema = z.strictObject({
+  "id": z.string(),
+}) satisfies z.ZodType<SentInvoice>;

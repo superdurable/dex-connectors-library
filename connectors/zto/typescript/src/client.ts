@@ -45,7 +45,7 @@ export class QueryWaybillTraceOperation implements Query<QueryWaybillTraceInput,
     const appKey = credentials.appKey;
     const appSecret = credentials.appSecret instanceof SecretString ? credentials.appSecret.reveal() : '';
     if (!validOpaque(appKey, 4096) || !validOpaque(appSecret, 4096)) return branch('defect', 'AUTHENTICATION');
-    const body = new TextEncoder().encode(JSON.stringify({ billCode: input.billCode }));
+    const body = new TextEncoder().encode(signedJSON({ billCode: input.billCode }));
     const digest = createHash('md5').update(body).update(appSecret).digest('base64');
     let response: ProviderResponse;
     try {
@@ -90,3 +90,8 @@ function classifyStatus(status: number, headers: ProviderResponse['headers']): Q
 function failure(kind: Failure['kind']): Failure { return { provider: 'zto', operation: 'queryWaybillTrace', kind, message: 'ZTO waybill trace request failed' }; }
 function branch(id: string, kind: Failure['kind']): QueryAttempt<WaybillTrace> { return newQueryBranch(id, emptyOutput, {}, failure(kind)); }
 function retry(kind: Failure['kind'], delayMs = 0): QueryAttempt<WaybillTrace> { return newQueryRetry(failure(kind), delayMs); }
+
+function signedJSON(value: unknown): string {
+  // Go escapes HTML delimiters before computing the provider signature.
+  return JSON.stringify(value).replace(/&/g, '\\u0026').replace(/</g, '\\u003c').replace(/>/g, '\\u003e');
+}

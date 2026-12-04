@@ -1,6 +1,6 @@
 # Telegram Bot connector
 
-The Go, Python, and TypeScript connectors read chat metadata with `getChat` and send plain text with `sendMessage`. Supply a numeric chat ID or public `@username` accessible to the bot. `getChat` returns the stable numeric ID, chat type, title, and public username. `sendMessage` returns the created message ID, numeric destination ID, and Unix creation time; it never persists the message text in its result.
+Go, Python, and TypeScript support all 23 operations. The connectors read chat metadata with `getChat` and send plain text with `sendMessage`. Supply a numeric chat ID or public `@username` accessible to the bot. `getChat` returns the stable numeric ID, chat type, title, and public username. `sendMessage` returns the created message ID, numeric destination ID, and Unix creation time; it never persists the message text in its result.
 
 Create a bot with [BotFather](https://t.me/BotFather) using `/newbot`, or open `/mybots` and choose an existing bot. Store its full `numeric-ID:secret` token in the Dex `bot_token` credential. Add the bot to the target chat. The Bot API requires that token in the request path; the connector does not log that path or include it in Dex results, failures, receipts, or Flow input. Revoke an exposed token in BotFather.
 
@@ -13,3 +13,10 @@ The new chat operations follow the [Telegram Bot API](https://core.telegram.org/
 `editMessageText` replaces plain text and treats Telegram's definitive “message is not modified” response as already applied. `deleteMessage`, `pinChatMessage`, and `unpinChatMessage` repeat safely for a selected message ID and recognize definitive already-done responses. Deletion follows Telegram's [48-hour and permission limits](https://core.telegram.org/bots/api#deletemessage). `sendChatAction` shows a transient activity for at most five seconds and can be repeated harmlessly. The [message example](go/examples/send-message/README.md) exercises text replacement with a mock-backed real Dex Worker.
 
 Media sends accept an existing Telegram file ID or public HTTPS URL; they do not upload local files. `sendMediaGroup` accepts two through ten photos or videos. `sendLocation` accepts latitude and longitude in degrees. These sends use a three-send limit when a 5xx or response loss leaves the outcome unknown; after the cap, they select `uncertain`. Telegram has no idempotency key for these methods, so a duplicate is possible after an unknown response. The [message example](go/examples/send-message/README.md) exercises `sendPhoto` through a mock-backed real Dex Worker. See the [Bot API](https://core.telegram.org/bots/api) for media size and format limits.
+
+The Python and TypeScript example Workers register message, chat, callback,
+file, and media operations. The examples exercise provider requests and the
+send cap against a local Dex server using Go-recorded responses. Live
+Telegram authorization and delivery remain unverified.
+[Python Worker](python/examples/README.md) ·
+[TypeScript Worker](typescript/examples/provider-operations/README.md)

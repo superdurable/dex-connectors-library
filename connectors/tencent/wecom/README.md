@@ -214,3 +214,11 @@ The [Python package](python/) implements both group robot and self-built applica
 ## TypeScript
 
 Install `@superdurable/connector-wecom@0.1.0`. Both Mutation operations are available through the generated TypeScript Steps. See [the TypeScript README](typescript/README.md) and [runnable examples](typescript/examples/basic/README.md). The TypeScript package replays all 22 Go conformance scenarios; live WeCom authorization remains unverified.
+
+## Java
+
+The [Java Worker examples](java/README.md) implement `sendGroupRobotMessage` on `wecom-robot` and `sendApplicationMessage` on `wecom-app`. The application Worker caches access tokens and uses WeCom duplicate checking with a bounded resend window.
+
+## Rust
+
+The [Rust Workers](rust/README.md) implement `sendGroupRobotMessage` on `wecom-robot` and `sendApplicationMessage` on `wecom-app`. The application Worker refreshes rejected tokens and bounds resends by the WeCom duplicate-check window.

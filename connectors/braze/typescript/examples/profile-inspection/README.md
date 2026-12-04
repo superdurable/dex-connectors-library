@@ -13,3 +13,5 @@ dexcli visualize examples/profile-inspection/flow.ts --language typescript --sch
 ```
 
 The generated FDG must report `valid: true` with no diagnostics.
+
+The Worker also registers [Flows for the other seven operations](operations.ts). Each starts with its typed operation input and returns the successful provider response. The integration suite runs all seven against a controlled provider and verifies a targeted campaign send retries after HTTP 503.

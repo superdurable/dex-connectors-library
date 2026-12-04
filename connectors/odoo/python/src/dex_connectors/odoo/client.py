@@ -7,7 +7,7 @@ from __future__ import annotations
 import json
 from dataclasses import dataclass
 from datetime import UTC, datetime
-from typing import Any
+from typing import TYPE_CHECKING, Any
 from urllib.parse import urlsplit
 
 import httpx
@@ -35,6 +35,9 @@ from ._generated.config import Config as Config
 from ._generated.config import Credentials as Credentials
 from ._generated.definitions import SEARCH_PARTNERS_DEFINITION
 from .models import Partner, PartnerSearchPage, SearchPartnersInput
+
+if TYPE_CHECKING:
+    from . import management
 
 
 @dataclass(frozen=True, slots=True)
@@ -92,7 +95,7 @@ def _decode_partners(body: bytes, limit: int) -> PartnerSearchPage:
 
 
 class Client:
-    """Resolve an Odoo API key per call and search company partners."""
+    """Resolve an Odoo API key per call and send bounded JSON-2 requests."""
 
     def __init__(
         self,
@@ -124,23 +127,123 @@ class Client:
         """Bind the searchPartners Query to this client."""
         return SearchPartnersOperation(self)
 
+    def list_contacts(self) -> management.ListContactsOperation:
+        """Bind the listContacts operation."""
+        from .management import ListContactsOperation
+
+        return ListContactsOperation(self)
+
+    def get_contact(self) -> management.GetContactOperation:
+        """Bind the getContact operation."""
+        from .management import GetContactOperation
+
+        return GetContactOperation(self)
+
+    def create_contact(self) -> management.CreateContactOperation:
+        """Bind the createContact operation."""
+        from .management import CreateContactOperation
+
+        return CreateContactOperation(self)
+
+    def update_contact(self) -> management.UpdateContactOperation:
+        """Bind the updateContact operation."""
+        from .management import UpdateContactOperation
+
+        return UpdateContactOperation(self)
+
+    def delete_contact(self) -> management.DeleteContactOperation:
+        """Bind the deleteContact operation."""
+        from .management import DeleteContactOperation
+
+        return DeleteContactOperation(self)
+
+    def list_opportunities(self) -> management.ListOpportunitiesOperation:
+        """Bind the listOpportunities operation."""
+        from .management import ListOpportunitiesOperation
+
+        return ListOpportunitiesOperation(self)
+
+    def get_opportunity(self) -> management.GetOpportunityOperation:
+        """Bind the getOpportunity operation."""
+        from .management import GetOpportunityOperation
+
+        return GetOpportunityOperation(self)
+
+    def create_opportunity(self) -> management.CreateOpportunityOperation:
+        """Bind the createOpportunity operation."""
+        from .management import CreateOpportunityOperation
+
+        return CreateOpportunityOperation(self)
+
+    def update_opportunity(self) -> management.UpdateOpportunityOperation:
+        """Bind the updateOpportunity operation."""
+        from .management import UpdateOpportunityOperation
+
+        return UpdateOpportunityOperation(self)
+
+    def delete_opportunity(self) -> management.DeleteOpportunityOperation:
+        """Bind the deleteOpportunity operation."""
+        from .management import DeleteOpportunityOperation
+
+        return DeleteOpportunityOperation(self)
+
+    def list_records(self) -> management.ListRecordsOperation:
+        """Bind the listRecords operation."""
+        from .management import ListRecordsOperation
+
+        return ListRecordsOperation(self)
+
+    def get_record(self) -> management.GetRecordOperation:
+        """Bind the getRecord operation."""
+        from .management import GetRecordOperation
+
+        return GetRecordOperation(self)
+
+    def create_record(self) -> management.CreateRecordOperation:
+        """Bind the createRecord operation."""
+        from .management import CreateRecordOperation
+
+        return CreateRecordOperation(self)
+
+    def update_record(self) -> management.UpdateRecordOperation:
+        """Bind the updateRecord operation."""
+        from .management import UpdateRecordOperation
+
+        return UpdateRecordOperation(self)
+
+    def delete_record(self) -> management.DeleteRecordOperation:
+        """Bind the deleteRecord operation."""
+        from .management import DeleteRecordOperation
+
+        return DeleteRecordOperation(self)
+
     async def aclose(self) -> None:
         """Close the HTTP client only when this client created it."""
         if self._owns_client:
             await self.http_client.aclose()
 
     async def _search(self, call: Call, body: bytes) -> _Exchange:
+        return await self._call_model(call, "res.partner", "search_read", body)
+
+    async def _call_model(self, call: Call, model: str, method: str, body: bytes) -> _Exchange:
+        api_key = await self._resolve_api_key(call)
+        if api_key is None:
+            return _Exchange(error="credential")
+        return await self._send_model(model, method, body, api_key)
+
+    async def _resolve_api_key(self, call: Call) -> str | None:
         try:
             credential = await self.credentials.resolve(call)
             api_key = credential.api_key.reveal()
-        except (ValueError, LookupError, OSError, AttributeError):
-            return _Exchange(error="credential")
-        if not is_header_safe_credential(api_key):
-            return _Exchange(error="credential")
+        except Exception:
+            return None
+        return api_key if is_header_safe_credential(api_key) else None
+
+    async def _send_model(self, model: str, method: str, body: bytes, api_key: str) -> _Exchange:
         try:
             request = self.http_client.build_request(
                 "POST",
-                self.base_url + "/json/2/res.partner/search_read",
+                f"{self.base_url}/json/2/{model}/{method}",
                 content=body,
                 headers={
                     "Authorization": "Bearer " + api_key,

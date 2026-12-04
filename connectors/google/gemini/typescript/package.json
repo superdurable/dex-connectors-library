@@ -1,6 +1,6 @@
 {
   "name": "@superdurable/connector-google-gemini",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Google Gemini connector for Dex TypeScript applications",
   "repository": {
     "type": "git",
@@ -45,7 +45,7 @@
     "example:summary:start": "npm run build && tsx examples/generate-summary/start.ts"
   },
   "dependencies": {
-    "@superdurable/connectors-sdk": "0.1.0",
+    "@superdurable/connectors-sdk": "0.13.0",
     "@superdurable/dex": ">=1.28.0",
     "zod": "^4.1.0"
   },

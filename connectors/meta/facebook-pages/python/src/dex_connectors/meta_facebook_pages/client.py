@@ -12,9 +12,13 @@ from urllib.parse import urlencode
 import httpx
 from dex_connectors.sdk import (
     Call,
+    CallID,
     CredentialProvider,
     Failure,
     FailureKind,
+    IdempotencyKey,
+    MutationAttempt,
+    MutationDefinition,
     QueryAttempt,
     QueryDefinition,
     Receipt,
@@ -32,9 +36,22 @@ from dex_connectors.sdk.providerhttp import (
 
 from ._generated.config import Config as Config
 from ._generated.config import Credentials as Credentials
-from ._generated.definitions import GET_POST_DEFINITION, LIST_POSTS_DEFINITION
+from ._generated.definitions import (
+    DELETE_POST_DEFINITION,
+    GET_POST_DEFINITION,
+    LIST_POSTS_DEFINITION,
+    UPDATE_POST_DEFINITION,
+)
 from ._graph_error import decode_graph_error
-from .models import GetPostInput, ListPostsInput, PagePostMetadata, PagePostsPage
+from .models import (
+    ChangedPost,
+    DeletePostInput,
+    GetPostInput,
+    ListPostsInput,
+    PagePostMetadata,
+    PagePostsPage,
+    UpdatePostInput,
+)
 from .publish import PublishTextPostOperation, _is_terminal_credential_error
 
 Output = TypeVar("Output")
@@ -105,6 +122,14 @@ class Client:
         """Bind the Page publishing Mutation."""
         return PublishTextPostOperation(self)
 
+    def update_post(self) -> "UpdatePostOperation":
+        """Bind the absolute message replacement Mutation."""
+        return UpdatePostOperation(self)
+
+    def delete_post(self) -> "DeletePostOperation":
+        """Bind the post deletion Mutation."""
+        return DeletePostOperation(self)
+
     async def aclose(self) -> None:
         """Close the owned transport."""
         if self._owns_client:
@@ -112,48 +137,11 @@ class Client:
 
     async def get(self, call: Call, operation: str, path: str) -> Any:
         """Fetch JSON or classify a provider failure without exposing its body."""
+        access_token = await self._resolve_page_token(call, operation, can_retry_credentials=True)
+        if isinstance(access_token, _Outcome):
+            return access_token
         try:
-            credential = await self.credentials.resolve(call)
-        except Exception as error:
-            if not _is_terminal_credential_error(error):
-                return _Outcome(
-                    "",
-                    Failure(
-                        FailureKind.AVAILABILITY,
-                        "facebook-pages",
-                        operation,
-                        "connection credentials are temporarily unavailable",
-                    ),
-                    True,
-                )
-            return _decision(
-                operation,
-                "defect",
-                FailureKind.AUTHENTICATION,
-                "connection credentials are unavailable or invalid",
-            )
-        try:
-            access_token = credential.page_access_token.reveal()
-            if not is_header_safe_credential(access_token):
-                raise ValueError("invalid Page token")
-        except (ValueError, AttributeError):
-            return _decision(
-                operation,
-                "defect",
-                FailureKind.AUTHENTICATION,
-                "connection credentials are unavailable or invalid",
-            )
-        try:
-            request = self.http_client.build_request(
-                "GET",
-                self.base_url + path,
-                headers={
-                    "Accept": "application/json",
-                    "Authorization": "Bearer " + access_token,
-                    "User-Agent": "Dex Connector (https://superdurable.io)",
-                },
-            )
-            response, _ = await send_traced(self.http_client, request)
+            response = await self._send_graph_request("GET", path, access_token)
         except (ProviderTransportError, httpx.HTTPError, ValueError):
             return _Outcome(
                 "",
@@ -253,6 +241,125 @@ class Client:
                 )
         finally:
             await response.aclose()
+
+    async def _change_post(
+        self, call: Call, operation: str, post_id: str, *, message: str | None = None
+    ) -> MutationAttempt[ChangedPost]:
+        access_token = await self._resolve_page_token(call, operation, can_retry_credentials=False)
+        if isinstance(access_token, _Outcome):
+            return MutationAttempt.branch_result(
+                access_token.branch, ChangedPost(""), Receipt(), access_token.failure
+            )
+        is_delete = message is None
+        form = None if is_delete else urlencode({"message": message}).encode()
+        try:
+            response = await self._send_graph_request(
+                "DELETE" if is_delete else "POST", "/" + post_id, access_token, form
+            )
+        except (ProviderTransportError, httpx.HTTPError, ValueError):
+            return _retry_post_change(operation, FailureKind.TRANSPORT, "Meta request failed")
+
+        try:
+            status = response.status_code
+            retry_after = parse_retry_after(response.headers.get("Retry-After", ""), datetime.now(UTC))
+            body_issue = None
+            try:
+                body = await read_bounded_body(response, self.max_response_bytes)
+            except BodyTooLargeError:
+                body = b""
+                body_issue = FailureKind.RESPONSE_TOO_LARGE
+            except ProviderTransportError:
+                body = b""
+                body_issue = FailureKind.TRANSPORT
+        finally:
+            await response.aclose()
+        if access_token.encode() in body:
+            return _post_change_failure(
+                operation,
+                "defect",
+                FailureKind.AUTHENTICATION,
+                "connection credentials are unavailable or invalid",
+            )
+        if status == 429:
+            return _retry_post_change(
+                operation, FailureKind.RATE_LIMIT, "Meta rate limited the post change", retry_after
+            )
+        if status == 408 or status >= 500:
+            return _retry_post_change(
+                operation, FailureKind.AVAILABILITY, "Meta post change outcome is not confirmed", retry_after
+            )
+        if not 200 <= status < 300:
+            return _classify_post_refusal(operation, status, body, retry_after)
+        if body_issue is not None:
+            explanation = (
+                "Meta write response exceeded the configured limit"
+                if body_issue == FailureKind.RESPONSE_TOO_LARGE
+                else "Meta response was interrupted"
+            )
+            return _retry_post_change(operation, body_issue, explanation)
+        if is_delete and status == 204 and not body:
+            return MutationAttempt.branch_result("deleted", ChangedPost(post_id), Receipt())
+        try:
+            decoded = json.loads(body)
+        except ValueError:
+            decoded = None
+        if not isinstance(decoded, dict) or decoded.get("success") is not True:
+            return _retry_post_change(
+                operation, FailureKind.PROTOCOL, "Meta write response did not confirm the result"
+            )
+        return MutationAttempt.branch_result(
+            "deleted" if is_delete else "updated", ChangedPost(post_id), Receipt()
+        )
+
+    async def _resolve_page_token(
+        self, call: Call, operation: str, *, can_retry_credentials: bool
+    ) -> str | _Outcome:
+        try:
+            credential = await self.credentials.resolve(call)
+        except Exception as error:
+            if can_retry_credentials and not _is_terminal_credential_error(error):
+                return _Outcome(
+                    "",
+                    Failure(
+                        FailureKind.AVAILABILITY,
+                        "facebook-pages",
+                        operation,
+                        "connection credentials are temporarily unavailable",
+                    ),
+                    True,
+                )
+            return _decision(
+                operation,
+                "defect",
+                FailureKind.AUTHENTICATION,
+                "connection credentials are unavailable or invalid",
+            )
+        try:
+            access_token = credential.page_access_token.reveal()
+            if not is_header_safe_credential(access_token):
+                raise ValueError("invalid Page token")
+        except (ValueError, AttributeError):
+            return _decision(
+                operation,
+                "defect",
+                FailureKind.AUTHENTICATION,
+                "connection credentials are unavailable or invalid",
+            )
+        return access_token
+
+    async def _send_graph_request(
+        self, method: str, path: str, access_token: str, form: bytes | None = None
+    ) -> httpx.Response:
+        headers = {
+            "Accept": "application/json",
+            "Authorization": "Bearer " + access_token,
+            "User-Agent": "Dex Connector (https://superdurable.io)",
+        }
+        if form is not None:
+            headers["Content-Type"] = "application/x-www-form-urlencoded"
+        request = self.http_client.build_request(method, self.base_url + path, headers=headers, content=form)
+        response, _ = await send_traced(self.http_client, request)
+        return response
 
 
 class ListPostsOperation:
@@ -354,3 +461,94 @@ def _project_post(value: object) -> PagePostMetadata | None:
     ):
         return None
     return PagePostMetadata(value["id"], message, created_time, permalink_url)
+
+
+class UpdatePostOperation:
+    """Replace the complete message of a Facebook Page post."""
+
+    def __init__(self, client: Client) -> None:
+        """Bind the Page client."""
+        self.client = client
+
+    def definition(self) -> MutationDefinition:
+        """Return the generated replacement contract."""
+        return UPDATE_POST_DEFINITION
+
+    def idempotency_key(self, call_id: CallID, input: UpdatePostInput) -> IdempotencyKey:
+        """Correlate repeat-safe updates through one Dex Call ID."""
+        return IdempotencyKey(str(call_id))
+
+    async def invoke(self, call: Call, input: UpdatePostInput) -> MutationAttempt[ChangedPost]:
+        """Validate the ID and UTF-8 message before replacing the text."""
+        message = input.message
+        try:
+            is_valid_message = bool(message.strip()) and len(message.encode()) <= 65536
+        except UnicodeEncodeError:
+            is_valid_message = False
+        if not _post_id(input.post_id) or not is_valid_message:
+            return _post_change_failure(
+                "updatePost", "defect", FailureKind.VALIDATION, "post ID or message is invalid"
+            )
+        return await self.client._change_post(call, "updatePost", input.post_id, message=message)
+
+
+class DeletePostOperation:
+    """Delete one Facebook Page post by its Graph API identity."""
+
+    def __init__(self, client: Client) -> None:
+        """Bind the Page client."""
+        self.client = client
+
+    def definition(self) -> MutationDefinition:
+        """Return the generated deletion contract."""
+        return DELETE_POST_DEFINITION
+
+    def idempotency_key(self, call_id: CallID, input: DeletePostInput) -> IdempotencyKey:
+        """Correlate repeat-safe deletion attempts through one Dex Call ID."""
+        return IdempotencyKey(str(call_id))
+
+    async def invoke(self, call: Call, input: DeletePostInput) -> MutationAttempt[ChangedPost]:
+        """Validate the ID and delete the post."""
+        if not _post_id(input.post_id):
+            return _post_change_failure("deletePost", "defect", FailureKind.VALIDATION, "post ID is invalid")
+        return await self.client._change_post(call, "deletePost", input.post_id)
+
+
+def _classify_post_refusal(
+    operation: str, status: int, body: bytes, retry_after: float
+) -> MutationAttempt[ChangedPost]:
+    graph_error = decode_graph_error(body) if status >= 400 else None
+    if graph_error is not None:
+        if graph_error.is_throttled:
+            return _retry_post_change(
+                operation, FailureKind.RATE_LIMIT, "Meta rate limited the post change", retry_after
+            )
+        if graph_error.is_transient:
+            return _retry_post_change(
+                operation, FailureKind.AVAILABILITY, "Meta reported a transient error", retry_after
+            )
+        if graph_error.code and status in {400, 401, 403, 404, 411, 413, 414, 415, 422}:
+            if status == 404:
+                return _post_change_failure(
+                    operation, "notFound", FailureKind.NOT_FOUND, "Meta did not find the post"
+                )
+            return _post_change_failure(
+                operation, "providerRejected", FailureKind.PROVIDER_REJECTION, f"Meta rejected HTTP {status}"
+            )
+    return _retry_post_change(
+        operation, FailureKind.TRANSPORT, "Meta post change outcome is unknown", retry_after
+    )
+
+
+def _retry_post_change(
+    operation: str, kind: FailureKind, message: str, retry_after: float = 0
+) -> MutationAttempt[ChangedPost]:
+    return MutationAttempt.retry(Failure(kind, "facebook-pages", operation, message), retry_after)
+
+
+def _post_change_failure(
+    operation: str, branch: str, kind: FailureKind, message: str
+) -> MutationAttempt[ChangedPost]:
+    return MutationAttempt.branch_result(
+        branch, ChangedPost(""), Receipt(), Failure(kind, "facebook-pages", operation, message)
+    )

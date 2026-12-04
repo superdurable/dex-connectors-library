@@ -2,10 +2,10 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { goToBranch, newQueryStep, type Query, type QueryResult, type QueryStep, type QueryStepConfig } from '@superdurable/connectors-sdk';
+import { goToBranch, newMutationStep, type Mutation, type MutationResult, type MutationStep, type MutationStepConfig, newQueryStep, type Query, type QueryResult, type QueryStep, type QueryStepConfig } from '@superdurable/connectors-sdk';
 import type { StepTarget } from '@superdurable/dex';
 import type { Connection } from './connection.js';
-import type { GetStoryInput, StoryMetadata } from './models.js';
+import type { GetStoryInput, StoryMetadata, SearchStoriesInput, SearchStoriesOutput, CreateStoryInput, UpdateStoryInput, DeleteStoryInput, DeleteStoryOutput } from './models.js';
 
 /** Configuration for the getStory connector Step. */
 export interface GetStoryStepConfig<StepInput, OperationInput = GetStoryInput, OperationOutput = StoryMetadata> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
@@ -34,6 +34,127 @@ export function newGetStoryStep<StepInput, OperationInput = GetStoryInput, Opera
     ...(notFound ? [goToBranch("notFound", notFound)] : []),
     ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
     ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the searchStories connector Step. */
+export interface SearchStoriesStepConfig<StepInput, OperationInput = SearchStoriesInput, OperationOutput = SearchStoriesOutput> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ searchStories(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Shortcut returned a story search page. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** Shortcut rejected the search. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Shortcut returned malformed search JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Search input or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the searchStories Step from a named connection. */
+export function newSearchStoriesStep<StepInput, OperationInput = SearchStoriesInput, OperationOutput = SearchStoriesOutput>(configuration: SearchStoriesStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.searchStories(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the createStory connector Step. */
+export interface CreateStoryStepConfig<StepInput, OperationInput = CreateStoryInput, OperationOutput = StoryMetadata> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ createStory(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Shortcut created the story. */
+  created: StepTarget<MutationResult<OperationOutput>>;
+  /** Shortcut rejected the create request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** The story create outcome cannot be confirmed. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+  /** Story input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the createStory Step from a named connection. */
+export function newCreateStoryStep<StepInput, OperationInput = CreateStoryInput, OperationOutput = StoryMetadata>(configuration: CreateStoryStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, created, providerRejected, uncertain, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.createStory(), connection: connection.reference, branches: [
+    goToBranch("created", created),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the updateStory connector Step. */
+export interface UpdateStoryStepConfig<StepInput, OperationInput = UpdateStoryInput, OperationOutput = StoryMetadata> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ updateStory(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Shortcut updated the story. */
+  updated: StepTarget<MutationResult<OperationOutput>>;
+  /** Shortcut did not find the story. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Shortcut rejected the update. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Shortcut returned malformed story JSON. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Story input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the updateStory Step from a named connection. */
+export function newUpdateStoryStep<StepInput, OperationInput = UpdateStoryInput, OperationOutput = StoryMetadata>(configuration: UpdateStoryStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, updated, notFound, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.updateStory(), connection: connection.reference, branches: [
+    goToBranch("updated", updated),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the deleteStory connector Step. */
+export interface DeleteStoryStepConfig<StepInput, OperationInput = DeleteStoryInput, OperationOutput = DeleteStoryOutput> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ deleteStory(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Shortcut deleted the story. */
+  deleted: StepTarget<MutationResult<OperationOutput>>;
+  /** Shortcut did not find the story. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Shortcut rejected the delete. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Story ID or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the deleteStory Step from a named connection. */
+export function newDeleteStoryStep<StepInput, OperationInput = DeleteStoryInput, OperationOutput = DeleteStoryOutput>(configuration: DeleteStoryStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, deleted, notFound, providerRejected, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.deleteStory(), connection: connection.reference, branches: [
+    goToBranch("deleted", deleted),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
     ...(defect ? [goToBranch("defect", defect)] : []),
   ] });
 }

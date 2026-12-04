@@ -2,17 +2,41 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { ConnectionRefSchema, type ConnectionRef, type Query } from '@superdurable/connectors-sdk';
+import { ConnectionRefSchema, type ConnectionRef, type Mutation, type Query } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
-import type { ListAccountsInput, AccountsList, GetSubscriberInput, SubscriberMetadata } from './models.js';
+import type { ListCampaignsInput, CampaignsPage, CampaignIdentityInput, CampaignMetadata, CampaignState, ListCampaignSubscribersInput, SubscribersPage, SubscriberIdentityInput, CampaignSubscriptionsPage, SubscribeToCampaignInput, SubscriberMetadata, SubscriberCampaignIdentityInput, ListAccountsInput, AccountsList, GetSubscriberInput, ListSubscribersInput, UpsertSubscriberInput, DeleteSubscriberInput, DeletedSubscriber } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
 export interface Operations {
+  /** Invoke listCampaigns through this connection. */
+  listCampaigns(): Query<ListCampaignsInput, CampaignsPage>;
+  /** Invoke getCampaign through this connection. */
+  getCampaign(): Query<CampaignIdentityInput, CampaignMetadata>;
+  /** Invoke activateCampaign through this connection. */
+  activateCampaign(): Mutation<CampaignIdentityInput, CampaignState>;
+  /** Invoke pauseCampaign through this connection. */
+  pauseCampaign(): Mutation<CampaignIdentityInput, CampaignState>;
+  /** Invoke listCampaignSubscribers through this connection. */
+  listCampaignSubscribers(): Query<ListCampaignSubscribersInput, SubscribersPage>;
+  /** Invoke listSubscriberCampaignSubscriptions through this connection. */
+  listSubscriberCampaignSubscriptions(): Query<SubscriberIdentityInput, CampaignSubscriptionsPage>;
+  /** Invoke subscribeToCampaign through this connection. */
+  subscribeToCampaign(): Mutation<SubscribeToCampaignInput, SubscriberMetadata>;
+  /** Invoke removeSubscriberFromCampaign through this connection. */
+  removeSubscriberFromCampaign(): Mutation<SubscriberCampaignIdentityInput, SubscriberMetadata>;
+  /** Invoke unsubscribeSubscriberFromAll through this connection. */
+  unsubscribeSubscriberFromAll(): Mutation<SubscriberIdentityInput, SubscriberMetadata>;
   /** Invoke listAccounts through this connection. */
   listAccounts(): Query<ListAccountsInput, AccountsList>;
   /** Invoke getSubscriber through this connection. */
   getSubscriber(): Query<GetSubscriberInput, SubscriberMetadata>;
+  /** Invoke listSubscribers through this connection. */
+  listSubscribers(): Query<ListSubscribersInput, SubscribersPage>;
+  /** Invoke upsertSubscriber through this connection. */
+  upsertSubscriber(): Mutation<UpsertSubscriberInput, SubscriberMetadata>;
+  /** Invoke deleteSubscriber through this connection. */
+  deleteSubscriber(): Mutation<DeleteSubscriberInput, DeletedSubscriber>;
 }
 
 /** Named connector connection kept outside Flow state. */

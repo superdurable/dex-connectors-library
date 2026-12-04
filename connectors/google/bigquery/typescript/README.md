@@ -1,5 +1,7 @@
-# BigQuery connector for TypeScript
+# Google BigQuery connector for TypeScript
 
-This package implements `listDatasets` with the shared [manifest](../connector.yaml) and Go-recorded provider scenarios. See the [connector guide](../README.md) for OAuth setup. The [runnable dataset Flow](examples/datasets/README.md) uses the static `google-bigquery` Dex Web connection and requires a project ID in its start input.
+Use typed Step factories for all seven BigQuery Queries, including dataset and table metadata, bounded table rows, and read query jobs. See the [connector guide](../README.md) for OAuth setup, paging, and the required query billing ceiling. Applications supplying custom operations through `newConnectionWithOperations` must bind all seven.
 
-Run `npm ci` and `npm run check` from this directory. Live BigQuery authorization and Dex Web field rendering have not been verified.
+Supply `maximumBytesBilled` as a positive JavaScript safe integer. Provider cells encoded as decimal strings keep their exact text. JSON numeric values use JavaScript number precision.
+
+The [runnable examples](examples/datasets/README.md) use the static `google-bigquery` Dex Web connection. Run `npm ci` and then `npm run check` from this directory. Tests replay Go-recorded provider scenarios. Live Google OAuth and BigQuery API calls remain unverified.

@@ -2,15 +2,31 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { ConnectionRefSchema, type ConnectionRef, type Query } from '@superdurable/connectors-sdk';
+import { ConnectionRefSchema, type ConnectionRef, type Mutation, type Query } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
-import type { GetTaskInput, TaskSummary } from './models.js';
+import type { ListProjectsInput, ProjectPage, GetProjectInput, ProjectSummary, CreateProjectInput, ProjectID, UpdateProjectInput, ListTasksInput, TaskPage, GetTaskInput, TaskSummary, CreateTaskInput, UpdateTaskInput, DeleteTaskInput, DeleteTaskOutput } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
 export interface Operations {
+  /** Invoke listProjects through this connection. */
+  listProjects(): Query<ListProjectsInput, ProjectPage>;
+  /** Invoke getProject through this connection. */
+  getProject(): Query<GetProjectInput, ProjectSummary>;
+  /** Invoke createProject through this connection. */
+  createProject(): Mutation<CreateProjectInput, ProjectID>;
+  /** Invoke updateProject through this connection. */
+  updateProject(): Mutation<UpdateProjectInput, ProjectID>;
+  /** Invoke listTasks through this connection. */
+  listTasks(): Query<ListTasksInput, TaskPage>;
   /** Invoke getTask through this connection. */
   getTask(): Query<GetTaskInput, TaskSummary>;
+  /** Invoke createTask through this connection. */
+  createTask(): Mutation<CreateTaskInput, TaskSummary>;
+  /** Invoke updateTask through this connection. */
+  updateTask(): Mutation<UpdateTaskInput, TaskSummary>;
+  /** Invoke deleteTask through this connection. */
+  deleteTask(): Mutation<DeleteTaskInput, DeleteTaskOutput>;
 }
 
 /** Named connector connection kept outside Flow state. */

@@ -84,7 +84,7 @@ class GetConversationOperation:
         if (
             not isinstance(input, GetConversationInput)
             or type(input.conversation_id) is not int
-            or input.conversation_id <= 0
+            or not 1 <= input.conversation_id <= 2**63 - 1
         ):
             return _branch(DEFECT, FailureKind.VALIDATION, "Meiqia requires a positive conversation ID")
         try:
@@ -144,8 +144,13 @@ class GetConversationOperation:
                 result = _decode(data, input)
             except (ValueError, TypeError, KeyError, OverflowError):
                 return _branch(INVALID_RESPONSE, FailureKind.PROTOCOL, "Meiqia returned invalid data")
-            if isinstance(result, QueryAttempt):
-                return result
+            if any(
+                credentials.access_token.reveal() in field
+                for field in (result.started_at, result.ended_at, result.main_channel)
+            ):
+                return _branch(
+                    DEFECT, FailureKind.AUTHENTICATION, "Meiqia returned connection credentials in metadata"
+                )
             return QueryAttempt.branch_result(FOUND, result, Receipt())
         finally:
             await response.aclose()
@@ -158,18 +163,21 @@ def _valid_secret(value: object) -> bool:
 def _decode(data: Any, input: GetConversationInput) -> GetConversationOutput:
     if not isinstance(data, dict):
         raise ValueError("invalid conversation")
+    data = {key.lower(): value for key, value in data.items()}
     identifier, start = data.get("conv_id"), data.get("conv_start_tm")
     end, channel = data.get("conv_end_tm", ""), data.get("main_channel", "")
+    end = "" if end is None else end
+    channel = "" if channel is None else channel
     if (
         type(identifier) is not int
         or identifier != input.conversation_id
         or not isinstance(start, str)
         or not start
-        or len(start) > 64
+        or len(start.encode()) > 64
         or not isinstance(end, str)
-        or len(end) > 64
+        or len(end.encode()) > 64
         or not isinstance(channel, str)
-        or len(channel) > 64
+        or len(channel.encode()) > 64
     ):
         raise ValueError("invalid conversation metadata")
     return GetConversationOutput(identifier, start, end, channel)

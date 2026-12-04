@@ -14,27 +14,19 @@ ROOT = Path(__file__).parents[4]
 sys.path.insert(0, str(ROOT / "conformance/runners/python"))
 from connector_scenarios import PythonOperationAdapter, load_scenarios, replay  # noqa: E402
 
-SCENARIOS = [
-    scenario
-    for scenario in load_scenarios(ROOT / "conformance/connectors/front/scenarios.json")
-    if scenario["operation"]
-    in {
-        "searchConversations",
-        "getConversation",
-        "replyToConversation",
-        "updateConversation",
-        "findContactByEmail",
-    }
-]
+SCENARIOS = load_scenarios(ROOT / "conformance/connectors/front/scenarios.json")
 CONNECTION = sdk.ConnectionRef("front", "front-test")
 ADAPTER = PythonOperationAdapter(
     "front",
     CONNECTION,
     front,
-    lambda http_client, _: front.Client(
+    lambda http_client, recorder: front.Client(
         front.Config(),
         sdk.StaticCredentialProvider(
-            {CONNECTION: front.Credentials(sdk.SecretString("front-unit-test-token-0123456789"))}
+            {CONNECTION: front.Credentials(sdk.SecretString(
+                "" if recorder.scenario["name"] in {"listInboxes-defect", "listTeammates-defect"}
+                else "front-unit-test-token-0123456789"
+            ))}
         ),
         http_client,
         api_base_url="http://127.0.0.1:12345",

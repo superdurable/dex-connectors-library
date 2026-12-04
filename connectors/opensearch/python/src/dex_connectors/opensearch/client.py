@@ -30,6 +30,7 @@ from dex_connectors.sdk.projectconfig.storage import ObjectNotFoundError
 from dex_connectors.sdk.providerhttp import (
     BodyTooLargeError,
     ProviderTransportError,
+    is_header_safe_credential,
     new_provider_http_client,
     parse_retry_after,
     read_bounded_body,
@@ -44,18 +45,22 @@ from ._generated.definitions import (
     DEFECT,
     DELETE_DOCUMENT_DEFINITION,
     FOUND,
+    GET_DOCUMENT_DEFINITION,
     INDEX_DOCUMENT_DEFINITION,
     INDEX_NOT_FOUND,
     INDEXED,
     INVALID_RESPONSE,
+    NOT_FOUND,
     PROVIDER_REJECTED,
     SEARCH_DOCUMENTS_DEFINITION,
 )
 from .models import (
     DeletedDocument,
     DeleteDocumentInput,
+    GetDocumentInput,
     IndexDocumentInput,
     IndexedDocument,
+    RetrievedDocument,
     SearchDocumentsInput,
     SearchHit,
     SearchPage,
@@ -111,6 +116,10 @@ class Client:
         """Bind the stable-ID deletion Mutation."""
         return DeleteDocumentOperation(self)
 
+    def get_document(self) -> "GetDocumentOperation":
+        """Bind the document retrieval Query to this cluster."""
+        return GetDocumentOperation(self)
+
     def search_documents(self) -> "SearchDocumentsOperation":
         """Bind the bounded document search Query."""
         return SearchDocumentsOperation(self)
@@ -135,9 +144,13 @@ class Client:
             return ""
         if not username or any(character in username for character in ":\r\n\x00"):
             return ""
-        if not password or any(character in password for character in "\r\n\x00"):
+        if not is_header_safe_credential(password):
             return ""
-        return "Basic " + base64.b64encode(f"{username}:{password}".encode()).decode("ascii")
+        try:
+            pair = f"{username}:{password}".encode()
+        except UnicodeEncodeError:
+            return ""
+        return "Basic " + base64.b64encode(pair).decode("ascii")
 
     async def request(self, request: httpx.Request) -> Exchange:
         """Read one bounded response and classify transport interruption."""
@@ -208,8 +221,9 @@ class IndexDocumentOperation:
             return MutationAttempt.branch_result(
                 INDEXED, IndexedDocument(input.index, input.document_id), Receipt()
             )
-        if not _is_definite_refusal_status(exchange.status):
-            return _index_retry(FailureKind.AVAILABILITY)
+        if not _is_definite_refusal(exchange):
+            kind = FailureKind.TRANSPORT if exchange.status in (401, 403) else FailureKind.AVAILABILITY
+            return _index_retry(kind)
         return _index_failure(PROVIDER_REJECTED, _rejection_kind(exchange.status))
 
 
@@ -255,6 +269,7 @@ class DeleteDocumentOperation:
                 exchange.status == 404
                 and isinstance(error, dict)
                 and error.get("type") == "index_not_found_exception"
+                and body.get("_id") in (None, "") and body.get("result") in (None, "")
             ):
                 return _delete_failure(INDEX_NOT_FOUND, FailureKind.NOT_FOUND)
             if body.get("_index") != input.index or body.get("_id") != input.document_id or \
@@ -265,9 +280,93 @@ class DeleteDocumentOperation:
                 DeletedDocument(input.index, input.document_id, body["result"] == "deleted"),
                 Receipt(),
             )
-        if not _is_definite_refusal_status(exchange.status):
-            return _delete_retry(FailureKind.AVAILABILITY)
+        if not _is_definite_refusal(exchange):
+            kind = FailureKind.TRANSPORT if exchange.status in (401, 403) else FailureKind.AVAILABILITY
+            return _delete_retry(kind)
         return _delete_failure(PROVIDER_REJECTED, _rejection_kind(exchange.status))
+
+
+class GetDocumentOperation:
+    """Retrieve the source and version of one document by its index and ID."""
+
+    def __init__(self, client: Client) -> None:
+        self.client = client
+
+    def definition(self) -> QueryDefinition:
+        """Return the manifest-generated retrieval contract."""
+        return GET_DOCUMENT_DEFINITION
+
+    async def invoke(self, call: Call, input: GetDocumentInput) -> QueryAttempt[RetrievedDocument]:
+        """Read one document, with distinct branches for missing documents and missing indexes."""
+
+        def failure(branch: str, kind: FailureKind, message: str) -> QueryAttempt[RetrievedDocument]:
+            return QueryAttempt.branch_result(
+                branch, RetrievedDocument(), Receipt(), Failure(kind, "opensearch", "getDocument", message)
+            )
+
+        def retry(kind: FailureKind, message: str, delay: float = 0) -> QueryAttempt[RetrievedDocument]:
+            return QueryAttempt.retry(Failure(kind, "opensearch", "getDocument", message), delay)
+
+        if not _valid_index(input.index) or not _valid_document_id(input.document_id):
+            return failure(DEFECT, FailureKind.VALIDATION, "index or document ID is invalid")
+        authorization = await self.client._resolve_authorization(call)
+        if authorization is None:
+            return retry(FailureKind.AVAILABILITY, "OpenSearch credentials are temporarily unavailable")
+        if not authorization:
+            return failure(DEFECT, FailureKind.AUTHENTICATION, "OpenSearch credentials are invalid")
+        request = self.client.http_client.build_request(
+            "GET",
+            _document_url(self.client.cluster_url, input.index, input.document_id),
+            headers={"Accept": "application/json", "Authorization": authorization},
+        )
+        exchange = await self.client.request(request)
+        if exchange.status == 429:
+            return retry(FailureKind.RATE_LIMIT, "OpenSearch rate limited the request", exchange.retry_after)
+        if exchange.status in (408, 409) or exchange.status >= 500:
+            return retry(
+                FailureKind.AVAILABILITY, "OpenSearch is temporarily unavailable", exchange.retry_after
+            )
+        if exchange.error == "too_large":
+            return retry(
+                FailureKind.RESPONSE_TOO_LARGE, "OpenSearch document response exceeded the configured limit"
+            )
+        if exchange.error:
+            return retry(FailureKind.TRANSPORT, "OpenSearch document request failed")
+        body = _parse_json(exchange.body)
+        if exchange.status == 404:
+            if isinstance(body, dict) and (body.get("found") is None or type(body["found"]) is bool):
+                error = body.get("error")
+                if isinstance(error, dict) and error.get("type") == "index_not_found_exception":
+                    return failure(INDEX_NOT_FOUND, FailureKind.NOT_FOUND, "OpenSearch index was not found")
+                if body.get("found") is False and (
+                    error is None
+                    or isinstance(error, dict)
+                    and (error.get("type") is None or isinstance(error["type"], str))
+                ):
+                    return failure(NOT_FOUND, FailureKind.NOT_FOUND, "OpenSearch document was not found")
+            return failure(
+                INVALID_RESPONSE, FailureKind.PROTOCOL, "OpenSearch returned invalid missing-document data"
+            )
+        if exchange.status != 200:
+            return failure(
+                PROVIDER_REJECTED,
+                _rejection_kind(exchange.status),
+                f"OpenSearch rejected retrieval with HTTP {exchange.status}",
+            )
+        if (
+            not isinstance(body, dict)
+            or body.get("_index") != input.index
+            or body.get("_id") != input.document_id
+            or type(body.get("_version")) is not int
+            or not 0 < body["_version"] <= (1 << 63) - 1
+            or body.get("found") is not True
+            or not isinstance(body.get("_source"), dict)
+        ):
+            return failure(
+                INVALID_RESPONSE, FailureKind.PROTOCOL, "OpenSearch returned invalid document data"
+            )
+        value = RetrievedDocument(input.index, input.document_id, body["_source"], body["_version"])
+        return QueryAttempt.branch_result(FOUND, value, Receipt(observed_at=datetime.now(UTC)))
 
 
 class SearchDocumentsOperation:
@@ -318,26 +417,45 @@ class SearchDocumentsOperation:
         if not isinstance(body, dict) or not isinstance(body.get("timed_out"), bool) or \
                 not isinstance(body.get("_shards"), dict):
             return _search_failure(INVALID_RESPONSE, FailureKind.PROTOCOL)
-        if body["timed_out"] or body["_shards"].get("failed", 0) > 0:
+        failed_shards = body["_shards"].get("failed")
+        if failed_shards is not None and (
+            type(failed_shards) is not int or not -(1 << 63) <= failed_shards < (1 << 63)
+        ):
+            return _search_failure(INVALID_RESPONSE, FailureKind.PROTOCOL)
+        if body["timed_out"] or (failed_shards or 0) > 0:
             return _search_retry(FailureKind.AVAILABILITY)
         try:
             hits_root = body["hits"]
             total = hits_root["total"]
             hits = hits_root["hits"]
-            if type(total["value"]) is not int or total["value"] < 0 or \
+            if not isinstance(total, dict):
+                raise ValueError("invalid total")
+            count = total.get("value")
+            if count is None:
+                count = 0
+            if type(count) is not int or not 0 <= count < (1 << 63) or \
                     total["relation"] not in ("eq", "gte") or not isinstance(hits, list):
                 raise ValueError("invalid hits")
             parsed_hits = tuple(_decode_hit(hit) for hit in hits)
             return QueryAttempt.branch_result(
-                FOUND, SearchPage(total["value"], total["relation"], parsed_hits), Receipt()
+                FOUND, SearchPage(count, total["relation"], parsed_hits), Receipt()
             )
         except (KeyError, TypeError, ValueError):
             return _search_failure(INVALID_RESPONSE, FailureKind.PROTOCOL)
 
 
 def _decode_hit(hit: Any) -> SearchHit:
-    if not isinstance(hit, dict) or not hit.get("_index") or not hit.get("_id") or "_source" not in hit:
+    if (
+        not isinstance(hit, dict)
+        or not isinstance(hit.get("_index"), str)
+        or not hit["_index"]
+        or not isinstance(hit.get("_id"), str)
+        or not hit["_id"]
+        or "_source" not in hit
+    ):
         raise ValueError("invalid hit")
+    if hit.get("_score") is not None and type(hit["_score"]) not in (float, int):
+        raise ValueError("invalid score")
     return SearchHit(hit["_index"], hit["_id"], hit.get("_score"), hit["_source"])
 
 
@@ -346,13 +464,17 @@ def _valid_index(index: str) -> bool:
 
 
 def _valid_document_id(document_id: str) -> bool:
-    return bool(document_id and len(document_id.encode()) <= 512 and not any(
+    try:
+        encoded = document_id.encode()
+    except UnicodeEncodeError:
+        return False
+    return bool(document_id and len(encoded) <= 512 and not any(
         character in document_id for character in "\r\n\x00"
     ))
 
 
 def _document_url(cluster_url: str, index: str, document_id: str) -> str:
-    return cluster_url + "/" + index + "/_doc/" + quote(document_id, safe="")
+    return cluster_url + "/" + index + "/_doc/" + quote(document_id, safe="$&+:=@")
 
 
 def _parse_json(body: bytes) -> Any:
@@ -398,9 +520,25 @@ def _is_terminal_credential_error(error: Exception) -> bool:
     )
 
 
-def _is_definite_refusal_status(status: int) -> bool:
-    """Report a status that proves OpenSearch refused a write; any other status is unknown."""
-    return status in (400, 401, 403, 404, 411, 413, 414, 415, 422)
+def _is_definite_refusal(exchange: Exchange) -> bool:
+    if exchange.status not in (400, 401, 403, 404, 411, 413, 414, 415, 422):
+        return False
+    body = _parse_json(exchange.body)
+    if (
+        not isinstance(body, dict)
+        or body.get("_id") not in (None, "")
+        or body.get("result") not in (None, "")
+    ):
+        return False
+    error = body.get("error")
+    if isinstance(error, str):
+        return bool(error.strip())
+    if not isinstance(error, dict):
+        return False
+    kind, reason = error.get("type"), error.get("reason")
+    if any(value is not None and not isinstance(value, str) for value in (kind, reason)):
+        return False
+    return bool((kind or "").strip() or (reason or "").strip())
 
 
 def _failure(operation: str, kind: FailureKind) -> Failure:

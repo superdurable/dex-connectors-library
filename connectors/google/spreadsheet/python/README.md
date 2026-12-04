@@ -1,8 +1,8 @@
 # Google Sheets Python Connector
 
-This package exposes `getValues`, `findRow`, and `upsertRow` as Dex Python Steps and the polled `rowAdded` Trigger. Install `dex-connector-google-spreadsheet==0.2.1`, which requires `dex-connectors-sdk>=0.12.0`, and create a `google-sheets-oauth` project connection. See [the connector README](../README.md) for Google Cloud OAuth setup, the append safety model, and the `rowAdded` cursor rules.
+This package provides all eleven Google Sheets operations as Dex Python Steps and the polled `rowAdded` Trigger. It requires `dex-connectors-sdk>=0.12.0` and a `google-sheets-oauth` project connection. The custom `new_connection_with_operations` constructor in version 0.3.0 requires all eleven operation handlers. See the [connector README](../README.md) for OAuth setup, operation behavior, and cursor rules.
 
-The `examples/upsert_contact` application reads or upserts a contact in a selected spreadsheet. Run its integration test with a local Dex development server; live Google authorization and provider behavior have not been verified for this port.
+The [runnable Worker](examples/upsert_contact/README.md) upserts a contact and registers eight additional document, tab, and row Flows. Run its integration test with a local Dex development server; live Google authorization and provider behavior have not been verified for this port.
 
 ## rowAdded Trigger
 

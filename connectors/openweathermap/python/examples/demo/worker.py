@@ -13,6 +13,7 @@ from dex_connectors.sdk.projectconfig import load_from_environment
 from dex_connectors.openweathermap import new_project_connection
 
 from .flow import CONNECTION_NAME, DemoFlow
+from .forecast import ForecastFlow
 
 
 async def run_worker() -> None:
@@ -22,7 +23,7 @@ async def run_worker() -> None:
     cache = None
     try:
         connection = new_project_connection(project, CONNECTION_NAME)
-        registry = dex.Registry([DemoFlow(connection)], allow_async_handlers=True)
+        registry = dex.Registry([DemoFlow(connection), ForecastFlow(connection)], allow_async_handlers=True)
         cache_directory = os.environ.get(
             "DEX_BLOB_CACHE_DIR", str(Path(tempfile.gettempdir()) / "dex-openweathermap-demo-blobs")
         )

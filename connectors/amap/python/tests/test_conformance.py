@@ -20,9 +20,18 @@ ADAPTER = conformance.PythonOperationAdapter(
     "amap",
     CONNECTION,
     amap,
-    lambda client, _: amap.Client(
+    lambda client, recorder: amap.Client(
         amap.Config(base_url="http://127.0.0.1:8848"),
-        conformance.static_credentials(CONNECTION, amap.Credentials(sdk.SecretString("test-amap-key-123"))),
+        conformance.static_credentials(
+            CONNECTION,
+            amap.Credentials(
+                sdk.SecretString(
+                    ""
+                    if recorder.scenario["name"].endswith("-credential-unavailable")
+                    else "test-amap-key-123"
+                )
+            ),
+        ),
         client,
     ),
 )

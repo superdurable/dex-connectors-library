@@ -2,10 +2,439 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { goToBranch, newQueryStep, type Query, type QueryResult, type QueryStep, type QueryStepConfig } from '@superdurable/connectors-sdk';
+import { goToBranch, newMutationStep, type Mutation, type MutationResult, type MutationStep, type MutationStepConfig, newQueryStep, type Query, type QueryResult, type QueryStep, type QueryStepConfig } from '@superdurable/connectors-sdk';
 import type { StepTarget } from '@superdurable/dex';
 import type { Connection } from './connection.js';
-import type { GetAccountInput, AccountIdentity } from './models.js';
+import type { ListInvoicesInput, InvoicePage, GetInvoiceInput, InvoiceSummary, ListPlansInput, PlanPage, GetPlanInput, PlanSummary, CreatePlanInput, RenamePlanInput, DeletePlanInput, DeletedPlan, ListSubscriptionsInput, SubscriptionPage, GetSubscriptionInput, SubscriptionSummary, CancelSubscriptionInput, ReactivateSubscriptionInput, ListAccountsInput, AccountPage, SetAccountTimeZoneInput, AccountTimeZone, ReactivateAccountInput, AccountLifecycle, CreateAccountInput, AccountIdentity, GetAccountInput } from './models.js';
+
+/** Configuration for the listInvoices connector Step. */
+export interface ListInvoicesStepConfig<StepInput, OperationInput = ListInvoicesInput, OperationOutput = InvoicePage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listInvoices(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Recurly returned a page of invoices. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** Recurly rejected invoice listing. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Recurly returned unusable invoice list data. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Invalid page size or credentials. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listInvoices Step from a named connection. */
+export function newListInvoicesStep<StepInput, OperationInput = ListInvoicesInput, OperationOutput = InvoicePage>(configuration: ListInvoicesStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listInvoices(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getInvoice connector Step. */
+export interface GetInvoiceStepConfig<StepInput, OperationInput = GetInvoiceInput, OperationOutput = InvoiceSummary> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getInvoice(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Recurly returned the invoice. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** The invoice was not found. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Recurly rejected invoice lookup. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Recurly returned unusable invoice data. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Invalid ID or credentials. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getInvoice Step from a named connection. */
+export function newGetInvoiceStep<StepInput, OperationInput = GetInvoiceInput, OperationOutput = InvoiceSummary>(configuration: GetInvoiceStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getInvoice(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listPlans connector Step. */
+export interface ListPlansStepConfig<StepInput, OperationInput = ListPlansInput, OperationOutput = PlanPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listPlans(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Recurly returned a page of plans. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** Recurly rejected plan listing. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Recurly returned unusable plan list data. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Invalid page size or credentials. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listPlans Step from a named connection. */
+export function newListPlansStep<StepInput, OperationInput = ListPlansInput, OperationOutput = PlanPage>(configuration: ListPlansStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listPlans(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getPlan connector Step. */
+export interface GetPlanStepConfig<StepInput, OperationInput = GetPlanInput, OperationOutput = PlanSummary> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getPlan(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Recurly returned the plan. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** The plan was not found. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Recurly rejected plan lookup. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Recurly returned unusable plan data. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Invalid ID or credentials. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getPlan Step from a named connection. */
+export function newGetPlanStep<StepInput, OperationInput = GetPlanInput, OperationOutput = PlanSummary>(configuration: GetPlanStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getPlan(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the createPlan connector Step. */
+export interface CreatePlanStepConfig<StepInput, OperationInput = CreatePlanInput, OperationOutput = PlanSummary> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ createPlan(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Recurly created or confirmed the plan. */
+  created: StepTarget<MutationResult<OperationOutput>>;
+  /** Recurly rejected plan creation. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Invalid plan input or credentials. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the createPlan Step from a named connection. */
+export function newCreatePlanStep<StepInput, OperationInput = CreatePlanInput, OperationOutput = PlanSummary>(configuration: CreatePlanStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, created, providerRejected, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.createPlan(), connection: connection.reference, branches: [
+    goToBranch("created", created),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the renamePlan connector Step. */
+export interface RenamePlanStepConfig<StepInput, OperationInput = RenamePlanInput, OperationOutput = PlanSummary> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ renamePlan(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Recurly renamed the plan. */
+  renamed: StepTarget<MutationResult<OperationOutput>>;
+  /** Recurly rejected plan rename. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Invalid plan ID or name or credentials. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the renamePlan Step from a named connection. */
+export function newRenamePlanStep<StepInput, OperationInput = RenamePlanInput, OperationOutput = PlanSummary>(configuration: RenamePlanStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, renamed, providerRejected, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.renamePlan(), connection: connection.reference, branches: [
+    goToBranch("renamed", renamed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the deletePlan connector Step. */
+export interface DeletePlanStepConfig<StepInput, OperationInput = DeletePlanInput, OperationOutput = DeletedPlan> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ deletePlan(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Recurly removed or confirmed the plan. */
+  deleted: StepTarget<MutationResult<OperationOutput>>;
+  /** Recurly rejected plan deletion. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Invalid plan ID or credentials. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the deletePlan Step from a named connection. */
+export function newDeletePlanStep<StepInput, OperationInput = DeletePlanInput, OperationOutput = DeletedPlan>(configuration: DeletePlanStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, deleted, providerRejected, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.deletePlan(), connection: connection.reference, branches: [
+    goToBranch("deleted", deleted),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listSubscriptions connector Step. */
+export interface ListSubscriptionsStepConfig<StepInput, OperationInput = ListSubscriptionsInput, OperationOutput = SubscriptionPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listSubscriptions(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Recurly returned a page of subscriptions. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** Recurly rejected subscription listing. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Recurly returned unusable subscription list data. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Invalid page size or credentials. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listSubscriptions Step from a named connection. */
+export function newListSubscriptionsStep<StepInput, OperationInput = ListSubscriptionsInput, OperationOutput = SubscriptionPage>(configuration: ListSubscriptionsStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listSubscriptions(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getSubscription connector Step. */
+export interface GetSubscriptionStepConfig<StepInput, OperationInput = GetSubscriptionInput, OperationOutput = SubscriptionSummary> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getSubscription(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Recurly returned the subscription. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** The subscription was not found. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Recurly rejected subscription lookup. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Recurly returned unusable subscription data. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Invalid ID or credentials. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getSubscription Step from a named connection. */
+export function newGetSubscriptionStep<StepInput, OperationInput = GetSubscriptionInput, OperationOutput = SubscriptionSummary>(configuration: GetSubscriptionStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getSubscription(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the cancelSubscription connector Step. */
+export interface CancelSubscriptionStepConfig<StepInput, OperationInput = CancelSubscriptionInput, OperationOutput = SubscriptionSummary> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ cancelSubscription(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Recurly cancelled or confirmed the subscription. */
+  cancelled: StepTarget<MutationResult<OperationOutput>>;
+  /** Recurly rejected subscription cancellation. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Invalid ID or credentials. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the cancelSubscription Step from a named connection. */
+export function newCancelSubscriptionStep<StepInput, OperationInput = CancelSubscriptionInput, OperationOutput = SubscriptionSummary>(configuration: CancelSubscriptionStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, cancelled, providerRejected, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.cancelSubscription(), connection: connection.reference, branches: [
+    goToBranch("cancelled", cancelled),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the reactivateSubscription connector Step. */
+export interface ReactivateSubscriptionStepConfig<StepInput, OperationInput = ReactivateSubscriptionInput, OperationOutput = SubscriptionSummary> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ reactivateSubscription(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Recurly reactivated or confirmed the subscription. */
+  reactivated: StepTarget<MutationResult<OperationOutput>>;
+  /** Recurly rejected subscription reactivation. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Invalid ID or credentials. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the reactivateSubscription Step from a named connection. */
+export function newReactivateSubscriptionStep<StepInput, OperationInput = ReactivateSubscriptionInput, OperationOutput = SubscriptionSummary>(configuration: ReactivateSubscriptionStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, reactivated, providerRejected, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.reactivateSubscription(), connection: connection.reference, branches: [
+    goToBranch("reactivated", reactivated),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listAccounts connector Step. */
+export interface ListAccountsStepConfig<StepInput, OperationInput = ListAccountsInput, OperationOutput = AccountPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listAccounts(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Recurly returned a page of accounts. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** Recurly rejected account listing. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Recurly returned unusable account list data. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Invalid account page size or credentials. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listAccounts Step from a named connection. */
+export function newListAccountsStep<StepInput, OperationInput = ListAccountsInput, OperationOutput = AccountPage>(configuration: ListAccountsStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listAccounts(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the setAccountTimeZone connector Step. */
+export interface SetAccountTimeZoneStepConfig<StepInput, OperationInput = SetAccountTimeZoneInput, OperationOutput = AccountTimeZone> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ setAccountTimeZone(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Recurly updated the account time zone. */
+  updated: StepTarget<MutationResult<OperationOutput>>;
+  /** Recurly rejected the account update. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Invalid account ID or time zone or credentials. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the setAccountTimeZone Step from a named connection. */
+export function newSetAccountTimeZoneStep<StepInput, OperationInput = SetAccountTimeZoneInput, OperationOutput = AccountTimeZone>(configuration: SetAccountTimeZoneStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, updated, providerRejected, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.setAccountTimeZone(), connection: connection.reference, branches: [
+    goToBranch("updated", updated),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the reactivateAccount connector Step. */
+export interface ReactivateAccountStepConfig<StepInput, OperationInput = ReactivateAccountInput, OperationOutput = AccountLifecycle> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ reactivateAccount(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Recurly reactivated or confirmed the account. */
+  reactivated: StepTarget<MutationResult<OperationOutput>>;
+  /** Recurly rejected account reactivation. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Invalid account ID or credentials. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the reactivateAccount Step from a named connection. */
+export function newReactivateAccountStep<StepInput, OperationInput = ReactivateAccountInput, OperationOutput = AccountLifecycle>(configuration: ReactivateAccountStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, reactivated, providerRejected, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.reactivateAccount(), connection: connection.reference, branches: [
+    goToBranch("reactivated", reactivated),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the createAccount connector Step. */
+export interface CreateAccountStepConfig<StepInput, OperationInput = CreateAccountInput, OperationOutput = AccountIdentity> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ createAccount(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Recurly created or confirmed the account. */
+  created: StepTarget<MutationResult<OperationOutput>>;
+  /** Recurly rejected account creation. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Invalid code prefix or credentials. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the createAccount Step from a named connection. */
+export function newCreateAccountStep<StepInput, OperationInput = CreateAccountInput, OperationOutput = AccountIdentity>(configuration: CreateAccountStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, created, providerRejected, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.createAccount(), connection: connection.reference, branches: [
+    goToBranch("created", created),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
 
 /** Configuration for the getAccount connector Step. */
 export interface GetAccountStepConfig<StepInput, OperationInput = GetAccountInput, OperationOutput = AccountIdentity> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {

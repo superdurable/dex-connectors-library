@@ -5,15 +5,31 @@
 import { ConnectionRefSchema, type ConnectionRef, type Mutation, type Query } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
 import { newRefreshingCredentialProvider, type CredentialDecoder, type CredentialEncoder, type SharedCredentialDecoder } from '@superdurable/connectors-sdk/projectconfig';
-import type { GetValuesInput, GetValuesOutput, FindRowInput, FindRowOutput, UpsertRowInput, UpsertRowOutput } from './models.js';
+import type { GetSpreadsheetInput, SpreadsheetInfo, CreateSpreadsheetInput, DeleteSpreadsheetInput, DeletedSpreadsheet, CreateSheetInput, SpreadsheetTab, DeleteSheetInput, DeletedSheet, ClearValuesInput, ClearedValues, GetValuesInput, GetValuesOutput, FindRowInput, FindRowOutput, AppendRowInput, RowWriteResult, UpdateRowInput, UpsertRowInput, UpsertRowOutput } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
 export interface Operations {
+  /** Invoke getSpreadsheet through this connection. */
+  getSpreadsheet(): Query<GetSpreadsheetInput, SpreadsheetInfo>;
+  /** Invoke createSpreadsheet through this connection. */
+  createSpreadsheet(): Mutation<CreateSpreadsheetInput, SpreadsheetInfo>;
+  /** Invoke deleteSpreadsheet through this connection. */
+  deleteSpreadsheet(): Mutation<DeleteSpreadsheetInput, DeletedSpreadsheet>;
+  /** Invoke createSheet through this connection. */
+  createSheet(): Mutation<CreateSheetInput, SpreadsheetTab>;
+  /** Invoke deleteSheet through this connection. */
+  deleteSheet(): Mutation<DeleteSheetInput, DeletedSheet>;
+  /** Invoke clearValues through this connection. */
+  clearValues(): Mutation<ClearValuesInput, ClearedValues>;
   /** Invoke getValues through this connection. */
   getValues(): Query<GetValuesInput, GetValuesOutput>;
   /** Invoke findRow through this connection. */
   findRow(): Query<FindRowInput, FindRowOutput>;
+  /** Invoke appendRow through this connection. */
+  appendRow(): Mutation<AppendRowInput, RowWriteResult>;
+  /** Invoke updateRow through this connection. */
+  updateRow(): Mutation<UpdateRowInput, RowWriteResult>;
   /** Invoke upsertRow through this connection. */
   upsertRow(): Mutation<UpsertRowInput, UpsertRowOutput>;
 }

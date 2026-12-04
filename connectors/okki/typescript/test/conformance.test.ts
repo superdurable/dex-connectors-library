@@ -14,7 +14,7 @@ it.each(scenarios)('matches Go conformance: $name', scenario => replay(scenario,
 
 async function invokeOkki(scenario: Scenario, recorder: ExchangeRecorder) {
   const credentials = new StaticCredentialProvider([[connection, scenario.name.endsWith("defect") ? { clientId: "", clientSecret: new SecretString(""), accessToken: new SecretString("") } : { clientId: "client123", clientSecret: new SecretString("secretKey"), accessToken: new SecretString("jwt123") }]]);
-  const client = new OkkiClient({}, credentials, {
+  const client = new OkkiClient(scenario.name.startsWith("listCustomerFields-oversized") ? { maxResponseBytes: 16 } : {}, credentials, {
     send: request => answerRecordedRequest(recorder, request, before => new ProviderTransportError(before)),
   });
   const call: Call = {

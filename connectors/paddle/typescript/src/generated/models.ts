@@ -10,7 +10,7 @@ import type { CredentialProvider } from '@superdurable/connectors-sdk';
 export interface Config {
   /** Paddle Billing API root as an absolute HTTPS URL. Blank uses the displayed Sandbox endpoint. For Live use https://api.paddle.com; override only for the matching environment or a trusted local test gateway. */
   baseUrl?: string;
-  /** Maximum duration of one API request as a positive Go duration such as 15s. Blank uses the displayed default; increase for slow Billing operations. Runtime value in milliseconds. */
+  /** Maximum duration of one API request as a positive Go duration. Blank uses the displayed default; increase for slow Billing operations. Runtime value in milliseconds. */
   timeoutMs?: number;
   /** Maximum complete Billing API response in bytes as a positive integer. Blank uses the displayed default; increase for unusually large pages or transactions. */
   maxResponseBytes?: number;
@@ -25,7 +25,7 @@ export const ConfigSchema = z.object({
 
 /** Private connector credentials resolved by the host. */
 export interface Credentials {
-  /** Secret Paddle server-side API key from My account > Settings > Authentication > API keys > New API key. Grant transaction.read/write, subscription.read/write, customer.read/write, discount.read/write, product.read/write, and price.read/write for Go management operations; copy the complete pdl_sdbx_apikey_ or pdl_live_apikey_ value when shown. Blank prevents calls. Dex sends it only in the Authorization Bearer header. Match the key to baseUrl. */
+  /** Secret Paddle server-side API key from My account > Settings > Authentication > API keys > New API key. Grant resource read permissions for lookups and listings, and the corresponding write permissions for management operations; copy the complete pdl_sdbx_apikey_ or pdl_live_apikey_ value when shown. Blank prevents calls. Dex sends it only in the Authorization Bearer header. Match the key to baseUrl. */
   apiKey: SecretString;
 }
 
@@ -64,10 +64,243 @@ export function decodeCredentials(value: unknown): Credentials {
 /** Host-owned source of private connector credentials. */
 export type CredentialSource = CredentialProvider<Credentials>;
 
-/** GetTransactionInput selects a transaction by its non-secret Paddle ID. */
-export interface GetTransactionInput {
-  /** TransactionID is a Paddle Billing transaction ID prefixed txn_. */
-  "transactionId": string;
+/** ListCustomersInput selects a page of Paddle customers. */
+export interface ListCustomersInput {
+  /** PerPage is the page size from 1 through 200. */
+  "perPage": number;
+  /** After is an optional ctm_ ID from the previous page's nextCursor. */
+  "after"?: string | undefined;
+  /** Email optionally filters for one exact email address. */
+  "email"?: string | undefined;
+}
+/** PaddleCustomer contains customer identity and non-secret profile fields. */
+export interface PaddleCustomer {
+  /** ID is the Paddle customer ID. */
+  "id": string;
+  /** Email is the customer's email address. */
+  "email": string;
+  /** Name is the customer's full name, when supplied. */
+  "name": string;
+  /** Status is active or archived. */
+  "status": string;
+}
+/** CustomerPage contains one page and its next cursor. */
+export interface CustomerPage {
+  /** Items are customers in this page. */
+  "items": Array<PaddleCustomer> | null;
+  /** HasMore says whether another page exists. */
+  "hasMore": boolean;
+  /** NextCursor is the next page's ctm_ ID, or blank after the last page. */
+  "nextCursor": string;
+}
+/** CustomerIDInput selects one Paddle customer by its non-secret ID. */
+export interface CustomerIDInput {
+  /** CustomerID is a ctm_ ID from the Paddle Customers page or an API response. */
+  "customerId": string;
+}
+/** CreateCustomerInput supplies a customer's email and name. */
+export interface CreateCustomerInput {
+  /** Email is the unique customer email address. */
+  "email": string;
+  /** Name is the customer's full name; blank omits it. */
+  "name"?: string | undefined;
+}
+/** UpdateCustomerInput replaces a customer's name and email. */
+export interface UpdateCustomerInput {
+  /** CustomerID identifies the customer to update. */
+  "customerId": string;
+  /** Email is the replacement email address. */
+  "email": string;
+  /** Name is the replacement full name. */
+  "name": string;
+}
+/** ListDiscountsInput selects one page of discounts. */
+export interface ListDiscountsInput {
+  /** PerPage is the page size from 1 through 200. */
+  "perPage": number;
+  /** After is the optional dsc_ cursor from the previous page. */
+  "after"?: string | undefined;
+  /** Code optionally filters for one exact checkout code. */
+  "code"?: string | undefined;
+}
+/** PaddleDiscount contains a discount's identity and public configuration. */
+export interface PaddleDiscount {
+  /** ID is the Paddle discount ID. */
+  "id": string;
+  /** Code is the customer checkout code. */
+  "code": string;
+  /** Description is the private merchant reference label. */
+  "description": string;
+  /** Type is the discount calculation type. */
+  "type": string;
+  /** Amount is the percentage or minor-unit amount as a decimal string. */
+  "amount": string;
+  /** Status is active or archived. */
+  "status": string;
+}
+/** DiscountPage is one page of discounts. */
+export interface DiscountPage {
+  /** Items are discounts on this page. */
+  "items": Array<PaddleDiscount> | null;
+  /** HasMore reports whether another page follows. */
+  "hasMore": boolean;
+  /** NextCursor is the next page's dsc_ ID or blank after the last page. */
+  "nextCursor": string;
+}
+/** DiscountIDInput identifies one Paddle discount. */
+export interface DiscountIDInput {
+  /** DiscountID is a dsc_ ID from Catalog > Discounts or an API response. */
+  "discountId": string;
+}
+/** CreateDiscountInput specifies a percentage checkout discount. */
+export interface CreateDiscountInput {
+  /** Code is a unique 1–32 character alphanumeric checkout code. */
+  "code": string;
+  /** Description is a private reference label from 1–500 characters. */
+  "description": string;
+  /** Amount is a percentage from 0.01 through 100, represented as a decimal string. */
+  "amount": string;
+}
+/** UpdateDiscountInput replaces a discount's description and percentage amount. */
+export interface UpdateDiscountInput {
+  /** DiscountID identifies the discount. */
+  "discountId": string;
+  /** Description is the replacement private reference label. */
+  "description": string;
+  /** Amount is the replacement percentage as a decimal string. */
+  "amount": string;
+}
+/** ListProductsInput selects one page of products. */
+export interface ListProductsInput {
+  /** PerPage is the page size from 1 through 200. */
+  "perPage": number;
+  /** After is the optional pro_ cursor from the previous page. */
+  "after"?: string | undefined;
+}
+/** PaddleProduct contains catalog identity, tax category, and status. */
+export interface PaddleProduct {
+  /** ID is the Paddle product ID. */
+  "id": string;
+  /** Name is the product name. */
+  "name": string;
+  /** TaxCategory is the product's tax category. */
+  "taxCategory": string;
+  /** Status is active or archived. */
+  "status": string;
+}
+/** ProductPage is one page of products. */
+export interface ProductPage {
+  /** Items are products on this page. */
+  "items": Array<PaddleProduct> | null;
+  /** HasMore reports whether another page follows. */
+  "hasMore": boolean;
+  /** NextCursor is the next page's pro_ ID or blank after the last page. */
+  "nextCursor": string;
+}
+/** ProductIDInput identifies one Paddle catalog product. */
+export interface ProductIDInput {
+  /** ProductID is a pro_ ID from Catalog > Products or an API response. */
+  "productId": string;
+}
+/** CreateProductInput specifies a reusable Paddle catalog product. */
+export interface CreateProductInput {
+  /** Name is a 1–200 character product name. */
+  "name": string;
+  /** TaxCategory is an enabled Paddle tax category, such as standard or saas. */
+  "taxCategory": string;
+  /** Description is an optional short product description. */
+  "description"?: string | undefined;
+}
+/** UpdateProductInput replaces a product's name and description. */
+export interface UpdateProductInput {
+  /** ProductID identifies the product to update. */
+  "productId": string;
+  /** Name is the replacement product name. */
+  "name": string;
+  /** Description is the replacement description; blank clears it. */
+  "description": string;
+}
+/** ListPricesInput selects a page of product prices. */
+export interface ListPricesInput {
+  /** PerPage is the page size from 1 through 200. */
+  "perPage": number;
+  /** After is the optional pri_ cursor from the previous page. */
+  "after"?: string | undefined;
+  /** ProductID optionally filters to prices for one pro_ product. */
+  "productId"?: string | undefined;
+}
+/** PaddlePrice contains the primary price configuration. */
+export interface PaddlePrice {
+  /** ID is the Paddle price ID. */
+  "id": string;
+  /** ProductID is the related Paddle product ID. */
+  "productId": string;
+  /** Description is the private merchant reference. */
+  "description": string;
+  /** Amount is the base price in minor currency units. */
+  "amount": string;
+  /** CurrencyCode is the ISO 4217 currency code. */
+  "currencyCode": string;
+  /** Status is active or archived. */
+  "status": string;
+  /** BillingInterval is blank for one-time prices. */
+  "billingInterval": string;
+  /** BillingFrequency is zero for one-time prices. */
+  "billingFrequency": number;
+}
+/** PricePage is one page of prices. */
+export interface PricePage {
+  /** Items are prices on this page. */
+  "items": Array<PaddlePrice> | null;
+  /** HasMore reports whether another page follows. */
+  "hasMore": boolean;
+  /** NextCursor is the next page's pri_ ID or blank after the last page. */
+  "nextCursor": string;
+}
+/** PriceIDInput identifies one Paddle price. */
+export interface PriceIDInput {
+  /** PriceID is a pri_ ID from Catalog > Products > Prices or an API response. */
+  "priceId": string;
+}
+/** PriceBillingCycle specifies how often a recurring price is charged. */
+export interface PriceBillingCycle {
+  /** Interval is day, week, month, or year. */
+  "interval": string;
+  /** Frequency is the positive number of intervals between charges. */
+  "frequency": number;
+}
+/** CreatePriceInput specifies a reusable product price. */
+export interface CreatePriceInput {
+  /** ProductID is the related pro_ catalog product ID. */
+  "productId": string;
+  /** Description is a private merchant reference of 2–500 characters. */
+  "description": string;
+  /** Amount is the positive minor-unit amount as an integer string. */
+  "amount": string;
+  /** CurrencyCode is a three-letter uppercase ISO 4217 currency code. */
+  "currencyCode": string;
+  /** BillingCycle is omitted for a one-time price. */
+  "billingCycle"?: PriceBillingCycle | undefined;
+}
+/** UpdatePriceInput replaces a price's description and base amount. */
+export interface UpdatePriceInput {
+  /** PriceID identifies the price. */
+  "priceId": string;
+  /** Description is the replacement private merchant reference. */
+  "description": string;
+  /** Amount is the replacement positive minor-unit amount. */
+  "amount": string;
+  /** CurrencyCode is the replacement ISO 4217 currency code. */
+  "currencyCode": string;
+}
+/** ListTransactionsInput selects one page of Paddle transactions. */
+export interface ListTransactionsInput {
+  /** PerPage is the page size from 1 through 30. */
+  "perPage": number;
+  /** After is an optional txn_ ID from the previous page's cursor. */
+  "after"?: string | undefined;
+  /** Status optionally filters by one Paddle transaction status. */
+  "status"?: string | undefined;
 }
 /** TransactionStatus excludes customer identities and payment details. */
 export interface TransactionStatus {
@@ -78,11 +311,257 @@ export interface TransactionStatus {
   /** CurrencyCode is the transaction's ISO 4217 currency. */
   "currencyCode": string;
 }
+/** TransactionPage contains one page of transaction states. */
+export interface TransactionPage {
+  /** Items are transaction identities and states on this page. */
+  "items": Array<TransactionStatus> | null;
+  /** HasMore reports whether another page follows. */
+  "hasMore": boolean;
+  /** NextCursor is the next page's txn_ ID or blank after the last page. */
+  "nextCursor": string;
+}
+/** CreateTransactionInput creates a draft transaction with one catalog price. */
+export interface CreateTransactionInput {
+  /** PriceID is a pri_ catalog price ID. */
+  "priceId": string;
+  /** Quantity is the positive number of units. */
+  "quantity": number;
+}
+/** UpdateTransactionInput attaches a customer and billing address to a draft transaction. */
+export interface UpdateTransactionInput {
+  /** TransactionID identifies a draft or ready transaction. */
+  "transactionId": string;
+  /** CustomerID identifies the customer to bill. */
+  "customerId": string;
+  /** AddressID identifies that customer's billing address. */
+  "addressId": string;
+}
+/** GetTransactionInput selects a transaction by its non-secret Paddle ID. */
+export interface GetTransactionInput {
+  /** TransactionID is a Paddle Billing transaction ID prefixed txn_. */
+  "transactionId": string;
+}
+/** ListSubscriptionsInput selects a page of subscriptions. */
+export interface ListSubscriptionsInput {
+  /** PerPage is the page size from 1 through 200. */
+  "perPage": number;
+  /** After is the sub_ cursor from a previous page, or blank for the first page. */
+  "after"?: string | undefined;
+}
+/** PaddleSubscription contains the identity, state, and next renewal time. */
+export interface PaddleSubscription {
+  /** ID is the Paddle sub_ identifier. */
+  "id": string;
+  /** Status is the provider's lifecycle state. */
+  "status": string;
+  /** NextBilledAt is the next renewal time or blank when absent. */
+  "nextBilledAt": string;
+}
+/** SubscriptionPage contains one page of subscriptions. */
+export interface SubscriptionPage {
+  /** Items are the subscription summaries in this page. */
+  "items": Array<PaddleSubscription> | null;
+  /** HasMore reports whether another page follows. */
+  "hasMore": boolean;
+  /** NextCursor is the next page's sub_ cursor, or blank on the last page. */
+  "nextCursor": string;
+}
+/** SubscriptionIDInput identifies one Paddle subscription. */
+export interface SubscriptionIDInput {
+  /** SubscriptionID is a Paddle sub_ identifier. */
+  "subscriptionId": string;
+}
+/** SetNextBillingDateInput shifts the next renewal without an immediate charge. */
+export interface SetNextBillingDateInput {
+  /** SubscriptionID is the Paddle sub_ identifier. */
+  "subscriptionId": string;
+  /** NextBilledAt is the new next renewal time in RFC 3339 format. */
+  "nextBilledAt": string;
+}
 
-/** Runtime validator for GetTransactionInput. */
-export const GetTransactionInputSchema = z.strictObject({
-  "transactionId": z.string(),
-}) satisfies z.ZodType<GetTransactionInput>;
+/** Runtime validator for ListCustomersInput. */
+export const ListCustomersInputSchema = z.strictObject({
+  "perPage": z.number().int(),
+  "after": z.string().optional(),
+  "email": z.string().optional(),
+}) satisfies z.ZodType<ListCustomersInput>;
+
+/** Runtime validator for PaddleCustomer. */
+export const PaddleCustomerSchema = z.strictObject({
+  "id": z.string(),
+  "email": z.string(),
+  "name": z.string(),
+  "status": z.string(),
+}) satisfies z.ZodType<PaddleCustomer>;
+
+/** Runtime validator for CustomerPage. */
+export const CustomerPageSchema = z.strictObject({
+  "items": z.array(PaddleCustomerSchema).nullable(),
+  "hasMore": z.boolean(),
+  "nextCursor": z.string(),
+}) satisfies z.ZodType<CustomerPage>;
+
+/** Runtime validator for CustomerIDInput. */
+export const CustomerIDInputSchema = z.strictObject({
+  "customerId": z.string(),
+}) satisfies z.ZodType<CustomerIDInput>;
+
+/** Runtime validator for CreateCustomerInput. */
+export const CreateCustomerInputSchema = z.strictObject({
+  "email": z.string(),
+  "name": z.string().optional(),
+}) satisfies z.ZodType<CreateCustomerInput>;
+
+/** Runtime validator for UpdateCustomerInput. */
+export const UpdateCustomerInputSchema = z.strictObject({
+  "customerId": z.string(),
+  "email": z.string(),
+  "name": z.string(),
+}) satisfies z.ZodType<UpdateCustomerInput>;
+
+/** Runtime validator for ListDiscountsInput. */
+export const ListDiscountsInputSchema = z.strictObject({
+  "perPage": z.number().int(),
+  "after": z.string().optional(),
+  "code": z.string().optional(),
+}) satisfies z.ZodType<ListDiscountsInput>;
+
+/** Runtime validator for PaddleDiscount. */
+export const PaddleDiscountSchema = z.strictObject({
+  "id": z.string(),
+  "code": z.string(),
+  "description": z.string(),
+  "type": z.string(),
+  "amount": z.string(),
+  "status": z.string(),
+}) satisfies z.ZodType<PaddleDiscount>;
+
+/** Runtime validator for DiscountPage. */
+export const DiscountPageSchema = z.strictObject({
+  "items": z.array(PaddleDiscountSchema).nullable(),
+  "hasMore": z.boolean(),
+  "nextCursor": z.string(),
+}) satisfies z.ZodType<DiscountPage>;
+
+/** Runtime validator for DiscountIDInput. */
+export const DiscountIDInputSchema = z.strictObject({
+  "discountId": z.string(),
+}) satisfies z.ZodType<DiscountIDInput>;
+
+/** Runtime validator for CreateDiscountInput. */
+export const CreateDiscountInputSchema = z.strictObject({
+  "code": z.string(),
+  "description": z.string(),
+  "amount": z.string(),
+}) satisfies z.ZodType<CreateDiscountInput>;
+
+/** Runtime validator for UpdateDiscountInput. */
+export const UpdateDiscountInputSchema = z.strictObject({
+  "discountId": z.string(),
+  "description": z.string(),
+  "amount": z.string(),
+}) satisfies z.ZodType<UpdateDiscountInput>;
+
+/** Runtime validator for ListProductsInput. */
+export const ListProductsInputSchema = z.strictObject({
+  "perPage": z.number().int(),
+  "after": z.string().optional(),
+}) satisfies z.ZodType<ListProductsInput>;
+
+/** Runtime validator for PaddleProduct. */
+export const PaddleProductSchema = z.strictObject({
+  "id": z.string(),
+  "name": z.string(),
+  "taxCategory": z.string(),
+  "status": z.string(),
+}) satisfies z.ZodType<PaddleProduct>;
+
+/** Runtime validator for ProductPage. */
+export const ProductPageSchema = z.strictObject({
+  "items": z.array(PaddleProductSchema).nullable(),
+  "hasMore": z.boolean(),
+  "nextCursor": z.string(),
+}) satisfies z.ZodType<ProductPage>;
+
+/** Runtime validator for ProductIDInput. */
+export const ProductIDInputSchema = z.strictObject({
+  "productId": z.string(),
+}) satisfies z.ZodType<ProductIDInput>;
+
+/** Runtime validator for CreateProductInput. */
+export const CreateProductInputSchema = z.strictObject({
+  "name": z.string(),
+  "taxCategory": z.string(),
+  "description": z.string().optional(),
+}) satisfies z.ZodType<CreateProductInput>;
+
+/** Runtime validator for UpdateProductInput. */
+export const UpdateProductInputSchema = z.strictObject({
+  "productId": z.string(),
+  "name": z.string(),
+  "description": z.string(),
+}) satisfies z.ZodType<UpdateProductInput>;
+
+/** Runtime validator for ListPricesInput. */
+export const ListPricesInputSchema = z.strictObject({
+  "perPage": z.number().int(),
+  "after": z.string().optional(),
+  "productId": z.string().optional(),
+}) satisfies z.ZodType<ListPricesInput>;
+
+/** Runtime validator for PaddlePrice. */
+export const PaddlePriceSchema = z.strictObject({
+  "id": z.string(),
+  "productId": z.string(),
+  "description": z.string(),
+  "amount": z.string(),
+  "currencyCode": z.string(),
+  "status": z.string(),
+  "billingInterval": z.string(),
+  "billingFrequency": z.number().int(),
+}) satisfies z.ZodType<PaddlePrice>;
+
+/** Runtime validator for PricePage. */
+export const PricePageSchema = z.strictObject({
+  "items": z.array(PaddlePriceSchema).nullable(),
+  "hasMore": z.boolean(),
+  "nextCursor": z.string(),
+}) satisfies z.ZodType<PricePage>;
+
+/** Runtime validator for PriceIDInput. */
+export const PriceIDInputSchema = z.strictObject({
+  "priceId": z.string(),
+}) satisfies z.ZodType<PriceIDInput>;
+
+/** Runtime validator for PriceBillingCycle. */
+export const PriceBillingCycleSchema = z.strictObject({
+  "interval": z.string(),
+  "frequency": z.number().int(),
+}) satisfies z.ZodType<PriceBillingCycle>;
+
+/** Runtime validator for CreatePriceInput. */
+export const CreatePriceInputSchema = z.strictObject({
+  "productId": z.string(),
+  "description": z.string(),
+  "amount": z.string(),
+  "currencyCode": z.string(),
+  "billingCycle": PriceBillingCycleSchema.optional(),
+}) satisfies z.ZodType<CreatePriceInput>;
+
+/** Runtime validator for UpdatePriceInput. */
+export const UpdatePriceInputSchema = z.strictObject({
+  "priceId": z.string(),
+  "description": z.string(),
+  "amount": z.string(),
+  "currencyCode": z.string(),
+}) satisfies z.ZodType<UpdatePriceInput>;
+
+/** Runtime validator for ListTransactionsInput. */
+export const ListTransactionsInputSchema = z.strictObject({
+  "perPage": z.number().int(),
+  "after": z.string().optional(),
+  "status": z.string().optional(),
+}) satisfies z.ZodType<ListTransactionsInput>;
 
 /** Runtime validator for TransactionStatus. */
 export const TransactionStatusSchema = z.strictObject({
@@ -90,3 +569,59 @@ export const TransactionStatusSchema = z.strictObject({
   "status": z.string(),
   "currencyCode": z.string(),
 }) satisfies z.ZodType<TransactionStatus>;
+
+/** Runtime validator for TransactionPage. */
+export const TransactionPageSchema = z.strictObject({
+  "items": z.array(TransactionStatusSchema).nullable(),
+  "hasMore": z.boolean(),
+  "nextCursor": z.string(),
+}) satisfies z.ZodType<TransactionPage>;
+
+/** Runtime validator for CreateTransactionInput. */
+export const CreateTransactionInputSchema = z.strictObject({
+  "priceId": z.string(),
+  "quantity": z.number().int(),
+}) satisfies z.ZodType<CreateTransactionInput>;
+
+/** Runtime validator for UpdateTransactionInput. */
+export const UpdateTransactionInputSchema = z.strictObject({
+  "transactionId": z.string(),
+  "customerId": z.string(),
+  "addressId": z.string(),
+}) satisfies z.ZodType<UpdateTransactionInput>;
+
+/** Runtime validator for GetTransactionInput. */
+export const GetTransactionInputSchema = z.strictObject({
+  "transactionId": z.string(),
+}) satisfies z.ZodType<GetTransactionInput>;
+
+/** Runtime validator for ListSubscriptionsInput. */
+export const ListSubscriptionsInputSchema = z.strictObject({
+  "perPage": z.number().int(),
+  "after": z.string().optional(),
+}) satisfies z.ZodType<ListSubscriptionsInput>;
+
+/** Runtime validator for PaddleSubscription. */
+export const PaddleSubscriptionSchema = z.strictObject({
+  "id": z.string(),
+  "status": z.string(),
+  "nextBilledAt": z.string(),
+}) satisfies z.ZodType<PaddleSubscription>;
+
+/** Runtime validator for SubscriptionPage. */
+export const SubscriptionPageSchema = z.strictObject({
+  "items": z.array(PaddleSubscriptionSchema).nullable(),
+  "hasMore": z.boolean(),
+  "nextCursor": z.string(),
+}) satisfies z.ZodType<SubscriptionPage>;
+
+/** Runtime validator for SubscriptionIDInput. */
+export const SubscriptionIDInputSchema = z.strictObject({
+  "subscriptionId": z.string(),
+}) satisfies z.ZodType<SubscriptionIDInput>;
+
+/** Runtime validator for SetNextBillingDateInput. */
+export const SetNextBillingDateInputSchema = z.strictObject({
+  "subscriptionId": z.string(),
+  "nextBilledAt": z.string(),
+}) satisfies z.ZodType<SetNextBillingDateInput>;

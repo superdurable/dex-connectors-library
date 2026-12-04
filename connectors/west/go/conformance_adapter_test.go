@@ -5,6 +5,7 @@ package west
 
 import (
 	"net/http"
+	"strings"
 	"testing"
 
 	"github.com/stretchr/testify/require"
@@ -18,7 +19,7 @@ func newConformanceInvoker(t *testing.T, scenario conformanceScenario, endpoint 
 	t.Helper()
 	credentials := Credentials{Username: "zhangsan", APIPassword: sdkgo.NewSecretString("REDACTED_API_PASSWORD")}
 	configuration := Config{BaseURL: endpoint}
-	if scenario.Name == "listDomains-oversized" {
+	if strings.HasSuffix(scenario.Name, "-oversized") {
 		configuration.MaxResponseBytes = 8
 	}
 	client, err := New(configuration, sdkgo.StaticCredentialProvider[Credentials]{testConnection: credentials},

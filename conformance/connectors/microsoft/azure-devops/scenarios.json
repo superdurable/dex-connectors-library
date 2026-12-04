@@ -740,7 +740,7 @@
       "operation": "getWorkItem"
     },
     {
-      "callId": "b07-devops-1",
+      "callId": "63ea341d-9200-52fb-994d-b156b43e7f86",
       "exchanges": [
         {
           "body": "{\"queryType\":\"flat\",\"workItems\":[{\"id\":144}]}",
@@ -798,7 +798,7 @@
       "operation": "queryWorkItems"
     },
     {
-      "callId": "b07-devops-2",
+      "callId": "515827cf-b221-551f-8449-02f07680e708",
       "exchanges": [
         {
           "body": "",
@@ -854,7 +854,7 @@
       "operation": "queryWorkItems"
     },
     {
-      "callId": "b07-devops-3",
+      "callId": "cce17acb-047e-5e83-9a46-acecaae1a320",
       "exchanges": [
         {
           "body": "{}",
@@ -910,7 +910,7 @@
       "operation": "queryWorkItems"
     },
     {
-      "callId": "b07-devops-4",
+      "callId": "65206761-38d6-5972-879f-01bd9e815a48",
       "exchanges": [],
       "expected": {
         "branch": "defect",
@@ -932,7 +932,7 @@
       "operation": "queryWorkItems"
     },
     {
-      "callId": "b07-devops-5",
+      "callId": "466151d0-8121-5509-8567-99f0e2aa9a12",
       "exchanges": [
         {
           "body": "",
@@ -985,7 +985,7 @@
       "operation": "queryWorkItems"
     },
     {
-      "callId": "b07-devops-6",
+      "callId": "b4c7168d-c6b9-51c1-baa5-cb22ffe2fadb",
       "exchanges": [
         {
           "body": "",
@@ -1038,7 +1038,7 @@
       "operation": "queryWorkItems"
     },
     {
-      "callId": "b07-devops-7",
+      "callId": "a579e1b9-3dc2-5e1b-9353-8524201fcf13",
       "exchanges": [
         {
           "keyMode": "absent",
@@ -1087,6 +1087,664 @@
       },
       "name": "queryWorkItems-transport",
       "operation": "queryWorkItems"
+    },
+    {
+      "callId": "b3487d55-c3bd-58bf-94e0-93739c9a5289",
+      "exchanges": [
+        {
+          "body": "{\"QUERYTYPE\":\"flat\",\"WORKITEMS\":[{\"ID\":2147483647},{\"ID\":1},{\"ID\":1}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/Team A+R\u0026D/_apis/wit/wiql",
+          "query": {
+            "$top": [
+              "200"
+            ],
+            "api-version": [
+              "7.1"
+            ]
+          },
+          "requestBody": {
+            "query": "select [System.Id] FROM WorkItems"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic OnRlc3QtdG9rZW4="
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (https://superdurable.io)"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "ids": [
+            2147483647,
+            1,
+            1
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "project": "Team A+R\u0026D",
+        "top": 200,
+        "wiql": "  select [System.Id] FROM WorkItems  "
+      },
+      "name": "queryWorkItems-escapedProjectAndOrderedIDs",
+      "operation": "queryWorkItems"
+    },
+    {
+      "callId": "c96a60e6-697e-504c-a566-37112bb335a4",
+      "exchanges": [
+        {
+          "body": "{\"queryType\":\"flat\",\"workItems\":[]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/ProjectA/_apis/wit/wiql",
+          "query": {
+            "$top": [
+              "1"
+            ],
+            "api-version": [
+              "7.1"
+            ]
+          },
+          "requestBody": {
+            "query": "SELECT [System.Id] FROM WorkItems"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic OnRlc3QtdG9rZW4="
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (https://superdurable.io)"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "ids": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "project": "ProjectA",
+        "top": 1,
+        "wiql": "SELECT [System.Id] FROM WorkItems"
+      },
+      "name": "queryWorkItems-empty",
+      "operation": "queryWorkItems"
+    },
+    {
+      "callId": "d0bf5f6b-4ac3-571b-958b-7045465f7056",
+      "exchanges": [
+        {
+          "body": "{\"queryType\":\"flat\",\"workItems\":[{\"id\":1.0}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/ProjectA/_apis/wit/wiql",
+          "query": {
+            "$top": [
+              "20"
+            ],
+            "api-version": [
+              "7.1"
+            ]
+          },
+          "requestBody": {
+            "query": "SELECT [System.Id] FROM WorkItems"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic OnRlc3QtdG9rZW4="
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (https://superdurable.io)"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "ids": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "project": "ProjectA",
+        "top": 20,
+        "wiql": "SELECT [System.Id] FROM WorkItems"
+      },
+      "name": "queryWorkItems-decimalID",
+      "operation": "queryWorkItems"
+    },
+    {
+      "callId": "680131a6-fce4-531d-a15c-1e1c0cedce5b",
+      "exchanges": [
+        {
+          "body": "{\"queryType\":\"flat\",\"workItems\":[{\"id\":2147483648}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/ProjectA/_apis/wit/wiql",
+          "query": {
+            "$top": [
+              "20"
+            ],
+            "api-version": [
+              "7.1"
+            ]
+          },
+          "requestBody": {
+            "query": "SELECT [System.Id] FROM WorkItems"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic OnRlc3QtdG9rZW4="
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (https://superdurable.io)"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "ids": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "project": "ProjectA",
+        "top": 20,
+        "wiql": "SELECT [System.Id] FROM WorkItems"
+      },
+      "name": "queryWorkItems-overflowID",
+      "operation": "queryWorkItems"
+    },
+    {
+      "callId": "70f47728-38ab-5124-8906-2b24bc541ad2",
+      "exchanges": [
+        {
+          "body": "{\"queryType\":\"flat\",\"workItems\":[{\"id\":\"1\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/ProjectA/_apis/wit/wiql",
+          "query": {
+            "$top": [
+              "20"
+            ],
+            "api-version": [
+              "7.1"
+            ]
+          },
+          "requestBody": {
+            "query": "SELECT [System.Id] FROM WorkItems"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic OnRlc3QtdG9rZW4="
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (https://superdurable.io)"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "ids": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "project": "ProjectA",
+        "top": 20,
+        "wiql": "SELECT [System.Id] FROM WorkItems"
+      },
+      "name": "queryWorkItems-stringID",
+      "operation": "queryWorkItems"
+    },
+    {
+      "callId": "dcc95ce4-92fa-5f8f-ac93-41d1ce58e3c4",
+      "exchanges": [
+        {
+          "body": "{\"queryType\":\"flat\",\"workItems\":[{\"id\":0}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/ProjectA/_apis/wit/wiql",
+          "query": {
+            "$top": [
+              "20"
+            ],
+            "api-version": [
+              "7.1"
+            ]
+          },
+          "requestBody": {
+            "query": "SELECT [System.Id] FROM WorkItems"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic OnRlc3QtdG9rZW4="
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (https://superdurable.io)"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "ids": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "project": "ProjectA",
+        "top": 20,
+        "wiql": "SELECT [System.Id] FROM WorkItems"
+      },
+      "name": "queryWorkItems-zeroID",
+      "operation": "queryWorkItems"
+    },
+    {
+      "callId": "67abb95b-eec9-5b23-99c6-804f494cf9db",
+      "exchanges": [
+        {
+          "body": "{\"queryType\":\"tree\",\"workItemRelations\":[]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/ProjectA/_apis/wit/wiql",
+          "query": {
+            "$top": [
+              "20"
+            ],
+            "api-version": [
+              "7.1"
+            ]
+          },
+          "requestBody": {
+            "query": "SELECT [System.Id] FROM WorkItems"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic OnRlc3QtdG9rZW4="
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (https://superdurable.io)"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "ids": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "project": "ProjectA",
+        "top": 20,
+        "wiql": "SELECT [System.Id] FROM WorkItems"
+      },
+      "name": "queryWorkItems-hierarchy",
+      "operation": "queryWorkItems"
+    },
+    {
+      "callId": "aa5f428d-849b-5c39-97ab-622eb5771738",
+      "exchanges": [
+        {
+          "body": "{\"queryType\":\"flat\",\"workItems\":null}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/ProjectA/_apis/wit/wiql",
+          "query": {
+            "$top": [
+              "20"
+            ],
+            "api-version": [
+              "7.1"
+            ]
+          },
+          "requestBody": {
+            "query": "SELECT [System.Id] FROM WorkItems"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic OnRlc3QtdG9rZW4="
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (https://superdurable.io)"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "ids": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "project": "ProjectA",
+        "top": 20,
+        "wiql": "SELECT [System.Id] FROM WorkItems"
+      },
+      "name": "queryWorkItems-nullItems",
+      "operation": "queryWorkItems"
+    },
+    {
+      "callId": "6f6afcee-bf21-58b4-b8fc-1b707a2ff4d2",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "ids": []
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "project": "A/B",
+        "top": 20,
+        "wiql": "SELECT [System.Id] FROM WorkItems"
+      },
+      "name": "queryWorkItems-badProject",
+      "operation": "queryWorkItems"
+    },
+    {
+      "callId": "f2fbeb3f-1300-544b-8fb7-2a84515d3b5d",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "ids": []
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "project": "ProjectA",
+        "top": 201,
+        "wiql": "SELECT [System.Id] FROM WorkItems"
+      },
+      "name": "queryWorkItems-excessLimit",
+      "operation": "queryWorkItems"
+    },
+    {
+      "callId": "287ff596-7b91-531f-b937-346a1ac85c40",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "ids": []
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "project": "ProjectA",
+        "top": 20,
+        "wiql": "UPDATE WorkItems"
+      },
+      "name": "queryWorkItems-nonSelect",
+      "operation": "queryWorkItems"
+    },
+    {
+      "callId": "921e6e7c-df05-5c0a-9507-afe9e86a5bad",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "ids": []
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "project": ".",
+        "top": 20,
+        "wiql": "SELECT [System.Id] FROM WorkItems"
+      },
+      "name": "queryWorkItems-dotProject",
+      "operation": "queryWorkItems"
+    },
+    {
+      "callId": "e6a62b4a-db2a-5fbc-868b-c3b2b461fb91",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "ids": []
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "project": "..",
+        "top": 20,
+        "wiql": "SELECT [System.Id] FROM WorkItems"
+      },
+      "name": "queryWorkItems-parentProject",
+      "operation": "queryWorkItems"
+    },
+    {
+      "callId": "64723ad6-774f-59cc-b2fd-ca761e22fd63",
+      "exchanges": [
+        {
+          "body": "{\"id\":1,\"fields\":{\"System.Title\":\"test\\u002dtoken\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/_apis/wit/workitems/144",
+          "query": {
+            "api-version": [
+              "7.1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic OnRlc3QtdG9rZW4="
+            ],
+            "User-Agent": [
+              "Dex Connector (https://superdurable.io)"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "id": 0,
+          "state": "",
+          "title": "",
+          "workItemType": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "workItemId": "144"
+      },
+      "name": "getWorkItem-escapedCredential",
+      "operation": "getWorkItem"
+    },
+    {
+      "callId": "436a98d5-1118-5621-a9d7-1499703335ec",
+      "exchanges": [
+        {
+          "body": "{\"id\":1,\"fields\":{\"System.Title\":\"OnRlc3QtdG9rZW4=\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/_apis/wit/workitems/144",
+          "query": {
+            "api-version": [
+              "7.1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic OnRlc3QtdG9rZW4="
+            ],
+            "User-Agent": [
+              "Dex Connector (https://superdurable.io)"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "id": 0,
+          "state": "",
+          "title": "",
+          "workItemType": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "workItemId": "144"
+      },
+      "name": "getWorkItem-basicCredential",
+      "operation": "getWorkItem"
     }
   ],
   "schemaVersion": 1

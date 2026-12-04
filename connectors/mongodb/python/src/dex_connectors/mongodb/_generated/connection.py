@@ -9,29 +9,36 @@ from dex_connectors.sdk import ConnectionRef, Query, Call, SecretString
 from dex_connectors.sdk.projectconfig import ConnectionKey, LoadedProject
 
 from ..client import Client, Config, Credentials
-from .definitions import CONNECTOR_ID, FIND_DOCUMENTS_DEFINITION
-from ..models import DocumentSet, FindDocumentsInput
+from .definitions import CONNECTOR_ID, AGGREGATE_DOCUMENTS_DEFINITION, FIND_DOCUMENTS_DEFINITION
+from ..models import AggregateDocumentsInput, DocumentSet, FindDocumentsInput
 
 class Connection:
 
-    __slots__ = ('_find_documents', '_client', 'reference')
+    __slots__ = ('_find_documents', '_aggregate_documents', '_client', 'reference')
 
     def __init__(self,
         reference: ConnectionRef,
         find_documents: Query[FindDocumentsInput, DocumentSet],
+        aggregate_documents: Query[AggregateDocumentsInput, DocumentSet],
         client: Client | None = None,
     ) -> None:
         reference.validate()
-        if reference.provider != CONNECTOR_ID or find_documents is None:
+        if reference.provider != CONNECTOR_ID or find_documents is None or aggregate_documents is None:
             raise ValueError("MongoDB connection provider and operations are required")
         if find_documents.definition().operation != FIND_DOCUMENTS_DEFINITION.operation:
             raise ValueError("MongoDB connection operation identity differs")
+        if aggregate_documents.definition().operation != AGGREGATE_DOCUMENTS_DEFINITION.operation:
+            raise ValueError("MongoDB connection operation identity differs")
         self.reference = reference
         self._find_documents = find_documents
+        self._aggregate_documents = aggregate_documents
         self._client = client
 
     def find_documents(self) -> Query[FindDocumentsInput, DocumentSet]:
         return self._find_documents
+
+    def aggregate_documents(self) -> Query[AggregateDocumentsInput, DocumentSet]:
+        return self._aggregate_documents
 
     async def aclose(self) -> None:
         if self._client is not None:
@@ -49,16 +56,17 @@ setattr(Connection, '__module__', 'dex_connectors.mongodb.connection')
 def new_connection(client: Client, reference: ConnectionRef) -> Connection:
     if client is None:
         raise ValueError("MongoDB client is required")
-    return Connection(reference, client.find_documents(), client)
+    return Connection(reference, client.find_documents(), client.aggregate_documents(), client)
 
 setattr(new_connection, '__module__', 'dex_connectors.mongodb.connection')
 
 
 def new_connection_with_operations(
     find_documents: Query[FindDocumentsInput, DocumentSet],
+    aggregate_documents: Query[AggregateDocumentsInput, DocumentSet],
     reference: ConnectionRef,
 ) -> Connection:
-    return Connection(reference, find_documents)
+    return Connection(reference, find_documents, aggregate_documents)
 
 setattr(new_connection_with_operations, '__module__', 'dex_connectors.mongodb.connection')
 

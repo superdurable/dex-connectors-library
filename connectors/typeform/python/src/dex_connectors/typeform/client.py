@@ -22,9 +22,12 @@ from ._generated.config import Credentials as Credentials
 
 if TYPE_CHECKING:
     from .operations import (
+        DeleteWebhookOperation,
         GetFormOperation,
+        GetWebhookOperation,
         ListFormsOperation,
         ListResponsesOperation,
+        ListWebhooksOperation,
         UpsertWebhookOperation,
     )
 
@@ -60,6 +63,24 @@ class Client:
         """Close the connector-owned HTTP client."""
         if self.owns_http_client:
             await self.http_client.aclose()
+
+    def list_webhooks(self) -> "ListWebhooksOperation":
+        """List a form’s webhook registrations."""
+        from .operations import ListWebhooksOperation
+
+        return ListWebhooksOperation(self)
+
+    def get_webhook(self) -> "GetWebhookOperation":
+        """Read a form webhook by tag."""
+        from .operations import GetWebhookOperation
+
+        return GetWebhookOperation(self)
+
+    def delete_webhook(self) -> "DeleteWebhookOperation":
+        """Remove a form webhook by tag."""
+        from .operations import DeleteWebhookOperation
+
+        return DeleteWebhookOperation(self)
 
     def list_forms(self) -> "ListFormsOperation":
         """Return the listForms Query."""

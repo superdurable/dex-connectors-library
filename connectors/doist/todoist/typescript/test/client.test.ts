@@ -65,3 +65,16 @@ it.each([
   if (create.kind === 'branch') expect(create.branch).toBe(isBlank ? 'defect' : 'providerRejected');
   expect(requestCount).toBe(isBlank ? 0 : 2);
 });
+
+it('correlates the close receipt with the confirmed command and provider task', async () => {
+  const closeCall: Call = { ...call, idempotencyKey: call.id };
+  const client = new TodoistClient({}, { resolve: async () => ({ apiToken: new SecretString('inert-token') }) }, {
+    send: async () => ({status: 200, headers: {}, body: Buffer.from(JSON.stringify({sync_status: {[call.id]: 'ok'}}))}),
+  });
+  const answer = await client.closeTask().invoke(closeCall, {taskId: 'task-123'});
+  expect(answer.kind).toBe('branch');
+  if (answer.kind !== 'branch') throw new Error('Expected a close confirmation');
+  expect(answer.branch).toBe('closed');
+  expect(answer.receipt).toMatchObject({callId: call.id, idempotencyKey: call.id, provider: 'todoist', providerObjectId: 'task-123'});
+  expect(Date.parse(answer.receipt.observedAt ?? '')).toBeGreaterThan(0);
+});

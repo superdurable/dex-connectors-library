@@ -11,6 +11,7 @@ import (
 	"net/url"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -126,6 +127,8 @@ type LanguagePackage struct {
 	Package string `yaml:"package,omitempty" json:"package,omitempty"`
 	// TimestampFormat selects lossless RFC 3339 nanosecond strings for Python time.Time models.
 	TimestampFormat string `yaml:"timestampFormat,omitempty" json:"timestampFormat,omitempty"`
+	// ExactIntegerModels preserves signed Go integer fields in the selected TypeScript models.
+	ExactIntegerModels []string `yaml:"exactIntegerModels,omitempty" json:"exactIntegerModels,omitempty"`
 	// Operations lists exactly the operation factories implemented by this package.
 	Operations []string `yaml:"operations" json:"operations"`
 	// Triggers lists exactly the Trigger factories implemented by this package.
@@ -134,6 +137,18 @@ type LanguagePackage struct {
 
 func validateLanguageCapabilities(name string, language *LanguagePackage, spec Spec) []string {
 	var problems []string
+	if language.ExactIntegerModels != nil {
+		if name != "typescript" || len(language.ExactIntegerModels) == 0 {
+			problems = append(problems, "exactIntegerModels requires a nonempty TypeScript model selection")
+		}
+		seen := make(map[string]bool)
+		for _, model := range language.ExactIntegerModels {
+			if !goNamePattern.MatchString(model) || seen[model] {
+				problems = append(problems, "invalid or duplicate exactIntegerModels entry: "+model)
+			}
+			seen[model] = true
+		}
+	}
 	for _, capability := range []struct {
 		field  string
 		listed []string
@@ -240,6 +255,30 @@ type StudioUnitPort struct {
 
 type Codegen struct {
 	Go GoCodegen `yaml:"go" json:"go"`
+	// ModelCatalog generates native clients for the bounded model-list protocol.
+	ModelCatalog *ModelCatalogCodegen `yaml:"modelCatalog,omitempty" json:"modelCatalog,omitempty"`
+}
+
+// ModelCatalogCodegen selects a bearer-authenticated GET of an OpenAI-compatible model catalog.
+type ModelCatalogCodegen struct {
+	// JSONContentType sends the application/json Content-Type required by some model-list APIs.
+	JSONContentType bool `yaml:"jsonContentType,omitempty" json:"jsonContentType,omitempty"`
+	// ConnectorResponse delegates response validation and output projection to the connector package.
+	ConnectorResponse bool `yaml:"connectorResponse,omitempty" json:"connectorResponse,omitempty"`
+	// ObjectTags specifies the list and model type tags: lowercase (default), uppercase, or absent.
+	ObjectTags string `yaml:"objectTags,omitempty" json:"objectTags,omitempty"`
+	// MaxKeyBytes bounds the bearer credential in bytes. Zero uses 1024.
+	MaxKeyBytes int `yaml:"maxKeyBytes,omitempty" json:"maxKeyBytes,omitempty"`
+	// ReadRejectedBody applies the response size limit before classifying a definitive HTTP rejection.
+	ReadRejectedBody bool `yaml:"readRejectedBody,omitempty" json:"readRejectedBody,omitempty"`
+	// ValidationStatuses identifies definitive provider HTTP rejections classified as input validation failures.
+	ValidationStatuses []int `yaml:"validationStatuses,omitempty" json:"validationStatuses,omitempty"`
+	// Endpoint is the default HTTPS model-list URL.
+	Endpoint string `yaml:"endpoint" json:"endpoint"`
+	// KeyPrefix is the required API key prefix, or empty for any nonempty visible ASCII key.
+	KeyPrefix string `yaml:"keyPrefix,omitempty" json:"keyPrefix,omitempty"`
+	// ProviderLabel identifies the provider in safe error messages.
+	ProviderLabel string `yaml:"providerLabel" json:"providerLabel"`
 }
 
 type GoCodegen struct {
@@ -853,6 +892,28 @@ func (manifest Manifest) Validate() error {
 	}
 	if !regexp.MustCompile(`^[a-z][a-z0-9]*$`).MatchString(manifest.Spec.Codegen.Go.Package) {
 		problems = append(problems, "spec.codegen.go.package must be a Go package name")
+	}
+	if protocol := manifest.Spec.Codegen.ModelCatalog; protocol != nil {
+		if !slices.Contains([]string{"", "lowercase", "uppercase", "absent"}, protocol.ObjectTags) {
+			problems = append(problems, "spec.codegen.modelCatalog.objectTags must be lowercase, uppercase, or absent")
+		}
+		if protocol.MaxKeyBytes < 0 || protocol.MaxKeyBytes > 8192 {
+			problems = append(problems, "spec.codegen.modelCatalog.maxKeyBytes must be between zero and 8192")
+		}
+		seenStatuses := map[int]bool{}
+		for _, status := range protocol.ValidationStatuses {
+			if status < 400 || status > 499 || slices.Contains([]int{401, 403, 408, 429}, status) || seenStatuses[status] {
+				problems = append(problems, "spec.codegen.modelCatalog.validationStatuses requires unique definitive 4xx statuses other than 401 and 403")
+			}
+			seenStatuses[status] = true
+		}
+		endpoint, err := url.Parse(protocol.Endpoint)
+		if err != nil || endpoint.Scheme != "https" || endpoint.Hostname() == "" || endpoint.Path == "" || endpoint.User != nil || endpoint.RawQuery != "" || endpoint.Fragment != "" {
+			problems = append(problems, "spec.codegen.modelCatalog.endpoint must be a fixed HTTPS URL with a path")
+		}
+		if !regexp.MustCompile(`^[A-Za-z0-9._-]*$`).MatchString(protocol.KeyPrefix) || !regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9 ._-]*$`).MatchString(protocol.ProviderLabel) {
+			problems = append(problems, "spec.codegen.modelCatalog requires a printable provider label and an alphanumeric key prefix with optional punctuation")
+		}
 	}
 	problems = append(problems, validateFields("configuration", manifest.Spec.Configuration.Fields, false)...)
 	if len(manifest.Spec.Auth.Methods) == 0 {

@@ -340,6 +340,1321 @@
       "input": {},
       "name": "getRegion-oversized",
       "operation": "getRegion"
+    },
+    {
+      "callId": "fedd15ca-f232-5bd4-a028-b48e6506d025",
+      "exchanges": [
+        {
+          "body": "{\"Action\":\"GetRegionResponse\",\"RetCode\":0,\"Regions\":null}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/",
+          "requestBody": {
+            "Action": "GetRegion",
+            "PublicKey": "test-public-key",
+            "Signature": "dec400a82b05219740991537eb83756ed96bcd9d"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "regions": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getRegion-regions-null",
+      "operation": "getRegion"
+    },
+    {
+      "callId": "153e8a9d-1572-598b-b8ee-0b582959a378",
+      "exchanges": [
+        {
+          "body": "{\"Action\":\"GetRegionResponse\",\"RetCode\":0}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/",
+          "requestBody": {
+            "Action": "GetRegion",
+            "PublicKey": "test-public-key",
+            "Signature": "dec400a82b05219740991537eb83756ed96bcd9d"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "regions": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getRegion-regions-missing",
+      "operation": "getRegion"
+    },
+    {
+      "callId": "3e9ecddf-6ea6-5ec0-a901-9fe8a3cc6458",
+      "exchanges": [
+        {
+          "body": "{\"Action\":\"GetRegionResponse\",\"RetCode\":0,\"Regions\":{}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/",
+          "requestBody": {
+            "Action": "GetRegion",
+            "PublicKey": "test-public-key",
+            "Signature": "dec400a82b05219740991537eb83756ed96bcd9d"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "regions": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getRegion-regions-non-list",
+      "operation": "getRegion"
+    },
+    {
+      "callId": "408bb132-c3bc-55ac-819d-9ea3187dab8f",
+      "exchanges": [
+        {
+          "body": "{\"Action\":\"GetRegionResponse\",\"RetCode\":0,\"Regions\":[null]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/",
+          "requestBody": {
+            "Action": "GetRegion",
+            "PublicKey": "test-public-key",
+            "Signature": "dec400a82b05219740991537eb83756ed96bcd9d"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "regions": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getRegion-regions-null-row",
+      "operation": "getRegion"
+    },
+    {
+      "callId": "c874fc5b-1067-5224-a86a-bc2eb4f4615f",
+      "exchanges": [
+        {
+          "body": "{\"Action\":\"GetRegionResponse\",\"RetCode\":0,\"Regions\":[{\"RegionId\":1,\"RegionName\":\"Beijing\",\"IsDefault\":true,\"BitMaps\":\"1\",\"Region\":\"cn-bj\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/",
+          "requestBody": {
+            "Action": "GetRegion",
+            "PublicKey": "test-public-key",
+            "Signature": "dec400a82b05219740991537eb83756ed96bcd9d"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "regions": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getRegion-regions-missing-zone",
+      "operation": "getRegion"
+    },
+    {
+      "callId": "56492be2-fdc1-503d-8760-e2a4f0b7915b",
+      "exchanges": [
+        {
+          "body": "{\"Action\":\"GetRegionResponse\",\"RetCode\":0,\"Regions\":[{\"RegionId\":1,\"RegionName\":\"Beijing\",\"IsDefault\":true,\"BitMaps\":null,\"Region\":\"cn-bj\",\"Zone\":\"cn-bj-01\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/",
+          "requestBody": {
+            "Action": "GetRegion",
+            "PublicKey": "test-public-key",
+            "Signature": "dec400a82b05219740991537eb83756ed96bcd9d"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "regions": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getRegion-regions-bitmaps-null",
+      "operation": "getRegion"
+    },
+    {
+      "callId": "ddbb1231-15c3-5b4c-af8c-be2b9f90a4aa",
+      "exchanges": [
+        {
+          "body": "{\"Action\":\"GetRegionResponse\",\"RetCode\":0,\"Regions\":[{\"RegionId\":9223372036854775808,\"RegionName\":\"Beijing\",\"IsDefault\":true,\"BitMaps\":\"1\",\"Region\":\"cn-bj\",\"Zone\":\"cn-bj-01\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/",
+          "requestBody": {
+            "Action": "GetRegion",
+            "PublicKey": "test-public-key",
+            "Signature": "dec400a82b05219740991537eb83756ed96bcd9d"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "regions": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getRegion-regions-id-overflow",
+      "operation": "getRegion"
+    },
+    {
+      "callId": "7f287428-33e5-58f2-bc23-5adf44a79a8b",
+      "exchanges": [
+        {
+          "body": "{\"Action\":\"GetRegionResponse\",\"RetCode\":0,\"Regions\":[{\"RegionId\":1.0,\"RegionName\":\"Beijing\",\"IsDefault\":true,\"BitMaps\":\"1\",\"Region\":\"cn-bj\",\"Zone\":\"cn-bj-01\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/",
+          "requestBody": {
+            "Action": "GetRegion",
+            "PublicKey": "test-public-key",
+            "Signature": "dec400a82b05219740991537eb83756ed96bcd9d"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "regions": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getRegion-regions-id-decimal",
+      "operation": "getRegion"
+    },
+    {
+      "callId": "c7077839-0444-5c2d-9f4c-5ab43c0702d9",
+      "exchanges": [
+        {
+          "body": "{\"action\":\"GetRegionResponse\",\"retcode\":0,\"REGIONS\":[{\"regionid\":9223372036854775807,\"regionname\":\"Beijing\",\"isdefault\":false,\"bitmaps\":\"\",\"region\":\"cn-bj\",\"zone\":\"cn-bj-01\"},{\"regionid\":-9223372036854775808,\"regionname\":\"Beijing\",\"isdefault\":false,\"bitmaps\":\"\",\"region\":\"cn-bj\",\"zone\":\"cn-bj-01\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/",
+          "requestBody": {
+            "Action": "GetRegion",
+            "PublicKey": "test-public-key",
+            "Signature": "dec400a82b05219740991537eb83756ed96bcd9d"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "regions": [
+            {
+              "bitMaps": "",
+              "isDefault": false,
+              "region": "cn-bj",
+              "regionId": 9223372036854775807,
+              "regionName": "Beijing",
+              "zone": "cn-bj-01"
+            },
+            {
+              "bitMaps": "",
+              "isDefault": false,
+              "region": "cn-bj",
+              "regionId": -9223372036854775808,
+              "regionName": "Beijing",
+              "zone": "cn-bj-01"
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getRegion-int64-and-case",
+      "operation": "getRegion"
+    },
+    {
+      "callId": "e4e18704-133b-5cda-bc2b-553c8735c12b",
+      "exchanges": [
+        {
+          "body": "{\"Action\":\"GetRegionResponse\",\"RetCode\":110,\"Regions\":[null]}",
+          "headers": {
+            "Retry-After": "13"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/",
+          "requestBody": {
+            "Action": "GetRegion",
+            "PublicKey": "test-public-key",
+            "Signature": "dec400a82b05219740991537eb83756ed96bcd9d"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 13000,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getRegion-code-110",
+      "operation": "getRegion"
+    },
+    {
+      "callId": "e38ca990-feb8-5961-8f6d-1680284b5edc",
+      "exchanges": [
+        {
+          "body": "{\"Action\":\"GetRegionResponse\",\"RetCode\":130,\"Regions\":[null]}",
+          "headers": {
+            "Retry-After": "13"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/",
+          "requestBody": {
+            "Action": "GetRegion",
+            "PublicKey": "test-public-key",
+            "Signature": "dec400a82b05219740991537eb83756ed96bcd9d"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 13000,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getRegion-code-130",
+      "operation": "getRegion"
+    },
+    {
+      "callId": "610db030-de22-51c0-97f8-dfbb07db0aae",
+      "exchanges": [
+        {
+          "body": "{\"Action\":\"GetRegionResponse\",\"RetCode\":150,\"Regions\":[null]}",
+          "headers": {
+            "Retry-After": "13"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/",
+          "requestBody": {
+            "Action": "GetRegion",
+            "PublicKey": "test-public-key",
+            "Signature": "dec400a82b05219740991537eb83756ed96bcd9d"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 13000,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getRegion-code-150",
+      "operation": "getRegion"
+    },
+    {
+      "callId": "738bdb1a-179f-5122-9771-1663662c3ef0",
+      "exchanges": [
+        {
+          "body": "{\"Action\":\"GetRegionResponse\",\"RetCode\":153,\"Regions\":[null]}",
+          "headers": {
+            "Retry-After": "13"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/",
+          "requestBody": {
+            "Action": "GetRegion",
+            "PublicKey": "test-public-key",
+            "Signature": "dec400a82b05219740991537eb83756ed96bcd9d"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RATE_LIMIT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 13000,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getRegion-code-153",
+      "operation": "getRegion"
+    },
+    {
+      "callId": "a108ef0b-2693-5f65-9bc8-cc2cfbcaa717",
+      "exchanges": [
+        {
+          "body": "{\"Action\":\"GetRegionResponse\",\"RetCode\":170,\"Regions\":[null]}",
+          "headers": {
+            "Retry-After": "13"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/",
+          "requestBody": {
+            "Action": "GetRegion",
+            "PublicKey": "test-public-key",
+            "Signature": "dec400a82b05219740991537eb83756ed96bcd9d"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "regions": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getRegion-code-170",
+      "operation": "getRegion"
+    },
+    {
+      "callId": "e17bb80d-e385-51ff-9cf5-28d59a8371fb",
+      "exchanges": [
+        {
+          "body": "{\"Action\":\"GetRegionResponse\",\"RetCode\":171,\"Regions\":[null]}",
+          "headers": {
+            "Retry-After": "13"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/",
+          "requestBody": {
+            "Action": "GetRegion",
+            "PublicKey": "test-public-key",
+            "Signature": "dec400a82b05219740991537eb83756ed96bcd9d"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "regions": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getRegion-code-171",
+      "operation": "getRegion"
+    },
+    {
+      "callId": "6eabd11a-4486-59ad-ad71-a6e67d24b736",
+      "exchanges": [
+        {
+          "body": "{\"Action\":\"GetRegionResponse\",\"RetCode\":172,\"Regions\":[null]}",
+          "headers": {
+            "Retry-After": "13"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/",
+          "requestBody": {
+            "Action": "GetRegion",
+            "PublicKey": "test-public-key",
+            "Signature": "dec400a82b05219740991537eb83756ed96bcd9d"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "regions": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getRegion-code-172",
+      "operation": "getRegion"
+    },
+    {
+      "callId": "ed04c0f3-eb34-5fa7-9688-c666a5f87b6a",
+      "exchanges": [
+        {
+          "body": "{\"Action\":\"GetRegionResponse\",\"RetCode\":174,\"Regions\":[null]}",
+          "headers": {
+            "Retry-After": "13"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/",
+          "requestBody": {
+            "Action": "GetRegion",
+            "PublicKey": "test-public-key",
+            "Signature": "dec400a82b05219740991537eb83756ed96bcd9d"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "regions": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getRegion-code-174",
+      "operation": "getRegion"
+    },
+    {
+      "callId": "7126d302-3101-50ad-8944-a646e6ccf334",
+      "exchanges": [
+        {
+          "body": "{\"Action\":\"GetRegionResponse\",\"RetCode\":293,\"Regions\":[null]}",
+          "headers": {
+            "Retry-After": "13"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/",
+          "requestBody": {
+            "Action": "GetRegion",
+            "PublicKey": "test-public-key",
+            "Signature": "dec400a82b05219740991537eb83756ed96bcd9d"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHORIZATION",
+        "output": {
+          "regions": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getRegion-code-293",
+      "operation": "getRegion"
+    },
+    {
+      "callId": "0d4b9a38-251e-516d-a7b6-dec4c49c77f4",
+      "exchanges": [
+        {
+          "body": "{\"Action\":\"GetRegionResponse\",\"RetCode\":294,\"Regions\":[null]}",
+          "headers": {
+            "Retry-After": "13"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/",
+          "requestBody": {
+            "Action": "GetRegion",
+            "PublicKey": "test-public-key",
+            "Signature": "dec400a82b05219740991537eb83756ed96bcd9d"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHORIZATION",
+        "output": {
+          "regions": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getRegion-code-294",
+      "operation": "getRegion"
+    },
+    {
+      "callId": "e117990a-44a6-5a52-9729-fd427e8b734c",
+      "exchanges": [
+        {
+          "body": "{\"Action\":\"GetRegionResponse\",\"RetCode\":295,\"Regions\":[null]}",
+          "headers": {
+            "Retry-After": "13"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/",
+          "requestBody": {
+            "Action": "GetRegion",
+            "PublicKey": "test-public-key",
+            "Signature": "dec400a82b05219740991537eb83756ed96bcd9d"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHORIZATION",
+        "output": {
+          "regions": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getRegion-code-295",
+      "operation": "getRegion"
+    },
+    {
+      "callId": "48690c73-63d1-5ae0-8b88-8410c4cbd976",
+      "exchanges": [
+        {
+          "body": "{\"Action\":\"GetRegionResponse\",\"RetCode\":299,\"Regions\":[null]}",
+          "headers": {
+            "Retry-After": "13"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/",
+          "requestBody": {
+            "Action": "GetRegion",
+            "PublicKey": "test-public-key",
+            "Signature": "dec400a82b05219740991537eb83756ed96bcd9d"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHORIZATION",
+        "output": {
+          "regions": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getRegion-code-299",
+      "operation": "getRegion"
+    },
+    {
+      "callId": "654e6b69-06be-56e8-8dba-d923da3e46b3",
+      "exchanges": [
+        {
+          "body": "{\"Action\":\"GetRegionResponse\",\"RetCode\":801,\"Regions\":[null]}",
+          "headers": {
+            "Retry-After": "13"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/",
+          "requestBody": {
+            "Action": "GetRegion",
+            "PublicKey": "test-public-key",
+            "Signature": "dec400a82b05219740991537eb83756ed96bcd9d"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "regions": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getRegion-code-801",
+      "operation": "getRegion"
+    },
+    {
+      "callId": "7dc0be1f-22bc-5b18-961b-2ec57fb9f94d",
+      "exchanges": [
+        {
+          "body": "{\"Action\":\"GetRegionResponse\",\"RetCode\":153,\"Regions\":[{\"RegionId\":1,\"RegionName\":\"Beijing\",\"IsDefault\":\"false\",\"BitMaps\":\"1\",\"Region\":\"cn-bj\",\"Zone\":\"cn-bj-01\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/",
+          "requestBody": {
+            "Action": "GetRegion",
+            "PublicKey": "test-public-key",
+            "Signature": "dec400a82b05219740991537eb83756ed96bcd9d"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "regions": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getRegion-bad-row-on-error",
+      "operation": "getRegion"
+    },
+    {
+      "callId": "ca2072c2-7658-5b70-882d-a35119a84415",
+      "exchanges": [
+        {
+          "body": "{\"Action\":\"GetRegionResponse\",\"RetCode\":null,\"Regions\":[{\"RegionId\":1,\"RegionName\":\"Beijing\",\"IsDefault\":true,\"BitMaps\":\"1\",\"Region\":\"cn-bj\",\"Zone\":\"cn-bj-01\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/",
+          "requestBody": {
+            "Action": "GetRegion",
+            "PublicKey": "test-public-key",
+            "Signature": "dec400a82b05219740991537eb83756ed96bcd9d"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "regions": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getRegion-retcode-null",
+      "operation": "getRegion"
+    },
+    {
+      "callId": "34c188e0-a447-5fcc-aa58-dd483b31fa75",
+      "exchanges": [
+        {
+          "body": "{\"Action\":\"GetRegionResponse\",\"RetCode\":false,\"Regions\":[{\"RegionId\":1,\"RegionName\":\"Beijing\",\"IsDefault\":true,\"BitMaps\":\"1\",\"Region\":\"cn-bj\",\"Zone\":\"cn-bj-01\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/",
+          "requestBody": {
+            "Action": "GetRegion",
+            "PublicKey": "test-public-key",
+            "Signature": "dec400a82b05219740991537eb83756ed96bcd9d"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "regions": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getRegion-retcode-boolean",
+      "operation": "getRegion"
+    },
+    {
+      "callId": "96255c04-d391-5e0a-bd06-1c3c287dcb27",
+      "exchanges": [
+        {
+          "body": "{\"Action\":\"GetRegionResponse\",\"RetCode\":9223372036854775808,\"Regions\":[{\"RegionId\":1,\"RegionName\":\"Beijing\",\"IsDefault\":true,\"BitMaps\":\"1\",\"Region\":\"cn-bj\",\"Zone\":\"cn-bj-01\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/",
+          "requestBody": {
+            "Action": "GetRegion",
+            "PublicKey": "test-public-key",
+            "Signature": "dec400a82b05219740991537eb83756ed96bcd9d"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "regions": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getRegion-retcode-overflow",
+      "operation": "getRegion"
+    },
+    {
+      "callId": "d2bcc346-5b95-57e7-b284-f148ef117dbc",
+      "exchanges": [
+        {
+          "body": "{\"Action\":\"GetRegionResponse\",\"RetCode\":1.0,\"Regions\":[{\"RegionId\":1,\"RegionName\":\"Beijing\",\"IsDefault\":true,\"BitMaps\":\"1\",\"Region\":\"cn-bj\",\"Zone\":\"cn-bj-01\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/",
+          "requestBody": {
+            "Action": "GetRegion",
+            "PublicKey": "test-public-key",
+            "Signature": "dec400a82b05219740991537eb83756ed96bcd9d"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "regions": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getRegion-retcode-fraction",
+      "operation": "getRegion"
+    },
+    {
+      "callId": "0f9f622a-14ea-5132-8789-6c70436583ab",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {
+            "Retry-After": "7"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/",
+          "requestBody": {
+            "Action": "GetRegion",
+            "PublicKey": "test-public-key",
+            "Signature": "dec400a82b05219740991537eb83756ed96bcd9d"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 201
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "regions": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getRegion-http-201",
+      "operation": "getRegion"
+    },
+    {
+      "callId": "e04666ab-6042-5f93-a437-10d0304b4018",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {
+            "Retry-After": "7"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/",
+          "requestBody": {
+            "Action": "GetRegion",
+            "PublicKey": "test-public-key",
+            "Signature": "dec400a82b05219740991537eb83756ed96bcd9d"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 401
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "regions": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getRegion-http-401",
+      "operation": "getRegion"
+    },
+    {
+      "callId": "45c5a421-b673-5e9b-a483-e80ccf80f2ca",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {
+            "Retry-After": "7"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/",
+          "requestBody": {
+            "Action": "GetRegion",
+            "PublicKey": "test-public-key",
+            "Signature": "dec400a82b05219740991537eb83756ed96bcd9d"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHORIZATION",
+        "output": {
+          "regions": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getRegion-http-403",
+      "operation": "getRegion"
+    },
+    {
+      "callId": "c4e0565c-938a-5697-a5b7-b1e89b8f113d",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {
+            "Retry-After": "7"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/",
+          "requestBody": {
+            "Action": "GetRegion",
+            "PublicKey": "test-public-key",
+            "Signature": "dec400a82b05219740991537eb83756ed96bcd9d"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 408
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 7000,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getRegion-http-408",
+      "operation": "getRegion"
+    },
+    {
+      "callId": "91e8dd91-f021-5e70-957b-f709dc5cb251",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {
+            "Retry-After": "7"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/",
+          "requestBody": {
+            "Action": "GetRegion",
+            "PublicKey": "test-public-key",
+            "Signature": "dec400a82b05219740991537eb83756ed96bcd9d"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 500
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 7000,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getRegion-http-500",
+      "operation": "getRegion"
     }
   ],
   "schemaVersion": 1

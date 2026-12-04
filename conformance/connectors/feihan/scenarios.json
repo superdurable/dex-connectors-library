@@ -413,6 +413,970 @@
       },
       "name": "queryRechargeOrder-transport",
       "operation": "queryRechargeOrder"
+    },
+    {
+      "callId": "17520391-b3ad-5212-bf36-5f6db1002343",
+      "exchanges": [
+        {
+          "body": "{\"retcode\":\"1\",\"sporder_id\":\"ORDER123\",\"game_state\":1}",
+          "form": {
+            "format": [
+              "json"
+            ],
+            "md5_str": [
+              "14BC4ADFFC878A3453634B504819B55E"
+            ],
+            "sporder_id": [
+              "ORDER123"
+            ],
+            "userid": [
+              "A12345"
+            ],
+            "userpws": [
+              "a86d4eaa08e4826bc8c166670f98bc3d"
+            ],
+            "version": [
+              "6.0"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/queryOrderInfo.do",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 400
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "VALIDATION",
+        "output": {
+          "merchantOrderId": "",
+          "rechargeStatus": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "merchantOrderId": "ORDER123"
+      },
+      "name": "queryRechargeOrder-http-400",
+      "operation": "queryRechargeOrder"
+    },
+    {
+      "callId": "27607e0f-d886-5cbc-830f-f38d10a0c56e",
+      "exchanges": [
+        {
+          "body": "{\"retcode\":\"1\",\"sporder_id\":\"ORDER123\",\"game_state\":1}",
+          "form": {
+            "format": [
+              "json"
+            ],
+            "md5_str": [
+              "14BC4ADFFC878A3453634B504819B55E"
+            ],
+            "sporder_id": [
+              "ORDER123"
+            ],
+            "userid": [
+              "A12345"
+            ],
+            "userpws": [
+              "a86d4eaa08e4826bc8c166670f98bc3d"
+            ],
+            "version": [
+              "6.0"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/queryOrderInfo.do",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 401
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "merchantOrderId": "",
+          "rechargeStatus": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "merchantOrderId": "ORDER123"
+      },
+      "name": "queryRechargeOrder-http-401",
+      "operation": "queryRechargeOrder"
+    },
+    {
+      "callId": "72ea4de4-1288-5daa-8adb-adda78703d33",
+      "exchanges": [
+        {
+          "body": "{\"retcode\":\"1\",\"sporder_id\":\"ORDER123\",\"game_state\":1}",
+          "form": {
+            "format": [
+              "json"
+            ],
+            "md5_str": [
+              "14BC4ADFFC878A3453634B504819B55E"
+            ],
+            "sporder_id": [
+              "ORDER123"
+            ],
+            "userid": [
+              "A12345"
+            ],
+            "userpws": [
+              "a86d4eaa08e4826bc8c166670f98bc3d"
+            ],
+            "version": [
+              "6.0"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/queryOrderInfo.do",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHORIZATION",
+        "output": {
+          "merchantOrderId": "",
+          "rechargeStatus": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "merchantOrderId": "ORDER123"
+      },
+      "name": "queryRechargeOrder-http-403",
+      "operation": "queryRechargeOrder"
+    },
+    {
+      "callId": "bc8a3ef7-eed8-52b9-8243-5fea14201260",
+      "exchanges": [
+        {
+          "body": "{\"retcode\":\"1\",\"sporder_id\":\"ORDER123\",\"game_state\":1}",
+          "form": {
+            "format": [
+              "json"
+            ],
+            "md5_str": [
+              "14BC4ADFFC878A3453634B504819B55E"
+            ],
+            "sporder_id": [
+              "ORDER123"
+            ],
+            "userid": [
+              "A12345"
+            ],
+            "userpws": [
+              "a86d4eaa08e4826bc8c166670f98bc3d"
+            ],
+            "version": [
+              "6.0"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/queryOrderInfo.do",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "VALIDATION",
+        "output": {
+          "merchantOrderId": "",
+          "rechargeStatus": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "merchantOrderId": "ORDER123"
+      },
+      "name": "queryRechargeOrder-http-404",
+      "operation": "queryRechargeOrder"
+    },
+    {
+      "callId": "69591d66-2f42-5cc0-b160-f07ba33e13b3",
+      "exchanges": [
+        {
+          "body": "{\"retcode\":\"1\",\"sporder_id\":\"ORDER123\",\"game_state\":1}",
+          "form": {
+            "format": [
+              "json"
+            ],
+            "md5_str": [
+              "14BC4ADFFC878A3453634B504819B55E"
+            ],
+            "sporder_id": [
+              "ORDER123"
+            ],
+            "userid": [
+              "A12345"
+            ],
+            "userpws": [
+              "a86d4eaa08e4826bc8c166670f98bc3d"
+            ],
+            "version": [
+              "6.0"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/queryOrderInfo.do",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 412
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "VALIDATION",
+        "output": {
+          "merchantOrderId": "",
+          "rechargeStatus": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "merchantOrderId": "ORDER123"
+      },
+      "name": "queryRechargeOrder-http-412",
+      "operation": "queryRechargeOrder"
+    },
+    {
+      "callId": "d0e3df61-6fab-5c5e-bf58-6d46dcfef381",
+      "exchanges": [
+        {
+          "body": "{\"retcode\":\"1\",\"sporder_id\":\"ORDER123\",\"game_state\":1}",
+          "form": {
+            "format": [
+              "json"
+            ],
+            "md5_str": [
+              "14BC4ADFFC878A3453634B504819B55E"
+            ],
+            "sporder_id": [
+              "ORDER123"
+            ],
+            "userid": [
+              "A12345"
+            ],
+            "userpws": [
+              "a86d4eaa08e4826bc8c166670f98bc3d"
+            ],
+            "version": [
+              "6.0"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/queryOrderInfo.do",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 422
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "merchantOrderId": "",
+          "rechargeStatus": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "merchantOrderId": "ORDER123"
+      },
+      "name": "queryRechargeOrder-http-422",
+      "operation": "queryRechargeOrder"
+    },
+    {
+      "callId": "474d1edb-0d02-51ed-98d5-3b7a1bf7dc65",
+      "exchanges": [
+        {
+          "body": "{\"retcode\":\"1\",\"sporder_id\":\"ORDER123\",\"game_state\":1}",
+          "form": {
+            "format": [
+              "json"
+            ],
+            "md5_str": [
+              "14BC4ADFFC878A3453634B504819B55E"
+            ],
+            "sporder_id": [
+              "ORDER123"
+            ],
+            "userid": [
+              "A12345"
+            ],
+            "userpws": [
+              "a86d4eaa08e4826bc8c166670f98bc3d"
+            ],
+            "version": [
+              "6.0"
+            ]
+          },
+          "headers": {
+            "Retry-After": "6"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/queryOrderInfo.do",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 408
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 6000,
+        "uncertain": false
+      },
+      "input": {
+        "merchantOrderId": "ORDER123"
+      },
+      "name": "queryRechargeOrder-delayed-408",
+      "operation": "queryRechargeOrder"
+    },
+    {
+      "callId": "30250a83-f921-5f6e-8d0d-599d45e94c74",
+      "exchanges": [
+        {
+          "body": "{\"retcode\":\"1\",\"sporder_id\":\"ORDER123\",\"game_state\":1}",
+          "form": {
+            "format": [
+              "json"
+            ],
+            "md5_str": [
+              "14BC4ADFFC878A3453634B504819B55E"
+            ],
+            "sporder_id": [
+              "ORDER123"
+            ],
+            "userid": [
+              "A12345"
+            ],
+            "userpws": [
+              "a86d4eaa08e4826bc8c166670f98bc3d"
+            ],
+            "version": [
+              "6.0"
+            ]
+          },
+          "headers": {
+            "Retry-After": "6"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/queryOrderInfo.do",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 429
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RATE_LIMIT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 6000,
+        "uncertain": false
+      },
+      "input": {
+        "merchantOrderId": "ORDER123"
+      },
+      "name": "queryRechargeOrder-delayed-429",
+      "operation": "queryRechargeOrder"
+    },
+    {
+      "callId": "75892c4c-b5e6-59e1-be3a-3bde697cef6d",
+      "exchanges": [
+        {
+          "body": "{\"retcode\":\"1\",\"sporder_id\":\"ORDER123\",\"game_state\":1}",
+          "form": {
+            "format": [
+              "json"
+            ],
+            "md5_str": [
+              "14BC4ADFFC878A3453634B504819B55E"
+            ],
+            "sporder_id": [
+              "ORDER123"
+            ],
+            "userid": [
+              "A12345"
+            ],
+            "userpws": [
+              "a86d4eaa08e4826bc8c166670f98bc3d"
+            ],
+            "version": [
+              "6.0"
+            ]
+          },
+          "headers": {
+            "Retry-After": "6"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/queryOrderInfo.do",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 503
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 6000,
+        "uncertain": false
+      },
+      "input": {
+        "merchantOrderId": "ORDER123"
+      },
+      "name": "queryRechargeOrder-delayed-503",
+      "operation": "queryRechargeOrder"
+    },
+    {
+      "callId": "d1c447e3-a58a-56bd-af8f-7c3c685ff0dc",
+      "exchanges": [
+        {
+          "body": "{\"retcode\":\"1\",\"sporder_id\":\"ORDER123\",\"game_state\":-1}",
+          "form": {
+            "format": [
+              "json"
+            ],
+            "md5_str": [
+              "14BC4ADFFC878A3453634B504819B55E"
+            ],
+            "sporder_id": [
+              "ORDER123"
+            ],
+            "userid": [
+              "A12345"
+            ],
+            "userpws": [
+              "a86d4eaa08e4826bc8c166670f98bc3d"
+            ],
+            "version": [
+              "6.0"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/queryOrderInfo.do",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "merchantOrderId": "",
+          "rechargeStatus": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "merchantOrderId": "ORDER123"
+      },
+      "name": "queryRechargeOrder-unresolved",
+      "operation": "queryRechargeOrder"
+    },
+    {
+      "callId": "0e6aa130-31b0-5265-9c68-3ed5844a379b",
+      "exchanges": [
+        {
+          "body": "{\"retcode\":\"1\",\"sporder_id\":\"ORDER123\",\"game_state\":9}",
+          "form": {
+            "format": [
+              "json"
+            ],
+            "md5_str": [
+              "14BC4ADFFC878A3453634B504819B55E"
+            ],
+            "sporder_id": [
+              "ORDER123"
+            ],
+            "userid": [
+              "A12345"
+            ],
+            "userpws": [
+              "a86d4eaa08e4826bc8c166670f98bc3d"
+            ],
+            "version": [
+              "6.0"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/queryOrderInfo.do",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "merchantOrderId": "ORDER123",
+          "rechargeStatus": 9
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "merchantOrderId": "ORDER123"
+      },
+      "name": "queryRechargeOrder-recharge-failed",
+      "operation": "queryRechargeOrder"
+    },
+    {
+      "callId": "57eb5071-263a-5d63-afb5-2b40c3d02910",
+      "exchanges": [
+        {
+          "body": "{\"retcode\":\"1\",\"sporder_id\":\"ORDER123\",\"game_state\":7}",
+          "form": {
+            "format": [
+              "json"
+            ],
+            "md5_str": [
+              "14BC4ADFFC878A3453634B504819B55E"
+            ],
+            "sporder_id": [
+              "ORDER123"
+            ],
+            "userid": [
+              "A12345"
+            ],
+            "userpws": [
+              "a86d4eaa08e4826bc8c166670f98bc3d"
+            ],
+            "version": [
+              "6.0"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/queryOrderInfo.do",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "merchantOrderId": "",
+          "rechargeStatus": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "merchantOrderId": "ORDER123"
+      },
+      "name": "queryRechargeOrder-unknown-status",
+      "operation": "queryRechargeOrder"
+    },
+    {
+      "callId": "28a1db2b-91bb-5024-9955-c644c1d7c4a5",
+      "exchanges": [
+        {
+          "body": "{\"retcode\":\"1\",\"sporder_id\":\"ORDER123\"}",
+          "form": {
+            "format": [
+              "json"
+            ],
+            "md5_str": [
+              "14BC4ADFFC878A3453634B504819B55E"
+            ],
+            "sporder_id": [
+              "ORDER123"
+            ],
+            "userid": [
+              "A12345"
+            ],
+            "userpws": [
+              "a86d4eaa08e4826bc8c166670f98bc3d"
+            ],
+            "version": [
+              "6.0"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/queryOrderInfo.do",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "merchantOrderId": "",
+          "rechargeStatus": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "merchantOrderId": "ORDER123"
+      },
+      "name": "queryRechargeOrder-omitted-status",
+      "operation": "queryRechargeOrder"
+    },
+    {
+      "callId": "1af44383-450e-5530-a7d1-cc5f6b1f44dc",
+      "exchanges": [
+        {
+          "body": "{\"retcode\":\"1\",\"sporder_id\":\"OTHER\",\"game_state\":1}",
+          "form": {
+            "format": [
+              "json"
+            ],
+            "md5_str": [
+              "14BC4ADFFC878A3453634B504819B55E"
+            ],
+            "sporder_id": [
+              "ORDER123"
+            ],
+            "userid": [
+              "A12345"
+            ],
+            "userpws": [
+              "a86d4eaa08e4826bc8c166670f98bc3d"
+            ],
+            "version": [
+              "6.0"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/queryOrderInfo.do",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "merchantOrderId": "",
+          "rechargeStatus": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "merchantOrderId": "ORDER123"
+      },
+      "name": "queryRechargeOrder-wrong-order",
+      "operation": "queryRechargeOrder"
+    },
+    {
+      "callId": "04b09d68-120f-5f7d-8d37-ca8f41be171d",
+      "exchanges": [
+        {
+          "body": "{\"retcode\":\"1\",\"sporder_id\":\"A!+%\u0026?=/~*\",\"game_state\":1,\"game_userid\":\"redacted-example\",\"cardpws\":\"fixture-only\"}",
+          "form": {
+            "format": [
+              "json"
+            ],
+            "md5_str": [
+              "626125B93E22CA181ADDA74BE029F35D"
+            ],
+            "sporder_id": [
+              "A!+%\u0026?=/~*"
+            ],
+            "userid": [
+              "A12345"
+            ],
+            "userpws": [
+              "a86d4eaa08e4826bc8c166670f98bc3d"
+            ],
+            "version": [
+              "6.0"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/queryOrderInfo.do",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "merchantOrderId": "A!+%\u0026?=/~*",
+          "rechargeStatus": 1
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "merchantOrderId": "A!+%\u0026?=/~*"
+      },
+      "name": "queryRechargeOrder-escaped-order",
+      "operation": "queryRechargeOrder"
+    },
+    {
+      "callId": "c0bde588-1ef2-5fbb-84eb-be4e3e6e548e",
+      "exchanges": [
+        {
+          "body": "{\"retcode\":\"1\",\"sporder_id\":\"ORDER123\",\"game_state\":1}",
+          "form": {
+            "format": [
+              "json"
+            ],
+            "md5_str": [
+              "14BC4ADFFC878A3453634B504819B55E"
+            ],
+            "sporder_id": [
+              "ORDER123"
+            ],
+            "userid": [
+              "A12345"
+            ],
+            "userpws": [
+              "a86d4eaa08e4826bc8c166670f98bc3d"
+            ],
+            "version": [
+              "6.0"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/queryOrderInfo.do",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "RESPONSE_TOO_LARGE",
+        "output": {
+          "merchantOrderId": "",
+          "rechargeStatus": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "merchantOrderId": "ORDER123"
+      },
+      "name": "queryRechargeOrder-oversize",
+      "operation": "queryRechargeOrder"
+    },
+    {
+      "callId": "a8690371-e773-5543-8b27-408b79cdf320",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "merchantOrderId": "",
+          "rechargeStatus": 0
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "merchantOrderId": "ORDER123"
+      },
+      "name": "queryRechargeOrder-missing-password",
+      "operation": "queryRechargeOrder"
+    },
+    {
+      "callId": "8f6863a8-6c4b-5a1c-b26f-3f3a4ee91fde",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "merchantOrderId": "",
+          "rechargeStatus": 0
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "merchantOrderId": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+      },
+      "name": "queryRechargeOrder-order-too-long",
+      "operation": "queryRechargeOrder"
     }
   ],
   "schemaVersion": 1

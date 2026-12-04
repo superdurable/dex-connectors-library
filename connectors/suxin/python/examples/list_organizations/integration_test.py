@@ -17,12 +17,11 @@ from dex_connectors.suxin import (
     Client,
     Config,
     Credentials,
-    ListOrganizationsInput,
     ListOrganizationsOutput,
     new_connection,
 )
 
-from .flow import CONNECTION_NAME, ListOrganizationsFlow
+from .flow import CONNECTION_NAME, ListOrganizationsFlow, OrganizationDirectoryRequest
 
 
 @pytest.mark.asyncio
@@ -36,6 +35,7 @@ async def test_list_organizations_through_dex(tmp_path: Path) -> None:
             '{"success":true,"data":[{"orgId":"1001","name":"Example Organization",'
             '"entityType":"COMPANY","certifyStatus":"VERIFIED"}]}',
         ),
+        (200, '{"success":true,"data":{"accessToken":"synthetic-token","userId":"invalid"}}'),
     ]
     requests: list[httpx.Request] = []
 
@@ -58,12 +58,17 @@ async def test_list_organizations_through_dex(tmp_path: Path) -> None:
             await worker.wait_pull_registered(timeout=15)
             async with dex.AsyncClient(registry, cache, dex.ClientOptions(server_address=address)) as client:
                 flow_id = f"suxin-python-{uuid4().hex}"
-                await client.start_flow(flow, flow_id, ListOrganizationsInput())
+                await client.start_flow(flow, flow_id, OrganizationDirectoryRequest())
                 result = await asyncio.wait_for(client.wait_for_flow(flow_id, timedelta(seconds=40)), 45)
                 assert result.status == dex.FlowStatus.COMPLETED, result.error_message
                 output = result.single_output(ListOrganizationsOutput)
                 assert len(output.organizations) == 1
-                assert len(requests) == 2
+                assert [req.url.path for req in requests] == ["/api/v1/auth/token", "/api/v1/org/list"]
+                invalid_id = f"suxin-invalid-user-{uuid4().hex}"
+                await client.start_flow(flow, invalid_id, OrganizationDirectoryRequest())
+                rejected = await asyncio.wait_for(client.wait_for_flow(invalid_id, timedelta(seconds=40)), 45)
+                assert rejected.status == dex.FlowStatus.FAILED
+                assert [req.url.path for req in requests[2:]] == ["/api/v1/auth/token"]
         finally:
             await worker.stop()
             await worker_task

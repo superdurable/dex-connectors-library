@@ -2,12 +2,345 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import type { QueryDefinition } from '@superdurable/connectors-sdk';
+import type { MutationDefinition, QueryDefinition } from '@superdurable/connectors-sdk';
 
 /** Stable connector identity. */
 export const ConnectorID = "buffer";
 /** Provider identity for named connections. */
 export const ProviderID = "buffer";
+
+/** Branch IDs for createIdea. */
+export const CreateIdeaBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** Buffer created the idea. */
+export const CreateIdeaBranchCreated = CreateIdeaBranch.Created;
+/** Buffer conclusively rejected the idea. */
+export const CreateIdeaBranchProviderRejected = CreateIdeaBranch.ProviderRejected;
+/** An idea may have been created but cannot be confirmed. */
+export const CreateIdeaBranchUncertain = CreateIdeaBranch.Uncertain;
+/** Local input or credentials are invalid. */
+export const CreateIdeaBranchDefect = CreateIdeaBranch.Defect;
+/** Manifest definition for createIdea. */
+export const CreateIdeaDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createIdea" },
+  branches: [
+    { id: "created", description: "Buffer created the idea." },
+    { id: "providerRejected", description: "Buffer conclusively rejected the idea.", optional: true },
+    { id: "uncertain", description: "An idea may have been created but cannot be confirmed.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createIdea. */
+export const CreateIdeaMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for listIdeas. */
+export const ListIdeasBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Buffer returned one idea page. */
+export const ListIdeasBranchListed = ListIdeasBranch.Listed;
+/** Buffer rejected idea listing. */
+export const ListIdeasBranchProviderRejected = ListIdeasBranch.ProviderRejected;
+/** Buffer returned an invalid idea page. */
+export const ListIdeasBranchInvalidResponse = ListIdeasBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const ListIdeasBranchDefect = ListIdeasBranch.Defect;
+/** Manifest definition for listIdeas. */
+export const ListIdeasDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listIdeas" },
+  branches: [
+    { id: "listed", description: "Buffer returned one idea page." },
+    { id: "providerRejected", description: "Buffer rejected idea listing.", optional: true },
+    { id: "invalidResponse", description: "Buffer returned an invalid idea page.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listIdeas. */
+export const ListIdeasMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listOrganizations. */
+export const ListOrganizationsBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Buffer completed the operation. */
+export const ListOrganizationsBranchListed = ListOrganizationsBranch.Listed;
+/** Buffer conclusively rejected the request. */
+export const ListOrganizationsBranchProviderRejected = ListOrganizationsBranch.ProviderRejected;
+/** Buffer returned malformed or oversized JSON. */
+export const ListOrganizationsBranchInvalidResponse = ListOrganizationsBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const ListOrganizationsBranchDefect = ListOrganizationsBranch.Defect;
+/** Manifest definition for listOrganizations. */
+export const ListOrganizationsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listOrganizations" },
+  branches: [
+    { id: "listed", description: "Buffer completed the operation." },
+    { id: "providerRejected", description: "Buffer conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Buffer returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listOrganizations. */
+export const ListOrganizationsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listChannels. */
+export const ListChannelsBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Buffer completed the operation. */
+export const ListChannelsBranchListed = ListChannelsBranch.Listed;
+/** Buffer conclusively rejected the request. */
+export const ListChannelsBranchProviderRejected = ListChannelsBranch.ProviderRejected;
+/** Buffer returned malformed or oversized JSON. */
+export const ListChannelsBranchInvalidResponse = ListChannelsBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const ListChannelsBranchDefect = ListChannelsBranch.Defect;
+/** Manifest definition for listChannels. */
+export const ListChannelsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listChannels" },
+  branches: [
+    { id: "listed", description: "Buffer completed the operation." },
+    { id: "providerRejected", description: "Buffer conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Buffer returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listChannels. */
+export const ListChannelsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getPost. */
+export const GetPostBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Buffer completed the operation. */
+export const GetPostBranchFound = GetPostBranch.Found;
+/** Buffer did not find the post. */
+export const GetPostBranchNotFound = GetPostBranch.NotFound;
+/** Buffer conclusively rejected the request. */
+export const GetPostBranchProviderRejected = GetPostBranch.ProviderRejected;
+/** Buffer returned malformed or oversized JSON. */
+export const GetPostBranchInvalidResponse = GetPostBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const GetPostBranchDefect = GetPostBranch.Defect;
+/** Manifest definition for getPost. */
+export const GetPostDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getPost" },
+  branches: [
+    { id: "found", description: "Buffer completed the operation." },
+    { id: "notFound", description: "Buffer did not find the post.", optional: true },
+    { id: "providerRejected", description: "Buffer conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Buffer returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getPost. */
+export const GetPostMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listPosts. */
+export const ListPostsBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Buffer completed the operation. */
+export const ListPostsBranchListed = ListPostsBranch.Listed;
+/** Buffer conclusively rejected the request. */
+export const ListPostsBranchProviderRejected = ListPostsBranch.ProviderRejected;
+/** Buffer returned malformed or oversized JSON. */
+export const ListPostsBranchInvalidResponse = ListPostsBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const ListPostsBranchDefect = ListPostsBranch.Defect;
+/** Manifest definition for listPosts. */
+export const ListPostsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listPosts" },
+  branches: [
+    { id: "listed", description: "Buffer completed the operation." },
+    { id: "providerRejected", description: "Buffer conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Buffer returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listPosts. */
+export const ListPostsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for createPost. */
+export const CreatePostBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** Buffer completed the operation. */
+export const CreatePostBranchCreated = CreatePostBranch.Created;
+/** Buffer conclusively rejected the request. */
+export const CreatePostBranchProviderRejected = CreatePostBranch.ProviderRejected;
+/** A post may have been created but cannot be confirmed. */
+export const CreatePostBranchUncertain = CreatePostBranch.Uncertain;
+/** Local input or credentials are invalid. */
+export const CreatePostBranchDefect = CreatePostBranch.Defect;
+/** Manifest definition for createPost. */
+export const CreatePostDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createPost" },
+  branches: [
+    { id: "created", description: "Buffer completed the operation." },
+    { id: "providerRejected", description: "Buffer conclusively rejected the request.", optional: true },
+    { id: "uncertain", description: "A post may have been created but cannot be confirmed.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createPost. */
+export const CreatePostMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for createScheduledPost. */
+export const CreateScheduledPostBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** Buffer scheduled the post. */
+export const CreateScheduledPostBranchCreated = CreateScheduledPostBranch.Created;
+/** Buffer conclusively rejected the post. */
+export const CreateScheduledPostBranchProviderRejected = CreateScheduledPostBranch.ProviderRejected;
+/** A scheduled post may have been created but cannot be confirmed. */
+export const CreateScheduledPostBranchUncertain = CreateScheduledPostBranch.Uncertain;
+/** Local input or credentials are invalid. */
+export const CreateScheduledPostBranchDefect = CreateScheduledPostBranch.Defect;
+/** Manifest definition for createScheduledPost. */
+export const CreateScheduledPostDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createScheduledPost" },
+  branches: [
+    { id: "created", description: "Buffer scheduled the post." },
+    { id: "providerRejected", description: "Buffer conclusively rejected the post.", optional: true },
+    { id: "uncertain", description: "A scheduled post may have been created but cannot be confirmed.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createScheduledPost. */
+export const CreateScheduledPostMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for publishPostNow. */
+export const PublishPostNowBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** Buffer accepted the post for immediate publishing. */
+export const PublishPostNowBranchCreated = PublishPostNowBranch.Created;
+/** Buffer conclusively rejected the post. */
+export const PublishPostNowBranchProviderRejected = PublishPostNowBranch.ProviderRejected;
+/** A post may have been published but cannot be confirmed. */
+export const PublishPostNowBranchUncertain = PublishPostNowBranch.Uncertain;
+/** Local input or credentials are invalid. */
+export const PublishPostNowBranchDefect = PublishPostNowBranch.Defect;
+/** Manifest definition for publishPostNow. */
+export const PublishPostNowDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "publishPostNow" },
+  branches: [
+    { id: "created", description: "Buffer accepted the post for immediate publishing." },
+    { id: "providerRejected", description: "Buffer conclusively rejected the post.", optional: true },
+    { id: "uncertain", description: "A post may have been published but cannot be confirmed.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for publishPostNow. */
+export const PublishPostNowMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for editPost. */
+export const EditPostBranch = {
+  Updated: "updated",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Buffer completed the operation. */
+export const EditPostBranchUpdated = EditPostBranch.Updated;
+/** Buffer conclusively rejected the request. */
+export const EditPostBranchProviderRejected = EditPostBranch.ProviderRejected;
+/** Buffer returned malformed or oversized JSON. */
+export const EditPostBranchInvalidResponse = EditPostBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const EditPostBranchDefect = EditPostBranch.Defect;
+/** Manifest definition for editPost. */
+export const EditPostDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "editPost" },
+  branches: [
+    { id: "updated", description: "Buffer completed the operation." },
+    { id: "providerRejected", description: "Buffer conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Buffer returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for editPost. */
+export const EditPostMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for deletePost. */
+export const DeletePostBranch = {
+  Deleted: "deleted",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Buffer completed the operation. */
+export const DeletePostBranchDeleted = DeletePostBranch.Deleted;
+/** Buffer conclusively rejected the request. */
+export const DeletePostBranchProviderRejected = DeletePostBranch.ProviderRejected;
+/** Buffer returned malformed or oversized JSON. */
+export const DeletePostBranchInvalidResponse = DeletePostBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const DeletePostBranchDefect = DeletePostBranch.Defect;
+/** Manifest definition for deletePost. */
+export const DeletePostDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deletePost" },
+  branches: [
+    { id: "deleted", description: "Buffer completed the operation." },
+    { id: "providerRejected", description: "Buffer conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Buffer returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deletePost. */
+export const DeletePostMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
 
 /** Branch IDs for getChannel. */
 export const GetChannelBranch = {

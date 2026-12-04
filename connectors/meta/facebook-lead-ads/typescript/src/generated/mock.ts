@@ -4,11 +4,27 @@
 
 import { branchCase, retryCase, type Case, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
-import type { ListLeadFormsInput, LeadFormMetadata, LeadFormsPage, GetLeadInput, LeadMetadata } from './models.js';
-import { ListLeadFormsInputSchema, LeadFormMetadataSchema, LeadFormsPageSchema, GetLeadInputSchema, LeadMetadataSchema } from './models.js';
-import { ProviderID, ListLeadFormsDefinition, GetLeadDefinition } from './definitions.js';
+import type { ListLeadsInput, LeadMetadata, LeadsPage, ListLeadFormsInput, LeadFormMetadata, LeadFormsPage, GetLeadInput } from './models.js';
+import { ListLeadsInputSchema, LeadMetadataSchema, LeadsPageSchema, ListLeadFormsInputSchema, LeadFormMetadataSchema, LeadFormsPageSchema, GetLeadInputSchema } from './models.js';
+import { ProviderID, ListLeadsDefinition, ListLeadFormsDefinition, GetLeadDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
+/** Go zero value for ListLeadsInput in scripted cases. */
+export const emptyListLeadsInput: ListLeadsInput = ListLeadsInputSchema.parse({
+  "formId": '',
+});
+/** Go zero value for LeadMetadata in scripted cases. */
+export const emptyLeadMetadata: LeadMetadata = LeadMetadataSchema.parse({
+  "id": '',
+  "formId": '',
+  "adId": '',
+  "createdTime": '',
+});
+/** Go zero value for LeadsPage in scripted cases. */
+export const emptyLeadsPage: LeadsPage = LeadsPageSchema.parse({
+  "leads": [],
+  "nextCursor": '',
+});
 /** Go zero value for ListLeadFormsInput in scripted cases. */
 export const emptyListLeadFormsInput: ListLeadFormsInput = ListLeadFormsInputSchema.parse({
   "pageId": '',
@@ -28,13 +44,26 @@ export const emptyLeadFormsPage: LeadFormsPage = LeadFormsPageSchema.parse({
 export const emptyGetLeadInput: GetLeadInput = GetLeadInputSchema.parse({
   "leadId": '',
 });
-/** Go zero value for LeadMetadata in scripted cases. */
-export const emptyLeadMetadata: LeadMetadata = LeadMetadataSchema.parse({
-  "id": '',
-  "formId": '',
-  "adId": '',
-  "createdTime": '',
-});
+
+/** Script the listed branch. */
+export function listLeadsListed(value: LeadsPage, failure?: Failure): Case<LeadsPage> { return branchCase("listed", value, failure); }
+/** Script the notFound branch. */
+export function listLeadsNotFound(value: LeadsPage, failure?: Failure): Case<LeadsPage> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function listLeadsProviderRejected(value: LeadsPage, failure?: Failure): Case<LeadsPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listLeadsInvalidResponse(value: LeadsPage, failure?: Failure): Case<LeadsPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listLeadsDefect(value: LeadsPage, failure?: Failure): Case<LeadsPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listLeads. */
+export function listLeadsRetry(failure: Failure, retryAfterMs = 0): Case<LeadsPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listLeads. */
+export function listLeadsListedDefault(): Case<LeadsPage> {
+  const value = LeadsPageSchema.parse({"leads":[{"adId":"112233445566778","createdTime":"2026-11-08T10:00:00+0000","formId":"123456789012345","id":"987654321012345"}],"nextCursor":""});
+  return branchCase("listed", value);
+}
+/** Default listLeads scenario. */
+export function listLeadsDefault(): Case<LeadsPage> { return listLeadsListedDefault(); }
 
 /** Script the listed branch. */
 export function listLeadFormsListed(value: LeadFormsPage, failure?: Failure): Case<LeadFormsPage> { return branchCase("listed", value, failure); }
@@ -78,20 +107,24 @@ export function getLeadDefault(): Case<LeadMetadata> { return getLeadFoundDefaul
 
 /** Scripted operations and manifest defaults for this connector. */
 export class GeneratedMock implements Operations {
+  readonly #listLeads: MockQuery<ListLeadsInput, LeadsPage>;
   readonly #listLeadForms: MockQuery<ListLeadFormsInput, LeadFormsPage>;
   readonly #getLead: MockQuery<GetLeadInput, LeadMetadata>;
   readonly #connection: Connection;
 
   constructor(connectionName: string) {
+    this.#listLeads = newQuery<ListLeadsInput, LeadsPage>(ListLeadsDefinition).default(listLeadsDefault());
     this.#listLeadForms = newQuery<ListLeadFormsInput, LeadFormsPage>(ListLeadFormsDefinition).default(listLeadFormsDefault());
     this.#getLead = newQuery<GetLeadInput, LeadMetadata>(GetLeadDefinition).default(getLeadDefault());
     this.#connection = newConnectionWithOperations(this, { provider: ProviderID, name: connectionName });
   }
 
   connection(): Connection { return this.#connection; }
+  listLeads(): MockQuery<ListLeadsInput, LeadsPage> { return this.#listLeads; }
   listLeadForms(): MockQuery<ListLeadFormsInput, LeadFormsPage> { return this.#listLeadForms; }
   getLead(): MockQuery<GetLeadInput, LeadMetadata> { return this.#getLead; }
   assertNoFailures(): void {
+    this.#listLeads.assertNoFailures();
     this.#listLeadForms.assertNoFailures();
     this.#getLead.assertNoFailures();
   }

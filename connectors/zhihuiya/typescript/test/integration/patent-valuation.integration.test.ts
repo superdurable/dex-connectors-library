@@ -34,7 +34,11 @@ it('retries Zhihuiya 503 through a real Dex Worker and persists the patent valua
   const directory = await mkdtemp(join(tmpdir(), 'dex-zhihuiya-ts-integration-'));
   const cache = openBlobCache({ directory, maxBytes: 64 * 1024 * 1024 });
   const provider = new ZhihuiyaClient({}, { resolve: async () => ({ apiKey: new SecretString('sk-private') }) }, {
-    send: request => sendProviderRequest({ ...request, url: `http://127.0.0.1:${address.port}/patent-valuation-data/patent_valuation?patent_number=JP6012277B2`, addressPolicy: 'privateNetworkHTTP' }),
+    send: request => {
+      const url = new URL(request.url);
+      expect(url.origin).toBe('https://connect.zhihuiya.com');
+      return sendProviderRequest({ ...request, url: `http://127.0.0.1:${address.port}${url.pathname}${url.search}`, addressPolicy: 'privateNetworkHTTP' });
+    },
   });
   const flow = new PatentValuationFlow(newConnection(provider, { provider: 'zhihuiya', name: ConnectionName }));
   const registry = new Registry([flow]);

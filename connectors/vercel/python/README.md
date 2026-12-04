@@ -1,18 +1,10 @@
 # Vercel connector for Python
 
-Install with `pip install dex-connector-vercel==0.1.0`. The package requires
-`dex-connectors-sdk==0.1.0` and `dex-python-sdk>=1.28.0`, and implements the
-manifest Queries `listDeployments` and `getDeployment` with the same branches,
-defaults, and failure classification as the Go module.
+Install with `pip install dex-connector-vercel==0.2.0`. The package requires `dex-connectors-sdk==0.12.0` and `dex-python-sdk>=1.28.0`. It supports all 15 connector operations, including deployments, projects, and project domains. [Operations and branches](../README.md)
 
-## Operations
+Custom connections using `new_connection_with_operations` must bind the 13 added handlers. Project creation and domain assignment each allow up to three possibly effective sends and select `uncertain` if Vercel never confirms the write.
 
-| Operation | Factory | Happy branch | Optional branches |
-| --- | --- | --- | --- |
-| `listDeployments` | `new_list_deployments_step` | `listed` | `providerRejected`, `invalidResponse`, `defect` |
-| `getDeployment` | `new_get_deployment_step` | `found` | `notFound`, `providerRejected`, `invalidResponse`, `defect` |
-
-Both accept an optional `team_id`; blank uses the personal account.
+The deployment reads accept an optional `team_id`. Blank uses the personal account.
 `getDeployment` takes a deployment ID or hostname and needs a `uid` or `id` in
 the response. 408, 409, 429, 5xx, and transport failures retry. On
 `getDeployment`, HTTP 404 selects `notFound`; other non-200 responses select
@@ -27,12 +19,13 @@ in the `Authorization: Bearer` header and is resolved for every attempt.
 
 ## Example
 
-[`examples/vercel_lookup`](examples/vercel_lookup/flow.py) lists deployments
-and records them. Run the Worker with
+The Worker registers the deployment lookup and the 13 new resource Flows. [Runnable Flows](examples/vercel_lookup/README.md) Run the Worker with
 `uv run python -m examples.vercel_lookup.worker` after `dexcli dev` has loaded
 a project containing the `vercel` connection.
 
 ## Tests
 
-`vercelmock.Mock` scripts both Queries and defaults to the manifest answers.
+`vercelmock.Mock` scripts the operations and defaults to the manifest answers.
 Run `uv run pytest tests` for provider parity and manifest contract checks.
+
+Local Dex integration runs all 13 new Flows with a stand-in provider. Live Vercel authorization and provider behavior remain unverified.

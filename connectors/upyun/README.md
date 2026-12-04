@@ -11,3 +11,5 @@ HTTP 429, server errors and transport failures retry. A definite HTTP rejection 
 The runnable example is in [`go/examples/usage-read`](go/examples/usage-read). Provider tests use a local HTTP server and a fixed signing vector. Real UPYUN operator authorization and live service usage remain unverified without a user-controlled account.
 
 The [TypeScript package](typescript/README.md) implements `getServiceUsage`, replays Go-recorded provider scenarios, and includes a real Dex Worker/Client example. Live UPYUN authorization remains unverified without user-controlled operator credentials.
+
+Runnable storage usage Workers and conformance tests are available for [Java](java/README.md) and [Rust](rust/README.md).

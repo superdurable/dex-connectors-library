@@ -9,7 +9,7 @@ import json
 import unicodedata
 from dataclasses import dataclass
 from datetime import UTC, datetime
-from typing import Any
+from typing import TYPE_CHECKING, Any
 from urllib.parse import quote, urlsplit
 
 import httpx
@@ -37,6 +37,9 @@ from ._generated.config import Config as Config
 from ._generated.config import Credentials as Credentials
 from ._generated.definitions import GET_QUEUE_METRICS_DEFINITION
 from .models import GetQueueMetricsInput, QueueMetrics
+
+if TYPE_CHECKING:
+    from .publish import PublishMessageOperation
 
 
 @dataclass(frozen=True, slots=True)
@@ -102,7 +105,7 @@ def _decode_queue(body: bytes, input: GetQueueMetricsInput) -> QueueMetrics:
 
 
 class Client:
-    """Resolve Basic Auth credentials per call and inspect one queue."""
+    """Inspect queues and publish messages using per-call Basic Auth credentials."""
 
     def __init__(
         self,
@@ -136,15 +139,27 @@ class Client:
         if self._owns_client:
             await self.http_client.aclose()
 
-    async def _get(self, call: Call, virtual_host: str, name: str) -> _Exchange:
+    def publish_message(self) -> PublishMessageOperation:
+        """Bind the bounded-send publish Mutation to this client."""
+        from .publish import PublishMessageOperation
+
+        return PublishMessageOperation(self)
+
+    async def _authorization(self, call: Call) -> str | None:
         try:
             credential = await self.credentials.resolve(call)
             username, password = credential.username, credential.password.reveal()
-        except (ValueError, LookupError, OSError, AttributeError):
-            return _Exchange(error="credential")
+        except Exception:
+            return None
         if not _valid_basic_credential(username) or ":" in username or not _valid_basic_credential(password):
-            return _Exchange(error="credential")
+            return None
         encoded_credential = base64.b64encode(f"{username}:{password}".encode("ascii")).decode("ascii")
+        return "Basic " + encoded_credential
+
+    async def _get(self, call: Call, virtual_host: str, name: str) -> _Exchange:
+        authorization = await self._authorization(call)
+        if authorization is None:
+            return _Exchange(error="credential")
         endpoint = (
             self.management_url + "/api/queues/" + quote(virtual_host, safe="") + "/" + quote(name, safe="")
         )
@@ -152,7 +167,7 @@ class Client:
             request = self.http_client.build_request(
                 "GET",
                 endpoint,
-                headers={"Accept": "application/json", "Authorization": "Basic " + encoded_credential},
+                headers={"Accept": "application/json", "Authorization": authorization},
             )
             response, _ = await send_traced(self.http_client, request)
         except (ProviderTransportError, httpx.HTTPError, ValueError):

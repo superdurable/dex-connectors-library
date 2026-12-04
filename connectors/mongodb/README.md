@@ -9,7 +9,7 @@ optional branches. Temporary network, timeout, and retryable read failures
 return Retry to Dex. So do DNS lookup failures, including `mongodb+srv://`
 SRV lookups; only a URI the driver rejects selects `defect`.
 
-`aggregateDocuments` runs a bounded, read-only aggregation pipeline. It allows common read stages such as `$match`, `$project`, `$group`, `$sort`, `$lookup`, and `$facet`, while rejecting `$out`, `$merge`, server-side JavaScript, and unsupported stages. It appends a final limit to bound returned documents. The happy branch is `aggregated`; truncation, rejection, invalid response, and local defects remain optional branches. Unknown read outcomes retry safely.
+`aggregateDocuments` runs a bounded, read-only aggregation pipeline. It allows common read stages such as `$match`, `$project`, `$group`, `$sort`, `$lookup`, and `$facet`, while rejecting `$out`, `$merge`, server-side JavaScript, and unsupported stages. Pipeline stages keep their array order. Fields inside a stage follow Go’s UTF-8 key order, including the fields in a compound sort. It appends a final limit to bound returned documents. The happy branch is `aggregated`; truncation, rejection, invalid response, and local defects remain optional branches. Unknown read outcomes retry safely.
 
 See the [MongoDB aggregation guide](https://www.mongodb.com/docs/drivers/go/v1.x/fundamentals/aggregation/) for pipeline behavior and stage syntax.
 
@@ -46,8 +46,7 @@ The checked-in [document discovery Flow](go/examples/document-discovery/README.m
 uses `mongodb.NewFindDocumentsStep` and a static Dex connection. Its default
 mock runs through a real Dex Worker and Client. The provider tests use the
 official driver's mock deployment to verify the wire command, BSON encoding,
-count truncation, rejection, and retry classification. A real MongoDB read,
-Atlas authorization, and network access have not yet been verified.
+count truncation, rejection, and retry classification. The language integration suites also exercise real MongoDB reads. Hosted Atlas authorization remains unverified.
 
 From `go/`, run:
 
@@ -58,6 +57,9 @@ GOWORK=off go vet ./...
 
 The [Python package](python/README.md) uses PyMongo's native asynchronous
 driver. The [TypeScript package](typescript/README.md) uses MongoDB's Node.js
-driver. Both include runnable Dex Flows, driver unit tests, and real Dex mock
-integration tests. Their native MongoDB service integration tests run in CI;
+driver. Both expose `findDocuments` and `aggregateDocuments`. Each language includes a
+status-count Flow that groups matching documents and stores the result, driver
+unit tests, and real Dex Worker integration tests. Their native MongoDB service integration tests run in CI;
 live Atlas authorization remains unverified.
+
+The [Java package](java/README.md) and [Rust crate](rust/README.md) implement both queries with their official MongoDB drivers. Each includes Workers for document lookup and aggregation, with tests against a native MongoDB service and Dex.

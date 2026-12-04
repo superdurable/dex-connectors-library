@@ -2,12 +2,260 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import type { QueryDefinition } from '@superdurable/connectors-sdk';
+import type { MutationDefinition, QueryDefinition } from '@superdurable/connectors-sdk';
 
 /** Stable connector identity. */
 export const ConnectorID = "elevenlabs";
 /** Provider identity for named connections. */
 export const ProviderID = "elevenlabs";
+
+/** Branch IDs for listModels. */
+export const ListModelsBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** ElevenLabs returned available models. */
+export const ListModelsBranchListed = ListModelsBranch.Listed;
+/** ElevenLabs rejected model listing. */
+export const ListModelsBranchProviderRejected = ListModelsBranch.ProviderRejected;
+/** ElevenLabs returned invalid model data. */
+export const ListModelsBranchInvalidResponse = ListModelsBranch.InvalidResponse;
+/** Credentials are unavailable or invalid. */
+export const ListModelsBranchDefect = ListModelsBranch.Defect;
+/** Manifest definition for listModels. */
+export const ListModelsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listModels" },
+  branches: [
+    { id: "listed", description: "ElevenLabs returned available models." },
+    { id: "providerRejected", description: "ElevenLabs rejected model listing.", optional: true },
+    { id: "invalidResponse", description: "ElevenLabs returned invalid model data.", optional: true },
+    { id: "defect", description: "Credentials are unavailable or invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listModels. */
+export const ListModelsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listHistoryItems. */
+export const ListHistoryItemsBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** ElevenLabs returned a history page. */
+export const ListHistoryItemsBranchListed = ListHistoryItemsBranch.Listed;
+/** ElevenLabs rejected history listing. */
+export const ListHistoryItemsBranchProviderRejected = ListHistoryItemsBranch.ProviderRejected;
+/** ElevenLabs returned invalid history data. */
+export const ListHistoryItemsBranchInvalidResponse = ListHistoryItemsBranch.InvalidResponse;
+/** History filters or credentials are invalid. */
+export const ListHistoryItemsBranchDefect = ListHistoryItemsBranch.Defect;
+/** Manifest definition for listHistoryItems. */
+export const ListHistoryItemsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listHistoryItems" },
+  branches: [
+    { id: "listed", description: "ElevenLabs returned a history page." },
+    { id: "providerRejected", description: "ElevenLabs rejected history listing.", optional: true },
+    { id: "invalidResponse", description: "ElevenLabs returned invalid history data.", optional: true },
+    { id: "defect", description: "History filters or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listHistoryItems. */
+export const ListHistoryItemsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getHistoryItem. */
+export const GetHistoryItemBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** ElevenLabs returned the generated item. */
+export const GetHistoryItemBranchFound = GetHistoryItemBranch.Found;
+/** The generated item is unavailable. */
+export const GetHistoryItemBranchNotFound = GetHistoryItemBranch.NotFound;
+/** ElevenLabs rejected item retrieval. */
+export const GetHistoryItemBranchProviderRejected = GetHistoryItemBranch.ProviderRejected;
+/** ElevenLabs returned invalid item data. */
+export const GetHistoryItemBranchInvalidResponse = GetHistoryItemBranch.InvalidResponse;
+/** History item ID or credentials are invalid. */
+export const GetHistoryItemBranchDefect = GetHistoryItemBranch.Defect;
+/** Manifest definition for getHistoryItem. */
+export const GetHistoryItemDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getHistoryItem" },
+  branches: [
+    { id: "found", description: "ElevenLabs returned the generated item." },
+    { id: "notFound", description: "The generated item is unavailable.", optional: true },
+    { id: "providerRejected", description: "ElevenLabs rejected item retrieval.", optional: true },
+    { id: "invalidResponse", description: "ElevenLabs returned invalid item data.", optional: true },
+    { id: "defect", description: "History item ID or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getHistoryItem. */
+export const GetHistoryItemMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for deleteHistoryItem. */
+export const DeleteHistoryItemBranch = {
+  Deleted: "deleted",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** The generated item is absent. */
+export const DeleteHistoryItemBranchDeleted = DeleteHistoryItemBranch.Deleted;
+/** ElevenLabs rejected deletion. */
+export const DeleteHistoryItemBranchProviderRejected = DeleteHistoryItemBranch.ProviderRejected;
+/** ElevenLabs returned an invalid deletion confirmation. */
+export const DeleteHistoryItemBranchInvalidResponse = DeleteHistoryItemBranch.InvalidResponse;
+/** History item ID or credentials are invalid. */
+export const DeleteHistoryItemBranchDefect = DeleteHistoryItemBranch.Defect;
+/** Manifest definition for deleteHistoryItem. */
+export const DeleteHistoryItemDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteHistoryItem" },
+  branches: [
+    { id: "deleted", description: "The generated item is absent." },
+    { id: "providerRejected", description: "ElevenLabs rejected deletion.", optional: true },
+    { id: "invalidResponse", description: "ElevenLabs returned an invalid deletion confirmation.", optional: true },
+    { id: "defect", description: "History item ID or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deleteHistoryItem. */
+export const DeleteHistoryItemMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for getVoice. */
+export const GetVoiceBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** ElevenLabs returned the requested voice. */
+export const GetVoiceBranchFound = GetVoiceBranch.Found;
+/** The voice does not exist. */
+export const GetVoiceBranchNotFound = GetVoiceBranch.NotFound;
+/** ElevenLabs conclusively rejected the read. */
+export const GetVoiceBranchProviderRejected = GetVoiceBranch.ProviderRejected;
+/** ElevenLabs returned malformed or oversized voice data. */
+export const GetVoiceBranchInvalidResponse = GetVoiceBranch.InvalidResponse;
+/** Local voice ID or credentials are invalid. */
+export const GetVoiceBranchDefect = GetVoiceBranch.Defect;
+/** Manifest definition for getVoice. */
+export const GetVoiceDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getVoice" },
+  branches: [
+    { id: "found", description: "ElevenLabs returned the requested voice." },
+    { id: "notFound", description: "The voice does not exist.", optional: true },
+    { id: "providerRejected", description: "ElevenLabs conclusively rejected the read.", optional: true },
+    { id: "invalidResponse", description: "ElevenLabs returned malformed or oversized voice data.", optional: true },
+    { id: "defect", description: "Local voice ID or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getVoice. */
+export const GetVoiceMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for editVoiceMetadata. */
+export const EditVoiceMetadataBranch = {
+  Edited: "edited",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** ElevenLabs accepted the voice metadata edit. */
+export const EditVoiceMetadataBranchEdited = EditVoiceMetadataBranch.Edited;
+/** The voice is unavailable. */
+export const EditVoiceMetadataBranchNotFound = EditVoiceMetadataBranch.NotFound;
+/** ElevenLabs rejected the metadata edit. */
+export const EditVoiceMetadataBranchProviderRejected = EditVoiceMetadataBranch.ProviderRejected;
+/** ElevenLabs returned an invalid edit confirmation. */
+export const EditVoiceMetadataBranchInvalidResponse = EditVoiceMetadataBranch.InvalidResponse;
+/** Voice ID and metadata or credentials are invalid. */
+export const EditVoiceMetadataBranchDefect = EditVoiceMetadataBranch.Defect;
+/** Manifest definition for editVoiceMetadata. */
+export const EditVoiceMetadataDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "editVoiceMetadata" },
+  branches: [
+    { id: "edited", description: "ElevenLabs accepted the voice metadata edit." },
+    { id: "notFound", description: "The voice is unavailable.", optional: true },
+    { id: "providerRejected", description: "ElevenLabs rejected the metadata edit.", optional: true },
+    { id: "invalidResponse", description: "ElevenLabs returned an invalid edit confirmation.", optional: true },
+    { id: "defect", description: "Voice ID and metadata or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for editVoiceMetadata. */
+export const EditVoiceMetadataMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for deleteVoice. */
+export const DeleteVoiceBranch = {
+  Deleted: "deleted",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** The voice is absent. */
+export const DeleteVoiceBranchDeleted = DeleteVoiceBranch.Deleted;
+/** ElevenLabs rejected voice deletion. */
+export const DeleteVoiceBranchProviderRejected = DeleteVoiceBranch.ProviderRejected;
+/** ElevenLabs returned an invalid deletion confirmation. */
+export const DeleteVoiceBranchInvalidResponse = DeleteVoiceBranch.InvalidResponse;
+/** Voice ID or credentials are invalid. */
+export const DeleteVoiceBranchDefect = DeleteVoiceBranch.Defect;
+/** Manifest definition for deleteVoice. */
+export const DeleteVoiceDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteVoice" },
+  branches: [
+    { id: "deleted", description: "The voice is absent." },
+    { id: "providerRejected", description: "ElevenLabs rejected voice deletion.", optional: true },
+    { id: "invalidResponse", description: "ElevenLabs returned an invalid deletion confirmation.", optional: true },
+    { id: "defect", description: "Voice ID or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deleteVoice. */
+export const DeleteVoiceMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for updateVoiceSettings. */
+export const UpdateVoiceSettingsBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** ElevenLabs confirmed the voice settings replacement. */
+export const UpdateVoiceSettingsBranchUpdated = UpdateVoiceSettingsBranch.Updated;
+/** The voice does not exist. */
+export const UpdateVoiceSettingsBranchNotFound = UpdateVoiceSettingsBranch.NotFound;
+/** ElevenLabs conclusively rejected the settings. */
+export const UpdateVoiceSettingsBranchProviderRejected = UpdateVoiceSettingsBranch.ProviderRejected;
+/** Local settings or credentials are invalid. */
+export const UpdateVoiceSettingsBranchDefect = UpdateVoiceSettingsBranch.Defect;
+/** Manifest definition for updateVoiceSettings. */
+export const UpdateVoiceSettingsDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateVoiceSettings" },
+  branches: [
+    { id: "updated", description: "ElevenLabs confirmed the voice settings replacement." },
+    { id: "notFound", description: "The voice does not exist.", optional: true },
+    { id: "providerRejected", description: "ElevenLabs conclusively rejected the settings.", optional: true },
+    { id: "defect", description: "Local settings or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updateVoiceSettings. */
+export const UpdateVoiceSettingsMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
 
 /** Branch IDs for listVoices. */
 export const ListVoicesBranch = {

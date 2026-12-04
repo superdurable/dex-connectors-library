@@ -13,16 +13,47 @@ from dex_connectors.sdk.projectconfig import load_from_environment
 from dex_connectors.drip import new_project_connection
 
 from .flow import CONNECTION_NAME, AccountDiscoveryFlow
+from .operations import (
+    ActivateCampaignFlow,
+    DeleteSubscriberFlow,
+    GetCampaignFlow,
+    ListCampaignsFlow,
+    ListCampaignSubscribersFlow,
+    ListSubscriberCampaignSubscriptionsFlow,
+    ListSubscribersFlow,
+    PauseCampaignFlow,
+    RemoveSubscriberFromCampaignFlow,
+    SubscribeToCampaignFlow,
+    UnsubscribeSubscriberFromAllFlow,
+    UpsertSubscriberFlow,
+)
 
 
 async def run_worker() -> None:
-    """Load the named Dex Web connection and serve Drip reads."""
+    """Load the named Dex Web connection and serve Drip Flows."""
     project = await load_from_environment()
     connection = None
     cache = None
     try:
         connection = new_project_connection(project, CONNECTION_NAME)
-        registry = dex.Registry([AccountDiscoveryFlow(connection)], allow_async_handlers=True)
+        registry = dex.Registry(
+            [
+                AccountDiscoveryFlow(connection),
+                ListCampaignsFlow(connection),
+                GetCampaignFlow(connection),
+                ActivateCampaignFlow(connection),
+                PauseCampaignFlow(connection),
+                ListCampaignSubscribersFlow(connection),
+                ListSubscriberCampaignSubscriptionsFlow(connection),
+                SubscribeToCampaignFlow(connection),
+                RemoveSubscriberFromCampaignFlow(connection),
+                UnsubscribeSubscriberFromAllFlow(connection),
+                ListSubscribersFlow(connection),
+                UpsertSubscriberFlow(connection),
+                DeleteSubscriberFlow(connection),
+            ],
+            allow_async_handlers=True,
+        )
         cache_directory = os.environ.get(
             "DEX_BLOB_CACHE_DIR",
             str(Path(tempfile.gettempdir()) / "dex-drip-client-discovery-blobs"),

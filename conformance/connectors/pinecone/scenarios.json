@@ -65,6 +65,78 @@
       "operation": "fetchVectors"
     },
     {
+      "callId": "33333333-3333-5333-8333-000000000001",
+      "exchanges": [
+        {
+          "body": "{\"vectors\":{\"z\":{\"id\":\"z\",\"values\":[0.1,0.123456789]},\"a\":{\"id\":\"a\",\"values\":[null,1]}}, \"namespace\":\"example\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/vectors/fetch",
+          "query": {
+            "ids": [
+              "z",
+              "a"
+            ],
+            "namespace": [
+              "example"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Key": [
+              "pinecone-test-key"
+            ],
+            "User-Agent": [
+              "superdurable-pinecone/0.1"
+            ],
+            "X-Pinecone-Api-Version": [
+              "2025-04"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "fetched",
+        "failureKind": "",
+        "output": {
+          "namespace": "example",
+          "vectors": [
+            {
+              "id": "a",
+              "values": [
+                0,
+                1
+              ]
+            },
+            {
+              "id": "z",
+              "values": [
+                0.1,
+                0.12345679
+              ]
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "ids": [
+          "z",
+          "a"
+        ],
+        "namespace": "example"
+      },
+      "name": "fetchVectors-sortsAndRounds",
+      "operation": "fetchVectors"
+    },
+    {
       "callId": "33333333-3333-5333-8333-000000000002",
       "exchanges": [
         {
@@ -765,6 +837,67 @@
       },
       "input": {},
       "name": "describeIndexStats-success",
+      "operation": "describeIndexStats"
+    },
+    {
+      "callId": "33333333-3333-5333-8333-000000000015",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "dimension": 0,
+          "totalVectorCount": 0
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "describeIndexStats-invalidCredential",
+      "operation": "describeIndexStats"
+    },
+    {
+      "callId": "33333333-3333-5333-8333-000000000015",
+      "exchanges": [
+        {
+          "body": "{\"dimension\":2,\"totalVectorCount\":1.0}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/describe_index_stats",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Key": [
+              "pinecone-test-key"
+            ],
+            "User-Agent": [
+              "superdurable-pinecone/0.1"
+            ],
+            "X-Pinecone-Api-Version": [
+              "2025-04"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "dimension": 0,
+          "totalVectorCount": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "describeIndexStats-fractionalCount",
       "operation": "describeIndexStats"
     },
     {
@@ -2183,6 +2316,77 @@
         ]
       },
       "name": "upsertVectors-rejected",
+      "operation": "upsertVectors"
+    },
+    {
+      "callId": "e5dd057a-1a99-599b-94b4-6af18caf74e2",
+      "exchanges": [
+        {
+          "body": "{\"message\":\"request rejected\",\"vectors\":{}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/vectors/upsert",
+          "requestBody": {
+            "namespace": "example",
+            "vectors": [
+              {
+                "id": "vec-meridian",
+                "metadata": {
+                  "region": "west"
+                },
+                "values": [
+                  1,
+                  2
+                ]
+              }
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Key": [
+              "pinecone-test-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-pinecone/0.1"
+            ],
+            "X-Pinecone-Api-Version": [
+              "2025-04"
+            ]
+          },
+          "status": 401
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "TRANSPORT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "e5dd057a-1a99-599b-94b4-6af18caf74e2",
+      "input": {
+        "namespace": "example",
+        "vectors": [
+          {
+            "id": "vec-meridian",
+            "metadata": {
+              "region": "west"
+            },
+            "values": [
+              1,
+              2
+            ]
+          }
+        ]
+      },
+      "name": "upsertVectors-contradictoryRefusal",
       "operation": "upsertVectors"
     },
     {

@@ -21,10 +21,18 @@ ADAPTER = conformance.PythonOperationAdapter(
     CONNECTION,
     kuaidibird,
     lambda http_client, recorder: kuaidibird.Client(
-        kuaidibird.Config(base_url="https://poll.kuaidibird.com"),
+        kuaidibird.Config(
+            base_url="https://poll.kuaidibird.com",
+            max_response_bytes=16 if recorder.scenario["name"] == "queryTracking-oversized" else 1 << 20,
+        ),
         conformance.static_credentials(
             CONNECTION,
-            kuaidibird.Credentials(sdk.SecretString("1237100"), sdk.SecretString("test-api-key")),
+            kuaidibird.Credentials(
+                sdk.SecretString(
+                    "" if recorder.scenario["name"] == "queryTracking-badCredentials" else "1237100"
+                ),
+                sdk.SecretString("test-api-key"),
+            ),
         ),
         http_client,
     ),

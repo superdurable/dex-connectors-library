@@ -5,6 +5,64 @@
     "publicDefault": "('default', ())",
     "publicType": "('map', 'str', 'str')"
   },
+  "amazon_sns.SNSNotification.message": {
+    "generatedDefault": "('default', '')",
+    "generatedType": "'str'",
+    "publicDefault": "('required',)",
+    "publicType": "'str'"
+  },
+  "amazon_sns.SNSNotification.messageID": {
+    "generatedDefault": "('default', '')",
+    "generatedType": "'str'",
+    "publicDefault": "('required',)",
+    "publicType": "'str'"
+  },
+  "amazon_sns.SNSNotification.publishedAt": {
+    "generatedDefault": "('default', datetime.datetime(1, 1, 1, 0, 0, tzinfo=datetime.timezone.utc))",
+    "generatedMetadata": {
+      "dex_json_format": "rfc3339"
+    },
+    "generatedType": "'datetime'",
+    "publicDefault": "('required',)",
+    "publicMetadata": {},
+    "publicType": "'str'"
+  },
+  "amazon_sns.SNSNotification.topicARN": {
+    "generatedDefault": "('default', '')",
+    "generatedType": "'str'",
+    "publicDefault": "('required',)",
+    "publicType": "'str'"
+  },
+  "buffer.EditPostInput.assets": {
+    "generatedDefault": "('default', ('tuple', ()))",
+    "generatedType": "('sequence', ('record', (('thumbnailOffsetMs', ('optional', 'int')), ('thumbnailUrl', 'str'), ('title', 'str'), ('type', 'str'), ('url', 'str'))))",
+    "publicDefault": "('default', None)",
+    "publicType": "('optional', ('sequence', ('record', (('thumbnailOffsetMs', ('optional', 'int')), ('thumbnailUrl', 'str'), ('title', 'str'), ('type', 'str'), ('url', 'str')))))"
+  },
+  "campaignmonitor.CreateDraftCampaignInput.listIds": {
+    "generatedDefault": "('default', ('tuple', ()))",
+    "generatedType": "('sequence', 'str')",
+    "publicDefault": "('default', None)",
+    "publicType": "('optional', ('sequence', 'str'))"
+  },
+  "campaignmonitor.CreateDraftCampaignInput.segmentIds": {
+    "generatedDefault": "('default', ('tuple', ()))",
+    "generatedType": "('sequence', 'str')",
+    "publicDefault": "('default', None)",
+    "publicType": "('optional', ('sequence', 'str'))"
+  },
+  "campaignmonitor.CreateSegmentInput.ruleGroups": {
+    "generatedDefault": "('default', ('tuple', ()))",
+    "generatedType": "('sequence', ('record', (('rules', ('optional', ('sequence', ('record', (('clause', 'str'), ('ruleType', 'str')))))),)))",
+    "publicDefault": "('default', None)",
+    "publicType": "('optional', ('sequence', ('record', (('rules', ('optional', ('sequence', ('record', (('clause', 'str'), ('ruleType', 'str')))))),))))"
+  },
+  "campaignmonitor.UpdateSegmentInput.ruleGroups": {
+    "generatedDefault": "('default', ('tuple', ()))",
+    "generatedType": "('sequence', ('record', (('rules', ('optional', ('sequence', ('record', (('clause', 'str'), ('ruleType', 'str')))))),)))",
+    "publicDefault": "('default', None)",
+    "publicType": "('optional', ('sequence', ('record', (('rules', ('optional', ('sequence', ('record', (('clause', 'str'), ('ruleType', 'str')))))),))))"
+  },
   "google_gemini.Content.parts": {
     "generatedDefault": "('default', ('tuple', ()))",
     "generatedType": "('optional', ('sequence', ('record', (('text', 'str'),))))",
@@ -77,6 +135,30 @@
     "publicDefault": "('default', ('list', ()))",
     "publicType": "('sequence', 'str')"
   },
+  "google_gmail.Thread.messages": {
+    "generatedDefault": "('default', ('tuple', ()))",
+    "generatedType": "('optional', ('sequence', ('record', (('from', 'str'), ('htmlBody', 'str'), ('inReplyTo', 'str'), ('labelIds', ('sequence', 'str')), ('messageId', 'str'), ('receivedAt', 'datetime'), ('references', 'str'), ('replyTo', 'str'), ('rfcMessageId', 'str'), ('snippet', 'str'), ('subject', 'str'), ('textBody', 'str'), ('threadId', 'str'), ('to', ('sequence', 'str'))))))",
+    "publicDefault": "('default', ('tuple', ()))",
+    "publicType": "('sequence', ('record', (('from', 'str'), ('htmlBody', 'str'), ('inReplyTo', 'str'), ('labelIds', ('sequence', 'str')), ('messageId', 'str'), ('receivedAt', 'datetime'), ('references', 'str'), ('replyTo', 'str'), ('rfcMessageId', 'str'), ('snippet', 'str'), ('subject', 'str'), ('textBody', 'str'), ('threadId', 'str'), ('to', ('sequence', 'str')))))"
+  },
+  "google_search_console.Sitemap.errors": {
+    "generatedDefault": "('default', '')",
+    "generatedType": "'str'",
+    "publicDefault": "('default', None)",
+    "publicType": "('optional', 'int')"
+  },
+  "google_search_console.Sitemap.warnings": {
+    "generatedDefault": "('default', '')",
+    "generatedType": "'str'",
+    "publicDefault": "('default', None)",
+    "publicType": "('optional', 'int')"
+  },
+  "google_search_console.SitemapsPage.sitemaps": {
+    "generatedDefault": "('default', ('tuple', ()))",
+    "generatedType": "('optional', ('sequence', ('record', (('errors', 'str'), ('isPending', 'bool'), ('isSitemapsIndex', 'bool'), ('lastDownloaded', 'str'), ('lastSubmitted', 'str'), ('path', 'str'), ('type', 'str'), ('warnings', 'str')))))",
+    "publicDefault": "('default', ('tuple', ()))",
+    "publicType": "('sequence', ('record', (('errors', ('optional', 'int')), ('isPending', 'bool'), ('isSitemapsIndex', 'bool'), ('lastDownloaded', 'str'), ('lastSubmitted', 'str'), ('path', 'str'), ('type', 'str'), ('warnings', ('optional', 'int')))))"
+  },
   "openai.CreateRequest.StructuredOutput": {
     "generatedDefault": "('default', None)",
     "generatedType": "('optional', ('record', (('description', 'str'), ('name', 'str'), ('schema', ('optional', ('map', 'str', 'any'))), ('strict', 'bool'))))",
@@ -118,6 +200,18 @@
     "generatedType": "'datetime'",
     "publicDefault": "('default', None)",
     "publicType": "('optional', 'datetime')"
+  },
+  "stripe.CheckoutSessionEvent.session": {
+    "generatedDefault": "('default', ('record', (('amountTotal', 0), ('clientReferenceId', ''), ('currency', ''), ('expiresAt', datetime.datetime(1, 1, 1, 0, 0, tzinfo=datetime.timezone.utc)), ('id', ''), ('metadata', ()), ('paymentIntentId', ''), ('paymentStatus', ''), ('status', ''), ('url', ''))))",
+    "generatedType": "('record', (('amountTotal', 'int'), ('clientReferenceId', 'str'), ('currency', 'str'), ('expiresAt', 'datetime'), ('id', 'str'), ('metadata', ('map', 'str', 'str')), ('paymentIntentId', 'str'), ('paymentStatus', 'str'), ('status', 'str'), ('url', 'str')))",
+    "publicDefault": "('required',)",
+    "publicType": "('record', (('amountTotal', 'int'), ('clientReferenceId', 'str'), ('currency', 'str'), ('expiresAt', ('optional', 'datetime')), ('id', 'str'), ('metadata', ('map', 'str', 'str')), ('paymentIntentId', 'str'), ('paymentStatus', 'str'), ('status', 'str'), ('url', 'str')))"
+  },
+  "stripe.CheckoutSessionEvent.type": {
+    "generatedDefault": "('default', '')",
+    "generatedType": "'str'",
+    "publicDefault": "('required',)",
+    "publicType": "'str'"
   },
   "stripe.CreateACHCheckoutSessionInput.cancelUrl": {
     "generatedDefault": "('default', '')",

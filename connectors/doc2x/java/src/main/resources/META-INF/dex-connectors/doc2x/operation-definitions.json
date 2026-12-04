@@ -1,0 +1,42 @@
+{
+  "getParseStatus": {
+    "branches": [
+      {
+        "description": "Doc2X returned the current task state.",
+        "id": "found",
+        "optional": false
+      },
+      {
+        "description": "Doc2X rejected the key or task identifier.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Doc2X returned malformed or oversized status data.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "The local API Key or task identifier is invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "doc2x",
+      "operationId": "getParseStatus"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  }
+}

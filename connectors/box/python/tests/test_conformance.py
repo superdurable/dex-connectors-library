@@ -14,11 +14,7 @@ ROOT = Path(__file__).parents[4]
 sys.path.insert(0, str(ROOT / "conformance/runners/python"))
 from connector_scenarios import PythonOperationAdapter, load_scenarios, replay, static_credentials  # type: ignore[import-not-found]  # noqa: E402
 
-SCENARIOS = [
-    scenario
-    for scenario in load_scenarios(ROOT / "conformance/connectors/box/scenarios.json")
-    if scenario["operation"] in {"downloadFile", "uploadFile"}
-]
+SCENARIOS = load_scenarios(ROOT / "conformance/connectors/box/scenarios.json")
 CONNECTION = sdk.ConnectionRef("box", "box")
 
 
@@ -49,7 +45,26 @@ def create_client(http_client: object, recorder: object) -> box.Client:
     )
 
 
-ADAPTER = PythonOperationAdapter("box", CONNECTION, box, create_client)
+ADAPTER = PythonOperationAdapter(
+    "box",
+    CONNECTION,
+    box,
+    create_client,
+    with_context=True,
+    input_types={
+        key: value
+        for key, value in (
+            ("createFolder", box.CreateBoxFolderInput),
+            ("copyFile", box.CopyBoxFileInput),
+            ("copyFolder", box.CopyBoxFolderInput),
+            ("createFile", box.CreateBoxFileInput),
+            ("shareFile", box.ShareBoxFileInput),
+            ("shareFolder", box.ShareBoxFolderInput),
+            ("updateFile", box.UpdateBoxFileInput),
+            ("updateFolder", box.UpdateBoxFolderInput),
+        )
+    },
+)
 
 
 @pytest.mark.parametrize("scenario", SCENARIOS, ids=lambda scenario: scenario["name"])

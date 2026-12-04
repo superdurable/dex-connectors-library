@@ -43,6 +43,7 @@ from .models import Ticket, TicketComment, TicketUser
 from .request_spacing_limiter import RequestSpacingLimiter
 
 if TYPE_CHECKING:
+    from . import management
     from .operations import (
         CreateTicketOperation,
         GetTicketOperation,
@@ -78,6 +79,10 @@ class Exchange:
     """A non-2xx body carries a ticket ID, which contradicts a refusal."""
     has_credential_echo: bool = False
     """A non-2xx body contains the API token, so it cannot prove a refusal."""
+    has_readable_error: bool = False
+    """A non-2xx body contains a safe provider error token."""
+    has_other_provider_identity: bool = False
+    """A non-2xx body may contain an accepted resource identity."""
 
 
 def failure(kind: FailureKind, operation: str, message: str) -> Failure:
@@ -159,6 +164,8 @@ def _int_field(value: dict[str, Any], key: str) -> int:
         return 0
     if type(field) is not int:
         raise ValueError(f"{key} is not an integer")
+    if not -(1 << 63) <= field < (1 << 63):
+        raise ValueError(f"{key} is outside the signed 64-bit integer range")
     return field
 
 
@@ -343,6 +350,126 @@ class Client:
 
         return UpdateTicketOperation(self)
 
+    def list_tickets(self) -> "management.ListTicketsOperation":
+        """Bind the listTickets operation."""
+        from .management import ListTicketsOperation
+
+        return ListTicketsOperation(self)
+
+    def delete_ticket(self) -> "management.DeleteTicketOperation":
+        """Bind the deleteTicket operation."""
+        from .management import DeleteTicketOperation
+
+        return DeleteTicketOperation(self)
+
+    def recover_suspended_ticket(self) -> "management.RecoverSuspendedTicketOperation":
+        """Bind the recoverSuspendedTicket operation."""
+        from .management import RecoverSuspendedTicketOperation
+
+        return RecoverSuspendedTicketOperation(self)
+
+    def list_ticket_fields(self) -> "management.ListTicketFieldsOperation":
+        """Bind the listTicketFields operation."""
+        from .management import ListTicketFieldsOperation
+
+        return ListTicketFieldsOperation(self)
+
+    def get_ticket_field(self) -> "management.GetTicketFieldOperation":
+        """Bind the getTicketField operation."""
+        from .management import GetTicketFieldOperation
+
+        return GetTicketFieldOperation(self)
+
+    def list_users(self) -> "management.ListUsersOperation":
+        """Bind the listUsers operation."""
+        from .management import ListUsersOperation
+
+        return ListUsersOperation(self)
+
+    def get_user(self) -> "management.GetUserOperation":
+        """Bind the getUser operation."""
+        from .management import GetUserOperation
+
+        return GetUserOperation(self)
+
+    def search_users(self) -> "management.SearchUsersOperation":
+        """Bind the searchUsers operation."""
+        from .management import SearchUsersOperation
+
+        return SearchUsersOperation(self)
+
+    def create_user(self) -> "management.CreateUserOperation":
+        """Bind the createUser operation."""
+        from .management import CreateUserOperation
+
+        return CreateUserOperation(self)
+
+    def update_user(self) -> "management.UpdateUserOperation":
+        """Bind the updateUser operation."""
+        from .management import UpdateUserOperation
+
+        return UpdateUserOperation(self)
+
+    def delete_user(self) -> "management.DeleteUserOperation":
+        """Bind the deleteUser operation."""
+        from .management import DeleteUserOperation
+
+        return DeleteUserOperation(self)
+
+    def list_organizations(self) -> "management.ListOrganizationsOperation":
+        """Bind the listOrganizations operation."""
+        from .management import ListOrganizationsOperation
+
+        return ListOrganizationsOperation(self)
+
+    def count_organizations(self) -> "management.CountOrganizationsOperation":
+        """Bind the countOrganizations operation."""
+        from .management import CountOrganizationsOperation
+
+        return CountOrganizationsOperation(self)
+
+    def get_organization(self) -> "management.GetOrganizationOperation":
+        """Bind the getOrganization operation."""
+        from .management import GetOrganizationOperation
+
+        return GetOrganizationOperation(self)
+
+    def get_organization_related(self) -> "management.GetOrganizationRelatedOperation":
+        """Bind the getOrganizationRelated operation."""
+        from .management import GetOrganizationRelatedOperation
+
+        return GetOrganizationRelatedOperation(self)
+
+    def list_user_organizations(self) -> "management.ListUserOrganizationsOperation":
+        """Bind the listUserOrganizations operation."""
+        from .management import ListUserOrganizationsOperation
+
+        return ListUserOrganizationsOperation(self)
+
+    def get_user_related(self) -> "management.GetUserRelatedOperation":
+        """Bind the getUserRelated operation."""
+        from .management import GetUserRelatedOperation
+
+        return GetUserRelatedOperation(self)
+
+    def create_organization(self) -> "management.CreateOrganizationOperation":
+        """Bind the createOrganization operation."""
+        from .management import CreateOrganizationOperation
+
+        return CreateOrganizationOperation(self)
+
+    def update_organization(self) -> "management.UpdateOrganizationOperation":
+        """Bind the updateOrganization operation."""
+        from .management import UpdateOrganizationOperation
+
+        return UpdateOrganizationOperation(self)
+
+    def delete_organization(self) -> "management.DeleteOrganizationOperation":
+        """Bind the deleteOrganization operation."""
+        from .management import DeleteOrganizationOperation
+
+        return DeleteOrganizationOperation(self)
+
     async def resolve_credentials(
         self, call: Call, operation: str
     ) -> tuple[Credentials | None, Failure | None]:
@@ -497,6 +624,8 @@ class Client:
         summary = _describe_error(body, credentials.api_token.reveal())
         suffix = f" [{summary}]" if summary else ""
         has_ticket_identity = _has_ticket_identity(body)
+        has_readable_error = _ERROR_TOKEN.fullmatch(summary.partition(";")[0]) is not None
+        has_other_provider_identity = _has_other_provider_identity(body)
         api_token = credentials.api_token.reveal().encode()
         has_credential_echo = bool(api_token) and api_token in body
         retry_after = parse_retry_after(response.headers.get("Retry-After", ""), self.now())
@@ -534,6 +663,8 @@ class Client:
                 has_oversized_body=has_oversized_body,
                 has_ticket_identity=has_ticket_identity,
                 has_credential_echo=has_credential_echo,
+                has_readable_error=has_readable_error,
+                has_other_provider_identity=has_other_provider_identity,
             )
         if 300 <= status < 400:
             return Exchange(
@@ -567,6 +698,8 @@ class Client:
             has_oversized_body=has_oversized_body,
             has_ticket_identity=has_ticket_identity,
             has_credential_echo=has_credential_echo,
+            has_readable_error=has_readable_error,
+            has_other_provider_identity=has_other_provider_identity,
         )
 
     def receipt(self, call: Call, exchange: Exchange, ticket_id: int = 0) -> Receipt:
@@ -600,6 +733,22 @@ def _has_ticket_identity(body: bytes) -> bool:
         and not isinstance(identifier, bool)
         and 0 < identifier <= 9_223_372_036_854_775_807
     )
+
+
+def _has_other_provider_identity(body: bytes) -> bool:
+    try:
+        document = json.loads(body)
+        if not isinstance(document, dict):
+            return True
+        if document.get("data") is not None or _int_field(document, "id") > 0:
+            return True
+        for field in ("user", "organization"):
+            child = document.get(field)
+            if child is not None and (not isinstance(child, dict) or _int_field(child, "id") > 0):
+                return True
+    except (ValueError, TypeError, RecursionError):
+        return True
+    return False
 
 
 def _describe_error(body: bytes, secret: str) -> str:

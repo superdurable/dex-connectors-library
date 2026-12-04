@@ -329,6 +329,326 @@
       "input": {},
       "name": "getServiceUsage-transportFailure",
       "operation": "getServiceUsage"
+    },
+    {
+      "callId": "95e3d710-4319-5e1c-9969-0fc0e22c3022",
+      "exchanges": [
+        {
+          "body": "9223372036854775807",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/bucket/",
+          "query": {
+            "usage": [
+              ""
+            ]
+          },
+          "requestHeaders": {
+            "Authorization": [
+              "UPYUN upyun:fIcB4q0qfCY7X03/yTyngNquwGQ="
+            ],
+            "Date": [
+              "Thu, 02 Jan 2025 03:04:05 GMT"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "read",
+        "failureKind": "",
+        "output": {
+          "bytes": 9223372036854775807
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getServiceUsage-exact-int64",
+      "operation": "getServiceUsage"
+    },
+    {
+      "callId": "8593a384-3322-5d85-8fdb-bed93cdd5741",
+      "exchanges": [
+        {
+          "body": " +0000012",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/bucket/",
+          "query": {
+            "usage": [
+              ""
+            ]
+          },
+          "requestHeaders": {
+            "Authorization": [
+              "UPYUN upyun:fIcB4q0qfCY7X03/yTyngNquwGQ="
+            ],
+            "Date": [
+              "Thu, 02 Jan 2025 03:04:05 GMT"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "read",
+        "failureKind": "",
+        "output": {
+          "bytes": 12
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getServiceUsage-padded-positive",
+      "operation": "getServiceUsage"
+    },
+    {
+      "callId": "d2934551-4cf3-5663-95e8-142c29ee4fe7",
+      "exchanges": [
+        {
+          "body": "-0",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/bucket/",
+          "query": {
+            "usage": [
+              ""
+            ]
+          },
+          "requestHeaders": {
+            "Authorization": [
+              "UPYUN upyun:fIcB4q0qfCY7X03/yTyngNquwGQ="
+            ],
+            "Date": [
+              "Thu, 02 Jan 2025 03:04:05 GMT"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "read",
+        "failureKind": "",
+        "output": {
+          "bytes": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getServiceUsage-negative-zero",
+      "operation": "getServiceUsage"
+    },
+    {
+      "callId": "a26c0676-e88a-5776-bd30-22079941fd17",
+      "exchanges": [
+        {
+          "body": "9223372036854775808",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/bucket/",
+          "query": {
+            "usage": [
+              ""
+            ]
+          },
+          "requestHeaders": {
+            "Authorization": [
+              "UPYUN upyun:fIcB4q0qfCY7X03/yTyngNquwGQ="
+            ],
+            "Date": [
+              "Thu, 02 Jan 2025 03:04:05 GMT"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "bytes": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getServiceUsage-overflow",
+      "operation": "getServiceUsage"
+    },
+    {
+      "callId": "dd36de67-7b08-5f01-a71a-0eb2c7f229cc",
+      "exchanges": [
+        {
+          "body": "１２",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/bucket/",
+          "query": {
+            "usage": [
+              ""
+            ]
+          },
+          "requestHeaders": {
+            "Authorization": [
+              "UPYUN upyun:fIcB4q0qfCY7X03/yTyngNquwGQ="
+            ],
+            "Date": [
+              "Thu, 02 Jan 2025 03:04:05 GMT"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "bytes": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getServiceUsage-unicode-digits",
+      "operation": "getServiceUsage"
+    },
+    {
+      "callId": "91a860e8-f563-57e6-aa37-07dfb40d86f5",
+      "exchanges": [
+        {
+          "body": "1_0",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/bucket/",
+          "query": {
+            "usage": [
+              ""
+            ]
+          },
+          "requestHeaders": {
+            "Authorization": [
+              "UPYUN upyun:fIcB4q0qfCY7X03/yTyngNquwGQ="
+            ],
+            "Date": [
+              "Thu, 02 Jan 2025 03:04:05 GMT"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "bytes": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getServiceUsage-underscore",
+      "operation": "getServiceUsage"
+    },
+    {
+      "callId": "aa263e66-2eba-5901-b48d-e34204314d54",
+      "exchanges": [
+        {
+          "body": "﻿1",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/bucket/",
+          "query": {
+            "usage": [
+              ""
+            ]
+          },
+          "requestHeaders": {
+            "Authorization": [
+              "UPYUN upyun:fIcB4q0qfCY7X03/yTyngNquwGQ="
+            ],
+            "Date": [
+              "Thu, 02 Jan 2025 03:04:05 GMT"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "bytes": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getServiceUsage-bom",
+      "operation": "getServiceUsage"
+    },
+    {
+      "callId": "0afe37bf-6f33-5266-bfaa-cc537723495d",
+      "exchanges": [
+        {
+          "body": "2048",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/region/v1/bucket/",
+          "query": {
+            "usage": [
+              ""
+            ]
+          },
+          "requestHeaders": {
+            "Authorization": [
+              "UPYUN upyun:1fYeKjf+wG8GQhg7Jg4lVrKFavo="
+            ],
+            "Date": [
+              "Thu, 02 Jan 2025 03:04:05 GMT"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "read",
+        "failureKind": "",
+        "output": {
+          "bytes": 2048
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getServiceUsage-gateway",
+      "operation": "getServiceUsage"
     }
   ],
   "schemaVersion": 1

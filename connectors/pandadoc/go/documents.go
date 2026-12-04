@@ -242,7 +242,7 @@ func (operation CreateDocumentOperation) Invoke(call sdkgo.Call, input CreateDoc
 	})
 }
 
-// Invoke sends one draft, reading status before any possible resend.
+// Invoke sends one draft and caps repeats when the outcome cannot be confirmed.
 func (operation SendDocumentOperation) Invoke(call sdkgo.Call, input SendDocumentInput) sdkgo.MutationAttempt[DocumentAction] {
 	if !validDocumentID(input.DocumentID) || len(input.Subject) > 256 || len(input.Message) > 4096 {
 		return mutationDocumentFailure[DocumentAction]("sendDocument", SendDocumentBranchDefect, sdkgo.FailureValidation, "document ID, subject, or message is invalid")

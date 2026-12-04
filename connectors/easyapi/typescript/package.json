@@ -1,6 +1,6 @@
 {
   "name": "@superdurable/connector-easyapi",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "license": "MIT",
   "description": "EasyAPI E-Invoice company query connector for Dex TypeScript applications",
   "repository": {

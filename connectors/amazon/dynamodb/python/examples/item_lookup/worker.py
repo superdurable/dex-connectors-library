@@ -13,16 +13,20 @@ from dex_connectors.sdk.projectconfig import load_from_environment
 from dex_connectors.amazon_dynamodb import new_project_connection
 
 from .flow import CONNECTION_NAME, ItemLookupFlow
+from .lifecycle import ItemLifecycleFlow, ItemScanFlow
 
 
 async def run_worker() -> None:
-    """Load the named Dex Web connection and serve Amazon DynamoDB reads."""
+    """Load the named Dex Web connection and serve DynamoDB Flows."""
     project = await load_from_environment()
     connection = None
     cache = None
     try:
         connection = new_project_connection(project, CONNECTION_NAME)
-        registry = dex.Registry([ItemLookupFlow(connection)], allow_async_handlers=True)
+        registry = dex.Registry(
+            [ItemLookupFlow(connection), ItemScanFlow(connection), ItemLifecycleFlow(connection)],
+            allow_async_handlers=True,
+        )
         cache_directory = os.environ.get(
             "DEX_BLOB_CACHE_DIR",
             str(Path(tempfile.gettempdir()) / "dex-dynamodb-item-lookup-blobs"),

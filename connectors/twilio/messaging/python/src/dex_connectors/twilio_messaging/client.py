@@ -48,7 +48,13 @@ from ._generated.config import Credentials as Credentials
 from .models import Message
 
 if TYPE_CHECKING:
-    from .operations import GetMessageOperation, SendMessageOperation
+    from .operations import (
+        DeleteMessageOperation,
+        GetMessageOperation,
+        ListMessagesOperation,
+        RedactMessageOperation,
+        SendMessageOperation,
+    )
 
 # Credential failures that no later attempt resolves without a person; every other one is transient.
 _TERMINAL_CREDENTIAL_ERRORS = (
@@ -156,6 +162,24 @@ class Client:
         from .operations import GetMessageOperation
 
         return GetMessageOperation(self)
+
+    def list_messages(self) -> "ListMessagesOperation":
+        """Bind the message metadata page Query."""
+        from .operations import ListMessagesOperation
+
+        return ListMessagesOperation(self)
+
+    def delete_message(self) -> "DeleteMessageOperation":
+        """Bind the repeat-safe message deletion Mutation."""
+        from .operations import DeleteMessageOperation
+
+        return DeleteMessageOperation(self)
+
+    def redact_message(self) -> "RedactMessageOperation":
+        """Bind the message body redaction Mutation."""
+        from .operations import RedactMessageOperation
+
+        return RedactMessageOperation(self)
 
     def now(self) -> datetime:
         """Return the client's current time, which tests may replace through the ``now`` argument."""

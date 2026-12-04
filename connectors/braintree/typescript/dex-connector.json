@@ -1,12 +1,1366 @@
 {
   "connectorId": "braintree",
-  "releaseTag": "connectors/braintree/go/v0.2.0",
+  "releaseTag": "connectors/braintree/go/v0.2.1",
   "package": {
     "ecosystem": "npm",
     "name": "@superdurable/connector-braintree",
-    "version": "0.1.0"
+    "version": "0.2.0"
   },
   "factories": [
+    {
+      "name": "newGetDisputeStep",
+      "kind": "query",
+      "operationId": "getDispute",
+      "inputType": "GetDisputeInput",
+      "description": "Read one dispute and its evidence.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetDisputeInput identifies one GraphQL dispute.",
+        "properties": {
+          "disputeId": {
+            "description": "DisputeID is the GraphQL ID, not the Control Panel case number.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "disputeId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newSearchDisputesStep",
+      "kind": "query",
+      "operationId": "searchDisputes",
+      "inputType": "SearchDisputesInput",
+      "description": "Search disputes by ID or status.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "searched",
+          "field": "searched",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "SearchDisputesInput filters by exact dispute ID or status.",
+        "properties": {
+          "after": {
+            "description": "After is the previous page's end cursor.",
+            "type": "string"
+          },
+          "disputeId": {
+            "description": "DisputeID is an optional exact GraphQL ID.",
+            "type": "string"
+          },
+          "first": {
+            "description": "First is 1 through 100; zero uses 50.",
+            "type": "integer"
+          },
+          "status": {
+            "description": "Status is an optional DisputeStatus enum such as OPEN.",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "newAcceptDisputeStep",
+      "kind": "mutation",
+      "operationId": "acceptDispute",
+      "inputType": "GetDisputeInput",
+      "description": "Accept an open dispute.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "accepted",
+          "field": "accepted",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetDisputeInput identifies one GraphQL dispute.",
+        "properties": {
+          "disputeId": {
+            "description": "DisputeID is the GraphQL ID, not the Control Panel case number.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "disputeId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newCreateDisputeTextEvidenceStep",
+      "kind": "mutation",
+      "operationId": "createDisputeTextEvidence",
+      "inputType": "CreateDisputeTextEvidenceInput",
+      "description": "Add text evidence to an open dispute.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateDisputeTextEvidenceInput attaches one text statement to an open dispute.",
+        "properties": {
+          "category": {
+            "description": "Category is a Braintree DisputeTextEvidenceCategory enum.",
+            "type": "string"
+          },
+          "content": {
+            "description": "Content is the statement; never put credentials in evidence.",
+            "type": "string"
+          },
+          "disputeId": {
+            "description": "DisputeID is the GraphQL dispute ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "category",
+          "content",
+          "disputeId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newCreateDisputeFileEvidenceStep",
+      "kind": "mutation",
+      "operationId": "createDisputeFileEvidence",
+      "inputType": "CreateDisputeFileEvidenceInput",
+      "description": "Upload a worker-mounted file as dispute evidence.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateDisputeFileEvidenceInput references an immutable file on every Worker.",
+        "properties": {
+          "category": {
+            "description": "Category is a DisputeFileEvidenceCategory enum.",
+            "type": "string"
+          },
+          "disputeId": {
+            "description": "DisputeID is the GraphQL dispute ID.",
+            "type": "string"
+          },
+          "expectedSha256": {
+            "description": "ExpectedSHA256 is the lowercase hex digest of the complete file.",
+            "type": "string"
+          },
+          "fileName": {
+            "description": "FileName is a basename in the configured evidence directory.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "category",
+          "disputeId",
+          "expectedSha256",
+          "fileName"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newDeleteDisputeEvidenceStep",
+      "kind": "mutation",
+      "operationId": "deleteDisputeEvidence",
+      "inputType": "DeleteDisputeEvidenceInput",
+      "description": "Remove evidence from an open dispute.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteDisputeEvidenceInput identifies one attached evidence item.",
+        "properties": {
+          "disputeId": {
+            "description": "DisputeID is the owning GraphQL dispute ID.",
+            "type": "string"
+          },
+          "evidenceId": {
+            "description": "EvidenceID is the attached evidence GraphQL ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "disputeId",
+          "evidenceId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newFinalizeDisputeStep",
+      "kind": "mutation",
+      "operationId": "finalizeDispute",
+      "inputType": "GetDisputeInput",
+      "description": "Submit an open dispute and its evidence.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "finalized",
+          "field": "finalized",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetDisputeInput identifies one GraphQL dispute.",
+        "properties": {
+          "disputeId": {
+            "description": "DisputeID is the GraphQL ID, not the Control Panel case number.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "disputeId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newSearchTransactionsStep",
+      "kind": "query",
+      "operationId": "searchTransactions",
+      "inputType": "SearchTransactionsInput",
+      "description": "Search transactions by ID or order ID.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "searched",
+          "field": "searched",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "SearchTransactionsInput filters by exact GraphQL transaction or order ID.",
+        "properties": {
+          "after": {
+            "description": "After is the previous page's end cursor; blank starts at the first page.",
+            "type": "string"
+          },
+          "first": {
+            "description": "First is the page size from 1 through 100; zero uses 50.",
+            "type": "integer"
+          },
+          "orderId": {
+            "description": "OrderID is an optional exact merchant order ID.",
+            "type": "string"
+          },
+          "transactionId": {
+            "description": "TransactionID is an optional exact GraphQL ID.",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "newChargePaymentMethodStep",
+      "kind": "mutation",
+      "operationId": "chargePaymentMethod",
+      "inputType": "ChargePaymentMethodInput",
+      "description": "Charge a payment method with provider deduplication.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "charged",
+          "field": "charged",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ChargePaymentMethodInput supplies a tokenized payment method and charge amount.",
+        "properties": {
+          "amount": {
+            "description": "Amount is a positive decimal amount in the merchant account's currency.",
+            "type": "string"
+          },
+          "merchantAccountId": {
+            "description": "MerchantAccountID selects a merchant account; blank uses the provider default.",
+            "type": "string"
+          },
+          "orderId": {
+            "description": "OrderID is an optional merchant reconciliation ID.",
+            "type": "string"
+          },
+          "paymentMethodId": {
+            "description": "PaymentMethodID is a single-use or vaulted GraphQL payment method ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "amount",
+          "paymentMethodId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newCaptureTransactionStep",
+      "kind": "mutation",
+      "operationId": "captureTransaction",
+      "inputType": "CaptureTransactionInput",
+      "description": "Capture an authorized transaction.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "captured",
+          "field": "captured",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CaptureTransactionInput identifies an authorization and optional partial amount.",
+        "properties": {
+          "amount": {
+            "description": "Amount is a positive partial amount; blank captures the entire authorization.",
+            "type": "string"
+          },
+          "transactionId": {
+            "description": "TransactionID is the authorized GraphQL transaction ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "transactionId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newVoidTransactionStep",
+      "kind": "mutation",
+      "operationId": "voidTransaction",
+      "inputType": "GetTransactionInput",
+      "description": "Void an unsettled transaction.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "voided",
+          "field": "voided",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetTransactionInput selects one Braintree GraphQL node by ID.",
+        "properties": {
+          "transactionId": {
+            "description": "TransactionID is the GraphQL transaction ID, not a legacy SDK ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "transactionId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newRefundTransactionStep",
+      "kind": "mutation",
+      "operationId": "refundTransaction",
+      "inputType": "RefundTransactionInput",
+      "description": "Refund a settled transaction.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "refunded",
+          "field": "refunded",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "RefundTransactionInput identifies a settled transaction and optional partial amount.",
+        "properties": {
+          "amount": {
+            "description": "Amount is a positive partial refund; blank refunds the entire transaction.",
+            "type": "string"
+          },
+          "orderId": {
+            "description": "OrderID is an optional refund reconciliation ID; blank inherits the transaction's.",
+            "type": "string"
+          },
+          "transactionId": {
+            "description": "TransactionID is the settled GraphQL transaction ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "transactionId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newVaultPaymentMethodStep",
+      "kind": "mutation",
+      "operationId": "vaultPaymentMethod",
+      "inputType": "VaultPaymentMethodInput",
+      "description": "Vault a single-use payment method for repeat use.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "vaulted",
+          "field": "vaulted",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "VaultPaymentMethodInput identifies one client-tokenized single-use method.",
+        "properties": {
+          "customerId": {
+            "description": "CustomerID optionally associates the resulting multi-use method with a customer.",
+            "type": "string"
+          },
+          "paymentMethodId": {
+            "description": "PaymentMethodID is the single-use GraphQL ID, not raw card data.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "paymentMethodId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newUpdateCreditCardCardholderNameStep",
+      "kind": "mutation",
+      "operationId": "updateCreditCardCardholderName",
+      "inputType": "UpdateCreditCardCardholderNameInput",
+      "description": "Update a vaulted cardholder name with verification.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateCreditCardCardholderNameInput selects a vaulted card and its replacement name.",
+        "properties": {
+          "cardholderName": {
+            "description": "CardholderName is the new non-blank name.",
+            "type": "string"
+          },
+          "paymentMethodId": {
+            "description": "PaymentMethodID is the vaulted multi-use GraphQL ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "cardholderName",
+          "paymentMethodId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newUpdateCreditCardExpirationDateStep",
+      "kind": "mutation",
+      "operationId": "updateCreditCardExpirationDate",
+      "inputType": "UpdateCreditCardExpirationDateInput",
+      "description": "Update a vaulted card expiration date with verification.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateCreditCardExpirationDateInput selects a vaulted card and its replacement date.",
+        "properties": {
+          "expirationMonth": {
+            "description": "ExpirationMonth is a two-digit month.",
+            "type": "string"
+          },
+          "expirationYear": {
+            "description": "ExpirationYear is a four-digit year.",
+            "type": "string"
+          },
+          "paymentMethodId": {
+            "description": "PaymentMethodID is the vaulted multi-use GraphQL ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "expirationMonth",
+          "expirationYear",
+          "paymentMethodId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newUpdateCreditCardBillingAddressStep",
+      "kind": "mutation",
+      "operationId": "updateCreditCardBillingAddress",
+      "inputType": "UpdateCreditCardBillingAddressInput",
+      "description": "Update a vaulted card billing address with verification.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateCreditCardBillingAddressInput selects a vaulted card and replacement billing address.",
+        "properties": {
+          "addressLine1": {
+            "description": "AddressLine1 is the street address.",
+            "type": "string"
+          },
+          "city": {
+            "description": "City is the locality.",
+            "type": "string"
+          },
+          "countryCode": {
+            "description": "CountryCode is a Braintree CountryCode value.",
+            "type": "string"
+          },
+          "paymentMethodId": {
+            "description": "PaymentMethodID is the vaulted multi-use GraphQL ID.",
+            "type": "string"
+          },
+          "postalCode": {
+            "description": "PostalCode is the postal or ZIP code.",
+            "type": "string"
+          },
+          "state": {
+            "description": "State is the state or province.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "addressLine1",
+          "city",
+          "countryCode",
+          "paymentMethodId",
+          "postalCode",
+          "state"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newDeletePaymentMethodFromVaultStep",
+      "kind": "mutation",
+      "operationId": "deletePaymentMethodFromVault",
+      "inputType": "GetPaymentMethodInput",
+      "description": "Delete a multi-use payment method from the vault.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetPaymentMethodInput identifies a payment method by its GraphQL ID.",
+        "properties": {
+          "paymentMethodId": {
+            "description": "PaymentMethodID is a GraphQL ID, not a legacy SDK ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "paymentMethodId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newCreateCustomerStep",
+      "kind": "mutation",
+      "operationId": "createCustomer",
+      "inputType": "CreateCustomerInput",
+      "description": "Create a customer with contact details.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateCustomerInput supplies non-secret customer contact fields.",
+        "properties": {
+          "email": {
+            "description": "Email is the optional contact address.",
+            "type": "string"
+          },
+          "firstName": {
+            "description": "FirstName is the optional given name.",
+            "type": "string"
+          },
+          "lastName": {
+            "description": "LastName is the optional family name.",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "newUpdateCustomerStep",
+      "kind": "mutation",
+      "operationId": "updateCustomer",
+      "inputType": "UpdateCustomerInput",
+      "description": "Replace a customer's selected contact details.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateCustomerInput replaces the selected contact fields.",
+        "properties": {
+          "customerId": {
+            "description": "CustomerID is the Braintree GraphQL customer ID.",
+            "type": "string"
+          },
+          "email": {
+            "description": "Email is the replacement contact address; blank clears it.",
+            "type": "string"
+          },
+          "firstName": {
+            "description": "FirstName is the replacement given name; blank clears it.",
+            "type": "string"
+          },
+          "lastName": {
+            "description": "LastName is the replacement family name; blank clears it.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "customerId",
+          "email",
+          "firstName",
+          "lastName"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newDeleteCustomerStep",
+      "kind": "mutation",
+      "operationId": "deleteCustomer",
+      "inputType": "GetCustomerInput",
+      "description": "Delete a customer without vaulted payment methods.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetCustomerInput identifies a customer by its GraphQL ID.",
+        "properties": {
+          "customerId": {
+            "description": "CustomerID is a GraphQL ID, not a legacy SDK ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "customerId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetCustomerStep",
+      "kind": "query",
+      "operationId": "getCustomer",
+      "inputType": "GetCustomerInput",
+      "description": "Read a Braintree customer ID, name, and email.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetCustomerInput identifies a customer by its GraphQL ID.",
+        "properties": {
+          "customerId": {
+            "description": "CustomerID is a GraphQL ID, not a legacy SDK ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "customerId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetPaymentMethodStep",
+      "kind": "query",
+      "operationId": "getPaymentMethod",
+      "inputType": "GetPaymentMethodInput",
+      "description": "Read a Braintree payment method ID and usage.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetPaymentMethodInput identifies a payment method by its GraphQL ID.",
+        "properties": {
+          "paymentMethodId": {
+            "description": "PaymentMethodID is a GraphQL ID, not a legacy SDK ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "paymentMethodId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetRefundStep",
+      "kind": "query",
+      "operationId": "getRefund",
+      "inputType": "GetRefundInput",
+      "description": "Read a Braintree refund ID and status.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetRefundInput identifies a refund by its GraphQL ID.",
+        "properties": {
+          "refundId": {
+            "description": "RefundID is a GraphQL ID, not a legacy SDK ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "refundId"
+        ],
+        "type": "object"
+      }
+    },
     {
       "name": "newGetTransactionStep",
       "kind": "query",

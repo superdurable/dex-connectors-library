@@ -44,6 +44,23 @@ def _retry(kind: FailureKind, message: str, delay: float = 0) -> QueryAttempt[Ge
     return QueryAttempt.retry(Failure(kind, "tianyancha", "getCompanyProfile", message), delay)
 
 
+def _provider_fields(pairs: list[tuple[str, object]]) -> dict[str, object]:
+    return {key.lower(): value for key, value in pairs}
+
+
+def _reject_nonfinite(value: str) -> None:
+    raise ValueError("invalid JSON number")
+
+
+def _text(fields: dict[str, object], key: str) -> str:
+    value = fields.get(key)
+    if value is None:
+        return ""
+    if not isinstance(value, str):
+        raise ValueError("invalid registration field")
+    return value
+
+
 class Client:
     """Own a bounded provider transport and resolve rotated credentials per call."""
 
@@ -96,9 +113,10 @@ class GetCompanyProfileOperation:
             return _branch("defect", FailureKind.VALIDATION, "provider input is invalid")
 
         if (
-            not input.keyword
+            not isinstance(input.keyword, str)
+            or not input.keyword
             or input.keyword != input.keyword.strip()
-            or len(input.keyword) > 255
+            or len(input.keyword.encode("utf-8", errors="replace")) > 255
             or any(c in input.keyword for c in "\r\n\x00")
         ):
             return _branch("defect", FailureKind.VALIDATION, "Tianyancha requires one valid company keyword")
@@ -108,12 +126,12 @@ class GetCompanyProfileOperation:
             key = credentials.api_key.reveal()
             if (
                 not key
-                or len(key) > 2048
+                or len(key) > 1024
                 or key != key.strip()
                 or any(ord(c) <= 0x20 or ord(c) >= 0x7F for c in key)
             ):
                 raise ValueError("invalid credential")
-        except (ValueError, LookupError, OSError):
+        except (ValueError, LookupError, OSError, AttributeError):
             return _branch(
                 "defect", FailureKind.AUTHENTICATION, "provider credentials are unavailable or invalid"
             )
@@ -122,7 +140,7 @@ class GetCompanyProfileOperation:
                 "GET",
                 self.client.endpoint,
                 params=params,
-                headers={"Accept": "application/json", "Authorization": "" + key},
+                headers={"Accept": "application/json", "Authorization": key},
             )
             response, _ = await send_traced(self.client.http_client, request)
         except (ProviderTransportError, httpx.HTTPError, ValueError):
@@ -158,7 +176,9 @@ class GetCompanyProfileOperation:
                 return _retry(FailureKind.AVAILABILITY, "provider response was interrupted")
             try:
                 data: Any = json.loads(
-                    body, parse_constant=lambda _: (_ for _ in ()).throw(ValueError("invalid JSON number"))
+                    body.decode("utf-8", errors="replace"),
+                    object_pairs_hook=_provider_fields,
+                    parse_constant=_reject_nonfinite,
                 )
             except (ValueError, UnicodeDecodeError):
                 return _branch("invalidResponse", FailureKind.PROTOCOL, "provider returned invalid JSON")
@@ -178,6 +198,27 @@ def _decode(data: Any, delay: float) -> QueryAttempt[GetCompanyProfileOutput]:
     if type(data.get("error_code")) is not int:
         raise ValueError("invalid error code")
     code = data["error_code"]
+    if not -(1 << 63) <= code < 1 << 63:
+        raise ValueError("invalid provider code")
+    result = data.get("result")
+    profile = None
+    if result is not None:
+        if not isinstance(result, dict):
+            raise ValueError("invalid profile")
+        company_id = result.get("id")
+        if company_id is None:
+            company_id = 0
+        if type(company_id) is not int or not -(1 << 63) <= company_id < 1 << 63:
+            raise ValueError("invalid company identifier")
+        profile = GetCompanyProfileOutput(
+            company_id=company_id,
+            name=_text(result, "name"),
+            credit_code=_text(result, "creditcode"),
+            registration_status=_text(result, "regstatus"),
+            industry=_text(result, "industry"),
+            company_type=_text(result, "companyorgtype"),
+            registered_capital=_text(result, "regcapital"),
+        )
     if code == 300000:
         return _branch("noData", FailureKind.NOT_FOUND, "Tianyancha found no matching company")
     if code == 300004:
@@ -195,38 +236,18 @@ def _decode(data: Any, delay: float) -> QueryAttempt[GetCompanyProfileOutput]:
             else FailureKind.PROVIDER_REJECTION
         )
         return _branch("providerRejected", kind, f"Tianyancha rejected company request with code {code}")
-    result = data.get("result")
     if (
-        not isinstance(result, dict)
-        or type(result.get("id")) is not int
-        or result["id"] <= 0
-        or not isinstance(result.get("name"), str)
-        or not result["name"]
-        or len(result["name"]) > 255
+        profile is None
+        or profile.company_id <= 0
+        or not profile.name
+        or (
+            len(profile.name.encode("utf-8")) > 255
+            or len(profile.credit_code.encode("utf-8")) > 100
+            or len(profile.registration_status.encode("utf-8")) > 100
+            or len(profile.industry.encode("utf-8")) > 255
+            or len(profile.company_type.encode("utf-8")) > 255
+            or len(profile.registered_capital.encode("utf-8")) > 100
+        )
     ):
         raise ValueError("invalid company profile")
-    fields = (
-        ("regStatus", 100),
-        ("creditCode", 100),
-        ("industry", 255),
-        ("regCapital", 100),
-        ("companyOrgType", 255),
-    )
-    if any(
-        not isinstance(result.get(field, ""), str) or len(result.get(field, "")) > limit
-        for field, limit in fields
-    ):
-        raise ValueError("invalid company profile")
-    return QueryAttempt.branch_result(
-        "found",
-        GetCompanyProfileOutput(
-            company_id=result["id"],
-            name=result["name"],
-            registration_status=result.get("regStatus", ""),
-            credit_code=result.get("creditCode", ""),
-            industry=result.get("industry", ""),
-            registered_capital=result.get("regCapital", ""),
-            company_type=result.get("companyOrgType", ""),
-        ),
-        Receipt(),
-    )
+    return QueryAttempt.branch_result("found", profile, Receipt())

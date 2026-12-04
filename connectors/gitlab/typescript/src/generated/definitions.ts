@@ -9,6 +9,199 @@ export const ConnectorID = "gitlab";
 /** Provider identity for named connections. */
 export const ProviderID = "gitlab";
 
+/** Branch IDs for createIssue. */
+export const CreateIssueBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+  Uncertain: "uncertain",
+} as const;
+/** GitLab created the issue. */
+export const CreateIssueBranchCreated = CreateIssueBranch.Created;
+/** GitLab definitively rejected the issue. */
+export const CreateIssueBranchProviderRejected = CreateIssueBranch.ProviderRejected;
+/** Local input or credentials are invalid. */
+export const CreateIssueBranchDefect = CreateIssueBranch.Defect;
+/** An earlier issue creation may have succeeded. */
+export const CreateIssueBranchUncertain = CreateIssueBranch.Uncertain;
+/** Manifest definition for createIssue. */
+export const CreateIssueDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createIssue" },
+  branches: [
+    { id: "created", description: "GitLab created the issue." },
+    { id: "providerRejected", description: "GitLab definitively rejected the issue.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+    { id: "uncertain", description: "An earlier issue creation may have succeeded.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createIssue. */
+export const CreateIssueMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for createIssueComment. */
+export const CreateIssueCommentBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+  Uncertain: "uncertain",
+} as const;
+/** GitLab created the comment. */
+export const CreateIssueCommentBranchCreated = CreateIssueCommentBranch.Created;
+/** GitLab definitively rejected the comment. */
+export const CreateIssueCommentBranchProviderRejected = CreateIssueCommentBranch.ProviderRejected;
+/** Local input or credentials are invalid. */
+export const CreateIssueCommentBranchDefect = CreateIssueCommentBranch.Defect;
+/** An earlier comment creation may have succeeded. */
+export const CreateIssueCommentBranchUncertain = CreateIssueCommentBranch.Uncertain;
+/** Manifest definition for createIssueComment. */
+export const CreateIssueCommentDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createIssueComment" },
+  branches: [
+    { id: "created", description: "GitLab created the comment." },
+    { id: "providerRejected", description: "GitLab definitively rejected the comment.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+    { id: "uncertain", description: "An earlier comment creation may have succeeded.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createIssueComment. */
+export const CreateIssueCommentMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for getIssue. */
+export const GetIssueBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** GitLab returned the issue. */
+export const GetIssueBranchFound = GetIssueBranch.Found;
+/** The issue does not exist or is inaccessible. */
+export const GetIssueBranchNotFound = GetIssueBranch.NotFound;
+/** GitLab definitively rejected the read. */
+export const GetIssueBranchProviderRejected = GetIssueBranch.ProviderRejected;
+/** GitLab returned malformed or oversized JSON. */
+export const GetIssueBranchInvalidResponse = GetIssueBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const GetIssueBranchDefect = GetIssueBranch.Defect;
+/** Manifest definition for getIssue. */
+export const GetIssueDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getIssue" },
+  branches: [
+    { id: "found", description: "GitLab returned the issue." },
+    { id: "notFound", description: "The issue does not exist or is inaccessible.", optional: true },
+    { id: "providerRejected", description: "GitLab definitively rejected the read.", optional: true },
+    { id: "invalidResponse", description: "GitLab returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getIssue. */
+export const GetIssueMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for editIssue. */
+export const EditIssueBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** GitLab updated the issue. */
+export const EditIssueBranchUpdated = EditIssueBranch.Updated;
+/** The issue does not exist or is inaccessible. */
+export const EditIssueBranchNotFound = EditIssueBranch.NotFound;
+/** GitLab definitively rejected the edit. */
+export const EditIssueBranchProviderRejected = EditIssueBranch.ProviderRejected;
+/** GitLab returned malformed or oversized JSON. */
+export const EditIssueBranchInvalidResponse = EditIssueBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const EditIssueBranchDefect = EditIssueBranch.Defect;
+/** Manifest definition for editIssue. */
+export const EditIssueDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "editIssue" },
+  branches: [
+    { id: "updated", description: "GitLab updated the issue." },
+    { id: "notFound", description: "The issue does not exist or is inaccessible.", optional: true },
+    { id: "providerRejected", description: "GitLab definitively rejected the edit.", optional: true },
+    { id: "invalidResponse", description: "GitLab returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for editIssue. */
+export const EditIssueMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for lockIssue. */
+export const LockIssueBranch = {
+  Locked: "locked",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** GitLab locked the issue. */
+export const LockIssueBranchLocked = LockIssueBranch.Locked;
+/** The issue does not exist or is inaccessible. */
+export const LockIssueBranchNotFound = LockIssueBranch.NotFound;
+/** GitLab definitively rejected the lock. */
+export const LockIssueBranchProviderRejected = LockIssueBranch.ProviderRejected;
+/** GitLab returned malformed or oversized JSON. */
+export const LockIssueBranchInvalidResponse = LockIssueBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const LockIssueBranchDefect = LockIssueBranch.Defect;
+/** Manifest definition for lockIssue. */
+export const LockIssueDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "lockIssue" },
+  branches: [
+    { id: "locked", description: "GitLab locked the issue." },
+    { id: "notFound", description: "The issue does not exist or is inaccessible.", optional: true },
+    { id: "providerRejected", description: "GitLab definitively rejected the lock.", optional: true },
+    { id: "invalidResponse", description: "GitLab returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for lockIssue. */
+export const LockIssueMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for deleteIssue. */
+export const DeleteIssueBranch = {
+  Deleted: "deleted",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** GitLab deleted the issue. */
+export const DeleteIssueBranchDeleted = DeleteIssueBranch.Deleted;
+/** The issue does not exist or is inaccessible. */
+export const DeleteIssueBranchNotFound = DeleteIssueBranch.NotFound;
+/** GitLab definitively rejected the deletion. */
+export const DeleteIssueBranchProviderRejected = DeleteIssueBranch.ProviderRejected;
+/** Local input or credentials are invalid. */
+export const DeleteIssueBranchDefect = DeleteIssueBranch.Defect;
+/** Manifest definition for deleteIssue. */
+export const DeleteIssueDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteIssue" },
+  branches: [
+    { id: "deleted", description: "GitLab deleted the issue." },
+    { id: "notFound", description: "The issue does not exist or is inaccessible.", optional: true },
+    { id: "providerRejected", description: "GitLab definitively rejected the deletion.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deleteIssue. */
+export const DeleteIssueMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
 /** Branch IDs for getProject. */
 export const GetProjectBranch = {
   Found: "found",
@@ -104,6 +297,238 @@ export const UpdateIssueLabelsDefinition: MutationDefinition = {
     { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
   ],
   stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
 };
 /** Manifest metadata for updateIssueLabels. */
 export const UpdateIssueLabelsMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for createRelease. */
+export const CreateReleaseBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+  Uncertain: "uncertain",
+} as const;
+/** GitLab created the release. */
+export const CreateReleaseBranchCreated = CreateReleaseBranch.Created;
+/** GitLab definitively rejected the release. */
+export const CreateReleaseBranchProviderRejected = CreateReleaseBranch.ProviderRejected;
+/** Local input or credentials are invalid. */
+export const CreateReleaseBranchDefect = CreateReleaseBranch.Defect;
+/** A previous release create may have succeeded. */
+export const CreateReleaseBranchUncertain = CreateReleaseBranch.Uncertain;
+/** Manifest definition for createRelease. */
+export const CreateReleaseDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createRelease" },
+  branches: [
+    { id: "created", description: "GitLab created the release." },
+    { id: "providerRejected", description: "GitLab definitively rejected the release.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+    { id: "uncertain", description: "A previous release create may have succeeded.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createRelease. */
+export const CreateReleaseMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for getRelease. */
+export const GetReleaseBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** GitLab returned the release. */
+export const GetReleaseBranchFound = GetReleaseBranch.Found;
+/** No release with this tag is visible. */
+export const GetReleaseBranchNotFound = GetReleaseBranch.NotFound;
+/** GitLab definitively rejected the read. */
+export const GetReleaseBranchProviderRejected = GetReleaseBranch.ProviderRejected;
+/** GitLab returned malformed or oversized JSON. */
+export const GetReleaseBranchInvalidResponse = GetReleaseBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const GetReleaseBranchDefect = GetReleaseBranch.Defect;
+/** Manifest definition for getRelease. */
+export const GetReleaseDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getRelease" },
+  branches: [
+    { id: "found", description: "GitLab returned the release." },
+    { id: "notFound", description: "No release with this tag is visible.", optional: true },
+    { id: "providerRejected", description: "GitLab definitively rejected the read.", optional: true },
+    { id: "invalidResponse", description: "GitLab returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getRelease. */
+export const GetReleaseMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listReleases. */
+export const ListReleasesBranch = {
+  Listed: "listed",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** GitLab returned a release page. */
+export const ListReleasesBranchListed = ListReleasesBranch.Listed;
+/** The project is inaccessible. */
+export const ListReleasesBranchNotFound = ListReleasesBranch.NotFound;
+/** GitLab definitively rejected the read. */
+export const ListReleasesBranchProviderRejected = ListReleasesBranch.ProviderRejected;
+/** GitLab returned malformed or oversized JSON. */
+export const ListReleasesBranchInvalidResponse = ListReleasesBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const ListReleasesBranchDefect = ListReleasesBranch.Defect;
+/** Manifest definition for listReleases. */
+export const ListReleasesDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listReleases" },
+  branches: [
+    { id: "listed", description: "GitLab returned a release page." },
+    { id: "notFound", description: "The project is inaccessible.", optional: true },
+    { id: "providerRejected", description: "GitLab definitively rejected the read.", optional: true },
+    { id: "invalidResponse", description: "GitLab returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listReleases. */
+export const ListReleasesMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for updateRelease. */
+export const UpdateReleaseBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** GitLab updated the release. */
+export const UpdateReleaseBranchUpdated = UpdateReleaseBranch.Updated;
+/** No release with this tag is visible. */
+export const UpdateReleaseBranchNotFound = UpdateReleaseBranch.NotFound;
+/** GitLab definitively rejected the update. */
+export const UpdateReleaseBranchProviderRejected = UpdateReleaseBranch.ProviderRejected;
+/** GitLab returned malformed or oversized JSON. */
+export const UpdateReleaseBranchInvalidResponse = UpdateReleaseBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const UpdateReleaseBranchDefect = UpdateReleaseBranch.Defect;
+/** Manifest definition for updateRelease. */
+export const UpdateReleaseDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateRelease" },
+  branches: [
+    { id: "updated", description: "GitLab updated the release." },
+    { id: "notFound", description: "No release with this tag is visible.", optional: true },
+    { id: "providerRejected", description: "GitLab definitively rejected the update.", optional: true },
+    { id: "invalidResponse", description: "GitLab returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updateRelease. */
+export const UpdateReleaseMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for deleteRelease. */
+export const DeleteReleaseBranch = {
+  Deleted: "deleted",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** GitLab deleted the release. */
+export const DeleteReleaseBranchDeleted = DeleteReleaseBranch.Deleted;
+/** No release with this tag is visible. */
+export const DeleteReleaseBranchNotFound = DeleteReleaseBranch.NotFound;
+/** GitLab definitively rejected the deletion. */
+export const DeleteReleaseBranchProviderRejected = DeleteReleaseBranch.ProviderRejected;
+/** Kept for compatibility; malformed deletion responses now retry. */
+export const DeleteReleaseBranchInvalidResponse = DeleteReleaseBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const DeleteReleaseBranchDefect = DeleteReleaseBranch.Defect;
+/** Manifest definition for deleteRelease. */
+export const DeleteReleaseDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteRelease" },
+  branches: [
+    { id: "deleted", description: "GitLab deleted the release." },
+    { id: "notFound", description: "No release with this tag is visible.", optional: true },
+    { id: "providerRejected", description: "GitLab definitively rejected the deletion.", optional: true },
+    { id: "invalidResponse", description: "Kept for compatibility; malformed deletion responses now retry.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deleteRelease. */
+export const DeleteReleaseMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for listRepositoryTree. */
+export const ListRepositoryTreeBranch = {
+  Listed: "listed",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** GitLab returned repository entries. */
+export const ListRepositoryTreeBranchListed = ListRepositoryTreeBranch.Listed;
+/** The project or path is inaccessible. */
+export const ListRepositoryTreeBranchNotFound = ListRepositoryTreeBranch.NotFound;
+/** GitLab definitively rejected the read. */
+export const ListRepositoryTreeBranchProviderRejected = ListRepositoryTreeBranch.ProviderRejected;
+/** GitLab returned malformed or oversized JSON. */
+export const ListRepositoryTreeBranchInvalidResponse = ListRepositoryTreeBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const ListRepositoryTreeBranchDefect = ListRepositoryTreeBranch.Defect;
+/** Manifest definition for listRepositoryTree. */
+export const ListRepositoryTreeDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listRepositoryTree" },
+  branches: [
+    { id: "listed", description: "GitLab returned repository entries." },
+    { id: "notFound", description: "The project or path is inaccessible.", optional: true },
+    { id: "providerRejected", description: "GitLab definitively rejected the read.", optional: true },
+    { id: "invalidResponse", description: "GitLab returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listRepositoryTree. */
+export const ListRepositoryTreeMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listUserProjects. */
+export const ListUserProjectsBranch = {
+  Listed: "listed",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** GitLab returned user projects. */
+export const ListUserProjectsBranchListed = ListUserProjectsBranch.Listed;
+/** The user is inaccessible. */
+export const ListUserProjectsBranchNotFound = ListUserProjectsBranch.NotFound;
+/** GitLab definitively rejected the read. */
+export const ListUserProjectsBranchProviderRejected = ListUserProjectsBranch.ProviderRejected;
+/** GitLab returned malformed or oversized JSON. */
+export const ListUserProjectsBranchInvalidResponse = ListUserProjectsBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const ListUserProjectsBranchDefect = ListUserProjectsBranch.Defect;
+/** Manifest definition for listUserProjects. */
+export const ListUserProjectsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listUserProjects" },
+  branches: [
+    { id: "listed", description: "GitLab returned user projects." },
+    { id: "notFound", description: "The user is inaccessible.", optional: true },
+    { id: "providerRejected", description: "GitLab definitively rejected the read.", optional: true },
+    { id: "invalidResponse", description: "GitLab returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listUserProjects. */
+export const ListUserProjectsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;

@@ -4,11 +4,19 @@
 
 import { ConnectionRefSchema, type ConnectionRef, type Query } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
-import type { StockInput, GlobalQuoteOutput, DailySeriesOutput } from './models.js';
+import type { SymbolSearchInput, SymbolSearchOutput, CurrencyPairInput, CurrencyExchangeRateOutput, MarketStatusInput, MarketStatusOutput, MarketMoversInput, MarketMoversOutput, StockInput, GlobalQuoteOutput, DailySeriesOutput } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
 export interface Operations {
+  /** Invoke searchSymbols through this connection. */
+  searchSymbols(): Query<SymbolSearchInput, SymbolSearchOutput>;
+  /** Invoke getCurrencyExchangeRate through this connection. */
+  getCurrencyExchangeRate(): Query<CurrencyPairInput, CurrencyExchangeRateOutput>;
+  /** Invoke getMarketStatus through this connection. */
+  getMarketStatus(): Query<MarketStatusInput, MarketStatusOutput>;
+  /** Invoke getTopGainersLosers through this connection. */
+  getTopGainersLosers(): Query<MarketMoversInput, MarketMoversOutput>;
   /** Invoke getGlobalQuote through this connection. */
   getGlobalQuote(): Query<StockInput, GlobalQuoteOutput>;
   /** Invoke getTimeSeriesDaily through this connection. */

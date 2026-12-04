@@ -707,6 +707,70 @@
       "callId": "0f5e9756-1228-5b91-bc49-28f1e0ea096f",
       "exchanges": [
         {
+          "body": "{\"error\":{\"error_name\":\"not_found\",\"error_msg\":\"The request was refused\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/signature_request/update/fa5c8a0b0f492d768749333ad6fcc214c111e967",
+          "requestBody": {
+            "$multipart": [
+              {
+                "bodyBase64": "c2lnbmF0dXJlLTE=",
+                "headers": {
+                  "Content-Disposition": [
+                    "form-data; name=\"signature_id\""
+                  ]
+                }
+              },
+              {
+                "bodyBase64": "QWRhIExvdmVsYWNl",
+                "headers": {
+                  "Content-Disposition": [
+                    "form-data; name=\"name\""
+                  ]
+                }
+              }
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2FtcGxlLWRyb3Bib3gtc2lnbi1hcGkta2V5Og=="
+            ],
+            "Content-Type": [
+              "multipart/form-data"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "notFound",
+        "failureKind": "NOT_FOUND",
+        "output": {
+          "signatureRequestId": "",
+          "updated": false
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "0f5e9756-1228-5b91-bc49-28f1e0ea096f",
+      "input": {
+        "name": "Ada Lovelace",
+        "signatureId": "signature-1",
+        "signatureRequestId": "fa5c8a0b0f492d768749333ad6fcc214c111e967"
+      },
+      "name": "updateSignerName-notFound-confirmed",
+      "operation": "updateSignerName"
+    },
+    {
+      "callId": "0f5e9756-1228-5b91-bc49-28f1e0ea096f",
+      "exchanges": [
+        {
           "body": "{}",
           "headers": {},
           "keyMode": "absent",
@@ -761,6 +825,70 @@
         "signatureRequestId": "fa5c8a0b0f492d768749333ad6fcc214c111e967"
       },
       "name": "updateSignerName-providerRejected",
+      "operation": "updateSignerName"
+    },
+    {
+      "callId": "0f5e9756-1228-5b91-bc49-28f1e0ea096f",
+      "exchanges": [
+        {
+          "body": "{\"error\":{\"error_name\":\"bad_request\",\"error_msg\":\"The request was refused\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/signature_request/update/fa5c8a0b0f492d768749333ad6fcc214c111e967",
+          "requestBody": {
+            "$multipart": [
+              {
+                "bodyBase64": "c2lnbmF0dXJlLTE=",
+                "headers": {
+                  "Content-Disposition": [
+                    "form-data; name=\"signature_id\""
+                  ]
+                }
+              },
+              {
+                "bodyBase64": "QWRhIExvdmVsYWNl",
+                "headers": {
+                  "Content-Disposition": [
+                    "form-data; name=\"name\""
+                  ]
+                }
+              }
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2FtcGxlLWRyb3Bib3gtc2lnbi1hcGkta2V5Og=="
+            ],
+            "Content-Type": [
+              "multipart/form-data"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "signatureRequestId": "",
+          "updated": false
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "0f5e9756-1228-5b91-bc49-28f1e0ea096f",
+      "input": {
+        "name": "Ada Lovelace",
+        "signatureId": "signature-1",
+        "signatureRequestId": "fa5c8a0b0f492d768749333ad6fcc214c111e967"
+      },
+      "name": "updateSignerName-providerRejected-confirmed",
       "operation": "updateSignerName"
     },
     {
@@ -1173,6 +1301,83 @@
         "title": "Example agreement"
       },
       "name": "sendSignatureRequest-rejected",
+      "operation": "sendSignatureRequest"
+    },
+    {
+      "callId": "1341f57f-4e4a-5dd1-831c-358a4ebc079d",
+      "exchanges": [
+        {
+          "body": "{\"error\":{\"error_name\":\"bad_request\",\"error_msg\":\"The request was refused\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/signature_request/send",
+          "requestBody": {
+            "file_urls": [
+              "https://example.com/agreement.pdf"
+            ],
+            "message": "Please review",
+            "signers": [
+              {
+                "email_address": "ada@example.com",
+                "name": "Ada Lovelace"
+              }
+            ],
+            "subject": "Please sign",
+            "test_mode": true,
+            "title": "Example agreement"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2FtcGxlLWRyb3Bib3gtc2lnbi1hcGkta2V5Og=="
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 400
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "heartbeat": {
+          "attempt": 1,
+          "callId": "1341f57f-4e4a-5dd1-831c-358a4ebc079d",
+          "state": "canResend"
+        },
+        "output": {
+          "hasError": false,
+          "id": "",
+          "isComplete": false,
+          "isDeclined": false,
+          "title": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "1341f57f-4e4a-5dd1-831c-358a4ebc079d",
+      "input": {
+        "fileUrls": [
+          "https://example.com/agreement.pdf"
+        ],
+        "message": "Please review",
+        "signers": [
+          {
+            "emailAddress": "ada@example.com",
+            "name": "Ada Lovelace"
+          }
+        ],
+        "subject": "Please sign",
+        "testMode": true,
+        "title": "Example agreement"
+      },
+      "name": "sendSignatureRequest-rejected-confirmed",
       "operation": "sendSignatureRequest"
     },
     {
@@ -1645,6 +1850,85 @@
     },
     {
       "callId": "0addcd52-1fb3-5dc9-a0ae-2e1eaef5e310",
+      "exchanges": [
+        {
+          "body": "{\"error\":{\"error_name\":\"bad_request\",\"error_msg\":\"The request was refused\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/signature_request/send_with_template",
+          "requestBody": {
+            "message": "Please review",
+            "signers": [
+              {
+                "email_address": "ada@example.com",
+                "name": "Ada Lovelace",
+                "role": "Client"
+              }
+            ],
+            "subject": "Please sign",
+            "template_ids": [
+              "template-1"
+            ],
+            "test_mode": true,
+            "title": "Example agreement"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2FtcGxlLWRyb3Bib3gtc2lnbi1hcGkta2V5Og=="
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 400
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "heartbeat": {
+          "attempt": 1,
+          "callId": "0addcd52-1fb3-5dc9-a0ae-2e1eaef5e310",
+          "state": "canResend"
+        },
+        "output": {
+          "hasError": false,
+          "id": "",
+          "isComplete": false,
+          "isDeclined": false,
+          "title": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "0addcd52-1fb3-5dc9-a0ae-2e1eaef5e310",
+      "input": {
+        "message": "Please review",
+        "signers": [
+          {
+            "emailAddress": "ada@example.com",
+            "name": "Ada Lovelace",
+            "role": "Client"
+          }
+        ],
+        "subject": "Please sign",
+        "templateIds": [
+          "template-1"
+        ],
+        "testMode": true,
+        "title": "Example agreement"
+      },
+      "name": "sendSignatureRequestWithTemplate-rejected-confirmed",
+      "operation": "sendSignatureRequestWithTemplate"
+    },
+    {
+      "callId": "0addcd52-1fb3-5dc9-a0ae-2e1eaef5e310",
       "exchanges": [],
       "expected": {
         "branch": "defect",
@@ -2041,6 +2325,45 @@
       "callId": "506329fe-c6b9-5796-8d79-d3e4c13676b3",
       "exchanges": [
         {
+          "body": "{\"error\":{\"error_name\":\"not_found\",\"error_msg\":\"The request was refused\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/signature_request/cancel/fa5c8a0b0f492d768749333ad6fcc214c111e967",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2FtcGxlLWRyb3Bib3gtc2lnbi1hcGkta2V5Og=="
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "notFound",
+        "failureKind": "NOT_FOUND",
+        "output": {
+          "queued": false,
+          "signatureRequestId": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "506329fe-c6b9-5796-8d79-d3e4c13676b3",
+      "input": {
+        "signatureRequestId": "fa5c8a0b0f492d768749333ad6fcc214c111e967"
+      },
+      "name": "cancelIncompleteSignatureRequest-notFound-confirmed",
+      "operation": "cancelIncompleteSignatureRequest"
+    },
+    {
+      "callId": "506329fe-c6b9-5796-8d79-d3e4c13676b3",
+      "exchanges": [
+        {
           "body": "{}",
           "headers": {},
           "keyMode": "absent",
@@ -2070,6 +2393,45 @@
         "signatureRequestId": "fa5c8a0b0f492d768749333ad6fcc214c111e967"
       },
       "name": "cancelIncompleteSignatureRequest-rejected",
+      "operation": "cancelIncompleteSignatureRequest"
+    },
+    {
+      "callId": "506329fe-c6b9-5796-8d79-d3e4c13676b3",
+      "exchanges": [
+        {
+          "body": "{\"error\":{\"error_name\":\"bad_request\",\"error_msg\":\"The request was refused\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/signature_request/cancel/fa5c8a0b0f492d768749333ad6fcc214c111e967",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2FtcGxlLWRyb3Bib3gtc2lnbi1hcGkta2V5Og=="
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "queued": false,
+          "signatureRequestId": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "506329fe-c6b9-5796-8d79-d3e4c13676b3",
+      "input": {
+        "signatureRequestId": "fa5c8a0b0f492d768749333ad6fcc214c111e967"
+      },
+      "name": "cancelIncompleteSignatureRequest-rejected-confirmed",
       "operation": "cancelIncompleteSignatureRequest"
     },
     {
@@ -2333,6 +2695,60 @@
         "signatureRequestId": "fa5c8a0b0f492d768749333ad6fcc214c111e967"
       },
       "name": "remindSignatureRequest-rejected",
+      "operation": "remindSignatureRequest"
+    },
+    {
+      "callId": "7790185e-3cbf-553e-be8d-3dc9fe299f4b",
+      "exchanges": [
+        {
+          "body": "{\"error\":{\"error_name\":\"bad_request\",\"error_msg\":\"The request was refused\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/signature_request/remind/fa5c8a0b0f492d768749333ad6fcc214c111e967",
+          "requestBody": {
+            "email_address": "ada@example.com"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2FtcGxlLWRyb3Bib3gtc2lnbi1hcGkta2V5Og=="
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 400
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "heartbeat": {
+          "attempt": 1,
+          "callId": "7790185e-3cbf-553e-be8d-3dc9fe299f4b",
+          "state": "canResend"
+        },
+        "output": {
+          "hasError": false,
+          "id": "",
+          "isComplete": false,
+          "isDeclined": false,
+          "title": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "7790185e-3cbf-553e-be8d-3dc9fe299f4b",
+      "input": {
+        "emailAddress": "ada@example.com",
+        "signatureRequestId": "fa5c8a0b0f492d768749333ad6fcc214c111e967"
+      },
+      "name": "remindSignatureRequest-rejected-confirmed",
       "operation": "remindSignatureRequest"
     },
     {
@@ -3603,6 +4019,45 @@
         "templateId": "template-1"
       },
       "name": "deleteTemplate-rejected",
+      "operation": "deleteTemplate"
+    },
+    {
+      "callId": "9064ae3a-565e-5ce6-a47a-1b49c5f5bf80",
+      "exchanges": [
+        {
+          "body": "{\"error\":{\"error_name\":\"bad_request\",\"error_msg\":\"The request was refused\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/template/delete/template-1",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2FtcGxlLWRyb3Bib3gtc2lnbi1hcGkta2V5Og=="
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "deleted": false,
+          "templateId": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "9064ae3a-565e-5ce6-a47a-1b49c5f5bf80",
+      "input": {
+        "templateId": "template-1"
+      },
+      "name": "deleteTemplate-rejected-confirmed",
       "operation": "deleteTemplate"
     },
     {

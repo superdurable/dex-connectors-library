@@ -253,6 +253,14 @@ def decode_form(value: Any, form_id: str) -> Form:
     )
 
 
+def _answer_file(value: Any) -> FormAnswerFile:
+    item = _object(value)
+    file_id = _string(item.get("fileId"))
+    if not is_google_id(file_id):
+        raise ValueError("answer file ID is invalid")
+    return FormAnswerFile(file_id, _string(item.get("fileName")), _string(item.get("mimeType")))
+
+
 def decode_response(value: Any, form_id: str) -> FormResponse:
     """Validate and map one Google response, sorting answers by question ID."""
     resource = _object(value)
@@ -282,11 +290,7 @@ def decode_response(value: Any, form_id: str) -> FormResponse:
         )
         file_values = (
             tuple(
-                FormAnswerFile(
-                    _string(_object(item).get("fileId")),
-                    _string(_object(item).get("fileName")),
-                    _string(_object(item).get("mimeType")),
-                )
+                _answer_file(item)
                 for item in _array(_object(files).get("answers"))
             )
             if files is not None

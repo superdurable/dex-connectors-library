@@ -1,17 +1,20 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { definitionMaxSends, newQueryBranch, newQueryRetry, newMutationBranch, newMutationRetry, newMutationUncertain, zeroReceipt, type Call, type Failure, type Query, type Mutation, type QueryAttempt, type MutationAttempt, type ReceiptDraft } from '@superdurable/connectors-sdk';
+import { createHash } from 'node:crypto';
+import { definitionMaxSends, newQueryBranch, newQueryRetry, newMutationBranch, newMutationRetry, newMutationUncertain, zeroReceipt, type Call, type CallID, type IdempotencyKey, type MutationDefinition, type QueryDefinition, type Failure, type Query, type Mutation, type QueryAttempt, type MutationAttempt, type ReceiptDraft } from '@superdurable/connectors-sdk';
 import { SearchVideosDefinition, GetVideoDefinition, GetChannelDefinition, ListPlaylistItemsDefinition, AddPlaylistItemDefinition } from './generated/definitions.js';
 import type { SearchVideosInput, VideoSearchPage, VideoSearchResult, GetVideoInput, Video, GetChannelInput, Channel, ListPlaylistItemsInput, PlaylistItemPage, PlaylistItem, AddPlaylistItemInput, AddedPlaylistItem } from './generated/models.js';
+import * as managementContracts from './generated/definitions.js';
+import * as managementModels from './generated/models.js';
 import { Fence } from '@superdurable/connectors-sdk/singledispatch';
 import { YouTubeExchangeError, insertedItemID, type YouTubeClient, type YouTubeResponse } from './client.js';
 
-const videoID = /^[A-Za-z0-9_-]{11}$/;
-const channelID = /^UC[A-Za-z0-9_-]{22}$/;
-const playlistID = /^[A-Za-z0-9_-]{2,64}$/;
-const handle = /^@?[A-Za-z0-9._-]{3,30}$/;
-const pageToken = /^[A-Za-z0-9_-]+$/;
+const videoID = /^[A-Za-z0-9_-]{11}(?![\s\S])/;
+const channelID = /^UC[A-Za-z0-9_-]{22}(?![\s\S])/;
+const playlistID = /^[A-Za-z0-9_-]{2,64}(?![\s\S])/;
+const handle = /^@?[A-Za-z0-9._-]{3,30}(?![\s\S])/;
+const pageToken = /^[A-Za-z0-9_-]+(?![\s\S])/;
 const zeroSearch: VideoSearchPage = { results: [], totalResults: 0 };
 const zeroVideo: Video = { id: '', channelId: '', channelTitle: '', title: '', description: '', publishedAt: '0001-01-01T00:00:00Z', privacyStatus: '' };
 const zeroChannel: Channel = { id: '', title: '', description: '', publishedAt: '0001-01-01T00:00:00Z', uploadsPlaylistId: '' };
@@ -159,14 +162,28 @@ export class GetVideoOperation implements Query<GetVideoInput, Video> {
     if (!items.length) return newQueryBranch('notFound', zeroVideo, receipt(call, input.videoId, response), failure(operation, 'NOT_FOUND', 'no visible YouTube video has the ID'));
     try {
       if (items.length !== 1) throw new TypeError();
-      const item = object(items[0]), snippet = object(item.snippet ?? {}), content = object(item.contentDetails ?? {}), status = object(item.status ?? {}), stats = object(item.statistics ?? {});
-      if (field(item, 'id') !== input.videoId || !channelID.test(field(snippet, 'channelId'))) throw new TypeError();
-      const result: Video = { id: input.videoId, channelId: field(snippet, 'channelId'), channelTitle: field(snippet, 'channelTitle'), title: field(snippet, 'title'), description: field(snippet, 'description'), publishedAt: timestamp(field(snippet, 'publishedAt')), privacyStatus: field(status, 'privacyStatus') };
-      const duration = field(content, 'duration'); if (duration) result.duration = duration;
-      for (const [source, destination] of [['viewCount', 'viewCount'], ['likeCount', 'likeCount'], ['commentCount', 'commentCount']] as const) { const count = optionalCount(stats, source); if (count !== undefined) result[destination] = count; }
+      const result = convertVideo(items[0], input.videoId);
       return newQueryBranch('found', result, receipt(call, input.videoId, response));
     } catch { return invalid(operation, zeroVideo, 'YouTube returned a different or invalid video', call, input.videoId, response); }
   }
+}
+
+function convertVideo(raw: unknown, id: string): Video {
+  const item = object(raw), snippet = object(item.snippet ?? {}), content = object(item.contentDetails ?? {}), status = object(item.status ?? {}), stats = object(item.statistics ?? {});
+  if (field(item, 'id') !== id || !channelID.test(field(snippet, 'channelId'))) throw new TypeError();
+  const result: Video = { id: id, channelId: field(snippet, 'channelId'), channelTitle: field(snippet, 'channelTitle'), title: field(snippet, 'title'), description: field(snippet, 'description'), publishedAt: timestamp(field(snippet, 'publishedAt')), privacyStatus: field(status, 'privacyStatus') };
+  const duration = field(content, 'duration'); if (duration) result.duration = duration;
+  for (const [source, destination] of [['viewCount', 'viewCount'], ['likeCount', 'likeCount'], ['commentCount', 'commentCount']] as const) { const count = exactVideoCount(stats, source); if (count !== undefined) result[destination] = count; }
+  return result;
+}
+
+function exactVideoCount(source: Record<string, unknown>, key: string): managementModels.SignedInteger | undefined {
+  const value = source[key];
+  if (value == null) return undefined;
+  if (typeof value !== 'string' || !/^[+-]?[0-9]+$/.test(value)) throw new TypeError('invalid statistic');
+  const count = BigInt(value);
+  if (count < 0n || count >= (1n << 63n)) throw new TypeError('invalid statistic');
+  return managementModels.decodeSignedInteger(managementModels.parseExactIntegerJSON(count.toString()));
 }
 
 /** Read one channel. */
@@ -344,4 +361,489 @@ export class AddPlaylistItemOperation implements Mutation<AddPlaylistItemInput, 
     if (page.items?.length) return newMutationBranch('added', { item: page.items[0]!, wasAlreadyPresent: true }, receipt(call, page.items[0]!.id, response));
     return retryOrSelectUncertain(failure(operation, 'TRANSPORT', 'an earlier attempt may have added the video, and the playlist listing does not show it yet; check the playlist before adding the video again'), receipt(call, listInput.playlistId, response));
   }
+}
+
+const regionCode = /^[A-Z]{2}(?![\s\S])/;
+const categoryID = /^[0-9]{1,12}(?![\s\S])/;
+const playlistParts = 'snippet,status';
+const videoParts = 'snippet,contentDetails,status,statistics';
+const emptyPlaylist: managementModels.Playlist = { id: '', title: '', description: '', privacyStatus: '' };
+
+type ProviderObject = Record<string, unknown>;
+
+abstract class ManagementQuery<Input, Output> implements Query<Input, Output> {
+  protected abstract readonly operation: string;
+  protected abstract readonly contract: QueryDefinition;
+
+  /** Bind the provider client. */
+  constructor(protected readonly client: YouTubeClient) {}
+  abstract invoke(call: Call, input: Input): Promise<QueryAttempt<Output>>;
+
+  /** Return the manifest-generated Query definition. */
+  definition(): QueryDefinition { return this.contract; }
+
+  protected async read(call: Call, path: string, query: Record<string, string>, empty: Output, branch: string,
+    decode: (value: ProviderObject) => Output | undefined, objectID = ''): Promise<QueryAttempt<Output>> {
+    let response: YouTubeResponse;
+    try { response = await this.client.exchange(call, this.operation, path, query); }
+    catch (error) { return queryError(this.operation, error, empty, call, objectID, true); }
+    try {
+      const value = decode(decoded(response));
+      if (value === undefined) return newQueryBranch('notFound', empty, receipt(call, objectID, response),
+        failure(this.operation, 'NOT_FOUND', 'resource is not visible'));
+      return newQueryBranch(branch, value, receipt(call, objectID, response));
+    } catch { return invalid(this.operation, empty, 'YouTube returned an invalid resource response', call, objectID, response); }
+  }
+}
+
+interface ManagementWrite<Output> {
+  method: 'PUT' | 'POST' | 'DELETE';
+  path: string;
+  query: Record<string, string>;
+  objectID: string;
+  empty: Output;
+  branch: string;
+  decode: (response: YouTubeResponse) => Output;
+  body?: object;
+  expectedStatus?: number;
+}
+
+abstract class ManagementMutation<Input, Output> implements Mutation<Input, Output> {
+  protected abstract readonly operation: string;
+  protected abstract readonly contract: MutationDefinition;
+
+  /** Bind the provider client. */
+  constructor(protected readonly client: YouTubeClient) {}
+  abstract invoke(call: Call, input: Input): Promise<MutationAttempt<Output>>;
+
+  /** Return the manifest-generated Mutation definition. */
+  definition(): MutationDefinition { return this.contract; }
+
+  /** Use the stable call ID for repeated attempts. */
+  idempotencyKey(callId: CallID): IdempotencyKey { return callId; }
+
+  protected mutationDefect(empty: Output, message: string): MutationAttempt<Output> {
+    return newMutationBranch('defect', empty, zeroReceipt(), failure(this.operation, 'VALIDATION', message));
+  }
+
+  protected protocolRetry(): MutationAttempt<Output> {
+    return newMutationRetry(failure(this.operation, 'PROTOCOL', 'YouTube returned invalid or different fields'));
+  }
+
+  protected safeOutcome(call: Call, error: unknown, objectID: string, empty: Output): MutationAttempt<Output> {
+    if (!(error instanceof YouTubeExchangeError)) throw error;
+    if (error.disposition === 'retry' || error.disposition === 'invalidResponse' || error.isUnknownWriteOutcome)
+      return newMutationRetry(exchangeFailure(this.operation, error), error.retryAfterMs);
+    return newMutationBranch(error.disposition, empty, exchangeReceipt(call, objectID, error),
+      exchangeFailure(this.operation, error));
+  }
+
+  protected async write(call: Call, request: ManagementWrite<Output>): Promise<MutationAttempt<Output>> {
+    let response: YouTubeResponse;
+    try {
+      const payload = request.body === undefined ? undefined : JSON.stringify(request.body);
+      response = await this.client.exchange(call, this.operation, request.path, request.query,
+        true, payload, undefined, request.method);
+    } catch (error) { return this.safeOutcome(call, error, request.objectID, request.empty); }
+    try {
+      if (request.expectedStatus !== undefined && response.status !== request.expectedStatus) return this.protocolRetry();
+      return newMutationBranch(request.branch, request.decode(response), receipt(call, request.objectID, response));
+    } catch { return this.protocolRetry(); }
+  }
+}
+
+/** List one page of the connected account's channels. */
+export class ListChannelsOperation extends ManagementQuery<managementModels.ListChannelsInput, managementModels.ChannelsPage> {
+  protected readonly operation = 'listChannels';
+  protected readonly contract = managementContracts.ListChannelsDefinition;
+
+  /** Read channel identities and display fields. */
+  override async invoke(call: Call, input: managementModels.ListChannelsInput): Promise<QueryAttempt<managementModels.ChannelsPage>> {
+    const empty: managementModels.ChannelsPage = { channels: [], nextPageToken: '' };
+    const query = { part: 'snippet', mine: 'true' };
+    if (validatePage(query, input.maxResults, input.pageToken)) return defect(this.operation, empty, 'channel page is invalid');
+    return this.read(call, '/channels', query, empty, 'listed', raw => {
+      const { items, nextPageToken } = managementPage(raw);
+      const channels = items.map(value => {
+        const item = object(value), snippet = object(item.snippet ?? {});
+        const id = field(item, 'id'), title = field(snippet, 'title');
+        if (!channelID.test(id) || !title) throw new TypeError('invalid channel');
+        return { id, title, description: field(snippet, 'description') };
+      });
+      return { channels, nextPageToken };
+    });
+  }
+}
+
+/** Replace an owned channel's description while preserving its other branding fields. */
+export class UpdateChannelOperation extends ManagementMutation<managementModels.UpdateChannelInput, managementModels.UpdatedChannelDescription> {
+  protected readonly operation = 'updateChannel';
+  protected readonly contract = managementContracts.UpdateChannelDefinition;
+
+  /** Read current branding, replace the description, and verify the response. */
+  override async invoke(call: Call, input: managementModels.UpdateChannelInput): Promise<MutationAttempt<managementModels.UpdatedChannelDescription>> {
+    const empty = { id: '', description: '' };
+    if (!channelID.test(input.channelId)) return this.mutationDefect(empty, 'channel ID is invalid');
+    const query = { part: 'brandingSettings' };
+    let current: YouTubeResponse;
+    try { current = await this.client.exchange(call, this.operation, '/channels', { ...query, id: input.channelId }, true); }
+    catch (error) { return this.safeOutcome(call, error, input.channelId, empty); }
+    let branding: ProviderObject;
+    let channel: ProviderObject;
+    try {
+      const body = new TextDecoder('utf-8', { fatal: true }).decode(current.body);
+      const item = singleItem(object(managementModels.parseExactIntegerJSON(body)));
+      if (!item) return newMutationBranch('notFound', empty, receipt(call, input.channelId, current),
+        failure(this.operation, 'NOT_FOUND', 'channel is not visible'));
+      if (field(item, 'id') !== input.channelId) return this.protocolRetry();
+      branding = object(item.brandingSettings);
+      channel = object(branding.channel);
+    } catch { return this.protocolRetry(); }
+    return this.write(call, {
+      method: 'PUT', path: '/channels', query, objectID: input.channelId, empty, branch: 'updated',
+      body: { id: input.channelId, brandingSettings: { ...branding, channel: { ...channel, description: input.description } } },
+      decode: response => {
+        const raw = decoded(response), settings = object(raw.brandingSettings ?? {});
+        const description = field(object(settings.channel ?? {}), 'description');
+        if (field(raw, 'id') !== input.channelId || description !== input.description) throw new TypeError('unexpected channel branding');
+        return { id: input.channelId, description };
+      },
+    });
+  }
+}
+
+/** List popular videos for one region. */
+export class ListVideosOperation extends ManagementQuery<managementModels.ListVideosInput, managementModels.VideosPage> {
+  protected readonly operation = 'listVideos';
+  protected readonly contract = managementContracts.ListVideosDefinition;
+
+  /** Read one bounded page of popular videos. */
+  override async invoke(call: Call, input: managementModels.ListVideosInput): Promise<QueryAttempt<managementModels.VideosPage>> {
+    const empty: managementModels.VideosPage = { videos: [], nextPageToken: '' };
+    const query = { part: videoParts, chart: 'mostPopular', regionCode: input.regionCode };
+    if (!regionCode.test(input.regionCode) || validatePage(query, input.maxResults, input.pageToken))
+      return defect(this.operation, empty, 'regionCode or page is invalid');
+    return this.read(call, '/videos', query, empty, 'listed', raw => {
+      const { items, nextPageToken } = managementPage(raw);
+      return { videos: items.map(item => convertVideo(item, field(object(item), 'id'))), nextPageToken };
+    });
+  }
+}
+
+/** List video category IDs accepted in one region. */
+export class ListVideoCategoriesOperation extends ManagementQuery<managementModels.ListVideoCategoriesInput, managementModels.VideoCategoriesPage> {
+  protected readonly operation = 'listVideoCategories';
+  protected readonly contract = managementContracts.ListVideoCategoriesDefinition;
+
+  /** Read category titles and assignability. */
+  override async invoke(call: Call, input: managementModels.ListVideoCategoriesInput): Promise<QueryAttempt<managementModels.VideoCategoriesPage>> {
+    const empty: managementModels.VideoCategoriesPage = { categories: [] };
+    if (!regionCode.test(input.regionCode)) return defect(this.operation, empty, 'regionCode must be a two-letter uppercase country code');
+    return this.read(call, '/videoCategories', { part: 'snippet', regionCode: input.regionCode }, empty, 'listed', raw => {
+      const items = responseItems(raw);
+      if (items.length > 100) throw new TypeError('too many categories');
+      return { categories: items.map(value => {
+        const item = object(value), snippet = object(item.snippet ?? {});
+        const id = field(item, 'id'), title = field(snippet, 'title'), assignable = snippet.assignable ?? false;
+        if (!categoryID.test(id) || !title || typeof assignable !== 'boolean') throw new TypeError('invalid category');
+        return { id, title, assignable };
+      }) };
+    });
+  }
+}
+
+/** Replace the connected account's rating on one video. */
+export class RateVideoOperation extends ManagementMutation<managementModels.RateVideoInput, managementModels.RatedVideo> {
+  protected readonly operation = 'rateVideo';
+  protected readonly contract = managementContracts.RateVideoDefinition;
+
+  /** Set the requested rating and require an empty acknowledgement. */
+  override async invoke(call: Call, input: managementModels.RateVideoInput): Promise<MutationAttempt<managementModels.RatedVideo>> {
+    const empty = { videoId: '', rating: '' };
+    if (!videoID.test(input.videoId) || !['like', 'dislike', 'none'].includes(input.rating))
+      return this.mutationDefect(empty, 'videoId or rating is invalid');
+    return this.write(call, { method: 'POST', path: '/videos/rate', query: { id: input.videoId, rating: input.rating },
+      objectID: input.videoId, empty, branch: 'rated', expectedStatus: 204, decode: () => ({ videoId: input.videoId, rating: input.rating }) });
+  }
+}
+
+/** Delete a video owned by the connected channel. */
+export class DeleteVideoOperation extends ManagementMutation<managementModels.GetVideoInput, managementModels.DeletedVideo> {
+  protected readonly operation = 'deleteVideo';
+  protected readonly contract = managementContracts.DeleteVideoDefinition;
+
+  /** Delete the requested video and require an empty acknowledgement. */
+  override async invoke(call: Call, input: managementModels.GetVideoInput): Promise<MutationAttempt<managementModels.DeletedVideo>> {
+    const empty = { videoId: '' };
+    if (!videoID.test(input.videoId)) return this.mutationDefect(empty, 'videoId is invalid');
+    return this.write(call, { method: 'DELETE', path: '/videos', query: { id: input.videoId }, objectID: input.videoId,
+      empty, branch: 'deleted', expectedStatus: 204, decode: () => ({ videoId: input.videoId }) });
+  }
+}
+
+/** Replace a video's snippet and privacy setting. */
+export class UpdateVideoOperation extends ManagementMutation<managementModels.UpdateVideoInput, managementModels.UpdatedVideo> {
+  protected readonly operation = 'updateVideo';
+  protected readonly contract = managementContracts.UpdateVideoDefinition;
+
+  /** Submit complete editable values and verify the returned video. */
+  override async invoke(call: Call, input: managementModels.UpdateVideoInput): Promise<MutationAttempt<managementModels.UpdatedVideo>> {
+    const empty = { videoId: '', title: '', description: '', categoryId: '', privacyStatus: '' };
+    if (!videoID.test(input.videoId) || !input.title.trim() || !categoryID.test(input.categoryId) || !isPrivacy(input.privacyStatus))
+      return this.mutationDefect(empty, 'video ID, title, category, or privacy is invalid');
+    const settings = playlistSettings(input.title, input.description, input.privacyStatus);
+    const body = { id: input.videoId, ...settings, snippet: { ...settings.snippet, categoryId: input.categoryId } };
+    return this.write(call, {
+      method: 'PUT', path: '/videos', query: { part: playlistParts }, objectID: input.videoId, empty, branch: 'updated', body,
+      decode: response => {
+        const raw = decoded(response), snippet = object(raw.snippet ?? {}), status = object(raw.status ?? {});
+        const output = { videoId: field(raw, 'id'), title: field(snippet, 'title'), description: field(snippet, 'description'),
+          categoryId: field(snippet, 'categoryId'), privacyStatus: field(status, 'privacyStatus') };
+        if (output.videoId !== input.videoId || output.title !== input.title || output.description !== input.description ||
+          output.categoryId !== input.categoryId || output.privacyStatus !== input.privacyStatus) throw new TypeError('video fields differ');
+        return output;
+      },
+    });
+  }
+}
+
+/** Create a playlist with bounded dispatch and marker-based read-back. */
+export class CreatePlaylistOperation extends ManagementMutation<managementModels.CreatePlaylistInput, managementModels.Playlist> {
+  protected readonly operation = 'createPlaylist';
+  protected readonly contract = managementContracts.CreatePlaylistDefinition;
+
+  /** Create a playlist or reconcile a potentially accepted earlier request. */
+  override async invoke(call: Call, input: managementModels.CreatePlaylistInput): Promise<MutationAttempt<managementModels.Playlist>> {
+    if (!input.title.trim() || !isPrivacy(input.privacyStatus))
+      return this.mutationDefect(emptyPlaylist, 'playlist title or privacy status is invalid');
+    const maxSends = call.maxSendsOverride ?? definitionMaxSends(this.contract);
+    let fence: Fence;
+    try { fence = new Fence(call, this.contract.stepDefaults.executeMethodTimeoutMs ?? 30_000, { maxSends }); }
+    catch { return newMutationBranch('defect', emptyPlaylist, zeroReceipt(),
+      failure(this.operation, 'LOCAL_DEFECT', 'playlist dispatch fence could not be constructed')); }
+    const decision = fence.decide();
+    if (decision.kind === 'failClosed')
+      return newMutationRetry(failure(this.operation, 'TRANSPORT', 'playlist dispatch checkpoint is unavailable'));
+    const marker = createHash('sha256').update(call.id).digest('hex').slice(0, 32);
+    const description = `${input.description}\n[dex-request:${marker}]`;
+    if (decision.kind === 'readBackRequired' || decision.kind === 'readBackThenResendAllowed') {
+      const recovered = await this.readBack(call, input, description, decision.kind === 'readBackRequired');
+      if (recovered) return recovered;
+    }
+    let response: YouTubeResponse;
+    try {
+      const body = JSON.stringify(playlistSettings(input.title, description, input.privacyStatus));
+      response = await this.client.exchange(call, this.operation, '/playlists', { part: playlistParts }, true, body, fence);
+    } catch (error) {
+      return this.dispatchFailure(call, fence, decision.priorSendUpperBound ?? 0, maxSends, error);
+    }
+    let playlist: managementModels.Playlist;
+    try {
+      playlist = convertPlaylist(decoded(response));
+      if (!matchesPlaylist(playlist, input, description)) return this.protocolRetry();
+    } catch { return this.protocolRetry(); }
+    try { await fence.recordProviderId(playlist.id); }
+    catch { /* The successful response already confirms acceptance. */ }
+    return newMutationBranch('created', { ...playlist, description: input.description }, receipt(call, playlist.id, response));
+  }
+
+  private async readBack(call: Call, input: managementModels.CreatePlaylistInput, description: string,
+    capReached: boolean): Promise<MutationAttempt<managementModels.Playlist> | undefined> {
+    let response: YouTubeResponse;
+    try {
+      response = await this.client.exchange(call, this.operation, '/playlists', { part: playlistParts, mine: 'true', maxResults: '50' }, true);
+    } catch (error) {
+      if (!(error instanceof YouTubeExchangeError)) throw error;
+      const detail = exchangeFailure(this.operation, error);
+      if (error.disposition === 'retry' || !capReached) return newMutationRetry(detail, error.retryAfterMs);
+      return newMutationUncertain(emptyPlaylist, detail, exchangeReceipt(call, '', error));
+    }
+    try {
+      const raw = decoded(response);
+      const matching = responseItems(raw).map(convertPlaylist).filter(item => matchesPlaylist(item, input, description));
+      if (field(raw, 'nextPageToken') || matching.length > 1) throw new TypeError('incomplete or ambiguous read-back');
+      const playlist = matching[0];
+      if (playlist) return newMutationBranch('created', { ...playlist, description: input.description }, receipt(call, playlist.id, response));
+    } catch {
+      const detail = failure(this.operation, 'PROTOCOL', 'the playlist read-back is invalid or incomplete');
+      return capReached ? newMutationUncertain(emptyPlaylist, detail, receipt(call, '', response)) : newMutationRetry(detail);
+    }
+    if (capReached) return newMutationUncertain(emptyPlaylist, failure(this.operation, 'TRANSPORT',
+      'the send cap was reached and the playlist was not found'), receipt(call, '', response));
+    return undefined;
+  }
+
+  private async dispatchFailure(call: Call, fence: Fence, priorSends: number, maxSends: number,
+    error: unknown): Promise<MutationAttempt<managementModels.Playlist>> {
+    if (!(error instanceof YouTubeExchangeError)) throw error;
+    const detail = exchangeFailure(this.operation, error);
+    const draft = exchangeReceipt(call, '', error);
+    const { disposition } = error;
+    const branch = disposition === 'notFound' ? 'providerRejected' : disposition;
+    if (!error.response && (disposition === 'defect' || disposition === 'providerRejected'))
+      return priorSends ? newMutationRetry(detail) : newMutationBranch(branch, emptyPlaylist, draft, detail);
+    if (disposition === 'writeUnconfirmed' || disposition === 'acceptedUnreadable') return newMutationRetry(detail);
+    if (disposition === 'retry') return newMutationRetry(detail, error.retryAfterMs);
+    if (disposition !== 'retryUnprocessed' && priorSends) return priorSends + 1 < maxSends
+      ? newMutationRetry(detail, error.retryAfterMs) : newMutationUncertain(emptyPlaylist, detail, draft);
+    try { await fence.recordCanResend(); }
+    catch { return newMutationRetry(failure(this.operation, 'AVAILABILITY', 'playlist checkpoint is unavailable')); }
+    return disposition === 'retryUnprocessed' ? newMutationRetry(detail, error.retryAfterMs)
+      : newMutationBranch(branch, emptyPlaylist, draft, detail);
+  }
+}
+
+/** Read one playlist item by its stable ID. */
+export class GetPlaylistItemOperation extends ManagementQuery<managementModels.PlaylistItemIDInput, PlaylistItem> {
+  protected readonly operation = 'getPlaylistItem';
+  protected readonly contract = managementContracts.GetPlaylistItemDefinition;
+
+  /** Read and verify the requested playlist item. */
+  override async invoke(call: Call, input: managementModels.PlaylistItemIDInput): Promise<QueryAttempt<PlaylistItem>> {
+    if (!playlistID.test(input.playlistItemId)) return defect(this.operation, zeroItem, 'playlistItemId is invalid');
+    return this.read(call, '/playlistItems', { part: 'snippet,contentDetails', id: input.playlistItemId },
+      zeroItem, 'found', raw => {
+        const item = singleItem(raw, true);
+        if (!item) return undefined;
+        const result = playlistItem(item, field(object(item.snippet ?? {}), 'playlistId'));
+        if (result.id !== input.playlistItemId) throw new TypeError('unexpected playlist item ID');
+        return result;
+      }, input.playlistItemId);
+  }
+}
+
+/** Remove one item from a playlist. */
+export class DeletePlaylistItemOperation extends ManagementMutation<managementModels.PlaylistItemIDInput, managementModels.DeletedPlaylistItem> {
+  protected readonly operation = 'deletePlaylistItem';
+  protected readonly contract = managementContracts.DeletePlaylistItemDefinition;
+
+  /** Delete the requested item and require an empty acknowledgement. */
+  override async invoke(call: Call, input: managementModels.PlaylistItemIDInput): Promise<MutationAttempt<managementModels.DeletedPlaylistItem>> {
+    const empty = { playlistItemId: '' };
+    if (!playlistID.test(input.playlistItemId)) return this.mutationDefect(empty, 'playlistItemId is invalid');
+    return this.write(call, { method: 'DELETE', path: '/playlistItems', query: { id: input.playlistItemId }, objectID: input.playlistItemId,
+      empty, branch: 'deleted', expectedStatus: 204, decode: () => ({ playlistItemId: input.playlistItemId }) });
+  }
+}
+
+/** Read one playlist's title, description, and privacy setting. */
+export class GetPlaylistOperation extends ManagementQuery<managementModels.GetPlaylistInput, managementModels.Playlist> {
+  protected readonly operation = 'getPlaylist';
+  protected readonly contract = managementContracts.GetPlaylistDefinition;
+
+  /** Read and verify the requested playlist. */
+  override async invoke(call: Call, input: managementModels.GetPlaylistInput): Promise<QueryAttempt<managementModels.Playlist>> {
+    if (!playlistID.test(input.playlistId)) return defect(this.operation, emptyPlaylist, 'playlistId is invalid');
+    return this.read(call, '/playlists', { part: playlistParts, id: input.playlistId }, emptyPlaylist, 'found', raw => {
+      const item = singleItem(raw);
+      if (!item) return undefined;
+      const playlist = convertPlaylist(item);
+      if (playlist.id !== input.playlistId) throw new TypeError('unexpected playlist ID');
+      return playlist;
+    }, input.playlistId);
+  }
+}
+
+/** List playlists owned by the connected account or by one channel. */
+export class ListPlaylistsOperation extends ManagementQuery<managementModels.ListPlaylistsInput, managementModels.PlaylistsPage> {
+  protected readonly operation = 'listPlaylists';
+  protected readonly contract = managementContracts.ListPlaylistsDefinition;
+
+  /** Read a bounded page of playlists for one owner. */
+  override async invoke(call: Call, input: managementModels.ListPlaylistsInput): Promise<QueryAttempt<managementModels.PlaylistsPage>> {
+    const empty: managementModels.PlaylistsPage = { playlists: [], nextPageToken: '' };
+    const channel = input.channelId ?? '';
+    const query: Record<string, string> = { part: playlistParts };
+    if ((input.mine ?? false) === Boolean(channel) || (channel && !channelID.test(channel)) ||
+      validatePage(query, input.maxResults, input.pageToken))
+      return defect(this.operation, empty, 'select mine or one valid channelId and a valid page');
+    if (input.mine) query.mine = 'true';
+    else query.channelId = channel;
+    return this.read(call, '/playlists', query, empty, 'listed', raw => {
+      const { items, nextPageToken } = managementPage(raw);
+      return { playlists: items.map(convertPlaylist), nextPageToken };
+    }, channel);
+  }
+}
+
+/** Replace the supplied playlist metadata and privacy setting. */
+export class UpdatePlaylistOperation extends ManagementMutation<managementModels.UpdatePlaylistInput, managementModels.Playlist> {
+  protected readonly operation = 'updatePlaylist';
+  protected readonly contract = managementContracts.UpdatePlaylistDefinition;
+
+  /** Submit the replacement and verify the returned playlist. */
+  override async invoke(call: Call, input: managementModels.UpdatePlaylistInput): Promise<MutationAttempt<managementModels.Playlist>> {
+    if (!playlistID.test(input.playlistId) || !input.title.trim() || !isPrivacy(input.privacyStatus))
+      return this.mutationDefect(emptyPlaylist, 'playlist ID, title, or privacy status is invalid');
+    return this.write(call, {
+      method: 'PUT', path: '/playlists', query: { part: playlistParts }, objectID: input.playlistId,
+      empty: emptyPlaylist, branch: 'updated', body: { id: input.playlistId, ...playlistSettings(input.title, input.description, input.privacyStatus) },
+      decode: response => {
+        const playlist = convertPlaylist(decoded(response));
+        if (playlist.id !== input.playlistId || !matchesPlaylist(playlist, input, input.description))
+          throw new TypeError('playlist values differ');
+        return playlist;
+      },
+    });
+  }
+}
+
+/** Delete a playlist owned by the connected account. */
+export class DeletePlaylistOperation extends ManagementMutation<managementModels.GetPlaylistInput, managementModels.DeletedPlaylist> {
+  protected readonly operation = 'deletePlaylist';
+  protected readonly contract = managementContracts.DeletePlaylistDefinition;
+
+  /** Delete the requested playlist and require an empty acknowledgement. */
+  override async invoke(call: Call, input: managementModels.GetPlaylistInput): Promise<MutationAttempt<managementModels.DeletedPlaylist>> {
+    const empty = { playlistId: '' };
+    if (!playlistID.test(input.playlistId)) return this.mutationDefect(empty, 'playlistId is invalid');
+    return this.write(call, { method: 'DELETE', path: '/playlists', query: { id: input.playlistId }, objectID: input.playlistId,
+      empty, branch: 'deleted', expectedStatus: 204, decode: () => ({ playlistId: input.playlistId }) });
+  }
+}
+
+function exchangeFailure(operation: string, error: YouTubeExchangeError): Failure {
+  return failure(operation, error.kind as Failure['kind'], error.message);
+}
+
+function exchangeReceipt(call: Call, id: string, error: YouTubeExchangeError): ReceiptDraft {
+  return error.response || error.kind === 'AUTHORIZATION' ? receipt(call, id, error.response) : zeroReceipt();
+}
+
+function responseItems(raw: ProviderObject, required = false): unknown[] {
+  if (raw.items == null && !required) return [];
+  if (!Array.isArray(raw.items)) throw new TypeError('items must be an array');
+  return raw.items;
+}
+
+function singleItem(raw: ProviderObject, required = false): ProviderObject | undefined {
+  const items = responseItems(raw, required);
+  if (items.length > 1) throw new TypeError('unexpected number of resources');
+  return items.length ? object(items[0]) : undefined;
+}
+
+function managementPage(raw: ProviderObject): { items: unknown[]; nextPageToken: string } {
+  const items = responseItems(raw), nextPageToken = field(raw, 'nextPageToken');
+  if (items.length > 50 || nextPageToken && (nextPageToken.length > 256 || !pageToken.test(nextPageToken)))
+    throw new TypeError('invalid resource page');
+  return { items, nextPageToken };
+}
+
+function isPrivacy(value: string): boolean {
+  return value === 'private' || value === 'unlisted' || value === 'public';
+}
+
+function playlistSettings(title: string, description: string, privacyStatus: string) {
+  return { snippet: { title, description }, status: { privacyStatus } };
+}
+
+function convertPlaylist(raw: unknown): managementModels.Playlist {
+  const item = object(raw), snippet = object(item.snippet ?? {}), status = object(item.status ?? {});
+  const id = field(item, 'id'), title = field(snippet, 'title'), privacyStatus = field(status, 'privacyStatus');
+  if (!playlistID.test(id) || !title || !isPrivacy(privacyStatus)) throw new TypeError('invalid playlist');
+  return { id, title, description: field(snippet, 'description'), privacyStatus };
+}
+
+function matchesPlaylist(playlist: managementModels.Playlist, input: managementModels.CreatePlaylistInput, description: string): boolean {
+  return playlist.title === input.title && playlist.description === description && playlist.privacyStatus === input.privacyStatus;
 }

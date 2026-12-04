@@ -5,26 +5,33 @@
 from typing import Any
 
 import httpx
-from dex_connectors.sdk import ConnectionRef, Mutation, Call, SecretString
+from dex_connectors.sdk import ConnectionRef, Mutation, Query, Call, SecretString
 from dex_connectors.sdk.projectconfig import ConnectionKey, LoadedProject
 
 from ..client import Client, Config, Credentials
-from .definitions import CONNECTOR_ID, CHANGE_MESSAGE_VISIBILITY_DEFINITION, DELETE_MESSAGE_DEFINITION, RECEIVE_MESSAGES_DEFINITION
-from ..models import ChangeMessageVisibilityInput, ChangedMessageVisibility, DeleteMessageInput, DeletedMessage, ReceiveMessagesInput, ReceivedMessages
+from .definitions import CONNECTOR_ID, CHANGE_MESSAGE_VISIBILITY_DEFINITION, CREATE_QUEUE_DEFINITION, DELETE_MESSAGE_DEFINITION, DELETE_QUEUE_DEFINITION, GET_QUEUE_ATTRIBUTES_DEFINITION, GET_QUEUE_URL_DEFINITION, LIST_QUEUES_DEFINITION, RECEIVE_MESSAGES_DEFINITION, SEND_MESSAGE_DEFINITION, SET_QUEUE_ATTRIBUTE_DEFINITION
+from ..models import ChangeMessageVisibilityInput, ChangedMessageVisibility, CreateQueueInput, DeleteMessageInput, DeletedMessage, ListQueuesInput, QueueAttributes, QueueIdentity, QueueNameInput, QueuePage, QueueURLInput, ReceiveMessagesInput, ReceivedMessages, SendMessageInput, SentMessage, SetQueueAttributeInput
 
 class Connection:
 
-    __slots__ = ('_receive_messages', '_delete_message', '_change_message_visibility', '_client', 'reference')
+    __slots__ = ('_receive_messages', '_delete_message', '_change_message_visibility', '_send_message', '_list_queues', '_create_queue', '_get_queue_url', '_get_queue_attributes', '_set_queue_attribute', '_delete_queue', '_client', 'reference')
 
     def __init__(self,
         reference: ConnectionRef,
         receive_messages: Mutation[ReceiveMessagesInput, ReceivedMessages],
         delete_message: Mutation[DeleteMessageInput, DeletedMessage],
         change_message_visibility: Mutation[ChangeMessageVisibilityInput, ChangedMessageVisibility],
+        send_message: Mutation[SendMessageInput, SentMessage],
+        list_queues: Query[ListQueuesInput, QueuePage],
+        create_queue: Mutation[CreateQueueInput, QueueIdentity],
+        get_queue_url: Query[QueueNameInput, QueueIdentity],
+        get_queue_attributes: Query[QueueURLInput, QueueAttributes],
+        set_queue_attribute: Mutation[SetQueueAttributeInput, QueueIdentity],
+        delete_queue: Mutation[QueueURLInput, QueueIdentity],
         client: Client | None = None,
     ) -> None:
         reference.validate()
-        if reference.provider != CONNECTOR_ID or receive_messages is None or delete_message is None or change_message_visibility is None:
+        if reference.provider != CONNECTOR_ID or receive_messages is None or delete_message is None or change_message_visibility is None or send_message is None or list_queues is None or create_queue is None or get_queue_url is None or get_queue_attributes is None or set_queue_attribute is None or delete_queue is None:
             raise ValueError("Amazon SQS connection provider and operations are required")
         if receive_messages.definition().operation != RECEIVE_MESSAGES_DEFINITION.operation:
             raise ValueError("Amazon SQS connection operation identity differs")
@@ -32,10 +39,31 @@ class Connection:
             raise ValueError("Amazon SQS connection operation identity differs")
         if change_message_visibility.definition().operation != CHANGE_MESSAGE_VISIBILITY_DEFINITION.operation:
             raise ValueError("Amazon SQS connection operation identity differs")
+        if send_message.definition().operation != SEND_MESSAGE_DEFINITION.operation:
+            raise ValueError("Amazon SQS connection operation identity differs")
+        if list_queues.definition().operation != LIST_QUEUES_DEFINITION.operation:
+            raise ValueError("Amazon SQS connection operation identity differs")
+        if create_queue.definition().operation != CREATE_QUEUE_DEFINITION.operation:
+            raise ValueError("Amazon SQS connection operation identity differs")
+        if get_queue_url.definition().operation != GET_QUEUE_URL_DEFINITION.operation:
+            raise ValueError("Amazon SQS connection operation identity differs")
+        if get_queue_attributes.definition().operation != GET_QUEUE_ATTRIBUTES_DEFINITION.operation:
+            raise ValueError("Amazon SQS connection operation identity differs")
+        if set_queue_attribute.definition().operation != SET_QUEUE_ATTRIBUTE_DEFINITION.operation:
+            raise ValueError("Amazon SQS connection operation identity differs")
+        if delete_queue.definition().operation != DELETE_QUEUE_DEFINITION.operation:
+            raise ValueError("Amazon SQS connection operation identity differs")
         self.reference = reference
         self._receive_messages = receive_messages
         self._delete_message = delete_message
         self._change_message_visibility = change_message_visibility
+        self._send_message = send_message
+        self._list_queues = list_queues
+        self._create_queue = create_queue
+        self._get_queue_url = get_queue_url
+        self._get_queue_attributes = get_queue_attributes
+        self._set_queue_attribute = set_queue_attribute
+        self._delete_queue = delete_queue
         self._client = client
 
     def receive_messages(self) -> Mutation[ReceiveMessagesInput, ReceivedMessages]:
@@ -46,6 +74,27 @@ class Connection:
 
     def change_message_visibility(self) -> Mutation[ChangeMessageVisibilityInput, ChangedMessageVisibility]:
         return self._change_message_visibility
+
+    def send_message(self) -> Mutation[SendMessageInput, SentMessage]:
+        return self._send_message
+
+    def list_queues(self) -> Query[ListQueuesInput, QueuePage]:
+        return self._list_queues
+
+    def create_queue(self) -> Mutation[CreateQueueInput, QueueIdentity]:
+        return self._create_queue
+
+    def get_queue_url(self) -> Query[QueueNameInput, QueueIdentity]:
+        return self._get_queue_url
+
+    def get_queue_attributes(self) -> Query[QueueURLInput, QueueAttributes]:
+        return self._get_queue_attributes
+
+    def set_queue_attribute(self) -> Mutation[SetQueueAttributeInput, QueueIdentity]:
+        return self._set_queue_attribute
+
+    def delete_queue(self) -> Mutation[QueueURLInput, QueueIdentity]:
+        return self._delete_queue
 
     async def aclose(self) -> None:
         if self._client is not None:
@@ -63,7 +112,7 @@ setattr(Connection, '__module__', 'dex_connectors.amazon_sqs.connection')
 def new_connection(client: Client, reference: ConnectionRef) -> Connection:
     if client is None:
         raise ValueError("Amazon SQS client is required")
-    return Connection(reference, client.receive_messages(), client.delete_message(), client.change_message_visibility(), client)
+    return Connection(reference, client.receive_messages(), client.delete_message(), client.change_message_visibility(), client.send_message(), client.list_queues(), client.create_queue(), client.get_queue_url(), client.get_queue_attributes(), client.set_queue_attribute(), client.delete_queue(), client)
 
 setattr(new_connection, '__module__', 'dex_connectors.amazon_sqs.connection')
 
@@ -72,9 +121,16 @@ def new_connection_with_operations(
     receive_messages: Mutation[ReceiveMessagesInput, ReceivedMessages],
     delete_message: Mutation[DeleteMessageInput, DeletedMessage],
     change_message_visibility: Mutation[ChangeMessageVisibilityInput, ChangedMessageVisibility],
+    send_message: Mutation[SendMessageInput, SentMessage],
+    list_queues: Query[ListQueuesInput, QueuePage],
+    create_queue: Mutation[CreateQueueInput, QueueIdentity],
+    get_queue_url: Query[QueueNameInput, QueueIdentity],
+    get_queue_attributes: Query[QueueURLInput, QueueAttributes],
+    set_queue_attribute: Mutation[SetQueueAttributeInput, QueueIdentity],
+    delete_queue: Mutation[QueueURLInput, QueueIdentity],
     reference: ConnectionRef,
 ) -> Connection:
-    return Connection(reference, receive_messages, delete_message, change_message_visibility)
+    return Connection(reference, receive_messages, delete_message, change_message_visibility, send_message, list_queues, create_queue, get_queue_url, get_queue_attributes, set_queue_attribute, delete_queue)
 
 setattr(new_connection_with_operations, '__module__', 'dex_connectors.amazon_sqs.connection')
 

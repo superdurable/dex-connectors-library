@@ -13,15 +13,51 @@ from .client import (
     QUERY_METRICS_DEFINITION,
     Client,
     Config,
+    CreateMonitorOperation,
     Credentials,
+    DeleteMonitorOperation,
+    GetMonitorOperation,
     ListMonitorsOperation,
     QueryMetricsOperation,
+    UpdateMonitorOperation,
 )
 from .connection import Connection, new_connection, new_connection_with_operations, new_project_connection
-from .models import ListMonitorsInput, MetricSeries, MetricsQuery, Monitor, MonitorsPage, QueryMetricsInput
-from .steps import new_list_monitors_step, new_query_metrics_step
+from .models import (
+    CreateMonitorInput,
+    DeletedMonitor,
+    DeleteMonitorInput,
+    GetMonitorInput,
+    ListMonitorsInput,
+    MetricSeries,
+    MetricsQuery,
+    Monitor,
+    MonitorsPage,
+    QueryMetricsInput,
+    UpdateMonitorInput,
+)
+from .steps import (
+    new_create_monitor_step,
+    new_delete_monitor_step,
+    new_get_monitor_step,
+    new_list_monitors_step,
+    new_query_metrics_step,
+    new_update_monitor_step,
+)
 
 __all__ = [
+    "CreateMonitorInput",
+    "DeleteMonitorInput",
+    "DeletedMonitor",
+    "GetMonitorInput",
+    "UpdateMonitorInput",
+    "new_create_monitor_step",
+    "new_delete_monitor_step",
+    "new_get_monitor_step",
+    "new_update_monitor_step",
+    "CreateMonitorOperation",
+    "DeleteMonitorOperation",
+    "GetMonitorOperation",
+    "UpdateMonitorOperation",
     "Client",
     "Config",
     "Connection",

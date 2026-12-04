@@ -194,3 +194,11 @@ Install `dex-connector-linkedin==0.2.0` and use the [authenticated profile Pytho
 ## TypeScript package
 
 Install `@superdurable/connector-linkedin@0.2.0` with `@superdurable/connectors-sdk` 0.12.0, which adds the poll Trigger kit. The [package](typescript/README.md) implements `getAuthenticatedProfile` with manifest-generated OAuth refresh, private and shared credential decoding, and the static `linkedin-signup` example connection, and, from 0.2.0, the `profileChanged` Trigger. The Trigger reads and writes the Go poll cursor document byte for byte and yields the same Trigger event IDs, so Go and TypeScript replicas can share one binding. The TypeScript [authenticated-profile Flow](typescript/examples/authenticated-profile/flow/workflow.ts) and [profile-changed example](typescript/examples/profile-changed/README.md) run on a real Dex Worker. Go-recorded [conformance scenarios](../../conformance/connectors/linkedin/scenarios.json) cover provider branches, retries, transport failure, and missing credentials. Live LinkedIn OAuth, UserInfo, and polling behavior remains unverified.
+
+## Java
+
+The [Java Worker examples](java/README.md) run the verified UserInfo query and the connected member’s profile change Trigger. The Trigger resumes from the same durable cursor format and uses the same event IDs as Go.
+
+## Rust
+
+The [Rust package and Worker examples](rust/README.md) implement the authenticated profile query and the connected member’s profile change Trigger. The project Trigger uses Go-compatible cursors and event IDs across Worker restarts.

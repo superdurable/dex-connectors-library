@@ -68,6 +68,7 @@ type Parent struct {
 	} `json:"inline"`
 	When  time.Time       `json:"when"`
 	Bytes []byte          `json:"bytes"`
+	Count json.Number     `json:"count,omitempty"`
 	Raw   json.RawMessage `json:"raw"`
 }
 
@@ -192,4 +193,27 @@ func (*JSONByte) UnmarshalJSON([]byte) error  { return nil }
 
 type JSONBytes struct {
 	Value []JSONByte `json:"value"`
+}
+
+type NullableInputDefault struct {
+	Values   []string `json:"values" connectorInputDefault:"null"`
+	Required []string `json:"required"`
+}
+
+type InvalidInputDefault struct {
+	Name string `json:"name" connectorInputDefault:"null"`
+}
+
+type AbsentInputDefault struct {
+	Options []string        `json:"options,omitempty" connectorInputDefault:"absent"`
+	Fields  map[string]any  `json:"fields,omitempty" connectorInputDefault:"absent"`
+	Body    json.RawMessage `json:"body" connectorInputDefault:"absent"`
+}
+
+type InvalidArrayInputDefault struct {
+	Choices [2]string `json:"choices,omitempty" connectorInputDefault:"absent"`
+}
+
+type InvalidAbsentInputDefault struct {
+	Fields map[string]any `json:"fields" connectorInputDefault:"absent"`
 }

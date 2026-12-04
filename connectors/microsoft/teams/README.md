@@ -2,13 +2,13 @@
 
 Install the Go module with `go get github.com/superdurable/dex-connectors-library/connectors/microsoft/teams/go@v0.25.0`.
 
-The TypeScript package `@superdurable/connector-microsoft-teams@0.1.1`
-implements all four operations with the generated manifest OAuth refresh
+The TypeScript package `@superdurable/connector-microsoft-teams@0.2.0`
+implements all ten operations with the generated manifest OAuth refresh
 declaration. See its [runnable thread-reply example](typescript/examples/list-thread-replies/README.md)
 and [package guide](typescript/README.md). The example passed against a real
 local Dex stack and a Graph stand-in; live Microsoft authorization and Graph
 requests remain unverified.
-The Python package `dex-connector-microsoft-teams==0.1.1` implements all four
+The Python package `dex-connector-microsoft-teams==0.2.0` implements all ten
 operations. See its [runnable thread-reply example](python/examples/list_thread_replies/README.md)
 and [package guide](python/README.md). It uses the manifest's generated OAuth
 refresh declaration and requires a named Dex Web Microsoft Teams connection.
@@ -43,8 +43,7 @@ when the sender should not be a person.
 | `ListChannelMessages`, `GetChannelMessage` | `GET /teams/{team-id}/channels/{channel-id}/messages[/{message-id}]` | Query | `ChannelMessage.Read.All` |
 | `ListChats`, `GetChat` | `GET /me/chats[/{chat-id}]` | Query | `Chat.ReadBasic` |
 
-These reads return one bounded page or one resource. The six new Go queries use
-the existing connection scopes. Channel creation, editing, and deletion need
+All three packages support these reads with the existing connection scopes. A page cursor must point to the same resource collection on the configured Graph endpoint. Channel creation, editing, and deletion need
 additional channel permissions; chat creation, member changes, message
 deletion, and meeting or task actions likewise need scopes this connection
 does not request. The Go example checks its picked channel before posting.

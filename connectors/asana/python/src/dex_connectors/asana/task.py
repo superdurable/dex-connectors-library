@@ -4,6 +4,7 @@
 
 import math
 import re
+import sys
 from datetime import UTC, date, datetime
 from typing import Any
 
@@ -66,6 +67,13 @@ def gid(value: str, field: str) -> str:
     if not _GID.fullmatch(trimmed):
         raise ValueError(f"{field} must be an Asana gid, a decimal string such as 1204567890123456")
     return trimmed
+
+
+def provider_gid(value: object) -> str:
+    """Require the exact decimal identifier returned by Asana or saved in a dispatch checkpoint."""
+    if not isinstance(value, str) or not _GID.fullmatch(value):
+        raise ValueError("invalid Asana resource gid")
+    return value
 
 
 def optional_gid(value: str, field: str) -> str:
@@ -133,7 +141,7 @@ def custom_field_values(inputs: tuple[CustomFieldValueInput, ...]) -> dict[str, 
             item.text is not None,
             item.number is not None,
             bool(item.enum_option_id.strip()),
-            bool(item.multi_enum_option_ids),
+            item.multi_enum_option_ids is not None,
         )
         if sum(selectors) != 1:
             raise ValueError(
@@ -146,7 +154,7 @@ def custom_field_values(inputs: tuple[CustomFieldValueInput, ...]) -> dict[str, 
             if not math.isfinite(item.number):
                 raise ValueError(f"custom field {field_id}: number must be finite")
             values[field_id] = item.number
-        elif item.multi_enum_option_ids:
+        elif item.multi_enum_option_ids is not None:
             if len(item.multi_enum_option_ids) > 50:
                 raise ValueError(f"custom field {field_id}: multiEnumOptionIds accepts at most 50 options")
             values[field_id] = [gid(option, "multiEnumOptionIds") for option in item.multi_enum_option_ids]
@@ -174,82 +182,108 @@ def optional_time(value: object) -> datetime | None:
 
 
 def _record(value: object) -> dict[str, Any]:
-    return value if isinstance(value, dict) else {}
+    if value is None:
+        return {}
+    if not isinstance(value, dict):
+        raise ValueError("invalid Asana task object")
+    return {key.lower(): field for key, field in value.items()}
 
 
 def _string(value: object) -> str:
-    return value if isinstance(value, str) else ""
+    if value is None:
+        return ""
+    if not isinstance(value, str):
+        raise ValueError("invalid Asana task text")
+    return value
+
+
+def _array(value: object) -> list[Any]:
+    if value is None:
+        return []
+    if not isinstance(value, list):
+        raise ValueError("invalid Asana task collection")
+    return value
 
 
 def _named(value: object, reference_type: type[Any]) -> Any | None:
     resource = _record(value)
     identifier = _string(resource.get("gid"))
-    if not _GID.fullmatch(identifier):
-        return None
-    return reference_type(identifier, _string(resource.get("name")))
+    name = _string(resource.get("name"))
+    return reference_type(identifier, name) if _GID.fullmatch(identifier) else None
+
+
+def _custom_field(raw: object) -> CustomFieldValue | None:
+    field = _record(raw)
+    number = field.get("number_value")
+    if number is not None and (
+        type(number) not in (float, int) or not -sys.float_info.max <= number <= sys.float_info.max
+    ):
+        raise ValueError("invalid Asana custom field number")
+    options = tuple(
+        option
+        for item in _array(field.get("multi_enum_values"))
+        if (option := _named(item, EnumOptionReference)) is not None
+    )
+    text = field.get("text_value")
+    view = CustomFieldValue(
+        id=_string(field.get("gid")),
+        name=_string(field.get("name")),
+        type=_string(field.get("resource_subtype")),
+        display_value=_string(field.get("display_value")),
+        text_value=None if text is None else _string(text),
+        number_value=number,
+        enum_option=_named(field.get("enum_value"), EnumOptionReference),
+        multi_enum_options=options,
+    )
+    return view if _GID.fullmatch(view.id) else None
 
 
 def decode_task(value: object, detail: bool) -> Task:
-    """Decode one task while bounding list sizes and excluding provider secrets."""
+    """Decode the provider's typed task representation before applying the detail projection."""
     resource = _record(value)
-    identifier = gid(_string(resource.get("gid")), "task gid")
+    identifier = _string(resource.get("gid"))
+    if not _GID.fullmatch(identifier):
+        raise ValueError("invalid Asana task gid")
+    completed = resource.get("completed")
+    if completed is not None and not isinstance(completed, bool):
+        raise ValueError("invalid Asana completion flag")
     memberships: list[TaskMembership] = []
-    for raw in resource.get("memberships") or []:
+    for raw in _array(resource.get("memberships")):
         member = _record(raw)
         project = _named(member.get("project"), ProjectReference)
-        if project is None or len(memberships) == 20:
-            continue
-        memberships.append(TaskMembership(project, _named(member.get("section"), SectionReference)))
+        section = _named(member.get("section"), SectionReference)
+        if project is not None and len(memberships) < 20:
+            memberships.append(TaskMembership(project, section))
     fields: list[CustomFieldValue] = []
-    if detail:
-        for raw in resource.get("custom_fields") or []:
-            field = _record(raw)
-            field_id = _string(field.get("gid"))
-            if not _GID.fullmatch(field_id) or len(fields) == 50:
-                continue
-            options = tuple(
-                option
-                for raw_option in field.get("multi_enum_values") or []
-                if (option := _named(raw_option, EnumOptionReference)) is not None
-            )
-            fields.append(
-                CustomFieldValue(
-                    id=field_id,
-                    name=_string(field.get("name")),
-                    type=_string(field.get("resource_subtype")),
-                    display_value=_string(field.get("display_value")),
-                    text_value=field.get("text_value") if isinstance(field.get("text_value"), str) else None,
-                    number_value=field.get("number_value")
-                    if isinstance(field.get("number_value"), (int, float))
-                    else None,
-                    enum_option=_named(field.get("enum_value"), EnumOptionReference),
-                    multi_enum_options=options,
-                )
-            )
-    notes = _string(resource.get("notes")) if detail else ""
+    for raw in _array(resource.get("custom_fields")):
+        field = _custom_field(raw)
+        if detail and field is not None and len(fields) < 50:
+            fields.append(field)
+    workspace = _named(resource.get("workspace"), WorkspaceReference)
+    provider_notes = _string(resource.get("notes"))
+    notes = provider_notes if detail else ""
     due_on = _string(resource.get("due_on"))
     start_on = _string(resource.get("start_on"))
-    if due_on:
-        due_on = due_date(due_on, "date")
-    if start_on:
-        start_on = due_date(start_on, "date")
+    for value in (due_on, start_on):
+        if value and due_date(value, "date") != value:
+            raise ValueError("invalid Asana task date")
     return Task(
         id=identifier,
         name=_string(resource.get("name")),
         resource_subtype=_string(resource.get("resource_subtype")),
         is_completed=resource.get("completed") is True,
-        completed_at=optional_time(resource.get("completed_at")),
+        completed_at=optional_time(_string(resource.get("completed_at"))),
         assignee=_named(resource.get("assignee"), UserReference),
         due_on=due_on,
-        due_at=optional_time(resource.get("due_at")),
+        due_at=optional_time(_string(resource.get("due_at"))),
         start_on=start_on,
         memberships=tuple(memberships),
         parent=_named(resource.get("parent"), TaskReference),
-        workspace=_named(resource.get("workspace"), WorkspaceReference) if detail else None,
+        workspace=workspace if detail else None,
         notes=notes[:65536],
         is_notes_truncated=len(notes) > 65536,
         custom_fields=tuple(fields),
         permalink_url=_string(resource.get("permalink_url")),
-        created_at=parse_time(resource.get("created_at")),
-        modified_at=parse_time(resource.get("modified_at")),
+        created_at=parse_time(_string(resource.get("created_at")) or "0001-01-01T00:00:00Z"),
+        modified_at=parse_time(_string(resource.get("modified_at")) or "0001-01-01T00:00:00Z"),
     )

@@ -1,0 +1,64 @@
+{
+  "connectorId": "webhook",
+  "releaseTag": "connectors/superdurable/webhook/go/v0.24.1",
+  "package": {
+    "ecosystem": "maven",
+    "name": "io.superdurable:dex-connector-superdurable-webhook",
+    "version": "0.1.0"
+  },
+  "factories": [
+    {
+      "name": "newSendEventStep",
+      "kind": "mutation",
+      "operationId": "sendEvent",
+      "inputType": "SendEventInput",
+      "description": "POST one JSON event to the connection's HTTPS delivery URL, signed with the Standard Webhooks scheme. Delivery is at least once: after a redirect, a 408, 409, 410, 425, 429, 5xx, or other unknown answer, a timeout, or a lost response the same webhook-id is sent again with a fresh timestamp and signature, so the receiver must deduplicate by webhook-id and answer 2xx for an id it already applied.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "delivered",
+          "field": "delivered",
+          "optional": false
+        },
+        {
+          "id": "rejected",
+          "field": "rejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "SendEventInput is one JSON event that sendEvent POSTs to the connection's deliveryUrl.",
+        "properties": {
+          "payload": {
+            "description": "Payload is the complete JSON request body, such as {\"type\":\"form.submitted\",\"data\":{...}}. It must be one valid JSON value of at most maxBodyBytes bytes; an empty or invalid payload selects defect."
+          }
+        },
+        "required": [
+          "payload"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "defineRequestReceivedTriggerBinding",
+      "kind": "trigger",
+      "triggerName": "requestReceived",
+      "fields": {
+        "connectionName": "connectionName",
+        "bindingName": "bindingName",
+        "configurationUI": "configurationUI"
+      }
+    }
+  ]
+}

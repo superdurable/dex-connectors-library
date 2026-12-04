@@ -8,6 +8,7 @@ import { BodyTooLargeError, ProviderTransportError, isHeaderSafeCredential, pars
 import { Authorization, CredentialFields } from './generated/refresh.js';
 import { isCredentialMaterialError, type Config, type Credentials } from './generated/models.js';
 import { UploadObjectOperation, DownloadObjectOperation, ListObjectsOperation } from './operations.js';
+import { ListBucketsOperation, GetBucketOperation, CreateBucketOperation, UpdateBucketLabelsOperation, DeleteBucketOperation, UpdateObjectMetadataOperation, DeleteObjectOperation } from './metadata.js';
 
 /** Injectable provider transport and OAuth refresh dependencies. */
 export interface CloudStorageClientOptions {
@@ -57,6 +58,27 @@ export class CloudStorageClient {
   /** Bind the object download Query. */ downloadObject(): DownloadObjectOperation { return new DownloadObjectOperation(this); }
   /** Bind the conditional object upload Mutation. */ uploadObject(): UploadObjectOperation { return new UploadObjectOperation(this); }
 
+  /** List storage buckets in one project. */
+  listBuckets(): ListBucketsOperation { return new ListBucketsOperation(this); }
+
+  /** Read one bucket's identity and location. */
+  getBucket(): GetBucketOperation { return new GetBucketOperation(this); }
+
+  /** Create a uniquely named bucket. */
+  createBucket(): CreateBucketOperation { return new CreateBucketOperation(this); }
+
+  /** Update the labels on a bucket. */
+  updateBucketLabels(): UpdateBucketLabelsOperation { return new UpdateBucketLabelsOperation(this); }
+
+  /** Delete an empty bucket. */
+  deleteBucket(): DeleteBucketOperation { return new DeleteBucketOperation(this); }
+
+  /** Update an object's content type or metadata. */
+  updateObjectMetadata(): UpdateObjectMetadataOperation { return new UpdateObjectMetadataOperation(this); }
+
+  /** Delete an object or the selected generation. */
+  deleteObject(): DeleteObjectOperation { return new DeleteObjectOperation(this); }
+
   /** Resolve one safe bearer token without persisting it in Flow state. */
   async resolveToken(call: Call): Promise<{ token: string; error?: StorageExchange['error'] }> {
     try {
@@ -70,7 +92,7 @@ export class CloudStorageClient {
   }
 
   /** Send one bounded provider request without leaking credentials or response bodies. */
-  async request(call: Call, path: string, options: { method?: 'GET' | 'POST'; body?: Uint8Array; contentType?: string; media?: boolean; token?: string; signal?: AbortSignal } = {}): Promise<StorageExchange> {
+  async request(call: Call, path: string, options: { method?: 'GET' | 'POST' | 'PATCH' | 'DELETE'; body?: Uint8Array; contentType?: string; media?: boolean; token?: string; signal?: AbortSignal } = {}): Promise<StorageExchange> {
     const authorization = options.token === undefined ? await this.resolveToken(call) : { token: options.token };
     if (authorization.error) return failedExchange(authorization.error);
     const token = authorization.token;

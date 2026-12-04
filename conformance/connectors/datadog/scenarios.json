@@ -2379,6 +2379,361 @@
       },
       "name": "listMonitors-validation-defect",
       "operation": "listMonitors"
+    },
+    {
+      "callId": "fa6ca704-495a-59bb-8ad8-dd0027b893e7",
+      "exchanges": [
+        {
+          "body": "{\"errors\":[\"request rejected\"]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/api/v1/monitor/12345",
+          "requestBody": {
+            "message": "Please investigate",
+            "name": "Meridian API latency",
+            "query": "avg(last_5m):avg:system.cpu.user{*} \u003e 0.8"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Dd-Api-Key": [
+              "test-apikey"
+            ],
+            "Dd-Application-Key": [
+              "test-applicationkey"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "notFound",
+        "failureKind": "NOT_FOUND",
+        "output": {
+          "id": 0,
+          "name": "",
+          "overall_state": "",
+          "type": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "fa6ca704-495a-59bb-8ad8-dd0027b893e7",
+      "input": {
+        "message": "Please investigate",
+        "monitorId": 12345,
+        "name": "Meridian API latency",
+        "query": "avg(last_5m):avg:system.cpu.user{*} \u003e 0.8"
+      },
+      "name": "updateMonitor-definite-notFound",
+      "operation": "updateMonitor"
+    },
+    {
+      "callId": "fa6ca704-495a-59bb-8ad8-dd0027b893e7",
+      "exchanges": [
+        {
+          "body": "{\"errors\":[\"request rejected\"]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/api/v1/monitor/12345",
+          "requestBody": {
+            "message": "Please investigate",
+            "name": "Meridian API latency",
+            "query": "avg(last_5m):avg:system.cpu.user{*} \u003e 0.8"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Dd-Api-Key": [
+              "test-apikey"
+            ],
+            "Dd-Application-Key": [
+              "test-applicationkey"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHORIZATION",
+        "output": {
+          "id": 0,
+          "name": "",
+          "overall_state": "",
+          "type": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "fa6ca704-495a-59bb-8ad8-dd0027b893e7",
+      "input": {
+        "message": "Please investigate",
+        "monitorId": 12345,
+        "name": "Meridian API latency",
+        "query": "avg(last_5m):avg:system.cpu.user{*} \u003e 0.8"
+      },
+      "name": "updateMonitor-definite-rejected",
+      "operation": "updateMonitor"
+    },
+    {
+      "callId": "0ce29c4c-a5a8-5f5f-9cc8-4c8182c56e68",
+      "exchanges": [
+        {
+          "body": "{\"errors\":[\"request rejected\"]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/api/v1/monitor/12345",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Dd-Api-Key": [
+              "test-apikey"
+            ],
+            "Dd-Application-Key": [
+              "test-applicationkey"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "notFound",
+        "failureKind": "NOT_FOUND",
+        "output": {
+          "monitorId": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "0ce29c4c-a5a8-5f5f-9cc8-4c8182c56e68",
+      "input": {
+        "monitorId": 12345
+      },
+      "name": "deleteMonitor-definite-notFound",
+      "operation": "deleteMonitor"
+    },
+    {
+      "callId": "0ce29c4c-a5a8-5f5f-9cc8-4c8182c56e68",
+      "exchanges": [
+        {
+          "body": "{\"errors\":[\"request rejected\"]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/api/v1/monitor/12345",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Dd-Api-Key": [
+              "test-apikey"
+            ],
+            "Dd-Application-Key": [
+              "test-applicationkey"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHORIZATION",
+        "output": {
+          "monitorId": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "0ce29c4c-a5a8-5f5f-9cc8-4c8182c56e68",
+      "input": {
+        "monitorId": 12345
+      },
+      "name": "deleteMonitor-definite-rejected",
+      "operation": "deleteMonitor"
+    },
+    {
+      "callId": "fa6ca704-495a-59bb-8ad8-dd0027b893e7",
+      "exchanges": [
+        {
+          "body": "{\"id\":12345,\"name\":\"Meridian API latency\",\"type\":\"metric alert\",\"overall_state\":\"OK\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/api/v1/monitor/12345",
+          "requestBody": {
+            "message": "",
+            "name": "Meridian API latency",
+            "query": "avg(last_5m):avg:system.cpu.user{*} \u003e 0.8"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Dd-Api-Key": [
+              "test-apikey"
+            ],
+            "Dd-Application-Key": [
+              "test-applicationkey"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "updated",
+        "failureKind": "",
+        "output": {
+          "id": 12345,
+          "name": "Meridian API latency",
+          "overall_state": "OK",
+          "type": "metric alert"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "fa6ca704-495a-59bb-8ad8-dd0027b893e7",
+      "input": {
+        "message": "",
+        "monitorId": 12345,
+        "name": "Meridian API latency",
+        "query": "avg(last_5m):avg:system.cpu.user{*} \u003e 0.8"
+      },
+      "name": "updateMonitor-clears-message",
+      "operation": "updateMonitor"
+    },
+    {
+      "attempts": 2,
+      "callId": "2c256fd5-f1bd-5915-9efd-c2fd8480ce06",
+      "exchanges": [
+        {
+          "body": "{\"id\": 12345}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/v1/monitor",
+          "requestBody": {
+            "message": "Investigate CPU usage",
+            "name": "Dex latency alert",
+            "query": "avg(last_5m):avg:system.cpu.user{*} \u003e 0.9",
+            "type": "metric alert"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Dd-Api-Key": [
+              "test-apikey"
+            ],
+            "Dd-Application-Key": [
+              "test-applicationkey"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v1/monitor/12345",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Dd-Api-Key": [
+              "test-apikey"
+            ],
+            "Dd-Application-Key": [
+              "test-applicationkey"
+            ]
+          },
+          "status": 503
+        },
+        {
+          "body": "{\"id\": 12345, \"name\": \"Dex latency alert\", \"type\": \"metric alert\", \"overall_state\": \"OK\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v1/monitor/12345",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Dd-Api-Key": [
+              "test-apikey"
+            ],
+            "Dd-Application-Key": [
+              "test-applicationkey"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "created",
+        "failureKind": "",
+        "output": {
+          "id": 12345,
+          "name": "Dex latency alert",
+          "overall_state": "OK",
+          "type": "metric alert"
+        },
+        "requestCount": 3,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "2c256fd5-f1bd-5915-9efd-c2fd8480ce06",
+      "input": {
+        "message": "Investigate CPU usage",
+        "name": "Dex latency alert",
+        "query": "avg(last_5m):avg:system.cpu.user{*} \u003e 0.9"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 2,
+          "failureKind": "AVAILABILITY",
+          "heartbeat": {
+            "attempt": 1,
+            "callId": "2c256fd5-f1bd-5915-9efd-c2fd8480ce06",
+            "providerId": "12345",
+            "sendCount": 1,
+            "state": "claimed"
+          },
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "createMonitor-resumes-known-id",
+      "operation": "createMonitor"
     }
   ],
   "schemaVersion": 1

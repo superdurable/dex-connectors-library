@@ -9,6 +9,93 @@ export const ConnectorID = "google-analytics-4";
 /** Provider identity for named connections. */
 export const ProviderID = "google-analytics-4";
 
+/** Branch IDs for runRealtimeReport. */
+export const RunRealtimeReportBranch = {
+  Reported: "reported",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Google returned realtime report rows. */
+export const RunRealtimeReportBranchReported = RunRealtimeReportBranch.Reported;
+/** Google rejected the realtime request. */
+export const RunRealtimeReportBranchProviderRejected = RunRealtimeReportBranch.ProviderRejected;
+/** Google returned malformed or oversized report JSON. */
+export const RunRealtimeReportBranchInvalidResponse = RunRealtimeReportBranch.InvalidResponse;
+/** Local report input or credentials are invalid. */
+export const RunRealtimeReportBranchDefect = RunRealtimeReportBranch.Defect;
+/** Manifest definition for runRealtimeReport. */
+export const RunRealtimeReportDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "runRealtimeReport" },
+  branches: [
+    { id: "reported", description: "Google returned realtime report rows." },
+    { id: "providerRejected", description: "Google rejected the realtime request.", optional: true },
+    { id: "invalidResponse", description: "Google returned malformed or oversized report JSON.", optional: true },
+    { id: "defect", description: "Local report input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for runRealtimeReport. */
+export const RunRealtimeReportMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listProperties. */
+export const ListPropertiesBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Google returned a property page. */
+export const ListPropertiesBranchListed = ListPropertiesBranch.Listed;
+/** Google rejected the property listing. */
+export const ListPropertiesBranchProviderRejected = ListPropertiesBranch.ProviderRejected;
+/** Google returned malformed or oversized property JSON. */
+export const ListPropertiesBranchInvalidResponse = ListPropertiesBranch.InvalidResponse;
+/** Account ID or page input is invalid. */
+export const ListPropertiesBranchDefect = ListPropertiesBranch.Defect;
+/** Manifest definition for listProperties. */
+export const ListPropertiesDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listProperties" },
+  branches: [
+    { id: "listed", description: "Google returned a property page." },
+    { id: "providerRejected", description: "Google rejected the property listing.", optional: true },
+    { id: "invalidResponse", description: "Google returned malformed or oversized property JSON.", optional: true },
+    { id: "defect", description: "Account ID or page input is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listProperties. */
+export const ListPropertiesMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listDataStreams. */
+export const ListDataStreamsBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Google returned a data stream page. */
+export const ListDataStreamsBranchListed = ListDataStreamsBranch.Listed;
+/** Google rejected the data stream listing. */
+export const ListDataStreamsBranchProviderRejected = ListDataStreamsBranch.ProviderRejected;
+/** Google returned malformed or oversized data stream JSON. */
+export const ListDataStreamsBranchInvalidResponse = ListDataStreamsBranch.InvalidResponse;
+/** Property ID or page input is invalid. */
+export const ListDataStreamsBranchDefect = ListDataStreamsBranch.Defect;
+/** Manifest definition for listDataStreams. */
+export const ListDataStreamsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listDataStreams" },
+  branches: [
+    { id: "listed", description: "Google returned a data stream page." },
+    { id: "providerRejected", description: "Google rejected the data stream listing.", optional: true },
+    { id: "invalidResponse", description: "Google returned malformed or oversized data stream JSON.", optional: true },
+    { id: "defect", description: "Property ID or page input is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listDataStreams. */
+export const ListDataStreamsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
 /** Branch IDs for runReport. */
 export const RunReportBranch = {
   Reported: "reported",

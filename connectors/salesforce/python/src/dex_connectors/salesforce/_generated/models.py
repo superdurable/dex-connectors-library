@@ -203,6 +203,54 @@ class UpdateRecordOutput:
 setattr(UpdateRecordOutput, '__module__', 'dex_connectors.salesforce.models')
 
 
+# CreateRecordInput provides the object and field values for one new record.
+@dataclass(frozen=True, slots=True)
+class CreateRecordInput:
+    # SObjectType is the object API name, such as Contact.
+    s_object_type: str = _dataclass_field(default='', metadata={'dex_json_name': 'sObjectType'})
+    # Fields maps field API names to exact JSON values.
+    fields: dict[str, Any] | None = None
+
+
+setattr(CreateRecordInput, '__module__', 'dex_connectors.salesforce.models')
+
+
+# CreateRecordOutput identifies the created Salesforce record.
+@dataclass(frozen=True, slots=True)
+class CreateRecordOutput:
+    # ID is the record ID returned by Salesforce.
+    id: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+    # ProviderErrors contains only safe Salesforce error codes and field names.
+    provider_errors: tuple[ProviderError, ...] = _dataclass_field(default=(), metadata={'dex_json_name': 'providerErrors', 'dex_json_omit_default': True})
+
+
+setattr(CreateRecordOutput, '__module__', 'dex_connectors.salesforce.models')
+
+
+# DeleteRecordInput identifies a Salesforce record to remove.
+@dataclass(frozen=True, slots=True)
+class DeleteRecordInput:
+    # SObjectType is the object API name, such as Contact.
+    s_object_type: str = _dataclass_field(default='', metadata={'dex_json_name': 'sObjectType'})
+    # RecordID is the 15- or 18-character Salesforce record ID.
+    record_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'recordId'})
+
+
+setattr(DeleteRecordInput, '__module__', 'dex_connectors.salesforce.models')
+
+
+# DeleteRecordOutput identifies the deleted record.
+@dataclass(frozen=True, slots=True)
+class DeleteRecordOutput:
+    # ID is the deleted Salesforce record ID.
+    id: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+    # ProviderErrors contains only safe Salesforce error codes and field names.
+    provider_errors: tuple[ProviderError, ...] = _dataclass_field(default=(), metadata={'dex_json_name': 'providerErrors', 'dex_json_omit_default': True})
+
+
+setattr(DeleteRecordOutput, '__module__', 'dex_connectors.salesforce.models')
+
+
 # RecordModifiedEvent is one created or modified record read by polling. A record changed several times
 # between two polls arrives once, in its latest state; a deleted record is not delivered.
 @dataclass(frozen=True, slots=True)

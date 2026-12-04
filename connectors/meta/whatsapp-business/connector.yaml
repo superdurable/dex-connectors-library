@@ -10,6 +10,8 @@ metadata:
 spec:
   provider: whatsapp-business
   languages:
+    java: {version: v0.1.0, operations: [listPhoneNumbers, sendTextMessage, sendTemplateMessage], triggers: []}
+    rust: {version: v0.1.0, operations: [listPhoneNumbers, sendTextMessage, sendTemplateMessage], triggers: []}
     python:
       version: v0.1.1
       operations: [listPhoneNumbers, sendTextMessage, sendTemplateMessage]

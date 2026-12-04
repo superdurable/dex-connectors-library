@@ -2,7 +2,7 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import type { QueryDefinition } from '@superdurable/connectors-sdk';
+import type { MutationDefinition, QueryDefinition } from '@superdurable/connectors-sdk';
 
 /** Stable connector identity. */
 export const ConnectorID = "amazon-redshift";
@@ -41,3 +41,133 @@ export const GetStatementResultDefinition: QueryDefinition = {
 };
 /** Manifest metadata for getStatementResult. */
 export const GetStatementResultMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for executeStatement. */
+export const ExecuteStatementBranch = {
+  Submitted: "submitted",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Redshift accepted the SQL statement. */
+export const ExecuteStatementBranchSubmitted = ExecuteStatementBranch.Submitted;
+/** Redshift conclusively rejected the submission. */
+export const ExecuteStatementBranchProviderRejected = ExecuteStatementBranch.ProviderRejected;
+/** Redshift returned malformed or oversized submission JSON. */
+export const ExecuteStatementBranchInvalidResponse = ExecuteStatementBranch.InvalidResponse;
+/** The workgroup or SQL input or connection settings are invalid. */
+export const ExecuteStatementBranchDefect = ExecuteStatementBranch.Defect;
+/** Manifest definition for executeStatement. */
+export const ExecuteStatementDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "executeStatement" },
+  branches: [
+    { id: "submitted", description: "Redshift accepted the SQL statement." },
+    { id: "providerRejected", description: "Redshift conclusively rejected the submission.", optional: true },
+    { id: "invalidResponse", description: "Redshift returned malformed or oversized submission JSON.", optional: true },
+    { id: "defect", description: "The workgroup or SQL input or connection settings are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for executeStatement. */
+export const ExecuteStatementMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for describeStatement. */
+export const DescribeStatementBranch = {
+  Described: "described",
+  Missing: "missing",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Redshift returned the statement status. */
+export const DescribeStatementBranchDescribed = DescribeStatementBranch.Described;
+/** Redshift does not retain the statement. */
+export const DescribeStatementBranchMissing = DescribeStatementBranch.Missing;
+/** Redshift conclusively rejected the lookup. */
+export const DescribeStatementBranchProviderRejected = DescribeStatementBranch.ProviderRejected;
+/** Redshift returned malformed or oversized status JSON. */
+export const DescribeStatementBranchInvalidResponse = DescribeStatementBranch.InvalidResponse;
+/** The statement ID or connection settings are invalid. */
+export const DescribeStatementBranchDefect = DescribeStatementBranch.Defect;
+/** Manifest definition for describeStatement. */
+export const DescribeStatementDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "describeStatement" },
+  branches: [
+    { id: "described", description: "Redshift returned the statement status." },
+    { id: "missing", description: "Redshift does not retain the statement.", optional: true },
+    { id: "providerRejected", description: "Redshift conclusively rejected the lookup.", optional: true },
+    { id: "invalidResponse", description: "Redshift returned malformed or oversized status JSON.", optional: true },
+    { id: "defect", description: "The statement ID or connection settings are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for describeStatement. */
+export const DescribeStatementMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listStatements. */
+export const ListStatementsBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Redshift returned a statement page. */
+export const ListStatementsBranchListed = ListStatementsBranch.Listed;
+/** Redshift conclusively rejected the list request. */
+export const ListStatementsBranchProviderRejected = ListStatementsBranch.ProviderRejected;
+/** Redshift returned malformed or oversized list JSON. */
+export const ListStatementsBranchInvalidResponse = ListStatementsBranch.InvalidResponse;
+/** The page input or connection settings are invalid. */
+export const ListStatementsBranchDefect = ListStatementsBranch.Defect;
+/** Manifest definition for listStatements. */
+export const ListStatementsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listStatements" },
+  branches: [
+    { id: "listed", description: "Redshift returned a statement page." },
+    { id: "providerRejected", description: "Redshift conclusively rejected the list request.", optional: true },
+    { id: "invalidResponse", description: "Redshift returned malformed or oversized list JSON.", optional: true },
+    { id: "defect", description: "The page input or connection settings are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listStatements. */
+export const ListStatementsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for cancelStatement. */
+export const CancelStatementBranch = {
+  Canceled: "canceled",
+  NotCanceled: "notCanceled",
+  Missing: "missing",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Redshift accepted the cancellation. */
+export const CancelStatementBranchCanceled = CancelStatementBranch.Canceled;
+/** The statement was not running or could not be canceled. */
+export const CancelStatementBranchNotCanceled = CancelStatementBranch.NotCanceled;
+/** Redshift does not retain the statement. */
+export const CancelStatementBranchMissing = CancelStatementBranch.Missing;
+/** Redshift conclusively rejected the cancellation. */
+export const CancelStatementBranchProviderRejected = CancelStatementBranch.ProviderRejected;
+/** Redshift returned malformed or oversized cancellation JSON. */
+export const CancelStatementBranchInvalidResponse = CancelStatementBranch.InvalidResponse;
+/** The statement ID or connection settings are invalid. */
+export const CancelStatementBranchDefect = CancelStatementBranch.Defect;
+/** Manifest definition for cancelStatement. */
+export const CancelStatementDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "cancelStatement" },
+  branches: [
+    { id: "canceled", description: "Redshift accepted the cancellation." },
+    { id: "notCanceled", description: "The statement was not running or could not be canceled.", optional: true },
+    { id: "missing", description: "Redshift does not retain the statement.", optional: true },
+    { id: "providerRejected", description: "Redshift conclusively rejected the cancellation.", optional: true },
+    { id: "invalidResponse", description: "Redshift returned malformed or oversized cancellation JSON.", optional: true },
+    { id: "defect", description: "The statement ID or connection settings are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for cancelStatement. */
+export const CancelStatementMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;

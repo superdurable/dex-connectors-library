@@ -4,9 +4,284 @@
   "package": {
     "ecosystem": "pypi",
     "name": "dex-connector-paypal",
-    "version": "0.1.0"
+    "version": "0.2.0"
   },
   "factories": [
+    {
+      "name": "new_get_payout_batch_step",
+      "kind": "query",
+      "operationId": "getPayoutBatch",
+      "inputType": "GetPayoutBatchInput",
+      "description": "Show one payout batch and its page of items.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetPayoutBatchInput identifies one payout batch and optional item page.",
+        "properties": {
+          "batchId": {
+            "description": "BatchID is the PayPal payout batch ID.",
+            "type": "string"
+          },
+          "page": {
+            "description": "Page is the one-based item page; zero uses PayPal's first page.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "batchId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_get_payout_item_step",
+      "kind": "query",
+      "operationId": "getPayoutItem",
+      "inputType": "GetPayoutItemInput",
+      "description": "Show one payout item.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetPayoutItemInput identifies one payout item.",
+        "properties": {
+          "itemId": {
+            "description": "ItemID is the PayPal payout item ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "itemId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_create_payout_batch_step",
+      "kind": "mutation",
+      "operationId": "createPayoutBatch",
+      "inputType": "CreatePayoutBatchInput",
+      "description": "Create a payout batch with a sender ID that PayPal deduplicates for 30 days.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "$defs": {
+          "PayoutAmount": {
+            "additionalProperties": false,
+            "description": "PayoutAmount is a decimal monetary amount and ISO currency code.",
+            "properties": {
+              "currency": {
+                "description": "Currency is the three-letter ISO currency code.",
+                "type": "string"
+              },
+              "value": {
+                "description": "Value is a positive decimal amount in that currency's units.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "currency",
+              "value"
+            ],
+            "type": "object"
+          },
+          "PayoutRecipient": {
+            "additionalProperties": false,
+            "description": "PayoutRecipient identifies a recipient and amount.",
+            "properties": {
+              "amount": {
+                "$ref": "#/$defs/PayoutAmount",
+                "description": "Amount is the payout amount."
+              },
+              "receiver": {
+                "description": "Receiver is the email, phone number, or PayPal account ID.",
+                "type": "string"
+              },
+              "recipient_type": {
+                "description": "RecipientType is EMAIL, PHONE, or PAYPAL_ID.",
+                "type": "string"
+              },
+              "sender_item_id": {
+                "description": "SenderItemID is an optional caller tracking ID.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "amount",
+              "receiver",
+              "recipient_type"
+            ],
+            "type": "object"
+          }
+        },
+        "additionalProperties": false,
+        "description": "CreatePayoutBatchInput contains the items sent as one payout batch.",
+        "properties": {
+          "emailSubject": {
+            "description": "EmailSubject is the subject of recipient notifications.",
+            "type": "string"
+          },
+          "items": {
+            "description": "Items contains one or more payout recipients.",
+            "items": {
+              "$ref": "#/$defs/PayoutRecipient"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "emailSubject",
+          "items"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_cancel_payout_item_step",
+      "kind": "mutation",
+      "operationId": "cancelPayoutItem",
+      "inputType": "CancelPayoutItemInput",
+      "description": "Cancel an unclaimed payout item.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "canceled",
+          "field": "canceled",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CancelPayoutItemInput identifies an unclaimed payout item.",
+        "properties": {
+          "itemId": {
+            "description": "ItemID is the PayPal payout item ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "itemId"
+        ],
+        "type": "object"
+      }
+    },
     {
       "name": "new_get_order_step",
       "kind": "query",

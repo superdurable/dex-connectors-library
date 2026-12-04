@@ -1,0 +1,42 @@
+{
+  "listRootGoodsCategories": {
+    "branches": [
+      {
+        "description": "XiaoeTech returned the root goods categories.",
+        "id": "listed",
+        "optional": false
+      },
+      {
+        "description": "XiaoeTech rejected credentials, permissions, or the request.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "XiaoeTech returned malformed or oversized data.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local credentials or connection configuration are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "xiaoetech",
+      "operationId": "listRootGoodsCategories"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 2000000000,
+        "MaximumAttempts": 3,
+        "MaximumInterval": 30000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  }
+}

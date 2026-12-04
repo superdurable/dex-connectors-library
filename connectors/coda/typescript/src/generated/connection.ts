@@ -4,7 +4,7 @@
 
 import { ConnectionRefSchema, type ConnectionRef, type Query } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
-import type { ListRowsInput, ListRowsOutput, GetRowInput, GetRowOutput } from './models.js';
+import type { ListRowsInput, ListRowsOutput, GetRowInput, GetRowOutput, ListDocsInput, DocsPage, GetDocInput, Doc, ListTablesInput, TablesPage, GetTableInput, Table, ListColumnsInput, ColumnsPage } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
@@ -13,6 +13,16 @@ export interface Operations {
   listRows(): Query<ListRowsInput, ListRowsOutput>;
   /** Invoke getRow through this connection. */
   getRow(): Query<GetRowInput, GetRowOutput>;
+  /** Invoke listDocs through this connection. */
+  listDocs(): Query<ListDocsInput, DocsPage>;
+  /** Invoke getDoc through this connection. */
+  getDoc(): Query<GetDocInput, Doc>;
+  /** Invoke listTables through this connection. */
+  listTables(): Query<ListTablesInput, TablesPage>;
+  /** Invoke getTable through this connection. */
+  getTable(): Query<GetTableInput, Table>;
+  /** Invoke listColumns through this connection. */
+  listColumns(): Query<ListColumnsInput, ColumnsPage>;
 }
 
 /** Named connector connection kept outside Flow state. */

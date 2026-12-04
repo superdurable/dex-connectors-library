@@ -7,12 +7,25 @@ import { Registry, Worker, openBlobCache } from '@superdurable/dex';
 import { loadFromEnvironment } from '@superdurable/connectors-sdk/projectconfig';
 import { newProjectConnection } from '../../src/index.js';
 import { ConnectionName, CampaignDiscoveryFlow } from './flow.js';
+import { CreateAdFlow, UpdateAdFlow, CreateAdgroupFlow, UpdateAdgroupFlow, CreateCampaignFlow, UpdateCampaignFlow, UpdateCampaignStatusFlow, UpdateAdgroupStatusFlow, UpdateAdStatusFlow, ListAdgroupsFlow, ListAdsFlow } from './operations.js';
 
 /** Serve the campaign discovery Flow with its static project connection. */
 export async function runTikTokWorker(signal: AbortSignal): Promise<void> {
   const project = await loadFromEnvironment();
   const connection = newProjectConnection(project, ConnectionName);
-  const registry = new Registry([new CampaignDiscoveryFlow(connection)]);
+  const registry = new Registry([new CampaignDiscoveryFlow(connection),
+    new CreateAdFlow(connection),
+    new UpdateAdFlow(connection),
+    new CreateAdgroupFlow(connection),
+    new UpdateAdgroupFlow(connection),
+    new CreateCampaignFlow(connection),
+    new UpdateCampaignFlow(connection),
+    new UpdateCampaignStatusFlow(connection),
+    new UpdateAdgroupStatusFlow(connection),
+    new UpdateAdStatusFlow(connection),
+    new ListAdgroupsFlow(connection),
+    new ListAdsFlow(connection)
+  ]);
   const blobCache = openBlobCache({ directory: process.env.DEX_BLOB_CACHE_DIR || join(tmpdir(), 'dex-tiktok-ts-blobs'), maxBytes: 1 << 30 });
   const worker = new Worker(registry, blobCache, { serverAddress: process.env.DEX_FLOW_SERVICE_ADDRESS || '127.0.0.1:8801' });
   try {

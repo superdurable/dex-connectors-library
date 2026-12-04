@@ -11,3 +11,7 @@ Yunda's [authentication rules](https://yundaex.apifox.cn/doc-345775) and [balanc
 The `python/` package provides the `getWaybillBalance` Query. Run its checked-in example from `python/examples/`.
 
 The [TypeScript package](typescript/README.md) implements `getWaybillBalance` with a [runnable Dex Flow](typescript/examples/waybill-balance/README.md). Its provider scenarios replay the Go-recorded contract; live authorization remains unverified without user-controlled credentials.
+
+The [Java Worker](java/) and [Rust Worker](rust/) query the ordinary Baima waybill balance on the static `yunda` connection. Both resolve the current credentials on each attempt and return the free and paid counts.
+
+All language packages sign the UTF-8 request body, including the provider-compatible JSON escaping for partner IDs and Baima secrets.

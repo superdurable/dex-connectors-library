@@ -63,6 +63,7 @@ def _is_source_id(value: str) -> bool:
 def _is_order_id(value: str) -> bool:
     return (
         bool(value)
+        and not any(0xD800 <= ord(character) <= 0xDFFF for character in value)
         and len(value.encode()) <= 128
         and value.strip() == value
         and all(ord(character) >= 32 and ord(character) != 127 for character in value)
@@ -86,9 +87,17 @@ def _branch(branch: str, kind: FailureKind, message: str) -> QueryAttempt[OrderS
 
 
 def _wire_field(document: dict[str, Any], name: str) -> Any:
-    if name in document:
-        return document[name]
-    return next((value for key, value in document.items() if key.casefold() == name.casefold()), None)
+    return next((value for key, value in reversed(document.items()) if key.lower() == name.lower()), None)
+
+
+def _signed_json(fields: dict[str, str]) -> str:
+    encoded = json.dumps(fields, ensure_ascii=False, separators=(",", ":"))
+    return (encoded.replace("&", "\\u0026").replace("<", "\\u003c").replace(">", "\\u003e")
+            .replace("\u2028", "\\u2028").replace("\u2029", "\\u2029"))
+
+
+def _is_int64(value: object) -> bool:
+    return type(value) is int and _INT64_MIN <= value <= _INT64_MAX
 
 
 class Client:
@@ -156,7 +165,7 @@ class QueryOrderStatusOperation:
             and _is_source_id(source_id)
         ):
             return _branch(DEFECT, FailureKind.AUTHENTICATION, "Dada credentials are unavailable or invalid")
-        body = json.dumps({"order_id": input.order_id}, ensure_ascii=False, separators=(",", ":"))
+        body = _signed_json({"order_id": input.order_id})
         timestamp = str(int(self.client.clock().timestamp()))
         signature = _sign_request(app_secret, app_key, body, source_id, timestamp)
         envelope = {
@@ -172,7 +181,7 @@ class QueryOrderStatusOperation:
             request = self.client.http_client.build_request(
                 "POST",
                 self.client.base_url + _ORDER_STATUS_PATH,
-                content=json.dumps(envelope, ensure_ascii=False, separators=(",", ":")).encode(),
+                content=_signed_json(envelope).encode(),
                 headers={"Content-Type": "application/json; charset=utf-8", "Accept": "application/json"},
             )
         except (httpx.HTTPError, ValueError, TypeError, OverflowError):
@@ -206,31 +215,29 @@ class QueryOrderStatusOperation:
                     PROVIDER_REJECTED, FailureKind.PROVIDER_REJECTION, f"Dada rejected HTTP {status}"
                 )
             try:
-                document = json.loads(content)
+                document = json.loads(content.decode("utf-8"))
                 if not isinstance(document, dict):
                     raise ValueError("status response is not an object")
-            except (ValueError, UnicodeDecodeError):
+            except (ValueError, RecursionError):
                 return _branch(INVALID_RESPONSE, FailureKind.PROTOCOL, "Dada returned invalid status JSON")
             provider_status = _wire_field(document, "status")
             provider_code = _wire_field(document, "code")
-            if (
-                provider_status == "fail"
-                and type(provider_code) is int
-                and _INT64_MIN <= provider_code <= _INT64_MAX
-            ):
-                return _branch(
-                    PROVIDER_REJECTED, FailureKind.PROVIDER_REJECTION,
-                    f"Dada rejected code {provider_code}",
-                )
             result = _wire_field(document, "result")
+            if result is None:
+                result = {}
             if not isinstance(result, dict):
-                return _branch(
-                    INVALID_RESPONSE, FailureKind.PROTOCOL,
-                    "Dada returned incomplete or inconsistent order status",
-                )
+                return _branch(INVALID_RESPONSE, FailureKind.PROTOCOL, "Dada returned invalid status JSON")
             order_id = _wire_field(result, "orderId")
             status_code = _wire_field(result, "statusCode")
             status_message = _wire_field(result, "statusMsg")
+            if ((order_id is not None and not isinstance(order_id, str))
+                or (status_message is not None and not isinstance(status_message, str))
+                or (status_code is not None and not _is_int64(status_code))):
+                return _branch(INVALID_RESPONSE, FailureKind.PROTOCOL, "Dada returned invalid status JSON")
+            if provider_status == "fail" and _is_int64(provider_code):
+                return _branch(
+                    PROVIDER_REJECTED, FailureKind.PROVIDER_REJECTION, f"Dada rejected code {provider_code}"
+                )
             if not (
                 provider_status == "success"
                 and type(provider_code) is int and provider_code == 0

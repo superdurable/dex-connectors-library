@@ -29,3 +29,5 @@ dexcli visualize flow.ts --language typescript --schema-version 2.0 --lint app -
 ```
 
 The generated FDG must report `valid: true` with no diagnostics.
+
+The same Worker registers the [campaign, segment, list, and subscriber Flows](operations.ts). Start `CampaignMonitorListCampaignsTypeScript` with `{"clientId":"client-1","status":"draft"}` to list draft campaigns for one client. Replace the sample client ID with the ID returned by client discovery.

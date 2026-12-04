@@ -41,3 +41,5 @@ same Flow is verified through its real Worker and Client integration test.
 
 The production Worker uses `loadFromEnvironment()` for its local Dex project.
 This example has not been exercised against a live Postmark account.
+
+The same Worker registers the [email, template, bounce, suppression, and inbound Flows](operations.ts). Start `PostmarkListTemplatesTypeScript` with `{"count":10,"offset":0}` to read a template page. Use the exact-integer codec shown in the examples for Flows that carry numeric Postmark IDs or counts.

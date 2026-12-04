@@ -10,8 +10,10 @@ metadata:
 spec:
   provider: zoomeye
   languages:
-    python: {version: v0.1.0, operations: [getAccountQuota], triggers: []}
-    typescript: {version: v0.1.0, package: "@superdurable/connector-zoomeye", operations: [getAccountQuota], triggers: []}
+    java: {version: v0.1.0, operations: [getAccountQuota], triggers: []}
+    rust: {version: v0.1.0, operations: [getAccountQuota], triggers: []}
+    python: {version: v0.1.1, operations: [getAccountQuota], triggers: []}
+    typescript: {version: v0.1.1, package: "@superdurable/connector-zoomeye", operations: [getAccountQuota], triggers: []}
   codegen:
     go:
       package: zoomeye

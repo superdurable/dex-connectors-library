@@ -4,9 +4,1198 @@
   "package": {
     "ecosystem": "npm",
     "name": "@superdurable/connector-telegram",
-    "version": "0.1.1"
+    "version": "0.2.0"
   },
   "factories": [
+    {
+      "name": "newEditMessageTextStep",
+      "kind": "mutation",
+      "operationId": "editMessageText",
+      "inputType": "EditMessageTextInput",
+      "description": "Replace the plain text of a bot-editable chat message.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "edited",
+          "field": "edited",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "EditMessageTextInput replaces plain text on one bot-editable chat message.",
+        "properties": {
+          "chatId": {
+            "description": "ChatID is a decimal chat ID or public @username.",
+            "type": "string"
+          },
+          "messageId": {
+            "description": "MessageID is the positive Telegram message ID within the chat.",
+            "type": "integer"
+          },
+          "text": {
+            "description": "Text is 1 through 4096 UTF-8 characters.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "chatId",
+          "messageId",
+          "text"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newDeleteMessageStep",
+      "kind": "mutation",
+      "operationId": "deleteMessage",
+      "inputType": "MessageReferenceInput",
+      "description": "Delete a chat message within Telegram's deletion limits.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "MessageReferenceInput identifies one message in one chat.",
+        "properties": {
+          "chatId": {
+            "description": "ChatID is a decimal chat ID or public @username.",
+            "type": "string"
+          },
+          "messageId": {
+            "description": "MessageID is the positive Telegram message ID within the chat.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "chatId",
+          "messageId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newPinChatMessageStep",
+      "kind": "mutation",
+      "operationId": "pinChatMessage",
+      "inputType": "MessageReferenceInput",
+      "description": "Add a message to the chat's pinned messages.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "pinned",
+          "field": "pinned",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "MessageReferenceInput identifies one message in one chat.",
+        "properties": {
+          "chatId": {
+            "description": "ChatID is a decimal chat ID or public @username.",
+            "type": "string"
+          },
+          "messageId": {
+            "description": "MessageID is the positive Telegram message ID within the chat.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "chatId",
+          "messageId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newUnpinChatMessageStep",
+      "kind": "mutation",
+      "operationId": "unpinChatMessage",
+      "inputType": "MessageReferenceInput",
+      "description": "Remove one selected message from the chat's pinned messages.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "unpinned",
+          "field": "unpinned",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "MessageReferenceInput identifies one message in one chat.",
+        "properties": {
+          "chatId": {
+            "description": "ChatID is a decimal chat ID or public @username.",
+            "type": "string"
+          },
+          "messageId": {
+            "description": "MessageID is the positive Telegram message ID within the chat.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "chatId",
+          "messageId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newSendChatActionStep",
+      "kind": "mutation",
+      "operationId": "sendChatAction",
+      "inputType": "SendChatActionInput",
+      "description": "Show a transient typing or upload status in a chat.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "sent",
+          "field": "sent",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "SendChatActionInput broadcasts a transient bot activity.",
+        "properties": {
+          "action": {
+            "description": "Action is a documented Telegram activity such as typing.",
+            "type": "string"
+          },
+          "chatId": {
+            "description": "ChatID is a decimal chat ID or public @username.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "action",
+          "chatId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newAnswerCallbackQueryStep",
+      "kind": "mutation",
+      "operationId": "answerCallbackQuery",
+      "inputType": "AnswerCallbackQueryInput",
+      "description": "Acknowledge a callback query and optionally show a notification.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "answered",
+          "field": "answered",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "AnswerCallbackQueryInput acknowledges one Telegram callback.",
+        "properties": {
+          "queryId": {
+            "description": "QueryID is the opaque callback query ID from a Telegram update.",
+            "type": "string"
+          },
+          "text": {
+            "description": "Text is an optional notification of at most 200 UTF-8 characters.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "queryId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newAnswerInlineQueryStep",
+      "kind": "mutation",
+      "operationId": "answerInlineQuery",
+      "inputType": "AnswerInlineQueryInput",
+      "description": "Send up to 50 JSON inline results for an inline query.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "answered",
+          "field": "answered",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "AnswerInlineQueryInput supplies JSON results for one inline query.",
+        "properties": {
+          "queryId": {
+            "description": "QueryID is the opaque inline query ID from a Telegram update.",
+            "type": "string"
+          },
+          "resultsJson": {
+            "description": "ResultsJSON is a JSON array of at most 50 Bot API InlineQueryResult objects.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "queryId",
+          "resultsJson"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetFileStep",
+      "kind": "query",
+      "operationId": "getFile",
+      "inputType": "GetFileInput",
+      "description": "Read Telegram file metadata without constructing a token-bearing download URL.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetFileInput identifies a Telegram file.",
+        "properties": {
+          "fileId": {
+            "description": "FileID is the opaque file ID returned by Telegram.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "fileId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetChatAdministratorsStep",
+      "kind": "query",
+      "operationId": "getChatAdministrators",
+      "inputType": "GetChatInput",
+      "description": "Read administrator user IDs and statuses without profile details.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetChatInput selects a numeric chat ID or public @username.",
+        "properties": {
+          "chatId": {
+            "description": "ChatID is a decimal chat ID or an @username visible to the bot.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "chatId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetChatMemberStep",
+      "kind": "query",
+      "operationId": "getChatMember",
+      "inputType": "GetChatMemberInput",
+      "description": "Read a member's numeric user ID and status.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetChatMemberInput identifies a bot-visible chat member.",
+        "properties": {
+          "chatId": {
+            "description": "ChatID is the numeric chat ID or public @username.",
+            "type": "string"
+          },
+          "userId": {
+            "description": "UserID is the positive numeric Telegram user ID.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "chatId",
+          "userId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newLeaveChatStep",
+      "kind": "mutation",
+      "operationId": "leaveChat",
+      "inputType": "GetChatInput",
+      "description": "Leave a group, supergroup, or channel accessible to the bot.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "left",
+          "field": "left",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetChatInput selects a numeric chat ID or public @username.",
+        "properties": {
+          "chatId": {
+            "description": "ChatID is a decimal chat ID or an @username visible to the bot.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "chatId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newSetChatDescriptionStep",
+      "kind": "mutation",
+      "operationId": "setChatDescription",
+      "inputType": "SetChatDescriptionInput",
+      "description": "Replace a chat's description.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "SetChatDescriptionInput replaces a chat description.",
+        "properties": {
+          "chatId": {
+            "description": "ChatID is the numeric chat ID or public @username.",
+            "type": "string"
+          },
+          "description": {
+            "description": "Description is a Telegram description of at most 255 UTF-8 characters; blank clears it.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "chatId",
+          "description"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newSetChatTitleStep",
+      "kind": "mutation",
+      "operationId": "setChatTitle",
+      "inputType": "SetChatTitleInput",
+      "description": "Replace a chat's title.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "SetChatTitleInput replaces a chat title.",
+        "properties": {
+          "chatId": {
+            "description": "ChatID is the numeric chat ID or public @username.",
+            "type": "string"
+          },
+          "title": {
+            "description": "Title is 1 through 128 UTF-8 characters.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "chatId",
+          "title"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newSendAnimationStep",
+      "kind": "mutation",
+      "operationId": "sendAnimation",
+      "inputType": "SendAnimationInput",
+      "description": "Send animation to one bot-accessible chat with a bounded resend cap.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "sent",
+          "field": "sent",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "SendAnimationInput sends one animation.",
+        "properties": {
+          "caption": {
+            "description": "Caption is optional UTF-8 text up to 1024 characters.",
+            "type": "string"
+          },
+          "chatId": {
+            "description": "ChatID is a decimal chat ID or public @username.",
+            "type": "string"
+          },
+          "media": {
+            "description": "Media is a Telegram file ID or public HTTPS URL without credentials.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "chatId",
+          "media"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newSendAudioStep",
+      "kind": "mutation",
+      "operationId": "sendAudio",
+      "inputType": "SendAudioInput",
+      "description": "Send audio to one bot-accessible chat with a bounded resend cap.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "sent",
+          "field": "sent",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "SendAudioInput sends one audio file.",
+        "properties": {
+          "caption": {
+            "description": "Caption is optional UTF-8 text up to 1024 characters.",
+            "type": "string"
+          },
+          "chatId": {
+            "description": "ChatID is a decimal chat ID or public @username.",
+            "type": "string"
+          },
+          "media": {
+            "description": "Media is a Telegram file ID or public HTTPS URL without credentials.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "chatId",
+          "media"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newSendDocumentStep",
+      "kind": "mutation",
+      "operationId": "sendDocument",
+      "inputType": "SendDocumentInput",
+      "description": "Send document to one bot-accessible chat with a bounded resend cap.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "sent",
+          "field": "sent",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "SendDocumentInput sends one document.",
+        "properties": {
+          "caption": {
+            "description": "Caption is optional UTF-8 text up to 1024 characters.",
+            "type": "string"
+          },
+          "chatId": {
+            "description": "ChatID is a decimal chat ID or public @username.",
+            "type": "string"
+          },
+          "media": {
+            "description": "Media is a Telegram file ID or public HTTPS URL without credentials.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "chatId",
+          "media"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newSendPhotoStep",
+      "kind": "mutation",
+      "operationId": "sendPhoto",
+      "inputType": "SendPhotoInput",
+      "description": "Send photo to one bot-accessible chat with a bounded resend cap.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "sent",
+          "field": "sent",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "SendPhotoInput sends one photo.",
+        "properties": {
+          "caption": {
+            "description": "Caption is optional UTF-8 text up to 1024 characters.",
+            "type": "string"
+          },
+          "chatId": {
+            "description": "ChatID is a decimal chat ID or public @username.",
+            "type": "string"
+          },
+          "media": {
+            "description": "Media is a Telegram file ID or public HTTPS URL without credentials.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "chatId",
+          "media"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newSendStickerStep",
+      "kind": "mutation",
+      "operationId": "sendSticker",
+      "inputType": "SendStickerInput",
+      "description": "Send sticker to one bot-accessible chat with a bounded resend cap.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "sent",
+          "field": "sent",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "SendStickerInput sends one sticker without a caption.",
+        "properties": {
+          "chatId": {
+            "description": "ChatID is a decimal chat ID or public @username.",
+            "type": "string"
+          },
+          "media": {
+            "description": "Media is a sticker file ID or public HTTPS URL.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "chatId",
+          "media"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newSendVideoStep",
+      "kind": "mutation",
+      "operationId": "sendVideo",
+      "inputType": "SendVideoInput",
+      "description": "Send video to one bot-accessible chat with a bounded resend cap.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "sent",
+          "field": "sent",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "SendVideoInput sends one video.",
+        "properties": {
+          "caption": {
+            "description": "Caption is optional UTF-8 text up to 1024 characters.",
+            "type": "string"
+          },
+          "chatId": {
+            "description": "ChatID is a decimal chat ID or public @username.",
+            "type": "string"
+          },
+          "media": {
+            "description": "Media is a Telegram file ID or public HTTPS URL without credentials.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "chatId",
+          "media"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newSendLocationStep",
+      "kind": "mutation",
+      "operationId": "sendLocation",
+      "inputType": "SendLocationInput",
+      "description": "Send location to one bot-accessible chat with a bounded resend cap.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "sent",
+          "field": "sent",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "SendLocationInput sends one geographic point.",
+        "properties": {
+          "chatId": {
+            "description": "ChatID is a decimal chat ID or public @username.",
+            "type": "string"
+          },
+          "latitude": {
+            "description": "Latitude is degrees from -90 through 90.",
+            "type": "number"
+          },
+          "longitude": {
+            "description": "Longitude is degrees from -180 through 180.",
+            "type": "number"
+          }
+        },
+        "required": [
+          "chatId",
+          "latitude",
+          "longitude"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newSendMediaGroupStep",
+      "kind": "mutation",
+      "operationId": "sendMediaGroup",
+      "inputType": "SendMediaGroupInput",
+      "description": "Send media group to one bot-accessible chat with a bounded resend cap.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "sent",
+          "field": "sent",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "$defs": {
+          "MediaGroupItem": {
+            "additionalProperties": false,
+            "description": "MediaGroupItem names one photo or video in a Telegram album.",
+            "properties": {
+              "caption": {
+                "description": "Caption is optional UTF-8 text up to 1024 characters.",
+                "type": "string"
+              },
+              "media": {
+                "description": "Media is a Telegram file ID or public HTTPS URL.",
+                "type": "string"
+              },
+              "type": {
+                "description": "Type is photo or video.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "media",
+              "type"
+            ],
+            "type": "object"
+          }
+        },
+        "additionalProperties": false,
+        "description": "SendMediaGroupInput sends an album of two through ten photos or videos.",
+        "properties": {
+          "chatId": {
+            "description": "ChatID is a decimal chat ID or public @username.",
+            "type": "string"
+          },
+          "media": {
+            "description": "Media is the ordered album content.",
+            "items": {
+              "$ref": "#/$defs/MediaGroupItem"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "chatId",
+          "media"
+        ],
+        "type": "object"
+      }
+    },
     {
       "name": "newSendMessageStep",
       "kind": "mutation",

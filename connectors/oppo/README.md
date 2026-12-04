@@ -13,3 +13,7 @@ Run the [GetPushQuota Flow](go/examples/get-push-quota/) with `dexcli dev` and s
 ## Python
 
 The first Python package implements the read-only operation and all Go-recorded provider branches. See [Python package](python/README.md) and its [runnable Flow](python/examples/push_quota/README.md). Live provider authorization and responses are unverified.
+
+## Java and Rust
+
+The [Java Worker](java/README.md) and [Rust Worker](rust/README.md) run the daily push quota query through a saved `oppo` connection.

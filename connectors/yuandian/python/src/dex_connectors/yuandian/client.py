@@ -36,6 +36,23 @@ def _opaque(value: str, limit: int = 1024) -> bool:
     )
 
 
+def _provider_fields(pairs: list[tuple[str, object]]) -> dict[str, object]:
+    return {key.lower(): value for key, value in pairs}
+
+
+def _reject_nonfinite(value: str) -> None:
+    raise ValueError("invalid JSON number")
+
+
+def _text(fields: dict[str, object], key: str) -> str:
+    value = fields.get(key)
+    if value is None:
+        return ""
+    if not isinstance(value, str):
+        raise ValueError("invalid registration field")
+    return value
+
+
 class Client:
     """Resolve credentials for each getCompanyProfile request."""
 
@@ -93,10 +110,6 @@ class GetCompanyProfileOperation:
     def _request(
         self, input: GetCompanyProfileInput, credentials: Credentials
     ) -> httpx.Request | QueryAttempt[GetCompanyProfileOutput]:
-        if len(input.credit_code) != 18 or any(
-            ch not in "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ" for ch in input.credit_code
-        ):
-            return self._branch("defect", FailureKind.VALIDATION)
         token = credentials.api_key.reveal()
         if not _opaque(token):
             return self._branch("defect", FailureKind.AUTHENTICATION)
@@ -108,15 +121,31 @@ class GetCompanyProfileOperation:
         )
 
     def _decode(
-        self, wire: object, input: GetCompanyProfileInput
+        self, wire: object, input: GetCompanyProfileInput, delay: float
     ) -> GetCompanyProfileOutput | QueryAttempt[GetCompanyProfileOutput] | None:
         if not isinstance(wire, dict) or type(wire.get("code")) is not int:
             return None
         code = wire["code"]
+        if not -(1 << 63) <= code < 1 << 63:
+            return None
+        message = _text(wire, "message")
+        data = wire.get("data")
+        profile = None
+        if data is not None:
+            if not isinstance(data, dict):
+                return None
+            profile = GetCompanyProfileOutput(
+                name=_text(data, "企业名称"),
+                credit_code=_text(data, "统一社会信用代码"),
+                registration_status=_text(data, "经营状态"),
+                industry=_text(data, "行业"),
+                company_type=_text(data, "企业类型"),
+                company_id=_text(data, "企业id"),
+            )
         if code == 429:
-            return self._retry(FailureKind.RATE_LIMIT)
+            return self._retry(FailureKind.RATE_LIMIT, delay)
         if code >= 500:
-            return self._retry(FailureKind.AVAILABILITY)
+            return self._retry(FailureKind.AVAILABILITY, delay)
         if code != 200:
             kind = (
                 FailureKind.AUTHENTICATION
@@ -126,43 +155,35 @@ class GetCompanyProfileOperation:
                 else FailureKind.PROVIDER_REJECTION
             )
             return self._branch("providerRejected", kind)
-        data = wire.get("data")
-        if data is None and isinstance(wire.get("message"), str) and "未查询到" in wire["message"]:
+        if profile is None and "未查询到" in message:
             return self._branch("noData", FailureKind.NOT_FOUND)
-        if not isinstance(data, dict):
-            return None
-        fields = {
-            "company_id": "企业ID",
-            "name": "企业名称",
-            "credit_code": "统一社会信用代码",
-            "registration_status": "经营状态",
-            "industry": "行业",
-            "company_type": "企业类型",
-        }
-        if any(
-            not isinstance(data.get(key, ""), str) or len(data.get(key, "")) > limit
-            for key, limit in (
-                ("企业ID", 255),
-                ("企业名称", 255),
-                ("经营状态", 100),
-                ("行业", 255),
-                ("企业类型", 255),
+        if (
+            profile is None
+            or not profile.company_id
+            or not profile.name
+            or profile.credit_code != input.credit_code
+            or (
+                len(profile.name.encode("utf-8")) > 255
+                or len(profile.registration_status.encode("utf-8")) > 100
+                or len(profile.industry.encode("utf-8")) > 255
+                or len(profile.company_type.encode("utf-8")) > 255
+                or len(profile.company_id.encode("utf-8")) > 255
             )
         ):
             return None
-        if (
-            not data.get("企业ID")
-            or not data.get("企业名称")
-            or data.get("统一社会信用代码") != input.credit_code
-        ):
-            return None
-        return GetCompanyProfileOutput(**{field: data.get(key, "") for field, key in fields.items()})
+        return profile
 
     async def invoke(
         self, call: Call, input: GetCompanyProfileInput
     ) -> QueryAttempt[GetCompanyProfileOutput]:
         """Read one bounded provider response without persisting credentials."""
         if not isinstance(input, GetCompanyProfileInput):
+            return self._branch("defect", FailureKind.VALIDATION)
+        if (
+            not isinstance(input.credit_code, str)
+            or len(input.credit_code) != 18
+            or any(ch not in "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ" for ch in input.credit_code)
+        ):
             return self._branch("defect", FailureKind.VALIDATION)
         try:
             credentials = await self.client.credentials.resolve(call)
@@ -200,10 +221,14 @@ class GetCompanyProfileOperation:
         finally:
             await response.aclose()
         try:
-            wire = json.loads(body)
+            wire = json.loads(
+                body.decode("utf-8", errors="replace"),
+                object_pairs_hook=_provider_fields,
+                parse_constant=_reject_nonfinite,
+            )
+            result = self._decode(wire, input, delay)
         except (ValueError, UnicodeDecodeError):
             return self._branch("invalidResponse", FailureKind.PROTOCOL)
-        result = self._decode(wire, input)
         if isinstance(result, QueryAttempt):
             return result
         if result is None:

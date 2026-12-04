@@ -19,11 +19,12 @@ export class SuxinClient {
   /** Validate local settings without contacting Suxin. */
   constructor(config: Config, private readonly credentials: CredentialProvider<Credentials>, options: SuxinClientOptions = {}) {
     if (!config || !credentials) throw new TypeError('Suxin configuration and credentials are required');
-    this.baseUrl = config.baseUrl || 'https://pc.suxin365.com';
+    const baseUrl = config.baseUrl || 'https://pc.suxin365.com';
     this.timeoutMs = config.timeoutMs || 10_000;
     this.maxResponseBytes = config.maxResponseBytes || 2_097_152;
-    const parsed = new URL(this.baseUrl);
+    const parsed = new URL(baseUrl);
     if (parsed.protocol !== 'https:' || parsed.host !== 'pc.suxin365.com' || parsed.username || parsed.password || parsed.pathname !== '/' || parsed.search || parsed.hash || !Number.isSafeInteger(this.timeoutMs) || this.timeoutMs <= 0 || !Number.isSafeInteger(this.maxResponseBytes) || this.maxResponseBytes <= 0 || this.maxResponseBytes > (16 << 20)) throw new TypeError('Suxin request configuration is invalid');
+    this.baseUrl = parsed.origin;
     this.send = options.send ?? sendProviderRequest;
   }
   /** Bind the organization-list Query. */ listOrganizations(): ListOrganizationsOperation { return new ListOrganizationsOperation(this); }
@@ -42,7 +43,10 @@ export class SuxinClient {
     let response: ProviderResponse;
     try { response = await this.send(request); }
     catch (error) {
-      if (error instanceof BodyTooLargeError && error.status !== undefined) return { response: { status: error.status, headers: error.headers ?? {}, body: new Uint8Array() }, error: 'tooLarge', retryAfterMs: 0 };
+      if (error instanceof BodyTooLargeError && error.status !== undefined) {
+        const headers = error.headers ?? {};
+        return { response: { status: error.status, headers, body: new Uint8Array() }, error: 'tooLarge', retryAfterMs: parseRetryAfter(header(headers, 'retry-after')) };
+      }
       return { error: 'transport', retryAfterMs: 0 };
     }
     return { response, error: response.body.length > this.maxResponseBytes ? 'tooLarge' : undefined, retryAfterMs: parseRetryAfter(header(response.headers, 'retry-after')) };
@@ -74,12 +78,12 @@ export class ListOrganizationsOperation implements Query<ListOrganizationsInput,
     if (!isObject(listWire) || typeof listWire.success !== 'boolean') return branch('invalidResponse', 'PROTOCOL');
     if (!listWire.success) return providerFailure(listWire.code);
     if (!Array.isArray(listWire.data)) return branch('invalidResponse', 'PROTOCOL');
-    const output: ListOrganizationsOutput = { organizations: [] };
+    const organizationsList: NonNullable<ListOrganizationsOutput['organizations']> = [];
     for (const item of listWire.data) {
-      if (!isObject(item) || !validIdentifier(item.orgId) || typeof item.name !== 'string' || !item.name || item.name.length > 512 || !['COMPANY', 'SELF_EMPLOYED'].includes(String(item.entityType)) || !['VERIFIED', 'UNVERIFIED'].includes(String(item.certifyStatus))) return branch('invalidResponse', 'PROTOCOL');
-      ((output.organizations ??= []) as NonNullable<ListOrganizationsOutput['organizations']>).push({ id: item.orgId, name: item.name, entityType: item.entityType as string, certifyStatus: item.certifyStatus as string });
+      if (!isObject(item) || !validIdentifier(item.orgId) || typeof item.name !== 'string' || !item.name || Buffer.byteLength(item.name, 'utf8') > 512 || (item.entityType !== 'COMPANY' && item.entityType !== 'SELF_EMPLOYED') || (item.certifyStatus !== 'VERIFIED' && item.certifyStatus !== 'UNVERIFIED')) return branch('invalidResponse', 'PROTOCOL');
+      organizationsList.push({ id: item.orgId, name: item.name, entityType: item.entityType, certifyStatus: item.certifyStatus });
     }
-    return newQueryBranch('listed', output);
+    return newQueryBranch('listed', { organizations: organizationsList });
   }
 }
 
@@ -92,7 +96,7 @@ function classifyExchange(exchange: Exchange): QueryAttempt<ListOrganizationsOut
   if (status !== 200) return branch('providerRejected', status === 401 || status === 403 ? 'AUTHENTICATION' : 'PROVIDER_REJECTION');
   return undefined;
 }
-function providerFailure(code: unknown): QueryAttempt<ListOrganizationsOutput> { const value = String(code ?? ''); return value === '5000' ? retry('AVAILABILITY') : branch('providerRejected', value === '4010' ? 'AUTHENTICATION' : 'PROVIDER_REJECTION'); }
+function providerFailure(code: unknown): QueryAttempt<ListOrganizationsOutput> { return code === 5000 || code === '5000' ? retry('AVAILABILITY') : branch('providerRejected', code === 4010 || code === '4010' ? 'AUTHENTICATION' : 'PROVIDER_REJECTION'); }
 function parseBody(body: Uint8Array): unknown { try { return JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(body)) as unknown; } catch { return undefined; } }
 function validCredential(value: unknown): value is string { return typeof value === 'string' && !!value && value.length <= 2048 && !/[^\x21-\x7e]/.test(value); }
 function validIdentifier(value: unknown): value is string { return typeof value === 'string' && !!value && value.length <= 256 && /^[0-9]+$/.test(value); }

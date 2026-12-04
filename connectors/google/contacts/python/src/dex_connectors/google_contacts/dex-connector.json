@@ -4,9 +4,63 @@
   "package": {
     "ecosystem": "pypi",
     "name": "dex-connector-google-contacts",
-    "version": "0.2.1"
+    "version": "0.3.0"
   },
   "factories": [
+    {
+      "name": "new_get_contact_revision_step",
+      "kind": "query",
+      "operationId": "getContactRevision",
+      "inputType": "GetContactInput",
+      "description": "Read a contact and its source etag before a guarded update.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetContactInput selects a contact by People API resource name.",
+        "properties": {
+          "resourceName": {
+            "description": "ResourceName is the people/{id} identity returned by listContacts.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "resourceName"
+        ],
+        "type": "object"
+      }
+    },
     {
       "name": "new_list_contacts_step",
       "kind": "query",
@@ -164,6 +218,122 @@
         },
         "required": [
           "givenName"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_update_contact_step",
+      "kind": "mutation",
+      "operationId": "updateContact",
+      "inputType": "UpdateContactInput",
+      "description": "Replace a contact's name and email at a known source etag.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "staleRevision",
+          "field": "stale_revision",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateContactInput replaces a contact's name and email at a known revision.",
+        "properties": {
+          "emailAddress": {
+            "description": "EmailAddress is the optional new address; blank removes the contact email.",
+            "type": "string"
+          },
+          "etag": {
+            "description": "Etag is the opaque source etag returned by getContactRevision.",
+            "type": "string"
+          },
+          "familyName": {
+            "description": "FamilyName is the optional new family name; blank clears it.",
+            "type": "string"
+          },
+          "givenName": {
+            "description": "GivenName is the new nonempty given name.",
+            "type": "string"
+          },
+          "resourceName": {
+            "description": "ResourceName is the people/{id} identity returned by listContacts.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "etag",
+          "givenName",
+          "resourceName"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_delete_contact_step",
+      "kind": "mutation",
+      "operationId": "deleteContact",
+      "inputType": "DeleteContactInput",
+      "description": "Delete a contact, treating an already absent contact as deleted.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteContactInput selects one People API contact to delete.",
+        "properties": {
+          "resourceName": {
+            "description": "ResourceName is the people/{id} identity returned by listContacts.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "resourceName"
         ],
         "type": "object"
       }

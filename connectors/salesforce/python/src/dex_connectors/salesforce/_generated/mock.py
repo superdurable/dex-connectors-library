@@ -8,8 +8,8 @@ from dex_connectors.sdk import ConnectionRef, Failure, FailureKind
 from dex_connectors.sdk.connectormock import Case, Mutation, Query
 
 from ..connection import Connection, new_connection_with_operations
-from ..models import GetRecordInput, ProviderError, QueryRecordsInput, QueryRecordsOutput, Record, RecordModifiedEvent, RecordModifiedTriggerConfiguration, SOQLValue, UpdateRecordInput, UpdateRecordOutput, UpsertRecordByExternalIDInput, UpsertRecordByExternalIDOutput
-from .definitions import CONNECTOR_ID, DEFECT, FOUND, GET_RECORD_DEFINITION, INVALID_RESPONSE, MULTIPLE_MATCHES, NOT_FOUND, PROVIDER_REJECTED, QUERY_RECORDS_DEFINITION, QUERY_REJECTED, RECORD_REJECTED, UPDATED, UPDATE_RECORD_DEFINITION, UPSERTED, UPSERT_RECORD_BY_EXTERNAL_ID_DEFINITION
+from ..models import CreateRecordInput, CreateRecordOutput, DeleteRecordInput, DeleteRecordOutput, GetRecordInput, ProviderError, QueryRecordsInput, QueryRecordsOutput, Record, RecordModifiedEvent, RecordModifiedTriggerConfiguration, SOQLValue, UpdateRecordInput, UpdateRecordOutput, UpsertRecordByExternalIDInput, UpsertRecordByExternalIDOutput
+from .definitions import CONNECTOR_ID, CREATED, CREATE_RECORD_DEFINITION, DEFECT, DELETED, DELETE_RECORD_DEFINITION, FOUND, GET_RECORD_DEFINITION, INVALID_RESPONSE, MULTIPLE_MATCHES, NOT_FOUND, PROVIDER_REJECTED, QUERY_RECORDS_DEFINITION, QUERY_REJECTED, RECORD_REJECTED, UNCERTAIN, UPDATED, UPDATE_RECORD_DEFINITION, UPSERTED, UPSERT_RECORD_BY_EXTERNAL_ID_DEFINITION
 
 def query_records_found(value: QueryRecordsOutput, failure: Failure | None = None) -> Case[QueryRecordsOutput]:
     return Case.branch_result(FOUND, value, failure)
@@ -211,6 +211,86 @@ def update_record_edit_access_denied() -> Case[UpdateRecordOutput]:
 
 setattr(update_record_edit_access_denied, '__module__', "dex_connectors.salesforce.salesforcemock")
 
+def create_record_created(value: CreateRecordOutput, failure: Failure | None = None) -> Case[CreateRecordOutput]:
+    return Case.branch_result(CREATED, value, failure)
+
+setattr(create_record_created, '__module__', "dex_connectors.salesforce.salesforcemock")
+
+def create_record_record_rejected(value: CreateRecordOutput, failure: Failure | None = None) -> Case[CreateRecordOutput]:
+    return Case.branch_result(RECORD_REJECTED, value, failure)
+
+setattr(create_record_record_rejected, '__module__', "dex_connectors.salesforce.salesforcemock")
+
+def create_record_provider_rejected(value: CreateRecordOutput, failure: Failure | None = None) -> Case[CreateRecordOutput]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(create_record_provider_rejected, '__module__', "dex_connectors.salesforce.salesforcemock")
+
+def create_record_uncertain(value: CreateRecordOutput, failure: Failure) -> Case[CreateRecordOutput]:
+    return Case.uncertain(value, failure)
+
+setattr(create_record_uncertain, '__module__', "dex_connectors.salesforce.salesforcemock")
+
+def create_record_defect(value: CreateRecordOutput, failure: Failure | None = None) -> Case[CreateRecordOutput]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(create_record_defect, '__module__', "dex_connectors.salesforce.salesforcemock")
+
+def create_record_retry(failure: Failure, after_seconds: float = 0) -> Case[CreateRecordOutput]:
+    return Case.retry(failure, after_seconds)
+
+setattr(create_record_retry, '__module__', "dex_connectors.salesforce.salesforcemock")
+
+def create_record_created_contact() -> Case[CreateRecordOutput]:
+    return Case.branch_result(CREATED, CreateRecordOutput(id='003RM000001AbcdYAC'))
+
+setattr(create_record_created_contact, '__module__', "dex_connectors.salesforce.salesforcemock")
+
+def create_record_rejected_contact_create() -> Case[CreateRecordOutput]:
+    return Case.branch_result(RECORD_REJECTED, CreateRecordOutput(provider_errors=(ProviderError(error_code='REQUIRED_FIELD_MISSING', fields=('LastName',)),)), Failure(FailureKind.VALIDATION, CONNECTOR_ID, "createRecord", "Salesforce rejected the record values."))
+
+setattr(create_record_rejected_contact_create, '__module__', "dex_connectors.salesforce.salesforcemock")
+
+def delete_record_deleted(value: DeleteRecordOutput, failure: Failure | None = None) -> Case[DeleteRecordOutput]:
+    return Case.branch_result(DELETED, value, failure)
+
+setattr(delete_record_deleted, '__module__', "dex_connectors.salesforce.salesforcemock")
+
+def delete_record_not_found(value: DeleteRecordOutput, failure: Failure | None = None) -> Case[DeleteRecordOutput]:
+    return Case.branch_result(NOT_FOUND, value, failure)
+
+setattr(delete_record_not_found, '__module__', "dex_connectors.salesforce.salesforcemock")
+
+def delete_record_record_rejected(value: DeleteRecordOutput, failure: Failure | None = None) -> Case[DeleteRecordOutput]:
+    return Case.branch_result(RECORD_REJECTED, value, failure)
+
+setattr(delete_record_record_rejected, '__module__', "dex_connectors.salesforce.salesforcemock")
+
+def delete_record_provider_rejected(value: DeleteRecordOutput, failure: Failure | None = None) -> Case[DeleteRecordOutput]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(delete_record_provider_rejected, '__module__', "dex_connectors.salesforce.salesforcemock")
+
+def delete_record_defect(value: DeleteRecordOutput, failure: Failure | None = None) -> Case[DeleteRecordOutput]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(delete_record_defect, '__module__', "dex_connectors.salesforce.salesforcemock")
+
+def delete_record_retry(failure: Failure, after_seconds: float = 0) -> Case[DeleteRecordOutput]:
+    return Case.retry(failure, after_seconds)
+
+setattr(delete_record_retry, '__module__', "dex_connectors.salesforce.salesforcemock")
+
+def delete_record_deleted_contact() -> Case[DeleteRecordOutput]:
+    return Case.branch_result(DELETED, DeleteRecordOutput(id='003RM000001AbcdYAC'))
+
+setattr(delete_record_deleted_contact, '__module__', "dex_connectors.salesforce.salesforcemock")
+
+def delete_record_missing_contact_for_delete() -> Case[DeleteRecordOutput]:
+    return Case.branch_result(NOT_FOUND, DeleteRecordOutput(), Failure(FailureKind.NOT_FOUND, CONNECTOR_ID, "deleteRecord", "Salesforce could not find the Contact."))
+
+setattr(delete_record_missing_contact_for_delete, '__module__', "dex_connectors.salesforce.salesforcemock")
+
 
 class Mock:
 
@@ -223,11 +303,17 @@ class Mock:
         self.upsert_record_by_external_id_script.default(upsert_record_by_external_id_linked_priya_upsert())
         self.update_record_script: Mutation[UpdateRecordInput, UpdateRecordOutput] = Mutation(UPDATE_RECORD_DEFINITION)
         self.update_record_script.default(update_record_linked_priya_update())
+        self.create_record_script: Mutation[CreateRecordInput, CreateRecordOutput] = Mutation(CREATE_RECORD_DEFINITION)
+        self.create_record_script.default(create_record_created_contact())
+        self.delete_record_script: Mutation[DeleteRecordInput, DeleteRecordOutput] = Mutation(DELETE_RECORD_DEFINITION)
+        self.delete_record_script.default(delete_record_deleted_contact())
         self._connection = new_connection_with_operations(
             query_records=self.query_records_script,
             get_record=self.get_record_script,
             upsert_record_by_external_id=self.upsert_record_by_external_id_script,
             update_record=self.update_record_script,
+            create_record=self.create_record_script,
+            delete_record=self.delete_record_script,
             reference=ConnectionRef(CONNECTOR_ID, connection_name),
         )
 
@@ -278,4 +364,20 @@ __all__ = [
     "update_record_missing_contact",
     "update_record_invalid_title",
     "update_record_edit_access_denied",
+    "create_record_created",
+    "create_record_record_rejected",
+    "create_record_provider_rejected",
+    "create_record_uncertain",
+    "create_record_defect",
+    "create_record_retry",
+    "create_record_created_contact",
+    "create_record_rejected_contact_create",
+    "delete_record_deleted",
+    "delete_record_not_found",
+    "delete_record_record_rejected",
+    "delete_record_provider_rejected",
+    "delete_record_defect",
+    "delete_record_retry",
+    "delete_record_deleted_contact",
+    "delete_record_missing_contact_for_delete",
 ]

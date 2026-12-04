@@ -50,16 +50,16 @@ Completed tasks are outside the get-active-task operation's scope.
 
 ## Python package
 
-Install `dex-connector-doist-todoist==0.1.1` for the five typed Todoist
+Install `dex-connector-doist-todoist==0.2.0` for the seven typed Todoist
 operations in Python. The [Python package README](python/README.md) describes
 provider outcomes and the [runnable CRUD Flow](python/examples/task_crud/README.md)
-that creates, reads, updates, lists, and deletes one disposable task. Its
+that creates, reads, updates, lists, closes, reopens, and deletes one disposable task. Its
 conformance suite replays Go-recorded provider requests and results. Live
 Todoist authorization and provider behavior have not been verified.
 
 ## TypeScript package
 
-Install `@superdurable/connector-doist-todoist@0.1.2` for the same five task operations. The [TypeScript package README](typescript/README.md) and [runnable task CRUD Flow](typescript/examples/task-crud/flow/workflow.ts) cover its Dex connection and task lifecycle. Go-recorded scenarios verify provider request and outcome parity; live Todoist behavior remains unverified.
+Install `@superdurable/connector-doist-todoist@0.2.0` for the same seven task operations. The [TypeScript package README](typescript/README.md) and [runnable task CRUD Flow](typescript/examples/task-crud/flow/workflow.ts) cover its Dex connection and task lifecycle. Go-recorded scenarios verify provider request and outcome parity; live Todoist behavior remains unverified.
 
 ## Partial updates
 
@@ -309,3 +309,11 @@ rate-limit and 503 retries, and delete retry after an applied write. See the
 [CRUD example](go/examples/task-crud/README.md) and
 [CRUD and recovery example](go/examples/task-crud/README.md) for strict FDG generation,
 Worker startup, and opt-in live tests of the same checked-in Flows.
+
+## Rust package
+
+The [Rust package](rust/README.md) provides typed Steps and runnable Workers for creating a task, reading a task, listing a page, replacing task fields, closing a task, reopening a task, and deleting a task by ID.
+
+## Java package
+
+The [Java package](java/README.md) provides typed Steps and runnable Flows for all seven task operations, including bounded creation retries and read-back, field replacement, and recurring-task closure.

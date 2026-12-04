@@ -350,6 +350,91 @@ export interface FindContactByEmailOutput {
   /** Contacts is the matching contact. */
   "contacts": Array<Contact> | null;
 }
+/** GetContactInput identifies one company contact. */
+export interface GetContactInput {
+  "contactId": string;
+}
+/** ListContactsInput selects a bounded page of company contacts. */
+export interface ListContactsInput {
+  "pageSize"?: number | undefined;
+  "pageToken"?: string | undefined;
+}
+/** ContactsPage contains one company contact page and an opaque continuation token. */
+export interface ContactsPage {
+  "contacts": Array<Contact> | null;
+  "nextPageToken"?: string | undefined;
+}
+/** ListInboxesInput requests accessible inboxes. */
+export interface ListInboxesInput {
+}
+/** DirectoryRecord contains a Front resource ID and display name. */
+export interface DirectoryRecord {
+  "id": string;
+  "name": string;
+}
+/** DirectoryPage contains accessible records and an optional continuation token. */
+export interface DirectoryPage {
+  "records": Array<DirectoryRecord> | null;
+  "nextPageToken"?: string | undefined;
+}
+/** ListTagsInput selects one bounded tag page. */
+export interface ListTagsInput {
+  "pageSize"?: number | undefined;
+  "pageToken"?: string | undefined;
+}
+/** ListTeammatesInput requests accessible teammates. */
+export interface ListTeammatesInput {
+}
+/** GetMessageInput identifies a Front message. */
+export interface GetMessageInput {
+  /** MessageID is the Front msg_ identifier to read. */
+  "messageId": string;
+}
+/** ListConversationMessagesInput selects a bounded page of a conversation's messages. */
+export interface ListConversationMessagesInput {
+  /** ConversationID is the Front cnv_ identifier containing the messages. */
+  "conversationId": string;
+  /** PageSize is 1 to 100 messages; zero requests 25. */
+  "pageSize"?: number | undefined;
+  /** PageToken is an opaque continuation token from a prior page; blank starts at the newest page. */
+  "pageToken"?: string | undefined;
+}
+/** MessagesPage contains one message page and its opaque continuation token. */
+export interface MessagesPage {
+  /** Messages are the bounded page Front returned. */
+  "messages": Array<Message> | null;
+  /** NextPageToken requests the next older page; blank means there is no next page. */
+  "nextPageToken"?: string | undefined;
+}
+/** ListConversationCommentsInput identifies the conversation whose internal comments to read. */
+export interface ListConversationCommentsInput {
+  /** ConversationID is the Front cnv_ identifier containing the comments. */
+  "conversationId": string;
+}
+/** CommentsPage contains a conversation's internal comments. */
+export interface CommentsPage {
+  /** Comments are the internal comments Front returned. */
+  "comments": Array<Comment> | null;
+}
+/** SendNewMessageInput sends a message that begins a new Front conversation. */
+export interface SendNewMessageInput {
+  /** ChannelAddress is the sending channel address from Front Settings > Channels, such as support@example.com.
+   * Front resolves it through its alt:address resource alias, so no channel ID lookup is needed. */
+  "channelAddress": string;
+  /** To lists the recipient handles for the channel; at least one is required. */
+  "to": Array<string> | null;
+  /** Text is the plain text to send, at most MaxReplyTextBytes; email receives an HTML equivalent too. */
+  "text": string;
+  /** Subject is the email subject; blank lets Front choose the channel default. */
+  "subject"?: string | undefined;
+  /** AuthorID is the optional teammate tea_ identifier on whose behalf Front sends. */
+  "authorId"?: string | undefined;
+}
+/** SentMessage is Front's accepted message UID, which can be read through GET /messages/alt:uid:{uid}. */
+export interface SentMessage {
+  /** MessageUID is Front's stable accepted-message UID. */
+  "messageUid": string;
+}
 
 /** Runtime validator for SearchConversationsInput. */
 export const SearchConversationsInputSchema = z.strictObject({
@@ -517,3 +602,88 @@ export const ContactSchema = z.strictObject({
 export const FindContactByEmailOutputSchema = z.strictObject({
   "contacts": z.array(ContactSchema).nullable(),
 }) satisfies z.ZodType<FindContactByEmailOutput>;
+
+/** Runtime validator for GetContactInput. */
+export const GetContactInputSchema = z.strictObject({
+  "contactId": z.string(),
+}) satisfies z.ZodType<GetContactInput>;
+
+/** Runtime validator for ListContactsInput. */
+export const ListContactsInputSchema = z.strictObject({
+  "pageSize": z.number().int().optional(),
+  "pageToken": z.string().optional(),
+}) satisfies z.ZodType<ListContactsInput>;
+
+/** Runtime validator for ContactsPage. */
+export const ContactsPageSchema = z.strictObject({
+  "contacts": z.array(ContactSchema).nullable(),
+  "nextPageToken": z.string().optional(),
+}) satisfies z.ZodType<ContactsPage>;
+
+/** Runtime validator for ListInboxesInput. */
+export const ListInboxesInputSchema = z.strictObject({
+}) satisfies z.ZodType<ListInboxesInput>;
+
+/** Runtime validator for DirectoryRecord. */
+export const DirectoryRecordSchema = z.strictObject({
+  "id": z.string(),
+  "name": z.string(),
+}) satisfies z.ZodType<DirectoryRecord>;
+
+/** Runtime validator for DirectoryPage. */
+export const DirectoryPageSchema = z.strictObject({
+  "records": z.array(DirectoryRecordSchema).nullable(),
+  "nextPageToken": z.string().optional(),
+}) satisfies z.ZodType<DirectoryPage>;
+
+/** Runtime validator for ListTagsInput. */
+export const ListTagsInputSchema = z.strictObject({
+  "pageSize": z.number().int().optional(),
+  "pageToken": z.string().optional(),
+}) satisfies z.ZodType<ListTagsInput>;
+
+/** Runtime validator for ListTeammatesInput. */
+export const ListTeammatesInputSchema = z.strictObject({
+}) satisfies z.ZodType<ListTeammatesInput>;
+
+/** Runtime validator for GetMessageInput. */
+export const GetMessageInputSchema = z.strictObject({
+  "messageId": z.string(),
+}) satisfies z.ZodType<GetMessageInput>;
+
+/** Runtime validator for ListConversationMessagesInput. */
+export const ListConversationMessagesInputSchema = z.strictObject({
+  "conversationId": z.string(),
+  "pageSize": z.number().int().optional(),
+  "pageToken": z.string().optional(),
+}) satisfies z.ZodType<ListConversationMessagesInput>;
+
+/** Runtime validator for MessagesPage. */
+export const MessagesPageSchema = z.strictObject({
+  "messages": z.array(MessageSchema).nullable(),
+  "nextPageToken": z.string().optional(),
+}) satisfies z.ZodType<MessagesPage>;
+
+/** Runtime validator for ListConversationCommentsInput. */
+export const ListConversationCommentsInputSchema = z.strictObject({
+  "conversationId": z.string(),
+}) satisfies z.ZodType<ListConversationCommentsInput>;
+
+/** Runtime validator for CommentsPage. */
+export const CommentsPageSchema = z.strictObject({
+  "comments": z.array(CommentSchema).nullable(),
+}) satisfies z.ZodType<CommentsPage>;
+
+/** Runtime validator for SendNewMessageInput. */
+export const SendNewMessageInputSchema = z.strictObject({
+  "channelAddress": z.string(),
+  "to": z.array(z.string()).nullable(),
+  "text": z.string(),
+  "subject": z.string().optional(),
+  "authorId": z.string().optional(),
+}) satisfies z.ZodType<SendNewMessageInput>;
+
+/** Runtime validator for SentMessage. */
+export const SentMessageSchema = z.strictObject({
+  "messageUid": z.string(),
+}) satisfies z.ZodType<SentMessage>;

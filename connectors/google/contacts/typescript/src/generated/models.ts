@@ -99,6 +99,22 @@ export function decodeSharedCredentials(value: unknown): Credentials {
 /** Host-owned source of private connector credentials. */
 export type CredentialSource = RefreshingCredentialProvider<Credentials>;
 
+/** GetContactInput selects a contact by People API resource name. */
+export interface GetContactInput {
+  /** ResourceName is the people/{id} identity returned by listContacts. */
+  "resourceName": string;
+}
+/** ContactRevision contains a contact and the source etag required for guarded updates. */
+export interface ContactRevision {
+  /** ResourceName is the People API identity returned by listContacts. */
+  "resourceName": string;
+  /** DisplayName is the first returned display name, if any. */
+  "displayName": string;
+  /** EmailAddress is the first returned email address, if any. */
+  "emailAddress": string;
+  /** Etag is the opaque contact source revision to pass to updateContact. */
+  "etag": string;
+}
 /** ListContactsInput selects one page of the connected user's contacts. */
 export interface ListContactsInput {
   /** PageSize is 1 through 1000; zero uses 100. */
@@ -122,11 +138,6 @@ export interface ContactsPage {
   /** NextPageToken is blank on the final page. */
   "nextPageToken": string;
 }
-/** GetContactInput selects a contact by People API resource name. */
-export interface GetContactInput {
-  /** ResourceName is the people/{id} identity returned by listContacts. */
-  "resourceName": string;
-}
 /** CreateContactInput provides a name and optional email address for one contact. */
 export interface CreateContactInput {
   /** GivenName is a nonempty contact given name. */
@@ -136,6 +147,42 @@ export interface CreateContactInput {
   /** EmailAddress is an optional email address; blank omits it. */
   "emailAddress"?: string | undefined;
 }
+/** UpdateContactInput replaces a contact's name and email at a known revision. */
+export interface UpdateContactInput {
+  /** ResourceName is the people/{id} identity returned by listContacts. */
+  "resourceName": string;
+  /** Etag is the opaque source etag returned by getContactRevision. */
+  "etag": string;
+  /** GivenName is the new nonempty given name. */
+  "givenName": string;
+  /** FamilyName is the optional new family name; blank clears it. */
+  "familyName"?: string | undefined;
+  /** EmailAddress is the optional new address; blank removes the contact email. */
+  "emailAddress"?: string | undefined;
+}
+/** DeleteContactInput selects one People API contact to delete. */
+export interface DeleteContactInput {
+  /** ResourceName is the people/{id} identity returned by listContacts. */
+  "resourceName": string;
+}
+/** DeletedContact identifies an absent contact. */
+export interface DeletedContact {
+  /** ResourceName is the now-absent contact identity. */
+  "resourceName": string;
+}
+
+/** Runtime validator for GetContactInput. */
+export const GetContactInputSchema = z.strictObject({
+  "resourceName": z.string(),
+}) satisfies z.ZodType<GetContactInput>;
+
+/** Runtime validator for ContactRevision. */
+export const ContactRevisionSchema = z.strictObject({
+  "resourceName": z.string(),
+  "displayName": z.string(),
+  "emailAddress": z.string(),
+  "etag": z.string(),
+}) satisfies z.ZodType<ContactRevision>;
 
 /** Runtime validator for ListContactsInput. */
 export const ListContactsInputSchema = z.strictObject({
@@ -156,14 +203,28 @@ export const ContactsPageSchema = z.strictObject({
   "nextPageToken": z.string(),
 }) satisfies z.ZodType<ContactsPage>;
 
-/** Runtime validator for GetContactInput. */
-export const GetContactInputSchema = z.strictObject({
-  "resourceName": z.string(),
-}) satisfies z.ZodType<GetContactInput>;
-
 /** Runtime validator for CreateContactInput. */
 export const CreateContactInputSchema = z.strictObject({
   "givenName": z.string(),
   "familyName": z.string().optional(),
   "emailAddress": z.string().optional(),
 }) satisfies z.ZodType<CreateContactInput>;
+
+/** Runtime validator for UpdateContactInput. */
+export const UpdateContactInputSchema = z.strictObject({
+  "resourceName": z.string(),
+  "etag": z.string(),
+  "givenName": z.string(),
+  "familyName": z.string().optional(),
+  "emailAddress": z.string().optional(),
+}) satisfies z.ZodType<UpdateContactInput>;
+
+/** Runtime validator for DeleteContactInput. */
+export const DeleteContactInputSchema = z.strictObject({
+  "resourceName": z.string(),
+}) satisfies z.ZodType<DeleteContactInput>;
+
+/** Runtime validator for DeletedContact. */
+export const DeletedContactSchema = z.strictObject({
+  "resourceName": z.string(),
+}) satisfies z.ZodType<DeletedContact>;

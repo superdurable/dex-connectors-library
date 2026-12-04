@@ -4,9 +4,9 @@
 import { definitionMaxSends, newMutationBranch, newMutationRetry, newMutationUncertain, newQueryBranch, newQueryRetry, type Call, type Failure, type Mutation, type MutationAttempt, type Query, type QueryAttempt } from '@superdurable/connectors-sdk';
 import type { ProviderResponse } from '@superdurable/connectors-sdk/providerhttp';
 import { CheckpointError, DispatchNotAllowedError, Fence, InsufficientTimeError, type Marker } from '@superdurable/connectors-sdk/singledispatch';
-import { GetMessageDefinition, SendMessageDefinition } from './generated/definitions.js';
-import type { GetMessageInput, Message, SendMessageInput } from './generated/models.js';
-import { buildSendRequest, errorCode, retryAfter, twilioFailure, zeroMessage, type TwilioAuthorization, type TwilioClient, type TwilioExchange } from './client.js';
+import { DeleteMessageDefinition, GetMessageDefinition, ListMessagesDefinition, RedactMessageDefinition, SendMessageDefinition } from './generated/definitions.js';
+import type { DeleteMessageInput, DeletedMessage, GetMessageInput, ListMessagesInput, Message, MessagePage, RedactMessageInput, SendMessageInput } from './generated/models.js';
+import { buildSendRequest, encodeGoForm, errorCode, parseTwilioJSON, retryAfter, safeAddress, twilioFailure, zeroMessage, type TwilioAuthorization, type TwilioClient, type TwilioExchange } from './client.js';
 
 const messagePattern = /^(SM|MM)[0-9a-f]{32}$/;
 // Only these statuses prove Twilio refused a send; other 4xx statuses leave the outcome unknown.
@@ -228,4 +228,185 @@ export class GetMessageOperation implements Query<GetMessageInput, Message> {
     }
     return newQueryBranch('invalidResponse', zeroMessage, this.client.receipt(call, response, sid), twilioFailure('getMessage', 'PROTOCOL', 'Twilio returned an unexpected HTTP status'));
   }
+}
+
+/** Read one page of account-scoped message metadata. */
+export class ListMessagesOperation implements Query<ListMessagesInput, MessagePage> {
+  /** Bind the Twilio Messages client. */
+  constructor(private readonly client: TwilioClient) {}
+  /** Return the generated message list contract. */
+  definition() { return ListMessagesDefinition; }
+  /** Validate the filters and project each message without its body. */
+  async invoke(call: Call, input: ListMessagesInput): Promise<QueryAttempt<MessagePage>> {
+    const operation = 'listMessages';
+    const empty: MessagePage = { messages: [], page: 0, pageSize: 0 };
+    const { page = 0, pageSize = 0, from = '', to = '' } = input;
+    if (!isPageInteger(page) || !isPageInteger(pageSize) || pageSize > 1000 ||
+        (to && !safeAddress(to)) || (from && !safeAddress(from))) {
+      return newQueryBranch('defect', empty, {}, twilioFailure(operation, 'VALIDATION', 'message list filters or page settings are invalid'));
+    }
+    const auth = await this.client.authorization(call, operation);
+    if ('failure' in auth) return auth.isTransient ? newQueryRetry(auth.failure) : newQueryBranch('defect', empty, {}, auth.failure);
+    const filters = new URLSearchParams();
+    if (from) filters.set('From', from);
+    if (page) filters.set('Page', String(page));
+    if (pageSize) filters.set('PageSize', String(pageSize));
+    if (to) filters.set('To', to);
+    const query = encodeGoForm(filters);
+    const exchange = await this.client.exchange(
+      call, auth.authorization, 'GET', this.client.messagesURL + '.json' + (query ? '?' + query : ''),
+    );
+    if ('error' in exchange)
+      return newQueryRetry(twilioFailure(operation, 'TRANSPORT', 'Twilio message list is temporarily unavailable'));
+    const { response } = exchange;
+    if (response.status === 429)
+      return newQueryRetry(twilioFailure(operation, 'RATE_LIMIT', 'Twilio rate limited the message list'), retryAfter(response, this.client.currentTime()));
+    if (response.status === 408 || response.status >= 500)
+      return newQueryRetry(twilioFailure(operation, 'AVAILABILITY', 'Twilio message list is temporarily unavailable'));
+    if (response.status !== 200) {
+      const code = errorCode(response.body);
+      return newQueryBranch('providerRejected', empty, this.client.receipt(call, response, '', code),
+        rejection(operation, 'message list', response.status, code));
+    }
+    if (exchange.isBodyReadFailed)
+      return newQueryRetry(twilioFailure(operation, 'TRANSPORT', 'Twilio message list response was interrupted'));
+    const receipt = this.client.receipt(call, response);
+    if (exchange.isTooLarge) {
+      return newQueryBranch('invalidResponse', empty, receipt,
+        twilioFailure(operation, 'RESPONSE_TOO_LARGE', 'Twilio message list exceeds the configured size limit'));
+    }
+    try {
+      const { value, rawIntegerTokens } = parseTwilioJSON(Buffer.from(response.body).toString('utf8'));
+      if (!isRecord(value) || !Array.isArray(value.messages)) throw new TypeError('message list is missing');
+      const responsePage = decodePageInteger(value, 'page', rawIntegerTokens);
+      const responsePageSize = decodePageInteger(value, 'page_size', rawIntegerTokens);
+      const messages = value.messages.map(item => this.client.convertMessageResource(item, rawIntegerTokens, auth.authorization));
+      return newQueryBranch('listed', { messages, page: responsePage, pageSize: responsePageSize }, receipt);
+    } catch {
+      return newQueryBranch('invalidResponse', empty, receipt,
+        twilioFailure(operation, 'PROTOCOL', 'Twilio returned an invalid message list'));
+    }
+  }
+}
+
+/** Delete one stored message and accept a verified absence. */
+export class DeleteMessageOperation implements Mutation<DeleteMessageInput, DeletedMessage> {
+  /** Bind the Twilio Messages client. */
+  constructor(private readonly client: TwilioClient) {}
+  /** Return the generated message deletion contract. */
+  definition() { return DeleteMessageDefinition; }
+  /** Correlate repeat-safe deletion attempts. */
+  idempotencyKey(callId: string): string { return callId; }
+
+  /** Delete the requested SID and verify the outcome. */
+  async invoke(call: Call, input: DeleteMessageInput): Promise<MutationAttempt<DeletedMessage>> {
+    const operation = 'deleteMessage';
+    const empty = { messageSid: '' };
+    const result = await performMessageWrite(this.client, call, operation, input.messageSid, empty);
+    if ('kind' in result) return result;
+    const { exchange, sid } = result;
+    const { response } = exchange;
+    const isDefiniteRefusal = isDefiniteMessageRefusal(exchange);
+    const isEmptyConfirmation = response.status === 204 && !exchange.isBodyReadFailed && !exchange.isTooLarge && response.body.length === 0;
+    if (isEmptyConfirmation || (response.status === 404 && isDefiniteRefusal))
+      return newMutationBranch('deleted', { messageSid: sid }, this.client.receipt(call, response, sid));
+    if (isDefiniteRefusal) {
+      const code = errorCode(response.body);
+      return newMutationBranch('providerRejected', empty, this.client.receipt(call, response, sid, code),
+        rejection(operation, 'message deletion', response.status, code));
+    }
+    return newMutationRetry(twilioFailure(operation, 'AVAILABILITY', 'Twilio message deletion outcome is unknown'));
+  }
+}
+
+/** Replace a stored message body with empty text. */
+export class RedactMessageOperation implements Mutation<RedactMessageInput, Message> {
+  /** Bind the Twilio Messages client. */
+  constructor(private readonly client: TwilioClient) {}
+  /** Return the generated message redaction contract. */
+  definition() { return RedactMessageDefinition; }
+  /** Correlate repeat-safe redaction attempts. */
+  idempotencyKey(callId: string): string { return callId; }
+
+  /** Submit an empty body and validate the response identity. */
+  async invoke(call: Call, input: RedactMessageInput): Promise<MutationAttempt<Message>> {
+    const operation = 'redactMessage';
+    const result = await performMessageWrite(this.client, call, operation, input.messageSid, zeroMessage);
+    if ('kind' in result) return result;
+    const { exchange, authorization, sid } = result;
+    const { response } = exchange;
+    if (response.status !== 200) {
+      if (!isDefiniteMessageRefusal(exchange))
+        return newMutationRetry(twilioFailure(operation, 'AVAILABILITY', 'Twilio message redaction outcome is unknown'));
+      if (response.status === 404) {
+        return newMutationBranch('notFound', zeroMessage, this.client.receipt(call, response, sid),
+          twilioFailure(operation, 'NOT_FOUND', 'Twilio has no message with that SID'));
+      }
+      const code = errorCode(response.body);
+      return newMutationBranch('providerRejected', zeroMessage, this.client.receipt(call, response, sid, code),
+        rejection(operation, 'message redaction', response.status, code));
+    }
+    if (exchange.isBodyReadFailed || exchange.isTooLarge)
+      return newMutationRetry(twilioFailure(operation, 'TRANSPORT', 'Twilio message redaction response was interrupted'));
+    try {
+      const message = this.client.decodeMessage(response.body, authorization);
+      if (message.sid !== sid) throw new TypeError('message SID differs');
+      return newMutationBranch('redacted', message, this.client.receipt(call, response, sid));
+    } catch {
+      return newMutationRetry(twilioFailure(operation, 'PROTOCOL', 'Twilio message redaction response was invalid'));
+    }
+  }
+}
+
+type MessageResponse = Extract<TwilioExchange, { response: ProviderResponse }>;
+
+async function performMessageWrite<Output>(
+  client: TwilioClient, call: Call, operation: 'deleteMessage' | 'redactMessage', messageSid: string, empty: Output,
+): Promise<MutationAttempt<Output> | { exchange: MessageResponse; authorization: TwilioAuthorization; sid: string }> {
+  const sid = messageSid?.trim() ?? '';
+  if (!messagePattern.test(sid)) {
+    return newMutationBranch('defect', empty, {},
+      twilioFailure(operation, 'VALIDATION', 'message SID must be SM or MM followed by 32 lowercase hexadecimal characters'));
+  }
+  const auth = await client.authorization(call, operation);
+  if ('failure' in auth) return auth.isTransient ? newMutationRetry(auth.failure) : newMutationBranch('defect', empty, {}, auth.failure);
+  const isDelete = operation === 'deleteMessage';
+  const action = isDelete ? 'deletion' : 'redaction';
+  const form = isDelete ? undefined : new URLSearchParams({ Body: '' });
+  const exchange = await client.exchange(call, auth.authorization, isDelete ? 'DELETE' : 'POST', `${client.messagesURL}/${sid}.json`, form);
+  if ('error' in exchange)
+    return newMutationRetry(twilioFailure(operation, 'TRANSPORT', `Twilio message ${action} is temporarily unavailable`));
+  const { response } = exchange;
+  if (response.status === 429)
+    return newMutationRetry(twilioFailure(operation, 'RATE_LIMIT', `Twilio rate limited message ${action}`), retryAfter(response, client.currentTime()));
+  if (response.status === 408 || response.status >= 500)
+    return newMutationRetry(twilioFailure(operation, 'AVAILABILITY', `Twilio message ${action} is temporarily unavailable`));
+  return { exchange, authorization: auth.authorization, sid };
+}
+
+function isDefiniteMessageRefusal(exchange: MessageResponse): boolean {
+  const { response } = exchange;
+  if (exchange.isTooLarge || exchange.isBodyReadFailed || !definiteRefusalStatuses.has(response.status)) return false;
+  try {
+    const value: unknown = JSON.parse(Buffer.from(response.body).toString('utf8'));
+    return isRecord(value) && Object.keys(value).length === 1 && [20003, 20404].includes(errorCode(response.body));
+  } catch {
+    return false;
+  }
+}
+
+function isPageInteger(value: unknown): value is number {
+  return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0;
+}
+
+function decodePageInteger(resource: Record<string, unknown>, key: string, tokens: WeakMap<object, Map<string, string>>): number {
+  const value = resource[key];
+  if (value == null) return 0;
+  if (!isPageInteger(value) || !/^-?(?:0|[1-9][0-9]*)$/.test(tokens.get(resource)?.get(key) ?? ''))
+    throw new TypeError('message list pagination is invalid');
+  return value;
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return value !== null && typeof value === 'object' && !Array.isArray(value);
 }

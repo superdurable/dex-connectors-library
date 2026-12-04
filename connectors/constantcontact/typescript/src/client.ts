@@ -11,12 +11,14 @@ import {
   BodyTooLargeError, ProviderTransportError, isHeaderSafeCredential, parseRetryAfter,
   sendProviderRequest, validateBaseURL, type ProviderRequest, type ProviderResponse,
 } from '@superdurable/connectors-sdk/providerhttp';
+import * as management from './management.js';
 import { GetContactDefinition } from './generated/definitions.js';
 import { Authorization, CredentialFields } from './generated/refresh.js';
 import type { Config, ContactMetadata, Credentials, GetContactInput } from './generated/models.js';
 
+import { contactIDPattern, decodeContactDocument } from './wire.js';
+
 const defaultBaseURL = 'https://api.cc.email/v3';
-const contactIDPattern = /^[a-fA-F0-9]{8}-(?:[a-fA-F0-9]{4}-){3}[a-fA-F0-9]{12}$/;
 const emptyContact = (): ContactMetadata => ({ contactId: '' });
 
 /** Injectable provider transport and token refresh dependencies. */
@@ -25,7 +27,8 @@ export interface ConstantContactClientOptions {
   /** OAuth refresh driver; omitted uses the manifest declaration. */ refreshDriver?: CredentialRefreshDriver<Credentials>;
 }
 
-interface Exchange {
+/** Bounded provider HTTP outcome. */
+export interface Exchange {
   status: number;
   body: Uint8Array;
   retryAfterMs: number;
@@ -57,22 +60,94 @@ export class ConstantContactClient {
 
   /** Bind the getContact Query. */ getContact(): GetContactOperation { return new GetContactOperation(this); }
 
-  /** Resolve a token and send one bounded contact read. */
-  async get(call: Call, contactID: string): Promise<Exchange> {
-    let token: string;
+  /** Bind the getSegment operation. */
+  getSegment(): management.GetSegmentOperation { return new management.GetSegmentOperation(this); }
+
+  /** Bind the listSegments operation. */
+  listSegments(): management.ListSegmentsOperation { return new management.ListSegmentsOperation(this); }
+
+  /** Bind the createSegment operation. */
+  createSegment(): management.CreateSegmentOperation { return new management.CreateSegmentOperation(this); }
+
+  /** Bind the updateSegment operation. */
+  updateSegment(): management.UpdateSegmentOperation { return new management.UpdateSegmentOperation(this); }
+
+  /** Bind the deleteSegment operation. */
+  deleteSegment(): management.DeleteSegmentOperation { return new management.DeleteSegmentOperation(this); }
+
+  /** Bind the getActivity operation. */
+  getActivity(): management.GetActivityOperation { return new management.GetActivityOperation(this); }
+
+  /** Bind the listActivities operation. */
+  listActivities(): management.ListActivitiesOperation { return new management.ListActivitiesOperation(this); }
+
+  /** Bind the createContact operation. */
+  createContact(): management.CreateContactOperation { return new management.CreateContactOperation(this); }
+
+  /** Bind the listContacts operation. */
+  listContacts(): management.ListContactsOperation { return new management.ListContactsOperation(this); }
+
+  /** Bind the updateContact operation. */
+  updateContact(): management.UpdateContactOperation { return new management.UpdateContactOperation(this); }
+
+  /** Bind the deleteContact operation. */
+  deleteContact(): management.DeleteContactOperation { return new management.DeleteContactOperation(this); }
+
+  /** Bind the getContactList operation. */
+  getContactList(): management.GetContactListOperation { return new management.GetContactListOperation(this); }
+
+  /** Bind the listContactLists operation. */
+  listContactLists(): management.ListContactListsOperation { return new management.ListContactListsOperation(this); }
+
+  /** Bind the createContactList operation. */
+  createContactList(): management.CreateContactListOperation { return new management.CreateContactListOperation(this); }
+
+  /** Bind the updateContactList operation. */
+  updateContactList(): management.UpdateContactListOperation { return new management.UpdateContactListOperation(this); }
+
+  /** Bind the deleteContactList operation. */
+  deleteContactList(): management.DeleteContactListOperation { return new management.DeleteContactListOperation(this); }
+
+  /** Resolve the authorization token before a provider request. */
+  private async resolveToken(call: Call): Promise<string | Exchange> {
     try {
       const credentials = await resolveCredential(this.credentials, call, this.refreshDriver, call.context.cancellationSignal);
-      token = credentials.accessToken instanceof SecretString ? credentials.accessToken.reveal() : '';
+      const token = credentials.accessToken instanceof SecretString ? credentials.accessToken.reveal() : '';
+      return token && isHeaderSafeCredential(token) ? token : emptyExchange('credential');
     } catch (error) {
       return emptyExchange(error instanceof ReauthorizationRequiredError ? 'credential' : 'refresh');
     }
-    if (!token || !isHeaderSafeCredential(token)) return emptyExchange('credential');
+  }
+
+  /** Resolve a token and send one bounded contact read. */
+  get(call: Call, contactID: string): Promise<Exchange> {
+    return this.request(call, 'GET', '/contacts/' + contactID);
+  }
+
+  /** Send a bounded Constant Contact V3 request. */
+  async request(call: Call, method: string, path: string, payload?: object): Promise<Exchange> {
+    const send = await this.prepareRequest(call, method, path, payload);
+    return typeof send === 'function' ? send(call.context.cancellationSignal) : send;
+  }
+
+  /** Resolve credentials before a dispatch fence and bind them to one request. */
+  async prepareRequest(call: Call, method: string, path: string, payload?: object):
+    Promise<Exchange | ((signal: AbortSignal | undefined) => Promise<Exchange>)> {
+    if (!path.startsWith('/')) return emptyExchange('request');
+    const token = await this.resolveToken(call);
+    return typeof token === 'string' ? signal => this.sendAuthorized(method, path, token, signal, payload) : token;
+  }
+
+  private async sendAuthorized(method: string, path: string, token: string, signal: AbortSignal | undefined,
+    payload?: object): Promise<Exchange> {
+    const headers: Record<string, string> = { Accept: 'application/json', Authorization: `Bearer ${token}` };
+    if (payload !== undefined) headers['Content-Type'] = 'application/json';
     const request: ProviderRequest = {
-      url: `${this.baseURL}/contacts/${contactID}`, method: 'GET',
-      headers: { Accept: 'application/json', Authorization: `Bearer ${token}` },
+      url: this.baseURL + path, method, headers,
+      ...(payload === undefined ? {} : { body: Buffer.from(JSON.stringify(payload)) }),
       maxResponseBytes: this.maxResponseBytes, timeoutMs: this.timeoutMs,
       addressPolicy: this.baseURL === defaultBaseURL ? 'publicHTTPS' : 'privateNetworkHTTP',
-      signal: call.context.cancellationSignal,
+      signal,
     };
     let response: ProviderResponse;
     let isTooLarge = false;
@@ -81,8 +156,9 @@ export class ConstantContactClient {
       if (error instanceof BodyTooLargeError && error.status !== undefined) {
         response = { status: error.status, headers: error.headers ?? {}, body: new Uint8Array() };
         isTooLarge = true;
-      } else if (error instanceof ProviderTransportError) return emptyExchange('request');
-      else return emptyExchange('request');
+      } else if (error instanceof ProviderTransportError && error.status !== undefined) {
+        return { status: error.status, body: new Uint8Array(), retryAfterMs: parseRetryAfter(header(error.headers ?? {}, 'retry-after')), error: 'read' };
+      } else return emptyExchange('request');
     }
     const retryAfterMs = parseRetryAfter(header(response.headers, 'retry-after'));
     if (isTooLarge || response.body.length > this.maxResponseBytes)
@@ -132,28 +208,8 @@ function header(headers: ProviderResponse['headers'], name: string): string {
   const entry = Object.entries(headers).find(([key]) => key.toLowerCase() === name.toLowerCase())?.[1];
   return Array.isArray(entry) ? entry[0] ?? '' : entry ?? '';
 }
-function isObject(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
-function optionalString(value: unknown): string | undefined {
-  return value === undefined || value === null || value === '' ? undefined : typeof value === 'string' ? value : undefined;
-}
 function decodeContact(body: Uint8Array): ContactMetadata | undefined {
   let raw: unknown;
   try { raw = JSON.parse(Buffer.from(body).toString('utf8')) as unknown; } catch { return undefined; }
-  if (!isObject(raw) || typeof raw.contact_id !== 'string' || !contactIDPattern.test(raw.contact_id)) return undefined;
-  const email: unknown = raw.email_address ?? {};
-  if (!isObject(email)) return undefined;
-  const fields = [raw.first_name, raw.last_name, email.address, email.permission_to_send];
-  if (fields.some(value => value !== undefined && value !== null && typeof value !== 'string')) return undefined;
-  const result: ContactMetadata = { contactId: raw.contact_id };
-  const address = optionalString(email.address);
-  const firstName = optionalString(raw.first_name);
-  const lastName = optionalString(raw.last_name);
-  const permission = optionalString(email.permission_to_send);
-  if (address) result.emailAddress = address;
-  if (firstName) result.firstName = firstName;
-  if (lastName) result.lastName = lastName;
-  if (permission) result.emailPermission = permission;
-  return result;
+  return decodeContactDocument(raw);
 }

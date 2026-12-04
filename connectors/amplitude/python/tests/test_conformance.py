@@ -39,6 +39,9 @@ ADAPTER = conformance.PythonOperationAdapter(
         conformance.static_credentials(CONNECTION, TEST_CREDENTIALS),
         http_client,
     ),
+    with_context=True,
+    decode_input_with_dex=True,
+    input_types={"getActiveUserCounts": amplitude.ActiveUserCountsInput},
 )
 
 

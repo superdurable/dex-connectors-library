@@ -5,7 +5,603 @@
 import { goToBranch, newMutationStep, type Mutation, type MutationResult, type MutationStep, type MutationStepConfig, newQueryStep, type Query, type QueryResult, type QueryStep, type QueryStepConfig } from '@superdurable/connectors-sdk';
 import type { StepTarget } from '@superdurable/dex';
 import type { Connection } from './connection.js';
-import type { SearchTicketsInput, SearchTicketsOutput, GetTicketInput, TicketDetails, CreateTicketInput, CreateTicketOutput, UpdateTicketInput, UpdateTicketOutput } from './models.js';
+import type { ListTicketsInput, ListTicketsOutput, DeleteTicketInput, DeleteTicketOutput, RecoverSuspendedTicketInput, RecoverSuspendedTicketOutput, ListTicketFieldsInput, ListTicketFieldsOutput, GetTicketFieldInput, GetTicketFieldOutput, ListUsersInput, ListUsersOutput, GetUserInput, GetUserOutput, SearchUsersInput, SearchUsersOutput, CreateUserInput, CreateUserOutput, UpdateUserInput, UpdateUserOutput, DeleteUserInput, DeleteUserOutput, ListOrganizationsInput, ListOrganizationsOutput, CountOrganizationsInput, CountOrganizationsOutput, GetOrganizationInput, GetOrganizationOutput, GetOrganizationRelatedInput, GetOrganizationRelatedOutput, ListUserOrganizationsInput, ListUserOrganizationsOutput, GetUserRelatedInput, GetUserRelatedOutput, CreateOrganizationInput, CreateOrganizationOutput, UpdateOrganizationInput, UpdateOrganizationOutput, DeleteOrganizationInput, DeleteOrganizationOutput, SearchTicketsInput, SearchTicketsOutput, GetTicketInput, TicketDetails, CreateTicketInput, CreateTicketOutput, UpdateTicketInput, UpdateTicketOutput } from './models.js';
+
+/** Configuration for the listTickets connector Step. */
+export interface ListTicketsStepConfig<StepInput, OperationInput = ListTicketsInput, OperationOutput = ListTicketsOutput> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listTickets(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Zendesk returned one ticket page. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** Zendesk rejected the list. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Zendesk returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Page input or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listTickets Step from a named connection. */
+export function newListTicketsStep<StepInput, OperationInput = ListTicketsInput, OperationOutput = ListTicketsOutput>(configuration: ListTicketsStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listTickets(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the deleteTicket connector Step. */
+export interface DeleteTicketStepConfig<StepInput, OperationInput = DeleteTicketInput, OperationOutput = DeleteTicketOutput> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ deleteTicket(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Zendesk accepted the ticket deletion. */
+  deleted: StepTarget<MutationResult<OperationOutput>>;
+  /** The ticket does not exist. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Zendesk rejected the delete. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Ticket ID or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the deleteTicket Step from a named connection. */
+export function newDeleteTicketStep<StepInput, OperationInput = DeleteTicketInput, OperationOutput = DeleteTicketOutput>(configuration: DeleteTicketStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, deleted, notFound, providerRejected, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.deleteTicket(), connection: connection.reference, branches: [
+    goToBranch("deleted", deleted),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the recoverSuspendedTicket connector Step. */
+export interface RecoverSuspendedTicketStepConfig<StepInput, OperationInput = RecoverSuspendedTicketInput, OperationOutput = RecoverSuspendedTicketOutput> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ recoverSuspendedTicket(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Zendesk recovered the suspended ticket. */
+  recovered: StepTarget<MutationResult<OperationOutput>>;
+  /** The suspended ticket does not exist. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Zendesk rejected the recovery. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Suspended ticket ID or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** The recovery may have succeeded but could not be confirmed. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the recoverSuspendedTicket Step from a named connection. */
+export function newRecoverSuspendedTicketStep<StepInput, OperationInput = RecoverSuspendedTicketInput, OperationOutput = RecoverSuspendedTicketOutput>(configuration: RecoverSuspendedTicketStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, recovered, notFound, providerRejected, defect, uncertain, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.recoverSuspendedTicket(), connection: connection.reference, branches: [
+    goToBranch("recovered", recovered),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
+  ] });
+}
+
+/** Configuration for the listTicketFields connector Step. */
+export interface ListTicketFieldsStepConfig<StepInput, OperationInput = ListTicketFieldsInput, OperationOutput = ListTicketFieldsOutput> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listTicketFields(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Zendesk returned one ticket-field page. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** Zendesk rejected the request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Zendesk returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Page input or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listTicketFields Step from a named connection. */
+export function newListTicketFieldsStep<StepInput, OperationInput = ListTicketFieldsInput, OperationOutput = ListTicketFieldsOutput>(configuration: ListTicketFieldsStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listTicketFields(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getTicketField connector Step. */
+export interface GetTicketFieldStepConfig<StepInput, OperationInput = GetTicketFieldInput, OperationOutput = GetTicketFieldOutput> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getTicketField(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Zendesk returned the ticket field. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** The ticket field does not exist. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Zendesk rejected the request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Zendesk returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Field ID or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getTicketField Step from a named connection. */
+export function newGetTicketFieldStep<StepInput, OperationInput = GetTicketFieldInput, OperationOutput = GetTicketFieldOutput>(configuration: GetTicketFieldStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getTicketField(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listUsers connector Step. */
+export interface ListUsersStepConfig<StepInput, OperationInput = ListUsersInput, OperationOutput = ListUsersOutput> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listUsers(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Zendesk returned one user page. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** Zendesk rejected the list. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Zendesk returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Page input or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listUsers Step from a named connection. */
+export function newListUsersStep<StepInput, OperationInput = ListUsersInput, OperationOutput = ListUsersOutput>(configuration: ListUsersStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listUsers(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getUser connector Step. */
+export interface GetUserStepConfig<StepInput, OperationInput = GetUserInput, OperationOutput = GetUserOutput> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getUser(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Zendesk returned the user. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** The user does not exist. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Zendesk rejected the read. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Zendesk returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** User ID or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getUser Step from a named connection. */
+export function newGetUserStep<StepInput, OperationInput = GetUserInput, OperationOutput = GetUserOutput>(configuration: GetUserStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getUser(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the searchUsers connector Step. */
+export interface SearchUsersStepConfig<StepInput, OperationInput = SearchUsersInput, OperationOutput = SearchUsersOutput> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ searchUsers(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Zendesk returned one matching user page. */
+  searched: StepTarget<QueryResult<OperationOutput>>;
+  /** Zendesk rejected the search. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Zendesk returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Search input or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the searchUsers Step from a named connection. */
+export function newSearchUsersStep<StepInput, OperationInput = SearchUsersInput, OperationOutput = SearchUsersOutput>(configuration: SearchUsersStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, searched, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.searchUsers(), connection: connection.reference, branches: [
+    goToBranch("searched", searched),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the createUser connector Step. */
+export interface CreateUserStepConfig<StepInput, OperationInput = CreateUserInput, OperationOutput = CreateUserOutput> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ createUser(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Zendesk created or confirmed this end user. */
+  created: StepTarget<MutationResult<OperationOutput>>;
+  /** Zendesk conclusively rejected the create. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** User input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** The create may have succeeded but could not be confirmed. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the createUser Step from a named connection. */
+export function newCreateUserStep<StepInput, OperationInput = CreateUserInput, OperationOutput = CreateUserOutput>(configuration: CreateUserStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, created, providerRejected, defect, uncertain, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.createUser(), connection: connection.reference, branches: [
+    goToBranch("created", created),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
+  ] });
+}
+
+/** Configuration for the updateUser connector Step. */
+export interface UpdateUserStepConfig<StepInput, OperationInput = UpdateUserInput, OperationOutput = UpdateUserOutput> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ updateUser(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Zendesk returned the updated user. */
+  updated: StepTarget<MutationResult<OperationOutput>>;
+  /** The user does not exist. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Zendesk rejected the update. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** User input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the updateUser Step from a named connection. */
+export function newUpdateUserStep<StepInput, OperationInput = UpdateUserInput, OperationOutput = UpdateUserOutput>(configuration: UpdateUserStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, updated, notFound, providerRejected, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.updateUser(), connection: connection.reference, branches: [
+    goToBranch("updated", updated),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the deleteUser connector Step. */
+export interface DeleteUserStepConfig<StepInput, OperationInput = DeleteUserInput, OperationOutput = DeleteUserOutput> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ deleteUser(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Zendesk accepted the user deletion. */
+  deleted: StepTarget<MutationResult<OperationOutput>>;
+  /** The user does not exist. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Zendesk rejected the deletion. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** User ID or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the deleteUser Step from a named connection. */
+export function newDeleteUserStep<StepInput, OperationInput = DeleteUserInput, OperationOutput = DeleteUserOutput>(configuration: DeleteUserStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, deleted, notFound, providerRejected, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.deleteUser(), connection: connection.reference, branches: [
+    goToBranch("deleted", deleted),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listOrganizations connector Step. */
+export interface ListOrganizationsStepConfig<StepInput, OperationInput = ListOrganizationsInput, OperationOutput = ListOrganizationsOutput> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listOrganizations(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Zendesk returned one organization page. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** Zendesk rejected the list. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Zendesk returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Page input or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listOrganizations Step from a named connection. */
+export function newListOrganizationsStep<StepInput, OperationInput = ListOrganizationsInput, OperationOutput = ListOrganizationsOutput>(configuration: ListOrganizationsStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listOrganizations(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the countOrganizations connector Step. */
+export interface CountOrganizationsStepConfig<StepInput, OperationInput = CountOrganizationsInput, OperationOutput = CountOrganizationsOutput> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ countOrganizations(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Zendesk returned the approximate count. */
+  counted: StepTarget<QueryResult<OperationOutput>>;
+  /** Zendesk rejected the count. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Zendesk returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Credentials or connector configuration are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the countOrganizations Step from a named connection. */
+export function newCountOrganizationsStep<StepInput, OperationInput = CountOrganizationsInput, OperationOutput = CountOrganizationsOutput>(configuration: CountOrganizationsStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, counted, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.countOrganizations(), connection: connection.reference, branches: [
+    goToBranch("counted", counted),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getOrganization connector Step. */
+export interface GetOrganizationStepConfig<StepInput, OperationInput = GetOrganizationInput, OperationOutput = GetOrganizationOutput> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getOrganization(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Zendesk returned the organization. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** The organization does not exist. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Zendesk rejected the read. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Zendesk returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Organization ID or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getOrganization Step from a named connection. */
+export function newGetOrganizationStep<StepInput, OperationInput = GetOrganizationInput, OperationOutput = GetOrganizationOutput>(configuration: GetOrganizationStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getOrganization(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getOrganizationRelated connector Step. */
+export interface GetOrganizationRelatedStepConfig<StepInput, OperationInput = GetOrganizationRelatedInput, OperationOutput = GetOrganizationRelatedOutput> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getOrganizationRelated(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Zendesk returned organization-related counts. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** The organization does not exist. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Zendesk rejected the read. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Zendesk returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Organization ID or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getOrganizationRelated Step from a named connection. */
+export function newGetOrganizationRelatedStep<StepInput, OperationInput = GetOrganizationRelatedInput, OperationOutput = GetOrganizationRelatedOutput>(configuration: GetOrganizationRelatedStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getOrganizationRelated(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listUserOrganizations connector Step. */
+export interface ListUserOrganizationsStepConfig<StepInput, OperationInput = ListUserOrganizationsInput, OperationOutput = ListUserOrganizationsOutput> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listUserOrganizations(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Zendesk returned one organization page for the user. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** The user does not exist. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Zendesk rejected the list. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Zendesk returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** User ID or page input is invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listUserOrganizations Step from a named connection. */
+export function newListUserOrganizationsStep<StepInput, OperationInput = ListUserOrganizationsInput, OperationOutput = ListUserOrganizationsOutput>(configuration: ListUserOrganizationsStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listUserOrganizations(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getUserRelated connector Step. */
+export interface GetUserRelatedStepConfig<StepInput, OperationInput = GetUserRelatedInput, OperationOutput = GetUserRelatedOutput> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getUserRelated(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Zendesk returned user-related counts. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** The user does not exist. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Zendesk rejected the read. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Zendesk returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** User ID or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getUserRelated Step from a named connection. */
+export function newGetUserRelatedStep<StepInput, OperationInput = GetUserRelatedInput, OperationOutput = GetUserRelatedOutput>(configuration: GetUserRelatedStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getUserRelated(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the createOrganization connector Step. */
+export interface CreateOrganizationStepConfig<StepInput, OperationInput = CreateOrganizationInput, OperationOutput = CreateOrganizationOutput> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ createOrganization(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Zendesk created or confirmed this organization. */
+  created: StepTarget<MutationResult<OperationOutput>>;
+  /** Zendesk conclusively rejected the create. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Organization input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** The create may have succeeded but could not be confirmed. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the createOrganization Step from a named connection. */
+export function newCreateOrganizationStep<StepInput, OperationInput = CreateOrganizationInput, OperationOutput = CreateOrganizationOutput>(configuration: CreateOrganizationStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, created, providerRejected, defect, uncertain, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.createOrganization(), connection: connection.reference, branches: [
+    goToBranch("created", created),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
+  ] });
+}
+
+/** Configuration for the updateOrganization connector Step. */
+export interface UpdateOrganizationStepConfig<StepInput, OperationInput = UpdateOrganizationInput, OperationOutput = UpdateOrganizationOutput> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ updateOrganization(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Zendesk returned the updated organization. */
+  updated: StepTarget<MutationResult<OperationOutput>>;
+  /** The organization does not exist. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Zendesk rejected the update. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Organization input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the updateOrganization Step from a named connection. */
+export function newUpdateOrganizationStep<StepInput, OperationInput = UpdateOrganizationInput, OperationOutput = UpdateOrganizationOutput>(configuration: UpdateOrganizationStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, updated, notFound, providerRejected, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.updateOrganization(), connection: connection.reference, branches: [
+    goToBranch("updated", updated),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the deleteOrganization connector Step. */
+export interface DeleteOrganizationStepConfig<StepInput, OperationInput = DeleteOrganizationInput, OperationOutput = DeleteOrganizationOutput> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ deleteOrganization(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Zendesk accepted the organization deletion. */
+  deleted: StepTarget<MutationResult<OperationOutput>>;
+  /** The organization does not exist. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Zendesk rejected the deletion. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Organization ID or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the deleteOrganization Step from a named connection. */
+export function newDeleteOrganizationStep<StepInput, OperationInput = DeleteOrganizationInput, OperationOutput = DeleteOrganizationOutput>(configuration: DeleteOrganizationStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, deleted, notFound, providerRejected, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.deleteOrganization(), connection: connection.reference, branches: [
+    goToBranch("deleted", deleted),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
 
 /** Configuration for the searchTickets connector Step. */
 export interface SearchTicketsStepConfig<StepInput, OperationInput = SearchTicketsInput, OperationOutput = SearchTicketsOutput> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {

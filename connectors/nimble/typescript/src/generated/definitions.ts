@@ -2,7 +2,7 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import type { QueryDefinition } from '@superdurable/connectors-sdk';
+import type { MutationDefinition, QueryDefinition } from '@superdurable/connectors-sdk';
 
 /** Stable connector identity. */
 export const ConnectorID = "nimble";
@@ -70,3 +70,288 @@ export const GetContactDefinition: QueryDefinition = {
 };
 /** Manifest metadata for getContact. */
 export const GetContactMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for searchContactIDs. */
+export const SearchContactIDsBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Nimble returned matching contact IDs. */
+export const SearchContactIDsBranchListed = SearchContactIDsBranch.Listed;
+/** Nimble rejected the search. */
+export const SearchContactIDsBranchProviderRejected = SearchContactIDsBranch.ProviderRejected;
+/** Nimble returned malformed or oversized JSON. */
+export const SearchContactIDsBranchInvalidResponse = SearchContactIDsBranch.InvalidResponse;
+/** Invalid keyword or page input. */
+export const SearchContactIDsBranchDefect = SearchContactIDsBranch.Defect;
+/** Manifest definition for searchContactIDs. */
+export const SearchContactIDsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "searchContactIDs" },
+  branches: [
+    { id: "listed", description: "Nimble returned matching contact IDs." },
+    { id: "providerRejected", description: "Nimble rejected the search.", optional: true },
+    { id: "invalidResponse", description: "Nimble returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Invalid keyword or page input.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for searchContactIDs. */
+export const SearchContactIDsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for createContact. */
+export const CreateContactBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+  Uncertain: "uncertain",
+} as const;
+/** Nimble created the contact. */
+export const CreateContactBranchCreated = CreateContactBranch.Created;
+/** Nimble rejected the contact. */
+export const CreateContactBranchProviderRejected = CreateContactBranch.ProviderRejected;
+/** Invalid contact input or credentials. */
+export const CreateContactBranchDefect = CreateContactBranch.Defect;
+/** Nimble may have created the contact but it could not be confirmed. */
+export const CreateContactBranchUncertain = CreateContactBranch.Uncertain;
+/** Manifest definition for createContact. */
+export const CreateContactDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createContact" },
+  branches: [
+    { id: "created", description: "Nimble created the contact." },
+    { id: "providerRejected", description: "Nimble rejected the contact.", optional: true },
+    { id: "defect", description: "Invalid contact input or credentials.", optional: true },
+    { id: "uncertain", description: "Nimble may have created the contact but it could not be confirmed.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createContact. */
+export const CreateContactMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for updateContact. */
+export const UpdateContactBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Nimble updated the contact. */
+export const UpdateContactBranchUpdated = UpdateContactBranch.Updated;
+/** Nimble did not find the contact. */
+export const UpdateContactBranchNotFound = UpdateContactBranch.NotFound;
+/** Nimble rejected the update. */
+export const UpdateContactBranchProviderRejected = UpdateContactBranch.ProviderRejected;
+/** Nimble returned an invalid contact. */
+export const UpdateContactBranchInvalidResponse = UpdateContactBranch.InvalidResponse;
+/** Invalid contact input or credentials. */
+export const UpdateContactBranchDefect = UpdateContactBranch.Defect;
+/** Manifest definition for updateContact. */
+export const UpdateContactDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateContact" },
+  branches: [
+    { id: "updated", description: "Nimble updated the contact." },
+    { id: "notFound", description: "Nimble did not find the contact.", optional: true },
+    { id: "providerRejected", description: "Nimble rejected the update.", optional: true },
+    { id: "invalidResponse", description: "Nimble returned an invalid contact.", optional: true },
+    { id: "defect", description: "Invalid contact input or credentials.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updateContact. */
+export const UpdateContactMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for deleteContact. */
+export const DeleteContactBranch = {
+  Deleted: "deleted",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** Nimble deleted the contact. */
+export const DeleteContactBranchDeleted = DeleteContactBranch.Deleted;
+/** Nimble did not find the contact. */
+export const DeleteContactBranchNotFound = DeleteContactBranch.NotFound;
+/** Nimble rejected the deletion. */
+export const DeleteContactBranchProviderRejected = DeleteContactBranch.ProviderRejected;
+/** Invalid contact ID or credentials. */
+export const DeleteContactBranchDefect = DeleteContactBranch.Defect;
+/** Manifest definition for deleteContact. */
+export const DeleteContactDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteContact" },
+  branches: [
+    { id: "deleted", description: "Nimble deleted the contact." },
+    { id: "notFound", description: "Nimble did not find the contact.", optional: true },
+    { id: "providerRejected", description: "Nimble rejected the deletion.", optional: true },
+    { id: "defect", description: "Invalid contact ID or credentials.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deleteContact. */
+export const DeleteContactMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for listContactNotes. */
+export const ListContactNotesBranch = {
+  Listed: "listed",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Nimble returned the requested note outcome. */
+export const ListContactNotesBranchListed = ListContactNotesBranch.Listed;
+/** Nimble did not find the note or contact. */
+export const ListContactNotesBranchNotFound = ListContactNotesBranch.NotFound;
+/** Nimble rejected the request. */
+export const ListContactNotesBranchProviderRejected = ListContactNotesBranch.ProviderRejected;
+/** Nimble returned malformed or oversized JSON. */
+export const ListContactNotesBranchInvalidResponse = ListContactNotesBranch.InvalidResponse;
+/** Invalid input or credentials. */
+export const ListContactNotesBranchDefect = ListContactNotesBranch.Defect;
+/** Manifest definition for listContactNotes. */
+export const ListContactNotesDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listContactNotes" },
+  branches: [
+    { id: "listed", description: "Nimble returned the requested note outcome." },
+    { id: "notFound", description: "Nimble did not find the note or contact.", optional: true },
+    { id: "providerRejected", description: "Nimble rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Nimble returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Invalid input or credentials.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listContactNotes. */
+export const ListContactNotesMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getContactNote. */
+export const GetContactNoteBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Nimble returned the requested note outcome. */
+export const GetContactNoteBranchFound = GetContactNoteBranch.Found;
+/** Nimble did not find the note or contact. */
+export const GetContactNoteBranchNotFound = GetContactNoteBranch.NotFound;
+/** Nimble rejected the request. */
+export const GetContactNoteBranchProviderRejected = GetContactNoteBranch.ProviderRejected;
+/** Nimble returned malformed or oversized JSON. */
+export const GetContactNoteBranchInvalidResponse = GetContactNoteBranch.InvalidResponse;
+/** Invalid input or credentials. */
+export const GetContactNoteBranchDefect = GetContactNoteBranch.Defect;
+/** Manifest definition for getContactNote. */
+export const GetContactNoteDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getContactNote" },
+  branches: [
+    { id: "found", description: "Nimble returned the requested note outcome." },
+    { id: "notFound", description: "Nimble did not find the note or contact.", optional: true },
+    { id: "providerRejected", description: "Nimble rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Nimble returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Invalid input or credentials.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getContactNote. */
+export const GetContactNoteMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for createContactNote. */
+export const CreateContactNoteBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+  Uncertain: "uncertain",
+} as const;
+/** Nimble returned the requested note outcome. */
+export const CreateContactNoteBranchCreated = CreateContactNoteBranch.Created;
+/** Nimble rejected the request. */
+export const CreateContactNoteBranchProviderRejected = CreateContactNoteBranch.ProviderRejected;
+/** Invalid input or credentials. */
+export const CreateContactNoteBranchDefect = CreateContactNoteBranch.Defect;
+/** Nimble may have created the note but it could not be confirmed. */
+export const CreateContactNoteBranchUncertain = CreateContactNoteBranch.Uncertain;
+/** Manifest definition for createContactNote. */
+export const CreateContactNoteDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createContactNote" },
+  branches: [
+    { id: "created", description: "Nimble returned the requested note outcome." },
+    { id: "providerRejected", description: "Nimble rejected the request.", optional: true },
+    { id: "defect", description: "Invalid input or credentials.", optional: true },
+    { id: "uncertain", description: "Nimble may have created the note but it could not be confirmed.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createContactNote. */
+export const CreateContactNoteMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for updateContactNote. */
+export const UpdateContactNoteBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Nimble returned the requested note outcome. */
+export const UpdateContactNoteBranchUpdated = UpdateContactNoteBranch.Updated;
+/** Nimble did not find the note or contact. */
+export const UpdateContactNoteBranchNotFound = UpdateContactNoteBranch.NotFound;
+/** Nimble rejected the request. */
+export const UpdateContactNoteBranchProviderRejected = UpdateContactNoteBranch.ProviderRejected;
+/** Nimble returned malformed or oversized JSON. */
+export const UpdateContactNoteBranchInvalidResponse = UpdateContactNoteBranch.InvalidResponse;
+/** Invalid input or credentials. */
+export const UpdateContactNoteBranchDefect = UpdateContactNoteBranch.Defect;
+/** Manifest definition for updateContactNote. */
+export const UpdateContactNoteDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateContactNote" },
+  branches: [
+    { id: "updated", description: "Nimble returned the requested note outcome." },
+    { id: "notFound", description: "Nimble did not find the note or contact.", optional: true },
+    { id: "providerRejected", description: "Nimble rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Nimble returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Invalid input or credentials.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updateContactNote. */
+export const UpdateContactNoteMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for deleteContactNote. */
+export const DeleteContactNoteBranch = {
+  Deleted: "deleted",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** Nimble returned the requested note outcome. */
+export const DeleteContactNoteBranchDeleted = DeleteContactNoteBranch.Deleted;
+/** Nimble did not find the note or contact. */
+export const DeleteContactNoteBranchNotFound = DeleteContactNoteBranch.NotFound;
+/** Nimble rejected the request. */
+export const DeleteContactNoteBranchProviderRejected = DeleteContactNoteBranch.ProviderRejected;
+/** Invalid input or credentials. */
+export const DeleteContactNoteBranchDefect = DeleteContactNoteBranch.Defect;
+/** Manifest definition for deleteContactNote. */
+export const DeleteContactNoteDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteContactNote" },
+  branches: [
+    { id: "deleted", description: "Nimble returned the requested note outcome." },
+    { id: "notFound", description: "Nimble did not find the note or contact.", optional: true },
+    { id: "providerRejected", description: "Nimble rejected the request.", optional: true },
+    { id: "defect", description: "Invalid input or credentials.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deleteContactNote. */
+export const DeleteContactNoteMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;

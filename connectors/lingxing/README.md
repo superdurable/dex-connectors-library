@@ -11,3 +11,5 @@ The [runnable Dex Flow](go/examples/stores/README.md) demonstrates the static `l
 ## Python
 
 The [Python package](python/) provides the same token-backed store Query and a runnable Dex Worker example.
+
+The [Java Worker](java/README.md) and [Rust Worker](rust/README.md) run the same authorized store query and project the same five metadata fields.

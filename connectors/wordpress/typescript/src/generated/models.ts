@@ -3,8 +3,74 @@
 // SPDX-License-Identifier: MIT
 
 import { z } from 'zod';
+import type { Codec } from '@superdurable/dex';
 import { SecretString } from '@superdurable/connectors-sdk';
 import type { CredentialProvider } from '@superdurable/connectors-sdk';
+
+/** A signed 64-bit JSON integer. Values outside the safe number range retain their decimal token. */
+export type SignedInteger = number | Readonly<{ rawJSON: string }>;
+
+const nativeJSON = JSON as typeof JSON & {
+  rawJSON(source: string): Readonly<{ rawJSON: string }>;
+  isRawJSON(value: unknown): value is Readonly<{ rawJSON: string }>;
+};
+const signedIntegerToken = /^-?(?:0|[1-9][0-9]*)$/;
+const minimumSignedInteger = -(1n << 63n);
+const maximumSignedInteger = (1n << 63n) - 1n;
+
+/** Decode one signed Go integer from a safe number or a native raw JSON number token. */
+export function decodeSignedInteger(value: unknown): SignedInteger {
+  if (typeof value === 'number' && Number.isSafeInteger(value)) return value === 0 ? 0 : value;
+  if (!nativeJSON.isRawJSON(value) || value.rawJSON.length > 20 || !signedIntegerToken.test(value.rawJSON)) {
+    throw new TypeError('expected a signed 64-bit integer');
+  }
+  const integer = BigInt(value.rawJSON);
+  if (integer < minimumSignedInteger || integer > maximumSignedInteger) throw new RangeError('signed 64-bit integer out of range');
+  const number = Number(integer);
+  return Number.isSafeInteger(number) ? number : value;
+}
+
+const signedIntegerSchema = z.unknown().transform((value, context): SignedInteger => {
+  try { return decodeSignedInteger(value); } catch {
+    context.addIssue({ code: 'custom', message: 'expected a signed 64-bit integer' });
+    return z.NEVER;
+  }
+});
+
+/** Read provider JSON with the original syntax of every numeric token for typed field validation. */
+export function parseJSONNumberTokens(text: string): unknown {
+  return JSON.parse(text, (_key, value: unknown, context?: { source?: string }) =>
+    typeof value === 'number' && context?.source !== undefined ? nativeJSON.rawJSON(context.source) : value);
+}
+
+/** Decode JSON while retaining exact decimal tokens for integers outside JavaScript's safe range. */
+export function parseExactIntegerJSON(text: string): unknown {
+  return JSON.parse(text, (_key, field: unknown, context?: { source?: string }) =>
+    typeof field === 'number' && !Number.isSafeInteger(field) && context?.source && signedIntegerToken.test(context.source)
+      ? nativeJSON.rawJSON(context.source) : field);
+}
+
+/** JSON-wire codec for records with signed integer fields. An optional decoder validates the application type. */
+export function exactIntegerJSONCodec<T>(decode?: (value: unknown) => T): Codec<T> {
+  return {
+    typeName: 'json', wireKind: 'json',
+    encode(value) {
+      const data = JSON.stringify(value, (_key, field: unknown) => {
+        if (typeof field === 'number' && Number.isInteger(field) && !Number.isSafeInteger(field)) {
+          throw new RangeError('use a raw JSON token for integers outside the safe number range');
+        }
+        return field;
+      });
+      if (data === undefined) throw new TypeError('value cannot be encoded as JSON');
+      return { kind: 'json', data };
+    },
+    decode(wire) {
+      if (wire.kind !== 'json' || typeof wire.data !== 'string') throw new TypeError('expected Dex JSON wire data');
+      const value = parseExactIntegerJSON(wire.data);
+      return decode ? decode(value) : value as T;
+    },
+  };
+}
 
 /** Connector configuration; omitted fields use manifest defaults. */
 export interface Config {
@@ -84,7 +150,7 @@ export interface CreatePostInput {
 /** CreatedPost identifies a post created by WordPress without persisting its content. */
 export interface CreatedPost {
   /** ID is the stable numeric WordPress post ID. */
-  "id": number;
+  "id": SignedInteger;
   /** Status is the status WordPress assigned to the new post. */
   "status": string;
 }
@@ -135,6 +201,110 @@ export interface PostPage {
   /** TotalPages is the page count reported by WordPress. */
   "totalPages": number;
 }
+/** UpdatePostInput replaces a post's editorial fields. */
+export interface UpdatePostInput {
+  /** PostID identifies the post. */
+  "postId": SignedInteger;
+  /** Title is the replacement title, which may contain HTML. */
+  "title": string;
+  /** Content is the replacement body, which may contain HTML. */
+  "content": string;
+  /** Status is draft or publish. */
+  "status": string;
+}
+/** DeletePostInput identifies a post to move to Trash. */
+export interface DeletePostInput {
+  /** PostID identifies the post. */
+  "postId": SignedInteger;
+}
+/** CreatePageInput describes a new page. */
+export interface CreatePageInput {
+  /** Title is the page title. */
+  "title": string;
+  /** Content is the page body. */
+  "content": string;
+  /** Status is draft or publish; blank uses draft. */
+  "status"?: string | undefined;
+}
+/** Page is a WordPress page summary with untrusted rendered HTML. */
+export interface Page {
+  /** ID is the stable numeric page ID. */
+  "id": SignedInteger;
+  /** Slug is the mutable URL slug. */
+  "slug": string;
+  /** Status is the current publication status. */
+  "status": string;
+  /** Link is the public page URL when published. */
+  "link": string;
+  /** Title contains untrusted rendered HTML. */
+  "title": RenderedText;
+}
+/** GetPageInput identifies one page. */
+export interface GetPageInput {
+  /** PageID identifies the page. */
+  "pageId": SignedInteger;
+}
+/** ListPagesInput selects a page of pages. */
+export interface ListPagesInput {
+  /** Page is one-based; zero uses the provider default. */
+  "page"?: SignedInteger | undefined;
+  /** PerPage is at most 100; zero uses the provider default. */
+  "perPage"?: SignedInteger | undefined;
+}
+/** PagePage contains one page of provider pages. */
+export interface PagePage {
+  /** Pages contains the returned pages, possibly none. */
+  "pages": Array<Page> | null;
+}
+/** UpdatePageInput replaces a page's editorial fields. */
+export interface UpdatePageInput {
+  /** PageID identifies the page. */
+  "pageId": SignedInteger;
+  /** Title is the replacement title. */
+  "title": string;
+  /** Content is the replacement body. */
+  "content": string;
+  /** Status is draft or publish. */
+  "status": string;
+}
+/** DeletePageInput identifies a page to move to Trash. */
+export interface DeletePageInput {
+  /** PageID identifies the page. */
+  "pageId": SignedInteger;
+}
+/** GetUserInput identifies one user. */
+export interface GetUserInput {
+  /** UserID identifies the user. */
+  "userId": SignedInteger;
+}
+/** User is a public WordPress user summary; it never contains a password. */
+export interface User {
+  /** ID is the stable numeric user ID. */
+  "id": SignedInteger;
+  /** Name is the displayed user name. */
+  "name": string;
+  /** Slug is the public author slug. */
+  "slug": string;
+}
+/** ListUsersInput selects a user page. */
+export interface ListUsersInput {
+  /** Page is one-based; zero uses the provider default. */
+  "page"?: SignedInteger | undefined;
+  /** PerPage is at most 100; zero uses the provider default. */
+  "perPage"?: SignedInteger | undefined;
+}
+/** UserPage contains one page of users. */
+export interface UserPage {
+  /** Users contains the returned users, possibly none. */
+  "users": Array<User> | null;
+}
+/** UpdateUserInput replaces one user's display name. */
+export interface UpdateUserInput {
+  /** UserID identifies the user. */
+  "userId": SignedInteger;
+  /** Name is the replacement display name. */
+  "name": string;
+}
 
 /** Runtime validator for CreatePostInput. */
 export const CreatePostInputSchema = z.strictObject({
@@ -145,7 +315,7 @@ export const CreatePostInputSchema = z.strictObject({
 
 /** Runtime validator for CreatedPost. */
 export const CreatedPostSchema = z.strictObject({
-  "id": z.number().int(),
+  "id": signedIntegerSchema,
   "status": z.string(),
 }) satisfies z.ZodType<CreatedPost>;
 
@@ -184,3 +354,90 @@ export const PostPageSchema = z.strictObject({
   "total": z.number().int(),
   "totalPages": z.number().int(),
 }) satisfies z.ZodType<PostPage>;
+
+/** Runtime validator for UpdatePostInput. */
+export const UpdatePostInputSchema = z.strictObject({
+  "postId": signedIntegerSchema,
+  "title": z.string(),
+  "content": z.string(),
+  "status": z.string(),
+}) satisfies z.ZodType<UpdatePostInput>;
+
+/** Runtime validator for DeletePostInput. */
+export const DeletePostInputSchema = z.strictObject({
+  "postId": signedIntegerSchema,
+}) satisfies z.ZodType<DeletePostInput>;
+
+/** Runtime validator for CreatePageInput. */
+export const CreatePageInputSchema = z.strictObject({
+  "title": z.string(),
+  "content": z.string(),
+  "status": z.string().optional(),
+}) satisfies z.ZodType<CreatePageInput>;
+
+/** Runtime validator for Page. */
+export const PageSchema = z.strictObject({
+  "id": signedIntegerSchema,
+  "slug": z.string(),
+  "status": z.string(),
+  "link": z.string(),
+  "title": RenderedTextSchema,
+}) satisfies z.ZodType<Page>;
+
+/** Runtime validator for GetPageInput. */
+export const GetPageInputSchema = z.strictObject({
+  "pageId": signedIntegerSchema,
+}) satisfies z.ZodType<GetPageInput>;
+
+/** Runtime validator for ListPagesInput. */
+export const ListPagesInputSchema = z.strictObject({
+  "page": signedIntegerSchema.optional(),
+  "perPage": signedIntegerSchema.optional(),
+}) satisfies z.ZodType<ListPagesInput>;
+
+/** Runtime validator for PagePage. */
+export const PagePageSchema = z.strictObject({
+  "pages": z.array(PageSchema).nullable(),
+}) satisfies z.ZodType<PagePage>;
+
+/** Runtime validator for UpdatePageInput. */
+export const UpdatePageInputSchema = z.strictObject({
+  "pageId": signedIntegerSchema,
+  "title": z.string(),
+  "content": z.string(),
+  "status": z.string(),
+}) satisfies z.ZodType<UpdatePageInput>;
+
+/** Runtime validator for DeletePageInput. */
+export const DeletePageInputSchema = z.strictObject({
+  "pageId": signedIntegerSchema,
+}) satisfies z.ZodType<DeletePageInput>;
+
+/** Runtime validator for GetUserInput. */
+export const GetUserInputSchema = z.strictObject({
+  "userId": signedIntegerSchema,
+}) satisfies z.ZodType<GetUserInput>;
+
+/** Runtime validator for User. */
+export const UserSchema = z.strictObject({
+  "id": signedIntegerSchema,
+  "name": z.string(),
+  "slug": z.string(),
+}) satisfies z.ZodType<User>;
+
+/** Runtime validator for ListUsersInput. */
+export const ListUsersInputSchema = z.strictObject({
+  "page": signedIntegerSchema.optional(),
+  "perPage": signedIntegerSchema.optional(),
+}) satisfies z.ZodType<ListUsersInput>;
+
+/** Runtime validator for UserPage. */
+export const UserPageSchema = z.strictObject({
+  "users": z.array(UserSchema).nullable(),
+}) satisfies z.ZodType<UserPage>;
+
+/** Runtime validator for UpdateUserInput. */
+export const UpdateUserInputSchema = z.strictObject({
+  "userId": signedIntegerSchema,
+  "name": z.string(),
+}) satisfies z.ZodType<UpdateUserInput>;

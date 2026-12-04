@@ -20,7 +20,7 @@ func newConformanceInvoker(t *testing.T, scenario conformanceScenario, _ string,
 		credentials = Credentials{}
 	}
 	config := Config{}
-	if scenario.Name == "getDailyPushReport-oversized" {
+	if scenario.Name == "getDailyPushReport-oversized" || scenario.Name == "getDailyPushReport-forbidden-oversized" {
 		config.MaxResponseBytes = 16
 	}
 	client, err := New(config, sdkgo.StaticCredentialProvider[Credentials]{testConnection: credentials}, WithHTTPClient(transport), clockOption{now: conformanceFixedClock(t, scenario)})

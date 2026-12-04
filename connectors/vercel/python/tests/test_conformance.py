@@ -14,11 +14,7 @@ ROOT = Path(__file__).parents[4]
 sys.path.insert(0, str(ROOT / "conformance/runners/python"))
 from connector_scenarios import PythonOperationAdapter, load_scenarios, replay  # noqa: E402
 
-SCENARIOS = [
-    scenario
-    for scenario in load_scenarios(ROOT / "conformance/connectors/vercel/scenarios.json")
-    if scenario["operation"] in {"listDeployments", "getDeployment"}
-]
+SCENARIOS = load_scenarios(ROOT / "conformance/connectors/vercel/scenarios.json")
 CONNECTION = sdk.ConnectionRef("vercel", "vercel")
 ADAPTER = PythonOperationAdapter(
     "vercel",
@@ -37,6 +33,13 @@ ADAPTER = PythonOperationAdapter(
         ),
         http_client,
     ),
+    with_context=True,
+    input_types={
+        "getProjectDomain": vercel.ProjectDomainInput,
+        "addProjectDomain": vercel.ProjectDomainInput,
+        "removeProjectDomain": vercel.ProjectDomainInput,
+        "verifyProjectDomain": vercel.ProjectDomainInput,
+    },
 )
 
 

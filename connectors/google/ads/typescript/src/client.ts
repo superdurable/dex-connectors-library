@@ -6,6 +6,7 @@ import { ManifestCredentialRefreshDriver } from '@superdurable/connectors-sdk/oa
 import { BodyTooLargeError, ProviderTransportError, isHeaderSafeCredential, parseRetryAfter, sendProviderRequest, validateBaseURL, type ProviderRequest, type ProviderResponse } from '@superdurable/connectors-sdk/providerhttp';
 import { Authorization, CredentialFields } from './generated/refresh.js';
 import type { Config, Credentials } from './generated/models.js';
+import { CreateCampaignOperation, GetCampaignOperation, ListCampaignsOperation, RemoveCampaignOperation, UpdateCampaignStatusOperation } from './campaigns.js';
 import { ListAccessibleCustomersOperation } from './operations.js';
 
 /** Injectable Ads transport and OAuth refresh dependencies. */
@@ -51,26 +52,49 @@ export class AdsClient {
 
   /** Send one bounded GET with a bearer token held outside Flow state. */
   async get(call: Call, path: string): Promise<AdsExchange> {
+    return this.request(call, path, 'GET', call.context.cancellationSignal);
+  }
+
+  /** Send a bounded JSON request, optionally acting through a manager account. */
+  async post(call: Call, path: string, payload: object, manager?: string, signal = call.context.cancellationSignal): Promise<AdsExchange> {
+    return this.request(call, path, 'POST', signal, Buffer.from(JSON.stringify(payload)), manager);
+  }
+
+  /** Bind the campaign page Query. */ listCampaigns(): ListCampaignsOperation { return new ListCampaignsOperation(this); }
+  /** Bind the campaign lookup Query. */ getCampaign(): GetCampaignOperation { return new GetCampaignOperation(this); }
+  /** Bind the fenced campaign creation Mutation. */ createCampaign(): CreateCampaignOperation { return new CreateCampaignOperation(this); }
+  /** Bind the serving status Mutation. */ updateCampaignStatus(): UpdateCampaignStatusOperation { return new UpdateCampaignStatusOperation(this); }
+  /** Bind the campaign removal Mutation. */ removeCampaign(): RemoveCampaignOperation { return new RemoveCampaignOperation(this); }
+
+  private async request(call: Call, path: string, method: 'GET' | 'POST', signal: AbortSignal, body?: Uint8Array, manager?: string): Promise<AdsExchange> {
     let token: string;
     try {
-      const resolved = await resolveCredential(this.credentials, call, this.refreshDriver, call.context.cancellationSignal);
+      const resolved = await resolveCredential(this.credentials, call, this.refreshDriver, signal);
       token = resolved.accessToken instanceof SecretString ? resolved.accessToken.reveal() : '';
       if (!token || !isHeaderSafeCredential(token)) return failedExchange('credential');
     } catch (error) {
       return failedExchange(error instanceof ReauthorizationRequiredError ? 'credential' : 'refresh');
     }
     const request: ProviderRequest = {
-      url: this.baseURL + path, method: 'GET', headers: { Accept: 'application/json', Authorization: `Bearer ${token}` },
+      url: this.baseURL + path, method,
+      headers: {
+        Accept: 'application/json',
+        Authorization: `Bearer ${token}`,
+        ...(body && { 'Content-Type': 'application/json' }),
+        ...(manager && { 'login-customer-id': manager }),
+      },
+      ...(body && { body }),
       maxResponseBytes: this.maxResponseBytes, timeoutMs: this.timeoutMs,
       addressPolicy: this.baseURL.startsWith('https://') ? 'publicHTTPS' : 'privateNetworkHTTP',
-      signal: call.context.cancellationSignal,
+      signal,
     };
     let response: ProviderResponse;
     try { response = await this.sendRequest(request); }
     catch (error) {
       if (error instanceof BodyTooLargeError && error.status !== undefined)
         return { ...failedExchange('tooLarge'), status: error.status, retryAfterMs: parseRetryAfter(header(error.headers ?? {}, 'retry-after'), this.now()) };
-      if (error instanceof ProviderTransportError) return failedExchange('request');
+      if (method === 'POST' && error instanceof ProviderTransportError && error.status !== undefined)
+        return { ...failedExchange('request'), status: error.status, retryAfterMs: parseRetryAfter(header(error.headers ?? {}, 'retry-after'), this.now()) };
       return failedExchange('request');
     }
     const retryAfterMs = parseRetryAfter(header(response.headers, 'retry-after'), this.now());

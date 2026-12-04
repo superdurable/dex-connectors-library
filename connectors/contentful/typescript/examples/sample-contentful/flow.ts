@@ -1,17 +1,17 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { Attribute, StepList, StepRef, goTo, gracefulComplete, jsonCodec, type Context, type Flow, type PersistenceSchema, type Step, type StepDecision } from '@superdurable/dex';
+import { Attribute, StepList, StepRef, goTo, gracefulComplete, type Context, type Flow, type PersistenceSchema, type Step, type StepDecision } from '@superdurable/dex';
 import type { QueryResult } from '@superdurable/connectors-sdk';
-import { newGetEntryStep, newListEntriesStep, type Connection, type GetEntryInput, type GetEntryOutput, type ListEntriesInput, type ListEntriesOutput } from '../../src/index.js';
+import { exactIntegerJSONCodec, newGetEntryStep, newListEntriesStep, type Connection, type GetEntryInput, type GetEntryOutput, type ListEntriesInput, type ListEntriesOutput } from '../../src/index.js';
 
 /** Static Dex Web connection used by both sample Flows. */
 export const ConnectionName = 'contentful';
 
-const entryRequest = new Attribute<GetEntryInput>('contentful-entry-request', jsonCodec<GetEntryInput>());
-const entryResult = new Attribute<GetEntryOutput>('contentful-entry-result', jsonCodec<GetEntryOutput>());
-const listRequest = new Attribute<ListEntriesInput>('contentful-list-request', jsonCodec<ListEntriesInput>());
-const listResult = new Attribute<ListEntriesOutput>('contentful-list-result', jsonCodec<ListEntriesOutput>());
+const entryRequest = new Attribute<GetEntryInput>('contentful-entry-request', exactIntegerJSONCodec<GetEntryInput>());
+const entryResult = new Attribute<GetEntryOutput>('contentful-entry-result', exactIntegerJSONCodec<GetEntryOutput>());
+const listRequest = new Attribute<ListEntriesInput>('contentful-list-request', exactIntegerJSONCodec<ListEntriesInput>());
+const listResult = new Attribute<ListEntriesOutput>('contentful-list-result', exactIntegerJSONCodec<ListEntriesOutput>());
 
 /** Read one published entry through the named Contentful connection. */
 export class GetEntryFlow implements Flow<GetEntryInput> {
@@ -22,7 +22,7 @@ export class GetEntryFlow implements Flow<GetEntryInput> {
   /** Register start, provider, and terminal Steps. */
   getSteps(): StepList<GetEntryInput> {
     return StepList.startStep(this.prepare).otherSteps(newGetEntryStep({
-      stepType: 'GetContentfulEntry',
+      stepType: 'GetContentfulEntry', inputCodec: exactIntegerJSONCodec<GetEntryInput>(),
       annotations: { groupId: 'contentful', groupLabel: 'Contentful', explanation: 'Read one published entry from Contentful.' },
       connection: this.connection, connectionName: ConnectionName,
       mapToOperationInput: input => input, found: this.complete,
@@ -34,6 +34,7 @@ export class GetEntryFlow implements Flow<GetEntryInput> {
 // dex:group group-id:contentful group-label:"Contentful"
 // dex:explanation text:"Persist the requested Contentful entry identity before the provider call."
 class PrepareGetEntry implements Step<GetEntryInput> {
+  readonly inputCodec = exactIntegerJSONCodec<GetEntryInput>();
   getStepType(): string { return 'PrepareContentfulGetEntry'; }
   execute(context: Context, input: GetEntryInput): StepDecision { entryRequest.set(context, input); return goTo(new StepRef('GetContentfulEntry'), input); }
 }
@@ -41,6 +42,7 @@ class PrepareGetEntry implements Step<GetEntryInput> {
 // dex:group group-id:contentful group-label:"Contentful"
 // dex:explanation text:"Persist the published entry and complete the Flow."
 class CompleteGetEntry implements Step<QueryResult<GetEntryOutput>> {
+  readonly inputCodec = exactIntegerJSONCodec<QueryResult<GetEntryOutput>>();
   getStepType(): string { return 'CompleteContentfulGetEntry'; }
   execute(context: Context, result: QueryResult<GetEntryOutput>): StepDecision { entryResult.set(context, result.value); return gracefulComplete(result.value); }
 }
@@ -54,7 +56,7 @@ export class ListEntriesFlow implements Flow<ListEntriesInput> {
   /** Register start, provider, and terminal Steps. */
   getSteps(): StepList<ListEntriesInput> {
     return StepList.startStep(this.prepare).otherSteps(newListEntriesStep({
-      stepType: 'ListContentfulEntries',
+      stepType: 'ListContentfulEntries', inputCodec: exactIntegerJSONCodec<ListEntriesInput>(),
       annotations: { groupId: 'contentful', groupLabel: 'Contentful', explanation: 'List one page of published Contentful entries.' },
       connection: this.connection, connectionName: ConnectionName,
       mapToOperationInput: input => input, listed: this.complete,
@@ -66,6 +68,7 @@ export class ListEntriesFlow implements Flow<ListEntriesInput> {
 // dex:group group-id:contentful group-label:"Contentful"
 // dex:explanation text:"Persist the Contentful page selection before listing entries."
 class PrepareListEntries implements Step<ListEntriesInput> {
+  readonly inputCodec = exactIntegerJSONCodec<ListEntriesInput>();
   getStepType(): string { return 'PrepareContentfulListEntries'; }
   execute(context: Context, input: ListEntriesInput): StepDecision { listRequest.set(context, input); return goTo(new StepRef('ListContentfulEntries'), input); }
 }
@@ -73,6 +76,7 @@ class PrepareListEntries implements Step<ListEntriesInput> {
 // dex:group group-id:contentful group-label:"Contentful"
 // dex:explanation text:"Persist the published entry page and complete the Flow."
 class CompleteListEntries implements Step<QueryResult<ListEntriesOutput>> {
+  readonly inputCodec = exactIntegerJSONCodec<QueryResult<ListEntriesOutput>>();
   getStepType(): string { return 'CompleteContentfulListEntries'; }
   execute(context: Context, result: QueryResult<ListEntriesOutput>): StepDecision { listResult.set(context, result.value); return gracefulComplete(result.value); }
 }

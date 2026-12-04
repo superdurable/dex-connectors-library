@@ -418,7 +418,11 @@ func decodeChargebeeEvent(body []byte, requestedID string) (EventSummary, error)
 	return EventSummary{ID: wire.ID, EventType: wire.EventType, OccurredAt: *wire.OccurredAt}, nil
 }
 
-func invokeChargebeeQuery[T any](call sdkgo.Call, client *Client, name, path string, success, notFound sdkgo.BranchID, decode func([]byte) (T, error)) sdkgo.QueryAttempt[T] {
+type credentialCheckedMetadata interface {
+	containsCredential(providerResponse) bool
+}
+
+func invokeChargebeeQuery[T credentialCheckedMetadata](call sdkgo.Call, client *Client, name, path string, success, notFound sdkgo.BranchID, decode func([]byte) (T, error)) sdkgo.QueryAttempt[T] {
 	var zero T
 	response := client.get(call, path)
 	switch {
@@ -443,6 +447,9 @@ func invokeChargebeeQuery[T any](call sdkgo.Call, client *Client, name, path str
 	if err != nil {
 		return chargebeeQueryBranch(name, "invalidResponse", zero, sdkgo.FailureProtocol, "Chargebee returned invalid JSON")
 	}
+	if value.containsCredential(response) {
+		return chargebeeQueryBranch(name, "defect", zero, sdkgo.FailureAuthentication, "Chargebee returned the connection credential")
+	}
 	return sdkgo.NewQueryBranch(success, value, nil, sdkgo.Receipt{})
 }
 
@@ -452,4 +459,44 @@ func chargebeeQueryBranch[T any](name string, branch sdkgo.BranchID, value T, ki
 }
 func chargebeeFailure(name string, kind sdkgo.FailureKind, message string) sdkgo.Failure {
 	return sdkgo.Failure{Kind: kind, Provider: "chargebee", Operation: name, Message: message}
+}
+
+func pageContainsCredential[T credentialCheckedMetadata](response providerResponse, nextOffset string, items []T) bool {
+	if response.containsCredential(nextOffset) {
+		return true
+	}
+	for _, item := range items {
+		if item.containsCredential(response) {
+			return true
+		}
+	}
+	return false
+}
+
+func (v SubscriptionPage) containsCredential(response providerResponse) bool {
+	return pageContainsCredential(response, v.NextOffset, v.Subscriptions)
+}
+
+func (v CustomerIdentity) containsCredential(response providerResponse) bool {
+	return response.containsCredential(v.ID, v.Email)
+}
+
+func (v CustomerPage) containsCredential(response providerResponse) bool {
+	return pageContainsCredential(response, v.NextOffset, v.Customers)
+}
+
+func (v InvoiceStatus) containsCredential(response providerResponse) bool {
+	return response.containsCredential(v.ID, v.Status, v.CurrencyCode)
+}
+
+func (v InvoicePage) containsCredential(response providerResponse) bool {
+	return pageContainsCredential(response, v.NextOffset, v.Invoices)
+}
+
+func (v EventSummary) containsCredential(response providerResponse) bool {
+	return response.containsCredential(v.ID, v.EventType)
+}
+
+func (v EventPage) containsCredential(response providerResponse) bool {
+	return pageContainsCredential(response, v.NextOffset, v.Events)
 }

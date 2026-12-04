@@ -2,7 +2,8 @@
 // SPDX-License-Identifier: MIT
 
 import { SecretString, newQueryBranch, newQueryRetry, type Call, type CredentialProvider, type Failure, type Query, type QueryAttempt, type QueryDefinition } from '@superdurable/connectors-sdk';
-import { BodyTooLargeError, isHeaderSafeCredential, parseRetryAfter, sendProviderRequest, validateBaseURL, type ProviderRequest, type ProviderResponse } from '@superdurable/connectors-sdk/providerhttp';
+import { BodyTooLargeError, ProviderTransportError, ProviderStalledError, isHeaderSafeCredential, parseRetryAfter, sendProviderRequest, validateBaseURL, type ProviderRequest, type ProviderResponse } from '@superdurable/connectors-sdk/providerhttp';
+import { ListProfilesOperation, GetProfileOperation, GetBalanceOperation, CreateBalanceOperation, ListBalancesOperation, ListAvailableBalanceCurrenciesOperation, ListPayinCurrenciesOperation, ListRecipientsOperation, GetExchangeRatesOperation, CreateQuoteOperation, GetQuoteOperation, CreateTransferOperation, CancelTransferOperation } from './management.js';
 import { GetTransferDefinition } from './generated/definitions.js';
 import type { Config, Credentials, TransferStatus, GetTransferInput } from './generated/models.js';
 
@@ -14,14 +15,15 @@ export interface WiseClientOptions {
   /** Provider sender; omitted uses the SDK transport. */ send?: (request: ProviderRequest) => Promise<ProviderResponse>;
 }
 
-interface Exchange {
-  status: number;
-  body: Uint8Array;
-  retryAfterMs: number;
-  error?: 'credential' | 'request' | 'tooLarge';
+/** Bounded result of one Wise API request. */
+export interface Exchange {
+  /** HTTP status, or zero when no headers arrived. */ status: number;
+  /** Complete response body. */ body: Uint8Array;
+  /** Retry-After header in milliseconds. */ retryAfterMs: number;
+  /** Local request or response failure. */ error?: 'credential' | 'request' | 'tooLarge' | 'interrupted';
 }
 
-/** Authenticated Wise REST API client for transfer metadata. */
+/** Authenticated Wise REST API client for profiles, balances, quotes, and transfers. */
 export class WiseClient {
   private readonly baseURL: string;
   private readonly timeoutMs: number;
@@ -31,7 +33,7 @@ export class WiseClient {
   /** Validate provider configuration without contacting Wise. */
   constructor(config: Config, private readonly credentials: CredentialProvider<Credentials>, options: WiseClientOptions = {}) {
     if (!config || !credentials) throw new TypeError('Wise configuration and credentials are required');
-    this.baseURL = validateBaseURL(config.baseUrl || defaultBaseURL);
+    this.baseURL = validateBaseURL(config.baseUrl || defaultBaseURL).replace(/\/$/, '');
     this.timeoutMs = config.timeoutMs || 15_000;
     this.maxResponseBytes = config.maxResponseBytes || 1_048_576;
     if (!Number.isSafeInteger(this.timeoutMs) || this.timeoutMs <= 0 ||
@@ -42,20 +44,67 @@ export class WiseClient {
 
   /** Bind the getTransfer Query. */ getTransfer(): GetTransferOperation { return new GetTransferOperation(this); }
 
+  /** List accessible profile IDs and types without personal details. */
+  listProfiles(): ListProfilesOperation { return new ListProfilesOperation(this); }
+
+  /** Get a profile ID and type without personal details. */
+  getProfile(): GetProfileOperation { return new GetProfileOperation(this); }
+
+  /** Get one balance without bank account details. */
+  getBalance(): GetBalanceOperation { return new GetBalanceOperation(this); }
+
+  /** Open a standard or savings balance with Wise idempotency. */
+  createBalance(): CreateBalanceOperation { return new CreateBalanceOperation(this); }
+
+  /** List balance IDs, currencies, types, and available amounts. */
+  listBalances(): ListBalancesOperation { return new ListBalancesOperation(this); }
+
+  /** List currencies available for Wise balance accounts. */
+  listAvailableBalanceCurrencies(): ListAvailableBalanceCurrenciesOperation { return new ListAvailableBalanceCurrenciesOperation(this); }
+
+  /** List balance currencies with bank account details support. */
+  listPayinCurrencies(): ListPayinCurrenciesOperation { return new ListPayinCurrenciesOperation(this); }
+
+  /** List recipient IDs and currencies without bank details. */
+  listRecipients(): ListRecipientsOperation { return new ListRecipientsOperation(this); }
+
+  /** Get the current rates for a currency pair. */
+  getExchangeRates(): GetExchangeRatesOperation { return new GetExchangeRatesOperation(this); }
+
+  /** Create a profile quote for one currency pair and amount. */
+  createQuote(): CreateQuoteOperation { return new CreateQuoteOperation(this); }
+
+  /** Get an authenticated quote without account details. */
+  getQuote(): GetQuoteOperation { return new GetQuoteOperation(this); }
+
+  /** Create an unfunded transfer using a stable customer transaction ID. */
+  createTransfer(): CreateTransferOperation { return new CreateTransferOperation(this); }
+
+  /** Cancel an unfunded transfer when Wise permits cancellation. */
+  cancelTransfer(): CancelTransferOperation { return new CancelTransferOperation(this); }
+
   /** Resolve the API token and send one bounded transfer lookup. */
   async get(call: Call, transferID: string): Promise<Exchange> {
+    return this.request(call, 'GET', '/transfers/' + encodeURIComponent(transferID));
+  }
+
+  /** Resolve the API token and send a bounded Wise request. */
+  async request(call: Call, method: string, path: string, body?: string, headers?: Record<string, string>,
+    signal = call.context.cancellationSignal): Promise<Exchange> {
     let apiToken: string;
     try {
-      const credentials = await this.credentials.resolve(call, call.context.cancellationSignal);
+      const credentials = await this.credentials.resolve(call, signal);
       apiToken = credentials.apiToken instanceof SecretString ? credentials.apiToken.reveal() : '';
     } catch { return emptyExchange('credential'); }
     if (!apiToken || !isHeaderSafeCredential(apiToken)) return emptyExchange('credential');
     const request: ProviderRequest = {
-      url: `${this.baseURL}/transfers/${encodeURIComponent(transferID)}`, method: 'GET',
-      headers: { Accept: 'application/json', Authorization: `Bearer ${apiToken}` },
+      url: this.baseURL + path, method,
+      headers: { Accept: 'application/json', Authorization: `Bearer ${apiToken}`, ...headers,
+        ...(body === undefined ? {} : { 'Content-Type': 'application/json' }) },
+      ...(body === undefined ? {} : { body: Buffer.from(body) }),
       maxResponseBytes: this.maxResponseBytes, timeoutMs: this.timeoutMs,
       addressPolicy: this.baseURL.startsWith('https://') ? 'publicHTTPS' : 'privateNetworkHTTP',
-      signal: call.context.cancellationSignal,
+      signal,
     };
     let response: ProviderResponse;
     let isTooLarge = false;
@@ -64,6 +113,8 @@ export class WiseClient {
       if (error instanceof BodyTooLargeError && error.status !== undefined) {
         response = { status: error.status, headers: error.headers ?? {}, body: new Uint8Array() };
         isTooLarge = true;
+      } else if ((error instanceof ProviderTransportError || error instanceof ProviderStalledError) && error.status !== undefined) {
+        return { status: error.status, body: new Uint8Array(), retryAfterMs: parseRetryAfter(header(error.headers ?? {}, 'retry-after')), error: 'interrupted' };
       } else return emptyExchange('request');
     }
     const retryAfterMs = parseRetryAfter(header(response.headers, 'retry-after'));
@@ -89,14 +140,16 @@ export class GetTransferOperation implements Query<GetTransferInput, TransferSta
     if (exchange.status === 404) return terminal('notFound', 'NOT_FOUND', 'Wise did not expose the transfer');
     if (exchange.status !== 200) return terminal('providerRejected', 'PROVIDER_REJECTION', `Wise rejected HTTP ${exchange.status}`);
     if (exchange.error === 'tooLarge') return terminal('invalidResponse', 'RESPONSE_TOO_LARGE', 'Wise response exceeded the configured limit');
+    if (exchange.error === 'interrupted') return retry('TRANSPORT', 'Wise response was interrupted');
     const transferStatus = decodeTransfer(exchange.body, input.transferId);
     if (!transferStatus) return terminal('invalidResponse', 'PROTOCOL', 'Wise returned invalid transfer JSON');
     return newQueryBranch('found', transferStatus);
   }
 }
 
-function isValidTransferID(value: unknown): value is string {
-  return typeof value === 'string' && /^[1-9][0-9]{0,18}$/.test(value) && BigInt(value) <= 9007199254740991n;
+/** Check a positive Wise input ID within the supported decimal range. */
+export function isValidTransferID(value: unknown): value is string {
+  return typeof value === 'string' && /^[1-9][0-9]{0,18}(?![\s\S])/.test(value) && BigInt(value) <= 9007199254740991n;
 }
 function emptyExchange(error: NonNullable<Exchange['error']>): Exchange { return { status: 0, body: new Uint8Array(), retryAfterMs: 0, error }; }
 function failure(kind: Failure['kind'], message: string): Failure { return { provider: 'wise', operation: 'getTransfer', kind, message }; }

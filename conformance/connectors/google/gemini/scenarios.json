@@ -113,7 +113,7 @@
       }
     },
     {
-      "callId": "gemini-listFileSearchStores-invalid",
+      "callId": "54cfe7c0-6c10-5d7b-9459-42bc38bd5d30",
       "exchanges": [
         {
           "body": "{\"fileSearchStores\":[{\"name\":\"invalid\"}]}",
@@ -159,7 +159,7 @@
       "operation": "listFileSearchStores"
     },
     {
-      "callId": "gemini-listFileSearchStores-defect",
+      "callId": "90a604f6-2a57-5b2a-a69d-a150cd0e9165",
       "exchanges": [],
       "expected": {
         "branch": "defect",
@@ -180,7 +180,7 @@
       "operation": "listFileSearchStores"
     },
     {
-      "callId": "gemini-getFileSearchStore-not-found",
+      "callId": "13dde4dc-f805-5b9d-8fef-aaee39cbb8da",
       "exchanges": [
         {
           "body": "{\"error\":{\"status\":\"NOT_FOUND\"}}",
@@ -217,7 +217,7 @@
       "operation": "getFileSearchStore"
     },
     {
-      "callId": "gemini-getFileSearchStore-invalid",
+      "callId": "32723e91-8ba5-5d27-be18-218234568162",
       "exchanges": [
         {
           "body": "{}",
@@ -254,7 +254,7 @@
       "operation": "getFileSearchStore"
     },
     {
-      "callId": "gemini-getFileSearchStore-defect",
+      "callId": "f3c46ff7-eb73-5c19-831e-fe8417fef3d6",
       "exchanges": [],
       "expected": {
         "branch": "defect",
@@ -404,7 +404,7 @@
       }
     },
     {
-      "callId": "gemini-listFileSearchStores-success",
+      "callId": "9118e0bc-76da-57e7-b33e-c7810a65d816",
       "exchanges": [
         {
           "body": "{\"fileSearchStores\":[{\"name\":\"fileSearchStores/team-docs-abc123def456\",\"displayName\":\"Team docs\",\"embeddingModel\":\"models/gemini-embedding-2\",\"createTime\":\"2026-11-16T00:00:00Z\"}],\"nextPageToken\":\"next-page\"}",
@@ -458,7 +458,7 @@
       "operation": "listFileSearchStores"
     },
     {
-      "callId": "gemini-listFileSearchStores-rejected",
+      "callId": "a9592f08-2589-5996-bacc-5df06ba3373e",
       "exchanges": [
         {
           "body": "{\"error\":{\"code\":403,\"status\":\"PERMISSION_DENIED\"}}",
@@ -504,7 +504,7 @@
       "operation": "listFileSearchStores"
     },
     {
-      "callId": "gemini-listFileSearchStores-retry-429",
+      "callId": "17f6d6f5-9bdf-504a-b444-7f5180d45b93",
       "exchanges": [
         {
           "body": "{\"error\":{\"status\":\"RESOURCE_EXHAUSTED\"}}",
@@ -547,7 +547,7 @@
       "operation": "listFileSearchStores"
     },
     {
-      "callId": "gemini-listFileSearchStores-retry-503",
+      "callId": "865121aa-5bad-5fa5-a927-0013228d6b2e",
       "exchanges": [
         {
           "body": "{\"error\":{\"status\":\"UNAVAILABLE\"}}",
@@ -590,7 +590,7 @@
       "operation": "listFileSearchStores"
     },
     {
-      "callId": "gemini-listFileSearchStores-transport",
+      "callId": "1348f26d-bb38-5ee9-98ad-a34d3438a76e",
       "exchanges": [
         {
           "keyMode": "absent",
@@ -631,7 +631,7 @@
       "operation": "listFileSearchStores"
     },
     {
-      "callId": "gemini-getFileSearchStore-success",
+      "callId": "af514e22-8c40-59d0-96f3-644e16ba09e3",
       "exchanges": [
         {
           "body": "{\"name\":\"fileSearchStores/team-docs-abc123def456\",\"displayName\":\"Team docs\",\"embeddingModel\":\"models/gemini-embedding-2\",\"createTime\":\"2026-11-16T00:00:00Z\"}",
@@ -671,7 +671,7 @@
       "operation": "getFileSearchStore"
     },
     {
-      "callId": "gemini-getFileSearchStore-rejected",
+      "callId": "e78df041-cc3c-5ec6-a849-05e0f3d63512",
       "exchanges": [
         {
           "body": "{\"error\":{\"code\":403,\"status\":\"PERMISSION_DENIED\"}}",
@@ -708,7 +708,7 @@
       "operation": "getFileSearchStore"
     },
     {
-      "callId": "gemini-getFileSearchStore-retry-429",
+      "callId": "4567cb4f-55b4-59bb-a33b-3431207ee623",
       "exchanges": [
         {
           "body": "{\"error\":{\"status\":\"RESOURCE_EXHAUSTED\"}}",
@@ -742,7 +742,7 @@
       "operation": "getFileSearchStore"
     },
     {
-      "callId": "gemini-getFileSearchStore-retry-503",
+      "callId": "5e69aa61-e294-5902-b1e5-1e87caac2864",
       "exchanges": [
         {
           "body": "{\"error\":{\"status\":\"UNAVAILABLE\"}}",
@@ -776,7 +776,7 @@
       "operation": "getFileSearchStore"
     },
     {
-      "callId": "gemini-getFileSearchStore-transport",
+      "callId": "7dd87e79-c6ef-5e52-85c3-a8bab8d9ed54",
       "exchanges": [
         {
           "keyMode": "absent",
@@ -1307,7 +1307,7 @@
       "operation": "deleteFileSearchStore"
     },
     {
-      "callId": "gemini-generated",
+      "callId": "99159b9f-d8fc-5d24-9de0-f3abdc8a89bf",
       "exchanges": [
         {
           "body": "{\"candidates\":[{\"content\":{\"parts\":[{\"text\":\"thinking\",\"thought\":true},{\"text\":\"{\\\"headline\\\":\\\"Launch\\\"}\"}]},\"finishReason\":\"STOP\"}],\"usageMetadata\":{\"promptTokenCount\":4,\"candidatesTokenCount\":3,\"thoughtsTokenCount\":1,\"cachedContentTokenCount\":1,\"totalTokenCount\":8},\"modelVersion\":\"gemini-2.5-flash\",\"responseId\":\"resp-123\"}",
@@ -1415,7 +1415,7 @@
       "operation": "generateContent"
     },
     {
-      "callId": "gemini-truncated",
+      "callId": "bafdef30-4904-55be-8646-ced35899d7ef",
       "exchanges": [
         {
           "body": "{\"candidates\":[{\"finishReason\":\"MAX_TOKENS\",\"content\":{\"parts\":[{\"text\":\"Partial\"}]}}],\"responseId\":\"resp-truncated\"}",
@@ -1522,7 +1522,7 @@
       "operation": "generateContent"
     },
     {
-      "callId": "gemini-blocked",
+      "callId": "c05fe0b1-a23c-51d9-87e1-798c195064b1",
       "exchanges": [
         {
           "body": "{\"promptFeedback\":{\"blockReason\":\"SAFETY\"},\"responseId\":\"resp-blocked\"}",
@@ -1629,7 +1629,7 @@
       "operation": "generateContent"
     },
     {
-      "callId": "gemini-invalid-response",
+      "callId": "2141358f-3e25-5f10-b160-56cf6d72501a",
       "exchanges": [
         {
           "body": "{\"candidates\":[]}",
@@ -1734,7 +1734,7 @@
       "operation": "generateContent"
     },
     {
-      "callId": "gemini-rejected",
+      "callId": "5fad01d2-d986-5f24-b3ae-43a430a03165",
       "exchanges": [
         {
           "body": "{\"error\":{\"status\":\"INVALID_ARGUMENT\"}}",
@@ -1839,7 +1839,7 @@
       "operation": "generateContent"
     },
     {
-      "callId": "gemini-defect",
+      "callId": "ff7892d8-f8a4-582d-8f66-537c5306fa1d",
       "exchanges": [],
       "expected": {
         "branch": "defect",
@@ -1889,7 +1889,7 @@
       "operation": "generateContent"
     },
     {
-      "callId": "gemini-retry-429",
+      "callId": "cd7e42e8-b2fa-53ca-aac9-dda99ff4eb9f",
       "exchanges": [
         {
           "body": "{\"error\":{\"status\":\"RESOURCE_EXHAUSTED\"}}",
@@ -1984,7 +1984,7 @@
       "operation": "generateContent"
     },
     {
-      "callId": "gemini-retry-503",
+      "callId": "4eb30172-3919-58d1-8e7a-a58d622b8f50",
       "exchanges": [
         {
           "body": "{\"error\":{\"status\":\"UNAVAILABLE\"}}",
@@ -2079,7 +2079,7 @@
       "operation": "generateContent"
     },
     {
-      "callId": "gemini-transport",
+      "callId": "ddbddce3-fafb-5902-ad9c-7d5c3fca14da",
       "exchanges": [
         {
           "keyMode": "absent",

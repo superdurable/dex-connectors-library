@@ -3,6 +3,7 @@
 """Real Dex Worker and Client retry test for Qihoo360 generateText."""
 
 import asyncio
+import json
 import os
 from datetime import timedelta
 from pathlib import Path
@@ -17,12 +18,11 @@ from dex_connectors.qihoo360 import (
     Client,
     Config,
     Credentials,
-    GenerateTextInput,
     GenerateTextOutput,
     new_connection,
 )
 
-from .flow import CONNECTION_NAME, GenerateTextFlow
+from .flow import CONNECTION_NAME, GenerateTextFlow, GenerationRequest
 
 
 @pytest.mark.asyncio
@@ -33,7 +33,7 @@ async def test_generate_text_retries_503(tmp_path: Path) -> None:
     response_body = (
         '{"id":"chat-1","model":"360zhinao/360zhinao-pro","choices":'
         '[{"message":{"role":"assistant","content":"world"},"finish_reason":"stop"}],'
-        '"usage":{"prompt_tokens":2,"completion_tokens":3,"total_tokens":5}}'
+        '"usage":{"prompt_tokens":null,"total_tokens":5}}'
     )
 
     def answer(request: httpx.Request) -> httpx.Response:
@@ -58,14 +58,15 @@ async def test_generate_text_retries_503(tmp_path: Path) -> None:
             await worker.wait_pull_registered(timeout=15)
             async with dex.AsyncClient(registry, cache, dex.ClientOptions(server_address=address)) as client:
                 flow_id = f"qihoo360-python-{uuid4().hex}"
-                await client.start_flow(
-                    flow, flow_id, GenerateTextInput(prompt="hello", max_output_tokens=64)
-                )
+                await client.start_flow(flow, flow_id, GenerationRequest(prompt="hello", maxOutputTokens=64))
                 result = await asyncio.wait_for(client.wait_for_flow(flow_id, timedelta(seconds=40)), 45)
                 assert result.status == dex.FlowStatus.COMPLETED, result.error_message
                 output = result.single_output(GenerateTextOutput)
-                assert output != GenerateTextOutput()
-                assert len(requests) == 2
+                assert output.text == "world"
+                assert output.usage.prompt_tokens == 0
+                assert output.usage.completion_tokens == 0
+                assert output.usage.total_tokens == 5
+                assert [json.loads(request.content)["max_tokens"] for request in requests] == [64, 64]
         finally:
             await worker.stop()
             await worker_task

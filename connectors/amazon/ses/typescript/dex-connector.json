@@ -4,9 +4,58 @@
   "package": {
     "ecosystem": "npm",
     "name": "@superdurable/connector-amazon-ses",
-    "version": "0.1.0"
+    "version": "0.2.0"
   },
   "factories": [
+    {
+      "name": "newCreateEmailIdentityStep",
+      "kind": "mutation",
+      "operationId": "createEmailIdentity",
+      "inputType": "CreateEmailIdentityInput",
+      "description": "Start verification of an email address or domain; retries may send another verification email, so cap possible creates at three.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateEmailIdentityInput starts verification of one email address or domain.",
+        "properties": {
+          "emailIdentity": {
+            "description": "EmailIdentity is the address or domain to add under SES Console > Verified identities.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "emailIdentity"
+        ],
+        "type": "object"
+      }
+    },
     {
       "name": "newGetEmailIdentityStep",
       "kind": "query",
@@ -56,6 +105,910 @@
         },
         "required": [
           "emailIdentity"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListEmailIdentitiesStep",
+      "kind": "query",
+      "operationId": "listEmailIdentities",
+      "inputType": "ListEmailIdentitiesInput",
+      "description": "List one bounded page of regional email identities and verification states.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "page",
+          "field": "page",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListEmailIdentitiesInput requests one page of regional identities.",
+        "properties": {
+          "nextToken": {
+            "description": "NextToken continues a previous page; blank starts at the beginning.",
+            "type": "string"
+          },
+          "pageSize": {
+            "description": "PageSize is 1 to 1000; zero uses 100.",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "newDeleteEmailIdentityStep",
+      "kind": "mutation",
+      "operationId": "deleteEmailIdentity",
+      "inputType": "DeleteEmailIdentityInput",
+      "description": "Remove an email or domain identity from the selected Region.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteEmailIdentityInput names one email or domain identity to remove.",
+        "properties": {
+          "emailIdentity": {
+            "description": "EmailIdentity is the exact identity shown under SES Verified identities.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "emailIdentity"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newSendEmailStep",
+      "kind": "mutation",
+      "operationId": "sendEmail",
+      "inputType": "SendEmailInput",
+      "description": "Send one simple text email from a verified identity; after an unknown outcome, resend at most three times because SES has no idempotency key or read-back by message ID.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "sent",
+          "field": "sent",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "SendEmailInput sends one bounded plain text message from a verified identity.",
+        "properties": {
+          "fromEmailAddress": {
+            "description": "FromEmailAddress is a verified SES sender shown under Verified identities.",
+            "type": "string"
+          },
+          "subject": {
+            "description": "Subject is the UTF-8 email subject, at most 998 bytes.",
+            "type": "string"
+          },
+          "textBody": {
+            "description": "TextBody is the UTF-8 plain text body, at most 100 KiB.",
+            "type": "string"
+          },
+          "toEmailAddress": {
+            "description": "ToEmailAddress is the recipient address; sandbox accounts require a verified recipient.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "fromEmailAddress",
+          "subject",
+          "textBody",
+          "toEmailAddress"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newCreateEmailTemplateStep",
+      "kind": "mutation",
+      "operationId": "createEmailTemplate",
+      "inputType": "CreateEmailTemplateInput",
+      "description": "Create one stored email template with bounded sends after an unknown outcome.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "$defs": {
+          "EmailTemplateContent": {
+            "additionalProperties": false,
+            "description": "EmailTemplateContent is the subject and text and/or HTML body stored by SES.",
+            "properties": {
+              "html": {
+                "description": "HTML is the UTF-8 HTML body; blank means no HTML part.",
+                "type": "string"
+              },
+              "subject": {
+                "description": "Subject is a UTF-8 subject, at most 998 bytes, without a line break.",
+                "type": "string"
+              },
+              "text": {
+                "description": "Text is the UTF-8 plain text body; blank means no text part.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "subject"
+            ],
+            "type": "object"
+          }
+        },
+        "additionalProperties": false,
+        "description": "CreateEmailTemplateInput names a new regional template and its complete content.",
+        "properties": {
+          "content": {
+            "$ref": "#/$defs/EmailTemplateContent",
+            "description": "Content contains the subject and text and/or HTML body."
+          },
+          "templateName": {
+            "description": "TemplateName is the new template name.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "content",
+          "templateName"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetEmailTemplateStep",
+      "kind": "query",
+      "operationId": "getEmailTemplate",
+      "inputType": "GetEmailTemplateInput",
+      "description": "Read one stored template's subject and text and HTML bodies.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "missing",
+          "field": "missing",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetEmailTemplateInput names one regional SES template.",
+        "properties": {
+          "templateName": {
+            "description": "TemplateName is the exact template name in the SES Console.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "templateName"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListEmailTemplatesStep",
+      "kind": "query",
+      "operationId": "listEmailTemplates",
+      "inputType": "ListEmailTemplatesInput",
+      "description": "List one bounded page of regional email template names and creation times.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "page",
+          "field": "page",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListEmailTemplatesInput requests one bounded page of regional template names.",
+        "properties": {
+          "nextToken": {
+            "description": "NextToken resumes a previous page; blank starts at the beginning.",
+            "type": "string"
+          },
+          "pageSize": {
+            "description": "PageSize is 1 to 100; zero uses 10.",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "newUpdateEmailTemplateStep",
+      "kind": "mutation",
+      "operationId": "updateEmailTemplate",
+      "inputType": "UpdateEmailTemplateInput",
+      "description": "Replace a stored template's complete subject and body content.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "$defs": {
+          "EmailTemplateContent": {
+            "additionalProperties": false,
+            "description": "EmailTemplateContent is the subject and text and/or HTML body stored by SES.",
+            "properties": {
+              "html": {
+                "description": "HTML is the UTF-8 HTML body; blank means no HTML part.",
+                "type": "string"
+              },
+              "subject": {
+                "description": "Subject is a UTF-8 subject, at most 998 bytes, without a line break.",
+                "type": "string"
+              },
+              "text": {
+                "description": "Text is the UTF-8 plain text body; blank means no text part.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "subject"
+            ],
+            "type": "object"
+          }
+        },
+        "additionalProperties": false,
+        "description": "UpdateEmailTemplateInput replaces one stored template's complete content.",
+        "properties": {
+          "content": {
+            "$ref": "#/$defs/EmailTemplateContent",
+            "description": "Content replaces the subject and both optional body parts."
+          },
+          "templateName": {
+            "description": "TemplateName is the exact regional template name.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "content",
+          "templateName"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newDeleteEmailTemplateStep",
+      "kind": "mutation",
+      "operationId": "deleteEmailTemplate",
+      "inputType": "DeleteEmailTemplateInput",
+      "description": "Delete a stored template; an already absent template is considered deleted.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteEmailTemplateInput names one stored template to remove.",
+        "properties": {
+          "templateName": {
+            "description": "TemplateName is the exact regional template name.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "templateName"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newSendTemplatedEmailStep",
+      "kind": "mutation",
+      "operationId": "sendTemplatedEmail",
+      "inputType": "SendTemplatedEmailInput",
+      "description": "Send one stored template with JSON variables and cap possible sends at three.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "sent",
+          "field": "sent",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "SendTemplatedEmailInput sends a stored SES template with JSON variables.",
+        "properties": {
+          "fromEmailAddress": {
+            "description": "FromEmailAddress is a verified SES sender.",
+            "type": "string"
+          },
+          "templateData": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "TemplateData maps placeholder names to text values; blank sends an empty JSON object.",
+            "type": "object"
+          },
+          "templateName": {
+            "description": "TemplateName is the stored template name in the connection Region.",
+            "type": "string"
+          },
+          "toEmailAddress": {
+            "description": "ToEmailAddress is the recipient; sandbox accounts require a verified recipient.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "fromEmailAddress",
+          "templateName",
+          "toEmailAddress"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newCreateCustomVerificationEmailTemplateStep",
+      "kind": "mutation",
+      "operationId": "createCustomVerificationEmailTemplate",
+      "inputType": "CreateCustomVerificationEmailTemplateInput",
+      "description": "Create a custom verification email template with bounded possible creates.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "$defs": {
+          "CustomVerificationEmailTemplate": {
+            "additionalProperties": false,
+            "description": "CustomVerificationEmailTemplate is the complete regional verification message.",
+            "properties": {
+              "content": {
+                "description": "Content is the UTF-8 verification email body.",
+                "type": "string"
+              },
+              "failureRedirectionURL": {
+                "description": "FailureRedirectionURL receives an unsuccessfully verified recipient.",
+                "type": "string"
+              },
+              "fromEmailAddress": {
+                "description": "FromEmailAddress is the verified sender address.",
+                "type": "string"
+              },
+              "name": {
+                "description": "Name identifies the custom verification template.",
+                "type": "string"
+              },
+              "subject": {
+                "description": "Subject is the verification email subject.",
+                "type": "string"
+              },
+              "successRedirectionURL": {
+                "description": "SuccessRedirectionURL receives a successfully verified recipient.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "content",
+              "failureRedirectionURL",
+              "fromEmailAddress",
+              "name",
+              "subject",
+              "successRedirectionURL"
+            ],
+            "type": "object"
+          }
+        },
+        "additionalProperties": false,
+        "description": "CreateCustomVerificationEmailTemplateInput supplies a complete new template.",
+        "properties": {
+          "template": {
+            "$ref": "#/$defs/CustomVerificationEmailTemplate",
+            "description": "Template includes the new name, sender, subject, content, and redirect URLs."
+          }
+        },
+        "required": [
+          "template"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetCustomVerificationEmailTemplateStep",
+      "kind": "query",
+      "operationId": "getCustomVerificationEmailTemplate",
+      "inputType": "GetCustomVerificationEmailTemplateInput",
+      "description": "Read one custom verification email template.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "missing",
+          "field": "missing",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetCustomVerificationEmailTemplateInput names one regional template.",
+        "properties": {
+          "templateName": {
+            "description": "TemplateName is the exact name in SES.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "templateName"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListCustomVerificationEmailTemplatesStep",
+      "kind": "query",
+      "operationId": "listCustomVerificationEmailTemplates",
+      "inputType": "ListCustomVerificationEmailTemplatesInput",
+      "description": "List one page of custom verification email template metadata.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "page",
+          "field": "page",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListCustomVerificationEmailTemplatesInput requests one regional list page.",
+        "properties": {
+          "nextToken": {
+            "description": "NextToken resumes a previous page; blank starts at the beginning.",
+            "type": "string"
+          },
+          "pageSize": {
+            "description": "PageSize is 1 to 50; zero uses 10.",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "newUpdateCustomVerificationEmailTemplateStep",
+      "kind": "mutation",
+      "operationId": "updateCustomVerificationEmailTemplate",
+      "inputType": "UpdateCustomVerificationEmailTemplateInput",
+      "description": "Replace all content and redirect URLs of a custom verification email template.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "$defs": {
+          "CustomVerificationEmailTemplate": {
+            "additionalProperties": false,
+            "description": "CustomVerificationEmailTemplate is the complete regional verification message.",
+            "properties": {
+              "content": {
+                "description": "Content is the UTF-8 verification email body.",
+                "type": "string"
+              },
+              "failureRedirectionURL": {
+                "description": "FailureRedirectionURL receives an unsuccessfully verified recipient.",
+                "type": "string"
+              },
+              "fromEmailAddress": {
+                "description": "FromEmailAddress is the verified sender address.",
+                "type": "string"
+              },
+              "name": {
+                "description": "Name identifies the custom verification template.",
+                "type": "string"
+              },
+              "subject": {
+                "description": "Subject is the verification email subject.",
+                "type": "string"
+              },
+              "successRedirectionURL": {
+                "description": "SuccessRedirectionURL receives a successfully verified recipient.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "content",
+              "failureRedirectionURL",
+              "fromEmailAddress",
+              "name",
+              "subject",
+              "successRedirectionURL"
+            ],
+            "type": "object"
+          }
+        },
+        "additionalProperties": false,
+        "description": "UpdateCustomVerificationEmailTemplateInput replaces one template completely.",
+        "properties": {
+          "template": {
+            "$ref": "#/$defs/CustomVerificationEmailTemplate",
+            "description": "Template is the full replacement, including its existing name."
+          }
+        },
+        "required": [
+          "template"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newDeleteCustomVerificationEmailTemplateStep",
+      "kind": "mutation",
+      "operationId": "deleteCustomVerificationEmailTemplate",
+      "inputType": "DeleteCustomVerificationEmailTemplateInput",
+      "description": "Delete a custom verification email template; absence is success.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteCustomVerificationEmailTemplateInput names one regional template.",
+        "properties": {
+          "templateName": {
+            "description": "TemplateName is the exact template name in SES.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "templateName"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newSendCustomVerificationEmailStep",
+      "kind": "mutation",
+      "operationId": "sendCustomVerificationEmail",
+      "inputType": "SendCustomVerificationEmailInput",
+      "description": "Send a custom verification email with bounded possible sends.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "sent",
+          "field": "sent",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "SendCustomVerificationEmailInput requests one verification email.",
+        "properties": {
+          "configurationSetName": {
+            "description": "ConfigurationSetName is optional; blank uses the account default.",
+            "type": "string"
+          },
+          "emailAddress": {
+            "description": "EmailAddress is the recipient to verify.",
+            "type": "string"
+          },
+          "templateName": {
+            "description": "TemplateName is the existing custom verification template.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "emailAddress",
+          "templateName"
         ],
         "type": "object"
       }

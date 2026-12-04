@@ -11,3 +11,5 @@ dexcli visualize examples/campaign-discovery/flow.ts --schema-version 2.0 --lint
 ```
 
 With `dexcli dev` running and `DEX_FLOW_SERVICE_ADDRESS` set, `npm run test:integration` exercises the Flow through a real Dex Worker and Client against a local provider fixture.
+
+The Worker also registers the Flows in [operations.ts](operations.ts). In Dex Web, start `MicrosoftAdvertisingListAdsTypeScript` with the account and ad-group IDs from Microsoft Advertising or start `MicrosoftAdvertisingGetCampaignTypeScript` with the account and campaign IDs. Enter each ID as a decimal string. Write Flows use the same connection and require permissions for the target account.

@@ -2,13 +2,75 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { branchCase, retryCase, type Case, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
+import { branchCase, retryCase, type Case, newMutation, type MockMutation, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
-import type { SearchUsersInput, UserSearchPage } from './models.js';
-import { SearchUsersInputSchema, UserSearchPageSchema } from './models.js';
-import { ProviderID, SearchUsersDefinition } from './definitions.js';
+import type { QueryChartInput, ChartResult, ActiveUserCountsInput, ActiveUserCounts, GetUserActivityInput, UserActivity, UnsetUserPropertyInput, IdentifiedUser, TrackEventInput, TrackedEvent, IdentifyUserInput, SearchUsersInput, UserSearchPage } from './models.js';
+import { QueryChartInputSchema, ChartResultSchema, ActiveUserCountsInputSchema, ActiveUserCountsSchema, GetUserActivityInputSchema, UserActivitySchema, UnsetUserPropertyInputSchema, IdentifiedUserSchema, TrackEventInputSchema, TrackedEventSchema, IdentifyUserInputSchema, SearchUsersInputSchema, UserSearchPageSchema } from './models.js';
+import { ProviderID, QueryChartDefinition, GetActiveUserCountsDefinition, GetUserActivityDefinition, UnsetUserPropertyDefinition, TrackEventDefinition, IdentifyUserDefinition, SearchUsersDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
+/** Go zero value for QueryChartInput in scripted cases. */
+export const emptyQueryChartInput: QueryChartInput = QueryChartInputSchema.parse({
+  "chartID": '',
+});
+/** Go zero value for ChartResult in scripted cases. */
+export const emptyChartResult: ChartResult = ChartResultSchema.parse({
+  "chartID": '',
+  "dataJSON": '',
+});
+/** Go zero value for ActiveUserCountsInput in scripted cases. */
+export const emptyActiveUserCountsInput: ActiveUserCountsInput = ActiveUserCountsInputSchema.parse({
+  "startDate": '',
+  "endDate": '',
+});
+/** Go zero value for ActiveUserCounts in scripted cases. */
+export const emptyActiveUserCounts: ActiveUserCounts = ActiveUserCountsSchema.parse({
+  "startDate": '',
+  "endDate": '',
+  "metric": '',
+  "intervalDays": 0,
+  "dates": [],
+  "series": [],
+});
+/** Go zero value for GetUserActivityInput in scripted cases. */
+export const emptyGetUserActivityInput: GetUserActivityInput = GetUserActivityInputSchema.parse({
+  "amplitudeID": '',
+});
+/** Go zero value for UserActivity in scripted cases. */
+export const emptyUserActivity: UserActivity = UserActivitySchema.parse({
+  "amplitudeID": '',
+  "userID": '',
+  "eventCount": 0,
+  "sessionCount": 0,
+  "returnedEvents": 0,
+});
+/** Go zero value for UnsetUserPropertyInput in scripted cases. */
+export const emptyUnsetUserPropertyInput: UnsetUserPropertyInput = UnsetUserPropertyInputSchema.parse({
+  "userID": '',
+  "propertyName": '',
+});
+/** Go zero value for IdentifiedUser in scripted cases. */
+export const emptyIdentifiedUser: IdentifiedUser = IdentifiedUserSchema.parse({
+  "userID": '',
+  "propertyName": '',
+});
+/** Go zero value for TrackEventInput in scripted cases. */
+export const emptyTrackEventInput: TrackEventInput = TrackEventInputSchema.parse({
+  "userID": '',
+  "eventType": '',
+});
+/** Go zero value for TrackedEvent in scripted cases. */
+export const emptyTrackedEvent: TrackedEvent = TrackedEventSchema.parse({
+  "userID": '',
+  "eventType": '',
+  "insertID": '',
+});
+/** Go zero value for IdentifyUserInput in scripted cases. */
+export const emptyIdentifyUserInput: IdentifyUserInput = IdentifyUserInputSchema.parse({
+  "userID": '',
+  "propertyName": '',
+  "propertyValue": '',
+});
 /** Go zero value for SearchUsersInput in scripted cases. */
 export const emptySearchUsersInput: SearchUsersInput = SearchUsersInputSchema.parse({
   "user": '',
@@ -19,6 +81,112 @@ export const emptyUserSearchPage: UserSearchPage = UserSearchPageSchema.parse({
   "userIDs": [],
   "matchType": '',
 });
+
+/** Script the found branch. */
+export function queryChartFound(value: ChartResult, failure?: Failure): Case<ChartResult> { return branchCase("found", value, failure); }
+/** Script the missing branch. */
+export function queryChartMissing(value: ChartResult, failure?: Failure): Case<ChartResult> { return branchCase("missing", value, failure); }
+/** Script the providerRejected branch. */
+export function queryChartProviderRejected(value: ChartResult, failure?: Failure): Case<ChartResult> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function queryChartInvalidResponse(value: ChartResult, failure?: Failure): Case<ChartResult> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function queryChartDefect(value: ChartResult, failure?: Failure): Case<ChartResult> { return branchCase("defect", value, failure); }
+/** Script a safe retry of queryChart. */
+export function queryChartRetry(failure: Failure, retryAfterMs = 0): Case<ChartResult> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario chartDefault for queryChart. */
+export function queryChartChartDefault(): Case<ChartResult> {
+  const value = ChartResultSchema.parse({"chartID":"abc123","dataJSON":"{\"series\":[[1,2]],\"xValues\":[\"2026-11-01\",\"2026-11-02\"]}"});
+  return branchCase("found", value);
+}
+/** Default queryChart scenario. */
+export function queryChartDefault(): Case<ChartResult> { return queryChartChartDefault(); }
+
+/** Script the counted branch. */
+export function getActiveUserCountsCounted(value: ActiveUserCounts, failure?: Failure): Case<ActiveUserCounts> { return branchCase("counted", value, failure); }
+/** Script the providerRejected branch. */
+export function getActiveUserCountsProviderRejected(value: ActiveUserCounts, failure?: Failure): Case<ActiveUserCounts> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getActiveUserCountsInvalidResponse(value: ActiveUserCounts, failure?: Failure): Case<ActiveUserCounts> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getActiveUserCountsDefect(value: ActiveUserCounts, failure?: Failure): Case<ActiveUserCounts> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getActiveUserCounts. */
+export function getActiveUserCountsRetry(failure: Failure, retryAfterMs = 0): Case<ActiveUserCounts> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario countsDefault for getActiveUserCounts. */
+export function getActiveUserCountsCountsDefault(): Case<ActiveUserCounts> {
+  const value = ActiveUserCountsSchema.parse({"dates":["2026-11-01","2026-11-02"],"endDate":"20261102","intervalDays":1,"metric":"active","series":[[42,51]],"startDate":"20261101"});
+  return branchCase("counted", value);
+}
+/** Default getActiveUserCounts scenario. */
+export function getActiveUserCountsDefault(): Case<ActiveUserCounts> { return getActiveUserCountsCountsDefault(); }
+
+/** Script the found branch. */
+export function getUserActivityFound(value: UserActivity, failure?: Failure): Case<UserActivity> { return branchCase("found", value, failure); }
+/** Script the missing branch. */
+export function getUserActivityMissing(value: UserActivity, failure?: Failure): Case<UserActivity> { return branchCase("missing", value, failure); }
+/** Script the providerRejected branch. */
+export function getUserActivityProviderRejected(value: UserActivity, failure?: Failure): Case<UserActivity> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getUserActivityInvalidResponse(value: UserActivity, failure?: Failure): Case<UserActivity> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getUserActivityDefect(value: UserActivity, failure?: Failure): Case<UserActivity> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getUserActivity. */
+export function getUserActivityRetry(failure: Failure, retryAfterMs = 0): Case<UserActivity> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario userActivityDefault for getUserActivity. */
+export function getUserActivityUserActivityDefault(): Case<UserActivity> {
+  const value = UserActivitySchema.parse({"amplitudeID":"12345","eventCount":142,"returnedEvents":2,"sessionCount":23,"userID":"example-user"});
+  return branchCase("found", value);
+}
+/** Default getUserActivity scenario. */
+export function getUserActivityDefault(): Case<UserActivity> { return getUserActivityUserActivityDefault(); }
+
+/** Script the unset branch. */
+export function unsetUserPropertyUnset(value: IdentifiedUser, failure?: Failure): Case<IdentifiedUser> { return branchCase("unset", value, failure); }
+/** Script the providerRejected branch. */
+export function unsetUserPropertyProviderRejected(value: IdentifiedUser, failure?: Failure): Case<IdentifiedUser> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function unsetUserPropertyDefect(value: IdentifiedUser, failure?: Failure): Case<IdentifiedUser> { return branchCase("defect", value, failure); }
+/** Script a safe retry of unsetUserProperty. */
+export function unsetUserPropertyRetry(failure: Failure, retryAfterMs = 0): Case<IdentifiedUser> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario unsetDefault for unsetUserProperty. */
+export function unsetUserPropertyUnsetDefault(): Case<IdentifiedUser> {
+  const value = IdentifiedUserSchema.parse({"propertyName":"oldPlan","userID":"example-user"});
+  return branchCase("unset", value);
+}
+/** Default unsetUserProperty scenario. */
+export function unsetUserPropertyDefault(): Case<IdentifiedUser> { return unsetUserPropertyUnsetDefault(); }
+
+/** Script the tracked branch. */
+export function trackEventTracked(value: TrackedEvent, failure?: Failure): Case<TrackedEvent> { return branchCase("tracked", value, failure); }
+/** Script the providerRejected branch. */
+export function trackEventProviderRejected(value: TrackedEvent, failure?: Failure): Case<TrackedEvent> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function trackEventDefect(value: TrackedEvent, failure?: Failure): Case<TrackedEvent> { return branchCase("defect", value, failure); }
+/** Script a safe retry of trackEvent. */
+export function trackEventRetry(failure: Failure, retryAfterMs = 0): Case<TrackedEvent> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario trackedDefault for trackEvent. */
+export function trackEventTrackedDefault(): Case<TrackedEvent> {
+  const value = TrackedEventSchema.parse({"eventType":"purchase","insertID":"example-insert-id","userID":"example-user"});
+  return branchCase("tracked", value);
+}
+/** Default trackEvent scenario. */
+export function trackEventDefault(): Case<TrackedEvent> { return trackEventTrackedDefault(); }
+
+/** Script the identified branch. */
+export function identifyUserIdentified(value: IdentifiedUser, failure?: Failure): Case<IdentifiedUser> { return branchCase("identified", value, failure); }
+/** Script the providerRejected branch. */
+export function identifyUserProviderRejected(value: IdentifiedUser, failure?: Failure): Case<IdentifiedUser> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function identifyUserDefect(value: IdentifiedUser, failure?: Failure): Case<IdentifiedUser> { return branchCase("defect", value, failure); }
+/** Script a safe retry of identifyUser. */
+export function identifyUserRetry(failure: Failure, retryAfterMs = 0): Case<IdentifiedUser> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario identifiedDefault for identifyUser. */
+export function identifyUserIdentifiedDefault(): Case<IdentifiedUser> {
+  const value = IdentifiedUserSchema.parse({"propertyName":"plan","userID":"example-user"});
+  return branchCase("identified", value);
+}
+/** Default identifyUser scenario. */
+export function identifyUserDefault(): Case<IdentifiedUser> { return identifyUserIdentifiedDefault(); }
 
 /** Script the searched branch. */
 export function searchUsersSearched(value: UserSearchPage, failure?: Failure): Case<UserSearchPage> { return branchCase("searched", value, failure); }
@@ -40,17 +208,41 @@ export function searchUsersDefault(): Case<UserSearchPage> { return searchUsersS
 
 /** Scripted operations and manifest defaults for this connector. */
 export class GeneratedMock implements Operations {
+  readonly #queryChart: MockQuery<QueryChartInput, ChartResult>;
+  readonly #getActiveUserCounts: MockQuery<ActiveUserCountsInput, ActiveUserCounts>;
+  readonly #getUserActivity: MockQuery<GetUserActivityInput, UserActivity>;
+  readonly #unsetUserProperty: MockMutation<UnsetUserPropertyInput, IdentifiedUser>;
+  readonly #trackEvent: MockMutation<TrackEventInput, TrackedEvent>;
+  readonly #identifyUser: MockMutation<IdentifyUserInput, IdentifiedUser>;
   readonly #searchUsers: MockQuery<SearchUsersInput, UserSearchPage>;
   readonly #connection: Connection;
 
   constructor(connectionName: string) {
+    this.#queryChart = newQuery<QueryChartInput, ChartResult>(QueryChartDefinition).default(queryChartDefault());
+    this.#getActiveUserCounts = newQuery<ActiveUserCountsInput, ActiveUserCounts>(GetActiveUserCountsDefinition).default(getActiveUserCountsDefault());
+    this.#getUserActivity = newQuery<GetUserActivityInput, UserActivity>(GetUserActivityDefinition).default(getUserActivityDefault());
+    this.#unsetUserProperty = newMutation<UnsetUserPropertyInput, IdentifiedUser>(UnsetUserPropertyDefinition).default(unsetUserPropertyDefault());
+    this.#trackEvent = newMutation<TrackEventInput, TrackedEvent>(TrackEventDefinition).default(trackEventDefault());
+    this.#identifyUser = newMutation<IdentifyUserInput, IdentifiedUser>(IdentifyUserDefinition).default(identifyUserDefault());
     this.#searchUsers = newQuery<SearchUsersInput, UserSearchPage>(SearchUsersDefinition).default(searchUsersDefault());
     this.#connection = newConnectionWithOperations(this, { provider: ProviderID, name: connectionName });
   }
 
   connection(): Connection { return this.#connection; }
+  queryChart(): MockQuery<QueryChartInput, ChartResult> { return this.#queryChart; }
+  getActiveUserCounts(): MockQuery<ActiveUserCountsInput, ActiveUserCounts> { return this.#getActiveUserCounts; }
+  getUserActivity(): MockQuery<GetUserActivityInput, UserActivity> { return this.#getUserActivity; }
+  unsetUserProperty(): MockMutation<UnsetUserPropertyInput, IdentifiedUser> { return this.#unsetUserProperty; }
+  trackEvent(): MockMutation<TrackEventInput, TrackedEvent> { return this.#trackEvent; }
+  identifyUser(): MockMutation<IdentifyUserInput, IdentifiedUser> { return this.#identifyUser; }
   searchUsers(): MockQuery<SearchUsersInput, UserSearchPage> { return this.#searchUsers; }
   assertNoFailures(): void {
+    this.#queryChart.assertNoFailures();
+    this.#getActiveUserCounts.assertNoFailures();
+    this.#getUserActivity.assertNoFailures();
+    this.#unsetUserProperty.assertNoFailures();
+    this.#trackEvent.assertNoFailures();
+    this.#identifyUser.assertNoFailures();
     this.#searchUsers.assertNoFailures();
   }
 }

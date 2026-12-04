@@ -13,16 +13,37 @@ from dex_connectors.sdk.projectconfig import load_from_environment
 from dex_connectors.braze import new_project_connection
 
 from .flow import CONNECTION_NAME, ProfileInspectionFlow
+from .operations import (
+    DeleteUserProfileFlow,
+    ListCampaignsFlow,
+    ListCanvasesFlow,
+    ListSegmentsFlow,
+    TriggerCampaignSendFlow,
+    TriggerCanvasSendFlow,
+    UpdateUserProfileFlow,
+)
 
 
 async def run_worker() -> None:
-    """Load the named Dex Web connection and serve Braze reads."""
+    """Load the named Dex Web connection and serve the Braze example Flows."""
     project = await load_from_environment()
     connection = None
     cache = None
     try:
         connection = new_project_connection(project, CONNECTION_NAME)
-        registry = dex.Registry([ProfileInspectionFlow(connection)], allow_async_handlers=True)
+        registry = dex.Registry(
+            [
+                ProfileInspectionFlow(connection),
+                UpdateUserProfileFlow(connection),
+                DeleteUserProfileFlow(connection),
+                ListCampaignsFlow(connection),
+                ListCanvasesFlow(connection),
+                ListSegmentsFlow(connection),
+                TriggerCampaignSendFlow(connection),
+                TriggerCanvasSendFlow(connection),
+            ],
+            allow_async_handlers=True,
+        )
         cache_directory = os.environ.get(
             "DEX_BLOB_CACHE_DIR",
             str(Path(tempfile.gettempdir()) / "dex-braze-profile-inspection-blobs"),

@@ -5,11 +5,11 @@
 from datetime import datetime
 
 from dex_connectors.sdk import ConnectionRef, Failure, FailureKind
-from dex_connectors.sdk.connectormock import Case, Mutation
+from dex_connectors.sdk.connectormock import Case, Mutation, Query
 
 from ..connection import Connection, new_connection_with_operations
-from ..models import ChangeMessageVisibilityInput, ChangedMessageVisibility, DeleteMessageInput, DeletedMessage, Message, MessageAttributeValue, ReceiveMessagesInput, ReceivedMessages
-from .definitions import CONNECTOR_ID, CHANGED, CHANGE_MESSAGE_VISIBILITY_DEFINITION, DEFECT, DELETED, DELETE_MESSAGE_DEFINITION, EMPTY, INVALID_RESPONSE, PROVIDER_REJECTED, RECEIPT_HANDLE_INVALID, RECEIVED, RECEIVE_MESSAGES_DEFINITION
+from ..models import ChangeMessageVisibilityInput, ChangedMessageVisibility, CreateQueueInput, DeleteMessageInput, DeletedMessage, ListQueuesInput, Message, MessageAttributeValue, QueueAttributes, QueueIdentity, QueueNameInput, QueuePage, QueueURLInput, ReceiveMessagesInput, ReceivedMessages, SendMessageInput, SentMessage, SetQueueAttributeInput
+from .definitions import CONNECTOR_ID, CHANGED, CHANGE_MESSAGE_VISIBILITY_DEFINITION, CREATED, CREATE_QUEUE_DEFINITION, DEFECT, DELETED, DELETE_MESSAGE_DEFINITION, DELETE_QUEUE_DEFINITION, EMPTY, FOUND, GET_QUEUE_ATTRIBUTES_DEFINITION, GET_QUEUE_URL_DEFINITION, INVALID_RESPONSE, LIST_QUEUES_DEFINITION, MISSING, PAGE, PROVIDER_REJECTED, RECEIPT_HANDLE_INVALID, RECEIVED, RECEIVE_MESSAGES_DEFINITION, SEND_MESSAGE_DEFINITION, SENT, SET_QUEUE_ATTRIBUTE_DEFINITION, UNCERTAIN, UPDATED
 
 def receive_messages_received(value: ReceivedMessages, failure: Failure | None = None) -> Case[ReceivedMessages]:
     return Case.branch_result(RECEIVED, value, failure)
@@ -136,6 +136,216 @@ def change_message_visibility_visibility_denied() -> Case[ChangedMessageVisibili
 
 setattr(change_message_visibility_visibility_denied, '__module__', "dex_connectors.amazon_sqs.sqsmock")
 
+def send_message_sent(value: SentMessage, failure: Failure | None = None) -> Case[SentMessage]:
+    return Case.branch_result(SENT, value, failure)
+
+setattr(send_message_sent, '__module__', "dex_connectors.amazon_sqs.sqsmock")
+
+def send_message_provider_rejected(value: SentMessage, failure: Failure | None = None) -> Case[SentMessage]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(send_message_provider_rejected, '__module__', "dex_connectors.amazon_sqs.sqsmock")
+
+def send_message_uncertain(value: SentMessage, failure: Failure) -> Case[SentMessage]:
+    return Case.uncertain(value, failure)
+
+setattr(send_message_uncertain, '__module__', "dex_connectors.amazon_sqs.sqsmock")
+
+def send_message_defect(value: SentMessage, failure: Failure | None = None) -> Case[SentMessage]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(send_message_defect, '__module__', "dex_connectors.amazon_sqs.sqsmock")
+
+def send_message_retry(failure: Failure, after_seconds: float = 0) -> Case[SentMessage]:
+    return Case.retry(failure, after_seconds)
+
+setattr(send_message_retry, '__module__', "dex_connectors.amazon_sqs.sqsmock")
+
+def send_message_sent_order() -> Case[SentMessage]:
+    return Case.branch_result(SENT, SentMessage(queue_url='https://sqs.eu-west-1.amazonaws.com/123456789012/orders', message_id='order-1042', md5_of_body='457ba27172a5858e4fed7600ec948c39'))
+
+setattr(send_message_sent_order, '__module__', "dex_connectors.amazon_sqs.sqsmock")
+
+def list_queues_page(value: QueuePage, failure: Failure | None = None) -> Case[QueuePage]:
+    return Case.branch_result(PAGE, value, failure)
+
+setattr(list_queues_page, '__module__', "dex_connectors.amazon_sqs.sqsmock")
+
+def list_queues_provider_rejected(value: QueuePage, failure: Failure | None = None) -> Case[QueuePage]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(list_queues_provider_rejected, '__module__', "dex_connectors.amazon_sqs.sqsmock")
+
+def list_queues_invalid_response(value: QueuePage, failure: Failure | None = None) -> Case[QueuePage]:
+    return Case.branch_result(INVALID_RESPONSE, value, failure)
+
+setattr(list_queues_invalid_response, '__module__', "dex_connectors.amazon_sqs.sqsmock")
+
+def list_queues_defect(value: QueuePage, failure: Failure | None = None) -> Case[QueuePage]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(list_queues_defect, '__module__', "dex_connectors.amazon_sqs.sqsmock")
+
+def list_queues_retry(failure: Failure, after_seconds: float = 0) -> Case[QueuePage]:
+    return Case.retry(failure, after_seconds)
+
+setattr(list_queues_retry, '__module__', "dex_connectors.amazon_sqs.sqsmock")
+
+def list_queues_queues_default() -> Case[QueuePage]:
+    return Case.branch_result(PAGE, QueuePage(queue_urls=('https://sqs.eu-west-1.amazonaws.com/123456789012/orders',), next_token=''))
+
+setattr(list_queues_queues_default, '__module__', "dex_connectors.amazon_sqs.sqsmock")
+
+def create_queue_created(value: QueueIdentity, failure: Failure | None = None) -> Case[QueueIdentity]:
+    return Case.branch_result(CREATED, value, failure)
+
+setattr(create_queue_created, '__module__', "dex_connectors.amazon_sqs.sqsmock")
+
+def create_queue_provider_rejected(value: QueueIdentity, failure: Failure | None = None) -> Case[QueueIdentity]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(create_queue_provider_rejected, '__module__', "dex_connectors.amazon_sqs.sqsmock")
+
+def create_queue_invalid_response(value: QueueIdentity, failure: Failure | None = None) -> Case[QueueIdentity]:
+    return Case.branch_result(INVALID_RESPONSE, value, failure)
+
+setattr(create_queue_invalid_response, '__module__', "dex_connectors.amazon_sqs.sqsmock")
+
+def create_queue_defect(value: QueueIdentity, failure: Failure | None = None) -> Case[QueueIdentity]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(create_queue_defect, '__module__', "dex_connectors.amazon_sqs.sqsmock")
+
+def create_queue_retry(failure: Failure, after_seconds: float = 0) -> Case[QueueIdentity]:
+    return Case.retry(failure, after_seconds)
+
+setattr(create_queue_retry, '__module__', "dex_connectors.amazon_sqs.sqsmock")
+
+def create_queue_created_default() -> Case[QueueIdentity]:
+    return Case.branch_result(CREATED, QueueIdentity(queue_url='https://sqs.eu-west-1.amazonaws.com/123456789012/orders'))
+
+setattr(create_queue_created_default, '__module__', "dex_connectors.amazon_sqs.sqsmock")
+
+def get_queue_url_found(value: QueueIdentity, failure: Failure | None = None) -> Case[QueueIdentity]:
+    return Case.branch_result(FOUND, value, failure)
+
+setattr(get_queue_url_found, '__module__', "dex_connectors.amazon_sqs.sqsmock")
+
+def get_queue_url_missing(value: QueueIdentity, failure: Failure | None = None) -> Case[QueueIdentity]:
+    return Case.branch_result(MISSING, value, failure)
+
+setattr(get_queue_url_missing, '__module__', "dex_connectors.amazon_sqs.sqsmock")
+
+def get_queue_url_provider_rejected(value: QueueIdentity, failure: Failure | None = None) -> Case[QueueIdentity]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(get_queue_url_provider_rejected, '__module__', "dex_connectors.amazon_sqs.sqsmock")
+
+def get_queue_url_invalid_response(value: QueueIdentity, failure: Failure | None = None) -> Case[QueueIdentity]:
+    return Case.branch_result(INVALID_RESPONSE, value, failure)
+
+setattr(get_queue_url_invalid_response, '__module__', "dex_connectors.amazon_sqs.sqsmock")
+
+def get_queue_url_defect(value: QueueIdentity, failure: Failure | None = None) -> Case[QueueIdentity]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(get_queue_url_defect, '__module__', "dex_connectors.amazon_sqs.sqsmock")
+
+def get_queue_url_retry(failure: Failure, after_seconds: float = 0) -> Case[QueueIdentity]:
+    return Case.retry(failure, after_seconds)
+
+setattr(get_queue_url_retry, '__module__', "dex_connectors.amazon_sqs.sqsmock")
+
+def get_queue_url_found_default() -> Case[QueueIdentity]:
+    return Case.branch_result(FOUND, QueueIdentity(queue_url='https://sqs.eu-west-1.amazonaws.com/123456789012/orders'))
+
+setattr(get_queue_url_found_default, '__module__', "dex_connectors.amazon_sqs.sqsmock")
+
+def get_queue_attributes_found(value: QueueAttributes, failure: Failure | None = None) -> Case[QueueAttributes]:
+    return Case.branch_result(FOUND, value, failure)
+
+setattr(get_queue_attributes_found, '__module__', "dex_connectors.amazon_sqs.sqsmock")
+
+def get_queue_attributes_missing(value: QueueAttributes, failure: Failure | None = None) -> Case[QueueAttributes]:
+    return Case.branch_result(MISSING, value, failure)
+
+setattr(get_queue_attributes_missing, '__module__', "dex_connectors.amazon_sqs.sqsmock")
+
+def get_queue_attributes_provider_rejected(value: QueueAttributes, failure: Failure | None = None) -> Case[QueueAttributes]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(get_queue_attributes_provider_rejected, '__module__', "dex_connectors.amazon_sqs.sqsmock")
+
+def get_queue_attributes_invalid_response(value: QueueAttributes, failure: Failure | None = None) -> Case[QueueAttributes]:
+    return Case.branch_result(INVALID_RESPONSE, value, failure)
+
+setattr(get_queue_attributes_invalid_response, '__module__', "dex_connectors.amazon_sqs.sqsmock")
+
+def get_queue_attributes_defect(value: QueueAttributes, failure: Failure | None = None) -> Case[QueueAttributes]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(get_queue_attributes_defect, '__module__', "dex_connectors.amazon_sqs.sqsmock")
+
+def get_queue_attributes_retry(failure: Failure, after_seconds: float = 0) -> Case[QueueAttributes]:
+    return Case.retry(failure, after_seconds)
+
+setattr(get_queue_attributes_retry, '__module__', "dex_connectors.amazon_sqs.sqsmock")
+
+def get_queue_attributes_attributes_default() -> Case[QueueAttributes]:
+    return Case.branch_result(FOUND, QueueAttributes(queue_url='https://sqs.eu-west-1.amazonaws.com/123456789012/orders', attributes={'VisibilityTimeout': '30'}))
+
+setattr(get_queue_attributes_attributes_default, '__module__', "dex_connectors.amazon_sqs.sqsmock")
+
+def set_queue_attribute_updated(value: QueueIdentity, failure: Failure | None = None) -> Case[QueueIdentity]:
+    return Case.branch_result(UPDATED, value, failure)
+
+setattr(set_queue_attribute_updated, '__module__', "dex_connectors.amazon_sqs.sqsmock")
+
+def set_queue_attribute_provider_rejected(value: QueueIdentity, failure: Failure | None = None) -> Case[QueueIdentity]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(set_queue_attribute_provider_rejected, '__module__', "dex_connectors.amazon_sqs.sqsmock")
+
+def set_queue_attribute_defect(value: QueueIdentity, failure: Failure | None = None) -> Case[QueueIdentity]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(set_queue_attribute_defect, '__module__', "dex_connectors.amazon_sqs.sqsmock")
+
+def set_queue_attribute_retry(failure: Failure, after_seconds: float = 0) -> Case[QueueIdentity]:
+    return Case.retry(failure, after_seconds)
+
+setattr(set_queue_attribute_retry, '__module__', "dex_connectors.amazon_sqs.sqsmock")
+
+def set_queue_attribute_updated_default() -> Case[QueueIdentity]:
+    return Case.branch_result(UPDATED, QueueIdentity(queue_url='https://sqs.eu-west-1.amazonaws.com/123456789012/orders'))
+
+setattr(set_queue_attribute_updated_default, '__module__', "dex_connectors.amazon_sqs.sqsmock")
+
+def delete_queue_deleted(value: QueueIdentity, failure: Failure | None = None) -> Case[QueueIdentity]:
+    return Case.branch_result(DELETED, value, failure)
+
+setattr(delete_queue_deleted, '__module__', "dex_connectors.amazon_sqs.sqsmock")
+
+def delete_queue_provider_rejected(value: QueueIdentity, failure: Failure | None = None) -> Case[QueueIdentity]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(delete_queue_provider_rejected, '__module__', "dex_connectors.amazon_sqs.sqsmock")
+
+def delete_queue_defect(value: QueueIdentity, failure: Failure | None = None) -> Case[QueueIdentity]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(delete_queue_defect, '__module__', "dex_connectors.amazon_sqs.sqsmock")
+
+def delete_queue_retry(failure: Failure, after_seconds: float = 0) -> Case[QueueIdentity]:
+    return Case.retry(failure, after_seconds)
+
+setattr(delete_queue_retry, '__module__', "dex_connectors.amazon_sqs.sqsmock")
+
+def delete_queue_deleted_default() -> Case[QueueIdentity]:
+    return Case.branch_result(DELETED, QueueIdentity(queue_url='https://sqs.eu-west-1.amazonaws.com/123456789012/orders'))
+
+setattr(delete_queue_deleted_default, '__module__', "dex_connectors.amazon_sqs.sqsmock")
+
 
 class Mock:
 
@@ -146,10 +356,31 @@ class Mock:
         self.delete_message_script.default(delete_message_acknowledged_order())
         self.change_message_visibility_script: Mutation[ChangeMessageVisibilityInput, ChangedMessageVisibility] = Mutation(CHANGE_MESSAGE_VISIBILITY_DEFINITION)
         self.change_message_visibility_script.default(change_message_visibility_released_order())
+        self.send_message_script: Mutation[SendMessageInput, SentMessage] = Mutation(SEND_MESSAGE_DEFINITION)
+        self.send_message_script.default(send_message_sent_order())
+        self.list_queues_script: Query[ListQueuesInput, QueuePage] = Query(LIST_QUEUES_DEFINITION)
+        self.list_queues_script.default(list_queues_queues_default())
+        self.create_queue_script: Mutation[CreateQueueInput, QueueIdentity] = Mutation(CREATE_QUEUE_DEFINITION)
+        self.create_queue_script.default(create_queue_created_default())
+        self.get_queue_url_script: Query[QueueNameInput, QueueIdentity] = Query(GET_QUEUE_URL_DEFINITION)
+        self.get_queue_url_script.default(get_queue_url_found_default())
+        self.get_queue_attributes_script: Query[QueueURLInput, QueueAttributes] = Query(GET_QUEUE_ATTRIBUTES_DEFINITION)
+        self.get_queue_attributes_script.default(get_queue_attributes_attributes_default())
+        self.set_queue_attribute_script: Mutation[SetQueueAttributeInput, QueueIdentity] = Mutation(SET_QUEUE_ATTRIBUTE_DEFINITION)
+        self.set_queue_attribute_script.default(set_queue_attribute_updated_default())
+        self.delete_queue_script: Mutation[QueueURLInput, QueueIdentity] = Mutation(DELETE_QUEUE_DEFINITION)
+        self.delete_queue_script.default(delete_queue_deleted_default())
         self._connection = new_connection_with_operations(
             receive_messages=self.receive_messages_script,
             delete_message=self.delete_message_script,
             change_message_visibility=self.change_message_visibility_script,
+            send_message=self.send_message_script,
+            list_queues=self.list_queues_script,
+            create_queue=self.create_queue_script,
+            get_queue_url=self.get_queue_url_script,
+            get_queue_attributes=self.get_queue_attributes_script,
+            set_queue_attribute=self.set_queue_attribute_script,
+            delete_queue=self.delete_queue_script,
             reference=ConnectionRef(CONNECTOR_ID, connection_name),
         )
 
@@ -185,4 +416,46 @@ __all__ = [
     "change_message_visibility_released_order",
     "change_message_visibility_expired_visibility_receipt",
     "change_message_visibility_visibility_denied",
+    "send_message_sent",
+    "send_message_provider_rejected",
+    "send_message_uncertain",
+    "send_message_defect",
+    "send_message_retry",
+    "send_message_sent_order",
+    "list_queues_page",
+    "list_queues_provider_rejected",
+    "list_queues_invalid_response",
+    "list_queues_defect",
+    "list_queues_retry",
+    "list_queues_queues_default",
+    "create_queue_created",
+    "create_queue_provider_rejected",
+    "create_queue_invalid_response",
+    "create_queue_defect",
+    "create_queue_retry",
+    "create_queue_created_default",
+    "get_queue_url_found",
+    "get_queue_url_missing",
+    "get_queue_url_provider_rejected",
+    "get_queue_url_invalid_response",
+    "get_queue_url_defect",
+    "get_queue_url_retry",
+    "get_queue_url_found_default",
+    "get_queue_attributes_found",
+    "get_queue_attributes_missing",
+    "get_queue_attributes_provider_rejected",
+    "get_queue_attributes_invalid_response",
+    "get_queue_attributes_defect",
+    "get_queue_attributes_retry",
+    "get_queue_attributes_attributes_default",
+    "set_queue_attribute_updated",
+    "set_queue_attribute_provider_rejected",
+    "set_queue_attribute_defect",
+    "set_queue_attribute_retry",
+    "set_queue_attribute_updated_default",
+    "delete_queue_deleted",
+    "delete_queue_provider_rejected",
+    "delete_queue_defect",
+    "delete_queue_retry",
+    "delete_queue_deleted_default",
 ]

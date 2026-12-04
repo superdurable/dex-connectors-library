@@ -5565,6 +5565,250 @@
       },
       "name": "updateSurvey-safe-retry-503",
       "operation": "updateSurvey"
+    },
+    {
+      "attempts": 3,
+      "callId": "73fa0922-f591-5f06-9ff0-80f9ea8e3d28",
+      "exchanges": [
+        {
+          "body": "{\"id\":null}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/surveys",
+          "requestBody": {
+            "title": "Customer feedback"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 201
+        },
+        {
+          "body": "{\"error\":\"forbidden\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/surveys",
+          "requestBody": {
+            "title": "Customer feedback"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 403
+        },
+        {
+          "body": "{\"error\":\"forbidden\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/surveys",
+          "requestBody": {
+            "title": "Customer feedback"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "uncertain",
+        "failureKind": "AVAILABILITY",
+        "heartbeat": {
+          "attempt": 3,
+          "callId": "73fa0922-f591-5f06-9ff0-80f9ea8e3d28",
+          "sendCount": 3,
+          "state": "claimed"
+        },
+        "output": {
+          "id": "",
+          "title": ""
+        },
+        "requestCount": 3,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": true
+      },
+      "idempotencyKey": "73fa0922-f591-5f06-9ff0-80f9ea8e3d28",
+      "input": {
+        "title": "Customer feedback"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "PROTOCOL",
+          "heartbeat": {
+            "attempt": 1,
+            "callId": "73fa0922-f591-5f06-9ff0-80f9ea8e3d28",
+            "sendCount": 1,
+            "state": "claimed"
+          },
+          "retryAfterMs": 0
+        },
+        {
+          "exchangeCount": 2,
+          "failureKind": "AVAILABILITY",
+          "heartbeat": {
+            "attempt": 2,
+            "callId": "73fa0922-f591-5f06-9ff0-80f9ea8e3d28",
+            "sendCount": 2,
+            "state": "claimed"
+          },
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "createSurvey-malformed-confirmation-then-refusal",
+      "operation": "createSurvey"
+    },
+    {
+      "attempts": 3,
+      "callId": "03e41fd8-908b-5e7e-be4a-4f9bc2f2b73e",
+      "exchanges": [
+        {
+          "body": "{\"id\":null}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/surveys/123456789/collectors",
+          "requestBody": {
+            "name": "Customer link",
+            "type": "weblink"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 201
+        },
+        {
+          "body": "{\"error\":\"forbidden\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/surveys/123456789/collectors",
+          "requestBody": {
+            "name": "Customer link",
+            "type": "weblink"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 403
+        },
+        {
+          "body": "{\"error\":\"forbidden\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/surveys/123456789/collectors",
+          "requestBody": {
+            "name": "Customer link",
+            "type": "weblink"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "uncertain",
+        "failureKind": "AVAILABILITY",
+        "heartbeat": {
+          "attempt": 3,
+          "callId": "03e41fd8-908b-5e7e-be4a-4f9bc2f2b73e",
+          "sendCount": 3,
+          "state": "claimed"
+        },
+        "output": {
+          "id": "",
+          "name": ""
+        },
+        "requestCount": 3,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": true
+      },
+      "idempotencyKey": "03e41fd8-908b-5e7e-be4a-4f9bc2f2b73e",
+      "input": {
+        "name": "Customer link",
+        "surveyId": "123456789"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "PROTOCOL",
+          "heartbeat": {
+            "attempt": 1,
+            "callId": "03e41fd8-908b-5e7e-be4a-4f9bc2f2b73e",
+            "sendCount": 1,
+            "state": "claimed"
+          },
+          "retryAfterMs": 0
+        },
+        {
+          "exchangeCount": 2,
+          "failureKind": "PROTOCOL",
+          "heartbeat": {
+            "attempt": 2,
+            "callId": "03e41fd8-908b-5e7e-be4a-4f9bc2f2b73e",
+            "sendCount": 2,
+            "state": "claimed"
+          },
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "createCollector-malformed-confirmation-then-refusal",
+      "operation": "createCollector"
     }
   ],
   "schemaVersion": 1

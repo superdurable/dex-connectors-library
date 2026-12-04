@@ -21,6 +21,7 @@ from dex_connectors.minimax import (
     GetTokenPlanRemainsOutput,
     new_connection,
 )
+from dex_connectors.minimax.models import TokenPlanModelGroup
 
 from .flow import CONNECTION_NAME, MinimaxGetTokenPlanRemainsFlow
 
@@ -37,7 +38,16 @@ async def test_query_retries_503_and_persists_result(tmp_path: Path) -> None:
             return httpx.Response(503)
         return httpx.Response(
             200,
-            content='{"base_resp":{"status_code":0},"model_remains":[{"model_name":"MiniMax-M*","current_interval_remaining_percent":85,"current_weekly_remaining_percent":97,"end_time":1776373200000,"weekly_end_time":1776614400000,"current_interval_status":1}]}',
+            json={
+                "BASE_RESP": {"STATUS_CODE": 0},
+                "MODEL_REMAINS": [
+                    {
+                        "model_name": "Text",
+                        "current_interval_remaining_percent": 12.5,
+                        "current_weekly_status": 0,
+                    }
+                ],
+            },
         )
 
     reference = ConnectionRef("minimax", CONNECTION_NAME)
@@ -59,7 +69,13 @@ async def test_query_retries_503_and_persists_result(tmp_path: Path) -> None:
                 await client.start_flow(flow, flow_id, GetTokenPlanRemainsInput())
                 result = await asyncio.wait_for(client.wait_for_flow(flow_id, timedelta(seconds=25)), 30)
                 assert result.status == dex.FlowStatus.COMPLETED, result.error_message
-                assert isinstance(result.single_output(GetTokenPlanRemainsOutput), GetTokenPlanRemainsOutput)
+                assert result.single_output(GetTokenPlanRemainsOutput) == GetTokenPlanRemainsOutput(
+                    (
+                        TokenPlanModelGroup(
+                            model_name="Text", interval_remaining_percent=12.5, weekly_status=0
+                        ),
+                    )
+                )
                 assert len(requests) == 2
         finally:
             await worker.stop()

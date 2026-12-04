@@ -12,7 +12,11 @@ from dex_connectors.sdk.projectconfig import load_from_environment
 
 from dex_connectors.hackernews import new_project_connection
 
+from .article_flow import ArticleThreadFlow
 from .flow import CONNECTION_NAME, TopStoryFlow
+from .item_search_flow import ItemSearchFlow
+from .profile_flow import ProfileFlow
+from .story_search_flow import StorySearchFlow
 
 
 async def run_worker() -> None:
@@ -22,7 +26,16 @@ async def run_worker() -> None:
     cache = None
     try:
         connection = new_project_connection(project, CONNECTION_NAME)
-        registry = dex.Registry([TopStoryFlow(connection)], allow_async_handlers=True)
+        registry = dex.Registry(
+            [
+                TopStoryFlow(connection),
+                ProfileFlow(connection),
+                ArticleThreadFlow(connection),
+                ItemSearchFlow(connection),
+                StorySearchFlow(connection),
+            ],
+            allow_async_handlers=True,
+        )
         cache_directory = os.environ.get(
             "DEX_BLOB_CACHE_DIR", str(Path(tempfile.gettempdir()) / "dex-hackernews-top-story-blobs")
         )

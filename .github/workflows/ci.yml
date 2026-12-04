@@ -564,6 +564,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix: ${{ fromJSON(needs.database-language-plan.outputs.matrix) }}
+    env:
+      CARGO_INCREMENTAL: '0'
+      CARGO_PROFILE_DEV_DEBUG: '0'
     services:
       database:
         image: ${{ matrix.image }}
@@ -578,10 +581,21 @@ jobs:
           MSSQL_SA_PASSWORD: Connector_test_123!
     steps:
       - uses: actions/checkout@v6
+      - uses: actions/setup-go@v6
+        if: matrix.connector == 'connectors/microsoft/sql-server'
+        with:
+          go-version-file: go.mod
       - uses: astral-sh/setup-uv@v7
       - uses: actions/setup-node@v6
         with:
           node-version: 24
+      - uses: actions/setup-java@v5
+        if: matrix.connector == 'connectors/mongodb' || matrix.connector == 'connectors/postgresql' || matrix.connector == 'connectors/mysql' || matrix.connector == 'connectors/microsoft/sql-server'
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: dtolnay/rust-toolchain@stable
+        if: matrix.connector == 'connectors/mongodb' || matrix.connector == 'connectors/postgresql' || matrix.connector == 'connectors/mysql' || matrix.connector == 'connectors/microsoft/sql-server'
       - name: Run native-driver integration suites
         env:
           CONNECTOR: ${{ matrix.connector }}
@@ -601,6 +615,12 @@ jobs:
             docker exec "${{ job.services.database.id }}" mongosh --quiet --eval 'db.runCommand({ping:1}).ok' | grep -qx 1
           else
             (echo > /dev/tcp/127.0.0.1/"$DATABASE_PORT") 2>/dev/null
+          fi
+          # A Cargo.lock without a registry SDK source builds against the in-repository sdkrust.
+          rust_sdk_build_mode="$(python3 script/release/component_release.py rust-sdk-build-mode --component-path "$CONNECTOR/rust")"
+          rust_sdk_arguments=()
+          if [ "$rust_sdk_build_mode" = in-repository-sdk ]; then
+            rust_sdk_arguments=(--config "$(python3 script/release/component_release.py cargo-sdk-patch-config --sdk-directory sdkrust)")
           fi
           case "$CONNECTOR" in
             connectors/postgresql)
@@ -640,7 +660,26 @@ jobs:
             npm run build --prefix "$CONNECTOR/typescript"
             "$CONNECTOR/typescript/node_modules/.bin/vitest" run test/integration.test.ts --root "$CONNECTOR/typescript"
           fi
+          if [ "$CONNECTOR" = connectors/mysql ]; then
+            (cd "$CONNECTOR/java" && ./gradlew --include-build "$GITHUB_WORKSPACE/sdkjava" test mysqlTest)
+            (cd "$CONNECTOR/rust" && cargo test --locked "${rust_sdk_arguments[@]}" --test query_rows -- --include-ignored)
+            (cd "$CONNECTOR/rust" && cargo test --locked "${rust_sdk_arguments[@]}" --test execute_statements)
+            (cd "$CONNECTOR/rust" && cargo test --locked "${rust_sdk_arguments[@]}" --test execute_statements repeat_safe_upsert -- --ignored)
+          fi
+          if [ "$CONNECTOR" = connectors/postgresql ]; then
+            (cd "$CONNECTOR/java" && ./gradlew --include-build "$GITHUB_WORKSPACE/sdkjava" test postgresqlTest)
+            (cd "$CONNECTOR/rust" && cargo test --locked "${rust_sdk_arguments[@]}" --test query_rows --test execute_statements)
+            (cd "$CONNECTOR/rust" && cargo test --locked "${rust_sdk_arguments[@]}" --test query_rows --test execute_statements -- --ignored)
+          fi
+          if [ "$CONNECTOR" = connectors/mongodb ]; then
+            (cd "$CONNECTOR/java" && ./gradlew --include-build "$GITHUB_WORKSPACE/sdkjava" test mongodbTest)
+            (cd "$CONNECTOR/rust" && cargo test --locked "${rust_sdk_arguments[@]}" --lib --test document_queries)
+            (cd "$CONNECTOR/rust" && cargo test --locked "${rust_sdk_arguments[@]}" --test document_queries -- --ignored)
+          fi
           if [ "$CONNECTOR" = connectors/microsoft/sql-server ]; then
+            (cd "$CONNECTOR/java" && ./gradlew --include-build "$GITHUB_WORKSPACE/sdkjava" test sqlServerTest)
+            (cd "$CONNECTOR/rust" && cargo test --locked "${rust_sdk_arguments[@]}" --test query_rows --test execute_statements)
+            (cd "$CONNECTOR/rust" && cargo test --locked "${rust_sdk_arguments[@]}" --test query_rows decodes_native_values_and_caps_plp_before_reading_the_entire_value -- --ignored)
             tls_directory="$(mktemp -d)"
             openssl req -x509 -newkey rsa:2048 -nodes -days 1 \
               -keyout "$tls_directory/server.key" -out "$tls_directory/server.crt" \
@@ -673,7 +712,130 @@ jobs:
             if [ -f "$CONNECTOR/typescript/package.json" ]; then
               "$CONNECTOR/typescript/node_modules/.bin/vitest" run test/integration.test.ts --root "$CONNECTOR/typescript"
             fi
+            (cd "$CONNECTOR/java" && ./gradlew --include-build "$GITHUB_WORKSPACE/sdkjava" sqlServerTest)
+            cat /etc/ssl/certs/ca-certificates.crt "$SQLSERVER_TLS_CA_FILE" > "$tls_directory/ca-bundle.pem"
+            export SSL_CERT_FILE="$tls_directory/ca-bundle.pem"
+            (cd "$CONNECTOR/rust" && cargo test --locked "${rust_sdk_arguments[@]}" --test query_rows decodes_native_values_and_caps_plp_before_reading_the_entire_value -- --ignored)
+            docker exec -i "$database_container" /opt/mssql-tools18/bin/sqlcmd -b -C -S localhost \
+              -U sa -P "$SQLSERVER_CONNECTOR_TEST_PASSWORD" -d "$SQLSERVER_CONNECTOR_TEST_DATABASE" \
+              < "$CONNECTOR/java/examples/test-ledger.sql"
+            python3 script/dex_compatibility.py install-dexcli --output .bin/dexcli
+            .bin/dexcli dev -dex-port 19881 -web-port 19882 -open=false -durability process-crash-safe \
+              -zd-data-dir "$RUNNER_TEMP/sqlserver-dex" > "$RUNNER_TEMP/sqlserver-dex.log" 2>&1 &
+            dex_pid=$!
+            java_tds_pid=
+            cleanup_sqlserver_tests() {
+              if [ -n "$java_tds_pid" ]; then
+                kill "$java_tds_pid" 2>/dev/null || true
+                wait "$java_tds_pid" 2>/dev/null || true
+              fi
+              kill "$dex_pid" 2>/dev/null || true
+              wait "$dex_pid" 2>/dev/null || true
+            }
+            trap cleanup_sqlserver_tests EXIT
+            export DEX_FLOW_SERVICE_ADDRESS=127.0.0.1:19881
+            for _ in $(seq 1 120); do
+              if (echo > /dev/tcp/127.0.0.1/19881) 2>/dev/null; then break; fi
+              if ! kill -0 "$dex_pid" 2>/dev/null; then cat "$RUNNER_TEMP/sqlserver-dex.log"; exit 1; fi
+              sleep 0.25
+            done
+            (echo > /dev/tcp/127.0.0.1/19881) 2>/dev/null
+            (cd "$CONNECTOR/java" && ./gradlew --include-build "$GITHUB_WORKSPACE/sdkjava" dexDevTest)
+            (cd "$CONNECTOR/rust" && cargo test --locked "${rust_sdk_arguments[@]}" --test execute_statements native_affected_row_limit -- --ignored)
+            (cd "$CONNECTOR/rust" && cargo test --locked "${rust_sdk_arguments[@]}" --example lookup_refund -- --ignored)
+            (cd "$CONNECTOR/rust" && cargo test --locked "${rust_sdk_arguments[@]}" --examples commits_native -- --ignored)
+            java_tds_directory="$(mktemp -d)"
+            (cd "$CONNECTOR/go" && GOWORK=off go build -o "$java_tds_directory/tds-fixture" ./internal/javaconnectorfixture)
+            "$java_tds_directory/tds-fixture" -directory "$java_tds_directory" &
+            java_tds_pid=$!
+            for _ in $(seq 1 120); do
+              if [ -s "$java_tds_directory/port" ]; then break; fi
+              if ! kill -0 "$java_tds_pid" 2>/dev/null; then exit 1; fi
+              sleep 0.25
+            done
+            SQLSERVER_CONNECTOR_TEST_PORT="$(cat "$java_tds_directory/port")"
+            export SQLSERVER_CONNECTOR_TEST_PORT SQLSERVER_CONNECTOR_TEST_DATABASE=fixture SQLSERVER_CONNECTOR_TEST_USER=fixture
+            export SQLSERVER_CONNECTOR_TEST_PASSWORD=fixture-password SQLSERVER_SSL_CA="$java_tds_directory/ca.pem"
+            (cd "$CONNECTOR/java" && ./gradlew --include-build "$GITHUB_WORKSPACE/sdkjava" tdsTest tdsDexDevTest)
+            export SQLSERVER_CONNECTOR_TEST_ENCRYPT=trust-server-certificate
+            (cd "$CONNECTOR/rust" && cargo test --locked "${rust_sdk_arguments[@]}" --test query_rows runs_parameters_and_classifies_tds_responses -- --ignored)
+            (cd "$CONNECTOR/rust" && cargo test --locked "${rust_sdk_arguments[@]}" --test execute_statements enforces_write_limits -- --ignored)
+            (cd "$CONNECTOR/rust" && cargo test --locked "${rust_sdk_arguments[@]}" --example record_refund retries_lost_commit_reply -- --ignored)
+            (cd "$CONNECTOR/rust" && cargo test --locked "${rust_sdk_arguments[@]}" --example add_to_daily_total -- --ignored --skip commits_native_daily_total_once)
           fi
+
+      - name: Verify MySQL connector operations on MariaDB
+        if: matrix.connector == 'connectors/mysql'
+        env:
+          MYSQL_CONNECTOR_TEST_HOST: 127.0.0.1
+          MYSQL_CONNECTOR_TEST_DATABASE: connector_test
+          MYSQL_CONNECTOR_TEST_USER: connector_test
+          MYSQL_CONNECTOR_TEST_PASSWORD: connector_test
+          MYSQL_CONNECTOR_TEST_SSL_MODE: disabled
+        run: |
+          database=$(docker run --rm --detach --publish 127.0.0.1::3306 \
+            --env MARIADB_RANDOM_ROOT_PASSWORD=1 --env MARIADB_DATABASE=connector_test \
+            --env MARIADB_USER=connector_test --env MARIADB_PASSWORD=connector_test mariadb:11.8)
+          trap 'docker stop "$database" >/dev/null' EXIT
+          for _ in $(seq 1 90); do
+            if docker exec "$database" healthcheck.sh --connect --innodb_initialized; then break; fi
+            sleep 1
+          done
+          docker exec "$database" healthcheck.sh --connect --innodb_initialized
+          published_address=$(docker port "$database" 3306/tcp)
+          export MYSQL_CONNECTOR_TEST_PORT="${published_address##*:}"
+          rust_sdk_build_mode="$(python3 script/release/component_release.py rust-sdk-build-mode --component-path connectors/mysql/rust)"
+          rust_sdk_arguments=()
+          if [ "$rust_sdk_build_mode" = in-repository-sdk ]; then
+            rust_sdk_arguments=(--config "$(python3 script/release/component_release.py cargo-sdk-patch-config --sdk-directory sdkrust)")
+          fi
+          (cd connectors/mysql/java && ./gradlew --include-build "$GITHUB_WORKSPACE/sdkjava" mariaDbTest)
+          (cd connectors/mysql/rust && cargo test --locked "${rust_sdk_arguments[@]}" --test query_rows -- --ignored)
+          (cd connectors/mysql/rust && cargo test --locked "${rust_sdk_arguments[@]}" --test execute_statements maria_db_returning -- --ignored)
+
+      - name: Run native database example Workers against Dex
+        if: matrix.connector == 'connectors/mongodb' || matrix.connector == 'connectors/mysql' || matrix.connector == 'connectors/postgresql'
+        env:
+          CONNECTOR: ${{ matrix.connector }}
+          MONGODB_CONNECTOR_TEST_URI: mongodb://127.0.0.1:27017
+          MYSQL_CONNECTOR_TEST_HOST: 127.0.0.1
+          MYSQL_CONNECTOR_TEST_PORT: "3306"
+          MYSQL_CONNECTOR_TEST_DATABASE: connector_test
+          MYSQL_CONNECTOR_TEST_USER: root
+          MYSQL_CONNECTOR_TEST_PASSWORD: connector_test
+          MYSQL_CONNECTOR_TEST_SSL_MODE: disabled
+          POSTGRESQL_CONNECTOR_TEST_HOST: 127.0.0.1
+          POSTGRESQL_CONNECTOR_TEST_PORT: "5432"
+          POSTGRESQL_CONNECTOR_TEST_DATABASE: connector_test
+          POSTGRESQL_CONNECTOR_TEST_USER: postgres
+          POSTGRESQL_CONNECTOR_TEST_PASSWORD: connector_test
+          POSTGRESQL_CONNECTOR_TEST_SSL_MODE: disable
+          DEX_FLOW_SERVICE_ADDRESS: 127.0.0.1:19881
+        run: |
+          if [ "$CONNECTOR" = connectors/postgresql ]; then
+            # The Java and Rust lookup examples read these refunds from the example ledger schema.
+            docker exec -i '${{ job.services.database.id }}' psql -v ON_ERROR_STOP=1 -U postgres -d connector_test \
+              < connectors/postgresql/go/examples/record-refund/schema.sql
+            docker exec '${{ job.services.database.id }}' psql -v ON_ERROR_STOP=1 -U postgres -d connector_test -c \
+              "insert into refund_ledger (order_id, amount_usd, idempotency_key) values ('dex-java-fixture', 17.30, gen_random_uuid()), ('dex-rust-fixture', 17.30, gen_random_uuid()) on conflict (order_id) do nothing"
+          fi
+          python3 script/dex_compatibility.py install-dexcli --output .bin/dexcli
+          .bin/dexcli dev -dex-port 19881 -web-port 19882 -open=false -durability process-crash-safe -zd-data-dir "$RUNNER_TEMP/database-dex" > "$RUNNER_TEMP/database-dex.log" 2>&1 &
+          dex_pid=$!
+          trap 'kill "$dex_pid" 2>/dev/null || true; wait "$dex_pid" 2>/dev/null || true' EXIT
+          for _ in $(seq 1 120); do
+            if (echo > /dev/tcp/127.0.0.1/19881) 2>/dev/null; then break; fi
+            if ! kill -0 "$dex_pid" 2>/dev/null; then cat "$RUNNER_TEMP/database-dex.log"; exit 1; fi
+            sleep 0.25
+          done
+          (echo > /dev/tcp/127.0.0.1/19881) 2>/dev/null
+          rust_sdk_build_mode="$(python3 script/release/component_release.py rust-sdk-build-mode --component-path "$CONNECTOR/rust")"
+          rust_sdk_arguments=()
+          if [ "$rust_sdk_build_mode" = in-repository-sdk ]; then
+            rust_sdk_arguments=(--config "$(python3 script/release/component_release.py cargo-sdk-patch-config --sdk-directory sdkrust)")
+          fi
+          (cd "$CONNECTOR/java" && ./gradlew --include-build "$GITHUB_WORKSPACE/sdkjava" dexDevTest)
+          (cd "$CONNECTOR/rust" && cargo test --locked "${rust_sdk_arguments[@]}" --examples -- --ignored)
 
   email-language-plan:
     runs-on: ubuntu-latest

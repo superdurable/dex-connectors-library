@@ -5,6 +5,7 @@
 
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::sync::{Mutex, MutexGuard, PoisonError};
+use std::time::SystemTime;
 
 use dex_sdk::{BufferedTextStream, Context, HandlerResult, Stream};
 
@@ -38,6 +39,7 @@ pub struct StepAttempt<'context> {
     flow_id: String,
     step_execution_id: String,
     attempt: u32,
+    first_attempt_at: SystemTime,
     call_admissions: Mutex<CallAdmissions>,
     pub(crate) checkpoint_markers: Mutex<Option<BTreeMap<String, Marker>>>,
     progress_stream: Option<&'context Stream<ProgressUpdate>>,
@@ -62,11 +64,13 @@ impl<'context> StepAttempt<'context> {
         let flow_id = context.flow_id().to_string();
         let step_execution_id = context.step_execution_id().to_string();
         let attempt = context.attempt();
+        let first_attempt_at = context.first_attempt_at();
         Self {
             context: Mutex::new(context),
             flow_id,
             step_execution_id,
             attempt,
+            first_attempt_at,
             call_admissions: Mutex::new(CallAdmissions::default()),
             checkpoint_markers: Mutex::new(None),
             progress_stream,
@@ -270,6 +274,7 @@ impl Drop for RunningMutation<'_> {
 /// `StepAttempt` is invariant in its Context lifetime, so a Call borrows it as a trait object.
 pub(crate) trait StepAttemptAccess: Sync {
     fn attempt_number(&self) -> u32;
+    fn first_attempt_at(&self) -> SystemTime;
     fn attempt_flow_id(&self) -> &str;
     fn has_progress_stream(&self) -> bool;
     fn has_text_stream(&self) -> bool;
@@ -281,11 +286,17 @@ pub(crate) trait StepAttemptAccess: Sync {
     /// Returns the previous attempt's heartbeat value, `None` when absent, or a read error.
     fn last_heartbeat_value(&self) -> Result<Option<serde_json::Value>, String>;
     fn record_heartbeat_value(&self, value: CheckpointHeartbeat) -> Result<(), String>;
+    /// Sends a heartbeat without a value, which clears the persisted checkpoint.
+    fn clear_heartbeat_value(&self) -> Result<(), String>;
 }
 
 impl StepAttemptAccess for StepAttempt<'_> {
     fn attempt_number(&self) -> u32 {
         self.attempt
+    }
+
+    fn first_attempt_at(&self) -> SystemTime {
+        self.first_attempt_at
     }
 
     fn attempt_flow_id(&self) -> &str {
@@ -329,6 +340,12 @@ impl StepAttemptAccess for StepAttempt<'_> {
     fn record_heartbeat_value(&self, value: CheckpointHeartbeat) -> Result<(), String> {
         lock(&self.context)
             .record_heartbeat_value(value)
+            .map_err(|error| error.to_string())
+    }
+
+    fn clear_heartbeat_value(&self) -> Result<(), String> {
+        lock(&self.context)
+            .record_heartbeat()
             .map_err(|error| error.to_string())
     }
 }

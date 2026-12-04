@@ -10,13 +10,15 @@ metadata:
 spec:
   provider: alphavantage
   languages:
+    java: {version: v0.1.0, operations: [getGlobalQuote, getTimeSeriesDaily, searchSymbols, getCurrencyExchangeRate, getMarketStatus, getTopGainersLosers], triggers: []}
+    rust: {version: v0.1.0, operations: [getGlobalQuote, getTimeSeriesDaily, searchSymbols, getCurrencyExchangeRate, getMarketStatus, getTopGainersLosers], triggers: []}
     python:
-      version: v0.1.0
-      operations: [getGlobalQuote, getTimeSeriesDaily]
+      version: v0.2.0
+      operations: [getGlobalQuote, getTimeSeriesDaily, searchSymbols, getCurrencyExchangeRate, getMarketStatus, getTopGainersLosers]
       triggers: []
     typescript:
-      version: v0.1.1
-      operations: [getGlobalQuote, getTimeSeriesDaily]
+      version: v0.2.0
+      operations: [getGlobalQuote, getTimeSeriesDaily, searchSymbols, getCurrencyExchangeRate, getMarketStatus, getTopGainersLosers]
       triggers: []
   codegen:
     go:

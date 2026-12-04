@@ -4,11 +4,23 @@
 
 import { ConnectionRefSchema, type ConnectionRef, type Mutation, type Query } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
-import type { UpsertVectorsInput, UpsertVectorsOutput, QueryVectorsInput, QueryVectorsOutput } from './models.js';
+import type { FetchVectorsInput, FetchedVectors, ListVectorIDsInput, VectorIDPage, DescribeIndexStatsInput, IndexStats, UpdateVectorInput, VectorAction, DeleteVectorsInput, ClearNamespaceInput, UpsertVectorsInput, UpsertVectorsOutput, QueryVectorsInput, QueryVectorsOutput } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
 export interface Operations {
+  /** Invoke fetchVectors through this connection. */
+  fetchVectors(): Query<FetchVectorsInput, FetchedVectors>;
+  /** Invoke listVectorIDs through this connection. */
+  listVectorIDs(): Query<ListVectorIDsInput, VectorIDPage>;
+  /** Invoke describeIndexStats through this connection. */
+  describeIndexStats(): Query<DescribeIndexStatsInput, IndexStats>;
+  /** Invoke updateVector through this connection. */
+  updateVector(): Mutation<UpdateVectorInput, VectorAction>;
+  /** Invoke deleteVectors through this connection. */
+  deleteVectors(): Mutation<DeleteVectorsInput, VectorAction>;
+  /** Invoke clearNamespace through this connection. */
+  clearNamespace(): Mutation<ClearNamespaceInput, VectorAction>;
   /** Invoke upsertVectors through this connection. */
   upsertVectors(): Mutation<UpsertVectorsInput, UpsertVectorsOutput>;
   /** Invoke queryVectors through this connection. */

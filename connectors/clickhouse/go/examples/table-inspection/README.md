@@ -24,4 +24,4 @@ GOWORK=off go run ./examples/table-inspection
 
 Start `ClickHouseTableInspection` with a unique Flow ID and input `{"database":"analytics"}`. Replace the sample with a database returned by `SHOW DATABASES`. The Worker connects to Dex Server without an inbound listener.
 
-CI runs the fixture-backed real-Dex integration test. Local provider and deterministic Flow tests run with `GOWORK=off go test ./...`. Real ClickHouse authorization and query execution remain unverified.
+CI runs the fixture-backed real-Dex integration test. Local provider and deterministic Flow tests run with `GOWORK=off go test ./...`. For a live check, run the Flow with a read-only ClickHouse account and compare the returned names with the tables visible to that account.

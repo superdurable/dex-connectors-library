@@ -5,7 +5,7 @@
 import { goToBranch, newQueryStep, type Query, type QueryResult, type QueryStep, type QueryStepConfig } from '@superdurable/connectors-sdk';
 import type { StepTarget } from '@superdurable/dex';
 import type { Connection } from './connection.js';
-import type { GetEntryInput, GetEntryOutput, ListEntriesInput, ListEntriesOutput } from './models.js';
+import type { GetEntryInput, GetEntryOutput, ListEntriesInput, ListEntriesOutput, GetAssetInput, ContentfulReadOutput, ContentfulPageInput, GetContentTypeInput, GetSpaceInput } from './models.js';
 
 /** Configuration for the getEntry connector Step. */
 export interface GetEntryStepConfig<StepInput, OperationInput = GetEntryInput, OperationOutput = GetEntryOutput> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
@@ -59,6 +59,183 @@ export function newListEntriesStep<StepInput, OperationInput = ListEntriesInput,
   const { connection, connectionName, listed, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
   if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
   return newQueryStep({ ...stepConfiguration, operation: connection.operations.listEntries(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getAsset connector Step. */
+export interface GetAssetStepConfig<StepInput, OperationInput = GetAssetInput, OperationOutput = ContentfulReadOutput> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getAsset(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Contentful returned one published asset. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** The resource does not exist or is not published. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Contentful rejected the request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Contentful returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input, configuration, or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getAsset Step from a named connection. */
+export function newGetAssetStep<StepInput, OperationInput = GetAssetInput, OperationOutput = ContentfulReadOutput>(configuration: GetAssetStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getAsset(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listAssets connector Step. */
+export interface ListAssetsStepConfig<StepInput, OperationInput = ContentfulPageInput, OperationOutput = ContentfulReadOutput> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listAssets(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Contentful returned a page of published assets. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** Contentful rejected the request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Contentful returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input, configuration, or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listAssets Step from a named connection. */
+export function newListAssetsStep<StepInput, OperationInput = ContentfulPageInput, OperationOutput = ContentfulReadOutput>(configuration: ListAssetsStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listAssets(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getContentType connector Step. */
+export interface GetContentTypeStepConfig<StepInput, OperationInput = GetContentTypeInput, OperationOutput = ContentfulReadOutput> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getContentType(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Contentful returned one published content type. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** The resource does not exist or is not published. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Contentful rejected the request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Contentful returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input, configuration, or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getContentType Step from a named connection. */
+export function newGetContentTypeStep<StepInput, OperationInput = GetContentTypeInput, OperationOutput = ContentfulReadOutput>(configuration: GetContentTypeStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getContentType(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listContentTypes connector Step. */
+export interface ListContentTypesStepConfig<StepInput, OperationInput = ContentfulPageInput, OperationOutput = ContentfulReadOutput> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listContentTypes(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Contentful returned a page of published content types. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** Contentful rejected the request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Contentful returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input, configuration, or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listContentTypes Step from a named connection. */
+export function newListContentTypesStep<StepInput, OperationInput = ContentfulPageInput, OperationOutput = ContentfulReadOutput>(configuration: ListContentTypesStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listContentTypes(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getSpace connector Step. */
+export interface GetSpaceStepConfig<StepInput, OperationInput = GetSpaceInput, OperationOutput = ContentfulReadOutput> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getSpace(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Contentful returned one space and its locales. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** The resource does not exist or is not published. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Contentful rejected the request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Contentful returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input, configuration, or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getSpace Step from a named connection. */
+export function newGetSpaceStep<StepInput, OperationInput = GetSpaceInput, OperationOutput = ContentfulReadOutput>(configuration: GetSpaceStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getSpace(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listLocales connector Step. */
+export interface ListLocalesStepConfig<StepInput, OperationInput = ContentfulPageInput, OperationOutput = ContentfulReadOutput> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listLocales(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Contentful returned the locales of one environment. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** Contentful rejected the request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Contentful returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input, configuration, or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listLocales Step from a named connection. */
+export function newListLocalesStep<StepInput, OperationInput = ContentfulPageInput, OperationOutput = ContentfulReadOutput>(configuration: ListLocalesStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listLocales(), connection: connection.reference, branches: [
     goToBranch("listed", listed),
     ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
     ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),

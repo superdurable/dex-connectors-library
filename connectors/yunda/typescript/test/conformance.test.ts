@@ -17,7 +17,7 @@ async function invokeYunda(scenario: Scenario, recorder: ExchangeRecorder) {
   const credentials = {
     appKey: new SecretString(scenario.name === 'getWaybillBalance-defect' ? '' : '999999'),
     appSecret: new SecretString('REDACTED_APP_SECRET'),
-    partnerID: new SecretString('REDACTED_PARTNER_ID'),
+    partnerID: new SecretString(scenario.name === 'getWaybillBalance-escaped-partner' ? '合伙人<&>🚚 A' : 'REDACTED_PARTNER_ID'),
     baimaSecret: new SecretString('REDACTED_BAIMA_SECRET'),
   };
   const client = new YundaClient(scenario.name === 'getWaybillBalance-oversized' ? { maxResponseBytes: 16 } : {}, new StaticCredentialProvider([[connection, credentials]]), {

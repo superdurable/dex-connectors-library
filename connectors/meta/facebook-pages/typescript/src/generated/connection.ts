@@ -4,11 +4,15 @@
 
 import { ConnectionRefSchema, type ConnectionRef, type Mutation, type Query } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
-import type { ListPostsInput, PagePostsPage, GetPostInput, PagePostMetadata, PublishTextPostInput, PublishedPost } from './models.js';
+import type { UpdatePostInput, ChangedPost, DeletePostInput, ListPostsInput, PagePostsPage, GetPostInput, PagePostMetadata, PublishTextPostInput, PublishedPost } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
 export interface Operations {
+  /** Invoke updatePost through this connection. */
+  updatePost(): Mutation<UpdatePostInput, ChangedPost>;
+  /** Invoke deletePost through this connection. */
+  deletePost(): Mutation<DeletePostInput, ChangedPost>;
   /** Invoke listPosts through this connection. */
   listPosts(): Query<ListPostsInput, PagePostsPage>;
   /** Invoke getPost through this connection. */

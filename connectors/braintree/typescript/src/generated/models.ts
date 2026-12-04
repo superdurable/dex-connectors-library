@@ -12,7 +12,7 @@ export interface Config {
   baseUrl?: string;
   /** Braintree GraphQL schema date in YYYY-MM-DD format. Blank uses the displayed date; override only to match an existing integration's schema version. */
   apiVersion?: string;
-  /** Maximum duration of one transaction query as a positive Go duration. Blank uses the displayed default; increase only for slow responses. Runtime value in milliseconds. */
+  /** Maximum duration of one Braintree HTTP request as a positive Go duration. Blank uses the displayed default; increase only for slow responses. Runtime value in milliseconds. */
   timeoutMs?: number;
   /** Maximum complete GraphQL JSON response in bytes as a positive integer. Blank uses the displayed default; increase only for large responses. */
   maxResponseBytes?: number;
@@ -75,10 +75,106 @@ export function decodeCredentials(value: unknown): Credentials {
 /** Host-owned source of private connector credentials. */
 export type CredentialSource = CredentialProvider<Credentials>;
 
-/** GetTransactionInput selects one Braintree GraphQL node by ID. */
-export interface GetTransactionInput {
-  /** TransactionID is the GraphQL transaction ID, not a legacy SDK ID. */
-  "transactionId": string;
+/** GetDisputeInput identifies one GraphQL dispute. */
+export interface GetDisputeInput {
+  /** DisputeID is the GraphQL ID, not the Control Panel case number. */
+  "disputeId": string;
+}
+/** DisputeEvidenceProfile identifies one evidence record without file contents. */
+export interface DisputeEvidenceProfile {
+  /** ID is the GraphQL evidence ID. */
+  "id": string;
+  /** Category is the provider evidence category. */
+  "category"?: string | undefined;
+  /** Content is text evidence; file evidence does not expose content. */
+  "content"?: string | undefined;
+}
+/** DisputeProfile shows a dispute's status and evidence identifiers. */
+export interface DisputeProfile {
+  /** ID is the GraphQL dispute ID. */
+  "id": string;
+  /** Status is the current dispute status. */
+  "status": string;
+  /** ReplyByDate is the provider deadline, when supplied. */
+  "replyByDate"?: string | undefined;
+  /** Evidence lists attached evidence; text content may contain personal data. */
+  "evidence"?: Array<DisputeEvidenceProfile> | undefined;
+}
+/** SearchDisputesInput filters by exact dispute ID or status. */
+export interface SearchDisputesInput {
+  /** DisputeID is an optional exact GraphQL ID. */
+  "disputeId"?: string | undefined;
+  /** Status is an optional DisputeStatus enum such as OPEN. */
+  "status"?: string | undefined;
+  /** First is 1 through 100; zero uses 50. */
+  "first"?: number | undefined;
+  /** After is the previous page's end cursor. */
+  "after"?: string | undefined;
+}
+/** DisputesPage contains one provider search page. */
+export interface DisputesPage {
+  /** Disputes are the matching dispute profiles. */
+  "disputes": Array<DisputeProfile> | null;
+  /** HasNextPage indicates another page. */
+  "hasNextPage": boolean;
+  /** EndCursor is used as After on the next request. */
+  "endCursor"?: string | undefined;
+}
+/** CreateDisputeTextEvidenceInput attaches one text statement to an open dispute. */
+export interface CreateDisputeTextEvidenceInput {
+  /** DisputeID is the GraphQL dispute ID. */
+  "disputeId": string;
+  /** Category is a Braintree DisputeTextEvidenceCategory enum. */
+  "category": string;
+  /** Content is the statement; never put credentials in evidence. */
+  "content": string;
+}
+/** DisputeTextEvidenceProfile is the newly attached text evidence. */
+export interface DisputeTextEvidenceProfile {
+  /** ID is the GraphQL evidence ID. */
+  "id": string;
+  /** Category is the provider evidence category. */
+  "category"?: string | undefined;
+  /** Content is text evidence; file evidence does not expose content. */
+  "content"?: string | undefined;
+}
+/** CreateDisputeFileEvidenceInput references an immutable file on every Worker. */
+export interface CreateDisputeFileEvidenceInput {
+  /** DisputeID is the GraphQL dispute ID. */
+  "disputeId": string;
+  /** Category is a DisputeFileEvidenceCategory enum. */
+  "category": string;
+  /** FileName is a basename in the configured evidence directory. */
+  "fileName": string;
+  /** ExpectedSHA256 is the lowercase hex digest of the complete file. */
+  "expectedSha256": string;
+}
+/** DeleteDisputeEvidenceInput identifies one attached evidence item. */
+export interface DeleteDisputeEvidenceInput {
+  /** DisputeID is the owning GraphQL dispute ID. */
+  "disputeId": string;
+  /** EvidenceID is the attached evidence GraphQL ID. */
+  "evidenceId": string;
+}
+/** DisputeEvidenceDeleteResult confirms evidence removal. */
+export interface DisputeEvidenceDeleteResult {
+  /** DisputeID is the owning dispute. */
+  "disputeId": string;
+  /** EvidenceID is the removed evidence item. */
+  "evidenceId": string;
+  /** Deleted is true only on a successful response. */
+  "deleted": boolean;
+}
+/** SearchTransactionsInput filters by exact GraphQL transaction or order ID. */
+export interface SearchTransactionsInput {
+  /** TransactionID is an optional exact GraphQL ID. */
+  "transactionId"?: string | undefined;
+  /** OrderID is an optional exact merchant order ID. */
+  "orderId"?: string | undefined;
+  /** First is the page size from 1 through 100; zero uses 50. */
+  "first"?: number | undefined;
+  /** After is the previous page's end cursor; blank starts at the first page. */
+  "after"?: string | undefined;
 }
 /** TransactionProfile contains a transaction's ID and current payment status. */
 export interface TransactionProfile {
@@ -87,14 +183,364 @@ export interface TransactionProfile {
   /** Status is the Braintree PaymentStatus enum value. */
   "status": string;
 }
+/** TransactionsPage contains one Braintree search result page. */
+export interface TransactionsPage {
+  /** Transactions contains the matching transaction profiles. */
+  "transactions": Array<TransactionProfile> | null;
+  /** HasNextPage indicates another provider page. */
+  "hasNextPage": boolean;
+  /** EndCursor is passed as After for the next page. */
+  "endCursor"?: string | undefined;
+}
+/** ChargePaymentMethodInput supplies a tokenized payment method and charge amount. */
+export interface ChargePaymentMethodInput {
+  /** PaymentMethodID is a single-use or vaulted GraphQL payment method ID. */
+  "paymentMethodId": string;
+  /** Amount is a positive decimal amount in the merchant account's currency. */
+  "amount": string;
+  /** MerchantAccountID selects a merchant account; blank uses the provider default. */
+  "merchantAccountId"?: string | undefined;
+  /** OrderID is an optional merchant reconciliation ID. */
+  "orderId"?: string | undefined;
+}
+/** CaptureTransactionInput identifies an authorization and optional partial amount. */
+export interface CaptureTransactionInput {
+  /** TransactionID is the authorized GraphQL transaction ID. */
+  "transactionId": string;
+  /** Amount is a positive partial amount; blank captures the entire authorization. */
+  "amount"?: string | undefined;
+}
+/** GetTransactionInput selects one Braintree GraphQL node by ID. */
+export interface GetTransactionInput {
+  /** TransactionID is the GraphQL transaction ID, not a legacy SDK ID. */
+  "transactionId": string;
+}
+/** RefundTransactionInput identifies a settled transaction and optional partial amount. */
+export interface RefundTransactionInput {
+  /** TransactionID is the settled GraphQL transaction ID. */
+  "transactionId": string;
+  /** Amount is a positive partial refund; blank refunds the entire transaction. */
+  "amount"?: string | undefined;
+  /** OrderID is an optional refund reconciliation ID; blank inherits the transaction's. */
+  "orderId"?: string | undefined;
+}
+/** RefundProfile contains a refund's ID and status. */
+export interface RefundProfile {
+  /** ID is the GraphQL refund ID. */
+  "id": string;
+  /** Status is the current PaymentStatus when supplied. */
+  "status": string;
+}
+/** VaultPaymentMethodInput identifies one client-tokenized single-use method. */
+export interface VaultPaymentMethodInput {
+  /** PaymentMethodID is the single-use GraphQL ID, not raw card data. */
+  "paymentMethodId": string;
+  /** CustomerID optionally associates the resulting multi-use method with a customer. */
+  "customerId"?: string | undefined;
+}
+/** PaymentMethodProfile contains a payment method's ID and usage. */
+export interface PaymentMethodProfile {
+  /** ID is the GraphQL payment method ID. */
+  "id": string;
+  /** Usage is SINGLE_USE or MULTI_USE when supplied. */
+  "usage": string;
+}
+/** UpdateCreditCardCardholderNameInput selects a vaulted card and its replacement name. */
+export interface UpdateCreditCardCardholderNameInput {
+  /** PaymentMethodID is the vaulted multi-use GraphQL ID. */
+  "paymentMethodId": string;
+  /** CardholderName is the new non-blank name. */
+  "cardholderName": string;
+}
+/** UpdateCreditCardExpirationDateInput selects a vaulted card and its replacement date. */
+export interface UpdateCreditCardExpirationDateInput {
+  /** PaymentMethodID is the vaulted multi-use GraphQL ID. */
+  "paymentMethodId": string;
+  /** ExpirationMonth is a two-digit month. */
+  "expirationMonth": string;
+  /** ExpirationYear is a four-digit year. */
+  "expirationYear": string;
+}
+/** UpdateCreditCardBillingAddressInput selects a vaulted card and replacement billing address. */
+export interface UpdateCreditCardBillingAddressInput {
+  /** PaymentMethodID is the vaulted multi-use GraphQL ID. */
+  "paymentMethodId": string;
+  /** AddressLine1 is the street address. */
+  "addressLine1": string;
+  /** City is the locality. */
+  "city": string;
+  /** State is the state or province. */
+  "state": string;
+  /** PostalCode is the postal or ZIP code. */
+  "postalCode": string;
+  /** CountryCode is a Braintree CountryCode value. */
+  "countryCode": string;
+}
+/** GetPaymentMethodInput identifies a payment method by its GraphQL ID. */
+export interface GetPaymentMethodInput {
+  /** PaymentMethodID is a GraphQL ID, not a legacy SDK ID. */
+  "paymentMethodId": string;
+}
+/** PaymentMethodDeleteResult confirms a vaulted method deletion. */
+export interface PaymentMethodDeleteResult {
+  /** PaymentMethodID identifies the removed method. */
+  "paymentMethodId": string;
+  /** Deleted is true only after a successful mutation response. */
+  "deleted": boolean;
+}
+/** CreateCustomerInput supplies non-secret customer contact fields. */
+export interface CreateCustomerInput {
+  /** FirstName is the optional given name. */
+  "firstName"?: string | undefined;
+  /** LastName is the optional family name. */
+  "lastName"?: string | undefined;
+  /** Email is the optional contact address. */
+  "email"?: string | undefined;
+}
+/** CustomerProfile contains a Braintree customer's contact identity. */
+export interface CustomerProfile {
+  /** ID is the GraphQL customer ID. */
+  "id": string;
+  /** FirstName is the customer's given name, when supplied. */
+  "firstName": string;
+  /** LastName is the customer's family name, when supplied. */
+  "lastName": string;
+  /** Email is the customer's email, when supplied. */
+  "email": string;
+}
+/** UpdateCustomerInput replaces the selected contact fields. */
+export interface UpdateCustomerInput {
+  /** CustomerID is the Braintree GraphQL customer ID. */
+  "customerId": string;
+  /** FirstName is the replacement given name; blank clears it. */
+  "firstName": string;
+  /** LastName is the replacement family name; blank clears it. */
+  "lastName": string;
+  /** Email is the replacement contact address; blank clears it. */
+  "email": string;
+}
+/** GetCustomerInput identifies a customer by its GraphQL ID. */
+export interface GetCustomerInput {
+  /** CustomerID is a GraphQL ID, not a legacy SDK ID. */
+  "customerId": string;
+}
+/** CustomerDeleteResult confirms the selected customer deletion. */
+export interface CustomerDeleteResult {
+  /** CustomerID identifies the deleted customer. */
+  "customerId": string;
+  /** Deleted is true only on a successful mutation response. */
+  "deleted": boolean;
+}
+/** GetRefundInput identifies a refund by its GraphQL ID. */
+export interface GetRefundInput {
+  /** RefundID is a GraphQL ID, not a legacy SDK ID. */
+  "refundId": string;
+}
 
-/** Runtime validator for GetTransactionInput. */
-export const GetTransactionInputSchema = z.strictObject({
-  "transactionId": z.string(),
-}) satisfies z.ZodType<GetTransactionInput>;
+/** Runtime validator for GetDisputeInput. */
+export const GetDisputeInputSchema = z.strictObject({
+  "disputeId": z.string(),
+}) satisfies z.ZodType<GetDisputeInput>;
+
+/** Runtime validator for DisputeEvidenceProfile. */
+export const DisputeEvidenceProfileSchema = z.strictObject({
+  "id": z.string(),
+  "category": z.string().optional(),
+  "content": z.string().optional(),
+}) satisfies z.ZodType<DisputeEvidenceProfile>;
+
+/** Runtime validator for DisputeProfile. */
+export const DisputeProfileSchema = z.strictObject({
+  "id": z.string(),
+  "status": z.string(),
+  "replyByDate": z.string().optional(),
+  "evidence": z.array(DisputeEvidenceProfileSchema).optional(),
+}) satisfies z.ZodType<DisputeProfile>;
+
+/** Runtime validator for SearchDisputesInput. */
+export const SearchDisputesInputSchema = z.strictObject({
+  "disputeId": z.string().optional(),
+  "status": z.string().optional(),
+  "first": z.number().int().optional(),
+  "after": z.string().optional(),
+}) satisfies z.ZodType<SearchDisputesInput>;
+
+/** Runtime validator for DisputesPage. */
+export const DisputesPageSchema = z.strictObject({
+  "disputes": z.array(DisputeProfileSchema).nullable(),
+  "hasNextPage": z.boolean(),
+  "endCursor": z.string().optional(),
+}) satisfies z.ZodType<DisputesPage>;
+
+/** Runtime validator for CreateDisputeTextEvidenceInput. */
+export const CreateDisputeTextEvidenceInputSchema = z.strictObject({
+  "disputeId": z.string(),
+  "category": z.string(),
+  "content": z.string(),
+}) satisfies z.ZodType<CreateDisputeTextEvidenceInput>;
+
+/** Runtime validator for DisputeTextEvidenceProfile. */
+export const DisputeTextEvidenceProfileSchema = z.strictObject({
+  "id": z.string(),
+  "category": z.string().optional(),
+  "content": z.string().optional(),
+}) satisfies z.ZodType<DisputeTextEvidenceProfile>;
+
+/** Runtime validator for CreateDisputeFileEvidenceInput. */
+export const CreateDisputeFileEvidenceInputSchema = z.strictObject({
+  "disputeId": z.string(),
+  "category": z.string(),
+  "fileName": z.string(),
+  "expectedSha256": z.string(),
+}) satisfies z.ZodType<CreateDisputeFileEvidenceInput>;
+
+/** Runtime validator for DeleteDisputeEvidenceInput. */
+export const DeleteDisputeEvidenceInputSchema = z.strictObject({
+  "disputeId": z.string(),
+  "evidenceId": z.string(),
+}) satisfies z.ZodType<DeleteDisputeEvidenceInput>;
+
+/** Runtime validator for DisputeEvidenceDeleteResult. */
+export const DisputeEvidenceDeleteResultSchema = z.strictObject({
+  "disputeId": z.string(),
+  "evidenceId": z.string(),
+  "deleted": z.boolean(),
+}) satisfies z.ZodType<DisputeEvidenceDeleteResult>;
+
+/** Runtime validator for SearchTransactionsInput. */
+export const SearchTransactionsInputSchema = z.strictObject({
+  "transactionId": z.string().optional(),
+  "orderId": z.string().optional(),
+  "first": z.number().int().optional(),
+  "after": z.string().optional(),
+}) satisfies z.ZodType<SearchTransactionsInput>;
 
 /** Runtime validator for TransactionProfile. */
 export const TransactionProfileSchema = z.strictObject({
   "id": z.string(),
   "status": z.string(),
 }) satisfies z.ZodType<TransactionProfile>;
+
+/** Runtime validator for TransactionsPage. */
+export const TransactionsPageSchema = z.strictObject({
+  "transactions": z.array(TransactionProfileSchema).nullable(),
+  "hasNextPage": z.boolean(),
+  "endCursor": z.string().optional(),
+}) satisfies z.ZodType<TransactionsPage>;
+
+/** Runtime validator for ChargePaymentMethodInput. */
+export const ChargePaymentMethodInputSchema = z.strictObject({
+  "paymentMethodId": z.string(),
+  "amount": z.string(),
+  "merchantAccountId": z.string().optional(),
+  "orderId": z.string().optional(),
+}) satisfies z.ZodType<ChargePaymentMethodInput>;
+
+/** Runtime validator for CaptureTransactionInput. */
+export const CaptureTransactionInputSchema = z.strictObject({
+  "transactionId": z.string(),
+  "amount": z.string().optional(),
+}) satisfies z.ZodType<CaptureTransactionInput>;
+
+/** Runtime validator for GetTransactionInput. */
+export const GetTransactionInputSchema = z.strictObject({
+  "transactionId": z.string(),
+}) satisfies z.ZodType<GetTransactionInput>;
+
+/** Runtime validator for RefundTransactionInput. */
+export const RefundTransactionInputSchema = z.strictObject({
+  "transactionId": z.string(),
+  "amount": z.string().optional(),
+  "orderId": z.string().optional(),
+}) satisfies z.ZodType<RefundTransactionInput>;
+
+/** Runtime validator for RefundProfile. */
+export const RefundProfileSchema = z.strictObject({
+  "id": z.string(),
+  "status": z.string(),
+}) satisfies z.ZodType<RefundProfile>;
+
+/** Runtime validator for VaultPaymentMethodInput. */
+export const VaultPaymentMethodInputSchema = z.strictObject({
+  "paymentMethodId": z.string(),
+  "customerId": z.string().optional(),
+}) satisfies z.ZodType<VaultPaymentMethodInput>;
+
+/** Runtime validator for PaymentMethodProfile. */
+export const PaymentMethodProfileSchema = z.strictObject({
+  "id": z.string(),
+  "usage": z.string(),
+}) satisfies z.ZodType<PaymentMethodProfile>;
+
+/** Runtime validator for UpdateCreditCardCardholderNameInput. */
+export const UpdateCreditCardCardholderNameInputSchema = z.strictObject({
+  "paymentMethodId": z.string(),
+  "cardholderName": z.string(),
+}) satisfies z.ZodType<UpdateCreditCardCardholderNameInput>;
+
+/** Runtime validator for UpdateCreditCardExpirationDateInput. */
+export const UpdateCreditCardExpirationDateInputSchema = z.strictObject({
+  "paymentMethodId": z.string(),
+  "expirationMonth": z.string(),
+  "expirationYear": z.string(),
+}) satisfies z.ZodType<UpdateCreditCardExpirationDateInput>;
+
+/** Runtime validator for UpdateCreditCardBillingAddressInput. */
+export const UpdateCreditCardBillingAddressInputSchema = z.strictObject({
+  "paymentMethodId": z.string(),
+  "addressLine1": z.string(),
+  "city": z.string(),
+  "state": z.string(),
+  "postalCode": z.string(),
+  "countryCode": z.string(),
+}) satisfies z.ZodType<UpdateCreditCardBillingAddressInput>;
+
+/** Runtime validator for GetPaymentMethodInput. */
+export const GetPaymentMethodInputSchema = z.strictObject({
+  "paymentMethodId": z.string(),
+}) satisfies z.ZodType<GetPaymentMethodInput>;
+
+/** Runtime validator for PaymentMethodDeleteResult. */
+export const PaymentMethodDeleteResultSchema = z.strictObject({
+  "paymentMethodId": z.string(),
+  "deleted": z.boolean(),
+}) satisfies z.ZodType<PaymentMethodDeleteResult>;
+
+/** Runtime validator for CreateCustomerInput. */
+export const CreateCustomerInputSchema = z.strictObject({
+  "firstName": z.string().optional(),
+  "lastName": z.string().optional(),
+  "email": z.string().optional(),
+}) satisfies z.ZodType<CreateCustomerInput>;
+
+/** Runtime validator for CustomerProfile. */
+export const CustomerProfileSchema = z.strictObject({
+  "id": z.string(),
+  "firstName": z.string(),
+  "lastName": z.string(),
+  "email": z.string(),
+}) satisfies z.ZodType<CustomerProfile>;
+
+/** Runtime validator for UpdateCustomerInput. */
+export const UpdateCustomerInputSchema = z.strictObject({
+  "customerId": z.string(),
+  "firstName": z.string(),
+  "lastName": z.string(),
+  "email": z.string(),
+}) satisfies z.ZodType<UpdateCustomerInput>;
+
+/** Runtime validator for GetCustomerInput. */
+export const GetCustomerInputSchema = z.strictObject({
+  "customerId": z.string(),
+}) satisfies z.ZodType<GetCustomerInput>;
+
+/** Runtime validator for CustomerDeleteResult. */
+export const CustomerDeleteResultSchema = z.strictObject({
+  "customerId": z.string(),
+  "deleted": z.boolean(),
+}) satisfies z.ZodType<CustomerDeleteResult>;
+
+/** Runtime validator for GetRefundInput. */
+export const GetRefundInputSchema = z.strictObject({
+  "refundId": z.string(),
+}) satisfies z.ZodType<GetRefundInput>;

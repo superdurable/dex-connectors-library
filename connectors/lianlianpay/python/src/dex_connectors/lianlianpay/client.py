@@ -132,9 +132,10 @@ class QueryPaymentStatusOperation:
         key = _private_key(credentials.private_key.reveal())
         if key is None:
             return _branch("defect", FailureKind.AUTHENTICATION, "LianLian Pay private key is invalid")
-        body = json.dumps(
+        document = json.dumps(
             {"mch_id": credentials.merchant_id, "txn_seqno": input.merchant_order_id}, separators=(",", ":")
-        ).encode()
+        )
+        body = document.replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026").encode()
         first_digest = hashlib.md5(body, usedforsecurity=False).hexdigest().encode()
         second_digest = hashlib.md5(first_digest, usedforsecurity=False).digest()
         signature = base64.b64encode(

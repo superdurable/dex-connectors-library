@@ -15,12 +15,45 @@ from dex_connectors.sdk import StepAnnotations as StepAnnotations
 from ._generated.steps import (
     StepInput as StepInput,
 )
+from ._generated.steps import new_cancel_invoice_step as new_cancel_invoice_step
+from ._generated.steps import new_cancel_payment_step as new_cancel_payment_step
+from ._generated.steps import new_complete_payment_step as new_complete_payment_step
+from ._generated.steps import new_create_customer_step as new_create_customer_step
+from ._generated.steps import new_create_invoice_step as new_create_invoice_step
+from ._generated.steps import new_create_order_step as new_create_order_step
+from ._generated.steps import new_create_payment_step as new_create_payment_step
+from ._generated.steps import new_delete_catalog_object_step as new_delete_catalog_object_step
+from ._generated.steps import new_delete_customer_step as new_delete_customer_step
+from ._generated.steps import new_delete_invoice_step as new_delete_invoice_step
+from ._generated.steps import new_get_catalog_object_step as new_get_catalog_object_step
+from ._generated.steps import new_get_customer_step as new_get_customer_step
+from ._generated.steps import new_get_invoice_step as new_get_invoice_step
+from ._generated.steps import new_get_location_step as new_get_location_step
+from ._generated.steps import new_get_order_step as new_get_order_step
 from ._generated.steps import (
     new_get_payment_step as new_get_payment_step,
 )
+from ._generated.steps import new_get_refund_step as new_get_refund_step
+from ._generated.steps import new_list_catalog_objects_step as new_list_catalog_objects_step
+from ._generated.steps import new_list_customers_step as new_list_customers_step
+from ._generated.steps import new_list_invoices_step as new_list_invoices_step
+from ._generated.steps import new_list_locations_step as new_list_locations_step
 from ._generated.steps import (
     new_list_payments_step as new_list_payments_step,
 )
+from ._generated.steps import new_list_refunds_step as new_list_refunds_step
+from ._generated.steps import new_publish_invoice_step as new_publish_invoice_step
+from ._generated.steps import new_refund_payment_step as new_refund_payment_step
+from ._generated.steps import new_retrieve_inventory_count_step as new_retrieve_inventory_count_step
+from ._generated.steps import new_search_catalog_objects_step as new_search_catalog_objects_step
+from ._generated.steps import new_search_customers_step as new_search_customers_step
+from ._generated.steps import new_search_orders_step as new_search_orders_step
+from ._generated.steps import new_set_inventory_physical_count_step as new_set_inventory_physical_count_step
+from ._generated.steps import new_update_customer_step as new_update_customer_step
+from ._generated.steps import new_update_invoice_step as new_update_invoice_step
+from ._generated.steps import new_update_order_step as new_update_order_step
+from ._generated.steps import new_update_payment_step as new_update_payment_step
+from ._generated.steps import new_upsert_catalog_object_step as new_upsert_catalog_object_step
 from .connection import Connection as Connection
 from .models import GetPaymentInput as GetPaymentInput
 from .models import ListPaymentsInput as ListPaymentsInput

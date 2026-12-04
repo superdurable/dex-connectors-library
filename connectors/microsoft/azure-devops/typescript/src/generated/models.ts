@@ -64,6 +64,20 @@ export function decodeCredentials(value: unknown): Credentials {
 /** Host-owned source of private connector credentials. */
 export type CredentialSource = CredentialProvider<Credentials>;
 
+/** QueryWorkItemsInput searches one project with read-only WIQL. */
+export interface QueryWorkItemsInput {
+  /** Project is the project name or ID from Azure DevOps Projects. */
+  "project": string;
+  /** WIQL is a SELECT query using Azure DevOps Work Item Query Language. */
+  "wiql": string;
+  /** Top limits returned IDs from 1 to 200. */
+  "top": number;
+}
+/** WorkItemIDs contains the identifiers returned by one WIQL query. */
+export interface WorkItemIDs {
+  /** IDs are the matching Azure DevOps work item IDs. */
+  "ids": Array<number> | null;
+}
 /** ListProjectsInput selects a bounded page of accessible projects. */
 export interface ListProjectsInput {
   /** Top is the maximum number of projects in this page, from 1 to 100. */
@@ -105,6 +119,18 @@ export interface WorkItemMetadata {
   /** WorkItemType is the Azure DevOps work item type. */
   "workItemType": string;
 }
+
+/** Runtime validator for QueryWorkItemsInput. */
+export const QueryWorkItemsInputSchema = z.strictObject({
+  "project": z.string(),
+  "wiql": z.string(),
+  "top": z.number().int(),
+}) satisfies z.ZodType<QueryWorkItemsInput>;
+
+/** Runtime validator for WorkItemIDs. */
+export const WorkItemIDsSchema = z.strictObject({
+  "ids": z.array(z.number().int()).nullable(),
+}) satisfies z.ZodType<WorkItemIDs>;
 
 /** Runtime validator for ListProjectsInput. */
 export const ListProjectsInputSchema = z.strictObject({

@@ -5,7 +5,413 @@
 import { goToBranch, newMutationStep, type Mutation, type MutationResult, type MutationStep, type MutationStepConfig, newQueryStep, type Query, type QueryResult, type QueryStep, type QueryStepConfig } from '@superdurable/connectors-sdk';
 import type { StepTarget } from '@superdurable/dex';
 import type { Connection } from './connection.js';
-import type { GetChannelInput, Channel, ListChannelMessagesInput, MessagePage, CreateMessageInput, Message, AddReactionInput, AddedReaction } from './models.js';
+import type { ListGuildMembersInput, GuildMemberPage, BanGuildMemberInput, GuildMemberChange, KickGuildMemberInput, GuildMemberRoleInput, TimeoutGuildMemberInput, UnbanGuildMemberInput, ListGuildChannelsInput, GuildChannels, CreateGuildChannelInput, Channel, UpdateChannelInput, DeleteChannelInput, GetMessageInput, Message, DeleteMessageInput, DeletedMessage, GetChannelInput, ListChannelMessagesInput, MessagePage, CreateMessageInput, AddReactionInput, AddedReaction } from './models.js';
+
+/** Configuration for the listGuildMembers connector Step. */
+export interface ListGuildMembersStepConfig<StepInput, OperationInput = ListGuildMembersInput, OperationOutput = GuildMemberPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listGuildMembers(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Discord returned one page of members. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** Discord found no server or target member. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Discord denied the member operation. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Discord returned invalid or oversized member data. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listGuildMembers Step from a named connection. */
+export function newListGuildMembersStep<StepInput, OperationInput = ListGuildMembersInput, OperationOutput = GuildMemberPage>(configuration: ListGuildMembersStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listGuildMembers(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the banGuildMember connector Step. */
+export interface BanGuildMemberStepConfig<StepInput, OperationInput = BanGuildMemberInput, OperationOutput = GuildMemberChange> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ banGuildMember(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Discord banned the member. */
+  banned: StepTarget<MutationResult<OperationOutput>>;
+  /** Discord found no server or target member. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Discord denied the member operation. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the banGuildMember Step from a named connection. */
+export function newBanGuildMemberStep<StepInput, OperationInput = BanGuildMemberInput, OperationOutput = GuildMemberChange>(configuration: BanGuildMemberStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, banned, notFound, providerRejected, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.banGuildMember(), connection: connection.reference, branches: [
+    goToBranch("banned", banned),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the kickGuildMember connector Step. */
+export interface KickGuildMemberStepConfig<StepInput, OperationInput = KickGuildMemberInput, OperationOutput = GuildMemberChange> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ kickGuildMember(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Discord removed the member. */
+  kicked: StepTarget<MutationResult<OperationOutput>>;
+  /** Discord found no server or target member. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Discord denied the member operation. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the kickGuildMember Step from a named connection. */
+export function newKickGuildMemberStep<StepInput, OperationInput = KickGuildMemberInput, OperationOutput = GuildMemberChange>(configuration: KickGuildMemberStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, kicked, notFound, providerRejected, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.kickGuildMember(), connection: connection.reference, branches: [
+    goToBranch("kicked", kicked),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the addGuildMemberRole connector Step. */
+export interface AddGuildMemberRoleStepConfig<StepInput, OperationInput = GuildMemberRoleInput, OperationOutput = GuildMemberChange> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ addGuildMemberRole(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Discord added the role. */
+  added: StepTarget<MutationResult<OperationOutput>>;
+  /** Discord found no server or target member. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Discord denied the member operation. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the addGuildMemberRole Step from a named connection. */
+export function newAddGuildMemberRoleStep<StepInput, OperationInput = GuildMemberRoleInput, OperationOutput = GuildMemberChange>(configuration: AddGuildMemberRoleStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, added, notFound, providerRejected, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.addGuildMemberRole(), connection: connection.reference, branches: [
+    goToBranch("added", added),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the removeGuildMemberRole connector Step. */
+export interface RemoveGuildMemberRoleStepConfig<StepInput, OperationInput = GuildMemberRoleInput, OperationOutput = GuildMemberChange> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ removeGuildMemberRole(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Discord removed the role. */
+  removed: StepTarget<MutationResult<OperationOutput>>;
+  /** Discord found no server or target member. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Discord denied the member operation. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the removeGuildMemberRole Step from a named connection. */
+export function newRemoveGuildMemberRoleStep<StepInput, OperationInput = GuildMemberRoleInput, OperationOutput = GuildMemberChange>(configuration: RemoveGuildMemberRoleStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, removed, notFound, providerRejected, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.removeGuildMemberRole(), connection: connection.reference, branches: [
+    goToBranch("removed", removed),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the timeoutGuildMember connector Step. */
+export interface TimeoutGuildMemberStepConfig<StepInput, OperationInput = TimeoutGuildMemberInput, OperationOutput = GuildMemberChange> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ timeoutGuildMember(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Discord set the absolute timeout. */
+  timedOut: StepTarget<MutationResult<OperationOutput>>;
+  /** Discord found no server or target member. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Discord denied the member operation. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the timeoutGuildMember Step from a named connection. */
+export function newTimeoutGuildMemberStep<StepInput, OperationInput = TimeoutGuildMemberInput, OperationOutput = GuildMemberChange>(configuration: TimeoutGuildMemberStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, timedOut, notFound, providerRejected, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.timeoutGuildMember(), connection: connection.reference, branches: [
+    goToBranch("timedOut", timedOut),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the unbanGuildMember connector Step. */
+export interface UnbanGuildMemberStepConfig<StepInput, OperationInput = UnbanGuildMemberInput, OperationOutput = GuildMemberChange> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ unbanGuildMember(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Discord removed the ban. */
+  unbanned: StepTarget<MutationResult<OperationOutput>>;
+  /** Discord found no server or target member. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Discord denied the member operation. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the unbanGuildMember Step from a named connection. */
+export function newUnbanGuildMemberStep<StepInput, OperationInput = UnbanGuildMemberInput, OperationOutput = GuildMemberChange>(configuration: UnbanGuildMemberStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, unbanned, notFound, providerRejected, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.unbanGuildMember(), connection: connection.reference, branches: [
+    goToBranch("unbanned", unbanned),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listGuildChannels connector Step. */
+export interface ListGuildChannelsStepConfig<StepInput, OperationInput = ListGuildChannelsInput, OperationOutput = GuildChannels> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listGuildChannels(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Discord returned the visible guild channels. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** Discord found no server with that ID. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Discord denied access to the server. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Discord returned invalid or oversized channel data. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listGuildChannels Step from a named connection. */
+export function newListGuildChannelsStep<StepInput, OperationInput = ListGuildChannelsInput, OperationOutput = GuildChannels>(configuration: ListGuildChannelsStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listGuildChannels(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the createGuildChannel connector Step. */
+export interface CreateGuildChannelStepConfig<StepInput, OperationInput = CreateGuildChannelInput, OperationOutput = Channel> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ createGuildChannel(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Discord created the channel and returned its ID. */
+  created: StepTarget<MutationResult<OperationOutput>>;
+  /** Discord denied channel creation. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** A channel may exist without a confirmed ID after bounded sends. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the createGuildChannel Step from a named connection. */
+export function newCreateGuildChannelStep<StepInput, OperationInput = CreateGuildChannelInput, OperationOutput = Channel>(configuration: CreateGuildChannelStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, created, providerRejected, uncertain, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.createGuildChannel(), connection: connection.reference, branches: [
+    goToBranch("created", created),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the updateChannel connector Step. */
+export interface UpdateChannelStepConfig<StepInput, OperationInput = UpdateChannelInput, OperationOutput = Channel> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ updateChannel(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Discord returned the updated channel. */
+  updated: StepTarget<MutationResult<OperationOutput>>;
+  /** Discord found no channel with that ID. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Discord denied the update. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Discord returned invalid channel data. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the updateChannel Step from a named connection. */
+export function newUpdateChannelStep<StepInput, OperationInput = UpdateChannelInput, OperationOutput = Channel>(configuration: UpdateChannelStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, updated, notFound, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.updateChannel(), connection: connection.reference, branches: [
+    goToBranch("updated", updated),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the deleteChannel connector Step. */
+export interface DeleteChannelStepConfig<StepInput, OperationInput = DeleteChannelInput, OperationOutput = Channel> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ deleteChannel(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Discord returned the deleted channel. */
+  deleted: StepTarget<MutationResult<OperationOutput>>;
+  /** Discord found no channel with that ID. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Discord denied channel deletion. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Discord returned invalid channel data. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the deleteChannel Step from a named connection. */
+export function newDeleteChannelStep<StepInput, OperationInput = DeleteChannelInput, OperationOutput = Channel>(configuration: DeleteChannelStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, deleted, notFound, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.deleteChannel(), connection: connection.reference, branches: [
+    goToBranch("deleted", deleted),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getMessage connector Step. */
+export interface GetMessageStepConfig<StepInput, OperationInput = GetMessageInput, OperationOutput = Message> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getMessage(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Discord returned the requested message. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** Discord found no channel or message with those IDs. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Discord denied access to the message. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Discord returned an invalid or oversized message response. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getMessage Step from a named connection. */
+export function newGetMessageStep<StepInput, OperationInput = GetMessageInput, OperationOutput = Message>(configuration: GetMessageStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getMessage(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the deleteMessage connector Step. */
+export interface DeleteMessageStepConfig<StepInput, OperationInput = DeleteMessageInput, OperationOutput = DeletedMessage> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ deleteMessage(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Discord deleted the message. */
+  deleted: StepTarget<MutationResult<OperationOutput>>;
+  /** Discord found no channel or message with those IDs. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Discord denied deletion of the message. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the deleteMessage Step from a named connection. */
+export function newDeleteMessageStep<StepInput, OperationInput = DeleteMessageInput, OperationOutput = DeletedMessage>(configuration: DeleteMessageStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, deleted, notFound, providerRejected, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.deleteMessage(), connection: connection.reference, branches: [
+    goToBranch("deleted", deleted),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
 
 /** Configuration for the getChannel connector Step. */
 export interface GetChannelStepConfig<StepInput, OperationInput = GetChannelInput, OperationOutput = Channel> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {

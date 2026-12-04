@@ -12,8 +12,12 @@ The runnable example is in [`go/examples/order-status`](go/examples/order-status
 
 ## Python
 
-The [Python package](python/README.md) implements `queryOrderStatus` and includes a [runnable Dex Flow](python/examples/order_status/README.md). Its 13 provider scenarios replay Go-recorded signed requests, outputs, and retry decisions. No live merchant account has been authorized for this port.
+The [Python package](python/README.md) implements `queryOrderStatus` and includes a [runnable Dex Flow](python/examples/order_status/README.md). Its provider scenarios replay Go-recorded signed requests, outputs, and retry decisions. No live merchant account has been authorized for this port.
 
 ## TypeScript
 
-The [TypeScript package](typescript/README.md) implements the same signed query and includes a runnable Dex Flow. Its 13 provider scenarios replay Go-recorded requests and retry decisions.
+The [TypeScript package](typescript/README.md) implements the same signed query and includes a runnable Dex Flow. Its provider scenarios replay Go-recorded requests and retry decisions.
+
+## Java and Rust
+
+The [Java package](java/README.md) and [Rust crate](rust/README.md) implement `queryOrderStatus`. Both Workers accept a merchant order ID and return its status code and label. Their tests replay signed Go requests, including order IDs with non-ASCII text and JSON escapes, and run a real Dex Flow against a local provider that returns 503 before a successful response.

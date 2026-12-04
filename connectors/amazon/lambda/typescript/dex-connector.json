@@ -4,7 +4,7 @@
   "package": {
     "ecosystem": "npm",
     "name": "@superdurable/connector-amazon-lambda",
-    "version": "0.1.0"
+    "version": "0.2.0"
   },
   "factories": [
     {
@@ -51,6 +51,163 @@
         "description": "GetFunctionInput identifies one Lambda function in the configured Region.",
         "properties": {
           "functionName": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "functionName"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListFunctionsStep",
+      "kind": "query",
+      "operationId": "listFunctions",
+      "inputType": "ListFunctionsInput",
+      "description": "List one page of function names and ARNs in the configured Region.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListFunctionsInput selects a bounded page of functions in the configured Region.",
+        "properties": {
+          "marker": {
+            "description": "Marker resumes from a prior page's NextMarker; blank starts at the beginning.",
+            "type": "string"
+          },
+          "maxItems": {
+            "description": "MaxItems requests 1 to 50 functions; zero uses AWS's page size.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "marker",
+          "maxItems"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newUpdateFunctionDescriptionStep",
+      "kind": "mutation",
+      "operationId": "updateFunctionDescription",
+      "inputType": "UpdateFunctionDescriptionInput",
+      "description": "Set a function's description to an absolute value.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "missing",
+          "field": "missing",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateFunctionDescriptionInput sets the complete description of one function.",
+        "properties": {
+          "description": {
+            "description": "Description replaces the entire description; blank clears it.",
+            "type": "string"
+          },
+          "functionName": {
+            "description": "FunctionName identifies the unpublished function configuration.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "description",
+          "functionName"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newDeleteFunctionStep",
+      "kind": "mutation",
+      "operationId": "deleteFunction",
+      "inputType": "DeleteFunctionInput",
+      "description": "Delete a function and all its versions and aliases by name.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteFunctionInput identifies a complete function to delete.",
+        "properties": {
+          "functionName": {
+            "description": "FunctionName identifies the complete function and all its versions and aliases.",
             "type": "string"
           }
         },

@@ -1124,6 +1124,1848 @@
       },
       "name": "listTables-transportFailure",
       "operation": "listTables"
+    },
+    {
+      "callId": "a9a0889e-74eb-58c4-bf2f-22e7c85f0df7",
+      "exchanges": [
+        {
+          "body": "{\"data\":[{\"name\":\"c0\"},{\"name\":\"c1\"},{\"name\":\"c2\"},{\"name\":\"c3\"},{\"name\":\"c4\"},{\"name\":\"c5\"},{\"name\":\"c6\"},{\"name\":\"c7\"},{\"name\":\"c8\"},{\"name\":\"c9\"},{\"name\":\"c10\"},{\"name\":\"c11\"},{\"name\":\"c12\"},{\"name\":\"c13\"},{\"name\":\"c14\"},{\"name\":\"c15\"},{\"name\":\"c16\"},{\"name\":\"c17\"},{\"name\":\"c18\"},{\"name\":\"c19\"},{\"name\":\"c20\"},{\"name\":\"c21\"},{\"name\":\"c22\"},{\"name\":\"c23\"},{\"name\":\"c24\"},{\"name\":\"c25\"},{\"name\":\"c26\"},{\"name\":\"c27\"},{\"name\":\"c28\"},{\"name\":\"c29\"},{\"name\":\"c30\"},{\"name\":\"c31\"},{\"name\":\"c32\"},{\"name\":\"c33\"},{\"name\":\"c34\"},{\"name\":\"c35\"},{\"name\":\"c36\"},{\"name\":\"c37\"},{\"name\":\"c38\"},{\"name\":\"c39\"},{\"name\":\"c40\"},{\"name\":\"c41\"},{\"name\":\"c42\"},{\"name\":\"c43\"},{\"name\":\"c44\"},{\"name\":\"c45\"},{\"name\":\"c46\"},{\"name\":\"c47\"},{\"name\":\"c48\"},{\"name\":\"c49\"},{\"name\":\"c50\"},{\"name\":\"c51\"},{\"name\":\"c52\"},{\"name\":\"c53\"},{\"name\":\"c54\"},{\"name\":\"c55\"},{\"name\":\"c56\"},{\"name\":\"c57\"},{\"name\":\"c58\"},{\"name\":\"c59\"},{\"name\":\"c60\"},{\"name\":\"c61\"},{\"name\":\"c62\"},{\"name\":\"c63\"},{\"name\":\"c64\"},{\"name\":\"c65\"},{\"name\":\"c66\"},{\"name\":\"c67\"},{\"name\":\"c68\"},{\"name\":\"c69\"},{\"name\":\"c70\"},{\"name\":\"c71\"},{\"name\":\"c72\"},{\"name\":\"c73\"},{\"name\":\"c74\"},{\"name\":\"c75\"},{\"name\":\"c76\"},{\"name\":\"c77\"},{\"name\":\"c78\"},{\"name\":\"c79\"},{\"name\":\"c80\"},{\"name\":\"c81\"},{\"name\":\"c82\"},{\"name\":\"c83\"},{\"name\":\"c84\"},{\"name\":\"c85\"},{\"name\":\"c86\"},{\"name\":\"c87\"},{\"name\":\"c88\"},{\"name\":\"c89\"},{\"name\":\"c90\"},{\"name\":\"c91\"},{\"name\":\"c92\"},{\"name\":\"c93\"},{\"name\":\"c94\"},{\"name\":\"c95\"},{\"name\":\"c96\"},{\"name\":\"c97\"},{\"name\":\"c98\"},{\"name\":\"c99\"},{\"name\":\"c100\"}],\"rows\":101}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/",
+          "query": {
+            "query": [
+              "SELECT name FROM system.databases ORDER BY name LIMIT 101 FORMAT JSON"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-Clickhouse-Key": [
+              "sample-clickhouse-password"
+            ],
+            "X-Clickhouse-User": [
+              "reader"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "hasMore": true,
+          "names": [
+            "c0",
+            "c1",
+            "c2",
+            "c3",
+            "c4",
+            "c5",
+            "c6",
+            "c7",
+            "c8",
+            "c9",
+            "c10",
+            "c11",
+            "c12",
+            "c13",
+            "c14",
+            "c15",
+            "c16",
+            "c17",
+            "c18",
+            "c19",
+            "c20",
+            "c21",
+            "c22",
+            "c23",
+            "c24",
+            "c25",
+            "c26",
+            "c27",
+            "c28",
+            "c29",
+            "c30",
+            "c31",
+            "c32",
+            "c33",
+            "c34",
+            "c35",
+            "c36",
+            "c37",
+            "c38",
+            "c39",
+            "c40",
+            "c41",
+            "c42",
+            "c43",
+            "c44",
+            "c45",
+            "c46",
+            "c47",
+            "c48",
+            "c49",
+            "c50",
+            "c51",
+            "c52",
+            "c53",
+            "c54",
+            "c55",
+            "c56",
+            "c57",
+            "c58",
+            "c59",
+            "c60",
+            "c61",
+            "c62",
+            "c63",
+            "c64",
+            "c65",
+            "c66",
+            "c67",
+            "c68",
+            "c69",
+            "c70",
+            "c71",
+            "c72",
+            "c73",
+            "c74",
+            "c75",
+            "c76",
+            "c77",
+            "c78",
+            "c79",
+            "c80",
+            "c81",
+            "c82",
+            "c83",
+            "c84",
+            "c85",
+            "c86",
+            "c87",
+            "c88",
+            "c89",
+            "c90",
+            "c91",
+            "c92",
+            "c93",
+            "c94",
+            "c95",
+            "c96",
+            "c97",
+            "c98",
+            "c99"
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listDatabases-hasMore",
+      "operation": "listDatabases"
+    },
+    {
+      "callId": "9b7f10bf-da43-5814-928d-c68af6d8bae3",
+      "exchanges": [
+        {
+          "body": "{\"data\":[{\"name\":\"c0\"},{\"name\":\"c1\"},{\"name\":\"c2\"},{\"name\":\"c3\"},{\"name\":\"c4\"},{\"name\":\"c5\"},{\"name\":\"c6\"},{\"name\":\"c7\"},{\"name\":\"c8\"},{\"name\":\"c9\"},{\"name\":\"c10\"},{\"name\":\"c11\"},{\"name\":\"c12\"},{\"name\":\"c13\"},{\"name\":\"c14\"},{\"name\":\"c15\"},{\"name\":\"c16\"},{\"name\":\"c17\"},{\"name\":\"c18\"},{\"name\":\"c19\"},{\"name\":\"c20\"},{\"name\":\"c21\"},{\"name\":\"c22\"},{\"name\":\"c23\"},{\"name\":\"c24\"},{\"name\":\"c25\"},{\"name\":\"c26\"},{\"name\":\"c27\"},{\"name\":\"c28\"},{\"name\":\"c29\"},{\"name\":\"c30\"},{\"name\":\"c31\"},{\"name\":\"c32\"},{\"name\":\"c33\"},{\"name\":\"c34\"},{\"name\":\"c35\"},{\"name\":\"c36\"},{\"name\":\"c37\"},{\"name\":\"c38\"},{\"name\":\"c39\"},{\"name\":\"c40\"},{\"name\":\"c41\"},{\"name\":\"c42\"},{\"name\":\"c43\"},{\"name\":\"c44\"},{\"name\":\"c45\"},{\"name\":\"c46\"},{\"name\":\"c47\"},{\"name\":\"c48\"},{\"name\":\"c49\"},{\"name\":\"c50\"},{\"name\":\"c51\"},{\"name\":\"c52\"},{\"name\":\"c53\"},{\"name\":\"c54\"},{\"name\":\"c55\"},{\"name\":\"c56\"},{\"name\":\"c57\"},{\"name\":\"c58\"},{\"name\":\"c59\"},{\"name\":\"c60\"},{\"name\":\"c61\"},{\"name\":\"c62\"},{\"name\":\"c63\"},{\"name\":\"c64\"},{\"name\":\"c65\"},{\"name\":\"c66\"},{\"name\":\"c67\"},{\"name\":\"c68\"},{\"name\":\"c69\"},{\"name\":\"c70\"},{\"name\":\"c71\"},{\"name\":\"c72\"},{\"name\":\"c73\"},{\"name\":\"c74\"},{\"name\":\"c75\"},{\"name\":\"c76\"},{\"name\":\"c77\"},{\"name\":\"c78\"},{\"name\":\"c79\"},{\"name\":\"c80\"},{\"name\":\"c81\"},{\"name\":\"c82\"},{\"name\":\"c83\"},{\"name\":\"c84\"},{\"name\":\"c85\"},{\"name\":\"c86\"},{\"name\":\"c87\"},{\"name\":\"c88\"},{\"name\":\"c89\"},{\"name\":\"c90\"},{\"name\":\"c91\"},{\"name\":\"c92\"},{\"name\":\"c93\"},{\"name\":\"c94\"},{\"name\":\"c95\"},{\"name\":\"c96\"},{\"name\":\"c97\"},{\"name\":\"c98\"},{\"name\":\"c99\"},{\"name\":\"\"}],\"rows\":101}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/",
+          "query": {
+            "query": [
+              "SELECT name FROM system.databases ORDER BY name LIMIT 101 FORMAT JSON"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-Clickhouse-Key": [
+              "sample-clickhouse-password"
+            ],
+            "X-Clickhouse-User": [
+              "reader"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "hasMore": false,
+          "names": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listDatabases-badLookahead",
+      "operation": "listDatabases"
+    },
+    {
+      "callId": "4cc84798-7956-5f3a-ad75-e84ee7b93c1a",
+      "exchanges": [
+        {
+          "body": "{\"data\":[{\"name\":\"c0\"},{\"name\":\"c1\"},{\"name\":\"c2\"},{\"name\":\"c3\"},{\"name\":\"c4\"},{\"name\":\"c5\"},{\"name\":\"c6\"},{\"name\":\"c7\"},{\"name\":\"c8\"},{\"name\":\"c9\"},{\"name\":\"c10\"},{\"name\":\"c11\"},{\"name\":\"c12\"},{\"name\":\"c13\"},{\"name\":\"c14\"},{\"name\":\"c15\"},{\"name\":\"c16\"},{\"name\":\"c17\"},{\"name\":\"c18\"},{\"name\":\"c19\"},{\"name\":\"c20\"},{\"name\":\"c21\"},{\"name\":\"c22\"},{\"name\":\"c23\"},{\"name\":\"c24\"},{\"name\":\"c25\"},{\"name\":\"c26\"},{\"name\":\"c27\"},{\"name\":\"c28\"},{\"name\":\"c29\"},{\"name\":\"c30\"},{\"name\":\"c31\"},{\"name\":\"c32\"},{\"name\":\"c33\"},{\"name\":\"c34\"},{\"name\":\"c35\"},{\"name\":\"c36\"},{\"name\":\"c37\"},{\"name\":\"c38\"},{\"name\":\"c39\"},{\"name\":\"c40\"},{\"name\":\"c41\"},{\"name\":\"c42\"},{\"name\":\"c43\"},{\"name\":\"c44\"},{\"name\":\"c45\"},{\"name\":\"c46\"},{\"name\":\"c47\"},{\"name\":\"c48\"},{\"name\":\"c49\"},{\"name\":\"c50\"},{\"name\":\"c51\"},{\"name\":\"c52\"},{\"name\":\"c53\"},{\"name\":\"c54\"},{\"name\":\"c55\"},{\"name\":\"c56\"},{\"name\":\"c57\"},{\"name\":\"c58\"},{\"name\":\"c59\"},{\"name\":\"c60\"},{\"name\":\"c61\"},{\"name\":\"c62\"},{\"name\":\"c63\"},{\"name\":\"c64\"},{\"name\":\"c65\"},{\"name\":\"c66\"},{\"name\":\"c67\"},{\"name\":\"c68\"},{\"name\":\"c69\"},{\"name\":\"c70\"},{\"name\":\"c71\"},{\"name\":\"c72\"},{\"name\":\"c73\"},{\"name\":\"c74\"},{\"name\":\"c75\"},{\"name\":\"c76\"},{\"name\":\"c77\"},{\"name\":\"c78\"},{\"name\":\"c79\"},{\"name\":\"c80\"},{\"name\":\"c81\"},{\"name\":\"c82\"},{\"name\":\"c83\"},{\"name\":\"c84\"},{\"name\":\"c85\"},{\"name\":\"c86\"},{\"name\":\"c87\"},{\"name\":\"c88\"},{\"name\":\"c89\"},{\"name\":\"c90\"},{\"name\":\"c91\"},{\"name\":\"c92\"},{\"name\":\"c93\"},{\"name\":\"c94\"},{\"name\":\"c95\"},{\"name\":\"c96\"},{\"name\":\"c97\"},{\"name\":\"c98\"},{\"name\":\"c99\"},{\"name\":\"c100\"},{\"name\":\"c0\"}],\"rows\":102}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/",
+          "query": {
+            "query": [
+              "SELECT name FROM system.databases ORDER BY name LIMIT 101 FORMAT JSON"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-Clickhouse-Key": [
+              "sample-clickhouse-password"
+            ],
+            "X-Clickhouse-User": [
+              "reader"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "hasMore": false,
+          "names": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listDatabases-tooManyRows",
+      "operation": "listDatabases"
+    },
+    {
+      "callId": "7b196e54-0859-55af-89a4-febc41fce212",
+      "exchanges": [
+        {
+          "body": "{\"data\":[],\"rows\":0.0}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/",
+          "query": {
+            "query": [
+              "SELECT name FROM system.databases ORDER BY name LIMIT 101 FORMAT JSON"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-Clickhouse-Key": [
+              "sample-clickhouse-password"
+            ],
+            "X-Clickhouse-User": [
+              "reader"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "hasMore": false,
+          "names": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listDatabases-jsonNumberRows",
+      "operation": "listDatabases"
+    },
+    {
+      "callId": "b3d87312-5314-54ff-bae3-76fff8f63ab4",
+      "exchanges": [
+        {
+          "body": "{\"DATA\":[]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/",
+          "query": {
+            "query": [
+              "SELECT name FROM system.databases ORDER BY name LIMIT 101 FORMAT JSON"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-Clickhouse-Key": [
+              "sample-clickhouse-password"
+            ],
+            "X-Clickhouse-User": [
+              "reader"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "hasMore": false,
+          "names": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listDatabases-emptyDefaultCount",
+      "operation": "listDatabases"
+    },
+    {
+      "callId": "809d8093-1041-57f6-8fda-b6f98bd1480a",
+      "exchanges": [
+        {
+          "body": "{\"data\":[{\"name\":\"c0\"}],\"rows\":1}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/",
+          "query": {
+            "query": [
+              "SELECT name FROM system.databases ORDER BY name LIMIT 101 FORMAT JSON"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-Clickhouse-Key": [
+              "sample-clickhouse-password"
+            ],
+            "X-Clickhouse-User": [
+              "reader"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "RESPONSE_TOO_LARGE",
+        "output": {
+          "hasMore": false,
+          "names": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listDatabases-response-smallLimit",
+      "operation": "listDatabases"
+    },
+    {
+      "callId": "130f5f9f-1ddf-562d-908e-b9628beffe20",
+      "exchanges": [
+        {
+          "body": "{\"data\":[{\"name\":\"c0\"}],\"rows\":1}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/",
+          "query": {
+            "query": [
+              "SELECT name FROM system.databases ORDER BY name LIMIT 101 FORMAT JSON"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-Clickhouse-Key": [
+              "sample-clickhouse-password"
+            ],
+            "X-Clickhouse-User": [
+              "reader"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "hasMore": false,
+          "names": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listDatabases-httpRejected-smallLimit",
+      "operation": "listDatabases"
+    },
+    {
+      "callId": "97f1f23b-ac5f-5b9e-bfe1-fe5fee78efe7",
+      "exchanges": [
+        {
+          "body": "{\"data\":[{\"name\":\"c0\"}],\"rows\":1}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/",
+          "query": {
+            "query": [
+              "SELECT name FROM system.databases ORDER BY name LIMIT 101 FORMAT JSON"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-Clickhouse-Key": [
+              "sample-clickhouse-password"
+            ],
+            "X-Clickhouse-User": [
+              "reader"
+            ]
+          },
+          "status": 503
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listDatabases-busy-smallLimit",
+      "operation": "listDatabases"
+    },
+    {
+      "callId": "acc01b1a-9f20-575c-a14b-400fc7bba27e",
+      "exchanges": [
+        {
+          "body": "{\"data\":[{\"name\":\"c0\"},{\"name\":\"c1\"},{\"name\":\"c2\"},{\"name\":\"c3\"},{\"name\":\"c4\"},{\"name\":\"c5\"},{\"name\":\"c6\"},{\"name\":\"c7\"},{\"name\":\"c8\"},{\"name\":\"c9\"},{\"name\":\"c10\"},{\"name\":\"c11\"},{\"name\":\"c12\"},{\"name\":\"c13\"},{\"name\":\"c14\"},{\"name\":\"c15\"},{\"name\":\"c16\"},{\"name\":\"c17\"},{\"name\":\"c18\"},{\"name\":\"c19\"},{\"name\":\"c20\"},{\"name\":\"c21\"},{\"name\":\"c22\"},{\"name\":\"c23\"},{\"name\":\"c24\"},{\"name\":\"c25\"},{\"name\":\"c26\"},{\"name\":\"c27\"},{\"name\":\"c28\"},{\"name\":\"c29\"},{\"name\":\"c30\"},{\"name\":\"c31\"},{\"name\":\"c32\"},{\"name\":\"c33\"},{\"name\":\"c34\"},{\"name\":\"c35\"},{\"name\":\"c36\"},{\"name\":\"c37\"},{\"name\":\"c38\"},{\"name\":\"c39\"},{\"name\":\"c40\"},{\"name\":\"c41\"},{\"name\":\"c42\"},{\"name\":\"c43\"},{\"name\":\"c44\"},{\"name\":\"c45\"},{\"name\":\"c46\"},{\"name\":\"c47\"},{\"name\":\"c48\"},{\"name\":\"c49\"},{\"name\":\"c50\"},{\"name\":\"c51\"},{\"name\":\"c52\"},{\"name\":\"c53\"},{\"name\":\"c54\"},{\"name\":\"c55\"},{\"name\":\"c56\"},{\"name\":\"c57\"},{\"name\":\"c58\"},{\"name\":\"c59\"},{\"name\":\"c60\"},{\"name\":\"c61\"},{\"name\":\"c62\"},{\"name\":\"c63\"},{\"name\":\"c64\"},{\"name\":\"c65\"},{\"name\":\"c66\"},{\"name\":\"c67\"},{\"name\":\"c68\"},{\"name\":\"c69\"},{\"name\":\"c70\"},{\"name\":\"c71\"},{\"name\":\"c72\"},{\"name\":\"c73\"},{\"name\":\"c74\"},{\"name\":\"c75\"},{\"name\":\"c76\"},{\"name\":\"c77\"},{\"name\":\"c78\"},{\"name\":\"c79\"},{\"name\":\"c80\"},{\"name\":\"c81\"},{\"name\":\"c82\"},{\"name\":\"c83\"},{\"name\":\"c84\"},{\"name\":\"c85\"},{\"name\":\"c86\"},{\"name\":\"c87\"},{\"name\":\"c88\"},{\"name\":\"c89\"},{\"name\":\"c90\"},{\"name\":\"c91\"},{\"name\":\"c92\"},{\"name\":\"c93\"},{\"name\":\"c94\"},{\"name\":\"c95\"},{\"name\":\"c96\"},{\"name\":\"c97\"},{\"name\":\"c98\"},{\"name\":\"c99\"},{\"name\":\"\"}],\"rows\":101}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/",
+          "query": {
+            "param_database": [
+              "analytics"
+            ],
+            "query": [
+              "SELECT name FROM system.tables WHERE database = {database:String} ORDER BY name LIMIT 101 FORMAT JSON"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-Clickhouse-Key": [
+              "sample-clickhouse-password"
+            ],
+            "X-Clickhouse-User": [
+              "reader"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "database": "",
+          "hasMore": false,
+          "names": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "database": "analytics"
+      },
+      "name": "listTables-badLookahead",
+      "operation": "listTables"
+    },
+    {
+      "callId": "f057edd0-0d5e-50d5-b3df-bb962de1bc48",
+      "exchanges": [
+        {
+          "body": "{\"data\":[{\"name\":\"c0\"},{\"name\":\"c1\"},{\"name\":\"c2\"},{\"name\":\"c3\"},{\"name\":\"c4\"},{\"name\":\"c5\"},{\"name\":\"c6\"},{\"name\":\"c7\"},{\"name\":\"c8\"},{\"name\":\"c9\"},{\"name\":\"c10\"},{\"name\":\"c11\"},{\"name\":\"c12\"},{\"name\":\"c13\"},{\"name\":\"c14\"},{\"name\":\"c15\"},{\"name\":\"c16\"},{\"name\":\"c17\"},{\"name\":\"c18\"},{\"name\":\"c19\"},{\"name\":\"c20\"},{\"name\":\"c21\"},{\"name\":\"c22\"},{\"name\":\"c23\"},{\"name\":\"c24\"},{\"name\":\"c25\"},{\"name\":\"c26\"},{\"name\":\"c27\"},{\"name\":\"c28\"},{\"name\":\"c29\"},{\"name\":\"c30\"},{\"name\":\"c31\"},{\"name\":\"c32\"},{\"name\":\"c33\"},{\"name\":\"c34\"},{\"name\":\"c35\"},{\"name\":\"c36\"},{\"name\":\"c37\"},{\"name\":\"c38\"},{\"name\":\"c39\"},{\"name\":\"c40\"},{\"name\":\"c41\"},{\"name\":\"c42\"},{\"name\":\"c43\"},{\"name\":\"c44\"},{\"name\":\"c45\"},{\"name\":\"c46\"},{\"name\":\"c47\"},{\"name\":\"c48\"},{\"name\":\"c49\"},{\"name\":\"c50\"},{\"name\":\"c51\"},{\"name\":\"c52\"},{\"name\":\"c53\"},{\"name\":\"c54\"},{\"name\":\"c55\"},{\"name\":\"c56\"},{\"name\":\"c57\"},{\"name\":\"c58\"},{\"name\":\"c59\"},{\"name\":\"c60\"},{\"name\":\"c61\"},{\"name\":\"c62\"},{\"name\":\"c63\"},{\"name\":\"c64\"},{\"name\":\"c65\"},{\"name\":\"c66\"},{\"name\":\"c67\"},{\"name\":\"c68\"},{\"name\":\"c69\"},{\"name\":\"c70\"},{\"name\":\"c71\"},{\"name\":\"c72\"},{\"name\":\"c73\"},{\"name\":\"c74\"},{\"name\":\"c75\"},{\"name\":\"c76\"},{\"name\":\"c77\"},{\"name\":\"c78\"},{\"name\":\"c79\"},{\"name\":\"c80\"},{\"name\":\"c81\"},{\"name\":\"c82\"},{\"name\":\"c83\"},{\"name\":\"c84\"},{\"name\":\"c85\"},{\"name\":\"c86\"},{\"name\":\"c87\"},{\"name\":\"c88\"},{\"name\":\"c89\"},{\"name\":\"c90\"},{\"name\":\"c91\"},{\"name\":\"c92\"},{\"name\":\"c93\"},{\"name\":\"c94\"},{\"name\":\"c95\"},{\"name\":\"c96\"},{\"name\":\"c97\"},{\"name\":\"c98\"},{\"name\":\"c99\"},{\"name\":\"c100\"},{\"name\":\"c0\"}],\"rows\":102}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/",
+          "query": {
+            "param_database": [
+              "analytics"
+            ],
+            "query": [
+              "SELECT name FROM system.tables WHERE database = {database:String} ORDER BY name LIMIT 101 FORMAT JSON"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-Clickhouse-Key": [
+              "sample-clickhouse-password"
+            ],
+            "X-Clickhouse-User": [
+              "reader"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "database": "",
+          "hasMore": false,
+          "names": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "database": "analytics"
+      },
+      "name": "listTables-tooManyRows",
+      "operation": "listTables"
+    },
+    {
+      "callId": "527af3db-300f-5bbc-9270-002a0c81affd",
+      "exchanges": [
+        {
+          "body": "{\"data\":[],\"rows\":0.0}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/",
+          "query": {
+            "param_database": [
+              "analytics"
+            ],
+            "query": [
+              "SELECT name FROM system.tables WHERE database = {database:String} ORDER BY name LIMIT 101 FORMAT JSON"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-Clickhouse-Key": [
+              "sample-clickhouse-password"
+            ],
+            "X-Clickhouse-User": [
+              "reader"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "database": "",
+          "hasMore": false,
+          "names": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "database": "analytics"
+      },
+      "name": "listTables-jsonNumberRows",
+      "operation": "listTables"
+    },
+    {
+      "callId": "dfe09e76-2aa2-5947-afcd-9fca5ee3d0a0",
+      "exchanges": [
+        {
+          "body": "{\"DATA\":[]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/",
+          "query": {
+            "param_database": [
+              "analytics"
+            ],
+            "query": [
+              "SELECT name FROM system.tables WHERE database = {database:String} ORDER BY name LIMIT 101 FORMAT JSON"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-Clickhouse-Key": [
+              "sample-clickhouse-password"
+            ],
+            "X-Clickhouse-User": [
+              "reader"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "database": "analytics",
+          "hasMore": false,
+          "names": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "database": "analytics"
+      },
+      "name": "listTables-emptyDefaultCount",
+      "operation": "listTables"
+    },
+    {
+      "callId": "f6be5663-fb43-5037-b262-2e5427e42105",
+      "exchanges": [
+        {
+          "body": "{\"data\":[{\"name\":\"c0\"}],\"rows\":1}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/",
+          "query": {
+            "param_database": [
+              "analytics"
+            ],
+            "query": [
+              "SELECT name FROM system.tables WHERE database = {database:String} ORDER BY name LIMIT 101 FORMAT JSON"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-Clickhouse-Key": [
+              "sample-clickhouse-password"
+            ],
+            "X-Clickhouse-User": [
+              "reader"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "RESPONSE_TOO_LARGE",
+        "output": {
+          "database": "",
+          "hasMore": false,
+          "names": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "database": "analytics"
+      },
+      "name": "listTables-response-smallLimit",
+      "operation": "listTables"
+    },
+    {
+      "callId": "ef7b37f5-3721-56bf-8532-e48291cc1273",
+      "exchanges": [
+        {
+          "body": "{\"data\":[{\"name\":\"c0\"}],\"rows\":1}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/",
+          "query": {
+            "param_database": [
+              "analytics"
+            ],
+            "query": [
+              "SELECT name FROM system.tables WHERE database = {database:String} ORDER BY name LIMIT 101 FORMAT JSON"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-Clickhouse-Key": [
+              "sample-clickhouse-password"
+            ],
+            "X-Clickhouse-User": [
+              "reader"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "database": "",
+          "hasMore": false,
+          "names": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "database": "analytics"
+      },
+      "name": "listTables-httpRejected-smallLimit",
+      "operation": "listTables"
+    },
+    {
+      "callId": "dc4379fd-bea4-5bbf-bab8-25f1939a6547",
+      "exchanges": [
+        {
+          "body": "{\"data\":[{\"name\":\"c0\"}],\"rows\":1}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/",
+          "query": {
+            "param_database": [
+              "analytics"
+            ],
+            "query": [
+              "SELECT name FROM system.tables WHERE database = {database:String} ORDER BY name LIMIT 101 FORMAT JSON"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-Clickhouse-Key": [
+              "sample-clickhouse-password"
+            ],
+            "X-Clickhouse-User": [
+              "reader"
+            ]
+          },
+          "status": 503
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "database": "analytics"
+      },
+      "name": "listTables-busy-smallLimit",
+      "operation": "listTables"
+    },
+    {
+      "callId": "eaf772b1-df80-504f-82f5-2af4832f997b",
+      "exchanges": [
+        {
+          "body": "{\"data\":[{\"name\":\"c0\"}],\"rows\":1}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/",
+          "query": {
+            "param_database": [
+              "运营 / Q1 \u0026 Q2"
+            ],
+            "query": [
+              "SELECT name FROM system.tables WHERE database = {database:String} ORDER BY name LIMIT 101 FORMAT JSON"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-Clickhouse-Key": [
+              "sample-clickhouse-password"
+            ],
+            "X-Clickhouse-User": [
+              "reader"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "database": "运营 / Q1 \u0026 Q2",
+          "hasMore": false,
+          "names": [
+            "c0"
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "database": "运营 / Q1 \u0026 Q2"
+      },
+      "name": "listTables-boundIdentifier",
+      "operation": "listTables"
+    },
+    {
+      "callId": "19639be8-06d4-5961-937c-00d6118f134a",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "database": "",
+          "hasMore": false,
+          "names": []
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "database": "列列列列列列列列列列列列列列列列列列列列列列列列列列列列列列列列列列列列列列列列列列列"
+      },
+      "name": "listTables-overlongIdentifier",
+      "operation": "listTables"
+    },
+    {
+      "callId": "ab28b55c-8f53-56d5-9e63-11c15fb4383d",
+      "exchanges": [
+        {
+          "body": "{\"data\":[{\"name\":\"c0\",\"type\":\"Nullable(String)\"},{\"name\":\"c1\",\"type\":\"Nullable(String)\"},{\"name\":\"c2\",\"type\":\"Nullable(String)\"},{\"name\":\"c3\",\"type\":\"Nullable(String)\"},{\"name\":\"c4\",\"type\":\"Nullable(String)\"},{\"name\":\"c5\",\"type\":\"Nullable(String)\"},{\"name\":\"c6\",\"type\":\"Nullable(String)\"},{\"name\":\"c7\",\"type\":\"Nullable(String)\"},{\"name\":\"c8\",\"type\":\"Nullable(String)\"},{\"name\":\"c9\",\"type\":\"Nullable(String)\"},{\"name\":\"c10\",\"type\":\"Nullable(String)\"},{\"name\":\"c11\",\"type\":\"Nullable(String)\"},{\"name\":\"c12\",\"type\":\"Nullable(String)\"},{\"name\":\"c13\",\"type\":\"Nullable(String)\"},{\"name\":\"c14\",\"type\":\"Nullable(String)\"},{\"name\":\"c15\",\"type\":\"Nullable(String)\"},{\"name\":\"c16\",\"type\":\"Nullable(String)\"},{\"name\":\"c17\",\"type\":\"Nullable(String)\"},{\"name\":\"c18\",\"type\":\"Nullable(String)\"},{\"name\":\"c19\",\"type\":\"Nullable(String)\"},{\"name\":\"c20\",\"type\":\"Nullable(String)\"},{\"name\":\"c21\",\"type\":\"Nullable(String)\"},{\"name\":\"c22\",\"type\":\"Nullable(String)\"},{\"name\":\"c23\",\"type\":\"Nullable(String)\"},{\"name\":\"c24\",\"type\":\"Nullable(String)\"},{\"name\":\"c25\",\"type\":\"Nullable(String)\"},{\"name\":\"c26\",\"type\":\"Nullable(String)\"},{\"name\":\"c27\",\"type\":\"Nullable(String)\"},{\"name\":\"c28\",\"type\":\"Nullable(String)\"},{\"name\":\"c29\",\"type\":\"Nullable(String)\"},{\"name\":\"c30\",\"type\":\"Nullable(String)\"},{\"name\":\"c31\",\"type\":\"Nullable(String)\"},{\"name\":\"c32\",\"type\":\"Nullable(String)\"},{\"name\":\"c33\",\"type\":\"Nullable(String)\"},{\"name\":\"c34\",\"type\":\"Nullable(String)\"},{\"name\":\"c35\",\"type\":\"Nullable(String)\"},{\"name\":\"c36\",\"type\":\"Nullable(String)\"},{\"name\":\"c37\",\"type\":\"Nullable(String)\"},{\"name\":\"c38\",\"type\":\"Nullable(String)\"},{\"name\":\"c39\",\"type\":\"Nullable(String)\"},{\"name\":\"c40\",\"type\":\"Nullable(String)\"},{\"name\":\"c41\",\"type\":\"Nullable(String)\"},{\"name\":\"c42\",\"type\":\"Nullable(String)\"},{\"name\":\"c43\",\"type\":\"Nullable(String)\"},{\"name\":\"c44\",\"type\":\"Nullable(String)\"},{\"name\":\"c45\",\"type\":\"Nullable(String)\"},{\"name\":\"c46\",\"type\":\"Nullable(String)\"},{\"name\":\"c47\",\"type\":\"Nullable(String)\"},{\"name\":\"c48\",\"type\":\"Nullable(String)\"},{\"name\":\"c49\",\"type\":\"Nullable(String)\"},{\"name\":\"c50\",\"type\":\"Nullable(String)\"},{\"name\":\"c51\",\"type\":\"Nullable(String)\"},{\"name\":\"c52\",\"type\":\"Nullable(String)\"},{\"name\":\"c53\",\"type\":\"Nullable(String)\"},{\"name\":\"c54\",\"type\":\"Nullable(String)\"},{\"name\":\"c55\",\"type\":\"Nullable(String)\"},{\"name\":\"c56\",\"type\":\"Nullable(String)\"},{\"name\":\"c57\",\"type\":\"Nullable(String)\"},{\"name\":\"c58\",\"type\":\"Nullable(String)\"},{\"name\":\"c59\",\"type\":\"Nullable(String)\"},{\"name\":\"c60\",\"type\":\"Nullable(String)\"},{\"name\":\"c61\",\"type\":\"Nullable(String)\"},{\"name\":\"c62\",\"type\":\"Nullable(String)\"},{\"name\":\"c63\",\"type\":\"Nullable(String)\"},{\"name\":\"c64\",\"type\":\"Nullable(String)\"},{\"name\":\"c65\",\"type\":\"Nullable(String)\"},{\"name\":\"c66\",\"type\":\"Nullable(String)\"},{\"name\":\"c67\",\"type\":\"Nullable(String)\"},{\"name\":\"c68\",\"type\":\"Nullable(String)\"},{\"name\":\"c69\",\"type\":\"Nullable(String)\"},{\"name\":\"c70\",\"type\":\"Nullable(String)\"},{\"name\":\"c71\",\"type\":\"Nullable(String)\"},{\"name\":\"c72\",\"type\":\"Nullable(String)\"},{\"name\":\"c73\",\"type\":\"Nullable(String)\"},{\"name\":\"c74\",\"type\":\"Nullable(String)\"},{\"name\":\"c75\",\"type\":\"Nullable(String)\"},{\"name\":\"c76\",\"type\":\"Nullable(String)\"},{\"name\":\"c77\",\"type\":\"Nullable(String)\"},{\"name\":\"c78\",\"type\":\"Nullable(String)\"},{\"name\":\"c79\",\"type\":\"Nullable(String)\"},{\"name\":\"c80\",\"type\":\"Nullable(String)\"},{\"name\":\"c81\",\"type\":\"Nullable(String)\"},{\"name\":\"c82\",\"type\":\"Nullable(String)\"},{\"name\":\"c83\",\"type\":\"Nullable(String)\"},{\"name\":\"c84\",\"type\":\"Nullable(String)\"},{\"name\":\"c85\",\"type\":\"Nullable(String)\"},{\"name\":\"c86\",\"type\":\"Nullable(String)\"},{\"name\":\"c87\",\"type\":\"Nullable(String)\"},{\"name\":\"c88\",\"type\":\"Nullable(String)\"},{\"name\":\"c89\",\"type\":\"Nullable(String)\"},{\"name\":\"c90\",\"type\":\"Nullable(String)\"},{\"name\":\"c91\",\"type\":\"Nullable(String)\"},{\"name\":\"c92\",\"type\":\"Nullable(String)\"},{\"name\":\"c93\",\"type\":\"Nullable(String)\"},{\"name\":\"c94\",\"type\":\"Nullable(String)\"},{\"name\":\"c95\",\"type\":\"Nullable(String)\"},{\"name\":\"c96\",\"type\":\"Nullable(String)\"},{\"name\":\"c97\",\"type\":\"Nullable(String)\"},{\"name\":\"c98\",\"type\":\"Nullable(String)\"},{\"name\":\"c99\",\"type\":\"Nullable(String)\"},{\"name\":\"c100\",\"type\":\"Nullable(String)\"}],\"rows\":101}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/",
+          "query": {
+            "param_database": [
+              "analytics"
+            ],
+            "param_table": [
+              "events"
+            ],
+            "query": [
+              "SELECT name, type FROM system.columns WHERE database = {database:String} AND table = {table:String} ORDER BY position LIMIT 101 FORMAT JSON"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-Clickhouse-Key": [
+              "sample-clickhouse-password"
+            ],
+            "X-Clickhouse-User": [
+              "reader"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "columns": [
+            {
+              "name": "c0",
+              "type": "Nullable(String)"
+            },
+            {
+              "name": "c1",
+              "type": "Nullable(String)"
+            },
+            {
+              "name": "c2",
+              "type": "Nullable(String)"
+            },
+            {
+              "name": "c3",
+              "type": "Nullable(String)"
+            },
+            {
+              "name": "c4",
+              "type": "Nullable(String)"
+            },
+            {
+              "name": "c5",
+              "type": "Nullable(String)"
+            },
+            {
+              "name": "c6",
+              "type": "Nullable(String)"
+            },
+            {
+              "name": "c7",
+              "type": "Nullable(String)"
+            },
+            {
+              "name": "c8",
+              "type": "Nullable(String)"
+            },
+            {
+              "name": "c9",
+              "type": "Nullable(String)"
+            },
+            {
+              "name": "c10",
+              "type": "Nullable(String)"
+            },
+            {
+              "name": "c11",
+              "type": "Nullable(String)"
+            },
+            {
+              "name": "c12",
+              "type": "Nullable(String)"
+            },
+            {
+              "name": "c13",
+              "type": "Nullable(String)"
+            },
+            {
+              "name": "c14",
+              "type": "Nullable(String)"
+            },
+            {
+              "name": "c15",
+              "type": "Nullable(String)"
+            },
+            {
+              "name": "c16",
+              "type": "Nullable(String)"
+            },
+            {
+              "name": "c17",
+              "type": "Nullable(String)"
+            },
+            {
+              "name": "c18",
+              "type": "Nullable(String)"
+            },
+            {
+              "name": "c19",
+              "type": "Nullable(String)"
+            },
+            {
+              "name": "c20",
+              "type": "Nullable(String)"
+            },
+            {
+              "name": "c21",
+              "type": "Nullable(String)"
+            },
+            {
+              "name": "c22",
+              "type": "Nullable(String)"
+            },
+            {
+              "name": "c23",
+              "type": "Nullable(String)"
+            },
+            {
+              "name": "c24",
+              "type": "Nullable(String)"
+            },
+            {
+              "name": "c25",
+              "type": "Nullable(String)"
+            },
+            {
+              "name": "c26",
+              "type": "Nullable(String)"
+            },
+            {
+              "name": "c27",
+              "type": "Nullable(String)"
+            },
+            {
+              "name": "c28",
+              "type": "Nullable(String)"
+            },
+            {
+              "name": "c29",
+              "type": "Nullable(String)"
+            },
+            {
+              "name": "c30",
+              "type": "Nullable(String)"
+            },
+            {
+              "name": "c31",
+              "type": "Nullable(String)"
+            },
+            {
+              "name": "c32",
+              "type": "Nullable(String)"
+            },
+            {
+              "name": "c33",
+              "type": "Nullable(String)"
+            },
+            {
+              "name": "c34",
+              "type": "Nullable(String)"
+            },
+            {
+              "name": "c35",
+              "type": "Nullable(String)"
+            },
+            {
+              "name": "c36",
+              "type": "Nullable(String)"
+            },
+            {
+              "name": "c37",
+              "type": "Nullable(String)"
+            },
+            {
+              "name": "c38",
+              "type": "Nullable(String)"
+            },
+            {
+              "name": "c39",
+              "type": "Nullable(String)"
+            },
+            {
+              "name": "c40",
+              "type": "Nullable(String)"
+            },
+            {
+              "name": "c41",
+              "type": "Nullable(String)"
+            },
+            {
+              "name": "c42",
+              "type": "Nullable(String)"
+            },
+            {
+              "name": "c43",
+              "type": "Nullable(String)"
+            },
+            {
+              "name": "c44",
+              "type": "Nullable(String)"
+            },
+            {
+              "name": "c45",
+              "type": "Nullable(String)"
+            },
+            {
+              "name": "c46",
+              "type": "Nullable(String)"
+            },
+            {
+              "name": "c47",
+              "type": "Nullable(String)"
+            },
+            {
+              "name": "c48",
+              "type": "Nullable(String)"
+            },
+            {
+              "name": "c49",
+              "type": "Nullable(String)"
+            },
+            {
+              "name": "c50",
+              "type": "Nullable(String)"
+            },
+            {
+              "name": "c51",
+              "type": "Nullable(String)"
+            },
+            {
+              "name": "c52",
+              "type": "Nullable(String)"
+            },
+            {
+              "name": "c53",
+              "type": "Nullable(String)"
+            },
+            {
+              "name": "c54",
+              "type": "Nullable(String)"
+            },
+            {
+              "name": "c55",
+              "type": "Nullable(String)"
+            },
+            {
+              "name": "c56",
+              "type": "Nullable(String)"
+            },
+            {
+              "name": "c57",
+              "type": "Nullable(String)"
+            },
+            {
+              "name": "c58",
+              "type": "Nullable(String)"
+            },
+            {
+              "name": "c59",
+              "type": "Nullable(String)"
+            },
+            {
+              "name": "c60",
+              "type": "Nullable(String)"
+            },
+            {
+              "name": "c61",
+              "type": "Nullable(String)"
+            },
+            {
+              "name": "c62",
+              "type": "Nullable(String)"
+            },
+            {
+              "name": "c63",
+              "type": "Nullable(String)"
+            },
+            {
+              "name": "c64",
+              "type": "Nullable(String)"
+            },
+            {
+              "name": "c65",
+              "type": "Nullable(String)"
+            },
+            {
+              "name": "c66",
+              "type": "Nullable(String)"
+            },
+            {
+              "name": "c67",
+              "type": "Nullable(String)"
+            },
+            {
+              "name": "c68",
+              "type": "Nullable(String)"
+            },
+            {
+              "name": "c69",
+              "type": "Nullable(String)"
+            },
+            {
+              "name": "c70",
+              "type": "Nullable(String)"
+            },
+            {
+              "name": "c71",
+              "type": "Nullable(String)"
+            },
+            {
+              "name": "c72",
+              "type": "Nullable(String)"
+            },
+            {
+              "name": "c73",
+              "type": "Nullable(String)"
+            },
+            {
+              "name": "c74",
+              "type": "Nullable(String)"
+            },
+            {
+              "name": "c75",
+              "type": "Nullable(String)"
+            },
+            {
+              "name": "c76",
+              "type": "Nullable(String)"
+            },
+            {
+              "name": "c77",
+              "type": "Nullable(String)"
+            },
+            {
+              "name": "c78",
+              "type": "Nullable(String)"
+            },
+            {
+              "name": "c79",
+              "type": "Nullable(String)"
+            },
+            {
+              "name": "c80",
+              "type": "Nullable(String)"
+            },
+            {
+              "name": "c81",
+              "type": "Nullable(String)"
+            },
+            {
+              "name": "c82",
+              "type": "Nullable(String)"
+            },
+            {
+              "name": "c83",
+              "type": "Nullable(String)"
+            },
+            {
+              "name": "c84",
+              "type": "Nullable(String)"
+            },
+            {
+              "name": "c85",
+              "type": "Nullable(String)"
+            },
+            {
+              "name": "c86",
+              "type": "Nullable(String)"
+            },
+            {
+              "name": "c87",
+              "type": "Nullable(String)"
+            },
+            {
+              "name": "c88",
+              "type": "Nullable(String)"
+            },
+            {
+              "name": "c89",
+              "type": "Nullable(String)"
+            },
+            {
+              "name": "c90",
+              "type": "Nullable(String)"
+            },
+            {
+              "name": "c91",
+              "type": "Nullable(String)"
+            },
+            {
+              "name": "c92",
+              "type": "Nullable(String)"
+            },
+            {
+              "name": "c93",
+              "type": "Nullable(String)"
+            },
+            {
+              "name": "c94",
+              "type": "Nullable(String)"
+            },
+            {
+              "name": "c95",
+              "type": "Nullable(String)"
+            },
+            {
+              "name": "c96",
+              "type": "Nullable(String)"
+            },
+            {
+              "name": "c97",
+              "type": "Nullable(String)"
+            },
+            {
+              "name": "c98",
+              "type": "Nullable(String)"
+            },
+            {
+              "name": "c99",
+              "type": "Nullable(String)"
+            }
+          ],
+          "database": "analytics",
+          "hasMore": true,
+          "table": "events"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "database": "analytics",
+        "table": "events"
+      },
+      "name": "listColumns-hasMore",
+      "operation": "listColumns"
+    },
+    {
+      "callId": "92bfe9db-5bab-5670-a71d-f8a4961bf43d",
+      "exchanges": [
+        {
+          "body": "{\"data\":[{\"name\":\"c0\",\"type\":\"Nullable(String)\"},{\"name\":\"c1\",\"type\":\"Nullable(String)\"},{\"name\":\"c2\",\"type\":\"Nullable(String)\"},{\"name\":\"c3\",\"type\":\"Nullable(String)\"},{\"name\":\"c4\",\"type\":\"Nullable(String)\"},{\"name\":\"c5\",\"type\":\"Nullable(String)\"},{\"name\":\"c6\",\"type\":\"Nullable(String)\"},{\"name\":\"c7\",\"type\":\"Nullable(String)\"},{\"name\":\"c8\",\"type\":\"Nullable(String)\"},{\"name\":\"c9\",\"type\":\"Nullable(String)\"},{\"name\":\"c10\",\"type\":\"Nullable(String)\"},{\"name\":\"c11\",\"type\":\"Nullable(String)\"},{\"name\":\"c12\",\"type\":\"Nullable(String)\"},{\"name\":\"c13\",\"type\":\"Nullable(String)\"},{\"name\":\"c14\",\"type\":\"Nullable(String)\"},{\"name\":\"c15\",\"type\":\"Nullable(String)\"},{\"name\":\"c16\",\"type\":\"Nullable(String)\"},{\"name\":\"c17\",\"type\":\"Nullable(String)\"},{\"name\":\"c18\",\"type\":\"Nullable(String)\"},{\"name\":\"c19\",\"type\":\"Nullable(String)\"},{\"name\":\"c20\",\"type\":\"Nullable(String)\"},{\"name\":\"c21\",\"type\":\"Nullable(String)\"},{\"name\":\"c22\",\"type\":\"Nullable(String)\"},{\"name\":\"c23\",\"type\":\"Nullable(String)\"},{\"name\":\"c24\",\"type\":\"Nullable(String)\"},{\"name\":\"c25\",\"type\":\"Nullable(String)\"},{\"name\":\"c26\",\"type\":\"Nullable(String)\"},{\"name\":\"c27\",\"type\":\"Nullable(String)\"},{\"name\":\"c28\",\"type\":\"Nullable(String)\"},{\"name\":\"c29\",\"type\":\"Nullable(String)\"},{\"name\":\"c30\",\"type\":\"Nullable(String)\"},{\"name\":\"c31\",\"type\":\"Nullable(String)\"},{\"name\":\"c32\",\"type\":\"Nullable(String)\"},{\"name\":\"c33\",\"type\":\"Nullable(String)\"},{\"name\":\"c34\",\"type\":\"Nullable(String)\"},{\"name\":\"c35\",\"type\":\"Nullable(String)\"},{\"name\":\"c36\",\"type\":\"Nullable(String)\"},{\"name\":\"c37\",\"type\":\"Nullable(String)\"},{\"name\":\"c38\",\"type\":\"Nullable(String)\"},{\"name\":\"c39\",\"type\":\"Nullable(String)\"},{\"name\":\"c40\",\"type\":\"Nullable(String)\"},{\"name\":\"c41\",\"type\":\"Nullable(String)\"},{\"name\":\"c42\",\"type\":\"Nullable(String)\"},{\"name\":\"c43\",\"type\":\"Nullable(String)\"},{\"name\":\"c44\",\"type\":\"Nullable(String)\"},{\"name\":\"c45\",\"type\":\"Nullable(String)\"},{\"name\":\"c46\",\"type\":\"Nullable(String)\"},{\"name\":\"c47\",\"type\":\"Nullable(String)\"},{\"name\":\"c48\",\"type\":\"Nullable(String)\"},{\"name\":\"c49\",\"type\":\"Nullable(String)\"},{\"name\":\"c50\",\"type\":\"Nullable(String)\"},{\"name\":\"c51\",\"type\":\"Nullable(String)\"},{\"name\":\"c52\",\"type\":\"Nullable(String)\"},{\"name\":\"c53\",\"type\":\"Nullable(String)\"},{\"name\":\"c54\",\"type\":\"Nullable(String)\"},{\"name\":\"c55\",\"type\":\"Nullable(String)\"},{\"name\":\"c56\",\"type\":\"Nullable(String)\"},{\"name\":\"c57\",\"type\":\"Nullable(String)\"},{\"name\":\"c58\",\"type\":\"Nullable(String)\"},{\"name\":\"c59\",\"type\":\"Nullable(String)\"},{\"name\":\"c60\",\"type\":\"Nullable(String)\"},{\"name\":\"c61\",\"type\":\"Nullable(String)\"},{\"name\":\"c62\",\"type\":\"Nullable(String)\"},{\"name\":\"c63\",\"type\":\"Nullable(String)\"},{\"name\":\"c64\",\"type\":\"Nullable(String)\"},{\"name\":\"c65\",\"type\":\"Nullable(String)\"},{\"name\":\"c66\",\"type\":\"Nullable(String)\"},{\"name\":\"c67\",\"type\":\"Nullable(String)\"},{\"name\":\"c68\",\"type\":\"Nullable(String)\"},{\"name\":\"c69\",\"type\":\"Nullable(String)\"},{\"name\":\"c70\",\"type\":\"Nullable(String)\"},{\"name\":\"c71\",\"type\":\"Nullable(String)\"},{\"name\":\"c72\",\"type\":\"Nullable(String)\"},{\"name\":\"c73\",\"type\":\"Nullable(String)\"},{\"name\":\"c74\",\"type\":\"Nullable(String)\"},{\"name\":\"c75\",\"type\":\"Nullable(String)\"},{\"name\":\"c76\",\"type\":\"Nullable(String)\"},{\"name\":\"c77\",\"type\":\"Nullable(String)\"},{\"name\":\"c78\",\"type\":\"Nullable(String)\"},{\"name\":\"c79\",\"type\":\"Nullable(String)\"},{\"name\":\"c80\",\"type\":\"Nullable(String)\"},{\"name\":\"c81\",\"type\":\"Nullable(String)\"},{\"name\":\"c82\",\"type\":\"Nullable(String)\"},{\"name\":\"c83\",\"type\":\"Nullable(String)\"},{\"name\":\"c84\",\"type\":\"Nullable(String)\"},{\"name\":\"c85\",\"type\":\"Nullable(String)\"},{\"name\":\"c86\",\"type\":\"Nullable(String)\"},{\"name\":\"c87\",\"type\":\"Nullable(String)\"},{\"name\":\"c88\",\"type\":\"Nullable(String)\"},{\"name\":\"c89\",\"type\":\"Nullable(String)\"},{\"name\":\"c90\",\"type\":\"Nullable(String)\"},{\"name\":\"c91\",\"type\":\"Nullable(String)\"},{\"name\":\"c92\",\"type\":\"Nullable(String)\"},{\"name\":\"c93\",\"type\":\"Nullable(String)\"},{\"name\":\"c94\",\"type\":\"Nullable(String)\"},{\"name\":\"c95\",\"type\":\"Nullable(String)\"},{\"name\":\"c96\",\"type\":\"Nullable(String)\"},{\"name\":\"c97\",\"type\":\"Nullable(String)\"},{\"name\":\"c98\",\"type\":\"Nullable(String)\"},{\"name\":\"c99\",\"type\":\"Nullable(String)\"},{\"name\":\"\",\"type\":\"Nullable(String)\"}],\"rows\":101}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/",
+          "query": {
+            "param_database": [
+              "analytics"
+            ],
+            "param_table": [
+              "events"
+            ],
+            "query": [
+              "SELECT name, type FROM system.columns WHERE database = {database:String} AND table = {table:String} ORDER BY position LIMIT 101 FORMAT JSON"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-Clickhouse-Key": [
+              "sample-clickhouse-password"
+            ],
+            "X-Clickhouse-User": [
+              "reader"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "columns": [],
+          "database": "",
+          "hasMore": false,
+          "table": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "database": "analytics",
+        "table": "events"
+      },
+      "name": "listColumns-badLookahead",
+      "operation": "listColumns"
+    },
+    {
+      "callId": "2868ce36-c776-5b62-92cd-a869fae2cdbc",
+      "exchanges": [
+        {
+          "body": "{\"data\":[{\"name\":\"c0\",\"type\":\"Nullable(String)\"},{\"name\":\"c1\",\"type\":\"Nullable(String)\"},{\"name\":\"c2\",\"type\":\"Nullable(String)\"},{\"name\":\"c3\",\"type\":\"Nullable(String)\"},{\"name\":\"c4\",\"type\":\"Nullable(String)\"},{\"name\":\"c5\",\"type\":\"Nullable(String)\"},{\"name\":\"c6\",\"type\":\"Nullable(String)\"},{\"name\":\"c7\",\"type\":\"Nullable(String)\"},{\"name\":\"c8\",\"type\":\"Nullable(String)\"},{\"name\":\"c9\",\"type\":\"Nullable(String)\"},{\"name\":\"c10\",\"type\":\"Nullable(String)\"},{\"name\":\"c11\",\"type\":\"Nullable(String)\"},{\"name\":\"c12\",\"type\":\"Nullable(String)\"},{\"name\":\"c13\",\"type\":\"Nullable(String)\"},{\"name\":\"c14\",\"type\":\"Nullable(String)\"},{\"name\":\"c15\",\"type\":\"Nullable(String)\"},{\"name\":\"c16\",\"type\":\"Nullable(String)\"},{\"name\":\"c17\",\"type\":\"Nullable(String)\"},{\"name\":\"c18\",\"type\":\"Nullable(String)\"},{\"name\":\"c19\",\"type\":\"Nullable(String)\"},{\"name\":\"c20\",\"type\":\"Nullable(String)\"},{\"name\":\"c21\",\"type\":\"Nullable(String)\"},{\"name\":\"c22\",\"type\":\"Nullable(String)\"},{\"name\":\"c23\",\"type\":\"Nullable(String)\"},{\"name\":\"c24\",\"type\":\"Nullable(String)\"},{\"name\":\"c25\",\"type\":\"Nullable(String)\"},{\"name\":\"c26\",\"type\":\"Nullable(String)\"},{\"name\":\"c27\",\"type\":\"Nullable(String)\"},{\"name\":\"c28\",\"type\":\"Nullable(String)\"},{\"name\":\"c29\",\"type\":\"Nullable(String)\"},{\"name\":\"c30\",\"type\":\"Nullable(String)\"},{\"name\":\"c31\",\"type\":\"Nullable(String)\"},{\"name\":\"c32\",\"type\":\"Nullable(String)\"},{\"name\":\"c33\",\"type\":\"Nullable(String)\"},{\"name\":\"c34\",\"type\":\"Nullable(String)\"},{\"name\":\"c35\",\"type\":\"Nullable(String)\"},{\"name\":\"c36\",\"type\":\"Nullable(String)\"},{\"name\":\"c37\",\"type\":\"Nullable(String)\"},{\"name\":\"c38\",\"type\":\"Nullable(String)\"},{\"name\":\"c39\",\"type\":\"Nullable(String)\"},{\"name\":\"c40\",\"type\":\"Nullable(String)\"},{\"name\":\"c41\",\"type\":\"Nullable(String)\"},{\"name\":\"c42\",\"type\":\"Nullable(String)\"},{\"name\":\"c43\",\"type\":\"Nullable(String)\"},{\"name\":\"c44\",\"type\":\"Nullable(String)\"},{\"name\":\"c45\",\"type\":\"Nullable(String)\"},{\"name\":\"c46\",\"type\":\"Nullable(String)\"},{\"name\":\"c47\",\"type\":\"Nullable(String)\"},{\"name\":\"c48\",\"type\":\"Nullable(String)\"},{\"name\":\"c49\",\"type\":\"Nullable(String)\"},{\"name\":\"c50\",\"type\":\"Nullable(String)\"},{\"name\":\"c51\",\"type\":\"Nullable(String)\"},{\"name\":\"c52\",\"type\":\"Nullable(String)\"},{\"name\":\"c53\",\"type\":\"Nullable(String)\"},{\"name\":\"c54\",\"type\":\"Nullable(String)\"},{\"name\":\"c55\",\"type\":\"Nullable(String)\"},{\"name\":\"c56\",\"type\":\"Nullable(String)\"},{\"name\":\"c57\",\"type\":\"Nullable(String)\"},{\"name\":\"c58\",\"type\":\"Nullable(String)\"},{\"name\":\"c59\",\"type\":\"Nullable(String)\"},{\"name\":\"c60\",\"type\":\"Nullable(String)\"},{\"name\":\"c61\",\"type\":\"Nullable(String)\"},{\"name\":\"c62\",\"type\":\"Nullable(String)\"},{\"name\":\"c63\",\"type\":\"Nullable(String)\"},{\"name\":\"c64\",\"type\":\"Nullable(String)\"},{\"name\":\"c65\",\"type\":\"Nullable(String)\"},{\"name\":\"c66\",\"type\":\"Nullable(String)\"},{\"name\":\"c67\",\"type\":\"Nullable(String)\"},{\"name\":\"c68\",\"type\":\"Nullable(String)\"},{\"name\":\"c69\",\"type\":\"Nullable(String)\"},{\"name\":\"c70\",\"type\":\"Nullable(String)\"},{\"name\":\"c71\",\"type\":\"Nullable(String)\"},{\"name\":\"c72\",\"type\":\"Nullable(String)\"},{\"name\":\"c73\",\"type\":\"Nullable(String)\"},{\"name\":\"c74\",\"type\":\"Nullable(String)\"},{\"name\":\"c75\",\"type\":\"Nullable(String)\"},{\"name\":\"c76\",\"type\":\"Nullable(String)\"},{\"name\":\"c77\",\"type\":\"Nullable(String)\"},{\"name\":\"c78\",\"type\":\"Nullable(String)\"},{\"name\":\"c79\",\"type\":\"Nullable(String)\"},{\"name\":\"c80\",\"type\":\"Nullable(String)\"},{\"name\":\"c81\",\"type\":\"Nullable(String)\"},{\"name\":\"c82\",\"type\":\"Nullable(String)\"},{\"name\":\"c83\",\"type\":\"Nullable(String)\"},{\"name\":\"c84\",\"type\":\"Nullable(String)\"},{\"name\":\"c85\",\"type\":\"Nullable(String)\"},{\"name\":\"c86\",\"type\":\"Nullable(String)\"},{\"name\":\"c87\",\"type\":\"Nullable(String)\"},{\"name\":\"c88\",\"type\":\"Nullable(String)\"},{\"name\":\"c89\",\"type\":\"Nullable(String)\"},{\"name\":\"c90\",\"type\":\"Nullable(String)\"},{\"name\":\"c91\",\"type\":\"Nullable(String)\"},{\"name\":\"c92\",\"type\":\"Nullable(String)\"},{\"name\":\"c93\",\"type\":\"Nullable(String)\"},{\"name\":\"c94\",\"type\":\"Nullable(String)\"},{\"name\":\"c95\",\"type\":\"Nullable(String)\"},{\"name\":\"c96\",\"type\":\"Nullable(String)\"},{\"name\":\"c97\",\"type\":\"Nullable(String)\"},{\"name\":\"c98\",\"type\":\"Nullable(String)\"},{\"name\":\"c99\",\"type\":\"Nullable(String)\"},{\"name\":\"c100\",\"type\":\"Nullable(String)\"},{\"name\":\"c0\",\"type\":\"Nullable(String)\"}],\"rows\":102}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/",
+          "query": {
+            "param_database": [
+              "analytics"
+            ],
+            "param_table": [
+              "events"
+            ],
+            "query": [
+              "SELECT name, type FROM system.columns WHERE database = {database:String} AND table = {table:String} ORDER BY position LIMIT 101 FORMAT JSON"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-Clickhouse-Key": [
+              "sample-clickhouse-password"
+            ],
+            "X-Clickhouse-User": [
+              "reader"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "columns": [],
+          "database": "",
+          "hasMore": false,
+          "table": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "database": "analytics",
+        "table": "events"
+      },
+      "name": "listColumns-tooManyRows",
+      "operation": "listColumns"
+    },
+    {
+      "callId": "47df81c9-918a-50b1-8c69-67762bce10c6",
+      "exchanges": [
+        {
+          "body": "{\"data\":[],\"rows\":0.0}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/",
+          "query": {
+            "param_database": [
+              "analytics"
+            ],
+            "param_table": [
+              "events"
+            ],
+            "query": [
+              "SELECT name, type FROM system.columns WHERE database = {database:String} AND table = {table:String} ORDER BY position LIMIT 101 FORMAT JSON"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-Clickhouse-Key": [
+              "sample-clickhouse-password"
+            ],
+            "X-Clickhouse-User": [
+              "reader"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "columns": [],
+          "database": "",
+          "hasMore": false,
+          "table": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "database": "analytics",
+        "table": "events"
+      },
+      "name": "listColumns-jsonNumberRows",
+      "operation": "listColumns"
+    },
+    {
+      "callId": "330f05e4-5bdb-52da-91d9-89c9cc032d94",
+      "exchanges": [
+        {
+          "body": "{\"DATA\":[]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/",
+          "query": {
+            "param_database": [
+              "analytics"
+            ],
+            "param_table": [
+              "events"
+            ],
+            "query": [
+              "SELECT name, type FROM system.columns WHERE database = {database:String} AND table = {table:String} ORDER BY position LIMIT 101 FORMAT JSON"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-Clickhouse-Key": [
+              "sample-clickhouse-password"
+            ],
+            "X-Clickhouse-User": [
+              "reader"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "columns": [],
+          "database": "analytics",
+          "hasMore": false,
+          "table": "events"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "database": "analytics",
+        "table": "events"
+      },
+      "name": "listColumns-emptyDefaultCount",
+      "operation": "listColumns"
+    },
+    {
+      "callId": "485f2bf7-b847-5f2f-ba5a-a51943e7e32d",
+      "exchanges": [
+        {
+          "body": "{\"data\":[{\"name\":\"c0\",\"type\":\"Nullable(String)\"}],\"rows\":1}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/",
+          "query": {
+            "param_database": [
+              "analytics"
+            ],
+            "param_table": [
+              "events"
+            ],
+            "query": [
+              "SELECT name, type FROM system.columns WHERE database = {database:String} AND table = {table:String} ORDER BY position LIMIT 101 FORMAT JSON"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-Clickhouse-Key": [
+              "sample-clickhouse-password"
+            ],
+            "X-Clickhouse-User": [
+              "reader"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "RESPONSE_TOO_LARGE",
+        "output": {
+          "columns": [],
+          "database": "",
+          "hasMore": false,
+          "table": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "database": "analytics",
+        "table": "events"
+      },
+      "name": "listColumns-response-smallLimit",
+      "operation": "listColumns"
+    },
+    {
+      "callId": "8d53c751-d802-53d5-b958-cd4123a88ce1",
+      "exchanges": [
+        {
+          "body": "{\"data\":[{\"name\":\"c0\",\"type\":\"Nullable(String)\"}],\"rows\":1}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/",
+          "query": {
+            "param_database": [
+              "analytics"
+            ],
+            "param_table": [
+              "events"
+            ],
+            "query": [
+              "SELECT name, type FROM system.columns WHERE database = {database:String} AND table = {table:String} ORDER BY position LIMIT 101 FORMAT JSON"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-Clickhouse-Key": [
+              "sample-clickhouse-password"
+            ],
+            "X-Clickhouse-User": [
+              "reader"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "columns": [],
+          "database": "",
+          "hasMore": false,
+          "table": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "database": "analytics",
+        "table": "events"
+      },
+      "name": "listColumns-httpRejected-smallLimit",
+      "operation": "listColumns"
+    },
+    {
+      "callId": "f029d3e6-7767-5399-9bdc-684e0ed1b118",
+      "exchanges": [
+        {
+          "body": "{\"data\":[{\"name\":\"c0\",\"type\":\"Nullable(String)\"}],\"rows\":1}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/",
+          "query": {
+            "param_database": [
+              "analytics"
+            ],
+            "param_table": [
+              "events"
+            ],
+            "query": [
+              "SELECT name, type FROM system.columns WHERE database = {database:String} AND table = {table:String} ORDER BY position LIMIT 101 FORMAT JSON"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-Clickhouse-Key": [
+              "sample-clickhouse-password"
+            ],
+            "X-Clickhouse-User": [
+              "reader"
+            ]
+          },
+          "status": 503
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "database": "analytics",
+        "table": "events"
+      },
+      "name": "listColumns-busy-smallLimit",
+      "operation": "listColumns"
+    },
+    {
+      "callId": "26c40888-a3a5-5b92-8bfc-3c0220dc1f0f",
+      "exchanges": [
+        {
+          "body": "{\"data\":[{\"name\":\"id\"}],\"rows\":1}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/",
+          "query": {
+            "param_database": [
+              "analytics"
+            ],
+            "param_table": [
+              "events"
+            ],
+            "query": [
+              "SELECT name, type FROM system.columns WHERE database = {database:String} AND table = {table:String} ORDER BY position LIMIT 101 FORMAT JSON"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-Clickhouse-Key": [
+              "sample-clickhouse-password"
+            ],
+            "X-Clickhouse-User": [
+              "reader"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "columns": [],
+          "database": "",
+          "hasMore": false,
+          "table": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "database": "analytics",
+        "table": "events"
+      },
+      "name": "listColumns-missingType",
+      "operation": "listColumns"
+    },
+    {
+      "callId": "c98c12c7-0b1a-557a-a7e0-3a526c2baccd",
+      "exchanges": [
+        {
+          "body": "{\"data\":[{\"name\":\"c0\",\"type\":\"Nullable(String)\"}],\"rows\":1}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/",
+          "query": {
+            "param_database": [
+              "analytics"
+            ],
+            "param_table": [
+              "运营 / Q1 \u0026 Q2"
+            ],
+            "query": [
+              "SELECT name, type FROM system.columns WHERE database = {database:String} AND table = {table:String} ORDER BY position LIMIT 101 FORMAT JSON"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-Clickhouse-Key": [
+              "sample-clickhouse-password"
+            ],
+            "X-Clickhouse-User": [
+              "reader"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "columns": [
+            {
+              "name": "c0",
+              "type": "Nullable(String)"
+            }
+          ],
+          "database": "analytics",
+          "hasMore": false,
+          "table": "运营 / Q1 \u0026 Q2"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "database": "analytics",
+        "table": "运营 / Q1 \u0026 Q2"
+      },
+      "name": "listColumns-boundIdentifier",
+      "operation": "listColumns"
+    },
+    {
+      "callId": "d0a83d5d-0170-58a0-93ef-d14bc8d2ea9f",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "columns": [],
+          "database": "",
+          "hasMore": false,
+          "table": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "database": "analytics",
+        "table": "列列列列列列列列列列列列列列列列列列列列列列列列列列列列列列列列列列列列列列列列列列列"
+      },
+      "name": "listColumns-overlongIdentifier",
+      "operation": "listColumns"
     }
   ],
   "schemaVersion": 1

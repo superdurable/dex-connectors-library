@@ -3,14 +3,14 @@
 
 import { readFileSync } from 'node:fs';
 import { it } from 'vitest';
-import { ExchangeRecorder, SyntheticRandomSource, type Exchange, type Scenario } from '../../../../conformance/runners/typescript/connector_scenarios.js';
+import { ExchangeRecorder, parseExactJSONIntegers, SyntheticRandomSource, type Exchange, type Scenario } from '../../../../conformance/runners/typescript/connector_scenarios.js';
 import { assertUnexpectedGetBodyIsRecorded } from '../../../../conformance/runners/typescript/http_server_case.js';
 
 interface MatcherCase {
   name: string; requestPath: string; requestHeaders: Record<string, string[]>;
   requestBody: string; exchange: Exchange; expectedMismatches: string[];
 }
-const cases = JSON.parse(readFileSync(new URL('../../../../conformance/runners/matcher_cases.json', import.meta.url), 'utf8')) as MatcherCase[];
+const cases = parseExactJSONIntegers(readFileSync(new URL('../../../../conformance/runners/matcher_cases.json', import.meta.url), 'utf8')) as MatcherCase[];
 
 it('matches Go synthetic random bytes and rejection sampling', () => {
   const seed = 'SYNTHETIC_CONFORMANCE_PARITY_VECTOR';

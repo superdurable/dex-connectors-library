@@ -38,6 +38,12 @@ async def test_get_patent_valuation_retries_503(tmp_path: Path) -> None:
 
     def answer(request: httpx.Request) -> httpx.Response:
         requests.append(request)
+        assert request.method == "GET"
+        assert (
+            str(request.url)
+            == "https://connect.zhihuiya.com/patent-valuation-data/patent_valuation?patent_number=JP6012277B2"
+        )
+        assert request.headers["Authorization"] == "Bearer sk-private"
         return httpx.Response(503) if len(requests) == 1 else httpx.Response(200, text=response_body)
 
     reference = ConnectionRef("zhihuiya", CONNECTION_NAME)
@@ -60,7 +66,16 @@ async def test_get_patent_valuation_retries_503(tmp_path: Path) -> None:
                 result = await asyncio.wait_for(client.wait_for_flow(flow_id, timedelta(seconds=40)), 45)
                 assert result.status == dex.FlowStatus.COMPLETED, result.error_message
                 output = result.single_output(GetPatentValuationOutput)
-                assert output != GetPatentValuationOutput()
+                assert output == GetPatentValuationOutput(
+                    publication_number="JP6012277B2",
+                    patent_id="patent-1",
+                    patent_value_usd=43000,
+                    legal_score=71,
+                    market_score=18,
+                    economy_score=23,
+                    strategic_score=71,
+                    technology_score=28,
+                )
                 assert len(requests) == 2
         finally:
             await worker.stop()

@@ -6,12 +6,14 @@ metadata:
   description: Read limited metadata for one Meiqia customer service conversation.
   company: Meiqia
   categories: [customer-support]
-  version: v0.1.0
+  version: v0.1.1
 spec:
   provider: meiqia
   languages:
-    python: {version: v0.1.0, operations: [getConversation], triggers: []}
-    typescript: {version: v0.1.0, operations: [getConversation], triggers: []}
+    java: {version: v0.1.0, operations: [getConversation], triggers: []}
+    rust: {version: v0.1.0, operations: [getConversation], triggers: []}
+    python: {version: v0.1.1, operations: [getConversation], triggers: []}
+    typescript: {version: v0.2.0, exactIntegerModels: [GetConversationInput, GetConversationOutput], operations: [getConversation], triggers: []}
   codegen:
     go:
       package: meiqia

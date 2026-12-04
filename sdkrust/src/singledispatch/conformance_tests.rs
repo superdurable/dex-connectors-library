@@ -38,6 +38,10 @@ impl FakeStepAttempt {
 }
 
 impl StepAttemptAccess for FakeStepAttempt {
+    fn first_attempt_at(&self) -> std::time::SystemTime {
+        std::time::UNIX_EPOCH
+    }
+
     fn attempt_number(&self) -> u32 {
         self.attempt
     }
@@ -79,6 +83,10 @@ impl StepAttemptAccess for FakeStepAttempt {
         let compact = serde_json::to_string(&value).map_err(|error| error.to_string())?;
         lock(&self.heartbeats).push(compact);
         Ok(())
+    }
+
+    fn clear_heartbeat_value(&self) -> Result<(), String> {
+        Err("single-dispatch fences never clear the heartbeat".to_string())
     }
 }
 
@@ -217,6 +225,98 @@ fn checkpoint_scenarios_replay_byte_for_byte() {
             .map(|raw| compact_json(raw.get()))
             .collect();
         assert_eq!(*lock(&attempt.heartbeats), expected, "{}", scenario.name);
+    }
+}
+
+#[test]
+fn object_checkpoint_compatibility_preserves_the_original_send_policy() {
+    let call_id = "0b9d3c3e-6a51-5f0e-9a43-7d2f1f7c2b10";
+    let timeout = Duration::from_secs(30);
+    for prior in [
+        serde_json::json!("unreadable"),
+        serde_json::json!([]),
+        serde_json::json!(42),
+        serde_json::json!(false),
+    ] {
+        let attempt = FakeStepAttempt::new(2, Some(prior));
+        let call = call_for(&attempt, call_id);
+        let strict = Fence::new_requiring_object_checkpoint(&call, timeout, 3)
+            .expect("object checkpoint Fence");
+        assert_eq!(strict.decide().kind, DecisionKind::FailClosed);
+        assert!(
+            strict
+                .dispatch(|_| panic!("malformed checkpoint allowed a send"))
+                .is_err()
+        );
+        assert!(lock(&attempt.heartbeats).is_empty());
+        assert_eq!(
+            Fence::new(&call, timeout, 3)
+                .expect("default Fence")
+                .decide()
+                .kind,
+            DecisionKind::ReadBackThenResendAllowed
+        );
+    }
+    for prior in [
+        None,
+        Some(serde_json::Value::Null),
+        Some(serde_json::json!({})),
+    ] {
+        let attempt = FakeStepAttempt::new(2, prior);
+        let call = call_for(&attempt, call_id);
+        let strict = Fence::new_requiring_object_checkpoint(&call, timeout, 3)
+            .expect("object checkpoint Fence");
+        assert_eq!(
+            strict.decide(),
+            Fence::new(&call, timeout, 3)
+                .expect("default Fence")
+                .decide()
+        );
+    }
+}
+
+#[test]
+fn strict_dispatch_checkpoint_validates_only_the_current_call_in_a_map() {
+    let call_id = "0b9d3c3e-6a51-5f0e-9a43-7d2f1f7c2b10";
+    let other_id = "5af8fafa-06ff-5b2d-bb13-04693809fabf";
+    let marker = serde_json::json!({"callId":call_id,"state":"claimed","attempt":1,"sendCount":1,"providerId":"123"});
+    let foreign =
+        serde_json::json!({"callId":other_id,"state":"claimed","attempt":1,"sendCount":1});
+    for (previous, expected) in [
+        (
+            serde_json::json!({"singleDispatchMarkers":{(call_id):marker}}),
+            DecisionKind::ReadBackThenResendAllowed,
+        ),
+        (
+            serde_json::json!({"singleDispatchMarkers":{(other_id):foreign}}),
+            DecisionKind::ReadBackThenResendAllowed,
+        ),
+        (
+            serde_json::json!({"singleDispatchMarkers":{(call_id):foreign}}),
+            DecisionKind::FailClosed,
+        ),
+        (
+            serde_json::json!({"singleDispatchMarkers":false}),
+            DecisionKind::FailClosed,
+        ),
+        (foreign, DecisionKind::FailClosed),
+    ] {
+        let has_provider_id = previous["singleDispatchMarkers"][call_id] == marker;
+        let attempt = FakeStepAttempt::new(2, Some(previous));
+        let call = call_for(&attempt, call_id);
+        let fence = Fence::new_requiring_dispatch_checkpoint(&call, Duration::from_secs(30), 3)
+            .expect("strict Fence");
+        let decision = fence.decide();
+        assert_eq!(decision.kind, expected);
+        if has_provider_id {
+            assert_eq!(
+                decision
+                    .marker
+                    .expect("recorded provider marker")
+                    .provider_id,
+                "123"
+            );
+        }
     }
 }
 

@@ -1,0 +1,395 @@
+{
+  "connectorId": "pinterest",
+  "releaseTag": "connectors/pinterest/go/v0.2.0",
+  "package": {
+    "ecosystem": "maven",
+    "name": "io.superdurable:dex-connector-pinterest",
+    "version": "0.1.0"
+  },
+  "factories": [
+    {
+      "name": "newGetBoardStep",
+      "kind": "query",
+      "operationId": "getBoard",
+      "inputType": "GetBoardInput",
+      "description": "Read the identity and name of one board available to the authorized user.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetBoardInput identifies one board available to the authorized account.",
+        "properties": {
+          "boardId": {
+            "description": "BoardID is the numeric Pinterest board ID; blank is invalid.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "boardId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetPinStep",
+      "kind": "query",
+      "operationId": "getPin",
+      "inputType": "GetPinInput",
+      "description": "Read the identity, board ID, and title of one Pin available to the authorized user.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetPinInput identifies one Pin available to the authorized account.",
+        "properties": {
+          "pinId": {
+            "description": "PinID is the numeric Pinterest Pin ID; blank is invalid.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "pinId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListBoardsStep",
+      "kind": "query",
+      "operationId": "listBoards",
+      "inputType": "ListBoardsInput",
+      "description": "List one page of board identities and names owned by the authorized user.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListBoardsInput selects one page of boards owned by the authorized account.",
+        "properties": {
+          "bookmark": {
+            "description": "Bookmark continues from a prior page; blank starts at the first page.",
+            "type": "string"
+          },
+          "pageSize": {
+            "description": "PageSize limits the page to 1 through 250 boards; zero uses 25.",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListBoardPinsStep",
+      "kind": "query",
+      "operationId": "listBoardPins",
+      "inputType": "ListBoardPinsInput",
+      "description": "List one page of Pins on a board available to the authorized user.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListBoardPinsInput selects a page of Pins on one board.",
+        "properties": {
+          "boardId": {
+            "description": "BoardID is the numeric Pinterest board ID.",
+            "type": "string"
+          },
+          "bookmark": {
+            "description": "Bookmark continues from a prior board Pin page; blank starts at the first page.",
+            "type": "string"
+          },
+          "pageSize": {
+            "description": "PageSize limits the page to 1 through 250 Pins; zero uses 25.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "boardId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListBoardSectionsStep",
+      "kind": "query",
+      "operationId": "listBoardSections",
+      "inputType": "ListBoardSectionsInput",
+      "description": "List one page of sections on a board available to the authorized user.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListBoardSectionsInput selects a page of sections on one board.",
+        "properties": {
+          "boardId": {
+            "description": "BoardID is the numeric Pinterest board ID.",
+            "type": "string"
+          },
+          "bookmark": {
+            "description": "Bookmark continues from a prior section page; blank starts at the first page.",
+            "type": "string"
+          },
+          "pageSize": {
+            "description": "PageSize limits the page to 1 through 250 sections; zero uses 25.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "boardId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListBoardSectionPinsStep",
+      "kind": "query",
+      "operationId": "listBoardSectionPins",
+      "inputType": "ListBoardSectionPinsInput",
+      "description": "List one page of Pins on a board section available to the authorized user.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListBoardSectionPinsInput selects a page of Pins on one board section.",
+        "properties": {
+          "boardId": {
+            "description": "BoardID is the numeric Pinterest board ID.",
+            "type": "string"
+          },
+          "bookmark": {
+            "description": "Bookmark continues from a prior section Pin page; blank starts at the first page.",
+            "type": "string"
+          },
+          "pageSize": {
+            "description": "PageSize limits the page to 1 through 250 Pins; zero uses 25.",
+            "type": "integer"
+          },
+          "sectionId": {
+            "description": "SectionID is the numeric Pinterest section ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "boardId",
+          "sectionId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListPinsStep",
+      "kind": "query",
+      "operationId": "listPins",
+      "inputType": "ListPinsInput",
+      "description": "List one page of Pin IDs, board IDs, and titles owned by the authorized user.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListPinsInput selects one cursor-based page of owned Pins.",
+        "properties": {
+          "bookmark": {
+            "description": "Bookmark is the cursor returned by a previous PinsPage; blank starts at the first page.",
+            "type": "string"
+          },
+          "pageSize": {
+            "description": "PageSize is the maximum count from 1 to 250; zero uses the provider default of 25.",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      }
+    }
+  ]
+}

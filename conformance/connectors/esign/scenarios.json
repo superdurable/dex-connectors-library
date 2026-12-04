@@ -734,6 +734,1030 @@
       },
       "name": "getSignFlowStatus-missing-secret",
       "operation": "getSignFlowStatus"
+    },
+    {
+      "callId": "8da7fb0b-4714-577d-80d5-4d1a6b6ac557",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"data\":{\"signFlowStatus\":1,\"signers\":[{\"accountMobile\":\"private-phone\"}],\"docs\":[{\"fileName\":\"private-contract\"}]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v3/sign-flow/flow123/detail",
+          "requestHeaders": {
+            "Accept": [
+              "*/*"
+            ],
+            "Content-Type": [
+              "application/json; charset=UTF-8"
+            ],
+            "X-Tsign-Open-App-Id": [
+              "app-123"
+            ],
+            "X-Tsign-Open-Auth-Mode": [
+              "Signature"
+            ],
+            "X-Tsign-Open-Ca-Signature": [
+              "C9P4BkL3d1BJ0EE390AVvnpUMYhDTix72iBm4yWPiZs="
+            ],
+            "X-Tsign-Open-Ca-Timestamp": [
+              "1794830400000"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "signFlowId": "flow123",
+          "signFlowStatus": 1
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "signFlowId": "flow123"
+      },
+      "name": "getSignFlowStatus-filtered-signers",
+      "operation": "getSignFlowStatus"
+    },
+    {
+      "callId": "8da7fb0b-4714-577d-80d5-4d1a6b6ac557",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"data\":{\"signFlowStatus\":1,\"signers\":[{\"accountMobile\":\"private-phone\"}],\"docs\":[{\"fileName\":\"private-contract\"}]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v3/sign-flow/a/detail",
+          "requestHeaders": {
+            "Accept": [
+              "*/*"
+            ],
+            "Content-Type": [
+              "application/json; charset=UTF-8"
+            ],
+            "X-Tsign-Open-App-Id": [
+              "app-123"
+            ],
+            "X-Tsign-Open-Auth-Mode": [
+              "Signature"
+            ],
+            "X-Tsign-Open-Ca-Signature": [
+              "8ablLn4BGwnE0mbjo/k9Chmc08E+vrM8mbzuPFZPngs="
+            ],
+            "X-Tsign-Open-Ca-Timestamp": [
+              "1794830400000"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "signFlowId": "a",
+          "signFlowStatus": 1
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "signFlowId": "a"
+      },
+      "name": "getSignFlowStatus-one",
+      "operation": "getSignFlowStatus"
+    },
+    {
+      "callId": "8da7fb0b-4714-577d-80d5-4d1a6b6ac557",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"data\":{\"signFlowStatus\":1,\"signers\":[{\"accountMobile\":\"private-phone\"}],\"docs\":[{\"fileName\":\"private-contract\"}]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v3/sign-flow/Ab_09-x/detail",
+          "requestHeaders": {
+            "Accept": [
+              "*/*"
+            ],
+            "Content-Type": [
+              "application/json; charset=UTF-8"
+            ],
+            "X-Tsign-Open-App-Id": [
+              "app-123"
+            ],
+            "X-Tsign-Open-Auth-Mode": [
+              "Signature"
+            ],
+            "X-Tsign-Open-Ca-Signature": [
+              "cKv2PHOu9kt9IRQxBnC7s2yuirtDBwi3z/ZcNoVqBVg="
+            ],
+            "X-Tsign-Open-Ca-Timestamp": [
+              "1794830400000"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "signFlowId": "Ab_09-x",
+          "signFlowStatus": 1
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "signFlowId": "Ab_09-x"
+      },
+      "name": "getSignFlowStatus-mixed-case",
+      "operation": "getSignFlowStatus"
+    },
+    {
+      "callId": "8da7fb0b-4714-577d-80d5-4d1a6b6ac557",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"data\":{\"signFlowStatus\":1,\"signers\":[{\"accountMobile\":\"private-phone\"}],\"docs\":[{\"fileName\":\"private-contract\"}]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v3/sign-flow/x-A_x-A_x-A_x-A_x-A_x-A_x-A_x-A_x-A_x-A_x-A_x-A_x-A_x-A_x-A_x-A_x-A_x-A_x-A_x-A_x-A_x-A_x-A_x-A_x-A_x-A_x-A_x-A_x-A_x-A_x-A_x-A_/detail",
+          "requestHeaders": {
+            "Accept": [
+              "*/*"
+            ],
+            "Content-Type": [
+              "application/json; charset=UTF-8"
+            ],
+            "X-Tsign-Open-App-Id": [
+              "app-123"
+            ],
+            "X-Tsign-Open-Auth-Mode": [
+              "Signature"
+            ],
+            "X-Tsign-Open-Ca-Signature": [
+              "fKNSa3ZG3kMrV0wr8LDOXn2so/E8TSsceXf486l1r6U="
+            ],
+            "X-Tsign-Open-Ca-Timestamp": [
+              "1794830400000"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "signFlowId": "x-A_x-A_x-A_x-A_x-A_x-A_x-A_x-A_x-A_x-A_x-A_x-A_x-A_x-A_x-A_x-A_x-A_x-A_x-A_x-A_x-A_x-A_x-A_x-A_x-A_x-A_x-A_x-A_x-A_x-A_x-A_x-A_",
+          "signFlowStatus": 1
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "signFlowId": "x-A_x-A_x-A_x-A_x-A_x-A_x-A_x-A_x-A_x-A_x-A_x-A_x-A_x-A_x-A_x-A_x-A_x-A_x-A_x-A_x-A_x-A_x-A_x-A_x-A_x-A_x-A_x-A_x-A_x-A_x-A_x-A_"
+      },
+      "name": "getSignFlowStatus-max-length",
+      "operation": "getSignFlowStatus"
+    },
+    {
+      "callId": "8da7fb0b-4714-577d-80d5-4d1a6b6ac557",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "signFlowId": "",
+          "signFlowStatus": 0
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "signFlowId": ""
+      },
+      "name": "getSignFlowStatus-empty",
+      "operation": "getSignFlowStatus"
+    },
+    {
+      "callId": "8da7fb0b-4714-577d-80d5-4d1a6b6ac557",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "signFlowId": "",
+          "signFlowStatus": 0
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "signFlowId": "flow id"
+      },
+      "name": "getSignFlowStatus-whitespace",
+      "operation": "getSignFlowStatus"
+    },
+    {
+      "callId": "8da7fb0b-4714-577d-80d5-4d1a6b6ac557",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "signFlowId": "",
+          "signFlowStatus": 0
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "signFlowId": "a/b"
+      },
+      "name": "getSignFlowStatus-slash",
+      "operation": "getSignFlowStatus"
+    },
+    {
+      "callId": "8da7fb0b-4714-577d-80d5-4d1a6b6ac557",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "signFlowId": "",
+          "signFlowStatus": 0
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "signFlowId": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      },
+      "name": "getSignFlowStatus-too-long",
+      "operation": "getSignFlowStatus"
+    },
+    {
+      "callId": "8da7fb0b-4714-577d-80d5-4d1a6b6ac557",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"data\":{}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v3/sign-flow/flow123/detail",
+          "requestHeaders": {
+            "Accept": [
+              "*/*"
+            ],
+            "Content-Type": [
+              "application/json; charset=UTF-8"
+            ],
+            "X-Tsign-Open-App-Id": [
+              "app-123"
+            ],
+            "X-Tsign-Open-Auth-Mode": [
+              "Signature"
+            ],
+            "X-Tsign-Open-Ca-Signature": [
+              "C9P4BkL3d1BJ0EE390AVvnpUMYhDTix72iBm4yWPiZs="
+            ],
+            "X-Tsign-Open-Ca-Timestamp": [
+              "1794830400000"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "signFlowId": "",
+          "signFlowStatus": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "signFlowId": "flow123"
+      },
+      "name": "getSignFlowStatus-missing-status",
+      "operation": "getSignFlowStatus"
+    },
+    {
+      "callId": "8da7fb0b-4714-577d-80d5-4d1a6b6ac557",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"data\":{\"signFlowStatus\":null}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v3/sign-flow/flow123/detail",
+          "requestHeaders": {
+            "Accept": [
+              "*/*"
+            ],
+            "Content-Type": [
+              "application/json; charset=UTF-8"
+            ],
+            "X-Tsign-Open-App-Id": [
+              "app-123"
+            ],
+            "X-Tsign-Open-Auth-Mode": [
+              "Signature"
+            ],
+            "X-Tsign-Open-Ca-Signature": [
+              "C9P4BkL3d1BJ0EE390AVvnpUMYhDTix72iBm4yWPiZs="
+            ],
+            "X-Tsign-Open-Ca-Timestamp": [
+              "1794830400000"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "signFlowId": "",
+          "signFlowStatus": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "signFlowId": "flow123"
+      },
+      "name": "getSignFlowStatus-null-status",
+      "operation": "getSignFlowStatus"
+    },
+    {
+      "callId": "8da7fb0b-4714-577d-80d5-4d1a6b6ac557",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"data\":null}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v3/sign-flow/flow123/detail",
+          "requestHeaders": {
+            "Accept": [
+              "*/*"
+            ],
+            "Content-Type": [
+              "application/json; charset=UTF-8"
+            ],
+            "X-Tsign-Open-App-Id": [
+              "app-123"
+            ],
+            "X-Tsign-Open-Auth-Mode": [
+              "Signature"
+            ],
+            "X-Tsign-Open-Ca-Signature": [
+              "C9P4BkL3d1BJ0EE390AVvnpUMYhDTix72iBm4yWPiZs="
+            ],
+            "X-Tsign-Open-Ca-Timestamp": [
+              "1794830400000"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "signFlowId": "",
+          "signFlowStatus": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "signFlowId": "flow123"
+      },
+      "name": "getSignFlowStatus-null-data",
+      "operation": "getSignFlowStatus"
+    },
+    {
+      "callId": "8da7fb0b-4714-577d-80d5-4d1a6b6ac557",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"data\":[]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v3/sign-flow/flow123/detail",
+          "requestHeaders": {
+            "Accept": [
+              "*/*"
+            ],
+            "Content-Type": [
+              "application/json; charset=UTF-8"
+            ],
+            "X-Tsign-Open-App-Id": [
+              "app-123"
+            ],
+            "X-Tsign-Open-Auth-Mode": [
+              "Signature"
+            ],
+            "X-Tsign-Open-Ca-Signature": [
+              "C9P4BkL3d1BJ0EE390AVvnpUMYhDTix72iBm4yWPiZs="
+            ],
+            "X-Tsign-Open-Ca-Timestamp": [
+              "1794830400000"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "signFlowId": "",
+          "signFlowStatus": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "signFlowId": "flow123"
+      },
+      "name": "getSignFlowStatus-wrong-shape",
+      "operation": "getSignFlowStatus"
+    },
+    {
+      "callId": "8da7fb0b-4714-577d-80d5-4d1a6b6ac557",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"data\":{\"signFlowStatus\":\"1\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v3/sign-flow/flow123/detail",
+          "requestHeaders": {
+            "Accept": [
+              "*/*"
+            ],
+            "Content-Type": [
+              "application/json; charset=UTF-8"
+            ],
+            "X-Tsign-Open-App-Id": [
+              "app-123"
+            ],
+            "X-Tsign-Open-Auth-Mode": [
+              "Signature"
+            ],
+            "X-Tsign-Open-Ca-Signature": [
+              "C9P4BkL3d1BJ0EE390AVvnpUMYhDTix72iBm4yWPiZs="
+            ],
+            "X-Tsign-Open-Ca-Timestamp": [
+              "1794830400000"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "signFlowId": "",
+          "signFlowStatus": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "signFlowId": "flow123"
+      },
+      "name": "getSignFlowStatus-string-status",
+      "operation": "getSignFlowStatus"
+    },
+    {
+      "callId": "8da7fb0b-4714-577d-80d5-4d1a6b6ac557",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"data\":{\"signFlowStatus\":true}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v3/sign-flow/flow123/detail",
+          "requestHeaders": {
+            "Accept": [
+              "*/*"
+            ],
+            "Content-Type": [
+              "application/json; charset=UTF-8"
+            ],
+            "X-Tsign-Open-App-Id": [
+              "app-123"
+            ],
+            "X-Tsign-Open-Auth-Mode": [
+              "Signature"
+            ],
+            "X-Tsign-Open-Ca-Signature": [
+              "C9P4BkL3d1BJ0EE390AVvnpUMYhDTix72iBm4yWPiZs="
+            ],
+            "X-Tsign-Open-Ca-Timestamp": [
+              "1794830400000"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "signFlowId": "",
+          "signFlowStatus": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "signFlowId": "flow123"
+      },
+      "name": "getSignFlowStatus-bool-status",
+      "operation": "getSignFlowStatus"
+    },
+    {
+      "callId": "8da7fb0b-4714-577d-80d5-4d1a6b6ac557",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"data\":{\"signer\":{\"signFlowStatus\":4}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v3/sign-flow/flow123/detail",
+          "requestHeaders": {
+            "Accept": [
+              "*/*"
+            ],
+            "Content-Type": [
+              "application/json; charset=UTF-8"
+            ],
+            "X-Tsign-Open-App-Id": [
+              "app-123"
+            ],
+            "X-Tsign-Open-Auth-Mode": [
+              "Signature"
+            ],
+            "X-Tsign-Open-Ca-Signature": [
+              "C9P4BkL3d1BJ0EE390AVvnpUMYhDTix72iBm4yWPiZs="
+            ],
+            "X-Tsign-Open-Ca-Timestamp": [
+              "1794830400000"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "signFlowId": "",
+          "signFlowStatus": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "signFlowId": "flow123"
+      },
+      "name": "getSignFlowStatus-nested-decoy",
+      "operation": "getSignFlowStatus"
+    },
+    {
+      "callId": "8da7fb0b-4714-577d-80d5-4d1a6b6ac557",
+      "exchanges": [
+        {
+          "body": "{}{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v3/sign-flow/flow123/detail",
+          "requestHeaders": {
+            "Accept": [
+              "*/*"
+            ],
+            "Content-Type": [
+              "application/json; charset=UTF-8"
+            ],
+            "X-Tsign-Open-App-Id": [
+              "app-123"
+            ],
+            "X-Tsign-Open-Auth-Mode": [
+              "Signature"
+            ],
+            "X-Tsign-Open-Ca-Signature": [
+              "C9P4BkL3d1BJ0EE390AVvnpUMYhDTix72iBm4yWPiZs="
+            ],
+            "X-Tsign-Open-Ca-Timestamp": [
+              "1794830400000"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "signFlowId": "",
+          "signFlowStatus": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "signFlowId": "flow123"
+      },
+      "name": "getSignFlowStatus-trailing",
+      "operation": "getSignFlowStatus"
+    },
+    {
+      "callId": "8da7fb0b-4714-577d-80d5-4d1a6b6ac557",
+      "exchanges": [
+        {
+          "body": "unexpected provider body",
+          "headers": {
+            "Retry-After": "7"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v3/sign-flow/flow123/detail",
+          "requestHeaders": {
+            "Accept": [
+              "*/*"
+            ],
+            "Content-Type": [
+              "application/json; charset=UTF-8"
+            ],
+            "X-Tsign-Open-App-Id": [
+              "app-123"
+            ],
+            "X-Tsign-Open-Auth-Mode": [
+              "Signature"
+            ],
+            "X-Tsign-Open-Ca-Signature": [
+              "C9P4BkL3d1BJ0EE390AVvnpUMYhDTix72iBm4yWPiZs="
+            ],
+            "X-Tsign-Open-Ca-Timestamp": [
+              "1794830400000"
+            ]
+          },
+          "status": 400
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "signFlowId": "",
+          "signFlowStatus": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "signFlowId": "flow123"
+      },
+      "name": "getSignFlowStatus-http-400",
+      "operation": "getSignFlowStatus"
+    },
+    {
+      "callId": "8da7fb0b-4714-577d-80d5-4d1a6b6ac557",
+      "exchanges": [
+        {
+          "body": "unexpected provider body",
+          "headers": {
+            "Retry-After": "7"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v3/sign-flow/flow123/detail",
+          "requestHeaders": {
+            "Accept": [
+              "*/*"
+            ],
+            "Content-Type": [
+              "application/json; charset=UTF-8"
+            ],
+            "X-Tsign-Open-App-Id": [
+              "app-123"
+            ],
+            "X-Tsign-Open-Auth-Mode": [
+              "Signature"
+            ],
+            "X-Tsign-Open-Ca-Signature": [
+              "C9P4BkL3d1BJ0EE390AVvnpUMYhDTix72iBm4yWPiZs="
+            ],
+            "X-Tsign-Open-Ca-Timestamp": [
+              "1794830400000"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "signFlowId": "",
+          "signFlowStatus": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "signFlowId": "flow123"
+      },
+      "name": "getSignFlowStatus-http-404",
+      "operation": "getSignFlowStatus"
+    },
+    {
+      "callId": "8da7fb0b-4714-577d-80d5-4d1a6b6ac557",
+      "exchanges": [
+        {
+          "body": "unexpected provider body",
+          "headers": {
+            "Retry-After": "7"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v3/sign-flow/flow123/detail",
+          "requestHeaders": {
+            "Accept": [
+              "*/*"
+            ],
+            "Content-Type": [
+              "application/json; charset=UTF-8"
+            ],
+            "X-Tsign-Open-App-Id": [
+              "app-123"
+            ],
+            "X-Tsign-Open-Auth-Mode": [
+              "Signature"
+            ],
+            "X-Tsign-Open-Ca-Signature": [
+              "C9P4BkL3d1BJ0EE390AVvnpUMYhDTix72iBm4yWPiZs="
+            ],
+            "X-Tsign-Open-Ca-Timestamp": [
+              "1794830400000"
+            ]
+          },
+          "status": 408
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 7000,
+        "uncertain": false
+      },
+      "input": {
+        "signFlowId": "flow123"
+      },
+      "name": "getSignFlowStatus-http-408",
+      "operation": "getSignFlowStatus"
+    },
+    {
+      "callId": "8da7fb0b-4714-577d-80d5-4d1a6b6ac557",
+      "exchanges": [
+        {
+          "body": "unexpected provider body",
+          "headers": {
+            "Retry-After": "7"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v3/sign-flow/flow123/detail",
+          "requestHeaders": {
+            "Accept": [
+              "*/*"
+            ],
+            "Content-Type": [
+              "application/json; charset=UTF-8"
+            ],
+            "X-Tsign-Open-App-Id": [
+              "app-123"
+            ],
+            "X-Tsign-Open-Auth-Mode": [
+              "Signature"
+            ],
+            "X-Tsign-Open-Ca-Signature": [
+              "C9P4BkL3d1BJ0EE390AVvnpUMYhDTix72iBm4yWPiZs="
+            ],
+            "X-Tsign-Open-Ca-Timestamp": [
+              "1794830400000"
+            ]
+          },
+          "status": 429
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RATE_LIMIT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 7000,
+        "uncertain": false
+      },
+      "input": {
+        "signFlowId": "flow123"
+      },
+      "name": "getSignFlowStatus-http-429",
+      "operation": "getSignFlowStatus"
+    },
+    {
+      "callId": "8da7fb0b-4714-577d-80d5-4d1a6b6ac557",
+      "exchanges": [
+        {
+          "body": "unexpected provider body",
+          "headers": {
+            "Retry-After": "7"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v3/sign-flow/flow123/detail",
+          "requestHeaders": {
+            "Accept": [
+              "*/*"
+            ],
+            "Content-Type": [
+              "application/json; charset=UTF-8"
+            ],
+            "X-Tsign-Open-App-Id": [
+              "app-123"
+            ],
+            "X-Tsign-Open-Auth-Mode": [
+              "Signature"
+            ],
+            "X-Tsign-Open-Ca-Signature": [
+              "C9P4BkL3d1BJ0EE390AVvnpUMYhDTix72iBm4yWPiZs="
+            ],
+            "X-Tsign-Open-Ca-Timestamp": [
+              "1794830400000"
+            ]
+          },
+          "status": 500
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 7000,
+        "uncertain": false
+      },
+      "input": {
+        "signFlowId": "flow123"
+      },
+      "name": "getSignFlowStatus-http-500",
+      "operation": "getSignFlowStatus"
+    },
+    {
+      "callId": "8da7fb0b-4714-577d-80d5-4d1a6b6ac557",
+      "exchanges": [
+        {
+          "body": "unexpected provider body",
+          "headers": {
+            "Retry-After": "7"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v3/sign-flow/flow123/detail",
+          "requestHeaders": {
+            "Accept": [
+              "*/*"
+            ],
+            "Content-Type": [
+              "application/json; charset=UTF-8"
+            ],
+            "X-Tsign-Open-App-Id": [
+              "app-123"
+            ],
+            "X-Tsign-Open-Auth-Mode": [
+              "Signature"
+            ],
+            "X-Tsign-Open-Ca-Signature": [
+              "C9P4BkL3d1BJ0EE390AVvnpUMYhDTix72iBm4yWPiZs="
+            ],
+            "X-Tsign-Open-Ca-Timestamp": [
+              "1794830400000"
+            ]
+          },
+          "status": 503
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 7000,
+        "uncertain": false
+      },
+      "input": {
+        "signFlowId": "flow123"
+      },
+      "name": "getSignFlowStatus-http-503",
+      "operation": "getSignFlowStatus"
+    },
+    {
+      "callId": "8da7fb0b-4714-577d-80d5-4d1a6b6ac557",
+      "exchanges": [
+        {
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v3/sign-flow/flow123/detail",
+          "requestHeaders": {
+            "Accept": [
+              "*/*"
+            ],
+            "Content-Type": [
+              "application/json; charset=UTF-8"
+            ],
+            "X-Tsign-Open-App-Id": [
+              "app-123"
+            ],
+            "X-Tsign-Open-Auth-Mode": [
+              "Signature"
+            ],
+            "X-Tsign-Open-Ca-Signature": [
+              "C9P4BkL3d1BJ0EE390AVvnpUMYhDTix72iBm4yWPiZs="
+            ],
+            "X-Tsign-Open-Ca-Timestamp": [
+              "1794830400000"
+            ]
+          },
+          "transportFailure": "after-send"
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "signFlowId": "flow123"
+      },
+      "name": "getSignFlowStatus-transport-after",
+      "operation": "getSignFlowStatus"
     }
   ],
   "schemaVersion": 1

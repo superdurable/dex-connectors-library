@@ -3,13 +3,15 @@
 
 import { newQueryBranch, newQueryRetry, SecretString, type Call, type CredentialProvider, type Failure, type Query, type QueryAttempt } from '@superdurable/connectors-sdk';
 import { BodyTooLargeError, isHeaderSafeCredential, parseRetryAfter, sendProviderRequest, validateBaseURL, type ProviderRequest, type ProviderResponse } from '@superdurable/connectors-sdk/providerhttp';
-import { GetFileDefinition, GetFileCommentsDefinition } from './generated/definitions.js';
-import type { Config, Credentials, File, FileComments, GetFileInput, GetFileCommentsInput } from './generated/models.js';
-import { emptyFile, emptyFileComments } from './generated/mock.js';
+import { GetFileDefinition, GetFileCommentsDefinition, GetFileNodesDefinition } from './generated/definitions.js';
+import type { Config, Credentials, File, FileComments, FileNode, FileNodes, GetFileNodesInput, GetFileInput, GetFileCommentsInput } from './generated/models.js';
+import { parseDocumentNumbers } from './document.js';
+import { emptyFile, emptyFileComments, emptyFileNodes } from './generated/mock.js';
 
 const defaultBaseURL = 'https://api.figma.com/v1';
 const defaultTimeoutMs = 30_000;
 const defaultMaxResponseBytes = 8_388_608;
+const nodeIdPattern = /^[0-9]+:[0-9]+$/;
 const safeFileKey = /^[A-Za-z0-9_-]{1,128}$/;
 
 /** One injectable, bounded Figma HTTP sender. */
@@ -46,6 +48,9 @@ export class FigmaClient {
   /** Bind the file query. */ getFile(): GetFileOperation { return new GetFileOperation(this); }
   /** Bind the comments query. */ getFileComments(): GetFileCommentsOperation { return new GetFileCommentsOperation(this); }
 
+  /** Bind the selected file nodes query. */
+  getFileNodes(): GetFileNodesOperation { return new GetFileNodesOperation(this); }
+
   /** Resolve private credentials, read once, and classify the provider result. */
   async invokeGet<Output>(call: Call, operation: string, path: string, empty: Output, successBranch: string, decode: (body: Uint8Array) => Output): Promise<QueryAttempt<Output>> {
     let token: string;
@@ -69,6 +74,8 @@ export class FigmaClient {
       return newQueryRetry(failure(operation, 'AVAILABILITY', 'provider request failed'));
     }
     if (response.status !== 200) return this.classifyStatus(operation, response.status, response.headers, empty);
+    if (response.body.byteLength > this.maxResponseBytes) return failed(operation, 'invalidResponse', 'RESPONSE_TOO_LARGE', 'provider response exceeded configured limit', empty);
+    if (containsAccessToken(response.body, token)) return failed(operation, 'defect', 'AUTHENTICATION', 'provider returned the connection API key', empty);
     try { return newQueryBranch(successBranch, decode(response.body)); }
     catch { return failed(operation, 'invalidResponse', 'PROTOCOL', 'provider returned unusable JSON', empty); }
   }
@@ -91,7 +98,7 @@ export class GetFileOperation implements Query<GetFileInput, File> {
   /** Return the manifest contract. */ definition() { return GetFileDefinition; }
   /** Validate the key and read one file. */
   invoke(call: Call, input: GetFileInput): Promise<QueryAttempt<File>> {
-    if (!safeFileKey.test(input.fileKey)) return Promise.resolve(failed('getFile', 'defect', 'VALIDATION', 'fileKey is invalid', emptyFile));
+    if (typeof input?.fileKey !== 'string' || !safeFileKey.test(input.fileKey)) return Promise.resolve(failed('getFile', 'defect', 'VALIDATION', 'fileKey is invalid', emptyFile));
     return this.client.invokeGet(call, 'getFile', `/files/${input.fileKey}`, emptyFile, 'found', decodeFile);
   }
 }
@@ -102,8 +109,29 @@ export class GetFileCommentsOperation implements Query<GetFileCommentsInput, Fil
   /** Return the manifest contract. */ definition() { return GetFileCommentsDefinition; }
   /** Validate the key and read file comments. */
   invoke(call: Call, input: GetFileCommentsInput): Promise<QueryAttempt<FileComments>> {
-    if (!safeFileKey.test(input.fileKey)) return Promise.resolve(failed('getFileComments', 'defect', 'VALIDATION', 'fileKey is invalid', emptyFileComments));
+    if (typeof input?.fileKey !== 'string' || !safeFileKey.test(input.fileKey)) return Promise.resolve(failed('getFileComments', 'defect', 'VALIDATION', 'fileKey is invalid', emptyFileComments));
     return this.client.invokeGet(call, 'getFileComments', `/files/${input.fileKey}/comments`, emptyFileComments, 'listed', decodeComments);
+  }
+}
+
+/** Read the selected document nodes of a Figma file. */
+export class GetFileNodesOperation implements Query<GetFileNodesInput, FileNodes> {
+  /** Bind the provider client. */
+  constructor(private readonly client: FigmaClient) {}
+
+  /** Return the manifest contract. */
+  definition() { return GetFileNodesDefinition; }
+
+  /** Read up to one hundred nodes in a single request. */
+  async invoke(call: Call, input: GetFileNodesInput): Promise<QueryAttempt<FileNodes>> {
+    if (typeof input?.fileKey !== 'string' || !safeFileKey.test(input.fileKey) || !Array.isArray(input.nodeIds) || !input.nodeIds.length || input.nodeIds.length > 100) {
+      return failed('getFileNodes', 'defect', 'VALIDATION', 'fileKey or nodeIds is invalid', emptyFileNodes);
+    }
+    if (!input.nodeIds.every(id => typeof id === 'string' && nodeIdPattern.test(id))) {
+      return failed('getFileNodes', 'defect', 'VALIDATION', 'nodeIds contains an invalid ID', emptyFileNodes);
+    }
+    const query = new URLSearchParams({ ids: input.nodeIds.join(',') });
+    return this.client.invokeGet(call, 'getFileNodes', `/files/${input.fileKey}/nodes?${query}`, emptyFileNodes, 'found', decodeFileNodes);
   }
 }
 
@@ -116,27 +144,66 @@ function objectBody(body: Uint8Array): Record<string, unknown> {
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError('invalid object');
   return value as Record<string, unknown>;
 }
-function decodeFile(body: Uint8Array): File {
-  // Raw number fragments survive JSON encoding; object whitespace and string escape spellings remain canonicalized.
-  const parseWithSource = JSON.parse as (source: string, reviver: (key: string, value: unknown, context: { source?: string }) => unknown) => unknown;
-  const rawJSON = (JSON as typeof JSON & { rawJSON(source: string): unknown }).rawJSON;
-  const value = parseWithSource(Buffer.from(body).toString('utf8'), (_key, parsed, context) =>
-    typeof parsed === 'number' && context.source ? rawJSON(context.source) : parsed) as Record<string, unknown>;
+function documentBody(body: Uint8Array): Record<string, unknown> {
+  const value = parseDocumentNumbers(Buffer.from(body).toString('utf8'));
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError('invalid object');
-  if (value.name != null && typeof value.name !== 'string' || value.lastModified != null && typeof value.lastModified !== 'string') throw new TypeError('invalid file');
+  return value as Record<string, unknown>;
+}
+function providerFields(record: Record<string, unknown>): Record<string, unknown> {
+  return Object.fromEntries(Object.entries(record).map(([name, field]) => [name.toLowerCase(), field]));
+}
+function decodeFile(body: Uint8Array): File {
+  const value = providerFields(documentBody(body));
+  if (value.name != null && typeof value.name !== 'string' || value.lastmodified != null && typeof value.lastmodified !== 'string') throw new TypeError('invalid file');
   const name = typeof value.name === 'string' ? value.name : '';
-  const lastModified = typeof value.lastModified === 'string' ? value.lastModified : '';
+  const lastModified = typeof value.lastmodified === 'string' ? value.lastmodified : '';
   if (!name || value.document === undefined || value.document === null) throw new TypeError('incomplete file');
   return { name, lastModified, document: value.document };
 }
+function decodeFileNodes(body: Uint8Array): FileNodes {
+  const value = providerFields(documentBody(body));
+  if (typeof value.name !== 'string' || !value.name || (value.lastmodified != null && typeof value.lastmodified !== 'string')
+      || !value.nodes || typeof value.nodes !== 'object' || Array.isArray(value.nodes)) throw new TypeError('invalid nodes');
+  const nodes: Record<string, FileNode> = {};
+  for (const [id, node] of Object.entries(value.nodes)) {
+    if (!nodeIdPattern.test(id) || !node || typeof node !== 'object' || Array.isArray(node)) {
+      throw new TypeError('invalid node');
+    }
+    const { document } = providerFields(node as Record<string, unknown>);
+    if (document == null) throw new TypeError('missing document');
+    nodes[id] = { document };
+  }
+  return { name: value.name, lastModified: value.lastmodified ?? '', nodes };
+}
 function decodeComments(body: Uint8Array): FileComments {
-  const value = objectBody(body);
+  const value = providerFields(objectBody(body));
   if (!Array.isArray(value.comments)) throw new TypeError('missing comments');
   return { comments: value.comments.map(item => {
     if (item === null) return { id: '', message: '' };
     if (!item || typeof item !== 'object' || Array.isArray(item)) throw new TypeError('invalid comment');
-    const comment = item as Record<string, unknown>;
+    const comment = providerFields(item as Record<string, unknown>);
     if (comment.id != null && typeof comment.id !== 'string' || comment.message != null && typeof comment.message !== 'string') throw new TypeError('invalid comment');
     return { id: comment.id as string ?? '', message: comment.message as string ?? '' };
   }) };
+}
+
+function containsAccessToken(body: Uint8Array, token: string): boolean {
+  const bytes = Buffer.from(body);
+  if (bytes.includes(token)) return true;
+  if (!bytes.includes(0x5c)) return false;
+  let document: unknown;
+  try { document = JSON.parse(bytes.toString('utf8')); }
+  catch { return false; }
+  const pending: unknown[] = [document];
+  while (pending.length) {
+    const value = pending.pop();
+    if (typeof value === 'string' && value.includes(token)) return true;
+    if (value !== null && typeof value === 'object') {
+      for (const [name, field] of Object.entries(value)) {
+        if (name.includes(token)) return true;
+        pending.push(field);
+      }
+    }
+  }
+  return false;
 }

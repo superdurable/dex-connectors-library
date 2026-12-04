@@ -13,16 +13,39 @@ from dex_connectors.sdk.projectconfig import load_from_environment
 from dex_connectors.databricks import new_project_connection
 
 from .flow import CONNECTION_NAME, JobRunInspectionFlow
+from .operations import (
+    CancelJobRunFlow,
+    CreateJobFlow,
+    DeleteJobFlow,
+    GetJobFlow,
+    ListJobRunsFlow,
+    ListJobsFlow,
+    RunJobFlow,
+    UpdateJobNameFlow,
+)
 
 
 async def run_worker() -> None:
-    """Load the named Dex Web connection and serve Databricks reads."""
+    """Load the named Dex Web connection and serve the Databricks example Flows."""
     project = await load_from_environment()
     connection = None
     cache = None
     try:
         connection = new_project_connection(project, CONNECTION_NAME)
-        registry = dex.Registry([JobRunInspectionFlow(connection)], allow_async_handlers=True)
+        registry = dex.Registry(
+            [
+                JobRunInspectionFlow(connection),
+                CreateJobFlow(connection),
+                UpdateJobNameFlow(connection),
+                DeleteJobFlow(connection),
+                ListJobsFlow(connection),
+                GetJobFlow(connection),
+                ListJobRunsFlow(connection),
+                RunJobFlow(connection),
+                CancelJobRunFlow(connection),
+            ],
+            allow_async_handlers=True,
+        )
         cache_directory = os.environ.get(
             "DEX_BLOB_CACHE_DIR",
             str(Path(tempfile.gettempdir()) / "dex-databricks-job-run-inspection-blobs"),

@@ -1,0 +1,42 @@
+{
+  "lookupAreaCodes": {
+    "branches": [
+      {
+        "description": "ShowAPI returned zero or more area-code matches.",
+        "id": "found",
+        "optional": false
+      },
+      {
+        "description": "ShowAPI rejected credentials, entitlement, quota, or place name.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "ShowAPI returned malformed or oversized data.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local connection configuration or input is invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "showapi",
+      "operationId": "lookupAreaCodes"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 3,
+        "MaximumInterval": 15000000000,
+        "TotalDuration": 60000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  }
+}

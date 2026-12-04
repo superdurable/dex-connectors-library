@@ -2,7 +2,7 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import type { QueryDefinition } from '@superdurable/connectors-sdk';
+import type { MutationDefinition, QueryDefinition } from '@superdurable/connectors-sdk';
 
 /** Stable connector identity. */
 export const ConnectorID = "sendgrid";
@@ -66,3 +66,346 @@ export const ListTemplatesDefinition: QueryDefinition = {
 };
 /** Manifest metadata for listTemplates. */
 export const ListTemplatesMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getContact. */
+export const GetContactBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** The contact was returned. */
+export const GetContactBranchFound = GetContactBranch.Found;
+/** No contact has that ID. */
+export const GetContactBranchNotFound = GetContactBranch.NotFound;
+/** SendGrid denied the request. */
+export const GetContactBranchProviderRejected = GetContactBranch.ProviderRejected;
+/** SendGrid returned an invalid response. */
+export const GetContactBranchInvalidResponse = GetContactBranch.InvalidResponse;
+/** Local input or connection is invalid. */
+export const GetContactBranchDefect = GetContactBranch.Defect;
+/** Manifest definition for getContact. */
+export const GetContactDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getContact" },
+  branches: [
+    { id: "found", description: "The contact was returned." },
+    { id: "notFound", description: "No contact has that ID.", optional: true },
+    { id: "providerRejected", description: "SendGrid denied the request.", optional: true },
+    { id: "invalidResponse", description: "SendGrid returned an invalid response.", optional: true },
+    { id: "defect", description: "Local input or connection is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getContact. */
+export const GetContactMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for searchContacts. */
+export const SearchContactsBranch = {
+  Found: "found",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** SendGrid returned the bounded result set. */
+export const SearchContactsBranchFound = SearchContactsBranch.Found;
+/** SendGrid denied or rejected the query. */
+export const SearchContactsBranchProviderRejected = SearchContactsBranch.ProviderRejected;
+/** SendGrid returned an invalid response. */
+export const SearchContactsBranchInvalidResponse = SearchContactsBranch.InvalidResponse;
+/** Local input or connection is invalid. */
+export const SearchContactsBranchDefect = SearchContactsBranch.Defect;
+/** Manifest definition for searchContacts. */
+export const SearchContactsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "searchContacts" },
+  branches: [
+    { id: "found", description: "SendGrid returned the bounded result set." },
+    { id: "providerRejected", description: "SendGrid denied or rejected the query.", optional: true },
+    { id: "invalidResponse", description: "SendGrid returned an invalid response.", optional: true },
+    { id: "defect", description: "Local input or connection is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for searchContacts. */
+export const SearchContactsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listContacts. */
+export const ListContactsBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** SendGrid returned the recent contact sample. */
+export const ListContactsBranchListed = ListContactsBranch.Listed;
+/** SendGrid denied the read. */
+export const ListContactsBranchProviderRejected = ListContactsBranch.ProviderRejected;
+/** SendGrid returned invalid contact JSON. */
+export const ListContactsBranchInvalidResponse = ListContactsBranch.InvalidResponse;
+/** Connection credentials are invalid. */
+export const ListContactsBranchDefect = ListContactsBranch.Defect;
+/** Manifest definition for listContacts. */
+export const ListContactsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listContacts" },
+  branches: [
+    { id: "listed", description: "SendGrid returned the recent contact sample." },
+    { id: "providerRejected", description: "SendGrid denied the read.", optional: true },
+    { id: "invalidResponse", description: "SendGrid returned invalid contact JSON.", optional: true },
+    { id: "defect", description: "Connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listContacts. */
+export const ListContactsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for upsertContact. */
+export const UpsertContactBranch = {
+  Queued: "queued",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** SendGrid accepted the contact import job. */
+export const UpsertContactBranchQueued = UpsertContactBranch.Queued;
+/** SendGrid denied or rejected the contact. */
+export const UpsertContactBranchProviderRejected = UpsertContactBranch.ProviderRejected;
+/** SendGrid returned an invalid response. */
+export const UpsertContactBranchInvalidResponse = UpsertContactBranch.InvalidResponse;
+/** Local input or connection is invalid. */
+export const UpsertContactBranchDefect = UpsertContactBranch.Defect;
+/** Manifest definition for upsertContact. */
+export const UpsertContactDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "upsertContact" },
+  branches: [
+    { id: "queued", description: "SendGrid accepted the contact import job." },
+    { id: "providerRejected", description: "SendGrid denied or rejected the contact.", optional: true },
+    { id: "invalidResponse", description: "SendGrid returned an invalid response.", optional: true },
+    { id: "defect", description: "Local input or connection is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for upsertContact. */
+export const UpsertContactMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for deleteContact. */
+export const DeleteContactBranch = {
+  Queued: "queued",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** SendGrid accepted the contact deletion job. */
+export const DeleteContactBranchQueued = DeleteContactBranch.Queued;
+/** SendGrid denied or rejected deletion. */
+export const DeleteContactBranchProviderRejected = DeleteContactBranch.ProviderRejected;
+/** SendGrid returned an invalid response. */
+export const DeleteContactBranchInvalidResponse = DeleteContactBranch.InvalidResponse;
+/** Local input or connection is invalid. */
+export const DeleteContactBranchDefect = DeleteContactBranch.Defect;
+/** Manifest definition for deleteContact. */
+export const DeleteContactDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteContact" },
+  branches: [
+    { id: "queued", description: "SendGrid accepted the contact deletion job." },
+    { id: "providerRejected", description: "SendGrid denied or rejected deletion.", optional: true },
+    { id: "invalidResponse", description: "SendGrid returned an invalid response.", optional: true },
+    { id: "defect", description: "Local input or connection is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deleteContact. */
+export const DeleteContactMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for getList. */
+export const GetListBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** SendGrid returned the list. */
+export const GetListBranchFound = GetListBranch.Found;
+/** No list has that ID. */
+export const GetListBranchNotFound = GetListBranch.NotFound;
+/** SendGrid denied the request. */
+export const GetListBranchProviderRejected = GetListBranch.ProviderRejected;
+/** SendGrid returned invalid list data. */
+export const GetListBranchInvalidResponse = GetListBranch.InvalidResponse;
+/** Local input or connection is invalid. */
+export const GetListBranchDefect = GetListBranch.Defect;
+/** Manifest definition for getList. */
+export const GetListDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getList" },
+  branches: [
+    { id: "found", description: "SendGrid returned the list." },
+    { id: "notFound", description: "No list has that ID.", optional: true },
+    { id: "providerRejected", description: "SendGrid denied the request.", optional: true },
+    { id: "invalidResponse", description: "SendGrid returned invalid list data.", optional: true },
+    { id: "defect", description: "Local input or connection is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getList. */
+export const GetListMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listLists. */
+export const ListListsBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** SendGrid returned the requested page. */
+export const ListListsBranchListed = ListListsBranch.Listed;
+/** SendGrid denied the request. */
+export const ListListsBranchProviderRejected = ListListsBranch.ProviderRejected;
+/** SendGrid returned an invalid page. */
+export const ListListsBranchInvalidResponse = ListListsBranch.InvalidResponse;
+/** Local input or connection is invalid. */
+export const ListListsBranchDefect = ListListsBranch.Defect;
+/** Manifest definition for listLists. */
+export const ListListsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listLists" },
+  branches: [
+    { id: "listed", description: "SendGrid returned the requested page." },
+    { id: "providerRejected", description: "SendGrid denied the request.", optional: true },
+    { id: "invalidResponse", description: "SendGrid returned an invalid page.", optional: true },
+    { id: "defect", description: "Local input or connection is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listLists. */
+export const ListListsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for updateList. */
+export const UpdateListBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** SendGrid renamed the list. */
+export const UpdateListBranchUpdated = UpdateListBranch.Updated;
+/** No list has that ID. */
+export const UpdateListBranchNotFound = UpdateListBranch.NotFound;
+/** SendGrid denied or rejected the rename. */
+export const UpdateListBranchProviderRejected = UpdateListBranch.ProviderRejected;
+/** SendGrid returned invalid list data. */
+export const UpdateListBranchInvalidResponse = UpdateListBranch.InvalidResponse;
+/** Local input or connection is invalid. */
+export const UpdateListBranchDefect = UpdateListBranch.Defect;
+/** Manifest definition for updateList. */
+export const UpdateListDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateList" },
+  branches: [
+    { id: "updated", description: "SendGrid renamed the list." },
+    { id: "notFound", description: "No list has that ID.", optional: true },
+    { id: "providerRejected", description: "SendGrid denied or rejected the rename.", optional: true },
+    { id: "invalidResponse", description: "SendGrid returned invalid list data.", optional: true },
+    { id: "defect", description: "Local input or connection is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updateList. */
+export const UpdateListMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for deleteList. */
+export const DeleteListBranch = {
+  Deleted: "deleted",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** SendGrid removed the list. */
+export const DeleteListBranchDeleted = DeleteListBranch.Deleted;
+/** The list is already absent. */
+export const DeleteListBranchNotFound = DeleteListBranch.NotFound;
+/** SendGrid denied or rejected deletion. */
+export const DeleteListBranchProviderRejected = DeleteListBranch.ProviderRejected;
+/** SendGrid returned an invalid response. */
+export const DeleteListBranchInvalidResponse = DeleteListBranch.InvalidResponse;
+/** Local input or connection is invalid. */
+export const DeleteListBranchDefect = DeleteListBranch.Defect;
+/** Manifest definition for deleteList. */
+export const DeleteListDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteList" },
+  branches: [
+    { id: "deleted", description: "SendGrid removed the list." },
+    { id: "notFound", description: "The list is already absent.", optional: true },
+    { id: "providerRejected", description: "SendGrid denied or rejected deletion.", optional: true },
+    { id: "invalidResponse", description: "SendGrid returned an invalid response.", optional: true },
+    { id: "defect", description: "Local input or connection is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deleteList. */
+export const DeleteListMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for createList. */
+export const CreateListBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** SendGrid created or confirmed the list. */
+export const CreateListBranchCreated = CreateListBranch.Created;
+/** SendGrid denied or rejected creation. */
+export const CreateListBranchProviderRejected = CreateListBranch.ProviderRejected;
+/** A list create may have succeeded but could not be confirmed. */
+export const CreateListBranchUncertain = CreateListBranch.Uncertain;
+/** Local input or connection is invalid. */
+export const CreateListBranchDefect = CreateListBranch.Defect;
+/** Manifest definition for createList. */
+export const CreateListDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createList" },
+  branches: [
+    { id: "created", description: "SendGrid created or confirmed the list." },
+    { id: "providerRejected", description: "SendGrid denied or rejected creation.", optional: true },
+    { id: "uncertain", description: "A list create may have succeeded but could not be confirmed.", optional: true },
+    { id: "defect", description: "Local input or connection is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createList. */
+export const CreateListMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for sendMail. */
+export const SendMailBranch = {
+  Accepted: "accepted",
+  ProviderRejected: "providerRejected",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** SendGrid accepted the email for delivery. */
+export const SendMailBranchAccepted = SendMailBranch.Accepted;
+/** SendGrid rejected the sender, recipients, content, or authorization. */
+export const SendMailBranchProviderRejected = SendMailBranch.ProviderRejected;
+/** An email may have been accepted but the outcome cannot be confirmed. */
+export const SendMailBranchUncertain = SendMailBranch.Uncertain;
+/** Local mail input or connection is invalid. */
+export const SendMailBranchDefect = SendMailBranch.Defect;
+/** Manifest definition for sendMail. */
+export const SendMailDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "sendMail" },
+  branches: [
+    { id: "accepted", description: "SendGrid accepted the email for delivery." },
+    { id: "providerRejected", description: "SendGrid rejected the sender, recipients, content, or authorization.", optional: true },
+    { id: "uncertain", description: "An email may have been accepted but the outcome cannot be confirmed.", optional: true },
+    { id: "defect", description: "Local mail input or connection is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for sendMail. */
+export const SendMailMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;

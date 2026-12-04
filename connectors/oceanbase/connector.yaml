@@ -9,8 +9,10 @@ metadata:
   version: v0.1.0
 spec:
   languages:
-    python: {version: v0.1.0, operations: [listInstances], triggers: []}
-    typescript: {version: v0.1.0, package: "@superdurable/connector-oceanbase", operations: [listInstances], triggers: []}
+    java: {version: v0.1.0, operations: [listInstances], triggers: []}
+    rust: {version: v0.1.0, operations: [listInstances], triggers: []}
+    python: {version: v0.1.1, operations: [listInstances], triggers: []}
+    typescript: {version: v0.1.1, package: "@superdurable/connector-oceanbase", operations: [listInstances], triggers: []}
   provider: oceanbase
   codegen:
     go:

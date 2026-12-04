@@ -2,14 +2,24 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { ConnectionRefSchema, type ConnectionRef, type Query } from '@superdurable/connectors-sdk';
+import { ConnectionRefSchema, type ConnectionRef, type Mutation, type Query } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
 import { newRefreshingCredentialProvider, type CredentialDecoder, type CredentialEncoder, type SharedCredentialDecoder } from '@superdurable/connectors-sdk/projectconfig';
-import type { ListAccessibleCustomersInput, AccessibleCustomers } from './models.js';
+import type { ListCampaignsInput, CampaignPage, GetCampaignInput, CampaignRow, CreateCampaignInput, CampaignMutationResult, UpdateCampaignStatusInput, ListAccessibleCustomersInput, AccessibleCustomers } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
 export interface Operations {
+  /** Invoke listCampaigns through this connection. */
+  listCampaigns(): Query<ListCampaignsInput, CampaignPage>;
+  /** Invoke getCampaign through this connection. */
+  getCampaign(): Query<GetCampaignInput, CampaignRow>;
+  /** Invoke createCampaign through this connection. */
+  createCampaign(): Mutation<CreateCampaignInput, CampaignMutationResult>;
+  /** Invoke updateCampaignStatus through this connection. */
+  updateCampaignStatus(): Mutation<UpdateCampaignStatusInput, CampaignMutationResult>;
+  /** Invoke removeCampaign through this connection. */
+  removeCampaign(): Mutation<GetCampaignInput, CampaignMutationResult>;
   /** Invoke listAccessibleCustomers through this connection. */
   listAccessibleCustomers(): Query<ListAccessibleCustomersInput, AccessibleCustomers>;
 }

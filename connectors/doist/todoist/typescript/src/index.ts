@@ -7,4 +7,4 @@ export * from './generated/steps.js';
 export { Connection, newConnection, newConnectionWithOperations } from './generated/connection.js';
 export { newProjectConnection } from './project.js';
 export { TodoistClient, type TodoistClientOptions, type TodoistRequestSender } from './client.js';
-export { GetTaskOperation, UpdateTaskOperation, ListTasksOperation, CreateTaskOperation, DeleteTaskOperation } from './operations.js';
+export { CloseTaskOperation, ReopenTaskOperation, GetTaskOperation, UpdateTaskOperation, ListTasksOperation, CreateTaskOperation, DeleteTaskOperation } from './operations.js';

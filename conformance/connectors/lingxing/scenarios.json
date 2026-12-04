@@ -848,6 +848,448 @@
       "input": {},
       "name": "listStores-store-500",
       "operation": "listStores"
+    },
+    {
+      "callId": "9d311de1-a3e2-5eff-a425-b85365966a09",
+      "exchanges": [
+        {
+          "body": "{\"code\": 200, \"data\": {\"access_token\": \"fake-token\", \"expires_in\": 59}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/auth-server/oauth/access-token",
+          "requestBody": {
+            "$multipart": [
+              {
+                "bodyBase64": "UkVEQUNURUQtQVBQLUlEMQ==",
+                "headers": {
+                  "Content-Disposition": [
+                    "form-data; name=\"appId\""
+                  ]
+                }
+              },
+              {
+                "bodyBase64": "UkVEQUNURURfQVBQX1NFQ1JFVA==",
+                "headers": {
+                  "Content-Disposition": [
+                    "form-data; name=\"appSecret\""
+                  ]
+                }
+              }
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "multipart/form-data"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "stores": [],
+          "truncated": false
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-12T10:00:00Z",
+      "input": {},
+      "name": "listStores-token-expiry-floor",
+      "operation": "listStores"
+    },
+    {
+      "callId": "73f182c4-6476-5424-89a8-f5325af3069b",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {
+            "Retry-After": "7"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/auth-server/oauth/access-token",
+          "requestBody": {
+            "$multipart": [
+              {
+                "bodyBase64": "UkVEQUNURUQtQVBQLUlEMQ==",
+                "headers": {
+                  "Content-Disposition": [
+                    "form-data; name=\"appId\""
+                  ]
+                }
+              },
+              {
+                "bodyBase64": "UkVEQUNURURfQVBQX1NFQ1JFVA==",
+                "headers": {
+                  "Content-Disposition": [
+                    "form-data; name=\"appSecret\""
+                  ]
+                }
+              }
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "multipart/form-data"
+            ]
+          },
+          "status": 503
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-12T10:00:00Z",
+      "input": {},
+      "name": "listStores-token-unavailable-with-delay",
+      "operation": "listStores"
+    },
+    {
+      "callId": "a57f6148-dbaf-57cf-855c-792f76caee2b",
+      "exchanges": [
+        {
+          "body": "{\"code\":\"200\",\"msg\":\"OK\",\"data\":{\"access_token\":\"REDACTED_ACCESS_TOKEN\",\"refresh_token\":\"REDACTED_REFRESH_TOKEN\",\"expires_in\":7199}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/auth-server/oauth/access-token",
+          "requestBody": {
+            "$multipart": [
+              {
+                "bodyBase64": "UkVEQUNURUQtQVBQLUlEMQ==",
+                "headers": {
+                  "Content-Disposition": [
+                    "form-data; name=\"appId\""
+                  ]
+                }
+              },
+              {
+                "bodyBase64": "UkVEQUNURURfQVBQX1NFQ1JFVA==",
+                "headers": {
+                  "Content-Disposition": [
+                    "form-data; name=\"appSecret\""
+                  ]
+                }
+              }
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "multipart/form-data"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{}",
+          "headers": {
+            "Retry-After": "7"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/erp/sc/data/seller/lists",
+          "query": {
+            "app_key": [
+              "REDACTED-APP-ID1"
+            ],
+            "sign": [
+              "8Ij+DnA2ehDS++TJAAz+g9LXYhW4NlkgyGUTkS/m1YfrRdWhVUt+kE4K6BvgPqiU"
+            ],
+            "timestamp": [
+              "1794477600"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer REDACTED_ACCESS_TOKEN"
+            ]
+          },
+          "status": 503
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 2,
+        "retry": true,
+        "retryAfterMs": 7000,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-12T10:00:00Z",
+      "input": {},
+      "name": "listStores-store-unavailable-with-delay",
+      "operation": "listStores"
+    },
+    {
+      "callId": "fe3a2eef-0797-5d27-ab6b-679451cc532e",
+      "exchanges": [
+        {
+          "body": "{\"code\":\"200\",\"msg\":\"OK\",\"data\":{\"access_token\":\"REDACTED_ACCESS_TOKEN\",\"refresh_token\":\"REDACTED_REFRESH_TOKEN\",\"expires_in\":7199}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/auth-server/oauth/access-token",
+          "requestBody": {
+            "$multipart": [
+              {
+                "bodyBase64": "UkVEQUNURUQtQVBQLUlEMQ==",
+                "headers": {
+                  "Content-Disposition": [
+                    "form-data; name=\"appId\""
+                  ]
+                }
+              },
+              {
+                "bodyBase64": "UkVEQUNURURfQVBQX1NFQ1JFVA==",
+                "headers": {
+                  "Content-Disposition": [
+                    "form-data; name=\"appSecret\""
+                  ]
+                }
+              }
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "multipart/form-data"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"code\": \"3001008\", \"data\": []}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/erp/sc/data/seller/lists",
+          "query": {
+            "app_key": [
+              "REDACTED-APP-ID1"
+            ],
+            "sign": [
+              "8Ij+DnA2ehDS++TJAAz+g9LXYhW4NlkgyGUTkS/m1YfrRdWhVUt+kE4K6BvgPqiU"
+            ],
+            "timestamp": [
+              "1794477600"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer REDACTED_ACCESS_TOKEN"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RATE_LIMIT",
+        "requestCount": 2,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-12T10:00:00Z",
+      "input": {},
+      "name": "listStores-store-provider-rate-limit",
+      "operation": "listStores"
+    },
+    {
+      "callId": "905e5355-0957-503d-8e71-48fd71b01a40",
+      "exchanges": [
+        {
+          "body": "{\"code\":\"200\",\"msg\":\"OK\",\"data\":{\"access_token\":\"REDACTED_ACCESS_TOKEN\",\"refresh_token\":\"REDACTED_REFRESH_TOKEN\",\"expires_in\":7199}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/auth-server/oauth/access-token",
+          "requestBody": {
+            "$multipart": [
+              {
+                "bodyBase64": "UkVEQUNURUQtQVBQLUlEMQ==",
+                "headers": {
+                  "Content-Disposition": [
+                    "form-data; name=\"appId\""
+                  ]
+                }
+              },
+              {
+                "bodyBase64": "UkVEQUNURURfQVBQX1NFQ1JFVA==",
+                "headers": {
+                  "Content-Disposition": [
+                    "form-data; name=\"appSecret\""
+                  ]
+                }
+              }
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "multipart/form-data"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/erp/sc/data/seller/lists",
+          "query": {
+            "app_key": [
+              "REDACTED-APP-ID1"
+            ],
+            "sign": [
+              "8Ij+DnA2ehDS++TJAAz+g9LXYhW4NlkgyGUTkS/m1YfrRdWhVUt+kE4K6BvgPqiU"
+            ],
+            "timestamp": [
+              "1794477600"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer REDACTED_ACCESS_TOKEN"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHORIZATION",
+        "output": {
+          "stores": [],
+          "truncated": false
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-12T10:00:00Z",
+      "input": {},
+      "name": "listStores-store-forbidden",
+      "operation": "listStores"
+    },
+    {
+      "callId": "4cfe2fec-e70c-5cb8-8f71-3f55d5689d85",
+      "exchanges": [
+        {
+          "body": "{\"code\":\"200\",\"msg\":\"OK\",\"data\":{\"access_token\":\"REDACTED_ACCESS_TOKEN\",\"refresh_token\":\"REDACTED_REFRESH_TOKEN\",\"expires_in\":7199}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/auth-server/oauth/access-token",
+          "requestBody": {
+            "$multipart": [
+              {
+                "bodyBase64": "UkVEQUNURUQtQVBQLUlEMQ==",
+                "headers": {
+                  "Content-Disposition": [
+                    "form-data; name=\"appId\""
+                  ]
+                }
+              },
+              {
+                "bodyBase64": "UkVEQUNURURfQVBQX1NFQ1JFVA==",
+                "headers": {
+                  "Content-Disposition": [
+                    "form-data; name=\"appSecret\""
+                  ]
+                }
+              }
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "multipart/form-data"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"code\": 0, \"data\": [{\"sid\": 1, \"name\": \"Demo\", \"status\": 4}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/erp/sc/data/seller/lists",
+          "query": {
+            "app_key": [
+              "REDACTED-APP-ID1"
+            ],
+            "sign": [
+              "8Ij+DnA2ehDS++TJAAz+g9LXYhW4NlkgyGUTkS/m1YfrRdWhVUt+kE4K6BvgPqiU"
+            ],
+            "timestamp": [
+              "1794477600"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer REDACTED_ACCESS_TOKEN"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "stores": [],
+          "truncated": false
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-12T10:00:00Z",
+      "input": {},
+      "name": "listStores-store-status-outside-range",
+      "operation": "listStores"
     }
   ],
   "schemaVersion": 1

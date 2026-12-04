@@ -83,6 +83,33 @@ export interface DocumentsPage {
   /** NextPageToken is blank at the last page. */
   "nextPageToken": string;
 }
+/** GetDocumentInput identifies one Lucid document by UUID. */
+export interface GetDocumentInput {
+  /** ID is the document ID returned by listDocuments. */
+  "id": string;
+}
+/** DocumentDetails contains selected non-content metadata for one document. */
+export interface DocumentDetails {
+  /** ID is the Lucid document UUID. */
+  "id": string;
+  /** Title is the document title. */
+  "title": string;
+  /** Product is lucidchart, lucidscale, or lucidspark. */
+  "product": string;
+  /** Version is the document's latest version number. */
+  "version": number;
+  /** PageCount is the number of document pages. */
+  "pageCount": number;
+  /** CanEdit reports whether the requesting key can edit this document. */
+  "canEdit": boolean;
+}
+/** SearchDocumentsInput selects one keyword-matching document page. */
+export interface SearchDocumentsInput {
+  /** Keywords matches document titles and content; it must contain 1 to 400 characters. */
+  "keywords": string;
+  /** PageToken is blank for the first page or a previous NextPageToken value. */
+  "pageToken"?: string | undefined;
+}
 
 /** Runtime validator for ListDocumentsInput. */
 export const ListDocumentsInputSchema = z.strictObject({
@@ -100,3 +127,24 @@ export const DocumentsPageSchema = z.strictObject({
   "documents": z.array(DocumentMetadataSchema).nullable(),
   "nextPageToken": z.string(),
 }) satisfies z.ZodType<DocumentsPage>;
+
+/** Runtime validator for GetDocumentInput. */
+export const GetDocumentInputSchema = z.strictObject({
+  "id": z.string(),
+}) satisfies z.ZodType<GetDocumentInput>;
+
+/** Runtime validator for DocumentDetails. */
+export const DocumentDetailsSchema = z.strictObject({
+  "id": z.string(),
+  "title": z.string(),
+  "product": z.string(),
+  "version": z.number().int(),
+  "pageCount": z.number().int(),
+  "canEdit": z.boolean(),
+}) satisfies z.ZodType<DocumentDetails>;
+
+/** Runtime validator for SearchDocumentsInput. */
+export const SearchDocumentsInputSchema = z.strictObject({
+  "keywords": z.string(),
+  "pageToken": z.string().optional(),
+}) satisfies z.ZodType<SearchDocumentsInput>;

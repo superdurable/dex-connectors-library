@@ -1,0 +1,236 @@
+{
+  "projectId": "1234",
+  "cases": [
+    {
+      "name": "duplicates and display name changes",
+      "requestedSync": "sync-1",
+      "providerPage": "{\"data\": [{\"action\": \"changed\", \"created_at\": \"2026-01-02T03:04:05.120000000+02:00\", \"resource\": {\"gid\": \"81\", \"resource_type\": \"task\", \"name\": \"Task\", \"resource_subtype\": \"milestone\"}, \"user\": {\"gid\": \"22\", \"name\": \"User\"}, \"parent\": {\"gid\": \"11\", \"resource_type\": \"section\", \"name\": \"Section\"}, \"change\": {\"field\": \"followers\", \"action\": \"added\", \"new_value\": null, \"added_value\": {\"gid\": \"55\", \"name\": \"Before\"}, \"removed_value\": [1.0e+20, -0, {\"n\": 2, \"n\": 1}, \"a b\", \"\\u003e\"]}}, {\"action\": \"changed\", \"created_at\": \"2026-01-02T03:04:05.120000000+02:00\", \"resource\": {\"gid\": \"81\", \"resource_type\": \"task\", \"name\": \"Task\", \"resource_subtype\": \"milestone\"}, \"user\": {\"gid\": \"22\", \"name\": \"User\"}, \"parent\": {\"gid\": \"11\", \"resource_type\": \"section\", \"name\": \"Section\"}, \"change\": {\"field\": \"followers\", \"action\": \"added\", \"new_value\": null, \"added_value\": {\"gid\": \"55\", \"name\": \"Before\"}, \"removed_value\": [1.0e+20, -0, {\"n\": 2, \"n\": 1}, \"a b\", \"\\u003e\"]}}, {\"action\": \"changed\", \"created_at\": \"2026-01-02T03:04:05.120000000+02:00\", \"resource\": {\"gid\": \"81\", \"resource_type\": \"task\", \"name\": \"New task\", \"resource_subtype\": \"milestone\"}, \"user\": {\"gid\": \"22\", \"name\": \"User\"}, \"parent\": {\"gid\": \"11\", \"resource_type\": \"section\", \"name\": \"Section\"}, \"change\": {\"field\": \"followers\", \"action\": \"added\", \"new_value\": null, \"added_value\": {\"gid\": \"55\", \"name\": \"After\"}, \"removed_value\": [1.0e+20, -0, {\"n\": 2, \"n\": 1}, \"a b\", \"\\u003e\"]}}], \"has_more\": true, \"sync\": \"next\u003c\u0026\u003e\"}",
+      "events": [
+        {
+          "eventId": "asana-cf4cdc5f78a95c35413d04892533696d",
+          "occurredAt": "2026-01-02T01:04:05.12Z",
+          "payload": {
+            "projectId": "1234",
+            "action": "changed",
+            "task": {
+              "id": "81",
+              "name": "Task"
+            },
+            "taskSubtype": "milestone",
+            "changedField": "followers",
+            "changeAction": "added",
+            "parent": {
+              "id": "11",
+              "resourceType": "section",
+              "name": "Section"
+            },
+            "user": {
+              "id": "22",
+              "name": "User"
+            },
+            "occurredAt": "2026-01-02T03:04:05.120000000+02:00"
+          }
+        },
+        {
+          "eventId": "asana-63ae6456c8769e5936f6a911b28b284d",
+          "occurredAt": "2026-01-02T01:04:05.12Z",
+          "payload": {
+            "projectId": "1234",
+            "action": "changed",
+            "task": {
+              "id": "81",
+              "name": "Task"
+            },
+            "taskSubtype": "milestone",
+            "changedField": "followers",
+            "changeAction": "added",
+            "parent": {
+              "id": "11",
+              "resourceType": "section",
+              "name": "Section"
+            },
+            "user": {
+              "id": "22",
+              "name": "User"
+            },
+            "occurredAt": "2026-01-02T03:04:05.120000000+02:00"
+          }
+        },
+        {
+          "eventId": "asana-e1bd90854f0439d2f94a0bd001d753fa",
+          "occurredAt": "2026-01-02T01:04:05.12Z",
+          "payload": {
+            "projectId": "1234",
+            "action": "changed",
+            "task": {
+              "id": "81",
+              "name": "New task"
+            },
+            "taskSubtype": "milestone",
+            "changedField": "followers",
+            "changeAction": "added",
+            "parent": {
+              "id": "11",
+              "resourceType": "section",
+              "name": "Section"
+            },
+            "user": {
+              "id": "22",
+              "name": "User"
+            },
+            "occurredAt": "2026-01-02T03:04:05.120000000+02:00"
+          }
+        }
+      ]
+    },
+    {
+      "name": "same changes on another page",
+      "requestedSync": "sync-2",
+      "providerPage": "{\"data\": [{\"action\": \"changed\", \"created_at\": \"2026-01-02T03:04:05.120000000+02:00\", \"resource\": {\"gid\": \"81\", \"resource_type\": \"task\", \"name\": \"Task\", \"resource_subtype\": \"milestone\"}, \"user\": {\"gid\": \"22\", \"name\": \"User\"}, \"parent\": {\"gid\": \"11\", \"resource_type\": \"section\", \"name\": \"Section\"}, \"change\": {\"field\": \"followers\", \"action\": \"added\", \"new_value\": null, \"added_value\": {\"gid\": \"55\", \"name\": \"Before\"}, \"removed_value\": [1.0e+20, -0, {\"n\": 2, \"n\": 1}, \"a b\", \"\\u003e\"]}}, {\"action\": \"changed\", \"created_at\": \"2026-01-02T03:04:05.120000000+02:00\", \"resource\": {\"gid\": \"81\", \"resource_type\": \"task\", \"name\": \"Task\", \"resource_subtype\": \"milestone\"}, \"user\": {\"gid\": \"22\", \"name\": \"User\"}, \"parent\": {\"gid\": \"11\", \"resource_type\": \"section\", \"name\": \"Section\"}, \"change\": {\"field\": \"followers\", \"action\": \"added\", \"new_value\": null, \"added_value\": {\"gid\": \"55\", \"name\": \"Before\"}, \"removed_value\": [1.0e+20, -0, {\"n\": 2, \"n\": 1}, \"a b\", \"\\u003e\"]}}, {\"action\": \"changed\", \"created_at\": \"2026-01-02T03:04:05.120000000+02:00\", \"resource\": {\"gid\": \"81\", \"resource_type\": \"task\", \"name\": \"New task\", \"resource_subtype\": \"milestone\"}, \"user\": {\"gid\": \"22\", \"name\": \"User\"}, \"parent\": {\"gid\": \"11\", \"resource_type\": \"section\", \"name\": \"Section\"}, \"change\": {\"field\": \"followers\", \"action\": \"added\", \"new_value\": null, \"added_value\": {\"gid\": \"55\", \"name\": \"After\"}, \"removed_value\": [1.0e+20, -0, {\"n\": 2, \"n\": 1}, \"a b\", \"\\u003e\"]}}], \"has_more\": true, \"sync\": \"next\u003c\u0026\u003e\"}",
+      "events": [
+        {
+          "eventId": "asana-eeb739e53b27441d40f22460a6a930d5",
+          "occurredAt": "2026-01-02T01:04:05.12Z",
+          "payload": {
+            "projectId": "1234",
+            "action": "changed",
+            "task": {
+              "id": "81",
+              "name": "Task"
+            },
+            "taskSubtype": "milestone",
+            "changedField": "followers",
+            "changeAction": "added",
+            "parent": {
+              "id": "11",
+              "resourceType": "section",
+              "name": "Section"
+            },
+            "user": {
+              "id": "22",
+              "name": "User"
+            },
+            "occurredAt": "2026-01-02T03:04:05.120000000+02:00"
+          }
+        },
+        {
+          "eventId": "asana-c9114d2492300636dbd9e6d4c147049d",
+          "occurredAt": "2026-01-02T01:04:05.12Z",
+          "payload": {
+            "projectId": "1234",
+            "action": "changed",
+            "task": {
+              "id": "81",
+              "name": "Task"
+            },
+            "taskSubtype": "milestone",
+            "changedField": "followers",
+            "changeAction": "added",
+            "parent": {
+              "id": "11",
+              "resourceType": "section",
+              "name": "Section"
+            },
+            "user": {
+              "id": "22",
+              "name": "User"
+            },
+            "occurredAt": "2026-01-02T03:04:05.120000000+02:00"
+          }
+        },
+        {
+          "eventId": "asana-7b06bd8189ade2965bdebfc21f99e66a",
+          "occurredAt": "2026-01-02T01:04:05.12Z",
+          "payload": {
+            "projectId": "1234",
+            "action": "changed",
+            "task": {
+              "id": "81",
+              "name": "New task"
+            },
+            "taskSubtype": "milestone",
+            "changedField": "followers",
+            "changeAction": "added",
+            "parent": {
+              "id": "11",
+              "resourceType": "section",
+              "name": "Section"
+            },
+            "user": {
+              "id": "22",
+              "name": "User"
+            },
+            "occurredAt": "2026-01-02T03:04:05.120000000+02:00"
+          }
+        }
+      ]
+    },
+    {
+      "name": "supported task actions and non-task resources",
+      "requestedSync": "plus\u0026sync/=",
+      "providerPage": "{\"data\": [null, {\"resource\": {\"gid\": \"88\", \"resource_type\": \"story\"}}, {\"action\": \"added\", \"resource\": {\"gid\": \"80\", \"resource_type\": \"task\"}, \"created_at\": \"2026-05-12T01:02:03Z\", \"parent\": {\"gid\": \"bad\"}}, {\"action\": \"changed\", \"resource\": {\"gid\": \"80\", \"resource_type\": \"task\"}, \"created_at\": \"2026-05-12T01:02:03Z\", \"parent\": {\"gid\": \"bad\"}}, {\"action\": \"removed\", \"resource\": {\"gid\": \"80\", \"resource_type\": \"task\"}, \"created_at\": \"2026-05-12T01:02:03Z\", \"parent\": {\"gid\": \"bad\"}}, {\"action\": \"deleted\", \"resource\": {\"gid\": \"80\", \"resource_type\": \"task\"}, \"created_at\": \"2026-05-12T01:02:03Z\", \"parent\": {\"gid\": \"bad\"}}, {\"action\": \"undeleted\", \"resource\": {\"gid\": \"80\", \"resource_type\": \"task\"}, \"created_at\": \"2026-05-12T01:02:03Z\", \"parent\": {\"gid\": \"bad\"}}], \"has_more\": true, \"sync\": \"next\u003c\u0026\u003e\"}",
+      "events": [
+        {
+          "eventId": "asana-dde96d9295d202916b50471af5f6f108",
+          "occurredAt": "2026-05-12T01:02:03Z",
+          "payload": {
+            "projectId": "1234",
+            "action": "added",
+            "task": {
+              "id": "80"
+            },
+            "occurredAt": "2026-05-12T01:02:03Z"
+          }
+        },
+        {
+          "eventId": "asana-1fce281c985245b8e5452c36b51d439a",
+          "occurredAt": "2026-05-12T01:02:03Z",
+          "payload": {
+            "projectId": "1234",
+            "action": "changed",
+            "task": {
+              "id": "80"
+            },
+            "occurredAt": "2026-05-12T01:02:03Z"
+          }
+        },
+        {
+          "eventId": "asana-b5c04b724b960ce2f26d6fbcf47e3afe",
+          "occurredAt": "2026-05-12T01:02:03Z",
+          "payload": {
+            "projectId": "1234",
+            "action": "removed",
+            "task": {
+              "id": "80"
+            },
+            "occurredAt": "2026-05-12T01:02:03Z"
+          }
+        },
+        {
+          "eventId": "asana-8c3dd153ea46159c8b7c370d0a1758da",
+          "occurredAt": "2026-05-12T01:02:03Z",
+          "payload": {
+            "projectId": "1234",
+            "action": "deleted",
+            "task": {
+              "id": "80"
+            },
+            "occurredAt": "2026-05-12T01:02:03Z"
+          }
+        },
+        {
+          "eventId": "asana-5ccf2f2b8bb84af6d40155bde91aa9bc",
+          "occurredAt": "2026-05-12T01:02:03Z",
+          "payload": {
+            "projectId": "1234",
+            "action": "undeleted",
+            "task": {
+              "id": "80"
+            },
+            "occurredAt": "2026-05-12T01:02:03Z"
+          }
+        }
+      ]
+    }
+  ]
+}

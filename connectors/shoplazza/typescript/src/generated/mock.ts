@@ -5,7 +5,7 @@
 import { branchCase, retryCase, type Case, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
 import type { GetShopInput, GetShopOutput } from './models.js';
-import { GetShopInputSchema, GetShopOutputSchema } from './models.js';
+import { parseExactIntegerJSON, GetShopInputSchema, GetShopOutputSchema } from './models.js';
 import { ProviderID, GetShopDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
@@ -32,7 +32,7 @@ export function getShopDefect(value: GetShopOutput, failure?: Failure): Case<Get
 export function getShopRetry(failure: Failure, retryAfterMs = 0): Case<GetShopOutput> { return retryCase(failure, retryAfterMs); }
 /** Manifest scenario sampleShop for getShop. */
 export function getShopSampleShop(): Case<GetShopOutput> {
-  const value = GetShopOutputSchema.parse({"currency":"USD","domain":"sample.example","id":42,"name":"Sample Shop"});
+  const value = GetShopOutputSchema.parse(parseExactIntegerJSON("{\"currency\":\"USD\",\"domain\":\"sample.example\",\"id\":42,\"name\":\"Sample Shop\"}"));
   return branchCase("found", value);
 }
 /** Default getShop scenario. */

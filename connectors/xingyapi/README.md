@@ -13,3 +13,5 @@ Run the [instance online status Flow](go/examples/get-instance-online-status) wi
 The `python/` package provides the `getInstanceOnlineStatus` Query. Run its checked-in example from `python/examples/`.
 
 The [TypeScript package](typescript/README.md) implements `getInstanceOnlineStatus` with a [runnable Dex Flow](typescript/examples/basic/README.md). Its provider scenarios replay the Go-recorded contract; live authorization remains unverified without user-controlled credentials.
+
+The [Java Worker](java/README.md) and [Rust Worker](rust/README.md) check the login status of a configured Enterprise WeChat instance.

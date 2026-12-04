@@ -147,3 +147,373 @@ class PlaylistTrackPage:
 PlaylistTrackPage.__annotations__['tracks'] = tuple[PlaylistTrack, ...] | None
 PlaylistTrackPage.__dataclass_fields__['tracks'].type = tuple[PlaylistTrack, ...] | None
 setattr(PlaylistTrackPage, '__module__', 'dex_connectors.spotify.models')
+
+
+# GetTrackInput identifies one Spotify track and an optional market.
+@dataclass(frozen=True, slots=True)
+class GetTrackInput:
+    # TrackID is the 22-character ID from a Spotify track URL.
+    track_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'trackId'})
+    # Market is an optional two-letter ISO country code.
+    market: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+
+
+setattr(GetTrackInput, '__module__', 'dex_connectors.spotify.models')
+
+
+# AlbumSummary contains album metadata and Spotify attribution links.
+@dataclass(frozen=True, slots=True)
+class AlbumSummary:
+    # ID is the stable Spotify album identifier.
+    id: str = ''
+    # Name is the album title.
+    name: str = ''
+    # SpotifyURL links to the album on Spotify.
+    spotify_url: str = _dataclass_field(default='', metadata={'dex_json_name': 'spotifyUrl', 'dex_json_omit_default': True})
+    # URI is the Spotify album URI.
+    uri: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+    # ReleaseDate is a year, year-month, or full date as reported by Spotify.
+    release_date: str = _dataclass_field(default='', metadata={'dex_json_name': 'releaseDate', 'dex_json_omit_default': True})
+    # TotalTracks is the album's track count.
+    total_tracks: int = _dataclass_field(default=0, metadata={'dex_json_name': 'totalTracks'})
+    # Artists are the album artists in provider order.
+    artists: tuple[PlaylistArtist, ...] = ()
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, 'artists', _replace_nil_slices(self.artists, 1))
+
+
+AlbumSummary.__annotations__['artists'] = tuple[PlaylistArtist, ...] | None
+AlbumSummary.__dataclass_fields__['artists'].type = tuple[PlaylistArtist, ...] | None
+setattr(AlbumSummary, '__module__', 'dex_connectors.spotify.models')
+
+
+# TrackSummary is bounded Spotify track metadata without audio or artwork.
+@dataclass(frozen=True, slots=True)
+class TrackSummary:
+    # ID is the stable Spotify track identifier.
+    id: str = ''
+    # Name is the track title.
+    name: str = ''
+    # SpotifyURL links to the track on Spotify.
+    spotify_url: str = _dataclass_field(default='', metadata={'dex_json_name': 'spotifyUrl', 'dex_json_omit_default': True})
+    # URI is the Spotify track URI.
+    uri: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+    # DurationMilliseconds is the track length in milliseconds.
+    duration_milliseconds: int = _dataclass_field(default=0, metadata={'dex_json_name': 'durationMilliseconds'})
+    # Artists are the track artists in provider order.
+    artists: tuple[PlaylistArtist, ...] = ()
+    # Album is present for full tracks and omitted for album-track listings.
+    album: AlbumSummary | None = _dataclass_field(default=None, metadata={'dex_json_omit_default': True})
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, 'artists', _replace_nil_slices(self.artists, 1))
+
+
+TrackSummary.__annotations__['artists'] = tuple[PlaylistArtist, ...] | None
+TrackSummary.__dataclass_fields__['artists'].type = tuple[PlaylistArtist, ...] | None
+setattr(TrackSummary, '__module__', 'dex_connectors.spotify.models')
+
+
+# SearchTracksInput selects one Spotify track catalog search page.
+@dataclass(frozen=True, slots=True)
+class SearchTracksInput:
+    # Query is nonempty search text, with no secrets.
+    query: str = ''
+    # Market is an optional two-letter ISO country code.
+    market: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+    # Limit is 1 through 10 in current Spotify development mode; zero uses 10.
+    limit: int = _dataclass_field(default=0, metadata={'dex_json_omit_default': True})
+    # Offset is the zero-based page start.
+    offset: int = _dataclass_field(default=0, metadata={'dex_json_omit_default': True})
+
+
+setattr(SearchTracksInput, '__module__', 'dex_connectors.spotify.models')
+
+
+# TrackSummaryPage is one bounded page of track summaries.
+@dataclass(frozen=True, slots=True)
+class TrackSummaryPage:
+    # Tracks are the matching tracks in provider order.
+    tracks: tuple[TrackSummary, ...] = ()
+    # Limit is the page size returned by Spotify.
+    limit: int = 0
+    # Offset is the zero-based page start.
+    offset: int = 0
+    # Total is Spotify's matching track count.
+    total: int = 0
+    # NextOffset is the next page start, omitted at the end.
+    next_offset: int = _dataclass_field(default=0, metadata={'dex_json_name': 'nextOffset', 'dex_json_omit_default': True})
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, 'tracks', _replace_nil_slices(self.tracks, 1))
+
+
+TrackSummaryPage.__annotations__['tracks'] = tuple[TrackSummary, ...] | None
+TrackSummaryPage.__dataclass_fields__['tracks'].type = tuple[TrackSummary, ...] | None
+setattr(TrackSummaryPage, '__module__', 'dex_connectors.spotify.models')
+
+
+# GetArtistInput identifies one Spotify artist.
+@dataclass(frozen=True, slots=True)
+class GetArtistInput:
+    # ArtistID is the 22-character ID from a Spotify artist URL.
+    artist_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'artistId'})
+
+
+setattr(GetArtistInput, '__module__', 'dex_connectors.spotify.models')
+
+
+# ArtistSummary contains bounded artist metadata and a Spotify attribution link.
+@dataclass(frozen=True, slots=True)
+class ArtistSummary:
+    # ID is the stable Spotify artist identifier.
+    id: str = ''
+    # Name is the artist's display name.
+    name: str = ''
+    # SpotifyURL links to the artist on Spotify.
+    spotify_url: str = _dataclass_field(default='', metadata={'dex_json_name': 'spotifyUrl', 'dex_json_omit_default': True})
+    # URI is the Spotify artist URI.
+    uri: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+    # Genres are Spotify's genre labels, when present.
+    genres: tuple[str, ...] = ()
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, 'genres', _replace_nil_slices(self.genres, 1))
+
+
+ArtistSummary.__annotations__['genres'] = tuple[str, ...] | None
+ArtistSummary.__dataclass_fields__['genres'].type = tuple[str, ...] | None
+setattr(ArtistSummary, '__module__', 'dex_connectors.spotify.models')
+
+
+# ListArtistAlbumsInput selects one page of albums associated with an artist.
+@dataclass(frozen=True, slots=True)
+class ListArtistAlbumsInput:
+    # ArtistID is the 22-character Spotify artist identifier.
+    artist_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'artistId'})
+    # Market is an optional two-letter ISO country code.
+    market: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+    # IncludeGroups optionally filters album, single, appears_on, and compilation groups.
+    include_groups: tuple[str, ...] = _dataclass_field(default=(), metadata={'dex_json_name': 'includeGroups', 'dex_json_omit_default': True})
+    # Limit is 1 through 50; zero uses 20 albums.
+    limit: int = _dataclass_field(default=0, metadata={'dex_json_omit_default': True})
+    # Offset is the zero-based page start.
+    offset: int = _dataclass_field(default=0, metadata={'dex_json_omit_default': True})
+
+
+setattr(ListArtistAlbumsInput, '__module__', 'dex_connectors.spotify.models')
+
+
+# AlbumSummaryPage is one bounded page of album summaries.
+@dataclass(frozen=True, slots=True)
+class AlbumSummaryPage:
+    # Albums are the matching albums in provider order.
+    albums: tuple[AlbumSummary, ...] = ()
+    # Limit is the page size returned by Spotify.
+    limit: int = 0
+    # Offset is the zero-based page start.
+    offset: int = 0
+    # Total is Spotify's matching album count.
+    total: int = 0
+    # NextOffset is the next page start, omitted at the end.
+    next_offset: int = _dataclass_field(default=0, metadata={'dex_json_name': 'nextOffset', 'dex_json_omit_default': True})
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, 'albums', _replace_nil_slices(self.albums, 1))
+
+
+AlbumSummaryPage.__annotations__['albums'] = tuple[AlbumSummary, ...] | None
+AlbumSummaryPage.__dataclass_fields__['albums'].type = tuple[AlbumSummary, ...] | None
+setattr(AlbumSummaryPage, '__module__', 'dex_connectors.spotify.models')
+
+
+# SearchArtistsInput selects one Spotify artist catalog search page.
+@dataclass(frozen=True, slots=True)
+class SearchArtistsInput:
+    # Query is nonempty search text, with no secrets.
+    query: str = ''
+    # Market is an optional two-letter ISO country code.
+    market: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+    # Limit is 1 through 10 in current Spotify development mode; zero uses 10.
+    limit: int = _dataclass_field(default=0, metadata={'dex_json_omit_default': True})
+    # Offset is the zero-based page start.
+    offset: int = _dataclass_field(default=0, metadata={'dex_json_omit_default': True})
+
+
+setattr(SearchArtistsInput, '__module__', 'dex_connectors.spotify.models')
+
+
+# ArtistSummaryPage is one bounded page of artist summaries.
+@dataclass(frozen=True, slots=True)
+class ArtistSummaryPage:
+    # Artists are the matching artists in provider order.
+    artists: tuple[ArtistSummary, ...] = ()
+    # Limit is the page size returned by Spotify.
+    limit: int = 0
+    # Offset is the zero-based page start.
+    offset: int = 0
+    # Total is Spotify's matching artist count.
+    total: int = 0
+    # NextOffset is the next page start, omitted at the end.
+    next_offset: int = _dataclass_field(default=0, metadata={'dex_json_name': 'nextOffset', 'dex_json_omit_default': True})
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, 'artists', _replace_nil_slices(self.artists, 1))
+
+
+ArtistSummaryPage.__annotations__['artists'] = tuple[ArtistSummary, ...] | None
+ArtistSummaryPage.__dataclass_fields__['artists'].type = tuple[ArtistSummary, ...] | None
+setattr(ArtistSummaryPage, '__module__', 'dex_connectors.spotify.models')
+
+
+# GetAlbumInput identifies one Spotify album and an optional market.
+@dataclass(frozen=True, slots=True)
+class GetAlbumInput:
+    # AlbumID is the 22-character ID from a Spotify album URL.
+    album_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'albumId'})
+    # Market is an optional two-letter ISO country code; blank uses the authorized user's country.
+    market: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+
+
+setattr(GetAlbumInput, '__module__', 'dex_connectors.spotify.models')
+
+
+# ListAlbumTracksInput selects a bounded page of one album's tracks.
+@dataclass(frozen=True, slots=True)
+class ListAlbumTracksInput:
+    # AlbumID is the 22-character Spotify album identifier.
+    album_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'albumId'})
+    # Market is an optional two-letter ISO country code.
+    market: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+    # Limit is 1 through 50; zero uses 20 tracks.
+    limit: int = _dataclass_field(default=0, metadata={'dex_json_omit_default': True})
+    # Offset is the zero-based start of the page.
+    offset: int = _dataclass_field(default=0, metadata={'dex_json_omit_default': True})
+
+
+setattr(ListAlbumTracksInput, '__module__', 'dex_connectors.spotify.models')
+
+
+# AlbumTrackPage is one bounded page of tracks from an album.
+@dataclass(frozen=True, slots=True)
+class AlbumTrackPage:
+    # AlbumID identifies the requested album.
+    album_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'albumId'})
+    # Tracks are the available tracks in provider order.
+    tracks: tuple[TrackSummary, ...] = ()
+    # Limit is the page size returned by Spotify.
+    limit: int = 0
+    # Offset is the zero-based page start.
+    offset: int = 0
+    # Total is the album's total track count.
+    total: int = 0
+    # NextOffset is the next page start, omitted at the end.
+    next_offset: int = _dataclass_field(default=0, metadata={'dex_json_name': 'nextOffset', 'dex_json_omit_default': True})
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, 'tracks', _replace_nil_slices(self.tracks, 1))
+
+
+AlbumTrackPage.__annotations__['tracks'] = tuple[TrackSummary, ...] | None
+AlbumTrackPage.__dataclass_fields__['tracks'].type = tuple[TrackSummary, ...] | None
+setattr(AlbumTrackPage, '__module__', 'dex_connectors.spotify.models')
+
+
+# SearchAlbumsInput selects one Spotify album catalog search page.
+@dataclass(frozen=True, slots=True)
+class SearchAlbumsInput:
+    # Query is nonempty search text, with no secrets.
+    query: str = ''
+    # Market is an optional two-letter ISO country code.
+    market: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+    # Limit is 1 through 10 in current Spotify development mode; zero uses 10.
+    limit: int = _dataclass_field(default=0, metadata={'dex_json_omit_default': True})
+    # Offset is the zero-based page start.
+    offset: int = _dataclass_field(default=0, metadata={'dex_json_omit_default': True})
+
+
+setattr(SearchAlbumsInput, '__module__', 'dex_connectors.spotify.models')
+
+
+# ListUserPlaylistsInput selects one page from the authenticated user's playlists.
+@dataclass(frozen=True, slots=True)
+class ListUserPlaylistsInput:
+    # Limit is 1 through 50; zero uses 20 playlists per page.
+    limit: int = _dataclass_field(default=0, metadata={'dex_json_omit_default': True})
+    # Offset is the zero-based starting playlist position.
+    offset: int = _dataclass_field(default=0, metadata={'dex_json_omit_default': True})
+
+
+setattr(ListUserPlaylistsInput, '__module__', 'dex_connectors.spotify.models')
+
+
+# PlaylistSummary contains bounded metadata and a link back to Spotify.
+@dataclass(frozen=True, slots=True)
+class PlaylistSummary:
+    # ID is the stable Spotify playlist identifier.
+    id: str = ''
+    # Name is the playlist name.
+    name: str = ''
+    # Description is the playlist owner's text, when available.
+    description: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+    # OwnerUserID identifies the playlist owner.
+    owner_user_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'ownerUserId'})
+    # SpotifyURL links to the playlist on Spotify.
+    spotify_url: str = _dataclass_field(default='', metadata={'dex_json_name': 'spotifyUrl'})
+    # SnapshotID identifies the playlist version at the time of this read.
+    snapshot_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'snapshotId'})
+    # Public indicates profile visibility; nil means Spotify did not specify it.
+    public: bool | None = _dataclass_field(default=None, metadata={'dex_json_omit_default': True})
+
+
+setattr(PlaylistSummary, '__module__', 'dex_connectors.spotify.models')
+
+
+# PlaylistSummaryPage is one bounded page of playlist metadata.
+@dataclass(frozen=True, slots=True)
+class PlaylistSummaryPage:
+    # Playlists are the available playlists in provider order.
+    playlists: tuple[PlaylistSummary, ...] = ()
+    # Limit is the page size.
+    limit: int = 0
+    # Offset is the zero-based starting position.
+    offset: int = 0
+    # Total is Spotify's total matching playlist count.
+    total: int = 0
+    # NextOffset is the next page start, omitted at the end.
+    next_offset: int = _dataclass_field(default=0, metadata={'dex_json_name': 'nextOffset', 'dex_json_omit_default': True})
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, 'playlists', _replace_nil_slices(self.playlists, 1))
+
+
+PlaylistSummaryPage.__annotations__['playlists'] = tuple[PlaylistSummary, ...] | None
+PlaylistSummaryPage.__dataclass_fields__['playlists'].type = tuple[PlaylistSummary, ...] | None
+setattr(PlaylistSummaryPage, '__module__', 'dex_connectors.spotify.models')
+
+
+# SearchPlaylistsInput selects one Spotify playlist catalog search page.
+@dataclass(frozen=True, slots=True)
+class SearchPlaylistsInput:
+    # Query is nonempty search text; do not place secrets in it.
+    query: str = ''
+    # Market is an optional two-letter ISO country code; blank uses the authorized user's country.
+    market: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+    # Limit is 1 through 10 in current Spotify development mode; zero uses 10.
+    limit: int = _dataclass_field(default=0, metadata={'dex_json_omit_default': True})
+    # Offset is the zero-based starting playlist position.
+    offset: int = _dataclass_field(default=0, metadata={'dex_json_omit_default': True})
+
+
+setattr(SearchPlaylistsInput, '__module__', 'dex_connectors.spotify.models')
+
+
+# GetPlaylistInput identifies a playlist visible to the authorized user.
+@dataclass(frozen=True, slots=True)
+class GetPlaylistInput:
+    # PlaylistID is the 22-character Spotify playlist identifier from a Spotify playlist URL.
+    playlist_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'playlistId'})
+
+
+setattr(GetPlaylistInput, '__module__', 'dex_connectors.spotify.models')

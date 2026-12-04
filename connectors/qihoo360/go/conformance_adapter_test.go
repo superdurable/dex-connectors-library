@@ -5,6 +5,7 @@ package qihoo360
 
 import (
 	"net/http"
+	"strings"
 	"testing"
 
 	"github.com/stretchr/testify/require"
@@ -20,7 +21,11 @@ func newConformanceInvoker(t *testing.T, scenario conformanceScenario, _ string,
 	if scenario.Name == "generateText-defect" {
 		credentials = Credentials{}
 	}
-	client, err := New(Config{}, sdkgo.StaticCredentialProvider[Credentials]{testConnection: credentials}, WithHTTPClient(transport))
+	configuration := Config{}
+	if strings.HasSuffix(scenario.Name, "-oversized") {
+		configuration.MaxResponseBytes = 64
+	}
+	client, err := New(configuration, sdkgo.StaticCredentialProvider[Credentials]{testConnection: credentials}, WithHTTPClient(transport))
 	require.NoError(t, err)
 	return &conformanceMappedInvoker{t: t, scenario: scenario, actions: map[string]conformanceOperationInvocation{
 		"generateText": newConformanceQueryInvocation(t, scenario.Input, queryContext{}, client.GenerateText(), testConnection),

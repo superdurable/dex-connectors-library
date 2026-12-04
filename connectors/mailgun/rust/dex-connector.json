@@ -1,0 +1,245 @@
+{
+  "connectorId": "mailgun",
+  "releaseTag": "connectors/mailgun/go/v0.3.1",
+  "package": {
+    "ecosystem": "cargo",
+    "name": "dex-connector-mailgun",
+    "version": "0.1.0"
+  },
+  "factories": [
+    {
+      "name": "new_get_events_step",
+      "kind": "query",
+      "operationId": "getEvents",
+      "inputType": "GetEventsInput",
+      "description": "Read a bounded page of delivery events for one sending domain.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetEventsInput selects one sending domain and a bounded events page.",
+        "properties": {
+          "domain": {
+            "description": "Domain is a Mailgun sending domain such as example.test.",
+            "type": "string"
+          },
+          "limit": {
+            "description": "Limit is at most 300 events; zero uses Mailgun's default.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "domain"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_list_domains_step",
+      "kind": "query",
+      "operationId": "listDomains",
+      "inputType": "ListDomainsInput",
+      "description": "List sending domains and the account's reported domain count.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListDomainsInput selects one account domains page.",
+        "properties": {
+          "limit": {
+            "description": "Limit is at most 1000 domains; zero uses Mailgun's default.",
+            "type": "integer"
+          },
+          "skip": {
+            "description": "Skip is the zero-based offset into the account domain list.",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_send_message_step",
+      "kind": "mutation",
+      "operationId": "sendMessage",
+      "inputType": "SendMessageInput",
+      "description": "Queue one text or HTML email through a verified Mailgun sending domain.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "sent",
+          "field": "sent",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "$defs": {
+          "MessageHeader": {
+            "additionalProperties": false,
+            "description": "MessageHeader is one validated name and value for an email header.",
+            "properties": {
+              "name": {
+                "description": "Name is the header name without Mailgun's h: prefix.",
+                "type": "string"
+              },
+              "value": {
+                "description": "Value is the header value without line breaks.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "name",
+              "value"
+            ],
+            "type": "object"
+          }
+        },
+        "additionalProperties": false,
+        "description": "SendMessageInput selects a verified domain and email content for one send.",
+        "properties": {
+          "bcc": {
+            "description": "Bcc lists optional blind copy recipients.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "cc": {
+            "description": "Cc lists optional visible copy recipients.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "customHeaders": {
+            "description": "CustomHeaders are optional email headers sent with Mailgun's h: prefix.",
+            "items": {
+              "$ref": "#/$defs/MessageHeader"
+            },
+            "type": "array"
+          },
+          "domainName": {
+            "description": "DomainName is the verified sending domain from Mailgun > Send > Domains.",
+            "type": "string"
+          },
+          "from": {
+            "description": "From is an authorized sender email address on that domain.",
+            "type": "string"
+          },
+          "html": {
+            "description": "HTML is the optional HTML body; either Text or HTML is required.",
+            "type": "string"
+          },
+          "replyTo": {
+            "description": "ReplyTo is an optional reply address.",
+            "type": "string"
+          },
+          "subject": {
+            "description": "Subject is the bounded email subject.",
+            "type": "string"
+          },
+          "tags": {
+            "description": "Tags are optional Mailgun analytics tags.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "text": {
+            "description": "Text is the optional plain-text body; either Text or HTML is required.",
+            "type": "string"
+          },
+          "to": {
+            "description": "To is a non-empty list of recipient email addresses.",
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "domainName",
+          "from",
+          "subject",
+          "to"
+        ],
+        "type": "object"
+      }
+    }
+  ]
+}

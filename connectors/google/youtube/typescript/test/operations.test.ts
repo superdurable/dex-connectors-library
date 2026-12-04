@@ -25,6 +25,44 @@ it('rejects playlist mutation with a read-only grant before contacting YouTube',
   expect(requests).toBe(0);
 });
 
+it('rejects a new playlist create with a read-only grant before dispatch', async () => {
+  let requests = 0;
+  const client = new YouTubeClient({ endpoint: 'http://127.0.0.1:42501/youtube/v3' },
+    new StaticCredentialProvider([[connection, credentials]]),
+    { send: async () => { requests++; throw new Error('unexpected provider call'); } });
+  const scenario = recorded.find(candidate => candidate.name === 'createPlaylist-created')!;
+  const context = new HeartbeatContext(undefined, undefined, 'youtube-readonly-create');
+  const createCall = scenarioCall(scenario, connection, 'google-youtube', context) as Call;
+  const attempt = await client.createPlaylist().invoke(createCall, {
+    title: 'Compiler picks', description: '', privacyStatus: 'private',
+  });
+  expect(attempt).toMatchObject({ kind: 'branch', branch: 'providerRejected', failure: { kind: 'AUTHORIZATION' } });
+  expect(requests).toBe(0);
+});
+
+it('does not refresh and resend a playlist creation inside the same fence claim', async () => {
+  const managed = { ...credentials, authMethodId: 'google-oauth-manage' };
+  let requests = 0;
+  let forcedRefreshes = 0;
+  const provider = {
+    resolve: async () => managed,
+    resolveWithRefresh: async () => managed,
+    resolveAfterRejection: async () => { forcedRefreshes++; return managed; },
+  };
+  const body = new TextEncoder().encode('{"error":{"code":401,"errors":[{"reason":"authError"}]}}');
+  const client = new YouTubeClient({ endpoint: 'http://127.0.0.1:42501/youtube/v3' }, provider, {
+    send: async () => { requests++; return { status: 401, headers: {}, body }; },
+  });
+  const scenario = recorded.find(candidate => candidate.name === 'createPlaylist-created')!;
+  const context = new HeartbeatContext(undefined, undefined, 'youtube-create-401');
+  const attempt = await client.createPlaylist().invoke(scenarioCall(scenario, connection, 'google-youtube', context) as Call, {
+    title: 'Compiler picks', description: '', privacyStatus: 'private',
+  });
+  expect(attempt).toMatchObject({ kind: 'branch', branch: 'providerRejected', failure: { kind: 'AUTHENTICATION' } });
+  expect(requests).toBe(1);
+  expect(forcedRefreshes).toBe(0);
+});
+
 it('classifies a wrong-typed video statistic as invalidResponse', async () => {
   const body = new TextEncoder().encode(JSON.stringify({ items: [{ id: 'AbCdEfGhI12', snippet: { channelId: 'UC1234567890123456789012', publishedAt: '2026-10-20T10:00:00Z' }, statistics: { viewCount: 10 } }] }));
   const send = async () => ({ status: 200, headers: {}, body });
@@ -64,7 +102,9 @@ it('counts an ambiguous resend that follows a credential refresh toward the send
   // The refreshed resend shares one fence claim with the rejected insert.
   expect(inserts).toEqual(['rejected-token', 'replacement-token', 'rejected-token', 'rejected-token']);
   expect(forcedRefreshes).toBe(1);
-  expect(context.marker).toEqual({ callId: scenario.callId, attempt: 3, state: 'claimed', sendCount: 3 });
+  expect(context.marker).toEqual({ singleDispatchMarkers: {
+    [scenario.callId]: { callId: scenario.callId, attempt: 3, state: 'claimed', sendCount: 3 },
+  } });
 });
 
 const emptyListing = new TextEncoder().encode('{"pageInfo":{"totalResults":0},"items":[]}');

@@ -350,7 +350,7 @@ func TestConnectorConformance(t *testing.T) {
 					decision["heartbeat"] = map[string]any{"cleared": true}
 				} else if len(outcome.Heartbeat) > 0 {
 					var heartbeat any
-					require.NoError(t, json.Unmarshal(outcome.Heartbeat, &heartbeat))
+					require.NoError(t, decodeConformanceNumbers(outcome.Heartbeat, &heartbeat))
 					decision["heartbeat"] = heartbeat
 				}
 				recordedIntermediate = append(recordedIntermediate, decision)
@@ -375,8 +375,8 @@ func TestConnectorConformance(t *testing.T) {
 			require.NoError(t, recordErr)
 			encodedRecorded, marshalErr := json.Marshal(recorded)
 			require.NoError(t, marshalErr)
-			require.NoError(t, json.Unmarshal(encodedRecorded, &recorded))
-			if !recording && !reflect.DeepEqual(conformanceScenarioObject(t, scenario), recorded) {
+			require.NoError(t, decodeConformanceNumbers(encodedRecorded, &recorded))
+			if !recording && !conformanceEqualJSON(conformanceScenarioObject(t, scenario), recorded) {
 				t.Fatal("Go recording differs; rerun record mode")
 			}
 			recordedScenarios = append(recordedScenarios, recorded)
@@ -399,10 +399,56 @@ func TestConnectorConformance(t *testing.T) {
 	}
 }
 
+// Preserve integer precision when fixtures pass through untyped JSON.
+func decodeConformanceNumbers(data []byte, target any) error {
+	decoder := json.NewDecoder(bytes.NewReader(data))
+	decoder.UseNumber()
+	return decoder.Decode(target)
+}
+
+// Compare equivalent JSON numbers without rounding adjacent integers to the same float.
+func conformanceEqualJSON(observed, expected any) bool {
+	switch value := observed.(type) {
+	case json.Number:
+		other, ok := expected.(json.Number)
+		if !ok || value == other {
+			return ok
+		}
+		left, validLeft := new(big.Rat).SetString(string(value))
+		right, validRight := new(big.Rat).SetString(string(other))
+		return validLeft && validRight && left.Cmp(right) == 0
+	case []any:
+		other, ok := expected.([]any)
+		if !ok || len(value) != len(other) {
+			return false
+		}
+		for index, item := range value {
+			if !conformanceEqualJSON(item, other[index]) {
+				return false
+			}
+		}
+		return true
+	case map[string]any:
+		other, ok := expected.(map[string]any)
+		if !ok || len(value) != len(other) {
+			return false
+		}
+		for key, item := range value {
+			candidate, present := other[key]
+			if !present || !conformanceEqualJSON(item, candidate) {
+				return false
+			}
+		}
+		return true
+	default:
+		return reflect.DeepEqual(observed, expected)
+	}
+}
+
 func conformanceScenarioObject(t *testing.T, scenario conformanceScenario) map[string]any {
 	t.Helper()
 	var value map[string]any
-	require.NoError(t, json.Unmarshal(scenario.Raw, &value))
+	require.NoError(t, decodeConformanceNumbers(scenario.Raw, &value))
 	return value
 }
 
@@ -439,7 +485,7 @@ func conformanceRetryDecision(t *testing.T, outcome conformanceOutcome) map[stri
 
 func recordConformanceScenario(scenario conformanceScenario, recorder *conformanceRecorder, intermediate []map[string]any, outcome conformanceOutcome) (map[string]any, error) {
 	var recorded map[string]any
-	if err := json.Unmarshal(scenario.Raw, &recorded); err != nil {
+	if err := decodeConformanceNumbers(scenario.Raw, &recorded); err != nil {
 		return nil, err
 	}
 	exchanges := recorded["exchanges"].([]any)
@@ -469,7 +515,7 @@ func recordConformanceScenario(scenario conformanceScenario, recorder *conforman
 		decision["heartbeat"] = map[string]any{"cleared": true}
 	} else if len(outcome.Heartbeat) > 0 {
 		var heartbeat any
-		if err := json.Unmarshal(outcome.Heartbeat, &heartbeat); err != nil {
+		if err := decodeConformanceNumbers(outcome.Heartbeat, &heartbeat); err != nil {
 			return nil, err
 		}
 		decision["heartbeat"] = heartbeat
@@ -505,7 +551,7 @@ func canonicalConformanceOutput(value any) (any, error) {
 		return nil, err
 	}
 	var output any
-	if err := json.Unmarshal(encoded, &output); err != nil {
+	if err := decodeConformanceNumbers(encoded, &output); err != nil {
 		return nil, err
 	}
 	return canonicalConformanceCollections(reflect.ValueOf(value), output), nil
@@ -616,6 +662,9 @@ func TestConformanceOutputCanonicalization(t *testing.T) {
 		"lookup":   map[string]any{"record": map[string]any{"items": []any{}, "entries": map[string]any{}}},
 		"nonempty": []any{"keep"},
 	}, output)
+	integer, err := canonicalConformanceOutput(int64(9223372036854775807))
+	require.NoError(t, err)
+	require.Equal(t, json.Number("9223372036854775807"), integer)
 	emptySlice, err := canonicalConformanceOutput([]string(nil))
 	require.NoError(t, err)
 	require.Equal(t, []any{}, emptySlice)
@@ -688,7 +737,7 @@ func TestConformanceMatcher(t *testing.T) {
 				observed, err := recorder.observeRequest(request)
 				require.NoError(t, err)
 				var expectedBody any
-				require.NoError(t, json.Unmarshal(test.Exchange.RequestBody, &expectedBody))
+				require.NoError(t, decodeConformanceNumbers(test.Exchange.RequestBody, &expectedBody))
 				require.Equal(t, expectedBody, observed["requestBody"])
 				headers := observed["requestHeaders"].(map[string][]string)
 				require.Equal(t, conformanceExpectedValues(test.Exchange.RequestHeaders["Content-Type"]), headers["Content-Type"])
@@ -790,7 +839,7 @@ func (recorder *conformanceRecorder) RoundTrip(request *http.Request) (*http.Res
 			recorder.mismatches = append(recorder.mismatches, fmt.Sprintf("request %d: read body: %v", index, readErr))
 		}
 		var observed, expected any
-		if err := json.Unmarshal(exchange.RequestBody, &expected); err != nil {
+		if err := decodeConformanceNumbers(exchange.RequestBody, &expected); err != nil {
 			recorder.mismatches = append(recorder.mismatches, fmt.Sprintf("request %d: invalid expected body", index))
 		} else if descriptor, isObject := expected.(map[string]any); isObject && descriptor["$rawMime"] != nil {
 			var payload map[string]string
@@ -839,21 +888,18 @@ func (recorder *conformanceRecorder) RoundTrip(request *http.Request) (*http.Res
 				recorder.mismatches = append(recorder.mismatches, fmt.Sprintf("request %d: multipart body mismatch", index))
 			}
 		} else {
-			if _, isObject := expected.(map[string]any); isObject {
-				if json.Unmarshal(body, &observed) != nil {
+			switch expected.(type) {
+			case map[string]any, []any:
+				if !json.Valid(body) || decodeConformanceNumbers(body, &observed) != nil {
 					observed = string(body)
 				}
-			} else if _, isArray := expected.([]any); isArray {
-				if json.Unmarshal(body, &observed) != nil {
-					observed = string(body)
-				}
-			} else {
+			default:
 				observed = string(body)
 			}
 			if err := conformanceRedactRandomFields(observed, recorder.scenario.RandomRequestFields); err != nil {
 				recorder.mismatches = append(recorder.mismatches, fmt.Sprintf("request %d: invalid synthetic random body: %v", index, err))
 			}
-			if !reflect.DeepEqual(observed, expected) {
+			if !conformanceEqualJSON(observed, expected) {
 				recorder.mismatches = append(recorder.mismatches, fmt.Sprintf("request %d: body mismatch", index))
 			}
 		}
@@ -976,7 +1022,7 @@ func (recorder *conformanceRecorder) observeRequest(request *http.Request) (map[
 		observed["requestBody"] = value
 	} else if len(body) > 0 {
 		var value any
-		if json.Unmarshal(body, &value) == nil {
+		if json.Valid(body) && decodeConformanceNumbers(body, &value) == nil {
 			if fields, ok := value.(map[string]any); ok {
 				if raw, ok := fields["raw"].(string); ok {
 					decoded, err := decodeConformanceMIME(raw)

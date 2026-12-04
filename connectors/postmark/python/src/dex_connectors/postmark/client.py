@@ -2,12 +2,14 @@
 # SPDX-License-Identifier: MIT
 """Postmark provider calls and Go-compatible branch classification."""
 
+from __future__ import annotations
+
 import json
 from collections.abc import Callable
 from dataclasses import dataclass as dataclass
 from datetime import UTC, datetime
 from datetime import timedelta as timedelta
-from typing import Any, TypeVar
+from typing import TYPE_CHECKING, Any, TypeVar
 from urllib.parse import quote
 
 import httpx
@@ -19,7 +21,6 @@ from dex_connectors.sdk import (
     FailureKind,
     QueryAttempt,
     QueryDefinition,
-    ReauthorizationRequiredError,
     Receipt,
 )
 from dex_connectors.sdk import OperationRef as OperationRef
@@ -81,6 +82,9 @@ from ._generated.definitions import (
 )
 from .models import GetMessageDetailsInput, ListOutboundMessagesInput, MessageDetails, MessagePage
 
+if TYPE_CHECKING:
+    from . import management
+
 _DEFAULT_BASE_URL = "https://api.postmarkapp.com"
 _DEFAULT_TIMEOUT_SECONDS = 15
 _DEFAULT_MAX_RESPONSE_BYTES = 2_097_152
@@ -111,17 +115,141 @@ class Client:
             config.timeout_seconds or _DEFAULT_TIMEOUT_SECONDS
         )
 
-    def list_outbound_messages(self) -> "ListOutboundMessagesOperation":
+    def list_outbound_messages(self) -> ListOutboundMessagesOperation:
         """Bind the outbound message search Query to this client."""
         return ListOutboundMessagesOperation(self)
 
-    def get_message_details(self) -> "GetMessageDetailsOperation":
+    def get_message_details(self) -> GetMessageDetailsOperation:
         """Bind the message details Query to this client."""
         return GetMessageDetailsOperation(self)
+
+    def send_email(self) -> management.SendEmailOperation:
+        """Send one transactional email with a durable dispatch fence and call-specific read-back marker."""
+        from .management import SendEmailOperation
+
+        return SendEmailOperation(self)
+
+    def list_templates(self) -> management.ListTemplatesOperation:
+        """ListTemplates through the Postmark server-token Templates API."""
+        from .management import ListTemplatesOperation
+
+        return ListTemplatesOperation(self)
+
+    def get_template(self) -> management.GetTemplateOperation:
+        """GetTemplate through the Postmark server-token Templates API."""
+        from .management import GetTemplateOperation
+
+        return GetTemplateOperation(self)
+
+    def create_template(self) -> management.CreateTemplateOperation:
+        """CreateTemplate through the Postmark server-token Templates API."""
+        from .management import CreateTemplateOperation
+
+        return CreateTemplateOperation(self)
+
+    def update_template(self) -> management.UpdateTemplateOperation:
+        """UpdateTemplate through the Postmark server-token Templates API."""
+        from .management import UpdateTemplateOperation
+
+        return UpdateTemplateOperation(self)
+
+    def delete_template(self) -> management.DeleteTemplateOperation:
+        """DeleteTemplate through the Postmark server-token Templates API."""
+        from .management import DeleteTemplateOperation
+
+        return DeleteTemplateOperation(self)
+
+    def list_bounces(self) -> management.ListBouncesOperation:
+        """ListBounces through the Postmark server-token Bounce API."""
+        from .management import ListBouncesOperation
+
+        return ListBouncesOperation(self)
+
+    def get_bounce(self) -> management.GetBounceOperation:
+        """GetBounce through the Postmark server-token Bounce API."""
+        from .management import GetBounceOperation
+
+        return GetBounceOperation(self)
+
+    def activate_bounce(self) -> management.ActivateBounceOperation:
+        """ActivateBounce through the Postmark server-token Bounce API."""
+        from .management import ActivateBounceOperation
+
+        return ActivateBounceOperation(self)
+
+    def list_suppressions(self) -> management.ListSuppressionsOperation:
+        """ListSuppressions through the Postmark server-token Suppressions API."""
+        from .management import ListSuppressionsOperation
+
+        return ListSuppressionsOperation(self)
+
+    def create_suppression(self) -> management.CreateSuppressionOperation:
+        """CreateSuppression through the Postmark server-token Suppressions API."""
+        from .management import CreateSuppressionOperation
+
+        return CreateSuppressionOperation(self)
+
+    def delete_suppression(self) -> management.DeleteSuppressionOperation:
+        """DeleteSuppression through the Postmark server-token Suppressions API."""
+        from .management import DeleteSuppressionOperation
+
+        return DeleteSuppressionOperation(self)
+
+    def send_email_with_template(self) -> management.SendEmailWithTemplateOperation:
+        """Send one transactional email using a Postmark template alias and model."""
+        from .management import SendEmailWithTemplateOperation
+
+        return SendEmailWithTemplateOperation(self)
+
+    def list_inbound_messages(self) -> management.ListInboundMessagesOperation:
+        """ListInboundMessages through the Postmark server-token Messages API."""
+        from .management import ListInboundMessagesOperation
+
+        return ListInboundMessagesOperation(self)
+
+    def get_inbound_message_details(self) -> management.GetInboundMessageDetailsOperation:
+        """GetInboundMessageDetails through the Postmark server-token Messages API."""
+        from .management import GetInboundMessageDetailsOperation
+
+        return GetInboundMessageDetailsOperation(self)
+
+    def bypass_inbound_message(self) -> management.BypassInboundMessageOperation:
+        """BypassInboundMessage through the Postmark server-token Messages API."""
+        from .management import BypassInboundMessageOperation
+
+        return BypassInboundMessageOperation(self)
+
+    def retry_inbound_message(self) -> management.RetryInboundMessageOperation:
+        """RetryInboundMessage through the Postmark server-token Messages API."""
+        from .management import RetryInboundMessageOperation
+
+        return RetryInboundMessageOperation(self)
 
     async def aclose(self) -> None:
         """Close the owned provider HTTP client after application shutdown."""
         await self.http_client.aclose()
+
+    async def _prepare_request(
+        self, call: Call, method: str, path: str, body: bytes | None = None
+    ) -> httpx.Request | None:
+        try:
+            credentials = await self.credentials.resolve(call)
+            token = credentials.api_key.reveal()
+            if not token.strip() or not is_header_safe_credential(token):
+                return None
+        except Exception:
+            return None
+        headers = {
+            "X-Postmark-Server-Token": token,
+            "Accept": "application/json",
+            "User-Agent": "superdurable-postmark/0.1",
+        }
+        if body is not None:
+            headers["Content-Type"] = "application/json"
+        try:
+            return self.http_client.build_request(method, self.base_url + path, headers=headers, content=body)
+        except (httpx.HTTPError, ValueError):
+            return None
 
     async def _run_query(
         self,
@@ -134,27 +262,14 @@ class Client:
         is_message_lookup: bool = False,
     ) -> QueryAttempt[Output]:
         """Send one GET and classify it exactly like the Go runQuery helper."""
-        try:
-            credentials = await self.credentials.resolve(call)
-        except (ValueError, LookupError, OSError, ReauthorizationRequiredError):
+        request = await self._prepare_request(call, "GET", path)
+        if request is None:
             return _branch(
-                operation, DEFECT, empty, FailureKind.AUTHENTICATION, "connection credentials are unavailable"
-            )
-        token = credentials.api_key.reveal()
-        if not token.strip() or not is_header_safe_credential(token):
-            return _branch(
-                operation, DEFECT, empty, FailureKind.AUTHENTICATION, "connection credentials are invalid"
-            )
-        headers = {
-            "X-Postmark-Server-Token": token,
-            "Accept": "application/json",
-            "User-Agent": "superdurable-postmark/0.1",
-        }
-        try:
-            request = self.http_client.build_request("GET", self.base_url + path, headers=headers)
-        except (httpx.HTTPError, ValueError):
-            return _branch(
-                operation, DEFECT, empty, FailureKind.LOCAL_DEFECT, "Postmark request could not be built"
+                operation,
+                DEFECT,
+                empty,
+                FailureKind.AUTHENTICATION,
+                "connection credentials or request are invalid",
             )
         try:
             response, _ = await send_traced(self.http_client, request)
@@ -291,7 +406,7 @@ class GetMessageDetailsOperation:
             return _branch(
                 operation, DEFECT, MessageDetails(), FailureKind.VALIDATION, "message ID is required"
             )
-        path = "/messages/outbound/" + quote(input.message_id, safe="") + "/details"
+        path = "/messages/outbound/" + quote(input.message_id, safe="$&+:=@") + "/details"
         return await self.client._run_query(
             call, operation, path, MessageDetails(), FOUND, _decode_required_message, is_message_lookup=True
         )
@@ -330,7 +445,7 @@ def _decode_message_page(document: dict[str, Any]) -> MessagePage:
     total = _field(document, "TotalCount")
     if total is None:
         total = 0
-    if type(total) is not int:
+    if type(total) is not int or not -(1 << 63) <= total < 1 << 63:
         raise ValueError
     return MessagePage(total, tuple(_decode_message(message) for message in messages))
 

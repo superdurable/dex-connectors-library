@@ -4,11 +4,24 @@
 
 import { branchCase, retryCase, uncertainCase, type Case, newMutation, type MockMutation, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
-import type { ListPostsInput, PagePostMetadata, PagePostsPage, GetPostInput, PublishTextPostInput, PublishedPost } from './models.js';
-import { ListPostsInputSchema, PagePostMetadataSchema, PagePostsPageSchema, GetPostInputSchema, PublishTextPostInputSchema, PublishedPostSchema } from './models.js';
-import { ProviderID, ListPostsDefinition, GetPostDefinition, PublishTextPostDefinition } from './definitions.js';
+import type { UpdatePostInput, ChangedPost, DeletePostInput, ListPostsInput, PagePostMetadata, PagePostsPage, GetPostInput, PublishTextPostInput, PublishedPost } from './models.js';
+import { UpdatePostInputSchema, ChangedPostSchema, DeletePostInputSchema, ListPostsInputSchema, PagePostMetadataSchema, PagePostsPageSchema, GetPostInputSchema, PublishTextPostInputSchema, PublishedPostSchema } from './models.js';
+import { ProviderID, UpdatePostDefinition, DeletePostDefinition, ListPostsDefinition, GetPostDefinition, PublishTextPostDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
+/** Go zero value for UpdatePostInput in scripted cases. */
+export const emptyUpdatePostInput: UpdatePostInput = UpdatePostInputSchema.parse({
+  "postId": '',
+  "message": '',
+});
+/** Go zero value for ChangedPost in scripted cases. */
+export const emptyChangedPost: ChangedPost = ChangedPostSchema.parse({
+  "postId": '',
+});
+/** Go zero value for DeletePostInput in scripted cases. */
+export const emptyDeletePostInput: DeletePostInput = DeletePostInputSchema.parse({
+  "postId": '',
+});
 /** Go zero value for ListPostsInput in scripted cases. */
 export const emptyListPostsInput: ListPostsInput = ListPostsInputSchema.parse({
   "pageId": '',
@@ -38,6 +51,46 @@ export const emptyPublishTextPostInput: PublishTextPostInput = PublishTextPostIn
 export const emptyPublishedPost: PublishedPost = PublishedPostSchema.parse({
   "postId": '',
 });
+
+/** Script the updated branch. */
+export function updatePostUpdated(value: ChangedPost, failure?: Failure): Case<ChangedPost> { return branchCase("updated", value, failure); }
+/** Script the notFound branch. */
+export function updatePostNotFound(value: ChangedPost, failure?: Failure): Case<ChangedPost> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function updatePostProviderRejected(value: ChangedPost, failure?: Failure): Case<ChangedPost> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function updatePostInvalidResponse(value: ChangedPost, failure?: Failure): Case<ChangedPost> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function updatePostDefect(value: ChangedPost, failure?: Failure): Case<ChangedPost> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updatePost. */
+export function updatePostRetry(failure: Failure, retryAfterMs = 0): Case<ChangedPost> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario updatedDefault for updatePost. */
+export function updatePostUpdatedDefault(): Case<ChangedPost> {
+  const value = ChangedPostSchema.parse({"postId":"123456789_987654321"});
+  return branchCase("updated", value);
+}
+/** Default updatePost scenario. */
+export function updatePostDefault(): Case<ChangedPost> { return updatePostUpdatedDefault(); }
+
+/** Script the deleted branch. */
+export function deletePostDeleted(value: ChangedPost, failure?: Failure): Case<ChangedPost> { return branchCase("deleted", value, failure); }
+/** Script the notFound branch. */
+export function deletePostNotFound(value: ChangedPost, failure?: Failure): Case<ChangedPost> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function deletePostProviderRejected(value: ChangedPost, failure?: Failure): Case<ChangedPost> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function deletePostInvalidResponse(value: ChangedPost, failure?: Failure): Case<ChangedPost> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function deletePostDefect(value: ChangedPost, failure?: Failure): Case<ChangedPost> { return branchCase("defect", value, failure); }
+/** Script a safe retry of deletePost. */
+export function deletePostRetry(failure: Failure, retryAfterMs = 0): Case<ChangedPost> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario deletedDefault for deletePost. */
+export function deletePostDeletedDefault(): Case<ChangedPost> {
+  const value = ChangedPostSchema.parse({"postId":"123456789_987654321"});
+  return branchCase("deleted", value);
+}
+/** Default deletePost scenario. */
+export function deletePostDefault(): Case<ChangedPost> { return deletePostDeletedDefault(); }
 
 /** Script the listed branch. */
 export function listPostsListed(value: PagePostsPage, failure?: Failure): Case<PagePostsPage> { return branchCase("listed", value, failure); }
@@ -99,12 +152,16 @@ export function publishTextPostDefault(): Case<PublishedPost> { return publishTe
 
 /** Scripted operations and manifest defaults for this connector. */
 export class GeneratedMock implements Operations {
+  readonly #updatePost: MockMutation<UpdatePostInput, ChangedPost>;
+  readonly #deletePost: MockMutation<DeletePostInput, ChangedPost>;
   readonly #listPosts: MockQuery<ListPostsInput, PagePostsPage>;
   readonly #getPost: MockQuery<GetPostInput, PagePostMetadata>;
   readonly #publishTextPost: MockMutation<PublishTextPostInput, PublishedPost>;
   readonly #connection: Connection;
 
   constructor(connectionName: string) {
+    this.#updatePost = newMutation<UpdatePostInput, ChangedPost>(UpdatePostDefinition).default(updatePostDefault());
+    this.#deletePost = newMutation<DeletePostInput, ChangedPost>(DeletePostDefinition).default(deletePostDefault());
     this.#listPosts = newQuery<ListPostsInput, PagePostsPage>(ListPostsDefinition).default(listPostsDefault());
     this.#getPost = newQuery<GetPostInput, PagePostMetadata>(GetPostDefinition).default(getPostDefault());
     this.#publishTextPost = newMutation<PublishTextPostInput, PublishedPost>(PublishTextPostDefinition).default(publishTextPostDefault());
@@ -112,10 +169,14 @@ export class GeneratedMock implements Operations {
   }
 
   connection(): Connection { return this.#connection; }
+  updatePost(): MockMutation<UpdatePostInput, ChangedPost> { return this.#updatePost; }
+  deletePost(): MockMutation<DeletePostInput, ChangedPost> { return this.#deletePost; }
   listPosts(): MockQuery<ListPostsInput, PagePostsPage> { return this.#listPosts; }
   getPost(): MockQuery<GetPostInput, PagePostMetadata> { return this.#getPost; }
   publishTextPost(): MockMutation<PublishTextPostInput, PublishedPost> { return this.#publishTextPost; }
   assertNoFailures(): void {
+    this.#updatePost.assertNoFailures();
+    this.#deletePost.assertNoFailures();
     this.#listPosts.assertNoFailures();
     this.#getPost.assertNoFailures();
     this.#publishTextPost.assertNoFailures();

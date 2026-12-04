@@ -14,11 +14,7 @@ ROOT = Path(__file__).parents[4]
 sys.path.insert(0, str(ROOT / "conformance/runners/python"))
 import connector_scenarios as conformance  # noqa: E402
 
-SCENARIOS = [
-    scenario
-    for scenario in conformance.load_scenarios(ROOT / "conformance/connectors/postmark/scenarios.json")
-    if scenario["operation"] in {"listOutboundMessages", "getMessageDetails"}
-]
+SCENARIOS = conformance.load_scenarios(ROOT / "conformance/connectors/postmark/scenarios.json")
 CONNECTION = sdk.ConnectionRef("postmark", "postmark")
 ADAPTER = conformance.PythonOperationAdapter(
     "postmark",
@@ -31,6 +27,12 @@ ADAPTER = conformance.PythonOperationAdapter(
         ),
         http_client,
     ),
+    with_context=True,
+    decode_input_with_dex=True,
+    input_types={
+        "bypassInboundMessage": connector.InboundMessageActionInput,
+        "retryInboundMessage": connector.InboundMessageActionInput,
+    },
 )
 
 

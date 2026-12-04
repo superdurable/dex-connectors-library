@@ -19,11 +19,14 @@ export interface SendEventStepConfig<StepInput, OperationInput = SendEventInput,
   rejected?: StepTarget<MutationResult<OperationOutput>>;
   /** On the Step's first attempt the connection has no valid deliveryUrl or signing secret, or the payload is not one JSON value within maxBodyBytes. A later attempt retries instead. */
   defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
 }
 
 /** Build the sendEvent Step from a named connection. */
 export function newSendEventStep<StepInput, OperationInput = SendEventInput, OperationOutput = SendEventOutput>(configuration: SendEventStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
-  const { connection, connectionName, delivered, rejected, defect, ...stepConfiguration } = configuration;
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, delivered, rejected, defect, maxSends, ...stepConfiguration } = configuration;
   if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
   return newMutationStep({ ...stepConfiguration, operation: connection.operations.sendEvent(), connection: connection.reference, branches: [
     goToBranch("delivered", delivered),

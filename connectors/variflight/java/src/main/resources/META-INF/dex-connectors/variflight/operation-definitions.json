@@ -1,0 +1,47 @@
+{
+  "getFlightStatus": {
+    "branches": [
+      {
+        "description": "VariFlight returned flight status records.",
+        "id": "found",
+        "optional": false
+      },
+      {
+        "description": "VariFlight has no matching flight data.",
+        "id": "noData",
+        "optional": true
+      },
+      {
+        "description": "VariFlight rejected authentication, permission, or input.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "VariFlight returned malformed or oversized flight data.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local credentials, flight number, or date are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "variflight",
+      "operationId": "getFlightStatus"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 2000000000,
+        "MaximumAttempts": 3,
+        "MaximumInterval": 20000000000,
+        "TotalDuration": 300000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  }
+}

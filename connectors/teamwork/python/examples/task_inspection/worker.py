@@ -13,16 +13,39 @@ from dex_connectors.sdk.projectconfig import load_from_environment
 from dex_connectors.teamwork import new_project_connection
 
 from .flow import CONNECTION_NAME, TaskInspectionFlow
+from .operations import (
+    CreateProjectFlow,
+    CreateTaskFlow,
+    DeleteTaskFlow,
+    GetProjectFlow,
+    ListProjectsFlow,
+    ListTasksFlow,
+    UpdateProjectFlow,
+    UpdateTaskFlow,
+)
 
 
 async def run_worker() -> None:
-    """Load the named Dex Web connection and serve Teamwork reads."""
+    """Load the named Dex Web connection and serve the Teamwork example Flows."""
     project = await load_from_environment()
     connection = None
     cache = None
     try:
         connection = new_project_connection(project, CONNECTION_NAME)
-        registry = dex.Registry([TaskInspectionFlow(connection)], allow_async_handlers=True)
+        registry = dex.Registry(
+            [
+                TaskInspectionFlow(connection),
+                ListTasksFlow(connection),
+                CreateTaskFlow(connection),
+                UpdateTaskFlow(connection),
+                DeleteTaskFlow(connection),
+                ListProjectsFlow(connection),
+                GetProjectFlow(connection),
+                CreateProjectFlow(connection),
+                UpdateProjectFlow(connection),
+            ],
+            allow_async_handlers=True,
+        )
         cache_directory = os.environ.get(
             "DEX_BLOB_CACHE_DIR",
             str(Path(tempfile.gettempdir()) / "dex-teamwork-task-inspection-blobs"),

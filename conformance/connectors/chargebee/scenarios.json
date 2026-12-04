@@ -2405,6 +2405,3642 @@
       },
       "name": "listEvents-transportFailure",
       "operation": "listEvents"
+    },
+    {
+      "callId": "ad5de2ef-7ff5-5993-8d07-d4031358afc1",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "currencyCode": "",
+          "id": "",
+          "status": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "subscriptionId": "../not-an-id"
+      },
+      "name": "getSubscription-invalid-resource-id",
+      "operation": "getSubscription"
+    },
+    {
+      "callId": "955f9ace-6ed7-574c-ab10-5e5e2adbd5df",
+      "exchanges": [
+        {
+          "body": "{\"subscription\":{\"id\":\"different\",\"status\":\"active\",\"currency_code\":\"USD\",\"customer_id\":\"private\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/subscriptions/sub_123456",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2FtcGxlLWNoYXJnZWJlZS1hcGktdG9rZW46"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "currencyCode": "",
+          "id": "",
+          "status": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "subscriptionId": "sub_123456"
+      },
+      "name": "getSubscription-id-mismatch",
+      "operation": "getSubscription"
+    },
+    {
+      "callId": "69771a6d-3922-5f28-a64d-3efadcced073",
+      "exchanges": [
+        {
+          "body": "{\"subscription\": {\"id\": \"sub_123456\", \"status\": \"returned sample-chargebee-\\u0061pi-token\", \"currency_code\": \"USD\", \"customer_id\": \"private\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/subscriptions/sub_123456",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2FtcGxlLWNoYXJnZWJlZS1hcGktdG9rZW46"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "currencyCode": "",
+          "id": "",
+          "status": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "subscriptionId": "sub_123456"
+      },
+      "name": "getSubscription-reflected-credential",
+      "operation": "getSubscription"
+    },
+    {
+      "callId": "11df3eaa-ecd4-56db-a42a-4a549cdae0e2",
+      "exchanges": [
+        {
+          "body": "{\"subscription\":{\"id\":\"sub_123456\",\"status\":\"active\",\"currency_code\":\"USD\",\"customer_id\":\"private\",\"private_content\":\"sample-chargebee-api-token\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/subscriptions/sub_123456",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2FtcGxlLWNoYXJnZWJlZS1hcGktdG9rZW46"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "currencyCode": "USD",
+          "id": "sub_123456",
+          "status": "active"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "subscriptionId": "sub_123456"
+      },
+      "name": "getSubscription-ignored-provider-fields",
+      "operation": "getSubscription"
+    },
+    {
+      "callId": "6e63a317-ba5d-5884-a8da-42f65fbc550b",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {
+            "Retry-After": "3"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/subscriptions/sub_123456",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2FtcGxlLWNoYXJnZWJlZS1hcGktdG9rZW46"
+            ]
+          },
+          "status": 408
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 3000,
+        "uncertain": false
+      },
+      "input": {
+        "subscriptionId": "sub_123456"
+      },
+      "name": "getSubscription-request-timeout",
+      "operation": "getSubscription"
+    },
+    {
+      "callId": "c2bb821c-921d-5b2e-bdf4-c5c46fb08bfb",
+      "exchanges": [
+        {
+          "body": "{\"subscription\":{\"id\":\"sub_123456\",\"status\":\"active\",\"currency_code\":\"元\",\"customer_id\":\"private\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/subscriptions/sub_123456",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2FtcGxlLWNoYXJnZWJlZS1hcGktdG9rZW46"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "currencyCode": "元",
+          "id": "sub_123456",
+          "status": "active"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "subscriptionId": "sub_123456"
+      },
+      "name": "getSubscription-currency-byte-count",
+      "operation": "getSubscription"
+    },
+    {
+      "callId": "0201127c-d473-58fb-81fd-f888c9ce9d53",
+      "exchanges": [
+        {
+          "body": "{\"list\":[]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/subscriptions",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2FtcGxlLWNoYXJnZWJlZS1hcGktdG9rZW46"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "subscriptions": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listSubscriptions-empty-first-page",
+      "operation": "listSubscriptions"
+    },
+    {
+      "callId": "d33d472c-6697-595f-93d4-f6691510923b",
+      "exchanges": [
+        {
+          "body": "{\"list\":[{\"subscription\":{\"id\":\"sub_123456\",\"status\":\"active\",\"currency_code\":\"USD\"}}],\"next_offset\":\"opaque*~ +/=\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/subscriptions",
+          "query": {
+            "limit": [
+              "100"
+            ],
+            "offset": [
+              "opaque*~ +/="
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2FtcGxlLWNoYXJnZWJlZS1hcGktdG9rZW46"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "nextOffset": "opaque*~ +/=",
+          "subscriptions": [
+            {
+              "currencyCode": "USD",
+              "id": "sub_123456",
+              "status": "active"
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 100,
+        "offset": "opaque*~ +/="
+      },
+      "name": "listSubscriptions-opaque-offset",
+      "operation": "listSubscriptions"
+    },
+    {
+      "callId": "0d2defc4-b002-5f01-b602-176870e3850f",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "subscriptions": []
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 101
+      },
+      "name": "listSubscriptions-invalid-limit",
+      "operation": "listSubscriptions"
+    },
+    {
+      "callId": "d26e30b7-33b8-5199-9d5d-4c61878c87f4",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "subscriptions": []
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "offset": "测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测"
+      },
+      "name": "listSubscriptions-long-offset",
+      "operation": "listSubscriptions"
+    },
+    {
+      "callId": "b4354572-8855-5e3f-b051-7e233fb7dafb",
+      "exchanges": [
+        {
+          "body": "{\"next_offset\":\"x\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/subscriptions",
+          "query": {
+            "limit": [
+              "10"
+            ],
+            "offset": [
+              "cursor-1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2FtcGxlLWNoYXJnZWJlZS1hcGktdG9rZW46"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "subscriptions": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 10,
+        "offset": "cursor-1"
+      },
+      "name": "listSubscriptions-missing-list",
+      "operation": "listSubscriptions"
+    },
+    {
+      "callId": "b60477ed-c38c-5e81-923c-8d62754ba818",
+      "exchanges": [
+        {
+          "body": "{\"list\":[],\"next_offset\":3}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/subscriptions",
+          "query": {
+            "limit": [
+              "10"
+            ],
+            "offset": [
+              "cursor-1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2FtcGxlLWNoYXJnZWJlZS1hcGktdG9rZW46"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "subscriptions": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 10,
+        "offset": "cursor-1"
+      },
+      "name": "listSubscriptions-wrong-next-offset",
+      "operation": "listSubscriptions"
+    },
+    {
+      "callId": "7da97381-1a12-5f9e-bd38-500ab2d00c45",
+      "exchanges": [
+        {
+          "body": "{\"list\":[],\"next_offset\":\"opaque:sample-chargebee-api-token\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/subscriptions",
+          "query": {
+            "limit": [
+              "10"
+            ],
+            "offset": [
+              "cursor-1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2FtcGxlLWNoYXJnZWJlZS1hcGktdG9rZW46"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "subscriptions": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 10,
+        "offset": "cursor-1"
+      },
+      "name": "listSubscriptions-cursor-reflects-key",
+      "operation": "listSubscriptions"
+    },
+    {
+      "callId": "880a5836-b65a-54aa-97c0-6ae38cb5455d",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/subscriptions",
+          "query": {
+            "limit": [
+              "10"
+            ],
+            "offset": [
+              "cursor-1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2FtcGxlLWNoYXJnZWJlZS1hcGktdG9rZW46"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "subscriptions": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 10,
+        "offset": "cursor-1"
+      },
+      "name": "listSubscriptions-list-not-found",
+      "operation": "listSubscriptions"
+    },
+    {
+      "callId": "3b7ceadf-c1eb-57e9-85c8-43c4542a0b92",
+      "exchanges": [
+        {
+          "body": "{\"list\": [{\"subscription\": {\"id\": \"sub_123456\", \"status\": \"returned sample-chargebee-\\u0061pi-token\", \"currency_code\": \"USD\"}}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/subscriptions",
+          "query": {
+            "limit": [
+              "10"
+            ],
+            "offset": [
+              "cursor-1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2FtcGxlLWNoYXJnZWJlZS1hcGktdG9rZW46"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "subscriptions": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 10,
+        "offset": "cursor-1"
+      },
+      "name": "listSubscriptions-reflected-credential",
+      "operation": "listSubscriptions"
+    },
+    {
+      "callId": "69dbf864-aaf6-58e8-af16-7a3c6bf54db7",
+      "exchanges": [
+        {
+          "body": "{\"list\":[{\"subscription\":{\"id\":\"sub_123456\",\"status\":\"active\",\"currency_code\":\"USD\",\"private_content\":\"sample-chargebee-api-token\"}}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/subscriptions",
+          "query": {
+            "limit": [
+              "10"
+            ],
+            "offset": [
+              "cursor-1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2FtcGxlLWNoYXJnZWJlZS1hcGktdG9rZW46"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "subscriptions": [
+            {
+              "currencyCode": "USD",
+              "id": "sub_123456",
+              "status": "active"
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 10,
+        "offset": "cursor-1"
+      },
+      "name": "listSubscriptions-ignored-provider-fields",
+      "operation": "listSubscriptions"
+    },
+    {
+      "callId": "754be996-5e1a-5e52-ad4c-a2bd86a6d36a",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {
+            "Retry-After": "3"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/subscriptions",
+          "query": {
+            "limit": [
+              "10"
+            ],
+            "offset": [
+              "cursor-1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2FtcGxlLWNoYXJnZWJlZS1hcGktdG9rZW46"
+            ]
+          },
+          "status": 408
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 3000,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 10,
+        "offset": "cursor-1"
+      },
+      "name": "listSubscriptions-request-timeout",
+      "operation": "listSubscriptions"
+    },
+    {
+      "callId": "2a93d608-db6f-590f-8d00-2e8e96a0f6e8",
+      "exchanges": [
+        {
+          "body": "{\"list\":[{\"subscription\":{\"id\":\"sub_123456\",\"status\":\"active\",\"currency_code\":\"元\"}}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/subscriptions",
+          "query": {
+            "limit": [
+              "10"
+            ],
+            "offset": [
+              "cursor-1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2FtcGxlLWNoYXJnZWJlZS1hcGktdG9rZW46"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "subscriptions": [
+            {
+              "currencyCode": "元",
+              "id": "sub_123456",
+              "status": "active"
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 10,
+        "offset": "cursor-1"
+      },
+      "name": "listSubscriptions-currency-byte-count",
+      "operation": "listSubscriptions"
+    },
+    {
+      "callId": "e367389a-b7c3-53b9-aab8-2d12c6a1bc82",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "id": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "customerId": "../not-an-id"
+      },
+      "name": "getCustomer-invalid-resource-id",
+      "operation": "getCustomer"
+    },
+    {
+      "callId": "b4965d53-babc-548d-8753-56629b553e3b",
+      "exchanges": [
+        {
+          "body": "{\"customer\":{\"id\":\"different\",\"email\":\"member@example.com\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/customers/customer-1",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2FtcGxlLWNoYXJnZWJlZS1hcGktdG9rZW46"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "id": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "customerId": "customer-1"
+      },
+      "name": "getCustomer-id-mismatch",
+      "operation": "getCustomer"
+    },
+    {
+      "callId": "2d7cc556-744c-53b1-825c-f61bc0a448fd",
+      "exchanges": [
+        {
+          "body": "{\"customer\": {\"id\": \"customer-1\", \"email\": \"returned sample-chargebee-\\u0061pi-token\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/customers/customer-1",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2FtcGxlLWNoYXJnZWJlZS1hcGktdG9rZW46"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "id": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "customerId": "customer-1"
+      },
+      "name": "getCustomer-reflected-credential",
+      "operation": "getCustomer"
+    },
+    {
+      "callId": "d974cd58-d8f1-5987-8d4c-2641b30331ad",
+      "exchanges": [
+        {
+          "body": "{\"customer\":{\"id\":\"customer-1\",\"email\":\"member@example.com\",\"private_content\":\"sample-chargebee-api-token\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/customers/customer-1",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2FtcGxlLWNoYXJnZWJlZS1hcGktdG9rZW46"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "email": "member@example.com",
+          "id": "customer-1"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "customerId": "customer-1"
+      },
+      "name": "getCustomer-ignored-provider-fields",
+      "operation": "getCustomer"
+    },
+    {
+      "callId": "6ca126a1-f6b5-5ced-85c2-51a264c3b99d",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {
+            "Retry-After": "3"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/customers/customer-1",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2FtcGxlLWNoYXJnZWJlZS1hcGktdG9rZW46"
+            ]
+          },
+          "status": 408
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 3000,
+        "uncertain": false
+      },
+      "input": {
+        "customerId": "customer-1"
+      },
+      "name": "getCustomer-request-timeout",
+      "operation": "getCustomer"
+    },
+    {
+      "callId": "5f6d72b3-75ae-5098-9f96-b8a7029dd924",
+      "exchanges": [
+        {
+          "body": "{\"customer\":{\"id\":\"customer-1\",\"email\":null}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/customers/customer-1",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2FtcGxlLWNoYXJnZWJlZS1hcGktdG9rZW46"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "id": "customer-1"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "customerId": "customer-1"
+      },
+      "name": "getCustomer-optional-email",
+      "operation": "getCustomer"
+    },
+    {
+      "callId": "e6a61700-3aec-5ce6-9f51-d51b9bc6b1e2",
+      "exchanges": [
+        {
+          "body": "{\"list\":[]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/customers",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2FtcGxlLWNoYXJnZWJlZS1hcGktdG9rZW46"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "customers": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listCustomers-empty-first-page",
+      "operation": "listCustomers"
+    },
+    {
+      "callId": "cdab9db6-9474-516a-820d-9a4d7bacfe1c",
+      "exchanges": [
+        {
+          "body": "{\"list\":[{\"customer\":{\"id\":\"customer-1\",\"email\":\"member@example.com\"}}],\"next_offset\":\"opaque*~ +/=\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/customers",
+          "query": {
+            "limit": [
+              "100"
+            ],
+            "offset": [
+              "opaque*~ +/="
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2FtcGxlLWNoYXJnZWJlZS1hcGktdG9rZW46"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "customers": [
+            {
+              "email": "member@example.com",
+              "id": "customer-1"
+            }
+          ],
+          "nextOffset": "opaque*~ +/="
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 100,
+        "offset": "opaque*~ +/="
+      },
+      "name": "listCustomers-opaque-offset",
+      "operation": "listCustomers"
+    },
+    {
+      "callId": "f72e08ff-08b1-5c52-8be0-a76bf10dd556",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "customers": []
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 101
+      },
+      "name": "listCustomers-invalid-limit",
+      "operation": "listCustomers"
+    },
+    {
+      "callId": "1183715d-e8b4-5db5-8ab3-e40b511d8a40",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "customers": []
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "offset": "测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测"
+      },
+      "name": "listCustomers-long-offset",
+      "operation": "listCustomers"
+    },
+    {
+      "callId": "fe672946-8909-50bd-9a6a-8ad9fe6f3346",
+      "exchanges": [
+        {
+          "body": "{\"next_offset\":\"x\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/customers",
+          "query": {
+            "limit": [
+              "10"
+            ],
+            "offset": [
+              "cursor-1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2FtcGxlLWNoYXJnZWJlZS1hcGktdG9rZW46"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "customers": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 10,
+        "offset": "cursor-1"
+      },
+      "name": "listCustomers-missing-list",
+      "operation": "listCustomers"
+    },
+    {
+      "callId": "d1a20fb1-b4c5-5a4b-b014-998b28f7ce25",
+      "exchanges": [
+        {
+          "body": "{\"list\":[],\"next_offset\":3}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/customers",
+          "query": {
+            "limit": [
+              "10"
+            ],
+            "offset": [
+              "cursor-1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2FtcGxlLWNoYXJnZWJlZS1hcGktdG9rZW46"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "customers": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 10,
+        "offset": "cursor-1"
+      },
+      "name": "listCustomers-wrong-next-offset",
+      "operation": "listCustomers"
+    },
+    {
+      "callId": "0646e26d-7dd9-59d6-ae17-ce3db68a21d5",
+      "exchanges": [
+        {
+          "body": "{\"list\":[],\"next_offset\":\"opaque:sample-chargebee-api-token\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/customers",
+          "query": {
+            "limit": [
+              "10"
+            ],
+            "offset": [
+              "cursor-1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2FtcGxlLWNoYXJnZWJlZS1hcGktdG9rZW46"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "customers": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 10,
+        "offset": "cursor-1"
+      },
+      "name": "listCustomers-cursor-reflects-key",
+      "operation": "listCustomers"
+    },
+    {
+      "callId": "ded17ef5-aab8-5465-b096-1a4fc90694ad",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/customers",
+          "query": {
+            "limit": [
+              "10"
+            ],
+            "offset": [
+              "cursor-1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2FtcGxlLWNoYXJnZWJlZS1hcGktdG9rZW46"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "customers": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 10,
+        "offset": "cursor-1"
+      },
+      "name": "listCustomers-list-not-found",
+      "operation": "listCustomers"
+    },
+    {
+      "callId": "bce1e57f-17a0-5dac-b7d7-36aa108ddc2e",
+      "exchanges": [
+        {
+          "body": "{\"list\": [{\"customer\": {\"id\": \"customer-1\", \"email\": \"returned sample-chargebee-\\u0061pi-token\"}}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/customers",
+          "query": {
+            "limit": [
+              "10"
+            ],
+            "offset": [
+              "cursor-1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2FtcGxlLWNoYXJnZWJlZS1hcGktdG9rZW46"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "customers": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 10,
+        "offset": "cursor-1"
+      },
+      "name": "listCustomers-reflected-credential",
+      "operation": "listCustomers"
+    },
+    {
+      "callId": "dcce38b2-2d0e-5e66-93ed-e916cc918ef2",
+      "exchanges": [
+        {
+          "body": "{\"list\":[{\"customer\":{\"id\":\"customer-1\",\"email\":\"member@example.com\",\"private_content\":\"sample-chargebee-api-token\"}}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/customers",
+          "query": {
+            "limit": [
+              "10"
+            ],
+            "offset": [
+              "cursor-1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2FtcGxlLWNoYXJnZWJlZS1hcGktdG9rZW46"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "customers": [
+            {
+              "email": "member@example.com",
+              "id": "customer-1"
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 10,
+        "offset": "cursor-1"
+      },
+      "name": "listCustomers-ignored-provider-fields",
+      "operation": "listCustomers"
+    },
+    {
+      "callId": "d7ae996c-f3c1-562c-a19c-2a9754f607da",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {
+            "Retry-After": "3"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/customers",
+          "query": {
+            "limit": [
+              "10"
+            ],
+            "offset": [
+              "cursor-1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2FtcGxlLWNoYXJnZWJlZS1hcGktdG9rZW46"
+            ]
+          },
+          "status": 408
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 3000,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 10,
+        "offset": "cursor-1"
+      },
+      "name": "listCustomers-request-timeout",
+      "operation": "listCustomers"
+    },
+    {
+      "callId": "b7d869c5-2cac-54d2-bc75-ccfd9154529e",
+      "exchanges": [
+        {
+          "body": "{\"list\":[{\"customer\":{\"id\":\"customer-1\",\"email\":null}}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/customers",
+          "query": {
+            "limit": [
+              "10"
+            ],
+            "offset": [
+              "cursor-1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2FtcGxlLWNoYXJnZWJlZS1hcGktdG9rZW46"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "customers": [
+            {
+              "id": "customer-1"
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 10,
+        "offset": "cursor-1"
+      },
+      "name": "listCustomers-optional-email",
+      "operation": "listCustomers"
+    },
+    {
+      "callId": "52c0ad4b-6d04-5170-b4b9-c5160268a606",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "currencyCode": "",
+          "id": "",
+          "status": "",
+          "total": 0
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "invoiceId": "../not-an-id"
+      },
+      "name": "getInvoice-invalid-resource-id",
+      "operation": "getInvoice"
+    },
+    {
+      "callId": "326abbc2-aaaa-5add-8633-96e90a9f8888",
+      "exchanges": [
+        {
+          "body": "{\"invoice\":{\"id\":\"different\",\"status\":\"paid\",\"currency_code\":\"USD\",\"total\":1000}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/invoices/invoice-1",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2FtcGxlLWNoYXJnZWJlZS1hcGktdG9rZW46"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "currencyCode": "",
+          "id": "",
+          "status": "",
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "invoiceId": "invoice-1"
+      },
+      "name": "getInvoice-id-mismatch",
+      "operation": "getInvoice"
+    },
+    {
+      "callId": "2b51e260-3ae5-5ec7-8029-21c31e18f0f6",
+      "exchanges": [
+        {
+          "body": "{\"invoice\": {\"id\": \"invoice-1\", \"status\": \"returned sample-chargebee-\\u0061pi-token\", \"currency_code\": \"USD\", \"total\": 1000}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/invoices/invoice-1",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2FtcGxlLWNoYXJnZWJlZS1hcGktdG9rZW46"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "currencyCode": "",
+          "id": "",
+          "status": "",
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "invoiceId": "invoice-1"
+      },
+      "name": "getInvoice-reflected-credential",
+      "operation": "getInvoice"
+    },
+    {
+      "callId": "e9bcedd5-7ba1-576a-b6e7-46aa5b94842c",
+      "exchanges": [
+        {
+          "body": "{\"invoice\":{\"id\":\"invoice-1\",\"status\":\"paid\",\"currency_code\":\"USD\",\"total\":1000,\"private_content\":\"sample-chargebee-api-token\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/invoices/invoice-1",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2FtcGxlLWNoYXJnZWJlZS1hcGktdG9rZW46"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "currencyCode": "USD",
+          "id": "invoice-1",
+          "status": "paid",
+          "total": 1000
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "invoiceId": "invoice-1"
+      },
+      "name": "getInvoice-ignored-provider-fields",
+      "operation": "getInvoice"
+    },
+    {
+      "callId": "d04876ad-325f-57c4-934e-188d59573d53",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {
+            "Retry-After": "3"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/invoices/invoice-1",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2FtcGxlLWNoYXJnZWJlZS1hcGktdG9rZW46"
+            ]
+          },
+          "status": 408
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 3000,
+        "uncertain": false
+      },
+      "input": {
+        "invoiceId": "invoice-1"
+      },
+      "name": "getInvoice-request-timeout",
+      "operation": "getInvoice"
+    },
+    {
+      "callId": "a9b1cd94-3b76-59fc-bdc2-537ac58e0e5c",
+      "exchanges": [
+        {
+          "body": "{\"invoice\":{\"id\":\"invoice-1\",\"status\":\"paid\",\"currency_code\":\"USD\",\"total\":-9223372036854775808}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/invoices/invoice-1",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2FtcGxlLWNoYXJnZWJlZS1hcGktdG9rZW46"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "currencyCode": "USD",
+          "id": "invoice-1",
+          "status": "paid",
+          "total": -9223372036854775808
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "invoiceId": "invoice-1"
+      },
+      "name": "getInvoice-exact-int64",
+      "operation": "getInvoice"
+    },
+    {
+      "callId": "7ce5ae5c-34e1-5352-9dbf-4dc993048d29",
+      "exchanges": [
+        {
+          "body": "{\"invoice\":{\"id\":\"invoice-1\",\"status\":\"paid\",\"currency_code\":\"USD\",\"total\":9223372036854775808}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/invoices/invoice-1",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2FtcGxlLWNoYXJnZWJlZS1hcGktdG9rZW46"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "currencyCode": "",
+          "id": "",
+          "status": "",
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "invoiceId": "invoice-1"
+      },
+      "name": "getInvoice-integer-overflow",
+      "operation": "getInvoice"
+    },
+    {
+      "callId": "aa90258d-14c8-5bda-a096-769208002941",
+      "exchanges": [
+        {
+          "body": "{\"invoice\": {\"id\": \"invoice-1\", \"status\": \"paid\", \"currency_code\": \"USD\", \"total\": 1.0}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/invoices/invoice-1",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2FtcGxlLWNoYXJnZWJlZS1hcGktdG9rZW46"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "currencyCode": "",
+          "id": "",
+          "status": "",
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "invoiceId": "invoice-1"
+      },
+      "name": "getInvoice-fractional-literal",
+      "operation": "getInvoice"
+    },
+    {
+      "callId": "c204f961-56e9-5853-826e-3b62ee3d7b04",
+      "exchanges": [
+        {
+          "body": "{\"list\":[]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/invoices",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2FtcGxlLWNoYXJnZWJlZS1hcGktdG9rZW46"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "invoices": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listInvoices-empty-first-page",
+      "operation": "listInvoices"
+    },
+    {
+      "callId": "980417b3-e9bd-5332-8cea-c252b6ee3ecd",
+      "exchanges": [
+        {
+          "body": "{\"list\":[{\"invoice\":{\"id\":\"invoice-1\",\"status\":\"paid\",\"currency_code\":\"USD\",\"total\":1000}}],\"next_offset\":\"opaque*~ +/=\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/invoices",
+          "query": {
+            "limit": [
+              "100"
+            ],
+            "offset": [
+              "opaque*~ +/="
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2FtcGxlLWNoYXJnZWJlZS1hcGktdG9rZW46"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "invoices": [
+            {
+              "currencyCode": "USD",
+              "id": "invoice-1",
+              "status": "paid",
+              "total": 1000
+            }
+          ],
+          "nextOffset": "opaque*~ +/="
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 100,
+        "offset": "opaque*~ +/="
+      },
+      "name": "listInvoices-opaque-offset",
+      "operation": "listInvoices"
+    },
+    {
+      "callId": "7ce58a28-3062-5c5d-bf0d-94137c01a79f",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "invoices": []
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 101
+      },
+      "name": "listInvoices-invalid-limit",
+      "operation": "listInvoices"
+    },
+    {
+      "callId": "8b57ba85-f041-5398-8365-11703aedb52f",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "invoices": []
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "offset": "测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测"
+      },
+      "name": "listInvoices-long-offset",
+      "operation": "listInvoices"
+    },
+    {
+      "callId": "63fd3a28-6c70-5bd9-8f30-b54e7a84cf1f",
+      "exchanges": [
+        {
+          "body": "{\"next_offset\":\"x\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/invoices",
+          "query": {
+            "limit": [
+              "10"
+            ],
+            "offset": [
+              "cursor-1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2FtcGxlLWNoYXJnZWJlZS1hcGktdG9rZW46"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "invoices": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 10,
+        "offset": "cursor-1"
+      },
+      "name": "listInvoices-missing-list",
+      "operation": "listInvoices"
+    },
+    {
+      "callId": "e3995ca7-4f0a-5984-ae6c-d2b61f67bac9",
+      "exchanges": [
+        {
+          "body": "{\"list\":[],\"next_offset\":3}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/invoices",
+          "query": {
+            "limit": [
+              "10"
+            ],
+            "offset": [
+              "cursor-1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2FtcGxlLWNoYXJnZWJlZS1hcGktdG9rZW46"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "invoices": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 10,
+        "offset": "cursor-1"
+      },
+      "name": "listInvoices-wrong-next-offset",
+      "operation": "listInvoices"
+    },
+    {
+      "callId": "4230d903-61b8-54e9-81d0-bee37d9e5d61",
+      "exchanges": [
+        {
+          "body": "{\"list\":[],\"next_offset\":\"opaque:sample-chargebee-api-token\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/invoices",
+          "query": {
+            "limit": [
+              "10"
+            ],
+            "offset": [
+              "cursor-1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2FtcGxlLWNoYXJnZWJlZS1hcGktdG9rZW46"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "invoices": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 10,
+        "offset": "cursor-1"
+      },
+      "name": "listInvoices-cursor-reflects-key",
+      "operation": "listInvoices"
+    },
+    {
+      "callId": "b1f706c6-7f2c-55f1-8bed-bb455f33c69d",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/invoices",
+          "query": {
+            "limit": [
+              "10"
+            ],
+            "offset": [
+              "cursor-1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2FtcGxlLWNoYXJnZWJlZS1hcGktdG9rZW46"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "invoices": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 10,
+        "offset": "cursor-1"
+      },
+      "name": "listInvoices-list-not-found",
+      "operation": "listInvoices"
+    },
+    {
+      "callId": "5a9506f1-68b6-553f-b987-d17580f57ea9",
+      "exchanges": [
+        {
+          "body": "{\"list\": [{\"invoice\": {\"id\": \"invoice-1\", \"status\": \"returned sample-chargebee-\\u0061pi-token\", \"currency_code\": \"USD\", \"total\": 1000}}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/invoices",
+          "query": {
+            "limit": [
+              "10"
+            ],
+            "offset": [
+              "cursor-1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2FtcGxlLWNoYXJnZWJlZS1hcGktdG9rZW46"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "invoices": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 10,
+        "offset": "cursor-1"
+      },
+      "name": "listInvoices-reflected-credential",
+      "operation": "listInvoices"
+    },
+    {
+      "callId": "561c7618-3ce6-59f9-a0a2-516937f1201e",
+      "exchanges": [
+        {
+          "body": "{\"list\":[{\"invoice\":{\"id\":\"invoice-1\",\"status\":\"paid\",\"currency_code\":\"USD\",\"total\":1000,\"private_content\":\"sample-chargebee-api-token\"}}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/invoices",
+          "query": {
+            "limit": [
+              "10"
+            ],
+            "offset": [
+              "cursor-1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2FtcGxlLWNoYXJnZWJlZS1hcGktdG9rZW46"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "invoices": [
+            {
+              "currencyCode": "USD",
+              "id": "invoice-1",
+              "status": "paid",
+              "total": 1000
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 10,
+        "offset": "cursor-1"
+      },
+      "name": "listInvoices-ignored-provider-fields",
+      "operation": "listInvoices"
+    },
+    {
+      "callId": "529aa8da-a8ac-540e-a6e3-ae69cf203ca4",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {
+            "Retry-After": "3"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/invoices",
+          "query": {
+            "limit": [
+              "10"
+            ],
+            "offset": [
+              "cursor-1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2FtcGxlLWNoYXJnZWJlZS1hcGktdG9rZW46"
+            ]
+          },
+          "status": 408
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 3000,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 10,
+        "offset": "cursor-1"
+      },
+      "name": "listInvoices-request-timeout",
+      "operation": "listInvoices"
+    },
+    {
+      "callId": "d9e29b1a-dab1-5434-a4a9-dc04d8dad9e2",
+      "exchanges": [
+        {
+          "body": "{\"list\":[{\"invoice\":{\"id\":\"invoice-1\",\"status\":\"paid\",\"currency_code\":\"USD\",\"total\":-9223372036854775808}}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/invoices",
+          "query": {
+            "limit": [
+              "10"
+            ],
+            "offset": [
+              "cursor-1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2FtcGxlLWNoYXJnZWJlZS1hcGktdG9rZW46"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "invoices": [
+            {
+              "currencyCode": "USD",
+              "id": "invoice-1",
+              "status": "paid",
+              "total": -9223372036854775808
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 10,
+        "offset": "cursor-1"
+      },
+      "name": "listInvoices-exact-int64",
+      "operation": "listInvoices"
+    },
+    {
+      "callId": "091ca35a-5518-51f3-a515-e4819682e058",
+      "exchanges": [
+        {
+          "body": "{\"list\":[{\"invoice\":{\"id\":\"invoice-1\",\"status\":\"paid\",\"currency_code\":\"USD\",\"total\":9223372036854775808}}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/invoices",
+          "query": {
+            "limit": [
+              "10"
+            ],
+            "offset": [
+              "cursor-1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2FtcGxlLWNoYXJnZWJlZS1hcGktdG9rZW46"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "invoices": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 10,
+        "offset": "cursor-1"
+      },
+      "name": "listInvoices-integer-overflow",
+      "operation": "listInvoices"
+    },
+    {
+      "callId": "51dd0a62-342e-50b0-858c-8f72d2581598",
+      "exchanges": [
+        {
+          "body": "{\"list\": [{\"invoice\": {\"id\": \"invoice-1\", \"status\": \"paid\", \"currency_code\": \"USD\", \"total\": 1.0}}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/invoices",
+          "query": {
+            "limit": [
+              "10"
+            ],
+            "offset": [
+              "cursor-1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2FtcGxlLWNoYXJnZWJlZS1hcGktdG9rZW46"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "invoices": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 10,
+        "offset": "cursor-1"
+      },
+      "name": "listInvoices-fractional-literal",
+      "operation": "listInvoices"
+    },
+    {
+      "callId": "6c0b665a-ab5c-5be9-9df0-051b90545bfa",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "eventType": "",
+          "id": "",
+          "occurredAt": 0
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "eventId": "../not-an-id"
+      },
+      "name": "getEvent-invalid-resource-id",
+      "operation": "getEvent"
+    },
+    {
+      "callId": "2f3d3e89-c081-5d0d-aec1-ecaab8a52abb",
+      "exchanges": [
+        {
+          "body": "{\"event\":{\"id\":\"different\",\"event_type\":\"subscription_created\",\"occurred_at\":1702645601,\"content\":{\"customer\":{\"card\":{\"number\":\"do-not-persist\"}}},\"user\":\"private@example.com\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/events/ev_123456",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2FtcGxlLWNoYXJnZWJlZS1hcGktdG9rZW46"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "eventType": "",
+          "id": "",
+          "occurredAt": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "eventId": "ev_123456"
+      },
+      "name": "getEvent-id-mismatch",
+      "operation": "getEvent"
+    },
+    {
+      "callId": "721b21a7-7000-5262-b3d4-59bfa4efcf92",
+      "exchanges": [
+        {
+          "body": "{\"event\": {\"id\": \"ev_123456\", \"event_type\": \"returned sample-chargebee-\\u0061pi-token\", \"occurred_at\": 1702645601, \"content\": {\"customer\": {\"card\": {\"number\": \"do-not-persist\"}}}, \"user\": \"private@example.com\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/events/ev_123456",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2FtcGxlLWNoYXJnZWJlZS1hcGktdG9rZW46"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "eventType": "",
+          "id": "",
+          "occurredAt": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "eventId": "ev_123456"
+      },
+      "name": "getEvent-reflected-credential",
+      "operation": "getEvent"
+    },
+    {
+      "callId": "0fa8ffd3-e676-56f3-babd-98a083d78b36",
+      "exchanges": [
+        {
+          "body": "{\"event\":{\"id\":\"ev_123456\",\"event_type\":\"subscription_created\",\"occurred_at\":1702645601,\"content\":{\"customer\":{\"card\":{\"number\":\"do-not-persist\"}}},\"user\":\"private@example.com\",\"private_content\":\"sample-chargebee-api-token\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/events/ev_123456",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2FtcGxlLWNoYXJnZWJlZS1hcGktdG9rZW46"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "eventType": "subscription_created",
+          "id": "ev_123456",
+          "occurredAt": 1702645601
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "eventId": "ev_123456"
+      },
+      "name": "getEvent-ignored-provider-fields",
+      "operation": "getEvent"
+    },
+    {
+      "callId": "3a7cfbe3-6f3c-5855-9616-c84e34013eb2",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {
+            "Retry-After": "3"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/events/ev_123456",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2FtcGxlLWNoYXJnZWJlZS1hcGktdG9rZW46"
+            ]
+          },
+          "status": 408
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 3000,
+        "uncertain": false
+      },
+      "input": {
+        "eventId": "ev_123456"
+      },
+      "name": "getEvent-request-timeout",
+      "operation": "getEvent"
+    },
+    {
+      "callId": "fbbcabc7-9b07-5abd-a2ae-fe9c5d857915",
+      "exchanges": [
+        {
+          "body": "{\"event\":{\"id\":\"ev_123456\",\"event_type\":\"subscription_created\",\"occurred_at\":9223372036854775807,\"content\":{\"customer\":{\"card\":{\"number\":\"do-not-persist\"}}},\"user\":\"private@example.com\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/events/ev_123456",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2FtcGxlLWNoYXJnZWJlZS1hcGktdG9rZW46"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "eventType": "subscription_created",
+          "id": "ev_123456",
+          "occurredAt": 9223372036854775807
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "eventId": "ev_123456"
+      },
+      "name": "getEvent-exact-int64",
+      "operation": "getEvent"
+    },
+    {
+      "callId": "a4e96f8a-dcc4-581e-9db6-a534435c1b0c",
+      "exchanges": [
+        {
+          "body": "{\"event\":{\"id\":\"ev_123456\",\"event_type\":\"subscription_created\",\"occurred_at\":9223372036854775808,\"content\":{\"customer\":{\"card\":{\"number\":\"do-not-persist\"}}},\"user\":\"private@example.com\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/events/ev_123456",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2FtcGxlLWNoYXJnZWJlZS1hcGktdG9rZW46"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "eventType": "",
+          "id": "",
+          "occurredAt": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "eventId": "ev_123456"
+      },
+      "name": "getEvent-integer-overflow",
+      "operation": "getEvent"
+    },
+    {
+      "callId": "7c451306-9127-5aaa-ba10-01e179f95eaa",
+      "exchanges": [
+        {
+          "body": "{\"event\": {\"id\": \"ev_123456\", \"event_type\": \"subscription_created\", \"occurred_at\": 1.0, \"content\": {\"customer\": {\"card\": {\"number\": \"do-not-persist\"}}}, \"user\": \"private@example.com\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/events/ev_123456",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2FtcGxlLWNoYXJnZWJlZS1hcGktdG9rZW46"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "eventType": "",
+          "id": "",
+          "occurredAt": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "eventId": "ev_123456"
+      },
+      "name": "getEvent-fractional-literal",
+      "operation": "getEvent"
+    },
+    {
+      "callId": "7c016523-b673-5a60-acd3-98e5ec801d05",
+      "exchanges": [
+        {
+          "body": "{\"list\":[]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/events",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2FtcGxlLWNoYXJnZWJlZS1hcGktdG9rZW46"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "events": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listEvents-empty-first-page",
+      "operation": "listEvents"
+    },
+    {
+      "callId": "6be755cf-1590-51b5-accf-724559a9b25e",
+      "exchanges": [
+        {
+          "body": "{\"list\":[{\"event\":{\"id\":\"ev_123456\",\"event_type\":\"subscription_created\",\"occurred_at\":1702645601,\"content\":{\"customer\":{\"card\":{\"number\":\"do-not-persist\"}}},\"user\":\"private@example.com\"}}],\"next_offset\":\"opaque*~ +/=\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/events",
+          "query": {
+            "limit": [
+              "100"
+            ],
+            "offset": [
+              "opaque*~ +/="
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2FtcGxlLWNoYXJnZWJlZS1hcGktdG9rZW46"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "events": [
+            {
+              "eventType": "subscription_created",
+              "id": "ev_123456",
+              "occurredAt": 1702645601
+            }
+          ],
+          "nextOffset": "opaque*~ +/="
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 100,
+        "offset": "opaque*~ +/="
+      },
+      "name": "listEvents-opaque-offset",
+      "operation": "listEvents"
+    },
+    {
+      "callId": "8f8bb2ca-6220-5677-b1d0-24ea178a6f95",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "events": []
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 101
+      },
+      "name": "listEvents-invalid-limit",
+      "operation": "listEvents"
+    },
+    {
+      "callId": "05d50ae6-4c13-5821-b3f6-16dba9a2a5e2",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "events": []
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "offset": "测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测"
+      },
+      "name": "listEvents-long-offset",
+      "operation": "listEvents"
+    },
+    {
+      "callId": "fb8e818f-abd2-56fb-9046-3043d254cec1",
+      "exchanges": [
+        {
+          "body": "{\"next_offset\":\"x\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/events",
+          "query": {
+            "limit": [
+              "10"
+            ],
+            "offset": [
+              "cursor-1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2FtcGxlLWNoYXJnZWJlZS1hcGktdG9rZW46"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "events": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 10,
+        "offset": "cursor-1"
+      },
+      "name": "listEvents-missing-list",
+      "operation": "listEvents"
+    },
+    {
+      "callId": "7f9eb0e4-7602-5d70-8dac-2fcbc1efa781",
+      "exchanges": [
+        {
+          "body": "{\"list\":[],\"next_offset\":3}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/events",
+          "query": {
+            "limit": [
+              "10"
+            ],
+            "offset": [
+              "cursor-1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2FtcGxlLWNoYXJnZWJlZS1hcGktdG9rZW46"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "events": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 10,
+        "offset": "cursor-1"
+      },
+      "name": "listEvents-wrong-next-offset",
+      "operation": "listEvents"
+    },
+    {
+      "callId": "daf3ce22-9c31-507c-b4b3-68dbb217e37d",
+      "exchanges": [
+        {
+          "body": "{\"list\":[],\"next_offset\":\"opaque:sample-chargebee-api-token\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/events",
+          "query": {
+            "limit": [
+              "10"
+            ],
+            "offset": [
+              "cursor-1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2FtcGxlLWNoYXJnZWJlZS1hcGktdG9rZW46"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "events": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 10,
+        "offset": "cursor-1"
+      },
+      "name": "listEvents-cursor-reflects-key",
+      "operation": "listEvents"
+    },
+    {
+      "callId": "5c32b5af-32d0-5a81-9637-eaf2998e3d1f",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/events",
+          "query": {
+            "limit": [
+              "10"
+            ],
+            "offset": [
+              "cursor-1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2FtcGxlLWNoYXJnZWJlZS1hcGktdG9rZW46"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "events": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 10,
+        "offset": "cursor-1"
+      },
+      "name": "listEvents-list-not-found",
+      "operation": "listEvents"
+    },
+    {
+      "callId": "eb607622-b477-595e-a248-fa8de2285b43",
+      "exchanges": [
+        {
+          "body": "{\"list\": [{\"event\": {\"id\": \"ev_123456\", \"event_type\": \"returned sample-chargebee-\\u0061pi-token\", \"occurred_at\": 1702645601, \"content\": {\"customer\": {\"card\": {\"number\": \"do-not-persist\"}}}, \"user\": \"private@example.com\"}}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/events",
+          "query": {
+            "limit": [
+              "10"
+            ],
+            "offset": [
+              "cursor-1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2FtcGxlLWNoYXJnZWJlZS1hcGktdG9rZW46"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "events": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 10,
+        "offset": "cursor-1"
+      },
+      "name": "listEvents-reflected-credential",
+      "operation": "listEvents"
+    },
+    {
+      "callId": "2bd02f34-a960-5007-b990-88649cb6adac",
+      "exchanges": [
+        {
+          "body": "{\"list\":[{\"event\":{\"id\":\"ev_123456\",\"event_type\":\"subscription_created\",\"occurred_at\":1702645601,\"content\":{\"customer\":{\"card\":{\"number\":\"do-not-persist\"}}},\"user\":\"private@example.com\",\"private_content\":\"sample-chargebee-api-token\"}}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/events",
+          "query": {
+            "limit": [
+              "10"
+            ],
+            "offset": [
+              "cursor-1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2FtcGxlLWNoYXJnZWJlZS1hcGktdG9rZW46"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "events": [
+            {
+              "eventType": "subscription_created",
+              "id": "ev_123456",
+              "occurredAt": 1702645601
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 10,
+        "offset": "cursor-1"
+      },
+      "name": "listEvents-ignored-provider-fields",
+      "operation": "listEvents"
+    },
+    {
+      "callId": "8d59464e-7499-5318-bbd9-e5614cd78f90",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {
+            "Retry-After": "3"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/events",
+          "query": {
+            "limit": [
+              "10"
+            ],
+            "offset": [
+              "cursor-1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2FtcGxlLWNoYXJnZWJlZS1hcGktdG9rZW46"
+            ]
+          },
+          "status": 408
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 3000,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 10,
+        "offset": "cursor-1"
+      },
+      "name": "listEvents-request-timeout",
+      "operation": "listEvents"
+    },
+    {
+      "callId": "3394206e-be97-5d39-8fc4-23326e9ec502",
+      "exchanges": [
+        {
+          "body": "{\"list\":[{\"event\":{\"id\":\"ev_123456\",\"event_type\":\"subscription_created\",\"occurred_at\":9223372036854775807,\"content\":{\"customer\":{\"card\":{\"number\":\"do-not-persist\"}}},\"user\":\"private@example.com\"}}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/events",
+          "query": {
+            "limit": [
+              "10"
+            ],
+            "offset": [
+              "cursor-1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2FtcGxlLWNoYXJnZWJlZS1hcGktdG9rZW46"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "events": [
+            {
+              "eventType": "subscription_created",
+              "id": "ev_123456",
+              "occurredAt": 9223372036854775807
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 10,
+        "offset": "cursor-1"
+      },
+      "name": "listEvents-exact-int64",
+      "operation": "listEvents"
+    },
+    {
+      "callId": "12b67208-3e12-5a20-a9f9-47e9794c87e5",
+      "exchanges": [
+        {
+          "body": "{\"list\":[{\"event\":{\"id\":\"ev_123456\",\"event_type\":\"subscription_created\",\"occurred_at\":9223372036854775808,\"content\":{\"customer\":{\"card\":{\"number\":\"do-not-persist\"}}},\"user\":\"private@example.com\"}}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/events",
+          "query": {
+            "limit": [
+              "10"
+            ],
+            "offset": [
+              "cursor-1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2FtcGxlLWNoYXJnZWJlZS1hcGktdG9rZW46"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "events": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 10,
+        "offset": "cursor-1"
+      },
+      "name": "listEvents-integer-overflow",
+      "operation": "listEvents"
+    },
+    {
+      "callId": "acee64d4-3612-5c8a-974a-7fa8e3ffeacb",
+      "exchanges": [
+        {
+          "body": "{\"list\": [{\"event\": {\"id\": \"ev_123456\", \"event_type\": \"subscription_created\", \"occurred_at\": 1.0, \"content\": {\"customer\": {\"card\": {\"number\": \"do-not-persist\"}}}, \"user\": \"private@example.com\"}}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/events",
+          "query": {
+            "limit": [
+              "10"
+            ],
+            "offset": [
+              "cursor-1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2FtcGxlLWNoYXJnZWJlZS1hcGktdG9rZW46"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "events": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 10,
+        "offset": "cursor-1"
+      },
+      "name": "listEvents-fractional-literal",
+      "operation": "listEvents"
+    },
+    {
+      "callId": "213ba2e5-e3dc-5e71-98f1-f686f566cb09",
+      "exchanges": [
+        {
+          "body": "{\"subscription\":{\"id\":\"sub_123456\",\"status\":\"active\",\"currency_code\":\"USD\",\"customer_id\":\"private\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/subscriptions/sub_123456",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2FtcGxlLWNoYXJnZWJlZS1hcGktdG9rZW46"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "RESPONSE_TOO_LARGE",
+        "output": {
+          "currencyCode": "",
+          "id": "",
+          "status": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "subscriptionId": "sub_123456"
+      },
+      "name": "getSubscription-smallLimit",
+      "operation": "getSubscription"
+    },
+    {
+      "callId": "450a29cf-f73a-5bd1-9f8a-0530138817a5",
+      "exchanges": [
+        {
+          "body": "{\"list\":[{\"subscription\":{\"id\":\"sub_123456\",\"status\":\"active\",\"currency_code\":\"USD\"}}],\"next_offset\":\"cursor-2\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/subscriptions",
+          "query": {
+            "limit": [
+              "10"
+            ],
+            "offset": [
+              "cursor-1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2FtcGxlLWNoYXJnZWJlZS1hcGktdG9rZW46"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "RESPONSE_TOO_LARGE",
+        "output": {
+          "subscriptions": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 10,
+        "offset": "cursor-1"
+      },
+      "name": "listSubscriptions-smallLimit",
+      "operation": "listSubscriptions"
+    },
+    {
+      "callId": "eaddf087-00b1-5604-af5d-f909bff8f837",
+      "exchanges": [
+        {
+          "body": "{\"customer\":{\"id\":\"customer-1\",\"email\":\"member@example.com\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/customers/customer-1",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2FtcGxlLWNoYXJnZWJlZS1hcGktdG9rZW46"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "RESPONSE_TOO_LARGE",
+        "output": {
+          "id": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "customerId": "customer-1"
+      },
+      "name": "getCustomer-smallLimit",
+      "operation": "getCustomer"
+    },
+    {
+      "callId": "4a4627ea-5b4c-5f1e-9687-188162e65c2a",
+      "exchanges": [
+        {
+          "body": "{\"list\":[{\"customer\":{\"id\":\"customer-1\",\"email\":\"member@example.com\"}}],\"next_offset\":\"cursor-2\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/customers",
+          "query": {
+            "limit": [
+              "10"
+            ],
+            "offset": [
+              "cursor-1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2FtcGxlLWNoYXJnZWJlZS1hcGktdG9rZW46"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "RESPONSE_TOO_LARGE",
+        "output": {
+          "customers": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 10,
+        "offset": "cursor-1"
+      },
+      "name": "listCustomers-smallLimit",
+      "operation": "listCustomers"
+    },
+    {
+      "callId": "c1d6acb6-d2c5-5e9b-b4bb-f4d99a9c023a",
+      "exchanges": [
+        {
+          "body": "{\"invoice\":{\"id\":\"invoice-1\",\"status\":\"paid\",\"currency_code\":\"USD\",\"total\":1000}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/invoices/invoice-1",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2FtcGxlLWNoYXJnZWJlZS1hcGktdG9rZW46"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "RESPONSE_TOO_LARGE",
+        "output": {
+          "currencyCode": "",
+          "id": "",
+          "status": "",
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "invoiceId": "invoice-1"
+      },
+      "name": "getInvoice-smallLimit",
+      "operation": "getInvoice"
+    },
+    {
+      "callId": "d22abd3e-1a5e-52d6-b337-57f062f8a299",
+      "exchanges": [
+        {
+          "body": "{\"list\":[{\"invoice\":{\"id\":\"invoice-1\",\"status\":\"paid\",\"currency_code\":\"USD\",\"total\":1000}}],\"next_offset\":\"cursor-2\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/invoices",
+          "query": {
+            "limit": [
+              "10"
+            ],
+            "offset": [
+              "cursor-1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2FtcGxlLWNoYXJnZWJlZS1hcGktdG9rZW46"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "RESPONSE_TOO_LARGE",
+        "output": {
+          "invoices": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 10,
+        "offset": "cursor-1"
+      },
+      "name": "listInvoices-smallLimit",
+      "operation": "listInvoices"
+    },
+    {
+      "callId": "12fc4691-17a2-5560-840c-ace9af278165",
+      "exchanges": [
+        {
+          "body": "{\"event\":{\"id\":\"ev_123456\",\"event_type\":\"subscription_created\",\"occurred_at\":1702645601,\"content\":{\"customer\":{\"card\":{\"number\":\"do-not-persist\"}}},\"user\":\"private@example.com\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/events/ev_123456",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2FtcGxlLWNoYXJnZWJlZS1hcGktdG9rZW46"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "RESPONSE_TOO_LARGE",
+        "output": {
+          "eventType": "",
+          "id": "",
+          "occurredAt": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "eventId": "ev_123456"
+      },
+      "name": "getEvent-smallLimit",
+      "operation": "getEvent"
+    },
+    {
+      "callId": "f1afd20a-94cf-58f5-8179-b8988ecb3ecd",
+      "exchanges": [
+        {
+          "body": "{\"list\":[{\"event\":{\"id\":\"ev_123456\",\"event_type\":\"subscription_created\",\"occurred_at\":1702645601,\"content\":{\"customer\":{\"card\":{\"number\":\"do-not-persist\"}}},\"user\":\"private@example.com\"}}],\"next_offset\":\"cursor-2\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/events",
+          "query": {
+            "limit": [
+              "10"
+            ],
+            "offset": [
+              "cursor-1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2FtcGxlLWNoYXJnZWJlZS1hcGktdG9rZW46"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "RESPONSE_TOO_LARGE",
+        "output": {
+          "events": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 10,
+        "offset": "cursor-1"
+      },
+      "name": "listEvents-smallLimit",
+      "operation": "listEvents"
+    },
+    {
+      "callId": "f1464c00-4acb-521a-9b75-19597216eee9",
+      "exchanges": [
+        {
+          "body": "{\"CUSTOMER\": {\"Id\": \"customer-1\", \"Email\": \"Basic c2FtcGxlLWNoYXJnZWJlZS1hcGktdG9rZW46\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/customers/customer-1",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2FtcGxlLWNoYXJnZWJlZS1hcGktdG9rZW46"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "id": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "customerId": "customer-1"
+      },
+      "name": "getCustomer-basic-reflection",
+      "operation": "getCustomer"
+    },
+    {
+      "callId": "cd742a15-edfd-50b8-b7e8-d32c8dd22440",
+      "exchanges": [
+        {
+          "body": "{\"SUBSCRIPTION\": {\"ID\": \"sub_123456\", \"CURRENCY_CODE\": \"USD\", \"STATUS\": \"\\u001c\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/subscriptions/sub_123456",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2FtcGxlLWNoYXJnZWJlZS1hcGktdG9rZW46"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "currencyCode": "USD",
+          "id": "sub_123456",
+          "status": "\u001c"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "subscriptionId": "sub_123456"
+      },
+      "name": "getSubscription-status-control",
+      "operation": "getSubscription"
     }
   ],
   "schemaVersion": 1

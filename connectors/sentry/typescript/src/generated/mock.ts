@@ -2,17 +2,115 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { branchCase, retryCase, type Case, newMutation, type MockMutation, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
+import { branchCase, retryCase, uncertainCase, type Case, newMutation, type MockMutation, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
-import type { ListIssuesInput, Issue, IssuePage, GetIssueInput, UpdateIssueStatusInput } from './models.js';
-import { ListIssuesInputSchema, IssueSchema, IssuePageSchema, GetIssueInputSchema, UpdateIssueStatusInputSchema } from './models.js';
-import { ProviderID, ListIssuesDefinition, GetIssueDefinition, UpdateIssueStatusDefinition } from './definitions.js';
+import type { CreateTeamInput, Team, GetTeamInput, ListTeamsInput, TeamPage, UpdateTeamInput, DeleteTeamInput, DeletedTeam, CreateReleaseInput, ReleaseProject, Release, GetReleaseInput, ListReleasesInput, ReleasePage, UpdateReleaseInput, DeleteReleaseInput, DeletedRelease, CreateProjectInput, Project, AssignIssueInput, Issue, DeleteIssueInput, DeletedIssue, RenameProjectInput, DeleteProjectInput, DeletedProject, ListIssuesInput, IssuePage, GetIssueInput, UpdateIssueStatusInput, ListIssueEventsInput, IssueEvent, IssueEventPage, GetIssueEventInput, ListProjectsInput, ProjectPage, GetProjectInput, ListOrganizationsInput, Organization, OrganizationPage, CreateOrganizationInput, GetOrganizationInput, UpdateOrganizationInput, UpdateIssueInput, UpdateProjectInput, ListProjectEventsInput, GetProjectEventInput } from './models.js';
+import { parseExactIntegerJSON, CreateTeamInputSchema, TeamSchema, GetTeamInputSchema, ListTeamsInputSchema, TeamPageSchema, UpdateTeamInputSchema, DeleteTeamInputSchema, DeletedTeamSchema, CreateReleaseInputSchema, ReleaseProjectSchema, ReleaseSchema, GetReleaseInputSchema, ListReleasesInputSchema, ReleasePageSchema, UpdateReleaseInputSchema, DeleteReleaseInputSchema, DeletedReleaseSchema, CreateProjectInputSchema, ProjectSchema, AssignIssueInputSchema, IssueSchema, DeleteIssueInputSchema, DeletedIssueSchema, RenameProjectInputSchema, DeleteProjectInputSchema, DeletedProjectSchema, ListIssuesInputSchema, IssuePageSchema, GetIssueInputSchema, UpdateIssueStatusInputSchema, ListIssueEventsInputSchema, IssueEventSchema, IssueEventPageSchema, GetIssueEventInputSchema, ListProjectsInputSchema, ProjectPageSchema, GetProjectInputSchema, ListOrganizationsInputSchema, OrganizationSchema, OrganizationPageSchema, CreateOrganizationInputSchema, GetOrganizationInputSchema, UpdateOrganizationInputSchema, UpdateIssueInputSchema, UpdateProjectInputSchema, ListProjectEventsInputSchema, GetProjectEventInputSchema } from './models.js';
+import { ProviderID, CreateTeamDefinition, GetTeamDefinition, ListTeamsDefinition, UpdateTeamDefinition, DeleteTeamDefinition, CreateReleaseDefinition, GetReleaseDefinition, ListReleasesDefinition, UpdateReleaseDefinition, DeleteReleaseDefinition, CreateProjectDefinition, AssignIssueDefinition, DeleteIssueDefinition, RenameProjectDefinition, DeleteProjectDefinition, ListIssuesDefinition, GetIssueDefinition, UpdateIssueStatusDefinition, ListIssueEventsDefinition, GetIssueEventDefinition, ListProjectsDefinition, GetProjectDefinition, ListOrganizationsDefinition, CreateOrganizationDefinition, GetOrganizationDefinition, UpdateOrganizationDefinition, UpdateIssueDefinition, UpdateProjectDefinition, ListProjectEventsDefinition, GetProjectEventDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
-/** Go zero value for ListIssuesInput in scripted cases. */
-export const emptyListIssuesInput: ListIssuesInput = ListIssuesInputSchema.parse({
+/** Go zero value for CreateTeamInput in scripted cases. */
+export const emptyCreateTeamInput: CreateTeamInput = CreateTeamInputSchema.parse({
   "organization": '',
-  "query": '',
+  "slug": '',
+  "name": '',
+});
+/** Go zero value for Team in scripted cases. */
+export const emptyTeam: Team = TeamSchema.parse({
+  "id": '',
+  "slug": '',
+  "name": '',
+});
+/** Go zero value for GetTeamInput in scripted cases. */
+export const emptyGetTeamInput: GetTeamInput = GetTeamInputSchema.parse({
+  "organization": '',
+  "slug": '',
+});
+/** Go zero value for ListTeamsInput in scripted cases. */
+export const emptyListTeamsInput: ListTeamsInput = ListTeamsInputSchema.parse({
+  "organization": '',
+});
+/** Go zero value for TeamPage in scripted cases. */
+export const emptyTeamPage: TeamPage = TeamPageSchema.parse({
+  "teams": [],
+});
+/** Go zero value for UpdateTeamInput in scripted cases. */
+export const emptyUpdateTeamInput: UpdateTeamInput = UpdateTeamInputSchema.parse({
+  "organization": '',
+  "slug": '',
+  "newSlug": '',
+  "name": '',
+});
+/** Go zero value for DeleteTeamInput in scripted cases. */
+export const emptyDeleteTeamInput: DeleteTeamInput = DeleteTeamInputSchema.parse({
+  "organization": '',
+  "slug": '',
+});
+/** Go zero value for DeletedTeam in scripted cases. */
+export const emptyDeletedTeam: DeletedTeam = DeletedTeamSchema.parse({
+  "slug": '',
+});
+/** Go zero value for CreateReleaseInput in scripted cases. */
+export const emptyCreateReleaseInput: CreateReleaseInput = CreateReleaseInputSchema.parse({
+  "organization": '',
+  "project": '',
+  "version": '',
+});
+/** Go zero value for ReleaseProject in scripted cases. */
+export const emptyReleaseProject: ReleaseProject = ReleaseProjectSchema.parse({
+  "slug": '',
+});
+/** Go zero value for Release in scripted cases. */
+export const emptyRelease: Release = ReleaseSchema.parse({
+  "version": '',
+  "status": '',
+});
+/** Go zero value for GetReleaseInput in scripted cases. */
+export const emptyGetReleaseInput: GetReleaseInput = GetReleaseInputSchema.parse({
+  "organization": '',
+  "version": '',
+});
+/** Go zero value for ListReleasesInput in scripted cases. */
+export const emptyListReleasesInput: ListReleasesInput = ListReleasesInputSchema.parse({
+  "organization": '',
+});
+/** Go zero value for ReleasePage in scripted cases. */
+export const emptyReleasePage: ReleasePage = ReleasePageSchema.parse({
+  "releases": [],
+});
+/** Go zero value for UpdateReleaseInput in scripted cases. */
+export const emptyUpdateReleaseInput: UpdateReleaseInput = UpdateReleaseInputSchema.parse({
+  "organization": '',
+  "version": '',
+  "status": '',
+});
+/** Go zero value for DeleteReleaseInput in scripted cases. */
+export const emptyDeleteReleaseInput: DeleteReleaseInput = DeleteReleaseInputSchema.parse({
+  "organization": '',
+  "version": '',
+});
+/** Go zero value for DeletedRelease in scripted cases. */
+export const emptyDeletedRelease: DeletedRelease = DeletedReleaseSchema.parse({
+  "version": '',
+});
+/** Go zero value for CreateProjectInput in scripted cases. */
+export const emptyCreateProjectInput: CreateProjectInput = CreateProjectInputSchema.parse({
+  "organization": '',
+  "team": '',
+  "name": '',
+  "slug": '',
+});
+/** Go zero value for Project in scripted cases. */
+export const emptyProject: Project = ProjectSchema.parse({
+  "id": '',
+  "slug": '',
+  "name": '',
+});
+/** Go zero value for AssignIssueInput in scripted cases. */
+export const emptyAssignIssueInput: AssignIssueInput = AssignIssueInputSchema.parse({
+  "organization": '',
+  "id": '',
+  "assignedTo": '',
 });
 /** Go zero value for Issue in scripted cases. */
 export const emptyIssue: Issue = IssueSchema.parse({
@@ -20,6 +118,35 @@ export const emptyIssue: Issue = IssueSchema.parse({
   "shortId": '',
   "title": '',
   "status": '',
+});
+/** Go zero value for DeleteIssueInput in scripted cases. */
+export const emptyDeleteIssueInput: DeleteIssueInput = DeleteIssueInputSchema.parse({
+  "organization": '',
+  "id": '',
+});
+/** Go zero value for DeletedIssue in scripted cases. */
+export const emptyDeletedIssue: DeletedIssue = DeletedIssueSchema.parse({
+  "id": '',
+});
+/** Go zero value for RenameProjectInput in scripted cases. */
+export const emptyRenameProjectInput: RenameProjectInput = RenameProjectInputSchema.parse({
+  "organization": '',
+  "slug": '',
+  "name": '',
+});
+/** Go zero value for DeleteProjectInput in scripted cases. */
+export const emptyDeleteProjectInput: DeleteProjectInput = DeleteProjectInputSchema.parse({
+  "organization": '',
+  "slug": '',
+});
+/** Go zero value for DeletedProject in scripted cases. */
+export const emptyDeletedProject: DeletedProject = DeletedProjectSchema.parse({
+  "slug": '',
+});
+/** Go zero value for ListIssuesInput in scripted cases. */
+export const emptyListIssuesInput: ListIssuesInput = ListIssuesInputSchema.parse({
+  "organization": '',
+  "query": '',
 });
 /** Go zero value for IssuePage in scripted cases. */
 export const emptyIssuePage: IssuePage = IssuePageSchema.parse({
@@ -36,6 +163,380 @@ export const emptyUpdateIssueStatusInput: UpdateIssueStatusInput = UpdateIssueSt
   "id": '',
   "status": '',
 });
+/** Go zero value for ListIssueEventsInput in scripted cases. */
+export const emptyListIssueEventsInput: ListIssueEventsInput = ListIssueEventsInputSchema.parse({
+  "organization": '',
+  "issueId": '',
+});
+/** Go zero value for IssueEvent in scripted cases. */
+export const emptyIssueEvent: IssueEvent = IssueEventSchema.parse({
+  "id": '',
+  "title": '',
+  "message": '',
+});
+/** Go zero value for IssueEventPage in scripted cases. */
+export const emptyIssueEventPage: IssueEventPage = IssueEventPageSchema.parse({
+  "events": [],
+});
+/** Go zero value for GetIssueEventInput in scripted cases. */
+export const emptyGetIssueEventInput: GetIssueEventInput = GetIssueEventInputSchema.parse({
+  "organization": '',
+  "issueId": '',
+  "eventId": '',
+});
+/** Go zero value for ListProjectsInput in scripted cases. */
+export const emptyListProjectsInput: ListProjectsInput = ListProjectsInputSchema.parse({
+  "organization": '',
+});
+/** Go zero value for ProjectPage in scripted cases. */
+export const emptyProjectPage: ProjectPage = ProjectPageSchema.parse({
+  "projects": [],
+});
+/** Go zero value for GetProjectInput in scripted cases. */
+export const emptyGetProjectInput: GetProjectInput = GetProjectInputSchema.parse({
+  "organization": '',
+  "slug": '',
+});
+/** Go zero value for ListOrganizationsInput in scripted cases. */
+export const emptyListOrganizationsInput: ListOrganizationsInput = ListOrganizationsInputSchema.parse({
+});
+/** Go zero value for Organization in scripted cases. */
+export const emptyOrganization: Organization = OrganizationSchema.parse({
+  "id": '',
+  "slug": '',
+  "name": '',
+});
+/** Go zero value for OrganizationPage in scripted cases. */
+export const emptyOrganizationPage: OrganizationPage = OrganizationPageSchema.parse({
+  "organizations": [],
+});
+/** Go zero value for CreateOrganizationInput in scripted cases. */
+export const emptyCreateOrganizationInput: CreateOrganizationInput = CreateOrganizationInputSchema.parse({
+  "slug": '',
+  "name": '',
+  "agreeTerms": false,
+});
+/** Go zero value for GetOrganizationInput in scripted cases. */
+export const emptyGetOrganizationInput: GetOrganizationInput = GetOrganizationInputSchema.parse({
+  "slug": '',
+});
+/** Go zero value for UpdateOrganizationInput in scripted cases. */
+export const emptyUpdateOrganizationInput: UpdateOrganizationInput = UpdateOrganizationInputSchema.parse({
+  "slug": '',
+  "newSlug": '',
+  "name": '',
+});
+/** Go zero value for UpdateIssueInput in scripted cases. */
+export const emptyUpdateIssueInput: UpdateIssueInput = UpdateIssueInputSchema.parse({
+  "organization": '',
+  "id": '',
+});
+/** Go zero value for UpdateProjectInput in scripted cases. */
+export const emptyUpdateProjectInput: UpdateProjectInput = UpdateProjectInputSchema.parse({
+  "organization": '',
+  "slug": '',
+});
+/** Go zero value for ListProjectEventsInput in scripted cases. */
+export const emptyListProjectEventsInput: ListProjectEventsInput = ListProjectEventsInputSchema.parse({
+  "organization": '',
+  "project": '',
+});
+/** Go zero value for GetProjectEventInput in scripted cases. */
+export const emptyGetProjectEventInput: GetProjectEventInput = GetProjectEventInputSchema.parse({
+  "organization": '',
+  "project": '',
+  "eventId": '',
+});
+
+/** Script the created branch. */
+export function createTeamCreated(value: Team, failure?: Failure): Case<Team> { return branchCase("created", value, failure); }
+/** Script the providerRejected branch. */
+export function createTeamProviderRejected(value: Team, failure?: Failure): Case<Team> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function createTeamDefect(value: Team, failure?: Failure): Case<Team> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createTeam. */
+export function createTeamRetry(failure: Failure, retryAfterMs = 0): Case<Team> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain createTeam attempt. */
+export function createTeamUncertain(value: Team, failure: Failure): Case<Team> { return uncertainCase(value, failure); }
+/** Manifest scenario createTeamDefault for createTeam. */
+export function createTeamCreateTeamDefault(): Case<Team> {
+  const value = TeamSchema.parse(parseExactIntegerJSON("{\"id\":\"51\",\"name\":\"Core\",\"slug\":\"core\"}"));
+  return branchCase("created", value);
+}
+/** Default createTeam scenario. */
+export function createTeamDefault(): Case<Team> { return createTeamCreateTeamDefault(); }
+
+/** Script the found branch. */
+export function getTeamFound(value: Team, failure?: Failure): Case<Team> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getTeamNotFound(value: Team, failure?: Failure): Case<Team> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getTeamProviderRejected(value: Team, failure?: Failure): Case<Team> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getTeamInvalidResponse(value: Team, failure?: Failure): Case<Team> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getTeamDefect(value: Team, failure?: Failure): Case<Team> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getTeam. */
+export function getTeamRetry(failure: Failure, retryAfterMs = 0): Case<Team> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario getTeamDefault for getTeam. */
+export function getTeamGetTeamDefault(): Case<Team> {
+  const value = TeamSchema.parse(parseExactIntegerJSON("{\"id\":\"51\",\"name\":\"Core\",\"slug\":\"core\"}"));
+  return branchCase("found", value);
+}
+/** Default getTeam scenario. */
+export function getTeamDefault(): Case<Team> { return getTeamGetTeamDefault(); }
+
+/** Script the listed branch. */
+export function listTeamsListed(value: TeamPage, failure?: Failure): Case<TeamPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listTeamsProviderRejected(value: TeamPage, failure?: Failure): Case<TeamPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listTeamsInvalidResponse(value: TeamPage, failure?: Failure): Case<TeamPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listTeamsDefect(value: TeamPage, failure?: Failure): Case<TeamPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listTeams. */
+export function listTeamsRetry(failure: Failure, retryAfterMs = 0): Case<TeamPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listTeamsDefault for listTeams. */
+export function listTeamsListTeamsDefault(): Case<TeamPage> {
+  const value = TeamPageSchema.parse(parseExactIntegerJSON("{\"teams\":[{\"id\":\"51\",\"name\":\"Core\",\"slug\":\"core\"}]}"));
+  return branchCase("listed", value);
+}
+/** Default listTeams scenario. */
+export function listTeamsDefault(): Case<TeamPage> { return listTeamsListTeamsDefault(); }
+
+/** Script the updated branch. */
+export function updateTeamUpdated(value: Team, failure?: Failure): Case<Team> { return branchCase("updated", value, failure); }
+/** Script the notFound branch. */
+export function updateTeamNotFound(value: Team, failure?: Failure): Case<Team> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function updateTeamProviderRejected(value: Team, failure?: Failure): Case<Team> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function updateTeamInvalidResponse(value: Team, failure?: Failure): Case<Team> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function updateTeamDefect(value: Team, failure?: Failure): Case<Team> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updateTeam. */
+export function updateTeamRetry(failure: Failure, retryAfterMs = 0): Case<Team> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario updateTeamDefault for updateTeam. */
+export function updateTeamUpdateTeamDefault(): Case<Team> {
+  const value = TeamSchema.parse(parseExactIntegerJSON("{\"id\":\"51\",\"name\":\"Core Platform\",\"slug\":\"core-platform\"}"));
+  return branchCase("updated", value);
+}
+/** Default updateTeam scenario. */
+export function updateTeamDefault(): Case<Team> { return updateTeamUpdateTeamDefault(); }
+
+/** Script the deleted branch. */
+export function deleteTeamDeleted(value: DeletedTeam, failure?: Failure): Case<DeletedTeam> { return branchCase("deleted", value, failure); }
+/** Script the notFound branch. */
+export function deleteTeamNotFound(value: DeletedTeam, failure?: Failure): Case<DeletedTeam> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function deleteTeamProviderRejected(value: DeletedTeam, failure?: Failure): Case<DeletedTeam> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function deleteTeamInvalidResponse(value: DeletedTeam, failure?: Failure): Case<DeletedTeam> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function deleteTeamDefect(value: DeletedTeam, failure?: Failure): Case<DeletedTeam> { return branchCase("defect", value, failure); }
+/** Script a safe retry of deleteTeam. */
+export function deleteTeamRetry(failure: Failure, retryAfterMs = 0): Case<DeletedTeam> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario deleteTeamDefault for deleteTeam. */
+export function deleteTeamDeleteTeamDefault(): Case<DeletedTeam> {
+  const value = DeletedTeamSchema.parse(parseExactIntegerJSON("{\"slug\":\"core\"}"));
+  return branchCase("deleted", value);
+}
+/** Default deleteTeam scenario. */
+export function deleteTeamDefault(): Case<DeletedTeam> { return deleteTeamDeleteTeamDefault(); }
+
+/** Script the created branch. */
+export function createReleaseCreated(value: Release, failure?: Failure): Case<Release> { return branchCase("created", value, failure); }
+/** Script the providerRejected branch. */
+export function createReleaseProviderRejected(value: Release, failure?: Failure): Case<Release> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function createReleaseDefect(value: Release, failure?: Failure): Case<Release> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createRelease. */
+export function createReleaseRetry(failure: Failure, retryAfterMs = 0): Case<Release> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain createRelease attempt. */
+export function createReleaseUncertain(value: Release, failure: Failure): Case<Release> { return uncertainCase(value, failure); }
+/** Manifest scenario createReleaseDefault for createRelease. */
+export function createReleaseCreateReleaseDefault(): Case<Release> {
+  const value = ReleaseSchema.parse(parseExactIntegerJSON("{\"status\":\"open\",\"version\":\"app@1.0.0\"}"));
+  return branchCase("created", value);
+}
+/** Default createRelease scenario. */
+export function createReleaseDefault(): Case<Release> { return createReleaseCreateReleaseDefault(); }
+
+/** Script the found branch. */
+export function getReleaseFound(value: Release, failure?: Failure): Case<Release> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getReleaseNotFound(value: Release, failure?: Failure): Case<Release> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getReleaseProviderRejected(value: Release, failure?: Failure): Case<Release> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getReleaseInvalidResponse(value: Release, failure?: Failure): Case<Release> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getReleaseDefect(value: Release, failure?: Failure): Case<Release> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getRelease. */
+export function getReleaseRetry(failure: Failure, retryAfterMs = 0): Case<Release> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario getReleaseDefault for getRelease. */
+export function getReleaseGetReleaseDefault(): Case<Release> {
+  const value = ReleaseSchema.parse(parseExactIntegerJSON("{\"status\":\"open\",\"version\":\"app@1.0.0\"}"));
+  return branchCase("found", value);
+}
+/** Default getRelease scenario. */
+export function getReleaseDefault(): Case<Release> { return getReleaseGetReleaseDefault(); }
+
+/** Script the listed branch. */
+export function listReleasesListed(value: ReleasePage, failure?: Failure): Case<ReleasePage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listReleasesProviderRejected(value: ReleasePage, failure?: Failure): Case<ReleasePage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listReleasesInvalidResponse(value: ReleasePage, failure?: Failure): Case<ReleasePage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listReleasesDefect(value: ReleasePage, failure?: Failure): Case<ReleasePage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listReleases. */
+export function listReleasesRetry(failure: Failure, retryAfterMs = 0): Case<ReleasePage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listReleasesDefault for listReleases. */
+export function listReleasesListReleasesDefault(): Case<ReleasePage> {
+  const value = ReleasePageSchema.parse(parseExactIntegerJSON("{\"releases\":[{\"status\":\"open\",\"version\":\"app@1.0.0\"}]}"));
+  return branchCase("listed", value);
+}
+/** Default listReleases scenario. */
+export function listReleasesDefault(): Case<ReleasePage> { return listReleasesListReleasesDefault(); }
+
+/** Script the updated branch. */
+export function updateReleaseUpdated(value: Release, failure?: Failure): Case<Release> { return branchCase("updated", value, failure); }
+/** Script the notFound branch. */
+export function updateReleaseNotFound(value: Release, failure?: Failure): Case<Release> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function updateReleaseProviderRejected(value: Release, failure?: Failure): Case<Release> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function updateReleaseInvalidResponse(value: Release, failure?: Failure): Case<Release> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function updateReleaseDefect(value: Release, failure?: Failure): Case<Release> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updateRelease. */
+export function updateReleaseRetry(failure: Failure, retryAfterMs = 0): Case<Release> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario updateReleaseDefault for updateRelease. */
+export function updateReleaseUpdateReleaseDefault(): Case<Release> {
+  const value = ReleaseSchema.parse(parseExactIntegerJSON("{\"status\":\"archived\",\"version\":\"app@1.0.0\"}"));
+  return branchCase("updated", value);
+}
+/** Default updateRelease scenario. */
+export function updateReleaseDefault(): Case<Release> { return updateReleaseUpdateReleaseDefault(); }
+
+/** Script the deleted branch. */
+export function deleteReleaseDeleted(value: DeletedRelease, failure?: Failure): Case<DeletedRelease> { return branchCase("deleted", value, failure); }
+/** Script the notFound branch. */
+export function deleteReleaseNotFound(value: DeletedRelease, failure?: Failure): Case<DeletedRelease> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function deleteReleaseProviderRejected(value: DeletedRelease, failure?: Failure): Case<DeletedRelease> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function deleteReleaseInvalidResponse(value: DeletedRelease, failure?: Failure): Case<DeletedRelease> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function deleteReleaseDefect(value: DeletedRelease, failure?: Failure): Case<DeletedRelease> { return branchCase("defect", value, failure); }
+/** Script a safe retry of deleteRelease. */
+export function deleteReleaseRetry(failure: Failure, retryAfterMs = 0): Case<DeletedRelease> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario deleteReleaseDefault for deleteRelease. */
+export function deleteReleaseDeleteReleaseDefault(): Case<DeletedRelease> {
+  const value = DeletedReleaseSchema.parse(parseExactIntegerJSON("{\"version\":\"app@1.0.0\"}"));
+  return branchCase("deleted", value);
+}
+/** Default deleteRelease scenario. */
+export function deleteReleaseDefault(): Case<DeletedRelease> { return deleteReleaseDeleteReleaseDefault(); }
+
+/** Script the created branch. */
+export function createProjectCreated(value: Project, failure?: Failure): Case<Project> { return branchCase("created", value, failure); }
+/** Script the providerRejected branch. */
+export function createProjectProviderRejected(value: Project, failure?: Failure): Case<Project> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function createProjectDefect(value: Project, failure?: Failure): Case<Project> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createProject. */
+export function createProjectRetry(failure: Failure, retryAfterMs = 0): Case<Project> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain createProject attempt. */
+export function createProjectUncertain(value: Project, failure: Failure): Case<Project> { return uncertainCase(value, failure); }
+/** Manifest scenario createProjectDefault for createProject. */
+export function createProjectCreateProjectDefault(): Case<Project> {
+  const value = ProjectSchema.parse(parseExactIntegerJSON("{\"id\":\"43\",\"name\":\"Application\",\"slug\":\"app\"}"));
+  return branchCase("created", value);
+}
+/** Default createProject scenario. */
+export function createProjectDefault(): Case<Project> { return createProjectCreateProjectDefault(); }
+
+/** Script the assigned branch. */
+export function assignIssueAssigned(value: Issue, failure?: Failure): Case<Issue> { return branchCase("assigned", value, failure); }
+/** Script the notFound branch. */
+export function assignIssueNotFound(value: Issue, failure?: Failure): Case<Issue> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function assignIssueProviderRejected(value: Issue, failure?: Failure): Case<Issue> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function assignIssueInvalidResponse(value: Issue, failure?: Failure): Case<Issue> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function assignIssueDefect(value: Issue, failure?: Failure): Case<Issue> { return branchCase("defect", value, failure); }
+/** Script a safe retry of assignIssue. */
+export function assignIssueRetry(failure: Failure, retryAfterMs = 0): Case<Issue> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario assignIssueDefault for assignIssue. */
+export function assignIssueAssignIssueDefault(): Case<Issue> {
+  const value = IssueSchema.parse(parseExactIntegerJSON("{\"id\":\"42\",\"shortId\":\"APP-42\",\"status\":\"unresolved\",\"title\":\"Example\"}"));
+  return branchCase("assigned", value);
+}
+/** Default assignIssue scenario. */
+export function assignIssueDefault(): Case<Issue> { return assignIssueAssignIssueDefault(); }
+
+/** Script the deleted branch. */
+export function deleteIssueDeleted(value: DeletedIssue, failure?: Failure): Case<DeletedIssue> { return branchCase("deleted", value, failure); }
+/** Script the notFound branch. */
+export function deleteIssueNotFound(value: DeletedIssue, failure?: Failure): Case<DeletedIssue> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function deleteIssueProviderRejected(value: DeletedIssue, failure?: Failure): Case<DeletedIssue> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function deleteIssueInvalidResponse(value: DeletedIssue, failure?: Failure): Case<DeletedIssue> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function deleteIssueDefect(value: DeletedIssue, failure?: Failure): Case<DeletedIssue> { return branchCase("defect", value, failure); }
+/** Script a safe retry of deleteIssue. */
+export function deleteIssueRetry(failure: Failure, retryAfterMs = 0): Case<DeletedIssue> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario deleteIssueDefault for deleteIssue. */
+export function deleteIssueDeleteIssueDefault(): Case<DeletedIssue> {
+  const value = DeletedIssueSchema.parse(parseExactIntegerJSON("{\"id\":\"42\"}"));
+  return branchCase("deleted", value);
+}
+/** Default deleteIssue scenario. */
+export function deleteIssueDefault(): Case<DeletedIssue> { return deleteIssueDeleteIssueDefault(); }
+
+/** Script the renamed branch. */
+export function renameProjectRenamed(value: Project, failure?: Failure): Case<Project> { return branchCase("renamed", value, failure); }
+/** Script the notFound branch. */
+export function renameProjectNotFound(value: Project, failure?: Failure): Case<Project> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function renameProjectProviderRejected(value: Project, failure?: Failure): Case<Project> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function renameProjectInvalidResponse(value: Project, failure?: Failure): Case<Project> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function renameProjectDefect(value: Project, failure?: Failure): Case<Project> { return branchCase("defect", value, failure); }
+/** Script a safe retry of renameProject. */
+export function renameProjectRetry(failure: Failure, retryAfterMs = 0): Case<Project> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario renameProjectDefault for renameProject. */
+export function renameProjectRenameProjectDefault(): Case<Project> {
+  const value = ProjectSchema.parse(parseExactIntegerJSON("{\"id\":\"43\",\"name\":\"New name\",\"slug\":\"app\"}"));
+  return branchCase("renamed", value);
+}
+/** Default renameProject scenario. */
+export function renameProjectDefault(): Case<Project> { return renameProjectRenameProjectDefault(); }
+
+/** Script the deleted branch. */
+export function deleteProjectDeleted(value: DeletedProject, failure?: Failure): Case<DeletedProject> { return branchCase("deleted", value, failure); }
+/** Script the notFound branch. */
+export function deleteProjectNotFound(value: DeletedProject, failure?: Failure): Case<DeletedProject> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function deleteProjectProviderRejected(value: DeletedProject, failure?: Failure): Case<DeletedProject> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function deleteProjectInvalidResponse(value: DeletedProject, failure?: Failure): Case<DeletedProject> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function deleteProjectDefect(value: DeletedProject, failure?: Failure): Case<DeletedProject> { return branchCase("defect", value, failure); }
+/** Script a safe retry of deleteProject. */
+export function deleteProjectRetry(failure: Failure, retryAfterMs = 0): Case<DeletedProject> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario deleteProjectDefault for deleteProject. */
+export function deleteProjectDeleteProjectDefault(): Case<DeletedProject> {
+  const value = DeletedProjectSchema.parse(parseExactIntegerJSON("{\"slug\":\"app\"}"));
+  return branchCase("deleted", value);
+}
+/** Default deleteProject scenario. */
+export function deleteProjectDefault(): Case<DeletedProject> { return deleteProjectDeleteProjectDefault(); }
 
 /** Script the listed branch. */
 export function listIssuesListed(value: IssuePage, failure?: Failure): Case<IssuePage> { return branchCase("listed", value, failure); }
@@ -49,7 +550,7 @@ export function listIssuesDefect(value: IssuePage, failure?: Failure): Case<Issu
 export function listIssuesRetry(failure: Failure, retryAfterMs = 0): Case<IssuePage> { return retryCase(failure, retryAfterMs); }
 /** Manifest scenario listIssuesDefault for listIssues. */
 export function listIssuesListIssuesDefault(): Case<IssuePage> {
-  const value = IssuePageSchema.parse({"issues":[{"id":"123","shortId":"APP-1","status":"unresolved","title":"ExampleError"}]});
+  const value = IssuePageSchema.parse(parseExactIntegerJSON("{\"issues\":[{\"id\":\"123\",\"shortId\":\"APP-1\",\"status\":\"unresolved\",\"title\":\"ExampleError\"}]}"));
   return branchCase("listed", value);
 }
 /** Default listIssues scenario. */
@@ -69,7 +570,7 @@ export function getIssueDefect(value: Issue, failure?: Failure): Case<Issue> { r
 export function getIssueRetry(failure: Failure, retryAfterMs = 0): Case<Issue> { return retryCase(failure, retryAfterMs); }
 /** Manifest scenario getIssueDefault for getIssue. */
 export function getIssueGetIssueDefault(): Case<Issue> {
-  const value = IssueSchema.parse({"id":"123","shortId":"APP-1","status":"unresolved","title":"ExampleError"});
+  const value = IssueSchema.parse(parseExactIntegerJSON("{\"id\":\"123\",\"shortId\":\"APP-1\",\"status\":\"unresolved\",\"title\":\"ExampleError\"}"));
   return branchCase("found", value);
 }
 /** Default getIssue scenario. */
@@ -89,33 +590,371 @@ export function updateIssueStatusDefect(value: Issue, failure?: Failure): Case<I
 export function updateIssueStatusRetry(failure: Failure, retryAfterMs = 0): Case<Issue> { return retryCase(failure, retryAfterMs); }
 /** Manifest scenario updateIssueStatusDefault for updateIssueStatus. */
 export function updateIssueStatusUpdateIssueStatusDefault(): Case<Issue> {
-  const value = IssueSchema.parse({"id":"123","shortId":"APP-1","status":"resolved","title":"ExampleError"});
+  const value = IssueSchema.parse(parseExactIntegerJSON("{\"id\":\"123\",\"shortId\":\"APP-1\",\"status\":\"resolved\",\"title\":\"ExampleError\"}"));
   return branchCase("updated", value);
 }
 /** Default updateIssueStatus scenario. */
 export function updateIssueStatusDefault(): Case<Issue> { return updateIssueStatusUpdateIssueStatusDefault(); }
 
+/** Script the listed branch. */
+export function listIssueEventsListed(value: IssueEventPage, failure?: Failure): Case<IssueEventPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listIssueEventsProviderRejected(value: IssueEventPage, failure?: Failure): Case<IssueEventPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listIssueEventsInvalidResponse(value: IssueEventPage, failure?: Failure): Case<IssueEventPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listIssueEventsDefect(value: IssueEventPage, failure?: Failure): Case<IssueEventPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listIssueEvents. */
+export function listIssueEventsRetry(failure: Failure, retryAfterMs = 0): Case<IssueEventPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listIssueEventsDefault for listIssueEvents. */
+export function listIssueEventsListIssueEventsDefault(): Case<IssueEventPage> {
+  const value = IssueEventPageSchema.parse(parseExactIntegerJSON("{\"events\":[{\"id\":\"event-1\",\"message\":\"\",\"title\":\"ExampleError\"}]}"));
+  return branchCase("listed", value);
+}
+/** Default listIssueEvents scenario. */
+export function listIssueEventsDefault(): Case<IssueEventPage> { return listIssueEventsListIssueEventsDefault(); }
+
+/** Script the found branch. */
+export function getIssueEventFound(value: IssueEvent, failure?: Failure): Case<IssueEvent> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getIssueEventNotFound(value: IssueEvent, failure?: Failure): Case<IssueEvent> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getIssueEventProviderRejected(value: IssueEvent, failure?: Failure): Case<IssueEvent> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getIssueEventInvalidResponse(value: IssueEvent, failure?: Failure): Case<IssueEvent> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getIssueEventDefect(value: IssueEvent, failure?: Failure): Case<IssueEvent> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getIssueEvent. */
+export function getIssueEventRetry(failure: Failure, retryAfterMs = 0): Case<IssueEvent> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario getIssueEventDefault for getIssueEvent. */
+export function getIssueEventGetIssueEventDefault(): Case<IssueEvent> {
+  const value = IssueEventSchema.parse(parseExactIntegerJSON("{\"id\":\"event-1\",\"message\":\"\",\"title\":\"ExampleError\"}"));
+  return branchCase("found", value);
+}
+/** Default getIssueEvent scenario. */
+export function getIssueEventDefault(): Case<IssueEvent> { return getIssueEventGetIssueEventDefault(); }
+
+/** Script the listed branch. */
+export function listProjectsListed(value: ProjectPage, failure?: Failure): Case<ProjectPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listProjectsProviderRejected(value: ProjectPage, failure?: Failure): Case<ProjectPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listProjectsInvalidResponse(value: ProjectPage, failure?: Failure): Case<ProjectPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listProjectsDefect(value: ProjectPage, failure?: Failure): Case<ProjectPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listProjects. */
+export function listProjectsRetry(failure: Failure, retryAfterMs = 0): Case<ProjectPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listProjectsDefault for listProjects. */
+export function listProjectsListProjectsDefault(): Case<ProjectPage> {
+  const value = ProjectPageSchema.parse(parseExactIntegerJSON("{\"projects\":[{\"id\":\"456\",\"name\":\"Example\",\"slug\":\"example\"}]}"));
+  return branchCase("listed", value);
+}
+/** Default listProjects scenario. */
+export function listProjectsDefault(): Case<ProjectPage> { return listProjectsListProjectsDefault(); }
+
+/** Script the found branch. */
+export function getProjectFound(value: Project, failure?: Failure): Case<Project> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getProjectNotFound(value: Project, failure?: Failure): Case<Project> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getProjectProviderRejected(value: Project, failure?: Failure): Case<Project> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getProjectInvalidResponse(value: Project, failure?: Failure): Case<Project> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getProjectDefect(value: Project, failure?: Failure): Case<Project> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getProject. */
+export function getProjectRetry(failure: Failure, retryAfterMs = 0): Case<Project> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario getProjectDefault for getProject. */
+export function getProjectGetProjectDefault(): Case<Project> {
+  const value = ProjectSchema.parse(parseExactIntegerJSON("{\"id\":\"456\",\"name\":\"Example\",\"slug\":\"example\"}"));
+  return branchCase("found", value);
+}
+/** Default getProject scenario. */
+export function getProjectDefault(): Case<Project> { return getProjectGetProjectDefault(); }
+
+/** Script the listed branch. */
+export function listOrganizationsListed(value: OrganizationPage, failure?: Failure): Case<OrganizationPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listOrganizationsProviderRejected(value: OrganizationPage, failure?: Failure): Case<OrganizationPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listOrganizationsInvalidResponse(value: OrganizationPage, failure?: Failure): Case<OrganizationPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listOrganizationsDefect(value: OrganizationPage, failure?: Failure): Case<OrganizationPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listOrganizations. */
+export function listOrganizationsRetry(failure: Failure, retryAfterMs = 0): Case<OrganizationPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listOrganizationsDefault for listOrganizations. */
+export function listOrganizationsListOrganizationsDefault(): Case<OrganizationPage> {
+  const value = OrganizationPageSchema.parse(parseExactIntegerJSON("{\"organizations\":[{\"id\":\"789\",\"name\":\"Acme\",\"slug\":\"acme\"}]}"));
+  return branchCase("listed", value);
+}
+/** Default listOrganizations scenario. */
+export function listOrganizationsDefault(): Case<OrganizationPage> { return listOrganizationsListOrganizationsDefault(); }
+
+/** Script the created branch. */
+export function createOrganizationCreated(value: Organization, failure?: Failure): Case<Organization> { return branchCase("created", value, failure); }
+/** Script the providerRejected branch. */
+export function createOrganizationProviderRejected(value: Organization, failure?: Failure): Case<Organization> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function createOrganizationDefect(value: Organization, failure?: Failure): Case<Organization> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createOrganization. */
+export function createOrganizationRetry(failure: Failure, retryAfterMs = 0): Case<Organization> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain createOrganization attempt. */
+export function createOrganizationUncertain(value: Organization, failure: Failure): Case<Organization> { return uncertainCase(value, failure); }
+/** Manifest scenario createOrganizationDefault for createOrganization. */
+export function createOrganizationCreateOrganizationDefault(): Case<Organization> {
+  const value = OrganizationSchema.parse(parseExactIntegerJSON("{\"id\":\"789\",\"name\":\"Acme\",\"slug\":\"acme\"}"));
+  return branchCase("created", value);
+}
+/** Default createOrganization scenario. */
+export function createOrganizationDefault(): Case<Organization> { return createOrganizationCreateOrganizationDefault(); }
+
+/** Script the found branch. */
+export function getOrganizationFound(value: Organization, failure?: Failure): Case<Organization> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getOrganizationNotFound(value: Organization, failure?: Failure): Case<Organization> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getOrganizationProviderRejected(value: Organization, failure?: Failure): Case<Organization> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getOrganizationInvalidResponse(value: Organization, failure?: Failure): Case<Organization> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getOrganizationDefect(value: Organization, failure?: Failure): Case<Organization> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getOrganization. */
+export function getOrganizationRetry(failure: Failure, retryAfterMs = 0): Case<Organization> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario getOrganizationDefault for getOrganization. */
+export function getOrganizationGetOrganizationDefault(): Case<Organization> {
+  const value = OrganizationSchema.parse(parseExactIntegerJSON("{\"id\":\"789\",\"name\":\"Acme\",\"slug\":\"acme\"}"));
+  return branchCase("found", value);
+}
+/** Default getOrganization scenario. */
+export function getOrganizationDefault(): Case<Organization> { return getOrganizationGetOrganizationDefault(); }
+
+/** Script the updated branch. */
+export function updateOrganizationUpdated(value: Organization, failure?: Failure): Case<Organization> { return branchCase("updated", value, failure); }
+/** Script the notFound branch. */
+export function updateOrganizationNotFound(value: Organization, failure?: Failure): Case<Organization> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function updateOrganizationProviderRejected(value: Organization, failure?: Failure): Case<Organization> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function updateOrganizationInvalidResponse(value: Organization, failure?: Failure): Case<Organization> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function updateOrganizationDefect(value: Organization, failure?: Failure): Case<Organization> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updateOrganization. */
+export function updateOrganizationRetry(failure: Failure, retryAfterMs = 0): Case<Organization> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario updateOrganizationDefault for updateOrganization. */
+export function updateOrganizationUpdateOrganizationDefault(): Case<Organization> {
+  const value = OrganizationSchema.parse(parseExactIntegerJSON("{\"id\":\"789\",\"name\":\"Acme\",\"slug\":\"acme\"}"));
+  return branchCase("updated", value);
+}
+/** Default updateOrganization scenario. */
+export function updateOrganizationDefault(): Case<Organization> { return updateOrganizationUpdateOrganizationDefault(); }
+
+/** Script the updated branch. */
+export function updateIssueUpdated(value: Issue, failure?: Failure): Case<Issue> { return branchCase("updated", value, failure); }
+/** Script the notFound branch. */
+export function updateIssueNotFound(value: Issue, failure?: Failure): Case<Issue> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function updateIssueProviderRejected(value: Issue, failure?: Failure): Case<Issue> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function updateIssueInvalidResponse(value: Issue, failure?: Failure): Case<Issue> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function updateIssueDefect(value: Issue, failure?: Failure): Case<Issue> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updateIssue. */
+export function updateIssueRetry(failure: Failure, retryAfterMs = 0): Case<Issue> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario updateIssueDefault for updateIssue. */
+export function updateIssueUpdateIssueDefault(): Case<Issue> {
+  const value = IssueSchema.parse(parseExactIntegerJSON("{\"id\":\"42\",\"shortId\":\"APP-42\",\"status\":\"resolved\",\"title\":\"Example\"}"));
+  return branchCase("updated", value);
+}
+/** Default updateIssue scenario. */
+export function updateIssueDefault(): Case<Issue> { return updateIssueUpdateIssueDefault(); }
+
+/** Script the updated branch. */
+export function updateProjectUpdated(value: Project, failure?: Failure): Case<Project> { return branchCase("updated", value, failure); }
+/** Script the notFound branch. */
+export function updateProjectNotFound(value: Project, failure?: Failure): Case<Project> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function updateProjectProviderRejected(value: Project, failure?: Failure): Case<Project> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function updateProjectInvalidResponse(value: Project, failure?: Failure): Case<Project> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function updateProjectDefect(value: Project, failure?: Failure): Case<Project> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updateProject. */
+export function updateProjectRetry(failure: Failure, retryAfterMs = 0): Case<Project> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario updateProjectDefault for updateProject. */
+export function updateProjectUpdateProjectDefault(): Case<Project> {
+  const value = ProjectSchema.parse(parseExactIntegerJSON("{\"id\":\"43\",\"name\":\"Application\",\"slug\":\"app\"}"));
+  return branchCase("updated", value);
+}
+/** Default updateProject scenario. */
+export function updateProjectDefault(): Case<Project> { return updateProjectUpdateProjectDefault(); }
+
+/** Script the listed branch. */
+export function listProjectEventsListed(value: IssueEventPage, failure?: Failure): Case<IssueEventPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listProjectEventsProviderRejected(value: IssueEventPage, failure?: Failure): Case<IssueEventPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listProjectEventsInvalidResponse(value: IssueEventPage, failure?: Failure): Case<IssueEventPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listProjectEventsDefect(value: IssueEventPage, failure?: Failure): Case<IssueEventPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listProjectEvents. */
+export function listProjectEventsRetry(failure: Failure, retryAfterMs = 0): Case<IssueEventPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listProjectEventsDefault for listProjectEvents. */
+export function listProjectEventsListProjectEventsDefault(): Case<IssueEventPage> {
+  const value = IssueEventPageSchema.parse(parseExactIntegerJSON("{\"events\":[{\"id\":\"aabbccddeeff00112233445566778899\",\"message\":\"Error\",\"title\":\"Example\"}]}"));
+  return branchCase("listed", value);
+}
+/** Default listProjectEvents scenario. */
+export function listProjectEventsDefault(): Case<IssueEventPage> { return listProjectEventsListProjectEventsDefault(); }
+
+/** Script the found branch. */
+export function getProjectEventFound(value: IssueEvent, failure?: Failure): Case<IssueEvent> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getProjectEventNotFound(value: IssueEvent, failure?: Failure): Case<IssueEvent> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getProjectEventProviderRejected(value: IssueEvent, failure?: Failure): Case<IssueEvent> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getProjectEventInvalidResponse(value: IssueEvent, failure?: Failure): Case<IssueEvent> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getProjectEventDefect(value: IssueEvent, failure?: Failure): Case<IssueEvent> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getProjectEvent. */
+export function getProjectEventRetry(failure: Failure, retryAfterMs = 0): Case<IssueEvent> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario getProjectEventDefault for getProjectEvent. */
+export function getProjectEventGetProjectEventDefault(): Case<IssueEvent> {
+  const value = IssueEventSchema.parse(parseExactIntegerJSON("{\"id\":\"aabbccddeeff00112233445566778899\",\"message\":\"Error\",\"title\":\"Example\"}"));
+  return branchCase("found", value);
+}
+/** Default getProjectEvent scenario. */
+export function getProjectEventDefault(): Case<IssueEvent> { return getProjectEventGetProjectEventDefault(); }
+
 /** Scripted operations and manifest defaults for this connector. */
 export class GeneratedMock implements Operations {
+  readonly #createTeam: MockMutation<CreateTeamInput, Team>;
+  readonly #getTeam: MockQuery<GetTeamInput, Team>;
+  readonly #listTeams: MockQuery<ListTeamsInput, TeamPage>;
+  readonly #updateTeam: MockMutation<UpdateTeamInput, Team>;
+  readonly #deleteTeam: MockMutation<DeleteTeamInput, DeletedTeam>;
+  readonly #createRelease: MockMutation<CreateReleaseInput, Release>;
+  readonly #getRelease: MockQuery<GetReleaseInput, Release>;
+  readonly #listReleases: MockQuery<ListReleasesInput, ReleasePage>;
+  readonly #updateRelease: MockMutation<UpdateReleaseInput, Release>;
+  readonly #deleteRelease: MockMutation<DeleteReleaseInput, DeletedRelease>;
+  readonly #createProject: MockMutation<CreateProjectInput, Project>;
+  readonly #assignIssue: MockMutation<AssignIssueInput, Issue>;
+  readonly #deleteIssue: MockMutation<DeleteIssueInput, DeletedIssue>;
+  readonly #renameProject: MockMutation<RenameProjectInput, Project>;
+  readonly #deleteProject: MockMutation<DeleteProjectInput, DeletedProject>;
   readonly #listIssues: MockQuery<ListIssuesInput, IssuePage>;
   readonly #getIssue: MockQuery<GetIssueInput, Issue>;
   readonly #updateIssueStatus: MockMutation<UpdateIssueStatusInput, Issue>;
+  readonly #listIssueEvents: MockQuery<ListIssueEventsInput, IssueEventPage>;
+  readonly #getIssueEvent: MockQuery<GetIssueEventInput, IssueEvent>;
+  readonly #listProjects: MockQuery<ListProjectsInput, ProjectPage>;
+  readonly #getProject: MockQuery<GetProjectInput, Project>;
+  readonly #listOrganizations: MockQuery<ListOrganizationsInput, OrganizationPage>;
+  readonly #createOrganization: MockMutation<CreateOrganizationInput, Organization>;
+  readonly #getOrganization: MockQuery<GetOrganizationInput, Organization>;
+  readonly #updateOrganization: MockMutation<UpdateOrganizationInput, Organization>;
+  readonly #updateIssue: MockMutation<UpdateIssueInput, Issue>;
+  readonly #updateProject: MockMutation<UpdateProjectInput, Project>;
+  readonly #listProjectEvents: MockQuery<ListProjectEventsInput, IssueEventPage>;
+  readonly #getProjectEvent: MockQuery<GetProjectEventInput, IssueEvent>;
   readonly #connection: Connection;
 
   constructor(connectionName: string) {
+    this.#createTeam = newMutation<CreateTeamInput, Team>(CreateTeamDefinition).default(createTeamDefault());
+    this.#getTeam = newQuery<GetTeamInput, Team>(GetTeamDefinition).default(getTeamDefault());
+    this.#listTeams = newQuery<ListTeamsInput, TeamPage>(ListTeamsDefinition).default(listTeamsDefault());
+    this.#updateTeam = newMutation<UpdateTeamInput, Team>(UpdateTeamDefinition).default(updateTeamDefault());
+    this.#deleteTeam = newMutation<DeleteTeamInput, DeletedTeam>(DeleteTeamDefinition).default(deleteTeamDefault());
+    this.#createRelease = newMutation<CreateReleaseInput, Release>(CreateReleaseDefinition).default(createReleaseDefault());
+    this.#getRelease = newQuery<GetReleaseInput, Release>(GetReleaseDefinition).default(getReleaseDefault());
+    this.#listReleases = newQuery<ListReleasesInput, ReleasePage>(ListReleasesDefinition).default(listReleasesDefault());
+    this.#updateRelease = newMutation<UpdateReleaseInput, Release>(UpdateReleaseDefinition).default(updateReleaseDefault());
+    this.#deleteRelease = newMutation<DeleteReleaseInput, DeletedRelease>(DeleteReleaseDefinition).default(deleteReleaseDefault());
+    this.#createProject = newMutation<CreateProjectInput, Project>(CreateProjectDefinition).default(createProjectDefault());
+    this.#assignIssue = newMutation<AssignIssueInput, Issue>(AssignIssueDefinition).default(assignIssueDefault());
+    this.#deleteIssue = newMutation<DeleteIssueInput, DeletedIssue>(DeleteIssueDefinition).default(deleteIssueDefault());
+    this.#renameProject = newMutation<RenameProjectInput, Project>(RenameProjectDefinition).default(renameProjectDefault());
+    this.#deleteProject = newMutation<DeleteProjectInput, DeletedProject>(DeleteProjectDefinition).default(deleteProjectDefault());
     this.#listIssues = newQuery<ListIssuesInput, IssuePage>(ListIssuesDefinition).default(listIssuesDefault());
     this.#getIssue = newQuery<GetIssueInput, Issue>(GetIssueDefinition).default(getIssueDefault());
     this.#updateIssueStatus = newMutation<UpdateIssueStatusInput, Issue>(UpdateIssueStatusDefinition).default(updateIssueStatusDefault());
+    this.#listIssueEvents = newQuery<ListIssueEventsInput, IssueEventPage>(ListIssueEventsDefinition).default(listIssueEventsDefault());
+    this.#getIssueEvent = newQuery<GetIssueEventInput, IssueEvent>(GetIssueEventDefinition).default(getIssueEventDefault());
+    this.#listProjects = newQuery<ListProjectsInput, ProjectPage>(ListProjectsDefinition).default(listProjectsDefault());
+    this.#getProject = newQuery<GetProjectInput, Project>(GetProjectDefinition).default(getProjectDefault());
+    this.#listOrganizations = newQuery<ListOrganizationsInput, OrganizationPage>(ListOrganizationsDefinition).default(listOrganizationsDefault());
+    this.#createOrganization = newMutation<CreateOrganizationInput, Organization>(CreateOrganizationDefinition).default(createOrganizationDefault());
+    this.#getOrganization = newQuery<GetOrganizationInput, Organization>(GetOrganizationDefinition).default(getOrganizationDefault());
+    this.#updateOrganization = newMutation<UpdateOrganizationInput, Organization>(UpdateOrganizationDefinition).default(updateOrganizationDefault());
+    this.#updateIssue = newMutation<UpdateIssueInput, Issue>(UpdateIssueDefinition).default(updateIssueDefault());
+    this.#updateProject = newMutation<UpdateProjectInput, Project>(UpdateProjectDefinition).default(updateProjectDefault());
+    this.#listProjectEvents = newQuery<ListProjectEventsInput, IssueEventPage>(ListProjectEventsDefinition).default(listProjectEventsDefault());
+    this.#getProjectEvent = newQuery<GetProjectEventInput, IssueEvent>(GetProjectEventDefinition).default(getProjectEventDefault());
     this.#connection = newConnectionWithOperations(this, { provider: ProviderID, name: connectionName });
   }
 
   connection(): Connection { return this.#connection; }
+  createTeam(): MockMutation<CreateTeamInput, Team> { return this.#createTeam; }
+  getTeam(): MockQuery<GetTeamInput, Team> { return this.#getTeam; }
+  listTeams(): MockQuery<ListTeamsInput, TeamPage> { return this.#listTeams; }
+  updateTeam(): MockMutation<UpdateTeamInput, Team> { return this.#updateTeam; }
+  deleteTeam(): MockMutation<DeleteTeamInput, DeletedTeam> { return this.#deleteTeam; }
+  createRelease(): MockMutation<CreateReleaseInput, Release> { return this.#createRelease; }
+  getRelease(): MockQuery<GetReleaseInput, Release> { return this.#getRelease; }
+  listReleases(): MockQuery<ListReleasesInput, ReleasePage> { return this.#listReleases; }
+  updateRelease(): MockMutation<UpdateReleaseInput, Release> { return this.#updateRelease; }
+  deleteRelease(): MockMutation<DeleteReleaseInput, DeletedRelease> { return this.#deleteRelease; }
+  createProject(): MockMutation<CreateProjectInput, Project> { return this.#createProject; }
+  assignIssue(): MockMutation<AssignIssueInput, Issue> { return this.#assignIssue; }
+  deleteIssue(): MockMutation<DeleteIssueInput, DeletedIssue> { return this.#deleteIssue; }
+  renameProject(): MockMutation<RenameProjectInput, Project> { return this.#renameProject; }
+  deleteProject(): MockMutation<DeleteProjectInput, DeletedProject> { return this.#deleteProject; }
   listIssues(): MockQuery<ListIssuesInput, IssuePage> { return this.#listIssues; }
   getIssue(): MockQuery<GetIssueInput, Issue> { return this.#getIssue; }
   updateIssueStatus(): MockMutation<UpdateIssueStatusInput, Issue> { return this.#updateIssueStatus; }
+  listIssueEvents(): MockQuery<ListIssueEventsInput, IssueEventPage> { return this.#listIssueEvents; }
+  getIssueEvent(): MockQuery<GetIssueEventInput, IssueEvent> { return this.#getIssueEvent; }
+  listProjects(): MockQuery<ListProjectsInput, ProjectPage> { return this.#listProjects; }
+  getProject(): MockQuery<GetProjectInput, Project> { return this.#getProject; }
+  listOrganizations(): MockQuery<ListOrganizationsInput, OrganizationPage> { return this.#listOrganizations; }
+  createOrganization(): MockMutation<CreateOrganizationInput, Organization> { return this.#createOrganization; }
+  getOrganization(): MockQuery<GetOrganizationInput, Organization> { return this.#getOrganization; }
+  updateOrganization(): MockMutation<UpdateOrganizationInput, Organization> { return this.#updateOrganization; }
+  updateIssue(): MockMutation<UpdateIssueInput, Issue> { return this.#updateIssue; }
+  updateProject(): MockMutation<UpdateProjectInput, Project> { return this.#updateProject; }
+  listProjectEvents(): MockQuery<ListProjectEventsInput, IssueEventPage> { return this.#listProjectEvents; }
+  getProjectEvent(): MockQuery<GetProjectEventInput, IssueEvent> { return this.#getProjectEvent; }
   assertNoFailures(): void {
+    this.#createTeam.assertNoFailures();
+    this.#getTeam.assertNoFailures();
+    this.#listTeams.assertNoFailures();
+    this.#updateTeam.assertNoFailures();
+    this.#deleteTeam.assertNoFailures();
+    this.#createRelease.assertNoFailures();
+    this.#getRelease.assertNoFailures();
+    this.#listReleases.assertNoFailures();
+    this.#updateRelease.assertNoFailures();
+    this.#deleteRelease.assertNoFailures();
+    this.#createProject.assertNoFailures();
+    this.#assignIssue.assertNoFailures();
+    this.#deleteIssue.assertNoFailures();
+    this.#renameProject.assertNoFailures();
+    this.#deleteProject.assertNoFailures();
     this.#listIssues.assertNoFailures();
     this.#getIssue.assertNoFailures();
     this.#updateIssueStatus.assertNoFailures();
+    this.#listIssueEvents.assertNoFailures();
+    this.#getIssueEvent.assertNoFailures();
+    this.#listProjects.assertNoFailures();
+    this.#getProject.assertNoFailures();
+    this.#listOrganizations.assertNoFailures();
+    this.#createOrganization.assertNoFailures();
+    this.#getOrganization.assertNoFailures();
+    this.#updateOrganization.assertNoFailures();
+    this.#updateIssue.assertNoFailures();
+    this.#updateProject.assertNoFailures();
+    this.#listProjectEvents.assertNoFailures();
+    this.#getProjectEvent.assertNoFailures();
   }
 }

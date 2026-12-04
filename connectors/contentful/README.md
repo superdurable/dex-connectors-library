@@ -1,17 +1,19 @@
 # Contentful connector
 
-Install the Go module with `go get github.com/superdurable/dex-connectors-library/connectors/contentful/go@v0.3.0` after release.
+Install the Go module with `go get github.com/superdurable/dex-connectors-library/connectors/contentful/go@v0.3.1` after release.
 
 Moved from `github.com/superdurable/dex-connectors-library/connectors/contentful`.
 
-The Go connector exposes `getEntry`, `listEntries`, `getAsset`, `listAssets`, `getContentType`, `listContentTypes`, `getSpace`, and `listLocales`. The runnable [sample Flows](go/examples/sample-contentful/README.md) use `getEntry` and `getAsset` with the static `contentful` connection. Each operation uses its generated typed Step factory. Python and TypeScript retain their existing `getEntry` and `listEntries` scope.
+The Go, Python, TypeScript, Java, and Rust connectors expose `getEntry`, `listEntries`, `getAsset`, `listAssets`, `getContentType`, `listContentTypes`, `getSpace`, and `listLocales`. The runnable [sample Flows](go/examples/sample-contentful/README.md) use `getEntry` and `getAsset` with the static `contentful` connection. Each operation uses its generated typed Step factory.
 
 The Python package is [`dex-connector-contentful`](python/README.md), imported as
 `dex_connectors.contentful`.
 
 The TypeScript package is [`@superdurable/connector-contentful`](typescript/README.md).
 Its [sample application](typescript/examples/sample-contentful/README.md) runs
-both `getEntry` and `listEntries` through the static `contentful` connection.
+entry reads and the delivery inspector through the static `contentful` connection.
+
+[Java Worker and operation examples](java/README.md) · [Rust Workers and operation examples](rust/README.md)
 
 ## Provider contract
 
@@ -58,7 +60,9 @@ The mock defaults represent the same Meridian example resource across both opera
 
 ## Verification limits
 
-The Go provider behavior is tested with local `httptest` servers. The TypeScript
-package replays Go-recorded HTTP scenarios and runs both operations through a
-real local Dex Worker and Client with a loopback provider stand-in. Live
-Contentful authorization, permissions, and provider responses remain unverified.
+Go, Python, TypeScript, Java, and Rust replay the same recorded HTTP scenarios for all eight
+queries. The Python and TypeScript delivery inspectors, Java Flows, and Rust Flows run against real local
+Dex Workers with a loopback HTTP provider. Live Contentful authorization,
+permissions, and responses remain unverified.
+
+[Python inspector](python/examples/sample_contentful/delivery.py) · [TypeScript inspector](typescript/examples/sample-contentful/delivery.ts)

@@ -54,6 +54,22 @@ def _retry(kind: FailureKind, message: str, delay: float = 0) -> QueryAttempt[Ge
     return QueryAttempt.retry(Failure(kind, "kunlun", "getTaskStatus", message), delay)
 
 
+def _provider_object(pairs: list[tuple[str, object]]) -> dict[str, object]:
+    return {name.lower(): value for name, value in pairs}
+
+
+def _reject_constant(value: str) -> None:
+    raise ValueError("invalid JSON constant")
+
+
+def _read_document(body: bytes) -> Any:
+    return json.loads(
+        body.decode("utf-8", errors="replace"),
+        object_pairs_hook=_provider_object,
+        parse_constant=_reject_constant,
+    )
+
+
 class Client:
     """Resolve current Mureka credentials before each task read."""
 
@@ -99,6 +115,7 @@ class GetTaskStatusOperation:
         """Read and classify one provider response."""
         if (
             not isinstance(input, GetTaskStatusInput)
+            or not isinstance(input.task_id, str)
             or not 1 <= len(input.task_id) <= 128
             or any(not (char.isascii() and (char.isalnum() or char in "-_")) for char in input.task_id)
         ):
@@ -130,11 +147,9 @@ class GetTaskStatusOperation:
             if status == 429:
                 try:
                     body = await read_bounded_body(response, self.client.max_response_bytes)
-                    error: Any = json.loads(body)
-                    if (
-                        "exceeded your current quota"
-                        in str(error.get("error", {}).get("message", "")).lower()
-                    ):
+                    error: Any = _read_document(body)
+                    message = error.get("error", {}).get("message")
+                    if isinstance(message, str) and "exceeded your current quota" in message.lower():
                         return _retry(FailureKind.QUOTA_EXHAUSTED, "Mureka quota is exhausted", delay)
                 except (BodyTooLargeError, ProviderTransportError, ValueError, TypeError, AttributeError):
                     pass
@@ -161,14 +176,17 @@ class GetTaskStatusOperation:
             except ProviderTransportError:
                 return _retry(FailureKind.AVAILABILITY, "Mureka response was interrupted")
             try:
-                wire: Any = json.loads(body)
+                wire: Any = _read_document(body)
                 if (
                     not isinstance(wire, dict)
                     or wire.get("id") != input.task_id
                     or wire.get("status") not in _STATUSES
                 ):
                     raise ValueError("invalid task metadata")
-                output = GetTaskStatusOutput(wire["id"], wire["status"], wire.get("model", ""))
+                model = wire.get("model")
+                if model is not None and not isinstance(model, str):
+                    raise ValueError("invalid model")
+                output = GetTaskStatusOutput(wire["id"], wire["status"], model or "")
             except (KeyError, TypeError, ValueError, UnicodeDecodeError):
                 return _branch(
                     "invalidResponse", FailureKind.PROTOCOL, "Mureka returned invalid task metadata"

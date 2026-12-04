@@ -2,6 +2,8 @@
 # SPDX-License-Identifier: MIT
 """Read huaweicloud data through the static Dex connection."""
 
+from dataclasses import dataclass
+
 import dex
 from dex_connectors.sdk import QueryResult
 
@@ -16,6 +18,11 @@ CONNECTION_NAME = "huaweicloud"
 _OUTCOME = dex.Attribute("huaweicloud-list-projects-result", ListAccessibleProjectsOutput)
 
 
+@dataclass(frozen=True)
+class ProjectListRequest:
+    """List the projects accessible to the connected IAM user."""
+
+
 def map_to_operation_input(input: ListAccessibleProjectsInput) -> ListAccessibleProjectsInput:
     """Pass the typed request to the provider Query."""
     return input
@@ -23,12 +30,12 @@ def map_to_operation_input(input: ListAccessibleProjectsInput) -> ListAccessible
 
 # dex:group group-id:list-projects group-label:"ListProjects"
 # dex:explanation text:"Start the huaweicloud Query."
-class _StartRequest(dex.Step[ListAccessibleProjectsInput]):
+class _StartRequest(dex.Step[ProjectListRequest]):
     def get_step_type(self) -> str:
         return "StartListProjects"
 
-    def execute(self, context: dex.Context, input: ListAccessibleProjectsInput) -> dex.StepDecision:
-        return dex.go_to(dex.StepRef("CallListProjects"), input)
+    def execute(self, context: dex.Context, input: ProjectListRequest) -> dex.StepDecision:
+        return dex.go_to(dex.StepRef("CallListProjects"), ListAccessibleProjectsInput())
 
 
 # dex:group group-id:list-projects group-label:"ListProjects"
@@ -44,7 +51,7 @@ class _CompleteResult(dex.Step[QueryResult[ListAccessibleProjectsOutput]]):
         return dex.graceful_complete(input.value)
 
 
-class ListProjectsFlow(dex.Flow[ListAccessibleProjectsInput]):
+class ListProjectsFlow(dex.Flow[ProjectListRequest]):
     """Run listAccessibleProjects using the static `huaweicloud` connection."""
 
     def __init__(self, connection: Connection) -> None:
@@ -70,7 +77,7 @@ class ListProjectsFlow(dex.Flow[ListAccessibleProjectsInput]):
         """Return the stable Flow identity."""
         return "HuaweicloudListProjects"
 
-    def get_steps(self) -> dex.StepList[ListAccessibleProjectsInput]:
+    def get_steps(self) -> dex.StepList[ProjectListRequest]:
         """Register the start, provider, and completion Steps."""
         return dex.StepList.start_step(self._start).other_steps(self._query, self._complete)
 

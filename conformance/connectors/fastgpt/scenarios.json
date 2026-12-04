@@ -652,6 +652,518 @@
       },
       "name": "getDatasetDetails-missing-key",
       "operation": "getDatasetDetails"
+    },
+    {
+      "callId": "8da7fb0b-4714-577d-80d5-4d1a6b6ac557",
+      "exchanges": [
+        {
+          "body": "{\"CODE\": 200, \"DATA\": {\"_ID\": \"65abc9bd9d1448617cba5e6c\", \"NAME\": \"Example Knowledge Base\", \"TYPE\": \"dataset\", \"STATUS\": \"active\", \"INTRO\": \"private\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/core/dataset/detail",
+          "query": {
+            "id": [
+              "65abc9bd9d1448617cba5e6c"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer private-test-key"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "id": "65abc9bd9d1448617cba5e6c",
+          "name": "Example Knowledge Base",
+          "status": "active",
+          "type": "dataset"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "id": "65abc9bd9d1448617cba5e6c"
+      },
+      "name": "getDatasetDetails-uppercaseFields",
+      "operation": "getDatasetDetails"
+    },
+    {
+      "callId": "8da7fb0b-4714-577d-80d5-4d1a6b6ac557",
+      "exchanges": [
+        {
+          "body": "{\"code\": 403}",
+          "headers": {
+            "Retry-After": "7"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/core/dataset/detail",
+          "query": {
+            "id": [
+              "65abc9bd9d1448617cba5e6c"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer private-test-key"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHORIZATION",
+        "output": {
+          "id": "",
+          "name": "",
+          "status": "",
+          "type": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "id": "65abc9bd9d1448617cba5e6c"
+      },
+      "name": "getDatasetDetails-codeForbidden",
+      "operation": "getDatasetDetails"
+    },
+    {
+      "callId": "8da7fb0b-4714-577d-80d5-4d1a6b6ac557",
+      "exchanges": [
+        {
+          "body": "{\"code\": 429}",
+          "headers": {
+            "Retry-After": "7"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/core/dataset/detail",
+          "query": {
+            "id": [
+              "65abc9bd9d1448617cba5e6c"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer private-test-key"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RATE_LIMIT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 7000,
+        "uncertain": false
+      },
+      "input": {
+        "id": "65abc9bd9d1448617cba5e6c"
+      },
+      "name": "getDatasetDetails-codeRateLimited",
+      "operation": "getDatasetDetails"
+    },
+    {
+      "callId": "8da7fb0b-4714-577d-80d5-4d1a6b6ac557",
+      "exchanges": [
+        {
+          "body": "{\"code\": 503}",
+          "headers": {
+            "Retry-After": "7"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/core/dataset/detail",
+          "query": {
+            "id": [
+              "65abc9bd9d1448617cba5e6c"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer private-test-key"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 7000,
+        "uncertain": false
+      },
+      "input": {
+        "id": "65abc9bd9d1448617cba5e6c"
+      },
+      "name": "getDatasetDetails-codeUnavailable",
+      "operation": "getDatasetDetails"
+    },
+    {
+      "callId": "8da7fb0b-4714-577d-80d5-4d1a6b6ac557",
+      "exchanges": [
+        {
+          "body": "{\"code\": 401, \"data\": {\"name\": 42}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/core/dataset/detail",
+          "query": {
+            "id": [
+              "65abc9bd9d1448617cba5e6c"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer private-test-key"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "id": "",
+          "name": "",
+          "status": "",
+          "type": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "id": "65abc9bd9d1448617cba5e6c"
+      },
+      "name": "getDatasetDetails-invalidErrorData",
+      "operation": "getDatasetDetails"
+    },
+    {
+      "callId": "8da7fb0b-4714-577d-80d5-4d1a6b6ac557",
+      "exchanges": [
+        {
+          "body": "{\"code\": 200, \"data\": {\"_id\": \"65abc9bd9d1448617cba5e6c\", \"name\": \"界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界\", \"type\": \"dataset\", \"status\": \"active\", \"intro\": \"private\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/core/dataset/detail",
+          "query": {
+            "id": [
+              "65abc9bd9d1448617cba5e6c"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer private-test-key"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "id": "",
+          "name": "",
+          "status": "",
+          "type": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "id": "65abc9bd9d1448617cba5e6c"
+      },
+      "name": "getDatasetDetails-longUtf8Name",
+      "operation": "getDatasetDetails"
+    },
+    {
+      "callId": "8da7fb0b-4714-577d-80d5-4d1a6b6ac557",
+      "exchanges": [
+        {
+          "body": "{\"code\": 200, \"data\": {\"_id\": \"65abc9bd9d1448617cba5e6c\", \"name\": \"界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界ab\", \"type\": \"dataset\", \"status\": \"active\", \"intro\": \"private\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/core/dataset/detail",
+          "query": {
+            "id": [
+              "65abc9bd9d1448617cba5e6c"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer private-test-key"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "id": "65abc9bd9d1448617cba5e6c",
+          "name": "界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界ab",
+          "status": "active",
+          "type": "dataset"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "id": "65abc9bd9d1448617cba5e6c"
+      },
+      "name": "getDatasetDetails-maxUtf8Name",
+      "operation": "getDatasetDetails"
+    },
+    {
+      "callId": "8da7fb0b-4714-577d-80d5-4d1a6b6ac557",
+      "exchanges": [
+        {
+          "body": "{\"code\": 200, \"data\": {\"_id\": \"课 +*~!\", \"name\": \"Example Knowledge Base\", \"type\": \"dataset\", \"status\": \"active\", \"intro\": \"private\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/core/dataset/detail",
+          "query": {
+            "id": [
+              "课 +*~!"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer private-test-key"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "id": "课 +*~!",
+          "name": "Example Knowledge Base",
+          "status": "active",
+          "type": "dataset"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "id": "课 +*~!"
+      },
+      "name": "getDatasetDetails-escapedSelection",
+      "operation": "getDatasetDetails"
+    },
+    {
+      "callId": "8da7fb0b-4714-577d-80d5-4d1a6b6ac557",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "id": "",
+          "name": "",
+          "status": "",
+          "type": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "id": "abc"
+      },
+      "name": "getDatasetDetails-nelSelection",
+      "operation": "getDatasetDetails"
+    },
+    {
+      "callId": "8da7fb0b-4714-577d-80d5-4d1a6b6ac557",
+      "exchanges": [
+        {
+          "body": "{\"code\": 200, \"data\": {\"_id\": \"\\u001cfoo\", \"name\": \"Example Knowledge Base\", \"type\": \"dataset\", \"status\": \"active\", \"intro\": \"private\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/core/dataset/detail",
+          "query": {
+            "id": [
+              "\u001cfoo"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer private-test-key"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "id": "\u001cfoo",
+          "name": "Example Knowledge Base",
+          "status": "active",
+          "type": "dataset"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "id": "\u001cfoo"
+      },
+      "name": "getDatasetDetails-validControlSelection",
+      "operation": "getDatasetDetails"
+    },
+    {
+      "callId": "8da7fb0b-4714-577d-80d5-4d1a6b6ac557",
+      "exchanges": [
+        {
+          "body": "{\"code\":200.0,\"data\":{\"_id\":\"65abc9bd9d1448617cba5e6c\",\"name\":\"Example Knowledge Base\",\"type\":\"dataset\",\"status\":\"active\",\"intro\":\"private\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/core/dataset/detail",
+          "query": {
+            "id": [
+              "65abc9bd9d1448617cba5e6c"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer private-test-key"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "id": "",
+          "name": "",
+          "status": "",
+          "type": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "id": "65abc9bd9d1448617cba5e6c"
+      },
+      "name": "getDatasetDetails-fractionalCode",
+      "operation": "getDatasetDetails"
+    },
+    {
+      "callId": "8da7fb0b-4714-577d-80d5-4d1a6b6ac557",
+      "exchanges": [
+        {
+          "body": "{\"code\":9223372036854775808,\"data\":{\"_id\":\"65abc9bd9d1448617cba5e6c\",\"name\":\"Example Knowledge Base\",\"type\":\"dataset\",\"status\":\"active\",\"intro\":\"private\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/core/dataset/detail",
+          "query": {
+            "id": [
+              "65abc9bd9d1448617cba5e6c"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer private-test-key"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "id": "",
+          "name": "",
+          "status": "",
+          "type": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "id": "65abc9bd9d1448617cba5e6c"
+      },
+      "name": "getDatasetDetails-overflowCode",
+      "operation": "getDatasetDetails"
     }
   ],
   "schemaVersion": 1

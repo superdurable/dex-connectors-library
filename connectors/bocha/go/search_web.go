@@ -67,7 +67,8 @@ func (operation SearchWebOperation) Invoke(call sdkgo.Call, input SearchWebInput
 	if err != nil {
 		return searchBranch(SearchWebBranchDefect, sdkgo.FailureValidation, "Bocha search request is invalid")
 	}
-	request.Header.Set("Authorization", "Bearer "+credentials.APIKey.Reveal())
+	apiKey := credentials.APIKey.Reveal()
+	request.Header.Set("Authorization", "Bearer "+apiKey)
 	request.Header.Set("Content-Type", "application/json")
 	request.Header.Set("Accept", "application/json")
 	response, err := operation.client.httpClient.Do(request)
@@ -121,6 +122,9 @@ func (operation SearchWebOperation) Invoke(call sdkgo.Call, input SearchWebInput
 		parsedURL, err := url.Parse(page.URL)
 		if err != nil || parsedURL.Scheme != "https" || parsedURL.Host == "" || parsedURL.User != nil || page.Name == "" || len(page.Name) > 500 || len(page.Snippet) > 2000 {
 			return searchBranch(SearchWebBranchInvalidResponse, sdkgo.FailureProtocol, "Bocha returned invalid search result")
+		}
+		if strings.Contains(page.Name, apiKey) || strings.Contains(page.URL, apiKey) || strings.Contains(page.Snippet, apiKey) {
+			return searchBranch(SearchWebBranchDefect, sdkgo.FailureAuthentication, "provider returned the connection credential")
 		}
 		results = append(results, WebResult{Title: page.Name, URL: page.URL, Snippet: page.Snippet})
 	}

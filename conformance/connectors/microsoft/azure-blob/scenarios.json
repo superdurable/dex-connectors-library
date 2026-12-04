@@ -552,6 +552,68 @@
       "operation": "listBlobs"
     },
     {
+      "callId": "106b3dae-d2f3-5acf-94c2-4da2ddf29d78",
+      "exchanges": [
+        {
+          "body": "\u003cEnumerationResults xmlns=\"urn:azure\"\u003e\u003cBlobs\u003e\u003cBlob\u003e\u003cName\u003ereports/a\u0026amp;b\u0026#x2E;txt\u003c/Name\u003e\u003c/Blob\u003e\u003c/Blobs\u003e\u003cNextMarker\u003e a\u0026#43;b \u003c/NextMarker\u003e\u003c/EnumerationResults\u003e",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/docs",
+          "query": {
+            "comp": [
+              "list"
+            ],
+            "marker": [
+              "cursor"
+            ],
+            "maxresults": [
+              "100"
+            ],
+            "prefix": [
+              "reports/"
+            ],
+            "restype": [
+              "container"
+            ]
+          },
+          "requestHeaders": {
+            "Authorization": [
+              "SharedKey exampleacct:urD6zw6ZYaLx0FB0kd80bAHlTgX1naL1tPM192PTy7Y="
+            ],
+            "X-Ms-Date": [
+              "Fri, 30 Oct 2026 00:00:00 GMT"
+            ],
+            "X-Ms-Version": [
+              "2023-11-03"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "names": [
+            "reports/a\u0026b.txt"
+          ],
+          "nextMarker": " a+b "
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "container": "docs",
+        "marker": "cursor",
+        "prefix": "reports/"
+      },
+      "name": "listBlobs-xml-character-references",
+      "operation": "listBlobs"
+    },
+    {
       "callId": "b07-list-2",
       "exchanges": [
         {

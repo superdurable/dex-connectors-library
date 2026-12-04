@@ -1,0 +1,177 @@
+{
+  "connectorId": "instagram-business",
+  "releaseTag": "connectors/meta/instagram-business/go/v0.2.0",
+  "package": {
+    "ecosystem": "maven",
+    "name": "io.superdurable:dex-connector-meta-instagram-business",
+    "version": "0.1.0"
+  },
+  "factories": [
+    {
+      "name": "newGetAccountStep",
+      "kind": "query",
+      "operationId": "getAccount",
+      "inputType": "GetAccountInput",
+      "description": "Read a professional Instagram account's ID, username, and published media count.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetAccountInput identifies the professional account linked to a Facebook Page.",
+        "properties": {
+          "igUserId": {
+            "description": "IGUserID is the numeric Instagram account ID from the linked Page.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "igUserId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetMediaStep",
+      "kind": "query",
+      "operationId": "getMedia",
+      "inputType": "GetMediaInput",
+      "description": "Read one Instagram media object's identity and display metadata.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetMediaInput identifies one media object owned by an accessible account.",
+        "properties": {
+          "mediaId": {
+            "description": "MediaID is the numeric Instagram media ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "mediaId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListMediaStep",
+      "kind": "query",
+      "operationId": "listMedia",
+      "inputType": "ListMediaInput",
+      "description": "Read one cursor page of Instagram media IDs, captions, types, timestamps, and permalinks.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListMediaInput selects a professional Instagram account and an optional media cursor.",
+        "properties": {
+          "after": {
+            "description": "After is Meta's opaque cursor from a prior page; blank starts at the first page.",
+            "type": "string"
+          },
+          "igUserId": {
+            "description": "IGUserID is the numeric Instagram account ID linked to a Facebook Page.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "igUserId"
+        ],
+        "type": "object"
+      }
+    }
+  ]
+}

@@ -10,13 +10,15 @@ metadata:
 spec:
   provider: doc2x
   languages:
+    java: {version: v0.1.0, operations: [getParseStatus], triggers: []}
+    rust: {version: v0.1.0, operations: [getParseStatus], triggers: []}
     python:
-      version: v0.1.0
+      version: v0.1.1
       package: dex-connector-doc2x
       operations: [getParseStatus]
       triggers: []
     typescript:
-      version: v0.1.0
+      version: v0.1.1
       package: "@superdurable/connector-doc2x"
       operations: [getParseStatus]
       triggers: []

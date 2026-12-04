@@ -2,7 +2,9 @@
 # SPDX-License-Identifier: MIT
 """Tushare Pro trading-calendar transport and Go-compatible Query decisions."""
 
+import calendar
 import json
+import re
 from datetime import UTC, datetime
 
 import httpx
@@ -14,6 +16,7 @@ from dex_connectors.sdk import (
     QueryAttempt,
     QueryDefinition,
     Receipt,
+    SecretString,
 )
 from dex_connectors.sdk.providerhttp import (
     BodyTooLargeError,
@@ -31,10 +34,14 @@ from .models import GetTradingDayInput, GetTradingDayOutput
 
 
 def _valid_date(value: str) -> bool:
-    try:
-        return datetime.strptime(value, "%Y%m%d").strftime("%Y%m%d") == value
-    except (TypeError, ValueError):
+    if not isinstance(value, str) or not re.fullmatch(r"[0-9]{8}", value):
         return False
+    year, month, day = int(value[:4]), int(value[4:6]), int(value[6:])
+    return 1 <= month <= 12 and 1 <= day <= calendar.monthrange(year, month)[1]
+
+
+def _reject_invalid_number(value: str) -> None:
+    raise ValueError("invalid JSON number")
 
 
 def _valid_token(value: str) -> bool:
@@ -108,9 +115,9 @@ class GetTradingDayOperation:
             return self._branch("defect", FailureKind.VALIDATION)
         try:
             credentials = await self.client.credentials.resolve(call)
-        except (ValueError, LookupError, OSError, AttributeError):
+        except Exception:
             return self._branch("defect", FailureKind.AUTHENTICATION)
-        token = credentials.token.reveal()
+        token = credentials.token.reveal() if isinstance(credentials.token, SecretString) else ""
         if not _valid_token(token):
             return self._branch("defect", FailureKind.AUTHENTICATION)
         body = {
@@ -154,13 +161,32 @@ class GetTradingDayOperation:
         finally:
             await response.aclose()
         try:
-            wire = json.loads(response_body)
+            wire = json.loads(
+                response_body.decode("utf-8", errors="replace"),
+                object_pairs_hook=lambda pairs: {key.lower(): value for key, value in pairs},
+                parse_constant=_reject_invalid_number,
+            )
         except (UnicodeDecodeError, ValueError):
             return self._branch("invalidResponse", FailureKind.PROTOCOL)
         if (
             not isinstance(wire, dict)
             or not isinstance(wire.get("code"), int)
             or isinstance(wire["code"], bool)
+            or not -(1 << 63) <= wire["code"] < (1 << 63)
+        ):
+            return self._branch("invalidResponse", FailureKind.PROTOCOL)
+        data = wire.get("data")
+        if data is not None and not isinstance(data, dict):
+            return self._branch("invalidResponse", FailureKind.PROTOCOL)
+        fields = data.get("fields") if data else None
+        items = data.get("items") if data else None
+        if fields is not None and (
+            not isinstance(fields, list)
+            or any(name is not None and not isinstance(name, str) for name in fields)
+        ):
+            return self._branch("invalidResponse", FailureKind.PROTOCOL)
+        if items is not None and (
+            not isinstance(items, list) or any(row is not None and not isinstance(row, list) for row in items)
         ):
             return self._branch("invalidResponse", FailureKind.PROTOCOL)
         code = wire["code"]
@@ -172,19 +198,15 @@ class GetTradingDayOperation:
             return self._retry(FailureKind.AVAILABILITY, delay)
         if code != 0:
             return self._branch("providerRejected", FailureKind.PROVIDER_REJECTION)
-        data = wire.get("data")
-        if (
-            not isinstance(data, dict)
-            or data.get("fields") != ["exchange", "cal_date", "is_open", "pretrade_date"]
-            or not isinstance(data.get("items"), list)
-        ):
+        if fields != ["exchange", "cal_date", "is_open", "pretrade_date"]:
             return self._branch("invalidResponse", FailureKind.PROTOCOL)
-        items = data["items"]
         if not items:
             return self._branch("noData", FailureKind.NOT_FOUND)
         if len(items) != 1 or not isinstance(items[0], list) or len(items[0]) != 4:
             return self._branch("invalidResponse", FailureKind.PROTOCOL)
         exchange, date, is_open, previous = items[0]
+        is_open = 0 if is_open is None else is_open
+        previous = "" if previous is None else previous
         if (
             exchange != input.exchange
             or date != input.date
@@ -192,7 +214,7 @@ class GetTradingDayOperation:
             or isinstance(is_open, bool)
             or is_open not in (0, 1)
             or not isinstance(previous, str)
-            or (previous != "" and len(previous) != 8)
+            or (previous != "" and len(previous.encode("utf-8", errors="replace")) != 8)
         ):
             return self._branch("invalidResponse", FailureKind.PROTOCOL)
         return QueryAttempt.branch_result(

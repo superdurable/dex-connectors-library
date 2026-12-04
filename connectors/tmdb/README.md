@@ -14,8 +14,14 @@ The Python package is [`dex-connector-tmdb`](python/README.md), imported as
 `dex_connectors.tmdb`.
 
 The TypeScript package is [`@superdurable/connector-tmdb`](typescript/README.md)
-at `v0.1.0`. Its [movie search example](typescript/examples/movie-search/README.md)
-uses the same static `tmdb` connection name and generated operation Step factory.
+at `v0.2.0`. Both packages support all six queries below. The
+[Python Worker](python/examples/movie_search/worker.py) and
+[TypeScript Worker](typescript/examples/movie-search/main.ts) register movie search,
+TV series lookup and person lookup Flows on the static `tmdb` connection.
+
+The [Java package](java/README.md) and [Rust crate](rust/README.md) also implement all six
+queries. Both use the same `tmdb` connection, retain 64-bit IDs, and include a runnable Flow
+for each operation.
 
 ## Operations
 

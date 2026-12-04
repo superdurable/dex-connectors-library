@@ -4,7 +4,7 @@
   "package": {
     "ecosystem": "npm",
     "name": "@superdurable/connector-typeform",
-    "version": "0.2.0"
+    "version": "0.3.0"
   },
   "factories": [
     {
@@ -261,6 +261,178 @@
           "url"
         ],
         "type": "object"
+      }
+    },
+    {
+      "name": "newListWebhooksStep",
+      "kind": "query",
+      "operationId": "listWebhooks",
+      "inputType": "ListWebhooksInput",
+      "description": "List a form's webhooks without exposing their signing secrets.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListWebhooksInput identifies a form whose webhooks should be listed.",
+        "properties": {
+          "formId": {
+            "description": "FormID is the form ID from its Typeform URL.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "formId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetWebhookStep",
+      "kind": "query",
+      "operationId": "getWebhook",
+      "inputType": "GetWebhookInput",
+      "description": "Read one form webhook by tag without exposing its signing secret.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetWebhookInput identifies one form webhook by its tag.",
+        "properties": {
+          "formId": {
+            "description": "FormID is the form ID from its Typeform URL.",
+            "type": "string"
+          },
+          "tag": {
+            "description": "Tag identifies the webhook within the form.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "formId",
+          "tag"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newDeleteWebhookStep",
+      "kind": "mutation",
+      "operationId": "deleteWebhook",
+      "inputType": "DeleteWebhookInput",
+      "description": "Delete a form webhook by tag; an already absent webhook is considered deleted.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteWebhookInput identifies one form webhook to remove.",
+        "properties": {
+          "formId": {
+            "description": "FormID is the form ID from its Typeform URL.",
+            "type": "string"
+          },
+          "tag": {
+            "description": "Tag identifies the webhook within the form.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "formId",
+          "tag"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "defineResponseSubmittedTriggerBinding",
+      "kind": "trigger",
+      "triggerName": "responseSubmitted",
+      "fields": {
+        "connectionName": "connectionName",
+        "bindingName": "bindingName",
+        "configurationUI": "configurationUI"
       }
     }
   ]

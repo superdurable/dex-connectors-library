@@ -14,13 +14,18 @@ import { VolcengineClient } from '../../src/client.js';
 import { newConnection, type Credentials } from '../../src/index.js';
 import { ConnectionName, VolcengineInspectionFlow } from '../../examples/basic/flow.js';
 
-it('retries a provider 503 and persists the result through real Dex', async () => {
+it('retries an ECS throttle response and persists the result through real Dex', async () => {
   const dexAddress = process.env.DEX_FLOW_SERVICE_ADDRESS;
   if (!dexAddress) throw new Error('set DEX_FLOW_SERVICE_ADDRESS to a running dexcli dev service');
   let attempts = 0;
-  const server = createServer((_request, response) => {
+  const server = createServer((request, response) => {
     attempts++;
-    if (attempts === 1) { response.writeHead(503).end(); return; }
+    if (request.url !== '/?Action=DescribeRegions&MaxResults=10&NextToken=%2B%20%2F%2A~%E9%9B%AA&Version=2020-04-01') {
+      response.writeHead(400).end(); return;
+    }
+    if (attempts === 1) {
+      response.writeHead(403).end(JSON.stringify({ResponseMetadata:{Error:{Code:'FlowLimitExceeded'}}})); return;
+    }
     response.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify({ ResponseMetadata: {}, Result: { NextToken: '', Regions: [{ RegionId: 'cn-beijing' }] } }));
   });
   server.listen(0, '127.0.0.1');
@@ -30,7 +35,7 @@ it('retries a provider 503 and persists the result through real Dex', async () =
   const directory = await mkdtemp(join(tmpdir(), 'dex-volcengine-ts-integration-'));
   const cache = openBlobCache({ directory, maxBytes: 64 * 1024 * 1024 });
   const credentials: Credentials = { accessKeyId: new SecretString('AKLTtest-access-key'), secretAccessKey: new SecretString('test-secret-access-key') };
-  const provider = new VolcengineClient({}, { resolve: async () => credentials }, { send: async request => { const reply = await fetch(`http://127.0.0.1:${address.port}`, { method: request.method, headers: request.headers, body: request.body ? Buffer.from(request.body) : undefined }); return { status: reply.status, headers: Object.fromEntries(reply.headers), body: new Uint8Array(await reply.arrayBuffer()) }; } });
+  const provider = new VolcengineClient({ baseUrl: `http://127.0.0.1:${address.port}` }, { resolve: async () => credentials });
   const connection = newConnection(provider, { provider: 'volcengine', name: ConnectionName });
   const flow = new VolcengineInspectionFlow(connection);
   const registry = new Registry([flow]);
@@ -40,7 +45,7 @@ it('retries a provider 503 and persists the result through real Dex', async () =
     await worker.start();
     await worker.waitPullRegistered({ timeoutMs: 30_000 });
     const flowId = `volcengine-typescript-${randomUUID()}`;
-    await client.startFlow(flow, flowId, { maxResults: 10 });
+    await client.startFlow(flow, flowId, { maxResults: 10, nextToken: '+ /*~雪' });
     const result = await client.waitForFlow(flowId, 60_000);
     expect(result.status, result.errorMessage).toBe('completed');
     expect(result.singleOutput()).toEqual({ regionIds: ['cn-beijing'], nextToken: '' });

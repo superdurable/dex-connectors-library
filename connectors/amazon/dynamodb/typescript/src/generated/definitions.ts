@@ -2,7 +2,7 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import type { QueryDefinition } from '@superdurable/connectors-sdk';
+import type { MutationDefinition, QueryDefinition } from '@superdurable/connectors-sdk';
 
 /** Stable connector identity. */
 export const ConnectorID = "amazon-dynamodb";
@@ -41,3 +41,122 @@ export const GetItemDefinition: QueryDefinition = {
 };
 /** Manifest metadata for getItem. */
 export const GetItemMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for putItem. */
+export const PutItemBranch = {
+  Written: "written",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** DynamoDB accepted the item replacement. */
+export const PutItemBranchWritten = PutItemBranch.Written;
+/** DynamoDB conclusively rejected the write or credentials. */
+export const PutItemBranchProviderRejected = PutItemBranch.ProviderRejected;
+/** DynamoDB returned malformed or oversized write JSON. */
+export const PutItemBranchInvalidResponse = PutItemBranch.InvalidResponse;
+/** The table or item is invalid. */
+export const PutItemBranchDefect = PutItemBranch.Defect;
+/** Manifest definition for putItem. */
+export const PutItemDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "putItem" },
+  branches: [
+    { id: "written", description: "DynamoDB accepted the item replacement." },
+    { id: "providerRejected", description: "DynamoDB conclusively rejected the write or credentials.", optional: true },
+    { id: "invalidResponse", description: "DynamoDB returned malformed or oversized write JSON.", optional: true },
+    { id: "defect", description: "The table or item is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for putItem. */
+export const PutItemMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for updateItem. */
+export const UpdateItemBranch = {
+  Updated: "updated",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** DynamoDB accepted the absolute attribute update. */
+export const UpdateItemBranchUpdated = UpdateItemBranch.Updated;
+/** DynamoDB conclusively rejected the update or credentials. */
+export const UpdateItemBranchProviderRejected = UpdateItemBranch.ProviderRejected;
+/** DynamoDB returned malformed or oversized update JSON. */
+export const UpdateItemBranchInvalidResponse = UpdateItemBranch.InvalidResponse;
+/** The table, key, or attributes are invalid. */
+export const UpdateItemBranchDefect = UpdateItemBranch.Defect;
+/** Manifest definition for updateItem. */
+export const UpdateItemDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateItem" },
+  branches: [
+    { id: "updated", description: "DynamoDB accepted the absolute attribute update." },
+    { id: "providerRejected", description: "DynamoDB conclusively rejected the update or credentials.", optional: true },
+    { id: "invalidResponse", description: "DynamoDB returned malformed or oversized update JSON.", optional: true },
+    { id: "defect", description: "The table, key, or attributes are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updateItem. */
+export const UpdateItemMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for deleteItem. */
+export const DeleteItemBranch = {
+  Deleted: "deleted",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** DynamoDB accepted the deletion. */
+export const DeleteItemBranchDeleted = DeleteItemBranch.Deleted;
+/** DynamoDB conclusively rejected the deletion or credentials. */
+export const DeleteItemBranchProviderRejected = DeleteItemBranch.ProviderRejected;
+/** DynamoDB returned malformed or oversized deletion JSON. */
+export const DeleteItemBranchInvalidResponse = DeleteItemBranch.InvalidResponse;
+/** The table or key is invalid. */
+export const DeleteItemBranchDefect = DeleteItemBranch.Defect;
+/** Manifest definition for deleteItem. */
+export const DeleteItemDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteItem" },
+  branches: [
+    { id: "deleted", description: "DynamoDB accepted the deletion." },
+    { id: "providerRejected", description: "DynamoDB conclusively rejected the deletion or credentials.", optional: true },
+    { id: "invalidResponse", description: "DynamoDB returned malformed or oversized deletion JSON.", optional: true },
+    { id: "defect", description: "The table or key is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deleteItem. */
+export const DeleteItemMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for scanItems. */
+export const ScanItemsBranch = {
+  Scanned: "scanned",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** DynamoDB returned an item page, possibly empty. */
+export const ScanItemsBranchScanned = ScanItemsBranch.Scanned;
+/** DynamoDB conclusively rejected the scan or credentials. */
+export const ScanItemsBranchProviderRejected = ScanItemsBranch.ProviderRejected;
+/** DynamoDB returned malformed or oversized page JSON. */
+export const ScanItemsBranchInvalidResponse = ScanItemsBranch.InvalidResponse;
+/** The table, limit, or continuation key is invalid. */
+export const ScanItemsBranchDefect = ScanItemsBranch.Defect;
+/** Manifest definition for scanItems. */
+export const ScanItemsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "scanItems" },
+  branches: [
+    { id: "scanned", description: "DynamoDB returned an item page, possibly empty." },
+    { id: "providerRejected", description: "DynamoDB conclusively rejected the scan or credentials.", optional: true },
+    { id: "invalidResponse", description: "DynamoDB returned malformed or oversized page JSON.", optional: true },
+    { id: "defect", description: "The table, limit, or continuation key is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for scanItems. */
+export const ScanItemsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;

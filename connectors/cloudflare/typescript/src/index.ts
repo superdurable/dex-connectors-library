@@ -7,4 +7,4 @@ export * from './generated/steps.js';
 export { Connection, newConnection, newConnectionWithOperations } from './generated/connection.js';
 export { newProjectConnection } from './project.js';
 export { CloudflareClient, type CloudflareClientOptions, type CloudflareRequestSender } from './client.js';
-export { ListZonesOperation, PurgeCacheByURLsOperation } from './operations.js';
+export { ListZonesOperation, PurgeCacheByURLsOperation, CreateDNSRecordOperation, PurgeEntireCacheOperation, ListDNSRecordsOperation, GetDNSRecordOperation, UpdateDNSRecordOperation, DeleteDNSRecordOperation } from './operations.js';

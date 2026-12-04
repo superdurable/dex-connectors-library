@@ -21,7 +21,7 @@ it('retries Yunda 503 through a real Dex Worker and persists the waybill balance
   let requests = 0;
   const server = createServer((request, response) => {
     requests++;
-    if (request.method !== 'POST' || request.url !== '/openapi-api/v1/accountOrder/searchCount' || request.headers['app-key'] !== '999999' || request.headers['req-time'] !== '1731510000000' || request.headers.accept !== 'application/json') {
+    if (request.method !== 'POST' || request.url !== '/openapi-api/v1/accountOrder/searchCount' || request.headers['app-key'] !== '999999' || request.headers['req-time'] !== '1731510000000' || request.headers.accept !== 'application/json' || request.headers.sign !== '8c7a7759cef5f8d87d83919cab10eb5a') {
       response.writeHead(400).end(); return;
     }
     if (requests === 1) { response.writeHead(503).end(); return; }
@@ -33,7 +33,7 @@ it('retries Yunda 503 through a real Dex Worker and persists the waybill balance
   if (!address || typeof address === 'string') throw new Error('Yunda fixture port unavailable');
   const directory = await mkdtemp(join(tmpdir(), 'dex-yunda-ts-integration-'));
   const cache = openBlobCache({ directory, maxBytes: 64 * 1024 * 1024 });
-  const provider = new YundaClient({}, { resolve: async () => ({ appKey: new SecretString('999999'), appSecret: new SecretString('REDACTED_APP_SECRET'), partnerID: new SecretString('REDACTED_PARTNER_ID'), baimaSecret: new SecretString('REDACTED_BAIMA_SECRET') }) }, {
+  const provider = new YundaClient({}, { resolve: async () => ({ appKey: new SecretString('999999'), appSecret: new SecretString('REDACTED_APP_SECRET'), partnerID: new SecretString('合伙人<&>🚚 A'), baimaSecret: new SecretString('REDACTED_BAIMA_SECRET') }) }, {
     now: () => 1731510000000,
     send: request => sendProviderRequest({ ...request, url: `http://127.0.0.1:${address.port}/openapi-api/v1/accountOrder/searchCount`, addressPolicy: 'privateNetworkHTTP' }),
   });

@@ -37,3 +37,61 @@ export const SearchArticlesDefinition: QueryDefinition = {
 };
 /** Manifest metadata for searchArticles. */
 export const SearchArticlesMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getTopHeadlines. */
+export const GetTopHeadlinesBranch = {
+  Found: "found",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** NewsAPI returned a headline page. */
+export const GetTopHeadlinesBranchFound = GetTopHeadlinesBranch.Found;
+/** NewsAPI rejected the request. */
+export const GetTopHeadlinesBranchProviderRejected = GetTopHeadlinesBranch.ProviderRejected;
+/** NewsAPI returned malformed or oversized data. */
+export const GetTopHeadlinesBranchInvalidResponse = GetTopHeadlinesBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const GetTopHeadlinesBranchDefect = GetTopHeadlinesBranch.Defect;
+/** Manifest definition for getTopHeadlines. */
+export const GetTopHeadlinesDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getTopHeadlines" },
+  branches: [
+    { id: "found", description: "NewsAPI returned a headline page." },
+    { id: "providerRejected", description: "NewsAPI rejected the request.", optional: true },
+    { id: "invalidResponse", description: "NewsAPI returned malformed or oversized data.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getTopHeadlines. */
+export const GetTopHeadlinesMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listSources. */
+export const ListSourcesBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** NewsAPI returned available publishers. */
+export const ListSourcesBranchListed = ListSourcesBranch.Listed;
+/** NewsAPI rejected the request. */
+export const ListSourcesBranchProviderRejected = ListSourcesBranch.ProviderRejected;
+/** NewsAPI returned malformed or oversized data. */
+export const ListSourcesBranchInvalidResponse = ListSourcesBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const ListSourcesBranchDefect = ListSourcesBranch.Defect;
+/** Manifest definition for listSources. */
+export const ListSourcesDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listSources" },
+  branches: [
+    { id: "listed", description: "NewsAPI returned available publishers." },
+    { id: "providerRejected", description: "NewsAPI rejected the request.", optional: true },
+    { id: "invalidResponse", description: "NewsAPI returned malformed or oversized data.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listSources. */
+export const ListSourcesMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;

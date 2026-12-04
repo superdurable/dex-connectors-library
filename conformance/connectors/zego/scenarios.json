@@ -507,6 +507,929 @@
       "name": "getRoomUserCount-defect",
       "operation": "getRoomUserCount",
       "randomSeed": "SYNTHETIC_CONFORMANCE_ZEGO_2026"
+    },
+    {
+      "callId": "b3b1e711-22c2-5ff8-9a59-a7e9b55ae5ec",
+      "exchanges": [
+        {
+          "body": "{\"Code\":0,\"Count\":42,\"UserList\":[{\"UserId\":\"synthetic-member\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/",
+          "query": {
+            "Action": [
+              "QueryRoomUserList"
+            ],
+            "AppId": [
+              "12345"
+            ],
+            "Limit": [
+              "1"
+            ],
+            "RoomId": [
+              "!#$%\u0026()+-:;\u003c=\u003e?@[]^_{}|~."
+            ],
+            "Signature": [
+              "155bfdd6d1cc167f0cfdff5f52f7a8d7"
+            ],
+            "SignatureNonce": [
+              "dfc6cc04029a64e5"
+            ],
+            "SignatureVersion": [
+              "2.0"
+            ],
+            "Timestamp": [
+              "1767323045"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "count": 42
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-02T03:04:05Z",
+      "input": {
+        "roomId": "!#$%\u0026()+-:;\u003c=\u003e?@[]^_{}|~."
+      },
+      "name": "getRoomUserCount-escaped-id",
+      "operation": "getRoomUserCount",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_ZEGO_2026"
+    },
+    {
+      "callId": "7bad0686-0771-5848-aa71-0c90f1164246",
+      "exchanges": [
+        {
+          "body": "{\"coDE\":0,\"Count\":5,\"count\":9223372036854775807}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/",
+          "query": {
+            "Action": [
+              "QueryRoomUserList"
+            ],
+            "AppId": [
+              "12345"
+            ],
+            "Limit": [
+              "1"
+            ],
+            "RoomId": [
+              "room-1"
+            ],
+            "Signature": [
+              "155bfdd6d1cc167f0cfdff5f52f7a8d7"
+            ],
+            "SignatureNonce": [
+              "dfc6cc04029a64e5"
+            ],
+            "SignatureVersion": [
+              "2.0"
+            ],
+            "Timestamp": [
+              "1767323045"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "count": 9223372036854775807
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-02T03:04:05Z",
+      "input": {
+        "roomId": "room-1"
+      },
+      "name": "getRoomUserCount-signed-64",
+      "operation": "getRoomUserCount",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_ZEGO_2026"
+    },
+    {
+      "callId": "ab343e00-2ecc-5ffd-8ae2-7b2a9abb627a",
+      "exchanges": [
+        {
+          "body": "{\"Code\":0,\"Count\":\"3\",\"Count\":3}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/",
+          "query": {
+            "Action": [
+              "QueryRoomUserList"
+            ],
+            "AppId": [
+              "12345"
+            ],
+            "Limit": [
+              "1"
+            ],
+            "RoomId": [
+              "room-1"
+            ],
+            "Signature": [
+              "155bfdd6d1cc167f0cfdff5f52f7a8d7"
+            ],
+            "SignatureNonce": [
+              "dfc6cc04029a64e5"
+            ],
+            "SignatureVersion": [
+              "2.0"
+            ],
+            "Timestamp": [
+              "1767323045"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "count": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-02T03:04:05Z",
+      "input": {
+        "roomId": "room-1"
+      },
+      "name": "getRoomUserCount-malformed-overwritten-member",
+      "operation": "getRoomUserCount",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_ZEGO_2026"
+    },
+    {
+      "callId": "001318ff-148b-52c2-b4ce-e83aae727212",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"Code\":43,\"code\":0,\"Count\":1}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/",
+          "query": {
+            "Action": [
+              "QueryRoomUserList"
+            ],
+            "AppId": [
+              "12345"
+            ],
+            "Limit": [
+              "1"
+            ],
+            "RoomId": [
+              "room-1"
+            ],
+            "Signature": [
+              "155bfdd6d1cc167f0cfdff5f52f7a8d7"
+            ],
+            "SignatureNonce": [
+              "dfc6cc04029a64e5"
+            ],
+            "SignatureVersion": [
+              "2.0"
+            ],
+            "Timestamp": [
+              "1767323045"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "count": 1
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-02T03:04:05Z",
+      "input": {
+        "roomId": "room-1"
+      },
+      "name": "getRoomUserCount-duplicate-room-field",
+      "operation": "getRoomUserCount",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_ZEGO_2026"
+    },
+    {
+      "callId": "5536c415-f3a7-518c-ad3c-e26bfbc9a3e9",
+      "exchanges": [
+        {
+          "body": "{\"Code\":660300006,\"Count\":1.0}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/",
+          "query": {
+            "Action": [
+              "QueryRoomUserList"
+            ],
+            "AppId": [
+              "12345"
+            ],
+            "Limit": [
+              "1"
+            ],
+            "RoomId": [
+              "room-1"
+            ],
+            "Signature": [
+              "155bfdd6d1cc167f0cfdff5f52f7a8d7"
+            ],
+            "SignatureNonce": [
+              "dfc6cc04029a64e5"
+            ],
+            "SignatureVersion": [
+              "2.0"
+            ],
+            "Timestamp": [
+              "1767323045"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "count": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-02T03:04:05Z",
+      "input": {
+        "roomId": "room-1"
+      },
+      "name": "getRoomUserCount-typed-count-on-refusal",
+      "operation": "getRoomUserCount",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_ZEGO_2026"
+    },
+    {
+      "callId": "fe43b900-c89e-5d83-9c0f-513893f9f296",
+      "exchanges": [
+        {
+          "body": "{\"Code\":0,\"Count\":9223372036854775808}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/",
+          "query": {
+            "Action": [
+              "QueryRoomUserList"
+            ],
+            "AppId": [
+              "12345"
+            ],
+            "Limit": [
+              "1"
+            ],
+            "RoomId": [
+              "room-1"
+            ],
+            "Signature": [
+              "155bfdd6d1cc167f0cfdff5f52f7a8d7"
+            ],
+            "SignatureNonce": [
+              "dfc6cc04029a64e5"
+            ],
+            "SignatureVersion": [
+              "2.0"
+            ],
+            "Timestamp": [
+              "1767323045"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "count": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-02T03:04:05Z",
+      "input": {
+        "roomId": "room-1"
+      },
+      "name": "getRoomUserCount-overflow",
+      "operation": "getRoomUserCount",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_ZEGO_2026"
+    },
+    {
+      "callId": "1339e14b-f5ed-5d3e-978a-e85b34f8ef05",
+      "exchanges": [
+        {
+          "body": "{\"Code\":0,\"Count\":-1}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/",
+          "query": {
+            "Action": [
+              "QueryRoomUserList"
+            ],
+            "AppId": [
+              "12345"
+            ],
+            "Limit": [
+              "1"
+            ],
+            "RoomId": [
+              "room-1"
+            ],
+            "Signature": [
+              "155bfdd6d1cc167f0cfdff5f52f7a8d7"
+            ],
+            "SignatureNonce": [
+              "dfc6cc04029a64e5"
+            ],
+            "SignatureVersion": [
+              "2.0"
+            ],
+            "Timestamp": [
+              "1767323045"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "count": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-02T03:04:05Z",
+      "input": {
+        "roomId": "room-1"
+      },
+      "name": "getRoomUserCount-negative",
+      "operation": "getRoomUserCount",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_ZEGO_2026"
+    },
+    {
+      "callId": "79a35d75-c945-5de2-b581-cc016d702caf",
+      "exchanges": [
+        {
+          "body": "{\"Code\":0}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/",
+          "query": {
+            "Action": [
+              "QueryRoomUserList"
+            ],
+            "AppId": [
+              "12345"
+            ],
+            "Limit": [
+              "1"
+            ],
+            "RoomId": [
+              "room-1"
+            ],
+            "Signature": [
+              "155bfdd6d1cc167f0cfdff5f52f7a8d7"
+            ],
+            "SignatureNonce": [
+              "dfc6cc04029a64e5"
+            ],
+            "SignatureVersion": [
+              "2.0"
+            ],
+            "Timestamp": [
+              "1767323045"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "count": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-02T03:04:05Z",
+      "input": {
+        "roomId": "room-1"
+      },
+      "name": "getRoomUserCount-missing-count",
+      "operation": "getRoomUserCount",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_ZEGO_2026"
+    },
+    {
+      "callId": "e223b1f0-6316-5933-ac30-4d3b515e80d3",
+      "exchanges": [
+        {
+          "body": "{\"Code\":19,\"Count\":null}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/",
+          "query": {
+            "Action": [
+              "QueryRoomUserList"
+            ],
+            "AppId": [
+              "12345"
+            ],
+            "Limit": [
+              "1"
+            ],
+            "RoomId": [
+              "room-1"
+            ],
+            "Signature": [
+              "155bfdd6d1cc167f0cfdff5f52f7a8d7"
+            ],
+            "SignatureNonce": [
+              "dfc6cc04029a64e5"
+            ],
+            "SignatureVersion": [
+              "2.0"
+            ],
+            "Timestamp": [
+              "1767323045"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "count": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-02T03:04:05Z",
+      "input": {
+        "roomId": "room-1"
+      },
+      "name": "getRoomUserCount-nullable-count-on-refusal",
+      "operation": "getRoomUserCount",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_ZEGO_2026"
+    },
+    {
+      "callId": "9d988ae7-9689-531f-97a4-810709be8481",
+      "exchanges": [
+        {
+          "body": "{\"Code\":660300006}",
+          "headers": {
+            "Retry-After": "19"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/",
+          "query": {
+            "Action": [
+              "QueryRoomUserList"
+            ],
+            "AppId": [
+              "12345"
+            ],
+            "Limit": [
+              "1"
+            ],
+            "RoomId": [
+              "room-1"
+            ],
+            "Signature": [
+              "155bfdd6d1cc167f0cfdff5f52f7a8d7"
+            ],
+            "SignatureNonce": [
+              "dfc6cc04029a64e5"
+            ],
+            "SignatureVersion": [
+              "2.0"
+            ],
+            "Timestamp": [
+              "1767323045"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RATE_LIMIT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-02T03:04:05Z",
+      "input": {
+        "roomId": "room-1"
+      },
+      "name": "getRoomUserCount-provider-rate",
+      "operation": "getRoomUserCount",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_ZEGO_2026"
+    },
+    {
+      "callId": "912d5a4a-2d03-5ed6-bbaf-ec175030724e",
+      "exchanges": [
+        {
+          "body": "{\"Code\":660300007}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/",
+          "query": {
+            "Action": [
+              "QueryRoomUserList"
+            ],
+            "AppId": [
+              "12345"
+            ],
+            "Limit": [
+              "1"
+            ],
+            "RoomId": [
+              "room-1"
+            ],
+            "Signature": [
+              "155bfdd6d1cc167f0cfdff5f52f7a8d7"
+            ],
+            "SignatureNonce": [
+              "dfc6cc04029a64e5"
+            ],
+            "SignatureVersion": [
+              "2.0"
+            ],
+            "Timestamp": [
+              "1767323045"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-02T03:04:05Z",
+      "input": {
+        "roomId": "room-1"
+      },
+      "name": "getRoomUserCount-provider-unavailable",
+      "operation": "getRoomUserCount",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_ZEGO_2026"
+    },
+    {
+      "callId": "04950a58-ffb3-5d2a-9d44-18eb2de9f3dc",
+      "exchanges": [
+        {
+          "body": "{\"Code\":100000004}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/",
+          "query": {
+            "Action": [
+              "QueryRoomUserList"
+            ],
+            "AppId": [
+              "12345"
+            ],
+            "Limit": [
+              "1"
+            ],
+            "RoomId": [
+              "room-1"
+            ],
+            "Signature": [
+              "155bfdd6d1cc167f0cfdff5f52f7a8d7"
+            ],
+            "SignatureNonce": [
+              "dfc6cc04029a64e5"
+            ],
+            "SignatureVersion": [
+              "2.0"
+            ],
+            "Timestamp": [
+              "1767323045"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-02T03:04:05Z",
+      "input": {
+        "roomId": "room-1"
+      },
+      "name": "getRoomUserCount-provider-busy",
+      "operation": "getRoomUserCount",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_ZEGO_2026"
+    },
+    {
+      "callId": "08fddd99-4c70-5df6-8d84-02e813064de3",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {
+            "Retry-After": "Fri, 02 Jan 2026 03:04:12 GMT"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/",
+          "query": {
+            "Action": [
+              "QueryRoomUserList"
+            ],
+            "AppId": [
+              "12345"
+            ],
+            "Limit": [
+              "1"
+            ],
+            "RoomId": [
+              "room-1"
+            ],
+            "Signature": [
+              "155bfdd6d1cc167f0cfdff5f52f7a8d7"
+            ],
+            "SignatureNonce": [
+              "dfc6cc04029a64e5"
+            ],
+            "SignatureVersion": [
+              "2.0"
+            ],
+            "Timestamp": [
+              "1767323045"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 429
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RATE_LIMIT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 7000,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-02T03:04:05Z",
+      "input": {
+        "roomId": "room-1"
+      },
+      "name": "getRoomUserCount-rate-date",
+      "operation": "getRoomUserCount",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_ZEGO_2026"
+    },
+    {
+      "callId": "426a7d45-24c0-5b73-9f08-c5db75970c59",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/",
+          "query": {
+            "Action": [
+              "QueryRoomUserList"
+            ],
+            "AppId": [
+              "12345"
+            ],
+            "Limit": [
+              "1"
+            ],
+            "RoomId": [
+              "room-1"
+            ],
+            "Signature": [
+              "155bfdd6d1cc167f0cfdff5f52f7a8d7"
+            ],
+            "SignatureNonce": [
+              "dfc6cc04029a64e5"
+            ],
+            "SignatureVersion": [
+              "2.0"
+            ],
+            "Timestamp": [
+              "1767323045"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHORIZATION",
+        "output": {
+          "count": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-02T03:04:05Z",
+      "input": {
+        "roomId": "room-1"
+      },
+      "name": "getRoomUserCount-http-forbidden",
+      "operation": "getRoomUserCount",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_ZEGO_2026"
+    },
+    {
+      "callId": "9734ab73-6d3f-55a0-ba12-f3f37214dd9a",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "count": 0
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-02T03:04:05Z",
+      "input": {
+        "roomId": "room-1"
+      },
+      "name": "getRoomUserCount-missing-secret",
+      "operation": "getRoomUserCount",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_ZEGO_2026"
+    },
+    {
+      "callId": "03a940a2-3abd-5343-9c92-a141a9bac149",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "count": 0
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-02T03:04:05Z",
+      "input": {
+        "roomId": "room-1"
+      },
+      "name": "getRoomUserCount-invalid-app-id",
+      "operation": "getRoomUserCount",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_ZEGO_2026"
+    },
+    {
+      "callId": "f9e78589-362e-5826-bd48-c7a6078b4a74",
+      "exchanges": [],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 0,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-02T03:04:05Z",
+      "input": {
+        "roomId": "room-1"
+      },
+      "name": "getRoomUserCount-nonce-failure",
+      "operation": "getRoomUserCount",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_ZEGO_2026"
     }
   ],
   "schemaVersion": 1

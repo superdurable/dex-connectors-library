@@ -2,15 +2,23 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { ConnectionRefSchema, type ConnectionRef, type Query } from '@superdurable/connectors-sdk';
+import { ConnectionRefSchema, type ConnectionRef, type Mutation, type Query } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
-import type { GetStatementResultInput, StatementResultPage } from './models.js';
+import type { GetStatementResultInput, StatementResultPage, ExecuteStatementInput, StatementIdentity, DescribeStatementInput, StatementStatus, ListStatementsInput, StatementPage, CancelStatementInput, StatementCancellation } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
 export interface Operations {
   /** Invoke getStatementResult through this connection. */
   getStatementResult(): Query<GetStatementResultInput, StatementResultPage>;
+  /** Invoke executeStatement through this connection. */
+  executeStatement(): Mutation<ExecuteStatementInput, StatementIdentity>;
+  /** Invoke describeStatement through this connection. */
+  describeStatement(): Query<DescribeStatementInput, StatementStatus>;
+  /** Invoke listStatements through this connection. */
+  listStatements(): Query<ListStatementsInput, StatementPage>;
+  /** Invoke cancelStatement through this connection. */
+  cancelStatement(): Mutation<CancelStatementInput, StatementCancellation>;
 }
 
 /** Named connector connection kept outside Flow state. */

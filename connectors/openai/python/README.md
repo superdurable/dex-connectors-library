@@ -1,9 +1,6 @@
 # OpenAI connector for Python
 
-Install with `pip install dex-connector-openai==0.2.2`. The package requires
-`dex-connectors-sdk==0.12.0` and `dex-python-sdk>=1.28.0`, and implements the
-manifest operations `createResponse` (Mutation) and `retrieveResponse` (Query)
-with the same branches, defaults, and failure classification as the Go module.
+The package implements all nine OpenAI connector operations with the branches, defaults, and failure classification of the Go module. It requires `dex-connectors-sdk==0.14.0` and `dex-python-sdk>=1.28.0`. The custom `new_connection_with_operations` constructor requires handlers for all nine operations in version 0.3.0.
 
 ## Operations
 
@@ -11,6 +8,13 @@ with the same branches, defaults, and failure classification as the Go module.
 | --- | --- | --- | --- |
 | `createResponse` | `new_create_response_step` | `completed` | `failed`, `providerRejected`, `uncertain`, `defect` |
 | `retrieveResponse` | `new_retrieve_response_step` | `found` | `notFound`, `providerRejected`, `invalidResponse`, `defect` |
+| `deleteResponse` | `new_delete_response_step` | `deleted` | `notFound`, `providerRejected`, `defect` |
+| `createConversation` | `new_create_conversation_step` | `created` | `providerRejected`, `uncertain`, `defect` |
+| `retrieveConversation` | `new_retrieve_conversation_step` | `found` | `notFound`, `providerRejected`, `invalidResponse`, `defect` |
+| `updateConversation` | `new_update_conversation_step` | `updated` | `notFound`, `providerRejected`, `invalidResponse`, `defect` |
+| `deleteConversation` | `new_delete_conversation_step` | `deleted` | `notFound`, `providerRejected`, `invalidResponse`, `defect` |
+| `listFiles` | `new_list_files_step` | `found` | `providerRejected`, `invalidResponse`, `defect` |
+| `deleteFile` | `new_delete_file_step` | `deleted` | `notFound`, `providerRejected`, `invalidResponse`, `defect` |
 
 ## createResponse retries
 
@@ -64,16 +68,30 @@ the outcome. Run the Worker with
 `uv run python -m examples.summarize_text.worker` after `dexcli dev` has loaded
 a project containing the `openai-api` connection.
 
+## Stored resources example
+
+The Worker also registers the seven Flows in [`examples/summarize_text/operations.py`](examples/summarize_text/operations.py). Start a Flow by its type with a unique Flow ID. Use IDs from the project bound to the `openai-api` connection. Creating a conversation can retry within the configured send cap. File deletion also removes the file from vector stores.
+
+| Flow type | Example input |
+| --- | --- |
+| `OpenAIDeleteResponsePython` | `{"responseId":"resp_001"}` |
+| `OpenAICreateConversationPython` | `{"metadata":{"topic":"demo"}}` |
+| `OpenAIRetrieveConversationPython` | `{"conversationId":"conv_001"}` |
+| `OpenAIUpdateConversationPython` | `{"conversationId":"conv_001","metadata":{"topic":"demo"}}` |
+| `OpenAIDeleteConversationPython` | `{"conversationId":"conv_001"}` |
+| `OpenAIListFilesPython` | `{"purpose":"user_data","limit":20}` |
+| `OpenAIDeleteFilePython` | `{"fileId":"file_001"}` |
+
 ## Tests
 
-`openaimock.Mock` scripts both operations and defaults to the manifest's
+`openaimock.Mock` scripts all operations and defaults to the manifest's
 default answers. Run `uv run pytest tests` for fencing, streaming, read-back,
 and manifest contract checks. With `dexcli dev` running, run
-`DEX_FLOW_SERVICE_ADDRESS=127.0.0.1:34701 uv run pytest integration` to drive the
+`DEX_FLOW_SERVICE_ADDRESS=127.0.0.1:34701 uv run pytest integration examples/summarize_text/integration_test.py` to drive the
 example through a real Dex Worker with a scripted provider transport. The
 Python mock checks create requests and strict structured answers with the SDK
 text generation validator, matching the Go connector's mock contract.
 
 `uv run pytest tests/test_conformance.py` replays the Go-recorded provider
-scenarios for both operations. Live OpenAI authorization and provider behavior
+scenarios for all nine operations. Live OpenAI authorization and provider behavior
 have not been verified.

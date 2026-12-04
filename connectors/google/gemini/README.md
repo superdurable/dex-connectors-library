@@ -24,9 +24,17 @@ go get github.com/superdurable/dex-connectors-library/connectors/google/gemini/g
 The Python package is [`dex-connector-google-gemini`](python/README.md), imported as
 `dex_connectors.google_gemini`.
 
+## Java
+
+The [Java package](java/README.md) provides typed Steps for content generation and all four File Search store operations, with runnable Worker examples.
+
+## Rust
+
+The [Rust package](rust/README.md) provides typed Steps for content generation and all four File Search store operations. The [generation example](rust/examples/generate_summary.rs) summarizes text using the model configured on the connection. Its [example Flow](rust/examples/inspect_store.rs) reads the first store from the requested page. A [second example](rust/examples/temporary_store.rs) creates an empty store and deletes it.
+
 ## TypeScript
 
-The independent [`@superdurable/connector-google-gemini`](typescript/README.md) package implements the native `generateContent` Query at v0.1.0. Its [generate-summary example](typescript/examples/generate-summary/flow/workflow.ts) runs as a Dex TypeScript Flow with the static `gemini-summary` Connection. The package has no Trigger.
+The independent [`@superdurable/connector-google-gemini`](typescript/README.md) package implements content generation and File Search store creation, listing, lookup, and deletion. Its [generate-summary example](typescript/examples/generate-summary/flow/workflow.ts) runs as a Dex TypeScript Flow with the static `gemini-summary` Connection. The package has no Trigger.
 
 ## Connection
 
@@ -88,7 +96,7 @@ Go adds `NewListFileSearchStoresStep`, `NewGetFileSearchStoreStep`,
 `NewCreateFileSearchStoreStep`, and `NewDeleteFileSearchStoreStep`. The
 [`StoreInventoryFlow`](go/examples/generate-summary/flow/store_inventory.go) is
 a runnable example of listing one page and returning its `nextPageToken`.
-Python and TypeScript currently implement only `generateContent`.
+Go, Python, TypeScript, Java, and Rust each implement `generateContent` and all four File Search store operations.
 
 `listFileSearchStores` accepts an optional page size from 1 to 20 and the
 previous page token. `getFileSearchStore` and `deleteFileSearchStore` accept a

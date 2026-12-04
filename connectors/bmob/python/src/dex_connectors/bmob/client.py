@@ -95,7 +95,7 @@ class CountClassObjectsOperation:
     ) -> QueryAttempt[CountClassObjectsOutput]:
         """Request the count and classify the observed provider outcome."""
         class_name = input.class_name if isinstance(input, CountClassObjectsInput) else ""
-        if _CLASS_NAME.fullmatch(class_name) is None:
+        if not isinstance(class_name, str) or _CLASS_NAME.fullmatch(class_name) is None:
             return _branch("defect", FailureKind.VALIDATION, "class name is invalid")
         try:
             credentials = await self.client.credentials.resolve(call)
@@ -152,7 +152,9 @@ class CountClassObjectsOperation:
         finally:
             await response.aclose()
         try:
-            document: Any = json.loads(body)
+            document: Any = json.loads(
+                body, object_pairs_hook=lambda pairs: {key.lower(): value for key, value in pairs}
+            )
         except (ValueError, UnicodeDecodeError):
             return _branch("invalidResponse", FailureKind.PROTOCOL, "Bmob returned an invalid count response")
         if (

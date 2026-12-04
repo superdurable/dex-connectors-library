@@ -27,3 +27,28 @@ Only the `found` branch is wired; a missing contact, provider rejection,
 invalid response, or local defect fails the Flow. `integration_test.py` runs
 this Flow through a real Dex Worker and Client against a local Front stand-in.
 Live Front authorization and provider behavior remain unverified.
+
+## Directory, message history, and new-message Flows
+
+The same Worker registers the Flows in [`operations.py`](operations.py). Start them by Flow type using a Dex Client with the corresponding operation input. The table uses JSON field names and sample IDs. Replace them with resources accessible to the `front-support` connection.
+
+| Flow type | Example input |
+| --- | --- |
+| `FrontGetContactPython` | `{"contactId":"crd_100"}` |
+| `FrontListContactsPython` | `{"pageSize":25}` |
+| `FrontListInboxesPython` | `{}` |
+| `FrontListTagsPython` | `{"pageSize":25}` |
+| `FrontListTeammatesPython` | `{}` |
+| `FrontGetMessagePython` | `{"messageId":"msg_100"}` |
+| `FrontListConversationMessagesPython` | `{"conversationId":"cnv_100","pageSize":25}` |
+| `FrontListConversationCommentsPython` | `{"conversationId":"cnv_100"}` |
+| `FrontSendNewMessagePython` | `{"authorId":"tea_123","channelAddress":"support@example.com","subject":"Order","text":"Hello Jane","to":["jane@example.com"]}` |
+
+Grant the token the matching contact, inbox, teammate, tag, or message read permission. For the send Flow, grant message send permission and take `channelAddress` from Front **Settings > Channels**. The sample uses example addresses. Replace them with your channel and intended recipients before sending. An accepted send returns `messageUid`.
+
+From the package directory, generate the strict 2.0 graph for a new Flow by passing its Flow type.
+
+```sh
+dexcli visualize examples/contact_lookup/operations.py --flow FrontGetMessagePython --python .venv/bin/python \
+  --schema-version 2.0 --lint app --json --out - --open=false
+```

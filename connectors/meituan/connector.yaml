@@ -10,8 +10,10 @@ metadata:
 spec:
   provider: meituan
   languages:
-    python: {version: v0.1.0, operations: [queryOrderStatus], triggers: []}
-    typescript: {version: v0.1.0, operations: [queryOrderStatus], triggers: []}
+    java: {version: v0.1.0, operations: [queryOrderStatus], triggers: []}
+    rust: {version: v0.1.0, operations: [queryOrderStatus], triggers: []}
+    python: {version: v0.1.1, operations: [queryOrderStatus], triggers: []}
+    typescript: {version: v0.1.1, operations: [queryOrderStatus], triggers: []}
   codegen:
     go:
       package: meituan

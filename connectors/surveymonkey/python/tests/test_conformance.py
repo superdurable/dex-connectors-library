@@ -14,11 +14,7 @@ ROOT = Path(__file__).parents[4]
 sys.path.insert(0, str(ROOT / "conformance/runners/python"))
 import connector_scenarios as conformance  # noqa: E402
 
-SCENARIOS = [
-    scenario
-    for scenario in conformance.load_scenarios(ROOT / "conformance/connectors/surveymonkey/scenarios.json")
-    if scenario["operation"] in {"listSurveys", "getResponse"}
-]
+SCENARIOS = conformance.load_scenarios(ROOT / "conformance/connectors/surveymonkey/scenarios.json")
 CONNECTION = sdk.ConnectionRef("surveymonkey", "surveymonkey")
 ADAPTER = conformance.PythonOperationAdapter(
     "surveymonkey",
@@ -29,6 +25,7 @@ ADAPTER = conformance.PythonOperationAdapter(
         conformance.static_credentials(CONNECTION, surveymonkey.Credentials(sdk.SecretString("test-token"))),
         http_client,
     ),
+    with_context=True,
 )
 
 

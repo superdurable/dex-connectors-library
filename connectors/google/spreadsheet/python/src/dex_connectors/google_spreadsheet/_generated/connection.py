@@ -11,23 +11,31 @@ from dex_connectors.sdk.projectconfig.provider import RefreshingCredentialProvid
 from dex_connectors.sdk.oauthtoken import ManifestCredentialRefreshDriver
 
 from ..client import Client, Config, Credentials
-from .definitions import CONNECTOR_ID, PROVIDER, FIND_ROW_DEFINITION, GET_VALUES_DEFINITION, UPSERT_ROW_DEFINITION
+from .definitions import CONNECTOR_ID, PROVIDER, APPEND_ROW_DEFINITION, CLEAR_VALUES_DEFINITION, CREATE_SHEET_DEFINITION, CREATE_SPREADSHEET_DEFINITION, DELETE_SHEET_DEFINITION, DELETE_SPREADSHEET_DEFINITION, FIND_ROW_DEFINITION, GET_SPREADSHEET_DEFINITION, GET_VALUES_DEFINITION, UPDATE_ROW_DEFINITION, UPSERT_ROW_DEFINITION
 from .refresh import AUTHORIZATION, CREDENTIAL_FIELDS
-from ..models import FindRowInput, FindRowOutput, GetValuesInput, GetValuesOutput, UpsertRowInput, UpsertRowOutput
+from ..models import AppendRowInput, ClearValuesInput, ClearedValues, CreateSheetInput, CreateSpreadsheetInput, DeleteSheetInput, DeleteSpreadsheetInput, DeletedSheet, DeletedSpreadsheet, FindRowInput, FindRowOutput, GetSpreadsheetInput, GetValuesInput, GetValuesOutput, RowWriteResult, SpreadsheetInfo, SpreadsheetTab, UpdateRowInput, UpsertRowInput, UpsertRowOutput
 
 class Connection:
 
-    __slots__ = ('_get_values', '_find_row', '_upsert_row', '_client', 'reference')
+    __slots__ = ('_get_values', '_find_row', '_upsert_row', '_get_spreadsheet', '_create_spreadsheet', '_delete_spreadsheet', '_create_sheet', '_delete_sheet', '_clear_values', '_append_row', '_update_row', '_client', 'reference')
 
     def __init__(self,
         reference: ConnectionRef,
         get_values: Query[GetValuesInput, GetValuesOutput],
         find_row: Query[FindRowInput, FindRowOutput],
         upsert_row: Mutation[UpsertRowInput, UpsertRowOutput],
+        get_spreadsheet: Query[GetSpreadsheetInput, SpreadsheetInfo],
+        create_spreadsheet: Mutation[CreateSpreadsheetInput, SpreadsheetInfo],
+        delete_spreadsheet: Mutation[DeleteSpreadsheetInput, DeletedSpreadsheet],
+        create_sheet: Mutation[CreateSheetInput, SpreadsheetTab],
+        delete_sheet: Mutation[DeleteSheetInput, DeletedSheet],
+        clear_values: Mutation[ClearValuesInput, ClearedValues],
+        append_row: Mutation[AppendRowInput, RowWriteResult],
+        update_row: Mutation[UpdateRowInput, RowWriteResult],
         client: Client | None = None,
     ) -> None:
         reference.validate()
-        if reference.provider != PROVIDER or get_values is None or find_row is None or upsert_row is None:
+        if reference.provider != PROVIDER or get_values is None or find_row is None or upsert_row is None or get_spreadsheet is None or create_spreadsheet is None or delete_spreadsheet is None or create_sheet is None or delete_sheet is None or clear_values is None or append_row is None or update_row is None:
             raise ValueError("Google Sheets connection provider and operations are required")
         if get_values.definition().operation != GET_VALUES_DEFINITION.operation:
             raise ValueError("Google Sheets connection operation identity differs")
@@ -35,10 +43,34 @@ class Connection:
             raise ValueError("Google Sheets connection operation identity differs")
         if upsert_row.definition().operation != UPSERT_ROW_DEFINITION.operation:
             raise ValueError("Google Sheets connection operation identity differs")
+        if get_spreadsheet.definition().operation != GET_SPREADSHEET_DEFINITION.operation:
+            raise ValueError("Google Sheets connection operation identity differs")
+        if create_spreadsheet.definition().operation != CREATE_SPREADSHEET_DEFINITION.operation:
+            raise ValueError("Google Sheets connection operation identity differs")
+        if delete_spreadsheet.definition().operation != DELETE_SPREADSHEET_DEFINITION.operation:
+            raise ValueError("Google Sheets connection operation identity differs")
+        if create_sheet.definition().operation != CREATE_SHEET_DEFINITION.operation:
+            raise ValueError("Google Sheets connection operation identity differs")
+        if delete_sheet.definition().operation != DELETE_SHEET_DEFINITION.operation:
+            raise ValueError("Google Sheets connection operation identity differs")
+        if clear_values.definition().operation != CLEAR_VALUES_DEFINITION.operation:
+            raise ValueError("Google Sheets connection operation identity differs")
+        if append_row.definition().operation != APPEND_ROW_DEFINITION.operation:
+            raise ValueError("Google Sheets connection operation identity differs")
+        if update_row.definition().operation != UPDATE_ROW_DEFINITION.operation:
+            raise ValueError("Google Sheets connection operation identity differs")
         self.reference = reference
         self._get_values = get_values
         self._find_row = find_row
         self._upsert_row = upsert_row
+        self._get_spreadsheet = get_spreadsheet
+        self._create_spreadsheet = create_spreadsheet
+        self._delete_spreadsheet = delete_spreadsheet
+        self._create_sheet = create_sheet
+        self._delete_sheet = delete_sheet
+        self._clear_values = clear_values
+        self._append_row = append_row
+        self._update_row = update_row
         self._client = client
 
     def get_values(self) -> Query[GetValuesInput, GetValuesOutput]:
@@ -49,6 +81,30 @@ class Connection:
 
     def upsert_row(self) -> Mutation[UpsertRowInput, UpsertRowOutput]:
         return self._upsert_row
+
+    def get_spreadsheet(self) -> Query[GetSpreadsheetInput, SpreadsheetInfo]:
+        return self._get_spreadsheet
+
+    def create_spreadsheet(self) -> Mutation[CreateSpreadsheetInput, SpreadsheetInfo]:
+        return self._create_spreadsheet
+
+    def delete_spreadsheet(self) -> Mutation[DeleteSpreadsheetInput, DeletedSpreadsheet]:
+        return self._delete_spreadsheet
+
+    def create_sheet(self) -> Mutation[CreateSheetInput, SpreadsheetTab]:
+        return self._create_sheet
+
+    def delete_sheet(self) -> Mutation[DeleteSheetInput, DeletedSheet]:
+        return self._delete_sheet
+
+    def clear_values(self) -> Mutation[ClearValuesInput, ClearedValues]:
+        return self._clear_values
+
+    def append_row(self) -> Mutation[AppendRowInput, RowWriteResult]:
+        return self._append_row
+
+    def update_row(self) -> Mutation[UpdateRowInput, RowWriteResult]:
+        return self._update_row
 
     async def aclose(self) -> None:
         if self._client is not None:
@@ -66,7 +122,7 @@ setattr(Connection, '__module__', 'dex_connectors.google_spreadsheet.connection'
 def new_connection(client: Client, reference: ConnectionRef) -> Connection:
     if client is None:
         raise ValueError("Google Sheets client is required")
-    return Connection(reference, client.get_values(), client.find_row(), client.upsert_row(), client)
+    return Connection(reference, client.get_values(), client.find_row(), client.upsert_row(), client.get_spreadsheet(), client.create_spreadsheet(), client.delete_spreadsheet(), client.create_sheet(), client.delete_sheet(), client.clear_values(), client.append_row(), client.update_row(), client)
 
 setattr(new_connection, '__module__', 'dex_connectors.google_spreadsheet.connection')
 
@@ -75,9 +131,17 @@ def new_connection_with_operations(
     get_values: Query[GetValuesInput, GetValuesOutput],
     find_row: Query[FindRowInput, FindRowOutput],
     upsert_row: Mutation[UpsertRowInput, UpsertRowOutput],
+    get_spreadsheet: Query[GetSpreadsheetInput, SpreadsheetInfo],
+    create_spreadsheet: Mutation[CreateSpreadsheetInput, SpreadsheetInfo],
+    delete_spreadsheet: Mutation[DeleteSpreadsheetInput, DeletedSpreadsheet],
+    create_sheet: Mutation[CreateSheetInput, SpreadsheetTab],
+    delete_sheet: Mutation[DeleteSheetInput, DeletedSheet],
+    clear_values: Mutation[ClearValuesInput, ClearedValues],
+    append_row: Mutation[AppendRowInput, RowWriteResult],
+    update_row: Mutation[UpdateRowInput, RowWriteResult],
     reference: ConnectionRef,
 ) -> Connection:
-    return Connection(reference, get_values, find_row, upsert_row)
+    return Connection(reference, get_values, find_row, upsert_row, get_spreadsheet, create_spreadsheet, delete_spreadsheet, create_sheet, delete_sheet, clear_values, append_row, update_row)
 
 setattr(new_connection_with_operations, '__module__', 'dex_connectors.google_spreadsheet.connection')
 

@@ -2,12 +2,880 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import type { QueryDefinition } from '@superdurable/connectors-sdk';
+import type { MutationDefinition, QueryDefinition } from '@superdurable/connectors-sdk';
 
 /** Stable connector identity. */
 export const ConnectorID = "paddle";
 /** Provider identity for named connections. */
 export const ProviderID = "paddle";
+
+/** Branch IDs for listCustomers. */
+export const ListCustomersBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Paddle returned a customer page. */
+export const ListCustomersBranchListed = ListCustomersBranch.Listed;
+/** Paddle rejected the listing. */
+export const ListCustomersBranchProviderRejected = ListCustomersBranch.ProviderRejected;
+/** Paddle returned malformed customer JSON. */
+export const ListCustomersBranchInvalidResponse = ListCustomersBranch.InvalidResponse;
+/** Input or credentials are invalid. */
+export const ListCustomersBranchDefect = ListCustomersBranch.Defect;
+/** Manifest definition for listCustomers. */
+export const ListCustomersDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listCustomers" },
+  branches: [
+    { id: "listed", description: "Paddle returned a customer page." },
+    { id: "providerRejected", description: "Paddle rejected the listing.", optional: true },
+    { id: "invalidResponse", description: "Paddle returned malformed customer JSON.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listCustomers. */
+export const ListCustomersMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getCustomer. */
+export const GetCustomerBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Paddle returned the customer. */
+export const GetCustomerBranchFound = GetCustomerBranch.Found;
+/** Customer is absent. */
+export const GetCustomerBranchNotFound = GetCustomerBranch.NotFound;
+/** Paddle rejected the lookup. */
+export const GetCustomerBranchProviderRejected = GetCustomerBranch.ProviderRejected;
+/** Paddle returned malformed customer JSON. */
+export const GetCustomerBranchInvalidResponse = GetCustomerBranch.InvalidResponse;
+/** Input or credentials are invalid. */
+export const GetCustomerBranchDefect = GetCustomerBranch.Defect;
+/** Manifest definition for getCustomer. */
+export const GetCustomerDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getCustomer" },
+  branches: [
+    { id: "found", description: "Paddle returned the customer." },
+    { id: "notFound", description: "Customer is absent.", optional: true },
+    { id: "providerRejected", description: "Paddle rejected the lookup.", optional: true },
+    { id: "invalidResponse", description: "Paddle returned malformed customer JSON.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getCustomer. */
+export const GetCustomerMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for createCustomer. */
+export const CreateCustomerBranch = {
+  Created: "created",
+  Uncertain: "uncertain",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** Paddle created the customer. */
+export const CreateCustomerBranchCreated = CreateCustomerBranch.Created;
+/** Customer creation may have succeeded but cannot be confirmed. */
+export const CreateCustomerBranchUncertain = CreateCustomerBranch.Uncertain;
+/** Paddle rejected creation. */
+export const CreateCustomerBranchProviderRejected = CreateCustomerBranch.ProviderRejected;
+/** Input or credentials are invalid. */
+export const CreateCustomerBranchDefect = CreateCustomerBranch.Defect;
+/** Manifest definition for createCustomer. */
+export const CreateCustomerDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createCustomer" },
+  branches: [
+    { id: "created", description: "Paddle created the customer." },
+    { id: "uncertain", description: "Customer creation may have succeeded but cannot be confirmed.", optional: true },
+    { id: "providerRejected", description: "Paddle rejected creation.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createCustomer. */
+export const CreateCustomerMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for updateCustomer. */
+export const UpdateCustomerBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Paddle updated the customer. */
+export const UpdateCustomerBranchUpdated = UpdateCustomerBranch.Updated;
+/** Customer is absent. */
+export const UpdateCustomerBranchNotFound = UpdateCustomerBranch.NotFound;
+/** Paddle rejected the update. */
+export const UpdateCustomerBranchProviderRejected = UpdateCustomerBranch.ProviderRejected;
+/** Paddle returned malformed customer JSON. */
+export const UpdateCustomerBranchInvalidResponse = UpdateCustomerBranch.InvalidResponse;
+/** Input or credentials are invalid. */
+export const UpdateCustomerBranchDefect = UpdateCustomerBranch.Defect;
+/** Manifest definition for updateCustomer. */
+export const UpdateCustomerDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateCustomer" },
+  branches: [
+    { id: "updated", description: "Paddle updated the customer." },
+    { id: "notFound", description: "Customer is absent.", optional: true },
+    { id: "providerRejected", description: "Paddle rejected the update.", optional: true },
+    { id: "invalidResponse", description: "Paddle returned malformed customer JSON.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updateCustomer. */
+export const UpdateCustomerMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for archiveCustomer. */
+export const ArchiveCustomerBranch = {
+  Archived: "archived",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Paddle archived the customer. */
+export const ArchiveCustomerBranchArchived = ArchiveCustomerBranch.Archived;
+/** Customer is absent. */
+export const ArchiveCustomerBranchNotFound = ArchiveCustomerBranch.NotFound;
+/** Paddle rejected archival. */
+export const ArchiveCustomerBranchProviderRejected = ArchiveCustomerBranch.ProviderRejected;
+/** Paddle returned malformed customer JSON. */
+export const ArchiveCustomerBranchInvalidResponse = ArchiveCustomerBranch.InvalidResponse;
+/** Input or credentials are invalid. */
+export const ArchiveCustomerBranchDefect = ArchiveCustomerBranch.Defect;
+/** Manifest definition for archiveCustomer. */
+export const ArchiveCustomerDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "archiveCustomer" },
+  branches: [
+    { id: "archived", description: "Paddle archived the customer." },
+    { id: "notFound", description: "Customer is absent.", optional: true },
+    { id: "providerRejected", description: "Paddle rejected archival.", optional: true },
+    { id: "invalidResponse", description: "Paddle returned malformed customer JSON.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for archiveCustomer. */
+export const ArchiveCustomerMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for listDiscounts. */
+export const ListDiscountsBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Paddle returned the listDiscounts. */
+export const ListDiscountsBranchListed = ListDiscountsBranch.Listed;
+/** providerRejected outcome. */
+export const ListDiscountsBranchProviderRejected = ListDiscountsBranch.ProviderRejected;
+/** invalidResponse outcome. */
+export const ListDiscountsBranchInvalidResponse = ListDiscountsBranch.InvalidResponse;
+/** defect outcome. */
+export const ListDiscountsBranchDefect = ListDiscountsBranch.Defect;
+/** Manifest definition for listDiscounts. */
+export const ListDiscountsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listDiscounts" },
+  branches: [
+    { id: "listed", description: "Paddle returned the listDiscounts." },
+    { id: "providerRejected", description: "providerRejected outcome.", optional: true },
+    { id: "invalidResponse", description: "invalidResponse outcome.", optional: true },
+    { id: "defect", description: "defect outcome.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listDiscounts. */
+export const ListDiscountsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getDiscount. */
+export const GetDiscountBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Paddle returned the getDiscount. */
+export const GetDiscountBranchFound = GetDiscountBranch.Found;
+/** notFound outcome. */
+export const GetDiscountBranchNotFound = GetDiscountBranch.NotFound;
+/** providerRejected outcome. */
+export const GetDiscountBranchProviderRejected = GetDiscountBranch.ProviderRejected;
+/** invalidResponse outcome. */
+export const GetDiscountBranchInvalidResponse = GetDiscountBranch.InvalidResponse;
+/** defect outcome. */
+export const GetDiscountBranchDefect = GetDiscountBranch.Defect;
+/** Manifest definition for getDiscount. */
+export const GetDiscountDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getDiscount" },
+  branches: [
+    { id: "found", description: "Paddle returned the getDiscount." },
+    { id: "notFound", description: "notFound outcome.", optional: true },
+    { id: "providerRejected", description: "providerRejected outcome.", optional: true },
+    { id: "invalidResponse", description: "invalidResponse outcome.", optional: true },
+    { id: "defect", description: "defect outcome.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getDiscount. */
+export const GetDiscountMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for createDiscount. */
+export const CreateDiscountBranch = {
+  Created: "created",
+  Uncertain: "uncertain",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** Paddle returned the createDiscount. */
+export const CreateDiscountBranchCreated = CreateDiscountBranch.Created;
+/** Discount creation may have succeeded but cannot be confirmed. */
+export const CreateDiscountBranchUncertain = CreateDiscountBranch.Uncertain;
+/** providerRejected outcome. */
+export const CreateDiscountBranchProviderRejected = CreateDiscountBranch.ProviderRejected;
+/** defect outcome. */
+export const CreateDiscountBranchDefect = CreateDiscountBranch.Defect;
+/** Manifest definition for createDiscount. */
+export const CreateDiscountDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createDiscount" },
+  branches: [
+    { id: "created", description: "Paddle returned the createDiscount." },
+    { id: "uncertain", description: "Discount creation may have succeeded but cannot be confirmed.", optional: true },
+    { id: "providerRejected", description: "providerRejected outcome.", optional: true },
+    { id: "defect", description: "defect outcome.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createDiscount. */
+export const CreateDiscountMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for updateDiscount. */
+export const UpdateDiscountBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Paddle returned the updateDiscount. */
+export const UpdateDiscountBranchUpdated = UpdateDiscountBranch.Updated;
+/** notFound outcome. */
+export const UpdateDiscountBranchNotFound = UpdateDiscountBranch.NotFound;
+/** providerRejected outcome. */
+export const UpdateDiscountBranchProviderRejected = UpdateDiscountBranch.ProviderRejected;
+/** invalidResponse outcome. */
+export const UpdateDiscountBranchInvalidResponse = UpdateDiscountBranch.InvalidResponse;
+/** defect outcome. */
+export const UpdateDiscountBranchDefect = UpdateDiscountBranch.Defect;
+/** Manifest definition for updateDiscount. */
+export const UpdateDiscountDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateDiscount" },
+  branches: [
+    { id: "updated", description: "Paddle returned the updateDiscount." },
+    { id: "notFound", description: "notFound outcome.", optional: true },
+    { id: "providerRejected", description: "providerRejected outcome.", optional: true },
+    { id: "invalidResponse", description: "invalidResponse outcome.", optional: true },
+    { id: "defect", description: "defect outcome.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updateDiscount. */
+export const UpdateDiscountMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for archiveDiscount. */
+export const ArchiveDiscountBranch = {
+  Archived: "archived",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Paddle returned the archiveDiscount. */
+export const ArchiveDiscountBranchArchived = ArchiveDiscountBranch.Archived;
+/** notFound outcome. */
+export const ArchiveDiscountBranchNotFound = ArchiveDiscountBranch.NotFound;
+/** providerRejected outcome. */
+export const ArchiveDiscountBranchProviderRejected = ArchiveDiscountBranch.ProviderRejected;
+/** invalidResponse outcome. */
+export const ArchiveDiscountBranchInvalidResponse = ArchiveDiscountBranch.InvalidResponse;
+/** defect outcome. */
+export const ArchiveDiscountBranchDefect = ArchiveDiscountBranch.Defect;
+/** Manifest definition for archiveDiscount. */
+export const ArchiveDiscountDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "archiveDiscount" },
+  branches: [
+    { id: "archived", description: "Paddle returned the archiveDiscount." },
+    { id: "notFound", description: "notFound outcome.", optional: true },
+    { id: "providerRejected", description: "providerRejected outcome.", optional: true },
+    { id: "invalidResponse", description: "invalidResponse outcome.", optional: true },
+    { id: "defect", description: "defect outcome.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for archiveDiscount. */
+export const ArchiveDiscountMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for listProducts. */
+export const ListProductsBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Paddle returned the listProducts. */
+export const ListProductsBranchListed = ListProductsBranch.Listed;
+/** providerRejected outcome. */
+export const ListProductsBranchProviderRejected = ListProductsBranch.ProviderRejected;
+/** invalidResponse outcome. */
+export const ListProductsBranchInvalidResponse = ListProductsBranch.InvalidResponse;
+/** defect outcome. */
+export const ListProductsBranchDefect = ListProductsBranch.Defect;
+/** Manifest definition for listProducts. */
+export const ListProductsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listProducts" },
+  branches: [
+    { id: "listed", description: "Paddle returned the listProducts." },
+    { id: "providerRejected", description: "providerRejected outcome.", optional: true },
+    { id: "invalidResponse", description: "invalidResponse outcome.", optional: true },
+    { id: "defect", description: "defect outcome.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listProducts. */
+export const ListProductsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getProduct. */
+export const GetProductBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Paddle returned the getProduct. */
+export const GetProductBranchFound = GetProductBranch.Found;
+/** notFound outcome. */
+export const GetProductBranchNotFound = GetProductBranch.NotFound;
+/** providerRejected outcome. */
+export const GetProductBranchProviderRejected = GetProductBranch.ProviderRejected;
+/** invalidResponse outcome. */
+export const GetProductBranchInvalidResponse = GetProductBranch.InvalidResponse;
+/** defect outcome. */
+export const GetProductBranchDefect = GetProductBranch.Defect;
+/** Manifest definition for getProduct. */
+export const GetProductDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getProduct" },
+  branches: [
+    { id: "found", description: "Paddle returned the getProduct." },
+    { id: "notFound", description: "notFound outcome.", optional: true },
+    { id: "providerRejected", description: "providerRejected outcome.", optional: true },
+    { id: "invalidResponse", description: "invalidResponse outcome.", optional: true },
+    { id: "defect", description: "defect outcome.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getProduct. */
+export const GetProductMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for createProduct. */
+export const CreateProductBranch = {
+  Created: "created",
+  Uncertain: "uncertain",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** Paddle returned the createProduct. */
+export const CreateProductBranchCreated = CreateProductBranch.Created;
+/** Product creation may have succeeded but cannot be confirmed. */
+export const CreateProductBranchUncertain = CreateProductBranch.Uncertain;
+/** providerRejected outcome. */
+export const CreateProductBranchProviderRejected = CreateProductBranch.ProviderRejected;
+/** defect outcome. */
+export const CreateProductBranchDefect = CreateProductBranch.Defect;
+/** Manifest definition for createProduct. */
+export const CreateProductDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createProduct" },
+  branches: [
+    { id: "created", description: "Paddle returned the createProduct." },
+    { id: "uncertain", description: "Product creation may have succeeded but cannot be confirmed.", optional: true },
+    { id: "providerRejected", description: "providerRejected outcome.", optional: true },
+    { id: "defect", description: "defect outcome.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createProduct. */
+export const CreateProductMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for updateProduct. */
+export const UpdateProductBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Paddle returned the updateProduct. */
+export const UpdateProductBranchUpdated = UpdateProductBranch.Updated;
+/** notFound outcome. */
+export const UpdateProductBranchNotFound = UpdateProductBranch.NotFound;
+/** providerRejected outcome. */
+export const UpdateProductBranchProviderRejected = UpdateProductBranch.ProviderRejected;
+/** invalidResponse outcome. */
+export const UpdateProductBranchInvalidResponse = UpdateProductBranch.InvalidResponse;
+/** defect outcome. */
+export const UpdateProductBranchDefect = UpdateProductBranch.Defect;
+/** Manifest definition for updateProduct. */
+export const UpdateProductDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateProduct" },
+  branches: [
+    { id: "updated", description: "Paddle returned the updateProduct." },
+    { id: "notFound", description: "notFound outcome.", optional: true },
+    { id: "providerRejected", description: "providerRejected outcome.", optional: true },
+    { id: "invalidResponse", description: "invalidResponse outcome.", optional: true },
+    { id: "defect", description: "defect outcome.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updateProduct. */
+export const UpdateProductMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for archiveProduct. */
+export const ArchiveProductBranch = {
+  Archived: "archived",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Paddle returned the archiveProduct. */
+export const ArchiveProductBranchArchived = ArchiveProductBranch.Archived;
+/** notFound outcome. */
+export const ArchiveProductBranchNotFound = ArchiveProductBranch.NotFound;
+/** providerRejected outcome. */
+export const ArchiveProductBranchProviderRejected = ArchiveProductBranch.ProviderRejected;
+/** invalidResponse outcome. */
+export const ArchiveProductBranchInvalidResponse = ArchiveProductBranch.InvalidResponse;
+/** defect outcome. */
+export const ArchiveProductBranchDefect = ArchiveProductBranch.Defect;
+/** Manifest definition for archiveProduct. */
+export const ArchiveProductDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "archiveProduct" },
+  branches: [
+    { id: "archived", description: "Paddle returned the archiveProduct." },
+    { id: "notFound", description: "notFound outcome.", optional: true },
+    { id: "providerRejected", description: "providerRejected outcome.", optional: true },
+    { id: "invalidResponse", description: "invalidResponse outcome.", optional: true },
+    { id: "defect", description: "defect outcome.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for archiveProduct. */
+export const ArchiveProductMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for listPrices. */
+export const ListPricesBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Paddle returned the listPrices. */
+export const ListPricesBranchListed = ListPricesBranch.Listed;
+/** providerRejected outcome. */
+export const ListPricesBranchProviderRejected = ListPricesBranch.ProviderRejected;
+/** invalidResponse outcome. */
+export const ListPricesBranchInvalidResponse = ListPricesBranch.InvalidResponse;
+/** defect outcome. */
+export const ListPricesBranchDefect = ListPricesBranch.Defect;
+/** Manifest definition for listPrices. */
+export const ListPricesDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listPrices" },
+  branches: [
+    { id: "listed", description: "Paddle returned the listPrices." },
+    { id: "providerRejected", description: "providerRejected outcome.", optional: true },
+    { id: "invalidResponse", description: "invalidResponse outcome.", optional: true },
+    { id: "defect", description: "defect outcome.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listPrices. */
+export const ListPricesMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getPrice. */
+export const GetPriceBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Paddle returned the getPrice. */
+export const GetPriceBranchFound = GetPriceBranch.Found;
+/** notFound outcome. */
+export const GetPriceBranchNotFound = GetPriceBranch.NotFound;
+/** providerRejected outcome. */
+export const GetPriceBranchProviderRejected = GetPriceBranch.ProviderRejected;
+/** invalidResponse outcome. */
+export const GetPriceBranchInvalidResponse = GetPriceBranch.InvalidResponse;
+/** defect outcome. */
+export const GetPriceBranchDefect = GetPriceBranch.Defect;
+/** Manifest definition for getPrice. */
+export const GetPriceDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getPrice" },
+  branches: [
+    { id: "found", description: "Paddle returned the getPrice." },
+    { id: "notFound", description: "notFound outcome.", optional: true },
+    { id: "providerRejected", description: "providerRejected outcome.", optional: true },
+    { id: "invalidResponse", description: "invalidResponse outcome.", optional: true },
+    { id: "defect", description: "defect outcome.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getPrice. */
+export const GetPriceMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for createPrice. */
+export const CreatePriceBranch = {
+  Created: "created",
+  Uncertain: "uncertain",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** Paddle returned the createPrice. */
+export const CreatePriceBranchCreated = CreatePriceBranch.Created;
+/** Price creation may have succeeded but cannot be confirmed. */
+export const CreatePriceBranchUncertain = CreatePriceBranch.Uncertain;
+/** providerRejected outcome. */
+export const CreatePriceBranchProviderRejected = CreatePriceBranch.ProviderRejected;
+/** defect outcome. */
+export const CreatePriceBranchDefect = CreatePriceBranch.Defect;
+/** Manifest definition for createPrice. */
+export const CreatePriceDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createPrice" },
+  branches: [
+    { id: "created", description: "Paddle returned the createPrice." },
+    { id: "uncertain", description: "Price creation may have succeeded but cannot be confirmed.", optional: true },
+    { id: "providerRejected", description: "providerRejected outcome.", optional: true },
+    { id: "defect", description: "defect outcome.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createPrice. */
+export const CreatePriceMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for updatePrice. */
+export const UpdatePriceBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Paddle returned the updatePrice. */
+export const UpdatePriceBranchUpdated = UpdatePriceBranch.Updated;
+/** notFound outcome. */
+export const UpdatePriceBranchNotFound = UpdatePriceBranch.NotFound;
+/** providerRejected outcome. */
+export const UpdatePriceBranchProviderRejected = UpdatePriceBranch.ProviderRejected;
+/** invalidResponse outcome. */
+export const UpdatePriceBranchInvalidResponse = UpdatePriceBranch.InvalidResponse;
+/** defect outcome. */
+export const UpdatePriceBranchDefect = UpdatePriceBranch.Defect;
+/** Manifest definition for updatePrice. */
+export const UpdatePriceDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updatePrice" },
+  branches: [
+    { id: "updated", description: "Paddle returned the updatePrice." },
+    { id: "notFound", description: "notFound outcome.", optional: true },
+    { id: "providerRejected", description: "providerRejected outcome.", optional: true },
+    { id: "invalidResponse", description: "invalidResponse outcome.", optional: true },
+    { id: "defect", description: "defect outcome.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updatePrice. */
+export const UpdatePriceMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for archivePrice. */
+export const ArchivePriceBranch = {
+  Archived: "archived",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Paddle returned the archivePrice. */
+export const ArchivePriceBranchArchived = ArchivePriceBranch.Archived;
+/** notFound outcome. */
+export const ArchivePriceBranchNotFound = ArchivePriceBranch.NotFound;
+/** providerRejected outcome. */
+export const ArchivePriceBranchProviderRejected = ArchivePriceBranch.ProviderRejected;
+/** invalidResponse outcome. */
+export const ArchivePriceBranchInvalidResponse = ArchivePriceBranch.InvalidResponse;
+/** defect outcome. */
+export const ArchivePriceBranchDefect = ArchivePriceBranch.Defect;
+/** Manifest definition for archivePrice. */
+export const ArchivePriceDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "archivePrice" },
+  branches: [
+    { id: "archived", description: "Paddle returned the archivePrice." },
+    { id: "notFound", description: "notFound outcome.", optional: true },
+    { id: "providerRejected", description: "providerRejected outcome.", optional: true },
+    { id: "invalidResponse", description: "invalidResponse outcome.", optional: true },
+    { id: "defect", description: "defect outcome.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for archivePrice. */
+export const ArchivePriceMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for listTransactions. */
+export const ListTransactionsBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Paddle returned the listTransactions. */
+export const ListTransactionsBranchListed = ListTransactionsBranch.Listed;
+/** providerRejected outcome. */
+export const ListTransactionsBranchProviderRejected = ListTransactionsBranch.ProviderRejected;
+/** invalidResponse outcome. */
+export const ListTransactionsBranchInvalidResponse = ListTransactionsBranch.InvalidResponse;
+/** defect outcome. */
+export const ListTransactionsBranchDefect = ListTransactionsBranch.Defect;
+/** Manifest definition for listTransactions. */
+export const ListTransactionsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listTransactions" },
+  branches: [
+    { id: "listed", description: "Paddle returned the listTransactions." },
+    { id: "providerRejected", description: "providerRejected outcome.", optional: true },
+    { id: "invalidResponse", description: "invalidResponse outcome.", optional: true },
+    { id: "defect", description: "defect outcome.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listTransactions. */
+export const ListTransactionsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for createTransaction. */
+export const CreateTransactionBranch = {
+  Created: "created",
+  Uncertain: "uncertain",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** Paddle returned the createTransaction. */
+export const CreateTransactionBranchCreated = CreateTransactionBranch.Created;
+/** Draft transaction creation may have succeeded but cannot be confirmed. */
+export const CreateTransactionBranchUncertain = CreateTransactionBranch.Uncertain;
+/** providerRejected outcome. */
+export const CreateTransactionBranchProviderRejected = CreateTransactionBranch.ProviderRejected;
+/** defect outcome. */
+export const CreateTransactionBranchDefect = CreateTransactionBranch.Defect;
+/** Manifest definition for createTransaction. */
+export const CreateTransactionDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createTransaction" },
+  branches: [
+    { id: "created", description: "Paddle returned the createTransaction." },
+    { id: "uncertain", description: "Draft transaction creation may have succeeded but cannot be confirmed.", optional: true },
+    { id: "providerRejected", description: "providerRejected outcome.", optional: true },
+    { id: "defect", description: "defect outcome.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createTransaction. */
+export const CreateTransactionMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for updateTransaction. */
+export const UpdateTransactionBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Paddle returned the updateTransaction. */
+export const UpdateTransactionBranchUpdated = UpdateTransactionBranch.Updated;
+/** notFound outcome. */
+export const UpdateTransactionBranchNotFound = UpdateTransactionBranch.NotFound;
+/** providerRejected outcome. */
+export const UpdateTransactionBranchProviderRejected = UpdateTransactionBranch.ProviderRejected;
+/** invalidResponse outcome. */
+export const UpdateTransactionBranchInvalidResponse = UpdateTransactionBranch.InvalidResponse;
+/** defect outcome. */
+export const UpdateTransactionBranchDefect = UpdateTransactionBranch.Defect;
+/** Manifest definition for updateTransaction. */
+export const UpdateTransactionDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateTransaction" },
+  branches: [
+    { id: "updated", description: "Paddle returned the updateTransaction." },
+    { id: "notFound", description: "notFound outcome.", optional: true },
+    { id: "providerRejected", description: "providerRejected outcome.", optional: true },
+    { id: "invalidResponse", description: "invalidResponse outcome.", optional: true },
+    { id: "defect", description: "defect outcome.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updateTransaction. */
+export const UpdateTransactionMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for cancelTransaction. */
+export const CancelTransactionBranch = {
+  Canceled: "canceled",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Paddle returned the cancelTransaction. */
+export const CancelTransactionBranchCanceled = CancelTransactionBranch.Canceled;
+/** notFound outcome. */
+export const CancelTransactionBranchNotFound = CancelTransactionBranch.NotFound;
+/** providerRejected outcome. */
+export const CancelTransactionBranchProviderRejected = CancelTransactionBranch.ProviderRejected;
+/** invalidResponse outcome. */
+export const CancelTransactionBranchInvalidResponse = CancelTransactionBranch.InvalidResponse;
+/** defect outcome. */
+export const CancelTransactionBranchDefect = CancelTransactionBranch.Defect;
+/** Manifest definition for cancelTransaction. */
+export const CancelTransactionDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "cancelTransaction" },
+  branches: [
+    { id: "canceled", description: "Paddle returned the cancelTransaction." },
+    { id: "notFound", description: "notFound outcome.", optional: true },
+    { id: "providerRejected", description: "providerRejected outcome.", optional: true },
+    { id: "invalidResponse", description: "invalidResponse outcome.", optional: true },
+    { id: "defect", description: "defect outcome.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for cancelTransaction. */
+export const CancelTransactionMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for listSubscriptions. */
+export const ListSubscriptionsBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Paddle returned subscriptions. */
+export const ListSubscriptionsBranchListed = ListSubscriptionsBranch.Listed;
+/** Paddle rejected listing. */
+export const ListSubscriptionsBranchProviderRejected = ListSubscriptionsBranch.ProviderRejected;
+/** Paddle returned malformed data. */
+export const ListSubscriptionsBranchInvalidResponse = ListSubscriptionsBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const ListSubscriptionsBranchDefect = ListSubscriptionsBranch.Defect;
+/** Manifest definition for listSubscriptions. */
+export const ListSubscriptionsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listSubscriptions" },
+  branches: [
+    { id: "listed", description: "Paddle returned subscriptions." },
+    { id: "providerRejected", description: "Paddle rejected listing.", optional: true },
+    { id: "invalidResponse", description: "Paddle returned malformed data.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listSubscriptions. */
+export const ListSubscriptionsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getSubscription. */
+export const GetSubscriptionBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Paddle returned the subscription. */
+export const GetSubscriptionBranchFound = GetSubscriptionBranch.Found;
+/** Paddle did not find the subscription. */
+export const GetSubscriptionBranchNotFound = GetSubscriptionBranch.NotFound;
+/** Paddle rejected lookup. */
+export const GetSubscriptionBranchProviderRejected = GetSubscriptionBranch.ProviderRejected;
+/** Paddle returned malformed data. */
+export const GetSubscriptionBranchInvalidResponse = GetSubscriptionBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const GetSubscriptionBranchDefect = GetSubscriptionBranch.Defect;
+/** Manifest definition for getSubscription. */
+export const GetSubscriptionDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getSubscription" },
+  branches: [
+    { id: "found", description: "Paddle returned the subscription." },
+    { id: "notFound", description: "Paddle did not find the subscription.", optional: true },
+    { id: "providerRejected", description: "Paddle rejected lookup.", optional: true },
+    { id: "invalidResponse", description: "Paddle returned malformed data.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getSubscription. */
+export const GetSubscriptionMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for setNextBillingDate. */
+export const SetNextBillingDateBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Paddle moved the next renewal. */
+export const SetNextBillingDateBranchUpdated = SetNextBillingDateBranch.Updated;
+/** Paddle did not find the subscription. */
+export const SetNextBillingDateBranchNotFound = SetNextBillingDateBranch.NotFound;
+/** Paddle rejected the date change. */
+export const SetNextBillingDateBranchProviderRejected = SetNextBillingDateBranch.ProviderRejected;
+/** Paddle returned malformed data. */
+export const SetNextBillingDateBranchInvalidResponse = SetNextBillingDateBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const SetNextBillingDateBranchDefect = SetNextBillingDateBranch.Defect;
+/** Manifest definition for setNextBillingDate. */
+export const SetNextBillingDateDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "setNextBillingDate" },
+  branches: [
+    { id: "updated", description: "Paddle moved the next renewal." },
+    { id: "notFound", description: "Paddle did not find the subscription.", optional: true },
+    { id: "providerRejected", description: "Paddle rejected the date change.", optional: true },
+    { id: "invalidResponse", description: "Paddle returned malformed data.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for setNextBillingDate. */
+export const SetNextBillingDateMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
 
 /** Branch IDs for getTransaction. */
 export const GetTransactionBranch = {

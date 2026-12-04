@@ -3,8 +3,74 @@
 // SPDX-License-Identifier: MIT
 
 import { z } from 'zod';
+import type { Codec } from '@superdurable/dex';
 import { SecretString } from '@superdurable/connectors-sdk';
 import type { CredentialProvider } from '@superdurable/connectors-sdk';
+
+/** A signed 64-bit JSON integer. Values outside the safe number range retain their decimal token. */
+export type SignedInteger = number | Readonly<{ rawJSON: string }>;
+
+const nativeJSON = JSON as typeof JSON & {
+  rawJSON(source: string): Readonly<{ rawJSON: string }>;
+  isRawJSON(value: unknown): value is Readonly<{ rawJSON: string }>;
+};
+const signedIntegerToken = /^-?(?:0|[1-9][0-9]*)$/;
+const minimumSignedInteger = -(1n << 63n);
+const maximumSignedInteger = (1n << 63n) - 1n;
+
+/** Decode one signed Go integer from a safe number or a native raw JSON number token. */
+export function decodeSignedInteger(value: unknown): SignedInteger {
+  if (typeof value === 'number' && Number.isSafeInteger(value)) return value === 0 ? 0 : value;
+  if (!nativeJSON.isRawJSON(value) || value.rawJSON.length > 20 || !signedIntegerToken.test(value.rawJSON)) {
+    throw new TypeError('expected a signed 64-bit integer');
+  }
+  const integer = BigInt(value.rawJSON);
+  if (integer < minimumSignedInteger || integer > maximumSignedInteger) throw new RangeError('signed 64-bit integer out of range');
+  const number = Number(integer);
+  return Number.isSafeInteger(number) ? number : value;
+}
+
+const signedIntegerSchema = z.unknown().transform((value, context): SignedInteger => {
+  try { return decodeSignedInteger(value); } catch {
+    context.addIssue({ code: 'custom', message: 'expected a signed 64-bit integer' });
+    return z.NEVER;
+  }
+});
+
+/** Read provider JSON with the original syntax of every numeric token for typed field validation. */
+export function parseJSONNumberTokens(text: string): unknown {
+  return JSON.parse(text, (_key, value: unknown, context?: { source?: string }) =>
+    typeof value === 'number' && context?.source !== undefined ? nativeJSON.rawJSON(context.source) : value);
+}
+
+/** Decode JSON while retaining exact decimal tokens for integers outside JavaScript's safe range. */
+export function parseExactIntegerJSON(text: string): unknown {
+  return JSON.parse(text, (_key, field: unknown, context?: { source?: string }) =>
+    typeof field === 'number' && !Number.isSafeInteger(field) && context?.source && signedIntegerToken.test(context.source)
+      ? nativeJSON.rawJSON(context.source) : field);
+}
+
+/** JSON-wire codec for records with signed integer fields. An optional decoder validates the application type. */
+export function exactIntegerJSONCodec<T>(decode?: (value: unknown) => T): Codec<T> {
+  return {
+    typeName: 'json', wireKind: 'json',
+    encode(value) {
+      const data = JSON.stringify(value, (_key, field: unknown) => {
+        if (typeof field === 'number' && Number.isInteger(field) && !Number.isSafeInteger(field)) {
+          throw new RangeError('use a raw JSON token for integers outside the safe number range');
+        }
+        return field;
+      });
+      if (data === undefined) throw new TypeError('value cannot be encoded as JSON');
+      return { kind: 'json', data };
+    },
+    decode(wire) {
+      if (wire.kind !== 'json' || typeof wire.data !== 'string') throw new TypeError('expected Dex JSON wire data');
+      const value = parseExactIntegerJSON(wire.data);
+      return decode ? decode(value) : value as T;
+    },
+  };
+}
 
 /** Connector configuration; omitted fields use manifest defaults. */
 export interface Config {
@@ -74,7 +140,7 @@ export interface ListSubscribersInput {
 /** SubscriberMetadata contains subscriber identity without custom fields. */
 export interface SubscriberMetadata {
   /** ID is Kit's stable numeric subscriber ID. */
-  "id": number;
+  "id": SignedInteger;
   /** EmailAddress is the subscriber email address. */
   "emailAddress": string;
   /** FirstName is the given name, when present. */
@@ -96,7 +162,196 @@ export interface SubscribersPage {
 /** GetSubscriberInput selects one numeric Kit subscriber ID. */
 export interface GetSubscriberInput {
   /** SubscriberID is the ID from a subscriber page or API. */
-  "subscriberId": number;
+  "subscriberId": SignedInteger;
+}
+/** UpsertSubscriberInput identifies a subscriber by email and sets its first name. */
+export interface UpsertSubscriberInput {
+  /** EmailAddress is the subscriber's email identity. */
+  "emailAddress": string;
+  /** FirstName is the subscriber's replacement first name. */
+  "firstName": string;
+}
+/** ListTagsInput selects a cursor page of tags. */
+export interface ListTagsInput {
+  /** PerPage bounds the page size; zero uses 20. */
+  "perPage"?: number | undefined;
+  /** After is the prior page's opaque end cursor. */
+  "after"?: string | undefined;
+}
+/** TagMetadata is a Kit tag's ID and non-secret name. */
+export interface TagMetadata {
+  /** ID is the stable numeric tag ID. */
+  "id": SignedInteger;
+  /** Name is the tag's display name. */
+  "name": string;
+}
+/** TagsPage is one cursor page of tag metadata. */
+export interface TagsPage {
+  /** Tags are the tags returned by Kit. */
+  "tags": Array<TagMetadata> | null;
+  /** NextCursor is nonempty when another page exists. */
+  "nextCursor": string;
+}
+/** CreateTagInput names the tag to create or reuse. */
+export interface CreateTagInput {
+  /** Name is the nonempty case-insensitive tag identity. */
+  "name": string;
+}
+/** TagSubscriberInput identifies an existing tag and subscriber. */
+export interface TagSubscriberInput {
+  /** TagID is the numeric tag ID from Kit. */
+  "tagId": SignedInteger;
+  /** SubscriberID is the numeric subscriber ID from Kit. */
+  "subscriberId": SignedInteger;
+}
+/** TagRemoval confirms removal of one tag association. */
+export interface TagRemoval {
+  /** TagID is the affected tag ID. */
+  "tagId": SignedInteger;
+  /** SubscriberID is the affected subscriber ID. */
+  "subscriberId": SignedInteger;
+  /** Removed reports provider acceptance. */
+  "removed": boolean;
+}
+/** ListCustomFieldsInput selects one cursor page of custom fields. */
+export interface ListCustomFieldsInput {
+  /** PerPage bounds the page size; zero uses 20. */
+  "perPage"?: number | undefined;
+  /** After is the prior page's opaque end cursor. */
+  "after"?: string | undefined;
+}
+/** CustomFieldMetadata contains a field's stable identity and display label. */
+export interface CustomFieldMetadata {
+  /** ID is Kit's numeric custom-field ID. */
+  "id": SignedInteger;
+  /** Name is the stable HTML form field name. */
+  "name": string;
+  /** Key is the personalization key, which can change after a label update. */
+  "key": string;
+  /** Label is the human-readable field label. */
+  "label": string;
+}
+/** CustomFieldsPage contains one cursor page of custom fields. */
+export interface CustomFieldsPage {
+  /** CustomFields are the returned field definitions. */
+  "customFields": Array<CustomFieldMetadata> | null;
+  /** NextCursor is nonempty when another page exists. */
+  "nextCursor": string;
+}
+/** CreateCustomFieldInput names the field to create or reuse. */
+export interface CreateCustomFieldInput {
+  /** Label is the unique, non-empty field label. */
+  "label": string;
+}
+/** UpdateCustomFieldInput replaces a field's label. */
+export interface UpdateCustomFieldInput {
+  /** CustomFieldID is Kit's numeric custom-field ID. */
+  "customFieldId": SignedInteger;
+  /** Label is the replacement non-empty field label. */
+  "label": string;
+}
+/** CustomFieldIDInput identifies one custom field by numeric ID. */
+export interface CustomFieldIDInput {
+  /** CustomFieldID is Kit's numeric custom-field ID. */
+  "customFieldId": SignedInteger;
+}
+/** CustomFieldDeletion confirms deletion of one custom field. */
+export interface CustomFieldDeletion {
+  /** CustomFieldID is the deleted field ID. */
+  "customFieldId": SignedInteger;
+  /** Deleted reports Kit's acceptance of deletion. */
+  "deleted": boolean;
+}
+/** ListFormsInput selects a cursor page of Kit forms. */
+export interface ListFormsInput {
+  /** PerPage bounds the page size; zero uses 20. */
+  "perPage"?: number | undefined;
+  /** After is the prior page's opaque end cursor. */
+  "after"?: string | undefined;
+}
+/** FormMetadata contains a form's stable ID, name, and type. */
+export interface FormMetadata {
+  /** ID is the numeric Kit form ID. */
+  "id": SignedInteger;
+  /** Name is the display name. */
+  "name": string;
+  /** Type distinguishes embedded forms and hosted landing pages. */
+  "type": string;
+}
+/** FormsPage contains one cursor page of Kit forms. */
+export interface FormsPage {
+  /** Forms are the returned forms. */
+  "forms": Array<FormMetadata> | null;
+  /** NextCursor is nonempty when another page exists. */
+  "nextCursor": string;
+}
+/** ListFormSubscribersInput selects a cursor page of one form's subscribers. */
+export interface ListFormSubscribersInput {
+  /** FormID is the numeric Kit form ID. */
+  "formId": SignedInteger;
+  /** PerPage bounds the page size; zero uses 20. */
+  "perPage"?: SignedInteger | undefined;
+  /** After is the prior page's opaque end cursor. */
+  "after"?: string | undefined;
+}
+/** AddSubscriberToFormInput identifies a form, subscriber, and signup referrer. */
+export interface AddSubscriberToFormInput {
+  /** FormID is the numeric Kit form ID. */
+  "formId": SignedInteger;
+  /** SubscriberID is an existing subscriber's numeric ID. */
+  "subscriberId": SignedInteger;
+  /** Referrer is the absolute HTTP(S) URL where the signup originated. */
+  "referrer": string;
+}
+/** ListSequencesInput selects a cursor page of Kit sequences. */
+export interface ListSequencesInput {
+  /** PerPage bounds the page size; zero uses 20. */
+  "perPage"?: number | undefined;
+  /** After is the prior page's opaque end cursor. */
+  "after"?: string | undefined;
+}
+/** SequenceMetadata contains a sequence's identity and delivery settings. */
+export interface SequenceMetadata {
+  /** ID is the numeric Kit sequence ID. */
+  "id": SignedInteger;
+  /** Name is the display name. */
+  "name": string;
+  /** Active reports whether the sequence currently delivers. */
+  "active": boolean;
+  /** Repeat reports whether subscribers may re-enter after completion. */
+  "repeat": boolean;
+}
+/** SequencesPage contains one cursor page of Kit sequences. */
+export interface SequencesPage {
+  /** Sequences are the returned sequences. */
+  "sequences": Array<SequenceMetadata> | null;
+  /** NextCursor is nonempty when another page exists. */
+  "nextCursor": string;
+}
+/** ListSequenceSubscribersInput selects a cursor page of one sequence's subscribers. */
+export interface ListSequenceSubscribersInput {
+  /** SequenceID is the numeric Kit sequence ID. */
+  "sequenceId": SignedInteger;
+  /** PerPage bounds the page size; zero uses 20. */
+  "perPage"?: SignedInteger | undefined;
+  /** After is the prior page's opaque end cursor. */
+  "after"?: string | undefined;
+}
+/** AddSubscriberToSequenceInput identifies a sequence and existing subscriber. */
+export interface AddSubscriberToSequenceInput {
+  /** SequenceID is the numeric Kit sequence ID. */
+  "sequenceId": SignedInteger;
+  /** SubscriberID is an existing subscriber's numeric ID. */
+  "subscriberId": SignedInteger;
+}
+/** ListTagSubscribersInput selects a cursor page of subscribers with a tag. */
+export interface ListTagSubscribersInput {
+  /** TagID is the numeric Kit tag ID. */
+  "tagId": SignedInteger;
+  /** PerPage bounds the page size; zero uses 20. */
+  "perPage"?: SignedInteger | undefined;
+  /** After is the prior page's opaque end cursor. */
+  "after"?: string | undefined;
 }
 
 /** Runtime validator for ListSubscribersInput. */
@@ -107,7 +362,7 @@ export const ListSubscribersInputSchema = z.strictObject({
 
 /** Runtime validator for SubscriberMetadata. */
 export const SubscriberMetadataSchema = z.strictObject({
-  "id": z.number().int(),
+  "id": signedIntegerSchema,
   "emailAddress": z.string(),
   "firstName": z.string(),
   "state": z.string(),
@@ -123,5 +378,162 @@ export const SubscribersPageSchema = z.strictObject({
 
 /** Runtime validator for GetSubscriberInput. */
 export const GetSubscriberInputSchema = z.strictObject({
-  "subscriberId": z.number().int(),
+  "subscriberId": signedIntegerSchema,
 }) satisfies z.ZodType<GetSubscriberInput>;
+
+/** Runtime validator for UpsertSubscriberInput. */
+export const UpsertSubscriberInputSchema = z.strictObject({
+  "emailAddress": z.string(),
+  "firstName": z.string(),
+}) satisfies z.ZodType<UpsertSubscriberInput>;
+
+/** Runtime validator for ListTagsInput. */
+export const ListTagsInputSchema = z.strictObject({
+  "perPage": z.number().int().optional(),
+  "after": z.string().optional(),
+}) satisfies z.ZodType<ListTagsInput>;
+
+/** Runtime validator for TagMetadata. */
+export const TagMetadataSchema = z.strictObject({
+  "id": signedIntegerSchema,
+  "name": z.string(),
+}) satisfies z.ZodType<TagMetadata>;
+
+/** Runtime validator for TagsPage. */
+export const TagsPageSchema = z.strictObject({
+  "tags": z.array(TagMetadataSchema).nullable(),
+  "nextCursor": z.string(),
+}) satisfies z.ZodType<TagsPage>;
+
+/** Runtime validator for CreateTagInput. */
+export const CreateTagInputSchema = z.strictObject({
+  "name": z.string(),
+}) satisfies z.ZodType<CreateTagInput>;
+
+/** Runtime validator for TagSubscriberInput. */
+export const TagSubscriberInputSchema = z.strictObject({
+  "tagId": signedIntegerSchema,
+  "subscriberId": signedIntegerSchema,
+}) satisfies z.ZodType<TagSubscriberInput>;
+
+/** Runtime validator for TagRemoval. */
+export const TagRemovalSchema = z.strictObject({
+  "tagId": signedIntegerSchema,
+  "subscriberId": signedIntegerSchema,
+  "removed": z.boolean(),
+}) satisfies z.ZodType<TagRemoval>;
+
+/** Runtime validator for ListCustomFieldsInput. */
+export const ListCustomFieldsInputSchema = z.strictObject({
+  "perPage": z.number().int().optional(),
+  "after": z.string().optional(),
+}) satisfies z.ZodType<ListCustomFieldsInput>;
+
+/** Runtime validator for CustomFieldMetadata. */
+export const CustomFieldMetadataSchema = z.strictObject({
+  "id": signedIntegerSchema,
+  "name": z.string(),
+  "key": z.string(),
+  "label": z.string(),
+}) satisfies z.ZodType<CustomFieldMetadata>;
+
+/** Runtime validator for CustomFieldsPage. */
+export const CustomFieldsPageSchema = z.strictObject({
+  "customFields": z.array(CustomFieldMetadataSchema).nullable(),
+  "nextCursor": z.string(),
+}) satisfies z.ZodType<CustomFieldsPage>;
+
+/** Runtime validator for CreateCustomFieldInput. */
+export const CreateCustomFieldInputSchema = z.strictObject({
+  "label": z.string(),
+}) satisfies z.ZodType<CreateCustomFieldInput>;
+
+/** Runtime validator for UpdateCustomFieldInput. */
+export const UpdateCustomFieldInputSchema = z.strictObject({
+  "customFieldId": signedIntegerSchema,
+  "label": z.string(),
+}) satisfies z.ZodType<UpdateCustomFieldInput>;
+
+/** Runtime validator for CustomFieldIDInput. */
+export const CustomFieldIDInputSchema = z.strictObject({
+  "customFieldId": signedIntegerSchema,
+}) satisfies z.ZodType<CustomFieldIDInput>;
+
+/** Runtime validator for CustomFieldDeletion. */
+export const CustomFieldDeletionSchema = z.strictObject({
+  "customFieldId": signedIntegerSchema,
+  "deleted": z.boolean(),
+}) satisfies z.ZodType<CustomFieldDeletion>;
+
+/** Runtime validator for ListFormsInput. */
+export const ListFormsInputSchema = z.strictObject({
+  "perPage": z.number().int().optional(),
+  "after": z.string().optional(),
+}) satisfies z.ZodType<ListFormsInput>;
+
+/** Runtime validator for FormMetadata. */
+export const FormMetadataSchema = z.strictObject({
+  "id": signedIntegerSchema,
+  "name": z.string(),
+  "type": z.string(),
+}) satisfies z.ZodType<FormMetadata>;
+
+/** Runtime validator for FormsPage. */
+export const FormsPageSchema = z.strictObject({
+  "forms": z.array(FormMetadataSchema).nullable(),
+  "nextCursor": z.string(),
+}) satisfies z.ZodType<FormsPage>;
+
+/** Runtime validator for ListFormSubscribersInput. */
+export const ListFormSubscribersInputSchema = z.strictObject({
+  "formId": signedIntegerSchema,
+  "perPage": signedIntegerSchema.optional(),
+  "after": z.string().optional(),
+}) satisfies z.ZodType<ListFormSubscribersInput>;
+
+/** Runtime validator for AddSubscriberToFormInput. */
+export const AddSubscriberToFormInputSchema = z.strictObject({
+  "formId": signedIntegerSchema,
+  "subscriberId": signedIntegerSchema,
+  "referrer": z.string(),
+}) satisfies z.ZodType<AddSubscriberToFormInput>;
+
+/** Runtime validator for ListSequencesInput. */
+export const ListSequencesInputSchema = z.strictObject({
+  "perPage": z.number().int().optional(),
+  "after": z.string().optional(),
+}) satisfies z.ZodType<ListSequencesInput>;
+
+/** Runtime validator for SequenceMetadata. */
+export const SequenceMetadataSchema = z.strictObject({
+  "id": signedIntegerSchema,
+  "name": z.string(),
+  "active": z.boolean(),
+  "repeat": z.boolean(),
+}) satisfies z.ZodType<SequenceMetadata>;
+
+/** Runtime validator for SequencesPage. */
+export const SequencesPageSchema = z.strictObject({
+  "sequences": z.array(SequenceMetadataSchema).nullable(),
+  "nextCursor": z.string(),
+}) satisfies z.ZodType<SequencesPage>;
+
+/** Runtime validator for ListSequenceSubscribersInput. */
+export const ListSequenceSubscribersInputSchema = z.strictObject({
+  "sequenceId": signedIntegerSchema,
+  "perPage": signedIntegerSchema.optional(),
+  "after": z.string().optional(),
+}) satisfies z.ZodType<ListSequenceSubscribersInput>;
+
+/** Runtime validator for AddSubscriberToSequenceInput. */
+export const AddSubscriberToSequenceInputSchema = z.strictObject({
+  "sequenceId": signedIntegerSchema,
+  "subscriberId": signedIntegerSchema,
+}) satisfies z.ZodType<AddSubscriberToSequenceInput>;
+
+/** Runtime validator for ListTagSubscribersInput. */
+export const ListTagSubscribersInputSchema = z.strictObject({
+  "tagId": signedIntegerSchema,
+  "perPage": signedIntegerSchema.optional(),
+  "after": z.string().optional(),
+}) satisfies z.ZodType<ListTagSubscribersInput>;

@@ -7,7 +7,7 @@ from __future__ import annotations
 import json
 from dataclasses import dataclass
 from datetime import UTC, datetime
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import httpx
 from dex_connectors.sdk import (
@@ -34,6 +34,9 @@ from ._generated.config import Config as Config
 from ._generated.config import Credentials as Credentials
 from ._generated.definitions import GET_CUSTOMER_DEFINITION
 from .models import CustomerProfile, GetCustomerInput
+
+if TYPE_CHECKING:
+    from . import management
 
 _GET_CUSTOMER_GRAPHQL = (
     "query GetCustomer($businessId: ID!, $customerId: ID!) "
@@ -97,7 +100,7 @@ def _decode_customer(body: bytes, input: GetCustomerInput) -> CustomerProfile | 
 
 
 class Client:
-    """Resolve a Wave Full Access Token per call and read customers."""
+    """Resolve a Wave Full Access Token per call and manage customers, products, and invoices."""
 
     def __init__(
         self,
@@ -123,12 +126,113 @@ class Client:
         """Bind the getCustomer Query to this client."""
         return GetCustomerOperation(self)
 
+    def list_customers(self) -> management.ListCustomersOperation:
+        """List one page of customers for a business."""
+        from .management import ListCustomersOperation
+
+        return ListCustomersOperation(self)
+
+    def create_customer(self) -> management.CreateCustomerOperation:
+        """Create a named customer in a business."""
+        from .management import CreateCustomerOperation
+
+        return CreateCustomerOperation(self)
+
+    def update_customer(self) -> management.UpdateCustomerOperation:
+        """Replace a customer's name by ID."""
+        from .management import UpdateCustomerOperation
+
+        return UpdateCustomerOperation(self)
+
+    def delete_customer(self) -> management.DeleteCustomerOperation:
+        """Delete a customer by ID."""
+        from .management import DeleteCustomerOperation
+
+        return DeleteCustomerOperation(self)
+
+    def list_products(self) -> management.ListProductsOperation:
+        """List one page of products and services for a business."""
+        from .management import ListProductsOperation
+
+        return ListProductsOperation(self)
+
+    def get_product(self) -> management.GetProductOperation:
+        """Read a product by business and product IDs."""
+        from .management import GetProductOperation
+
+        return GetProductOperation(self)
+
+    def create_product(self) -> management.CreateProductOperation:
+        """Create a priced product in a business."""
+        from .management import CreateProductOperation
+
+        return CreateProductOperation(self)
+
+    def update_product(self) -> management.UpdateProductOperation:
+        """Replace a product's name and unit price."""
+        from .management import UpdateProductOperation
+
+        return UpdateProductOperation(self)
+
+    def archive_product(self) -> management.ArchiveProductOperation:
+        """Archive a product by ID."""
+        from .management import ArchiveProductOperation
+
+        return ArchiveProductOperation(self)
+
+    def list_invoices(self) -> management.ListInvoicesOperation:
+        """List one page of invoices for a business."""
+        from .management import ListInvoicesOperation
+
+        return ListInvoicesOperation(self)
+
+    def get_invoice(self) -> management.GetInvoiceOperation:
+        """Read an invoice by business and invoice IDs."""
+        from .management import GetInvoiceOperation
+
+        return GetInvoiceOperation(self)
+
+    def create_invoice(self) -> management.CreateInvoiceOperation:
+        """Create an invoice for one customer and one product."""
+        from .management import CreateInvoiceOperation
+
+        return CreateInvoiceOperation(self)
+
+    def update_invoice(self) -> management.UpdateInvoiceOperation:
+        """Replace an invoice title by ID."""
+        from .management import UpdateInvoiceOperation
+
+        return UpdateInvoiceOperation(self)
+
+    def approve_invoice(self) -> management.ApproveInvoiceOperation:
+        """Approve an invoice by ID."""
+        from .management import ApproveInvoiceOperation
+
+        return ApproveInvoiceOperation(self)
+
+    def delete_invoice(self) -> management.DeleteInvoiceOperation:
+        """Delete an invoice by ID."""
+        from .management import DeleteInvoiceOperation
+
+        return DeleteInvoiceOperation(self)
+
+    def send_invoice(self) -> management.SendInvoiceOperation:
+        """Email an approved invoice to a recipient."""
+        from .management import SendInvoiceOperation
+
+        return SendInvoiceOperation(self)
+
     async def aclose(self) -> None:
         """Close the HTTP client when this client created it."""
         if self._owns_client:
             await self.http_client.aclose()
 
     async def _get(self, call: Call, input: GetCustomerInput) -> _Exchange:
+        return await self._request(
+            call, _GET_CUSTOMER_GRAPHQL, {"businessId": input.business_id, "customerId": input.customer_id}
+        )
+
+    async def _request(self, call: Call, query: str, variables: dict[str, Any]) -> _Exchange:
         try:
             credential = await self.credentials.resolve(call)
             access_token = credential.access_token.reveal()
@@ -137,8 +241,8 @@ class Client:
         if not is_header_safe_credential(access_token):
             return _Exchange(error="credential")
         request_body = {
-            "query": _GET_CUSTOMER_GRAPHQL,
-            "variables": {"businessId": input.business_id, "customerId": input.customer_id},
+            "query": query,
+            "variables": variables,
         }
         try:
             request = self.http_client.build_request(

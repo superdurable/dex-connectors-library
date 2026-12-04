@@ -1,28 +1,76 @@
 # Copyright (c) 2026 Super Durable
 # SPDX-License-Identifier: MIT
-"""TMDB movie operations for Dex connector Steps."""
+"""TMDB movie, TV series and person operations for Dex connector Steps."""
 
 from .client import (
     CONNECTOR_ID,
     DEFECT,
     FOUND,
     GET_MOVIE_DEFINITION,
+    GET_PERSON_DEFINITION,
+    GET_TV_DEFINITION,
     INVALID_RESPONSE,
     NOT_FOUND,
     PROVIDER_REJECTED,
     SEARCH_MOVIES_DEFINITION,
+    SEARCH_PEOPLE_DEFINITION,
+    SEARCH_TV_DEFINITION,
     SEARCHED,
     Client,
     Config,
     Credentials,
     GetMovieOperation,
+    GetPersonOperation,
+    GetTVOperation,
     SearchMoviesOperation,
+    SearchPeopleOperation,
+    SearchTVOperation,
 )
 from .connection import Connection, new_connection, new_connection_with_operations, new_project_connection
-from .models import GetMovieInput, Movie, MoviePage, SearchMoviesInput
-from .steps import new_get_movie_step, new_search_movies_step
+from .models import (
+    GetMovieInput,
+    GetPersonInput,
+    GetTVInput,
+    Movie,
+    MoviePage,
+    PeoplePage,
+    Person,
+    SearchMoviesInput,
+    SearchPeopleInput,
+    SearchTVInput,
+    TVPage,
+    TVSeries,
+)
+from .steps import (
+    new_get_movie_step,
+    new_get_person_step,
+    new_get_tv_step,
+    new_search_movies_step,
+    new_search_people_step,
+    new_search_tv_step,
+)
 
 __all__ = [
+    "SEARCH_TV_DEFINITION",
+    "GET_TV_DEFINITION",
+    "SEARCH_PEOPLE_DEFINITION",
+    "GET_PERSON_DEFINITION",
+    "SearchTVOperation",
+    "GetTVOperation",
+    "SearchPeopleOperation",
+    "GetPersonOperation",
+    "SearchTVInput",
+    "GetTVInput",
+    "SearchPeopleInput",
+    "GetPersonInput",
+    "TVPage",
+    "TVSeries",
+    "PeoplePage",
+    "Person",
+    "new_search_tv_step",
+    "new_get_tv_step",
+    "new_search_people_step",
+    "new_get_person_step",
     "Client",
     "Config",
     "Connection",

@@ -4,7 +4,7 @@ Install the Go module with `go get github.com/superdurable/dex-connectors-librar
 
 Moved from `github.com/superdurable/dex-connectors-library/connectors/unsplash`.
 
-Public Unsplash photo, collection, user, and topic reads for Dex. The connector uses the public JSON API with an application Access Key in `Authorization: Client-ID`.
+Go, Python, and TypeScript all support the 15 operations below, including public photo, collection, user, and topic reads and download tracking. The connector uses the public JSON API with an application Access Key in `Authorization: Client-ID`.
 
 | Operation | Endpoint | Happy branch |
 | --- | --- | --- |
@@ -67,4 +67,4 @@ browsing through a Worker and Client.
 - [Unsplash API documentation](https://unsplash.com/documentation) documents application registration, `Client-ID` authentication, public endpoints, inputs, response fields, and HTTP statuses.
 - [Unsplash API guidelines](https://help.unsplash.com/en/articles/2511245-unsplash-api-guidelines) document image hotlinking, attribution, and download tracking.
 
-Live Unsplash authorization and provider responses remain unverified. The Go mock-backed Flow test and TypeScript real-Dex stand-in integration exercise the public application paths. Go-recorded conformance scenarios replay in Python and TypeScript.
+Live Unsplash authorization and provider responses remain unverified. The Go mock-backed Flow test and both language integrations exercise public application paths on a local Dex server. Python and TypeScript replay the Go-recorded scenarios and also run each new Flow with a stand-in provider, including a retry after a tracking request receives 503.

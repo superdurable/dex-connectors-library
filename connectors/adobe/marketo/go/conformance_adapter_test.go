@@ -64,7 +64,7 @@ func newConformanceInvoker(t *testing.T, scenario conformanceScenario, endpoint 
 		},
 	}, WithHTTPClient(transport))
 	require.NoError(t, err)
-	if strings.HasSuffix(scenario.Name, "-credentialLostAfterUnknown") {
+	if strings.HasSuffix(scenario.Name, "-credentialLostAfterUnknown") || scenario.Name == "listActivityTypes-credentialUnavailable" {
 		client.credentials = reauthorizationCredentialProvider{}
 	}
 	retryContext := &conformanceMarketoRetryContext{attempt: 1}

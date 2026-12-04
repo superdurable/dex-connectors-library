@@ -9,29 +9,50 @@ from dex_connectors.sdk import ConnectionRef, Query, Call, SecretString
 from dex_connectors.sdk.projectconfig import ConnectionKey, LoadedProject
 
 from ..client import Client, Config, Credentials
-from .definitions import CONNECTOR_ID, GET_CUSTOMERS_BY_EMAIL_DEFINITION
-from ..models import CustomerLookupPage, GetCustomersByEmailInput
+from .definitions import CONNECTOR_ID, GET_CAMPAIGN_DEFINITION, GET_CAMPAIGN_METRICS_DEFINITION, GET_CUSTOMERS_BY_EMAIL_DEFINITION, LIST_CAMPAIGNS_DEFINITION
+from ..models import CampaignMetrics, CampaignSummary, CampaignsPage, CustomerLookupPage, GetCampaignInput, GetCampaignMetricsInput, GetCustomersByEmailInput, ListCampaignsInput
 
 class Connection:
 
-    __slots__ = ('_get_customers_by_email', '_client', 'reference')
+    __slots__ = ('_get_customers_by_email', '_get_campaign', '_list_campaigns', '_get_campaign_metrics', '_client', 'reference')
 
     def __init__(self,
         reference: ConnectionRef,
         get_customers_by_email: Query[GetCustomersByEmailInput, CustomerLookupPage],
+        get_campaign: Query[GetCampaignInput, CampaignSummary],
+        list_campaigns: Query[ListCampaignsInput, CampaignsPage],
+        get_campaign_metrics: Query[GetCampaignMetricsInput, CampaignMetrics],
         client: Client | None = None,
     ) -> None:
         reference.validate()
-        if reference.provider != CONNECTOR_ID or get_customers_by_email is None:
+        if reference.provider != CONNECTOR_ID or get_customers_by_email is None or get_campaign is None or list_campaigns is None or get_campaign_metrics is None:
             raise ValueError("Customer.io connection provider and operations are required")
         if get_customers_by_email.definition().operation != GET_CUSTOMERS_BY_EMAIL_DEFINITION.operation:
             raise ValueError("Customer.io connection operation identity differs")
+        if get_campaign.definition().operation != GET_CAMPAIGN_DEFINITION.operation:
+            raise ValueError("Customer.io connection operation identity differs")
+        if list_campaigns.definition().operation != LIST_CAMPAIGNS_DEFINITION.operation:
+            raise ValueError("Customer.io connection operation identity differs")
+        if get_campaign_metrics.definition().operation != GET_CAMPAIGN_METRICS_DEFINITION.operation:
+            raise ValueError("Customer.io connection operation identity differs")
         self.reference = reference
         self._get_customers_by_email = get_customers_by_email
+        self._get_campaign = get_campaign
+        self._list_campaigns = list_campaigns
+        self._get_campaign_metrics = get_campaign_metrics
         self._client = client
 
     def get_customers_by_email(self) -> Query[GetCustomersByEmailInput, CustomerLookupPage]:
         return self._get_customers_by_email
+
+    def get_campaign(self) -> Query[GetCampaignInput, CampaignSummary]:
+        return self._get_campaign
+
+    def list_campaigns(self) -> Query[ListCampaignsInput, CampaignsPage]:
+        return self._list_campaigns
+
+    def get_campaign_metrics(self) -> Query[GetCampaignMetricsInput, CampaignMetrics]:
+        return self._get_campaign_metrics
 
     async def aclose(self) -> None:
         if self._client is not None:
@@ -49,16 +70,19 @@ setattr(Connection, '__module__', 'dex_connectors.customerio.connection')
 def new_connection(client: Client, reference: ConnectionRef) -> Connection:
     if client is None:
         raise ValueError("Customer.io client is required")
-    return Connection(reference, client.get_customers_by_email(), client)
+    return Connection(reference, client.get_customers_by_email(), client.get_campaign(), client.list_campaigns(), client.get_campaign_metrics(), client)
 
 setattr(new_connection, '__module__', 'dex_connectors.customerio.connection')
 
 
 def new_connection_with_operations(
     get_customers_by_email: Query[GetCustomersByEmailInput, CustomerLookupPage],
+    get_campaign: Query[GetCampaignInput, CampaignSummary],
+    list_campaigns: Query[ListCampaignsInput, CampaignsPage],
+    get_campaign_metrics: Query[GetCampaignMetricsInput, CampaignMetrics],
     reference: ConnectionRef,
 ) -> Connection:
-    return Connection(reference, get_customers_by_email)
+    return Connection(reference, get_customers_by_email, get_campaign, list_campaigns, get_campaign_metrics)
 
 setattr(new_connection_with_operations, '__module__', 'dex_connectors.customerio.connection')
 

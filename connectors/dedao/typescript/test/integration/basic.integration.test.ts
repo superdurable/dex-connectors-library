@@ -21,8 +21,18 @@ it('retries a provider 503 and persists the result through real Dex', async () =
   let attempts = 0;
   const server = createServer((_request, response) => {
     attempts++;
-    if (attempts === 1) { response.writeHead(503).end(); return; }
-    response.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify({ success: true, data: { status: 'success', note_id: 'note-123' } }));
+    if (attempts === 1) {
+      response.writeHead(503).end();
+      return;
+    }
+    response
+      .writeHead(200, { 'Content-Type': 'application/json' })
+      .end(
+        JSON.stringify({
+          SUCCESS: true,
+          DATA: { STATUS: 'success', NOTE_ID: '笔记-123', content: 'private test text' },
+        }),
+      );
   });
   server.listen(0, '127.0.0.1');
   await once(server, 'listening');
@@ -30,8 +40,22 @@ it('retries a provider 503 and persists the result through real Dex', async () =
   if (!address || typeof address === 'string') throw new Error('Dedao fixture port unavailable');
   const directory = await mkdtemp(join(tmpdir(), 'dex-dedao-ts-integration-'));
   const cache = openBlobCache({ directory, maxBytes: 64 * 1024 * 1024 });
-  const credentials: Credentials = { apiKey: new SecretString('gk_live_test-secret'), clientID: new SecretString('cli_test-client') };
-  const provider = new DedaoClient({}, { resolve: async () => credentials }, { send: request => sendProviderRequest({ ...request, url: `http://127.0.0.1:${address.port}/open/api/v1/resource/note/task/progress`, addressPolicy: 'privateNetworkHTTP' }) });
+  const credentials: Credentials = {
+    apiKey: new SecretString('gk_live_test-secret'),
+    clientID: new SecretString('cli_test-client'),
+  };
+  const provider = new DedaoClient(
+    {},
+    { resolve: async () => credentials },
+    {
+      send: (request) =>
+        sendProviderRequest({
+          ...request,
+          url: `http://127.0.0.1:${address.port}/open/api/v1/resource/note/task/progress`,
+          addressPolicy: 'privateNetworkHTTP',
+        }),
+    },
+  );
   const connection = newConnection(provider, { provider: 'dedao', name: ConnectionName });
   const flow = new DedaoInspectionFlow(connection);
   const registry = new Registry([flow]);
@@ -44,11 +68,13 @@ it('retries a provider 503 and persists the result through real Dex', async () =
     await client.startFlow(flow, flowId, { taskID: 'task-123' });
     const result = await client.waitForFlow(flowId, 60_000);
     expect(result.status, result.errorMessage).toBe('completed');
-    expect(result.singleOutput()).toEqual({ taskID: 'task-123', status: 'success', noteID: 'note-123' });
+    expect(result.singleOutput()).toEqual({ taskID: 'task-123', status: 'success', noteID: '笔记-123' });
     expect(attempts).toBe(2);
   } finally {
-    await client.close(); await worker.close(); cache.close();
+    await client.close();
+    await worker.close();
+    cache.close();
     await rm(directory, { recursive: true, force: true });
-    await new Promise<void>(resolve => server.close(() => resolve()));
+    await new Promise<void>((resolve) => server.close(() => resolve()));
   }
 }, 120_000);

@@ -2,6 +2,8 @@
 # SPDX-License-Identifier: MIT
 """Runnable Suxin listOrganizations Flow."""
 
+from dataclasses import dataclass
+
 import dex
 from dex_connectors.sdk import QueryResult
 
@@ -16,6 +18,11 @@ CONNECTION_NAME = "suxin"
 _RESULT = dex.Attribute("suxin-result", ListOrganizationsOutput)
 
 
+@dataclass(frozen=True)
+class OrganizationDirectoryRequest:
+    """List the organizations for the configured Suxin application."""
+
+
 def map_to_operation_input(request: ListOrganizationsInput) -> ListOrganizationsInput:
     """Forward the provider request."""
     return request
@@ -23,9 +30,9 @@ def map_to_operation_input(request: ListOrganizationsInput) -> ListOrganizations
 
 # dex:group group-id:suxin group-label:"Suxin"
 # dex:explanation text:"Start the Suxin query."
-class _StartQuery(dex.Step[ListOrganizationsInput]):
-    def execute(self, context: dex.Context, input: ListOrganizationsInput) -> dex.StepDecision:
-        return dex.go_to(dex.StepRef("CallProvider"), input)
+class _StartQuery(dex.Step[OrganizationDirectoryRequest]):
+    def execute(self, context: dex.Context, input: OrganizationDirectoryRequest) -> dex.StepDecision:
+        return dex.go_to(dex.StepRef("CallProvider"), ListOrganizationsInput())
 
 
 # dex:group group-id:suxin group-label:"Suxin"
@@ -36,7 +43,7 @@ class _CompleteQuery(dex.Step[QueryResult[ListOrganizationsOutput]]):
         return dex.graceful_complete(input.value)
 
 
-class ListOrganizationsFlow(dex.Flow[ListOrganizationsInput]):
+class ListOrganizationsFlow(dex.Flow[OrganizationDirectoryRequest]):
     """Run one Suxin query through the static connection."""
 
     def __init__(self, connection: Connection) -> None:
@@ -62,7 +69,7 @@ class ListOrganizationsFlow(dex.Flow[ListOrganizationsInput]):
         """Return this example's stable Flow identity."""
         return "ListOrganizationsSuxin"
 
-    def get_steps(self) -> dex.StepList[ListOrganizationsInput]:
+    def get_steps(self) -> dex.StepList[OrganizationDirectoryRequest]:
         """Register the provider and persistence Steps."""
         return dex.StepList.start_step(self._start).other_steps(self._call, self._complete)
 

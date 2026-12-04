@@ -40,13 +40,19 @@ def test_manifest_operations_branches_and_defaults() -> None:
         (RECEIVE_MESSAGES_DEFINITION, "mutation"),
         (DELETE_MESSAGE_DEFINITION, "mutation"),
         (CHANGE_MESSAGE_VISIBILITY_DEFINITION, "mutation"),
+        (package.SEND_MESSAGE_DEFINITION, "mutation"),
+        (package.LIST_QUEUES_DEFINITION, "query"),
+        (package.CREATE_QUEUE_DEFINITION, "mutation"),
+        (package.GET_QUEUE_URL_DEFINITION, "query"),
+        (package.GET_QUEUE_ATTRIBUTES_DEFINITION, "query"),
+        (package.SET_QUEUE_ATTRIBUTE_DEFINITION, "mutation"),
+        (package.DELETE_QUEUE_DEFINITION, "mutation"),
     )
     implemented_operation_names = {
         definition.operation.operation_id for definition, _ in implemented_definitions
     }
-    assert python["operations"] == [
-        operation_name for operation_name in operations if operation_name in implemented_operation_names
-    ]
+    assert set(python["operations"]) == implemented_operation_names == set(operations)
+    assert len(python["operations"]) == len(implemented_operation_names)
     for definition, kind in implemented_definitions:
         operation = operations[definition.operation.operation_id]
         assert operation["kind"] == kind
@@ -87,6 +93,7 @@ def test_factory_parameters_match_declared_branch_fields() -> None:
         "map_to_operation_input",
         "result_attribute",
         "step_options_override",
+        "max_sends_override",
     }
     for factory in document["factories"]:
         parameters = set(inspect.signature(getattr(package, factory["name"])).parameters)

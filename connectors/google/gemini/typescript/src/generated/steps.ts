@@ -2,10 +2,125 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { goToBranch, newQueryStep, type Query, type QueryResult, type QueryStep, type QueryStepConfig } from '@superdurable/connectors-sdk';
+import { goToBranch, newMutationStep, type Mutation, type MutationResult, type MutationStep, type MutationStepConfig, newQueryStep, type Query, type QueryResult, type QueryStep, type QueryStepConfig } from '@superdurable/connectors-sdk';
 import type { StepTarget } from '@superdurable/dex';
 import type { Connection } from './connection.js';
-import type { GenerateContentRequest, GenerateContentResponse } from './models.js';
+import type { ListFileSearchStoresInput, FileSearchStoresPage, GetFileSearchStoreInput, FileSearchStore, CreateFileSearchStoreInput, DeleteFileSearchStoreInput, DeleteFileSearchStoreOutput, GenerateContentRequest, GenerateContentResponse } from './models.js';
+
+/** Configuration for the listFileSearchStores connector Step. */
+export interface ListFileSearchStoresStepConfig<StepInput, OperationInput = ListFileSearchStoresInput, OperationOutput = FileSearchStoresPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listFileSearchStores(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Gemini returned the requested File Search stores page. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** Gemini conclusively rejected the listing. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Gemini returned malformed or oversized store JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local page input or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listFileSearchStores Step from a named connection. */
+export function newListFileSearchStoresStep<StepInput, OperationInput = ListFileSearchStoresInput, OperationOutput = FileSearchStoresPage>(configuration: ListFileSearchStoresStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listFileSearchStores(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getFileSearchStore connector Step. */
+export interface GetFileSearchStoreStepConfig<StepInput, OperationInput = GetFileSearchStoreInput, OperationOutput = FileSearchStore> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getFileSearchStore(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Gemini returned the store. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** No store has that name. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Gemini conclusively rejected the read. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Gemini returned malformed or oversized store JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local store name or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getFileSearchStore Step from a named connection. */
+export function newGetFileSearchStoreStep<StepInput, OperationInput = GetFileSearchStoreInput, OperationOutput = FileSearchStore>(configuration: GetFileSearchStoreStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getFileSearchStore(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the createFileSearchStore connector Step. */
+export interface CreateFileSearchStoreStepConfig<StepInput, OperationInput = CreateFileSearchStoreInput, OperationOutput = FileSearchStore> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ createFileSearchStore(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Gemini created or read back the store. */
+  created: StepTarget<MutationResult<OperationOutput>>;
+  /** Gemini conclusively rejected the create. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** A prior create may have succeeded but read-back could not confirm it after the send cap. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local store input, credentials, or checkpoint are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the createFileSearchStore Step from a named connection. */
+export function newCreateFileSearchStoreStep<StepInput, OperationInput = CreateFileSearchStoreInput, OperationOutput = FileSearchStore>(configuration: CreateFileSearchStoreStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, created, providerRejected, uncertain, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.createFileSearchStore(), connection: connection.reference, branches: [
+    goToBranch("created", created),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the deleteFileSearchStore connector Step. */
+export interface DeleteFileSearchStoreStepConfig<StepInput, OperationInput = DeleteFileSearchStoreInput, OperationOutput = DeleteFileSearchStoreOutput> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ deleteFileSearchStore(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Gemini deleted the store or it was already absent. */
+  deleted: StepTarget<MutationResult<OperationOutput>>;
+  /** Gemini conclusively rejected the delete. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local store name or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the deleteFileSearchStore Step from a named connection. */
+export function newDeleteFileSearchStoreStep<StepInput, OperationInput = DeleteFileSearchStoreInput, OperationOutput = DeleteFileSearchStoreOutput>(configuration: DeleteFileSearchStoreStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, deleted, providerRejected, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.deleteFileSearchStore(), connection: connection.reference, branches: [
+    goToBranch("deleted", deleted),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
 
 /** Configuration for the generateContent connector Step. */
 export interface GenerateContentStepConfig<StepInput, OperationInput = GenerateContentRequest, OperationOutput = GenerateContentResponse> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {

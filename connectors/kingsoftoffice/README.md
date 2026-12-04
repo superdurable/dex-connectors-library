@@ -13,3 +13,11 @@ The [`typescript/`](typescript/) package implements `listFolderFiles` with the s
 ## Python
 
 The [Python package](python/README.md) implements the same Query with Go-recorded conformance and a [runnable Flow](python/examples/folder_files/README.md).
+
+## Java
+
+The [Java package](java/README.md) lists one folder page, caches the application token across Step retries, and signs folder requests when the WPS application requires KSO-1 signing.
+
+## Rust
+
+The [Rust package](rust/README.md) exposes the same one-page file metadata Query and KSO-1 signing option with a runnable Worker.

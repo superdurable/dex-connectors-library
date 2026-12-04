@@ -2,11 +2,13 @@
 # SPDX-License-Identifier: MIT
 """Authenticated Copper reads with Go-compatible decisions."""
 
+from __future__ import annotations
+
 import json
 import re
 from dataclasses import dataclass
 from datetime import UTC, datetime
-from typing import Any, TypeVar
+from typing import TYPE_CHECKING, Any, TypeVar
 
 import httpx
 from dex_connectors.sdk import (
@@ -34,6 +36,9 @@ from ._generated.config import Credentials as Credentials
 from ._generated.definitions import GET_LEAD_DEFINITION, LIST_LEAD_STATUSES_DEFINITION
 from .models import GetLeadInput, LeadMetadata, LeadStatusesList, LeadStatusMetadata, ListLeadStatusesInput
 
+if TYPE_CHECKING:
+    from . import limited, mutations, queries
+
 Output = TypeVar("Output")
 USER_AGENT = "Dex Connector (https://superdurable.io)"
 
@@ -52,6 +57,14 @@ class _Outcome:
         if self.is_retry:
             return QueryAttempt.retry(self.failure, self.retry_after_seconds)
         return QueryAttempt.branch_result(self.branch, empty, Receipt(), self.failure)
+
+
+@dataclass(frozen=True, slots=True)
+class _ProviderResponse:
+    status: int = 0
+    body: bytes = b""
+    retry_after: float = 0
+    error: str = ""
 
 
 def _failure(operation: str, branch: str, kind: FailureKind, message: str) -> _Outcome:
@@ -85,13 +98,199 @@ class Client:
         self.http_client = http_client or new_provider_http_client(config.timeout_seconds)
         self._owns_client = http_client is None
 
-    def list_lead_statuses(self) -> "ListLeadStatusesOperation":
+    def list_lead_statuses(self) -> ListLeadStatusesOperation:
         """Bind the lead status discovery Query."""
         return ListLeadStatusesOperation(self)
 
-    def get_lead(self) -> "GetLeadOperation":
+    def get_lead(self) -> GetLeadOperation:
         """Bind the lead metadata Query."""
         return GetLeadOperation(self)
+
+    def get_company(self) -> queries.GetCompanyOperation:
+        """Bind the getCompany Query to this client."""
+        from .queries import GetCompanyOperation
+
+        return GetCompanyOperation(self)
+
+    def list_companies(self) -> queries.ListCompaniesOperation:
+        """Bind the listCompanies Query to this client."""
+        from .queries import ListCompaniesOperation
+
+        return ListCompaniesOperation(self)
+
+    def get_person(self) -> queries.GetPersonOperation:
+        """Bind the getPerson Query to this client."""
+        from .queries import GetPersonOperation
+
+        return GetPersonOperation(self)
+
+    def list_people(self) -> queries.ListPeopleOperation:
+        """Bind the listPeople Query to this client."""
+        from .queries import ListPeopleOperation
+
+        return ListPeopleOperation(self)
+
+    def list_customer_sources(self) -> queries.ListCustomerSourcesOperation:
+        """Bind the listCustomerSources Query to this client."""
+        from .queries import ListCustomerSourcesOperation
+
+        return ListCustomerSourcesOperation(self)
+
+    def list_users(self) -> queries.ListUsersOperation:
+        """Bind the listUsers Query to this client."""
+        from .queries import ListUsersOperation
+
+        return ListUsersOperation(self)
+
+    def list_tasks(self) -> queries.ListTasksOperation:
+        """Bind the listTasks Query to this client."""
+        from .queries import ListTasksOperation
+
+        return ListTasksOperation(self)
+
+    def get_task(self) -> queries.GetTaskOperation:
+        """Bind the getTask Query to this client."""
+        from .queries import GetTaskOperation
+
+        return GetTaskOperation(self)
+
+    def list_projects(self) -> queries.ListProjectsOperation:
+        """Bind the listProjects Query to this client."""
+        from .queries import ListProjectsOperation
+
+        return ListProjectsOperation(self)
+
+    def get_project(self) -> queries.GetProjectOperation:
+        """Bind the getProject Query to this client."""
+        from .queries import GetProjectOperation
+
+        return GetProjectOperation(self)
+
+    def list_opportunities(self) -> queries.ListOpportunitiesOperation:
+        """Bind the listOpportunities Query to this client."""
+        from .queries import ListOpportunitiesOperation
+
+        return ListOpportunitiesOperation(self)
+
+    def get_opportunity(self) -> queries.GetOpportunityOperation:
+        """Bind the getOpportunity Query to this client."""
+        from .queries import GetOpportunityOperation
+
+        return GetOpportunityOperation(self)
+
+    def list_leads(self) -> queries.ListLeadsOperation:
+        """Bind the listLeads Query to this client."""
+        from .queries import ListLeadsOperation
+
+        return ListLeadsOperation(self)
+
+    def update_company(self) -> mutations.UpdateCompanyOperation:
+        """Bind the updateCompany Mutation to this client."""
+        from .mutations import UpdateCompanyOperation
+
+        return UpdateCompanyOperation(self)
+
+    def delete_company(self) -> mutations.DeleteCompanyOperation:
+        """Bind the deleteCompany Mutation to this client."""
+        from .mutations import DeleteCompanyOperation
+
+        return DeleteCompanyOperation(self)
+
+    def update_person(self) -> mutations.UpdatePersonOperation:
+        """Bind the updatePerson Mutation to this client."""
+        from .mutations import UpdatePersonOperation
+
+        return UpdatePersonOperation(self)
+
+    def delete_person(self) -> mutations.DeletePersonOperation:
+        """Bind the deletePerson Mutation to this client."""
+        from .mutations import DeletePersonOperation
+
+        return DeletePersonOperation(self)
+
+    def update_task(self) -> mutations.UpdateTaskOperation:
+        """Bind the updateTask Mutation to this client."""
+        from .mutations import UpdateTaskOperation
+
+        return UpdateTaskOperation(self)
+
+    def delete_task(self) -> mutations.DeleteTaskOperation:
+        """Bind the deleteTask Mutation to this client."""
+        from .mutations import DeleteTaskOperation
+
+        return DeleteTaskOperation(self)
+
+    def update_project(self) -> mutations.UpdateProjectOperation:
+        """Bind the updateProject Mutation to this client."""
+        from .mutations import UpdateProjectOperation
+
+        return UpdateProjectOperation(self)
+
+    def delete_project(self) -> mutations.DeleteProjectOperation:
+        """Bind the deleteProject Mutation to this client."""
+        from .mutations import DeleteProjectOperation
+
+        return DeleteProjectOperation(self)
+
+    def update_opportunity(self) -> mutations.UpdateOpportunityOperation:
+        """Bind the updateOpportunity Mutation to this client."""
+        from .mutations import UpdateOpportunityOperation
+
+        return UpdateOpportunityOperation(self)
+
+    def delete_opportunity(self) -> mutations.DeleteOpportunityOperation:
+        """Bind the deleteOpportunity Mutation to this client."""
+        from .mutations import DeleteOpportunityOperation
+
+        return DeleteOpportunityOperation(self)
+
+    def update_lead(self) -> mutations.UpdateLeadOperation:
+        """Bind the updateLead Mutation to this client."""
+        from .mutations import UpdateLeadOperation
+
+        return UpdateLeadOperation(self)
+
+    def delete_lead(self) -> mutations.DeleteLeadOperation:
+        """Bind the deleteLead Mutation to this client."""
+        from .mutations import DeleteLeadOperation
+
+        return DeleteLeadOperation(self)
+
+    def create_company(self) -> limited.CreateCompanyOperation:
+        """Bind the createCompany Mutation to this client."""
+        from .limited import CreateCompanyOperation
+
+        return CreateCompanyOperation(self)
+
+    def create_person(self) -> limited.CreatePersonOperation:
+        """Bind the createPerson Mutation to this client."""
+        from .limited import CreatePersonOperation
+
+        return CreatePersonOperation(self)
+
+    def create_task(self) -> limited.CreateTaskOperation:
+        """Bind the createTask Mutation to this client."""
+        from .limited import CreateTaskOperation
+
+        return CreateTaskOperation(self)
+
+    def create_project(self) -> limited.CreateProjectOperation:
+        """Bind the createProject Mutation to this client."""
+        from .limited import CreateProjectOperation
+
+        return CreateProjectOperation(self)
+
+    def create_opportunity(self) -> limited.CreateOpportunityOperation:
+        """Bind the createOpportunity Mutation to this client."""
+        from .limited import CreateOpportunityOperation
+
+        return CreateOpportunityOperation(self)
+
+    def create_lead(self) -> limited.CreateLeadOperation:
+        """Bind the createLead Mutation to this client."""
+        from .limited import CreateLeadOperation
+
+        return CreateLeadOperation(self)
 
     async def aclose(self) -> None:
         """Close the transport when this client created it."""
@@ -100,6 +299,77 @@ class Client:
 
     async def get(self, call: Call, operation: str, path: str, has_not_found: bool) -> Any:
         """Fetch JSON or classify a provider failure without retaining its body."""
+        return await self._query(call, operation, path, has_not_found)
+
+    async def _query(
+        self,
+        call: Call,
+        operation: str,
+        path: str,
+        has_not_found: bool,
+        payload: dict[str, object] | None = None,
+    ) -> Any:
+        is_search = payload is not None
+        response = await self._request(call, "POST" if is_search else "GET", path, payload)
+        status = response.status
+        if response.error == "credential":
+            return _failure(operation, "defect", FailureKind.AUTHENTICATION, "Copper credentials are invalid")
+        if response.error == "request":
+            kind = FailureKind.AVAILABILITY if is_search else FailureKind.TRANSPORT
+            return _Outcome("", Failure(kind, "copper", operation, "Copper request failed"), True)
+        if status == 429:
+            return _Outcome(
+                "",
+                Failure(FailureKind.RATE_LIMIT, "copper", operation, "Copper rate limited the request"),
+                True,
+                response.retry_after,
+            )
+        if (status == 408 and not is_search) or status >= 500:
+            return _Outcome(
+                "",
+                Failure(FailureKind.AVAILABILITY, "copper", operation, "Copper is temporarily unavailable"),
+                True,
+                response.retry_after,
+            )
+        if status == 404 and has_not_found:
+            return _failure(operation, "notFound", FailureKind.NOT_FOUND, "Copper did not find the resource")
+        if is_search or status == 200:
+            if response.error == "too_large":
+                return _failure(
+                    operation,
+                    "invalidResponse",
+                    FailureKind.RESPONSE_TOO_LARGE,
+                    "Copper response exceeded the configured limit",
+                )
+            if response.error:
+                return _Outcome(
+                    "",
+                    Failure(FailureKind.TRANSPORT, "copper", operation, "Copper response was interrupted"),
+                    True,
+                )
+        if status != 200:
+            return _failure(
+                operation,
+                "providerRejected",
+                FailureKind.PROVIDER_REJECTION,
+                f"Copper rejected HTTP {status}",
+            )
+        try:
+            return json.loads(response.body)
+        except (ValueError, UnicodeDecodeError):
+            return _failure(
+                operation, "invalidResponse", FailureKind.PROTOCOL, "Copper returned invalid JSON"
+            )
+
+    async def _request(
+        self,
+        call: Call,
+        method: str,
+        path: str,
+        payload: dict[str, object] | None = None,
+        *,
+        write_credentials: bool = False,
+    ) -> _ProviderResponse:
         try:
             credential = await self.credentials.resolve(call)
             api_key = credential.api_key.reveal()
@@ -108,20 +378,16 @@ class Client:
                 not is_header_safe_credential(api_key)
                 or not is_header_safe_credential(user_email)
                 or "@" not in user_email
-                or user_email.strip() != user_email
+                or (method == "GET" and not write_credentials and user_email.strip() != user_email)
             ):
-                raise ValueError("invalid Copper credentials")
+                return _ProviderResponse(error="credential")
         except (ValueError, LookupError, OSError, AttributeError):
-            return _failure(
-                operation,
-                "defect",
-                FailureKind.AUTHENTICATION,
-                "connection credentials are unavailable or invalid",
-            )
+            return _ProviderResponse(error="credential")
         try:
             request = self.http_client.build_request(
-                "GET",
+                method,
                 self.base_url + path,
+                json=payload,
                 headers={
                     "Accept": "application/json",
                     "Content-Type": "application/json",
@@ -131,68 +397,19 @@ class Client:
                     "User-Agent": USER_AGENT,
                 },
             )
-        except (httpx.HTTPError, ValueError):
-            return _Outcome(
-                "", Failure(FailureKind.TRANSPORT, "copper", operation, "Copper request failed"), True
-            )
-        try:
             response, _ = await send_traced(self.http_client, request)
-        except ProviderTransportError:
-            return _Outcome(
-                "", Failure(FailureKind.TRANSPORT, "copper", operation, "Copper request failed"), True
-            )
+        except (ProviderTransportError, httpx.HTTPError, ValueError):
+            return _ProviderResponse(error="request")
         try:
             status = response.status_code
             retry_after = parse_retry_after(response.headers.get("Retry-After", ""), datetime.now(UTC))
-            if status == 429:
-                return _Outcome(
-                    "",
-                    Failure(FailureKind.RATE_LIMIT, "copper", operation, "Copper rate limited the request"),
-                    True,
-                    retry_after,
-                )
-            if status == 408 or status >= 500:
-                return _Outcome(
-                    "",
-                    Failure(
-                        FailureKind.AVAILABILITY, "copper", operation,
-                        "Copper is temporarily unavailable",
-                    ),
-                    True,
-                    retry_after,
-                )
-            if status == 404 and has_not_found:
-                return _failure(
-                    operation, "notFound", FailureKind.NOT_FOUND, "Copper did not find the resource"
-                )
-            if status != 200:
-                return _failure(
-                    operation,
-                    "providerRejected",
-                    FailureKind.PROVIDER_REJECTION,
-                    f"Copper rejected HTTP {status}",
-                )
             try:
                 body = await read_bounded_body(response, self.max_response_bytes)
             except BodyTooLargeError:
-                return _failure(
-                    operation,
-                    "invalidResponse",
-                    FailureKind.RESPONSE_TOO_LARGE,
-                    "Copper response exceeded the configured limit",
-                )
+                return _ProviderResponse(status=status, retry_after=retry_after, error="too_large")
             except ProviderTransportError:
-                return _Outcome(
-                    "",
-                    Failure(FailureKind.TRANSPORT, "copper", operation, "Copper response was interrupted"),
-                    True,
-                )
-            try:
-                return json.loads(body)
-            except (ValueError, UnicodeDecodeError):
-                return _failure(
-                    operation, "invalidResponse", FailureKind.PROTOCOL, "Copper returned invalid JSON"
-                )
+                return _ProviderResponse(status=status, retry_after=retry_after, error="interrupted")
+            return _ProviderResponse(status, body, retry_after)
         finally:
             await response.aclose()
 
@@ -248,7 +465,9 @@ class GetLeadOperation:
         empty = LeadMetadata()
         if not isinstance(input, GetLeadInput) or not _valid_lead_id(input.lead_id):
             return _failure(
-                "getLead", "defect", FailureKind.VALIDATION,
+                "getLead",
+                "defect",
+                FailureKind.VALIDATION,
                 "lead ID must be a positive decimal identifier",
             ).with_empty(empty)
         response = await self.client.get(call, "getLead", f"/leads/{input.lead_id}", True)
@@ -268,7 +487,9 @@ class GetLeadOperation:
         return QueryAttempt.branch_result(
             "found",
             LeadMetadata(
-                response["id"], response["name"], response["status"],
+                response["id"],
+                response["name"],
+                response["status"],
                 response.get("company_name") or "",
             ),
             Receipt(),
@@ -276,8 +497,7 @@ class GetLeadOperation:
 
 
 def _valid_lead_id(lead_id: str) -> bool:
-    return (
-        isinstance(lead_id, str)
-        and re.fullmatch(r"[0-9]+", lead_id) is not None
-        and 0 < int(lead_id) <= (1 << 63) - 1
-    )
+    if not isinstance(lead_id, str) or re.fullmatch(r"[0-9]+", lead_id) is None:
+        return False
+    digits = lead_id.lstrip("0")
+    return bool(digits) and len(digits) <= 19 and int(digits) <= (1 << 63) - 1

@@ -32,3 +32,5 @@ dexcli visualize flow/workflow.ts --language typescript --schema-version 2.0 --l
 ```
 
 Live Bitbucket authorization and provider response behavior remain unverified.
+
+The Worker also serves the [management operation Flows](operations.ts). Start `BitbucketListBranchesTypeScript` with the workspace and repository slugs from a Bitbucket repository URL. To read a pull request, start `BitbucketGetPullRequestTypeScript` with those slugs and the numeric `pullRequestId` from the pull request URL. Write Flows use the same connection with the required repository or pull request permissions.

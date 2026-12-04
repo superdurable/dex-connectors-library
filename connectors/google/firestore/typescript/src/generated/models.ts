@@ -110,6 +110,68 @@ export interface ListDocumentsInput {
   /** PageToken is returned by the previous page; blank selects the first page. */
   "pageToken"?: string | undefined;
 }
+/** FirestoreDocument contains a document identity and its Firestore REST Value fields. */
+export interface FirestoreDocument {
+  /** Name is the full document resource name. */
+  "name": string;
+  /** FieldsJSON is the document fields as canonical JSON; never persist secret fields. */
+  "fieldsJson"?: string | undefined;
+}
+/** DocumentDetailsPage contains one page of full document values and a next cursor. */
+export interface DocumentDetailsPage {
+  /** Documents are the returned document values. */
+  "documents": Array<FirestoreDocument> | null;
+  /** NextPageToken is blank on the final page. */
+  "nextPageToken": string;
+}
+/** GetDocumentInput selects a document in the default database. */
+export interface GetDocumentInput {
+  /** ProjectID is the project ID from Firestore Databases. */
+  "projectId": string;
+  /** CollectionID is the top-level collection ID. */
+  "collectionId": string;
+  /** DocumentID is the document ID within that collection. */
+  "documentId": string;
+}
+/** WriteDocumentInput supplies Firestore REST Value JSON for a chosen document ID. */
+export interface WriteDocumentInput {
+  /** ProjectID is the project ID from Firestore Databases. */
+  "projectId": string;
+  /** CollectionID is the top-level collection ID. */
+  "collectionId": string;
+  /** DocumentID is a chosen document ID within that collection. */
+  "documentId": string;
+  /** FieldsJSON is a JSON object of field names to Firestore REST Value objects; never include secrets. */
+  "fieldsJson": string;
+}
+/** RunDocumentQueryInput supplies a Firestore structuredQuery JSON object. */
+export interface RunDocumentQueryInput {
+  /** ProjectID is the project ID from Firestore Databases. */
+  "projectId": string;
+  /** StructuredQueryJSON is a Firestore REST structuredQuery object with an explicit limit. */
+  "structuredQueryJson": string;
+}
+/** QueriedDocuments contains documents returned by one bounded structured query. */
+export interface QueriedDocuments {
+  /** Documents are the query matches. */
+  "documents": Array<FirestoreDocument> | null;
+}
+/** ListRootCollectionsInput selects a page of top-level collection IDs. */
+export interface ListRootCollectionsInput {
+  /** ProjectID is the project ID from Firestore Databases. */
+  "projectId": string;
+  /** PageSize is 1 through 100; zero uses 100. */
+  "pageSize"?: number | undefined;
+  /** PageToken is the opaque cursor returned by the prior page. */
+  "pageToken"?: string | undefined;
+}
+/** CollectionsPage contains root collection IDs and the next cursor. */
+export interface CollectionsPage {
+  /** CollectionIDs are top-level collections in the default database. */
+  "collectionIds": Array<string> | null;
+  /** NextPageToken is blank on the final page. */
+  "nextPageToken": string;
+}
 /** Document identifies a Firestore document by its full resource name. */
 export interface Document {
   /** Name has the form projects/{project-id}/databases/(default)/documents/{collection-id}/{document-id}. */
@@ -130,6 +192,57 @@ export const ListDocumentsInputSchema = z.strictObject({
   "pageSize": z.number().int().optional(),
   "pageToken": z.string().optional(),
 }) satisfies z.ZodType<ListDocumentsInput>;
+
+/** Runtime validator for FirestoreDocument. */
+export const FirestoreDocumentSchema = z.strictObject({
+  "name": z.string(),
+  "fieldsJson": z.string().optional(),
+}) satisfies z.ZodType<FirestoreDocument>;
+
+/** Runtime validator for DocumentDetailsPage. */
+export const DocumentDetailsPageSchema = z.strictObject({
+  "documents": z.array(FirestoreDocumentSchema).nullable(),
+  "nextPageToken": z.string(),
+}) satisfies z.ZodType<DocumentDetailsPage>;
+
+/** Runtime validator for GetDocumentInput. */
+export const GetDocumentInputSchema = z.strictObject({
+  "projectId": z.string(),
+  "collectionId": z.string(),
+  "documentId": z.string(),
+}) satisfies z.ZodType<GetDocumentInput>;
+
+/** Runtime validator for WriteDocumentInput. */
+export const WriteDocumentInputSchema = z.strictObject({
+  "projectId": z.string(),
+  "collectionId": z.string(),
+  "documentId": z.string(),
+  "fieldsJson": z.string(),
+}) satisfies z.ZodType<WriteDocumentInput>;
+
+/** Runtime validator for RunDocumentQueryInput. */
+export const RunDocumentQueryInputSchema = z.strictObject({
+  "projectId": z.string(),
+  "structuredQueryJson": z.string(),
+}) satisfies z.ZodType<RunDocumentQueryInput>;
+
+/** Runtime validator for QueriedDocuments. */
+export const QueriedDocumentsSchema = z.strictObject({
+  "documents": z.array(FirestoreDocumentSchema).nullable(),
+}) satisfies z.ZodType<QueriedDocuments>;
+
+/** Runtime validator for ListRootCollectionsInput. */
+export const ListRootCollectionsInputSchema = z.strictObject({
+  "projectId": z.string(),
+  "pageSize": z.number().int().optional(),
+  "pageToken": z.string().optional(),
+}) satisfies z.ZodType<ListRootCollectionsInput>;
+
+/** Runtime validator for CollectionsPage. */
+export const CollectionsPageSchema = z.strictObject({
+  "collectionIds": z.array(z.string()).nullable(),
+  "nextPageToken": z.string(),
+}) satisfies z.ZodType<CollectionsPage>;
 
 /** Runtime validator for Document. */
 export const DocumentSchema = z.strictObject({

@@ -1,0 +1,42 @@
+{
+  "listApplicationTags": {
+    "branches": [
+      {
+        "description": "JPush returned the application tag names.",
+        "id": "listed",
+        "optional": false
+      },
+      {
+        "description": "JPush conclusively rejected the query.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "JPush returned malformed or oversized tags JSON.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "The local AppKey or Master Secret is missing or invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "jiguang",
+      "operationId": "listApplicationTags"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  }
+}

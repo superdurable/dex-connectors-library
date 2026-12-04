@@ -3,8 +3,8 @@
 
 import { SecretString, newQueryBranch, newQueryRetry, type Call, type CredentialProvider, type Failure, type Query, type QueryAttempt, type QueryDefinition } from '@superdurable/connectors-sdk';
 import { BodyTooLargeError, isHeaderSafeCredential, parseRetryAfter, sendProviderRequest, validateBaseURL, type ProviderRequest, type ProviderResponse } from '@superdurable/connectors-sdk/providerhttp';
-import { GetWorkItemDefinition, ListProjectsDefinition } from './generated/definitions.js';
-import type { Config, Credentials, GetWorkItemInput, ListProjectsInput, ProjectMetadata, Projects, WorkItemMetadata } from './generated/models.js';
+import { GetWorkItemDefinition, ListProjectsDefinition, QueryWorkItemsDefinition } from './generated/definitions.js';
+import type { Config, Credentials, GetWorkItemInput, ListProjectsInput, ProjectMetadata, Projects, WorkItemMetadata, QueryWorkItemsInput, WorkItemIDs } from './generated/models.js';
 
 const emptyProjects = (): Projects => ({ projects: [], top: 0, skip: 0 });
 const emptyWorkItem = (): WorkItemMetadata => ({ id: 0, title: '', state: '', workItemType: '' });
@@ -41,11 +41,14 @@ export class AzureDevOpsClient {
     this.sendRequest = options.send ?? sendProviderRequest;
   }
 
+  /** Bind the queryWorkItems Query. */
+  queryWorkItems(): QueryWorkItemsOperation { return new QueryWorkItemsOperation(this); }
+
   /** Bind the project page Query. */ listProjects(): ListProjectsOperation { return new ListProjectsOperation(this); }
   /** Bind the work item Query. */ getWorkItem(): GetWorkItemOperation { return new GetWorkItemOperation(this); }
 
   /** Send one read and classify transport, HTTP, and response-size outcomes. */
-  async exchange(call: Call, operation: string, path: string, hasNotFound: boolean): Promise<ProviderOutcome> {
+  async exchange(call: Call, operation: string, path: string, hasNotFound: boolean, queryText?: string): Promise<ProviderOutcome> {
     let token: string;
     try {
       const resolved = await this.credentials.resolve(call, call.context.cancellationSignal);
@@ -54,8 +57,9 @@ export class AzureDevOpsClient {
     if (!isHeaderSafeCredential(token)) return { branch: 'defect', failure: failure(operation, 'AUTHENTICATION', 'connection credentials are unavailable or invalid') };
     const authorization = Buffer.from(`:${token}`).toString('base64');
     const request: ProviderRequest = {
-      url: `${this.baseUrl}${path}`, method: 'GET',
-      headers: { Accept: 'application/json', Authorization: `Basic ${authorization}`, 'User-Agent': userAgent },
+      url: `${this.baseUrl}${path}`, method: queryText === undefined ? 'GET' : 'POST',
+      body: queryText === undefined ? undefined : Buffer.from(JSON.stringify({ query: queryText })),
+      headers: { ...(queryText === undefined ? {} : { 'Content-Type': 'application/json' }), Accept: 'application/json', Authorization: `Basic ${authorization}`, 'User-Agent': userAgent },
       maxResponseBytes: this.maxResponseBytes, timeoutMs: this.timeoutMs,
       addressPolicy: this.baseUrl.startsWith('https://') ? 'publicHTTPS' : 'privateNetworkHTTP',
       signal: call.context.cancellationSignal,
@@ -75,6 +79,8 @@ export class AzureDevOpsClient {
     if (status === 404 && hasNotFound) return { branch: 'notFound', failure: failure(operation, 'NOT_FOUND', 'Azure DevOps did not find the resource') };
     if (status !== 200) return { branch: 'providerRejected', failure: failure(operation, 'PROVIDER_REJECTION', `Azure DevOps rejected HTTP ${status}`) };
     if (response.body.length > this.maxResponseBytes) return { branch: 'invalidResponse', failure: failure(operation, 'RESPONSE_TOO_LARGE', 'Azure DevOps response exceeded the configured limit') };
+    if (containsAccessToken(response.body, token) || containsAccessToken(response.body, authorization))
+      return { branch: 'defect', failure: failure(operation, 'AUTHENTICATION', 'Azure DevOps returned the connection credential') };
     return { body: response.body };
   }
 }
@@ -122,6 +128,44 @@ export class GetWorkItemOperation implements Query<GetWorkItemInput, WorkItemMet
   }
 }
 
+/** Run one read-only WIQL query in an Azure DevOps project. */
+export class QueryWorkItemsOperation implements Query<QueryWorkItemsInput, WorkItemIDs> {
+  /** Bind the authenticated Azure DevOps client. */
+  constructor(private readonly client: AzureDevOpsClient) {}
+  /** Return the generated WIQL Query contract. */
+  definition(): QueryDefinition { return QueryWorkItemsDefinition; }
+  /** Preserve the order and duplicates of IDs returned by a flat query. */
+  async invoke(call: Call, input: QueryWorkItemsInput): Promise<QueryAttempt<WorkItemIDs>> {
+    const empty: WorkItemIDs = { ids: [] };
+    const queryText = typeof input?.wiql === 'string' ? input.wiql.replace(/^\p{White_Space}+|\p{White_Space}+$/gu, '') : '';
+    if (!input || typeof input.project !== 'string' || ['', '.', '..'].includes(input.project) || Buffer.byteLength(input.project) > 128
+        || /[/?#\\\r\n]/.test(input.project) || Buffer.byteLength(queryText) > 4096
+        || !queryText.toUpperCase().startsWith('SELECT ') || !Number.isInteger(input.top) || input.top < 1 || input.top > 200)
+      return terminal('queryWorkItems', 'defect', 'VALIDATION', 'invalid project, WIQL query, or limit', empty);
+    const project = encodeURIComponent(input.project).replace(/[!'()*]/g, char => '%'+char.charCodeAt(0).toString(16).toUpperCase())
+      .replace(/%(24|26|2B|3A|3D|40)/g, encoded => decodeURIComponent(encoded));
+    const query = new URLSearchParams({ '$top': String(input.top), 'api-version': '7.1' });
+    const result = await this.client.exchange(call, 'queryWorkItems', `/${project}/_apis/wit/wiql?${query}`, false, queryText);
+    if (result.retry) return newQueryRetry(result.failure!, result.retryAfterMs);
+    if (result.failure) return newQueryBranch(result.branch!, empty, {}, result.failure);
+    let page: unknown;
+    try {
+      page = JSON.parse(Buffer.from(result.body!).toString('utf8'), (_key: string, value: unknown, context?: { source?: string }) => {
+        if (isObject(value)) return Object.fromEntries(Object.entries(value).map(([key, field]) => [key.toLowerCase(), field]));
+        if (typeof value === 'number' && context?.source && !/^-?\d+$/.test(context.source)) return NaN;
+        return value;
+      });
+    } catch { return invalid('queryWorkItems', empty); }
+    if (!isObject(page) || page.querytype !== 'flat' || !Array.isArray(page.workitems)) return invalid('queryWorkItems', empty);
+    const ids: number[] = [];
+    for (const row of page.workitems) {
+      if (!isObject(row) || !isPositiveWorkItemID(row.id)) return invalid('queryWorkItems', empty);
+      ids.push(row.id);
+    }
+    return newQueryBranch('listed', { ids });
+  }
+}
+
 function isValidWorkItemID(input: GetWorkItemInput): boolean {
   if (!input || typeof input.workItemId !== 'string' || !/^[0-9]+$/.test(input.workItemId)) return false;
   const digits = input.workItemId.replace(/^0+/, '');
@@ -134,3 +178,24 @@ function invalid<Output>(operation: string, empty: Output): QueryAttempt<Output>
 function isObject(value: unknown): value is Record<string, unknown> { return typeof value === 'object' && value !== null && !Array.isArray(value); }
 function parseJSON(body: Uint8Array): unknown { try { return JSON.parse(Buffer.from(body).toString('utf8')) as unknown; } catch { return undefined; } }
 function headerValue(value: string | string[] | undefined): string { return Array.isArray(value) ? value[0] ?? '' : value ?? ''; }
+
+function containsAccessToken(body: Uint8Array, token: string): boolean {
+  const bytes = Buffer.from(body);
+  if (bytes.includes(token)) return true;
+  if (!bytes.includes(0x5c)) return false;
+  let document: unknown;
+  try { document = JSON.parse(bytes.toString('utf8')); }
+  catch { return false; }
+  const pending: unknown[] = [document];
+  while (pending.length) {
+    const value = pending.pop();
+    if (typeof value === 'string' && value.includes(token)) return true;
+    if (value !== null && typeof value === 'object') {
+      for (const [name, field] of Object.entries(value)) {
+        if (name.includes(token)) return true;
+        pending.push(field);
+      }
+    }
+  }
+  return false;
+}

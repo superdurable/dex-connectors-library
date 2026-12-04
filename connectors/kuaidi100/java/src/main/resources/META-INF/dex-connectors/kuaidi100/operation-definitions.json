@@ -1,0 +1,42 @@
+{
+  "queryTracking": {
+    "branches": [
+      {
+        "description": "The carrier returned tracking state and events.",
+        "id": "retrieved",
+        "optional": false
+      },
+      {
+        "description": "Kuaidi100 definitively rejected or could not find this waybill.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "The provider returned an invalid or oversized response.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local connection or request configuration is invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "kuaidi100",
+      "operationId": "queryTracking"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 1,
+        "InitialInterval": 1800000000000,
+        "MaximumAttempts": 2,
+        "MaximumInterval": 1800000000000,
+        "TotalDuration": 3660000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  }
+}

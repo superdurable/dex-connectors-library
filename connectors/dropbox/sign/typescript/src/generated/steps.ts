@@ -2,10 +2,10 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { goToBranch, newQueryStep, type Query, type QueryResult, type QueryStep, type QueryStepConfig } from '@superdurable/connectors-sdk';
+import { goToBranch, newMutationStep, type Mutation, type MutationResult, type MutationStep, type MutationStepConfig, newQueryStep, type Query, type QueryResult, type QueryStep, type QueryStepConfig } from '@superdurable/connectors-sdk';
 import type { StepTarget } from '@superdurable/dex';
 import type { Connection } from './connection.js';
-import type { GetSignatureRequestInput, SignatureRequestStatus } from './models.js';
+import type { GetSignatureRequestInput, SignatureRequestStatus, ListSignatureRequestsInput, SignatureRequestPage, SendSignatureRequestInput, SendSignatureRequestWithTemplateInput, CancellationQueued, RemindSignatureRequestInput, UpdateSignerNameInput, UpdatedSignerName, ListTemplatesInput, TemplatesPage, TemplateIdentityInput, TemplateMetadata, DeletedTemplate } from './models.js';
 
 /** Configuration for the getSignatureRequest connector Step. */
 export interface GetSignatureRequestStepConfig<StepInput, OperationInput = GetSignatureRequestInput, OperationOutput = SignatureRequestStatus> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
@@ -34,6 +34,270 @@ export function newGetSignatureRequestStep<StepInput, OperationInput = GetSignat
     ...(notFound ? [goToBranch("notFound", notFound)] : []),
     ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
     ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listSignatureRequests connector Step. */
+export interface ListSignatureRequestsStepConfig<StepInput, OperationInput = ListSignatureRequestsInput, OperationOutput = SignatureRequestPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listSignatureRequests(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Dropbox Sign returned a signature request page. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** Dropbox Sign conclusively rejected the list request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Dropbox Sign returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or connection credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listSignatureRequests Step from a named connection. */
+export function newListSignatureRequestsStep<StepInput, OperationInput = ListSignatureRequestsInput, OperationOutput = SignatureRequestPage>(configuration: ListSignatureRequestsStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listSignatureRequests(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the sendSignatureRequest connector Step. */
+export interface SendSignatureRequestStepConfig<StepInput, OperationInput = SendSignatureRequestInput, OperationOutput = SignatureRequestStatus> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ sendSignatureRequest(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Dropbox Sign returned the sent request. */
+  sent: StepTarget<MutationResult<OperationOutput>>;
+  /** Dropbox Sign conclusively rejected the send. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Document URL and signer input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** The bounded send count ended without a confirmed request. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the sendSignatureRequest Step from a named connection. */
+export function newSendSignatureRequestStep<StepInput, OperationInput = SendSignatureRequestInput, OperationOutput = SignatureRequestStatus>(configuration: SendSignatureRequestStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, sent, providerRejected, defect, uncertain, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.sendSignatureRequest(), connection: connection.reference, branches: [
+    goToBranch("sent", sent),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
+  ] });
+}
+
+/** Configuration for the sendSignatureRequestWithTemplate connector Step. */
+export interface SendSignatureRequestWithTemplateStepConfig<StepInput, OperationInput = SendSignatureRequestWithTemplateInput, OperationOutput = SignatureRequestStatus> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ sendSignatureRequestWithTemplate(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Dropbox Sign returned the templated request. */
+  sent: StepTarget<MutationResult<OperationOutput>>;
+  /** Dropbox Sign conclusively rejected the templated send. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Template or signer input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** The bounded send count ended without a confirmed request. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the sendSignatureRequestWithTemplate Step from a named connection. */
+export function newSendSignatureRequestWithTemplateStep<StepInput, OperationInput = SendSignatureRequestWithTemplateInput, OperationOutput = SignatureRequestStatus>(configuration: SendSignatureRequestWithTemplateStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, sent, providerRejected, defect, uncertain, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.sendSignatureRequestWithTemplate(), connection: connection.reference, branches: [
+    goToBranch("sent", sent),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
+  ] });
+}
+
+/** Configuration for the cancelIncompleteSignatureRequest connector Step. */
+export interface CancelIncompleteSignatureRequestStepConfig<StepInput, OperationInput = GetSignatureRequestInput, OperationOutput = CancellationQueued> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ cancelIncompleteSignatureRequest(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Dropbox Sign queued cancellation. */
+  queued: StepTarget<MutationResult<OperationOutput>>;
+  /** The request is unavailable. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Dropbox Sign rejected cancellation. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Request ID or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the cancelIncompleteSignatureRequest Step from a named connection. */
+export function newCancelIncompleteSignatureRequestStep<StepInput, OperationInput = GetSignatureRequestInput, OperationOutput = CancellationQueued>(configuration: CancelIncompleteSignatureRequestStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, queued, notFound, providerRejected, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.cancelIncompleteSignatureRequest(), connection: connection.reference, branches: [
+    goToBranch("queued", queued),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the remindSignatureRequest connector Step. */
+export interface RemindSignatureRequestStepConfig<StepInput, OperationInput = RemindSignatureRequestInput, OperationOutput = SignatureRequestStatus> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ remindSignatureRequest(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Dropbox Sign returned the request after sending the reminder. */
+  reminded: StepTarget<MutationResult<OperationOutput>>;
+  /** Dropbox Sign conclusively rejected the reminder. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Request ID and signer email or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** The bounded send count ended without reminder confirmation. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the remindSignatureRequest Step from a named connection. */
+export function newRemindSignatureRequestStep<StepInput, OperationInput = RemindSignatureRequestInput, OperationOutput = SignatureRequestStatus>(configuration: RemindSignatureRequestStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, reminded, providerRejected, defect, uncertain, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.remindSignatureRequest(), connection: connection.reference, branches: [
+    goToBranch("reminded", reminded),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
+  ] });
+}
+
+/** Configuration for the updateSignerName connector Step. */
+export interface UpdateSignerNameStepConfig<StepInput, OperationInput = UpdateSignerNameInput, OperationOutput = UpdatedSignerName> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ updateSignerName(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Dropbox Sign accepted the signer name update. */
+  updated: StepTarget<MutationResult<OperationOutput>>;
+  /** Dropbox Sign did not expose the signature request. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Dropbox Sign conclusively rejected the update. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Dropbox Sign returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or connection credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the updateSignerName Step from a named connection. */
+export function newUpdateSignerNameStep<StepInput, OperationInput = UpdateSignerNameInput, OperationOutput = UpdatedSignerName>(configuration: UpdateSignerNameStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, updated, notFound, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.updateSignerName(), connection: connection.reference, branches: [
+    goToBranch("updated", updated),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listTemplates connector Step. */
+export interface ListTemplatesStepConfig<StepInput, OperationInput = ListTemplatesInput, OperationOutput = TemplatesPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listTemplates(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Dropbox Sign returned a template page. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** Dropbox Sign rejected template listing. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Dropbox Sign returned invalid template data. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Template page options or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listTemplates Step from a named connection. */
+export function newListTemplatesStep<StepInput, OperationInput = ListTemplatesInput, OperationOutput = TemplatesPage>(configuration: ListTemplatesStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listTemplates(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getTemplate connector Step. */
+export interface GetTemplateStepConfig<StepInput, OperationInput = TemplateIdentityInput, OperationOutput = TemplateMetadata> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getTemplate(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Dropbox Sign returned the selected template. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** The template is unavailable. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Dropbox Sign rejected template retrieval. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Dropbox Sign returned invalid template data. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Template ID or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getTemplate Step from a named connection. */
+export function newGetTemplateStep<StepInput, OperationInput = TemplateIdentityInput, OperationOutput = TemplateMetadata>(configuration: GetTemplateStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getTemplate(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the deleteTemplate connector Step. */
+export interface DeleteTemplateStepConfig<StepInput, OperationInput = TemplateIdentityInput, OperationOutput = DeletedTemplate> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ deleteTemplate(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** The template is absent. */
+  deleted: StepTarget<MutationResult<OperationOutput>>;
+  /** Dropbox Sign rejected template deletion. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Template ID or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the deleteTemplate Step from a named connection. */
+export function newDeleteTemplateStep<StepInput, OperationInput = TemplateIdentityInput, OperationOutput = DeletedTemplate>(configuration: DeleteTemplateStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, deleted, providerRejected, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.deleteTemplate(), connection: connection.reference, branches: [
+    goToBranch("deleted", deleted),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
     ...(defect ? [goToBranch("defect", defect)] : []),
   ] });
 }

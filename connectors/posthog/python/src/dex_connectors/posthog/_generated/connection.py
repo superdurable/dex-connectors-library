@@ -9,36 +9,64 @@ from dex_connectors.sdk import ConnectionRef, Mutation, Query, Call, SecretStrin
 from dex_connectors.sdk.projectconfig import ConnectionKey, LoadedProject
 
 from ..client import Client, Config, Credentials
-from .definitions import CONNECTOR_ID, CAPTURE_EVENT_DEFINITION, LIST_INSIGHTS_DEFINITION
-from ..models import CaptureEventInput, CapturedEvent, InsightsPage, ListInsightsInput
+from .definitions import CONNECTOR_ID, CAPTURE_EVENT_DEFINITION, CREATE_ALIAS_DEFINITION, IDENTIFY_PERSON_DEFINITION, LIST_INSIGHTS_DEFINITION, TRACK_PAGE_VIEW_DEFINITION, TRACK_SCREEN_VIEW_DEFINITION
+from ..models import CaptureEventInput, CapturedEvent, CreateAliasInput, IdentifyPersonInput, InsightsPage, ListInsightsInput, TrackPageViewInput, TrackScreenViewInput
 
 class Connection:
 
-    __slots__ = ('_capture_event', '_list_insights', '_client', 'reference')
+    __slots__ = ('_capture_event', '_create_alias', '_identify_person', '_list_insights', '_track_page_view', '_track_screen_view', '_client', 'reference')
 
     def __init__(self,
         reference: ConnectionRef,
         capture_event: Mutation[CaptureEventInput, CapturedEvent],
+        create_alias: Mutation[CreateAliasInput, CapturedEvent],
+        identify_person: Mutation[IdentifyPersonInput, CapturedEvent],
         list_insights: Query[ListInsightsInput, InsightsPage],
+        track_page_view: Mutation[TrackPageViewInput, CapturedEvent],
+        track_screen_view: Mutation[TrackScreenViewInput, CapturedEvent],
         client: Client | None = None,
     ) -> None:
         reference.validate()
-        if reference.provider != CONNECTOR_ID or capture_event is None or list_insights is None:
+        if reference.provider != CONNECTOR_ID or capture_event is None or create_alias is None or identify_person is None or list_insights is None or track_page_view is None or track_screen_view is None:
             raise ValueError("PostHog connection provider and operations are required")
         if capture_event.definition().operation != CAPTURE_EVENT_DEFINITION.operation:
             raise ValueError("PostHog connection operation identity differs")
+        if create_alias.definition().operation != CREATE_ALIAS_DEFINITION.operation:
+            raise ValueError("PostHog connection operation identity differs")
+        if identify_person.definition().operation != IDENTIFY_PERSON_DEFINITION.operation:
+            raise ValueError("PostHog connection operation identity differs")
         if list_insights.definition().operation != LIST_INSIGHTS_DEFINITION.operation:
+            raise ValueError("PostHog connection operation identity differs")
+        if track_page_view.definition().operation != TRACK_PAGE_VIEW_DEFINITION.operation:
+            raise ValueError("PostHog connection operation identity differs")
+        if track_screen_view.definition().operation != TRACK_SCREEN_VIEW_DEFINITION.operation:
             raise ValueError("PostHog connection operation identity differs")
         self.reference = reference
         self._capture_event = capture_event
+        self._create_alias = create_alias
+        self._identify_person = identify_person
         self._list_insights = list_insights
+        self._track_page_view = track_page_view
+        self._track_screen_view = track_screen_view
         self._client = client
 
     def capture_event(self) -> Mutation[CaptureEventInput, CapturedEvent]:
         return self._capture_event
 
+    def create_alias(self) -> Mutation[CreateAliasInput, CapturedEvent]:
+        return self._create_alias
+
+    def identify_person(self) -> Mutation[IdentifyPersonInput, CapturedEvent]:
+        return self._identify_person
+
     def list_insights(self) -> Query[ListInsightsInput, InsightsPage]:
         return self._list_insights
+
+    def track_page_view(self) -> Mutation[TrackPageViewInput, CapturedEvent]:
+        return self._track_page_view
+
+    def track_screen_view(self) -> Mutation[TrackScreenViewInput, CapturedEvent]:
+        return self._track_screen_view
 
     async def aclose(self) -> None:
         if self._client is not None:
@@ -56,17 +84,21 @@ setattr(Connection, '__module__', 'dex_connectors.posthog.connection')
 def new_connection(client: Client, reference: ConnectionRef) -> Connection:
     if client is None:
         raise ValueError("PostHog client is required")
-    return Connection(reference, client.capture_event(), client.list_insights(), client)
+    return Connection(reference, client.capture_event(), client.create_alias(), client.identify_person(), client.list_insights(), client.track_page_view(), client.track_screen_view(), client)
 
 setattr(new_connection, '__module__', 'dex_connectors.posthog.connection')
 
 
 def new_connection_with_operations(
     capture_event: Mutation[CaptureEventInput, CapturedEvent],
+    create_alias: Mutation[CreateAliasInput, CapturedEvent],
+    identify_person: Mutation[IdentifyPersonInput, CapturedEvent],
     list_insights: Query[ListInsightsInput, InsightsPage],
+    track_page_view: Mutation[TrackPageViewInput, CapturedEvent],
+    track_screen_view: Mutation[TrackScreenViewInput, CapturedEvent],
     reference: ConnectionRef,
 ) -> Connection:
-    return Connection(reference, capture_event, list_insights)
+    return Connection(reference, capture_event, create_alias, identify_person, list_insights, track_page_view, track_screen_view)
 
 setattr(new_connection_with_operations, '__module__', 'dex_connectors.posthog.connection')
 

@@ -4,7 +4,7 @@ Install the Go module with `go get github.com/superdurable/dex-connectors-librar
 
 Moved from `github.com/superdurable/dex-connectors-library/connectors/sendgrid`.
 
-Read SendGrid global statistics and transactional templates, and manage marketing contacts. The manifest is the source of generated Config, Credentials, Connection, operation factories, and mocks. See the runnable [statistics demo](go/examples/demo/README.md) and [template-list example](go/examples/template-list/README.md) for Worker and strict FDG 2.0 generation commands.
+Go, Python, and TypeScript support all 13 connector operations for statistics, templates, marketing contacts and lists, and transactional mail. The manifest is the source of generated Config, Credentials, Connection, operation factories, and mocks. See the runnable [statistics demo](go/examples/demo/README.md) and [template-list example](go/examples/template-list/README.md) for Worker and strict FDG 2.0 generation commands.
 
 ## Operations and provider references
 
@@ -24,7 +24,7 @@ Read SendGrid global statistics and transactional templates, and manage marketin
 | `createList` | Mutation, limited | https://www.twilio.com/docs/sendgrid/api-reference/lists/create-list |
 | `sendMail` | Mutation, limited | https://www.twilio.com/docs/sendgrid/api-reference/mail-send/mail-send |
 
-The examples use `sendgrid.NewGetStatsStep` and `sendgrid.NewListTemplatesStep` with the static `sendgrid` connection. Each operation is an operation-specific Query Step with the default one-hour retry policy. `listTemplates` always sends `page_size`: zero in `PageSize` selects 100, and explicit values must be 1–200. Pass `NextPageToken` from one result as the next call's `PageToken`; blank starts at page one. SendGrid's exact `_metadata.count` meaning remains unverified.
+The examples use `sendgrid.NewGetStatsStep` and `sendgrid.NewListTemplatesStep` with the static `sendgrid` connection. These two operations use Query Steps with the default one-hour retry policy. `listTemplates` always sends `page_size`: zero in `PageSize` selects 100, and explicit values must be 1–200. Pass `NextPageToken` from one result as the next call's `PageToken`; blank starts at page one. SendGrid's exact `_metadata.count` meaning remains unverified.
 
 `listContacts` reads SendGrid's recent contact sample without an SGQL filter. The endpoint returns at most 50 contacts and no longer supports pagination; `Limit` optionally truncates that sample. `searchContacts` remains the SGQL path and is likewise capped at 50 by SendGrid.
 
@@ -41,10 +41,10 @@ At [SendGrid > Settings > API Keys > Create API Key](https://app.sendgrid.com/se
 
 | Condition | Outcome |
 | --- | --- |
-| 200 with valid bounded output | Happy-path branch |
+| Expected success status with valid bounded output | Happy-path branch |
 | 400, 401, 403, or another definite provider rejection | Optional `providerRejected` branch |
 | 429, 408, transport error, or 5xx | Retry with the same input until the retry budget ends |
-| Malformed or oversized successful response | Optional `invalidResponse` branch |
+| Malformed or oversized read response | Optional `invalidResponse` branch |
 | Invalid local input or credentials | Optional `defect` branch |
 
 Provider error bodies and secrets are never copied into failures, receipts, or output. Optional branches are unwired in the demo and fail the Flow when selected.
@@ -56,7 +56,7 @@ The generated `sendgridmock` package uses one consistent default answer per oper
 - `getStats` default `foundDefault`: `{"days":[{"date":"2026-10-27","requests":8,"delivered":7}]}`
 - `listTemplates` default `listedDefault`: `{"templates":[{"id":"d-meridian","name":"Meridian receipt","generation":"dynamic"}],"count":1}`
 
-Both example Flow integration tests start real Dex Flows through the mock connection in CI. Provider unit tests use local HTTP servers for the documented request shape and a rate-limit response.
+Python and TypeScript replay Go-recorded scenarios for all 13 operations. Their resource Flow integration tests use synthetic credentials on a local Dex server, including transient failures during list creation and mail submission. [Python Flows](python/examples/demo/README.md) · [TypeScript Flows](typescript/examples/stats/README.md)
 
 ## Unverified live behavior
 

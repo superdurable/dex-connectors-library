@@ -4,7 +4,7 @@
   "package": {
     "ecosystem": "npm",
     "name": "@superdurable/connector-dropbox-sign",
-    "version": "0.1.0"
+    "version": "0.2.0"
   },
   "factories": [
     {
@@ -57,6 +57,594 @@
         },
         "required": [
           "signatureRequestId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListSignatureRequestsStep",
+      "kind": "query",
+      "operationId": "listSignatureRequests",
+      "inputType": "ListSignatureRequestsInput",
+      "description": "Read one bounded page of accessible signature request titles and statuses.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListSignatureRequestsInput selects a bounded page of accessible requests.",
+        "properties": {
+          "page": {
+            "description": "Page is one-based; zero selects the first page.",
+            "type": "integer"
+          },
+          "pageSize": {
+            "description": "PageSize is from 1 to 100; zero selects 20.",
+            "type": "integer"
+          },
+          "query": {
+            "description": "Query is an optional Dropbox Sign search expression, up to 1000 characters.",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "newSendSignatureRequestStep",
+      "kind": "mutation",
+      "operationId": "sendSignatureRequest",
+      "inputType": "SendSignatureRequestInput",
+      "description": "Send a signature request using a public HTTPS document URL and named signers.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "sent",
+          "field": "sent",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "$defs": {
+          "SignatureRequestSigner": {
+            "additionalProperties": false,
+            "description": "SignatureRequestSigner identifies one person asked to sign a document.",
+            "properties": {
+              "emailAddress": {
+                "description": "EmailAddress is the signer's email address.",
+                "type": "string"
+              },
+              "name": {
+                "description": "Name is the signer's display name.",
+                "type": "string"
+              },
+              "role": {
+                "description": "Role is the exact template signer role; leave blank for a direct request.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "emailAddress",
+              "name"
+            ],
+            "type": "object"
+          }
+        },
+        "additionalProperties": false,
+        "description": "SendSignatureRequestInput supplies public document URLs and signers.",
+        "properties": {
+          "fileUrls": {
+            "description": "FileURLs are public HTTPS document URLs without credentials or query tokens.",
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "message": {
+            "description": "Message is the optional signer email text, up to 5000 characters.",
+            "type": "string"
+          },
+          "signers": {
+            "description": "Signers are the people who must sign.",
+            "items": {
+              "$ref": "#/$defs/SignatureRequestSigner"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "subject": {
+            "description": "Subject is the optional signer email subject, up to 255 characters.",
+            "type": "string"
+          },
+          "testMode": {
+            "description": "TestMode sends a nonbinding test request when true.",
+            "type": "boolean"
+          },
+          "title": {
+            "description": "Title is the request title, up to 255 characters.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "fileUrls",
+          "signers",
+          "title"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newSendSignatureRequestWithTemplateStep",
+      "kind": "mutation",
+      "operationId": "sendSignatureRequestWithTemplate",
+      "inputType": "SendSignatureRequestWithTemplateInput",
+      "description": "Send a signature request from a template with named signer roles.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "sent",
+          "field": "sent",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "$defs": {
+          "SignatureRequestSigner": {
+            "additionalProperties": false,
+            "description": "SignatureRequestSigner identifies one person asked to sign a document.",
+            "properties": {
+              "emailAddress": {
+                "description": "EmailAddress is the signer's email address.",
+                "type": "string"
+              },
+              "name": {
+                "description": "Name is the signer's display name.",
+                "type": "string"
+              },
+              "role": {
+                "description": "Role is the exact template signer role; leave blank for a direct request.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "emailAddress",
+              "name"
+            ],
+            "type": "object"
+          }
+        },
+        "additionalProperties": false,
+        "description": "SendSignatureRequestWithTemplateInput selects templates and signer roles.",
+        "properties": {
+          "message": {
+            "description": "Message is the optional signer email text, up to 5000 characters.",
+            "type": "string"
+          },
+          "signers": {
+            "description": "Signers assign one name and email to each required template role.",
+            "items": {
+              "$ref": "#/$defs/SignatureRequestSigner"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "subject": {
+            "description": "Subject is the optional signer email subject, up to 255 characters.",
+            "type": "string"
+          },
+          "templateIds": {
+            "description": "TemplateIDs are accessible template IDs in document order.",
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "testMode": {
+            "description": "TestMode sends a nonbinding test request when true.",
+            "type": "boolean"
+          },
+          "title": {
+            "description": "Title is the optional request title, up to 255 characters.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "signers",
+          "templateIds"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newCancelIncompleteSignatureRequestStep",
+      "kind": "mutation",
+      "operationId": "cancelIncompleteSignatureRequest",
+      "inputType": "GetSignatureRequestInput",
+      "description": "Queue cancellation of an incomplete signature request; the provider event confirms completion later.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "queued",
+          "field": "queued",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetSignatureRequestInput selects a signature request by its non-secret ID.",
+        "properties": {
+          "signatureRequestId": {
+            "description": "SignatureRequestID is the identifier returned when Dropbox Sign creates the request.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "signatureRequestId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newRemindSignatureRequestStep",
+      "kind": "mutation",
+      "operationId": "remindSignatureRequest",
+      "inputType": "RemindSignatureRequestInput",
+      "description": "Email one signer a request reminder with a bounded send count.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "reminded",
+          "field": "reminded",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "RemindSignatureRequestInput selects one request and signer for an email reminder.",
+        "properties": {
+          "emailAddress": {
+            "description": "EmailAddress is the signer's email address.",
+            "type": "string"
+          },
+          "signatureRequestId": {
+            "description": "SignatureRequestID is the open request ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "emailAddress",
+          "signatureRequestId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newUpdateSignerNameStep",
+      "kind": "mutation",
+      "operationId": "updateSignerName",
+      "inputType": "UpdateSignerNameInput",
+      "description": "Replace one in-flight request signer's display name.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateSignerNameInput selects one signer and their replacement display name.",
+        "properties": {
+          "name": {
+            "description": "Name is the replacement signer display name.",
+            "type": "string"
+          },
+          "signatureId": {
+            "description": "SignatureID is the signer identity from Dropbox Sign.",
+            "type": "string"
+          },
+          "signatureRequestId": {
+            "description": "SignatureRequestID is the request being updated.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "signatureId",
+          "signatureRequestId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListTemplatesStep",
+      "kind": "query",
+      "operationId": "listTemplates",
+      "inputType": "ListTemplatesInput",
+      "description": "List one bounded page of accessible template IDs, titles, and signer roles.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListTemplatesInput selects one bounded page of accessible templates.",
+        "properties": {
+          "page": {
+            "description": "Page is one-based; zero selects the first page.",
+            "type": "integer"
+          },
+          "pageSize": {
+            "description": "PageSize is from 1 to 100; zero selects 20.",
+            "type": "integer"
+          },
+          "query": {
+            "description": "Query is an optional search expression, up to 1000 characters.",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetTemplateStep",
+      "kind": "query",
+      "operationId": "getTemplate",
+      "inputType": "TemplateIdentityInput",
+      "description": "Read one template's ID, title, and signer roles.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "TemplateIdentityInput selects one template by provider ID.",
+        "properties": {
+          "templateId": {
+            "description": "TemplateID is an ID returned by ListTemplates.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "templateId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newDeleteTemplateStep",
+      "kind": "mutation",
+      "operationId": "deleteTemplate",
+      "inputType": "TemplateIdentityInput",
+      "description": "Permanently delete a template by ID; a missing template is already absent.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "TemplateIdentityInput selects one template by provider ID.",
+        "properties": {
+          "templateId": {
+            "description": "TemplateID is an ID returned by ListTemplates.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "templateId"
         ],
         "type": "object"
       }

@@ -9,8 +9,10 @@ metadata:
   version: v0.1.0
 spec:
   languages:
-    python: {version: v0.1.0, operations: [describeZones], triggers: []}
-    typescript: {version: v0.1.0, package: "@superdurable/connector-qingcloud", operations: [describeZones], triggers: []}
+    java: {version: v0.1.0, operations: [describeZones], triggers: []}
+    rust: {version: v0.1.0, operations: [describeZones], triggers: []}
+    python: {version: v0.1.1, operations: [describeZones], triggers: []}
+    typescript: {exactIntegerModels: [ZonesPage], version: v0.2.0, package: "@superdurable/connector-qingcloud", operations: [describeZones], triggers: []}
   provider: qingcloud
   codegen:
     go:

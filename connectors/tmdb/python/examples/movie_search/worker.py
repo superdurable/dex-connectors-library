@@ -13,16 +13,21 @@ from dex_connectors.sdk.projectconfig import load_from_environment
 from dex_connectors.tmdb import new_project_connection
 
 from .flow import CONNECTION_NAME, MovieSearchFlow
+from .person import FindPersonFlow
+from .series import FindSeriesFlow
 
 
 async def run_worker() -> None:
-    """Load the named Dex Web connection and serve movie searchs."""
+    """Load the named Dex Web connection and serve movie, TV series and person searches."""
     project = await load_from_environment()
     connection = None
     cache = None
     try:
         connection = new_project_connection(project, CONNECTION_NAME)
-        registry = dex.Registry([MovieSearchFlow(connection)], allow_async_handlers=True)
+        registry = dex.Registry(
+            [MovieSearchFlow(connection), FindSeriesFlow(connection), FindPersonFlow(connection)],
+            allow_async_handlers=True,
+        )
         cache_directory = os.environ.get(
             "DEX_BLOB_CACHE_DIR", str(Path(tempfile.gettempdir()) / "dex-tmdb-movie-search-blobs")
         )

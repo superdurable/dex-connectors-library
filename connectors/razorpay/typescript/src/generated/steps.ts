@@ -2,10 +2,355 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { goToBranch, newQueryStep, type Query, type QueryResult, type QueryStep, type QueryStepConfig } from '@superdurable/connectors-sdk';
+import { goToBranch, newMutationStep, type Mutation, type MutationResult, type MutationStep, type MutationStepConfig, newQueryStep, type Query, type QueryResult, type QueryStep, type QueryStepConfig } from '@superdurable/connectors-sdk';
 import type { StepTarget } from '@superdurable/dex';
 import type { Connection } from './connection.js';
-import type { GetPaymentInput, PaymentStatus } from './models.js';
+import type { ListPaymentLinksInput, PaymentLinkPage, GetPaymentLinkInput, PaymentLinkSummary, CreatePaymentLinkInput, CancelPaymentLinkInput, ListRefundsInput, RefundPage, GetRefundInput, RefundStatus, CreateNormalRefundInput, ListPaymentsInput, PaymentPage, CapturePaymentInput, PaymentStatus, ListOrdersInput, OrderPage, GetOrderInput, OrderSummary, CreateOrderInput, GetPaymentInput } from './models.js';
+
+/** Configuration for the listPaymentLinks connector Step. */
+export interface ListPaymentLinksStepConfig<StepInput, OperationInput = ListPaymentLinksInput, OperationOutput = PaymentLinkPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listPaymentLinks(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Razorpay returned payment links. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** Razorpay conclusively rejected the list. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Razorpay returned unusable link data. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** The credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listPaymentLinks Step from a named connection. */
+export function newListPaymentLinksStep<StepInput, OperationInput = ListPaymentLinksInput, OperationOutput = PaymentLinkPage>(configuration: ListPaymentLinksStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listPaymentLinks(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getPaymentLink connector Step. */
+export interface GetPaymentLinkStepConfig<StepInput, OperationInput = GetPaymentLinkInput, OperationOutput = PaymentLinkSummary> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getPaymentLink(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Razorpay returned the payment link. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** The payment link was not found. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Razorpay conclusively rejected the lookup. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Razorpay returned unusable link data. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** The link ID or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getPaymentLink Step from a named connection. */
+export function newGetPaymentLinkStep<StepInput, OperationInput = GetPaymentLinkInput, OperationOutput = PaymentLinkSummary>(configuration: GetPaymentLinkStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getPaymentLink(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the createPaymentLink connector Step. */
+export interface CreatePaymentLinkStepConfig<StepInput, OperationInput = CreatePaymentLinkInput, OperationOutput = PaymentLinkSummary> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ createPaymentLink(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Razorpay created or confirmed the payment link. */
+  created: StepTarget<MutationResult<OperationOutput>>;
+  /** Razorpay conclusively rejected link creation. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Invalid amount or currency or credentials. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the createPaymentLink Step from a named connection. */
+export function newCreatePaymentLinkStep<StepInput, OperationInput = CreatePaymentLinkInput, OperationOutput = PaymentLinkSummary>(configuration: CreatePaymentLinkStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, created, providerRejected, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.createPaymentLink(), connection: connection.reference, branches: [
+    goToBranch("created", created),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the cancelPaymentLink connector Step. */
+export interface CancelPaymentLinkStepConfig<StepInput, OperationInput = CancelPaymentLinkInput, OperationOutput = PaymentLinkSummary> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ cancelPaymentLink(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** The link is cancelled. */
+  cancelled: StepTarget<MutationResult<OperationOutput>>;
+  /** Razorpay conclusively rejected cancellation. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Invalid link ID or credentials. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the cancelPaymentLink Step from a named connection. */
+export function newCancelPaymentLinkStep<StepInput, OperationInput = CancelPaymentLinkInput, OperationOutput = PaymentLinkSummary>(configuration: CancelPaymentLinkStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, cancelled, providerRejected, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.cancelPaymentLink(), connection: connection.reference, branches: [
+    goToBranch("cancelled", cancelled),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listRefunds connector Step. */
+export interface ListRefundsStepConfig<StepInput, OperationInput = ListRefundsInput, OperationOutput = RefundPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listRefunds(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Razorpay returned a refund page. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** Razorpay conclusively rejected the refund list. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Razorpay returned unusable refund data. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** The page input or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listRefunds Step from a named connection. */
+export function newListRefundsStep<StepInput, OperationInput = ListRefundsInput, OperationOutput = RefundPage>(configuration: ListRefundsStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listRefunds(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getRefund connector Step. */
+export interface GetRefundStepConfig<StepInput, OperationInput = GetRefundInput, OperationOutput = RefundStatus> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getRefund(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Razorpay returned the refund. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** The refund was not found. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Razorpay conclusively rejected the refund lookup. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Razorpay returned unusable refund data. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** The refund ID or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getRefund Step from a named connection. */
+export function newGetRefundStep<StepInput, OperationInput = GetRefundInput, OperationOutput = RefundStatus>(configuration: GetRefundStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getRefund(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the createNormalRefund connector Step. */
+export interface CreateNormalRefundStepConfig<StepInput, OperationInput = CreateNormalRefundInput, OperationOutput = RefundStatus> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ createNormalRefund(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Razorpay accepted the normal refund. */
+  created: StepTarget<MutationResult<OperationOutput>>;
+  /** Razorpay conclusively rejected the refund. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** The refund input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the createNormalRefund Step from a named connection. */
+export function newCreateNormalRefundStep<StepInput, OperationInput = CreateNormalRefundInput, OperationOutput = RefundStatus>(configuration: CreateNormalRefundStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, created, providerRejected, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.createNormalRefund(), connection: connection.reference, branches: [
+    goToBranch("created", created),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listPayments connector Step. */
+export interface ListPaymentsStepConfig<StepInput, OperationInput = ListPaymentsInput, OperationOutput = PaymentPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listPayments(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Razorpay returned a payment page. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** Razorpay conclusively rejected the payment list. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Razorpay returned unusable payment data. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** The page input or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listPayments Step from a named connection. */
+export function newListPaymentsStep<StepInput, OperationInput = ListPaymentsInput, OperationOutput = PaymentPage>(configuration: ListPaymentsStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listPayments(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the capturePayment connector Step. */
+export interface CapturePaymentStepConfig<StepInput, OperationInput = CapturePaymentInput, OperationOutput = PaymentStatus> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ capturePayment(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** The payment is captured for the requested amount. */
+  captured: StepTarget<MutationResult<OperationOutput>>;
+  /** Razorpay conclusively rejected capture. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** The payment input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the capturePayment Step from a named connection. */
+export function newCapturePaymentStep<StepInput, OperationInput = CapturePaymentInput, OperationOutput = PaymentStatus>(configuration: CapturePaymentStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, captured, providerRejected, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.capturePayment(), connection: connection.reference, branches: [
+    goToBranch("captured", captured),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listOrders connector Step. */
+export interface ListOrdersStepConfig<StepInput, OperationInput = ListOrdersInput, OperationOutput = OrderPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listOrders(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Razorpay returned an order page. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** Razorpay conclusively rejected the order list. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Razorpay returned unusable order data. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** The page input or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listOrders Step from a named connection. */
+export function newListOrdersStep<StepInput, OperationInput = ListOrdersInput, OperationOutput = OrderPage>(configuration: ListOrdersStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listOrders(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getOrder connector Step. */
+export interface GetOrderStepConfig<StepInput, OperationInput = GetOrderInput, OperationOutput = OrderSummary> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getOrder(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Razorpay returned the order. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** The order was not found. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Razorpay conclusively rejected the order lookup. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Razorpay returned unusable order data. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** The order ID or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getOrder Step from a named connection. */
+export function newGetOrderStep<StepInput, OperationInput = GetOrderInput, OperationOutput = OrderSummary>(configuration: GetOrderStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getOrder(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the createOrder connector Step. */
+export interface CreateOrderStepConfig<StepInput, OperationInput = CreateOrderInput, OperationOutput = OrderSummary> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ createOrder(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Razorpay created or confirmed this order. */
+  created: StepTarget<MutationResult<OperationOutput>>;
+  /** Razorpay conclusively rejected order creation. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** The order input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the createOrder Step from a named connection. */
+export function newCreateOrderStep<StepInput, OperationInput = CreateOrderInput, OperationOutput = OrderSummary>(configuration: CreateOrderStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, created, providerRejected, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.createOrder(), connection: connection.reference, branches: [
+    goToBranch("created", created),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
 
 /** Configuration for the getPayment connector Step. */
 export interface GetPaymentStepConfig<StepInput, OperationInput = GetPaymentInput, OperationOutput = PaymentStatus> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {

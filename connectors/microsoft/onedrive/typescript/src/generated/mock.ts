@@ -2,13 +2,60 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { branchCase, retryCase, type Case, newMutation, type MockMutation, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
+import { branchCase, retryCase, uncertainCase, type Case, newMutation, type MockMutation, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
-import type { SearchFilesInput, FileSummary, SearchFilesOutput, GetFileInput, ItemIdentity, DriveItem, ReadFileTextInput, ReadFileTextOutput, UploadFileInput, UploadFileOutput, CreateFolderInput, CreateFolderOutput } from './models.js';
-import { SearchFilesInputSchema, FileSummarySchema, SearchFilesOutputSchema, GetFileInputSchema, ItemIdentitySchema, DriveItemSchema, ReadFileTextInputSchema, ReadFileTextOutputSchema, UploadFileInputSchema, UploadFileOutputSchema, CreateFolderInputSchema, CreateFolderOutputSchema } from './models.js';
-import { ProviderID, ConnectorID, SearchFilesDefinition, GetFileDefinition, ReadFileTextDefinition, UploadFileDefinition, CreateFolderDefinition } from './definitions.js';
+import type { DeleteItemInput, DeleteItemOutput, RenameItemInput, ItemIdentity, DriveItem, RenameItemOutput, MoveItemInput, MoveItemOutput, CopyFileInput, CopyFileOutput, SearchFilesInput, FileSummary, SearchFilesOutput, GetFileInput, ReadFileTextInput, ReadFileTextOutput, UploadFileInput, UploadFileOutput, CreateFolderInput, CreateFolderOutput } from './models.js';
+import { DeleteItemInputSchema, DeleteItemOutputSchema, RenameItemInputSchema, ItemIdentitySchema, DriveItemSchema, RenameItemOutputSchema, MoveItemInputSchema, MoveItemOutputSchema, CopyFileInputSchema, CopyFileOutputSchema, SearchFilesInputSchema, FileSummarySchema, SearchFilesOutputSchema, GetFileInputSchema, ReadFileTextInputSchema, ReadFileTextOutputSchema, UploadFileInputSchema, UploadFileOutputSchema, CreateFolderInputSchema, CreateFolderOutputSchema } from './models.js';
+import { ProviderID, ConnectorID, DeleteItemDefinition, RenameItemDefinition, MoveItemDefinition, CopyFileDefinition, SearchFilesDefinition, GetFileDefinition, ReadFileTextDefinition, UploadFileDefinition, CreateFolderDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
+/** Go zero value for DeleteItemInput in scripted cases. */
+export const emptyDeleteItemInput: DeleteItemInput = DeleteItemInputSchema.parse({
+  "itemId": '',
+});
+/** Go zero value for DeleteItemOutput in scripted cases. */
+export const emptyDeleteItemOutput: DeleteItemOutput = DeleteItemOutputSchema.parse({
+  "itemId": '',
+});
+/** Go zero value for RenameItemInput in scripted cases. */
+export const emptyRenameItemInput: RenameItemInput = RenameItemInputSchema.parse({
+  "itemId": '',
+  "name": '',
+});
+/** Go zero value for ItemIdentity in scripted cases. */
+export const emptyItemIdentity: ItemIdentity = ItemIdentitySchema.parse({
+});
+/** Go zero value for DriveItem in scripted cases. */
+export const emptyDriveItem: DriveItem = DriveItemSchema.parse({
+  "id": '',
+  "name": '',
+  "isFolder": false,
+  "sizeBytes": 0,
+});
+/** Go zero value for RenameItemOutput in scripted cases. */
+export const emptyRenameItemOutput: RenameItemOutput = RenameItemOutputSchema.parse({
+  "item": emptyDriveItem,
+});
+/** Go zero value for MoveItemInput in scripted cases. */
+export const emptyMoveItemInput: MoveItemInput = MoveItemInputSchema.parse({
+  "itemId": '',
+  "parentFolderId": '',
+});
+/** Go zero value for MoveItemOutput in scripted cases. */
+export const emptyMoveItemOutput: MoveItemOutput = MoveItemOutputSchema.parse({
+  "item": emptyDriveItem,
+});
+/** Go zero value for CopyFileInput in scripted cases. */
+export const emptyCopyFileInput: CopyFileInput = CopyFileInputSchema.parse({
+  "itemId": '',
+  "destinationFolderId": '',
+  "name": '',
+});
+/** Go zero value for CopyFileOutput in scripted cases. */
+export const emptyCopyFileOutput: CopyFileOutput = CopyFileOutputSchema.parse({
+  "destinationFolderId": '',
+  "name": '',
+});
 /** Go zero value for SearchFilesInput in scripted cases. */
 export const emptySearchFilesInput: SearchFilesInput = SearchFilesInputSchema.parse({
 });
@@ -26,16 +73,6 @@ export const emptySearchFilesOutput: SearchFilesOutput = SearchFilesOutputSchema
 /** Go zero value for GetFileInput in scripted cases. */
 export const emptyGetFileInput: GetFileInput = GetFileInputSchema.parse({
   "itemId": '',
-});
-/** Go zero value for ItemIdentity in scripted cases. */
-export const emptyItemIdentity: ItemIdentity = ItemIdentitySchema.parse({
-});
-/** Go zero value for DriveItem in scripted cases. */
-export const emptyDriveItem: DriveItem = DriveItemSchema.parse({
-  "id": '',
-  "name": '',
-  "isFolder": false,
-  "sizeBytes": 0,
 });
 /** Go zero value for ReadFileTextInput in scripted cases. */
 export const emptyReadFileTextInput: ReadFileTextInput = ReadFileTextInputSchema.parse({
@@ -66,6 +103,80 @@ export const emptyCreateFolderInput: CreateFolderInput = CreateFolderInputSchema
 export const emptyCreateFolderOutput: CreateFolderOutput = CreateFolderOutputSchema.parse({
   "folder": emptyDriveItem,
 });
+
+/** Script the deleted branch. */
+export function deleteItemDeleted(value: DeleteItemOutput, failure?: Failure): Case<DeleteItemOutput> { return branchCase("deleted", value, failure); }
+/** Script the providerRejected branch. */
+export function deleteItemProviderRejected(value: DeleteItemOutput, failure?: Failure): Case<DeleteItemOutput> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function deleteItemDefect(value: DeleteItemOutput, failure?: Failure): Case<DeleteItemOutput> { return branchCase("defect", value, failure); }
+/** Script a safe retry of deleteItem. */
+export function deleteItemRetry(failure: Failure, retryAfterMs = 0): Case<DeleteItemOutput> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario removedCopy for deleteItem. */
+export function deleteItemRemovedCopy(): Case<DeleteItemOutput> {
+  const value = DeleteItemOutputSchema.parse({"itemId":"copy-file-1"});
+  return branchCase("deleted", value);
+}
+/** Default deleteItem scenario. */
+export function deleteItemDefault(): Case<DeleteItemOutput> { return deleteItemRemovedCopy(); }
+
+/** Script the renamed branch. */
+export function renameItemRenamed(value: RenameItemOutput, failure?: Failure): Case<RenameItemOutput> { return branchCase("renamed", value, failure); }
+/** Script the notFound branch. */
+export function renameItemNotFound(value: RenameItemOutput, failure?: Failure): Case<RenameItemOutput> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function renameItemProviderRejected(value: RenameItemOutput, failure?: Failure): Case<RenameItemOutput> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function renameItemDefect(value: RenameItemOutput, failure?: Failure): Case<RenameItemOutput> { return branchCase("defect", value, failure); }
+/** Script a safe retry of renameItem. */
+export function renameItemRetry(failure: Failure, retryAfterMs = 0): Case<RenameItemOutput> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario renamedCopy for renameItem. */
+export function renameItemRenamedCopy(): Case<RenameItemOutput> {
+  const value = RenameItemOutputSchema.parse({"item":{"driveId":"b!financeLibrary-2","id":"copy-file-1","isFolder":false,"mimeType":"text/plain","name":"Ops-Policy-Final.txt","parentFolderId":"copy-folder-1","sizeBytes":44}});
+  return branchCase("renamed", value);
+}
+/** Default renameItem scenario. */
+export function renameItemDefault(): Case<RenameItemOutput> { return renameItemRenamedCopy(); }
+
+/** Script the moved branch. */
+export function moveItemMoved(value: MoveItemOutput, failure?: Failure): Case<MoveItemOutput> { return branchCase("moved", value, failure); }
+/** Script the notFound branch. */
+export function moveItemNotFound(value: MoveItemOutput, failure?: Failure): Case<MoveItemOutput> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function moveItemProviderRejected(value: MoveItemOutput, failure?: Failure): Case<MoveItemOutput> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function moveItemDefect(value: MoveItemOutput, failure?: Failure): Case<MoveItemOutput> { return branchCase("defect", value, failure); }
+/** Script a safe retry of moveItem. */
+export function moveItemRetry(failure: Failure, retryAfterMs = 0): Case<MoveItemOutput> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario movedCopy for moveItem. */
+export function moveItemMovedCopy(): Case<MoveItemOutput> {
+  const value = MoveItemOutputSchema.parse({"item":{"driveId":"b!financeLibrary-2","id":"copy-file-1","isFolder":false,"mimeType":"text/plain","name":"Ops-Policy-Final.txt","parentFolderId":"archive-folder-1","sizeBytes":44}});
+  return branchCase("moved", value);
+}
+/** Default moveItem scenario. */
+export function moveItemDefault(): Case<MoveItemOutput> { return moveItemMovedCopy(); }
+
+/** Script the queued branch. */
+export function copyFileQueued(value: CopyFileOutput, failure?: Failure): Case<CopyFileOutput> { return branchCase("queued", value, failure); }
+/** Script the nameConflict branch. */
+export function copyFileNameConflict(value: CopyFileOutput, failure?: Failure): Case<CopyFileOutput> { return branchCase("nameConflict", value, failure); }
+/** Script the providerRejected branch. */
+export function copyFileProviderRejected(value: CopyFileOutput, failure?: Failure): Case<CopyFileOutput> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function copyFileInvalidResponse(value: CopyFileOutput, failure?: Failure): Case<CopyFileOutput> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function copyFileDefect(value: CopyFileOutput, failure?: Failure): Case<CopyFileOutput> { return branchCase("defect", value, failure); }
+/** Script a safe retry of copyFile. */
+export function copyFileRetry(failure: Failure, retryAfterMs = 0): Case<CopyFileOutput> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain copyFile attempt. */
+export function copyFileUncertain(value: CopyFileOutput, failure: Failure): Case<CopyFileOutput> { return uncertainCase(value, failure); }
+/** Manifest scenario queuedPolicyCopy for copyFile. */
+export function copyFileQueuedPolicyCopy(): Case<CopyFileOutput> {
+  const value = CopyFileOutputSchema.parse({"destinationDriveId":"b!financeLibrary-2","destinationFolderId":"copy-folder-1","isQueued":true,"name":"Ops-Policy-Copy.txt"});
+  return branchCase("queued", value);
+}
+/** Default copyFile scenario. */
+export function copyFileDefault(): Case<CopyFileOutput> { return copyFileQueuedPolicyCopy(); }
 
 /** Script the found branch. */
 export function searchFilesFound(value: SearchFilesOutput, failure?: Failure): Case<SearchFilesOutput> { return branchCase("found", value, failure); }
@@ -233,6 +344,10 @@ export function createFolderReadOnlyParent(): Case<CreateFolderOutput> {
 
 /** Scripted operations and manifest defaults for this connector. */
 export class GeneratedMock implements Operations {
+  readonly #deleteItem: MockMutation<DeleteItemInput, DeleteItemOutput>;
+  readonly #renameItem: MockMutation<RenameItemInput, RenameItemOutput>;
+  readonly #moveItem: MockMutation<MoveItemInput, MoveItemOutput>;
+  readonly #copyFile: MockMutation<CopyFileInput, CopyFileOutput>;
   readonly #searchFiles: MockQuery<SearchFilesInput, SearchFilesOutput>;
   readonly #getFile: MockQuery<GetFileInput, DriveItem>;
   readonly #readFileText: MockQuery<ReadFileTextInput, ReadFileTextOutput>;
@@ -241,6 +356,10 @@ export class GeneratedMock implements Operations {
   readonly #connection: Connection;
 
   constructor(connectionName: string) {
+    this.#deleteItem = newMutation<DeleteItemInput, DeleteItemOutput>(DeleteItemDefinition).default(deleteItemDefault());
+    this.#renameItem = newMutation<RenameItemInput, RenameItemOutput>(RenameItemDefinition).default(renameItemDefault());
+    this.#moveItem = newMutation<MoveItemInput, MoveItemOutput>(MoveItemDefinition).default(moveItemDefault());
+    this.#copyFile = newMutation<CopyFileInput, CopyFileOutput>(CopyFileDefinition).default(copyFileDefault());
     this.#searchFiles = newQuery<SearchFilesInput, SearchFilesOutput>(SearchFilesDefinition).default(searchFilesDefault());
     this.#getFile = newQuery<GetFileInput, DriveItem>(GetFileDefinition).default(getFileDefault());
     this.#readFileText = newQuery<ReadFileTextInput, ReadFileTextOutput>(ReadFileTextDefinition).default(readFileTextDefault());
@@ -250,12 +369,20 @@ export class GeneratedMock implements Operations {
   }
 
   connection(): Connection { return this.#connection; }
+  deleteItem(): MockMutation<DeleteItemInput, DeleteItemOutput> { return this.#deleteItem; }
+  renameItem(): MockMutation<RenameItemInput, RenameItemOutput> { return this.#renameItem; }
+  moveItem(): MockMutation<MoveItemInput, MoveItemOutput> { return this.#moveItem; }
+  copyFile(): MockMutation<CopyFileInput, CopyFileOutput> { return this.#copyFile; }
   searchFiles(): MockQuery<SearchFilesInput, SearchFilesOutput> { return this.#searchFiles; }
   getFile(): MockQuery<GetFileInput, DriveItem> { return this.#getFile; }
   readFileText(): MockQuery<ReadFileTextInput, ReadFileTextOutput> { return this.#readFileText; }
   uploadFile(): MockMutation<UploadFileInput, UploadFileOutput> { return this.#uploadFile; }
   createFolder(): MockMutation<CreateFolderInput, CreateFolderOutput> { return this.#createFolder; }
   assertNoFailures(): void {
+    this.#deleteItem.assertNoFailures();
+    this.#renameItem.assertNoFailures();
+    this.#moveItem.assertNoFailures();
+    this.#copyFile.assertNoFailures();
     this.#searchFiles.assertNoFailures();
     this.#getFile.assertNoFailures();
     this.#readFileText.assertNoFailures();

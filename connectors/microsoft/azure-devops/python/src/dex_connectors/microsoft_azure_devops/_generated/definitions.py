@@ -18,6 +18,7 @@ CONNECTOR_ID = "azure-devops"
 PROVIDER = "azure-devops"
 LIST_PROJECTS_OPERATION_ID = "listProjects"
 GET_WORK_ITEM_OPERATION_ID = "getWorkItem"
+QUERY_WORK_ITEMS_OPERATION_ID = "queryWorkItems"
 DEFECT = "defect"
 FOUND = "found"
 INVALID_RESPONSE = "invalidResponse"
@@ -48,6 +49,21 @@ GET_WORK_ITEM_DEFINITION = QueryDefinition(
         BranchDefinition(PROVIDER_REJECTED, "Azure DevOps conclusively rejected the request.", True),
         BranchDefinition(INVALID_RESPONSE, "Azure DevOps returned malformed or oversized JSON.", True),
         BranchDefinition(DEFECT, "Invalid work item ID or unavailable credentials.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+QUERY_WORK_ITEMS_DEFINITION = QueryDefinition(
+    OperationRef(CONNECTOR_ID, QUERY_WORK_ITEMS_OPERATION_ID),
+    (
+        BranchDefinition(LISTED, "Azure DevOps returned matching work item IDs.", False),
+        BranchDefinition(PROVIDER_REJECTED, "Azure DevOps rejected the query.", True),
+        BranchDefinition(INVALID_RESPONSE, "Azure DevOps returned malformed or oversized JSON.", True),
+        BranchDefinition(DEFECT, "The project, WIQL, page size, or credentials are invalid.", True),
     ),
     StepDefaults(
         timedelta(seconds=30),

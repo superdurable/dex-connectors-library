@@ -10,8 +10,10 @@ Request a dedicated programmatic `enl_` API key through **申请内测** on [Enl
 
 The [runnable Dex Flow](go/examples/policy-directory/README.md) uses the static `enlvon` connection and contains a synthetic mock. Live provider authorization and account-specific quota behavior require a user-controlled Enlvon key and have not been verified here.
 
-## Python
+## Language packages
 
-The [Python package](python/README.md) implements `searchPolicies` and includes a [runnable Dex Flow](python/examples/policy_directory/README.md). Its 18 Go-recorded scenarios cover result filtering, default `topK`, provider branches, quota Retry, and local validation. No live Enlvon key has been authorized for this port.
+The [Python package](python/README.md) implements `searchPolicies` and includes a [runnable Dex Flow](python/examples/policy_directory/README.md). Its Go-recorded scenarios cover result filtering, default `topK`, provider branches, quota Retry, and local validation. No live Enlvon key has been authorized for this port.
 
-The [TypeScript policy search Flow](typescript/examples/basic/) uses the same static connection. Its package replays 18 Go-recorded scenarios and verifies retry and persistence through a real Dex Worker and Client.
+The [TypeScript policy search Flow](typescript/examples/basic/) uses the same static connection. Its package replays Go-recorded scenarios and verifies retry and persistence through a real Dex Worker and Client.
+
+The [Java package](java/README.md) and [Rust crate](rust/README.md) implement the same Query. Each includes a runnable Worker and replays the [Go-recorded provider scenarios](../../conformance/connectors/enlvon/scenarios.json).

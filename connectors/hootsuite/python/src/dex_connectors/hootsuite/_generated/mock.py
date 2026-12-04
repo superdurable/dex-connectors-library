@@ -8,8 +8,8 @@ from dex_connectors.sdk import ConnectionRef, Failure, FailureKind
 from dex_connectors.sdk.connectormock import Case, Mutation, Query
 
 from ..connection import Connection, new_connection_with_operations
-from ..models import ListScheduledPostsInput, ListSocialProfilesInput, SchedulePostInput, ScheduledPost, ScheduledPostReceipt, ScheduledPostsPage, SocialProfile, SocialProfilesPage
-from .definitions import CONNECTOR_ID, DEFECT, INVALID_RESPONSE, LISTED, LIST_SCHEDULED_POSTS_DEFINITION, LIST_SOCIAL_PROFILES_DEFINITION, PROVIDER_REJECTED, SCHEDULED, SCHEDULE_POST_DEFINITION, UNCERTAIN
+from ..models import DeleteMessageInput, DeletedMessage, GetMessageInput, ListScheduledPostsInput, ListSocialProfilesInput, OutboundMessage, SchedulePostInput, ScheduledPost, ScheduledPostReceipt, ScheduledPostsPage, SocialProfile, SocialProfilesPage
+from .definitions import CONNECTOR_ID, DEFECT, DELETED, DELETE_MESSAGE_DEFINITION, FOUND, GET_MESSAGE_DEFINITION, INVALID_RESPONSE, LISTED, LIST_SCHEDULED_POSTS_DEFINITION, LIST_SOCIAL_PROFILES_DEFINITION, NOT_FOUND, PROVIDER_REJECTED, SCHEDULED, SCHEDULE_POST_DEFINITION, UNCERTAIN
 
 def list_social_profiles_listed(value: SocialProfilesPage, failure: Failure | None = None) -> Case[SocialProfilesPage]:
     return Case.branch_result(LISTED, value, failure)
@@ -101,6 +101,66 @@ def schedule_post_scheduled_default() -> Case[ScheduledPostReceipt]:
 
 setattr(schedule_post_scheduled_default, '__module__', "dex_connectors.hootsuite.hootsuitemock")
 
+def get_message_found(value: OutboundMessage, failure: Failure | None = None) -> Case[OutboundMessage]:
+    return Case.branch_result(FOUND, value, failure)
+
+setattr(get_message_found, '__module__', "dex_connectors.hootsuite.hootsuitemock")
+
+def get_message_not_found(value: OutboundMessage, failure: Failure | None = None) -> Case[OutboundMessage]:
+    return Case.branch_result(NOT_FOUND, value, failure)
+
+setattr(get_message_not_found, '__module__', "dex_connectors.hootsuite.hootsuitemock")
+
+def get_message_provider_rejected(value: OutboundMessage, failure: Failure | None = None) -> Case[OutboundMessage]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(get_message_provider_rejected, '__module__', "dex_connectors.hootsuite.hootsuitemock")
+
+def get_message_invalid_response(value: OutboundMessage, failure: Failure | None = None) -> Case[OutboundMessage]:
+    return Case.branch_result(INVALID_RESPONSE, value, failure)
+
+setattr(get_message_invalid_response, '__module__', "dex_connectors.hootsuite.hootsuitemock")
+
+def get_message_defect(value: OutboundMessage, failure: Failure | None = None) -> Case[OutboundMessage]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(get_message_defect, '__module__', "dex_connectors.hootsuite.hootsuitemock")
+
+def get_message_retry(failure: Failure, after_seconds: float = 0) -> Case[OutboundMessage]:
+    return Case.retry(failure, after_seconds)
+
+setattr(get_message_retry, '__module__', "dex_connectors.hootsuite.hootsuitemock")
+
+def get_message_found_default() -> Case[OutboundMessage]:
+    return Case.branch_result(FOUND, OutboundMessage(id='4138476039', state='SCHEDULED', social_profile_id='115185509', scheduled_send_time='2026-11-15T14:00:00Z'))
+
+setattr(get_message_found_default, '__module__', "dex_connectors.hootsuite.hootsuitemock")
+
+def delete_message_deleted(value: DeletedMessage, failure: Failure | None = None) -> Case[DeletedMessage]:
+    return Case.branch_result(DELETED, value, failure)
+
+setattr(delete_message_deleted, '__module__', "dex_connectors.hootsuite.hootsuitemock")
+
+def delete_message_provider_rejected(value: DeletedMessage, failure: Failure | None = None) -> Case[DeletedMessage]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(delete_message_provider_rejected, '__module__', "dex_connectors.hootsuite.hootsuitemock")
+
+def delete_message_defect(value: DeletedMessage, failure: Failure | None = None) -> Case[DeletedMessage]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(delete_message_defect, '__module__', "dex_connectors.hootsuite.hootsuitemock")
+
+def delete_message_retry(failure: Failure, after_seconds: float = 0) -> Case[DeletedMessage]:
+    return Case.retry(failure, after_seconds)
+
+setattr(delete_message_retry, '__module__', "dex_connectors.hootsuite.hootsuitemock")
+
+def delete_message_deleted_default() -> Case[DeletedMessage]:
+    return Case.branch_result(DELETED, DeletedMessage(id='4138476039'))
+
+setattr(delete_message_deleted_default, '__module__', "dex_connectors.hootsuite.hootsuitemock")
+
 
 class Mock:
 
@@ -111,10 +171,16 @@ class Mock:
         self.list_scheduled_posts_script.default(list_scheduled_posts_listed_default())
         self.schedule_post_script: Mutation[SchedulePostInput, ScheduledPostReceipt] = Mutation(SCHEDULE_POST_DEFINITION)
         self.schedule_post_script.default(schedule_post_scheduled_default())
+        self.get_message_script: Query[GetMessageInput, OutboundMessage] = Query(GET_MESSAGE_DEFINITION)
+        self.get_message_script.default(get_message_found_default())
+        self.delete_message_script: Mutation[DeleteMessageInput, DeletedMessage] = Mutation(DELETE_MESSAGE_DEFINITION)
+        self.delete_message_script.default(delete_message_deleted_default())
         self._connection = new_connection_with_operations(
             list_social_profiles=self.list_social_profiles_script,
             list_scheduled_posts=self.list_scheduled_posts_script,
             schedule_post=self.schedule_post_script,
+            get_message=self.get_message_script,
+            delete_message=self.delete_message_script,
             reference=ConnectionRef(CONNECTOR_ID, connection_name),
         )
 
@@ -143,4 +209,16 @@ __all__ = [
     "schedule_post_defect",
     "schedule_post_retry",
     "schedule_post_scheduled_default",
+    "get_message_found",
+    "get_message_not_found",
+    "get_message_provider_rejected",
+    "get_message_invalid_response",
+    "get_message_defect",
+    "get_message_retry",
+    "get_message_found_default",
+    "delete_message_deleted",
+    "delete_message_provider_rejected",
+    "delete_message_defect",
+    "delete_message_retry",
+    "delete_message_deleted_default",
 ]

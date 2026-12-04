@@ -225,6 +225,885 @@
       "input": {},
       "name": "getAccountQuota-transport",
       "operation": "getAccountQuota"
+    },
+    {
+      "callId": "cd78f4d4-9948-5a71-95fb-e57e730d1756",
+      "exchanges": [
+        {
+          "body": "{\"code\": 60000, \"data\": {\"subscription\": {\"plan\": \"Premium\", \"points\": \"000000000000000000000000000002\", \"zoomeye_points\": \"0\"}, \"profile_email\": \"example@example.invalid\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v2/userinfo",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Key": [
+              "test-zoomeye-api-key"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "fetched",
+        "failureKind": "",
+        "output": {
+          "generalPoints": "000000000000000000000000000002",
+          "plan": "Premium",
+          "zoomeyePoints": "0"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getAccountQuota-pointPrecision",
+      "operation": "getAccountQuota"
+    },
+    {
+      "callId": "0ddf0206-ff8c-5354-9230-0ce726c7a447",
+      "exchanges": [
+        {
+          "body": "{\"CODE\": 60000, \"DATA\": {\"SuBsCrIpTiOn\": {\"PLAN\": \"Premium\", \"POINTS\": \"000000000000000000000000000002\", \"ZOOMEYE_POINTS\": \"0\"}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v2/userinfo",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Key": [
+              "test-zoomeye-api-key"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "fetched",
+        "failureKind": "",
+        "output": {
+          "generalPoints": "000000000000000000000000000002",
+          "plan": "Premium",
+          "zoomeyePoints": "0"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getAccountQuota-upperCaseFields",
+      "operation": "getAccountQuota"
+    },
+    {
+      "callId": "78f2cc1f-9720-585d-bc80-4d4f283cc5f6",
+      "exchanges": [
+        {
+          "body": "{\"code\": 60000, \"data\": {\"subscription\": {\"plan\": \"Premium\", \"points\": null, \"zoomeye_points\": \"0\"}, \"profile_email\": \"example@example.invalid\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v2/userinfo",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Key": [
+              "test-zoomeye-api-key"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "generalPoints": "",
+          "plan": "",
+          "zoomeyePoints": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getAccountQuota-nullPoints",
+      "operation": "getAccountQuota"
+    },
+    {
+      "callId": "e5a0ecae-6862-50b6-b2c0-5045d237c427",
+      "exchanges": [
+        {
+          "body": "{\"code\": 60000, \"data\": {\"subscription\": {\"plan\": \"Premium\", \"points\": 42, \"zoomeye_points\": \"0\"}, \"profile_email\": \"example@example.invalid\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v2/userinfo",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Key": [
+              "test-zoomeye-api-key"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "generalPoints": "",
+          "plan": "",
+          "zoomeyePoints": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getAccountQuota-numberPoints",
+      "operation": "getAccountQuota"
+    },
+    {
+      "callId": "10fae48c-70f9-5741-8f6a-10c40367ea40",
+      "exchanges": [
+        {
+          "body": "{\"code\": 60000, \"data\": {\"subscription\": {\"plan\": \"Premium\", \"points\": \"\\uff11\\uff12\", \"zoomeye_points\": \"0\"}, \"profile_email\": \"example@example.invalid\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v2/userinfo",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Key": [
+              "test-zoomeye-api-key"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "generalPoints": "",
+          "plan": "",
+          "zoomeyePoints": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getAccountQuota-unicodeDigits",
+      "operation": "getAccountQuota"
+    },
+    {
+      "callId": "98a8e049-fb7a-52e1-81cf-3233170f206e",
+      "exchanges": [
+        {
+          "body": "{\"code\": 60000, \"data\": {\"subscription\": {\"plan\": \"Premium\", \"points\": \"9999999999999999999999999999999\", \"zoomeye_points\": \"0\"}, \"profile_email\": \"example@example.invalid\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v2/userinfo",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Key": [
+              "test-zoomeye-api-key"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "generalPoints": "",
+          "plan": "",
+          "zoomeyePoints": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getAccountQuota-tooManyDigits",
+      "operation": "getAccountQuota"
+    },
+    {
+      "callId": "a1742767-324c-55e7-a28c-56947a81fae1",
+      "exchanges": [
+        {
+          "body": "{\"code\": 60000, \"data\": {\"subscription\": {\"plan\": \"Premium\", \"points\": \"42\\n\", \"zoomeye_points\": \"0\"}, \"profile_email\": \"example@example.invalid\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v2/userinfo",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Key": [
+              "test-zoomeye-api-key"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "generalPoints": "",
+          "plan": "",
+          "zoomeyePoints": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getAccountQuota-trailingNewline",
+      "operation": "getAccountQuota"
+    },
+    {
+      "callId": "671c9b69-b2fe-5491-96cd-01aea716109c",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v2/userinfo",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Key": [
+              "test-zoomeye-api-key"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "generalPoints": "",
+          "plan": "",
+          "zoomeyePoints": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getAccountQuota-missingCode",
+      "operation": "getAccountQuota"
+    },
+    {
+      "callId": "9cc0fdb9-f2bf-5ccd-95a1-c69ab3bfc468",
+      "exchanges": [
+        {
+          "body": "{\"code\": 60000, \"data\": {\"subscription\": {\"plan\": \"\", \"points\": \"000000000000000000000000000002\", \"zoomeye_points\": \"0\"}, \"profile_email\": \"example@example.invalid\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v2/userinfo",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Key": [
+              "test-zoomeye-api-key"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "generalPoints": "",
+          "plan": "",
+          "zoomeyePoints": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getAccountQuota-blankPlan",
+      "operation": "getAccountQuota"
+    },
+    {
+      "callId": "d488e63d-7aef-528a-819d-9b5b06a45147",
+      "exchanges": [
+        {
+          "body": "{\"code\": 60001}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v2/userinfo",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Key": [
+              "test-zoomeye-api-key"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "generalPoints": "",
+          "plan": "",
+          "zoomeyePoints": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getAccountQuota-denied",
+      "operation": "getAccountQuota"
+    },
+    {
+      "callId": "12c536a6-a95c-52bb-ab36-5ce828421059",
+      "exchanges": [
+        {
+          "body": "{\"code\": 0, \"data\": {\"subscription\": {\"plan\": false}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v2/userinfo",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Key": [
+              "test-zoomeye-api-key"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "generalPoints": "",
+          "plan": "",
+          "zoomeyePoints": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getAccountQuota-badRejectedFields",
+      "operation": "getAccountQuota"
+    },
+    {
+      "callId": "0b3afa80-90b4-5217-98cb-1d8392e83602",
+      "exchanges": [
+        {
+          "body": "{\"code\": 0, \"data\": {\"subscription\": {\"plan\": null}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v2/userinfo",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Key": [
+              "test-zoomeye-api-key"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "generalPoints": "",
+          "plan": "",
+          "zoomeyePoints": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getAccountQuota-rejectedNullFields",
+      "operation": "getAccountQuota"
+    },
+    {
+      "callId": "c336de2f-fc30-5455-b49d-4924d701775b",
+      "exchanges": [
+        {
+          "body": "{\"code\":9223372036854775807}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v2/userinfo",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Key": [
+              "test-zoomeye-api-key"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "generalPoints": "",
+          "plan": "",
+          "zoomeyePoints": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getAccountQuota-maxCode",
+      "operation": "getAccountQuota"
+    },
+    {
+      "callId": "244b49fe-72e8-5e0e-b12a-d358b63b140b",
+      "exchanges": [
+        {
+          "body": "{\"code\":9223372036854775808}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v2/userinfo",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Key": [
+              "test-zoomeye-api-key"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "generalPoints": "",
+          "plan": "",
+          "zoomeyePoints": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getAccountQuota-overflowCode",
+      "operation": "getAccountQuota"
+    },
+    {
+      "callId": "f9c46957-9593-5003-a0f2-af76c5c522d7",
+      "exchanges": [
+        {
+          "body": "{\"code\":60000.0}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v2/userinfo",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Key": [
+              "test-zoomeye-api-key"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "generalPoints": "",
+          "plan": "",
+          "zoomeyePoints": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getAccountQuota-fractionalCode",
+      "operation": "getAccountQuota"
+    },
+    {
+      "callId": "e96b5ac1-4be6-5ef1-aca8-a0d87770ed5e",
+      "exchanges": [
+        {
+          "body": "{\"code\":6e4}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v2/userinfo",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Key": [
+              "test-zoomeye-api-key"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "generalPoints": "",
+          "plan": "",
+          "zoomeyePoints": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getAccountQuota-exponentCode",
+      "operation": "getAccountQuota"
+    },
+    {
+      "callId": "a6eff6c1-5b4b-570a-9ebe-ed0bc2bb01dd",
+      "exchanges": [
+        {
+          "body": "{\"code\": 60001, \"data\": []}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v2/userinfo",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Key": [
+              "test-zoomeye-api-key"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "generalPoints": "",
+          "plan": "",
+          "zoomeyePoints": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getAccountQuota-deniedMalformed",
+      "operation": "getAccountQuota"
+    },
+    {
+      "callId": "32aaf387-7b0d-5262-9f8f-e8c1a5ff5648",
+      "exchanges": [
+        {
+          "body": "{\"code\": 60000, \"data\": {\"subscription\": {\"plan\": \"Premium\", \"points\": \"000000000000000000000000000002\", \"zoomeye_points\": \"0\"}, \"profile_email\": \"example@example.invalid\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v2/userinfo",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Key": [
+              "test-zoomeye-api-key"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHORIZATION",
+        "output": {
+          "generalPoints": "",
+          "plan": "",
+          "zoomeyePoints": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getAccountQuota-forbidden",
+      "operation": "getAccountQuota"
+    },
+    {
+      "callId": "d676c474-1cd1-563d-9fa6-e0f4fc82afda",
+      "exchanges": [
+        {
+          "body": "{\"code\": 60000, \"data\": {\"subscription\": {\"plan\": \"Premium\", \"points\": \"000000000000000000000000000002\", \"zoomeye_points\": \"0\"}, \"profile_email\": \"example@example.invalid\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v2/userinfo",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Key": [
+              "test-zoomeye-api-key"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "generalPoints": "",
+          "plan": "",
+          "zoomeyePoints": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getAccountQuota-notFound",
+      "operation": "getAccountQuota"
+    },
+    {
+      "callId": "30778264-3ba3-56e2-b6c7-23d4ab2685eb",
+      "exchanges": [
+        {
+          "body": "{\"code\": 60000, \"data\": {\"subscription\": {\"plan\": \"Premium\", \"points\": \"000000000000000000000000000002\", \"zoomeye_points\": \"0\"}, \"profile_email\": \"example@example.invalid\"}}",
+          "headers": {
+            "Retry-After": "3"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v2/userinfo",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Key": [
+              "test-zoomeye-api-key"
+            ]
+          },
+          "status": 408
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 3000,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getAccountQuota-timeout",
+      "operation": "getAccountQuota"
+    },
+    {
+      "callId": "f2b7d2ea-bca6-55a4-892d-9d4857c1d124",
+      "exchanges": [
+        {
+          "body": "{\"code\": 60000, \"data\": {\"subscription\": {\"plan\": \"Premium\", \"points\": \"000000000000000000000000000002\", \"zoomeye_points\": \"0\"}, \"profile_email\": \"example@example.invalid\"}}",
+          "headers": {
+            "Retry-After": "8"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v2/userinfo",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Key": [
+              "test-zoomeye-api-key"
+            ]
+          },
+          "status": 503
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 8000,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getAccountQuota-unavailable",
+      "operation": "getAccountQuota"
+    },
+    {
+      "callId": "2fe3198f-41f4-5228-9f0f-41fd48e04984",
+      "exchanges": [
+        {
+          "body": "{\"code\": 60000, \"data\": {\"subscription\": {\"plan\": \"Premium\", \"points\": \"000000000000000000000000000002\", \"zoomeye_points\": \"0\"}, \"profile_email\": \"example@example.invalid\"}}",
+          "headers": {
+            "Retry-After": "9"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v2/userinfo",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Key": [
+              "test-zoomeye-api-key"
+            ]
+          },
+          "status": 429
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RATE_LIMIT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 9000,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getAccountQuota-rateLimit-smallLimit",
+      "operation": "getAccountQuota"
+    },
+    {
+      "callId": "1655eb2a-29f8-555e-81bf-9cc86d116949",
+      "exchanges": [
+        {
+          "body": "{\"code\": 60000, \"data\": {\"subscription\": {\"plan\": \"Premium\", \"points\": \"000000000000000000000000000002\", \"zoomeye_points\": \"0\"}, \"profile_email\": \"example@example.invalid\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v2/userinfo",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Key": [
+              "test-zoomeye-api-key"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "RESPONSE_TOO_LARGE",
+        "output": {
+          "generalPoints": "",
+          "plan": "",
+          "zoomeyePoints": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getAccountQuota-denied-smallLimit",
+      "operation": "getAccountQuota"
+    },
+    {
+      "callId": "8b6c651e-d3c4-5547-8358-76e0338d5251",
+      "exchanges": [
+        {
+          "body": "{\"code\": 60000, \"data\": {\"subscription\": {\"plan\": \"Premium\", \"points\": \"000000000000000000000000000002\", \"zoomeye_points\": \"0\"}, \"profile_email\": \"example@example.invalid\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v2/userinfo",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Key": [
+              "test-zoomeye-api-key"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "RESPONSE_TOO_LARGE",
+        "output": {
+          "generalPoints": "",
+          "plan": "",
+          "zoomeyePoints": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getAccountQuota-fetched-smallLimit",
+      "operation": "getAccountQuota"
     }
   ],
   "schemaVersion": 1

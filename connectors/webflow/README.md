@@ -6,10 +6,7 @@ Moved from `github.com/superdurable/dex-connectors-library/connectors/webflow`.
 
 This Dex connector exposes `listCollections`, `getCollection`, `listCollectionItems`, `getCollectionItem`, `listLiveCollectionItems`, and `getLiveCollectionItem`. The runnable [sample Flow](go/examples/sample-webflow/flow/workflow.go) uses `listCollections` with the static `webflow` connection. Each operation uses the generated typed Step factory.
 
-The Python package is [`dex-connector-webflow`](python/README.md), imported as
-`dex_connectors.webflow`.
-
-The TypeScript package is [`@superdurable/connector-webflow`](typescript/README.md) with a [runnable Dex Flow](typescript/examples/list-items/flow.ts) using the same static `webflow` connection.
+Go, Python, TypeScript, Java, and Rust each implement all six reads. The Python example discovers a site's collection schema. The TypeScript example reads the first published item on a collection page. [Python package](python/README.md) · [TypeScript package](typescript/README.md) · [Java package](java/README.md) · [Rust package](rust/README.md)
 
 ## Provider contract
 

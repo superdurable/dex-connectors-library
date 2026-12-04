@@ -1,6 +1,6 @@
 {
   "name": "@superdurable/connector-dropbox",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "description": "Dropbox file operations for Dex TypeScript Flows",
   "license": "MIT",
   "repository": {
@@ -46,7 +46,7 @@
     "example:integration": "tsx examples/file-lookup/integration.ts"
   },
   "dependencies": {
-    "@superdurable/connectors-sdk": "0.7.0",
+    "@superdurable/connectors-sdk": "0.12.0",
     "@superdurable/dex": ">=1.28.0",
     "zod": "^4.1.0"
   },

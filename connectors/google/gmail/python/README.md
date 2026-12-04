@@ -2,8 +2,7 @@
 
 `dex-connector-google-gmail` provides typed Gmail reads, sends, and replies for
 Dex Python Flows. The package imports as `dex_connectors.google_gmail`.
-Version 0.6.0 includes `getMessage`, `sendMessage`, and `replyToMessage`, and
-the `messageReceived` and `replyReceived` Triggers at parity with Go. From
+Version 0.7.0 implements all eight Gmail operations and both message Triggers. From
 0.4.0 a send or reply whose outcome is unknown may be sent up to three times;
 from 0.5.0 one that Sent Mail cannot confirm at that cap selects `uncertain`.
 From 0.5.1 Sent Mail read-back matches the `X-Dex-Message-ID` header, because
@@ -19,7 +18,7 @@ From 0.6.0 `SendMessageInput` takes optional `list_unsubscribe` targets and
 
 ## Install
 
-After release, install `dex-connector-google-gmail==0.6.0`. The package requires
+After release, install `dex-connector-google-gmail==0.7.0`. The package requires
 `dex-connectors-sdk>=0.12.0,<1` and `dex-python-sdk>=1.28.0`; the latter provides
 Go-compatible JSON field metadata and the Flow start and attempt deadline
 needed for Gmail's duplicate-send fence.
@@ -217,3 +216,36 @@ A live Google Workspace mailbox showed the `Message-ID` replacement and the
 verbatim `X-Dex-Message-ID` that read-back relies on. This package has not run
 against a live account, so live provider authorization and Sent Mail indexing latency
 remain unverified. No live provider credentials are included in this package.
+
+## Read-only mailbox examples
+
+The mailbox Flows use the `gmail-inbox` connection with the existing Gmail
+read-only grant. Use IDs and continuation tokens from the connected mailbox.
+
+| Flow type | Example input |
+| --- | --- |
+| `GmailMailboxMessageSearch` | `{"query":"is:unread","labelIds":["INBOX"],"maxResults":20}` |
+| `GmailMailboxThreadSearch` | `{"query":"is:unread","maxResults":20}` |
+| `GmailMailboxThreadRead` | `{"threadId":"<thread-id>"}` |
+| `GmailMailboxLabelList` | `{}` |
+| `GmailMailboxLabelRead` | `{"labelId":"INBOX"}` |
+
+Searches return one page. To continue, pass `nextPageToken` from the previous
+result as `pageToken`. Read a thread to retrieve its decoded messages. The
+fixtures exercise the query Flows through a real Dex Worker with simulated
+Gmail responses.
+
+Run the [mailbox Worker](examples/mailbox.py) from the Python package with
+`uv run python -m examples.mailbox`. Set `DEX_FLOW_SERVICE_ADDRESS` to the
+local Dex server. To run the integration test, use
+`uv run pytest examples/mailbox_integration_test.py`.
+
+```sh
+for flow in GmailMailboxMessageSearch GmailMailboxThreadSearch GmailMailboxThreadRead GmailMailboxLabelList GmailMailboxLabelRead; do
+  dexcli visualize examples/mailbox.py --flow "$flow" --python .venv/bin/python \
+    --schema-version 2.0 --json --open=false --out "/tmp/$flow"
+done
+```
+
+Custom connections may bind the new queries through keyword arguments to
+`new_connection_with_operations`.

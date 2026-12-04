@@ -1,0 +1,224 @@
+{
+  "connectorId": "customerio",
+  "releaseTag": "connectors/customerio/go/v0.2.0",
+  "package": {
+    "ecosystem": "maven",
+    "name": "io.superdurable:dex-connector-customerio",
+    "version": "0.1.0"
+  },
+  "factories": [
+    {
+      "name": "newGetCampaignStep",
+      "kind": "query",
+      "operationId": "getCampaign",
+      "inputType": "GetCampaignInput",
+      "description": "Read one campaign automation by its positive integer ID.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetCampaignInput identifies an automation by its positive ID.",
+        "properties": {
+          "campaignId": {
+            "description": "CampaignID is the integer shown in the automation URL.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "campaignId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListCampaignsStep",
+      "kind": "query",
+      "operationId": "listCampaigns",
+      "inputType": "ListCampaignsInput",
+      "description": "List all accessible campaign automations.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListCampaignsInput requests the workspace's automations.",
+        "properties": {},
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetCampaignMetricsStep",
+      "kind": "query",
+      "operationId": "getCampaignMetrics",
+      "inputType": "GetCampaignMetricsInput",
+      "description": "Read version-two campaign metric series for a UTC window.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetCampaignMetricsInput selects a UTC metrics window and increment.",
+        "properties": {
+          "campaignId": {
+            "description": "CampaignID is the positive automation ID.",
+            "type": "integer"
+          },
+          "endUnix": {
+            "description": "EndUnix is the UTC end time in Unix seconds.",
+            "type": "integer"
+          },
+          "resolution": {
+            "description": "Resolution is hours, days, weeks, or months.",
+            "type": "string"
+          },
+          "startUnix": {
+            "description": "StartUnix is the inclusive UTC start time in Unix seconds.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "campaignId",
+          "endUnix",
+          "resolution",
+          "startUnix"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetCustomersByEmailStep",
+      "kind": "query",
+      "operationId": "getCustomersByEmail",
+      "inputType": "GetCustomersByEmailInput",
+      "description": "Return Customer.io profile IDs matching one exact email address.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetCustomersByEmailInput identifies an exact non-secret customer email address.",
+        "properties": {
+          "email": {
+            "description": "Email is the complete email address shown on the Customer.io People page.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "email"
+        ],
+        "type": "object"
+      }
+    }
+  ]
+}

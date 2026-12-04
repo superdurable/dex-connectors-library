@@ -23,3 +23,14 @@ To use Sentry itself, authorize in Dex Web and start `SentryCreateProject`:
 ```
 
 Live provider creation and read-back remain unverified without credentials.
+
+The Worker also registers `SentryDeleteProject` from [delete_project.go](flow/delete_project.go).
+It accepts the organization and project slug and completes after Sentry accepts
+the asynchronous deletion. The local integration test verifies an HTTP 204
+response through the real Dex Worker and a provider stand-in.
+
+Validate its Flow graph from the Go module directory.
+
+```sh
+dexcli visualize examples/create-project/flow/delete_project.go --flow SentryDeleteProject --schema-version 2.0 --lint app --open=false
+```

@@ -4,6 +4,7 @@
 import { newQueryBranch, type Call, type Query, type QueryAttempt } from '@superdurable/connectors-sdk';
 import type { PostmarkClient } from './client.js';
 import { GetMessageDetailsDefinition, ListOutboundMessagesDefinition } from './generated/definitions.js';
+import { decodeSignedInteger, parseJSONNumberTokens } from './generated/models.js';
 import type { GetMessageDetailsInput, ListOutboundMessagesInput, MessageDetails, MessagePage } from './generated/models.js';
 
 const emptyPage: MessagePage = { TotalCount: 0, Messages: [] };
@@ -17,7 +18,7 @@ export class ListOutboundMessagesOperation implements Query<ListOutboundMessages
   async invoke(call: Call, input: ListOutboundMessagesInput): Promise<QueryAttempt<MessagePage>> {
     const count = input.count === undefined || input.count === 0 ? 50 : input.count;
     const offset = input.offset ?? 0;
-    if (!Number.isInteger(count) || !Number.isInteger(offset) || count < 1 || count > 500 || offset < 0 || count + offset > 10_000) {
+    if (typeof count !== 'number' || typeof offset !== 'number' || !Number.isInteger(count) || !Number.isInteger(offset) || count < 1 || count > 500 || offset < 0 || count + offset > 10_000) {
       return newQueryBranch('defect', emptyPage, {}, { kind: 'VALIDATION', provider: 'postmark', operation: 'listOutboundMessages', message: "count and offset must fit Postmark's 10,000-message search window" });
     }
     const received = await this.client.request(call, `/messages/outbound?count=${count}&offset=${offset}`);
@@ -37,14 +38,15 @@ export class GetMessageDetailsOperation implements Query<GetMessageDetailsInput,
   }
 }
 
-function goPathEscape(value: string): string {
+/** Encode a single Go-compatible path segment. */
+export function goPathEscape(value: string): string {
   return encodeURIComponent(value)
     .replace(/[!'()*]/g, character => `%${character.charCodeAt(0).toString(16).toUpperCase()}`)
     .replace(/%(24|26|2B|3A|3D|40)/gi, encoded => String.fromCharCode(Number.parseInt(encoded.slice(1), 16)));
 }
 
 function decodeObject(body: Uint8Array): Record<string, unknown> {
-  const document: unknown = JSON.parse(Buffer.from(body).toString('utf8'));
+  const document: unknown = parseJSONNumberTokens(Buffer.from(body).toString('utf8'));
   if (!document || typeof document !== 'object' || Array.isArray(document)) throw new TypeError('Postmark response must be an object');
   return document as Record<string, unknown>;
 }
@@ -55,10 +57,8 @@ function goString(value: unknown): string {
   return value;
 }
 
-function goInteger(value: unknown): number {
-  if (value === undefined || value === null) return 0;
-  if (typeof value !== 'number' || !Number.isSafeInteger(value)) throw new TypeError('Postmark integer field has a wrong type');
-  return value;
+function goInteger(value: unknown) {
+  return decodeSignedInteger(value ?? 0);
 }
 
 function decodeMessageValue(document: Record<string, unknown>): MessageDetails {

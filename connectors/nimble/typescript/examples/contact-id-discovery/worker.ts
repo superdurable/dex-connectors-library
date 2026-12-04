@@ -7,12 +7,34 @@ import { Registry, Worker, openBlobCache } from '@superdurable/dex';
 import { loadFromEnvironment } from '@superdurable/connectors-sdk/projectconfig';
 import { newProjectConnection } from '../../src/index.js';
 import { ConnectionName, ContactIDDiscoveryFlow } from './flow.js';
+import {
+  SearchContactIDsFlow,
+  CreateContactFlow,
+  UpdateContactFlow,
+  DeleteContactFlow,
+  ListContactNotesFlow,
+  GetContactNoteFlow,
+  CreateContactNoteFlow,
+  UpdateContactNoteFlow,
+  DeleteContactNoteFlow,
+} from './operations.js';
 
 /** Run the Nimble example with its static project connection. */
 export async function runNimbleWorker(signal: AbortSignal): Promise<void> {
   const project = await loadFromEnvironment();
   const connection = newProjectConnection(project, ConnectionName);
-  const registry = new Registry([new ContactIDDiscoveryFlow(connection)]);
+  const registry = new Registry([
+    new ContactIDDiscoveryFlow(connection),
+    new SearchContactIDsFlow(connection),
+    new CreateContactFlow(connection),
+    new UpdateContactFlow(connection),
+    new DeleteContactFlow(connection),
+    new ListContactNotesFlow(connection),
+    new GetContactNoteFlow(connection),
+    new CreateContactNoteFlow(connection),
+    new UpdateContactNoteFlow(connection),
+    new DeleteContactNoteFlow(connection),
+  ]);
   const blobCache = openBlobCache({ directory: process.env.DEX_BLOB_CACHE_DIR || join(tmpdir(), 'dex-nimble-ts-blobs'), maxBytes: 1 << 30 });
   const worker = new Worker(registry, blobCache, { serverAddress: process.env.DEX_FLOW_SERVICE_ADDRESS || '127.0.0.1:8801' });
   try {

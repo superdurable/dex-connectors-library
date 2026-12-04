@@ -3,6 +3,7 @@
 """Bocha public web search with Go-compatible provider decisions."""
 
 import json
+import re
 from datetime import UTC, datetime
 from typing import Any
 from urllib.parse import urlsplit
@@ -50,7 +51,16 @@ def _valid_api_key(value: str) -> bool:
 
 def _valid_page_url(value: str) -> bool:
     try:
+        if not value.lower().startswith("https://") or any(ord(c) < 32 or ord(c) == 127 for c in value):
+            return False
         parsed = urlsplit(value)
+        if any(
+            re.search(r"%(?![0-9a-fA-F]{2})", part) for part in (parsed.netloc, parsed.path, parsed.fragment)
+        ):
+            return False
+        authority = parsed.netloc.rsplit("]", 1)[-1] if parsed.netloc.startswith("[") else parsed.netloc
+        if ":" in authority and not re.fullmatch(r"[0-9]*", authority.split(":", 1)[1]):
+            return False
         return (
             parsed.scheme == "https"
             and bool(parsed.netloc)
@@ -106,7 +116,13 @@ class SearchWebOperation:
     async def invoke(self, call: Call, input: SearchWebInput) -> QueryAttempt[SearchWebOutput]:
         """Make one provider request and classify its observed outcome."""
         query = input.query if isinstance(input, SearchWebInput) else ""
-        if not query.strip() or len(query) > 256:
+        if (
+            not isinstance(query, str)
+            or not query
+            or all(ch.isspace() and ch not in "\x1c\x1d\x1e\x1f" for ch in query)
+            or len(query) > 256
+            or any(0xD800 <= ord(ch) <= 0xDFFF for ch in query)
+        ):
             return _branch(
                 "defect", FailureKind.VALIDATION, "Bocha query must contain 1 to 256 Unicode characters"
             )
@@ -165,32 +181,45 @@ class SearchWebOperation:
                 return _retry(FailureKind.AVAILABILITY, "Bocha response was interrupted")
         finally:
             await response.aclose()
-        return _decode_response(body)
+        return _decode_response(body, api_key)
 
 
-def _decode_response(body: bytes) -> QueryAttempt[SearchWebOutput]:
+def _decode_response(body: bytes, api_key: str) -> QueryAttempt[SearchWebOutput]:
     try:
-        document: Any = json.loads(body)
+        document: Any = json.loads(
+            body, object_hook=lambda fields: {name.lower(): value for name, value in fields.items()}
+        )
     except (ValueError, UnicodeDecodeError):
         return _branch("invalidResponse", FailureKind.PROTOCOL, "Bocha returned invalid search data")
-    if not isinstance(document, dict) or type(document.get("code")) is not int:
+    if (
+        not isinstance(document, dict)
+        or type(document.get("code")) is not int
+        or not -(1 << 63) <= document["code"] < (1 << 63)
+    ):
         return _branch("invalidResponse", FailureKind.PROTOCOL, "Bocha returned invalid search data")
-    if document["code"] != 200:
-        return _branch(
-            "providerRejected",
-            FailureKind.PROVIDER_REJECTION,
-            f"Bocha rejected search with code {document['code']}",
-        )
     data = document.get("data")
-    web_pages = data.get("webPages") if isinstance(data, dict) else None
-    pages = web_pages.get("value") if isinstance(web_pages, dict) else None
+    pages = None
+    if data is not None:
+        if not isinstance(data, dict):
+            return _branch("invalidResponse", FailureKind.PROTOCOL, "Invalid search response")
+        collection = data.get("webpages")
+        if collection is not None:
+            if not isinstance(collection, dict):
+                return _branch("invalidResponse", FailureKind.PROTOCOL, "Invalid search response")
+            pages = collection.get("value")
+    if pages is not None and (
+        not isinstance(pages, list) or not all(_valid_page_fields(page) for page in pages)
+    ):
+        return _branch("invalidResponse", FailureKind.PROTOCOL, "Invalid search data")
+    if document["code"] != 200:
+        return _branch("providerRejected", FailureKind.PROVIDER_REJECTION, "Bocha rejected the search")
     if not isinstance(pages, list) or len(pages) > 50:
-        return _branch("invalidResponse", FailureKind.PROTOCOL, "Bocha returned invalid search results")
+        return _branch("invalidResponse", FailureKind.PROTOCOL, "Invalid search results")
     results = []
     for page in pages[:5]:
         if not isinstance(page, dict):
             return _branch("invalidResponse", FailureKind.PROTOCOL, "Bocha returned invalid search result")
-        name, url, snippet = page.get("name", ""), page.get("url", ""), page.get("snippet", "")
+        name, url, snippet = page.get("name", ""), page.get("url", ""), (page.get("snippet") or "")
         if (
             not isinstance(name, str)
             or not name
@@ -201,5 +230,17 @@ def _decode_response(body: bytes) -> QueryAttempt[SearchWebOutput]:
             or len(snippet.encode()) > 2000
         ):
             return _branch("invalidResponse", FailureKind.PROTOCOL, "Bocha returned invalid search result")
+        if any(api_key in value for value in (name, url, snippet)):
+            return _branch(
+                "defect", FailureKind.AUTHENTICATION, "Provider returned the connection credential"
+            )
         results.append(WebResult(name, url, snippet))
     return QueryAttempt.branch_result("found", SearchWebOutput(tuple(results)), Receipt())
+
+
+def _valid_page_fields(page: object) -> bool:
+    if page is None:
+        return True
+    if not isinstance(page, dict):
+        return False
+    return all(page.get(name) is None or isinstance(page[name], str) for name in ("name", "url", "snippet"))

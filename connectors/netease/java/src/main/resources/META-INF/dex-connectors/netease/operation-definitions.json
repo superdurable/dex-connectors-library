@@ -1,0 +1,47 @@
+{
+  "getUserProfile": {
+    "branches": [
+      {
+        "description": "Yunxin returned the user's profile.",
+        "id": "fetched",
+        "optional": false
+      },
+      {
+        "description": "The account or its profile does not exist.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Yunxin rejected the request or credentials.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Yunxin returned malformed or oversized data.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input or connection configuration is invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "netease",
+      "operationId": "getUserProfile"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  }
+}

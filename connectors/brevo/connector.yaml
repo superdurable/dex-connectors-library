@@ -11,13 +11,14 @@ spec:
   provider: brevo
   languages:
     python:
-      version: v0.1.1
-      operations: [createOrUpdateContact, getContact]
+      version: v0.2.0
+      operations: [createContact, listContacts, updateContact, deleteContact, listAttributes, createAttribute, updateAttribute, deleteAttribute, listSenders, createSender, updateSender, deleteSender, sendEmail, sendTemplateEmail, createOrUpdateContact, getContact]
       triggers: []
     typescript:
       package: '@superdurable/connector-brevo'
-      version: v0.1.2
-      operations: [createOrUpdateContact, getContact]
+      exactIntegerModels: [Contact, ContactWriteResult, ListContactsInput, ContactsList, ContactIdentity, AttributeEnumerationValue, SenderIdentity, SenderChangeResult, UpdateSenderInput, DeleteSenderInput, SendTemplateEmailInput]
+      version: v0.2.0
+      operations: [createContact, listContacts, updateContact, deleteContact, listAttributes, createAttribute, updateAttribute, deleteAttribute, listSenders, createSender, updateSender, deleteSender, sendEmail, sendTemplateEmail, createOrUpdateContact, getContact]
       triggers: []
   codegen:
     go:

@@ -2,16 +2,16 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { branchCase, retryCase, type Case, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
+import { branchCase, retryCase, uncertainCase, type Case, newMutation, type MockMutation, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
-import type { GetTaskInput, TaskStatus } from './models.js';
-import { GetTaskInputSchema, TaskStatusSchema } from './models.js';
-import { ProviderID, GetTaskDefinition } from './definitions.js';
+import type { ListTasksInput, TaskStatus, TaskPage, CreateTaskInput, UpdateTaskInput, DeleteTaskInput, GetTaskInput } from './models.js';
+import { ListTasksInputSchema, TaskStatusSchema, TaskPageSchema, CreateTaskInputSchema, UpdateTaskInputSchema, DeleteTaskInputSchema, GetTaskInputSchema } from './models.js';
+import { ProviderID, ListTasksDefinition, CreateTaskDefinition, UpdateTaskDefinition, DeleteTaskDefinition, GetTaskDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
-/** Go zero value for GetTaskInput in scripted cases. */
-export const emptyGetTaskInput: GetTaskInput = GetTaskInputSchema.parse({
-  "taskId": '',
+/** Go zero value for ListTasksInput in scripted cases. */
+export const emptyListTasksInput: ListTasksInput = ListTasksInputSchema.parse({
+  "folderId": '',
 });
 /** Go zero value for TaskStatus in scripted cases. */
 export const emptyTaskStatus: TaskStatus = TaskStatusSchema.parse({
@@ -19,6 +19,105 @@ export const emptyTaskStatus: TaskStatus = TaskStatusSchema.parse({
   "title": '',
   "status": '',
 });
+/** Go zero value for TaskPage in scripted cases. */
+export const emptyTaskPage: TaskPage = TaskPageSchema.parse({
+  "data": [],
+});
+/** Go zero value for CreateTaskInput in scripted cases. */
+export const emptyCreateTaskInput: CreateTaskInput = CreateTaskInputSchema.parse({
+  "folderId": '',
+  "title": '',
+});
+/** Go zero value for UpdateTaskInput in scripted cases. */
+export const emptyUpdateTaskInput: UpdateTaskInput = UpdateTaskInputSchema.parse({
+  "taskId": '',
+});
+/** Go zero value for DeleteTaskInput in scripted cases. */
+export const emptyDeleteTaskInput: DeleteTaskInput = DeleteTaskInputSchema.parse({
+  "taskId": '',
+});
+/** Go zero value for GetTaskInput in scripted cases. */
+export const emptyGetTaskInput: GetTaskInput = GetTaskInputSchema.parse({
+  "taskId": '',
+});
+
+/** Script the found branch. */
+export function listTasksFound(value: TaskPage, failure?: Failure): Case<TaskPage> { return branchCase("found", value, failure); }
+/** Script the providerRejected branch. */
+export function listTasksProviderRejected(value: TaskPage, failure?: Failure): Case<TaskPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listTasksInvalidResponse(value: TaskPage, failure?: Failure): Case<TaskPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listTasksDefect(value: TaskPage, failure?: Failure): Case<TaskPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listTasks. */
+export function listTasksRetry(failure: Failure, retryAfterMs = 0): Case<TaskPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for listTasks. */
+export function listTasksFoundDefault(): Case<TaskPage> {
+  const value = TaskPageSchema.parse({"data":[{"id":"IEAAAABC","status":"Active","title":"Example task"}],"nextPageToken":""});
+  return branchCase("found", value);
+}
+/** Default listTasks scenario. */
+export function listTasksDefault(): Case<TaskPage> { return listTasksFoundDefault(); }
+
+/** Script the created branch. */
+export function createTaskCreated(value: TaskStatus, failure?: Failure): Case<TaskStatus> { return branchCase("created", value, failure); }
+/** Script the providerRejected branch. */
+export function createTaskProviderRejected(value: TaskStatus, failure?: Failure): Case<TaskStatus> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function createTaskInvalidResponse(value: TaskStatus, failure?: Failure): Case<TaskStatus> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function createTaskDefect(value: TaskStatus, failure?: Failure): Case<TaskStatus> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createTask. */
+export function createTaskRetry(failure: Failure, retryAfterMs = 0): Case<TaskStatus> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain createTask attempt. */
+export function createTaskUncertain(value: TaskStatus, failure: Failure): Case<TaskStatus> { return uncertainCase(value, failure); }
+/** Manifest scenario createdDefault for createTask. */
+export function createTaskCreatedDefault(): Case<TaskStatus> {
+  const value = TaskStatusSchema.parse({"id":"IEAAAABC","status":"Active","title":"Example task"});
+  return branchCase("created", value);
+}
+/** Default createTask scenario. */
+export function createTaskDefault(): Case<TaskStatus> { return createTaskCreatedDefault(); }
+
+/** Script the updated branch. */
+export function updateTaskUpdated(value: TaskStatus, failure?: Failure): Case<TaskStatus> { return branchCase("updated", value, failure); }
+/** Script the notFound branch. */
+export function updateTaskNotFound(value: TaskStatus, failure?: Failure): Case<TaskStatus> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function updateTaskProviderRejected(value: TaskStatus, failure?: Failure): Case<TaskStatus> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function updateTaskInvalidResponse(value: TaskStatus, failure?: Failure): Case<TaskStatus> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function updateTaskDefect(value: TaskStatus, failure?: Failure): Case<TaskStatus> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updateTask. */
+export function updateTaskRetry(failure: Failure, retryAfterMs = 0): Case<TaskStatus> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario updatedDefault for updateTask. */
+export function updateTaskUpdatedDefault(): Case<TaskStatus> {
+  const value = TaskStatusSchema.parse({"id":"IEAAAABC","status":"Active","title":"Updated task"});
+  return branchCase("updated", value);
+}
+/** Default updateTask scenario. */
+export function updateTaskDefault(): Case<TaskStatus> { return updateTaskUpdatedDefault(); }
+
+/** Script the deleted branch. */
+export function deleteTaskDeleted(value: TaskStatus, failure?: Failure): Case<TaskStatus> { return branchCase("deleted", value, failure); }
+/** Script the notFound branch. */
+export function deleteTaskNotFound(value: TaskStatus, failure?: Failure): Case<TaskStatus> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function deleteTaskProviderRejected(value: TaskStatus, failure?: Failure): Case<TaskStatus> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function deleteTaskInvalidResponse(value: TaskStatus, failure?: Failure): Case<TaskStatus> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function deleteTaskDefect(value: TaskStatus, failure?: Failure): Case<TaskStatus> { return branchCase("defect", value, failure); }
+/** Script a safe retry of deleteTask. */
+export function deleteTaskRetry(failure: Failure, retryAfterMs = 0): Case<TaskStatus> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario deletedDefault for deleteTask. */
+export function deleteTaskDeletedDefault(): Case<TaskStatus> {
+  const value = TaskStatusSchema.parse({"id":"IEAAAABC","status":"Active","title":"Example task"});
+  return branchCase("deleted", value);
+}
+/** Default deleteTask scenario. */
+export function deleteTaskDefault(): Case<TaskStatus> { return deleteTaskDeletedDefault(); }
 
 /** Script the found branch. */
 export function getTaskFound(value: TaskStatus, failure?: Failure): Case<TaskStatus> { return branchCase("found", value, failure); }
@@ -42,17 +141,33 @@ export function getTaskDefault(): Case<TaskStatus> { return getTaskFoundDefault(
 
 /** Scripted operations and manifest defaults for this connector. */
 export class GeneratedMock implements Operations {
+  readonly #listTasks: MockQuery<ListTasksInput, TaskPage>;
+  readonly #createTask: MockMutation<CreateTaskInput, TaskStatus>;
+  readonly #updateTask: MockMutation<UpdateTaskInput, TaskStatus>;
+  readonly #deleteTask: MockMutation<DeleteTaskInput, TaskStatus>;
   readonly #getTask: MockQuery<GetTaskInput, TaskStatus>;
   readonly #connection: Connection;
 
   constructor(connectionName: string) {
+    this.#listTasks = newQuery<ListTasksInput, TaskPage>(ListTasksDefinition).default(listTasksDefault());
+    this.#createTask = newMutation<CreateTaskInput, TaskStatus>(CreateTaskDefinition).default(createTaskDefault());
+    this.#updateTask = newMutation<UpdateTaskInput, TaskStatus>(UpdateTaskDefinition).default(updateTaskDefault());
+    this.#deleteTask = newMutation<DeleteTaskInput, TaskStatus>(DeleteTaskDefinition).default(deleteTaskDefault());
     this.#getTask = newQuery<GetTaskInput, TaskStatus>(GetTaskDefinition).default(getTaskDefault());
     this.#connection = newConnectionWithOperations(this, { provider: ProviderID, name: connectionName });
   }
 
   connection(): Connection { return this.#connection; }
+  listTasks(): MockQuery<ListTasksInput, TaskPage> { return this.#listTasks; }
+  createTask(): MockMutation<CreateTaskInput, TaskStatus> { return this.#createTask; }
+  updateTask(): MockMutation<UpdateTaskInput, TaskStatus> { return this.#updateTask; }
+  deleteTask(): MockMutation<DeleteTaskInput, TaskStatus> { return this.#deleteTask; }
   getTask(): MockQuery<GetTaskInput, TaskStatus> { return this.#getTask; }
   assertNoFailures(): void {
+    this.#listTasks.assertNoFailures();
+    this.#createTask.assertNoFailures();
+    this.#updateTask.assertNoFailures();
+    this.#deleteTask.assertNoFailures();
     this.#getTask.assertNoFailures();
   }
 }

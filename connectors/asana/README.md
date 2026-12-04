@@ -1,6 +1,6 @@
 # Asana Connector
 
-TypeScript: install `@superdurable/connector-asana@0.2.1`. Its [package README](typescript/README.md) and [runnable approved-request example](typescript/examples/approved-request-task/README.md) cover all five operations, and its [task-changed example](typescript/examples/task-changed/README.md) covers the `taskChanged` Trigger. Go and TypeScript share recorded provider conformance scenarios; the TypeScript example was exercised with a real Dex Worker and a local Asana stand-in. Live Asana behavior remains unverified for the TypeScript port.
+TypeScript: install `@superdurable/connector-asana@0.2.2`. Its [package README](typescript/README.md) and [runnable approved-request example](typescript/examples/approved-request-task/README.md) cover all five operations, and its [task-changed example](typescript/examples/task-changed/README.md) covers the `taskChanged` Trigger. Go and TypeScript share recorded provider conformance scenarios; the TypeScript example was exercised with a real Dex Worker and a local Asana stand-in. Live Asana behavior remains unverified for the TypeScript port.
 
 Install the Go module with `go get github.com/superdurable/dex-connectors-library/connectors/asana/go@v0.24.1`.
 
@@ -15,11 +15,11 @@ through the Asana REST API, `https://app.asana.com/api/1.0`:
 
 | Operation | Kind | Asana endpoint | Durability | Happy branch | Other branches | Languages |
 | --- | --- | --- | --- | --- | --- | --- |
-| `listTasks` | Query | `GET /tasks?project=` or `?section=` | async | `listed` | `notFound`, `providerRejected`, `invalidResponse`, `defect` | Go, Python, TypeScript |
-| `getTask` | Query | `GET /tasks/{task_gid}` | async | `found` | `notFound`, `providerRejected`, `invalidResponse`, `defect` | Go, Python, TypeScript |
-| `createTask` | Mutation | `POST /tasks`, recovery `GET /tasks/{task_gid}` | sync | `created` | `providerRejected`, `uncertain`, `defect` | Go, Python, TypeScript |
-| `updateTask` | Mutation | `POST /sections/{section_gid}/addTask`, then `PUT /tasks/{task_gid}` | async | `updated` | `notFound`, `providerRejected`, `invalidResponse`, `defect` | Go, Python, TypeScript |
-| `addComment` | Mutation | `POST /tasks/{task_gid}/stories`, recovery `GET /stories/{story_gid}` | sync | `added` | `notFound`, `providerRejected`, `uncertain`, `defect` | Go, Python, TypeScript |
+| `listTasks` | Query | `GET /tasks?project=` or `?section=` | async | `listed` | `notFound`, `providerRejected`, `invalidResponse`, `defect` | Go, Python, TypeScript, Java, Rust |
+| `getTask` | Query | `GET /tasks/{task_gid}` | async | `found` | `notFound`, `providerRejected`, `invalidResponse`, `defect` | Go, Python, TypeScript, Java, Rust |
+| `createTask` | Mutation | `POST /tasks`, recovery `GET /tasks/{task_gid}` | sync | `created` | `providerRejected`, `uncertain`, `defect` | Go, Python, TypeScript, Java, Rust |
+| `updateTask` | Mutation | `POST /sections/{section_gid}/addTask`, then `PUT /tasks/{task_gid}` | async | `updated` | `notFound`, `providerRejected`, `invalidResponse`, `defect` | Go, Python, TypeScript, Java, Rust |
+| `addComment` | Mutation | `POST /tasks/{task_gid}/stories`, recovery `GET /stories/{story_gid}` | sync | `added` | `notFound`, `providerRejected`, `uncertain`, `defect` | Go, Python, TypeScript, Java, Rust |
 
 Asana's only task status is `completed`; section membership carries the
 workflow state, so moving a task between sections is its status change.
@@ -37,12 +37,12 @@ It also exposes one Trigger:
 
 | Trigger | Source | Languages |
 | --- | --- | --- |
-| `taskChanged` | `GET /events?resource=<project gid>&sync=` | Go, Python, TypeScript |
+| `taskChanged` | `GET /events?resource=<project gid>&sync=` | Go, Python, TypeScript, Java, Rust |
 
 - `taskChanged` delivers each task, subtasks included, added to, changed in,
   removed from, deleted from, or restored to one project, read through the
   Asana Events API. See [taskChanged Trigger](#taskchanged-trigger). The
-  Python and TypeScript packages implement it from 0.2.0.
+  Python and TypeScript packages implement it from 0.2.0. The [Java](java/README.md#watch-task-changes) and [Rust](rust/README.md#watch-task-changes) examples run it with a durable project cursor and inbox.
 
 ## Authentication
 
@@ -389,9 +389,22 @@ example: the `taskChanged` binding starts one `AsanaTaskChange` Flow per task
 event, which reads the task back with `asana.NewGetTaskStep` and records it. A
 deleted task completes without a read.
 
+## Java and Rust task Steps
+
+Java and Rust provide typed Dex Steps for all five task operations. Both
+`createTask` and `addComment` save the provider ID for read-back after an
+incomplete response. Use the detail query for notes, workspace and custom fields. To read another page,
+pass `nextOffset` back to the list query with the same project or section and
+filters. To change fields and move a task together, pass both to `updateTask`.
+It moves the task first and reapplies the absolute changes if a response is lost.
+The example Workers use the static connection name `asana`.
+
+- [Java package, Workers and verification](java/README.md)
+- [Rust crate, Workers and verification](rust/README.md)
+
 ## Python package
 
-The `python/` package releases independently as `dex-connector-asana` v0.2.1.
+The `python/` package releases independently as `dex-connector-asana` v0.3.0.
 It implements `listTasks`, `getTask`, `createTask`, `updateTask`, and
 `addComment`, and, from 0.2.0, the `taskChanged` Trigger at parity with Go on
 the Python Connector SDK's poll Trigger kit (`dex-connectors-sdk` 0.12.0 or

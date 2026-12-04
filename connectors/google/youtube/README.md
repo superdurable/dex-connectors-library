@@ -25,10 +25,10 @@ whose scope it needs:
 
 | Method | Connection kind | Scope | Operations |
 | --- | --- | --- | --- |
-| `google-oauth-readonly` (default, recommended) | `google-youtube-readonly-oauth` | `youtube.readonly` | `searchVideos`, `getVideo`, `getChannel`, `listPlaylistItems` |
-| `google-oauth-manage` | `google-youtube-oauth` | `youtube` | `addPlaylistItem`, and every read |
+| `google-oauth-readonly` (default, recommended) | `google-youtube-readonly-oauth` | `youtube.readonly` | All Queries, including channel, video, and playlist reads |
+| `google-oauth-manage` | `google-youtube-oauth` | `youtube` | All Queries and Mutations |
 
-`addPlaylistItem` on a read-only connection selects `providerRejected` with an
+A Mutation on a read-only connection selects `providerRejected` with an
 `AUTHORIZATION` failure before any YouTube call. A refreshed token must carry
 its method's scope; `youtube` also satisfies the read-only method. The constants
 `youtube.ReadOnlyAuthMethodID` and `youtube.ManageAuthMethodID` name the
@@ -134,14 +134,7 @@ playlist and reads the playlist back to confirm.
 
 ## Python package
 
-[`python/`](python/) releases `dex-connector-google-youtube` v0.1.0 independently
-of Go. It implements all five operations with the generated OAuth connection,
-refresh driver, and operation-specific Step factories. The
-[`video_search` example](python/examples/video_search/) starts a Flow through
-the static `youtube-playlist-curator` connection. The Python conformance suite
-replays Go-recorded provider requests and outcomes, including retry and
-check-before-insert paths. Live Google OAuth and YouTube API behavior remain
-unverified.
+The [Python package](python/) implements all 19 operations using the generated OAuth connection and operation-specific Step factories. The [Python example Worker](python/examples/video_search/README.md) registers the search and management Flows on the static `youtube-playlist-curator` connection. Its tests replay Go-recorded provider requests and exercise a real Dex Worker with a provider stand-in.
 
 ## Verification
 
@@ -152,7 +145,8 @@ GOWORK=off go vet ./...
 
 ## TypeScript package
 
-The `typescript/` package declares `@superdurable/connector-google-youtube` v0.1.0 with all five operations and no Triggers. It uses generated Dex Step factories and OAuth refresh wiring. The runnable [video lookup Flow](typescript/examples/video-lookup/README.md) shows a read-only Google OAuth connection named `youtube-video-reader`; adding a playlist item requires the manage authorization method. The package's Go-recorded conformance fixtures and real Dex Worker integration test run locally with a provider stand-in. Live Google OAuth and YouTube API behavior remain unverified.
-## Expanded Go operations
+The [TypeScript package](typescript/) implements the same 19 operations. Run the [video lookup Flow](typescript/examples/video-lookup/README.md) with a read-only connection or run the [management Flows](typescript/examples/management/README.md) with the manage authorization method. Go-recorded conformance and local Dex integration tests use a provider stand-in. Live Google OAuth and YouTube API behavior remain unverified.
 
-Go also exposes `listChannels`, `updateChannel`, `getPlaylist`, `listPlaylists`, `createPlaylist`, `updatePlaylist`, `deletePlaylist`, `getPlaylistItem`, `deletePlaylistItem`, `listVideos`, `listVideoCategories`, `rateVideo`, `deleteVideo`, and `updateVideo` through operation-specific Step factories. `createPlaylist` is a limited write. It appends a visible request marker to the provider description for read-back confirmation and strips that marker from the returned Result. An ambiguous listing retries below the send cap and selects `uncertain` at the cap.
+## Channel, video, and playlist management
+
+Each package exposes `listChannels`, `updateChannel`, `getPlaylist`, `listPlaylists`, `createPlaylist`, `updatePlaylist`, `deletePlaylist`, `getPlaylistItem`, `deletePlaylistItem`, `listVideos`, `listVideoCategories`, `rateVideo`, `deleteVideo`, and `updateVideo` through operation-specific Step factories. `createPlaylist` is a limited write. It appends a visible request marker to the provider description for read-back confirmation and strips that marker from the returned Result. An ambiguous listing retries below the send cap and selects `uncertain` at the cap.

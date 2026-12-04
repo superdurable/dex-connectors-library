@@ -64,6 +64,31 @@ export function decodeCredentials(value: unknown): Credentials {
 /** Host-owned source of private connector credentials. */
 export type CredentialSource = CredentialProvider<Credentials>;
 
+/** ListLeadsInput selects one page of leads from a Page lead form. */
+export interface ListLeadsInput {
+  /** FormID is the numeric form ID returned by listLeadForms. */
+  "formId": string;
+  /** After is an opaque cursor from an earlier page; blank starts at the first page. */
+  "after"?: string | undefined;
+}
+/** LeadMetadata excludes form answers, which may contain sensitive personal data. */
+export interface LeadMetadata {
+  /** ID is the stable Meta lead ID. */
+  "id": string;
+  /** FormID identifies the originating lead form. */
+  "formId": string;
+  /** AdID identifies the originating ad when present. */
+  "adId": string;
+  /** CreatedTime is Meta's raw lead creation timestamp. */
+  "createdTime": string;
+}
+/** LeadsPage contains one ordered page of lead identities without form answers. */
+export interface LeadsPage {
+  /** Leads are the lead identities returned by Meta. */
+  "leads": Array<LeadMetadata> | null;
+  /** NextCursor is blank when there is no later page. */
+  "nextCursor": string;
+}
 /** ListLeadFormsInput selects a Facebook Page and an optional pagination cursor. */
 export interface ListLeadFormsInput {
   /** PageID is the numeric Page ID from Meta Business Suite. */
@@ -92,17 +117,26 @@ export interface GetLeadInput {
   /** LeadID is the numeric ID from a leadgen webhook or Ads Manager. */
   "leadId": string;
 }
-/** LeadMetadata excludes form answers, which may contain sensitive personal data. */
-export interface LeadMetadata {
-  /** ID is the stable Meta lead ID. */
-  "id": string;
-  /** FormID identifies the originating lead form. */
-  "formId": string;
-  /** AdID identifies the originating ad when present. */
-  "adId": string;
-  /** CreatedTime is Meta's raw lead creation timestamp. */
-  "createdTime": string;
-}
+
+/** Runtime validator for ListLeadsInput. */
+export const ListLeadsInputSchema = z.strictObject({
+  "formId": z.string(),
+  "after": z.string().optional(),
+}) satisfies z.ZodType<ListLeadsInput>;
+
+/** Runtime validator for LeadMetadata. */
+export const LeadMetadataSchema = z.strictObject({
+  "id": z.string(),
+  "formId": z.string(),
+  "adId": z.string(),
+  "createdTime": z.string(),
+}) satisfies z.ZodType<LeadMetadata>;
+
+/** Runtime validator for LeadsPage. */
+export const LeadsPageSchema = z.strictObject({
+  "leads": z.array(LeadMetadataSchema).nullable(),
+  "nextCursor": z.string(),
+}) satisfies z.ZodType<LeadsPage>;
 
 /** Runtime validator for ListLeadFormsInput. */
 export const ListLeadFormsInputSchema = z.strictObject({
@@ -127,11 +161,3 @@ export const LeadFormsPageSchema = z.strictObject({
 export const GetLeadInputSchema = z.strictObject({
   "leadId": z.string(),
 }) satisfies z.ZodType<GetLeadInput>;
-
-/** Runtime validator for LeadMetadata. */
-export const LeadMetadataSchema = z.strictObject({
-  "id": z.string(),
-  "formId": z.string(),
-  "adId": z.string(),
-  "createdTime": z.string(),
-}) satisfies z.ZodType<LeadMetadata>;

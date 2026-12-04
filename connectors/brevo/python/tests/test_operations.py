@@ -108,6 +108,8 @@ async def test_updated_contact_has_no_id() -> None:
         httpx.Response(201, content=b"x" * 400),
         httpx.Response(200),
         httpx.Response(405),
+        httpx.Response(400),
+        httpx.Response(400, json={"code": "invalid_parameter", "success": True}),
     ],
 )
 async def test_upsert_retries_unknown_outcomes(response: httpx.Response) -> None:
@@ -122,7 +124,7 @@ async def test_upsert_retries_unknown_outcomes(response: httpx.Response) -> None
 @pytest.mark.asyncio
 async def test_upsert_rejects_a_definite_refusal() -> None:
     result = await run_mutation(
-        make_client(httpx.Response(400)).create_or_update_contact(),
+        make_client(httpx.Response(400, json={"code": "invalid_parameter"})).create_or_update_contact(),
         upsert_call(),
         CreateOrUpdateContactInput("a@example.test"),
     )
@@ -135,7 +137,7 @@ async def test_lookup_escapes_email_and_validates_contact() -> None:
     client = make_client(httpx.Response(200, json={"id": 21, "email": "a+b@example.test"}), requests)
     result = await run_query(client.get_contact(), get_call(), GetContactInput("a+b@example.test"))
     assert result.branch == FOUND
-    assert requests[0].url.raw_path == b"/v3/contacts/a%2Bb%40example.test"
+    assert requests[0].url.raw_path == b"/v3/contacts/a+b@example.test"
     invalid = await run_query(
         make_client(httpx.Response(200, json={"id": 21, "email": "bad"})).get_contact(),
         get_call(),

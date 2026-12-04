@@ -2,12 +2,357 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import type { QueryDefinition } from '@superdurable/connectors-sdk';
+import type { MutationDefinition, QueryDefinition } from '@superdurable/connectors-sdk';
 
 /** Stable connector identity. */
 export const ConnectorID = "razorpay";
 /** Provider identity for named connections. */
 export const ProviderID = "razorpay";
+
+/** Branch IDs for listPaymentLinks. */
+export const ListPaymentLinksBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Razorpay returned payment links. */
+export const ListPaymentLinksBranchListed = ListPaymentLinksBranch.Listed;
+/** Razorpay conclusively rejected the list. */
+export const ListPaymentLinksBranchProviderRejected = ListPaymentLinksBranch.ProviderRejected;
+/** Razorpay returned unusable link data. */
+export const ListPaymentLinksBranchInvalidResponse = ListPaymentLinksBranch.InvalidResponse;
+/** The credentials are invalid. */
+export const ListPaymentLinksBranchDefect = ListPaymentLinksBranch.Defect;
+/** Manifest definition for listPaymentLinks. */
+export const ListPaymentLinksDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listPaymentLinks" },
+  branches: [
+    { id: "listed", description: "Razorpay returned payment links." },
+    { id: "providerRejected", description: "Razorpay conclusively rejected the list.", optional: true },
+    { id: "invalidResponse", description: "Razorpay returned unusable link data.", optional: true },
+    { id: "defect", description: "The credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listPaymentLinks. */
+export const ListPaymentLinksMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getPaymentLink. */
+export const GetPaymentLinkBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Razorpay returned the payment link. */
+export const GetPaymentLinkBranchFound = GetPaymentLinkBranch.Found;
+/** The payment link was not found. */
+export const GetPaymentLinkBranchNotFound = GetPaymentLinkBranch.NotFound;
+/** Razorpay conclusively rejected the lookup. */
+export const GetPaymentLinkBranchProviderRejected = GetPaymentLinkBranch.ProviderRejected;
+/** Razorpay returned unusable link data. */
+export const GetPaymentLinkBranchInvalidResponse = GetPaymentLinkBranch.InvalidResponse;
+/** The link ID or credentials are invalid. */
+export const GetPaymentLinkBranchDefect = GetPaymentLinkBranch.Defect;
+/** Manifest definition for getPaymentLink. */
+export const GetPaymentLinkDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getPaymentLink" },
+  branches: [
+    { id: "found", description: "Razorpay returned the payment link." },
+    { id: "notFound", description: "The payment link was not found.", optional: true },
+    { id: "providerRejected", description: "Razorpay conclusively rejected the lookup.", optional: true },
+    { id: "invalidResponse", description: "Razorpay returned unusable link data.", optional: true },
+    { id: "defect", description: "The link ID or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getPaymentLink. */
+export const GetPaymentLinkMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for createPaymentLink. */
+export const CreatePaymentLinkBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** Razorpay created or confirmed the payment link. */
+export const CreatePaymentLinkBranchCreated = CreatePaymentLinkBranch.Created;
+/** Razorpay conclusively rejected link creation. */
+export const CreatePaymentLinkBranchProviderRejected = CreatePaymentLinkBranch.ProviderRejected;
+/** Invalid amount or currency or credentials. */
+export const CreatePaymentLinkBranchDefect = CreatePaymentLinkBranch.Defect;
+/** Manifest definition for createPaymentLink. */
+export const CreatePaymentLinkDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createPaymentLink" },
+  branches: [
+    { id: "created", description: "Razorpay created or confirmed the payment link." },
+    { id: "providerRejected", description: "Razorpay conclusively rejected link creation.", optional: true },
+    { id: "defect", description: "Invalid amount or currency or credentials.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for createPaymentLink. */
+export const CreatePaymentLinkMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for cancelPaymentLink. */
+export const CancelPaymentLinkBranch = {
+  Cancelled: "cancelled",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** The link is cancelled. */
+export const CancelPaymentLinkBranchCancelled = CancelPaymentLinkBranch.Cancelled;
+/** Razorpay conclusively rejected cancellation. */
+export const CancelPaymentLinkBranchProviderRejected = CancelPaymentLinkBranch.ProviderRejected;
+/** Invalid link ID or credentials. */
+export const CancelPaymentLinkBranchDefect = CancelPaymentLinkBranch.Defect;
+/** Manifest definition for cancelPaymentLink. */
+export const CancelPaymentLinkDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "cancelPaymentLink" },
+  branches: [
+    { id: "cancelled", description: "The link is cancelled." },
+    { id: "providerRejected", description: "Razorpay conclusively rejected cancellation.", optional: true },
+    { id: "defect", description: "Invalid link ID or credentials.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for cancelPaymentLink. */
+export const CancelPaymentLinkMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for listRefunds. */
+export const ListRefundsBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Razorpay returned a refund page. */
+export const ListRefundsBranchListed = ListRefundsBranch.Listed;
+/** Razorpay conclusively rejected the refund list. */
+export const ListRefundsBranchProviderRejected = ListRefundsBranch.ProviderRejected;
+/** Razorpay returned unusable refund data. */
+export const ListRefundsBranchInvalidResponse = ListRefundsBranch.InvalidResponse;
+/** The page input or credentials are invalid. */
+export const ListRefundsBranchDefect = ListRefundsBranch.Defect;
+/** Manifest definition for listRefunds. */
+export const ListRefundsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listRefunds" },
+  branches: [
+    { id: "listed", description: "Razorpay returned a refund page." },
+    { id: "providerRejected", description: "Razorpay conclusively rejected the refund list.", optional: true },
+    { id: "invalidResponse", description: "Razorpay returned unusable refund data.", optional: true },
+    { id: "defect", description: "The page input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listRefunds. */
+export const ListRefundsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getRefund. */
+export const GetRefundBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Razorpay returned the refund. */
+export const GetRefundBranchFound = GetRefundBranch.Found;
+/** The refund was not found. */
+export const GetRefundBranchNotFound = GetRefundBranch.NotFound;
+/** Razorpay conclusively rejected the refund lookup. */
+export const GetRefundBranchProviderRejected = GetRefundBranch.ProviderRejected;
+/** Razorpay returned unusable refund data. */
+export const GetRefundBranchInvalidResponse = GetRefundBranch.InvalidResponse;
+/** The refund ID or credentials are invalid. */
+export const GetRefundBranchDefect = GetRefundBranch.Defect;
+/** Manifest definition for getRefund. */
+export const GetRefundDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getRefund" },
+  branches: [
+    { id: "found", description: "Razorpay returned the refund." },
+    { id: "notFound", description: "The refund was not found.", optional: true },
+    { id: "providerRejected", description: "Razorpay conclusively rejected the refund lookup.", optional: true },
+    { id: "invalidResponse", description: "Razorpay returned unusable refund data.", optional: true },
+    { id: "defect", description: "The refund ID or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getRefund. */
+export const GetRefundMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for createNormalRefund. */
+export const CreateNormalRefundBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** Razorpay accepted the normal refund. */
+export const CreateNormalRefundBranchCreated = CreateNormalRefundBranch.Created;
+/** Razorpay conclusively rejected the refund. */
+export const CreateNormalRefundBranchProviderRejected = CreateNormalRefundBranch.ProviderRejected;
+/** The refund input or credentials are invalid. */
+export const CreateNormalRefundBranchDefect = CreateNormalRefundBranch.Defect;
+/** Manifest definition for createNormalRefund. */
+export const CreateNormalRefundDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createNormalRefund" },
+  branches: [
+    { id: "created", description: "Razorpay accepted the normal refund." },
+    { id: "providerRejected", description: "Razorpay conclusively rejected the refund.", optional: true },
+    { id: "defect", description: "The refund input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for createNormalRefund. */
+export const CreateNormalRefundMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for listPayments. */
+export const ListPaymentsBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Razorpay returned a payment page. */
+export const ListPaymentsBranchListed = ListPaymentsBranch.Listed;
+/** Razorpay conclusively rejected the payment list. */
+export const ListPaymentsBranchProviderRejected = ListPaymentsBranch.ProviderRejected;
+/** Razorpay returned unusable payment data. */
+export const ListPaymentsBranchInvalidResponse = ListPaymentsBranch.InvalidResponse;
+/** The page input or credentials are invalid. */
+export const ListPaymentsBranchDefect = ListPaymentsBranch.Defect;
+/** Manifest definition for listPayments. */
+export const ListPaymentsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listPayments" },
+  branches: [
+    { id: "listed", description: "Razorpay returned a payment page." },
+    { id: "providerRejected", description: "Razorpay conclusively rejected the payment list.", optional: true },
+    { id: "invalidResponse", description: "Razorpay returned unusable payment data.", optional: true },
+    { id: "defect", description: "The page input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listPayments. */
+export const ListPaymentsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for capturePayment. */
+export const CapturePaymentBranch = {
+  Captured: "captured",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** The payment is captured for the requested amount. */
+export const CapturePaymentBranchCaptured = CapturePaymentBranch.Captured;
+/** Razorpay conclusively rejected capture. */
+export const CapturePaymentBranchProviderRejected = CapturePaymentBranch.ProviderRejected;
+/** The payment input or credentials are invalid. */
+export const CapturePaymentBranchDefect = CapturePaymentBranch.Defect;
+/** Manifest definition for capturePayment. */
+export const CapturePaymentDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "capturePayment" },
+  branches: [
+    { id: "captured", description: "The payment is captured for the requested amount." },
+    { id: "providerRejected", description: "Razorpay conclusively rejected capture.", optional: true },
+    { id: "defect", description: "The payment input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for capturePayment. */
+export const CapturePaymentMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for listOrders. */
+export const ListOrdersBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Razorpay returned an order page. */
+export const ListOrdersBranchListed = ListOrdersBranch.Listed;
+/** Razorpay conclusively rejected the order list. */
+export const ListOrdersBranchProviderRejected = ListOrdersBranch.ProviderRejected;
+/** Razorpay returned unusable order data. */
+export const ListOrdersBranchInvalidResponse = ListOrdersBranch.InvalidResponse;
+/** The page input or credentials are invalid. */
+export const ListOrdersBranchDefect = ListOrdersBranch.Defect;
+/** Manifest definition for listOrders. */
+export const ListOrdersDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listOrders" },
+  branches: [
+    { id: "listed", description: "Razorpay returned an order page." },
+    { id: "providerRejected", description: "Razorpay conclusively rejected the order list.", optional: true },
+    { id: "invalidResponse", description: "Razorpay returned unusable order data.", optional: true },
+    { id: "defect", description: "The page input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listOrders. */
+export const ListOrdersMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getOrder. */
+export const GetOrderBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Razorpay returned the order. */
+export const GetOrderBranchFound = GetOrderBranch.Found;
+/** The order was not found. */
+export const GetOrderBranchNotFound = GetOrderBranch.NotFound;
+/** Razorpay conclusively rejected the order lookup. */
+export const GetOrderBranchProviderRejected = GetOrderBranch.ProviderRejected;
+/** Razorpay returned unusable order data. */
+export const GetOrderBranchInvalidResponse = GetOrderBranch.InvalidResponse;
+/** The order ID or credentials are invalid. */
+export const GetOrderBranchDefect = GetOrderBranch.Defect;
+/** Manifest definition for getOrder. */
+export const GetOrderDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getOrder" },
+  branches: [
+    { id: "found", description: "Razorpay returned the order." },
+    { id: "notFound", description: "The order was not found.", optional: true },
+    { id: "providerRejected", description: "Razorpay conclusively rejected the order lookup.", optional: true },
+    { id: "invalidResponse", description: "Razorpay returned unusable order data.", optional: true },
+    { id: "defect", description: "The order ID or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getOrder. */
+export const GetOrderMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for createOrder. */
+export const CreateOrderBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** Razorpay created or confirmed this order. */
+export const CreateOrderBranchCreated = CreateOrderBranch.Created;
+/** Razorpay conclusively rejected order creation. */
+export const CreateOrderBranchProviderRejected = CreateOrderBranch.ProviderRejected;
+/** The order input or credentials are invalid. */
+export const CreateOrderBranchDefect = CreateOrderBranch.Defect;
+/** Manifest definition for createOrder. */
+export const CreateOrderDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createOrder" },
+  branches: [
+    { id: "created", description: "Razorpay created or confirmed this order." },
+    { id: "providerRejected", description: "Razorpay conclusively rejected order creation.", optional: true },
+    { id: "defect", description: "The order input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for createOrder. */
+export const CreateOrderMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
 
 /** Branch IDs for getPayment. */
 export const GetPaymentBranch = {

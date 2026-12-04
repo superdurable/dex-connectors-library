@@ -9,6 +9,200 @@ export const ConnectorID = "microsoft-teams";
 /** Provider identity for named connections. */
 export const ProviderID = "microsoft";
 
+/** Branch IDs for listChannels. */
+export const ListChannelsBranch = {
+  Listed: "listed",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** A page of channels was listed. */
+export const ListChannelsBranchListed = ListChannelsBranch.Listed;
+/** The team is absent. */
+export const ListChannelsBranchNotFound = ListChannelsBranch.NotFound;
+/** Graph rejected the channel list. */
+export const ListChannelsBranchProviderRejected = ListChannelsBranch.ProviderRejected;
+/** Graph returned invalid channel metadata. */
+export const ListChannelsBranchInvalidResponse = ListChannelsBranch.InvalidResponse;
+/** Local input or configuration is invalid. */
+export const ListChannelsBranchDefect = ListChannelsBranch.Defect;
+/** Manifest definition for listChannels. */
+export const ListChannelsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listChannels" },
+  branches: [
+    { id: "listed", description: "A page of channels was listed." },
+    { id: "notFound", description: "The team is absent.", optional: true },
+    { id: "providerRejected", description: "Graph rejected the channel list.", optional: true },
+    { id: "invalidResponse", description: "Graph returned invalid channel metadata.", optional: true },
+    { id: "defect", description: "Local input or configuration is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listChannels. */
+export const ListChannelsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getChannel. */
+export const GetChannelBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** The channel was found. */
+export const GetChannelBranchFound = GetChannelBranch.Found;
+/** The team or channel is absent. */
+export const GetChannelBranchNotFound = GetChannelBranch.NotFound;
+/** Graph rejected the channel read. */
+export const GetChannelBranchProviderRejected = GetChannelBranch.ProviderRejected;
+/** Graph returned invalid channel metadata. */
+export const GetChannelBranchInvalidResponse = GetChannelBranch.InvalidResponse;
+/** Local input or configuration is invalid. */
+export const GetChannelBranchDefect = GetChannelBranch.Defect;
+/** Manifest definition for getChannel. */
+export const GetChannelDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getChannel" },
+  branches: [
+    { id: "found", description: "The channel was found." },
+    { id: "notFound", description: "The team or channel is absent.", optional: true },
+    { id: "providerRejected", description: "Graph rejected the channel read.", optional: true },
+    { id: "invalidResponse", description: "Graph returned invalid channel metadata.", optional: true },
+    { id: "defect", description: "Local input or configuration is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getChannel. */
+export const GetChannelMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listChannelMessages. */
+export const ListChannelMessagesBranch = {
+  Listed: "listed",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** A page of messages was listed. */
+export const ListChannelMessagesBranchListed = ListChannelMessagesBranch.Listed;
+/** The team or channel is absent. */
+export const ListChannelMessagesBranchNotFound = ListChannelMessagesBranch.NotFound;
+/** Graph rejected the message list. */
+export const ListChannelMessagesBranchProviderRejected = ListChannelMessagesBranch.ProviderRejected;
+/** Graph returned invalid messages. */
+export const ListChannelMessagesBranchInvalidResponse = ListChannelMessagesBranch.InvalidResponse;
+/** Local input or configuration is invalid. */
+export const ListChannelMessagesBranchDefect = ListChannelMessagesBranch.Defect;
+/** Manifest definition for listChannelMessages. */
+export const ListChannelMessagesDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listChannelMessages" },
+  branches: [
+    { id: "listed", description: "A page of messages was listed." },
+    { id: "notFound", description: "The team or channel is absent.", optional: true },
+    { id: "providerRejected", description: "Graph rejected the message list.", optional: true },
+    { id: "invalidResponse", description: "Graph returned invalid messages.", optional: true },
+    { id: "defect", description: "Local input or configuration is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listChannelMessages. */
+export const ListChannelMessagesMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getChannelMessage. */
+export const GetChannelMessageBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** The message was found. */
+export const GetChannelMessageBranchFound = GetChannelMessageBranch.Found;
+/** The message is absent. */
+export const GetChannelMessageBranchNotFound = GetChannelMessageBranch.NotFound;
+/** Graph rejected the message read. */
+export const GetChannelMessageBranchProviderRejected = GetChannelMessageBranch.ProviderRejected;
+/** Graph returned an invalid message. */
+export const GetChannelMessageBranchInvalidResponse = GetChannelMessageBranch.InvalidResponse;
+/** Local input or configuration is invalid. */
+export const GetChannelMessageBranchDefect = GetChannelMessageBranch.Defect;
+/** Manifest definition for getChannelMessage. */
+export const GetChannelMessageDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getChannelMessage" },
+  branches: [
+    { id: "found", description: "The message was found." },
+    { id: "notFound", description: "The message is absent.", optional: true },
+    { id: "providerRejected", description: "Graph rejected the message read.", optional: true },
+    { id: "invalidResponse", description: "Graph returned an invalid message.", optional: true },
+    { id: "defect", description: "Local input or configuration is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getChannelMessage. */
+export const GetChannelMessageMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listChats. */
+export const ListChatsBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** A page of chats was listed. */
+export const ListChatsBranchListed = ListChatsBranch.Listed;
+/** Graph rejected the chat list. */
+export const ListChatsBranchProviderRejected = ListChatsBranch.ProviderRejected;
+/** Graph returned invalid chat metadata. */
+export const ListChatsBranchInvalidResponse = ListChatsBranch.InvalidResponse;
+/** Local input or configuration is invalid. */
+export const ListChatsBranchDefect = ListChatsBranch.Defect;
+/** Manifest definition for listChats. */
+export const ListChatsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listChats" },
+  branches: [
+    { id: "listed", description: "A page of chats was listed." },
+    { id: "providerRejected", description: "Graph rejected the chat list.", optional: true },
+    { id: "invalidResponse", description: "Graph returned invalid chat metadata.", optional: true },
+    { id: "defect", description: "Local input or configuration is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listChats. */
+export const ListChatsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getChat. */
+export const GetChatBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** The chat was found. */
+export const GetChatBranchFound = GetChatBranch.Found;
+/** The chat is absent. */
+export const GetChatBranchNotFound = GetChatBranch.NotFound;
+/** Graph rejected the chat read. */
+export const GetChatBranchProviderRejected = GetChatBranch.ProviderRejected;
+/** Graph returned invalid chat metadata. */
+export const GetChatBranchInvalidResponse = GetChatBranch.InvalidResponse;
+/** Local input or configuration is invalid. */
+export const GetChatBranchDefect = GetChatBranch.Defect;
+/** Manifest definition for getChat. */
+export const GetChatDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getChat" },
+  branches: [
+    { id: "found", description: "The chat was found." },
+    { id: "notFound", description: "The chat is absent.", optional: true },
+    { id: "providerRejected", description: "Graph rejected the chat read.", optional: true },
+    { id: "invalidResponse", description: "Graph returned invalid chat metadata.", optional: true },
+    { id: "defect", description: "Local input or configuration is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getChat. */
+export const GetChatMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
 /** Branch IDs for listThreadReplies. */
 export const ListThreadRepliesBranch = {
   Read: "read",

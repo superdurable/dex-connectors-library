@@ -368,6 +368,22 @@ raw JSON numeric text through its SDK codec and selects `invalidResponse` for
 JSON numbers that would change on encoding. See the
 [Python package README](python/README.md) for these differences and coverage.
 
+## Java package
+
+The [Java package](java/README.md) implements `query`, `execute`, and
+`executeNonIdempotent`. Its three refund examples use the static
+`postgresql` connection and run on a real Dex Worker and PostgreSQL fixture.
+The tests cover exact bind values, write limits, an unknown COMMIT, and a
+retry after PostgreSQL proves the transaction rolled back.
+
+## Rust package
+
+The [Rust package](rust/README.md) implements `query`, `execute`, and
+`executeNonIdempotent`. Its three refund examples use the static
+`postgresql` connection. The Rust native-driver tests cover commit faults,
+write limits, and retry after a proven rollback. The examples run with a
+real Dex Worker and PostgreSQL fixture.
+
 ## Verification
 
 Run the standalone module checks from this directory:

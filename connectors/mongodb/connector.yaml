@@ -10,15 +10,17 @@ metadata:
 spec:
   provider: mongodb
   languages:
+    java: {version: v0.1.0, operations: [findDocuments, aggregateDocuments], triggers: []}
+    rust: {version: v0.1.0, operations: [findDocuments, aggregateDocuments], triggers: []}
     python:
-      version: v0.1.0
+      version: v0.2.0
       package: dex-connector-mongodb
-      operations: [findDocuments]
+      operations: [findDocuments, aggregateDocuments]
       triggers: []
     typescript:
-      version: v0.1.0
+      version: v0.2.0
       package: '@superdurable/connector-mongodb'
-      operations: [findDocuments]
+      operations: [findDocuments, aggregateDocuments]
       triggers: []
   codegen:
     go:

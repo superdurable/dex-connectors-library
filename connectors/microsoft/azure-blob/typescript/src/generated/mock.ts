@@ -2,13 +2,75 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { branchCase, retryCase, type Case, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
+import { branchCase, retryCase, type Case, newMutation, type MockMutation, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
-import type { GetBlobInput, BlobDownload } from './models.js';
-import { GetBlobInputSchema, BlobDownloadSchema } from './models.js';
-import { ProviderID, GetBlobDefinition } from './definitions.js';
+import type { ListContainersInput, ContainersPage, GetContainerInput, ContainerProperties, CreateContainerInput, ContainerWriteResult, DeleteContainerInput, ContainerDeleteResult, ListBlobsInput, BlobsPage, PutBlobInput, BlobWriteResult, DeleteBlobInput, BlobDeleteResult, GetBlobInput, BlobDownload } from './models.js';
+import { ListContainersInputSchema, ContainersPageSchema, GetContainerInputSchema, ContainerPropertiesSchema, CreateContainerInputSchema, ContainerWriteResultSchema, DeleteContainerInputSchema, ContainerDeleteResultSchema, ListBlobsInputSchema, BlobsPageSchema, PutBlobInputSchema, BlobWriteResultSchema, DeleteBlobInputSchema, BlobDeleteResultSchema, GetBlobInputSchema, BlobDownloadSchema } from './models.js';
+import { ProviderID, ListContainersDefinition, GetContainerDefinition, CreateContainerDefinition, DeleteContainerDefinition, ListBlobsDefinition, PutBlobDefinition, DeleteBlobDefinition, GetBlobDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
+/** Go zero value for ListContainersInput in scripted cases. */
+export const emptyListContainersInput: ListContainersInput = ListContainersInputSchema.parse({
+});
+/** Go zero value for ContainersPage in scripted cases. */
+export const emptyContainersPage: ContainersPage = ContainersPageSchema.parse({
+  "names": [],
+  "nextMarker": '',
+});
+/** Go zero value for GetContainerInput in scripted cases. */
+export const emptyGetContainerInput: GetContainerInput = GetContainerInputSchema.parse({
+  "container": '',
+});
+/** Go zero value for ContainerProperties in scripted cases. */
+export const emptyContainerProperties: ContainerProperties = ContainerPropertiesSchema.parse({
+  "etag": '',
+  "lastModified": '',
+});
+/** Go zero value for CreateContainerInput in scripted cases. */
+export const emptyCreateContainerInput: CreateContainerInput = CreateContainerInputSchema.parse({
+  "container": '',
+});
+/** Go zero value for ContainerWriteResult in scripted cases. */
+export const emptyContainerWriteResult: ContainerWriteResult = ContainerWriteResultSchema.parse({
+  "container": '',
+});
+/** Go zero value for DeleteContainerInput in scripted cases. */
+export const emptyDeleteContainerInput: DeleteContainerInput = DeleteContainerInputSchema.parse({
+  "container": '',
+});
+/** Go zero value for ContainerDeleteResult in scripted cases. */
+export const emptyContainerDeleteResult: ContainerDeleteResult = ContainerDeleteResultSchema.parse({
+  "deleted": false,
+});
+/** Go zero value for ListBlobsInput in scripted cases. */
+export const emptyListBlobsInput: ListBlobsInput = ListBlobsInputSchema.parse({
+  "container": '',
+});
+/** Go zero value for BlobsPage in scripted cases. */
+export const emptyBlobsPage: BlobsPage = BlobsPageSchema.parse({
+  "names": [],
+  "nextMarker": '',
+});
+/** Go zero value for PutBlobInput in scripted cases. */
+export const emptyPutBlobInput: PutBlobInput = PutBlobInputSchema.parse({
+  "container": '',
+  "blobName": '',
+  "dataBase64": '',
+  "contentType": '',
+});
+/** Go zero value for BlobWriteResult in scripted cases. */
+export const emptyBlobWriteResult: BlobWriteResult = BlobWriteResultSchema.parse({
+  "etag": '',
+});
+/** Go zero value for DeleteBlobInput in scripted cases. */
+export const emptyDeleteBlobInput: DeleteBlobInput = DeleteBlobInputSchema.parse({
+  "container": '',
+  "blobName": '',
+});
+/** Go zero value for BlobDeleteResult in scripted cases. */
+export const emptyBlobDeleteResult: BlobDeleteResult = BlobDeleteResultSchema.parse({
+  "deleted": false,
+});
 /** Go zero value for GetBlobInput in scripted cases. */
 export const emptyGetBlobInput: GetBlobInput = GetBlobInputSchema.parse({
   "container": '',
@@ -20,6 +82,134 @@ export const emptyBlobDownload: BlobDownload = BlobDownloadSchema.parse({
   "contentType": '',
   "etag": '',
 });
+
+/** Script the listed branch. */
+export function listContainersListed(value: ContainersPage, failure?: Failure): Case<ContainersPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listContainersProviderRejected(value: ContainersPage, failure?: Failure): Case<ContainersPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listContainersInvalidResponse(value: ContainersPage, failure?: Failure): Case<ContainersPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listContainersDefect(value: ContainersPage, failure?: Failure): Case<ContainersPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listContainers. */
+export function listContainersRetry(failure: Failure, retryAfterMs = 0): Case<ContainersPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listContainers. */
+export function listContainersListedDefault(): Case<ContainersPage> {
+  const value = ContainersPageSchema.parse({"names":["docs"],"nextMarker":""});
+  return branchCase("listed", value);
+}
+/** Default listContainers scenario. */
+export function listContainersDefault(): Case<ContainersPage> { return listContainersListedDefault(); }
+
+/** Script the found branch. */
+export function getContainerFound(value: ContainerProperties, failure?: Failure): Case<ContainerProperties> { return branchCase("found", value, failure); }
+/** Script the missing branch. */
+export function getContainerMissing(value: ContainerProperties, failure?: Failure): Case<ContainerProperties> { return branchCase("missing", value, failure); }
+/** Script the providerRejected branch. */
+export function getContainerProviderRejected(value: ContainerProperties, failure?: Failure): Case<ContainerProperties> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getContainerInvalidResponse(value: ContainerProperties, failure?: Failure): Case<ContainerProperties> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getContainerDefect(value: ContainerProperties, failure?: Failure): Case<ContainerProperties> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getContainer. */
+export function getContainerRetry(failure: Failure, retryAfterMs = 0): Case<ContainerProperties> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getContainer. */
+export function getContainerFoundDefault(): Case<ContainerProperties> {
+  const value = ContainerPropertiesSchema.parse({"etag":"\"0x1\"","lastModified":"Mon, 02 Jan 2006 15:04:05 GMT"});
+  return branchCase("found", value);
+}
+/** Default getContainer scenario. */
+export function getContainerDefault(): Case<ContainerProperties> { return getContainerFoundDefault(); }
+
+/** Script the created branch. */
+export function createContainerCreated(value: ContainerWriteResult, failure?: Failure): Case<ContainerWriteResult> { return branchCase("created", value, failure); }
+/** Script the alreadyExists branch. */
+export function createContainerAlreadyExists(value: ContainerWriteResult, failure?: Failure): Case<ContainerWriteResult> { return branchCase("alreadyExists", value, failure); }
+/** Script the providerRejected branch. */
+export function createContainerProviderRejected(value: ContainerWriteResult, failure?: Failure): Case<ContainerWriteResult> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function createContainerInvalidResponse(value: ContainerWriteResult, failure?: Failure): Case<ContainerWriteResult> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function createContainerDefect(value: ContainerWriteResult, failure?: Failure): Case<ContainerWriteResult> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createContainer. */
+export function createContainerRetry(failure: Failure, retryAfterMs = 0): Case<ContainerWriteResult> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario createdDefault for createContainer. */
+export function createContainerCreatedDefault(): Case<ContainerWriteResult> {
+  const value = ContainerWriteResultSchema.parse({"container":"docs"});
+  return branchCase("created", value);
+}
+/** Default createContainer scenario. */
+export function createContainerDefault(): Case<ContainerWriteResult> { return createContainerCreatedDefault(); }
+
+/** Script the deleted branch. */
+export function deleteContainerDeleted(value: ContainerDeleteResult, failure?: Failure): Case<ContainerDeleteResult> { return branchCase("deleted", value, failure); }
+/** Script the providerRejected branch. */
+export function deleteContainerProviderRejected(value: ContainerDeleteResult, failure?: Failure): Case<ContainerDeleteResult> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function deleteContainerDefect(value: ContainerDeleteResult, failure?: Failure): Case<ContainerDeleteResult> { return branchCase("defect", value, failure); }
+/** Script a safe retry of deleteContainer. */
+export function deleteContainerRetry(failure: Failure, retryAfterMs = 0): Case<ContainerDeleteResult> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario deletedDefault for deleteContainer. */
+export function deleteContainerDeletedDefault(): Case<ContainerDeleteResult> {
+  const value = ContainerDeleteResultSchema.parse({"deleted":true});
+  return branchCase("deleted", value);
+}
+/** Default deleteContainer scenario. */
+export function deleteContainerDefault(): Case<ContainerDeleteResult> { return deleteContainerDeletedDefault(); }
+
+/** Script the listed branch. */
+export function listBlobsListed(value: BlobsPage, failure?: Failure): Case<BlobsPage> { return branchCase("listed", value, failure); }
+/** Script the missing branch. */
+export function listBlobsMissing(value: BlobsPage, failure?: Failure): Case<BlobsPage> { return branchCase("missing", value, failure); }
+/** Script the providerRejected branch. */
+export function listBlobsProviderRejected(value: BlobsPage, failure?: Failure): Case<BlobsPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listBlobsInvalidResponse(value: BlobsPage, failure?: Failure): Case<BlobsPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listBlobsDefect(value: BlobsPage, failure?: Failure): Case<BlobsPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listBlobs. */
+export function listBlobsRetry(failure: Failure, retryAfterMs = 0): Case<BlobsPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listBlobs. */
+export function listBlobsListedDefault(): Case<BlobsPage> {
+  const value = BlobsPageSchema.parse({"names":["example.txt"],"nextMarker":""});
+  return branchCase("listed", value);
+}
+/** Default listBlobs scenario. */
+export function listBlobsDefault(): Case<BlobsPage> { return listBlobsListedDefault(); }
+
+/** Script the stored branch. */
+export function putBlobStored(value: BlobWriteResult, failure?: Failure): Case<BlobWriteResult> { return branchCase("stored", value, failure); }
+/** Script the providerRejected branch. */
+export function putBlobProviderRejected(value: BlobWriteResult, failure?: Failure): Case<BlobWriteResult> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function putBlobInvalidResponse(value: BlobWriteResult, failure?: Failure): Case<BlobWriteResult> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function putBlobDefect(value: BlobWriteResult, failure?: Failure): Case<BlobWriteResult> { return branchCase("defect", value, failure); }
+/** Script a safe retry of putBlob. */
+export function putBlobRetry(failure: Failure, retryAfterMs = 0): Case<BlobWriteResult> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario storedDefault for putBlob. */
+export function putBlobStoredDefault(): Case<BlobWriteResult> {
+  const value = BlobWriteResultSchema.parse({"etag":"\"0x1\""});
+  return branchCase("stored", value);
+}
+/** Default putBlob scenario. */
+export function putBlobDefault(): Case<BlobWriteResult> { return putBlobStoredDefault(); }
+
+/** Script the deleted branch. */
+export function deleteBlobDeleted(value: BlobDeleteResult, failure?: Failure): Case<BlobDeleteResult> { return branchCase("deleted", value, failure); }
+/** Script the providerRejected branch. */
+export function deleteBlobProviderRejected(value: BlobDeleteResult, failure?: Failure): Case<BlobDeleteResult> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function deleteBlobDefect(value: BlobDeleteResult, failure?: Failure): Case<BlobDeleteResult> { return branchCase("defect", value, failure); }
+/** Script a safe retry of deleteBlob. */
+export function deleteBlobRetry(failure: Failure, retryAfterMs = 0): Case<BlobDeleteResult> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario deletedDefault for deleteBlob. */
+export function deleteBlobDeletedDefault(): Case<BlobDeleteResult> {
+  const value = BlobDeleteResultSchema.parse({"deleted":true});
+  return branchCase("deleted", value);
+}
+/** Default deleteBlob scenario. */
+export function deleteBlobDefault(): Case<BlobDeleteResult> { return deleteBlobDeletedDefault(); }
 
 /** Script the downloaded branch. */
 export function getBlobDownloaded(value: BlobDownload, failure?: Failure): Case<BlobDownload> { return branchCase("downloaded", value, failure); }
@@ -43,17 +233,45 @@ export function getBlobDefault(): Case<BlobDownload> { return getBlobDownloadedD
 
 /** Scripted operations and manifest defaults for this connector. */
 export class GeneratedMock implements Operations {
+  readonly #listContainers: MockQuery<ListContainersInput, ContainersPage>;
+  readonly #getContainer: MockQuery<GetContainerInput, ContainerProperties>;
+  readonly #createContainer: MockMutation<CreateContainerInput, ContainerWriteResult>;
+  readonly #deleteContainer: MockMutation<DeleteContainerInput, ContainerDeleteResult>;
+  readonly #listBlobs: MockQuery<ListBlobsInput, BlobsPage>;
+  readonly #putBlob: MockMutation<PutBlobInput, BlobWriteResult>;
+  readonly #deleteBlob: MockMutation<DeleteBlobInput, BlobDeleteResult>;
   readonly #getBlob: MockQuery<GetBlobInput, BlobDownload>;
   readonly #connection: Connection;
 
   constructor(connectionName: string) {
+    this.#listContainers = newQuery<ListContainersInput, ContainersPage>(ListContainersDefinition).default(listContainersDefault());
+    this.#getContainer = newQuery<GetContainerInput, ContainerProperties>(GetContainerDefinition).default(getContainerDefault());
+    this.#createContainer = newMutation<CreateContainerInput, ContainerWriteResult>(CreateContainerDefinition).default(createContainerDefault());
+    this.#deleteContainer = newMutation<DeleteContainerInput, ContainerDeleteResult>(DeleteContainerDefinition).default(deleteContainerDefault());
+    this.#listBlobs = newQuery<ListBlobsInput, BlobsPage>(ListBlobsDefinition).default(listBlobsDefault());
+    this.#putBlob = newMutation<PutBlobInput, BlobWriteResult>(PutBlobDefinition).default(putBlobDefault());
+    this.#deleteBlob = newMutation<DeleteBlobInput, BlobDeleteResult>(DeleteBlobDefinition).default(deleteBlobDefault());
     this.#getBlob = newQuery<GetBlobInput, BlobDownload>(GetBlobDefinition).default(getBlobDefault());
     this.#connection = newConnectionWithOperations(this, { provider: ProviderID, name: connectionName });
   }
 
   connection(): Connection { return this.#connection; }
+  listContainers(): MockQuery<ListContainersInput, ContainersPage> { return this.#listContainers; }
+  getContainer(): MockQuery<GetContainerInput, ContainerProperties> { return this.#getContainer; }
+  createContainer(): MockMutation<CreateContainerInput, ContainerWriteResult> { return this.#createContainer; }
+  deleteContainer(): MockMutation<DeleteContainerInput, ContainerDeleteResult> { return this.#deleteContainer; }
+  listBlobs(): MockQuery<ListBlobsInput, BlobsPage> { return this.#listBlobs; }
+  putBlob(): MockMutation<PutBlobInput, BlobWriteResult> { return this.#putBlob; }
+  deleteBlob(): MockMutation<DeleteBlobInput, BlobDeleteResult> { return this.#deleteBlob; }
   getBlob(): MockQuery<GetBlobInput, BlobDownload> { return this.#getBlob; }
   assertNoFailures(): void {
+    this.#listContainers.assertNoFailures();
+    this.#getContainer.assertNoFailures();
+    this.#createContainer.assertNoFailures();
+    this.#deleteContainer.assertNoFailures();
+    this.#listBlobs.assertNoFailures();
+    this.#putBlob.assertNoFailures();
+    this.#deleteBlob.assertNoFailures();
     this.#getBlob.assertNoFailures();
   }
 }

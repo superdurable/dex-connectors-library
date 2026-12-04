@@ -587,6 +587,804 @@
       },
       "name": "listQRCodes-oversized",
       "operation": "listQRCodes"
+    },
+    {
+      "callId": "85ac2cbd-187c-57f9-b328-1f6723cb2425",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"data\":{\"list\":[{\"name\":\"巡逻点-1\",\"coding\":\"qk3mJHJ\",\"private\":\"omit\"}],\"next_page_token\":\"next-2\",\"total\":3334}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/v2/rpc/qrcodes/list",
+          "requestBody": {},
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer caoliao-test-secret"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "nextPageToken": "next-2",
+          "qrCodes": [
+            {
+              "coding": "qk3mJHJ",
+              "name": "巡逻点-1"
+            }
+          ],
+          "total": 3334
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listQRCodes-defaultSelection",
+      "operation": "listQRCodes"
+    },
+    {
+      "callId": "13f28fd3-9c26-5aa5-a5e2-61b38cd9a047",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"data\":{\"list\":[{\"name\":\"巡逻点-1\",\"coding\":\"qk3mJHJ\",\"private\":\"omit\"}],\"next_page_token\":\"next-2\",\"total\":3334}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/v2/rpc/qrcodes/list",
+          "requestBody": {
+            "page_size": 100,
+            "page_token": "n%+|:\u0026?"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer caoliao-test-secret"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "nextPageToken": "next-2",
+          "qrCodes": [
+            {
+              "coding": "qk3mJHJ",
+              "name": "巡逻点-1"
+            }
+          ],
+          "total": 3334
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageSize": 100,
+        "pageToken": "n%+|:\u0026?"
+      },
+      "name": "listQRCodes-punctuationCursor",
+      "operation": "listQRCodes"
+    },
+    {
+      "callId": "41c2fa0d-34fb-5615-b183-9ed660317e63",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "nextPageToken": "",
+          "qrCodes": [],
+          "total": 0
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageSize": 1,
+        "pageToken": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      },
+      "name": "listQRCodes-overlongInput",
+      "operation": "listQRCodes"
+    },
+    {
+      "callId": "b6aeb9c2-f5c5-5a1c-a607-010db16a097e",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "nextPageToken": "",
+          "qrCodes": [],
+          "total": 0
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageToken": " x"
+      },
+      "name": "listQRCodes-cursorWithSpace",
+      "operation": "listQRCodes"
+    },
+    {
+      "callId": "7406c64a-37cc-5276-8cc2-def671338096",
+      "exchanges": [
+        {
+          "body": "{\"code\":502,\"error_code\":0}",
+          "headers": {
+            "Retry-After": "9"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/v2/rpc/qrcodes/list",
+          "requestBody": {
+            "page_size": 2,
+            "page_token": "next-1"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer caoliao-test-secret"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 9000,
+        "uncertain": false
+      },
+      "input": {
+        "pageSize": 2,
+        "pageToken": "next-1"
+      },
+      "name": "listQRCodes-providerUnavailable",
+      "operation": "listQRCodes"
+    },
+    {
+      "callId": "ddf13d03-2056-513b-873a-8363415e3ddd",
+      "exchanges": [
+        {
+          "body": "{\"code\":501,\"error_code\":100300}",
+          "headers": {
+            "Retry-After": "9"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/v2/rpc/qrcodes/list",
+          "requestBody": {
+            "page_size": 2,
+            "page_token": "next-1"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer caoliao-test-secret"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 9000,
+        "uncertain": false
+      },
+      "input": {
+        "pageSize": 2,
+        "pageToken": "next-1"
+      },
+      "name": "listQRCodes-providerInterrupted",
+      "operation": "listQRCodes"
+    },
+    {
+      "callId": "0a546a70-e227-5908-84c2-cbfdd7bf989d",
+      "exchanges": [
+        {
+          "body": "{\"code\":401,\"error_code\":0}",
+          "headers": {
+            "Retry-After": "9"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/v2/rpc/qrcodes/list",
+          "requestBody": {
+            "page_size": 2,
+            "page_token": "next-1"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer caoliao-test-secret"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "nextPageToken": "",
+          "qrCodes": [],
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageSize": 2,
+        "pageToken": "next-1"
+      },
+      "name": "listQRCodes-providerUnauthorized",
+      "operation": "listQRCodes"
+    },
+    {
+      "callId": "5cc6dc4b-29d6-5a3a-a96a-1138b95dfe04",
+      "exchanges": [
+        {
+          "body": "{\"code\":400,\"error_code\":100315}",
+          "headers": {
+            "Retry-After": "9"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/v2/rpc/qrcodes/list",
+          "requestBody": {
+            "page_size": 2,
+            "page_token": "next-1"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer caoliao-test-secret"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "nextPageToken": "",
+          "qrCodes": [],
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageSize": 2,
+        "pageToken": "next-1"
+      },
+      "name": "listQRCodes-credentialExpired",
+      "operation": "listQRCodes"
+    },
+    {
+      "callId": "c40136c6-abbf-54f5-ad8b-ac3abe0199d7",
+      "exchanges": [
+        {
+          "body": "{\"code\":400,\"error_code\":100316}",
+          "headers": {
+            "Retry-After": "9"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/v2/rpc/qrcodes/list",
+          "requestBody": {
+            "page_size": 2,
+            "page_token": "next-1"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer caoliao-test-secret"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "nextPageToken": "",
+          "qrCodes": [],
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageSize": 2,
+        "pageToken": "next-1"
+      },
+      "name": "listQRCodes-credentialInvalid",
+      "operation": "listQRCodes"
+    },
+    {
+      "callId": "a08d0f08-86b3-5b02-a609-ab9e5a6139fa",
+      "exchanges": [
+        {
+          "body": "{\"code\":429,\"error_code\":100300}",
+          "headers": {
+            "Retry-After": "9"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/v2/rpc/qrcodes/list",
+          "requestBody": {
+            "page_size": 2,
+            "page_token": "next-1"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer caoliao-test-secret"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RATE_LIMIT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 9000,
+        "uncertain": false
+      },
+      "input": {
+        "pageSize": 2,
+        "pageToken": "next-1"
+      },
+      "name": "listQRCodes-rateLimitPrecedence",
+      "operation": "listQRCodes"
+    },
+    {
+      "callId": "2f5689e8-74f6-5ae7-ab4e-615a4a5477a3",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"data\":{\"list\":[{\"name\":\"巡逻点-1\",\"coding\":\"qk3mJHJ\",\"private\":\"omit\"}],\"next_page_token\":\"中\",\"total\":3334}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/v2/rpc/qrcodes/list",
+          "requestBody": {
+            "page_size": 2,
+            "page_token": "next-1"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer caoliao-test-secret"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "nextPageToken": "",
+          "qrCodes": [],
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageSize": 2,
+        "pageToken": "next-1"
+      },
+      "name": "listQRCodes-invalidNextCursor",
+      "operation": "listQRCodes"
+    },
+    {
+      "callId": "e9fa5a76-bf0b-5dab-94fa-14a19575968a",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"data\":{\"list\":[{\"name\":\"巡逻点-1\",\"coding\":\"qk3mJHJ\",\"private\":\"omit\"}],\"next_page_token\":\"next-2\",\"total\":-1}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/v2/rpc/qrcodes/list",
+          "requestBody": {
+            "page_size": 2,
+            "page_token": "next-1"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer caoliao-test-secret"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "nextPageToken": "",
+          "qrCodes": [],
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageSize": 2,
+        "pageToken": "next-1"
+      },
+      "name": "listQRCodes-negativeTotal",
+      "operation": "listQRCodes"
+    },
+    {
+      "callId": "6f4f927a-5f17-530d-ac06-dfa566c08281",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"data\":{\"list\":null,\"next_page_token\":\"next-2\",\"total\":3334}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/v2/rpc/qrcodes/list",
+          "requestBody": {
+            "page_size": 2,
+            "page_token": "next-1"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer caoliao-test-secret"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "nextPageToken": "",
+          "qrCodes": [],
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageSize": 2,
+        "pageToken": "next-1"
+      },
+      "name": "listQRCodes-nullList",
+      "operation": "listQRCodes"
+    },
+    {
+      "callId": "c79dd580-22bd-5978-b258-f628e9686ca5",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"data\":{\"list\":[{\"name\":\"码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码码\",\"coding\":\"ok\"}],\"next_page_token\":\"next-2\",\"total\":3334}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/v2/rpc/qrcodes/list",
+          "requestBody": {
+            "page_size": 2,
+            "page_token": "next-1"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer caoliao-test-secret"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "nextPageToken": "",
+          "qrCodes": [],
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageSize": 2,
+        "pageToken": "next-1"
+      },
+      "name": "listQRCodes-longName",
+      "operation": "listQRCodes"
+    },
+    {
+      "callId": "9b6146f0-4359-5342-86ff-18adb3e0576e",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"data\":{\"list\":[{\"name\":\"A\",\"coding\":\"not safe\"}],\"next_page_token\":\"next-2\",\"total\":3334}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/v2/rpc/qrcodes/list",
+          "requestBody": {
+            "page_size": 2,
+            "page_token": "next-1"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer caoliao-test-secret"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "nextPageToken": "",
+          "qrCodes": [],
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageSize": 2,
+        "pageToken": "next-1"
+      },
+      "name": "listQRCodes-invalidCoding",
+      "operation": "listQRCodes"
+    },
+    {
+      "callId": "55764249-946b-5b1e-9c25-bee3ca10b906",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"data\":{\"list\":[{\"name\":\"巡逻点-1\",\"coding\":\"qk3mJHJ\",\"private\":\"omit\"},{\"name\":\"巡逻点-1\",\"coding\":\"qk3mJHJ\",\"private\":\"omit\"},{\"name\":\"巡逻点-1\",\"coding\":\"qk3mJHJ\",\"private\":\"omit\"},{\"name\":\"巡逻点-1\",\"coding\":\"qk3mJHJ\",\"private\":\"omit\"},{\"name\":\"巡逻点-1\",\"coding\":\"qk3mJHJ\",\"private\":\"omit\"},{\"name\":\"巡逻点-1\",\"coding\":\"qk3mJHJ\",\"private\":\"omit\"},{\"name\":\"巡逻点-1\",\"coding\":\"qk3mJHJ\",\"private\":\"omit\"},{\"name\":\"巡逻点-1\",\"coding\":\"qk3mJHJ\",\"private\":\"omit\"},{\"name\":\"巡逻点-1\",\"coding\":\"qk3mJHJ\",\"private\":\"omit\"},{\"name\":\"巡逻点-1\",\"coding\":\"qk3mJHJ\",\"private\":\"omit\"},{\"name\":\"巡逻点-1\",\"coding\":\"qk3mJHJ\",\"private\":\"omit\"},{\"name\":\"巡逻点-1\",\"coding\":\"qk3mJHJ\",\"private\":\"omit\"},{\"name\":\"巡逻点-1\",\"coding\":\"qk3mJHJ\",\"private\":\"omit\"},{\"name\":\"巡逻点-1\",\"coding\":\"qk3mJHJ\",\"private\":\"omit\"},{\"name\":\"巡逻点-1\",\"coding\":\"qk3mJHJ\",\"private\":\"omit\"},{\"name\":\"巡逻点-1\",\"coding\":\"qk3mJHJ\",\"private\":\"omit\"},{\"name\":\"巡逻点-1\",\"coding\":\"qk3mJHJ\",\"private\":\"omit\"},{\"name\":\"巡逻点-1\",\"coding\":\"qk3mJHJ\",\"private\":\"omit\"},{\"name\":\"巡逻点-1\",\"coding\":\"qk3mJHJ\",\"private\":\"omit\"},{\"name\":\"巡逻点-1\",\"coding\":\"qk3mJHJ\",\"private\":\"omit\"},{\"name\":\"巡逻点-1\",\"coding\":\"qk3mJHJ\",\"private\":\"omit\"},{\"name\":\"巡逻点-1\",\"coding\":\"qk3mJHJ\",\"private\":\"omit\"},{\"name\":\"巡逻点-1\",\"coding\":\"qk3mJHJ\",\"private\":\"omit\"},{\"name\":\"巡逻点-1\",\"coding\":\"qk3mJHJ\",\"private\":\"omit\"},{\"name\":\"巡逻点-1\",\"coding\":\"qk3mJHJ\",\"private\":\"omit\"},{\"name\":\"巡逻点-1\",\"coding\":\"qk3mJHJ\",\"private\":\"omit\"},{\"name\":\"巡逻点-1\",\"coding\":\"qk3mJHJ\",\"private\":\"omit\"},{\"name\":\"巡逻点-1\",\"coding\":\"qk3mJHJ\",\"private\":\"omit\"},{\"name\":\"巡逻点-1\",\"coding\":\"qk3mJHJ\",\"private\":\"omit\"},{\"name\":\"巡逻点-1\",\"coding\":\"qk3mJHJ\",\"private\":\"omit\"},{\"name\":\"巡逻点-1\",\"coding\":\"qk3mJHJ\",\"private\":\"omit\"},{\"name\":\"巡逻点-1\",\"coding\":\"qk3mJHJ\",\"private\":\"omit\"},{\"name\":\"巡逻点-1\",\"coding\":\"qk3mJHJ\",\"private\":\"omit\"},{\"name\":\"巡逻点-1\",\"coding\":\"qk3mJHJ\",\"private\":\"omit\"},{\"name\":\"巡逻点-1\",\"coding\":\"qk3mJHJ\",\"private\":\"omit\"},{\"name\":\"巡逻点-1\",\"coding\":\"qk3mJHJ\",\"private\":\"omit\"},{\"name\":\"巡逻点-1\",\"coding\":\"qk3mJHJ\",\"private\":\"omit\"},{\"name\":\"巡逻点-1\",\"coding\":\"qk3mJHJ\",\"private\":\"omit\"},{\"name\":\"巡逻点-1\",\"coding\":\"qk3mJHJ\",\"private\":\"omit\"},{\"name\":\"巡逻点-1\",\"coding\":\"qk3mJHJ\",\"private\":\"omit\"},{\"name\":\"巡逻点-1\",\"coding\":\"qk3mJHJ\",\"private\":\"omit\"},{\"name\":\"巡逻点-1\",\"coding\":\"qk3mJHJ\",\"private\":\"omit\"},{\"name\":\"巡逻点-1\",\"coding\":\"qk3mJHJ\",\"private\":\"omit\"},{\"name\":\"巡逻点-1\",\"coding\":\"qk3mJHJ\",\"private\":\"omit\"},{\"name\":\"巡逻点-1\",\"coding\":\"qk3mJHJ\",\"private\":\"omit\"},{\"name\":\"巡逻点-1\",\"coding\":\"qk3mJHJ\",\"private\":\"omit\"},{\"name\":\"巡逻点-1\",\"coding\":\"qk3mJHJ\",\"private\":\"omit\"},{\"name\":\"巡逻点-1\",\"coding\":\"qk3mJHJ\",\"private\":\"omit\"},{\"name\":\"巡逻点-1\",\"coding\":\"qk3mJHJ\",\"private\":\"omit\"},{\"name\":\"巡逻点-1\",\"coding\":\"qk3mJHJ\",\"private\":\"omit\"},{\"name\":\"巡逻点-1\",\"coding\":\"qk3mJHJ\",\"private\":\"omit\"},{\"name\":\"巡逻点-1\",\"coding\":\"qk3mJHJ\",\"private\":\"omit\"},{\"name\":\"巡逻点-1\",\"coding\":\"qk3mJHJ\",\"private\":\"omit\"},{\"name\":\"巡逻点-1\",\"coding\":\"qk3mJHJ\",\"private\":\"omit\"},{\"name\":\"巡逻点-1\",\"coding\":\"qk3mJHJ\",\"private\":\"omit\"},{\"name\":\"巡逻点-1\",\"coding\":\"qk3mJHJ\",\"private\":\"omit\"},{\"name\":\"巡逻点-1\",\"coding\":\"qk3mJHJ\",\"private\":\"omit\"},{\"name\":\"巡逻点-1\",\"coding\":\"qk3mJHJ\",\"private\":\"omit\"},{\"name\":\"巡逻点-1\",\"coding\":\"qk3mJHJ\",\"private\":\"omit\"},{\"name\":\"巡逻点-1\",\"coding\":\"qk3mJHJ\",\"private\":\"omit\"},{\"name\":\"巡逻点-1\",\"coding\":\"qk3mJHJ\",\"private\":\"omit\"},{\"name\":\"巡逻点-1\",\"coding\":\"qk3mJHJ\",\"private\":\"omit\"},{\"name\":\"巡逻点-1\",\"coding\":\"qk3mJHJ\",\"private\":\"omit\"},{\"name\":\"巡逻点-1\",\"coding\":\"qk3mJHJ\",\"private\":\"omit\"},{\"name\":\"巡逻点-1\",\"coding\":\"qk3mJHJ\",\"private\":\"omit\"},{\"name\":\"巡逻点-1\",\"coding\":\"qk3mJHJ\",\"private\":\"omit\"},{\"name\":\"巡逻点-1\",\"coding\":\"qk3mJHJ\",\"private\":\"omit\"},{\"name\":\"巡逻点-1\",\"coding\":\"qk3mJHJ\",\"private\":\"omit\"},{\"name\":\"巡逻点-1\",\"coding\":\"qk3mJHJ\",\"private\":\"omit\"},{\"name\":\"巡逻点-1\",\"coding\":\"qk3mJHJ\",\"private\":\"omit\"},{\"name\":\"巡逻点-1\",\"coding\":\"qk3mJHJ\",\"private\":\"omit\"},{\"name\":\"巡逻点-1\",\"coding\":\"qk3mJHJ\",\"private\":\"omit\"},{\"name\":\"巡逻点-1\",\"coding\":\"qk3mJHJ\",\"private\":\"omit\"},{\"name\":\"巡逻点-1\",\"coding\":\"qk3mJHJ\",\"private\":\"omit\"},{\"name\":\"巡逻点-1\",\"coding\":\"qk3mJHJ\",\"private\":\"omit\"},{\"name\":\"巡逻点-1\",\"coding\":\"qk3mJHJ\",\"private\":\"omit\"},{\"name\":\"巡逻点-1\",\"coding\":\"qk3mJHJ\",\"private\":\"omit\"},{\"name\":\"巡逻点-1\",\"coding\":\"qk3mJHJ\",\"private\":\"omit\"},{\"name\":\"巡逻点-1\",\"coding\":\"qk3mJHJ\",\"private\":\"omit\"},{\"name\":\"巡逻点-1\",\"coding\":\"qk3mJHJ\",\"private\":\"omit\"},{\"name\":\"巡逻点-1\",\"coding\":\"qk3mJHJ\",\"private\":\"omit\"},{\"name\":\"巡逻点-1\",\"coding\":\"qk3mJHJ\",\"private\":\"omit\"},{\"name\":\"巡逻点-1\",\"coding\":\"qk3mJHJ\",\"private\":\"omit\"},{\"name\":\"巡逻点-1\",\"coding\":\"qk3mJHJ\",\"private\":\"omit\"},{\"name\":\"巡逻点-1\",\"coding\":\"qk3mJHJ\",\"private\":\"omit\"},{\"name\":\"巡逻点-1\",\"coding\":\"qk3mJHJ\",\"private\":\"omit\"},{\"name\":\"巡逻点-1\",\"coding\":\"qk3mJHJ\",\"private\":\"omit\"},{\"name\":\"巡逻点-1\",\"coding\":\"qk3mJHJ\",\"private\":\"omit\"},{\"name\":\"巡逻点-1\",\"coding\":\"qk3mJHJ\",\"private\":\"omit\"},{\"name\":\"巡逻点-1\",\"coding\":\"qk3mJHJ\",\"private\":\"omit\"},{\"name\":\"巡逻点-1\",\"coding\":\"qk3mJHJ\",\"private\":\"omit\"},{\"name\":\"巡逻点-1\",\"coding\":\"qk3mJHJ\",\"private\":\"omit\"},{\"name\":\"巡逻点-1\",\"coding\":\"qk3mJHJ\",\"private\":\"omit\"},{\"name\":\"巡逻点-1\",\"coding\":\"qk3mJHJ\",\"private\":\"omit\"},{\"name\":\"巡逻点-1\",\"coding\":\"qk3mJHJ\",\"private\":\"omit\"},{\"name\":\"巡逻点-1\",\"coding\":\"qk3mJHJ\",\"private\":\"omit\"},{\"name\":\"巡逻点-1\",\"coding\":\"qk3mJHJ\",\"private\":\"omit\"},{\"name\":\"巡逻点-1\",\"coding\":\"qk3mJHJ\",\"private\":\"omit\"},{\"name\":\"巡逻点-1\",\"coding\":\"qk3mJHJ\",\"private\":\"omit\"},{\"name\":\"巡逻点-1\",\"coding\":\"qk3mJHJ\",\"private\":\"omit\"},{\"name\":\"巡逻点-1\",\"coding\":\"qk3mJHJ\",\"private\":\"omit\"}],\"next_page_token\":\"next-2\",\"total\":3334}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/v2/rpc/qrcodes/list",
+          "requestBody": {
+            "page_size": 2,
+            "page_token": "next-1"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer caoliao-test-secret"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "nextPageToken": "",
+          "qrCodes": [],
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageSize": 2,
+        "pageToken": "next-1"
+      },
+      "name": "listQRCodes-tooManyRows",
+      "operation": "listQRCodes"
+    },
+    {
+      "callId": "273f82f6-9cfd-5ce6-b3e1-3702083eefc6",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/v2/rpc/qrcodes/list",
+          "requestBody": {
+            "page_size": 2,
+            "page_token": "next-1"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer caoliao-test-secret"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "nextPageToken": "",
+          "qrCodes": [],
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageSize": 2,
+        "pageToken": "next-1"
+      },
+      "name": "listQRCodes-httpForbidden",
+      "operation": "listQRCodes"
+    },
+    {
+      "callId": "d04f16ec-30ef-5f85-9a3b-59652002c6a3",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"data\":{\"list\":[{\"name\":\"巡逻点-1\",\"coding\":\"qk3mJHJ\",\"private\":\"omit\"}],\"next_page_token\":\"next-2\",\"total\":3334}}{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/v2/rpc/qrcodes/list",
+          "requestBody": {
+            "page_size": 2,
+            "page_token": "next-1"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer caoliao-test-secret"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "nextPageToken": "",
+          "qrCodes": [],
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageSize": 2,
+        "pageToken": "next-1"
+      },
+      "name": "listQRCodes-trailingDocument",
+      "operation": "listQRCodes"
     }
   ],
   "schemaVersion": 1

@@ -64,10 +64,16 @@ export function decodeCredentials(value: unknown): Credentials {
 /** Host-owned source of private connector credentials. */
 export type CredentialSource = CredentialProvider<Credentials>;
 
-/** GetTaskInput selects a task by its non-secret Wrike ID. */
-export interface GetTaskInput {
-  /** TaskID is the ID shown in Wrike Tasks or returned by the API. */
-  "taskId": string;
+/** ListTasksInput selects tasks in one folder. */
+export interface ListTasksInput {
+  /** FolderID is the non-secret folder ID from Wrike. */
+  "folderId": string;
+  /** Title filters tasks by a contained title fragment. */
+  "title"?: string | undefined;
+  /** PageSize is the requested page size; zero uses Wrike's default. */
+  "pageSize"?: number | undefined;
+  /** NextPageToken continues a previous page; blank starts at the first page. */
+  "nextPageToken"?: string | undefined;
 }
 /** TaskStatus excludes descriptions, custom fields, and assignees. */
 export interface TaskStatus {
@@ -78,11 +84,49 @@ export interface TaskStatus {
   /** Status is the task state such as Active. */
   "status": string;
 }
+/** TaskPage contains one page of task summaries. */
+export interface TaskPage {
+  /** Data contains the tasks returned by Wrike. */
+  "data": Array<TaskStatus> | null;
+  /** NextPageToken continues pagination when nonempty. */
+  "nextPageToken"?: string | undefined;
+}
+/** CreateTaskInput supplies a parent folder and task title. */
+export interface CreateTaskInput {
+  /** FolderID is the destination folder's non-secret Wrike ID. */
+  "folderId": string;
+  /** Title is the nonempty task title. */
+  "title": string;
+  /** Description is optional task text. */
+  "description"?: string | undefined;
+}
+/** UpdateTaskInput replaces a task title or status. */
+export interface UpdateTaskInput {
+  /** TaskID is the target task's non-secret Wrike ID. */
+  "taskId": string;
+  /** Title replaces the current title when nonempty. */
+  "title"?: string | undefined;
+  /** Status replaces the current status when nonempty. */
+  "status"?: string | undefined;
+}
+/** DeleteTaskInput identifies the task to move to the Recycle Bin. */
+export interface DeleteTaskInput {
+  /** TaskID is the target task's non-secret Wrike ID. */
+  "taskId": string;
+}
+/** GetTaskInput selects a task by its non-secret Wrike ID. */
+export interface GetTaskInput {
+  /** TaskID is the ID shown in Wrike Tasks or returned by the API. */
+  "taskId": string;
+}
 
-/** Runtime validator for GetTaskInput. */
-export const GetTaskInputSchema = z.strictObject({
-  "taskId": z.string(),
-}) satisfies z.ZodType<GetTaskInput>;
+/** Runtime validator for ListTasksInput. */
+export const ListTasksInputSchema = z.strictObject({
+  "folderId": z.string(),
+  "title": z.string().optional(),
+  "pageSize": z.number().int().optional(),
+  "nextPageToken": z.string().optional(),
+}) satisfies z.ZodType<ListTasksInput>;
 
 /** Runtime validator for TaskStatus. */
 export const TaskStatusSchema = z.strictObject({
@@ -90,3 +134,33 @@ export const TaskStatusSchema = z.strictObject({
   "title": z.string(),
   "status": z.string(),
 }) satisfies z.ZodType<TaskStatus>;
+
+/** Runtime validator for TaskPage. */
+export const TaskPageSchema = z.strictObject({
+  "data": z.array(TaskStatusSchema).nullable(),
+  "nextPageToken": z.string().optional(),
+}) satisfies z.ZodType<TaskPage>;
+
+/** Runtime validator for CreateTaskInput. */
+export const CreateTaskInputSchema = z.strictObject({
+  "folderId": z.string(),
+  "title": z.string(),
+  "description": z.string().optional(),
+}) satisfies z.ZodType<CreateTaskInput>;
+
+/** Runtime validator for UpdateTaskInput. */
+export const UpdateTaskInputSchema = z.strictObject({
+  "taskId": z.string(),
+  "title": z.string().optional(),
+  "status": z.string().optional(),
+}) satisfies z.ZodType<UpdateTaskInput>;
+
+/** Runtime validator for DeleteTaskInput. */
+export const DeleteTaskInputSchema = z.strictObject({
+  "taskId": z.string(),
+}) satisfies z.ZodType<DeleteTaskInput>;
+
+/** Runtime validator for GetTaskInput. */
+export const GetTaskInputSchema = z.strictObject({
+  "taskId": z.string(),
+}) satisfies z.ZodType<GetTaskInput>;

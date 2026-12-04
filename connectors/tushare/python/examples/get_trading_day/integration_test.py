@@ -31,8 +31,8 @@ async def test_get_trading_day_retries_503(tmp_path: Path) -> None:
     address = os.environ["DEX_FLOW_SERVICE_ADDRESS"]
     requests: list[httpx.Request] = []
     response_body = (
-        '{"code":0,"data":{"fields":["exchange","cal_date","is_open","pretrade_date"],'
-        '"items":[["SSE","20261113",1,"20261112"]]}}'
+        '{"Code":0,"Data":{"Fields":["exchange","cal_date","is_open","pretrade_date"],'
+        '"Items":[["SSE","00000229",1,"00000228"]]}}'
     )
 
     def answer(request: httpx.Request) -> httpx.Response:
@@ -53,11 +53,11 @@ async def test_get_trading_day_retries_503(tmp_path: Path) -> None:
             await worker.wait_pull_registered(timeout=15)
             async with dex.AsyncClient(registry, cache, dex.ClientOptions(server_address=address)) as client:
                 flow_id = f"tushare-python-{uuid4().hex}"
-                await client.start_flow(flow, flow_id, GetTradingDayInput(exchange="SSE", date="20261113"))
+                await client.start_flow(flow, flow_id, GetTradingDayInput(exchange="SSE", date="00000229"))
                 result = await asyncio.wait_for(client.wait_for_flow(flow_id, timedelta(seconds=40)), 45)
                 assert result.status == dex.FlowStatus.COMPLETED, result.error_message
                 output = result.single_output(GetTradingDayOutput)
-                assert output != GetTradingDayOutput()
+                assert output == GetTradingDayOutput("SSE", "00000229", True, "00000228")
                 assert len(requests) == 2
         finally:
             await worker.stop()

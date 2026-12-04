@@ -1,0 +1,87 @@
+{
+  "getCandidate": {
+    "branches": [
+      {
+        "description": "Greenhouse returned the candidate.",
+        "id": "found",
+        "optional": false
+      },
+      {
+        "description": "Greenhouse returned no accessible candidate for this ID.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Greenhouse conclusively rejected the lookup.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Greenhouse returned malformed or oversized JSON.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input or connection credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "greenhouse",
+      "operationId": "getCandidate"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "listCandidates": {
+    "branches": [
+      {
+        "description": "Greenhouse returned a candidate page.",
+        "id": "listed",
+        "optional": false
+      },
+      {
+        "description": "Greenhouse conclusively rejected the list request.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Greenhouse returned malformed or oversized page data.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Page settings or connection credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "greenhouse",
+      "operationId": "listCandidates"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  }
+}

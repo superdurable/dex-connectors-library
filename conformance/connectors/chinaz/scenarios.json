@@ -743,6 +743,914 @@
       },
       "name": "getSiteTDK-oversized",
       "operation": "getSiteTDK"
+    },
+    {
+      "callId": "f3c953cf-df2c-50f9-b394-541badd0d826",
+      "exchanges": [
+        {
+          "body": "{\"StateCode\":1,\"Result\":{\"Title\":\"prefix-secretTestKey-suffix\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/single/tdk",
+          "requestBody": {
+            "$multipart": [
+              {
+                "bodyBase64": "c2VjcmV0VGVzdEtleQ==",
+                "headers": {
+                  "Content-Disposition": [
+                    "form-data; name=\"key\""
+                  ]
+                }
+              },
+              {
+                "bodyBase64": "ZXhhbXBsZS5jb20=",
+                "headers": {
+                  "Content-Disposition": [
+                    "form-data; name=\"domain\""
+                  ]
+                }
+              }
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "multipart/form-data"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "description": "",
+          "domain": "",
+          "ipAddress": "",
+          "keywords": "",
+          "title": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "domain": "example.com"
+      },
+      "name": "getSiteTDK-credential-in-title",
+      "operation": "getSiteTDK"
+    },
+    {
+      "callId": "a8ac94b1-a653-5efb-97b0-fd74d06a6b50",
+      "exchanges": [
+        {
+          "body": "{\"StateCode\":1,\"Result\":{\"Keywords\":\"prefix-secretTestKey-suffix\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/single/tdk",
+          "requestBody": {
+            "$multipart": [
+              {
+                "bodyBase64": "c2VjcmV0VGVzdEtleQ==",
+                "headers": {
+                  "Content-Disposition": [
+                    "form-data; name=\"key\""
+                  ]
+                }
+              },
+              {
+                "bodyBase64": "ZXhhbXBsZS5jb20=",
+                "headers": {
+                  "Content-Disposition": [
+                    "form-data; name=\"domain\""
+                  ]
+                }
+              }
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "multipart/form-data"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "description": "",
+          "domain": "",
+          "ipAddress": "",
+          "keywords": "",
+          "title": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "domain": "example.com"
+      },
+      "name": "getSiteTDK-credential-in-keywords",
+      "operation": "getSiteTDK"
+    },
+    {
+      "callId": "60a8ade0-c5f9-52ca-b1b0-bcc9beb230d7",
+      "exchanges": [
+        {
+          "body": "{\"StateCode\":1,\"Result\":{\"Description\":\"prefix-secretTestKey-suffix\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/single/tdk",
+          "requestBody": {
+            "$multipart": [
+              {
+                "bodyBase64": "c2VjcmV0VGVzdEtleQ==",
+                "headers": {
+                  "Content-Disposition": [
+                    "form-data; name=\"key\""
+                  ]
+                }
+              },
+              {
+                "bodyBase64": "ZXhhbXBsZS5jb20=",
+                "headers": {
+                  "Content-Disposition": [
+                    "form-data; name=\"domain\""
+                  ]
+                }
+              }
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "multipart/form-data"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "description": "",
+          "domain": "",
+          "ipAddress": "",
+          "keywords": "",
+          "title": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "domain": "example.com"
+      },
+      "name": "getSiteTDK-credential-in-description",
+      "operation": "getSiteTDK"
+    },
+    {
+      "callId": "e4e5e668-f116-5c7b-8685-d8a3f6c68413",
+      "exchanges": [
+        {
+          "body": "{\"StateCode\":1,\"Result\":{\"IP\":\"prefix-secretTestKey-suffix\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/single/tdk",
+          "requestBody": {
+            "$multipart": [
+              {
+                "bodyBase64": "c2VjcmV0VGVzdEtleQ==",
+                "headers": {
+                  "Content-Disposition": [
+                    "form-data; name=\"key\""
+                  ]
+                }
+              },
+              {
+                "bodyBase64": "ZXhhbXBsZS5jb20=",
+                "headers": {
+                  "Content-Disposition": [
+                    "form-data; name=\"domain\""
+                  ]
+                }
+              }
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "multipart/form-data"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "description": "",
+          "domain": "",
+          "ipAddress": "",
+          "keywords": "",
+          "title": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "domain": "example.com"
+      },
+      "name": "getSiteTDK-credential-in-ip",
+      "operation": "getSiteTDK"
+    },
+    {
+      "callId": "39ccb3ed-81aa-5725-b762-9a4ec7aa8c8d",
+      "exchanges": [
+        {
+          "body": "{\"statecode\":1,\"resuLT\":{\"titLe\":\"Public title\",\"keywords\":null,\"Private\":\"secretTestKey\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/single/tdk",
+          "requestBody": {
+            "$multipart": [
+              {
+                "bodyBase64": "c2VjcmV0VGVzdEtleQ==",
+                "headers": {
+                  "Content-Disposition": [
+                    "form-data; name=\"key\""
+                  ]
+                }
+              },
+              {
+                "bodyBase64": "ZXhhbXBsZS5jb20=",
+                "headers": {
+                  "Content-Disposition": [
+                    "form-data; name=\"domain\""
+                  ]
+                }
+              }
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "multipart/form-data"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "description": "",
+          "domain": "example.com",
+          "ipAddress": "",
+          "keywords": "",
+          "title": "Public title"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "domain": "example.com"
+      },
+      "name": "getSiteTDK-ignored-credential",
+      "operation": "getSiteTDK"
+    },
+    {
+      "callId": "b901fa00-3a95-5216-95df-9d393026781b",
+      "exchanges": [
+        {
+          "body": "{\"StateCode\":10025,\"Result\":{\"Title\":[]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/single/tdk",
+          "requestBody": {
+            "$multipart": [
+              {
+                "bodyBase64": "c2VjcmV0VGVzdEtleQ==",
+                "headers": {
+                  "Content-Disposition": [
+                    "form-data; name=\"key\""
+                  ]
+                }
+              },
+              {
+                "bodyBase64": "ZXhhbXBsZS5jb20=",
+                "headers": {
+                  "Content-Disposition": [
+                    "form-data; name=\"domain\""
+                  ]
+                }
+              }
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "multipart/form-data"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "description": "",
+          "domain": "",
+          "ipAddress": "",
+          "keywords": "",
+          "title": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "domain": "example.com"
+      },
+      "name": "getSiteTDK-malformed-rejected-result",
+      "operation": "getSiteTDK"
+    },
+    {
+      "callId": "d4eb17c8-c052-5695-905b-efd13eeadf02",
+      "exchanges": [
+        {
+          "body": "{\"StateCode\":1.0,\"Result\":{}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/single/tdk",
+          "requestBody": {
+            "$multipart": [
+              {
+                "bodyBase64": "c2VjcmV0VGVzdEtleQ==",
+                "headers": {
+                  "Content-Disposition": [
+                    "form-data; name=\"key\""
+                  ]
+                }
+              },
+              {
+                "bodyBase64": "ZXhhbXBsZS5jb20=",
+                "headers": {
+                  "Content-Disposition": [
+                    "form-data; name=\"domain\""
+                  ]
+                }
+              }
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "multipart/form-data"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "description": "",
+          "domain": "",
+          "ipAddress": "",
+          "keywords": "",
+          "title": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "domain": "example.com"
+      },
+      "name": "getSiteTDK-fractional-state",
+      "operation": "getSiteTDK"
+    },
+    {
+      "callId": "2cf47e91-4382-5e02-baac-fecf64858d95",
+      "exchanges": [
+        {
+          "body": "{\"StateCode\":9223372036854775808,\"Result\":{}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/single/tdk",
+          "requestBody": {
+            "$multipart": [
+              {
+                "bodyBase64": "c2VjcmV0VGVzdEtleQ==",
+                "headers": {
+                  "Content-Disposition": [
+                    "form-data; name=\"key\""
+                  ]
+                }
+              },
+              {
+                "bodyBase64": "ZXhhbXBsZS5jb20=",
+                "headers": {
+                  "Content-Disposition": [
+                    "form-data; name=\"domain\""
+                  ]
+                }
+              }
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "multipart/form-data"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "description": "",
+          "domain": "",
+          "ipAddress": "",
+          "keywords": "",
+          "title": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "domain": "example.com"
+      },
+      "name": "getSiteTDK-overflow-state",
+      "operation": "getSiteTDK"
+    },
+    {
+      "callId": "b4055b5c-b40e-50a9-99ab-c7220eea8580",
+      "exchanges": [
+        {
+          "body": "{\"StateCode\":9223372036854775807}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/single/tdk",
+          "requestBody": {
+            "$multipart": [
+              {
+                "bodyBase64": "c2VjcmV0VGVzdEtleQ==",
+                "headers": {
+                  "Content-Disposition": [
+                    "form-data; name=\"key\""
+                  ]
+                }
+              },
+              {
+                "bodyBase64": "ZXhhbXBsZS5jb20=",
+                "headers": {
+                  "Content-Disposition": [
+                    "form-data; name=\"domain\""
+                  ]
+                }
+              }
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "multipart/form-data"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "description": "",
+          "domain": "",
+          "ipAddress": "",
+          "keywords": "",
+          "title": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "domain": "example.com"
+      },
+      "name": "getSiteTDK-integer-state-limit",
+      "operation": "getSiteTDK"
+    },
+    {
+      "callId": "2003e140-1b1b-5d53-bf0d-cb523fa2bba1",
+      "exchanges": [
+        {
+          "body": "{\"private\":\"ignore\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/single/tdk",
+          "requestBody": {
+            "$multipart": [
+              {
+                "bodyBase64": "c2VjcmV0VGVzdEtleQ==",
+                "headers": {
+                  "Content-Disposition": [
+                    "form-data; name=\"key\""
+                  ]
+                }
+              },
+              {
+                "bodyBase64": "ZXhhbXBsZS5jb20=",
+                "headers": {
+                  "Content-Disposition": [
+                    "form-data; name=\"domain\""
+                  ]
+                }
+              }
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "multipart/form-data"
+            ]
+          },
+          "status": 400
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "VALIDATION",
+        "output": {
+          "description": "",
+          "domain": "",
+          "ipAddress": "",
+          "keywords": "",
+          "title": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "domain": "example.com"
+      },
+      "name": "getSiteTDK-http-400",
+      "operation": "getSiteTDK"
+    },
+    {
+      "callId": "85ab6b92-6bde-5d26-9350-e5dc5429aef6",
+      "exchanges": [
+        {
+          "body": "{\"private\":\"ignore\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/single/tdk",
+          "requestBody": {
+            "$multipart": [
+              {
+                "bodyBase64": "c2VjcmV0VGVzdEtleQ==",
+                "headers": {
+                  "Content-Disposition": [
+                    "form-data; name=\"key\""
+                  ]
+                }
+              },
+              {
+                "bodyBase64": "ZXhhbXBsZS5jb20=",
+                "headers": {
+                  "Content-Disposition": [
+                    "form-data; name=\"domain\""
+                  ]
+                }
+              }
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "multipart/form-data"
+            ]
+          },
+          "status": 401
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "description": "",
+          "domain": "",
+          "ipAddress": "",
+          "keywords": "",
+          "title": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "domain": "example.com"
+      },
+      "name": "getSiteTDK-http-401",
+      "operation": "getSiteTDK"
+    },
+    {
+      "callId": "a8e105e1-df86-500a-a911-ee55e909eb5d",
+      "exchanges": [
+        {
+          "body": "{\"private\":\"ignore\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/single/tdk",
+          "requestBody": {
+            "$multipart": [
+              {
+                "bodyBase64": "c2VjcmV0VGVzdEtleQ==",
+                "headers": {
+                  "Content-Disposition": [
+                    "form-data; name=\"key\""
+                  ]
+                }
+              },
+              {
+                "bodyBase64": "ZXhhbXBsZS5jb20=",
+                "headers": {
+                  "Content-Disposition": [
+                    "form-data; name=\"domain\""
+                  ]
+                }
+              }
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "multipart/form-data"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHORIZATION",
+        "output": {
+          "description": "",
+          "domain": "",
+          "ipAddress": "",
+          "keywords": "",
+          "title": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "domain": "example.com"
+      },
+      "name": "getSiteTDK-http-403",
+      "operation": "getSiteTDK"
+    },
+    {
+      "callId": "58d88eaa-5de3-586f-a051-11123703bdc4",
+      "exchanges": [
+        {
+          "body": "{\"private\":\"ignore\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/single/tdk",
+          "requestBody": {
+            "$multipart": [
+              {
+                "bodyBase64": "c2VjcmV0VGVzdEtleQ==",
+                "headers": {
+                  "Content-Disposition": [
+                    "form-data; name=\"key\""
+                  ]
+                }
+              },
+              {
+                "bodyBase64": "ZXhhbXBsZS5jb20=",
+                "headers": {
+                  "Content-Disposition": [
+                    "form-data; name=\"domain\""
+                  ]
+                }
+              }
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "multipart/form-data"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "VALIDATION",
+        "output": {
+          "description": "",
+          "domain": "",
+          "ipAddress": "",
+          "keywords": "",
+          "title": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "domain": "example.com"
+      },
+      "name": "getSiteTDK-http-404",
+      "operation": "getSiteTDK"
+    },
+    {
+      "callId": "6600b257-825f-5b82-827d-a3bb3777c3e5",
+      "exchanges": [
+        {
+          "body": "{\"private\":\"ignore\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/single/tdk",
+          "requestBody": {
+            "$multipart": [
+              {
+                "bodyBase64": "c2VjcmV0VGVzdEtleQ==",
+                "headers": {
+                  "Content-Disposition": [
+                    "form-data; name=\"key\""
+                  ]
+                }
+              },
+              {
+                "bodyBase64": "ZXhhbXBsZS5jb20=",
+                "headers": {
+                  "Content-Disposition": [
+                    "form-data; name=\"domain\""
+                  ]
+                }
+              }
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "multipart/form-data"
+            ]
+          },
+          "status": 409
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "description": "",
+          "domain": "",
+          "ipAddress": "",
+          "keywords": "",
+          "title": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "domain": "example.com"
+      },
+      "name": "getSiteTDK-http-409",
+      "operation": "getSiteTDK"
+    },
+    {
+      "callId": "515d6309-c568-5fb4-9cd0-accbdc5a87a8",
+      "exchanges": [
+        {
+          "body": "{\"private\":\"ignore\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/single/tdk",
+          "requestBody": {
+            "$multipart": [
+              {
+                "bodyBase64": "c2VjcmV0VGVzdEtleQ==",
+                "headers": {
+                  "Content-Disposition": [
+                    "form-data; name=\"key\""
+                  ]
+                }
+              },
+              {
+                "bodyBase64": "ZXhhbXBsZS5jb20=",
+                "headers": {
+                  "Content-Disposition": [
+                    "form-data; name=\"domain\""
+                  ]
+                }
+              }
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "multipart/form-data"
+            ]
+          },
+          "status": 408
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "domain": "example.com"
+      },
+      "name": "getSiteTDK-http-408",
+      "operation": "getSiteTDK"
     }
   ],
   "schemaVersion": 1

@@ -183,6 +183,125 @@ export function decodeSharedCredentials(value: unknown): Credentials {
 /** Host-owned source of private connector credentials. */
 export type CredentialSource = RefreshingCredentialProvider<Credentials>;
 
+/** DeleteItemInput identifies one file or folder to move to the recycle bin. */
+export interface DeleteItemInput {
+  /** DriveID is the drive ID; blank selects the signed-in user's OneDrive. */
+  "driveId"?: string | undefined;
+  /** ItemID is the file or folder ID; root cannot be deleted. */
+  "itemId": string;
+}
+/** DeleteItemOutput identifies the absent item. */
+export interface DeleteItemOutput {
+  /** ItemID is the deleted or already absent item ID. */
+  "itemId": string;
+}
+/** RenameItemInput sets the absolute name of one file or folder. */
+export interface RenameItemInput {
+  /** DriveID is the drive ID; blank selects the signed-in user's OneDrive. */
+  "driveId"?: string | undefined;
+  /** ItemID is the file or folder ID; root cannot be renamed. */
+  "itemId": string;
+  /** Name is the desired file or folder name. */
+  "name": string;
+}
+/** ItemIdentity is the user or application Graph reports for a create or modify action. */
+export interface ItemIdentity {
+  /** DisplayName is the user's or application's display name. */
+  "displayName"?: string | undefined;
+  /** Email is the user's email address when Graph discloses it. */
+  "email"?: string | undefined;
+  /** IsApplication reports that an application, not a user, performed the action. */
+  "isApplication"?: boolean | undefined;
+}
+/** DriveItem is the metadata of one OneDrive or SharePoint file or folder. It
+   * never contains a pre-authenticated download URL. */
+export interface DriveItem {
+  /** ID is the stable drive item ID; renaming or moving the item keeps it. */
+  "id": string;
+  /** Name is the file or folder name, including any extension. */
+  "name": string;
+  /** DriveID is the ID of the drive that holds the item. */
+  "driveId"?: string | undefined;
+  /** DriveType is personal, business, or documentLibrary. */
+  "driveType"?: string | undefined;
+  /** SiteID is the SharePoint site ID for an item in a site's document library. */
+  "siteId"?: string | undefined;
+  /** ParentFolderID is the item ID of the parent folder; empty for a drive root. */
+  "parentFolderId"?: string | undefined;
+  /** ParentPath is Graph's percent-encoded path of the parent folder, such as /drives/b!Abc/root:/Reports. */
+  "parentPath"?: string | undefined;
+  /** IsFolder reports a folder, which can hold children. */
+  "isFolder": boolean;
+  /** IsPackage reports a package, such as a OneNote notebook, which is neither a plain file nor a folder. */
+  "isPackage"?: boolean | undefined;
+  /** ChildCount is the number of direct children of a folder. */
+  "childCount"?: number | undefined;
+  /** MimeType is the file's media type as Graph reports it; empty for folders. */
+  "mimeType"?: string | undefined;
+  /** SizeBytes is the file size, or the total size of a folder's contents. */
+  "sizeBytes": number;
+  /** QuickXorHash is Microsoft's base64 content hash of a file, when Graph reports one. */
+  "quickXorHash"?: string | undefined;
+  /** ETag changes whenever the item's metadata or content changes. */
+  "eTag"?: string | undefined;
+  /** CTag changes whenever the file's content changes; Graph omits it for SharePoint folders. */
+  "cTag"?: string | undefined;
+  /** CreatedDateTime is when the item was created. */
+  "createdDateTime"?: string | undefined;
+  /** LastModifiedDateTime is when the item was last modified. */
+  "lastModifiedDateTime"?: string | undefined;
+  /** WebURL opens the item in a browser for a user who can access it; it is not pre-authenticated. */
+  "webUrl"?: string | undefined;
+  /** CreatedBy identifies the user or application that created the item. */
+  "createdBy"?: ItemIdentity | undefined;
+  /** LastModifiedBy identifies the user or application that last modified the item. */
+  "lastModifiedBy"?: ItemIdentity | undefined;
+}
+/** RenameItemOutput holds the renamed item's metadata. */
+export interface RenameItemOutput {
+  /** Item is the renamed item. */
+  "item": DriveItem;
+}
+/** MoveItemInput sets the absolute parent folder of one file or folder. */
+export interface MoveItemInput {
+  /** DriveID is the drive ID; blank selects the signed-in user's OneDrive. */
+  "driveId"?: string | undefined;
+  /** ItemID is the file or folder ID; root cannot be moved. */
+  "itemId": string;
+  /** ParentFolderID is the destination folder ID, or root. */
+  "parentFolderId": string;
+}
+/** MoveItemOutput holds the moved item's metadata. */
+export interface MoveItemOutput {
+  /** Item is the moved item. */
+  "item": DriveItem;
+}
+/** CopyFileInput identifies a source file and a unique destination path. */
+export interface CopyFileInput {
+  /** DriveID is the source drive; blank selects the signed-in user's OneDrive. */
+  "driveId"?: string | undefined;
+  /** ItemID is the source file ID. */
+  "itemId": string;
+  /** DestinationDriveID is the destination drive ID; blank selects the signed-in user's OneDrive. */
+  "destinationDriveId"?: string | undefined;
+  /** DestinationFolderID is the destination folder ID, or root. */
+  "destinationFolderId": string;
+  /** Name is the new file name, unique in the destination folder. */
+  "name": string;
+}
+/** CopyFileOutput describes an accepted copy job. */
+export interface CopyFileOutput {
+  /** DestinationDriveID is the requested destination drive. */
+  "destinationDriveId"?: string | undefined;
+  /** DestinationFolderID is the requested destination folder. */
+  "destinationFolderId": string;
+  /** Name is the requested destination name. */
+  "name": string;
+  /** ItemID is reserved for a provider-confirmed destination; Graph's 202 response has no item ID. */
+  "itemId"?: string | undefined;
+  /** IsQueued reports Graph's asynchronous acceptance, which does not establish copy completion. */
+  "isQueued"?: boolean | undefined;
+}
 /** SearchFilesInput selects one page of items. With ParentFolderID set, the
    * operation reads that folder's direct children, which is strongly consistent;
    * with it blank, it runs Microsoft Graph's drive-wide search, which uses an
@@ -247,59 +366,6 @@ export interface GetFileInput {
   "driveId"?: string | undefined;
   /** ItemID is the drive item ID, such as a SearchFiles result ID, or root for the drive root. */
   "itemId": string;
-}
-/** ItemIdentity is the user or application Graph reports for a create or modify action. */
-export interface ItemIdentity {
-  /** DisplayName is the user's or application's display name. */
-  "displayName"?: string | undefined;
-  /** Email is the user's email address when Graph discloses it. */
-  "email"?: string | undefined;
-  /** IsApplication reports that an application, not a user, performed the action. */
-  "isApplication"?: boolean | undefined;
-}
-/** DriveItem is the metadata of one OneDrive or SharePoint file or folder. It
-   * never contains a pre-authenticated download URL. */
-export interface DriveItem {
-  /** ID is the stable drive item ID; renaming or moving the item keeps it. */
-  "id": string;
-  /** Name is the file or folder name, including any extension. */
-  "name": string;
-  /** DriveID is the ID of the drive that holds the item. */
-  "driveId"?: string | undefined;
-  /** DriveType is personal, business, or documentLibrary. */
-  "driveType"?: string | undefined;
-  /** SiteID is the SharePoint site ID for an item in a site's document library. */
-  "siteId"?: string | undefined;
-  /** ParentFolderID is the item ID of the parent folder; empty for a drive root. */
-  "parentFolderId"?: string | undefined;
-  /** ParentPath is Graph's percent-encoded path of the parent folder, such as /drives/b!Abc/root:/Reports. */
-  "parentPath"?: string | undefined;
-  /** IsFolder reports a folder, which can hold children. */
-  "isFolder": boolean;
-  /** IsPackage reports a package, such as a OneNote notebook, which is neither a plain file nor a folder. */
-  "isPackage"?: boolean | undefined;
-  /** ChildCount is the number of direct children of a folder. */
-  "childCount"?: number | undefined;
-  /** MimeType is the file's media type as Graph reports it; empty for folders. */
-  "mimeType"?: string | undefined;
-  /** SizeBytes is the file size, or the total size of a folder's contents. */
-  "sizeBytes": number;
-  /** QuickXorHash is Microsoft's base64 content hash of a file, when Graph reports one. */
-  "quickXorHash"?: string | undefined;
-  /** ETag changes whenever the item's metadata or content changes. */
-  "eTag"?: string | undefined;
-  /** CTag changes whenever the file's content changes; Graph omits it for SharePoint folders. */
-  "cTag"?: string | undefined;
-  /** CreatedDateTime is when the item was created. */
-  "createdDateTime"?: string | undefined;
-  /** LastModifiedDateTime is when the item was last modified. */
-  "lastModifiedDateTime"?: string | undefined;
-  /** WebURL opens the item in a browser for a user who can access it; it is not pre-authenticated. */
-  "webUrl"?: string | undefined;
-  /** CreatedBy identifies the user or application that created the item. */
-  "createdBy"?: ItemIdentity | undefined;
-  /** LastModifiedBy identifies the user or application that last modified the item. */
-  "lastModifiedBy"?: ItemIdentity | undefined;
 }
 /** ReadFileTextInput identifies the file whose text is read. */
 export interface ReadFileTextInput {
@@ -373,6 +439,90 @@ export interface CreateFolderOutput {
   "isExistingFolder"?: boolean | undefined;
 }
 
+/** Runtime validator for DeleteItemInput. */
+export const DeleteItemInputSchema = z.strictObject({
+  "driveId": z.string().optional(),
+  "itemId": z.string(),
+}) satisfies z.ZodType<DeleteItemInput>;
+
+/** Runtime validator for DeleteItemOutput. */
+export const DeleteItemOutputSchema = z.strictObject({
+  "itemId": z.string(),
+}) satisfies z.ZodType<DeleteItemOutput>;
+
+/** Runtime validator for RenameItemInput. */
+export const RenameItemInputSchema = z.strictObject({
+  "driveId": z.string().optional(),
+  "itemId": z.string(),
+  "name": z.string(),
+}) satisfies z.ZodType<RenameItemInput>;
+
+/** Runtime validator for ItemIdentity. */
+export const ItemIdentitySchema = z.strictObject({
+  "displayName": z.string().optional(),
+  "email": z.string().optional(),
+  "isApplication": z.boolean().optional(),
+}) satisfies z.ZodType<ItemIdentity>;
+
+/** Runtime validator for DriveItem. */
+export const DriveItemSchema = z.strictObject({
+  "id": z.string(),
+  "name": z.string(),
+  "driveId": z.string().optional(),
+  "driveType": z.string().optional(),
+  "siteId": z.string().optional(),
+  "parentFolderId": z.string().optional(),
+  "parentPath": z.string().optional(),
+  "isFolder": z.boolean(),
+  "isPackage": z.boolean().optional(),
+  "childCount": z.number().int().optional(),
+  "mimeType": z.string().optional(),
+  "sizeBytes": z.number().int(),
+  "quickXorHash": z.string().optional(),
+  "eTag": z.string().optional(),
+  "cTag": z.string().optional(),
+  "createdDateTime": GoTimeJSONSchema.optional(),
+  "lastModifiedDateTime": GoTimeJSONSchema.optional(),
+  "webUrl": z.string().optional(),
+  "createdBy": ItemIdentitySchema.optional(),
+  "lastModifiedBy": ItemIdentitySchema.optional(),
+}) satisfies z.ZodType<DriveItem>;
+
+/** Runtime validator for RenameItemOutput. */
+export const RenameItemOutputSchema = z.strictObject({
+  "item": DriveItemSchema,
+}) satisfies z.ZodType<RenameItemOutput>;
+
+/** Runtime validator for MoveItemInput. */
+export const MoveItemInputSchema = z.strictObject({
+  "driveId": z.string().optional(),
+  "itemId": z.string(),
+  "parentFolderId": z.string(),
+}) satisfies z.ZodType<MoveItemInput>;
+
+/** Runtime validator for MoveItemOutput. */
+export const MoveItemOutputSchema = z.strictObject({
+  "item": DriveItemSchema,
+}) satisfies z.ZodType<MoveItemOutput>;
+
+/** Runtime validator for CopyFileInput. */
+export const CopyFileInputSchema = z.strictObject({
+  "driveId": z.string().optional(),
+  "itemId": z.string(),
+  "destinationDriveId": z.string().optional(),
+  "destinationFolderId": z.string(),
+  "name": z.string(),
+}) satisfies z.ZodType<CopyFileInput>;
+
+/** Runtime validator for CopyFileOutput. */
+export const CopyFileOutputSchema = z.strictObject({
+  "destinationDriveId": z.string().optional(),
+  "destinationFolderId": z.string(),
+  "name": z.string(),
+  "itemId": z.string().optional(),
+  "isQueued": z.boolean().optional(),
+}) satisfies z.ZodType<CopyFileOutput>;
+
 /** Runtime validator for SearchFilesInput. */
 export const SearchFilesInputSchema = z.strictObject({
   "driveId": z.string().optional(),
@@ -410,37 +560,6 @@ export const GetFileInputSchema = z.strictObject({
   "driveId": z.string().optional(),
   "itemId": z.string(),
 }) satisfies z.ZodType<GetFileInput>;
-
-/** Runtime validator for ItemIdentity. */
-export const ItemIdentitySchema = z.strictObject({
-  "displayName": z.string().optional(),
-  "email": z.string().optional(),
-  "isApplication": z.boolean().optional(),
-}) satisfies z.ZodType<ItemIdentity>;
-
-/** Runtime validator for DriveItem. */
-export const DriveItemSchema = z.strictObject({
-  "id": z.string(),
-  "name": z.string(),
-  "driveId": z.string().optional(),
-  "driveType": z.string().optional(),
-  "siteId": z.string().optional(),
-  "parentFolderId": z.string().optional(),
-  "parentPath": z.string().optional(),
-  "isFolder": z.boolean(),
-  "isPackage": z.boolean().optional(),
-  "childCount": z.number().int().optional(),
-  "mimeType": z.string().optional(),
-  "sizeBytes": z.number().int(),
-  "quickXorHash": z.string().optional(),
-  "eTag": z.string().optional(),
-  "cTag": z.string().optional(),
-  "createdDateTime": GoTimeJSONSchema.optional(),
-  "lastModifiedDateTime": GoTimeJSONSchema.optional(),
-  "webUrl": z.string().optional(),
-  "createdBy": ItemIdentitySchema.optional(),
-  "lastModifiedBy": ItemIdentitySchema.optional(),
-}) satisfies z.ZodType<DriveItem>;
 
 /** Runtime validator for ReadFileTextInput. */
 export const ReadFileTextInputSchema = z.strictObject({

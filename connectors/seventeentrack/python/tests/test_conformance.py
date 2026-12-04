@@ -1,6 +1,6 @@
 # Copyright (c) 2026 Super Durable
 # SPDX-License-Identifier: MIT
-"""Replay Go-recorded SeventeenTrack model-list scenarios."""
+"""Replay Go-recorded SeventeenTrack shipment-list scenarios."""
 
 import sys
 from pathlib import Path
@@ -21,12 +21,17 @@ ADAPTER = conformance.PythonOperationAdapter(
     CONNECTION,
     seventeentrack,
     lambda http_client, recorder: seventeentrack.Client(
-        seventeentrack.Config(),
+        seventeentrack.Config(
+            max_response_bytes=16 if recorder.scenario["name"].endswith("-smallLimit") else 1048576
+        ),
         conformance.static_credentials(
-            CONNECTION, seventeentrack.Credentials(sdk.SecretString("secretTestKey"))
-        )
-        if recorder.scenario["name"] != "listTrackedShipments-defect"
-        else sdk.StaticCredentialProvider({}),
+            CONNECTION,
+            seventeentrack.Credentials(
+                sdk.SecretString(
+                    "invalid key" if recorder.scenario["name"].endswith("-invalidKey") else "secretTestKey"
+                )
+            ),
+        ),
         http_client,
     ),
 )
@@ -34,5 +39,5 @@ ADAPTER = conformance.PythonOperationAdapter(
 
 @pytest.mark.parametrize("scenario", SCENARIOS, ids=lambda scenario: scenario["name"])
 async def test_connector_conformance(scenario: dict[str, object]) -> None:
-    """Compare model-list requests, outputs, and decisions with Go recordings."""
+    """Compare shipment-list requests, outputs, and decisions with Go recordings."""
     await conformance.replay(scenario, ADAPTER.invoke)

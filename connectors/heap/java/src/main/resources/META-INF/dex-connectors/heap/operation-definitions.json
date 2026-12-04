@@ -1,0 +1,128 @@
+{
+  "setAccountProperties": {
+    "branches": [
+      {
+        "description": "Heap accepted the account properties.",
+        "id": "accepted",
+        "optional": false
+      },
+      {
+        "description": "Heap conclusively rejected the account update.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Heap returned an oversized or unreadable confirmation.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local account input or app ID is invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "maxSends": 0,
+    "operation": {
+      "connectorId": "heap",
+      "operationId": "setAccountProperties"
+    },
+    "repeatOnUnknown": "safe",
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "setUserProperties": {
+    "branches": [
+      {
+        "description": "Heap accepted the property updates.",
+        "id": "accepted",
+        "optional": false
+      },
+      {
+        "description": "Heap conclusively rejected the request.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Kept for compatibility and no longer selected: an oversized or unreadable confirmation now retries, because repeating the overwrite is safe.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local identity, property input, or app ID is invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "maxSends": 0,
+    "operation": {
+      "connectorId": "heap",
+      "operationId": "setUserProperties"
+    },
+    "repeatOnUnknown": "safe",
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "trackEvent": {
+    "branches": [
+      {
+        "description": "Heap accepted the event.",
+        "id": "tracked",
+        "optional": false
+      },
+      {
+        "description": "Heap conclusively rejected the event.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Heap returned an oversized or unreadable confirmation.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local event input or app ID is invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "maxSends": 0,
+    "operation": {
+      "connectorId": "heap",
+      "operationId": "trackEvent"
+    },
+    "repeatOnUnknown": "safe",
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  }
+}

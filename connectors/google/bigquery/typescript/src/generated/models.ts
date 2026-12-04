@@ -99,14 +99,12 @@ export function decodeSharedCredentials(value: unknown): Credentials {
 /** Host-owned source of private connector credentials. */
 export type CredentialSource = RefreshingCredentialProvider<Credentials>;
 
-/** ListDatasetsInput selects one bounded page of datasets in a Google Cloud project. */
-export interface ListDatasetsInput {
+/** GetDatasetInput selects one dataset in a Google Cloud project. */
+export interface GetDatasetInput {
   /** ProjectID is the Google Cloud project ID shown in BigQuery Studio. */
   "projectId": string;
-  /** MaxResults limits this page to 1 through 100 datasets; zero uses 100. */
-  "maxResults"?: number | undefined;
-  /** PageToken is returned by the previous page; blank selects the first page. */
-  "pageToken"?: string | undefined;
+  /** DatasetID is the dataset ID within the project. */
+  "datasetId": string;
 }
 /** Dataset identifies a BigQuery dataset without exposing its full metadata. */
 export interface Dataset {
@@ -117,6 +115,135 @@ export interface Dataset {
   /** FriendlyName is an optional display name. */
   "friendlyName": string;
 }
+/** ListTablesInput selects a bounded page of tables in a dataset. */
+export interface ListTablesInput {
+  /** ProjectID is the Google Cloud project ID. */
+  "projectId": string;
+  /** DatasetID is the dataset ID. */
+  "datasetId": string;
+  /** MaxResults is 1 to 100; zero uses 100. */
+  "maxResults"?: number | undefined;
+  /** PageToken is the prior page's cursor; blank starts at the first page. */
+  "pageToken"?: string | undefined;
+}
+/** TableField is a top-level BigQuery table schema field. */
+export interface TableField {
+  /** Name is the field name. */
+  "name": string;
+  /** Type is the BigQuery data type. */
+  "type": string;
+  /** Mode is NULLABLE, REQUIRED, or REPEATED when present. */
+  "mode"?: string | undefined;
+}
+/** Table describes a BigQuery table or view without row data. */
+export interface Table {
+  /** ID is the table ID within its dataset. */
+  "id": string;
+  /** DatasetID is the containing dataset. */
+  "datasetId": string;
+  /** ProjectID is the containing project. */
+  "projectId": string;
+  /** Type is TABLE, VIEW, or another BigQuery table type. */
+  "type": string;
+  /** FriendlyName is the optional display name. */
+  "friendlyName"?: string | undefined;
+  /** Fields are top-level schema fields when included by the provider. */
+  "fields"?: Array<TableField> | undefined;
+}
+/** TablesPage contains one bounded page of table identities. */
+export interface TablesPage {
+  /** Tables are visible in the selected dataset. */
+  "tables": Array<Table> | null;
+  /** NextPageToken is blank on the final page. */
+  "nextPageToken"?: string | undefined;
+}
+/** GetTableInput selects one table in a dataset. */
+export interface GetTableInput {
+  /** ProjectID is the Google Cloud project ID. */
+  "projectId": string;
+  /** DatasetID is the dataset ID. */
+  "datasetId": string;
+  /** TableID is the table ID. */
+  "tableId": string;
+}
+/** ListTableRowsInput selects a bounded page of table data. */
+export interface ListTableRowsInput {
+  /** ProjectID is the Google Cloud project ID. */
+  "projectId": string;
+  /** DatasetID is the dataset ID. */
+  "datasetId": string;
+  /** TableID is the table ID. */
+  "tableId": string;
+  /** MaxResults is 1 to 100; zero uses 100. */
+  "maxResults"?: number | undefined;
+  /** PageToken is the prior page's cursor; blank starts at the first page. */
+  "pageToken"?: string | undefined;
+}
+/** BigQueryCell holds one provider-encoded table value. */
+export interface BigQueryCell {
+  /** Value is the JSON cell value, which can be scalar or nested. */
+  "value": unknown | null;
+}
+/** BigQueryRow holds cells in schema field order. */
+export interface BigQueryRow {
+  /** Cells are provider values in schema field order. */
+  "cells": Array<BigQueryCell> | null;
+}
+/** TableRowsPage contains one bounded page of table rows. */
+export interface TableRowsPage {
+  /** Rows contain provider-encoded cell values. */
+  "rows": Array<BigQueryRow> | null;
+  /** NextPageToken is blank on the final page. */
+  "nextPageToken"?: string | undefined;
+}
+/** RunReadQueryInput submits one SELECT statement with a billing cap. */
+export interface RunReadQueryInput {
+  /** ProjectID is the billing and job project ID. */
+  "projectId": string;
+  /** Query is one Google Standard SQL SELECT statement without comments or semicolons. */
+  "query": string;
+  /** MaximumBytesBilled is a positive ceiling for scanned bytes. */
+  "maximumBytesBilled": number;
+  /** MaxResults is 1 to 100; zero uses 100. */
+  "maxResults"?: number | undefined;
+  /** Location is the dataset location such as US or us-central1; blank lets BigQuery infer it. */
+  "location"?: string | undefined;
+}
+/** QueryResultsPage contains completed rows or the identity of a pending job. */
+export interface QueryResultsPage {
+  /** JobID identifies the provider query job. */
+  "jobId": string;
+  /** Location is the job's BigQuery location when returned. */
+  "location"?: string | undefined;
+  /** Rows contain provider-encoded cell values. */
+  "rows": Array<BigQueryRow> | null;
+  /** NextPageToken requests the next result page. */
+  "nextPageToken"?: string | undefined;
+  /** TotalRows is BigQuery's decimal row count when returned. */
+  "totalRows"?: string | undefined;
+}
+/** GetQueryResultsInput selects a page from a previously created query job. */
+export interface GetQueryResultsInput {
+  /** ProjectID is the project that owns the job. */
+  "projectId": string;
+  /** JobID is the ID returned by runReadQuery. */
+  "jobId": string;
+  /** Location is the job location returned by runReadQuery; blank uses BigQuery's default. */
+  "location"?: string | undefined;
+  /** MaxResults is 1 to 100; zero uses 100. */
+  "maxResults"?: number | undefined;
+  /** PageToken is the prior result page cursor; blank starts at the first page. */
+  "pageToken"?: string | undefined;
+}
+/** ListDatasetsInput selects one bounded page of datasets in a Google Cloud project. */
+export interface ListDatasetsInput {
+  /** ProjectID is the Google Cloud project ID shown in BigQuery Studio. */
+  "projectId": string;
+  /** MaxResults limits this page to 1 through 100 datasets; zero uses 100. */
+  "maxResults"?: number | undefined;
+  /** PageToken is returned by the previous page; blank selects the first page. */
+  "pageToken"?: string | undefined;
+}
 /** DatasetsPage holds one page of dataset identities and its next cursor. */
 export interface DatasetsPage {
   /** Datasets are visible to the authorized Google identity. */
@@ -125,12 +252,11 @@ export interface DatasetsPage {
   "nextPageToken": string;
 }
 
-/** Runtime validator for ListDatasetsInput. */
-export const ListDatasetsInputSchema = z.strictObject({
+/** Runtime validator for GetDatasetInput. */
+export const GetDatasetInputSchema = z.strictObject({
   "projectId": z.string(),
-  "maxResults": z.number().int().optional(),
-  "pageToken": z.string().optional(),
-}) satisfies z.ZodType<ListDatasetsInput>;
+  "datasetId": z.string(),
+}) satisfies z.ZodType<GetDatasetInput>;
 
 /** Runtime validator for Dataset. */
 export const DatasetSchema = z.strictObject({
@@ -138,6 +264,103 @@ export const DatasetSchema = z.strictObject({
   "projectId": z.string(),
   "friendlyName": z.string(),
 }) satisfies z.ZodType<Dataset>;
+
+/** Runtime validator for ListTablesInput. */
+export const ListTablesInputSchema = z.strictObject({
+  "projectId": z.string(),
+  "datasetId": z.string(),
+  "maxResults": z.number().int().optional(),
+  "pageToken": z.string().optional(),
+}) satisfies z.ZodType<ListTablesInput>;
+
+/** Runtime validator for TableField. */
+export const TableFieldSchema = z.strictObject({
+  "name": z.string(),
+  "type": z.string(),
+  "mode": z.string().optional(),
+}) satisfies z.ZodType<TableField>;
+
+/** Runtime validator for Table. */
+export const TableSchema = z.strictObject({
+  "id": z.string(),
+  "datasetId": z.string(),
+  "projectId": z.string(),
+  "type": z.string(),
+  "friendlyName": z.string().optional(),
+  "fields": z.array(TableFieldSchema).optional(),
+}) satisfies z.ZodType<Table>;
+
+/** Runtime validator for TablesPage. */
+export const TablesPageSchema = z.strictObject({
+  "tables": z.array(TableSchema).nullable(),
+  "nextPageToken": z.string().optional(),
+}) satisfies z.ZodType<TablesPage>;
+
+/** Runtime validator for GetTableInput. */
+export const GetTableInputSchema = z.strictObject({
+  "projectId": z.string(),
+  "datasetId": z.string(),
+  "tableId": z.string(),
+}) satisfies z.ZodType<GetTableInput>;
+
+/** Runtime validator for ListTableRowsInput. */
+export const ListTableRowsInputSchema = z.strictObject({
+  "projectId": z.string(),
+  "datasetId": z.string(),
+  "tableId": z.string(),
+  "maxResults": z.number().int().optional(),
+  "pageToken": z.string().optional(),
+}) satisfies z.ZodType<ListTableRowsInput>;
+
+/** Runtime validator for BigQueryCell. */
+export const BigQueryCellSchema = z.strictObject({
+  "value": z.unknown().nullable(),
+}) satisfies z.ZodType<BigQueryCell>;
+
+/** Runtime validator for BigQueryRow. */
+export const BigQueryRowSchema = z.strictObject({
+  "cells": z.array(BigQueryCellSchema).nullable(),
+}) satisfies z.ZodType<BigQueryRow>;
+
+/** Runtime validator for TableRowsPage. */
+export const TableRowsPageSchema = z.strictObject({
+  "rows": z.array(BigQueryRowSchema).nullable(),
+  "nextPageToken": z.string().optional(),
+}) satisfies z.ZodType<TableRowsPage>;
+
+/** Runtime validator for RunReadQueryInput. */
+export const RunReadQueryInputSchema = z.strictObject({
+  "projectId": z.string(),
+  "query": z.string(),
+  "maximumBytesBilled": z.number().int(),
+  "maxResults": z.number().int().optional(),
+  "location": z.string().optional(),
+}) satisfies z.ZodType<RunReadQueryInput>;
+
+/** Runtime validator for QueryResultsPage. */
+export const QueryResultsPageSchema = z.strictObject({
+  "jobId": z.string(),
+  "location": z.string().optional(),
+  "rows": z.array(BigQueryRowSchema).nullable(),
+  "nextPageToken": z.string().optional(),
+  "totalRows": z.string().optional(),
+}) satisfies z.ZodType<QueryResultsPage>;
+
+/** Runtime validator for GetQueryResultsInput. */
+export const GetQueryResultsInputSchema = z.strictObject({
+  "projectId": z.string(),
+  "jobId": z.string(),
+  "location": z.string().optional(),
+  "maxResults": z.number().int().optional(),
+  "pageToken": z.string().optional(),
+}) satisfies z.ZodType<GetQueryResultsInput>;
+
+/** Runtime validator for ListDatasetsInput. */
+export const ListDatasetsInputSchema = z.strictObject({
+  "projectId": z.string(),
+  "maxResults": z.number().int().optional(),
+  "pageToken": z.string().optional(),
+}) satisfies z.ZodType<ListDatasetsInput>;
 
 /** Runtime validator for DatasetsPage. */
 export const DatasetsPageSchema = z.strictObject({

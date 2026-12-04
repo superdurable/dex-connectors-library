@@ -10,6 +10,8 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.JsonNodeFactory;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import io.superdurable.dexconnectors.sdk.Rfc3339NanoTimestamp;
+import com.fasterxml.jackson.databind.node.POJONode;
+import com.fasterxml.jackson.databind.util.RawValue;
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
@@ -50,7 +52,8 @@ public final class GoCompatibleJson {
     private enum Context {
         STRUCTURED,
         MAP,
-        ENVIRONMENT
+        ENVIRONMENT,
+        SCHEMA
     }
 
     private GoCompatibleJson() {
@@ -76,6 +79,18 @@ public final class GoCompatibleJson {
     static byte[] encodeSortedMap(final JsonNode value) {
         final StringBuilder output = new StringBuilder();
         writeValue(output, value, Context.MAP);
+        return output.toString().getBytes(StandardCharsets.UTF_8);
+    }
+
+    /**
+     * Encodes a JSON Schema value with sorted object keys and exact decimal constraints.
+     *
+     * @param value a JSON Schema or one of its constraint values
+     * @return compact UTF-8 JSON suitable for embedding in provider instructions
+     */
+    public static byte[] encodeSchemaValue(final JsonNode value) {
+        final StringBuilder output = new StringBuilder();
+        writeValue(output, value, Context.SCHEMA);
         return output.toString().getBytes(StandardCharsets.UTF_8);
     }
 
@@ -243,10 +258,19 @@ public final class GoCompatibleJson {
     private static void writeValue(final StringBuilder output, final JsonNode value, final Context context) {
         if (value == null || value.isNull() || value.isMissingNode()) {
             output.append("null");
+        } else if (value instanceof POJONode && ((POJONode) value).getPojo() instanceof RawValue) {
+            final Object raw = ((RawValue) ((POJONode) value).getPojo()).rawValue();
+            if (!(raw instanceof String)) {
+                throw new IllegalArgumentException("project document contains an unsupported raw JSON value");
+            }
+            output.append(new String(GoRawJson.compact(((String) raw).getBytes(StandardCharsets.UTF_8)),
+                    StandardCharsets.UTF_8));
         } else if (value.isBoolean()) {
             output.append(value.booleanValue() ? "true" : "false");
         } else if (value.isIntegralNumber()) {
             output.append(value.bigIntegerValue().toString());
+        } else if (context == Context.SCHEMA && value.isBigDecimal()) {
+            output.append(value.decimalValue().toString());
         } else if (value.isNumber()) {
             output.append(formatGoFloat(value.doubleValue()));
         } else if (value.isTextual()) {
@@ -294,8 +318,8 @@ public final class GoCompatibleJson {
             final Context childContext;
             if (context == Context.ENVIRONMENT) {
                 childContext = Context.STRUCTURED;
-            } else if (context == Context.MAP) {
-                childContext = Context.MAP;
+            } else if (context == Context.MAP || context == Context.SCHEMA) {
+                childContext = context;
             } else if ("environment".equals(key)) {
                 childContext = Context.ENVIRONMENT;
             } else if (MAP_FIELDS.contains(key)) {

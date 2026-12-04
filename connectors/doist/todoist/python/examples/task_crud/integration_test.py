@@ -1,6 +1,6 @@
 # Copyright (c) 2026 Super Durable
 # SPDX-License-Identifier: MIT
-"""Exercise all five Todoist operations through a real Dex Worker and Client."""
+"""Exercise all seven Todoist operations through a real Dex Worker and Client."""
 
 import asyncio
 import json
@@ -8,6 +8,7 @@ import os
 import tempfile
 from datetime import timedelta
 from pathlib import Path
+from urllib.parse import parse_qs
 from uuid import uuid4
 
 import dex
@@ -34,6 +35,8 @@ async def test_task_crud_retries_create_and_deletes_in_real_dex(monkeypatch: pyt
         "checked": False,
     }
 
+    close_commands: list[str] = []
+
     def answer(request: httpx.Request) -> httpx.Response:
         requests.append(request)
         path = request.url.path
@@ -51,6 +54,22 @@ async def test_task_crud_retries_create_and_deletes_in_real_dex(monkeypatch: pyt
             return httpx.Response(200, json=updated)
         if request.method == "GET" and path.endswith("/tasks"):
             return httpx.Response(200, json={"results": [created], "next_cursor": ""})
+        if request.method == "POST" and path.endswith("/sync"):
+            assert request.headers["Content-Type"] == "application/x-www-form-urlencoded"
+            commands = json.loads(parse_qs(request.content.decode())["commands"][0])
+            command = commands[0]
+            assert len(commands) == 1 and command == {
+                "type": "item_close",
+                "uuid": command["uuid"],
+                "args": {"id": "task-123"},
+            }
+            close_commands.append(command["uuid"])
+            if len(close_commands) == 1:
+                return httpx.Response(503)
+            return httpx.Response(200, json={"sync_status": {command["uuid"]: "ok"}})
+        if request.method == "POST" and path.endswith("/tasks/task-123/reopen"):
+            assert not request.content and "X-Request-ID" not in request.headers
+            return httpx.Response(204)
         if request.method == "DELETE" and path.endswith("/tasks/task-123"):
             return httpx.Response(204)
         raise AssertionError(f"unexpected provider request {request.method} {path}")
@@ -108,6 +127,17 @@ async def test_task_crud_retries_create_and_deletes_in_real_dex(monkeypatch: pyt
                 cache.close()
                 await connection.aclose()
                 await project.close()
-    assert [request.method for request in requests] == ["POST", "POST", "GET", "POST", "GET", "DELETE"]
+    assert [request.method for request in requests] == [
+        "POST",
+        "POST",
+        "GET",
+        "POST",
+        "GET",
+        "POST",
+        "POST",
+        "POST",
+        "DELETE",
+    ]
+    assert len(close_commands) == 2 and close_commands[0] == close_commands[1]
     assert requests[0].headers["X-Request-ID"] == requests[1].headers["X-Request-ID"]
     assert all("todoist-inert-test-token" not in str(request.url) for request in requests)

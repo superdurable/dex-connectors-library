@@ -27,7 +27,7 @@ their `X-Signature`.
 
 ## TypeScript package
 
-The [TypeScript package](typescript/README.md) implements all seven task operations at `@superdurable/connector-clickup` v0.1.3. Its [runnable get-task Flow](typescript/examples/get-task/) uses the static `clickup-workspace` connection and is exercised against a real Dex Worker and Client with a local ClickUp HTTP fixture. The signed `taskEvent` Trigger remains Go only. The shared Go recordings cover 89 TypeScript provider scenarios; live ClickUp authorization and provider calls are unverified.
+The [TypeScript package](typescript/README.md) implements all seven task operations at `@superdurable/connector-clickup` v0.2.0. Its [runnable get-task Flow](typescript/examples/get-task/) uses the static `clickup-workspace` connection and is exercised against a real Dex Worker and Client with a local ClickUp HTTP fixture. The [task event example](typescript/examples/task-event/README.md) receives signed webhooks. The shared Go recordings cover 95 provider scenarios; live ClickUp authorization and provider calls are unverified.
 
 ## Mocks
 
@@ -415,4 +415,4 @@ the documented examples, the hex case of `X-Signature`, and retry timing; and
 
 ## Python package
 
-The `python/` package implements all seven task and Workspace member operations in this manifest. The `taskEvent` webhook Trigger remains Go-only. The runnable [Python getTask Flow](python/examples/get_task/README.md) uses the static `clickup-workspace` connection and includes a real Dex Worker/Client integration test. Create and comment mutations checkpoint the dispatch before sending, and a retried attempt reads back rather than risking a duplicate. Live ClickUp provider behavior for this Python port remains unverified.
+The `python/` package implements all seven task and Workspace member operations in this manifest. The [task event example](python/examples/task_event/README.md) receives signed `taskEvent` webhooks. The runnable [Python getTask Flow](python/examples/get_task/README.md) uses the static `clickup-workspace` connection and includes a real Dex Worker/Client integration test. Create and comment mutations checkpoint the dispatch before sending, and a retried attempt reads back rather than risking a duplicate. Live ClickUp provider behavior for this Python port remains unverified.

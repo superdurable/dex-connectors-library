@@ -11,17 +11,19 @@ import { Client, Registry, Worker, openBlobCache } from '@superdurable/dex';
 import { SecretString } from '@superdurable/connectors-sdk';
 import { expect, it } from 'vitest';
 import { QingcloudClient } from '../../src/client.js';
-import { newConnection, type Credentials } from '../../src/index.js';
+import { exactIntegerJSONCodec, parseExactIntegerJSON, newConnection, type Credentials } from '../../src/index.js';
 import { ConnectionName, QingcloudInspectionFlow } from '../../examples/basic/flow.js';
 
 it('retries a provider 503 and persists the result through real Dex', async () => {
   const dexAddress = process.env.DEX_FLOW_SERVICE_ADDRESS;
   if (!dexAddress) throw new Error('set DEX_FLOW_SERVICE_ADDRESS to a running dexcli dev service');
   let attempts = 0;
-  const server = createServer((_request, response) => {
+  const paths: string[] = [];
+  const server = createServer((request, response) => {
+    paths.push(request.url ?? "");
     attempts++;
     if (attempts === 1) { response.writeHead(503).end(); return; }
-    response.writeHead(200, { 'Content-Type': 'application/json' }).end("{\"action\":\"DescribeZonesResponse\",\"ret_code\":0,\"total_count\":1,\"zone_set\":[{\"zone_id\":\"pek3a\",\"status\":\"active\"}]}");
+    response.writeHead(200, { 'Content-Type': 'application/json' }).end("{\"action\":\"DescribeZonesResponse\",\"ret_code\":0,\"total_count\":9223372036854775807,\"zone_set\":[{\"zone_id\":\"pek3a\",\"status\":\"active\"}]}");
   });
   server.listen(0, '127.0.0.1');
   await once(server, 'listening');
@@ -30,11 +32,7 @@ it('retries a provider 503 and persists the result through real Dex', async () =
   const directory = await mkdtemp(join(tmpdir(), 'dex-qingcloud-ts-integration-'));
   const cache = openBlobCache({ directory, maxBytes: 64 * 1024 * 1024 });
   const credentials: Credentials = { accessKeyId: 'REDACTED_QINGCLOUD_ACCESS_KEY', secretAccessKey: new SecretString('REDACTED_QINGCLOUD_SECRET') };
-  const provider = new QingcloudClient({}, { resolve: async () => credentials }, { send: async request => {
-    const target = new URL(request.url);
-    const reply = await fetch(`http://127.0.0.1:${address.port}${target.pathname}${target.search}`, { method: request.method, headers: request.headers, body: request.body ? Buffer.from(request.body) : undefined });
-    return { status: reply.status, headers: Object.fromEntries(reply.headers), body: new Uint8Array(await reply.arrayBuffer()) };
-  } });
+  const provider = new QingcloudClient({baseUrl:`http://127.0.0.1:${address.port}`}, {resolve: async () => credentials});
   const connection = newConnection(provider, { provider: 'qingcloud', name: ConnectionName });
   const flow = new QingcloudInspectionFlow(connection);
   const registry = new Registry([flow]);
@@ -47,8 +45,14 @@ it('retries a provider 503 and persists the result through real Dex', async () =
     await client.startFlow(flow, flowId, {});
     const result = await client.waitForFlow(flowId, 60_000);
     expect(result.status, result.errorMessage).toBe('completed');
-    expect(result.singleOutput()).toEqual({ zones: [{ zoneId: 'pek3a', status: 'active' }], totalCount: 1 });
+    expect(result.singleOutput(exactIntegerJSONCodec())).toEqual({ zones: [{ zoneId: 'pek3a', status: 'active' }], totalCount: parseExactIntegerJSON('9223372036854775807') });
     expect(attempts).toBe(2);
+    for (const path of paths) {
+      const target = new URL(path, 'http://localhost');
+      expect(target.pathname).toBe('/iaas/');
+      expect(target.searchParams.get('action')).toBe('DescribeZones');
+      expect(target.searchParams.get('signature')).toBeTruthy();
+    }
   } finally {
     await client.close(); await worker.close(); cache.close();
     await rm(directory, { recursive: true, force: true });

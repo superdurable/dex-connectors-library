@@ -4,11 +4,51 @@
 
 import { ConnectionRefSchema, type ConnectionRef, type Mutation, type Query } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
-import type { SearchTicketsInput, SearchTicketsOutput, GetTicketInput, TicketDetails, CreateTicketInput, CreateTicketOutput, UpdateTicketInput, UpdateTicketOutput } from './models.js';
+import type { ListTicketsInput, ListTicketsOutput, DeleteTicketInput, DeleteTicketOutput, RecoverSuspendedTicketInput, RecoverSuspendedTicketOutput, ListTicketFieldsInput, ListTicketFieldsOutput, GetTicketFieldInput, GetTicketFieldOutput, ListUsersInput, ListUsersOutput, GetUserInput, GetUserOutput, SearchUsersInput, SearchUsersOutput, CreateUserInput, CreateUserOutput, UpdateUserInput, UpdateUserOutput, DeleteUserInput, DeleteUserOutput, ListOrganizationsInput, ListOrganizationsOutput, CountOrganizationsInput, CountOrganizationsOutput, GetOrganizationInput, GetOrganizationOutput, GetOrganizationRelatedInput, GetOrganizationRelatedOutput, ListUserOrganizationsInput, ListUserOrganizationsOutput, GetUserRelatedInput, GetUserRelatedOutput, CreateOrganizationInput, CreateOrganizationOutput, UpdateOrganizationInput, UpdateOrganizationOutput, DeleteOrganizationInput, DeleteOrganizationOutput, SearchTicketsInput, SearchTicketsOutput, GetTicketInput, TicketDetails, CreateTicketInput, CreateTicketOutput, UpdateTicketInput, UpdateTicketOutput } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
 export interface Operations {
+  /** Invoke listTickets through this connection. */
+  listTickets(): Query<ListTicketsInput, ListTicketsOutput>;
+  /** Invoke deleteTicket through this connection. */
+  deleteTicket(): Mutation<DeleteTicketInput, DeleteTicketOutput>;
+  /** Invoke recoverSuspendedTicket through this connection. */
+  recoverSuspendedTicket(): Mutation<RecoverSuspendedTicketInput, RecoverSuspendedTicketOutput>;
+  /** Invoke listTicketFields through this connection. */
+  listTicketFields(): Query<ListTicketFieldsInput, ListTicketFieldsOutput>;
+  /** Invoke getTicketField through this connection. */
+  getTicketField(): Query<GetTicketFieldInput, GetTicketFieldOutput>;
+  /** Invoke listUsers through this connection. */
+  listUsers(): Query<ListUsersInput, ListUsersOutput>;
+  /** Invoke getUser through this connection. */
+  getUser(): Query<GetUserInput, GetUserOutput>;
+  /** Invoke searchUsers through this connection. */
+  searchUsers(): Query<SearchUsersInput, SearchUsersOutput>;
+  /** Invoke createUser through this connection. */
+  createUser(): Mutation<CreateUserInput, CreateUserOutput>;
+  /** Invoke updateUser through this connection. */
+  updateUser(): Mutation<UpdateUserInput, UpdateUserOutput>;
+  /** Invoke deleteUser through this connection. */
+  deleteUser(): Mutation<DeleteUserInput, DeleteUserOutput>;
+  /** Invoke listOrganizations through this connection. */
+  listOrganizations(): Query<ListOrganizationsInput, ListOrganizationsOutput>;
+  /** Invoke countOrganizations through this connection. */
+  countOrganizations(): Query<CountOrganizationsInput, CountOrganizationsOutput>;
+  /** Invoke getOrganization through this connection. */
+  getOrganization(): Query<GetOrganizationInput, GetOrganizationOutput>;
+  /** Invoke getOrganizationRelated through this connection. */
+  getOrganizationRelated(): Query<GetOrganizationRelatedInput, GetOrganizationRelatedOutput>;
+  /** Invoke listUserOrganizations through this connection. */
+  listUserOrganizations(): Query<ListUserOrganizationsInput, ListUserOrganizationsOutput>;
+  /** Invoke getUserRelated through this connection. */
+  getUserRelated(): Query<GetUserRelatedInput, GetUserRelatedOutput>;
+  /** Invoke createOrganization through this connection. */
+  createOrganization(): Mutation<CreateOrganizationInput, CreateOrganizationOutput>;
+  /** Invoke updateOrganization through this connection. */
+  updateOrganization(): Mutation<UpdateOrganizationInput, UpdateOrganizationOutput>;
+  /** Invoke deleteOrganization through this connection. */
+  deleteOrganization(): Mutation<DeleteOrganizationInput, DeleteOrganizationOutput>;
   /** Invoke searchTickets through this connection. */
   searchTickets(): Query<SearchTicketsInput, SearchTicketsOutput>;
   /** Invoke getTicket through this connection. */

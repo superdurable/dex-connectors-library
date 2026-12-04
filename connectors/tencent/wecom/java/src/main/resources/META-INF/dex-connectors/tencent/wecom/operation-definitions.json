@@ -1,0 +1,86 @@
+{
+  "sendApplicationMessage": {
+    "branches": [
+      {
+        "description": "WeCom accepted the message and returned its msgid; any recipients it could not reach are listed in the output.",
+        "id": "sent",
+        "optional": false
+      },
+      {
+        "description": "WeCom conclusively refused the send or the access token request, such as an invalid secret or AgentId, an untrusted Worker IP, or no valid recipient; nothing was sent.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "The message may have been delivered, but the send cap was reached, WeCom answered and the response broke, a retry came 3 hours 50 minutes or more after the first attempt, past the safe part of WeCom's four-hour duplicate check, or a retry was refused or found invalid credentials; check with the recipients before sending again.",
+        "id": "uncertain",
+        "optional": true
+      },
+      {
+        "description": "Local input, the connection method, or the application credentials are invalid; nothing was sent.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "maxSends": 3,
+    "operation": {
+      "connectorId": "wecom",
+      "operationId": "sendApplicationMessage"
+    },
+    "repeatOnUnknown": "limited",
+    "stepDefaults": {
+      "executeDurability": 1,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "sendGroupRobotMessage": {
+    "branches": [
+      {
+        "description": "WeCom accepted the message for the group chat with errcode 0.",
+        "id": "sent",
+        "optional": false
+      },
+      {
+        "description": "WeCom conclusively refused the post, such as a removed or disabled robot, an invalid key, or content over the size limit; nothing was posted.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "The post may have reached WeCom, but the send cap was reached, WeCom answered and the response body broke, or a later post was refused or found an invalid connection; check the group chat before posting again.",
+        "id": "uncertain",
+        "optional": true
+      },
+      {
+        "description": "Local input, the connection method, the webhook key, or the dispatch fence is invalid; nothing was posted.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "maxSends": 3,
+    "operation": {
+      "connectorId": "wecom",
+      "operationId": "sendGroupRobotMessage"
+    },
+    "repeatOnUnknown": "limited",
+    "stepDefaults": {
+      "executeDurability": 1,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  }
+}

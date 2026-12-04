@@ -47,10 +47,9 @@ async def test_provider_query_retries_503(tmp_path: Path) -> None:
                         {
                             "campaign_name": "测试活动",
                             "branch_num": 1,
-                            "latest_use_time": "2025-01-01 12:00:00",
                         }
                     ],
-                    "total_rows": "6",
+                    "total_rows": "+006",
                     "total_page": 1,
                     "page_num": 1,
                     "page_size": 20,
@@ -80,6 +79,7 @@ async def test_provider_query_retries_503(tmp_path: Path) -> None:
                 result = await asyncio.wait_for(client.wait_for_flow(flow_id, timedelta(seconds=25)), 30)
                 assert result.status == dex.FlowStatus.COMPLETED, result.error_message
                 output = result.single_output(ListCampaignsOutput)
+                assert output.campaigns[0].latest_use_time == ""
                 assert output.total_rows == 6
                 assert output.campaigns[0].name == "测试活动"
                 assert len(requests) == 2

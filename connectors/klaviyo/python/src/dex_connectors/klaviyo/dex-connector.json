@@ -4,7 +4,7 @@
   "package": {
     "ecosystem": "pypi",
     "name": "dex-connector-klaviyo",
-    "version": "0.1.1"
+    "version": "0.2.0"
   },
   "factories": [
     {
@@ -114,6 +114,60 @@
           "email",
           "metricName"
         ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_list_profiles_step",
+      "kind": "query",
+      "operationId": "listProfiles",
+      "inputType": "ListProfilesInput",
+      "description": "List one cursor page of profile IDs and email addresses, optionally filtered by exact email.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListProfilesInput selects one page and optionally an exact email address.",
+        "properties": {
+          "cursor": {
+            "description": "Cursor is the opaque cursor from the prior page.",
+            "type": "string"
+          },
+          "email": {
+            "description": "Email filters by exact address; blank lists every visible profile.",
+            "type": "string"
+          },
+          "pageSize": {
+            "description": "PageSize is 1–100; zero uses 20.",
+            "type": "integer"
+          }
+        },
         "type": "object"
       }
     }

@@ -13,6 +13,14 @@ from dex_connectors.sdk.projectconfig import load_from_environment
 from dex_connectors.microsoft_outlook_calendar import new_project_connection
 
 from .flow import CONNECTION_NAME, ReadOutlookEventFlow
+from .operations import (
+    CreateCalendarFlow,
+    DeleteCalendarFlow,
+    DeleteEventFlow,
+    GetCalendarFlow,
+    ListCalendarsFlow,
+    UpdateCalendarFlow,
+)
 
 
 async def run_worker() -> None:
@@ -22,7 +30,18 @@ async def run_worker() -> None:
     blob_cache = None
     try:
         connection = new_project_connection(project, CONNECTION_NAME)
-        registry = dex.Registry([ReadOutlookEventFlow(connection)], allow_async_handlers=True)
+        registry = dex.Registry(
+            [
+                ReadOutlookEventFlow(connection),
+                ListCalendarsFlow(connection),
+                GetCalendarFlow(connection),
+                CreateCalendarFlow(connection),
+                UpdateCalendarFlow(connection),
+                DeleteCalendarFlow(connection),
+                DeleteEventFlow(connection),
+            ],
+            allow_async_handlers=True,
+        )
         cache_directory = os.environ.get(
             "DEX_BLOB_CACHE_DIR", str(Path(tempfile.gettempdir()) / "dex-outlook-event-read-blobs")
         )

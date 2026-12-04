@@ -10,6 +10,8 @@ metadata:
 spec:
   languages:
     typescript: {version: v0.1.0, operations: [getFlightStatus], triggers: []}
+    java: {version: v0.1.0, operations: [getFlightStatus], triggers: []}
+    rust: {version: v0.1.0, operations: [getFlightStatus], triggers: []}
     python: {version: v0.1.0, operations: [getFlightStatus], triggers: []}
   provider: variflight
   codegen:

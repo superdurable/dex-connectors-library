@@ -33,6 +33,7 @@ from ._generated.config import Config as Config
 from ._generated.config import Credentials as Credentials
 
 if TYPE_CHECKING:
+    from . import management
     from .operations import (
         AddReactionOperation,
         CreateMessageOperation,
@@ -124,6 +125,84 @@ class Client:
 
         return AddReactionOperation(self)
 
+    def list_guild_members(self) -> "management.ListGuildMembersOperation":
+        """Bind the list guild members operation."""
+        from .management import ListGuildMembersOperation
+
+        return ListGuildMembersOperation(self)
+
+    def ban_guild_member(self) -> "management.BanGuildMemberOperation":
+        """Bind the ban guild member operation."""
+        from .management import BanGuildMemberOperation
+
+        return BanGuildMemberOperation(self)
+
+    def kick_guild_member(self) -> "management.KickGuildMemberOperation":
+        """Bind the kick guild member operation."""
+        from .management import KickGuildMemberOperation
+
+        return KickGuildMemberOperation(self)
+
+    def add_guild_member_role(self) -> "management.AddGuildMemberRoleOperation":
+        """Bind the add guild member role operation."""
+        from .management import AddGuildMemberRoleOperation
+
+        return AddGuildMemberRoleOperation(self)
+
+    def remove_guild_member_role(self) -> "management.RemoveGuildMemberRoleOperation":
+        """Bind the remove guild member role operation."""
+        from .management import RemoveGuildMemberRoleOperation
+
+        return RemoveGuildMemberRoleOperation(self)
+
+    def timeout_guild_member(self) -> "management.TimeoutGuildMemberOperation":
+        """Bind the timeout guild member operation."""
+        from .management import TimeoutGuildMemberOperation
+
+        return TimeoutGuildMemberOperation(self)
+
+    def unban_guild_member(self) -> "management.UnbanGuildMemberOperation":
+        """Bind the unban guild member operation."""
+        from .management import UnbanGuildMemberOperation
+
+        return UnbanGuildMemberOperation(self)
+
+    def list_guild_channels(self) -> "management.ListGuildChannelsOperation":
+        """Bind the list guild channels operation."""
+        from .management import ListGuildChannelsOperation
+
+        return ListGuildChannelsOperation(self)
+
+    def create_guild_channel(self) -> "management.CreateGuildChannelOperation":
+        """Bind the create guild channel operation."""
+        from .management import CreateGuildChannelOperation
+
+        return CreateGuildChannelOperation(self)
+
+    def update_channel(self) -> "management.UpdateChannelOperation":
+        """Bind the update channel operation."""
+        from .management import UpdateChannelOperation
+
+        return UpdateChannelOperation(self)
+
+    def delete_channel(self) -> "management.DeleteChannelOperation":
+        """Bind the delete channel operation."""
+        from .management import DeleteChannelOperation
+
+        return DeleteChannelOperation(self)
+
+    def get_message(self) -> "management.GetMessageOperation":
+        """Bind the get message operation."""
+        from .management import GetMessageOperation
+
+        return GetMessageOperation(self)
+
+    def delete_message(self) -> "management.DeleteMessageOperation":
+        """Bind the delete message operation."""
+        from .management import DeleteMessageOperation
+
+        return DeleteMessageOperation(self)
+
     async def resolve_token(self, call: Call, operation: str) -> tuple[str | None, Failure | None, str]:
         """Resolve the current bot token and classify unavailable credentials."""
         try:
@@ -192,6 +271,8 @@ class Client:
             return ProviderResponse(
                 response.status_code, response.headers, b"", 200 <= response.status_code < 300
             )
+        finally:
+            await response.aclose()
 
     async def send_fenced(self, request: httpx.Request, observed_statuses: list[int]) -> "FencedExchange":
         """Send one built request once, keeping read failures apart from proof of no send.

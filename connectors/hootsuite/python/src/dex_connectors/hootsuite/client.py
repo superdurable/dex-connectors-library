@@ -28,7 +28,13 @@ from ._generated.config import Config as Config
 from ._generated.config import Credentials as Credentials
 
 if TYPE_CHECKING:
-    from .operations import ListScheduledPostsOperation, ListSocialProfilesOperation, SchedulePostOperation
+    from .operations import (
+        DeleteMessageOperation,
+        GetMessageOperation,
+        ListScheduledPostsOperation,
+        ListSocialProfilesOperation,
+        SchedulePostOperation,
+    )
 
 
 @dataclass(frozen=True, slots=True)
@@ -59,6 +65,18 @@ class Client:
         self.max_response_bytes = config.max_response_bytes
         self.credentials = credentials
         self.http_client = http_client or new_provider_http_client(config.timeout_seconds)
+
+    def get_message(self) -> GetMessageOperation:
+        """Bind the outbound message Query."""
+        from .operations import GetMessageOperation
+
+        return GetMessageOperation(self)
+
+    def delete_message(self) -> DeleteMessageOperation:
+        """Bind the outbound message deletion Mutation."""
+        from .operations import DeleteMessageOperation
+
+        return DeleteMessageOperation(self)
 
     def list_social_profiles(self) -> ListSocialProfilesOperation:
         """Bind the social profile Query."""

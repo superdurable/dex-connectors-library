@@ -25,7 +25,15 @@ from ._generated.config import Config as Config
 from ._generated.config import Credentials as Credentials
 
 if TYPE_CHECKING:
-    from .operations import ListPinsOperation
+    from .operations import (
+        GetBoardOperation,
+        GetPinOperation,
+        ListBoardPinsOperation,
+        ListBoardSectionPinsOperation,
+        ListBoardSectionsOperation,
+        ListBoardsOperation,
+        ListPinsOperation,
+    )
 
 
 @dataclass(frozen=True, slots=True)
@@ -56,8 +64,44 @@ class Client:
         self.credentials = credentials
         self.http_client = http_client or new_provider_http_client(config.timeout_seconds)
 
+    def get_board(self) -> GetBoardOperation:
+        """Bind the getBoard Query to this connection."""
+        from .operations import GetBoardOperation
+
+        return GetBoardOperation(self)
+
+    def get_pin(self) -> GetPinOperation:
+        """Bind the getPin Query to this connection."""
+        from .operations import GetPinOperation
+
+        return GetPinOperation(self)
+
+    def list_boards(self) -> ListBoardsOperation:
+        """Bind the listBoards Query to this connection."""
+        from .operations import ListBoardsOperation
+
+        return ListBoardsOperation(self)
+
+    def list_board_pins(self) -> ListBoardPinsOperation:
+        """Bind the listBoardPins Query to this connection."""
+        from .operations import ListBoardPinsOperation
+
+        return ListBoardPinsOperation(self)
+
+    def list_board_sections(self) -> ListBoardSectionsOperation:
+        """Bind the listBoardSections Query to this connection."""
+        from .operations import ListBoardSectionsOperation
+
+        return ListBoardSectionsOperation(self)
+
+    def list_board_section_pins(self) -> ListBoardSectionPinsOperation:
+        """Bind the listBoardSectionPins Query to this connection."""
+        from .operations import ListBoardSectionPinsOperation
+
+        return ListBoardSectionPinsOperation(self)
+
     def list_pins(self) -> ListPinsOperation:
-        """Bind the pin page Query."""
+        """Bind the listPins Query to this connection."""
         from .operations import ListPinsOperation
 
         return ListPinsOperation(self)

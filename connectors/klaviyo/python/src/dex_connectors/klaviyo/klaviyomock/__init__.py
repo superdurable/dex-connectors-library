@@ -15,6 +15,12 @@ from .._generated.mock import create_event_accepted_default_event as _create_eve
 from .._generated.mock import get_profile_found as get_profile_found
 from .._generated.mock import get_profile_found_default_profile as _get_profile_found_default_profile
 from .._generated.mock import get_profile_not_found as get_profile_not_found
+from .._generated.mock import list_profiles_defect as list_profiles_defect
+from .._generated.mock import list_profiles_invalid_response as list_profiles_invalid_response
+from .._generated.mock import list_profiles_listed as list_profiles_listed
+from .._generated.mock import list_profiles_listed_default as list_profiles_listed_default
+from .._generated.mock import list_profiles_provider_rejected as list_profiles_provider_rejected
+from .._generated.mock import list_profiles_retry as list_profiles_retry
 from ..client import ACCEPTED as ACCEPTED
 from ..client import CONNECTOR_ID as CONNECTOR_ID
 from ..client import CREATE_EVENT_DEFINITION as CREATE_EVENT_DEFINITION
@@ -43,6 +49,12 @@ def get_profile_default_answer() -> _Case[_Profile]:
 
 __all__ = [
     "Mock",
+    "list_profiles_defect",
+    "list_profiles_invalid_response",
+    "list_profiles_listed",
+    "list_profiles_listed_default",
+    "list_profiles_provider_rejected",
+    "list_profiles_retry",
     "get_profile_found",
     "get_profile_not_found",
     "get_profile_default_answer",

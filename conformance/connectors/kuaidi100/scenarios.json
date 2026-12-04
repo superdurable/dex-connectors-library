@@ -332,6 +332,684 @@
       },
       "name": "queryTracking-transport",
       "operation": "queryTracking"
+    },
+    {
+      "callId": "81c07a95-134d-5a84-bb76-cd9989342930",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "carrierCode": "",
+          "events": [],
+          "state": "",
+          "trackingNumber": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "carrierCode": "yuantong",
+        "phone": "13800000000",
+        "trackingNumber": "YT1234567890123"
+      },
+      "name": "queryTracking-badCredentials",
+      "operation": "queryTracking"
+    },
+    {
+      "callId": "9c9af990-892a-5c65-b4e7-460617b9e248",
+      "exchanges": [
+        {
+          "body": "{\"message\":\"ok\",\"status\":\"200\",\"nu\":\"YT1234567890123\",\"com\":\"yuantong\",\"state\":\"0\",\"data\":[{\"time\":\"2026-11-13 10:00:00\",\"context\":\"Arrived\"},{\"time\":\"2026-11-12 15:30:00\",\"context\":\"Collected\"}],\"courierInfo\":{\"pickupManPhone\":\"private\"}}",
+          "form": {
+            "customer": [
+              "test-customer"
+            ],
+            "param": [
+              "{\"com\":\"yuantong\",\"num\":\"YT1234567890123\",\"phone\":\"13800000000\",\"show\":\"0\",\"order\":\"desc\"}"
+            ],
+            "sign": [
+              "14A5764148AFED458A8586AEBFF879A6"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/poll/query.do",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "RESPONSE_TOO_LARGE",
+        "output": {
+          "carrierCode": "",
+          "events": [],
+          "state": "",
+          "trackingNumber": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "carrierCode": "yuantong",
+        "phone": "13800000000",
+        "trackingNumber": "YT1234567890123"
+      },
+      "name": "queryTracking-oversized",
+      "operation": "queryTracking"
+    },
+    {
+      "callId": "9952f70a-badb-53c3-883d-bf842645288c",
+      "exchanges": [
+        {
+          "body": "[",
+          "form": {
+            "customer": [
+              "test-customer"
+            ],
+            "param": [
+              "{\"com\":\"yuantong\",\"num\":\"YT1234567890123\",\"phone\":\"13800000000\",\"show\":\"0\",\"order\":\"desc\"}"
+            ],
+            "sign": [
+              "14A5764148AFED458A8586AEBFF879A6"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/poll/query.do",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "carrierCode": "",
+          "events": [],
+          "state": "",
+          "trackingNumber": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "carrierCode": "yuantong",
+        "phone": "13800000000",
+        "trackingNumber": "YT1234567890123"
+      },
+      "name": "queryTracking-malformedHttpRejection",
+      "operation": "queryTracking"
+    },
+    {
+      "callId": "d4a2fc83-eba5-5c58-94b9-b48f9b214703",
+      "exchanges": [
+        {
+          "body": "{\"message\":\"ok\",\"status\":\"200\",\"nu\":\"YT1234567890123\",\"com\":\"yuantong\",\"state\":\"0\",\"data\":[],\"courierInfo\":{\"pickupManPhone\":\"private\"}}",
+          "form": {
+            "customer": [
+              "test-customer"
+            ],
+            "param": [
+              "{\"com\":\"yuantong\",\"num\":\"YT1234567890123\",\"phone\":\"13800000000\",\"show\":\"0\",\"order\":\"desc\"}"
+            ],
+            "sign": [
+              "14A5764148AFED458A8586AEBFF879A6"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/poll/query.do",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "retrieved",
+        "failureKind": "",
+        "output": {
+          "carrierCode": "yuantong",
+          "events": [],
+          "state": "0",
+          "trackingNumber": "YT1234567890123"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "carrierCode": "yuantong",
+        "phone": "13800000000",
+        "trackingNumber": "YT1234567890123"
+      },
+      "name": "queryTracking-emptyHistory",
+      "operation": "queryTracking"
+    },
+    {
+      "callId": "9fc6bf46-751c-58cd-a68b-7de682c09731",
+      "exchanges": [
+        {
+          "body": "{\"result\":false,\"returnCode\":\"501\"}",
+          "form": {
+            "customer": [
+              "test-customer"
+            ],
+            "param": [
+              "{\"com\":\"yuantong\",\"num\":\"YT1234567890123\",\"phone\":\"13800000000\",\"show\":\"0\",\"order\":\"desc\"}"
+            ],
+            "sign": [
+              "14A5764148AFED458A8586AEBFF879A6"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/poll/query.do",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 1800000,
+        "uncertain": false
+      },
+      "input": {
+        "carrierCode": "yuantong",
+        "phone": "13800000000",
+        "trackingNumber": "YT1234567890123"
+      },
+      "name": "queryTracking-providerCode501",
+      "operation": "queryTracking"
+    },
+    {
+      "callId": "dbfcceb2-d361-527d-a913-5a366907c237",
+      "exchanges": [
+        {
+          "body": "{\"result\":false,\"returnCode\":\"502\"}",
+          "form": {
+            "customer": [
+              "test-customer"
+            ],
+            "param": [
+              "{\"com\":\"yuantong\",\"num\":\"YT1234567890123\",\"phone\":\"13800000000\",\"show\":\"0\",\"order\":\"desc\"}"
+            ],
+            "sign": [
+              "14A5764148AFED458A8586AEBFF879A6"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/poll/query.do",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 1800000,
+        "uncertain": false
+      },
+      "input": {
+        "carrierCode": "yuantong",
+        "phone": "13800000000",
+        "trackingNumber": "YT1234567890123"
+      },
+      "name": "queryTracking-providerCode502",
+      "operation": "queryTracking"
+    },
+    {
+      "callId": "2c5de0ec-321c-5ca4-a7e1-3e63d94fe42a",
+      "exchanges": [
+        {
+          "body": "{\"result\":false,\"returnCode\":\"503\"}",
+          "form": {
+            "customer": [
+              "test-customer"
+            ],
+            "param": [
+              "{\"com\":\"yuantong\",\"num\":\"YT1234567890123\",\"phone\":\"13800000000\",\"show\":\"0\",\"order\":\"desc\"}"
+            ],
+            "sign": [
+              "14A5764148AFED458A8586AEBFF879A6"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/poll/query.do",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "carrierCode": "",
+          "events": [],
+          "state": "",
+          "trackingNumber": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "carrierCode": "yuantong",
+        "phone": "13800000000",
+        "trackingNumber": "YT1234567890123"
+      },
+      "name": "queryTracking-providerCode503",
+      "operation": "queryTracking"
+    },
+    {
+      "callId": "8417865d-04c7-50a2-b331-9d62002bec9c",
+      "exchanges": [
+        {
+          "body": "{\"result\":false,\"returnCode\":\"504\"}",
+          "form": {
+            "customer": [
+              "test-customer"
+            ],
+            "param": [
+              "{\"com\":\"yuantong\",\"num\":\"YT1234567890123\",\"phone\":\"13800000000\",\"show\":\"0\",\"order\":\"desc\"}"
+            ],
+            "sign": [
+              "14A5764148AFED458A8586AEBFF879A6"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/poll/query.do",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "RATE_LIMIT",
+        "output": {
+          "carrierCode": "",
+          "events": [],
+          "state": "",
+          "trackingNumber": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "carrierCode": "yuantong",
+        "phone": "13800000000",
+        "trackingNumber": "YT1234567890123"
+      },
+      "name": "queryTracking-providerCode504",
+      "operation": "queryTracking"
+    },
+    {
+      "callId": "2fe8f8b8-1337-5c44-bbf2-a635972a4241",
+      "exchanges": [
+        {
+          "body": "{\"result\":false,\"returnCode\":\"601\"}",
+          "form": {
+            "customer": [
+              "test-customer"
+            ],
+            "param": [
+              "{\"com\":\"yuantong\",\"num\":\"YT1234567890123\",\"phone\":\"13800000000\",\"show\":\"0\",\"order\":\"desc\"}"
+            ],
+            "sign": [
+              "14A5764148AFED458A8586AEBFF879A6"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/poll/query.do",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "carrierCode": "",
+          "events": [],
+          "state": "",
+          "trackingNumber": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "carrierCode": "yuantong",
+        "phone": "13800000000",
+        "trackingNumber": "YT1234567890123"
+      },
+      "name": "queryTracking-providerCode601",
+      "operation": "queryTracking"
+    },
+    {
+      "callId": "fc9b1be1-2b12-5e5e-a171-3e889b33d4c1",
+      "exchanges": [
+        {
+          "body": "{\"message\":\"ok\",\"status\":\"200\",\"nu\":\"YT1234567890123\",\"com\":\"yuantong\",\"state\":\"0\",\"data\":[{\"time\":\"2026-11-13 10:00:00\",\"context\":\"Arrived\"},{\"time\":\"2026-11-12 15:30:00\",\"context\":\"Collected\"}],\"courierInfo\":{\"pickupManPhone\":\"private\"}}",
+          "form": {
+            "customer": [
+              "test-customer"
+            ],
+            "param": [
+              "{\"com\":\"yuantong\",\"num\":\"YT1234567890123\",\"show\":\"0\",\"order\":\"desc\"}"
+            ],
+            "sign": [
+              "B4BBB21EEC378AB6EA1BD6FAAEA97F04"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/poll/query.do",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "retrieved",
+        "failureKind": "",
+        "output": {
+          "carrierCode": "yuantong",
+          "events": [
+            {
+              "content": "Arrived",
+              "time": "2026-11-13 10:00:00"
+            },
+            {
+              "content": "Collected",
+              "time": "2026-11-12 15:30:00"
+            }
+          ],
+          "state": "0",
+          "trackingNumber": "YT1234567890123"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "carrierCode": "yuantong",
+        "trackingNumber": "YT1234567890123"
+      },
+      "name": "queryTracking-withoutPhone",
+      "operation": "queryTracking"
+    },
+    {
+      "callId": "c29399cb-4ca9-50db-a249-6676a42b7ab7",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "carrierCode": "",
+          "events": [],
+          "state": "",
+          "trackingNumber": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "carrierCode": "yuantong",
+        "phone": " x ",
+        "trackingNumber": "YT1234567890123"
+      },
+      "name": "queryTracking-invalidPhone",
+      "operation": "queryTracking"
+    },
+    {
+      "callId": "0d9f48b7-367b-5207-b1c0-1a6bd00c2b3e",
+      "exchanges": [
+        {
+          "body": "{\"message\":\"ok\",\"status\":\"200\",\"nu\":\"ABCDEF98765\",\"com\":\"yuantong\",\"state\":\"0\",\"data\":[{\"time\":\"2026-11-13 10:00:00\",\"context\":\"Arrived\"},{\"time\":\"2026-11-12 15:30:00\",\"context\":\"Collected\"}],\"courierInfo\":{\"pickupManPhone\":\"private\"}}",
+          "form": {
+            "customer": [
+              "test-customer"
+            ],
+            "param": [
+              "{\"com\":\"yuantong\",\"num\":\"YT1234567890123\",\"phone\":\"13800000000\",\"show\":\"0\",\"order\":\"desc\"}"
+            ],
+            "sign": [
+              "14A5764148AFED458A8586AEBFF879A6"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/poll/query.do",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "carrierCode": "",
+          "events": [],
+          "state": "",
+          "trackingNumber": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "carrierCode": "yuantong",
+        "phone": "13800000000",
+        "trackingNumber": "YT1234567890123"
+      },
+      "name": "queryTracking-waybillMismatch",
+      "operation": "queryTracking"
+    },
+    {
+      "callId": "e739a041-69c1-5f7c-b831-4d1e9768c7a3",
+      "exchanges": [
+        {
+          "body": "{\"message\":\"ok\",\"status\":\"200\",\"nu\":\"YT1234567890123\",\"com\":\"yuantong\",\"state\":\"0\",\"data\":[{\"time\":\"2026-11-13 10:00:00\",\"context\":\"Arrived\"},{\"time\":\"2026-11-12 15:30:00\",\"context\":\"Collected\"}],\"courierInfo\":{\"pickupManPhone\":\"private\"}}",
+          "form": {
+            "customer": [
+              "test-customer"
+            ],
+            "param": [
+              "{\"com\":\"yuantong\",\"num\":\"YT1234567890123\",\"phone\":\"13800000000\",\"show\":\"0\",\"order\":\"desc\"}"
+            ],
+            "sign": [
+              "14A5764148AFED458A8586AEBFF879A6"
+            ]
+          },
+          "headers": {
+            "Retry-After": "2"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/poll/query.do",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 429
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RATE_LIMIT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 1800000,
+        "uncertain": false
+      },
+      "input": {
+        "carrierCode": "yuantong",
+        "phone": "13800000000",
+        "trackingNumber": "YT1234567890123"
+      },
+      "name": "queryTracking-ignoreShortRetryAfter",
+      "operation": "queryTracking"
+    },
+    {
+      "callId": "d0b693b9-fedd-5e13-875a-6eee7642bebe",
+      "exchanges": [
+        {
+          "body": "{\"message\":\"ok\",\"status\":\"200\",\"nu\":\"YT1234567890123\",\"com\":\"yuantong\",\"state\":\"0\",\"data\":[{\"time\":\"2026-11-13 10:00:00\",\"context\":42},{\"time\":\"2026-11-12 15:30:00\",\"context\":\"Collected\"}],\"courierInfo\":{\"pickupManPhone\":\"private\"}}",
+          "form": {
+            "customer": [
+              "test-customer"
+            ],
+            "param": [
+              "{\"com\":\"yuantong\",\"num\":\"YT1234567890123\",\"phone\":\"13800000000\",\"show\":\"0\",\"order\":\"desc\"}"
+            ],
+            "sign": [
+              "14A5764148AFED458A8586AEBFF879A6"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/poll/query.do",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "carrierCode": "",
+          "events": [],
+          "state": "",
+          "trackingNumber": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "carrierCode": "yuantong",
+        "phone": "13800000000",
+        "trackingNumber": "YT1234567890123"
+      },
+      "name": "queryTracking-invalidEventType",
+      "operation": "queryTracking"
     }
   ],
   "schemaVersion": 1

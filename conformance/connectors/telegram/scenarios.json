@@ -5443,7 +5443,7 @@
       "operation": "sendAnimation"
     },
     {
-      "callId": "00000000-0000-4000-8000-000000000004",
+      "callId": "52e489b4-aa6d-5d69-9611-92b9f0c63148",
       "exchanges": [
         {
           "body": "{}",
@@ -5486,7 +5486,7 @@
         "retryAfterMs": 0,
         "uncertain": false
       },
-      "idempotencyKey": "00000000-0000-4000-8000-000000000004",
+      "idempotencyKey": "52e489b4-aa6d-5d69-9611-92b9f0c63148",
       "input": {
         "caption": "Animation",
         "chatId": "@meridian_team",
@@ -5496,7 +5496,7 @@
       "operation": "sendAnimation"
     },
     {
-      "callId": "00000000-0000-4000-8000-000000000005",
+      "callId": "bbd465ad-1b14-53c8-b9a9-daee7d04d1d6",
       "exchanges": [
         {
           "body": "{}",
@@ -5540,7 +5540,7 @@
         "retryAfterMs": 0,
         "uncertain": false
       },
-      "idempotencyKey": "00000000-0000-4000-8000-000000000005",
+      "idempotencyKey": "bbd465ad-1b14-53c8-b9a9-daee7d04d1d6",
       "input": {
         "caption": "Animation",
         "chatId": "@meridian_team",
@@ -5550,7 +5550,7 @@
       "operation": "sendAnimation"
     },
     {
-      "callId": "00000000-0000-4000-8000-000000000006",
+      "callId": "a3f2b598-11a1-573d-90dc-be348d10030d",
       "exchanges": [
         {
           "form": {
@@ -5591,7 +5591,7 @@
         "retryAfterMs": 0,
         "uncertain": false
       },
-      "idempotencyKey": "00000000-0000-4000-8000-000000000006",
+      "idempotencyKey": "a3f2b598-11a1-573d-90dc-be348d10030d",
       "input": {
         "caption": "Animation",
         "chatId": "@meridian_team",
@@ -5882,7 +5882,7 @@
       "operation": "sendAudio"
     },
     {
-      "callId": "00000000-0000-4000-8000-000000000011",
+      "callId": "2a075a12-da5a-5b0e-8a15-e8a579a0e428",
       "exchanges": [
         {
           "body": "{}",
@@ -5925,7 +5925,7 @@
         "retryAfterMs": 0,
         "uncertain": false
       },
-      "idempotencyKey": "00000000-0000-4000-8000-000000000011",
+      "idempotencyKey": "2a075a12-da5a-5b0e-8a15-e8a579a0e428",
       "input": {
         "caption": "Audio",
         "chatId": "@meridian_team",
@@ -5935,7 +5935,7 @@
       "operation": "sendAudio"
     },
     {
-      "callId": "00000000-0000-4000-8000-000000000012",
+      "callId": "ee4bb51a-8e7c-5aca-a6c8-f1e85a385430",
       "exchanges": [
         {
           "body": "{}",
@@ -5979,7 +5979,7 @@
         "retryAfterMs": 0,
         "uncertain": false
       },
-      "idempotencyKey": "00000000-0000-4000-8000-000000000012",
+      "idempotencyKey": "ee4bb51a-8e7c-5aca-a6c8-f1e85a385430",
       "input": {
         "caption": "Audio",
         "chatId": "@meridian_team",
@@ -5989,7 +5989,7 @@
       "operation": "sendAudio"
     },
     {
-      "callId": "00000000-0000-4000-8000-000000000013",
+      "callId": "0a235539-2d87-5800-b3d8-cea75e9466bf",
       "exchanges": [
         {
           "form": {
@@ -6030,7 +6030,7 @@
         "retryAfterMs": 0,
         "uncertain": false
       },
-      "idempotencyKey": "00000000-0000-4000-8000-000000000013",
+      "idempotencyKey": "0a235539-2d87-5800-b3d8-cea75e9466bf",
       "input": {
         "caption": "Audio",
         "chatId": "@meridian_team",
@@ -6321,7 +6321,7 @@
       "operation": "sendDocument"
     },
     {
-      "callId": "00000000-0000-4000-8000-000000000018",
+      "callId": "0df1966e-dc63-5f20-b347-9a853345e9cc",
       "exchanges": [
         {
           "body": "{}",
@@ -6364,7 +6364,7 @@
         "retryAfterMs": 0,
         "uncertain": false
       },
-      "idempotencyKey": "00000000-0000-4000-8000-000000000018",
+      "idempotencyKey": "0df1966e-dc63-5f20-b347-9a853345e9cc",
       "input": {
         "caption": "Document",
         "chatId": "@meridian_team",
@@ -6374,7 +6374,7 @@
       "operation": "sendDocument"
     },
     {
-      "callId": "00000000-0000-4000-8000-000000000019",
+      "callId": "362aa31a-8ef9-511b-a7ce-79717f5d2a28",
       "exchanges": [
         {
           "body": "{}",
@@ -6418,7 +6418,7 @@
         "retryAfterMs": 0,
         "uncertain": false
       },
-      "idempotencyKey": "00000000-0000-4000-8000-000000000019",
+      "idempotencyKey": "362aa31a-8ef9-511b-a7ce-79717f5d2a28",
       "input": {
         "caption": "Document",
         "chatId": "@meridian_team",
@@ -6428,7 +6428,7 @@
       "operation": "sendDocument"
     },
     {
-      "callId": "00000000-0000-4000-8000-000000000020",
+      "callId": "a73eb29e-e9e2-55db-a22e-52edc4b94783",
       "exchanges": [
         {
           "form": {
@@ -6469,7 +6469,7 @@
         "retryAfterMs": 0,
         "uncertain": false
       },
-      "idempotencyKey": "00000000-0000-4000-8000-000000000020",
+      "idempotencyKey": "a73eb29e-e9e2-55db-a22e-52edc4b94783",
       "input": {
         "caption": "Document",
         "chatId": "@meridian_team",
@@ -6760,7 +6760,7 @@
       "operation": "sendPhoto"
     },
     {
-      "callId": "00000000-0000-4000-8000-000000000025",
+      "callId": "57e534f3-e817-56d4-afc7-718e7377d219",
       "exchanges": [
         {
           "body": "{}",
@@ -6803,7 +6803,7 @@
         "retryAfterMs": 0,
         "uncertain": false
       },
-      "idempotencyKey": "00000000-0000-4000-8000-000000000025",
+      "idempotencyKey": "57e534f3-e817-56d4-afc7-718e7377d219",
       "input": {
         "caption": "Photo",
         "chatId": "@meridian_team",
@@ -6813,7 +6813,7 @@
       "operation": "sendPhoto"
     },
     {
-      "callId": "00000000-0000-4000-8000-000000000026",
+      "callId": "0ea09093-baa9-5ef2-9e97-3acf74c9880b",
       "exchanges": [
         {
           "body": "{}",
@@ -6857,7 +6857,7 @@
         "retryAfterMs": 0,
         "uncertain": false
       },
-      "idempotencyKey": "00000000-0000-4000-8000-000000000026",
+      "idempotencyKey": "0ea09093-baa9-5ef2-9e97-3acf74c9880b",
       "input": {
         "caption": "Photo",
         "chatId": "@meridian_team",
@@ -6867,7 +6867,7 @@
       "operation": "sendPhoto"
     },
     {
-      "callId": "00000000-0000-4000-8000-000000000027",
+      "callId": "a4bea7e8-bc6f-5efe-a47d-cef417d3ec30",
       "exchanges": [
         {
           "form": {
@@ -6908,7 +6908,7 @@
         "retryAfterMs": 0,
         "uncertain": false
       },
-      "idempotencyKey": "00000000-0000-4000-8000-000000000027",
+      "idempotencyKey": "a4bea7e8-bc6f-5efe-a47d-cef417d3ec30",
       "input": {
         "caption": "Photo",
         "chatId": "@meridian_team",
@@ -7190,7 +7190,7 @@
       "operation": "sendSticker"
     },
     {
-      "callId": "00000000-0000-4000-8000-000000000032",
+      "callId": "2bdc3eeb-9dac-51ef-9f59-0311a83d2582",
       "exchanges": [
         {
           "body": "{}",
@@ -7230,7 +7230,7 @@
         "retryAfterMs": 0,
         "uncertain": false
       },
-      "idempotencyKey": "00000000-0000-4000-8000-000000000032",
+      "idempotencyKey": "2bdc3eeb-9dac-51ef-9f59-0311a83d2582",
       "input": {
         "chatId": "@meridian_team",
         "media": "sticker_file_id_123"
@@ -7239,7 +7239,7 @@
       "operation": "sendSticker"
     },
     {
-      "callId": "00000000-0000-4000-8000-000000000033",
+      "callId": "564b93ac-2b7a-521c-a1ac-89b484797b8b",
       "exchanges": [
         {
           "body": "{}",
@@ -7280,7 +7280,7 @@
         "retryAfterMs": 0,
         "uncertain": false
       },
-      "idempotencyKey": "00000000-0000-4000-8000-000000000033",
+      "idempotencyKey": "564b93ac-2b7a-521c-a1ac-89b484797b8b",
       "input": {
         "chatId": "@meridian_team",
         "media": "sticker_file_id_123"
@@ -7289,7 +7289,7 @@
       "operation": "sendSticker"
     },
     {
-      "callId": "00000000-0000-4000-8000-000000000034",
+      "callId": "f60c0ab6-ecae-5c80-93bf-5f91f5ee3817",
       "exchanges": [
         {
           "form": {
@@ -7327,7 +7327,7 @@
         "retryAfterMs": 0,
         "uncertain": false
       },
-      "idempotencyKey": "00000000-0000-4000-8000-000000000034",
+      "idempotencyKey": "f60c0ab6-ecae-5c80-93bf-5f91f5ee3817",
       "input": {
         "chatId": "@meridian_team",
         "media": "sticker_file_id_123"
@@ -7607,7 +7607,7 @@
       "operation": "sendVideo"
     },
     {
-      "callId": "00000000-0000-4000-8000-000000000039",
+      "callId": "a5586009-9363-50ff-ae75-7095e234ea9b",
       "exchanges": [
         {
           "body": "{}",
@@ -7650,7 +7650,7 @@
         "retryAfterMs": 0,
         "uncertain": false
       },
-      "idempotencyKey": "00000000-0000-4000-8000-000000000039",
+      "idempotencyKey": "a5586009-9363-50ff-ae75-7095e234ea9b",
       "input": {
         "caption": "Video",
         "chatId": "@meridian_team",
@@ -7660,7 +7660,7 @@
       "operation": "sendVideo"
     },
     {
-      "callId": "00000000-0000-4000-8000-000000000040",
+      "callId": "8d70a8c3-e5cc-5ab2-b886-dae579782ada",
       "exchanges": [
         {
           "body": "{}",
@@ -7704,7 +7704,7 @@
         "retryAfterMs": 0,
         "uncertain": false
       },
-      "idempotencyKey": "00000000-0000-4000-8000-000000000040",
+      "idempotencyKey": "8d70a8c3-e5cc-5ab2-b886-dae579782ada",
       "input": {
         "caption": "Video",
         "chatId": "@meridian_team",
@@ -7714,7 +7714,7 @@
       "operation": "sendVideo"
     },
     {
-      "callId": "00000000-0000-4000-8000-000000000041",
+      "callId": "4cd7f6a3-e2ce-5371-8349-1f51f7620969",
       "exchanges": [
         {
           "form": {
@@ -7755,7 +7755,7 @@
         "retryAfterMs": 0,
         "uncertain": false
       },
-      "idempotencyKey": "00000000-0000-4000-8000-000000000041",
+      "idempotencyKey": "4cd7f6a3-e2ce-5371-8349-1f51f7620969",
       "input": {
         "caption": "Video",
         "chatId": "@meridian_team",
@@ -8046,7 +8046,7 @@
       "operation": "sendLocation"
     },
     {
-      "callId": "00000000-0000-4000-8000-000000000046",
+      "callId": "27f1b949-51ad-5a53-9285-11ebfe239757",
       "exchanges": [
         {
           "body": "{}",
@@ -8089,7 +8089,7 @@
         "retryAfterMs": 0,
         "uncertain": false
       },
-      "idempotencyKey": "00000000-0000-4000-8000-000000000046",
+      "idempotencyKey": "27f1b949-51ad-5a53-9285-11ebfe239757",
       "input": {
         "chatId": "@meridian_team",
         "latitude": 37.7749,
@@ -8099,7 +8099,7 @@
       "operation": "sendLocation"
     },
     {
-      "callId": "00000000-0000-4000-8000-000000000047",
+      "callId": "9c89fc77-7587-5423-bdd3-561caae4973b",
       "exchanges": [
         {
           "body": "{}",
@@ -8143,7 +8143,7 @@
         "retryAfterMs": 0,
         "uncertain": false
       },
-      "idempotencyKey": "00000000-0000-4000-8000-000000000047",
+      "idempotencyKey": "9c89fc77-7587-5423-bdd3-561caae4973b",
       "input": {
         "chatId": "@meridian_team",
         "latitude": 37.7749,
@@ -8153,7 +8153,7 @@
       "operation": "sendLocation"
     },
     {
-      "callId": "00000000-0000-4000-8000-000000000048",
+      "callId": "94f12a5d-f8d8-5b14-85c3-dbf0750791b8",
       "exchanges": [
         {
           "form": {
@@ -8194,7 +8194,7 @@
         "retryAfterMs": 0,
         "uncertain": false
       },
-      "idempotencyKey": "00000000-0000-4000-8000-000000000048",
+      "idempotencyKey": "94f12a5d-f8d8-5b14-85c3-dbf0750791b8",
       "input": {
         "chatId": "@meridian_team",
         "latitude": 37.7749,
@@ -8514,7 +8514,7 @@
       "operation": "sendMediaGroup"
     },
     {
-      "callId": "00000000-0000-4000-8000-000000000053",
+      "callId": "5484ad5a-62d7-51e5-82c9-51d4e05314b9",
       "exchanges": [
         {
           "body": "{}",
@@ -8554,7 +8554,7 @@
         "retryAfterMs": 0,
         "uncertain": false
       },
-      "idempotencyKey": "00000000-0000-4000-8000-000000000053",
+      "idempotencyKey": "5484ad5a-62d7-51e5-82c9-51d4e05314b9",
       "input": {
         "chatId": "@meridian_team",
         "media": [
@@ -8574,7 +8574,7 @@
       "operation": "sendMediaGroup"
     },
     {
-      "callId": "00000000-0000-4000-8000-000000000054",
+      "callId": "24356fbd-2c2a-5373-bf7d-cb9a0dedad46",
       "exchanges": [
         {
           "body": "{}",
@@ -8615,7 +8615,7 @@
         "retryAfterMs": 0,
         "uncertain": false
       },
-      "idempotencyKey": "00000000-0000-4000-8000-000000000054",
+      "idempotencyKey": "24356fbd-2c2a-5373-bf7d-cb9a0dedad46",
       "input": {
         "chatId": "@meridian_team",
         "media": [
@@ -8635,7 +8635,7 @@
       "operation": "sendMediaGroup"
     },
     {
-      "callId": "00000000-0000-4000-8000-000000000055",
+      "callId": "bc3ee471-bcdd-519b-9626-db429e3da9e9",
       "exchanges": [
         {
           "form": {
@@ -8673,7 +8673,7 @@
         "retryAfterMs": 0,
         "uncertain": false
       },
-      "idempotencyKey": "00000000-0000-4000-8000-000000000055",
+      "idempotencyKey": "bc3ee471-bcdd-519b-9626-db429e3da9e9",
       "input": {
         "chatId": "@meridian_team",
         "media": [
@@ -11978,6 +11978,328 @@
       },
       "name": "unpinChatMessage-safe-retry-503",
       "operation": "unpinChatMessage"
+    },
+    {
+      "attempts": 1,
+      "callId": "a3c25634-7f13-441d-93f1-d4deae82bda3",
+      "exchanges": [
+        {
+          "body": "{\"ok\":false,\"error_code\":403,\"description\":\"Forbidden\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/bot123456:fake_test_token/getFile",
+          "query": {
+            "file_id": [
+              "ABC123"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHORIZATION",
+        "output": {
+          "fileId": "",
+          "filePath": "",
+          "fileSize": 0,
+          "fileUniqueId": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "fileId": "ABC123"
+      },
+      "name": "getFile-forbidden",
+      "operation": "getFile"
+    },
+    {
+      "attempts": 1,
+      "callId": "94273b74-c090-4655-8e4e-d19f92c8aa90",
+      "exchanges": [
+        {
+          "body": "{\"ok\":false,\"error_code\":403,\"description\":\"Forbidden\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/bot123456:fake_test_token/getChatMember",
+          "query": {
+            "chat_id": [
+              "@meridian_team"
+            ],
+            "user_id": [
+              "42"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHORIZATION",
+        "output": {
+          "status": "",
+          "userId": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "chatId": "@meridian_team",
+        "userId": 42
+      },
+      "name": "getChatMember-forbidden",
+      "operation": "getChatMember"
+    },
+    {
+      "attempts": 1,
+      "callId": "94273b74-c090-4655-8e4e-d19f92c8aa90",
+      "exchanges": [
+        {
+          "body": "{\"ok\":true,\"result\":{\"user\":{\"id\":9223372036854775807},\"status\":\"member\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/bot123456:fake_test_token/getChatMember",
+          "query": {
+            "chat_id": [
+              "@meridian_team"
+            ],
+            "user_id": [
+              "9223372036854775807"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "status": "member",
+          "userId": 9223372036854775807
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "chatId": "@meridian_team",
+        "userId": 9223372036854775807
+      },
+      "name": "getChatMember-exact-int64",
+      "operation": "getChatMember"
+    },
+    {
+      "attempts": 1,
+      "callId": "6c458dc2-c0e4-551a-9abd-e8ac51211995",
+      "exchanges": [
+        {
+          "body": "{\"ok\":true,\"result\":{\"message_id\":9223372036854775807}}",
+          "form": {
+            "chat_id": [
+              "@meridian_team"
+            ],
+            "message_id": [
+              "9223372036854775807"
+            ],
+            "text": [
+              "Edited"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/bot123456:fake_test_token/editMessageText",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "edited",
+        "failureKind": "",
+        "output": {
+          "chatId": "@meridian_team",
+          "messageId": 9223372036854775807
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "6c458dc2-c0e4-551a-9abd-e8ac51211995",
+      "input": {
+        "chatId": "@meridian_team",
+        "messageId": 9223372036854775807,
+        "text": "Edited"
+      },
+      "name": "editMessageText-exact-int64",
+      "operation": "editMessageText"
+    },
+    {
+      "callId": "807df35b-d463-59b4-8040-21243ff195c5",
+      "exchanges": [
+        {
+          "body": "{\"ok\":true,\"result\":[{\"message_id\":9223372036854775807,\"date\":1794110000,\"chat\":{\"id\":-1001234567890}},{\"message_id\":54,\"date\":1794110000,\"chat\":{\"id\":-1001234567890}}]}",
+          "form": {
+            "chat_id": [
+              "@meridian_team"
+            ],
+            "media": [
+              "[{\"type\":\"photo\",\"media\":\"https://example.com/one.jpg\",\"caption\":\"Album \\u003c3 \\u0026 still here\\u2028yes\"},{\"type\":\"photo\",\"media\":\"https://example.com/two.jpg\",\"caption\":\"Two\"}]"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/bot123456:fake_test_token/sendMediaGroup",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "sent",
+        "failureKind": "",
+        "heartbeat": {
+          "attempt": 1,
+          "callId": "807df35b-d463-59b4-8040-21243ff195c5",
+          "providerId": "9223372036854775807",
+          "sendCount": 1,
+          "state": "claimed"
+        },
+        "output": {
+          "messages": [
+            {
+              "chatId": -1001234567890,
+              "date": 1794110000,
+              "messageId": 9223372036854775807
+            },
+            {
+              "chatId": -1001234567890,
+              "date": 1794110000,
+              "messageId": 54
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "807df35b-d463-59b4-8040-21243ff195c5",
+      "input": {
+        "chatId": "@meridian_team",
+        "media": [
+          {
+            "caption": "Album \u003c3 \u0026 still here\u2028yes",
+            "media": "https://example.com/one.jpg",
+            "type": "photo"
+          },
+          {
+            "caption": "Two",
+            "media": "https://example.com/two.jpg",
+            "type": "photo"
+          }
+        ]
+      },
+      "name": "sendMediaGroup-exact-int64-and-caption",
+      "operation": "sendMediaGroup"
+    },
+    {
+      "callId": "20964500-c009-515c-9180-c0dd66dd7f35",
+      "exchanges": [
+        {
+          "body": "{\"ok\":true,\"result\":{\"message_id\":53,\"date\":1794110000,\"chat\":{\"id\":-1001234567890}}}",
+          "form": {
+            "chat_id": [
+              "@meridian_team"
+            ],
+            "latitude": [
+              "-0.000000123"
+            ],
+            "longitude": [
+              "0.00000001"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/bot123456:fake_test_token/sendLocation",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "sent",
+        "failureKind": "",
+        "heartbeat": {
+          "attempt": 1,
+          "callId": "20964500-c009-515c-9180-c0dd66dd7f35",
+          "providerId": "53",
+          "sendCount": 1,
+          "state": "claimed"
+        },
+        "output": {
+          "chatId": -1001234567890,
+          "date": 1794110000,
+          "messageId": 53
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "20964500-c009-515c-9180-c0dd66dd7f35",
+      "input": {
+        "chatId": "@meridian_team",
+        "latitude": -1.23e-07,
+        "longitude": 1e-08
+      },
+      "name": "sendLocation-small-coordinates",
+      "operation": "sendLocation"
     }
   ],
   "schemaVersion": 1

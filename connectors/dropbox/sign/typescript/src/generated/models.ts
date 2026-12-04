@@ -82,6 +82,132 @@ export interface SignatureRequestStatus {
   /** HasError reports a provider-side request error. */
   "hasError": boolean;
 }
+/** ListSignatureRequestsInput selects a bounded page of accessible requests. */
+export interface ListSignatureRequestsInput {
+  /** Page is one-based; zero selects the first page. */
+  "page"?: number | undefined;
+  /** PageSize is from 1 to 100; zero selects 20. */
+  "pageSize"?: number | undefined;
+  /** Query is an optional Dropbox Sign search expression, up to 1000 characters. */
+  "query"?: string | undefined;
+}
+/** SignatureRequestPage contains titles and statuses without signer or document data. */
+export interface SignatureRequestPage {
+  /** Requests contains the selected request identities and statuses. */
+  "requests": Array<SignatureRequestStatus> | null;
+  /** Page is the one-based page returned by Dropbox Sign. */
+  "page": number;
+  /** TotalPages is the reported number of pages. */
+  "totalPages": number;
+}
+/** SignatureRequestSigner identifies one person asked to sign a document. */
+export interface SignatureRequestSigner {
+  /** EmailAddress is the signer's email address. */
+  "emailAddress": string;
+  /** Name is the signer's display name. */
+  "name": string;
+  /** Role is the exact template signer role; leave blank for a direct request. */
+  "role"?: string | undefined;
+}
+/** SendSignatureRequestInput supplies public document URLs and signers. */
+export interface SendSignatureRequestInput {
+  /** FileURLs are public HTTPS document URLs without credentials or query tokens. */
+  "fileUrls": Array<string> | null;
+  /** Signers are the people who must sign. */
+  "signers": Array<SignatureRequestSigner> | null;
+  /** Title is the request title, up to 255 characters. */
+  "title": string;
+  /** Subject is the optional signer email subject, up to 255 characters. */
+  "subject"?: string | undefined;
+  /** Message is the optional signer email text, up to 5000 characters. */
+  "message"?: string | undefined;
+  /** TestMode sends a nonbinding test request when true. */
+  "testMode"?: boolean | undefined;
+}
+/** SendSignatureRequestWithTemplateInput selects templates and signer roles. */
+export interface SendSignatureRequestWithTemplateInput {
+  /** TemplateIDs are accessible template IDs in document order. */
+  "templateIds": Array<string> | null;
+  /** Signers assign one name and email to each required template role. */
+  "signers": Array<SignatureRequestSigner> | null;
+  /** Title is the optional request title, up to 255 characters. */
+  "title"?: string | undefined;
+  /** Subject is the optional signer email subject, up to 255 characters. */
+  "subject"?: string | undefined;
+  /** Message is the optional signer email text, up to 5000 characters. */
+  "message"?: string | undefined;
+  /** TestMode sends a nonbinding test request when true. */
+  "testMode"?: boolean | undefined;
+}
+/** CancellationQueued reports that Dropbox Sign accepted a cancellation job. */
+export interface CancellationQueued {
+  /** SignatureRequestID is the selected request ID. */
+  "signatureRequestId": string;
+  /** Queued means the provider accepted the job, not that cancellation completed. */
+  "queued": boolean;
+}
+/** RemindSignatureRequestInput selects one request and signer for an email reminder. */
+export interface RemindSignatureRequestInput {
+  /** SignatureRequestID is the open request ID. */
+  "signatureRequestId": string;
+  /** EmailAddress is the signer's email address. */
+  "emailAddress": string;
+}
+/** UpdateSignerNameInput selects one signer and their replacement display name. */
+export interface UpdateSignerNameInput {
+  /** SignatureRequestID is the request being updated. */
+  "signatureRequestId": string;
+  /** SignatureID is the signer identity from Dropbox Sign. */
+  "signatureId": string;
+  /** Name is the replacement signer display name. */
+  "name": string;
+}
+/** UpdatedSignerName confirms Dropbox Sign accepted a replacement name. */
+export interface UpdatedSignerName {
+  /** SignatureRequestID is the updated request ID. */
+  "signatureRequestId": string;
+  /** Updated is true when Dropbox Sign accepted the replacement. */
+  "updated": boolean;
+}
+/** ListTemplatesInput selects one bounded page of accessible templates. */
+export interface ListTemplatesInput {
+  /** Page is one-based; zero selects the first page. */
+  "page"?: number | undefined;
+  /** PageSize is from 1 to 100; zero selects 20. */
+  "pageSize"?: number | undefined;
+  /** Query is an optional search expression, up to 1000 characters. */
+  "query"?: string | undefined;
+}
+/** TemplateMetadata contains the fields needed to select a template and assign signers. */
+export interface TemplateMetadata {
+  /** ID is the provider template ID. */
+  "id": string;
+  /** Title is the private template title. */
+  "title": string;
+  /** SignerRoles are role names required when sending with this template. */
+  "signerRoles": Array<string> | null;
+}
+/** TemplatesPage contains one page of accessible templates. */
+export interface TemplatesPage {
+  /** Templates contains IDs, titles, and signer roles. */
+  "templates": Array<TemplateMetadata> | null;
+  /** Page is the one-based returned page number. */
+  "page": number;
+  /** TotalPages is the number of available pages. */
+  "totalPages": number;
+}
+/** TemplateIdentityInput selects one template by provider ID. */
+export interface TemplateIdentityInput {
+  /** TemplateID is an ID returned by ListTemplates. */
+  "templateId": string;
+}
+/** DeletedTemplate confirms a template is absent. */
+export interface DeletedTemplate {
+  /** TemplateID is the selected template ID. */
+  "templateId": string;
+  /** Deleted is true after deletion or confirmed absence. */
+  "deleted": boolean;
+}
 
 /** Runtime validator for GetSignatureRequestInput. */
 export const GetSignatureRequestInputSchema = z.strictObject({
@@ -96,3 +222,101 @@ export const SignatureRequestStatusSchema = z.strictObject({
   "isDeclined": z.boolean(),
   "hasError": z.boolean(),
 }) satisfies z.ZodType<SignatureRequestStatus>;
+
+/** Runtime validator for ListSignatureRequestsInput. */
+export const ListSignatureRequestsInputSchema = z.strictObject({
+  "page": z.number().int().optional(),
+  "pageSize": z.number().int().optional(),
+  "query": z.string().optional(),
+}) satisfies z.ZodType<ListSignatureRequestsInput>;
+
+/** Runtime validator for SignatureRequestPage. */
+export const SignatureRequestPageSchema = z.strictObject({
+  "requests": z.array(SignatureRequestStatusSchema).nullable(),
+  "page": z.number().int(),
+  "totalPages": z.number().int(),
+}) satisfies z.ZodType<SignatureRequestPage>;
+
+/** Runtime validator for SignatureRequestSigner. */
+export const SignatureRequestSignerSchema = z.strictObject({
+  "emailAddress": z.string(),
+  "name": z.string(),
+  "role": z.string().optional(),
+}) satisfies z.ZodType<SignatureRequestSigner>;
+
+/** Runtime validator for SendSignatureRequestInput. */
+export const SendSignatureRequestInputSchema = z.strictObject({
+  "fileUrls": z.array(z.string()).nullable(),
+  "signers": z.array(SignatureRequestSignerSchema).nullable(),
+  "title": z.string(),
+  "subject": z.string().optional(),
+  "message": z.string().optional(),
+  "testMode": z.boolean().optional(),
+}) satisfies z.ZodType<SendSignatureRequestInput>;
+
+/** Runtime validator for SendSignatureRequestWithTemplateInput. */
+export const SendSignatureRequestWithTemplateInputSchema = z.strictObject({
+  "templateIds": z.array(z.string()).nullable(),
+  "signers": z.array(SignatureRequestSignerSchema).nullable(),
+  "title": z.string().optional(),
+  "subject": z.string().optional(),
+  "message": z.string().optional(),
+  "testMode": z.boolean().optional(),
+}) satisfies z.ZodType<SendSignatureRequestWithTemplateInput>;
+
+/** Runtime validator for CancellationQueued. */
+export const CancellationQueuedSchema = z.strictObject({
+  "signatureRequestId": z.string(),
+  "queued": z.boolean(),
+}) satisfies z.ZodType<CancellationQueued>;
+
+/** Runtime validator for RemindSignatureRequestInput. */
+export const RemindSignatureRequestInputSchema = z.strictObject({
+  "signatureRequestId": z.string(),
+  "emailAddress": z.string(),
+}) satisfies z.ZodType<RemindSignatureRequestInput>;
+
+/** Runtime validator for UpdateSignerNameInput. */
+export const UpdateSignerNameInputSchema = z.strictObject({
+  "signatureRequestId": z.string(),
+  "signatureId": z.string(),
+  "name": z.string(),
+}) satisfies z.ZodType<UpdateSignerNameInput>;
+
+/** Runtime validator for UpdatedSignerName. */
+export const UpdatedSignerNameSchema = z.strictObject({
+  "signatureRequestId": z.string(),
+  "updated": z.boolean(),
+}) satisfies z.ZodType<UpdatedSignerName>;
+
+/** Runtime validator for ListTemplatesInput. */
+export const ListTemplatesInputSchema = z.strictObject({
+  "page": z.number().int().optional(),
+  "pageSize": z.number().int().optional(),
+  "query": z.string().optional(),
+}) satisfies z.ZodType<ListTemplatesInput>;
+
+/** Runtime validator for TemplateMetadata. */
+export const TemplateMetadataSchema = z.strictObject({
+  "id": z.string(),
+  "title": z.string(),
+  "signerRoles": z.array(z.string()).nullable(),
+}) satisfies z.ZodType<TemplateMetadata>;
+
+/** Runtime validator for TemplatesPage. */
+export const TemplatesPageSchema = z.strictObject({
+  "templates": z.array(TemplateMetadataSchema).nullable(),
+  "page": z.number().int(),
+  "totalPages": z.number().int(),
+}) satisfies z.ZodType<TemplatesPage>;
+
+/** Runtime validator for TemplateIdentityInput. */
+export const TemplateIdentityInputSchema = z.strictObject({
+  "templateId": z.string(),
+}) satisfies z.ZodType<TemplateIdentityInput>;
+
+/** Runtime validator for DeletedTemplate. */
+export const DeletedTemplateSchema = z.strictObject({
+  "templateId": z.string(),
+  "deleted": z.boolean(),
+}) satisfies z.ZodType<DeletedTemplate>;

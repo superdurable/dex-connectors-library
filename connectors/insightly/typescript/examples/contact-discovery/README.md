@@ -29,3 +29,6 @@ dexcli visualize flow.ts --language typescript --schema-version 2.0 --lint app -
 ```
 
 The generated FDG must report `valid: true` with no diagnostics.
+
+
+The same Worker registers six record Flows in [operations.ts](operations.ts), covering list, get, search, create, update, and delete. Start `InsightlyGetRecordTypeScript` with a unique Flow ID and input `{"recordType":"leads","id":1201}` to look up a lead. Use an ID from your own account. The local integration test runs each record Flow through Dex and verifies that a create receiving HTTP 503 retries with the same fields.

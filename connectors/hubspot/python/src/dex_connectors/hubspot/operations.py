@@ -11,15 +11,25 @@ from urllib.parse import urlencode, urlsplit
 from dex_connectors.sdk import (
     Call,
     CallID,
+    Failure,
     FailureKind,
     IdempotencyKey,
     MutationAttempt,
     MutationDefinition,
     QueryAttempt,
     QueryDefinition,
+    Receipt,
+)
+from dex_connectors.sdk.singledispatch import (
+    CheckpointError,
+    DecisionKind,
+    Fence,
+    InsufficientAttemptTimeError,
 )
 
 from ._generated.definitions import (
+    CREATE_OBJECT_DEFINITION,
+    DELETE_OBJECT_DEFINITION,
     GET_OBJECT_DEFINITION,
     SEARCH_OBJECTS_DEFINITION,
     UPDATE_OBJECT_DEFINITION,
@@ -27,7 +37,10 @@ from ._generated.definitions import (
 )
 from .client import Client, Exchange, classify_response, failure
 from .models import (
+    CreateObjectInput,
     CRMObject,
+    DeletedObject,
+    DeleteObjectInput,
     GetObjectInput,
     ObjectPage,
     SearchFilter,
@@ -571,3 +584,234 @@ class UpdateObjectOperation:
         return MutationAttempt.branch_result(
             "updated", value, self.client.receipt(call, result, input.object_id)
         )
+
+
+class CreateObjectOperation:
+    """Create a CRM record with a durable send cap and read-back by provider ID."""
+
+    def __init__(self, client: Client) -> None:
+        self.client = client
+
+    def definition(self) -> MutationDefinition:
+        """Return the generated create contract."""
+        return CREATE_OBJECT_DEFINITION
+
+    def idempotency_key(self, call_id: CallID, input: CreateObjectInput) -> IdempotencyKey:
+        """Correlate sends through one Dex Call ID."""
+        return IdempotencyKey(str(call_id))
+
+    async def invoke(self, call: Call, input: CreateObjectInput) -> MutationAttempt[CRMObject]:
+        """Validate, recover a known record, or dispatch one bounded create."""
+        operation = "createObject"
+        empty = CRMObject("")
+        try:
+            _object_type(input.object_type)
+            _property_values(input.properties, True)
+        except ValueError as error:
+            return MutationAttempt.branch_result(
+                "defect", empty, Receipt(), failure(operation, FailureKind.VALIDATION, str(error))
+            )
+        try:
+            fence = Fence(call, timedelta(seconds=30), max_sends=call.max_sends)
+        except ValueError:
+            return MutationAttempt.branch_result(
+                "defect",
+                empty,
+                Receipt(),
+                failure(operation, FailureKind.LOCAL_DEFECT, "create checkpoint is unavailable"),
+            )
+        decision = await fence.decide()
+        if decision.kind == DecisionKind.FAIL_CLOSED:
+            return MutationAttempt.retry(
+                failure(operation, FailureKind.TRANSPORT, "create checkpoint cannot be trusted")
+            )
+
+        collection = f"crm/objects/2026-09/{input.object_type}"
+        provider_id = decision.marker.provider_id if decision.marker else ""
+        if provider_id:
+            return await self._read_back(
+                call, input.object_type, f"{collection}/{provider_id}", provider_id, decision.kind
+            )
+        if decision.kind == DecisionKind.READ_BACK_REQUIRED:
+            return MutationAttempt.uncertain(
+                empty,
+                failure(operation, FailureKind.TRANSPORT, "prior create cannot be confirmed"),
+                Receipt(),
+            )
+
+        async def send(_deadline: datetime) -> Exchange:
+            return await self.client.exchange(
+                call,
+                operation,
+                "POST",
+                collection,
+                body={"properties": input.properties},
+                allow_rejection_refresh=False,
+            )
+
+        prior_sends = decision.prior_send_upper_bound
+        can_resend = prior_sends + 1 < call.max_sends
+        try:
+            result = await fence.dispatch(send)
+        except (CheckpointError, InsufficientAttemptTimeError):
+            return _create_checkpoint_retry()
+        except TimeoutError:
+            return _create_unknown(
+                can_resend,
+                failure(operation, FailureKind.TRANSPORT, "create dispatch could not be confirmed"),
+            )
+
+        if result.status in (429, 503) or result.provably_not_sent:
+            try:
+                await fence.record_can_resend()
+            except Exception:
+                return _create_checkpoint_retry()
+            if result.status in (429, 503):
+                kind = FailureKind.RATE_LIMIT if result.status == 429 else FailureKind.AVAILABILITY
+                return MutationAttempt.retry(
+                    failure(operation, kind, "HubSpot deferred the create"), result.retry_after
+                )
+            assert result.failure is not None
+            if result.disposition == "retry":
+                return MutationAttempt.retry(result.failure, result.retry_after)
+            if prior_sends:
+                return _create_unknown(
+                    can_resend, failure(operation, result.failure.kind, "prior create remains unconfirmed")
+                )
+            return _mutation_outcome(self.client, call, operation, result, empty)
+
+        if result.failure is not None:
+            if result.disposition == "retry":
+                return _create_unknown(
+                    can_resend, result.failure, self.client.receipt(call, result), result.retry_after
+                )
+            if prior_sends or not _is_definite_refusal(result):
+                return _create_unknown(can_resend, result.failure)
+            try:
+                await fence.record_can_resend()
+            except Exception:
+                return _create_checkpoint_retry()
+            return MutationAttempt.branch_result(
+                "conflict" if result.disposition == "conflict" else "providerRejected",
+                empty,
+                self.client.receipt(call, result),
+                result.failure,
+            )
+
+        if result.status != 201:
+            return _create_unknown(
+                can_resend,
+                failure(operation, FailureKind.PROTOCOL, "HubSpot returned an unexpected create status"),
+            )
+        try:
+            record = _crm_object(input.object_type, json.loads(result.body))
+        except (ValueError, TypeError, OverflowError):
+            return _create_unknown(
+                can_resend,
+                failure(operation, FailureKind.PROTOCOL, "HubSpot returned an invalid created record"),
+            )
+        try:
+            await fence.record_provider_id(record.id)
+        except Exception:
+            # The response already established the record identity.
+            pass
+        return MutationAttempt.branch_result("created", record, self.client.receipt(call, result, record.id))
+
+    async def _read_back(
+        self, call: Call, object_type: str, path: str, provider_id: str, decision: DecisionKind
+    ) -> MutationAttempt[CRMObject]:
+        result = await self.client.exchange(call, "createObject", "GET", path)
+        if not result.disposition:
+            try:
+                record = _crm_object(object_type, json.loads(result.body))
+                if record.id == provider_id:
+                    return MutationAttempt.branch_result(
+                        "created", record, self.client.receipt(call, result, provider_id)
+                    )
+            except (ValueError, TypeError, OverflowError):
+                pass
+        return _create_unknown(
+            decision != DecisionKind.READ_BACK_REQUIRED,
+            failure("createObject", FailureKind.TRANSPORT, "created record could not be confirmed"),
+        )
+
+
+class DeleteObjectOperation:
+    """Archive a CRM record, treating an already absent record as a success."""
+
+    def __init__(self, client: Client) -> None:
+        self.client = client
+
+    def definition(self) -> MutationDefinition:
+        """Return the generated archive contract."""
+        return DELETE_OBJECT_DEFINITION
+
+    def idempotency_key(self, call_id: CallID, input: DeleteObjectInput) -> IdempotencyKey:
+        """Correlate repeat-safe archive attempts through one Dex Call ID."""
+        return IdempotencyKey(str(call_id))
+
+    async def invoke(self, call: Call, input: DeleteObjectInput) -> MutationAttempt[DeletedObject]:
+        """Validate the record ID and archive the record."""
+        operation = "deleteObject"
+        try:
+            _object_type(input.object_type)
+            _record_id(input.object_id)
+        except ValueError as error:
+            return MutationAttempt.branch_result(
+                "defect",
+                DeletedObject("", ""),
+                Receipt(),
+                failure(operation, FailureKind.VALIDATION, str(error)),
+            )
+        result = await self.client.exchange(
+            call, operation, "DELETE", f"crm/objects/2026-09/{input.object_type}/{input.object_id}"
+        )
+        receipt = self.client.receipt(call, result, input.object_id)
+        if not result.disposition or result.disposition == "notFound":
+            return MutationAttempt.branch_result(
+                "deleted", DeletedObject(input.object_type, input.object_id), receipt
+            )
+        assert result.failure is not None
+        if result.disposition in ("retry", "invalidResponse") or (
+            result.status and not _is_definite_refusal(result)
+        ):
+            return MutationAttempt.retry(result.failure, result.retry_after)
+        return MutationAttempt.branch_result(
+            "defect" if result.disposition == "defect" else "providerRejected",
+            DeletedObject("", ""),
+            receipt,
+            result.failure,
+        )
+
+
+def _create_checkpoint_retry() -> MutationAttempt[CRMObject]:
+    return MutationAttempt.retry(
+        failure("createObject", FailureKind.AVAILABILITY, "create checkpoint is unavailable")
+    )
+
+
+def _create_unknown(
+    can_resend: bool,
+    problem: Failure,
+    receipt: Receipt | None = None,
+    retry_after: float = 0,
+) -> MutationAttempt[CRMObject]:
+    if can_resend:
+        return MutationAttempt.retry(problem, retry_after)
+    return MutationAttempt.uncertain(CRMObject(""), problem, receipt or Receipt())
+
+
+def _is_definite_refusal(result: Exchange) -> bool:
+    try:
+        fields = _mapping(json.loads(result.body))
+    except (ValueError, TypeError):
+        return False
+    if any(field in fields for field in ("id", "properties", "results")):
+        return False
+    if result.status == 409:
+        return result.disposition == "conflict"
+    return (
+        result.status in _DEFINITE_REFUSAL_STATUSES
+        and isinstance(fields.get("category"), str)
+        and bool(fields["category"])
+    )

@@ -29,6 +29,17 @@ footer comments use REST API v2 (`/wiki/api/v2`); CQL search uses the REST API
 v1 content search (`/wiki/rest/api/content/search`), because v2 has no CQL
 endpoint.
 
+## Rust package
+
+The Rust package implements `searchPages`, `getPage`, `createPage`, `updatePage`,
+`addComment`, and the `pageChanged` Trigger through the Atlassian OAuth gateway. See the [Rust package README](rust/README.md) for runnable Flows.
+
+## Java package
+
+The Java package implements `searchPages`, `getPage`, `createPage`, `updatePage`,
+`addComment`, and the `pageChanged` Trigger through the Atlassian OAuth
+gateway. The [Java package README](java/README.md) links to the runnable Flows.
+
 ## Python package
 
 The [`dex-connector-atlassian-confluence`](python/README.md) package implements

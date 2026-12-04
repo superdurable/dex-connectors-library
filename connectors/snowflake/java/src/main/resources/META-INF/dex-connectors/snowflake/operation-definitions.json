@@ -1,0 +1,126 @@
+{
+  "cancelStatement": {
+    "branches": [
+      {
+        "description": "Snowflake accepted the cancellation; reading the statement afterwards reports it as canceled unless it had already finished.",
+        "id": "canceled",
+        "optional": false
+      },
+      {
+        "description": "Snowflake refused the cancellation, such as an unknown statement handle, a statement that already finished, or bad credentials; the Receipt carries Snowflake's code and SQLSTATE.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Local input, connection configuration, credentials, or connector definition is invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "maxSends": 0,
+    "operation": {
+      "connectorId": "snowflake",
+      "operationId": "cancelStatement"
+    },
+    "repeatOnUnknown": "safe",
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "getStatementResult": {
+    "branches": [
+      {
+        "description": "The statement finished successfully; the Result holds its columns, partition count, total row count, and every row of the requested partition, possibly none, within maxRows and maxResponseBytes.",
+        "id": "completed",
+        "optional": false
+      },
+      {
+        "description": "The statement is still queued or running; wait on a durable Timer and read it again.",
+        "id": "running",
+        "optional": true
+      },
+      {
+        "description": "The statement finished, but the requested partition holds more rows or bytes than maxRows or maxResponseBytes allow; the Result holds only the rows that fit.",
+        "id": "truncated",
+        "optional": true
+      },
+      {
+        "description": "The statement failed, was canceled, or exceeded statementTimeoutSeconds, or Snowflake refused the request, such as bad credentials or an unknown statement handle; the Receipt carries Snowflake's code and SQLSTATE.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Snowflake returned a response or value the connector cannot decode under its documented type mapping.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input, connection configuration, credentials, or connector definition is invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "snowflake",
+      "operationId": "getStatementResult"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "submitStatement": {
+    "branches": [
+      {
+        "description": "Snowflake accepted the statement and returned its handle; it may still be running. Read its status and rows with getStatementResult after a durable Timer.",
+        "id": "submitted",
+        "optional": false
+      },
+      {
+        "description": "Snowflake conclusively refused the request or the statement, such as bad credentials, a missing warehouse or privilege, a SQL compilation error, or a binding mismatch; nothing ran.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Local input, connection configuration, credentials, or connector definition is invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "maxSends": 0,
+    "operation": {
+      "connectorId": "snowflake",
+      "operationId": "submitStatement"
+    },
+    "repeatOnUnknown": "safe",
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  }
+}

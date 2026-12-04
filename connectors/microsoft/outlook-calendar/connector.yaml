@@ -11,14 +11,14 @@ spec:
   provider: microsoft
   languages:
     typescript:
-      version: v0.2.0
+      version: v0.3.0
       package: "@superdurable/connector-microsoft-outlook-calendar"
-      operations: [listEvents, getEvent, createEvent, updateEvent, queryFreeBusy]
+      operations: [listEvents, getEvent, createEvent, updateEvent, queryFreeBusy, listCalendars, getCalendar, createCalendar, updateCalendar, deleteCalendar, deleteEvent]
       triggers: []
     python:
-      version: v0.2.0
+      version: v0.3.0
       package: dex-connector-microsoft-outlook-calendar
-      operations: [listEvents, getEvent, createEvent, updateEvent, queryFreeBusy]
+      operations: [listEvents, getEvent, createEvent, updateEvent, queryFreeBusy, listCalendars, getCalendar, createCalendar, updateCalendar, deleteCalendar, deleteEvent]
       triggers: []
   codegen:
     go:
@@ -203,7 +203,7 @@ spec:
       branches:
         - {id: created, goName: Created, description: Graph created the calendar.}
         - {id: providerRejected, goName: ProviderRejected, description: Graph rejected calendar creation., optional: true}
-        - {id: invalidResponse, goName: InvalidResponse, description: Graph returned invalid calendar metadata., optional: true}
+        - {id: invalidResponse, goName: InvalidResponse, description: Retained for compatibility. Invalid create responses retry., optional: true, retired: true, retiredReason: The create response may be incomplete even when Graph created a calendar.}
         - {id: defect, goName: Defect, description: Local input or configuration is invalid., optional: true}
         - {id: uncertain, goName: Uncertain, description: The send cap was reached without confirmation., optional: true}
       mocks:

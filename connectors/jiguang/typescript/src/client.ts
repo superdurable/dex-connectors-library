@@ -45,7 +45,11 @@ export class JiguangClient {
     let response: ProviderResponse;
     try { response = await this.send(request); }
     catch (error) {
-      if (error instanceof BodyTooLargeError && error.status !== undefined) return { response: { status: error.status, headers: error.headers ?? {}, body: new Uint8Array() }, error: 'tooLarge', retryAfterMs: 0 };
+      if (error instanceof BodyTooLargeError && error.status !== undefined) {
+        const headers = error.headers ?? {};
+        const retryAfterMs = parseRetryAfter(header(headers, 'retry-after')) || (error.status === 429 ? rateReset(header(headers, 'x-rate-limit-reset')) : 0);
+        return { response: { status: error.status, headers, body: new Uint8Array() }, error: 'tooLarge', retryAfterMs };
+      }
       return { error: 'transport', retryAfterMs: 0 };
     }
     const retryAfterMs = parseRetryAfter(header(response.headers, 'retry-after')) || (response.status === 429 ? rateReset(header(response.headers, 'x-rate-limit-reset')) : 0);
@@ -71,15 +75,19 @@ export class ListApplicationTagsOperation implements Query<ListApplicationTagsIn
     const text = new TextDecoder('utf-8', { fatal: true });
     let wire: unknown;
     try { wire = JSON.parse(text.decode(body)) as unknown; } catch { return branch('invalidResponse', 'PROTOCOL'); }
-    if (!wire || typeof wire !== 'object' || Array.isArray(wire) || !('tags' in wire)) return branch('invalidResponse', 'PROTOCOL');
-    const tags = (wire as { tags: unknown }).tags;
+    if (!wire || typeof wire !== 'object' || Array.isArray(wire)) return branch('invalidResponse', 'PROTOCOL');
+    const tags: unknown = Object.fromEntries(Object.entries(wire).map(([key, value]) => [key.toLowerCase(), value])).tags;
     if (tags !== null && (!Array.isArray(tags) || tags.length > 1000 || tags.some(tag => typeof tag !== 'string' || !tag || Buffer.byteLength(tag) > 40))) return branch('invalidResponse', 'PROTOCOL');
     return newQueryBranch('listed', { tags: tags ?? [] });
   }
 }
 
 function header(headers: ProviderResponse['headers'], name: string): string { const value = Object.entries(headers).find(([key]) => key.toLowerCase() === name)?.[1]; return Array.isArray(value) ? value[0] ?? '' : value ?? ''; }
-function rateReset(value: string): number { const seconds = Number(value); return Number.isInteger(seconds) && seconds > 0 && seconds <= 3600 ? seconds * 1000 : 0; }
+function rateReset(value: string): number {
+  if (!/^[+]?[0-9]+$/.test(value)) return 0;
+  const seconds = Number(value);
+  return seconds > 0 && seconds <= 3600 ? seconds * 1000 : 0;
+}
 function failure(kind: Failure['kind']): Failure { return { provider: 'jiguang', operation: 'listApplicationTags', kind, message: 'JPush tag query failed' }; }
 function branch(name: string, kind: Failure['kind']): QueryAttempt<ApplicationTags> { return newQueryBranch(name, { tags: [] }, {}, failure(kind)); }
 function retry(kind: Failure['kind'], delay = 0): QueryAttempt<ApplicationTags> { return newQueryRetry(failure(kind), delay); }

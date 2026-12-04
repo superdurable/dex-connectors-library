@@ -4,9 +4,1189 @@
   "package": {
     "ecosystem": "npm",
     "name": "@superdurable/connector-microsoft-advertising",
-    "version": "0.1.0"
+    "version": "0.2.0"
   },
   "factories": [
+    {
+      "name": "newListAdsStep",
+      "kind": "query",
+      "operationId": "listAds",
+      "inputType": "ListAdsInput",
+      "description": "List responsive search ads in one ad group.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListAdsInput identifies the owning ad group.",
+        "properties": {
+          "accountId": {
+            "description": "AccountID is the numeric aid in Microsoft Advertising.",
+            "type": "string"
+          },
+          "adGroupId": {
+            "description": "AdGroupID is the numeric ad group ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "accountId",
+          "adGroupId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetAdStep",
+      "kind": "query",
+      "operationId": "getAd",
+      "inputType": "GetAdInput",
+      "description": "Read one responsive search ad by ID.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetAdInput identifies one ad in an ad group.",
+        "properties": {
+          "accountId": {
+            "description": "AccountID is the numeric aid in Microsoft Advertising.",
+            "type": "string"
+          },
+          "adGroupId": {
+            "description": "AdGroupID is the numeric ad group ID.",
+            "type": "string"
+          },
+          "adId": {
+            "description": "AdID is the numeric provider ad ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "accountId",
+          "adGroupId",
+          "adId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newCreateResponsiveSearchAdStep",
+      "kind": "mutation",
+      "operationId": "createResponsiveSearchAd",
+      "inputType": "CreateResponsiveSearchAdInput",
+      "description": "Create one paused responsive search ad.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateResponsiveSearchAdInput contains the copy for one paused search ad.",
+        "properties": {
+          "accountId": {
+            "description": "AccountID is the numeric aid in Microsoft Advertising.",
+            "type": "string"
+          },
+          "adGroupId": {
+            "description": "AdGroupID is the numeric ad group ID.",
+            "type": "string"
+          },
+          "descriptions": {
+            "description": "Descriptions contains 2 to 4 distinct description texts.",
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "finalUrl": {
+            "description": "FinalURL is an HTTP or HTTPS landing page URL.",
+            "type": "string"
+          },
+          "headlines": {
+            "description": "Headlines contains 3 to 15 distinct headline texts.",
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "accountId",
+          "adGroupId",
+          "descriptions",
+          "finalUrl",
+          "headlines"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newUpdateAdStep",
+      "kind": "mutation",
+      "operationId": "updateAd",
+      "inputType": "UpdateAdInput",
+      "description": "Replace an ad's serving status.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateAdInput replaces an ad's serving status.",
+        "properties": {
+          "accountId": {
+            "description": "AccountID is the numeric aid in Microsoft Advertising.",
+            "type": "string"
+          },
+          "adGroupId": {
+            "description": "AdGroupID is the numeric ad group ID.",
+            "type": "string"
+          },
+          "adId": {
+            "description": "AdID is the numeric provider ad ID.",
+            "type": "string"
+          },
+          "status": {
+            "description": "Status is Active or Paused.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "accountId",
+          "adGroupId",
+          "adId",
+          "status"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newDeleteAdStep",
+      "kind": "mutation",
+      "operationId": "deleteAd",
+      "inputType": "DeleteAdInput",
+      "description": "Delete one ad by ID.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteAdInput identifies one ad to remove.",
+        "properties": {
+          "accountId": {
+            "description": "AccountID is the numeric aid in Microsoft Advertising.",
+            "type": "string"
+          },
+          "adGroupId": {
+            "description": "AdGroupID is the numeric ad group ID.",
+            "type": "string"
+          },
+          "adId": {
+            "description": "AdID is the numeric provider ad ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "accountId",
+          "adGroupId",
+          "adId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListKeywordsStep",
+      "kind": "query",
+      "operationId": "listKeywords",
+      "inputType": "ListKeywordsInput",
+      "description": "List keywords in one ad group.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListKeywordsInput identifies the owning ad group.",
+        "properties": {
+          "accountId": {
+            "description": "AccountID is the numeric aid in Microsoft Advertising.",
+            "type": "string"
+          },
+          "adGroupId": {
+            "description": "AdGroupID is the numeric ad group ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "accountId",
+          "adGroupId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetKeywordStep",
+      "kind": "query",
+      "operationId": "getKeyword",
+      "inputType": "GetKeywordInput",
+      "description": "Read one keyword by ID in an ad group.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetKeywordInput identifies one keyword in an ad group.",
+        "properties": {
+          "accountId": {
+            "description": "AccountID is the numeric aid in Microsoft Advertising.",
+            "type": "string"
+          },
+          "adGroupId": {
+            "description": "AdGroupID is the numeric ad group ID.",
+            "type": "string"
+          },
+          "keywordId": {
+            "description": "KeywordID is the numeric keyword ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "accountId",
+          "adGroupId",
+          "keywordId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newCreateKeywordStep",
+      "kind": "mutation",
+      "operationId": "createKeyword",
+      "inputType": "CreateKeywordInput",
+      "description": "Create one paused keyword in an ad group.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateKeywordInput defines a paused search keyword.",
+        "properties": {
+          "accountId": {
+            "description": "AccountID is the numeric aid in Microsoft Advertising.",
+            "type": "string"
+          },
+          "adGroupId": {
+            "description": "AdGroupID is the numeric ad group ID.",
+            "type": "string"
+          },
+          "bid": {
+            "description": "Bid optionally overrides the inherited CPC bid in account currency.",
+            "type": "number"
+          },
+          "matchType": {
+            "description": "MatchType is Broad, Phrase, or Exact.",
+            "type": "string"
+          },
+          "text": {
+            "description": "Text is the phrase with at most 100 characters.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "accountId",
+          "adGroupId",
+          "matchType",
+          "text"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newUpdateKeywordStep",
+      "kind": "mutation",
+      "operationId": "updateKeyword",
+      "inputType": "UpdateKeywordInput",
+      "description": "Replace one keyword's status.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateKeywordInput changes a keyword's status or CPC bid.",
+        "properties": {
+          "accountId": {
+            "description": "AccountID is the numeric aid in Microsoft Advertising.",
+            "type": "string"
+          },
+          "adGroupId": {
+            "description": "AdGroupID is the numeric ad group ID.",
+            "type": "string"
+          },
+          "bid": {
+            "description": "Bid replaces the CPC bid in account currency when supplied.",
+            "type": "number"
+          },
+          "keywordId": {
+            "description": "KeywordID is the numeric keyword ID.",
+            "type": "string"
+          },
+          "status": {
+            "description": "Status changes serving to Active or Paused when nonblank.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "accountId",
+          "adGroupId",
+          "keywordId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newDeleteKeywordStep",
+      "kind": "mutation",
+      "operationId": "deleteKeyword",
+      "inputType": "DeleteKeywordInput",
+      "description": "Delete one keyword by ID.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteKeywordInput identifies a keyword to remove.",
+        "properties": {
+          "accountId": {
+            "description": "AccountID is the numeric aid in Microsoft Advertising.",
+            "type": "string"
+          },
+          "adGroupId": {
+            "description": "AdGroupID is the numeric ad group ID.",
+            "type": "string"
+          },
+          "keywordId": {
+            "description": "KeywordID is the numeric keyword ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "accountId",
+          "adGroupId",
+          "keywordId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListAdGroupsStep",
+      "kind": "query",
+      "operationId": "listAdGroups",
+      "inputType": "ListAdGroupsInput",
+      "description": "List ad groups in one campaign.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListAdGroupsInput identifies one campaign.",
+        "properties": {
+          "accountId": {
+            "description": "AccountID is the numeric aid in Microsoft Advertising.",
+            "type": "string"
+          },
+          "campaignId": {
+            "description": "CampaignID is the owning campaign's numeric ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "accountId",
+          "campaignId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetAdGroupStep",
+      "kind": "query",
+      "operationId": "getAdGroup",
+      "inputType": "GetAdGroupInput",
+      "description": "Read one ad group in a campaign by ID.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetAdGroupInput identifies one ad group in a campaign.",
+        "properties": {
+          "accountId": {
+            "description": "AccountID is the numeric aid in Microsoft Advertising.",
+            "type": "string"
+          },
+          "adGroupId": {
+            "description": "AdGroupID is the numeric ad group ID.",
+            "type": "string"
+          },
+          "campaignId": {
+            "description": "CampaignID is the owning campaign's numeric ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "accountId",
+          "adGroupId",
+          "campaignId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newCreateAdGroupStep",
+      "kind": "mutation",
+      "operationId": "createAdGroup",
+      "inputType": "CreateAdGroupInput",
+      "description": "Create a paused ad group with a unique name within its campaign.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateAdGroupInput names one paused ad group.",
+        "properties": {
+          "accountId": {
+            "description": "AccountID is the numeric aid in Microsoft Advertising.",
+            "type": "string"
+          },
+          "campaignId": {
+            "description": "CampaignID is the owning campaign's numeric ID.",
+            "type": "string"
+          },
+          "name": {
+            "description": "Name is unique within the campaign and at most 256 characters.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "accountId",
+          "campaignId",
+          "name"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newUpdateAdGroupStep",
+      "kind": "mutation",
+      "operationId": "updateAdGroup",
+      "inputType": "UpdateAdGroupInput",
+      "description": "Replace an ad group's name or status.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateAdGroupInput replaces the supplied ad group fields.",
+        "properties": {
+          "accountId": {
+            "description": "AccountID is the numeric aid in Microsoft Advertising.",
+            "type": "string"
+          },
+          "adGroupId": {
+            "description": "AdGroupID is the numeric ad group ID.",
+            "type": "string"
+          },
+          "campaignId": {
+            "description": "CampaignID is the owning campaign's numeric ID.",
+            "type": "string"
+          },
+          "name": {
+            "description": "Name replaces the name when nonblank.",
+            "type": "string"
+          },
+          "status": {
+            "description": "Status replaces the status when Active or Paused.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "accountId",
+          "adGroupId",
+          "campaignId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newDeleteAdGroupStep",
+      "kind": "mutation",
+      "operationId": "deleteAdGroup",
+      "inputType": "DeleteAdGroupInput",
+      "description": "Delete one ad group in its campaign.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteAdGroupInput identifies an ad group to remove.",
+        "properties": {
+          "accountId": {
+            "description": "AccountID is the numeric aid in Microsoft Advertising.",
+            "type": "string"
+          },
+          "adGroupId": {
+            "description": "AdGroupID is the numeric ad group ID.",
+            "type": "string"
+          },
+          "campaignId": {
+            "description": "CampaignID is the owning campaign's numeric ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "accountId",
+          "adGroupId",
+          "campaignId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetCampaignStep",
+      "kind": "query",
+      "operationId": "getCampaign",
+      "inputType": "GetCampaignInput",
+      "description": "Read one campaign by ID in an account.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetCampaignInput identifies one campaign in an advertising account.",
+        "properties": {
+          "accountId": {
+            "description": "AccountID is the numeric aid in the signed-in Campaigns URL.",
+            "type": "string"
+          },
+          "campaignId": {
+            "description": "CampaignID is the numeric campaign ID shown in Microsoft Advertising.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "accountId",
+          "campaignId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newCreateCampaignStep",
+      "kind": "mutation",
+      "operationId": "createCampaign",
+      "inputType": "CreateCampaignInput",
+      "description": "Create one paused search campaign with its daily budget.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateCampaignInput supplies the required settings for a paused search campaign.",
+        "properties": {
+          "accountId": {
+            "description": "AccountID is the numeric aid in the signed-in Campaigns URL.",
+            "type": "string"
+          },
+          "dailyBudget": {
+            "description": "DailyBudget is the positive amount in the account's billing currency.",
+            "type": "number"
+          },
+          "name": {
+            "description": "Name is unique among active and paused campaigns and has at most 128 characters.",
+            "type": "string"
+          },
+          "timeZone": {
+            "description": "TimeZone is a Microsoft Advertising time-zone value for the account's market.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "accountId",
+          "dailyBudget",
+          "name",
+          "timeZone"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newUpdateCampaignStep",
+      "kind": "mutation",
+      "operationId": "updateCampaign",
+      "inputType": "UpdateCampaignInput",
+      "description": "Set a campaign name, status, or daily budget.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateCampaignInput sets specified mutable campaign fields.",
+        "properties": {
+          "accountId": {
+            "description": "AccountID is the numeric aid in the signed-in Campaigns URL.",
+            "type": "string"
+          },
+          "campaignId": {
+            "description": "CampaignID is the numeric campaign ID shown in Microsoft Advertising.",
+            "type": "string"
+          },
+          "dailyBudget": {
+            "description": "DailyBudget replaces the positive amount in account currency when set.",
+            "type": "number"
+          },
+          "name": {
+            "description": "Name replaces the campaign name when nonempty.",
+            "type": "string"
+          },
+          "status": {
+            "description": "Status replaces the status when Active or Paused; blank leaves it unchanged.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "accountId",
+          "campaignId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newDeleteCampaignStep",
+      "kind": "mutation",
+      "operationId": "deleteCampaign",
+      "inputType": "DeleteCampaignInput",
+      "description": "Delete one campaign by ID.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteCampaignInput identifies the campaign to delete.",
+        "properties": {
+          "accountId": {
+            "description": "AccountID is the numeric aid in the signed-in Campaigns URL.",
+            "type": "string"
+          },
+          "campaignId": {
+            "description": "CampaignID is the numeric campaign ID shown in Microsoft Advertising.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "accountId",
+          "campaignId"
+        ],
+        "type": "object"
+      }
+    },
     {
       "name": "newListCampaignsStep",
       "kind": "query",

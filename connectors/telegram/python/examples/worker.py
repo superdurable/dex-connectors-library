@@ -12,19 +12,45 @@ from dex_connectors.sdk.projectconfig import load_from_environment
 
 from dex_connectors.telegram import new_project_connection
 
+from . import operations
 from .chat_lookup.flow import ChatLookupFlow
 from .message_send.flow import MessageSendFlow
 
 
 async def run_worker() -> None:
-    """Load the named Dex Web connection and register both Telegram Flows."""
+    """Load the named Dex Web connection and register the Telegram Flows."""
     project = await load_from_environment()
     connection = None
     cache = None
     try:
         connection = new_project_connection(project, "telegram")
         registry = dex.Registry(
-            [MessageSendFlow(connection), ChatLookupFlow(connection)], allow_async_handlers=True
+            [
+                MessageSendFlow(connection),
+                ChatLookupFlow(connection),
+                operations.EditMessageTextFlow(connection),
+                operations.DeleteMessageFlow(connection),
+                operations.PinChatMessageFlow(connection),
+                operations.UnpinChatMessageFlow(connection),
+                operations.SendChatActionFlow(connection),
+                operations.AnswerCallbackQueryFlow(connection),
+                operations.AnswerInlineQueryFlow(connection),
+                operations.GetFileFlow(connection),
+                operations.GetChatAdministratorsFlow(connection),
+                operations.GetChatMemberFlow(connection),
+                operations.LeaveChatFlow(connection),
+                operations.SetChatDescriptionFlow(connection),
+                operations.SetChatTitleFlow(connection),
+                operations.SendAnimationFlow(connection),
+                operations.SendAudioFlow(connection),
+                operations.SendDocumentFlow(connection),
+                operations.SendPhotoFlow(connection),
+                operations.SendStickerFlow(connection),
+                operations.SendVideoFlow(connection),
+                operations.SendLocationFlow(connection),
+                operations.SendMediaGroupFlow(connection),
+            ],
+            allow_async_handlers=True,
         )
         cache_directory = os.environ.get(
             "DEX_BLOB_CACHE_DIR", str(Path(tempfile.gettempdir()) / "dex-telegram-python-blobs")

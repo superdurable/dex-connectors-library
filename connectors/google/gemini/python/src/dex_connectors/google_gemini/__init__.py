@@ -23,10 +23,40 @@ from .client import (
     GenerateContentOperation,
 )
 from .connection import Connection, new_connection, new_connection_with_operations, new_project_connection
-from .models import Content, GenerateContentRequest, GenerateContentResponse, Part, Usage
-from .steps import new_generate_content_step
+from .models import (
+    Content,
+    CreateFileSearchStoreInput,
+    DeleteFileSearchStoreInput,
+    DeleteFileSearchStoreOutput,
+    FileSearchStore,
+    FileSearchStoresPage,
+    GenerateContentRequest,
+    GenerateContentResponse,
+    GetFileSearchStoreInput,
+    ListFileSearchStoresInput,
+    Part,
+    Usage,
+)
+from .steps import (
+    new_create_file_search_store_step,
+    new_delete_file_search_store_step,
+    new_generate_content_step,
+    new_get_file_search_store_step,
+    new_list_file_search_stores_step,
+)
 
 __all__ = [
+    "CreateFileSearchStoreInput",
+    "DeleteFileSearchStoreInput",
+    "DeleteFileSearchStoreOutput",
+    "new_create_file_search_store_step",
+    "new_delete_file_search_store_step",
+    "FileSearchStore",
+    "FileSearchStoresPage",
+    "GetFileSearchStoreInput",
+    "ListFileSearchStoresInput",
+    "new_get_file_search_store_step",
+    "new_list_file_search_stores_step",
     "Client",
     "Config",
     "Connection",

@@ -4,9 +4,291 @@
   "package": {
     "ecosystem": "pypi",
     "name": "dex-connector-google-cloud-storage",
-    "version": "0.2.1"
+    "version": "0.3.0"
   },
   "factories": [
+    {
+      "name": "new_list_buckets_step",
+      "kind": "query",
+      "operationId": "listBuckets",
+      "inputType": "ListBucketsInput",
+      "description": "List one page of buckets in a Google Cloud project.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListBucketsInput selects a page of buckets from one project.",
+        "properties": {
+          "pageSize": {
+            "description": "PageSize is 1 through 1000; zero uses 100.",
+            "type": "integer"
+          },
+          "pageToken": {
+            "description": "PageToken is an opaque cursor from a prior page; blank starts at the first page.",
+            "type": "string"
+          },
+          "prefix": {
+            "description": "Prefix optionally restricts the bucket names returned.",
+            "type": "string"
+          },
+          "project": {
+            "description": "Project is the Google Cloud project ID or number from the console project selector.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "project"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_get_bucket_step",
+      "kind": "query",
+      "operationId": "getBucket",
+      "inputType": "GetBucketInput",
+      "description": "Read one bucket's identity and location.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetBucketInput selects a bucket by its globally unique name.",
+        "properties": {
+          "name": {
+            "description": "Name is the bucket name shown under Cloud Storage Buckets.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_create_bucket_step",
+      "kind": "mutation",
+      "operationId": "createBucket",
+      "inputType": "CreateBucketInput",
+      "description": "Create a bucket with a globally unique name in a project.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "nameTaken",
+          "field": "name_taken",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateBucketInput specifies a globally unique bucket in one project.",
+        "properties": {
+          "location": {
+            "description": "Location is a Google Cloud location such as US; blank uses Google's location default.",
+            "type": "string"
+          },
+          "name": {
+            "description": "Name is a globally unique bucket name selected under Cloud Storage Buckets.",
+            "type": "string"
+          },
+          "projectNumber": {
+            "description": "ProjectNumber is the numeric project number from Cloud Console Project Settings.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "projectNumber"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_update_bucket_labels_step",
+      "kind": "mutation",
+      "operationId": "updateBucketLabels",
+      "inputType": "UpdateBucketLabelsInput",
+      "description": "Set the selected bucket labels to absolute values.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateBucketLabelsInput sets label values on one bucket.",
+        "properties": {
+          "labels": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Labels maps Google Cloud label keys to new non-secret values.",
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "name": {
+            "description": "Name is the bucket name shown under Cloud Storage Buckets.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "labels",
+          "name"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_delete_bucket_step",
+      "kind": "mutation",
+      "operationId": "deleteBucket",
+      "inputType": "DeleteBucketInput",
+      "description": "Delete an empty bucket, treating an already absent bucket as deleted.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteBucketInput selects an empty bucket to delete.",
+        "properties": {
+          "name": {
+            "description": "Name is the bucket name shown under Cloud Storage Buckets.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "type": "object"
+      }
+    },
     {
       "name": "new_list_objects_step",
       "kind": "query",
@@ -191,6 +473,124 @@
           "bucket",
           "contentBase64",
           "contentType",
+          "name"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_update_object_metadata_step",
+      "kind": "mutation",
+      "operationId": "updateObjectMetadata",
+      "inputType": "UpdateObjectMetadataInput",
+      "description": "Set explicit content type and custom metadata on an object.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateObjectMetadataInput supplies absolute object metadata values.",
+        "properties": {
+          "bucket": {
+            "description": "Bucket is the bucket name shown in Cloud Storage Buckets.",
+            "type": "string"
+          },
+          "contentType": {
+            "description": "ContentType is an optional HTTP media type to set; blank preserves the current type.",
+            "type": "string"
+          },
+          "metadata": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Metadata supplies non-secret custom metadata key-value pairs to set.",
+            "type": "object"
+          },
+          "name": {
+            "description": "Name is the object name returned by listObjects.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "bucket",
+          "name"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_delete_object_step",
+      "kind": "mutation",
+      "operationId": "deleteObject",
+      "inputType": "DeleteObjectInput",
+      "description": "Delete an object, treating an already absent object as deleted.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteObjectInput selects an object to delete.",
+        "properties": {
+          "bucket": {
+            "description": "Bucket is the bucket name shown in Cloud Storage Buckets.",
+            "type": "string"
+          },
+          "generation": {
+            "description": "Generation optionally restricts deletion to this immutable object version.",
+            "type": "string"
+          },
+          "name": {
+            "description": "Name is the object name returned by listObjects.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "bucket",
           "name"
         ],
         "type": "object"

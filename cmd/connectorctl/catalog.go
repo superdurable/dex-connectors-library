@@ -446,6 +446,9 @@ func loadConnectorDirectoryEntries(catalogPath string) ([]connectorDirectoryEntr
 		if err := rejectSymlinkPath(repositoryRoot, directory); err != nil {
 			return nil, err
 		}
+		if err := rejectPythonPackageSymlinks(repositoryRoot, directory); err != nil {
+			return nil, err
+		}
 		manifestPath := filepath.Join(repositoryRoot, filepath.FromSlash(directory), "connector.yaml")
 		if err := requireRegularFile(manifestPath, "connector manifest"); err != nil {
 			return nil, err
@@ -606,6 +609,44 @@ func rejectSymlinkPath(repositoryRoot, directory string) error {
 	return nil
 }
 
+// rejectPythonPackageSymlinks rejects links under python/: sdists keep them, so wheels lose the content.
+func rejectPythonPackageSymlinks(repositoryRoot, connectorDirectory string) error {
+	pythonDirectory := path.Join(connectorDirectory, "python")
+	pythonRoot := filepath.Join(repositoryRoot, filepath.FromSlash(pythonDirectory))
+	if _, err := os.Lstat(pythonRoot); os.IsNotExist(err) {
+		return nil
+	} else if err != nil {
+		return fmt.Errorf("inspect connector Python package %s: %w", pythonDirectory, err)
+	}
+	if err := rejectSymlinkPath(repositoryRoot, pythonDirectory); err != nil {
+		return err
+	}
+	return filepath.WalkDir(pythonRoot, func(filePath string, entry fs.DirEntry, walkErr error) error {
+		if walkErr != nil {
+			return walkErr
+		}
+		if entry.Type()&os.ModeSymlink != 0 {
+			return fmt.Errorf("connector Python package cannot contain symlinks because Python builds keep them: %s", filePath)
+		}
+		if entry.IsDir() {
+			if filepath.Dir(filePath) == pythonRoot && pythonProjectLocalDirectoryNames[entry.Name()] {
+				return filepath.SkipDir
+			}
+			return nil
+		}
+		if !entry.Type().IsRegular() {
+			return fmt.Errorf("connector Python package files must be regular files: %s", filePath)
+		}
+		return nil
+	})
+}
+
+// pythonProjectLocalDirectoryNames are tool outputs at the python/ root that builds never package.
+var pythonProjectLocalDirectoryNames = map[string]bool{
+	".venv": true, "node_modules": true, ".pytest_cache": true, ".mypy_cache": true, ".ruff_cache": true,
+	"dist": true, "build": true, "__pycache__": true,
+}
+
 func requireRegularFile(filePath, description string) error {
 	info, err := os.Lstat(filePath)
 	if err != nil {
@@ -639,6 +680,10 @@ func validateDiscoveredConnectorDirectories(repositoryRoot string, registeredDir
 	return filepath.WalkDir(connectorsRoot, func(filePath string, entry fs.DirEntry, walkErr error) error {
 		if walkErr != nil {
 			return walkErr
+		}
+		// Local tool directories, such as .venv and node_modules, hold no connectors.
+		if entry.IsDir() && filePath != connectorsRoot && (entry.Name() == "node_modules" || strings.HasPrefix(entry.Name(), ".")) {
+			return filepath.SkipDir
 		}
 		if entry.IsDir() || entry.Name() != "connector.yaml" {
 			return nil

@@ -26,8 +26,8 @@ it('retries Apifox 503 through a real Dex Worker and persists the bounded summar
     }
     if (requests === 1) { response.writeHead(503).end(); return; }
     response.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify({
-      openapi: '3.1.0', info: { title: 'Example API', version: '1.0.0' },
-      paths: { '/items': { get: { summary: 'List' }, post: { summary: 'Create' } } },
+      OpenAPI: '3.1.0', Info: { TITLE: '接口', Version: '1.0.0' },
+      paths: { '/items': { GET: {}, trace: {}, 'x-owner': {} }, '/empty': null },
     }));
   });
   server.listen(0, '127.0.0.1');
@@ -53,7 +53,7 @@ it('retries Apifox 503 through a real Dex Worker and persists the bounded summar
     await client.startFlow(flow, flowId, { projectID: '123' });
     const result = await client.waitForFlow(flowId, 60_000);
     expect(result.status, result.errorMessage).toBe('completed');
-    expect(result.singleOutput<GetProjectAPISummaryOutput>()).toEqual({ title: 'Example API', version: '1.0.0', endpointCount: 2 });
+    expect(result.singleOutput<GetProjectAPISummaryOutput>()).toEqual({ title: '接口', version: '1.0.0', endpointCount: 2 });
     expect(requests).toBe(2);
   } finally {
     await client.close(); await worker.close(); cache.close();

@@ -1,0 +1,42 @@
+{
+  "getSubscriberCount": {
+    "branches": [
+      {
+        "description": "WxPusher returned the subscriber-record count.",
+        "id": "counted",
+        "optional": false
+      },
+      {
+        "description": "WxPusher rejected the token or query.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "WxPusher returned malformed or oversized data.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "The connection is invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "wxpusher",
+      "operationId": "getSubscriberCount"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  }
+}

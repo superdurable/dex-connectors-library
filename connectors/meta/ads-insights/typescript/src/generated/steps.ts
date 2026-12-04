@@ -5,7 +5,131 @@
 import { goToBranch, newQueryStep, type Query, type QueryResult, type QueryStep, type QueryStepConfig } from '@superdurable/connectors-sdk';
 import type { StepTarget } from '@superdurable/dex';
 import type { Connection } from './connection.js';
-import type { GetAdInput, AdMetadata } from './models.js';
+import type { ListMarketingObjectsInput, MarketingObjectsPage, GetInsightsInput, InsightsPage, GetAdInput, AdMetadata } from './models.js';
+
+/** Configuration for the listAds connector Step. */
+export interface ListAdsStepConfig<StepInput, OperationInput = ListMarketingObjectsInput, OperationOutput = MarketingObjectsPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listAds(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Meta returned one ads page. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** The ad account is missing or inaccessible. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Meta definitively rejected the listing. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Meta returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or connection credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listAds Step from a named connection. */
+export function newListAdsStep<StepInput, OperationInput = ListMarketingObjectsInput, OperationOutput = MarketingObjectsPage>(configuration: ListAdsStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listAds(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listAdSets connector Step. */
+export interface ListAdSetsStepConfig<StepInput, OperationInput = ListMarketingObjectsInput, OperationOutput = MarketingObjectsPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listAdSets(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Meta returned one ad sets page. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** The ad account is missing or inaccessible. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Meta definitively rejected the listing. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Meta returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or connection credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listAdSets Step from a named connection. */
+export function newListAdSetsStep<StepInput, OperationInput = ListMarketingObjectsInput, OperationOutput = MarketingObjectsPage>(configuration: ListAdSetsStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listAdSets(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listCampaigns connector Step. */
+export interface ListCampaignsStepConfig<StepInput, OperationInput = ListMarketingObjectsInput, OperationOutput = MarketingObjectsPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listCampaigns(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Meta returned one campaigns page. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** The ad account is missing or inaccessible. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Meta definitively rejected the listing. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Meta returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or connection credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listCampaigns Step from a named connection. */
+export function newListCampaignsStep<StepInput, OperationInput = ListMarketingObjectsInput, OperationOutput = MarketingObjectsPage>(configuration: ListCampaignsStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listCampaigns(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getInsights connector Step. */
+export interface GetInsightsStepConfig<StepInput, OperationInput = GetInsightsInput, OperationOutput = InsightsPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getInsights(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Meta returned one insights page. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** The ad object is missing or inaccessible. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Meta definitively rejected the insights lookup. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Meta returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or connection credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getInsights Step from a named connection. */
+export function newGetInsightsStep<StepInput, OperationInput = GetInsightsInput, OperationOutput = InsightsPage>(configuration: GetInsightsStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getInsights(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
 
 /** Configuration for the getAd connector Step. */
 export interface GetAdStepConfig<StepInput, OperationInput = GetAdInput, OperationOutput = AdMetadata> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {

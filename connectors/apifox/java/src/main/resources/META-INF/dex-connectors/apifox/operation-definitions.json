@@ -1,0 +1,42 @@
+{
+  "getProjectAPISummary": {
+    "branches": [
+      {
+        "description": "Apifox exported the project definition.",
+        "id": "found",
+        "optional": false
+      },
+      {
+        "description": "Apifox rejected the token, project, version, or permission.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Apifox returned malformed or oversized OpenAPI data.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "The local token or project ID is invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "apifox",
+      "operationId": "getProjectAPISummary"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  }
+}

@@ -1,6 +1,6 @@
 # Algolia connector
 
-Install the Go module with `go get github.com/superdurable/dex-connectors-library/connectors/algolia/go@v0.4.0`.
+Install the Go module with `go get github.com/superdurable/dex-connectors-library/connectors/algolia/go@v0.4.1`.
 
 Moved from `github.com/superdurable/dex-connectors-library/connectors/algolia`.
 
@@ -15,12 +15,12 @@ Algolia index search, record management, and index listing for Dex. The connecto
 | `deleteObject` | `DELETE /1/indexes/{indexName}/{objectID}` | `deleted` with a queued task ID |
 | `listIndices` | `GET /1/indexes` | `listed` with index names and record counts |
 
-`saveObject` replaces the complete record with the supplied absolute attributes. `partialUpdateObject` sets only supplied string attributes and requires an existing record; it does not expose increment actions. The explicit `objectID` makes updates and deletion repeat-safe for that record. HTTP 200 on a write means an indexing task was queued, not that it has completed. `search` and `getObject` return only `objectID` and optional `name` to keep arbitrary record fields out of Flow state. For `search`, an omitted or blank `query` matches all records, and an omitted `hitsPerPage` uses Algolia's default. For `listIndices`, `page` is zero-based and `hitsPerPage` may be 1 to 1000; zero uses Algolia's default.
+`saveObject` replaces the complete record with the supplied absolute attributes. `partialUpdateObject` sets only supplied string attributes and requires an existing record; it does not expose increment actions. The explicit `objectID` makes updates and deletion repeat-safe for that record. A successful write acknowledges a queued indexing task. For deletion, the connector combines Algolia’s task ID with the record ID from the request. `search` and `getObject` return only `objectID` and optional `name` to keep arbitrary record fields out of Flow state. For `search`, an omitted or blank `query` matches all records, and an omitted `hitsPerPage` uses Algolia's default. For `listIndices`, `page` is zero-based and `hitsPerPage` may be 1 to 1000; zero uses Algolia's default.
 
 The Python package is [`dex-connector-algolia`](python/README.md), imported as
 `dex_connectors.algolia`.
 
-The TypeScript package is [`@superdurable/connector-algolia`](typescript/README.md), with [runnable search and replacement Flows](typescript/examples/index-search).
+The TypeScript package is [`@superdurable/connector-algolia`](typescript/README.md), with [runnable index and record Flows](typescript/examples/index-search).
 
 ## Authorization
 
@@ -34,7 +34,8 @@ The displayed `baseUrl` default is a host template: the connector changes `https
 | --- | --- |
 | Valid read, listing, or queued write | `searched`, `found`, `listed`, `saved`, `updated`, or `deleted` |
 | Record absent on `getObject` | `missing` |
-| Definite provider rejection: HTTP 400, 401, 403, 404, 411, 413, 414, 415, or 422 | `providerRejected` |
+| First write attempt receives an Algolia refusal with a matching status and no task or object ID | `providerRejected` |
+| Read request receives a provider rejection after availability and missing-record checks | `providerRejected` |
 | Malformed or oversized read response | `invalidResponse` |
 | Invalid input, invalid credentials, required reauthorization, missing connection, or credential broker refusal | `defect` |
 | Transport failure, 408, 409, 429, 5xx, any other status, malformed write confirmation, or transient credential failure | Retry with Dex's default one-hour budget |

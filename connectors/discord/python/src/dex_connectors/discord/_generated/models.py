@@ -16,14 +16,146 @@ def _replace_nil_slices(value: Any, depth: int) -> Any:
     return tuple(_replace_nil_slices(item, depth - 1) for item in value)
 
 
-# GetChannelInput identifies one channel.
+# ListGuildMembersInput selects one bounded page of server members.
 @dataclass(frozen=True, slots=True)
-class GetChannelInput:
-    # ChannelID is the channel's snowflake ID, 17 to 20 digits, from Copy Channel ID in Discord's Developer Mode.
-    channel_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'channelId'})
+class ListGuildMembersInput:
+    # GuildID is the server snowflake from Copy Server ID.
+    guild_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'guildId'})
+    # Limit is the number of members, 1 to 1000; zero selects 100.
+    limit: int = _dataclass_field(default=0, metadata={'dex_json_omit_default': True})
+    # AfterUserID is the last user ID from a previous full page; blank starts at the beginning.
+    after_user_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'afterUserId', 'dex_json_omit_default': True})
 
 
-setattr(GetChannelInput, '__module__', 'dex_connectors.discord.models')
+setattr(ListGuildMembersInput, '__module__', 'dex_connectors.discord.models')
+
+
+# GuildMember contains only the member fields used for routing and moderation.
+@dataclass(frozen=True, slots=True)
+class GuildMember:
+    # UserID is the member's Discord snowflake.
+    user_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'userId'})
+    # Nickname is the server nickname, blank when unset.
+    nickname: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+    # RoleIDs are the member's role snowflakes.
+    role_ids: tuple[str, ...] = _dataclass_field(default=(), metadata={'dex_json_name': 'roleIds'})
+    # TimeoutUntil is the provider's ISO8601 communication timeout, blank when absent.
+    timeout_until: str = _dataclass_field(default='', metadata={'dex_json_name': 'timeoutUntil', 'dex_json_omit_default': True})
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, 'role_ids', _replace_nil_slices(self.role_ids, 1))
+
+
+GuildMember.__annotations__['role_ids'] = tuple[str, ...] | None
+GuildMember.__dataclass_fields__['role_ids'].type = tuple[str, ...] | None
+setattr(GuildMember, '__module__', 'dex_connectors.discord.models')
+
+
+# GuildMemberPage is one page of server members.
+@dataclass(frozen=True, slots=True)
+class GuildMemberPage:
+    # Members contains member summaries in Discord's order.
+    members: tuple[GuildMember, ...] = ()
+    # NextAfter is the next cursor when the page is full; blank means the page ended early.
+    next_after: str = _dataclass_field(default='', metadata={'dex_json_name': 'nextAfter', 'dex_json_omit_default': True})
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, 'members', _replace_nil_slices(self.members, 1))
+
+
+GuildMemberPage.__annotations__['members'] = tuple[GuildMember, ...] | None
+GuildMemberPage.__dataclass_fields__['members'].type = tuple[GuildMember, ...] | None
+setattr(GuildMemberPage, '__module__', 'dex_connectors.discord.models')
+
+
+# BanGuildMemberInput identifies one user to ban without deleting previous messages.
+@dataclass(frozen=True, slots=True)
+class BanGuildMemberInput:
+    # GuildID is the target server snowflake.
+    guild_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'guildId'})
+    # UserID is the target user's snowflake.
+    user_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'userId'})
+
+
+setattr(BanGuildMemberInput, '__module__', 'dex_connectors.discord.models')
+
+
+# GuildMemberChange identifies a completed member action without storing profile data.
+@dataclass(frozen=True, slots=True)
+class GuildMemberChange:
+    # GuildID is the target server snowflake.
+    guild_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'guildId'})
+    # UserID is the target member snowflake.
+    user_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'userId'})
+    # RoleID is the changed role when the action concerns one role.
+    role_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'roleId', 'dex_json_omit_default': True})
+    # TimeoutUntil is the absolute timeout when the action sets one.
+    timeout_until: str = _dataclass_field(default='', metadata={'dex_json_name': 'timeoutUntil', 'dex_json_omit_default': True})
+
+
+setattr(GuildMemberChange, '__module__', 'dex_connectors.discord.models')
+
+
+# KickGuildMemberInput identifies one server member to remove.
+@dataclass(frozen=True, slots=True)
+class KickGuildMemberInput:
+    # GuildID is the target server snowflake.
+    guild_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'guildId'})
+    # UserID is the member's snowflake.
+    user_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'userId'})
+
+
+setattr(KickGuildMemberInput, '__module__', 'dex_connectors.discord.models')
+
+
+# GuildMemberRoleInput identifies one member and role to add or remove.
+@dataclass(frozen=True, slots=True)
+class GuildMemberRoleInput:
+    # GuildID is the target server snowflake.
+    guild_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'guildId'})
+    # UserID is the member's snowflake.
+    user_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'userId'})
+    # RoleID is the role snowflake to add or remove.
+    role_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'roleId'})
+
+
+setattr(GuildMemberRoleInput, '__module__', 'dex_connectors.discord.models')
+
+
+# TimeoutGuildMemberInput sets an absolute ISO8601 timeout no more than 28 days in the future.
+@dataclass(frozen=True, slots=True)
+class TimeoutGuildMemberInput:
+    # GuildID is the target server snowflake.
+    guild_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'guildId'})
+    # UserID is the member's snowflake.
+    user_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'userId'})
+    # TimeoutUntil is an absolute RFC3339 timestamp at most 28 days in the future.
+    timeout_until: str = _dataclass_field(default='', metadata={'dex_json_name': 'timeoutUntil'})
+
+
+setattr(TimeoutGuildMemberInput, '__module__', 'dex_connectors.discord.models')
+
+
+# UnbanGuildMemberInput identifies one user whose ban should be removed.
+@dataclass(frozen=True, slots=True)
+class UnbanGuildMemberInput:
+    # GuildID is the target server snowflake.
+    guild_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'guildId'})
+    # UserID is the banned user's snowflake.
+    user_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'userId'})
+
+
+setattr(UnbanGuildMemberInput, '__module__', 'dex_connectors.discord.models')
+
+
+# ListGuildChannelsInput identifies the server whose visible channels are listed.
+@dataclass(frozen=True, slots=True)
+class ListGuildChannelsInput:
+    # GuildID is the server snowflake from Copy Server ID in Discord Developer Mode.
+    guild_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'guildId'})
+
+
+setattr(ListGuildChannelsInput, '__module__', 'dex_connectors.discord.models')
 
 
 # Channel is the part of a Discord channel object that Flows route on.
@@ -47,24 +179,69 @@ class Channel:
 setattr(Channel, '__module__', 'dex_connectors.discord.models')
 
 
-# ListChannelMessagesInput selects one page of a channel's messages.
-#
-# Discord returns messages newest first. Set at most one of BeforeMessageID
-# and AfterMessageID: blank both reads the newest page, BeforeMessageID pages
-# toward older messages, and AfterMessageID reads messages newer than it.
+# GuildChannels contains one server's channels visible to the bot, excluding threads.
 @dataclass(frozen=True, slots=True)
-class ListChannelMessagesInput:
-    # ChannelID is the channel's snowflake ID, 17 to 20 digits.
+class GuildChannels:
+    # Channels contains channel summaries in provider order.
+    channels: tuple[Channel, ...] = ()
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, 'channels', _replace_nil_slices(self.channels, 1))
+
+
+GuildChannels.__annotations__['channels'] = tuple[Channel, ...] | None
+GuildChannels.__dataclass_fields__['channels'].type = tuple[Channel, ...] | None
+setattr(GuildChannels, '__module__', 'dex_connectors.discord.models')
+
+
+# CreateGuildChannelInput creates one text channel in a Discord server.
+@dataclass(frozen=True, slots=True)
+class CreateGuildChannelInput:
+    # GuildID is the server snowflake from Copy Server ID.
+    guild_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'guildId'})
+    # Name is the new channel name, 1 to 100 characters.
+    name: str = ''
+    # Topic is the optional text-channel topic, at most 1024 characters.
+    topic: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+
+
+setattr(CreateGuildChannelInput, '__module__', 'dex_connectors.discord.models')
+
+
+# UpdateChannelInput replaces a guild channel's name or topic; nil keeps that field.
+@dataclass(frozen=True, slots=True)
+class UpdateChannelInput:
+    # ChannelID is the existing guild channel snowflake.
     channel_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'channelId'})
-    # Limit is the most messages returned, 1 to 100; zero returns up to 50.
-    limit: int = _dataclass_field(default=0, metadata={'dex_json_omit_default': True})
-    # BeforeMessageID lists messages older than this message ID, such as the previous page's OldestMessageID.
-    before_message_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'beforeMessageId', 'dex_json_omit_default': True})
-    # AfterMessageID lists messages newer than this message ID.
-    after_message_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'afterMessageId', 'dex_json_omit_default': True})
+    # Name is a replacement channel name of 1 to 100 characters.
+    name: str | None = _dataclass_field(default=None, metadata={'dex_json_omit_default': True})
+    # Topic is a replacement text-channel topic of at most 1024 characters; empty clears it.
+    topic: str | None = _dataclass_field(default=None, metadata={'dex_json_omit_default': True})
 
 
-setattr(ListChannelMessagesInput, '__module__', 'dex_connectors.discord.models')
+setattr(UpdateChannelInput, '__module__', 'dex_connectors.discord.models')
+
+
+# DeleteChannelInput identifies one guild channel to delete.
+@dataclass(frozen=True, slots=True)
+class DeleteChannelInput:
+    # ChannelID is the guild channel snowflake from Copy Channel ID.
+    channel_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'channelId'})
+
+
+setattr(DeleteChannelInput, '__module__', 'dex_connectors.discord.models')
+
+
+# GetMessageInput identifies one message in a Discord channel.
+@dataclass(frozen=True, slots=True)
+class GetMessageInput:
+    # ChannelID is the channel snowflake copied from Discord Developer Mode.
+    channel_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'channelId'})
+    # MessageID is the message snowflake copied from Discord Developer Mode.
+    message_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'messageId'})
+
+
+setattr(GetMessageInput, '__module__', 'dex_connectors.discord.models')
 
 
 # MessageAuthor identifies the sender of a message.
@@ -114,6 +291,60 @@ class Message:
 
 
 setattr(Message, '__module__', 'dex_connectors.discord.models')
+
+
+# DeleteMessageInput identifies the message to delete.
+@dataclass(frozen=True, slots=True)
+class DeleteMessageInput:
+    # ChannelID is the channel snowflake copied from Discord Developer Mode.
+    channel_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'channelId'})
+    # MessageID is the message snowflake copied from Discord Developer Mode.
+    message_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'messageId'})
+
+
+setattr(DeleteMessageInput, '__module__', 'dex_connectors.discord.models')
+
+
+# DeletedMessage identifies the message Discord deleted.
+@dataclass(frozen=True, slots=True)
+class DeletedMessage:
+    # ChannelID is the message's channel snowflake.
+    channel_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'channelId'})
+    # MessageID is the deleted message snowflake.
+    message_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'messageId'})
+
+
+setattr(DeletedMessage, '__module__', 'dex_connectors.discord.models')
+
+
+# GetChannelInput identifies one channel.
+@dataclass(frozen=True, slots=True)
+class GetChannelInput:
+    # ChannelID is the channel's snowflake ID, 17 to 20 digits, from Copy Channel ID in Discord's Developer Mode.
+    channel_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'channelId'})
+
+
+setattr(GetChannelInput, '__module__', 'dex_connectors.discord.models')
+
+
+# ListChannelMessagesInput selects one page of a channel's messages.
+#
+# Discord returns messages newest first. Set at most one of BeforeMessageID
+# and AfterMessageID: blank both reads the newest page, BeforeMessageID pages
+# toward older messages, and AfterMessageID reads messages newer than it.
+@dataclass(frozen=True, slots=True)
+class ListChannelMessagesInput:
+    # ChannelID is the channel's snowflake ID, 17 to 20 digits.
+    channel_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'channelId'})
+    # Limit is the most messages returned, 1 to 100; zero returns up to 50.
+    limit: int = _dataclass_field(default=0, metadata={'dex_json_omit_default': True})
+    # BeforeMessageID lists messages older than this message ID, such as the previous page's OldestMessageID.
+    before_message_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'beforeMessageId', 'dex_json_omit_default': True})
+    # AfterMessageID lists messages newer than this message ID.
+    after_message_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'afterMessageId', 'dex_json_omit_default': True})
+
+
+setattr(ListChannelMessagesInput, '__module__', 'dex_connectors.discord.models')
 
 
 # MessagePage is one page of listed messages, newest first.

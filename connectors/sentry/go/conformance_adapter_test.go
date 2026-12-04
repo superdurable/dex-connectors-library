@@ -17,9 +17,13 @@ const conformanceFixturePathPrefix = ""
 
 func newConformanceInvoker(t *testing.T, scenario conformanceScenario, endpoint string, transport *http.Client) conformanceInvoker {
 	t.Helper()
-	client, err := New(Config{BaseURL: endpoint}, sdkgo.StaticCredentialProvider[Credentials]{
+	credentials := sdkgo.StaticCredentialProvider[Credentials]{
 		testConnection: {APIKey: sdkgo.NewSecretString("test-secret-token")},
-	}, WithHTTPClient(transport))
+	}
+	if scenario.Name == "listOrganizations-invalid-credentials" {
+		credentials[testConnection] = Credentials{}
+	}
+	client, err := New(Config{BaseURL: endpoint}, credentials, WithHTTPClient(transport))
 	require.NoError(t, err)
 	createContext := &sentryCreateConformanceContext{attempt: 1}
 	priorAttempt := conformancePriorAttempt(t, scenario.PriorHeartbeat, func(value []byte) { createContext.heartbeat = value })

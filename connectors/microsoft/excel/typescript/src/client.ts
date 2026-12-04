@@ -5,6 +5,7 @@ import { definitionMaxSends, ReauthorizationRequiredError, newMutationBranch, ne
 import { CheckpointError, DispatchNotAllowedError, InsufficientTimeError, newFence, type DecisionKind, type Fence } from '@superdurable/connectors-sdk/singledispatch';
 import { AppendTableRowsBranch, AppendTableRowsDefinition, GetTableRowsBranch, GetTableRowsDefinition, GetValuesBranch, GetValuesDefinition, UpdateValuesBranch, UpdateValuesDefinition } from './generated/definitions.js';
 import type { AppendTableRowsInput, AppendTableRowsOutput, Config, CredentialSource, Credentials, GetTableRowsInput, GetTableRowsOutput, GetValuesInput, GetValuesOutput, UpdateValuesInput, UpdateValuesOutput } from './generated/models.js';
+import { CreateWorksheetOperation, FindTableRowOperation, ListTableColumnsOperation, ListWorkbooksOperation, ListWorksheetsOperation } from './discovery.js';
 import { ExcelCredentialRefreshDriver } from './refresh.js';
 import { classifyGraphError, errorTokens, excelFailure, GraphClient, pathEscape, rangePath, statusFailureKind, tablePath, type ExcelTransport, type GraphResult, type ReadFailure } from './graph.js';
 import { decodeColumns, decodeRange, MissingValuesError, validateRange, validateTableLocation, validateTableText, validateUpdate, wireCell, type TableColumn } from './excel_values.js';
@@ -22,7 +23,7 @@ export interface ExcelClientOptions {
   /** Host refresh driver, or the generated manifest implementation. */ refreshDriver?: CredentialRefreshDriver<Credentials>;
 }
 
-/** Immutable Microsoft Graph client with four operation factories. */
+/** Immutable Microsoft Graph client with typed operation factories. */
 export class ExcelClient {
   readonly graph: GraphClient;
   /** Validate configuration and inject a renewable host credential provider. */
@@ -39,6 +40,16 @@ export class ExcelClient {
   updateValues(): Mutation<UpdateValuesInput, UpdateValuesOutput> { return new UpdateValuesOperation(this.graph); }
   /** Append table rows once after key-column read-back. */
   appendTableRows(): Mutation<AppendTableRowsInput, AppendTableRowsOutput> { return new AppendTableRowsOperation(this.graph); }
+  /** Bind the listTableColumns operation. */
+  listTableColumns(): ListTableColumnsOperation { return new ListTableColumnsOperation(this.graph); }
+  /** Bind the findTableRow operation. */
+  findTableRow(): FindTableRowOperation { return new FindTableRowOperation(this.graph); }
+  /** Bind the listWorksheets operation. */
+  listWorksheets(): ListWorksheetsOperation { return new ListWorksheetsOperation(this.graph); }
+  /** Bind the listWorkbooks operation. */
+  listWorkbooks(): ListWorkbooksOperation { return new ListWorkbooksOperation(this.graph); }
+  /** Bind the createWorksheet operation. */
+  createWorksheet(): CreateWorksheetOperation { return new CreateWorksheetOperation(this.graph); }
 }
 
 /** Read one bounded range from Graph. */

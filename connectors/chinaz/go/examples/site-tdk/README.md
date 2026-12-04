@@ -1,6 +1,6 @@
 # Chinaz site TDK Flow
 
-This runnable Flow uses the static `chinaz` connection to read public TDK metadata for one domain. The `found` branch stores the typed result in a Dex Attribute and completes. Optional error branches are unwired and fail the Flow when selected.
+This runnable Flow uses the static `chinaz` connection to read public TDK metadata for one domain. The `found` branch stores the typed result in a Dex Attribute and completes. Optional error branches are unwired and fail the Flow when selected. The integration tests run a local provider that echoes its synthetic API key in the site title and verify the Flow fails without returning it.
 
 ## Strict FDG 2.0 generation
 

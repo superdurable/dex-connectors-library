@@ -1,7 +1,7 @@
 # Todoist Python task CRUD example
 
 The `TodoistPythonTaskCRUD` Flow creates a disposable task, reads it, replaces
-its title, lists its project to confirm it appears, then deletes it. Use a
+its title, confirms it appears in its project, closes it, reopens it, and deletes it. Use a
 Todoist account where creating and deleting a task is acceptable. The static
 Dex connection name is `todoist`; enter a personal API token in Dex Web
 Connections using the connector's authorization guide.

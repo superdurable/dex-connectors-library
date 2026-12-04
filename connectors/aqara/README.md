@@ -17,3 +17,7 @@ The [TypeScript package](typescript/README.md) implements `listDevices` and incl
 ## Python
 
 The [Python package](python/README.md) implements `listDevices` with a runnable Dex Flow and Go-recorded signed provider scenarios. Live Aqara authorization remains unverified.
+
+## Java and Rust
+
+Both packages implement the signed device list Query and run through the same named project connection. Their Worker tests check fresh signatures after a retry and preserve signed 64-bit counts through Flow completion. [Java package and example](java/README.md) · [Rust crate and example](rust/README.md)

@@ -10,8 +10,10 @@ metadata:
 spec:
   provider: google
   languages:
+    java: {version: v0.1.0, operations: [getForm, listResponses, getResponse], triggers: []}
+    rust: {version: v0.1.0, operations: [getForm, listResponses, getResponse], triggers: []}
     python:
-      version: v0.1.0
+      version: v0.1.1
       timestampFormat: rfc3339Nano
       package: dex-connector-google-forms
       operations: [getForm, listResponses, getResponse]

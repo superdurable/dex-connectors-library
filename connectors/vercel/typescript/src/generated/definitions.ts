@@ -2,7 +2,7 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import type { QueryDefinition } from '@superdurable/connectors-sdk';
+import type { MutationDefinition, QueryDefinition } from '@superdurable/connectors-sdk';
 
 /** Stable connector identity. */
 export const ConnectorID = "vercel";
@@ -70,3 +70,407 @@ export const GetDeploymentDefinition: QueryDefinition = {
 };
 /** Manifest metadata for getDeployment. */
 export const GetDeploymentMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for cancelDeployment. */
+export const CancelDeploymentBranch = {
+  Canceled: "canceled",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Vercel accepted the cancellation. */
+export const CancelDeploymentBranchCanceled = CancelDeploymentBranch.Canceled;
+/** The deployment does not exist or is inaccessible. */
+export const CancelDeploymentBranchNotFound = CancelDeploymentBranch.NotFound;
+/** Vercel conclusively rejected cancellation. */
+export const CancelDeploymentBranchProviderRejected = CancelDeploymentBranch.ProviderRejected;
+/** Vercel returned malformed or oversized JSON. */
+export const CancelDeploymentBranchInvalidResponse = CancelDeploymentBranch.InvalidResponse;
+/** The deployment ID or connection is invalid. */
+export const CancelDeploymentBranchDefect = CancelDeploymentBranch.Defect;
+/** Manifest definition for cancelDeployment. */
+export const CancelDeploymentDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "cancelDeployment" },
+  branches: [
+    { id: "canceled", description: "Vercel accepted the cancellation." },
+    { id: "notFound", description: "The deployment does not exist or is inaccessible.", optional: true },
+    { id: "providerRejected", description: "Vercel conclusively rejected cancellation.", optional: true },
+    { id: "invalidResponse", description: "Vercel returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "The deployment ID or connection is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for cancelDeployment. */
+export const CancelDeploymentMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for deleteDeployment. */
+export const DeleteDeploymentBranch = {
+  Deleted: "deleted",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** The deployment is now absent. */
+export const DeleteDeploymentBranchDeleted = DeleteDeploymentBranch.Deleted;
+/** Vercel conclusively rejected deletion. */
+export const DeleteDeploymentBranchProviderRejected = DeleteDeploymentBranch.ProviderRejected;
+/** The deployment ID or connection is invalid. */
+export const DeleteDeploymentBranchDefect = DeleteDeploymentBranch.Defect;
+/** Manifest definition for deleteDeployment. */
+export const DeleteDeploymentDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteDeployment" },
+  branches: [
+    { id: "deleted", description: "The deployment is now absent." },
+    { id: "providerRejected", description: "Vercel conclusively rejected deletion.", optional: true },
+    { id: "defect", description: "The deployment ID or connection is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deleteDeployment. */
+export const DeleteDeploymentMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for listProjects. */
+export const ListProjectsBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** A page of projects was returned. */
+export const ListProjectsBranchListed = ListProjectsBranch.Listed;
+/** Vercel rejected the request. */
+export const ListProjectsBranchProviderRejected = ListProjectsBranch.ProviderRejected;
+/** Vercel returned malformed or oversized JSON. */
+export const ListProjectsBranchInvalidResponse = ListProjectsBranch.InvalidResponse;
+/** The team ID or connection is invalid. */
+export const ListProjectsBranchDefect = ListProjectsBranch.Defect;
+/** Manifest definition for listProjects. */
+export const ListProjectsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listProjects" },
+  branches: [
+    { id: "listed", description: "A page of projects was returned." },
+    { id: "providerRejected", description: "Vercel rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Vercel returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "The team ID or connection is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listProjects. */
+export const ListProjectsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getProject. */
+export const GetProjectBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** The project was returned. */
+export const GetProjectBranchFound = GetProjectBranch.Found;
+/** The project does not exist or is inaccessible. */
+export const GetProjectBranchNotFound = GetProjectBranch.NotFound;
+/** Vercel rejected the request. */
+export const GetProjectBranchProviderRejected = GetProjectBranch.ProviderRejected;
+/** Vercel returned malformed or oversized JSON. */
+export const GetProjectBranchInvalidResponse = GetProjectBranch.InvalidResponse;
+/** The project ID or connection is invalid. */
+export const GetProjectBranchDefect = GetProjectBranch.Defect;
+/** Manifest definition for getProject. */
+export const GetProjectDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getProject" },
+  branches: [
+    { id: "found", description: "The project was returned." },
+    { id: "notFound", description: "The project does not exist or is inaccessible.", optional: true },
+    { id: "providerRejected", description: "Vercel rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Vercel returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "The project ID or connection is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getProject. */
+export const GetProjectMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for createProject. */
+export const CreateProjectBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** The project was created. */
+export const CreateProjectBranchCreated = CreateProjectBranch.Created;
+/** Vercel rejected the create request. */
+export const CreateProjectBranchProviderRejected = CreateProjectBranch.ProviderRejected;
+/** The project may have been created but could not be confirmed. */
+export const CreateProjectBranchUncertain = CreateProjectBranch.Uncertain;
+/** The project name or connection is invalid. */
+export const CreateProjectBranchDefect = CreateProjectBranch.Defect;
+/** Manifest definition for createProject. */
+export const CreateProjectDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createProject" },
+  branches: [
+    { id: "created", description: "The project was created." },
+    { id: "providerRejected", description: "Vercel rejected the create request.", optional: true },
+    { id: "uncertain", description: "The project may have been created but could not be confirmed.", optional: true },
+    { id: "defect", description: "The project name or connection is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createProject. */
+export const CreateProjectMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for updateProject. */
+export const UpdateProjectBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** The project has the requested name. */
+export const UpdateProjectBranchUpdated = UpdateProjectBranch.Updated;
+/** The project does not exist or is inaccessible. */
+export const UpdateProjectBranchNotFound = UpdateProjectBranch.NotFound;
+/** Vercel rejected the update. */
+export const UpdateProjectBranchProviderRejected = UpdateProjectBranch.ProviderRejected;
+/** Vercel returned malformed or oversized JSON. */
+export const UpdateProjectBranchInvalidResponse = UpdateProjectBranch.InvalidResponse;
+/** The project ID, name, or connection is invalid. */
+export const UpdateProjectBranchDefect = UpdateProjectBranch.Defect;
+/** Manifest definition for updateProject. */
+export const UpdateProjectDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateProject" },
+  branches: [
+    { id: "updated", description: "The project has the requested name." },
+    { id: "notFound", description: "The project does not exist or is inaccessible.", optional: true },
+    { id: "providerRejected", description: "Vercel rejected the update.", optional: true },
+    { id: "invalidResponse", description: "Vercel returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "The project ID, name, or connection is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updateProject. */
+export const UpdateProjectMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for deleteProject. */
+export const DeleteProjectBranch = {
+  Deleted: "deleted",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** The project is now absent. */
+export const DeleteProjectBranchDeleted = DeleteProjectBranch.Deleted;
+/** Vercel rejected the deletion. */
+export const DeleteProjectBranchProviderRejected = DeleteProjectBranch.ProviderRejected;
+/** The project ID or connection is invalid. */
+export const DeleteProjectBranchDefect = DeleteProjectBranch.Defect;
+/** Manifest definition for deleteProject. */
+export const DeleteProjectDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteProject" },
+  branches: [
+    { id: "deleted", description: "The project is now absent." },
+    { id: "providerRejected", description: "Vercel rejected the deletion.", optional: true },
+    { id: "defect", description: "The project ID or connection is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deleteProject. */
+export const DeleteProjectMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for listProjectDomains. */
+export const ListProjectDomainsBranch = {
+  Listed: "listed",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** The project domains were returned. */
+export const ListProjectDomainsBranchListed = ListProjectDomainsBranch.Listed;
+/** The project does not exist. */
+export const ListProjectDomainsBranchNotFound = ListProjectDomainsBranch.NotFound;
+/** Vercel rejected the request. */
+export const ListProjectDomainsBranchProviderRejected = ListProjectDomainsBranch.ProviderRejected;
+/** Vercel returned malformed or oversized JSON. */
+export const ListProjectDomainsBranchInvalidResponse = ListProjectDomainsBranch.InvalidResponse;
+/** The input or connection is invalid. */
+export const ListProjectDomainsBranchDefect = ListProjectDomainsBranch.Defect;
+/** Manifest definition for listProjectDomains. */
+export const ListProjectDomainsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listProjectDomains" },
+  branches: [
+    { id: "listed", description: "The project domains were returned." },
+    { id: "notFound", description: "The project does not exist.", optional: true },
+    { id: "providerRejected", description: "Vercel rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Vercel returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "The input or connection is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listProjectDomains. */
+export const ListProjectDomainsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getProjectDomain. */
+export const GetProjectDomainBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** The project domain was returned. */
+export const GetProjectDomainBranchFound = GetProjectDomainBranch.Found;
+/** The domain is not assigned to the project. */
+export const GetProjectDomainBranchNotFound = GetProjectDomainBranch.NotFound;
+/** Vercel rejected the request. */
+export const GetProjectDomainBranchProviderRejected = GetProjectDomainBranch.ProviderRejected;
+/** Vercel returned malformed or oversized JSON. */
+export const GetProjectDomainBranchInvalidResponse = GetProjectDomainBranch.InvalidResponse;
+/** The input or connection is invalid. */
+export const GetProjectDomainBranchDefect = GetProjectDomainBranch.Defect;
+/** Manifest definition for getProjectDomain. */
+export const GetProjectDomainDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getProjectDomain" },
+  branches: [
+    { id: "found", description: "The project domain was returned." },
+    { id: "notFound", description: "The domain is not assigned to the project.", optional: true },
+    { id: "providerRejected", description: "Vercel rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Vercel returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "The input or connection is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getProjectDomain. */
+export const GetProjectDomainMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for addProjectDomain. */
+export const AddProjectDomainBranch = {
+  Added: "added",
+  ProviderRejected: "providerRejected",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** The domain was assigned. */
+export const AddProjectDomainBranchAdded = AddProjectDomainBranch.Added;
+/** Vercel rejected the assignment. */
+export const AddProjectDomainBranchProviderRejected = AddProjectDomainBranch.ProviderRejected;
+/** The assignment may have succeeded but could not be confirmed. */
+export const AddProjectDomainBranchUncertain = AddProjectDomainBranch.Uncertain;
+/** The input or connection is invalid. */
+export const AddProjectDomainBranchDefect = AddProjectDomainBranch.Defect;
+/** Manifest definition for addProjectDomain. */
+export const AddProjectDomainDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "addProjectDomain" },
+  branches: [
+    { id: "added", description: "The domain was assigned." },
+    { id: "providerRejected", description: "Vercel rejected the assignment.", optional: true },
+    { id: "uncertain", description: "The assignment may have succeeded but could not be confirmed.", optional: true },
+    { id: "defect", description: "The input or connection is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for addProjectDomain. */
+export const AddProjectDomainMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for updateProjectDomain. */
+export const UpdateProjectDomainBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** The domain uses the requested branch. */
+export const UpdateProjectDomainBranchUpdated = UpdateProjectDomainBranch.Updated;
+/** The domain is not assigned to the project. */
+export const UpdateProjectDomainBranchNotFound = UpdateProjectDomainBranch.NotFound;
+/** Vercel rejected the update. */
+export const UpdateProjectDomainBranchProviderRejected = UpdateProjectDomainBranch.ProviderRejected;
+/** Vercel returned malformed or oversized JSON. */
+export const UpdateProjectDomainBranchInvalidResponse = UpdateProjectDomainBranch.InvalidResponse;
+/** The input or connection is invalid. */
+export const UpdateProjectDomainBranchDefect = UpdateProjectDomainBranch.Defect;
+/** Manifest definition for updateProjectDomain. */
+export const UpdateProjectDomainDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateProjectDomain" },
+  branches: [
+    { id: "updated", description: "The domain uses the requested branch." },
+    { id: "notFound", description: "The domain is not assigned to the project.", optional: true },
+    { id: "providerRejected", description: "Vercel rejected the update.", optional: true },
+    { id: "invalidResponse", description: "Vercel returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "The input or connection is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updateProjectDomain. */
+export const UpdateProjectDomainMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for removeProjectDomain. */
+export const RemoveProjectDomainBranch = {
+  Removed: "removed",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** The domain is no longer assigned. */
+export const RemoveProjectDomainBranchRemoved = RemoveProjectDomainBranch.Removed;
+/** Vercel rejected the removal. */
+export const RemoveProjectDomainBranchProviderRejected = RemoveProjectDomainBranch.ProviderRejected;
+/** The input or connection is invalid. */
+export const RemoveProjectDomainBranchDefect = RemoveProjectDomainBranch.Defect;
+/** Manifest definition for removeProjectDomain. */
+export const RemoveProjectDomainDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "removeProjectDomain" },
+  branches: [
+    { id: "removed", description: "The domain is no longer assigned." },
+    { id: "providerRejected", description: "Vercel rejected the removal.", optional: true },
+    { id: "defect", description: "The input or connection is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for removeProjectDomain. */
+export const RemoveProjectDomainMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for verifyProjectDomain. */
+export const VerifyProjectDomainBranch = {
+  Verified: "verified",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** The domain was verified. */
+export const VerifyProjectDomainBranchVerified = VerifyProjectDomainBranch.Verified;
+/** The domain is not assigned to the project. */
+export const VerifyProjectDomainBranchNotFound = VerifyProjectDomainBranch.NotFound;
+/** The challenge is incomplete or Vercel rejected it. */
+export const VerifyProjectDomainBranchProviderRejected = VerifyProjectDomainBranch.ProviderRejected;
+/** Vercel returned malformed or oversized JSON. */
+export const VerifyProjectDomainBranchInvalidResponse = VerifyProjectDomainBranch.InvalidResponse;
+/** The input or connection is invalid. */
+export const VerifyProjectDomainBranchDefect = VerifyProjectDomainBranch.Defect;
+/** Manifest definition for verifyProjectDomain. */
+export const VerifyProjectDomainDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "verifyProjectDomain" },
+  branches: [
+    { id: "verified", description: "The domain was verified." },
+    { id: "notFound", description: "The domain is not assigned to the project.", optional: true },
+    { id: "providerRejected", description: "The challenge is incomplete or Vercel rejected it.", optional: true },
+    { id: "invalidResponse", description: "Vercel returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "The input or connection is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for verifyProjectDomain. */
+export const VerifyProjectDomainMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;

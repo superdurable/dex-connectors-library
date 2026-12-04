@@ -6,4 +6,4 @@ export * from './generated/definitions.js';
 export * from './generated/steps.js';
 export { Connection, newConnection, newConnectionWithOperations } from './generated/connection.js';
 export { newProjectConnection } from './project.js';
-export { RabbitMQClient, GetQueueMetricsOperation, type RabbitMQClientOptions } from './client.js';
+export { RabbitMQClient, GetQueueMetricsOperation, PublishMessageOperation, type RabbitMQClientOptions } from './client.js';

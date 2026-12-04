@@ -13,3 +13,7 @@ Run the [Spark Chat example](go/examples/spark-chat) with its static `iflytek` c
 The [Python package](python/) implements `createChatCompletion` and replays the Go-recorded provider scenarios. Its checked-in Flow tests retry and persistence against a real Dex Worker and Client.
 
 The [TypeScript package](typescript/) implements the same Query and Go-recorded scenarios. Its runnable Flow tests retry and persistence against a real Dex Worker and Client.
+
+## Java and Rust
+
+Both Workers run `createChatCompletion` on the named `iflytek` connection. A retry may generate another billable answer. The packaged examples test provider rate limiting followed by HTTP 503 and success through a real Dex Worker. The returned answer preserves the selected model and signed 64-bit token counts. [Java example](java/README.md) · [Rust example](rust/README.md)

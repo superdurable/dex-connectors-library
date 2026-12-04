@@ -2,6 +2,8 @@
 # SPDX-License-Identifier: MIT
 """Runnable iP138 token usage Flow."""
 
+from dataclasses import dataclass
+
 import dex
 from dex_connectors.sdk import QueryResult
 
@@ -16,18 +18,23 @@ CONNECTION_NAME = "ip138"
 _RESULT = dex.Attribute("ip138-token-usage", GetTokenUsageOutput)
 
 
-def map_to_operation_input(request: GetTokenUsageInput) -> GetTokenUsageInput:
-    """Forward the empty token-usage request."""
-    return request
+@dataclass(frozen=True)
+class TokenUsageRequest:
+    """Read the token usage for the example's static connection."""
+
+
+def map_to_operation_input(request: TokenUsageRequest) -> GetTokenUsageInput:
+    """Build the empty provider query."""
+    return GetTokenUsageInput()
 
 
 # dex:group group-id:ip138 group-label:"iP138"
 # dex:explanation text:"Start the iP138 token-usage request."
-class _StartGetTokenUsage(dex.Step[GetTokenUsageInput]):
+class _StartGetTokenUsage(dex.Step[TokenUsageRequest]):
     def get_step_type(self) -> str:
         return "StartIP138TokenUsage"
 
-    def execute(self, context: dex.Context, input: GetTokenUsageInput) -> dex.StepDecision:
+    def execute(self, context: dex.Context, input: TokenUsageRequest) -> dex.StepDecision:
         return dex.go_to(dex.StepRef("CallIP138"), input)
 
 
@@ -42,7 +49,7 @@ class _CompleteGetTokenUsage(dex.Step[QueryResult[GetTokenUsageOutput]]):
         return dex.graceful_complete(input.value)
 
 
-class TokenUsageFlow(dex.Flow[GetTokenUsageInput]):
+class TokenUsageFlow(dex.Flow[TokenUsageRequest]):
     """Read quota through the static iP138 connection."""
 
     def __init__(self, connection: Connection) -> None:
@@ -52,7 +59,7 @@ class TokenUsageFlow(dex.Flow[GetTokenUsageInput]):
         self._complete = _CompleteGetTokenUsage()
         self._call = new_get_token_usage_step(
             step_type="CallIP138",
-            step_input_type=GetTokenUsageInput,
+            step_input_type=TokenUsageRequest,
             annotations={
                 "groupId": "ip138",
                 "groupLabel": "iP138",
@@ -68,7 +75,7 @@ class TokenUsageFlow(dex.Flow[GetTokenUsageInput]):
         """Return the stable token-usage Flow identity."""
         return "IP138TokenUsage"
 
-    def get_steps(self) -> dex.StepList[GetTokenUsageInput]:
+    def get_steps(self) -> dex.StepList[TokenUsageRequest]:
         """Register the token-usage Steps."""
         return dex.StepList.start_step(self._start).other_steps(self._call, self._complete)
 

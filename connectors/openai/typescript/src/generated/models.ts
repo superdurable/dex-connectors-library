@@ -120,6 +120,91 @@ export interface RetrieveRequest {
   /** ResponseID is the OpenAI response identifier. */
   "ResponseID": string;
 }
+/** DeleteResponseRequest identifies a stored response to remove. */
+export interface DeleteResponseRequest {
+  /** ResponseID is the ID shown on the response in the OpenAI Platform or returned by createResponse. */
+  "responseId": string;
+}
+/** DeletedResponse confirms removal of a stored response. */
+export interface DeletedResponse {
+  /** ID is the deleted response ID. */
+  "id": string;
+  /** Deleted is true when the provider confirms removal. */
+  "deleted": boolean;
+}
+/** ConversationMessage is one initial message in a new conversation. */
+export interface ConversationMessage {
+  /** Type is always message. */
+  "type": string;
+  /** Role is user, assistant, system, or developer. */
+  "role": string;
+  /** Content is the text of the message. */
+  "content": string;
+}
+/** CreateConversationRequest supplies initial messages and up to sixteen metadata pairs. */
+export interface CreateConversationRequest {
+  /** Items are messages to store when creating the conversation. */
+  "items"?: Array<ConversationMessage> | undefined;
+  /** Metadata is a set of non-secret labels used to organize conversations. */
+  "metadata"?: { [key: string]: string } | undefined;
+}
+/** Conversation is the stable identity and metadata returned by OpenAI. */
+export interface Conversation {
+  /** ID is the provider conversation ID. */
+  "id": string;
+  /** CreatedAt is the Unix timestamp in seconds. */
+  "createdAt": number;
+  /** Metadata is the provider's stored label map. */
+  "metadata": { [key: string]: string } | null;
+}
+/** ConversationIDRequest identifies a conversation. */
+export interface ConversationIDRequest {
+  /** ConversationID is the ID returned by createConversation or shown in the OpenAI Platform. */
+  "conversationId": string;
+}
+/** UpdateConversationRequest replaces the metadata map of a conversation. */
+export interface UpdateConversationRequest {
+  /** ConversationID identifies the conversation. */
+  "conversationId": string;
+  /** Metadata is the complete replacement set of up to sixteen non-secret labels. */
+  "metadata": { [key: string]: string } | null;
+}
+/** ListFilesRequest selects one bounded page of stored files. */
+export interface ListFilesRequest {
+  /** Purpose filters files by their OpenAI purpose; blank lists all purposes. */
+  "purpose"?: string | undefined;
+  /** After is the previous page's last file ID; blank starts at the first page. */
+  "after"?: string | undefined;
+  /** Limit is 1 through 100, or zero for 100 files. */
+  "limit"?: number | undefined;
+}
+/** File contains safe metadata for a stored OpenAI file. */
+export interface File {
+  /** ID is the stable provider file ID. */
+  "id": string;
+  /** Filename is the provider's file name. */
+  "filename": string;
+  /** Purpose is the file's OpenAI purpose. */
+  "purpose": string;
+  /** Bytes is the file size, when known. */
+  "bytes"?: number | undefined;
+  /** CreatedAt is the Unix timestamp in seconds. */
+  "createdAt": number;
+}
+/** FilePage is one provider page of file metadata. */
+export interface FilePage {
+  /** Files contains metadata, never file contents. */
+  "files": Array<File> | null;
+  /** HasMore indicates whether another page exists. */
+  "hasMore": boolean;
+  /** LastID is the cursor to pass as After for the next page. */
+  "lastID": string;
+}
+/** FileIDRequest identifies one stored file. */
+export interface FileIDRequest {
+  /** FileID is returned by listFiles or shown in the OpenAI Platform Files page. */
+  "fileId": string;
+}
 
 /** Runtime validator for StructuredOutput. */
 export const StructuredOutputSchema = z.strictObject({
@@ -159,3 +244,73 @@ export const ResponseSchema = z.strictObject({
 export const RetrieveRequestSchema = z.strictObject({
   "ResponseID": z.string(),
 }) satisfies z.ZodType<RetrieveRequest>;
+
+/** Runtime validator for DeleteResponseRequest. */
+export const DeleteResponseRequestSchema = z.strictObject({
+  "responseId": z.string(),
+}) satisfies z.ZodType<DeleteResponseRequest>;
+
+/** Runtime validator for DeletedResponse. */
+export const DeletedResponseSchema = z.strictObject({
+  "id": z.string(),
+  "deleted": z.boolean(),
+}) satisfies z.ZodType<DeletedResponse>;
+
+/** Runtime validator for ConversationMessage. */
+export const ConversationMessageSchema = z.strictObject({
+  "type": z.string(),
+  "role": z.string(),
+  "content": z.string(),
+}) satisfies z.ZodType<ConversationMessage>;
+
+/** Runtime validator for CreateConversationRequest. */
+export const CreateConversationRequestSchema = z.strictObject({
+  "items": z.array(ConversationMessageSchema).optional(),
+  "metadata": z.record(z.string(), z.string()).optional(),
+}) satisfies z.ZodType<CreateConversationRequest>;
+
+/** Runtime validator for Conversation. */
+export const ConversationSchema = z.strictObject({
+  "id": z.string(),
+  "createdAt": z.number().int(),
+  "metadata": z.record(z.string(), z.string()).nullable(),
+}) satisfies z.ZodType<Conversation>;
+
+/** Runtime validator for ConversationIDRequest. */
+export const ConversationIDRequestSchema = z.strictObject({
+  "conversationId": z.string(),
+}) satisfies z.ZodType<ConversationIDRequest>;
+
+/** Runtime validator for UpdateConversationRequest. */
+export const UpdateConversationRequestSchema = z.strictObject({
+  "conversationId": z.string(),
+  "metadata": z.record(z.string(), z.string()).nullable(),
+}) satisfies z.ZodType<UpdateConversationRequest>;
+
+/** Runtime validator for ListFilesRequest. */
+export const ListFilesRequestSchema = z.strictObject({
+  "purpose": z.string().optional(),
+  "after": z.string().optional(),
+  "limit": z.number().int().optional(),
+}) satisfies z.ZodType<ListFilesRequest>;
+
+/** Runtime validator for File. */
+export const FileSchema = z.strictObject({
+  "id": z.string(),
+  "filename": z.string(),
+  "purpose": z.string(),
+  "bytes": z.number().int().optional(),
+  "createdAt": z.number().int(),
+}) satisfies z.ZodType<File>;
+
+/** Runtime validator for FilePage. */
+export const FilePageSchema = z.strictObject({
+  "files": z.array(FileSchema).nullable(),
+  "hasMore": z.boolean(),
+  "lastID": z.string(),
+}) satisfies z.ZodType<FilePage>;
+
+/** Runtime validator for FileIDRequest. */
+export const FileIDRequestSchema = z.strictObject({
+  "fileId": z.string(),
+}) satisfies z.ZodType<FileIDRequest>;

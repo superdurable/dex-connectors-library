@@ -4,9 +4,365 @@
   "package": {
     "ecosystem": "npm",
     "name": "@superdurable/connector-iterable",
-    "version": "0.1.0"
+    "version": "0.2.0"
   },
   "factories": [
+    {
+      "name": "newTrackEventStep",
+      "kind": "mutation",
+      "operationId": "trackEvent",
+      "inputType": "TrackEventInput",
+      "description": "Track one Iterable custom event with a stable event ID for retry deduplication.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "tracked",
+          "field": "tracked",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "TrackEventInput identifies a user and supplies one custom event with non-secret data.",
+        "properties": {
+          "campaignId": {
+            "description": "CampaignID is an optional positive campaign ID for attribution.",
+            "type": "integer"
+          },
+          "createdAt": {
+            "description": "CreatedAt is an optional Unix timestamp in seconds.",
+            "type": "integer"
+          },
+          "dataFields": {
+            "additionalProperties": {},
+            "description": "DataFields contains non-secret event properties.",
+            "type": "object"
+          },
+          "email": {
+            "description": "Email identifies an email-based or hybrid project user.",
+            "type": "string"
+          },
+          "eventName": {
+            "description": "EventName is the non-empty event name configured in Iterable.",
+            "type": "string"
+          },
+          "userId": {
+            "description": "UserID identifies a user ID-based or hybrid project user.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "eventName"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newSubscribeUserToListStep",
+      "kind": "mutation",
+      "operationId": "subscribeUserToList",
+      "inputType": "SubscribeUserToListInput",
+      "description": "Add an Iterable user to a static list.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "subscribed",
+          "field": "subscribed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "SubscribeUserToListInput selects a static list and one user.",
+        "properties": {
+          "email": {
+            "description": "Email identifies an email-based or hybrid project user.",
+            "type": "string"
+          },
+          "listId": {
+            "description": "ListID is the positive numeric ID shown under Audience > Lists.",
+            "type": "integer"
+          },
+          "userId": {
+            "description": "UserID identifies a user ID-based or hybrid project user.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "listId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newUnsubscribeUserFromListStep",
+      "kind": "mutation",
+      "operationId": "unsubscribeUserFromList",
+      "inputType": "UnsubscribeUserFromListInput",
+      "description": "Remove an Iterable user from a static list.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "unsubscribed",
+          "field": "unsubscribed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UnsubscribeUserFromListInput selects a static list and one user.",
+        "properties": {
+          "campaignId": {
+            "description": "CampaignID optionally attributes the unsubscribe to a positive campaign ID.",
+            "type": "integer"
+          },
+          "channelUnsubscribe": {
+            "description": "ChannelUnsubscribe also removes channel-level consent when true.",
+            "type": "boolean"
+          },
+          "email": {
+            "description": "Email identifies an email-based or hybrid project user.",
+            "type": "string"
+          },
+          "listId": {
+            "description": "ListID is the positive numeric ID shown under Audience > Lists.",
+            "type": "integer"
+          },
+          "userId": {
+            "description": "UserID identifies a user ID-based or hybrid project user.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "listId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newUpsertUserStep",
+      "kind": "mutation",
+      "operationId": "upsertUser",
+      "inputType": "UpsertUserInput",
+      "description": "Create or update an Iterable user by email or user ID.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpsertUserInput identifies an Iterable user and supplies non-secret profile fields.",
+        "properties": {
+          "dataFields": {
+            "additionalProperties": {},
+            "description": "DataFields contains non-secret profile properties to create or update.",
+            "type": "object"
+          },
+          "email": {
+            "description": "Email identifies an email-based or hybrid project user; use either Email or UserID.",
+            "type": "string"
+          },
+          "userId": {
+            "description": "UserID identifies a user ID-based project user; use either Email or UserID.",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "newDeleteUserStep",
+      "kind": "mutation",
+      "operationId": "deleteUser",
+      "inputType": "DeleteUserInput",
+      "description": "Delete an Iterable user identified by email or user ID.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteUserInput identifies a user by exactly one of email or user ID.",
+        "properties": {
+          "email": {
+            "description": "Email is the email of a user in an email-based or hybrid project.",
+            "type": "string"
+          },
+          "userId": {
+            "description": "UserID is the stable ID of a user in a user ID-based or hybrid project.",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetUserByIDStep",
+      "kind": "query",
+      "operationId": "getUserByID",
+      "inputType": "GetUserByIDInput",
+      "description": "Read one user's email and ID by their stable Iterable user ID.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetUserByIDInput selects a user by their stable Iterable user ID.",
+        "properties": {
+          "userId": {
+            "description": "UserID is the ID shown on the user's Iterable profile.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "userId"
+        ],
+        "type": "object"
+      }
+    },
     {
       "name": "newGetUserStep",
       "kind": "query",

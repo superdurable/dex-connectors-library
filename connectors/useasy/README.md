@@ -15,3 +15,5 @@ The [agent directory Flow](go/examples/agent-directory/) is a runnable Worker wi
 The [Python agent-directory Flow](python/examples/list_agents/) also runs against a real Dex Worker and Client with a synthetic provider page.
 
 The [TypeScript package](typescript/) implements the signed `listAgents` Query and replays Go provider scenarios. Its [runnable Dex Flow](typescript/examples/basic/) persists a bounded agent page through a Worker and Client. Live Useasy authorization remains unverified.
+
+The [Java Worker](java/) and [Rust Worker](rust/) run the signed agent directory Query on the same connection.

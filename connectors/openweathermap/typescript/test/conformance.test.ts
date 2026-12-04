@@ -13,8 +13,8 @@ it.each(scenarios)('matches Go conformance: $name', scenario => replay(scenario,
 
 async function invokeWeather(scenario: Scenario, recorder: ExchangeRecorder) {
   const sender = (request: ProviderRequest) => answerRecordedRequest(recorder, request, before => new ProviderTransportError(before));
-  const client = new OpenWeatherMapClient({ baseUrl: 'http://127.0.0.1:12345' }, {
-    resolve: async () => ({ apiKey: new SecretString('test-key-123') }),
+  const client = new OpenWeatherMapClient({ baseUrl: 'http://127.0.0.1:12345', maxResponseBytes: scenario.name === 'getForecast-oversized' ? 16 : 0 }, {
+    resolve: async () => ({ apiKey: new SecretString(scenario.name === 'getCurrentWeather-missing-key' ? '' : 'test-key-123') }),
   }, { send: sender });
   const call = scenarioCall(scenario, connection, 'openweathermap', { flowId: 'openweathermap-conformance' }, {
     reportProgress() {}, writeText() {}, hasProgressStream: () => false, hasTextStream: () => false,

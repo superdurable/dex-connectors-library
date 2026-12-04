@@ -4,14 +4,30 @@
 
 import { branchCase, retryCase, type Case, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
-import type { GetSubscriptionInput, SubscriptionStatus } from './models.js';
-import { GetSubscriptionInputSchema, SubscriptionStatusSchema } from './models.js';
-import { ProviderID, GetSubscriptionDefinition } from './definitions.js';
+import type { GetEventInput, EventSummary, ListEventsInput, EventPage, ListSubscriptionsInput, SubscriptionStatus, SubscriptionPage, GetCustomerInput, CustomerIdentity, ListCustomersInput, CustomerPage, GetInvoiceInput, InvoiceStatus, ListInvoicesInput, InvoicePage, GetSubscriptionInput } from './models.js';
+import { parseExactIntegerJSON, GetEventInputSchema, EventSummarySchema, ListEventsInputSchema, EventPageSchema, ListSubscriptionsInputSchema, SubscriptionStatusSchema, SubscriptionPageSchema, GetCustomerInputSchema, CustomerIdentitySchema, ListCustomersInputSchema, CustomerPageSchema, GetInvoiceInputSchema, InvoiceStatusSchema, ListInvoicesInputSchema, InvoicePageSchema, GetSubscriptionInputSchema } from './models.js';
+import { ProviderID, GetEventDefinition, ListEventsDefinition, ListSubscriptionsDefinition, GetCustomerDefinition, ListCustomersDefinition, GetInvoiceDefinition, ListInvoicesDefinition, GetSubscriptionDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
-/** Go zero value for GetSubscriptionInput in scripted cases. */
-export const emptyGetSubscriptionInput: GetSubscriptionInput = GetSubscriptionInputSchema.parse({
-  "subscriptionId": '',
+/** Go zero value for GetEventInput in scripted cases. */
+export const emptyGetEventInput: GetEventInput = GetEventInputSchema.parse({
+  "eventId": '',
+});
+/** Go zero value for EventSummary in scripted cases. */
+export const emptyEventSummary: EventSummary = EventSummarySchema.parse({
+  "id": '',
+  "eventType": '',
+  "occurredAt": 0,
+});
+/** Go zero value for ListEventsInput in scripted cases. */
+export const emptyListEventsInput: ListEventsInput = ListEventsInputSchema.parse({
+});
+/** Go zero value for EventPage in scripted cases. */
+export const emptyEventPage: EventPage = EventPageSchema.parse({
+  "events": [],
+});
+/** Go zero value for ListSubscriptionsInput in scripted cases. */
+export const emptyListSubscriptionsInput: ListSubscriptionsInput = ListSubscriptionsInputSchema.parse({
 });
 /** Go zero value for SubscriptionStatus in scripted cases. */
 export const emptySubscriptionStatus: SubscriptionStatus = SubscriptionStatusSchema.parse({
@@ -19,6 +35,179 @@ export const emptySubscriptionStatus: SubscriptionStatus = SubscriptionStatusSch
   "currencyCode": '',
   "status": '',
 });
+/** Go zero value for SubscriptionPage in scripted cases. */
+export const emptySubscriptionPage: SubscriptionPage = SubscriptionPageSchema.parse({
+  "subscriptions": [],
+});
+/** Go zero value for GetCustomerInput in scripted cases. */
+export const emptyGetCustomerInput: GetCustomerInput = GetCustomerInputSchema.parse({
+  "customerId": '',
+});
+/** Go zero value for CustomerIdentity in scripted cases. */
+export const emptyCustomerIdentity: CustomerIdentity = CustomerIdentitySchema.parse({
+  "id": '',
+});
+/** Go zero value for ListCustomersInput in scripted cases. */
+export const emptyListCustomersInput: ListCustomersInput = ListCustomersInputSchema.parse({
+});
+/** Go zero value for CustomerPage in scripted cases. */
+export const emptyCustomerPage: CustomerPage = CustomerPageSchema.parse({
+  "customers": [],
+});
+/** Go zero value for GetInvoiceInput in scripted cases. */
+export const emptyGetInvoiceInput: GetInvoiceInput = GetInvoiceInputSchema.parse({
+  "invoiceId": '',
+});
+/** Go zero value for InvoiceStatus in scripted cases. */
+export const emptyInvoiceStatus: InvoiceStatus = InvoiceStatusSchema.parse({
+  "id": '',
+  "status": '',
+  "currencyCode": '',
+  "total": 0,
+});
+/** Go zero value for ListInvoicesInput in scripted cases. */
+export const emptyListInvoicesInput: ListInvoicesInput = ListInvoicesInputSchema.parse({
+});
+/** Go zero value for InvoicePage in scripted cases. */
+export const emptyInvoicePage: InvoicePage = InvoicePageSchema.parse({
+  "invoices": [],
+});
+/** Go zero value for GetSubscriptionInput in scripted cases. */
+export const emptyGetSubscriptionInput: GetSubscriptionInput = GetSubscriptionInputSchema.parse({
+  "subscriptionId": '',
+});
+
+/** Script the found branch. */
+export function getEventFound(value: EventSummary, failure?: Failure): Case<EventSummary> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getEventNotFound(value: EventSummary, failure?: Failure): Case<EventSummary> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getEventProviderRejected(value: EventSummary, failure?: Failure): Case<EventSummary> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getEventInvalidResponse(value: EventSummary, failure?: Failure): Case<EventSummary> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getEventDefect(value: EventSummary, failure?: Failure): Case<EventSummary> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getEvent. */
+export function getEventRetry(failure: Failure, retryAfterMs = 0): Case<EventSummary> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getEvent. */
+export function getEventFoundDefault(): Case<EventSummary> {
+  const value = EventSummarySchema.parse(parseExactIntegerJSON("{\"eventType\":\"subscription_created\",\"id\":\"ev_123456\",\"occurredAt\":1702645601}"));
+  return branchCase("found", value);
+}
+/** Default getEvent scenario. */
+export function getEventDefault(): Case<EventSummary> { return getEventFoundDefault(); }
+
+/** Script the listed branch. */
+export function listEventsListed(value: EventPage, failure?: Failure): Case<EventPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listEventsProviderRejected(value: EventPage, failure?: Failure): Case<EventPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listEventsInvalidResponse(value: EventPage, failure?: Failure): Case<EventPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listEventsDefect(value: EventPage, failure?: Failure): Case<EventPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listEvents. */
+export function listEventsRetry(failure: Failure, retryAfterMs = 0): Case<EventPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listEvents. */
+export function listEventsListedDefault(): Case<EventPage> {
+  const value = EventPageSchema.parse(parseExactIntegerJSON("{\"events\":[{\"eventType\":\"subscription_created\",\"id\":\"ev_123456\",\"occurredAt\":1702645601}],\"nextOffset\":\"next-page\"}"));
+  return branchCase("listed", value);
+}
+/** Default listEvents scenario. */
+export function listEventsDefault(): Case<EventPage> { return listEventsListedDefault(); }
+
+/** Script the listed branch. */
+export function listSubscriptionsListed(value: SubscriptionPage, failure?: Failure): Case<SubscriptionPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listSubscriptionsProviderRejected(value: SubscriptionPage, failure?: Failure): Case<SubscriptionPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listSubscriptionsInvalidResponse(value: SubscriptionPage, failure?: Failure): Case<SubscriptionPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listSubscriptionsDefect(value: SubscriptionPage, failure?: Failure): Case<SubscriptionPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listSubscriptions. */
+export function listSubscriptionsRetry(failure: Failure, retryAfterMs = 0): Case<SubscriptionPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listSubscriptions. */
+export function listSubscriptionsListedDefault(): Case<SubscriptionPage> {
+  const value = SubscriptionPageSchema.parse(parseExactIntegerJSON("{\"nextOffset\":\"next-page\",\"subscriptions\":[{\"currencyCode\":\"USD\",\"id\":\"sub_123456\",\"status\":\"active\"}]}"));
+  return branchCase("listed", value);
+}
+/** Default listSubscriptions scenario. */
+export function listSubscriptionsDefault(): Case<SubscriptionPage> { return listSubscriptionsListedDefault(); }
+
+/** Script the found branch. */
+export function getCustomerFound(value: CustomerIdentity, failure?: Failure): Case<CustomerIdentity> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getCustomerNotFound(value: CustomerIdentity, failure?: Failure): Case<CustomerIdentity> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getCustomerProviderRejected(value: CustomerIdentity, failure?: Failure): Case<CustomerIdentity> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getCustomerInvalidResponse(value: CustomerIdentity, failure?: Failure): Case<CustomerIdentity> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getCustomerDefect(value: CustomerIdentity, failure?: Failure): Case<CustomerIdentity> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getCustomer. */
+export function getCustomerRetry(failure: Failure, retryAfterMs = 0): Case<CustomerIdentity> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getCustomer. */
+export function getCustomerFoundDefault(): Case<CustomerIdentity> {
+  const value = CustomerIdentitySchema.parse(parseExactIntegerJSON("{\"email\":\"member@example.com\",\"id\":\"customer-1\"}"));
+  return branchCase("found", value);
+}
+/** Default getCustomer scenario. */
+export function getCustomerDefault(): Case<CustomerIdentity> { return getCustomerFoundDefault(); }
+
+/** Script the listed branch. */
+export function listCustomersListed(value: CustomerPage, failure?: Failure): Case<CustomerPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listCustomersProviderRejected(value: CustomerPage, failure?: Failure): Case<CustomerPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listCustomersInvalidResponse(value: CustomerPage, failure?: Failure): Case<CustomerPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listCustomersDefect(value: CustomerPage, failure?: Failure): Case<CustomerPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listCustomers. */
+export function listCustomersRetry(failure: Failure, retryAfterMs = 0): Case<CustomerPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listCustomers. */
+export function listCustomersListedDefault(): Case<CustomerPage> {
+  const value = CustomerPageSchema.parse(parseExactIntegerJSON("{\"customers\":[{\"email\":\"member@example.com\",\"id\":\"customer-1\"}],\"nextOffset\":\"next-page\"}"));
+  return branchCase("listed", value);
+}
+/** Default listCustomers scenario. */
+export function listCustomersDefault(): Case<CustomerPage> { return listCustomersListedDefault(); }
+
+/** Script the found branch. */
+export function getInvoiceFound(value: InvoiceStatus, failure?: Failure): Case<InvoiceStatus> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getInvoiceNotFound(value: InvoiceStatus, failure?: Failure): Case<InvoiceStatus> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getInvoiceProviderRejected(value: InvoiceStatus, failure?: Failure): Case<InvoiceStatus> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getInvoiceInvalidResponse(value: InvoiceStatus, failure?: Failure): Case<InvoiceStatus> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getInvoiceDefect(value: InvoiceStatus, failure?: Failure): Case<InvoiceStatus> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getInvoice. */
+export function getInvoiceRetry(failure: Failure, retryAfterMs = 0): Case<InvoiceStatus> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getInvoice. */
+export function getInvoiceFoundDefault(): Case<InvoiceStatus> {
+  const value = InvoiceStatusSchema.parse(parseExactIntegerJSON("{\"currencyCode\":\"USD\",\"id\":\"invoice-1\",\"status\":\"paid\",\"total\":1000}"));
+  return branchCase("found", value);
+}
+/** Default getInvoice scenario. */
+export function getInvoiceDefault(): Case<InvoiceStatus> { return getInvoiceFoundDefault(); }
+
+/** Script the listed branch. */
+export function listInvoicesListed(value: InvoicePage, failure?: Failure): Case<InvoicePage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listInvoicesProviderRejected(value: InvoicePage, failure?: Failure): Case<InvoicePage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listInvoicesInvalidResponse(value: InvoicePage, failure?: Failure): Case<InvoicePage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listInvoicesDefect(value: InvoicePage, failure?: Failure): Case<InvoicePage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listInvoices. */
+export function listInvoicesRetry(failure: Failure, retryAfterMs = 0): Case<InvoicePage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listInvoices. */
+export function listInvoicesListedDefault(): Case<InvoicePage> {
+  const value = InvoicePageSchema.parse(parseExactIntegerJSON("{\"invoices\":[{\"currencyCode\":\"USD\",\"id\":\"invoice-1\",\"status\":\"paid\",\"total\":1000}],\"nextOffset\":\"next-page\"}"));
+  return branchCase("listed", value);
+}
+/** Default listInvoices scenario. */
+export function listInvoicesDefault(): Case<InvoicePage> { return listInvoicesListedDefault(); }
 
 /** Script the found branch. */
 export function getSubscriptionFound(value: SubscriptionStatus, failure?: Failure): Case<SubscriptionStatus> { return branchCase("found", value, failure); }
@@ -34,7 +223,7 @@ export function getSubscriptionDefect(value: SubscriptionStatus, failure?: Failu
 export function getSubscriptionRetry(failure: Failure, retryAfterMs = 0): Case<SubscriptionStatus> { return retryCase(failure, retryAfterMs); }
 /** Manifest scenario foundDefault for getSubscription. */
 export function getSubscriptionFoundDefault(): Case<SubscriptionStatus> {
-  const value = SubscriptionStatusSchema.parse({"currencyCode":"USD","id":"sub_123456","status":"active"});
+  const value = SubscriptionStatusSchema.parse(parseExactIntegerJSON("{\"currencyCode\":\"USD\",\"id\":\"sub_123456\",\"status\":\"active\"}"));
   return branchCase("found", value);
 }
 /** Default getSubscription scenario. */
@@ -42,17 +231,45 @@ export function getSubscriptionDefault(): Case<SubscriptionStatus> { return getS
 
 /** Scripted operations and manifest defaults for this connector. */
 export class GeneratedMock implements Operations {
+  readonly #getEvent: MockQuery<GetEventInput, EventSummary>;
+  readonly #listEvents: MockQuery<ListEventsInput, EventPage>;
+  readonly #listSubscriptions: MockQuery<ListSubscriptionsInput, SubscriptionPage>;
+  readonly #getCustomer: MockQuery<GetCustomerInput, CustomerIdentity>;
+  readonly #listCustomers: MockQuery<ListCustomersInput, CustomerPage>;
+  readonly #getInvoice: MockQuery<GetInvoiceInput, InvoiceStatus>;
+  readonly #listInvoices: MockQuery<ListInvoicesInput, InvoicePage>;
   readonly #getSubscription: MockQuery<GetSubscriptionInput, SubscriptionStatus>;
   readonly #connection: Connection;
 
   constructor(connectionName: string) {
+    this.#getEvent = newQuery<GetEventInput, EventSummary>(GetEventDefinition).default(getEventDefault());
+    this.#listEvents = newQuery<ListEventsInput, EventPage>(ListEventsDefinition).default(listEventsDefault());
+    this.#listSubscriptions = newQuery<ListSubscriptionsInput, SubscriptionPage>(ListSubscriptionsDefinition).default(listSubscriptionsDefault());
+    this.#getCustomer = newQuery<GetCustomerInput, CustomerIdentity>(GetCustomerDefinition).default(getCustomerDefault());
+    this.#listCustomers = newQuery<ListCustomersInput, CustomerPage>(ListCustomersDefinition).default(listCustomersDefault());
+    this.#getInvoice = newQuery<GetInvoiceInput, InvoiceStatus>(GetInvoiceDefinition).default(getInvoiceDefault());
+    this.#listInvoices = newQuery<ListInvoicesInput, InvoicePage>(ListInvoicesDefinition).default(listInvoicesDefault());
     this.#getSubscription = newQuery<GetSubscriptionInput, SubscriptionStatus>(GetSubscriptionDefinition).default(getSubscriptionDefault());
     this.#connection = newConnectionWithOperations(this, { provider: ProviderID, name: connectionName });
   }
 
   connection(): Connection { return this.#connection; }
+  getEvent(): MockQuery<GetEventInput, EventSummary> { return this.#getEvent; }
+  listEvents(): MockQuery<ListEventsInput, EventPage> { return this.#listEvents; }
+  listSubscriptions(): MockQuery<ListSubscriptionsInput, SubscriptionPage> { return this.#listSubscriptions; }
+  getCustomer(): MockQuery<GetCustomerInput, CustomerIdentity> { return this.#getCustomer; }
+  listCustomers(): MockQuery<ListCustomersInput, CustomerPage> { return this.#listCustomers; }
+  getInvoice(): MockQuery<GetInvoiceInput, InvoiceStatus> { return this.#getInvoice; }
+  listInvoices(): MockQuery<ListInvoicesInput, InvoicePage> { return this.#listInvoices; }
   getSubscription(): MockQuery<GetSubscriptionInput, SubscriptionStatus> { return this.#getSubscription; }
   assertNoFailures(): void {
+    this.#getEvent.assertNoFailures();
+    this.#listEvents.assertNoFailures();
+    this.#listSubscriptions.assertNoFailures();
+    this.#getCustomer.assertNoFailures();
+    this.#listCustomers.assertNoFailures();
+    this.#getInvoice.assertNoFailures();
+    this.#listInvoices.assertNoFailures();
     this.#getSubscription.assertNoFailures();
   }
 }

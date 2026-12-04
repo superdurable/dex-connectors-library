@@ -38,7 +38,9 @@ async def test_list_domains_retries_503(tmp_path: Path) -> None:
             if len(requests) == 1
             else httpx.Response(
                 200,
-                text='{"result":200,"data":{"items":[{"domain":"example.cn","expdate":"2030-01-01"}],"pageno":2,"totalpages":3,"total":21}}',
+                content='{"result":200,"data":{"items":[{"domain":"例子.cn","expdate":"2030-01-01"}],"pageno":2,"totalpages":3,"total":21}}'.encode(
+                    "gbk"
+                ),
             )
         )
 
@@ -60,7 +62,8 @@ async def test_list_domains_retries_503(tmp_path: Path) -> None:
                 result = await asyncio.wait_for(client.wait_for_flow(flow_id, timedelta(seconds=40)), 45)
                 assert result.status == dex.FlowStatus.COMPLETED, result.error_message
                 output = result.single_output(ListDomainsOutput)
-                assert output != ListDomainsOutput()
+                assert len(output.domains) == 1 and output.domains[0].name == "例子.cn"
+                assert output.page == 2 and output.total_pages == 3 and output.total == 21
                 assert len(requests) == 2
         finally:
             await worker.stop()

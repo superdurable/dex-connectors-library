@@ -8525,6 +8525,227 @@
           }
         }
       }
+    },
+    {
+      "callId": "odoo-getRecord-success",
+      "exchanges": [
+        {
+          "body": "[{\"id\":9223372036854775807,\"x_metadata\":{\"links\":[9223372036854775807,27,null],\"enabled\":true,\"label\":\"customer\"},\"x_note\":null,\"x_unselected\":\"omitted\"}]",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/json/2/x_customer/read",
+          "requestBody": {
+            "fields": [
+              "id",
+              "x_metadata",
+              "x_note"
+            ],
+            "ids": [
+              9223372036854775807
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-odoo-api-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "X-Odoo-Database": [
+              "mycompany"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "fields": {
+            "x_metadata": {
+              "enabled": true,
+              "label": "customer",
+              "links": [
+                9223372036854775807,
+                27,
+                null
+              ]
+            },
+            "x_note": null
+          },
+          "id": 9223372036854775807
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "fields": [
+          "x_metadata",
+          "x_note"
+        ],
+        "id": 9223372036854775807,
+        "model": "x_customer"
+      },
+      "name": "getRecord-nested-json-int64",
+      "operation": "getRecord"
+    },
+    {
+      "callId": "0bf78a34-b6db-5666-aeae-52ba6efda0a4",
+      "exchanges": [
+        {
+          "body": "[9223372036854775807]",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/json/2/x_customer/create",
+          "requestBody": {
+            "vals_list": [
+              {
+                "x_metadata": {
+                  "enabled": true,
+                  "label": "customer",
+                  "links": [
+                    9223372036854775807,
+                    27,
+                    null
+                  ]
+                },
+                "x_note": null
+              }
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-odoo-api-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "X-Odoo-Database": [
+              "mycompany"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "created",
+        "failureKind": "",
+        "heartbeat": {
+          "singleDispatchMarkers": {
+            "0bf78a34-b6db-5666-aeae-52ba6efda0a4": {
+              "attempt": 1,
+              "callId": "0bf78a34-b6db-5666-aeae-52ba6efda0a4",
+              "sendCount": 1,
+              "state": "claimed"
+            }
+          }
+        },
+        "output": {
+          "id": 9223372036854775807
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "0bf78a34-b6db-5666-aeae-52ba6efda0a4",
+      "input": {
+        "model": "x_customer",
+        "readBackField": "x_note",
+        "values": {
+          "x_metadata": {
+            "enabled": true,
+            "label": "customer",
+            "links": [
+              9223372036854775807,
+              27,
+              null
+            ]
+          },
+          "x_note": null
+        }
+      },
+      "name": "createRecord-nested-json-int64",
+      "operation": "createRecord"
+    },
+    {
+      "callId": "233a7444-79bc-579d-8730-5fb8357d4572",
+      "exchanges": [
+        {
+          "body": "[{\"id\":9223372036854775807,\"name\":\"Acme Company\"}]",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/json/2/res.partner/search_read",
+          "requestBody": {
+            "domain": [
+              [
+                "is_company",
+                "=",
+                true
+              ],
+              [
+                "name",
+                "ilike",
+                "%Acme%"
+              ]
+            ],
+            "fields": [
+              "id",
+              "name"
+            ],
+            "limit": 5
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-odoo-api-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "X-Odoo-Database": [
+              "mycompany"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "partners": [
+            {
+              "id": 9223372036854775807,
+              "name": "Acme Company"
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 5,
+        "namePattern": "%Acme%"
+      },
+      "name": "searchPartners-exact-int64",
+      "operation": "searchPartners"
     }
   ],
   "schemaVersion": 1

@@ -201,6 +201,10 @@ class ListUploadedAppsOperation:
                     not isinstance(app.get(name), str) or not app[name]
                     for name in ("appKey", "buildKey", "buildName")
                 )
+                or any(
+                    app.get(name) is not None and not isinstance(app[name], str)
+                    for name in ("buildVersion", "buildCreated")
+                )
                 or type(app.get("buildType")) is not int
                 or app["buildType"] not in (1, 2)
             ):
@@ -213,8 +217,8 @@ class ListUploadedAppsOperation:
                     app["buildKey"],
                     app["buildName"],
                     app["buildType"],
-                    app.get("buildVersion", ""),
-                    app.get("buildCreated", ""),
+                    app.get("buildVersion") or "",
+                    app.get("buildCreated") or "",
                 )
             )
         return QueryAttempt.branch_result("listed", UploadedAppPage(tuple(result)), Receipt())

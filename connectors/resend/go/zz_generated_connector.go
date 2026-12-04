@@ -4377,7 +4377,7 @@ var SendBroadcastDefinition = sdkgo.MutationDefinition{
 		{ID: SendBroadcastBranchSent, Description: "Resend sent the broadcast."},
 		{ID: SendBroadcastBranchNotFound, Description: "The broadcast does not exist.", Optional: true},
 		{ID: SendBroadcastBranchProviderRejected, Description: "Resend definitively rejected the request.", Optional: true},
-		{ID: SendBroadcastBranchInvalidResponse, Description: "Resend returned an invalid response.", Optional: true},
+		{ID: SendBroadcastBranchInvalidResponse, Description: "Retained for existing broadcast Flows.", Optional: true},
 		{ID: SendBroadcastBranchDefect, Description: "Local input or connection is invalid.", Optional: true},
 		{ID: SendBroadcastBranchUncertain, Description: "The send may have reached Resend and cannot be attributed to this request.", Optional: true},
 	},

@@ -1,10 +1,10 @@
 {
   "connectorId": "meiqia",
-  "releaseTag": "connectors/meiqia/go/v0.1.0",
+  "releaseTag": "connectors/meiqia/go/v0.1.1",
   "package": {
     "ecosystem": "pypi",
     "name": "dex-connector-meiqia",
-    "version": "0.1.0"
+    "version": "0.1.1"
   },
   "factories": [
     {

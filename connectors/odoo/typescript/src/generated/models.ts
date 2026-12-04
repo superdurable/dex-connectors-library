@@ -3,8 +3,74 @@
 // SPDX-License-Identifier: MIT
 
 import { z } from 'zod';
+import type { Codec } from '@superdurable/dex';
 import { SecretString } from '@superdurable/connectors-sdk';
 import type { CredentialProvider } from '@superdurable/connectors-sdk';
+
+/** A signed 64-bit JSON integer. Values outside the safe number range retain their decimal token. */
+export type SignedInteger = number | Readonly<{ rawJSON: string }>;
+
+const nativeJSON = JSON as typeof JSON & {
+  rawJSON(source: string): Readonly<{ rawJSON: string }>;
+  isRawJSON(value: unknown): value is Readonly<{ rawJSON: string }>;
+};
+const signedIntegerToken = /^-?(?:0|[1-9][0-9]*)$/;
+const minimumSignedInteger = -(1n << 63n);
+const maximumSignedInteger = (1n << 63n) - 1n;
+
+/** Decode one signed Go integer from a safe number or a native raw JSON number token. */
+export function decodeSignedInteger(value: unknown): SignedInteger {
+  if (typeof value === 'number' && Number.isSafeInteger(value)) return value === 0 ? 0 : value;
+  if (!nativeJSON.isRawJSON(value) || value.rawJSON.length > 20 || !signedIntegerToken.test(value.rawJSON)) {
+    throw new TypeError('expected a signed 64-bit integer');
+  }
+  const integer = BigInt(value.rawJSON);
+  if (integer < minimumSignedInteger || integer > maximumSignedInteger) throw new RangeError('signed 64-bit integer out of range');
+  const number = Number(integer);
+  return Number.isSafeInteger(number) ? number : value;
+}
+
+const signedIntegerSchema = z.unknown().transform((value, context): SignedInteger => {
+  try { return decodeSignedInteger(value); } catch {
+    context.addIssue({ code: 'custom', message: 'expected a signed 64-bit integer' });
+    return z.NEVER;
+  }
+});
+
+/** Read provider JSON with the original syntax of every numeric token for typed field validation. */
+export function parseJSONNumberTokens(text: string): unknown {
+  return JSON.parse(text, (_key, value: unknown, context?: { source?: string }) =>
+    typeof value === 'number' && context?.source !== undefined ? nativeJSON.rawJSON(context.source) : value);
+}
+
+/** Decode JSON while retaining exact decimal tokens for integers outside JavaScript's safe range. */
+export function parseExactIntegerJSON(text: string): unknown {
+  return JSON.parse(text, (_key, field: unknown, context?: { source?: string }) =>
+    typeof field === 'number' && !Number.isSafeInteger(field) && context?.source && signedIntegerToken.test(context.source)
+      ? nativeJSON.rawJSON(context.source) : field);
+}
+
+/** JSON-wire codec for records with signed integer fields. An optional decoder validates the application type. */
+export function exactIntegerJSONCodec<T>(decode?: (value: unknown) => T): Codec<T> {
+  return {
+    typeName: 'json', wireKind: 'json',
+    encode(value) {
+      const data = JSON.stringify(value, (_key, field: unknown) => {
+        if (typeof field === 'number' && Number.isInteger(field) && !Number.isSafeInteger(field)) {
+          throw new RangeError('use a raw JSON token for integers outside the safe number range');
+        }
+        return field;
+      });
+      if (data === undefined) throw new TypeError('value cannot be encoded as JSON');
+      return { kind: 'json', data };
+    },
+    decode(wire) {
+      if (wire.kind !== 'json' || typeof wire.data !== 'string') throw new TypeError('expected Dex JSON wire data');
+      const value = parseExactIntegerJSON(wire.data);
+      return decode ? decode(value) : value as T;
+    },
+  };
+}
 
 /** Connector configuration; omitted fields use manifest defaults. */
 export interface Config {
@@ -77,7 +143,7 @@ export interface SearchPartnersInput {
 /** Partner is one matching company partner's public identity. */
 export interface Partner {
   /** ID is Odoo's numeric partner ID. */
-  "id": number;
+  "id": SignedInteger;
   /** Name is the company partner's display name. */
   "name": string;
 }
@@ -85,6 +151,214 @@ export interface Partner {
 export interface PartnerSearchPage {
   /** Partners are matching companies in Odoo's default search order. */
   "partners": Array<Partner> | null;
+}
+/** ListContactsInput selects a bounded contact page. */
+export interface ListContactsInput {
+  /** Limit is one through one hundred. */
+  "limit": SignedInteger;
+  /** Offset skips this many records. */
+  "offset": SignedInteger;
+}
+/** Contact is the public identity and communication fields of an Odoo partner. */
+export interface Contact {
+  /** ID is the positive Odoo record ID. */
+  "id": SignedInteger;
+  /** Name is the partner display name. */
+  "name": string;
+  /** Email is the contact email, when set. */
+  "email": string;
+  /** Phone is the contact phone, when set. */
+  "phone": string;
+}
+/** ContactsPage contains one bounded page of contacts. */
+export interface ContactsPage {
+  /** Contacts are the records in Odoo's search order. */
+  "contacts": Array<Contact> | null;
+}
+/** GetContactInput selects a contact by Odoo record ID. */
+export interface GetContactInput {
+  /** ID is a positive contact record ID. */
+  "id": SignedInteger;
+}
+/** CreateContactInput supplies one contact's communication fields. */
+export interface CreateContactInput {
+  /** Name is the required contact name. */
+  "name": string;
+  /** Email is an optional contact email used for read-back. */
+  "email": string;
+  /** Phone is an optional contact phone. */
+  "phone": string;
+}
+/** CreatedContact identifies the new contact. */
+export interface CreatedContact {
+  /** ID is the created Odoo record ID. */
+  "id": SignedInteger;
+}
+/** UpdateContactInput sets a contact's name, email, and phone to absolute values. */
+export interface UpdateContactInput {
+  /** ID is a positive contact record ID. */
+  "id": SignedInteger;
+  /** Name is the new required contact name. */
+  "name": string;
+  /** Email is the new email; blank clears it. */
+  "email": string;
+  /** Phone is the new phone; blank clears it. */
+  "phone": string;
+}
+/** UpdatedContact identifies the updated contact. */
+export interface UpdatedContact {
+  /** ID is the updated Odoo record ID. */
+  "id": SignedInteger;
+}
+/** DeleteContactInput selects a contact to delete. */
+export interface DeleteContactInput {
+  /** ID is a positive contact record ID. */
+  "id": SignedInteger;
+}
+/** DeletedContact identifies the deleted contact. */
+export interface DeletedContact {
+  /** ID is the deleted Odoo record ID. */
+  "id": SignedInteger;
+}
+/** ListOpportunitiesInput selects a bounded opportunity page. */
+export interface ListOpportunitiesInput {
+  /** Limit is one through one hundred. */
+  "limit": SignedInteger;
+  /** Offset skips this many records. */
+  "offset": SignedInteger;
+}
+/** Opportunity is a CRM opportunity's public contact information. */
+export interface Opportunity {
+  /** ID is the positive CRM record ID. */
+  "id": SignedInteger;
+  /** Name is the opportunity title. */
+  "name": string;
+  /** EmailFrom is the prospect's email, when set. */
+  "emailFrom": string;
+  /** Phone is the prospect's phone, when set. */
+  "phone": string;
+}
+/** OpportunitiesPage contains a bounded page of CRM opportunities. */
+export interface OpportunitiesPage {
+  /** Opportunities are the returned CRM records. */
+  "opportunities": Array<Opportunity> | null;
+}
+/** GetOpportunityInput selects one opportunity. */
+export interface GetOpportunityInput {
+  /** ID is a positive CRM record ID. */
+  "id": SignedInteger;
+}
+/** CreateOpportunityInput supplies an opportunity title and prospect details. */
+export interface CreateOpportunityInput {
+  /** Name is the required opportunity title. */
+  "name": string;
+  /** EmailFrom is an optional prospect email used for read-back. */
+  "emailFrom": string;
+  /** Phone is an optional prospect phone. */
+  "phone": string;
+}
+/** CreatedOpportunity identifies the new opportunity. */
+export interface CreatedOpportunity {
+  /** ID is the new CRM record ID. */
+  "id": SignedInteger;
+}
+/** UpdateOpportunityInput sets the title and prospect details. */
+export interface UpdateOpportunityInput {
+  /** ID is a positive CRM record ID. */
+  "id": SignedInteger;
+  /** Name is the required title. */
+  "name": string;
+  /** EmailFrom is the new email; blank clears it. */
+  "emailFrom": string;
+  /** Phone is the new phone; blank clears it. */
+  "phone": string;
+}
+/** UpdatedOpportunity identifies the updated opportunity. */
+export interface UpdatedOpportunity {
+  /** ID is the CRM record ID. */
+  "id": SignedInteger;
+}
+/** DeleteOpportunityInput selects one opportunity. */
+export interface DeleteOpportunityInput {
+  /** ID is a positive CRM record ID. */
+  "id": SignedInteger;
+}
+/** DeletedOpportunity identifies the removed opportunity. */
+export interface DeletedOpportunity {
+  /** ID is the CRM record ID. */
+  "id": SignedInteger;
+}
+/** ListRecordsInput selects a model, safe fields, and a bounded page. */
+export interface ListRecordsInput {
+  /** Model is res.partner, crm.lead, mail.activity, or a custom x_ model. */
+  "model": string;
+  /** Fields lists one to twenty non-secret fields to return. */
+  "fields": Array<string> | null;
+  /** Limit is one through one hundred. */
+  "limit": SignedInteger;
+  /** Offset skips this many rows. */
+  "offset": SignedInteger;
+}
+/** Record is an Odoo model row containing only explicitly selected safe fields. */
+export interface Record {
+  /** ID is the positive Odoo record ID. */
+  "id": SignedInteger;
+  /** Fields contains the selected non-secret model fields. */
+  "fields": { [key: string]: unknown | null } | null;
+}
+/** RecordsPage contains one bounded page of Odoo model rows. */
+export interface RecordsPage {
+  /** Records are the selected rows in Odoo search order. */
+  "records": Array<Record> | null;
+}
+/** GetRecordInput selects a model row and its returned fields. */
+export interface GetRecordInput {
+  /** Model is a supported Odoo model name. */
+  "model": string;
+  /** ID is a positive record ID. */
+  "id": SignedInteger;
+  /** Fields lists one to twenty non-secret fields. */
+  "fields": Array<string> | null;
+}
+/** CreateRecordInput supplies a model row. */
+export interface CreateRecordInput {
+  /** Model is a supported Odoo model name. */
+  "model": string;
+  /** Values contains non-secret JSON field values. */
+  "values": { [key: string]: unknown | null } | null;
+  /** ReadBackField is ignored; a caller-selected field cannot prove which request created a row. */
+  "readBackField"?: string | undefined;
+}
+/** CreatedRecord identifies the new Odoo row. */
+export interface CreatedRecord {
+  /** ID is the positive new record ID. */
+  "id": SignedInteger;
+}
+/** UpdateRecordInput sets selected model fields to absolute values. */
+export interface UpdateRecordInput {
+  /** Model is a supported Odoo model name. */
+  "model": string;
+  /** ID is a positive record ID. */
+  "id": SignedInteger;
+  /** Values contains non-secret absolute field values. */
+  "values": { [key: string]: unknown | null } | null;
+}
+/** UpdatedRecord identifies the updated Odoo row. */
+export interface UpdatedRecord {
+  /** ID is the positive record ID. */
+  "id": SignedInteger;
+}
+/** DeleteRecordInput selects a model row to delete. */
+export interface DeleteRecordInput {
+  /** Model is a supported Odoo model name. */
+  "model": string;
+  /** ID is a positive record ID. */
+  "id": SignedInteger;
+}
+/** DeletedRecord identifies the removed Odoo row. */
+export interface DeletedRecord {
+  /** ID is the positive record ID. */
+  "id": SignedInteger;
 }
 
 /** Runtime validator for SearchPartnersInput. */
@@ -95,7 +369,7 @@ export const SearchPartnersInputSchema = z.strictObject({
 
 /** Runtime validator for Partner. */
 export const PartnerSchema = z.strictObject({
-  "id": z.number().int(),
+  "id": signedIntegerSchema,
   "name": z.string(),
 }) satisfies z.ZodType<Partner>;
 
@@ -103,3 +377,182 @@ export const PartnerSchema = z.strictObject({
 export const PartnerSearchPageSchema = z.strictObject({
   "partners": z.array(PartnerSchema).nullable(),
 }) satisfies z.ZodType<PartnerSearchPage>;
+
+/** Runtime validator for ListContactsInput. */
+export const ListContactsInputSchema = z.strictObject({
+  "limit": signedIntegerSchema,
+  "offset": signedIntegerSchema,
+}) satisfies z.ZodType<ListContactsInput>;
+
+/** Runtime validator for Contact. */
+export const ContactSchema = z.strictObject({
+  "id": signedIntegerSchema,
+  "name": z.string(),
+  "email": z.string(),
+  "phone": z.string(),
+}) satisfies z.ZodType<Contact>;
+
+/** Runtime validator for ContactsPage. */
+export const ContactsPageSchema = z.strictObject({
+  "contacts": z.array(ContactSchema).nullable(),
+}) satisfies z.ZodType<ContactsPage>;
+
+/** Runtime validator for GetContactInput. */
+export const GetContactInputSchema = z.strictObject({
+  "id": signedIntegerSchema,
+}) satisfies z.ZodType<GetContactInput>;
+
+/** Runtime validator for CreateContactInput. */
+export const CreateContactInputSchema = z.strictObject({
+  "name": z.string(),
+  "email": z.string(),
+  "phone": z.string(),
+}) satisfies z.ZodType<CreateContactInput>;
+
+/** Runtime validator for CreatedContact. */
+export const CreatedContactSchema = z.strictObject({
+  "id": signedIntegerSchema,
+}) satisfies z.ZodType<CreatedContact>;
+
+/** Runtime validator for UpdateContactInput. */
+export const UpdateContactInputSchema = z.strictObject({
+  "id": signedIntegerSchema,
+  "name": z.string(),
+  "email": z.string(),
+  "phone": z.string(),
+}) satisfies z.ZodType<UpdateContactInput>;
+
+/** Runtime validator for UpdatedContact. */
+export const UpdatedContactSchema = z.strictObject({
+  "id": signedIntegerSchema,
+}) satisfies z.ZodType<UpdatedContact>;
+
+/** Runtime validator for DeleteContactInput. */
+export const DeleteContactInputSchema = z.strictObject({
+  "id": signedIntegerSchema,
+}) satisfies z.ZodType<DeleteContactInput>;
+
+/** Runtime validator for DeletedContact. */
+export const DeletedContactSchema = z.strictObject({
+  "id": signedIntegerSchema,
+}) satisfies z.ZodType<DeletedContact>;
+
+/** Runtime validator for ListOpportunitiesInput. */
+export const ListOpportunitiesInputSchema = z.strictObject({
+  "limit": signedIntegerSchema,
+  "offset": signedIntegerSchema,
+}) satisfies z.ZodType<ListOpportunitiesInput>;
+
+/** Runtime validator for Opportunity. */
+export const OpportunitySchema = z.strictObject({
+  "id": signedIntegerSchema,
+  "name": z.string(),
+  "emailFrom": z.string(),
+  "phone": z.string(),
+}) satisfies z.ZodType<Opportunity>;
+
+/** Runtime validator for OpportunitiesPage. */
+export const OpportunitiesPageSchema = z.strictObject({
+  "opportunities": z.array(OpportunitySchema).nullable(),
+}) satisfies z.ZodType<OpportunitiesPage>;
+
+/** Runtime validator for GetOpportunityInput. */
+export const GetOpportunityInputSchema = z.strictObject({
+  "id": signedIntegerSchema,
+}) satisfies z.ZodType<GetOpportunityInput>;
+
+/** Runtime validator for CreateOpportunityInput. */
+export const CreateOpportunityInputSchema = z.strictObject({
+  "name": z.string(),
+  "emailFrom": z.string(),
+  "phone": z.string(),
+}) satisfies z.ZodType<CreateOpportunityInput>;
+
+/** Runtime validator for CreatedOpportunity. */
+export const CreatedOpportunitySchema = z.strictObject({
+  "id": signedIntegerSchema,
+}) satisfies z.ZodType<CreatedOpportunity>;
+
+/** Runtime validator for UpdateOpportunityInput. */
+export const UpdateOpportunityInputSchema = z.strictObject({
+  "id": signedIntegerSchema,
+  "name": z.string(),
+  "emailFrom": z.string(),
+  "phone": z.string(),
+}) satisfies z.ZodType<UpdateOpportunityInput>;
+
+/** Runtime validator for UpdatedOpportunity. */
+export const UpdatedOpportunitySchema = z.strictObject({
+  "id": signedIntegerSchema,
+}) satisfies z.ZodType<UpdatedOpportunity>;
+
+/** Runtime validator for DeleteOpportunityInput. */
+export const DeleteOpportunityInputSchema = z.strictObject({
+  "id": signedIntegerSchema,
+}) satisfies z.ZodType<DeleteOpportunityInput>;
+
+/** Runtime validator for DeletedOpportunity. */
+export const DeletedOpportunitySchema = z.strictObject({
+  "id": signedIntegerSchema,
+}) satisfies z.ZodType<DeletedOpportunity>;
+
+/** Runtime validator for ListRecordsInput. */
+export const ListRecordsInputSchema = z.strictObject({
+  "model": z.string(),
+  "fields": z.array(z.string()).nullable(),
+  "limit": signedIntegerSchema,
+  "offset": signedIntegerSchema,
+}) satisfies z.ZodType<ListRecordsInput>;
+
+/** Runtime validator for Record. */
+export const RecordSchema = z.strictObject({
+  "id": signedIntegerSchema,
+  "fields": z.record(z.string(), z.unknown().nullable()).nullable(),
+}) satisfies z.ZodType<Record>;
+
+/** Runtime validator for RecordsPage. */
+export const RecordsPageSchema = z.strictObject({
+  "records": z.array(RecordSchema).nullable(),
+}) satisfies z.ZodType<RecordsPage>;
+
+/** Runtime validator for GetRecordInput. */
+export const GetRecordInputSchema = z.strictObject({
+  "model": z.string(),
+  "id": signedIntegerSchema,
+  "fields": z.array(z.string()).nullable(),
+}) satisfies z.ZodType<GetRecordInput>;
+
+/** Runtime validator for CreateRecordInput. */
+export const CreateRecordInputSchema = z.strictObject({
+  "model": z.string(),
+  "values": z.record(z.string(), z.unknown().nullable()).nullable(),
+  "readBackField": z.string().optional(),
+}) satisfies z.ZodType<CreateRecordInput>;
+
+/** Runtime validator for CreatedRecord. */
+export const CreatedRecordSchema = z.strictObject({
+  "id": signedIntegerSchema,
+}) satisfies z.ZodType<CreatedRecord>;
+
+/** Runtime validator for UpdateRecordInput. */
+export const UpdateRecordInputSchema = z.strictObject({
+  "model": z.string(),
+  "id": signedIntegerSchema,
+  "values": z.record(z.string(), z.unknown().nullable()).nullable(),
+}) satisfies z.ZodType<UpdateRecordInput>;
+
+/** Runtime validator for UpdatedRecord. */
+export const UpdatedRecordSchema = z.strictObject({
+  "id": signedIntegerSchema,
+}) satisfies z.ZodType<UpdatedRecord>;
+
+/** Runtime validator for DeleteRecordInput. */
+export const DeleteRecordInputSchema = z.strictObject({
+  "model": z.string(),
+  "id": signedIntegerSchema,
+}) satisfies z.ZodType<DeleteRecordInput>;
+
+/** Runtime validator for DeletedRecord. */
+export const DeletedRecordSchema = z.strictObject({
+  "id": signedIntegerSchema,
+}) satisfies z.ZodType<DeletedRecord>;

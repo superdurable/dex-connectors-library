@@ -5,7 +5,414 @@
 import { goToBranch, newQueryStep, type Query, type QueryResult, type QueryStep, type QueryStepConfig } from '@superdurable/connectors-sdk';
 import type { StepTarget } from '@superdurable/dex';
 import type { Connection } from './connection.js';
-import type { ListPlaylistTracksInput, PlaylistTrackPage } from './models.js';
+import type { GetTrackInput, TrackSummary, SearchTracksInput, TrackSummaryPage, GetArtistInput, ArtistSummary, ListArtistAlbumsInput, AlbumSummaryPage, SearchArtistsInput, ArtistSummaryPage, GetAlbumInput, AlbumSummary, ListAlbumTracksInput, AlbumTrackPage, SearchAlbumsInput, ListUserPlaylistsInput, PlaylistSummaryPage, SearchPlaylistsInput, GetPlaylistInput, PlaylistSummary, ListPlaylistTracksInput, PlaylistTrackPage } from './models.js';
+
+/** Configuration for the getTrack connector Step. */
+export interface GetTrackStepConfig<StepInput, OperationInput = GetTrackInput, OperationOutput = TrackSummary> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getTrack(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** The track was loaded. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** The Spotify OAuth grant is invalid or revoked. */
+  authorizationRevoked?: StepTarget<QueryResult<OperationOutput>>;
+  /** Spotify denied access to this track. */
+  accessDenied?: StepTarget<QueryResult<OperationOutput>>;
+  /** Spotify could not find this track. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Spotify conclusively rejected the track query. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Spotify returned invalid or oversized track metadata. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** The track ID, market, or local connection is invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getTrack Step from a named connection. */
+export function newGetTrackStep<StepInput, OperationInput = GetTrackInput, OperationOutput = TrackSummary>(configuration: GetTrackStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, authorizationRevoked, accessDenied, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getTrack(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(authorizationRevoked ? [goToBranch("authorizationRevoked", authorizationRevoked)] : []),
+    ...(accessDenied ? [goToBranch("accessDenied", accessDenied)] : []),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the searchTracks connector Step. */
+export interface SearchTracksStepConfig<StepInput, OperationInput = SearchTracksInput, OperationOutput = TrackSummaryPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ searchTracks(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** The track search page was loaded. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** The Spotify OAuth grant is invalid or revoked. */
+  authorizationRevoked?: StepTarget<QueryResult<OperationOutput>>;
+  /** Spotify denied the track search. */
+  accessDenied?: StepTarget<QueryResult<OperationOutput>>;
+  /** Spotify could not resolve the track search. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Spotify conclusively rejected the track search. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Spotify returned invalid or oversized track results. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** The query, market, page settings, or local connection is invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the searchTracks Step from a named connection. */
+export function newSearchTracksStep<StepInput, OperationInput = SearchTracksInput, OperationOutput = TrackSummaryPage>(configuration: SearchTracksStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, authorizationRevoked, accessDenied, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.searchTracks(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(authorizationRevoked ? [goToBranch("authorizationRevoked", authorizationRevoked)] : []),
+    ...(accessDenied ? [goToBranch("accessDenied", accessDenied)] : []),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getArtist connector Step. */
+export interface GetArtistStepConfig<StepInput, OperationInput = GetArtistInput, OperationOutput = ArtistSummary> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getArtist(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** The artist was loaded. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** The Spotify OAuth grant is invalid or revoked. */
+  authorizationRevoked?: StepTarget<QueryResult<OperationOutput>>;
+  /** Spotify denied access to this artist. */
+  accessDenied?: StepTarget<QueryResult<OperationOutput>>;
+  /** Spotify could not find this artist. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Spotify conclusively rejected the artist query. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Spotify returned invalid or oversized artist metadata. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** The artist ID or local connection is invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getArtist Step from a named connection. */
+export function newGetArtistStep<StepInput, OperationInput = GetArtistInput, OperationOutput = ArtistSummary>(configuration: GetArtistStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, authorizationRevoked, accessDenied, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getArtist(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(authorizationRevoked ? [goToBranch("authorizationRevoked", authorizationRevoked)] : []),
+    ...(accessDenied ? [goToBranch("accessDenied", accessDenied)] : []),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listArtistAlbums connector Step. */
+export interface ListArtistAlbumsStepConfig<StepInput, OperationInput = ListArtistAlbumsInput, OperationOutput = AlbumSummaryPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listArtistAlbums(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** The artist album page was loaded. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** The Spotify OAuth grant is invalid or revoked. */
+  authorizationRevoked?: StepTarget<QueryResult<OperationOutput>>;
+  /** Spotify denied access to this artist's albums. */
+  accessDenied?: StepTarget<QueryResult<OperationOutput>>;
+  /** Spotify could not find this artist. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Spotify conclusively rejected the artist album query. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Spotify returned invalid or oversized artist albums. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** The artist ID, market, page settings, or local connection is invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listArtistAlbums Step from a named connection. */
+export function newListArtistAlbumsStep<StepInput, OperationInput = ListArtistAlbumsInput, OperationOutput = AlbumSummaryPage>(configuration: ListArtistAlbumsStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, authorizationRevoked, accessDenied, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listArtistAlbums(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(authorizationRevoked ? [goToBranch("authorizationRevoked", authorizationRevoked)] : []),
+    ...(accessDenied ? [goToBranch("accessDenied", accessDenied)] : []),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the searchArtists connector Step. */
+export interface SearchArtistsStepConfig<StepInput, OperationInput = SearchArtistsInput, OperationOutput = ArtistSummaryPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ searchArtists(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** The artist search page was loaded. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** The Spotify OAuth grant is invalid or revoked. */
+  authorizationRevoked?: StepTarget<QueryResult<OperationOutput>>;
+  /** Spotify denied the artist search. */
+  accessDenied?: StepTarget<QueryResult<OperationOutput>>;
+  /** Spotify could not resolve the artist search. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Spotify conclusively rejected the artist search. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Spotify returned invalid or oversized artist results. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** The query, market, page settings, or local connection is invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the searchArtists Step from a named connection. */
+export function newSearchArtistsStep<StepInput, OperationInput = SearchArtistsInput, OperationOutput = ArtistSummaryPage>(configuration: SearchArtistsStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, authorizationRevoked, accessDenied, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.searchArtists(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(authorizationRevoked ? [goToBranch("authorizationRevoked", authorizationRevoked)] : []),
+    ...(accessDenied ? [goToBranch("accessDenied", accessDenied)] : []),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getAlbum connector Step. */
+export interface GetAlbumStepConfig<StepInput, OperationInput = GetAlbumInput, OperationOutput = AlbumSummary> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getAlbum(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** The album was loaded. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** The Spotify OAuth grant is invalid or revoked. */
+  authorizationRevoked?: StepTarget<QueryResult<OperationOutput>>;
+  /** Spotify denied access to this album. */
+  accessDenied?: StepTarget<QueryResult<OperationOutput>>;
+  /** Spotify could not find this album. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Spotify conclusively rejected the album query. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Spotify returned invalid or oversized album metadata. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** The album ID or local connection is invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getAlbum Step from a named connection. */
+export function newGetAlbumStep<StepInput, OperationInput = GetAlbumInput, OperationOutput = AlbumSummary>(configuration: GetAlbumStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, authorizationRevoked, accessDenied, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getAlbum(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(authorizationRevoked ? [goToBranch("authorizationRevoked", authorizationRevoked)] : []),
+    ...(accessDenied ? [goToBranch("accessDenied", accessDenied)] : []),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listAlbumTracks connector Step. */
+export interface ListAlbumTracksStepConfig<StepInput, OperationInput = ListAlbumTracksInput, OperationOutput = AlbumTrackPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listAlbumTracks(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** The album track page was loaded. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** The Spotify OAuth grant is invalid or revoked. */
+  authorizationRevoked?: StepTarget<QueryResult<OperationOutput>>;
+  /** Spotify denied access to these album tracks. */
+  accessDenied?: StepTarget<QueryResult<OperationOutput>>;
+  /** Spotify could not find this album. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Spotify conclusively rejected the album track query. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Spotify returned invalid or oversized album tracks. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** The album ID, market, page settings, or local connection is invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listAlbumTracks Step from a named connection. */
+export function newListAlbumTracksStep<StepInput, OperationInput = ListAlbumTracksInput, OperationOutput = AlbumTrackPage>(configuration: ListAlbumTracksStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, authorizationRevoked, accessDenied, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listAlbumTracks(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(authorizationRevoked ? [goToBranch("authorizationRevoked", authorizationRevoked)] : []),
+    ...(accessDenied ? [goToBranch("accessDenied", accessDenied)] : []),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the searchAlbums connector Step. */
+export interface SearchAlbumsStepConfig<StepInput, OperationInput = SearchAlbumsInput, OperationOutput = AlbumSummaryPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ searchAlbums(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** The album search page was loaded. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** The Spotify OAuth grant is invalid or revoked. */
+  authorizationRevoked?: StepTarget<QueryResult<OperationOutput>>;
+  /** Spotify denied the album search. */
+  accessDenied?: StepTarget<QueryResult<OperationOutput>>;
+  /** Spotify could not resolve the album search. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Spotify conclusively rejected the album search. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Spotify returned invalid or oversized album results. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** The query, market, page settings, or local connection is invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the searchAlbums Step from a named connection. */
+export function newSearchAlbumsStep<StepInput, OperationInput = SearchAlbumsInput, OperationOutput = AlbumSummaryPage>(configuration: SearchAlbumsStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, authorizationRevoked, accessDenied, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.searchAlbums(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(authorizationRevoked ? [goToBranch("authorizationRevoked", authorizationRevoked)] : []),
+    ...(accessDenied ? [goToBranch("accessDenied", accessDenied)] : []),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listUserPlaylists connector Step. */
+export interface ListUserPlaylistsStepConfig<StepInput, OperationInput = ListUserPlaylistsInput, OperationOutput = PlaylistSummaryPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listUserPlaylists(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** The playlist page was loaded. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** The Spotify OAuth grant is invalid or revoked. */
+  authorizationRevoked?: StepTarget<QueryResult<OperationOutput>>;
+  /** The user cannot read this playlist collection. */
+  accessDenied?: StepTarget<QueryResult<OperationOutput>>;
+  /** Spotify could not find this playlist collection. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Spotify conclusively rejected the request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Spotify returned invalid or oversized playlist metadata. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** The page settings or local connection is invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listUserPlaylists Step from a named connection. */
+export function newListUserPlaylistsStep<StepInput, OperationInput = ListUserPlaylistsInput, OperationOutput = PlaylistSummaryPage>(configuration: ListUserPlaylistsStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, authorizationRevoked, accessDenied, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listUserPlaylists(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(authorizationRevoked ? [goToBranch("authorizationRevoked", authorizationRevoked)] : []),
+    ...(accessDenied ? [goToBranch("accessDenied", accessDenied)] : []),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the searchPlaylists connector Step. */
+export interface SearchPlaylistsStepConfig<StepInput, OperationInput = SearchPlaylistsInput, OperationOutput = PlaylistSummaryPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ searchPlaylists(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** The search result page was loaded. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** The Spotify OAuth grant is invalid or revoked. */
+  authorizationRevoked?: StepTarget<QueryResult<OperationOutput>>;
+  /** Spotify denied this search. */
+  accessDenied?: StepTarget<QueryResult<OperationOutput>>;
+  /** Spotify could not resolve this search. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Spotify conclusively rejected the search. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Spotify returned invalid or oversized search results. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** The query, page settings, or local connection is invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the searchPlaylists Step from a named connection. */
+export function newSearchPlaylistsStep<StepInput, OperationInput = SearchPlaylistsInput, OperationOutput = PlaylistSummaryPage>(configuration: SearchPlaylistsStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, authorizationRevoked, accessDenied, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.searchPlaylists(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(authorizationRevoked ? [goToBranch("authorizationRevoked", authorizationRevoked)] : []),
+    ...(accessDenied ? [goToBranch("accessDenied", accessDenied)] : []),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getPlaylist connector Step. */
+export interface GetPlaylistStepConfig<StepInput, OperationInput = GetPlaylistInput, OperationOutput = PlaylistSummary> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getPlaylist(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** The playlist metadata was loaded. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** The Spotify OAuth grant is invalid or revoked. */
+  authorizationRevoked?: StepTarget<QueryResult<OperationOutput>>;
+  /** The user cannot access this playlist. */
+  accessDenied?: StepTarget<QueryResult<OperationOutput>>;
+  /** Spotify could not find this playlist. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Spotify conclusively rejected the request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Spotify returned invalid or oversized playlist metadata. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** The playlist ID or local connection is invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getPlaylist Step from a named connection. */
+export function newGetPlaylistStep<StepInput, OperationInput = GetPlaylistInput, OperationOutput = PlaylistSummary>(configuration: GetPlaylistStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, authorizationRevoked, accessDenied, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getPlaylist(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(authorizationRevoked ? [goToBranch("authorizationRevoked", authorizationRevoked)] : []),
+    ...(accessDenied ? [goToBranch("accessDenied", accessDenied)] : []),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
 
 /** Configuration for the listPlaylistTracks connector Step. */
 export interface ListPlaylistTracksStepConfig<StepInput, OperationInput = ListPlaylistTracksInput, OperationOutput = PlaylistTrackPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {

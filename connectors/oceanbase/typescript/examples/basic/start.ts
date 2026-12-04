@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { Client, Registry, openBlobCache } from '@superdurable/dex';
 import { loadFromEnvironment } from '@superdurable/connectors-sdk/projectconfig';
-import { ListInstancesInputSchema, newProjectConnection } from '../../src/index.js';
+import { ListInstancesInputSchema, newProjectConnection } from '@superdurable/connector-oceanbase';
 import { ConnectionName, OceanbaseInspectionFlow } from './flow.js';
 
 const input = ListInstancesInputSchema.parse(JSON.parse(process.argv[2] || '{}') as unknown);

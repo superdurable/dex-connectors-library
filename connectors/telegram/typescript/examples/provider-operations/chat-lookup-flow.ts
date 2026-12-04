@@ -1,12 +1,12 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { Attribute, StepList, gracefulComplete, jsonCodec, type Context, type Flow, type PersistenceSchema, type Step, type StepDecision } from '@superdurable/dex';
+import { Attribute, StepList, gracefulComplete, type Context, type Flow, type PersistenceSchema, type Step, type StepDecision } from '@superdurable/dex';
 import type { QueryResult } from '@superdurable/connectors-sdk';
-import { newGetChatStep, type Chat, type Connection, type GetChatInput } from '@superdurable/connector-telegram';
+import { exactIntegerJSONCodec, newGetChatStep, type Chat, type Connection, type GetChatInput } from '@superdurable/connector-telegram';
 
 export const ConnectionName = 'telegram';
-const chatAttribute = new Attribute<Chat>('telegram-typescript-chat', jsonCodec<Chat>());
+const chatAttribute = new Attribute<Chat>('telegram-typescript-chat', exactIntegerJSONCodec<Chat>());
 
 /** Read metadata for one bot-accessible Telegram chat. */
 export class ChatLookupFlow implements Flow<GetChatInput> {
@@ -32,7 +32,7 @@ export class ChatLookupFlow implements Flow<GetChatInput> {
 // dex:group group-id:chat-lookup group-label:"Chat lookup"
 // dex:explanation text:"Persist the chat metadata and complete the Flow."
 export class CompleteChatLookup implements Step<QueryResult<Chat>> {
-  readonly inputCodec = jsonCodec<QueryResult<Chat>>();
+  readonly inputCodec = exactIntegerJSONCodec<QueryResult<Chat>>();
   getStepType(): string { return 'CompleteTelegramChatLookup'; }
   execute(context: Context, result: QueryResult<Chat>): StepDecision {
     chatAttribute.set(context, result.value);

@@ -8369,6 +8369,118 @@
           "state": "claimed"
         }
       }
+    },
+    {
+      "callId": "0815d39b-c020-5e98-adae-1f27f5a70e36",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"13579\",\"event_id\":\"67890\",\"name\":\"General Admission\",\"quantity_total\":9223372036854775807}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/events/67890/ticket_classes/",
+          "requestBody": {
+            "ticket_class": {
+              "free": true,
+              "name": "General Admission",
+              "quantity_total": 9223372036854775807
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "created",
+        "failureKind": "",
+        "heartbeat": {
+          "attempt": 1,
+          "callId": "0815d39b-c020-5e98-adae-1f27f5a70e36",
+          "providerId": "13579",
+          "sendCount": 1,
+          "state": "claimed"
+        },
+        "output": {
+          "eventId": "67890",
+          "id": "13579",
+          "name": "General Admission",
+          "quantityTotal": 9223372036854775807
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "0815d39b-c020-5e98-adae-1f27f5a70e36",
+      "input": {
+        "eventId": "67890",
+        "name": "General Admission",
+        "quantityTotal": 9223372036854775807
+      },
+      "name": "createTicketClass-exact-int64",
+      "operation": "createTicketClass"
+    },
+    {
+      "callId": "c0000036-1111-5111-8111-111111111111",
+      "exchanges": [
+        {
+          "body": "{\"orders\":[{\"id\":\"24680\",\"event_id\":\"67890\",\"status\":\"placed\",\"created\":\"2026-11-07T10:00:00Z\"}],\"pagination\":{\"page_number\":2,\"page_count\":9223372036854775807}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/organizations/12345/orders/",
+          "query": {
+            "page": [
+              "2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "orders": [
+            {
+              "createdAt": "2026-11-07T10:00:00Z",
+              "eventId": "67890",
+              "id": "24680",
+              "status": "placed"
+            }
+          ],
+          "pageCount": 9223372036854775807,
+          "pageNumber": 2
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "organizationId": "12345",
+        "page": 2
+      },
+      "name": "listOrdersByOrganization-exact-int64",
+      "operation": "listOrdersByOrganization"
     }
   ],
   "schemaVersion": 1

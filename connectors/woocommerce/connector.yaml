@@ -11,13 +11,14 @@ spec:
   provider: woocommerce
   languages:
     python:
-      version: v0.1.0
-      operations: [listOrders, getOrder]
+      version: v0.2.0
+      operations: [listOrders, getOrder, createOrder, updateOrder, listCustomers, getCustomer, createCustomer, updateCustomer, deleteCustomer, listProducts, getProduct, createProduct, updateProduct, deleteProduct, deleteOrder]
       triggers: []
     typescript:
-      version: v0.1.0
+      version: v0.2.0
       package: "@superdurable/connector-woocommerce"
-      operations: [listOrders, getOrder]
+      operations: [listOrders, getOrder, createOrder, updateOrder, listCustomers, getCustomer, createCustomer, updateCustomer, deleteCustomer, listProducts, getProduct, createProduct, updateProduct, deleteProduct, deleteOrder]
+      exactIntegerModels: [ListOrdersInput, Order, GetOrderInput, OrderLineItem, CreateOrderInput, UpdateOrderInput, DeleteOrderInput, Customer, ListCustomersInput, GetCustomerInput, UpdateCustomerInput, DeleteCustomerInput, Product, ListProductsInput, GetProductInput, UpdateProductInput, DeleteProductInput]
       triggers: []
   codegen:
     go:
@@ -116,7 +117,7 @@ spec:
       branches:
         - {id: created, goName: Created, description: "The order was created."}
         - {id: providerRejected, goName: ProviderRejected, description: "The provider conclusively rejected the order.", optional: true}
-        - {id: invalidResponse, goName: InvalidResponse, description: "The provider returned malformed or oversized JSON.", optional: true}
+        - {id: invalidResponse, goName: InvalidResponse, description: "The provider returned malformed or oversized JSON.", optional: true, retired: true, retiredReason: "The operation retries an unconfirmed create and selects uncertain when it exhausts its send cap."}
         - {id: uncertain, goName: Uncertain, description: "The capped create outcome could not be confirmed.", optional: true}
         - {id: defect, goName: Defect, description: "Local input or connection credentials are invalid.", optional: true}
       execution:
@@ -215,7 +216,7 @@ spec:
         - {id: created, goName: Created, description: "The customer created successfully."}
         - {id: notFound, goName: NotFound, description: "The customer was not found.", optional: true}
         - {id: providerRejected, goName: ProviderRejected, description: "The provider conclusively rejected the request.", optional: true}
-        - {id: invalidResponse, goName: InvalidResponse, description: "The provider returned malformed or oversized JSON.", optional: true}
+        - {id: invalidResponse, goName: InvalidResponse, description: "The provider returned malformed or oversized JSON.", optional: true, retired: true, retiredReason: "The operation retries an unconfirmed create and selects uncertain when it exhausts its send cap."}
         - {id: uncertain, goName: Uncertain, description: "The capped create outcome could not be confirmed.", optional: true}
         - {id: defect, goName: Defect, description: "Local input or connection credentials are invalid.", optional: true}
       execution:
@@ -338,7 +339,7 @@ spec:
         - {id: created, goName: Created, description: "The product created successfully."}
         - {id: notFound, goName: NotFound, description: "The product was not found.", optional: true}
         - {id: providerRejected, goName: ProviderRejected, description: "The provider conclusively rejected the request.", optional: true}
-        - {id: invalidResponse, goName: InvalidResponse, description: "The provider returned malformed or oversized JSON.", optional: true}
+        - {id: invalidResponse, goName: InvalidResponse, description: "The provider returned malformed or oversized JSON.", optional: true, retired: true, retiredReason: "The operation retries an unconfirmed create and selects uncertain when it exhausts its send cap."}
         - {id: uncertain, goName: Uncertain, description: "The capped create outcome could not be confirmed.", optional: true}
         - {id: defect, goName: Defect, description: "Local input or connection credentials are invalid.", optional: true}
       execution:

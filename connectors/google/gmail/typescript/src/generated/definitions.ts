@@ -9,6 +9,159 @@ export const ConnectorID = "gmail";
 /** Provider identity for named connections. */
 export const ProviderID = "google";
 
+/** Branch IDs for listMessages. */
+export const ListMessagesBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Gmail returned the selected message page. */
+export const ListMessagesBranchListed = ListMessagesBranch.Listed;
+/** Gmail conclusively rejected the search. */
+export const ListMessagesBranchProviderRejected = ListMessagesBranch.ProviderRejected;
+/** Gmail returned malformed or oversized message list JSON. */
+export const ListMessagesBranchInvalidResponse = ListMessagesBranch.InvalidResponse;
+/** Local search input or credentials are invalid. */
+export const ListMessagesBranchDefect = ListMessagesBranch.Defect;
+/** Manifest definition for listMessages. */
+export const ListMessagesDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listMessages" },
+  branches: [
+    { id: "listed", description: "Gmail returned the selected message page." },
+    { id: "providerRejected", description: "Gmail conclusively rejected the search.", optional: true },
+    { id: "invalidResponse", description: "Gmail returned malformed or oversized message list JSON.", optional: true },
+    { id: "defect", description: "Local search input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listMessages. */
+export const ListMessagesMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listThreads. */
+export const ListThreadsBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Gmail returned the selected thread page. */
+export const ListThreadsBranchListed = ListThreadsBranch.Listed;
+/** Gmail conclusively rejected the thread search. */
+export const ListThreadsBranchProviderRejected = ListThreadsBranch.ProviderRejected;
+/** Gmail returned malformed or oversized thread list JSON. */
+export const ListThreadsBranchInvalidResponse = ListThreadsBranch.InvalidResponse;
+/** Local thread search input or credentials are invalid. */
+export const ListThreadsBranchDefect = ListThreadsBranch.Defect;
+/** Manifest definition for listThreads. */
+export const ListThreadsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listThreads" },
+  branches: [
+    { id: "listed", description: "Gmail returned the selected thread page." },
+    { id: "providerRejected", description: "Gmail conclusively rejected the thread search.", optional: true },
+    { id: "invalidResponse", description: "Gmail returned malformed or oversized thread list JSON.", optional: true },
+    { id: "defect", description: "Local thread search input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listThreads. */
+export const ListThreadsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getThread. */
+export const GetThreadBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Gmail returned the thread and its messages. */
+export const GetThreadBranchFound = GetThreadBranch.Found;
+/** No thread has that ID. */
+export const GetThreadBranchNotFound = GetThreadBranch.NotFound;
+/** Gmail conclusively rejected the thread read. */
+export const GetThreadBranchProviderRejected = GetThreadBranch.ProviderRejected;
+/** Gmail returned malformed or oversized thread JSON. */
+export const GetThreadBranchInvalidResponse = GetThreadBranch.InvalidResponse;
+/** Local thread ID or credentials are invalid. */
+export const GetThreadBranchDefect = GetThreadBranch.Defect;
+/** Manifest definition for getThread. */
+export const GetThreadDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getThread" },
+  branches: [
+    { id: "found", description: "Gmail returned the thread and its messages." },
+    { id: "notFound", description: "No thread has that ID.", optional: true },
+    { id: "providerRejected", description: "Gmail conclusively rejected the thread read.", optional: true },
+    { id: "invalidResponse", description: "Gmail returned malformed or oversized thread JSON.", optional: true },
+    { id: "defect", description: "Local thread ID or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getThread. */
+export const GetThreadMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listLabels. */
+export const ListLabelsBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Gmail returned its labels. */
+export const ListLabelsBranchListed = ListLabelsBranch.Listed;
+/** Gmail conclusively rejected the label list. */
+export const ListLabelsBranchProviderRejected = ListLabelsBranch.ProviderRejected;
+/** Gmail returned malformed or oversized label JSON. */
+export const ListLabelsBranchInvalidResponse = ListLabelsBranch.InvalidResponse;
+/** Connection credentials are invalid. */
+export const ListLabelsBranchDefect = ListLabelsBranch.Defect;
+/** Manifest definition for listLabels. */
+export const ListLabelsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listLabels" },
+  branches: [
+    { id: "listed", description: "Gmail returned its labels." },
+    { id: "providerRejected", description: "Gmail conclusively rejected the label list.", optional: true },
+    { id: "invalidResponse", description: "Gmail returned malformed or oversized label JSON.", optional: true },
+    { id: "defect", description: "Connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listLabels. */
+export const ListLabelsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getLabel. */
+export const GetLabelBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Gmail returned the label. */
+export const GetLabelBranchFound = GetLabelBranch.Found;
+/** No label has that ID. */
+export const GetLabelBranchNotFound = GetLabelBranch.NotFound;
+/** Gmail conclusively rejected the label read. */
+export const GetLabelBranchProviderRejected = GetLabelBranch.ProviderRejected;
+/** Gmail returned malformed or oversized label JSON. */
+export const GetLabelBranchInvalidResponse = GetLabelBranch.InvalidResponse;
+/** Local label ID or credentials are invalid. */
+export const GetLabelBranchDefect = GetLabelBranch.Defect;
+/** Manifest definition for getLabel. */
+export const GetLabelDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getLabel" },
+  branches: [
+    { id: "found", description: "Gmail returned the label." },
+    { id: "notFound", description: "No label has that ID.", optional: true },
+    { id: "providerRejected", description: "Gmail conclusively rejected the label read.", optional: true },
+    { id: "invalidResponse", description: "Gmail returned malformed or oversized label JSON.", optional: true },
+    { id: "defect", description: "Local label ID or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getLabel. */
+export const GetLabelMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
 /** Branch IDs for getMessage. */
 export const GetMessageBranch = {
   Read: "read",

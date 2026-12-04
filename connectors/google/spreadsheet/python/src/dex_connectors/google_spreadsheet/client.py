@@ -32,6 +32,7 @@ from dex_connectors.sdk.providerhttp import (
     new_provider_http_client,
     read_bounded_body,
     send_traced,
+    validate_base_url,
 )
 
 from ._generated.config import Config as Config
@@ -39,6 +40,16 @@ from ._generated.config import Credentials as Credentials
 from .query_values import encode_query_values
 
 if TYPE_CHECKING:
+    from .document_operations import (
+        AppendRowOperation,
+        ClearValuesOperation,
+        CreateSheetOperation,
+        CreateSpreadsheetOperation,
+        DeleteSheetOperation,
+        DeleteSpreadsheetOperation,
+        GetSpreadsheetOperation,
+        UpdateRowOperation,
+    )
     from .operations import FindRowOperation, GetValuesOperation, UpsertRowOperation
 
 _PATH_SAFE = "-._~$&+=:@"
@@ -71,6 +82,7 @@ def escape_path(value: str) -> str:
 def encode_query(values: Mapping[str, str | Sequence[str]]) -> str:
     """Encode sorted query values like Go url.Values.Encode."""
     return encode_query_values(values)
+
 
 @dataclass(frozen=True, slots=True)
 class ProviderResponse:
@@ -129,6 +141,7 @@ class Client:
             )
         self.config = config
         self.endpoint = config.endpoint.rstrip("/")
+        self.drive_base_url = validate_base_url(config.drive_base_url).rstrip("/")
         self.credentials = credentials
         self.http_client = http_client or new_provider_http_client(25)
         self.now = now or (lambda: datetime.now(UTC))
@@ -150,6 +163,54 @@ class Client:
         from .operations import UpsertRowOperation
 
         return UpsertRowOperation(self)
+
+    def get_spreadsheet(self) -> GetSpreadsheetOperation:
+        """Read the title and tab identities of a spreadsheet."""
+        from .document_operations import GetSpreadsheetOperation
+
+        return GetSpreadsheetOperation(self)
+
+    def create_spreadsheet(self) -> CreateSpreadsheetOperation:
+        """Create a spreadsheet with the supplied title."""
+        from .document_operations import CreateSpreadsheetOperation
+
+        return CreateSpreadsheetOperation(self)
+
+    def delete_spreadsheet(self) -> DeleteSpreadsheetOperation:
+        """Delete an app-accessible spreadsheet."""
+        from .document_operations import DeleteSpreadsheetOperation
+
+        return DeleteSpreadsheetOperation(self)
+
+    def create_sheet(self) -> CreateSheetOperation:
+        """Create a tab with a stable numeric identity."""
+        from .document_operations import CreateSheetOperation
+
+        return CreateSheetOperation(self)
+
+    def delete_sheet(self) -> DeleteSheetOperation:
+        """Delete a tab by its stable numeric identity."""
+        from .document_operations import DeleteSheetOperation
+
+        return DeleteSheetOperation(self)
+
+    def clear_values(self) -> ClearValuesOperation:
+        """Clear the cell values in one spreadsheet range."""
+        from .document_operations import ClearValuesOperation
+
+        return ClearValuesOperation(self)
+
+    def append_row(self) -> AppendRowOperation:
+        """Append a row of raw cell values."""
+        from .document_operations import AppendRowOperation
+
+        return AppendRowOperation(self)
+
+    def update_row(self) -> UpdateRowOperation:
+        """Replace cell values at a known row position."""
+        from .document_operations import UpdateRowOperation
+
+        return UpdateRowOperation(self)
 
     async def aclose(self) -> None:
         """Close the owned provider transport."""
@@ -212,6 +273,31 @@ class Client:
         caller whose wait is cancelled during the body read still knows Google answered.
         """
         target = f"{self.endpoint}/spreadsheets/{escape_path(spreadsheet_id)}{suffix}"
+        return await self._request_url(
+            call,
+            credential,
+            method,
+            target,
+            query,
+            payload,
+            refresh=refresh,
+            write=write,
+            observed_statuses=observed_statuses,
+        )
+
+    async def _request_url(
+        self,
+        call: Call,
+        credential: Credentials,
+        method: str,
+        target: str,
+        query: Mapping[str, str | Sequence[str]],
+        payload: Mapping[str, object] | None = None,
+        *,
+        refresh: bool = True,
+        write: bool = False,
+        observed_statuses: list[int] | None = None,
+    ) -> tuple[ProviderResponse, Credentials]:
         if query:
             target += "?" + encode_query(query)
         for attempt in range(2 if refresh else 1):

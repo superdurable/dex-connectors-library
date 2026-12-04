@@ -18,11 +18,10 @@ from dex_connectors.gowu import (
     Client,
     Config,
     Credentials,
-    GetAccessClientInput,
     new_connection,
 )
 
-from .flow import CONNECTION_NAME, GowuGetAccessClientFlow
+from .flow import CONNECTION_NAME, ApplicationRequest, GowuGetAccessClientFlow
 
 
 @pytest.mark.asyncio
@@ -56,10 +55,10 @@ async def test_query_retries_503_and_persists_result(tmp_path: Path) -> None:
                 registry, cache, dex.ClientOptions(server_address=server_address)
             ) as client:
                 flow_id = f"gowu-python-{uuid4().hex}"
-                await client.start_flow(flow, flow_id, GetAccessClientInput())
+                await client.start_flow(flow, flow_id, ApplicationRequest())
                 result = await asyncio.wait_for(client.wait_for_flow(flow_id, timedelta(seconds=25)), 30)
                 assert result.status == dex.FlowStatus.COMPLETED, result.error_message
-                assert isinstance(result.single_output(AccessClientResult), AccessClientResult)
+                assert result.single_output(AccessClientResult) == AccessClientResult("example", 42)
                 assert len(requests) == 2
         finally:
             await worker.stop()

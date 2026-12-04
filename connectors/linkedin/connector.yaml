@@ -10,6 +10,8 @@ metadata:
 spec:
   provider: linkedin
   languages:
+    rust: {version: v0.1.0, operations: [getAuthenticatedProfile], triggers: [profileChanged]}
+    java: {version: v0.1.0, operations: [getAuthenticatedProfile], triggers: [profileChanged]}
     python:
       version: v0.2.0
       package: dex-connector-linkedin

@@ -48,7 +48,7 @@ def create_client(_http_client: httpx.AsyncClient, recorder: conformance.Exchang
     )
 
 
-ADAPTER = conformance.PythonOperationAdapter("amazon-s3", CONNECTION, s3, create_client)
+ADAPTER = conformance.PythonOperationAdapter("amazon-s3", CONNECTION, s3, create_client, with_context=True)
 
 
 @pytest.mark.parametrize("scenario", SCENARIOS, ids=lambda scenario: scenario["name"])

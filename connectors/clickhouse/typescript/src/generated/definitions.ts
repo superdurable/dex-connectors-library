@@ -9,6 +9,35 @@ export const ConnectorID = "clickhouse";
 /** Provider identity for named connections. */
 export const ProviderID = "clickhouse";
 
+/** Branch IDs for listDatabases. */
+export const ListDatabasesBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** ClickHouse returned the database names. */
+export const ListDatabasesBranchListed = ListDatabasesBranch.Listed;
+/** ClickHouse conclusively rejected the metadata query. */
+export const ListDatabasesBranchProviderRejected = ListDatabasesBranch.ProviderRejected;
+/** ClickHouse returned malformed or oversized JSON. */
+export const ListDatabasesBranchInvalidResponse = ListDatabasesBranch.InvalidResponse;
+/** Local connection credentials are invalid. */
+export const ListDatabasesBranchDefect = ListDatabasesBranch.Defect;
+/** Manifest definition for listDatabases. */
+export const ListDatabasesDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listDatabases" },
+  branches: [
+    { id: "listed", description: "ClickHouse returned the database names." },
+    { id: "providerRejected", description: "ClickHouse conclusively rejected the metadata query.", optional: true },
+    { id: "invalidResponse", description: "ClickHouse returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listDatabases. */
+export const ListDatabasesMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
 /** Branch IDs for listTables. */
 export const ListTablesBranch = {
   Listed: "listed",
@@ -37,3 +66,32 @@ export const ListTablesDefinition: QueryDefinition = {
 };
 /** Manifest metadata for listTables. */
 export const ListTablesMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listColumns. */
+export const ListColumnsBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** ClickHouse returned the table columns. */
+export const ListColumnsBranchListed = ListColumnsBranch.Listed;
+/** ClickHouse conclusively rejected the metadata query. */
+export const ListColumnsBranchProviderRejected = ListColumnsBranch.ProviderRejected;
+/** ClickHouse returned malformed or oversized JSON. */
+export const ListColumnsBranchInvalidResponse = ListColumnsBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const ListColumnsBranchDefect = ListColumnsBranch.Defect;
+/** Manifest definition for listColumns. */
+export const ListColumnsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listColumns" },
+  branches: [
+    { id: "listed", description: "ClickHouse returned the table columns." },
+    { id: "providerRejected", description: "ClickHouse conclusively rejected the metadata query.", optional: true },
+    { id: "invalidResponse", description: "ClickHouse returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listColumns. */
+export const ListColumnsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;

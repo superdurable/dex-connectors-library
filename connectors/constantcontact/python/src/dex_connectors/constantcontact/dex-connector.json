@@ -4,9 +4,637 @@
   "package": {
     "ecosystem": "pypi",
     "name": "dex-connector-constantcontact",
-    "version": "0.1.0"
+    "version": "0.2.0"
   },
   "factories": [
+    {
+      "name": "new_get_segment_step",
+      "kind": "query",
+      "operationId": "getSegment",
+      "inputType": "GetSegmentInput",
+      "description": "Read a segment and its complete selection criteria.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetSegmentInput identifies a segment by its positive numeric ID.",
+        "properties": {
+          "segmentId": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "segmentId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_list_segments_step",
+      "kind": "query",
+      "operationId": "listSegments",
+      "inputType": "ListSegmentsInput",
+      "description": "Read a bounded page of segments.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListSegmentsInput requests one page of segments.",
+        "properties": {
+          "cursor": {
+            "description": "Cursor is an opaque next token from the preceding page; blank starts again.",
+            "type": "string"
+          },
+          "limit": {
+            "description": "Limit is 1 through 1000; zero uses the provider default.",
+            "type": "integer"
+          },
+          "sortBy": {
+            "description": "SortBy is date or name; blank uses descending edit date.",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_create_segment_step",
+      "kind": "mutation",
+      "operationId": "createSegment",
+      "inputType": "CreateSegmentInput",
+      "description": "Create a uniquely named segment with complete selection criteria.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "alreadyExists",
+          "field": "already_exists",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateSegmentInput supplies a unique name and full criteria JSON string.",
+        "properties": {
+          "name": {
+            "description": "Name is the account-unique segment name.",
+            "type": "string"
+          },
+          "segmentCriteria": {
+            "description": "SegmentCriteria is the provider's criteria object encoded as JSON text.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "segmentCriteria"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_update_segment_step",
+      "kind": "mutation",
+      "operationId": "updateSegment",
+      "inputType": "UpdateSegmentInput",
+      "description": "Replace one segment's name and complete criteria.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateSegmentInput replaces the name and full criteria of one segment.",
+        "properties": {
+          "name": {
+            "description": "Name is the account-unique replacement name.",
+            "type": "string"
+          },
+          "segmentCriteria": {
+            "description": "SegmentCriteria is the complete replacement criteria JSON text.",
+            "type": "string"
+          },
+          "segmentId": {
+            "description": "SegmentID is the positive numeric identity.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "name",
+          "segmentCriteria",
+          "segmentId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_delete_segment_step",
+      "kind": "mutation",
+      "operationId": "deleteSegment",
+      "inputType": "DeleteSegmentInput",
+      "description": "Remove one segment from the active collection.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteSegmentInput identifies the active segment to delete.",
+        "properties": {
+          "segmentId": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "segmentId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_get_activity_step",
+      "kind": "query",
+      "operationId": "getActivity",
+      "inputType": "GetActivityInput",
+      "description": "Read the current state and progress of one recent bulk activity.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetActivityInput identifies a recent bulk activity by its provider UUID.",
+        "properties": {
+          "activityId": {
+            "description": "ActivityID is returned by a bulk operation and expires after ten days.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "activityId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_list_activities_step",
+      "kind": "query",
+      "operationId": "listActivities",
+      "inputType": "ListActivitiesInput",
+      "description": "Read recent bulk activity states retained for ten days.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListActivitiesInput bounds the retained activity summaries returned to Dex.",
+        "properties": {
+          "maxItems": {
+            "description": "MaxItems limits returned summaries to 1 through 1000; zero uses 1000.",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_create_contact_step",
+      "kind": "mutation",
+      "operationId": "createContact",
+      "inputType": "CreateContactInput",
+      "description": "Create an email contact with its documented permission and source.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "alreadyExists",
+          "field": "already_exists",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateContactInput records email consent and who supplied a new contact.",
+        "properties": {
+          "createSource": {
+            "description": "CreateSource is Account or Contact, according to who added the contact.",
+            "type": "string"
+          },
+          "emailAddress": {
+            "description": "EmailAddress is the unique email address, without a display name.",
+            "type": "string"
+          },
+          "emailPermission": {
+            "description": "EmailPermission is explicit, implicit, or not_set; use only the permission actually obtained.",
+            "type": "string"
+          },
+          "firstName": {
+            "description": "FirstName is the optional given name, up to 50 characters.",
+            "type": "string"
+          },
+          "lastName": {
+            "description": "LastName is the optional family name, up to 50 characters.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "createSource",
+          "emailAddress",
+          "emailPermission"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_list_contacts_step",
+      "kind": "query",
+      "operationId": "listContacts",
+      "inputType": "ListContactsInput",
+      "description": "Search contacts by exact email or page through the contact collection.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListContactsInput selects one page of contacts, optionally by exact email.",
+        "properties": {
+          "cursor": {
+            "description": "Cursor is the opaque cursor returned by the preceding page; blank starts a search.",
+            "type": "string"
+          },
+          "emailAddress": {
+            "description": "EmailAddress matches an exact email address; blank returns all active contacts.",
+            "type": "string"
+          },
+          "limit": {
+            "description": "Limit bounds one page to 1 through 500 contacts; zero uses the provider default.",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_update_contact_step",
+      "kind": "mutation",
+      "operationId": "updateContact",
+      "inputType": "UpdateContactInput",
+      "description": "Update selected contact name and company fields while preserving other core fields.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateContactInput changes selected core fields without changing email consent.",
+        "properties": {
+          "companyName": {
+            "description": "CompanyName changes the company name when non-nil; an empty value clears it.",
+            "type": "string"
+          },
+          "contactId": {
+            "description": "ContactID is the existing V3 contact UUID.",
+            "type": "string"
+          },
+          "firstName": {
+            "description": "FirstName changes the given name when non-nil; an empty value clears it.",
+            "type": "string"
+          },
+          "jobTitle": {
+            "description": "JobTitle changes the job title when non-nil; an empty value clears it.",
+            "type": "string"
+          },
+          "lastName": {
+            "description": "LastName changes the family name when non-nil; an empty value clears it.",
+            "type": "string"
+          },
+          "updateSource": {
+            "description": "UpdateSource is Account or Contact, identifying who supplied this update.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "contactId",
+          "updateSource"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_delete_contact_step",
+      "kind": "mutation",
+      "operationId": "deleteContact",
+      "inputType": "DeleteContactInput",
+      "description": "Delete one contact and its list memberships by contact UUID.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteContactInput selects a contact to remove from all lists.",
+        "properties": {
+          "contactId": {
+            "description": "ContactID is the non-secret V3 contact UUID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "contactId"
+        ],
+        "type": "object"
+      }
+    },
     {
       "name": "new_get_contact_step",
       "kind": "query",
@@ -57,6 +685,286 @@
         },
         "required": [
           "contactId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_get_contact_list_step",
+      "kind": "query",
+      "operationId": "getContactList",
+      "inputType": "GetContactListInput",
+      "description": "Read one contact list by UUID.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetContactListInput identifies one contact list.",
+        "properties": {
+          "listId": {
+            "description": "ListID is the V3 list UUID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "listId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_list_contact_lists_step",
+      "kind": "query",
+      "operationId": "listContactLists",
+      "inputType": "ListContactListsInput",
+      "description": "Read a bounded collection of contact lists, optionally by exact name.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListContactListsInput selects a bounded collection of contact lists.",
+        "properties": {
+          "limit": {
+            "description": "Limit is 1 through 1000; zero uses Constant Contact's default.",
+            "type": "integer"
+          },
+          "name": {
+            "description": "Name optionally matches the full list name.",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_create_contact_list_step",
+      "kind": "mutation",
+      "operationId": "createContactList",
+      "inputType": "CreateContactListInput",
+      "description": "Create one named contact list.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "alreadyExists",
+          "field": "already_exists",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateContactListInput gives the complete settings for a new list.",
+        "properties": {
+          "description": {
+            "description": "Description is optional and at most 255 characters.",
+            "type": "string"
+          },
+          "favorite": {
+            "description": "Favorite highlights the list in Constant Contact.",
+            "type": "boolean"
+          },
+          "name": {
+            "description": "Name is a unique non-empty list name.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "favorite",
+          "name"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_update_contact_list_step",
+      "kind": "mutation",
+      "operationId": "updateContactList",
+      "inputType": "UpdateContactListInput",
+      "description": "Replace the name, description, and favorite state of one list.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateContactListInput replaces the settings of an existing list.",
+        "properties": {
+          "description": {
+            "description": "Description replaces the existing description; blank clears it.",
+            "type": "string"
+          },
+          "favorite": {
+            "description": "Favorite replaces the current favorite state.",
+            "type": "boolean"
+          },
+          "listId": {
+            "description": "ListID is the V3 list UUID.",
+            "type": "string"
+          },
+          "name": {
+            "description": "Name is the new unique list name.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "description",
+          "favorite",
+          "listId",
+          "name"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_delete_contact_list_step",
+      "kind": "mutation",
+      "operationId": "deleteContactList",
+      "inputType": "DeleteContactListInput",
+      "description": "Request asynchronous deletion of one contact list.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "accepted",
+          "field": "accepted",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteContactListInput identifies one contact list to remove.",
+        "properties": {
+          "listId": {
+            "description": "ListID is the V3 list UUID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "listId"
         ],
         "type": "object"
       }

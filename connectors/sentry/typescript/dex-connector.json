@@ -1,12 +1,931 @@
 {
   "connectorId": "sentry",
-  "releaseTag": "connectors/sentry/go/v0.3.0",
+  "releaseTag": "connectors/sentry/go/v0.3.1",
   "package": {
     "ecosystem": "npm",
     "name": "@superdurable/connector-sentry",
-    "version": "0.1.1"
+    "version": "0.2.0"
   },
   "factories": [
+    {
+      "name": "newCreateTeamStep",
+      "kind": "mutation",
+      "operationId": "createTeam",
+      "inputType": "CreateTeamInput",
+      "description": "Create a named team with an explicit slug in an organization.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateTeamInput creates a team with a stable slug.",
+        "properties": {
+          "name": {
+            "description": "Name is the new team's display name.",
+            "type": "string"
+          },
+          "organization": {
+            "description": "Organization is the organization slug.",
+            "type": "string"
+          },
+          "slug": {
+            "description": "Slug is the new team slug.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "organization",
+          "slug"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetTeamStep",
+      "kind": "query",
+      "operationId": "getTeam",
+      "inputType": "GetTeamInput",
+      "description": "Retrieve a team by organization and slug.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetTeamInput selects one team.",
+        "properties": {
+          "organization": {
+            "description": "Organization is the organization slug.",
+            "type": "string"
+          },
+          "slug": {
+            "description": "Slug is the team slug.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "organization",
+          "slug"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListTeamsStep",
+      "kind": "query",
+      "operationId": "listTeams",
+      "inputType": "ListTeamsInput",
+      "description": "List an organization's teams with cursor and search query.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListTeamsInput selects one team page.",
+        "properties": {
+          "cursor": {
+            "description": "Cursor is Sentry's opaque page cursor; blank starts at the first page.",
+            "type": "string"
+          },
+          "organization": {
+            "description": "Organization is the organization slug.",
+            "type": "string"
+          },
+          "query": {
+            "description": "Query filters teams by name or slug.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "organization"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newUpdateTeamStep",
+      "kind": "mutation",
+      "operationId": "updateTeam",
+      "inputType": "UpdateTeamInput",
+      "description": "Replace a team's slug and name.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateTeamInput replaces a team's slug and name.",
+        "properties": {
+          "name": {
+            "description": "Name is the desired display name.",
+            "type": "string"
+          },
+          "newSlug": {
+            "description": "NewSlug is the desired team slug.",
+            "type": "string"
+          },
+          "organization": {
+            "description": "Organization is the organization slug.",
+            "type": "string"
+          },
+          "slug": {
+            "description": "Slug is the current team slug.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "newSlug",
+          "organization",
+          "slug"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newDeleteTeamStep",
+      "kind": "mutation",
+      "operationId": "deleteTeam",
+      "inputType": "DeleteTeamInput",
+      "description": "Schedule a team for deletion.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteTeamInput selects a team for asynchronous deletion.",
+        "properties": {
+          "organization": {
+            "description": "Organization is the organization slug.",
+            "type": "string"
+          },
+          "slug": {
+            "description": "Slug is the team slug.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "organization",
+          "slug"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newCreateReleaseStep",
+      "kind": "mutation",
+      "operationId": "createRelease",
+      "inputType": "CreateReleaseInput",
+      "description": "Create a versioned release for one organization project.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateReleaseInput creates a version for one project.",
+        "properties": {
+          "organization": {
+            "description": "Organization is the organization slug.",
+            "type": "string"
+          },
+          "project": {
+            "description": "Project is the project slug.",
+            "type": "string"
+          },
+          "version": {
+            "description": "Version is the new release version.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "organization",
+          "project",
+          "version"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetReleaseStep",
+      "kind": "query",
+      "operationId": "getRelease",
+      "inputType": "GetReleaseInput",
+      "description": "Retrieve one organization release by version.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetReleaseInput selects one release by version.",
+        "properties": {
+          "organization": {
+            "description": "Organization is the organization slug.",
+            "type": "string"
+          },
+          "version": {
+            "description": "Version is the release version.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "organization",
+          "version"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListReleasesStep",
+      "kind": "query",
+      "operationId": "listReleases",
+      "inputType": "ListReleasesInput",
+      "description": "List one organization's releases with a cursor and query filter.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListReleasesInput selects a release page.",
+        "properties": {
+          "cursor": {
+            "description": "Cursor is Sentry's opaque page cursor; blank starts at the first page.",
+            "type": "string"
+          },
+          "organization": {
+            "description": "Organization is the organization slug.",
+            "type": "string"
+          },
+          "query": {
+            "description": "Query filters versions by a case-insensitive substring.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "organization"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newUpdateReleaseStep",
+      "kind": "mutation",
+      "operationId": "updateRelease",
+      "inputType": "UpdateReleaseInput",
+      "description": "Replace selected release metadata and status by version.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateReleaseInput sets absolute release metadata by version.",
+        "properties": {
+          "organization": {
+            "description": "Organization is the organization slug.",
+            "type": "string"
+          },
+          "ref": {
+            "description": "Ref sets an optional commit reference when nonempty.",
+            "type": "string"
+          },
+          "status": {
+            "description": "Status is open or archived.",
+            "type": "string"
+          },
+          "url": {
+            "description": "URL sets an optional release URL when nonempty.",
+            "type": "string"
+          },
+          "version": {
+            "description": "Version is the release version.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "organization",
+          "status",
+          "version"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newDeleteReleaseStep",
+      "kind": "mutation",
+      "operationId": "deleteRelease",
+      "inputType": "DeleteReleaseInput",
+      "description": "Permanently delete one release by version.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteReleaseInput selects one release for permanent deletion.",
+        "properties": {
+          "organization": {
+            "description": "Organization is the organization slug.",
+            "type": "string"
+          },
+          "version": {
+            "description": "Version is the release version.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "organization",
+          "version"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newCreateProjectStep",
+      "kind": "mutation",
+      "operationId": "createProject",
+      "inputType": "CreateProjectInput",
+      "description": "Create a project under one Sentry team with a stable slug.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateProjectInput creates a project under a Sentry team.",
+        "properties": {
+          "name": {
+            "description": "Name is the project display name.",
+            "type": "string"
+          },
+          "organization": {
+            "description": "Organization is the Sentry organization slug.",
+            "type": "string"
+          },
+          "slug": {
+            "description": "Slug is a stable project slug unique within the organization.",
+            "type": "string"
+          },
+          "team": {
+            "description": "Team is the owning Sentry team slug.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "organization",
+          "slug",
+          "team"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newAssignIssueStep",
+      "kind": "mutation",
+      "operationId": "assignIssue",
+      "inputType": "AssignIssueInput",
+      "description": "Set an issue's assignee to a Sentry user or team.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "assigned",
+          "field": "assigned",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "AssignIssueInput selects one issue and its desired assignee.",
+        "properties": {
+          "assignedTo": {
+            "description": "AssignedTo is a user ID, user email, or team:<team ID>.",
+            "type": "string"
+          },
+          "id": {
+            "description": "ID is the issue ID.",
+            "type": "string"
+          },
+          "organization": {
+            "description": "Organization is the Sentry organization slug.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "assignedTo",
+          "id",
+          "organization"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newDeleteIssueStep",
+      "kind": "mutation",
+      "operationId": "deleteIssue",
+      "inputType": "DeleteIssueInput",
+      "description": "Queue a Sentry issue for deletion.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteIssueInput selects one issue for asynchronous deletion.",
+        "properties": {
+          "id": {
+            "description": "ID is the issue ID.",
+            "type": "string"
+          },
+          "organization": {
+            "description": "Organization is the Sentry organization slug.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "organization"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newRenameProjectStep",
+      "kind": "mutation",
+      "operationId": "renameProject",
+      "inputType": "RenameProjectInput",
+      "description": "Replace a Sentry project's display name.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "renamed",
+          "field": "renamed",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "RenameProjectInput selects a project and its new display name.",
+        "properties": {
+          "name": {
+            "description": "Name is the desired display name.",
+            "type": "string"
+          },
+          "organization": {
+            "description": "Organization is the Sentry organization slug.",
+            "type": "string"
+          },
+          "slug": {
+            "description": "Slug is the current project slug.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "organization",
+          "slug"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newDeleteProjectStep",
+      "kind": "mutation",
+      "operationId": "deleteProject",
+      "inputType": "DeleteProjectInput",
+      "description": "Queue a Sentry project for deletion.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteProjectInput selects one project for asynchronous deletion.",
+        "properties": {
+          "organization": {
+            "description": "Organization is the Sentry organization slug.",
+            "type": "string"
+          },
+          "slug": {
+            "description": "Slug is the project slug.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "organization",
+          "slug"
+        ],
+        "type": "object"
+      }
+    },
     {
       "name": "newListIssuesStep",
       "kind": "query",
@@ -180,6 +1099,759 @@
           "id",
           "organization",
           "status"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListIssueEventsStep",
+      "kind": "query",
+      "operationId": "listIssueEvents",
+      "inputType": "ListIssueEventsInput",
+      "description": "List recorded events for one issue.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListIssueEventsInput selects one issue's events and an optional Sentry cursor.",
+        "properties": {
+          "cursor": {
+            "description": "Cursor is the opaque next-page cursor; blank starts at the first page.",
+            "type": "string"
+          },
+          "issueId": {
+            "description": "IssueID is the stable Sentry issue ID.",
+            "type": "string"
+          },
+          "organization": {
+            "description": "Organization is the Sentry organization slug.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "issueId",
+          "organization"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetIssueEventStep",
+      "kind": "query",
+      "operationId": "getIssueEvent",
+      "inputType": "GetIssueEventInput",
+      "description": "Retrieve a recorded issue event by ID or latest selector.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetIssueEventInput selects one issue event by ID or latest, oldest, or recommended.",
+        "properties": {
+          "eventId": {
+            "description": "EventID is the event ID or latest, oldest, or recommended.",
+            "type": "string"
+          },
+          "issueId": {
+            "description": "IssueID is the stable Sentry issue ID.",
+            "type": "string"
+          },
+          "organization": {
+            "description": "Organization is the Sentry organization slug.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "eventId",
+          "issueId",
+          "organization"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListProjectsStep",
+      "kind": "query",
+      "operationId": "listProjects",
+      "inputType": "ListProjectsInput",
+      "description": "List projects in one organization.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListProjectsInput selects an organization's projects.",
+        "properties": {
+          "cursor": {
+            "description": "Cursor is the opaque next-page cursor; blank starts at the first page.",
+            "type": "string"
+          },
+          "organization": {
+            "description": "Organization is the Sentry organization slug.",
+            "type": "string"
+          },
+          "query": {
+            "description": "Query filters projects by name or slug; blank lists all accessible projects.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "organization"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetProjectStep",
+      "kind": "query",
+      "operationId": "getProject",
+      "inputType": "GetProjectInput",
+      "description": "Retrieve one organization project.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetProjectInput selects one organization project.",
+        "properties": {
+          "organization": {
+            "description": "Organization is the Sentry organization slug.",
+            "type": "string"
+          },
+          "slug": {
+            "description": "Slug is the project slug.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "organization",
+          "slug"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListOrganizationsStep",
+      "kind": "query",
+      "operationId": "listOrganizations",
+      "inputType": "ListOrganizationsInput",
+      "description": "List organizations available to the token.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListOrganizationsInput selects organizations visible to the token.",
+        "properties": {
+          "cursor": {
+            "description": "Cursor is the opaque next-page cursor; blank starts at the first page.",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "newCreateOrganizationStep",
+      "kind": "mutation",
+      "operationId": "createOrganization",
+      "inputType": "CreateOrganizationInput",
+      "description": "Create an organization owned by the token's Sentry user.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateOrganizationInput creates an organization for the authenticated Sentry user.",
+        "properties": {
+          "agreeTerms": {
+            "description": "AgreeTerms confirms the user agrees to Sentry's terms and privacy policy.",
+            "type": "boolean"
+          },
+          "name": {
+            "description": "Name is the organization display name.",
+            "type": "string"
+          },
+          "slug": {
+            "description": "Slug is the new globally unique organization slug.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "agreeTerms",
+          "name",
+          "slug"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetOrganizationStep",
+      "kind": "query",
+      "operationId": "getOrganization",
+      "inputType": "GetOrganizationInput",
+      "description": "Retrieve one organization visible to the token.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetOrganizationInput selects an organization.",
+        "properties": {
+          "slug": {
+            "description": "Slug is the organization slug.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "slug"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newUpdateOrganizationStep",
+      "kind": "mutation",
+      "operationId": "updateOrganization",
+      "inputType": "UpdateOrganizationInput",
+      "description": "Replace an organization's slug and display name.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateOrganizationInput replaces an organization's slug and name.",
+        "properties": {
+          "name": {
+            "description": "Name is the desired display name.",
+            "type": "string"
+          },
+          "newSlug": {
+            "description": "NewSlug is the desired organization slug.",
+            "type": "string"
+          },
+          "slug": {
+            "description": "Slug is the current organization slug.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "newSlug",
+          "slug"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newUpdateIssueStep",
+      "kind": "mutation",
+      "operationId": "updateIssue",
+      "inputType": "UpdateIssueInput",
+      "description": "Set selected absolute Sentry issue fields.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateIssueInput sets selected absolute issue fields; nil fields are omitted.",
+        "properties": {
+          "assignedTo": {
+            "description": "AssignedTo is the user ID, email, or team identifier.",
+            "type": "string"
+          },
+          "hasSeen": {
+            "description": "HasSeen records whether the connected user has viewed the issue.",
+            "type": "boolean"
+          },
+          "id": {
+            "description": "ID is the issue ID.",
+            "type": "string"
+          },
+          "isBookmarked": {
+            "description": "IsBookmarked sets the connected user's bookmark state.",
+            "type": "boolean"
+          },
+          "isPublic": {
+            "description": "IsPublic sets public issue visibility.",
+            "type": "boolean"
+          },
+          "isSubscribed": {
+            "description": "IsSubscribed sets the connected user's subscription state.",
+            "type": "boolean"
+          },
+          "organization": {
+            "description": "Organization is the organization slug.",
+            "type": "string"
+          },
+          "status": {
+            "description": "Status is resolved, unresolved, ignored, or resolvedInNextRelease.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "organization"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newUpdateProjectStep",
+      "kind": "mutation",
+      "operationId": "updateProject",
+      "inputType": "UpdateProjectInput",
+      "description": "Set selected absolute Sentry project fields.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateProjectInput sets selected absolute project fields; nil fields are omitted.",
+        "properties": {
+          "digestsMaxDelay": {
+            "description": "DigestsMaxDelay is the maximum issue digest delay in seconds.",
+            "type": "integer"
+          },
+          "digestsMinDelay": {
+            "description": "DigestsMinDelay is the minimum issue digest delay in seconds.",
+            "type": "integer"
+          },
+          "isBookmarked": {
+            "description": "IsBookmarked sets the connected user's bookmark state.",
+            "type": "boolean"
+          },
+          "name": {
+            "description": "Name is the desired display name.",
+            "type": "string"
+          },
+          "newSlug": {
+            "description": "NewSlug is the desired project slug.",
+            "type": "string"
+          },
+          "organization": {
+            "description": "Organization is the organization slug.",
+            "type": "string"
+          },
+          "platform": {
+            "description": "Platform is the Sentry platform identifier.",
+            "type": "string"
+          },
+          "slug": {
+            "description": "Slug is the current project slug.",
+            "type": "string"
+          },
+          "team": {
+            "description": "Team is the desired owning team slug.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "organization",
+          "slug"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListProjectEventsStep",
+      "kind": "query",
+      "operationId": "listProjectEvents",
+      "inputType": "ListProjectEventsInput",
+      "description": "List one project page of Sentry error events.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListProjectEventsInput selects one page of project error events.",
+        "properties": {
+          "cursor": {
+            "description": "Cursor is the opaque provider pagination cursor.",
+            "type": "string"
+          },
+          "organization": {
+            "description": "Organization is the organization slug.",
+            "type": "string"
+          },
+          "project": {
+            "description": "Project is the project slug.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "organization",
+          "project"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetProjectEventStep",
+      "kind": "query",
+      "operationId": "getProjectEvent",
+      "inputType": "GetProjectEventInput",
+      "description": "Retrieve one event by its project and event ID.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetProjectEventInput selects one project event by its provider ID.",
+        "properties": {
+          "eventId": {
+            "description": "EventID is the 32-character hexadecimal event ID.",
+            "type": "string"
+          },
+          "organization": {
+            "description": "Organization is the organization slug.",
+            "type": "string"
+          },
+          "project": {
+            "description": "Project is the project slug.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "eventId",
+          "organization",
+          "project"
         ],
         "type": "object"
       }

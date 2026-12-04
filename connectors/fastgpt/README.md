@@ -17,3 +17,7 @@ The [Python package](python/) implements the same read-only Query. Its [Python F
 ## TypeScript
 
 The [`typescript/`](typescript/) package implements `getDatasetDetails` with the same Go conformance scenarios. Its [runnable Flow](typescript/examples/basic) uses the static `fastgpt` connection and persists the provider result in Dex. Live provider authorization remains unverified.
+
+## Java and Rust
+
+Use the static `fastgpt` connection to run `getDatasetDetails` in a Dex Worker. The public result contains the matching knowledge base ID, name, type and status. [Java Worker and setup](java/README.md) · [Rust Worker and setup](rust/README.md)

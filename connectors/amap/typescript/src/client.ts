@@ -41,7 +41,7 @@ export class GeocodeAddressOperation implements Query<GeocodeAddressInput, Geoco
   definition(): QueryDefinition { return GeocodeAddressDefinition; }
   /** Make one provider request and classify the observed outcome. */
   async invoke(call: Call, input: GeocodeAddressInput): Promise<QueryAttempt<GeocodeAddressOutput>> {
-    if (typeof input?.address !== 'string' || !input.address.trim() || input.address.length > 512 || (input.city !== undefined && (typeof input.city !== 'string' || input.city.length > 128))) return branch('defect', 'VALIDATION', 'address or city is invalid');
+    if (typeof input?.address !== 'string' || !input.address.trim() || Buffer.byteLength(input.address) > 512 || (input.city !== undefined && (typeof input.city !== 'string' || Buffer.byteLength(input.city) > 128))) return branch('defect', 'VALIDATION', 'address or city is invalid');
     let key: string;
     try {
       const credentials = await this.client.credentials.resolve(call, call.context.cancellationSignal);
@@ -80,9 +80,9 @@ export class GeocodeAddressOperation implements Query<GeocodeAddressInput, Geoco
     try { envelope = JSON.parse(Buffer.from(response.body).toString('utf8')) as unknown; }
     catch { return branch('invalidResponse', 'PROTOCOL', 'Amap returned an invalid response'); }
     if (!isRecord(envelope) || (envelope.status !== '0' && envelope.status !== '1') || typeof envelope.infocode !== 'string' || !envelope.infocode) return branch('invalidResponse', 'PROTOCOL', 'Amap returned an invalid response');
-    if (envelope.infocode === '10004' || envelope.infocode === '10014') return retry('RATE_LIMIT', 'Amap rate limited the request', delay);
+    if (envelope.status === '0' && (envelope.infocode === '10004' || envelope.infocode === '10014')) return retry('RATE_LIMIT', 'Amap rate limited the request', delay);
     if (envelope.status === '0') return branch('providerRejected', classifyFailure(envelope.infocode), 'Amap rejected the geocoding request');
-    if (envelope.infocode !== '10000' || !Array.isArray(envelope.geocodes) || !/^(0|[1-9]\d*)$/.test(String(envelope.count)) || Number(envelope.count) !== envelope.geocodes.length || envelope.geocodes.length > 100) return branch('invalidResponse', 'PROTOCOL', 'Amap returned an invalid response');
+    if (envelope.infocode !== '10000' || !Array.isArray(envelope.geocodes) || typeof envelope.count !== 'string' || !/^[+-]?[0-9]+$/.test(envelope.count) || Number(envelope.count) !== envelope.geocodes.length || envelope.geocodes.length > 100) return branch('invalidResponse', 'PROTOCOL', 'Amap returned an invalid response');
     const locations: GeocodedLocation[] = [];
     for (const raw of envelope.geocodes) {
       const location = decodeLocation(raw);
@@ -96,12 +96,12 @@ function isRecord(value: unknown): value is Record<string, unknown> { return typ
 function isValidAPIKey(key: unknown): key is string { return typeof key === 'string' && key.length > 0 && key.length <= 256 && /^[!-~]+$/.test(key); }
 function stringOrEmpty(value: unknown): string { return typeof value === 'string' ? value : ''; }
 function decodeLocation(value: unknown): GeocodedLocation | undefined {
-  if (!isRecord(value) || typeof value.location !== 'string' || typeof value.formatted_address !== 'string' || typeof value.adcode !== 'string' || typeof value.level !== 'string') return undefined;
+  if (!isRecord(value) || typeof value.location !== 'string' || [value.formatted_address, value.adcode, value.level].some(field => field != null && typeof field !== 'string')) return undefined;
   const coordinates = value.location.split(',');
   if (coordinates.length !== 2 || !coordinates.every(part => part !== '' && Number.isFinite(Number(part)))) return undefined;
   const longitude = Number(coordinates[0]); const latitude = Number(coordinates[1]);
   if (longitude < -180 || longitude > 180 || latitude < -90 || latitude > 90) return undefined;
-  return { formattedAddress: value.formatted_address, province: stringOrEmpty(value.province), city: stringOrEmpty(value.city), district: stringOrEmpty(value.district), adcode: value.adcode, longitude, latitude, level: value.level };
+  return { formattedAddress: stringOrEmpty(value.formatted_address), province: stringOrEmpty(value.province), city: stringOrEmpty(value.city), district: stringOrEmpty(value.district), adcode: stringOrEmpty(value.adcode), longitude, latitude, level: stringOrEmpty(value.level) };
 }
 function retryAfter(headers: ProviderResponse['headers'] | undefined): number { const value = headers?.['retry-after']; return parseRetryAfter(Array.isArray(value) ? value[0] ?? '' : value ?? ''); }
 function classifyFailure(code: string): Failure['kind'] {

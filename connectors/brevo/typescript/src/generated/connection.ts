@@ -4,11 +4,39 @@
 
 import { ConnectionRefSchema, type ConnectionRef, type Mutation, type Query } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
-import type { CreateOrUpdateContactInput, ContactWriteResult, GetContactInput, Contact } from './models.js';
+import type { CreateContactInput, ContactWriteResult, ListContactsInput, ContactsList, UpdateContactInput, ContactChangeResult, DeleteContactInput, ListAttributesInput, AttributesList, CreateAttributeInput, AttributeChangeResult, UpdateAttributeInput, DeleteAttributeInput, ListSendersInput, SendersList, CreateSenderInput, SenderChangeResult, UpdateSenderInput, DeleteSenderInput, SendEmailInput, EmailSendResult, SendTemplateEmailInput, CreateOrUpdateContactInput, GetContactInput, Contact } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
 export interface Operations {
+  /** Invoke createContact through this connection. */
+  createContact(): Mutation<CreateContactInput, ContactWriteResult>;
+  /** Invoke listContacts through this connection. */
+  listContacts(): Query<ListContactsInput, ContactsList>;
+  /** Invoke updateContact through this connection. */
+  updateContact(): Mutation<UpdateContactInput, ContactChangeResult>;
+  /** Invoke deleteContact through this connection. */
+  deleteContact(): Mutation<DeleteContactInput, ContactChangeResult>;
+  /** Invoke listAttributes through this connection. */
+  listAttributes(): Query<ListAttributesInput, AttributesList>;
+  /** Invoke createAttribute through this connection. */
+  createAttribute(): Mutation<CreateAttributeInput, AttributeChangeResult>;
+  /** Invoke updateAttribute through this connection. */
+  updateAttribute(): Mutation<UpdateAttributeInput, AttributeChangeResult>;
+  /** Invoke deleteAttribute through this connection. */
+  deleteAttribute(): Mutation<DeleteAttributeInput, AttributeChangeResult>;
+  /** Invoke listSenders through this connection. */
+  listSenders(): Query<ListSendersInput, SendersList>;
+  /** Invoke createSender through this connection. */
+  createSender(): Mutation<CreateSenderInput, SenderChangeResult>;
+  /** Invoke updateSender through this connection. */
+  updateSender(): Mutation<UpdateSenderInput, SenderChangeResult>;
+  /** Invoke deleteSender through this connection. */
+  deleteSender(): Mutation<DeleteSenderInput, SenderChangeResult>;
+  /** Invoke sendEmail through this connection. */
+  sendEmail(): Mutation<SendEmailInput, EmailSendResult>;
+  /** Invoke sendTemplateEmail through this connection. */
+  sendTemplateEmail(): Mutation<SendTemplateEmailInput, EmailSendResult>;
   /** Invoke createOrUpdateContact through this connection. */
   createOrUpdateContact(): Mutation<CreateOrUpdateContactInput, ContactWriteResult>;
   /** Invoke getContact through this connection. */

@@ -34,8 +34,8 @@ describe('NewsAPI manifest and TypeScript contract', () => {
     };
     expect(manifest.metadata.name).toBe('newsapi');
     expect(manifest.spec.provider).toBe('newsapi');
-    expect(manifest.spec.languages.typescript.version).toBe('v0.1.1');
-    expect(manifest.spec.languages.typescript.operations).toEqual([SearchArticlesDefinition.operation.operationId]);
+    expect(manifest.spec.languages.typescript.version).toBe('v0.2.0');
+    expect(manifest.spec.languages.typescript.operations).toEqual(manifest.spec.operations.map(operation => operation.name));
 
     const operation = manifest.spec.operations.find(candidate => candidate.name === SearchArticlesDefinition.operation.operationId);
     expect(operation).toBeDefined();

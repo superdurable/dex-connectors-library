@@ -6194,6 +6194,843 @@
       },
       "name": "defect",
       "operation": "listPlaylistTracks"
+    },
+    {
+      "callId": "0a014bb1-3e4f-4c87-923a-000000000302",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"4iV5W9uYEdYUVa79Axb7Rh\",\"name\":\"A Song\",\"type\":\"track\",\"uri\":\"spotify:track:4iV5W9uYEdYUVa79Axb7Rh\",\"external_urls\":{\"spotify\":\"https://open.spotify.com/track/4iV5W9uYEdYUVa79Axb7Rh\"},\"artists\":[{\"id\":\"0OdUWJ0sBjDrqHygGUXeCF\",\"name\":\"An Artist\",\"type\":\"artist\",\"uri\":\"spotify:artist:0OdUWJ0sBjDrqHygGUXeCF\",\"external_urls\":{\"spotify\":\"https://open.spotify.com/artist/0OdUWJ0sBjDrqHygGUXeCF\"}}],\"album\":{\"id\":\"1ATL5GLyefJaxhQzSPVrLX\",\"name\":\"An Album\",\"type\":\"album\",\"uri\":\"spotify:album:1ATL5GLyefJaxhQzSPVrLX\",\"external_urls\":{\"spotify\":\"https://open.spotify.com/album/1ATL5GLyefJaxhQzSPVrLX\"},\"artists\":[{\"id\":\"0OdUWJ0sBjDrqHygGUXeCF\",\"name\":\"An Artist\",\"type\":\"artist\",\"uri\":\"spotify:artist:0OdUWJ0sBjDrqHygGUXeCF\",\"external_urls\":{\"spotify\":\"https://open.spotify.com/artist/0OdUWJ0sBjDrqHygGUXeCF\"}}],\"release_date\":\"2026-08-14\",\"release_date_precision\":\"day\",\"total_tracks\":10},\"duration_ms\":213000,\"explicit\":\"false\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/tracks/4iV5W9uYEdYUVa79Axb7Rh",
+          "query": {
+            "market": [
+              "US"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer one-use-token"
+            ],
+            "User-Agent": [
+              "superdurable-dex-spotify-connector/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "artists": [],
+          "durationMilliseconds": 0,
+          "id": "",
+          "name": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "market": "US",
+        "trackId": "4iV5W9uYEdYUVa79Axb7Rh"
+      },
+      "name": "getTrackMalformedUnreturnedField",
+      "operation": "getTrack"
+    },
+    {
+      "callId": "0a014bb1-3e4f-4c87-923a-000000000302",
+      "exchanges": [
+        {
+          "body": "{\"id\":7,\"id\":\"4iV5W9uYEdYUVa79Axb7Rh\",\"name\":\"A Song\",\"type\":\"track\",\"uri\":\"spotify:track:4iV5W9uYEdYUVa79Axb7Rh\",\"external_urls\":{\"spotify\":\"https://open.spotify.com/track/4iV5W9uYEdYUVa79Axb7Rh\"},\"artists\":[{\"id\":\"0OdUWJ0sBjDrqHygGUXeCF\",\"name\":\"An Artist\",\"type\":\"artist\",\"uri\":\"spotify:artist:0OdUWJ0sBjDrqHygGUXeCF\",\"external_urls\":{\"spotify\":\"https://open.spotify.com/artist/0OdUWJ0sBjDrqHygGUXeCF\"}}],\"album\":{\"id\":\"1ATL5GLyefJaxhQzSPVrLX\",\"name\":\"An Album\",\"type\":\"album\",\"uri\":\"spotify:album:1ATL5GLyefJaxhQzSPVrLX\",\"external_urls\":{\"spotify\":\"https://open.spotify.com/album/1ATL5GLyefJaxhQzSPVrLX\"},\"artists\":[{\"id\":\"0OdUWJ0sBjDrqHygGUXeCF\",\"name\":\"An Artist\",\"type\":\"artist\",\"uri\":\"spotify:artist:0OdUWJ0sBjDrqHygGUXeCF\",\"external_urls\":{\"spotify\":\"https://open.spotify.com/artist/0OdUWJ0sBjDrqHygGUXeCF\"}}],\"release_date\":\"2026-08-14\",\"release_date_precision\":\"day\",\"total_tracks\":10},\"duration_ms\":213000}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/tracks/4iV5W9uYEdYUVa79Axb7Rh",
+          "query": {
+            "market": [
+              "US"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer one-use-token"
+            ],
+            "User-Agent": [
+              "superdurable-dex-spotify-connector/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "artists": [],
+          "durationMilliseconds": 0,
+          "id": "",
+          "name": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "market": "US",
+        "trackId": "4iV5W9uYEdYUVa79Axb7Rh"
+      },
+      "name": "getTrackDuplicateWrongType",
+      "operation": "getTrack"
+    },
+    {
+      "callId": "0a014bb1-3e4f-4c87-923a-000000000302",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"4iV5W9uYEdYUVa79Axb7Rh\",\"NAME\":\"A Song\",\"type\":\"track\",\"uri\":\"spotify:track:4iV5W9uYEdYUVa79Axb7Rh\",\"external_urls\":{\"spotify\":\"https://open.spotify.com/track/4iV5W9uYEdYUVa79Axb7Rh\"},\"artists\":[{\"id\":\"0OdUWJ0sBjDrqHygGUXeCF\",\"name\":\"An Artist\",\"type\":\"artist\",\"uri\":\"spotify:artist:0OdUWJ0sBjDrqHygGUXeCF\",\"external_urls\":{\"spotify\":\"https://open.spotify.com/artist/0OdUWJ0sBjDrqHygGUXeCF\"}}],\"album\":{\"ID\":\"ignored\"},\"Album\":{\"id\":\"1ATL5GLyefJaxhQzSPVrLX\",\"name\":\"An Album\",\"type\":\"album\",\"uri\":\"spotify:album:1ATL5GLyefJaxhQzSPVrLX\",\"external_urls\":{\"spotify\":\"https://open.spotify.com/album/1ATL5GLyefJaxhQzSPVrLX\"},\"artists\":[{\"id\":\"0OdUWJ0sBjDrqHygGUXeCF\",\"name\":\"An Artist\",\"type\":\"artist\",\"uri\":\"spotify:artist:0OdUWJ0sBjDrqHygGUXeCF\",\"external_urls\":{\"spotify\":\"https://open.spotify.com/artist/0OdUWJ0sBjDrqHygGUXeCF\"}}],\"release_date\":\"2026-08-14\",\"release_date_precision\":\"day\",\"total_tracks\":10},\"duration_ms\":213000}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/tracks/4iV5W9uYEdYUVa79Axb7Rh",
+          "query": {
+            "market": [
+              "US"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer one-use-token"
+            ],
+            "User-Agent": [
+              "superdurable-dex-spotify-connector/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "album": {
+            "artists": [
+              {
+                "id": "0OdUWJ0sBjDrqHygGUXeCF",
+                "name": "An Artist",
+                "spotifyUrl": "https://open.spotify.com/artist/0OdUWJ0sBjDrqHygGUXeCF",
+                "uri": "spotify:artist:0OdUWJ0sBjDrqHygGUXeCF"
+              }
+            ],
+            "id": "1ATL5GLyefJaxhQzSPVrLX",
+            "name": "An Album",
+            "releaseDate": "2026-08-14",
+            "spotifyUrl": "https://open.spotify.com/album/1ATL5GLyefJaxhQzSPVrLX",
+            "totalTracks": 10,
+            "uri": "spotify:album:1ATL5GLyefJaxhQzSPVrLX"
+          },
+          "artists": [
+            {
+              "id": "0OdUWJ0sBjDrqHygGUXeCF",
+              "name": "An Artist",
+              "spotifyUrl": "https://open.spotify.com/artist/0OdUWJ0sBjDrqHygGUXeCF",
+              "uri": "spotify:artist:0OdUWJ0sBjDrqHygGUXeCF"
+            }
+          ],
+          "durationMilliseconds": 213000,
+          "id": "4iV5W9uYEdYUVa79Axb7Rh",
+          "name": "A Song",
+          "spotifyUrl": "https://open.spotify.com/track/4iV5W9uYEdYUVa79Axb7Rh",
+          "uri": "spotify:track:4iV5W9uYEdYUVa79Axb7Rh"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "market": "US",
+        "trackId": "4iV5W9uYEdYUVa79Axb7Rh"
+      },
+      "name": "getTrackFoldedAndSplitAlbum",
+      "operation": "getTrack"
+    },
+    {
+      "callId": "0a014bb1-3e4f-4c87-923a-000000000102",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"5555555555555555555555\",\"name\":\"An Album\",\"type\":\"album\",\"uri\":\"spotify:album:1ATL5GLyefJaxhQzSPVrLX\",\"external_urls\":{\"spotify\":\"https://open.spotify.com/album/1ATL5GLyefJaxhQzSPVrLX\"},\"artists\":[{\"id\":\"0OdUWJ0sBjDrqHygGUXeCF\",\"name\":\"An Artist\",\"type\":\"artist\",\"uri\":\"spotify:artist:0OdUWJ0sBjDrqHygGUXeCF\",\"external_urls\":{\"spotify\":\"https://open.spotify.com/artist/0OdUWJ0sBjDrqHygGUXeCF\"}}],\"release_date\":\"2026-08-14\",\"release_date_precision\":\"day\",\"total_tracks\":10}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/albums/1ATL5GLyefJaxhQzSPVrLX",
+          "query": {
+            "market": [
+              "US"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer one-use-token"
+            ],
+            "User-Agent": [
+              "superdurable-dex-spotify-connector/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "artists": [],
+          "id": "",
+          "name": "",
+          "totalTracks": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "albumId": "1ATL5GLyefJaxhQzSPVrLX",
+        "market": "US"
+      },
+      "name": "getAlbumWrongResource",
+      "operation": "getAlbum"
+    },
+    {
+      "callId": "0a014bb1-3e4f-4c87-923a-000000000102",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"1ATL5GLyefJaxhQzSPVrLX\",\"name\":\"An Album\",\"type\":\"album\",\"uri\":\"spotify:album:1ATL5GLyefJaxhQzSPVrLX\",\"external_urls\":{\"spotify\":\"https://open.spotify.com/album/1ATL5GLyefJaxhQzSPVrLX\"},\"artists\":null,\"release_date\":\"2026-08-14\",\"release_date_precision\":\"day\",\"total_tracks\":10}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/albums/1ATL5GLyefJaxhQzSPVrLX",
+          "query": {
+            "market": [
+              "US"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer one-use-token"
+            ],
+            "User-Agent": [
+              "superdurable-dex-spotify-connector/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "artists": [],
+          "id": "",
+          "name": "",
+          "totalTracks": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "albumId": "1ATL5GLyefJaxhQzSPVrLX",
+        "market": "US"
+      },
+      "name": "getAlbumMissingArtists",
+      "operation": "getAlbum"
+    },
+    {
+      "callId": "0a014bb1-3e4f-4c87-923a-000000000202",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"0OdUWJ0sBjDrqHygGUXeCF\",\"name\":\"An Artist\",\"type\":\"artist\",\"uri\":\"spotify:artist:0OdUWJ0sBjDrqHygGUXeCF\",\"external_urls\":{\"spotify\":\"https://open.spotify.com/artist/0OdUWJ0sBjDrqHygGUXeCF\"},\"genres\":[\"badgenre\"]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/artists/0OdUWJ0sBjDrqHygGUXeCF",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer one-use-token"
+            ],
+            "User-Agent": [
+              "superdurable-dex-spotify-connector/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "genres": [],
+          "id": "",
+          "name": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "artistId": "0OdUWJ0sBjDrqHygGUXeCF"
+      },
+      "name": "getArtistInvalidGenre",
+      "operation": "getArtist"
+    },
+    {
+      "callId": "0a014bb1-3e4f-4c87-923a-9a3f09ce1001",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"3cEYpjA9oz9GiPac4AsH4n\",\"name\":\"Example Playlist\",\"description\":\"Example\",\"owner\":{\"id\":\"sample-user\"},\"external_urls\":{\"spotify\":\"https://open.spotify.com/playlist/3cEYpjA9oz9GiPac4AsH4n\"},\"snapshot_id\":\"sample-snapshot\",\"public\":false}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/playlists/3cEYpjA9oz9GiPac4AsH4n",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer one-use-token"
+            ],
+            "User-Agent": [
+              "superdurable-dex-spotify-connector/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "description": "Example",
+          "id": "3cEYpjA9oz9GiPac4AsH4n",
+          "name": "Example Playlist",
+          "ownerUserId": "sample-user",
+          "public": false,
+          "snapshotId": "sample-snapshot",
+          "spotifyUrl": "https://open.spotify.com/playlist/3cEYpjA9oz9GiPac4AsH4n"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "playlistId": "3cEYpjA9oz9GiPac4AsH4n"
+      },
+      "name": "getPlaylistPrivate",
+      "operation": "getPlaylist"
+    },
+    {
+      "callId": "0a014bb1-3e4f-4c87-923a-9a3f09ce1001",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"3cEYpjA9oz9GiPac4AsH4n\",\"name\":\"Example Playlist\",\"description\":\"Example\",\"owner\":{\"id\":\"sample-user\"},\"external_urls\":{\"spotify\":\"https://wrong.invalid/track\"},\"snapshot_id\":\"sample-snapshot\",\"public\":true}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/playlists/3cEYpjA9oz9GiPac4AsH4n",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer one-use-token"
+            ],
+            "User-Agent": [
+              "superdurable-dex-spotify-connector/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "id": "",
+          "name": "",
+          "ownerUserId": "",
+          "snapshotId": "",
+          "spotifyUrl": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "playlistId": "3cEYpjA9oz9GiPac4AsH4n"
+      },
+      "name": "getPlaylistInvalidAttribution",
+      "operation": "getPlaylist"
+    },
+    {
+      "callId": "0a014bb1-3e4f-4c87-923a-000000000001",
+      "exchanges": [
+        {
+          "body": "{\"limit\":20,\"offset\":1,\"total\":1,\"items\":null}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/me/playlists",
+          "query": {
+            "limit": [
+              "20"
+            ],
+            "offset": [
+              "1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer one-use-token"
+            ],
+            "User-Agent": [
+              "superdurable-dex-spotify-connector/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "limit": 20,
+          "offset": 1,
+          "playlists": [],
+          "total": 1
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 20,
+        "offset": 1
+      },
+      "name": "listUserPlaylistsNoItems",
+      "operation": "listUserPlaylists"
+    },
+    {
+      "callId": "0a014bb1-3e4f-4c87-923a-000000000222",
+      "exchanges": [
+        {
+          "body": "{\"artists\":{\"limit\":1,\"offset\":1,\"total\":9223372036854775807,\"items\":[{\"id\":\"0OdUWJ0sBjDrqHygGUXeCF\",\"name\":\"An Artist\",\"type\":\"artist\",\"uri\":\"spotify:artist:0OdUWJ0sBjDrqHygGUXeCF\",\"external_urls\":{\"spotify\":\"https://open.spotify.com/artist/0OdUWJ0sBjDrqHygGUXeCF\"},\"genres\":[\"pop\"]}]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/search",
+          "query": {
+            "limit": [
+              "1"
+            ],
+            "market": [
+              "US"
+            ],
+            "offset": [
+              "1"
+            ],
+            "q": [
+              "An Artist"
+            ],
+            "type": [
+              "artist"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer one-use-token"
+            ],
+            "User-Agent": [
+              "superdurable-dex-spotify-connector/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "artists": [
+            {
+              "genres": [
+                "pop"
+              ],
+              "id": "0OdUWJ0sBjDrqHygGUXeCF",
+              "name": "An Artist",
+              "spotifyUrl": "https://open.spotify.com/artist/0OdUWJ0sBjDrqHygGUXeCF",
+              "uri": "spotify:artist:0OdUWJ0sBjDrqHygGUXeCF"
+            }
+          ],
+          "limit": 1,
+          "nextOffset": 2,
+          "offset": 1,
+          "total": 9223372036854775807
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 1,
+        "market": "US",
+        "offset": 1,
+        "query": "An Artist"
+      },
+      "name": "searchArtistsLargeTotal",
+      "operation": "searchArtists"
+    },
+    {
+      "callId": "0a014bb1-3e4f-4c87-923a-000000000312",
+      "exchanges": [
+        {
+          "body": "{\"tracks\":{\"limit\":11,\"offset\":1,\"total\":3,\"items\":[{\"id\":\"4iV5W9uYEdYUVa79Axb7Rh\",\"name\":\"A Song\",\"type\":\"track\",\"uri\":\"spotify:track:4iV5W9uYEdYUVa79Axb7Rh\",\"external_urls\":{\"spotify\":\"https://open.spotify.com/track/4iV5W9uYEdYUVa79Axb7Rh\"},\"artists\":[{\"id\":\"0OdUWJ0sBjDrqHygGUXeCF\",\"name\":\"An Artist\",\"type\":\"artist\",\"uri\":\"spotify:artist:0OdUWJ0sBjDrqHygGUXeCF\",\"external_urls\":{\"spotify\":\"https://open.spotify.com/artist/0OdUWJ0sBjDrqHygGUXeCF\"}}],\"album\":{\"id\":\"1ATL5GLyefJaxhQzSPVrLX\",\"name\":\"An Album\",\"type\":\"album\",\"uri\":\"spotify:album:1ATL5GLyefJaxhQzSPVrLX\",\"external_urls\":{\"spotify\":\"https://open.spotify.com/album/1ATL5GLyefJaxhQzSPVrLX\"},\"artists\":[{\"id\":\"0OdUWJ0sBjDrqHygGUXeCF\",\"name\":\"An Artist\",\"type\":\"artist\",\"uri\":\"spotify:artist:0OdUWJ0sBjDrqHygGUXeCF\",\"external_urls\":{\"spotify\":\"https://open.spotify.com/artist/0OdUWJ0sBjDrqHygGUXeCF\"}}],\"release_date\":\"2026-08-14\",\"release_date_precision\":\"day\",\"total_tracks\":10},\"duration_ms\":213000}]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/search",
+          "query": {
+            "limit": [
+              "1"
+            ],
+            "market": [
+              "US"
+            ],
+            "offset": [
+              "1"
+            ],
+            "q": [
+              "A Song"
+            ],
+            "type": [
+              "track"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer one-use-token"
+            ],
+            "User-Agent": [
+              "superdurable-dex-spotify-connector/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "limit": 0,
+          "offset": 0,
+          "total": 0,
+          "tracks": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 1,
+        "market": "US",
+        "offset": 1,
+        "query": "A Song"
+      },
+      "name": "searchTracksTooLargePage",
+      "operation": "searchTracks"
+    },
+    {
+      "callId": "0a014bb1-3e4f-4c87-923a-000000000212",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "albums": [],
+          "limit": 0,
+          "offset": 0,
+          "total": 0
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "artistId": "0OdUWJ0sBjDrqHygGUXeCF",
+        "includeGroups": [
+          "album",
+          "album"
+        ],
+        "limit": 1,
+        "market": "US",
+        "offset": 1
+      },
+      "name": "listArtistAlbumsRepeatedGroup",
+      "operation": "listArtistAlbums"
+    },
+    {
+      "callId": "0a014bb1-3e4f-4c87-923a-000000000011",
+      "exchanges": [
+        {
+          "body": "{\"playlists\":{\"limit\":10,\"offset\":1,\"total\":1,\"items\":[{\"id\":\"3cEYpjA9oz9GiPac4AsH4n\",\"name\":\"Example Playlist\",\"description\":\"Example\",\"owner\":{\"id\":\"sample-user\"},\"external_urls\":{\"spotify\":\"https://open.spotify.com/playlist/3cEYpjA9oz9GiPac4AsH4n\"},\"snapshot_id\":\"sample-snapshot\",\"public\":true}]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/search",
+          "query": {
+            "limit": [
+              "10"
+            ],
+            "offset": [
+              "0"
+            ],
+            "q": [
+              "Example"
+            ],
+            "type": [
+              "playlist"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer one-use-token"
+            ],
+            "User-Agent": [
+              "superdurable-dex-spotify-connector/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "limit": 10,
+          "offset": 1,
+          "playlists": [
+            {
+              "description": "Example",
+              "id": "3cEYpjA9oz9GiPac4AsH4n",
+              "name": "Example Playlist",
+              "ownerUserId": "sample-user",
+              "public": true,
+              "snapshotId": "sample-snapshot",
+              "spotifyUrl": "https://open.spotify.com/playlist/3cEYpjA9oz9GiPac4AsH4n"
+            }
+          ],
+          "total": 1
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 0,
+        "market": "",
+        "offset": 0,
+        "query": "Example"
+      },
+      "name": "searchPlaylistsDefaultPagination",
+      "operation": "searchPlaylists"
+    },
+    {
+      "callId": "0a014bb1-3e4f-4c87-923a-000000000102",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"1ATL5GLyefJaxhQzSPVrLX\",\"name\":\"An Album\",\"type\":\"album\",\"uri\":\"spotify:album:1ATL5GLyefJaxhQzSPVrLX\",\"external_urls\":{\"spotify\":\"https://open.spotify.com/album/1ATL5GLyefJaxhQzSPVrLX\"},\"artists\":[{\"id\":\"0OdUWJ0sBjDrqHygGUXeCF\",\"name\":\"An Artist\",\"type\":\"artist\",\"uri\":\"spotify:artist:0OdUWJ0sBjDrqHygGUXeCF\",\"external_urls\":{\"spotify\":\"https://open.spotify.com/artist/0OdUWJ0sBjDrqHygGUXeCF\"}}],\"release_date\":\"2026-08-14\",\"release_date_precision\":\"day\",\"total_tracks\":10}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/albums/1ATL5GLyefJaxhQzSPVrLX",
+          "query": {
+            "market": [
+              "US"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer one-use-token"
+            ],
+            "User-Agent": [
+              "superdurable-dex-spotify-connector/0.1"
+            ]
+          },
+          "status": 201
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "artists": [],
+          "id": "",
+          "name": "",
+          "totalTracks": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "albumId": "1ATL5GLyefJaxhQzSPVrLX",
+        "market": "US"
+      },
+      "name": "getAlbumSecondStatus",
+      "operation": "getAlbum"
+    },
+    {
+      "callId": "af5741ad-c248-59e3-845f-f6624163685c",
+      "exchanges": [
+        {
+          "body": "{\"limit\":2,\"offset\":5,\"total\":9223372036854775807,\"next\":null,\"items\":[{\"added_at\":\"2026-09-01T12:30:00Z\",\"added_by\":{\"id\":\"playlist-owner\"},\"is_local\":false,\"item\":{\"id\":\"4iV5W9uYEdYUVa79Axb7Rh\",\"uri\":\"spotify:track:4iV5W9uYEdYUVa79Axb7Rh\",\"external_urls\":{\"spotify\":\"https://open.spotify.com/track/4iV5W9uYEdYUVa79Axb7Rh\"},\"name\":\"A Song\",\"type\":\"track\",\"artists\":[{\"id\":\"0OdUWJ0sBjDrqHygGUXeCF\",\"uri\":\"spotify:artist:0OdUWJ0sBjDrqHygGUXeCF\",\"external_urls\":{\"spotify\":\"https://open.spotify.com/artist/0OdUWJ0sBjDrqHygGUXeCF\"},\"name\":\"An Artist\"}],\"album\":{\"id\":\"1ATL5GLyefJaxhQzSPVrLX\",\"uri\":\"spotify:album:1ATL5GLyefJaxhQzSPVrLX\",\"external_urls\":{\"spotify\":\"https://open.spotify.com/album/1ATL5GLyefJaxhQzSPVrLX\"},\"name\":\"An Album\",\"release_date\":\"2026-08-14\",\"release_date_precision\":\"day\",\"artists\":[{\"id\":\"0OdUWJ0sBjDrqHygGUXeCF\",\"name\":\"An Artist\"}]},\"duration_ms\":9007199254740993,\"explicit\":true,\"is_playable\":true,\"is_local\":false,\"disc_number\":1,\"track_number\":2}},{\"item\":null}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/playlists/3cEYpjA9oz9GiPac4AsH4n/items",
+          "query": {
+            "limit": [
+              "2"
+            ],
+            "market": [
+              "US"
+            ],
+            "offset": [
+              "5"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer one-use-token"
+            ],
+            "User-Agent": [
+              "superdurable-dex-spotify-connector/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "limit": 2,
+          "offset": 5,
+          "playlistId": "3cEYpjA9oz9GiPac4AsH4n",
+          "skippedItems": 1,
+          "total": 9223372036854775807,
+          "tracks": [
+            {
+              "addedAt": "2026-09-01T12:30:00Z",
+              "addedByUserId": "playlist-owner",
+              "album": {
+                "artists": [
+                  {
+                    "id": "0OdUWJ0sBjDrqHygGUXeCF",
+                    "name": "An Artist"
+                  }
+                ],
+                "id": "1ATL5GLyefJaxhQzSPVrLX",
+                "name": "An Album",
+                "releaseDate": "2026-08-14",
+                "releaseDatePrecision": "day",
+                "spotifyUrl": "https://open.spotify.com/album/1ATL5GLyefJaxhQzSPVrLX",
+                "uri": "spotify:album:1ATL5GLyefJaxhQzSPVrLX"
+              },
+              "artists": [
+                {
+                  "id": "0OdUWJ0sBjDrqHygGUXeCF",
+                  "name": "An Artist",
+                  "spotifyUrl": "https://open.spotify.com/artist/0OdUWJ0sBjDrqHygGUXeCF",
+                  "uri": "spotify:artist:0OdUWJ0sBjDrqHygGUXeCF"
+                }
+              ],
+              "discNumber": 1,
+              "durationMilliseconds": 9007199254740993,
+              "explicit": true,
+              "id": "4iV5W9uYEdYUVa79Axb7Rh",
+              "isLocal": false,
+              "isPlayable": true,
+              "name": "A Song",
+              "position": 5,
+              "spotifyUrl": "https://open.spotify.com/track/4iV5W9uYEdYUVa79Axb7Rh",
+              "trackNumber": 2,
+              "uri": "spotify:track:4iV5W9uYEdYUVa79Axb7Rh"
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 2,
+        "market": " us ",
+        "offset": 5,
+        "playlistId": "3cEYpjA9oz9GiPac4AsH4n"
+      },
+      "name": "playlistTrackPageExactCounts",
+      "operation": "listPlaylistTracks"
     }
   ],
   "schemaVersion": 1

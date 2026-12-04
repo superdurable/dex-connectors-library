@@ -6,4 +6,4 @@ export * from './generated/definitions.js';
 export * from './generated/steps.js';
 export { Connection, newConnection, newConnectionWithOperations } from './generated/connection.js';
 export { newProjectConnection } from './project.js';
-export { PlaidClient, GetAccountsOperation, type PlaidClientOptions } from './client.js';
+export { PlaidClient, GetAccountsOperation, GetItemOperation, RemoveItemOperation, type PlaidClientOptions } from './client.js';

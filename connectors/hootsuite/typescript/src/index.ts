@@ -6,4 +6,4 @@ export * from './generated/definitions.js';
 export * from './generated/steps.js';
 export { Connection, newConnection, newConnectionWithOperations } from './generated/connection.js';
 export { newProjectConnection } from './project.js';
-export { HootsuiteClient, ListSocialProfilesOperation, ListScheduledPostsOperation, SchedulePostOperation, type HootsuiteClientOptions } from './client.js';
+export { HootsuiteClient, DeleteMessageOperation, GetMessageOperation, ListSocialProfilesOperation, ListScheduledPostsOperation, SchedulePostOperation, type HootsuiteClientOptions } from './client.js';

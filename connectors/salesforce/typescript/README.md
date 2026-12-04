@@ -2,6 +2,8 @@
 
 This package provides typed Salesforce query, record read, external ID upsert, and record update operations, and from `0.2.0` the `recordModifiedPolled` Trigger. OAuth and JWT bearer refresh use the connector manifest's generated declarations. Configure a Salesforce connection in Dex Web and use a static connection name in a Flow.
 
+Version 0.3.0 adds `createRecord` and `deleteRecord`. The [Contact example](examples/record-lookup/README.md#create-and-delete-a-disposable-contact) runs both operations using the same connection.
+
 ## Record change Trigger
 
 `recordModifiedPolled` polls one object through SOQL ordered by `SystemModstamp` and `Id` on the `@superdurable/connectors-sdk` 0.12.0 poll Trigger kit, at behavior parity with the Go connector: the first poll records a baseline and delivers no existing record, recent changes wait for a 15-second settle delay measured on the earlier of the Worker's and Salesforce's clocks, `REQUEST_LIMIT_EXCEEDED` or 429 pauses the connection, and an undecodable cursor or one for another object records a new baseline. Cursor documents and event IDs match the Go connector's byte for byte, and `RecordModifiedEventSchema` decodes Go-written inbox payloads, so Go and TypeScript replicas can share one binding's cursor and inbox.

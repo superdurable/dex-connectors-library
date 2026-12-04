@@ -16,12 +16,14 @@ from dex_connectors.sdk.connectormock import Case
 
 import dex_connectors.airtable as package
 from dex_connectors.airtable import (
+    DELETE_RECORD_DEFINITION,
     GET_RECORD_DEFINITION,
     LIST_RECORDS_DEFINITION,
     UI_UNIT_BASE_PICKER,
     UI_UNIT_TABLE_PICKER,
     UPDATE_RECORDS_DEFINITION,
     UPSERT_RECORDS_DEFINITION,
+    DeletedRecord,
     Record,
     RecordPage,
     UpdatedRecords,
@@ -29,6 +31,10 @@ from dex_connectors.airtable import (
 )
 from dex_connectors.airtable.airtablemock import (
     Mock,
+    create_record_create_denied,
+    create_record_created_review_record,
+    delete_record_deleted_review_record,
+    delete_record_missing_review_record,
     get_record_approved_decision_log,
     get_record_decision_read_denied,
     get_record_missing_decision_log,
@@ -55,6 +61,8 @@ def record_wire(record: Record) -> dict[str, Any]:
 
 
 def value_wire(value: object) -> dict[str, Any]:
+    if isinstance(value, DeletedRecord):
+        return {"recordId": value.record_id}
     if isinstance(value, Record):
         return record_wire(value)
     if isinstance(value, RecordPage):
@@ -80,6 +88,7 @@ def test_manifest_operations_branches_defaults_and_units() -> None:
     operations = {operation["name"]: operation for operation in manifest["spec"]["operations"]}
     for definition, kind, durability in (
         (LIST_RECORDS_DEFINITION, "query", "async"),
+        (DELETE_RECORD_DEFINITION, "mutation", "async"),
         (GET_RECORD_DEFINITION, "query", "async"),
         (UPSERT_RECORDS_DEFINITION, "mutation", "sync"),
         (UPDATE_RECORDS_DEFINITION, "mutation", "async"),
@@ -109,6 +118,10 @@ def test_mocks_match_manifest() -> None:
     manifest = yaml.safe_load((CONNECTOR_DIRECTORY / "connector.yaml").read_text())
     python_operations = set(manifest["spec"]["languages"]["python"]["operations"])
     cases: dict[tuple[str, str], Case[Any]] = {
+        ("createRecord", "createdReviewRecord"): create_record_created_review_record(),
+        ("createRecord", "createDenied"): create_record_create_denied(),
+        ("deleteRecord", "deletedReviewRecord"): delete_record_deleted_review_record(),
+        ("deleteRecord", "missingReviewRecord"): delete_record_missing_review_record(),
         ("listRecords", "standardRefundPolicy"): list_records_standard_refund_policy(),
         ("listRecords", "expiredPolicyOffset"): list_records_expired_policy_offset(),
         ("listRecords", "policyListDenied"): list_records_policy_list_denied(),

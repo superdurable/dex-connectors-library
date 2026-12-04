@@ -59,15 +59,22 @@ export class ListShopsOperation implements Query<ListShopsInput, ListShopsOutput
     form.set('sign', sign);
     let response: ProviderResponse;
     try { response = await this.client.send({ url: this.client.endpoint, method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded', Accept: 'application/json' }, body: new TextEncoder().encode(form.toString()), timeoutMs: this.client.timeoutMs, maxResponseBytes: this.client.maxResponseBytes, addressPolicy: 'publicHTTPS', signal: call.context.cancellationSignal }); }
-    catch (error) { if (error instanceof BodyTooLargeError && error.status === 200) return branch('invalidResponse', 'RESPONSE_TOO_LARGE'); if (error instanceof BodyTooLargeError && error.status !== undefined) return classifyStatus(error.status, error.headers ?? {}); return retry('AVAILABILITY'); }
+    catch (error) { if (error instanceof BodyTooLargeError && error.status !== undefined) {
+        if (error.status === 429 || error.status === 408 || error.status >= 500) return classifyStatus(error.status, error.headers ?? {});
+        return branch('invalidResponse','RESPONSE_TOO_LARGE');
+      } return retry('AVAILABILITY'); }
     if (response.status === 429 || response.status === 408 || response.status >= 500) return classifyStatus(response.status, response.headers);
     if (response.body.byteLength > this.client.maxResponseBytes) return branch('invalidResponse', 'RESPONSE_TOO_LARGE');
     if (response.status !== 200) return branch('providerRejected', response.status === 401 || response.status === 403 ? 'AUTHENTICATION' : 'PROVIDER_REJECTION');
     let wire: unknown;
-    try { wire = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(response.body)) as unknown; }
+    try { wire = JSON.parse(new TextDecoder('utf-8', { ignoreBOM: true }).decode(response.body), decodeProviderField) as unknown; }
     catch { return branch('invalidResponse', 'PROTOCOL'); }
     if (!isRecord(wire) || !Number.isInteger(wire.code)) return branch('invalidResponse', 'PROTOCOL');
     const code = wire.code as number;
+    if ((wire.total_count != null && !Number.isSafeInteger(wire.total_count))
+      || (wire.shoplist != null && (!Array.isArray(wire.shoplist) || !wire.shoplist.every(validShopFields)))) {
+      return branch('invalidResponse', 'PROTOCOL');
+    }
     if ([1012, 1013].includes(code)) return retry('RATE_LIMIT');
     if ([1020, 1030, 1040, 1060, 1200, 1510, 1520, 1530].includes(code)) return retry('AVAILABILITY');
     if (code !== 0) return branch('providerRejected', [1090, 1500, 1600, 1610, 2080, 2090, 2100].includes(code) ? 'AUTHENTICATION' : 'PROVIDER_REJECTION');
@@ -78,8 +85,8 @@ export class ListShopsOperation implements Query<ListShopsInput, ListShopsOutput
       const id = integerText(item.shop_id);
       const stateText = integerText(item.auth_state);
       const state = Number(stateText);
-      if (!id || id.length > 30 || !stateText || !Number.isInteger(state) || state < 0 || state > 3 || typeof item.shop_no !== 'string' || !item.shop_no || item.shop_no.length > 50 || typeof item.shop_name !== 'string' || !item.shop_name || item.shop_name.length > 128 || !Number.isSafeInteger(item.platform_id) || (item.platform_id as number) < 0) return branch('invalidResponse', 'PROTOCOL');
-      shops.push({ id, number: item.shop_no, name: item.shop_name, platformID: item.platform_id as number, authorizationState: state });
+      if (!id || id.length > 30 || !stateText || !Number.isInteger(state) || state < 0 || state > 3 || typeof item.shop_no !== 'string' || !item.shop_no || Buffer.byteLength(item.shop_no) > 50 || typeof item.shop_name !== 'string' || !item.shop_name || Buffer.byteLength(item.shop_name) > 128 || !Number.isSafeInteger(item.platform_id ?? 0) || (item.platform_id as number) < 0) return branch('invalidResponse', 'PROTOCOL');
+      shops.push({ id, number: item.shop_no, name: item.shop_name, platformID: (item.platform_id ?? 0) as number, authorizationState: state });
     }
     const total = wire.total_count as number;
     let nextPage = 0;
@@ -87,9 +94,25 @@ export class ListShopsOperation implements Query<ListShopsInput, ListShopsOutput
     return newQueryBranch('listed', { shops, total, nextPage });
   }
 }
-function integerText(value: unknown): string { if (typeof value === 'string' && /^\d+$/.test(value)) return value; if (typeof value === 'number' && Number.isSafeInteger(value) && value >= 0) return String(value); return ''; }
+function integerText(value: unknown): string {
+  return typeof value === 'string' && /^[0-9]{1,30}$/.test(value) ? value : '';
+}
 function isValidCredential(value: string): boolean { return value.length > 0 && value.length <= 2048 && /^[\x21-\x7e]+$/.test(value); }
-function classifyStatus(status: number, headers: ProviderResponse['headers']): QueryAttempt<ListShopsOutput> { const value = headers['retry-after']; const delay = parseRetryAfter(Array.isArray(value) ? value[0] ?? '' : value ?? ''); if (status === 429) return retry('RATE_LIMIT', delay); if (status === 408 || status >= 500) return retry('AVAILABILITY', delay); return branch('providerRejected', status === 401 || status === 403 ? 'AUTHENTICATION' : 'PROVIDER_REJECTION'); }
+function classifyStatus(status: number, headers: ProviderResponse['headers']): QueryAttempt<ListShopsOutput> { const value = Object.entries(headers).find(([name]) => name.toLowerCase() === 'retry-after')?.[1]; const delay = parseRetryAfter(Array.isArray(value) ? value[0] ?? '' : value ?? ''); if (status === 429) return retry('RATE_LIMIT', delay); if (status === 408 || status >= 500) return retry('AVAILABILITY', delay); return branch('providerRejected', status === 401 || status === 403 ? 'AUTHENTICATION' : 'PROVIDER_REJECTION'); }
+function validShopFields(item: unknown): boolean {
+  if (item == null) return true;
+  return isRecord(item)
+    && (item.platform_id == null || Number.isSafeInteger(item.platform_id))
+    && (item.shop_no == null || typeof item.shop_no === 'string')
+    && (item.shop_name == null || typeof item.shop_name === 'string');
+}
+function decodeProviderField(key: string, value: unknown, context?: { source?: string }): unknown {
+  if (isRecord(value)) return Object.fromEntries(Object.entries(value).map(([name, field]) => [name.toLowerCase(), field]));
+  // The provider accepts up to 30 decimal digits for raw shop IDs and authorization states.
+  if (typeof value === 'number' && ['shop_id', 'auth_state'].includes(key.toLowerCase())) return context?.source;
+  if (typeof value === 'number' && context?.source && !/^-?\d+$/.test(context.source)) return NaN;
+  return value;
+}
 function isRecord(value: unknown): value is Record<string, unknown> { return typeof value === 'object' && value !== null && !Array.isArray(value); }
 function failure(kind: Failure['kind']): Failure { return { provider: 'wangdian', operation: 'listShops', kind, message: 'Wangdian shop query failed' }; }
 function branch(id: string, kind: Failure['kind']): QueryAttempt<ListShopsOutput> { return newQueryBranch(id, emptyOutput, {}, failure(kind)); }

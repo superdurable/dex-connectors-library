@@ -5,30 +5,79 @@
 from typing import Any
 
 import httpx
-from dex_connectors.sdk import ConnectionRef, Query, Call, SecretString
+from dex_connectors.sdk import ConnectionRef, Mutation, Query, Call, SecretString
 from dex_connectors.sdk.projectconfig import ConnectionKey, LoadedProject
 
 from ..client import Client, Config, Credentials
-from .definitions import CONNECTOR_ID, GET_BLOB_DEFINITION
-from ..models import BlobDownload, GetBlobInput
+from .definitions import CONNECTOR_ID, CREATE_CONTAINER_DEFINITION, DELETE_BLOB_DEFINITION, DELETE_CONTAINER_DEFINITION, GET_BLOB_DEFINITION, GET_CONTAINER_DEFINITION, LIST_BLOBS_DEFINITION, LIST_CONTAINERS_DEFINITION, PUT_BLOB_DEFINITION
+from ..models import BlobDeleteResult, BlobDownload, BlobWriteResult, BlobsPage, ContainerDeleteResult, ContainerProperties, ContainerWriteResult, ContainersPage, CreateContainerInput, DeleteBlobInput, DeleteContainerInput, GetBlobInput, GetContainerInput, ListBlobsInput, ListContainersInput, PutBlobInput
 
 class Connection:
 
-    __slots__ = ('_get_blob', '_client', 'reference')
+    __slots__ = ('_list_containers', '_get_container', '_create_container', '_delete_container', '_list_blobs', '_put_blob', '_delete_blob', '_get_blob', '_client', 'reference')
 
     def __init__(self,
         reference: ConnectionRef,
+        list_containers: Query[ListContainersInput, ContainersPage],
+        get_container: Query[GetContainerInput, ContainerProperties],
+        create_container: Mutation[CreateContainerInput, ContainerWriteResult],
+        delete_container: Mutation[DeleteContainerInput, ContainerDeleteResult],
+        list_blobs: Query[ListBlobsInput, BlobsPage],
+        put_blob: Mutation[PutBlobInput, BlobWriteResult],
+        delete_blob: Mutation[DeleteBlobInput, BlobDeleteResult],
         get_blob: Query[GetBlobInput, BlobDownload],
         client: Client | None = None,
     ) -> None:
         reference.validate()
-        if reference.provider != CONNECTOR_ID or get_blob is None:
+        if reference.provider != CONNECTOR_ID or list_containers is None or get_container is None or create_container is None or delete_container is None or list_blobs is None or put_blob is None or delete_blob is None or get_blob is None:
             raise ValueError("Azure Blob Storage connection provider and operations are required")
+        if list_containers.definition().operation != LIST_CONTAINERS_DEFINITION.operation:
+            raise ValueError("Azure Blob Storage connection operation identity differs")
+        if get_container.definition().operation != GET_CONTAINER_DEFINITION.operation:
+            raise ValueError("Azure Blob Storage connection operation identity differs")
+        if create_container.definition().operation != CREATE_CONTAINER_DEFINITION.operation:
+            raise ValueError("Azure Blob Storage connection operation identity differs")
+        if delete_container.definition().operation != DELETE_CONTAINER_DEFINITION.operation:
+            raise ValueError("Azure Blob Storage connection operation identity differs")
+        if list_blobs.definition().operation != LIST_BLOBS_DEFINITION.operation:
+            raise ValueError("Azure Blob Storage connection operation identity differs")
+        if put_blob.definition().operation != PUT_BLOB_DEFINITION.operation:
+            raise ValueError("Azure Blob Storage connection operation identity differs")
+        if delete_blob.definition().operation != DELETE_BLOB_DEFINITION.operation:
+            raise ValueError("Azure Blob Storage connection operation identity differs")
         if get_blob.definition().operation != GET_BLOB_DEFINITION.operation:
             raise ValueError("Azure Blob Storage connection operation identity differs")
         self.reference = reference
+        self._list_containers = list_containers
+        self._get_container = get_container
+        self._create_container = create_container
+        self._delete_container = delete_container
+        self._list_blobs = list_blobs
+        self._put_blob = put_blob
+        self._delete_blob = delete_blob
         self._get_blob = get_blob
         self._client = client
+
+    def list_containers(self) -> Query[ListContainersInput, ContainersPage]:
+        return self._list_containers
+
+    def get_container(self) -> Query[GetContainerInput, ContainerProperties]:
+        return self._get_container
+
+    def create_container(self) -> Mutation[CreateContainerInput, ContainerWriteResult]:
+        return self._create_container
+
+    def delete_container(self) -> Mutation[DeleteContainerInput, ContainerDeleteResult]:
+        return self._delete_container
+
+    def list_blobs(self) -> Query[ListBlobsInput, BlobsPage]:
+        return self._list_blobs
+
+    def put_blob(self) -> Mutation[PutBlobInput, BlobWriteResult]:
+        return self._put_blob
+
+    def delete_blob(self) -> Mutation[DeleteBlobInput, BlobDeleteResult]:
+        return self._delete_blob
 
     def get_blob(self) -> Query[GetBlobInput, BlobDownload]:
         return self._get_blob
@@ -49,16 +98,23 @@ setattr(Connection, '__module__', 'dex_connectors.microsoft_azure_blob.connectio
 def new_connection(client: Client, reference: ConnectionRef) -> Connection:
     if client is None:
         raise ValueError("Azure Blob Storage client is required")
-    return Connection(reference, client.get_blob(), client)
+    return Connection(reference, client.list_containers(), client.get_container(), client.create_container(), client.delete_container(), client.list_blobs(), client.put_blob(), client.delete_blob(), client.get_blob(), client)
 
 setattr(new_connection, '__module__', 'dex_connectors.microsoft_azure_blob.connection')
 
 
 def new_connection_with_operations(
+    list_containers: Query[ListContainersInput, ContainersPage],
+    get_container: Query[GetContainerInput, ContainerProperties],
+    create_container: Mutation[CreateContainerInput, ContainerWriteResult],
+    delete_container: Mutation[DeleteContainerInput, ContainerDeleteResult],
+    list_blobs: Query[ListBlobsInput, BlobsPage],
+    put_blob: Mutation[PutBlobInput, BlobWriteResult],
+    delete_blob: Mutation[DeleteBlobInput, BlobDeleteResult],
     get_blob: Query[GetBlobInput, BlobDownload],
     reference: ConnectionRef,
 ) -> Connection:
-    return Connection(reference, get_blob)
+    return Connection(reference, list_containers, get_container, create_container, delete_container, list_blobs, put_blob, delete_blob, get_blob)
 
 setattr(new_connection_with_operations, '__module__', 'dex_connectors.microsoft_azure_blob.connection')
 

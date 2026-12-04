@@ -2,11 +2,11 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { branchCase, retryCase, type Case, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
+import { branchCase, retryCase, uncertainCase, type Case, newMutation, type MockMutation, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
-import type { SearchPhotosInput, Photo, PhotoPage, GetPhotoInput } from './models.js';
-import { SearchPhotosInputSchema, PhotoSchema, PhotoPageSchema, GetPhotoInputSchema } from './models.js';
-import { ProviderID, SearchPhotosDefinition, GetPhotoDefinition } from './definitions.js';
+import type { SearchPhotosInput, Photo, PhotoPage, GetPhotoInput, ListPhotosInput, PhotoList, GetRandomPhotoInput, SearchCollectionsInput, Collection, CollectionPage, ListCollectionsInput, CollectionList, GetCollectionInput, ListCollectionPhotosInput, GetUserInput, User, ListUserPhotosInput, SearchUsersInput, UserPage, ListTopicsInput, Topic, TopicList, GetTopicInput, ListTopicPhotosInput, TrackPhotoDownloadInput, TrackedPhotoDownload } from './models.js';
+import { SearchPhotosInputSchema, PhotoSchema, PhotoPageSchema, GetPhotoInputSchema, ListPhotosInputSchema, PhotoListSchema, GetRandomPhotoInputSchema, SearchCollectionsInputSchema, CollectionSchema, CollectionPageSchema, ListCollectionsInputSchema, CollectionListSchema, GetCollectionInputSchema, ListCollectionPhotosInputSchema, GetUserInputSchema, UserSchema, ListUserPhotosInputSchema, SearchUsersInputSchema, UserPageSchema, ListTopicsInputSchema, TopicSchema, TopicListSchema, GetTopicInputSchema, ListTopicPhotosInputSchema, TrackPhotoDownloadInputSchema, TrackedPhotoDownloadSchema } from './models.js';
+import { ProviderID, SearchPhotosDefinition, GetPhotoDefinition, ListPhotosDefinition, GetRandomPhotoDefinition, SearchCollectionsDefinition, ListCollectionsDefinition, GetCollectionDefinition, ListCollectionPhotosDefinition, GetUserDefinition, ListUserPhotosDefinition, SearchUsersDefinition, ListTopicsDefinition, GetTopicDefinition, ListTopicPhotosDefinition, TrackPhotoDownloadDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
 /** Go zero value for SearchPhotosInput in scripted cases. */
@@ -30,6 +30,103 @@ export const emptyPhotoPage: PhotoPage = PhotoPageSchema.parse({
 /** Go zero value for GetPhotoInput in scripted cases. */
 export const emptyGetPhotoInput: GetPhotoInput = GetPhotoInputSchema.parse({
   "id": '',
+});
+/** Go zero value for ListPhotosInput in scripted cases. */
+export const emptyListPhotosInput: ListPhotosInput = ListPhotosInputSchema.parse({
+});
+/** Go zero value for PhotoList in scripted cases. */
+export const emptyPhotoList: PhotoList = PhotoListSchema.parse({
+  "photos": [],
+});
+/** Go zero value for GetRandomPhotoInput in scripted cases. */
+export const emptyGetRandomPhotoInput: GetRandomPhotoInput = GetRandomPhotoInputSchema.parse({
+});
+/** Go zero value for SearchCollectionsInput in scripted cases. */
+export const emptySearchCollectionsInput: SearchCollectionsInput = SearchCollectionsInputSchema.parse({
+  "query": '',
+});
+/** Go zero value for Collection in scripted cases. */
+export const emptyCollection: Collection = CollectionSchema.parse({
+  "id": '',
+  "title": '',
+  "htmlUrl": '',
+  "totalPhotos": 0,
+});
+/** Go zero value for CollectionPage in scripted cases. */
+export const emptyCollectionPage: CollectionPage = CollectionPageSchema.parse({
+  "total": 0,
+  "totalPages": 0,
+  "collections": [],
+});
+/** Go zero value for ListCollectionsInput in scripted cases. */
+export const emptyListCollectionsInput: ListCollectionsInput = ListCollectionsInputSchema.parse({
+});
+/** Go zero value for CollectionList in scripted cases. */
+export const emptyCollectionList: CollectionList = CollectionListSchema.parse({
+  "collections": [],
+});
+/** Go zero value for GetCollectionInput in scripted cases. */
+export const emptyGetCollectionInput: GetCollectionInput = GetCollectionInputSchema.parse({
+  "id": '',
+});
+/** Go zero value for ListCollectionPhotosInput in scripted cases. */
+export const emptyListCollectionPhotosInput: ListCollectionPhotosInput = ListCollectionPhotosInputSchema.parse({
+  "id": '',
+});
+/** Go zero value for GetUserInput in scripted cases. */
+export const emptyGetUserInput: GetUserInput = GetUserInputSchema.parse({
+  "username": '',
+});
+/** Go zero value for User in scripted cases. */
+export const emptyUser: User = UserSchema.parse({
+  "id": '',
+  "username": '',
+  "name": '',
+  "htmlUrl": '',
+});
+/** Go zero value for ListUserPhotosInput in scripted cases. */
+export const emptyListUserPhotosInput: ListUserPhotosInput = ListUserPhotosInputSchema.parse({
+  "username": '',
+});
+/** Go zero value for SearchUsersInput in scripted cases. */
+export const emptySearchUsersInput: SearchUsersInput = SearchUsersInputSchema.parse({
+  "query": '',
+});
+/** Go zero value for UserPage in scripted cases. */
+export const emptyUserPage: UserPage = UserPageSchema.parse({
+  "total": 0,
+  "totalPages": 0,
+  "users": [],
+});
+/** Go zero value for ListTopicsInput in scripted cases. */
+export const emptyListTopicsInput: ListTopicsInput = ListTopicsInputSchema.parse({
+});
+/** Go zero value for Topic in scripted cases. */
+export const emptyTopic: Topic = TopicSchema.parse({
+  "id": '',
+  "slug": '',
+  "title": '',
+  "htmlUrl": '',
+});
+/** Go zero value for TopicList in scripted cases. */
+export const emptyTopicList: TopicList = TopicListSchema.parse({
+  "topics": [],
+});
+/** Go zero value for GetTopicInput in scripted cases. */
+export const emptyGetTopicInput: GetTopicInput = GetTopicInputSchema.parse({
+  "id": '',
+});
+/** Go zero value for ListTopicPhotosInput in scripted cases. */
+export const emptyListTopicPhotosInput: ListTopicPhotosInput = ListTopicPhotosInputSchema.parse({
+  "id": '',
+});
+/** Go zero value for TrackPhotoDownloadInput in scripted cases. */
+export const emptyTrackPhotoDownloadInput: TrackPhotoDownloadInput = TrackPhotoDownloadInputSchema.parse({
+  "id": '',
+});
+/** Go zero value for TrackedPhotoDownload in scripted cases. */
+export const emptyTrackedPhotoDownload: TrackedPhotoDownload = TrackedPhotoDownloadSchema.parse({
+  "url": '',
 });
 
 /** Script the searched branch. */
@@ -70,23 +167,335 @@ export function getPhotoFoundDefaultPhoto(): Case<Photo> {
 /** Default getPhoto scenario. */
 export function getPhotoDefault(): Case<Photo> { return getPhotoFoundDefaultPhoto(); }
 
+/** Script the listed branch. */
+export function listPhotosListed(value: PhotoList, failure?: Failure): Case<PhotoList> { return branchCase("listed", value, failure); }
+/** Script the notFound branch. */
+export function listPhotosNotFound(value: PhotoList, failure?: Failure): Case<PhotoList> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function listPhotosProviderRejected(value: PhotoList, failure?: Failure): Case<PhotoList> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listPhotosInvalidResponse(value: PhotoList, failure?: Failure): Case<PhotoList> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listPhotosDefect(value: PhotoList, failure?: Failure): Case<PhotoList> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listPhotos. */
+export function listPhotosRetry(failure: Failure, retryAfterMs = 0): Case<PhotoList> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listPhotosDefault for listPhotos. */
+export function listPhotosListPhotosDefault(): Case<PhotoList> {
+  const value = PhotoListSchema.parse({"photos":[{"altDescription":"sunlit office interior","description":"A sunlit office","htmlUrl":"https://unsplash.com/photos/office-1","id":"office-1","photographerName":"A. Photographer","photographerURL":"https://unsplash.com/@photographer","regularUrl":"https://images.unsplash.com/photo-office-1"}]});
+  return branchCase("listed", value);
+}
+/** Default listPhotos scenario. */
+export function listPhotosDefault(): Case<PhotoList> { return listPhotosListPhotosDefault(); }
+
+/** Script the found branch. */
+export function getRandomPhotoFound(value: Photo, failure?: Failure): Case<Photo> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getRandomPhotoNotFound(value: Photo, failure?: Failure): Case<Photo> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getRandomPhotoProviderRejected(value: Photo, failure?: Failure): Case<Photo> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getRandomPhotoInvalidResponse(value: Photo, failure?: Failure): Case<Photo> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getRandomPhotoDefect(value: Photo, failure?: Failure): Case<Photo> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getRandomPhoto. */
+export function getRandomPhotoRetry(failure: Failure, retryAfterMs = 0): Case<Photo> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario getRandomPhotoDefault for getRandomPhoto. */
+export function getRandomPhotoGetRandomPhotoDefault(): Case<Photo> {
+  const value = PhotoSchema.parse({"altDescription":"sunlit office interior","description":"A sunlit office","htmlUrl":"https://unsplash.com/photos/office-1","id":"office-1","photographerName":"A. Photographer","photographerURL":"https://unsplash.com/@photographer","regularUrl":"https://images.unsplash.com/photo-office-1"});
+  return branchCase("found", value);
+}
+/** Default getRandomPhoto scenario. */
+export function getRandomPhotoDefault(): Case<Photo> { return getRandomPhotoGetRandomPhotoDefault(); }
+
+/** Script the searched branch. */
+export function searchCollectionsSearched(value: CollectionPage, failure?: Failure): Case<CollectionPage> { return branchCase("searched", value, failure); }
+/** Script the notFound branch. */
+export function searchCollectionsNotFound(value: CollectionPage, failure?: Failure): Case<CollectionPage> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function searchCollectionsProviderRejected(value: CollectionPage, failure?: Failure): Case<CollectionPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function searchCollectionsInvalidResponse(value: CollectionPage, failure?: Failure): Case<CollectionPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function searchCollectionsDefect(value: CollectionPage, failure?: Failure): Case<CollectionPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of searchCollections. */
+export function searchCollectionsRetry(failure: Failure, retryAfterMs = 0): Case<CollectionPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario searchCollectionsDefault for searchCollections. */
+export function searchCollectionsSearchCollectionsDefault(): Case<CollectionPage> {
+  const value = CollectionPageSchema.parse({"collections":[{"description":"Workspaces","htmlUrl":"https://unsplash.com/collections/206/office","id":"206","title":"Office","totalPhotos":12}],"total":1,"totalPages":1});
+  return branchCase("searched", value);
+}
+/** Default searchCollections scenario. */
+export function searchCollectionsDefault(): Case<CollectionPage> { return searchCollectionsSearchCollectionsDefault(); }
+
+/** Script the listed branch. */
+export function listCollectionsListed(value: CollectionList, failure?: Failure): Case<CollectionList> { return branchCase("listed", value, failure); }
+/** Script the notFound branch. */
+export function listCollectionsNotFound(value: CollectionList, failure?: Failure): Case<CollectionList> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function listCollectionsProviderRejected(value: CollectionList, failure?: Failure): Case<CollectionList> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listCollectionsInvalidResponse(value: CollectionList, failure?: Failure): Case<CollectionList> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listCollectionsDefect(value: CollectionList, failure?: Failure): Case<CollectionList> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listCollections. */
+export function listCollectionsRetry(failure: Failure, retryAfterMs = 0): Case<CollectionList> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listCollectionsDefault for listCollections. */
+export function listCollectionsListCollectionsDefault(): Case<CollectionList> {
+  const value = CollectionListSchema.parse({"collections":[{"description":"Workspaces","htmlUrl":"https://unsplash.com/collections/206/office","id":"206","title":"Office","totalPhotos":12}]});
+  return branchCase("listed", value);
+}
+/** Default listCollections scenario. */
+export function listCollectionsDefault(): Case<CollectionList> { return listCollectionsListCollectionsDefault(); }
+
+/** Script the found branch. */
+export function getCollectionFound(value: Collection, failure?: Failure): Case<Collection> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getCollectionNotFound(value: Collection, failure?: Failure): Case<Collection> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getCollectionProviderRejected(value: Collection, failure?: Failure): Case<Collection> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getCollectionInvalidResponse(value: Collection, failure?: Failure): Case<Collection> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getCollectionDefect(value: Collection, failure?: Failure): Case<Collection> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getCollection. */
+export function getCollectionRetry(failure: Failure, retryAfterMs = 0): Case<Collection> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario getCollectionDefault for getCollection. */
+export function getCollectionGetCollectionDefault(): Case<Collection> {
+  const value = CollectionSchema.parse({"description":"Workspaces","htmlUrl":"https://unsplash.com/collections/206/office","id":"206","title":"Office","totalPhotos":12});
+  return branchCase("found", value);
+}
+/** Default getCollection scenario. */
+export function getCollectionDefault(): Case<Collection> { return getCollectionGetCollectionDefault(); }
+
+/** Script the listed branch. */
+export function listCollectionPhotosListed(value: PhotoList, failure?: Failure): Case<PhotoList> { return branchCase("listed", value, failure); }
+/** Script the notFound branch. */
+export function listCollectionPhotosNotFound(value: PhotoList, failure?: Failure): Case<PhotoList> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function listCollectionPhotosProviderRejected(value: PhotoList, failure?: Failure): Case<PhotoList> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listCollectionPhotosInvalidResponse(value: PhotoList, failure?: Failure): Case<PhotoList> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listCollectionPhotosDefect(value: PhotoList, failure?: Failure): Case<PhotoList> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listCollectionPhotos. */
+export function listCollectionPhotosRetry(failure: Failure, retryAfterMs = 0): Case<PhotoList> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listCollectionPhotosDefault for listCollectionPhotos. */
+export function listCollectionPhotosListCollectionPhotosDefault(): Case<PhotoList> {
+  const value = PhotoListSchema.parse({"photos":[{"altDescription":"sunlit office interior","description":"A sunlit office","htmlUrl":"https://unsplash.com/photos/office-1","id":"office-1","photographerName":"A. Photographer","photographerURL":"https://unsplash.com/@photographer","regularUrl":"https://images.unsplash.com/photo-office-1"}]});
+  return branchCase("listed", value);
+}
+/** Default listCollectionPhotos scenario. */
+export function listCollectionPhotosDefault(): Case<PhotoList> { return listCollectionPhotosListCollectionPhotosDefault(); }
+
+/** Script the found branch. */
+export function getUserFound(value: User, failure?: Failure): Case<User> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getUserNotFound(value: User, failure?: Failure): Case<User> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getUserProviderRejected(value: User, failure?: Failure): Case<User> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getUserInvalidResponse(value: User, failure?: Failure): Case<User> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getUserDefect(value: User, failure?: Failure): Case<User> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getUser. */
+export function getUserRetry(failure: Failure, retryAfterMs = 0): Case<User> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario getUserDefault for getUser. */
+export function getUserGetUserDefault(): Case<User> {
+  const value = UserSchema.parse({"htmlUrl":"https://unsplash.com/@photographer","id":"user-1","name":"A. Photographer","username":"photographer"});
+  return branchCase("found", value);
+}
+/** Default getUser scenario. */
+export function getUserDefault(): Case<User> { return getUserGetUserDefault(); }
+
+/** Script the listed branch. */
+export function listUserPhotosListed(value: PhotoList, failure?: Failure): Case<PhotoList> { return branchCase("listed", value, failure); }
+/** Script the notFound branch. */
+export function listUserPhotosNotFound(value: PhotoList, failure?: Failure): Case<PhotoList> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function listUserPhotosProviderRejected(value: PhotoList, failure?: Failure): Case<PhotoList> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listUserPhotosInvalidResponse(value: PhotoList, failure?: Failure): Case<PhotoList> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listUserPhotosDefect(value: PhotoList, failure?: Failure): Case<PhotoList> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listUserPhotos. */
+export function listUserPhotosRetry(failure: Failure, retryAfterMs = 0): Case<PhotoList> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listUserPhotosDefault for listUserPhotos. */
+export function listUserPhotosListUserPhotosDefault(): Case<PhotoList> {
+  const value = PhotoListSchema.parse({"photos":[{"altDescription":"sunlit office interior","description":"A sunlit office","htmlUrl":"https://unsplash.com/photos/office-1","id":"office-1","photographerName":"A. Photographer","photographerURL":"https://unsplash.com/@photographer","regularUrl":"https://images.unsplash.com/photo-office-1"}]});
+  return branchCase("listed", value);
+}
+/** Default listUserPhotos scenario. */
+export function listUserPhotosDefault(): Case<PhotoList> { return listUserPhotosListUserPhotosDefault(); }
+
+/** Script the searched branch. */
+export function searchUsersSearched(value: UserPage, failure?: Failure): Case<UserPage> { return branchCase("searched", value, failure); }
+/** Script the notFound branch. */
+export function searchUsersNotFound(value: UserPage, failure?: Failure): Case<UserPage> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function searchUsersProviderRejected(value: UserPage, failure?: Failure): Case<UserPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function searchUsersInvalidResponse(value: UserPage, failure?: Failure): Case<UserPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function searchUsersDefect(value: UserPage, failure?: Failure): Case<UserPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of searchUsers. */
+export function searchUsersRetry(failure: Failure, retryAfterMs = 0): Case<UserPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario searchUsersDefault for searchUsers. */
+export function searchUsersSearchUsersDefault(): Case<UserPage> {
+  const value = UserPageSchema.parse({"total":1,"totalPages":1,"users":[{"htmlUrl":"https://unsplash.com/@photographer","id":"user-1","name":"A. Photographer","username":"photographer"}]});
+  return branchCase("searched", value);
+}
+/** Default searchUsers scenario. */
+export function searchUsersDefault(): Case<UserPage> { return searchUsersSearchUsersDefault(); }
+
+/** Script the listed branch. */
+export function listTopicsListed(value: TopicList, failure?: Failure): Case<TopicList> { return branchCase("listed", value, failure); }
+/** Script the notFound branch. */
+export function listTopicsNotFound(value: TopicList, failure?: Failure): Case<TopicList> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function listTopicsProviderRejected(value: TopicList, failure?: Failure): Case<TopicList> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listTopicsInvalidResponse(value: TopicList, failure?: Failure): Case<TopicList> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listTopicsDefect(value: TopicList, failure?: Failure): Case<TopicList> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listTopics. */
+export function listTopicsRetry(failure: Failure, retryAfterMs = 0): Case<TopicList> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listTopicsDefault for listTopics. */
+export function listTopicsListTopicsDefault(): Case<TopicList> {
+  const value = TopicListSchema.parse({"topics":[{"htmlUrl":"https://unsplash.com/t/architecture","id":"topic-1","slug":"architecture","title":"Architecture"}]});
+  return branchCase("listed", value);
+}
+/** Default listTopics scenario. */
+export function listTopicsDefault(): Case<TopicList> { return listTopicsListTopicsDefault(); }
+
+/** Script the found branch. */
+export function getTopicFound(value: Topic, failure?: Failure): Case<Topic> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getTopicNotFound(value: Topic, failure?: Failure): Case<Topic> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getTopicProviderRejected(value: Topic, failure?: Failure): Case<Topic> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getTopicInvalidResponse(value: Topic, failure?: Failure): Case<Topic> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getTopicDefect(value: Topic, failure?: Failure): Case<Topic> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getTopic. */
+export function getTopicRetry(failure: Failure, retryAfterMs = 0): Case<Topic> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario getTopicDefault for getTopic. */
+export function getTopicGetTopicDefault(): Case<Topic> {
+  const value = TopicSchema.parse({"htmlUrl":"https://unsplash.com/t/architecture","id":"topic-1","slug":"architecture","title":"Architecture"});
+  return branchCase("found", value);
+}
+/** Default getTopic scenario. */
+export function getTopicDefault(): Case<Topic> { return getTopicGetTopicDefault(); }
+
+/** Script the listed branch. */
+export function listTopicPhotosListed(value: PhotoList, failure?: Failure): Case<PhotoList> { return branchCase("listed", value, failure); }
+/** Script the notFound branch. */
+export function listTopicPhotosNotFound(value: PhotoList, failure?: Failure): Case<PhotoList> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function listTopicPhotosProviderRejected(value: PhotoList, failure?: Failure): Case<PhotoList> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listTopicPhotosInvalidResponse(value: PhotoList, failure?: Failure): Case<PhotoList> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listTopicPhotosDefect(value: PhotoList, failure?: Failure): Case<PhotoList> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listTopicPhotos. */
+export function listTopicPhotosRetry(failure: Failure, retryAfterMs = 0): Case<PhotoList> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listTopicPhotosDefault for listTopicPhotos. */
+export function listTopicPhotosListTopicPhotosDefault(): Case<PhotoList> {
+  const value = PhotoListSchema.parse({"photos":[{"altDescription":"sunlit office interior","description":"A sunlit office","htmlUrl":"https://unsplash.com/photos/office-1","id":"office-1","photographerName":"A. Photographer","photographerURL":"https://unsplash.com/@photographer","regularUrl":"https://images.unsplash.com/photo-office-1"}]});
+  return branchCase("listed", value);
+}
+/** Default listTopicPhotos scenario. */
+export function listTopicPhotosDefault(): Case<PhotoList> { return listTopicPhotosListTopicPhotosDefault(); }
+
+/** Script the tracked branch. */
+export function trackPhotoDownloadTracked(value: TrackedPhotoDownload, failure?: Failure): Case<TrackedPhotoDownload> { return branchCase("tracked", value, failure); }
+/** Script the notFound branch. */
+export function trackPhotoDownloadNotFound(value: TrackedPhotoDownload, failure?: Failure): Case<TrackedPhotoDownload> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function trackPhotoDownloadProviderRejected(value: TrackedPhotoDownload, failure?: Failure): Case<TrackedPhotoDownload> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function trackPhotoDownloadDefect(value: TrackedPhotoDownload, failure?: Failure): Case<TrackedPhotoDownload> { return branchCase("defect", value, failure); }
+/** Script a safe retry of trackPhotoDownload. */
+export function trackPhotoDownloadRetry(failure: Failure, retryAfterMs = 0): Case<TrackedPhotoDownload> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain trackPhotoDownload attempt. */
+export function trackPhotoDownloadUncertain(value: TrackedPhotoDownload, failure: Failure): Case<TrackedPhotoDownload> { return uncertainCase(value, failure); }
+/** Manifest scenario trackedDefaultPhoto for trackPhotoDownload. */
+export function trackPhotoDownloadTrackedDefaultPhoto(): Case<TrackedPhotoDownload> {
+  const value = TrackedPhotoDownloadSchema.parse({"url":"https://images.unsplash.com/photo-office-1"});
+  return branchCase("tracked", value);
+}
+/** Default trackPhotoDownload scenario. */
+export function trackPhotoDownloadDefault(): Case<TrackedPhotoDownload> { return trackPhotoDownloadTrackedDefaultPhoto(); }
+
 /** Scripted operations and manifest defaults for this connector. */
 export class GeneratedMock implements Operations {
   readonly #searchPhotos: MockQuery<SearchPhotosInput, PhotoPage>;
   readonly #getPhoto: MockQuery<GetPhotoInput, Photo>;
+  readonly #listPhotos: MockQuery<ListPhotosInput, PhotoList>;
+  readonly #getRandomPhoto: MockQuery<GetRandomPhotoInput, Photo>;
+  readonly #searchCollections: MockQuery<SearchCollectionsInput, CollectionPage>;
+  readonly #listCollections: MockQuery<ListCollectionsInput, CollectionList>;
+  readonly #getCollection: MockQuery<GetCollectionInput, Collection>;
+  readonly #listCollectionPhotos: MockQuery<ListCollectionPhotosInput, PhotoList>;
+  readonly #getUser: MockQuery<GetUserInput, User>;
+  readonly #listUserPhotos: MockQuery<ListUserPhotosInput, PhotoList>;
+  readonly #searchUsers: MockQuery<SearchUsersInput, UserPage>;
+  readonly #listTopics: MockQuery<ListTopicsInput, TopicList>;
+  readonly #getTopic: MockQuery<GetTopicInput, Topic>;
+  readonly #listTopicPhotos: MockQuery<ListTopicPhotosInput, PhotoList>;
+  readonly #trackPhotoDownload: MockMutation<TrackPhotoDownloadInput, TrackedPhotoDownload>;
   readonly #connection: Connection;
 
   constructor(connectionName: string) {
     this.#searchPhotos = newQuery<SearchPhotosInput, PhotoPage>(SearchPhotosDefinition).default(searchPhotosDefault());
     this.#getPhoto = newQuery<GetPhotoInput, Photo>(GetPhotoDefinition).default(getPhotoDefault());
+    this.#listPhotos = newQuery<ListPhotosInput, PhotoList>(ListPhotosDefinition).default(listPhotosDefault());
+    this.#getRandomPhoto = newQuery<GetRandomPhotoInput, Photo>(GetRandomPhotoDefinition).default(getRandomPhotoDefault());
+    this.#searchCollections = newQuery<SearchCollectionsInput, CollectionPage>(SearchCollectionsDefinition).default(searchCollectionsDefault());
+    this.#listCollections = newQuery<ListCollectionsInput, CollectionList>(ListCollectionsDefinition).default(listCollectionsDefault());
+    this.#getCollection = newQuery<GetCollectionInput, Collection>(GetCollectionDefinition).default(getCollectionDefault());
+    this.#listCollectionPhotos = newQuery<ListCollectionPhotosInput, PhotoList>(ListCollectionPhotosDefinition).default(listCollectionPhotosDefault());
+    this.#getUser = newQuery<GetUserInput, User>(GetUserDefinition).default(getUserDefault());
+    this.#listUserPhotos = newQuery<ListUserPhotosInput, PhotoList>(ListUserPhotosDefinition).default(listUserPhotosDefault());
+    this.#searchUsers = newQuery<SearchUsersInput, UserPage>(SearchUsersDefinition).default(searchUsersDefault());
+    this.#listTopics = newQuery<ListTopicsInput, TopicList>(ListTopicsDefinition).default(listTopicsDefault());
+    this.#getTopic = newQuery<GetTopicInput, Topic>(GetTopicDefinition).default(getTopicDefault());
+    this.#listTopicPhotos = newQuery<ListTopicPhotosInput, PhotoList>(ListTopicPhotosDefinition).default(listTopicPhotosDefault());
+    this.#trackPhotoDownload = newMutation<TrackPhotoDownloadInput, TrackedPhotoDownload>(TrackPhotoDownloadDefinition).default(trackPhotoDownloadDefault());
     this.#connection = newConnectionWithOperations(this, { provider: ProviderID, name: connectionName });
   }
 
   connection(): Connection { return this.#connection; }
   searchPhotos(): MockQuery<SearchPhotosInput, PhotoPage> { return this.#searchPhotos; }
   getPhoto(): MockQuery<GetPhotoInput, Photo> { return this.#getPhoto; }
+  listPhotos(): MockQuery<ListPhotosInput, PhotoList> { return this.#listPhotos; }
+  getRandomPhoto(): MockQuery<GetRandomPhotoInput, Photo> { return this.#getRandomPhoto; }
+  searchCollections(): MockQuery<SearchCollectionsInput, CollectionPage> { return this.#searchCollections; }
+  listCollections(): MockQuery<ListCollectionsInput, CollectionList> { return this.#listCollections; }
+  getCollection(): MockQuery<GetCollectionInput, Collection> { return this.#getCollection; }
+  listCollectionPhotos(): MockQuery<ListCollectionPhotosInput, PhotoList> { return this.#listCollectionPhotos; }
+  getUser(): MockQuery<GetUserInput, User> { return this.#getUser; }
+  listUserPhotos(): MockQuery<ListUserPhotosInput, PhotoList> { return this.#listUserPhotos; }
+  searchUsers(): MockQuery<SearchUsersInput, UserPage> { return this.#searchUsers; }
+  listTopics(): MockQuery<ListTopicsInput, TopicList> { return this.#listTopics; }
+  getTopic(): MockQuery<GetTopicInput, Topic> { return this.#getTopic; }
+  listTopicPhotos(): MockQuery<ListTopicPhotosInput, PhotoList> { return this.#listTopicPhotos; }
+  trackPhotoDownload(): MockMutation<TrackPhotoDownloadInput, TrackedPhotoDownload> { return this.#trackPhotoDownload; }
   assertNoFailures(): void {
     this.#searchPhotos.assertNoFailures();
     this.#getPhoto.assertNoFailures();
+    this.#listPhotos.assertNoFailures();
+    this.#getRandomPhoto.assertNoFailures();
+    this.#searchCollections.assertNoFailures();
+    this.#listCollections.assertNoFailures();
+    this.#getCollection.assertNoFailures();
+    this.#listCollectionPhotos.assertNoFailures();
+    this.#getUser.assertNoFailures();
+    this.#listUserPhotos.assertNoFailures();
+    this.#searchUsers.assertNoFailures();
+    this.#listTopics.assertNoFailures();
+    this.#getTopic.assertNoFailures();
+    this.#listTopicPhotos.assertNoFailures();
+    this.#trackPhotoDownload.assertNoFailures();
   }
 }

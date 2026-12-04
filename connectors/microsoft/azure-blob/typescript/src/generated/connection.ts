@@ -2,13 +2,27 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { ConnectionRefSchema, type ConnectionRef, type Query } from '@superdurable/connectors-sdk';
+import { ConnectionRefSchema, type ConnectionRef, type Mutation, type Query } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
-import type { GetBlobInput, BlobDownload } from './models.js';
+import type { ListContainersInput, ContainersPage, GetContainerInput, ContainerProperties, CreateContainerInput, ContainerWriteResult, DeleteContainerInput, ContainerDeleteResult, ListBlobsInput, BlobsPage, PutBlobInput, BlobWriteResult, DeleteBlobInput, BlobDeleteResult, GetBlobInput, BlobDownload } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
 export interface Operations {
+  /** Invoke listContainers through this connection. */
+  listContainers(): Query<ListContainersInput, ContainersPage>;
+  /** Invoke getContainer through this connection. */
+  getContainer(): Query<GetContainerInput, ContainerProperties>;
+  /** Invoke createContainer through this connection. */
+  createContainer(): Mutation<CreateContainerInput, ContainerWriteResult>;
+  /** Invoke deleteContainer through this connection. */
+  deleteContainer(): Mutation<DeleteContainerInput, ContainerDeleteResult>;
+  /** Invoke listBlobs through this connection. */
+  listBlobs(): Query<ListBlobsInput, BlobsPage>;
+  /** Invoke putBlob through this connection. */
+  putBlob(): Mutation<PutBlobInput, BlobWriteResult>;
+  /** Invoke deleteBlob through this connection. */
+  deleteBlob(): Mutation<DeleteBlobInput, BlobDeleteResult>;
   /** Invoke getBlob through this connection. */
   getBlob(): Query<GetBlobInput, BlobDownload>;
 }

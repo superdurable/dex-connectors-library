@@ -10,13 +10,15 @@ metadata:
 spec:
   provider: meta-ads-insights
   languages:
+    java: {version: v0.1.0, operations: [listAds, listAdSets, listCampaigns, getInsights, getAd], triggers: []}
     python:
-      version: v0.1.0
-      operations: [getAd]
+      version: v0.2.0
+      operations: [listAds, listAdSets, listCampaigns, getInsights, getAd]
       triggers: []
+    rust: {version: v0.1.0, operations: [listAds, listAdSets, listCampaigns, getInsights, getAd], triggers: []}
     typescript:
-      version: v0.1.0
-      operations: [getAd]
+      version: v0.2.0
+      operations: [listAds, listAdSets, listCampaigns, getInsights, getAd]
       triggers: []
   codegen:
     go:

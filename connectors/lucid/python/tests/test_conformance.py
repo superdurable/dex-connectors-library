@@ -14,20 +14,25 @@ ROOT = Path(__file__).parents[4]
 sys.path.insert(0, str(ROOT / "conformance/runners/python"))
 import connector_scenarios as conformance  # type: ignore[import-not-found]  # noqa: E402
 
-SCENARIOS = [
-    scenario
-    for scenario in conformance.load_scenarios(ROOT / "conformance/connectors/lucid/scenarios.json")
-    if scenario["operation"] == "listDocuments"
-]
+SCENARIOS = conformance.load_scenarios(ROOT / "conformance/connectors/lucid/scenarios.json")
+
 CONNECTION = sdk.ConnectionRef("lucid", "lucid")
 TEST_CREDENTIALS = lucid.Credentials(sdk.SecretString("sample-lucid-key"))
 ADAPTER = conformance.PythonOperationAdapter(
     "lucid",
     CONNECTION,
     lucid,
-    lambda http_client, _recorder: lucid.Client(
-        lucid.Config(base_url="http://127.0.0.1:8848/v1"),
-        conformance.static_credentials(CONNECTION, TEST_CREDENTIALS),
+    lambda http_client, recorder: lucid.Client(
+        lucid.Config(
+            base_url="http://127.0.0.1:8848/v1",
+            max_response_bytes=16 if recorder.scenario["name"].endswith("-smallLimit") else 2097152,
+        ),
+        conformance.static_credentials(
+            CONNECTION,
+            lucid.Credentials(sdk.SecretString(""))
+            if recorder.scenario["name"].endswith("-missingCredential")
+            else TEST_CREDENTIALS,
+        ),
         http_client,
     ),
 )

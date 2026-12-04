@@ -2,22 +2,20 @@
 # SPDX-License-Identifier: MIT
 """Manifest-backed Gemini scripts and mock checks for consuming Flow tests."""
 
-from dex_connectors.sdk import ConnectionRef, Failure, FailureKind
-from dex_connectors.sdk.connectormock import Case, Query
+from dex_connectors.sdk import Failure, FailureKind
+from dex_connectors.sdk.connectormock import Case
 
+from .._generated.mock import Mock as Mock
 from ..client import (
     BLOCKED,
     CONNECTOR_ID,
     DEFAULT_MODEL,
-    GENERATE_CONTENT_DEFINITION,
     GENERATE_CONTENT_OPERATION_ID,
     GENERATED,
-    PROVIDER,
     PROVIDER_REJECTED,
     TRUNCATED,
     encode_generate_content_request,
 )
-from ..connection import Connection, new_connection_with_operations
 from ..models import GenerateContentRequest, GenerateContentResponse, Usage
 
 _MODEL_VERSION = "gemini-3.5-flash-lite"
@@ -96,23 +94,6 @@ def validate_generate_content_mock_answer(
     if not answer.text:
         return "a generated Gemini answer needs nonempty text"
     return ""
-
-
-class Mock:
-    """Script Gemini generateContent, defaulting to the manifest's launchSummary answer."""
-
-    def __init__(self, connection_name: str = "gemini") -> None:
-        self.generate_content_script: Query[GenerateContentRequest, GenerateContentResponse] = Query(
-            GENERATE_CONTENT_DEFINITION
-        )
-        self.generate_content_script.default(generate_content_launch_summary())
-        self._connection = new_connection_with_operations(
-            self.generate_content_script, ConnectionRef(PROVIDER, connection_name)
-        )
-
-    def connection(self) -> Connection:
-        """Return this mock's named connection for Step registration."""
-        return self._connection
 
 
 def _failure(kind: FailureKind, message: str) -> Failure:

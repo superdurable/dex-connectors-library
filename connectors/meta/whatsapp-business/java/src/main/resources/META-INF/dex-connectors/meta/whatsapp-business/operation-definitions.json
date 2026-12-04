@@ -1,0 +1,131 @@
+{
+  "listPhoneNumbers": {
+    "branches": [
+      {
+        "description": "Meta returned one phone-number page.",
+        "id": "listed",
+        "optional": false
+      },
+      {
+        "description": "The WABA is missing or inaccessible.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Meta conclusively rejected the lookup.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Meta returned malformed or oversized JSON.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input or connection credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "whatsapp-business",
+      "operationId": "listPhoneNumbers"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "sendTemplateMessage": {
+    "branches": [
+      {
+        "description": "Meta returned a WhatsApp message ID.",
+        "id": "sent",
+        "optional": false
+      },
+      {
+        "description": "Meta definitively rejected the template send.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Meta may have accepted the message, but the send cap was reached or Meta returned an unreadable or incomplete confirmation; do not resend blindly.",
+        "id": "uncertain",
+        "optional": true
+      },
+      {
+        "description": "Local input or credentials are invalid before any send.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "maxSends": 3,
+    "operation": {
+      "connectorId": "whatsapp-business",
+      "operationId": "sendTemplateMessage"
+    },
+    "repeatOnUnknown": "limited",
+    "stepDefaults": {
+      "executeDurability": 1,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "sendTextMessage": {
+    "branches": [
+      {
+        "description": "Meta returned a WhatsApp message ID.",
+        "id": "sent",
+        "optional": false
+      },
+      {
+        "description": "Meta definitively rejected the message.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Meta may have accepted the message, but the send cap was reached or Meta returned an unreadable or incomplete confirmation; do not resend blindly.",
+        "id": "uncertain",
+        "optional": true
+      },
+      {
+        "description": "Local input or credentials are invalid before any send.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "maxSends": 3,
+    "operation": {
+      "connectorId": "whatsapp-business",
+      "operationId": "sendTextMessage"
+    },
+    "repeatOnUnknown": "limited",
+    "stepDefaults": {
+      "executeDurability": 1,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  }
+}

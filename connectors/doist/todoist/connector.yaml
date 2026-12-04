@@ -10,15 +10,17 @@ metadata:
 spec:
   provider: todoist
   languages:
+    java: {version: v0.1.0, package: io.superdurable:dex-connector-doist-todoist, operations: [getTask, listTasks, deleteTask, closeTask, reopenTask, updateTaskContent, createTask], triggers: []}
+    rust: {version: v0.1.0, package: dex-connector-doist-todoist, operations: [getTask, listTasks, deleteTask, updateTaskContent, closeTask, reopenTask, createTask], triggers: []}
     python:
-      version: v0.1.1
+      version: v0.2.0
       package: dex-connector-doist-todoist
-      operations: [getTask, updateTaskContent, listTasks, createTask, deleteTask]
+      operations: [getTask, updateTaskContent, listTasks, createTask, deleteTask, closeTask, reopenTask]
       triggers: []
     typescript:
-      version: v0.1.2
+      version: v0.2.0
       package: '@superdurable/connector-doist-todoist'
-      operations: [getTask, updateTaskContent, listTasks, createTask, deleteTask]
+      operations: [getTask, updateTaskContent, listTasks, createTask, deleteTask, closeTask, reopenTask]
       triggers: []
   codegen:
     go:

@@ -11,6 +11,8 @@ public enum AddressPolicy {
     PUBLIC_HTTPS("publicHTTPS"),
     /** HTTPS anywhere except link-local, plus plain HTTP to loopback or private addresses. */
     PRIVATE_NETWORK_HTTP("privateNetworkHTTP"),
+    /** HTTP or HTTPS only to the local loopback interface. */
+    LOOPBACK_ONLY("loopbackOnly"),
     /** The caller-owned network behavior without address checks. */
     UNRESTRICTED("unrestricted");
 
@@ -23,7 +25,7 @@ public enum AddressPolicy {
     /**
      * Returns the manifest and cross-language name of the policy.
      *
-     * @return {@code publicHTTPS}, {@code privateNetworkHTTP}, or {@code unrestricted}
+     * @return {@code publicHTTPS}, {@code privateNetworkHTTP}, {@code loopbackOnly}, or {@code unrestricted}
      */
     public String getManifestValue() {
         return manifestValue;

@@ -4629,6 +4629,228 @@
         "callId": "fbdfa24e-3af1-50ea-a092-0fde8a9dbb11",
         "state": "claimed"
       }
+    },
+    {
+      "callId": "5dc4b304-e111-572c-86a8-3facebe8ac25",
+      "exchanges": [
+        {
+          "body": "{\"name\":\"projects/sample-project/topics/events\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PATCH",
+          "path": "/v1/projects/sample-project/topics/events",
+          "requestBody": {
+            "topic": {
+              "name": "projects/sample-project/topics/events"
+            },
+            "updateMask": "labels"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-google-pubsub-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "updated",
+        "failureKind": "",
+        "output": {
+          "name": "projects/sample-project/topics/events"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "5dc4b304-e111-572c-86a8-3facebe8ac25",
+      "input": {
+        "labels": {},
+        "name": "projects/sample-project/topics/events"
+      },
+      "name": "updateTopicLabels-clear",
+      "operation": "updateTopicLabels"
+    },
+    {
+      "callId": "c734325c-a338-5b23-b9e5-9faee456d12b",
+      "exchanges": [
+        {
+          "body": "{\"name\":\"projects/sample-project/subscriptions/events-reader\",\"topic\":\"projects/sample-project/topics/events\",\"ackDeadlineSeconds\":10}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PATCH",
+          "path": "/v1/projects/sample-project/subscriptions/events-reader",
+          "requestBody": {
+            "subscription": {
+              "name": "projects/sample-project/subscriptions/events-reader",
+              "topic": ""
+            },
+            "updateMask": "labels"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-google-pubsub-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "updated",
+        "failureKind": "",
+        "output": {
+          "ackDeadlineSeconds": 10,
+          "name": "projects/sample-project/subscriptions/events-reader",
+          "topic": "projects/sample-project/topics/events"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "c734325c-a338-5b23-b9e5-9faee456d12b",
+      "input": {
+        "labels": {},
+        "name": "projects/sample-project/subscriptions/events-reader"
+      },
+      "name": "updateSubscriptionLabels-clear",
+      "operation": "updateSubscriptionLabels"
+    },
+    {
+      "callId": "pubsub-pullMessages",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v1/projects/sample-project/subscriptions/events-reader:pull",
+          "requestBody": {
+            "maxMessages": 1
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-google-pubsub-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "pulled",
+        "failureKind": "",
+        "output": {
+          "receivedMessages": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "maxMessages": 1,
+        "subscription": "projects/sample-project/subscriptions/events-reader"
+      },
+      "name": "pullMessages-empty",
+      "operation": "pullMessages"
+    },
+    {
+      "callId": "ada6745b-47ea-5e34-b49d-b642989816c6",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/projects/sample-project/subscriptions",
+          "query": {
+            "pageSize": [
+              "2"
+            ],
+            "pageToken": [
+              "next-page"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-google-pubsub-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "subscriptions": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageSize": 2,
+        "pageToken": "next-page",
+        "projectId": "sample-project"
+      },
+      "name": "listSubscriptions-empty",
+      "operation": "listSubscriptions"
+    },
+    {
+      "callId": "fbdfa24e-3af1-50ea-a092-0fde8a9dbb11",
+      "exchanges": [],
+      "expected": {
+        "branch": "published",
+        "failureKind": "",
+        "output": {
+          "messageId": "1234567890"
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "fbdfa24e-3af1-50ea-a092-0fde8a9dbb11",
+      "input": {
+        "attributes": {
+          "kind": "sample"
+        },
+        "text": "event",
+        "topic": "projects/sample-project/topics/events"
+      },
+      "name": "publishMessage-confirmed-checkpoint",
+      "operation": "publishMessage",
+      "priorHeartbeat": {
+        "attempt": 1,
+        "callId": "fbdfa24e-3af1-50ea-a092-0fde8a9dbb11",
+        "providerId": "1234567890",
+        "sendCount": 1,
+        "state": "claimed"
+      }
     }
   ],
   "schemaVersion": 1

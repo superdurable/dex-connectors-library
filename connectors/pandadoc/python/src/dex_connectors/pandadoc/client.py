@@ -7,7 +7,7 @@ from __future__ import annotations
 import json
 from dataclasses import dataclass
 from datetime import UTC, datetime
-from typing import Any
+from typing import TYPE_CHECKING, Any
 from urllib.parse import quote
 
 import httpx
@@ -36,6 +36,15 @@ from ._generated.config import Credentials as Credentials
 from ._generated.definitions import GET_DOCUMENT_DEFINITION
 from .models import DocumentStatus, GetDocumentInput
 
+if TYPE_CHECKING:
+    from .documents import (
+        CreateDocumentOperation,
+        DeleteDocumentOperation,
+        ListDocumentsOperation,
+        SendDocumentOperation,
+        UpdateDocumentOperation,
+    )
+
 
 @dataclass(frozen=True, slots=True)
 class _Exchange:
@@ -63,9 +72,16 @@ def _valid_document_id(document_id: object) -> bool:
     return (
         isinstance(document_id, str)
         and bool(document_id)
-        and len(document_id.encode("utf-8")) <= 256
-        and not any(ord(char) < 32 or 127 <= ord(char) <= 159 or char in "/?#" for char in document_id)
+        and len(document_id.encode("utf-8", "surrogatepass")) <= 256
+        and not any(
+            ord(char) < 32 or 127 <= ord(char) <= 159 or 0xD800 <= ord(char) <= 0xDFFF or char in "/?#"
+            for char in document_id
+        )
     )
+
+
+def _document_path(document_id: str) -> str:
+    return "/documents/" + quote(document_id, safe="$&+=:@")
 
 
 def _decode_document(body: bytes, requested_document_id: str) -> DocumentStatus:
@@ -84,7 +100,7 @@ def _decode_document(body: bytes, requested_document_id: str) -> DocumentStatus:
 
 
 class Client:
-    """Resolve an API key per call and read selected document metadata."""
+    """Resolve an API key per call and send bounded document requests."""
 
     def __init__(
         self,
@@ -110,25 +126,76 @@ class Client:
         """Bind the getDocument Query to this client."""
         return GetDocumentOperation(self)
 
+    def list_documents(self) -> ListDocumentsOperation:
+        """Bind the list documents operation."""
+        from .documents import ListDocumentsOperation
+
+        return ListDocumentsOperation(self)
+
+    def update_document(self) -> UpdateDocumentOperation:
+        """Bind the update document operation."""
+        from .documents import UpdateDocumentOperation
+
+        return UpdateDocumentOperation(self)
+
+    def delete_document(self) -> DeleteDocumentOperation:
+        """Bind the delete document operation."""
+        from .documents import DeleteDocumentOperation
+
+        return DeleteDocumentOperation(self)
+
+    def create_document(self) -> CreateDocumentOperation:
+        """Bind the create document operation."""
+        from .documents import CreateDocumentOperation
+
+        return CreateDocumentOperation(self)
+
+    def send_document(self) -> SendDocumentOperation:
+        """Bind the send document operation."""
+        from .documents import SendDocumentOperation
+
+        return SendDocumentOperation(self)
+
     async def aclose(self) -> None:
         """Close the HTTP client when this client created it."""
         if self._owns_client:
             await self.http_client.aclose()
 
     async def _get(self, call: Call, document_id: str) -> _Exchange:
+        return await self._request(call, "GET", _document_path(document_id))
+
+    async def _request(self, call: Call, method: str, path: str, content: bytes | None = None) -> _Exchange:
+        request = await self._prepare(call, method, path, content)
+        if isinstance(request, _Exchange):
+            return request
+        return await self._send_prepared(request)
+
+    async def _prepare(
+        self,
+        call: Call,
+        method: str,
+        path: str,
+        content: bytes | None,
+    ) -> httpx.Request | _Exchange:
         try:
             credential = await self.credentials.resolve(call)
             api_key = credential.api_key.reveal()
-        except (ValueError, LookupError, OSError, AttributeError):
+        except Exception:
             return _Exchange(error="credential")
         if not is_header_safe_credential(api_key):
             return _Exchange(error="credential")
+        headers = {"Accept": "application/json", "Authorization": "API-Key " + api_key}
+        if content is not None:
+            headers["Content-Type"] = "application/json"
         try:
-            request = self.http_client.build_request(
-                "GET",
-                self.base_url + "/documents/" + quote(document_id, safe=""),
-                headers={"Accept": "application/json", "Authorization": "API-Key " + api_key},
+            return self.http_client.build_request(
+                method, self.base_url + path, content=content, headers=headers
             )
+        except (ValueError, httpx.HTTPError):
+            return _Exchange(error="request")
+
+    async def _send_prepared(self, request: httpx.Request) -> _Exchange:
+        try:
             response, _ = await send_traced(self.http_client, request)
         except (ProviderTransportError, httpx.HTTPError, ValueError):
             return _Exchange(error="request")

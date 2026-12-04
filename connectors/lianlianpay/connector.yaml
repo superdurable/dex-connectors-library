@@ -9,9 +9,11 @@ metadata:
   version: v0.1.0
 spec:
   languages:
-    python: {version: v0.1.0, operations: [queryPaymentStatus], triggers: []}
+    rust: {version: v0.1.0, package: dex-connector-lianlianpay, operations: [queryPaymentStatus], triggers: []}
+    java: {version: v0.1.0, package: io.superdurable:dex-connector-lianlianpay, operations: [queryPaymentStatus], triggers: []}
+    python: {version: v0.1.1, operations: [queryPaymentStatus], triggers: []}
     typescript:
-      version: v0.1.0
+      version: v0.1.1
       package: "@superdurable/connector-lianlianpay"
       operations: [queryPaymentStatus]
       triggers: []

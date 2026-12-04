@@ -4,9 +4,9 @@
 
 import { branchCase, retryCase, type Case, newMutation, type MockMutation, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
-import type { ListFormsInput, FormSummary, FormPage, GetFormInput, FormFieldChoice, FormField, Form, ListResponsesInput, FormAnswerChoice, FormAnswerChoices, FormAnswerPayment, FormAnswerSignature, FormAnswerMultiFormat, FormAnswer, FormVariable, FormResponse, ResponsePage, UpsertWebhookInput, Webhook } from './models.js';
-import { ListFormsInputSchema, FormSummarySchema, FormPageSchema, GetFormInputSchema, FormFieldChoiceSchema, FormFieldSchema, FormSchema, ListResponsesInputSchema, FormAnswerChoiceSchema, FormAnswerChoicesSchema, FormAnswerPaymentSchema, FormAnswerSignatureSchema, FormAnswerMultiFormatSchema, FormAnswerSchema, FormVariableSchema, FormResponseSchema, ResponsePageSchema, UpsertWebhookInputSchema, WebhookSchema } from './models.js';
-import { ProviderID, ConnectorID, ListFormsDefinition, GetFormDefinition, ListResponsesDefinition, UpsertWebhookDefinition } from './definitions.js';
+import type { ListFormsInput, FormSummary, FormPage, GetFormInput, FormFieldChoice, FormField, Form, ListResponsesInput, FormAnswerChoice, FormAnswerChoices, FormAnswerPayment, FormAnswerSignature, FormAnswerMultiFormat, FormAnswer, FormVariable, FormResponse, ResponsePage, UpsertWebhookInput, Webhook, ListWebhooksInput, WebhookList, GetWebhookInput, DeleteWebhookInput, DeletedWebhook } from './models.js';
+import { ListFormsInputSchema, FormSummarySchema, FormPageSchema, GetFormInputSchema, FormFieldChoiceSchema, FormFieldSchema, FormSchema, ListResponsesInputSchema, FormAnswerChoiceSchema, FormAnswerChoicesSchema, FormAnswerPaymentSchema, FormAnswerSignatureSchema, FormAnswerMultiFormatSchema, FormAnswerSchema, FormVariableSchema, FormResponseSchema, ResponsePageSchema, UpsertWebhookInputSchema, WebhookSchema, ListWebhooksInputSchema, WebhookListSchema, GetWebhookInputSchema, DeleteWebhookInputSchema, DeletedWebhookSchema } from './models.js';
+import { ProviderID, ConnectorID, ListFormsDefinition, GetFormDefinition, ListResponsesDefinition, UpsertWebhookDefinition, ListWebhooksDefinition, GetWebhookDefinition, DeleteWebhookDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
 /** Go zero value for ListFormsInput in scripted cases. */
@@ -105,6 +105,29 @@ export const emptyWebhook: Webhook = WebhookSchema.parse({
   "url": '',
   "isEnabled": false,
   "eventTypes": [],
+});
+/** Go zero value for ListWebhooksInput in scripted cases. */
+export const emptyListWebhooksInput: ListWebhooksInput = ListWebhooksInputSchema.parse({
+  "formId": '',
+});
+/** Go zero value for WebhookList in scripted cases. */
+export const emptyWebhookList: WebhookList = WebhookListSchema.parse({
+  "webhooks": [],
+});
+/** Go zero value for GetWebhookInput in scripted cases. */
+export const emptyGetWebhookInput: GetWebhookInput = GetWebhookInputSchema.parse({
+  "formId": '',
+  "tag": '',
+});
+/** Go zero value for DeleteWebhookInput in scripted cases. */
+export const emptyDeleteWebhookInput: DeleteWebhookInput = DeleteWebhookInputSchema.parse({
+  "formId": '',
+  "tag": '',
+});
+/** Go zero value for DeletedWebhook in scripted cases. */
+export const emptyDeletedWebhook: DeletedWebhook = DeletedWebhookSchema.parse({
+  "formId": '',
+  "tag": '',
 });
 
 /** Script the listed branch. */
@@ -220,12 +243,71 @@ export function upsertWebhookWebhookWriteDenied(): Case<Webhook> {
   return branchCase("providerRejected", value, { kind: "AUTHORIZATION", provider: ConnectorID, operation: "upsertWebhook", message: "Typeform denied the webhook upsert." });
 }
 
+/** Script the listed branch. */
+export function listWebhooksListed(value: WebhookList, failure?: Failure): Case<WebhookList> { return branchCase("listed", value, failure); }
+/** Script the notFound branch. */
+export function listWebhooksNotFound(value: WebhookList, failure?: Failure): Case<WebhookList> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function listWebhooksProviderRejected(value: WebhookList, failure?: Failure): Case<WebhookList> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listWebhooksInvalidResponse(value: WebhookList, failure?: Failure): Case<WebhookList> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listWebhooksDefect(value: WebhookList, failure?: Failure): Case<WebhookList> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listWebhooks. */
+export function listWebhooksRetry(failure: Failure, retryAfterMs = 0): Case<WebhookList> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario signupWebhooks for listWebhooks. */
+export function listWebhooksSignupWebhooks(): Case<WebhookList> {
+  const value = WebhookListSchema.parse({"webhooks":[{"createdAt":"2026-10-26T12:00:00Z","eventTypes":["form_response"],"formId":"f_signup_1","id":"webhook_signup_1","isEnabled":true,"tag":"dex-response-recorder","updatedAt":"2026-10-26T12:00:00Z","url":"https://example.test/webhooks/typeform"}]});
+  return branchCase("listed", value);
+}
+/** Default listWebhooks scenario. */
+export function listWebhooksDefault(): Case<WebhookList> { return listWebhooksSignupWebhooks(); }
+
+/** Script the found branch. */
+export function getWebhookFound(value: Webhook, failure?: Failure): Case<Webhook> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getWebhookNotFound(value: Webhook, failure?: Failure): Case<Webhook> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getWebhookProviderRejected(value: Webhook, failure?: Failure): Case<Webhook> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getWebhookInvalidResponse(value: Webhook, failure?: Failure): Case<Webhook> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getWebhookDefect(value: Webhook, failure?: Failure): Case<Webhook> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getWebhook. */
+export function getWebhookRetry(failure: Failure, retryAfterMs = 0): Case<Webhook> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario signupWebhook for getWebhook. */
+export function getWebhookSignupWebhook(): Case<Webhook> {
+  const value = WebhookSchema.parse({"createdAt":"2026-10-26T12:00:00Z","eventTypes":["form_response"],"formId":"f_signup_1","id":"webhook_signup_1","isEnabled":true,"tag":"dex-response-recorder","updatedAt":"2026-10-26T12:00:00Z","url":"https://example.test/webhooks/typeform"});
+  return branchCase("found", value);
+}
+/** Default getWebhook scenario. */
+export function getWebhookDefault(): Case<Webhook> { return getWebhookSignupWebhook(); }
+
+/** Script the deleted branch. */
+export function deleteWebhookDeleted(value: DeletedWebhook, failure?: Failure): Case<DeletedWebhook> { return branchCase("deleted", value, failure); }
+/** Script the providerRejected branch. */
+export function deleteWebhookProviderRejected(value: DeletedWebhook, failure?: Failure): Case<DeletedWebhook> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function deleteWebhookDefect(value: DeletedWebhook, failure?: Failure): Case<DeletedWebhook> { return branchCase("defect", value, failure); }
+/** Script a safe retry of deleteWebhook. */
+export function deleteWebhookRetry(failure: Failure, retryAfterMs = 0): Case<DeletedWebhook> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario signupWebhookDeleted for deleteWebhook. */
+export function deleteWebhookSignupWebhookDeleted(): Case<DeletedWebhook> {
+  const value = DeletedWebhookSchema.parse({"formId":"f_signup_1","tag":"dex-response-recorder"});
+  return branchCase("deleted", value);
+}
+/** Default deleteWebhook scenario. */
+export function deleteWebhookDefault(): Case<DeletedWebhook> { return deleteWebhookSignupWebhookDeleted(); }
+
 /** Scripted operations and manifest defaults for this connector. */
 export class GeneratedMock implements Operations {
   readonly #listForms: MockQuery<ListFormsInput, FormPage>;
   readonly #getForm: MockQuery<GetFormInput, Form>;
   readonly #listResponses: MockQuery<ListResponsesInput, ResponsePage>;
   readonly #upsertWebhook: MockMutation<UpsertWebhookInput, Webhook>;
+  readonly #listWebhooks: MockQuery<ListWebhooksInput, WebhookList>;
+  readonly #getWebhook: MockQuery<GetWebhookInput, Webhook>;
+  readonly #deleteWebhook: MockMutation<DeleteWebhookInput, DeletedWebhook>;
   readonly #connection: Connection;
 
   constructor(connectionName: string) {
@@ -233,6 +315,9 @@ export class GeneratedMock implements Operations {
     this.#getForm = newQuery<GetFormInput, Form>(GetFormDefinition).default(getFormDefault());
     this.#listResponses = newQuery<ListResponsesInput, ResponsePage>(ListResponsesDefinition).default(listResponsesDefault());
     this.#upsertWebhook = newMutation<UpsertWebhookInput, Webhook>(UpsertWebhookDefinition).default(upsertWebhookDefault());
+    this.#listWebhooks = newQuery<ListWebhooksInput, WebhookList>(ListWebhooksDefinition).default(listWebhooksDefault());
+    this.#getWebhook = newQuery<GetWebhookInput, Webhook>(GetWebhookDefinition).default(getWebhookDefault());
+    this.#deleteWebhook = newMutation<DeleteWebhookInput, DeletedWebhook>(DeleteWebhookDefinition).default(deleteWebhookDefault());
     this.#connection = newConnectionWithOperations(this, { provider: ProviderID, name: connectionName });
   }
 
@@ -241,10 +326,16 @@ export class GeneratedMock implements Operations {
   getForm(): MockQuery<GetFormInput, Form> { return this.#getForm; }
   listResponses(): MockQuery<ListResponsesInput, ResponsePage> { return this.#listResponses; }
   upsertWebhook(): MockMutation<UpsertWebhookInput, Webhook> { return this.#upsertWebhook; }
+  listWebhooks(): MockQuery<ListWebhooksInput, WebhookList> { return this.#listWebhooks; }
+  getWebhook(): MockQuery<GetWebhookInput, Webhook> { return this.#getWebhook; }
+  deleteWebhook(): MockMutation<DeleteWebhookInput, DeletedWebhook> { return this.#deleteWebhook; }
   assertNoFailures(): void {
     this.#listForms.assertNoFailures();
     this.#getForm.assertNoFailures();
     this.#listResponses.assertNoFailures();
     this.#upsertWebhook.assertNoFailures();
+    this.#listWebhooks.assertNoFailures();
+    this.#getWebhook.assertNoFailures();
+    this.#deleteWebhook.assertNoFailures();
   }
 }

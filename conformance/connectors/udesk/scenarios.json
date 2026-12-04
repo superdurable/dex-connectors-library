@@ -483,6 +483,2345 @@
       "name": "listTicketStatuses-business-rejected",
       "operation": "listTicketStatuses",
       "randomSeed": "SYNTHETIC_CONFORMANCE_UDESK"
+    },
+    {
+      "callId": "388bc80a-92a6-58f1-a542-b505391c071d",
+      "exchanges": [
+        {
+          "body": "{\"code\":1000,\"status\":[{\"status_id\":49,\"name\":\"等待回复\",\"en_name\":\"waiting\",\"enable\":false}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/open_api_v1/tickets/status",
+          "query": {
+            "email": [
+              "REDACTED_ADMIN@example.invalid"
+            ],
+            "nonce": [
+              "d1925a97fdb1ff2187173dd5e1c056ad"
+            ],
+            "sign": [
+              "9decb37b160300d66e9c7343efb9e757135ded6f6f808ec6a18a68c1400912bd"
+            ],
+            "sign_version": [
+              "v2"
+            ],
+            "timestamp": [
+              "1795089600"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "statuses": [
+            {
+              "color": "",
+              "enabled": false,
+              "englishName": "waiting",
+              "name": "等待回复",
+              "statusId": 49
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-19T12:00:00Z",
+      "input": {},
+      "name": "listTicketStatuses-missing-color",
+      "operation": "listTicketStatuses",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_UDESK"
+    },
+    {
+      "callId": "388bc80a-92a6-58f1-a542-b505391c071d",
+      "exchanges": [
+        {
+          "body": "{\"code\":1000,\"status\":[{\"status_id\":49,\"name\":\"等待回复\",\"en_name\":\"waiting\",\"enable\":false,\"color\":null}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/open_api_v1/tickets/status",
+          "query": {
+            "email": [
+              "REDACTED_ADMIN@example.invalid"
+            ],
+            "nonce": [
+              "d1925a97fdb1ff2187173dd5e1c056ad"
+            ],
+            "sign": [
+              "9decb37b160300d66e9c7343efb9e757135ded6f6f808ec6a18a68c1400912bd"
+            ],
+            "sign_version": [
+              "v2"
+            ],
+            "timestamp": [
+              "1795089600"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "statuses": [
+            {
+              "color": "",
+              "enabled": false,
+              "englishName": "waiting",
+              "name": "等待回复",
+              "statusId": 49
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-19T12:00:00Z",
+      "input": {},
+      "name": "listTicketStatuses-null-color",
+      "operation": "listTicketStatuses",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_UDESK"
+    },
+    {
+      "callId": "388bc80a-92a6-58f1-a542-b505391c071d",
+      "exchanges": [
+        {
+          "body": "{\"code\":1000,\"status\":[{\"status_id\":49,\"name\":\"等待回复\",\"en_name\":\"waiting\",\"enable\":false,\"privateDetails\":\"synthetic restricted note\",\"color\":\"#ccc\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/open_api_v1/tickets/status",
+          "query": {
+            "email": [
+              "REDACTED_ADMIN@example.invalid"
+            ],
+            "nonce": [
+              "d1925a97fdb1ff2187173dd5e1c056ad"
+            ],
+            "sign": [
+              "9decb37b160300d66e9c7343efb9e757135ded6f6f808ec6a18a68c1400912bd"
+            ],
+            "sign_version": [
+              "v2"
+            ],
+            "timestamp": [
+              "1795089600"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "statuses": [
+            {
+              "color": "#ccc",
+              "enabled": false,
+              "englishName": "waiting",
+              "name": "等待回复",
+              "statusId": 49
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-19T12:00:00Z",
+      "input": {},
+      "name": "listTicketStatuses-provider-private-fields",
+      "operation": "listTicketStatuses",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_UDESK"
+    },
+    {
+      "callId": "388bc80a-92a6-58f1-a542-b505391c071d",
+      "exchanges": [
+        {
+          "body": "{\"code\":1000,\"status\":[{\"status_id\":9007199254740991,\"name\":\"等待回复\",\"en_name\":\"waiting\",\"enable\":false}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/open_api_v1/tickets/status",
+          "query": {
+            "email": [
+              "REDACTED_ADMIN@example.invalid"
+            ],
+            "nonce": [
+              "d1925a97fdb1ff2187173dd5e1c056ad"
+            ],
+            "sign": [
+              "9decb37b160300d66e9c7343efb9e757135ded6f6f808ec6a18a68c1400912bd"
+            ],
+            "sign_version": [
+              "v2"
+            ],
+            "timestamp": [
+              "1795089600"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "statuses": [
+            {
+              "color": "",
+              "enabled": false,
+              "englishName": "waiting",
+              "name": "等待回复",
+              "statusId": 9007199254740991
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-19T12:00:00Z",
+      "input": {},
+      "name": "listTicketStatuses-large-valid-id",
+      "operation": "listTicketStatuses",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_UDESK"
+    },
+    {
+      "callId": "388bc80a-92a6-58f1-a542-b505391c071d",
+      "exchanges": [
+        {
+          "body": "{\"code\":1000,\"status\":[{\"status_id\":23,\"name\":\"等待回复\",\"en_name\":\"waiting\",\"enable\":true,\"color\":\"#2f3\"},{\"status_id\":49,\"name\":\"等待回复\",\"en_name\":\"waiting\",\"enable\":false}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/open_api_v1/tickets/status",
+          "query": {
+            "email": [
+              "REDACTED_ADMIN@example.invalid"
+            ],
+            "nonce": [
+              "d1925a97fdb1ff2187173dd5e1c056ad"
+            ],
+            "sign": [
+              "9decb37b160300d66e9c7343efb9e757135ded6f6f808ec6a18a68c1400912bd"
+            ],
+            "sign_version": [
+              "v2"
+            ],
+            "timestamp": [
+              "1795089600"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "statuses": [
+            {
+              "color": "#2f3",
+              "enabled": true,
+              "englishName": "waiting",
+              "name": "等待回复",
+              "statusId": 23
+            },
+            {
+              "color": "",
+              "enabled": false,
+              "englishName": "waiting",
+              "name": "等待回复",
+              "statusId": 49
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-19T12:00:00Z",
+      "input": {},
+      "name": "listTicketStatuses-mixed-states-ordered",
+      "operation": "listTicketStatuses",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_UDESK"
+    },
+    {
+      "callId": "388bc80a-92a6-58f1-a542-b505391c071d",
+      "exchanges": [
+        {
+          "body": "{\"code\":1000,\"status\":[{\"status_id\":null,\"name\":\"等待回复\",\"en_name\":\"waiting\",\"enable\":false}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/open_api_v1/tickets/status",
+          "query": {
+            "email": [
+              "REDACTED_ADMIN@example.invalid"
+            ],
+            "nonce": [
+              "d1925a97fdb1ff2187173dd5e1c056ad"
+            ],
+            "sign": [
+              "9decb37b160300d66e9c7343efb9e757135ded6f6f808ec6a18a68c1400912bd"
+            ],
+            "sign_version": [
+              "v2"
+            ],
+            "timestamp": [
+              "1795089600"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "statuses": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-19T12:00:00Z",
+      "input": {},
+      "name": "listTicketStatuses-invalid-status_id-0",
+      "operation": "listTicketStatuses",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_UDESK"
+    },
+    {
+      "callId": "388bc80a-92a6-58f1-a542-b505391c071d",
+      "exchanges": [
+        {
+          "body": "{\"code\":1000,\"status\":[{\"status_id\":-1,\"name\":\"等待回复\",\"en_name\":\"waiting\",\"enable\":false}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/open_api_v1/tickets/status",
+          "query": {
+            "email": [
+              "REDACTED_ADMIN@example.invalid"
+            ],
+            "nonce": [
+              "d1925a97fdb1ff2187173dd5e1c056ad"
+            ],
+            "sign": [
+              "9decb37b160300d66e9c7343efb9e757135ded6f6f808ec6a18a68c1400912bd"
+            ],
+            "sign_version": [
+              "v2"
+            ],
+            "timestamp": [
+              "1795089600"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "statuses": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-19T12:00:00Z",
+      "input": {},
+      "name": "listTicketStatuses-invalid-status_id-1",
+      "operation": "listTicketStatuses",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_UDESK"
+    },
+    {
+      "callId": "388bc80a-92a6-58f1-a542-b505391c071d",
+      "exchanges": [
+        {
+          "body": "{\"code\":1000,\"status\":[{\"status_id\":0,\"name\":\"等待回复\",\"en_name\":\"waiting\",\"enable\":false}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/open_api_v1/tickets/status",
+          "query": {
+            "email": [
+              "REDACTED_ADMIN@example.invalid"
+            ],
+            "nonce": [
+              "d1925a97fdb1ff2187173dd5e1c056ad"
+            ],
+            "sign": [
+              "9decb37b160300d66e9c7343efb9e757135ded6f6f808ec6a18a68c1400912bd"
+            ],
+            "sign_version": [
+              "v2"
+            ],
+            "timestamp": [
+              "1795089600"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "statuses": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-19T12:00:00Z",
+      "input": {},
+      "name": "listTicketStatuses-invalid-status_id-2",
+      "operation": "listTicketStatuses",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_UDESK"
+    },
+    {
+      "callId": "388bc80a-92a6-58f1-a542-b505391c071d",
+      "exchanges": [
+        {
+          "body": "{\"code\":1000,\"status\":[{\"status_id\":\"23\",\"name\":\"等待回复\",\"en_name\":\"waiting\",\"enable\":false}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/open_api_v1/tickets/status",
+          "query": {
+            "email": [
+              "REDACTED_ADMIN@example.invalid"
+            ],
+            "nonce": [
+              "d1925a97fdb1ff2187173dd5e1c056ad"
+            ],
+            "sign": [
+              "9decb37b160300d66e9c7343efb9e757135ded6f6f808ec6a18a68c1400912bd"
+            ],
+            "sign_version": [
+              "v2"
+            ],
+            "timestamp": [
+              "1795089600"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "statuses": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-19T12:00:00Z",
+      "input": {},
+      "name": "listTicketStatuses-invalid-status_id-3",
+      "operation": "listTicketStatuses",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_UDESK"
+    },
+    {
+      "callId": "388bc80a-92a6-58f1-a542-b505391c071d",
+      "exchanges": [
+        {
+          "body": "{\"code\":1000,\"status\":[{\"status_id\":1.5,\"name\":\"等待回复\",\"en_name\":\"waiting\",\"enable\":false}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/open_api_v1/tickets/status",
+          "query": {
+            "email": [
+              "REDACTED_ADMIN@example.invalid"
+            ],
+            "nonce": [
+              "d1925a97fdb1ff2187173dd5e1c056ad"
+            ],
+            "sign": [
+              "9decb37b160300d66e9c7343efb9e757135ded6f6f808ec6a18a68c1400912bd"
+            ],
+            "sign_version": [
+              "v2"
+            ],
+            "timestamp": [
+              "1795089600"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "statuses": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-19T12:00:00Z",
+      "input": {},
+      "name": "listTicketStatuses-invalid-status_id-4",
+      "operation": "listTicketStatuses",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_UDESK"
+    },
+    {
+      "callId": "388bc80a-92a6-58f1-a542-b505391c071d",
+      "exchanges": [
+        {
+          "body": "{\"code\":1000,\"status\":[{\"status_id\":49,\"name\":\"等待回复\",\"en_name\":\"waiting\",\"enable\":null}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/open_api_v1/tickets/status",
+          "query": {
+            "email": [
+              "REDACTED_ADMIN@example.invalid"
+            ],
+            "nonce": [
+              "d1925a97fdb1ff2187173dd5e1c056ad"
+            ],
+            "sign": [
+              "9decb37b160300d66e9c7343efb9e757135ded6f6f808ec6a18a68c1400912bd"
+            ],
+            "sign_version": [
+              "v2"
+            ],
+            "timestamp": [
+              "1795089600"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "statuses": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-19T12:00:00Z",
+      "input": {},
+      "name": "listTicketStatuses-invalid-enable-0",
+      "operation": "listTicketStatuses",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_UDESK"
+    },
+    {
+      "callId": "388bc80a-92a6-58f1-a542-b505391c071d",
+      "exchanges": [
+        {
+          "body": "{\"code\":1000,\"status\":[{\"status_id\":49,\"name\":\"等待回复\",\"en_name\":\"waiting\",\"enable\":\"false\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/open_api_v1/tickets/status",
+          "query": {
+            "email": [
+              "REDACTED_ADMIN@example.invalid"
+            ],
+            "nonce": [
+              "d1925a97fdb1ff2187173dd5e1c056ad"
+            ],
+            "sign": [
+              "9decb37b160300d66e9c7343efb9e757135ded6f6f808ec6a18a68c1400912bd"
+            ],
+            "sign_version": [
+              "v2"
+            ],
+            "timestamp": [
+              "1795089600"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "statuses": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-19T12:00:00Z",
+      "input": {},
+      "name": "listTicketStatuses-invalid-enable-1",
+      "operation": "listTicketStatuses",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_UDESK"
+    },
+    {
+      "callId": "388bc80a-92a6-58f1-a542-b505391c071d",
+      "exchanges": [
+        {
+          "body": "{\"code\":1000,\"status\":[{\"status_id\":49,\"name\":\"等待回复\",\"en_name\":\"waiting\",\"enable\":1}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/open_api_v1/tickets/status",
+          "query": {
+            "email": [
+              "REDACTED_ADMIN@example.invalid"
+            ],
+            "nonce": [
+              "d1925a97fdb1ff2187173dd5e1c056ad"
+            ],
+            "sign": [
+              "9decb37b160300d66e9c7343efb9e757135ded6f6f808ec6a18a68c1400912bd"
+            ],
+            "sign_version": [
+              "v2"
+            ],
+            "timestamp": [
+              "1795089600"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "statuses": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-19T12:00:00Z",
+      "input": {},
+      "name": "listTicketStatuses-invalid-enable-2",
+      "operation": "listTicketStatuses",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_UDESK"
+    },
+    {
+      "callId": "388bc80a-92a6-58f1-a542-b505391c071d",
+      "exchanges": [
+        {
+          "body": "{\"code\":1000,\"status\":[{\"status_id\":49,\"name\":null,\"en_name\":\"waiting\",\"enable\":false}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/open_api_v1/tickets/status",
+          "query": {
+            "email": [
+              "REDACTED_ADMIN@example.invalid"
+            ],
+            "nonce": [
+              "d1925a97fdb1ff2187173dd5e1c056ad"
+            ],
+            "sign": [
+              "9decb37b160300d66e9c7343efb9e757135ded6f6f808ec6a18a68c1400912bd"
+            ],
+            "sign_version": [
+              "v2"
+            ],
+            "timestamp": [
+              "1795089600"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "statuses": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-19T12:00:00Z",
+      "input": {},
+      "name": "listTicketStatuses-invalid-name-0",
+      "operation": "listTicketStatuses",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_UDESK"
+    },
+    {
+      "callId": "388bc80a-92a6-58f1-a542-b505391c071d",
+      "exchanges": [
+        {
+          "body": "{\"code\":1000,\"status\":[{\"status_id\":49,\"name\":\"\",\"en_name\":\"waiting\",\"enable\":false}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/open_api_v1/tickets/status",
+          "query": {
+            "email": [
+              "REDACTED_ADMIN@example.invalid"
+            ],
+            "nonce": [
+              "d1925a97fdb1ff2187173dd5e1c056ad"
+            ],
+            "sign": [
+              "9decb37b160300d66e9c7343efb9e757135ded6f6f808ec6a18a68c1400912bd"
+            ],
+            "sign_version": [
+              "v2"
+            ],
+            "timestamp": [
+              "1795089600"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "statuses": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-19T12:00:00Z",
+      "input": {},
+      "name": "listTicketStatuses-invalid-name-1",
+      "operation": "listTicketStatuses",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_UDESK"
+    },
+    {
+      "callId": "388bc80a-92a6-58f1-a542-b505391c071d",
+      "exchanges": [
+        {
+          "body": "{\"code\":1000,\"status\":[{\"status_id\":49,\"name\":45,\"en_name\":\"waiting\",\"enable\":false}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/open_api_v1/tickets/status",
+          "query": {
+            "email": [
+              "REDACTED_ADMIN@example.invalid"
+            ],
+            "nonce": [
+              "d1925a97fdb1ff2187173dd5e1c056ad"
+            ],
+            "sign": [
+              "9decb37b160300d66e9c7343efb9e757135ded6f6f808ec6a18a68c1400912bd"
+            ],
+            "sign_version": [
+              "v2"
+            ],
+            "timestamp": [
+              "1795089600"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "statuses": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-19T12:00:00Z",
+      "input": {},
+      "name": "listTicketStatuses-invalid-name-2",
+      "operation": "listTicketStatuses",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_UDESK"
+    },
+    {
+      "callId": "388bc80a-92a6-58f1-a542-b505391c071d",
+      "exchanges": [
+        {
+          "body": "{\"code\":1000,\"status\":[{\"status_id\":49,\"name\":\"等待回复\",\"en_name\":null,\"enable\":false}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/open_api_v1/tickets/status",
+          "query": {
+            "email": [
+              "REDACTED_ADMIN@example.invalid"
+            ],
+            "nonce": [
+              "d1925a97fdb1ff2187173dd5e1c056ad"
+            ],
+            "sign": [
+              "9decb37b160300d66e9c7343efb9e757135ded6f6f808ec6a18a68c1400912bd"
+            ],
+            "sign_version": [
+              "v2"
+            ],
+            "timestamp": [
+              "1795089600"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "statuses": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-19T12:00:00Z",
+      "input": {},
+      "name": "listTicketStatuses-invalid-en_name-0",
+      "operation": "listTicketStatuses",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_UDESK"
+    },
+    {
+      "callId": "388bc80a-92a6-58f1-a542-b505391c071d",
+      "exchanges": [
+        {
+          "body": "{\"code\":1000,\"status\":[{\"status_id\":49,\"name\":\"等待回复\",\"en_name\":\"\",\"enable\":false}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/open_api_v1/tickets/status",
+          "query": {
+            "email": [
+              "REDACTED_ADMIN@example.invalid"
+            ],
+            "nonce": [
+              "d1925a97fdb1ff2187173dd5e1c056ad"
+            ],
+            "sign": [
+              "9decb37b160300d66e9c7343efb9e757135ded6f6f808ec6a18a68c1400912bd"
+            ],
+            "sign_version": [
+              "v2"
+            ],
+            "timestamp": [
+              "1795089600"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "statuses": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-19T12:00:00Z",
+      "input": {},
+      "name": "listTicketStatuses-invalid-en_name-1",
+      "operation": "listTicketStatuses",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_UDESK"
+    },
+    {
+      "callId": "388bc80a-92a6-58f1-a542-b505391c071d",
+      "exchanges": [
+        {
+          "body": "{\"code\":1000,\"status\":[{\"status_id\":49,\"name\":\"等待回复\",\"en_name\":\"waiting\",\"enable\":false,\"color\":true}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/open_api_v1/tickets/status",
+          "query": {
+            "email": [
+              "REDACTED_ADMIN@example.invalid"
+            ],
+            "nonce": [
+              "d1925a97fdb1ff2187173dd5e1c056ad"
+            ],
+            "sign": [
+              "9decb37b160300d66e9c7343efb9e757135ded6f6f808ec6a18a68c1400912bd"
+            ],
+            "sign_version": [
+              "v2"
+            ],
+            "timestamp": [
+              "1795089600"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "statuses": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-19T12:00:00Z",
+      "input": {},
+      "name": "listTicketStatuses-invalid-color-0",
+      "operation": "listTicketStatuses",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_UDESK"
+    },
+    {
+      "callId": "388bc80a-92a6-58f1-a542-b505391c071d",
+      "exchanges": [
+        {
+          "body": "{\"code\":1000,\"status\":[]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/open_api_v1/tickets/status",
+          "query": {
+            "email": [
+              "REDACTED_ADMIN@example.invalid"
+            ],
+            "nonce": [
+              "d1925a97fdb1ff2187173dd5e1c056ad"
+            ],
+            "sign": [
+              "9decb37b160300d66e9c7343efb9e757135ded6f6f808ec6a18a68c1400912bd"
+            ],
+            "sign_version": [
+              "v2"
+            ],
+            "timestamp": [
+              "1795089600"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "statuses": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-19T12:00:00Z",
+      "input": {},
+      "name": "listTicketStatuses-empty-unfiltered",
+      "operation": "listTicketStatuses",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_UDESK"
+    },
+    {
+      "callId": "388bc80a-92a6-58f1-a542-b505391c071d",
+      "exchanges": [
+        {
+          "body": "{\"code\":1000,\"status\":null}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/open_api_v1/tickets/status",
+          "query": {
+            "email": [
+              "REDACTED_ADMIN@example.invalid"
+            ],
+            "nonce": [
+              "d1925a97fdb1ff2187173dd5e1c056ad"
+            ],
+            "sign": [
+              "9decb37b160300d66e9c7343efb9e757135ded6f6f808ec6a18a68c1400912bd"
+            ],
+            "sign_version": [
+              "v2"
+            ],
+            "timestamp": [
+              "1795089600"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "statuses": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-19T12:00:00Z",
+      "input": {},
+      "name": "listTicketStatuses-null-list",
+      "operation": "listTicketStatuses",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_UDESK"
+    },
+    {
+      "callId": "388bc80a-92a6-58f1-a542-b505391c071d",
+      "exchanges": [
+        {
+          "body": "{\"code\":1000,\"status\":[null]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/open_api_v1/tickets/status",
+          "query": {
+            "email": [
+              "REDACTED_ADMIN@example.invalid"
+            ],
+            "nonce": [
+              "d1925a97fdb1ff2187173dd5e1c056ad"
+            ],
+            "sign": [
+              "9decb37b160300d66e9c7343efb9e757135ded6f6f808ec6a18a68c1400912bd"
+            ],
+            "sign_version": [
+              "v2"
+            ],
+            "timestamp": [
+              "1795089600"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "statuses": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-19T12:00:00Z",
+      "input": {},
+      "name": "listTicketStatuses-null-item",
+      "operation": "listTicketStatuses",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_UDESK"
+    },
+    {
+      "callId": "388bc80a-92a6-58f1-a542-b505391c071d",
+      "exchanges": [
+        {
+          "body": "{\"status\":[]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/open_api_v1/tickets/status",
+          "query": {
+            "email": [
+              "REDACTED_ADMIN@example.invalid"
+            ],
+            "nonce": [
+              "d1925a97fdb1ff2187173dd5e1c056ad"
+            ],
+            "sign": [
+              "9decb37b160300d66e9c7343efb9e757135ded6f6f808ec6a18a68c1400912bd"
+            ],
+            "sign_version": [
+              "v2"
+            ],
+            "timestamp": [
+              "1795089600"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "statuses": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-19T12:00:00Z",
+      "input": {},
+      "name": "listTicketStatuses-missing-code",
+      "operation": "listTicketStatuses",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_UDESK"
+    },
+    {
+      "callId": "388bc80a-92a6-58f1-a542-b505391c071d",
+      "exchanges": [
+        {
+          "body": "{\"code\":\"1000\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/open_api_v1/tickets/status",
+          "query": {
+            "email": [
+              "REDACTED_ADMIN@example.invalid"
+            ],
+            "nonce": [
+              "d1925a97fdb1ff2187173dd5e1c056ad"
+            ],
+            "sign": [
+              "9decb37b160300d66e9c7343efb9e757135ded6f6f808ec6a18a68c1400912bd"
+            ],
+            "sign_version": [
+              "v2"
+            ],
+            "timestamp": [
+              "1795089600"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "statuses": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-19T12:00:00Z",
+      "input": {},
+      "name": "listTicketStatuses-invalid-code",
+      "operation": "listTicketStatuses",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_UDESK"
+    },
+    {
+      "callId": "388bc80a-92a6-58f1-a542-b505391c071d",
+      "exchanges": [
+        {
+          "body": "{\"code\":1000}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/open_api_v1/tickets/status",
+          "query": {
+            "email": [
+              "REDACTED_ADMIN@example.invalid"
+            ],
+            "nonce": [
+              "d1925a97fdb1ff2187173dd5e1c056ad"
+            ],
+            "sign": [
+              "9decb37b160300d66e9c7343efb9e757135ded6f6f808ec6a18a68c1400912bd"
+            ],
+            "sign_version": [
+              "v2"
+            ],
+            "timestamp": [
+              "1795089600"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "statuses": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-19T12:00:00Z",
+      "input": {},
+      "name": "listTicketStatuses-missing-list",
+      "operation": "listTicketStatuses",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_UDESK"
+    },
+    {
+      "callId": "388bc80a-92a6-58f1-a542-b505391c071d",
+      "exchanges": [
+        {
+          "body": "{\"code\":2007,\"message\":\"private provider text\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/open_api_v1/tickets/status",
+          "query": {
+            "email": [
+              "REDACTED_ADMIN@example.invalid"
+            ],
+            "nonce": [
+              "d1925a97fdb1ff2187173dd5e1c056ad"
+            ],
+            "sign": [
+              "9decb37b160300d66e9c7343efb9e757135ded6f6f808ec6a18a68c1400912bd"
+            ],
+            "sign_version": [
+              "v2"
+            ],
+            "timestamp": [
+              "1795089600"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "statuses": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-19T12:00:00Z",
+      "input": {},
+      "name": "listTicketStatuses-rejected-without-list",
+      "operation": "listTicketStatuses",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_UDESK"
+    },
+    {
+      "callId": "388bc80a-92a6-58f1-a542-b505391c071d",
+      "exchanges": [
+        {
+          "body": "{\"code\":2059}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/open_api_v1/tickets/status",
+          "query": {
+            "email": [
+              "REDACTED_ADMIN@example.invalid"
+            ],
+            "nonce": [
+              "d1925a97fdb1ff2187173dd5e1c056ad"
+            ],
+            "sign": [
+              "9decb37b160300d66e9c7343efb9e757135ded6f6f808ec6a18a68c1400912bd"
+            ],
+            "sign_version": [
+              "v2"
+            ],
+            "timestamp": [
+              "1795089600"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "statuses": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-19T12:00:00Z",
+      "input": {},
+      "name": "listTicketStatuses-authentication-code",
+      "operation": "listTicketStatuses",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_UDESK"
+    },
+    {
+      "callId": "388bc80a-92a6-58f1-a542-b505391c071d",
+      "exchanges": [
+        {
+          "body": "{\"code\":2059,\"status\":{},\"message\":\"private\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/open_api_v1/tickets/status",
+          "query": {
+            "email": [
+              "REDACTED_ADMIN@example.invalid"
+            ],
+            "nonce": [
+              "d1925a97fdb1ff2187173dd5e1c056ad"
+            ],
+            "sign": [
+              "9decb37b160300d66e9c7343efb9e757135ded6f6f808ec6a18a68c1400912bd"
+            ],
+            "sign_version": [
+              "v2"
+            ],
+            "timestamp": [
+              "1795089600"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "statuses": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-19T12:00:00Z",
+      "input": {},
+      "name": "listTicketStatuses-rejected-with-md-object",
+      "operation": "listTicketStatuses",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_UDESK"
+    },
+    {
+      "callId": "388bc80a-92a6-58f1-a542-b505391c071d",
+      "exchanges": [
+        {
+          "body": "{\"code\":1000,\"status\":[]}{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/open_api_v1/tickets/status",
+          "query": {
+            "email": [
+              "REDACTED_ADMIN@example.invalid"
+            ],
+            "nonce": [
+              "d1925a97fdb1ff2187173dd5e1c056ad"
+            ],
+            "sign": [
+              "9decb37b160300d66e9c7343efb9e757135ded6f6f808ec6a18a68c1400912bd"
+            ],
+            "sign_version": [
+              "v2"
+            ],
+            "timestamp": [
+              "1795089600"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "statuses": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-19T12:00:00Z",
+      "input": {},
+      "name": "listTicketStatuses-trailing-document",
+      "operation": "listTicketStatuses",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_UDESK"
+    },
+    {
+      "callId": "388bc80a-92a6-58f1-a542-b505391c071d",
+      "exchanges": [
+        {
+          "body": "private provider message",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/open_api_v1/tickets/status",
+          "query": {
+            "email": [
+              "REDACTED_ADMIN@example.invalid"
+            ],
+            "nonce": [
+              "d1925a97fdb1ff2187173dd5e1c056ad"
+            ],
+            "sign": [
+              "9decb37b160300d66e9c7343efb9e757135ded6f6f808ec6a18a68c1400912bd"
+            ],
+            "sign_version": [
+              "v2"
+            ],
+            "timestamp": [
+              "1795089600"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 302
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "statuses": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-19T12:00:00Z",
+      "input": {},
+      "name": "listTicketStatuses-http-302-classification",
+      "operation": "listTicketStatuses",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_UDESK"
+    },
+    {
+      "callId": "388bc80a-92a6-58f1-a542-b505391c071d",
+      "exchanges": [
+        {
+          "body": "private provider message",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/open_api_v1/tickets/status",
+          "query": {
+            "email": [
+              "REDACTED_ADMIN@example.invalid"
+            ],
+            "nonce": [
+              "d1925a97fdb1ff2187173dd5e1c056ad"
+            ],
+            "sign": [
+              "9decb37b160300d66e9c7343efb9e757135ded6f6f808ec6a18a68c1400912bd"
+            ],
+            "sign_version": [
+              "v2"
+            ],
+            "timestamp": [
+              "1795089600"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 400
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "statuses": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-19T12:00:00Z",
+      "input": {},
+      "name": "listTicketStatuses-http-400-classification",
+      "operation": "listTicketStatuses",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_UDESK"
+    },
+    {
+      "callId": "388bc80a-92a6-58f1-a542-b505391c071d",
+      "exchanges": [
+        {
+          "body": "private provider message",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/open_api_v1/tickets/status",
+          "query": {
+            "email": [
+              "REDACTED_ADMIN@example.invalid"
+            ],
+            "nonce": [
+              "d1925a97fdb1ff2187173dd5e1c056ad"
+            ],
+            "sign": [
+              "9decb37b160300d66e9c7343efb9e757135ded6f6f808ec6a18a68c1400912bd"
+            ],
+            "sign_version": [
+              "v2"
+            ],
+            "timestamp": [
+              "1795089600"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 401
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "statuses": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-19T12:00:00Z",
+      "input": {},
+      "name": "listTicketStatuses-http-401-classification",
+      "operation": "listTicketStatuses",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_UDESK"
+    },
+    {
+      "callId": "388bc80a-92a6-58f1-a542-b505391c071d",
+      "exchanges": [
+        {
+          "body": "private provider message",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/open_api_v1/tickets/status",
+          "query": {
+            "email": [
+              "REDACTED_ADMIN@example.invalid"
+            ],
+            "nonce": [
+              "d1925a97fdb1ff2187173dd5e1c056ad"
+            ],
+            "sign": [
+              "9decb37b160300d66e9c7343efb9e757135ded6f6f808ec6a18a68c1400912bd"
+            ],
+            "sign_version": [
+              "v2"
+            ],
+            "timestamp": [
+              "1795089600"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHORIZATION",
+        "output": {
+          "statuses": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-19T12:00:00Z",
+      "input": {},
+      "name": "listTicketStatuses-http-403-classification",
+      "operation": "listTicketStatuses",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_UDESK"
+    },
+    {
+      "callId": "388bc80a-92a6-58f1-a542-b505391c071d",
+      "exchanges": [
+        {
+          "body": "private provider message",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/open_api_v1/tickets/status",
+          "query": {
+            "email": [
+              "REDACTED_ADMIN@example.invalid"
+            ],
+            "nonce": [
+              "d1925a97fdb1ff2187173dd5e1c056ad"
+            ],
+            "sign": [
+              "9decb37b160300d66e9c7343efb9e757135ded6f6f808ec6a18a68c1400912bd"
+            ],
+            "sign_version": [
+              "v2"
+            ],
+            "timestamp": [
+              "1795089600"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "statuses": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-19T12:00:00Z",
+      "input": {},
+      "name": "listTicketStatuses-http-404-classification",
+      "operation": "listTicketStatuses",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_UDESK"
+    },
+    {
+      "callId": "388bc80a-92a6-58f1-a542-b505391c071d",
+      "exchanges": [
+        {
+          "body": "private provider message",
+          "headers": {
+            "Retry-After": "7"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/open_api_v1/tickets/status",
+          "query": {
+            "email": [
+              "REDACTED_ADMIN@example.invalid"
+            ],
+            "nonce": [
+              "d1925a97fdb1ff2187173dd5e1c056ad"
+            ],
+            "sign": [
+              "9decb37b160300d66e9c7343efb9e757135ded6f6f808ec6a18a68c1400912bd"
+            ],
+            "sign_version": [
+              "v2"
+            ],
+            "timestamp": [
+              "1795089600"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 408
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 7000,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-19T12:00:00Z",
+      "input": {},
+      "name": "listTicketStatuses-http-408-classification",
+      "operation": "listTicketStatuses",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_UDESK"
+    },
+    {
+      "callId": "388bc80a-92a6-58f1-a542-b505391c071d",
+      "exchanges": [
+        {
+          "body": "private provider message",
+          "headers": {
+            "Retry-After": "7"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/open_api_v1/tickets/status",
+          "query": {
+            "email": [
+              "REDACTED_ADMIN@example.invalid"
+            ],
+            "nonce": [
+              "d1925a97fdb1ff2187173dd5e1c056ad"
+            ],
+            "sign": [
+              "9decb37b160300d66e9c7343efb9e757135ded6f6f808ec6a18a68c1400912bd"
+            ],
+            "sign_version": [
+              "v2"
+            ],
+            "timestamp": [
+              "1795089600"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 429
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RATE_LIMIT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 7000,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-19T12:00:00Z",
+      "input": {},
+      "name": "listTicketStatuses-http-429-classification",
+      "operation": "listTicketStatuses",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_UDESK"
+    },
+    {
+      "callId": "388bc80a-92a6-58f1-a542-b505391c071d",
+      "exchanges": [
+        {
+          "body": "private provider message",
+          "headers": {
+            "Retry-After": "7"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/open_api_v1/tickets/status",
+          "query": {
+            "email": [
+              "REDACTED_ADMIN@example.invalid"
+            ],
+            "nonce": [
+              "d1925a97fdb1ff2187173dd5e1c056ad"
+            ],
+            "sign": [
+              "9decb37b160300d66e9c7343efb9e757135ded6f6f808ec6a18a68c1400912bd"
+            ],
+            "sign_version": [
+              "v2"
+            ],
+            "timestamp": [
+              "1795089600"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 502
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 7000,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-19T12:00:00Z",
+      "input": {},
+      "name": "listTicketStatuses-http-502-classification",
+      "operation": "listTicketStatuses",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_UDESK"
+    },
+    {
+      "callId": "388bc80a-92a6-58f1-a542-b505391c071d",
+      "exchanges": [
+        {
+          "body": "{\"code\": 1000, \"status\": [{\"status_id\": 9223372036854775807, \"name\": \"\\u5f00\\u542f\", \"en_name\": \"open\", \"enable\": true, \"color\": \"#f30000\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/open_api_v1/tickets/status",
+          "query": {
+            "email": [
+              "REDACTED_ADMIN@example.invalid"
+            ],
+            "enable": [
+              "true"
+            ],
+            "nonce": [
+              "d1925a97fdb1ff2187173dd5e1c056ad"
+            ],
+            "sign": [
+              "9decb37b160300d66e9c7343efb9e757135ded6f6f808ec6a18a68c1400912bd"
+            ],
+            "sign_version": [
+              "v2"
+            ],
+            "timestamp": [
+              "1795089600"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "statuses": [
+            {
+              "color": "#f30000",
+              "enabled": true,
+              "englishName": "open",
+              "name": "开启",
+              "statusId": 9223372036854775807
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-19T12:00:00Z",
+      "input": {
+        "enabledOnly": true
+      },
+      "name": "listTicketStatuses-largest-id",
+      "operation": "listTicketStatuses",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_UDESK"
+    },
+    {
+      "callId": "388bc80a-92a6-58f1-a542-b505391c071d",
+      "exchanges": [
+        {
+          "body": "{\"code\": 1000, \"status\": [{\"status_id\": 9223372036854775808, \"name\": \"\\u5f00\\u542f\", \"en_name\": \"open\", \"enable\": true, \"color\": \"#f30000\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/open_api_v1/tickets/status",
+          "query": {
+            "email": [
+              "REDACTED_ADMIN@example.invalid"
+            ],
+            "enable": [
+              "true"
+            ],
+            "nonce": [
+              "d1925a97fdb1ff2187173dd5e1c056ad"
+            ],
+            "sign": [
+              "9decb37b160300d66e9c7343efb9e757135ded6f6f808ec6a18a68c1400912bd"
+            ],
+            "sign_version": [
+              "v2"
+            ],
+            "timestamp": [
+              "1795089600"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "statuses": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-19T12:00:00Z",
+      "input": {
+        "enabledOnly": true
+      },
+      "name": "listTicketStatuses-overflow-id",
+      "operation": "listTicketStatuses",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_UDESK"
+    },
+    {
+      "callId": "388bc80a-92a6-58f1-a542-b505391c071d",
+      "exchanges": [
+        {
+          "body": "{\"code\":1000,\"status\":[{\"status_id\":1e0,\"name\":\"开启\",\"en_name\":\"open\",\"enable\":true,\"color\":\"#f30000\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/open_api_v1/tickets/status",
+          "query": {
+            "email": [
+              "REDACTED_ADMIN@example.invalid"
+            ],
+            "enable": [
+              "true"
+            ],
+            "nonce": [
+              "d1925a97fdb1ff2187173dd5e1c056ad"
+            ],
+            "sign": [
+              "9decb37b160300d66e9c7343efb9e757135ded6f6f808ec6a18a68c1400912bd"
+            ],
+            "sign_version": [
+              "v2"
+            ],
+            "timestamp": [
+              "1795089600"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "statuses": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-19T12:00:00Z",
+      "input": {
+        "enabledOnly": true
+      },
+      "name": "listTicketStatuses-exponent-id",
+      "operation": "listTicketStatuses",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_UDESK"
+    },
+    {
+      "callId": "388bc80a-92a6-58f1-a542-b505391c071d",
+      "exchanges": [
+        {
+          "body": "{\"code\":1000.0,\"status\":[]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/open_api_v1/tickets/status",
+          "query": {
+            "email": [
+              "REDACTED_ADMIN@example.invalid"
+            ],
+            "enable": [
+              "true"
+            ],
+            "nonce": [
+              "d1925a97fdb1ff2187173dd5e1c056ad"
+            ],
+            "sign": [
+              "9decb37b160300d66e9c7343efb9e757135ded6f6f808ec6a18a68c1400912bd"
+            ],
+            "sign_version": [
+              "v2"
+            ],
+            "timestamp": [
+              "1795089600"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "statuses": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-19T12:00:00Z",
+      "input": {
+        "enabledOnly": true
+      },
+      "name": "listTicketStatuses-fraction-code",
+      "operation": "listTicketStatuses",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_UDESK"
+    },
+    {
+      "callId": "388bc80a-92a6-58f1-a542-b505391c071d",
+      "exchanges": [
+        {
+          "body": "{\"CODE\": 1000, \"STATUS\": [{\"STATUS_ID\": 1, \"NAME\": \"\\u5f00\\u542f\", \"EN_NAME\": \"open\", \"ENABLE\": true, \"COLOR\": \"#f30000\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/open_api_v1/tickets/status",
+          "query": {
+            "email": [
+              "REDACTED_ADMIN@example.invalid"
+            ],
+            "enable": [
+              "true"
+            ],
+            "nonce": [
+              "d1925a97fdb1ff2187173dd5e1c056ad"
+            ],
+            "sign": [
+              "9decb37b160300d66e9c7343efb9e757135ded6f6f808ec6a18a68c1400912bd"
+            ],
+            "sign_version": [
+              "v2"
+            ],
+            "timestamp": [
+              "1795089600"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "statuses": [
+            {
+              "color": "#f30000",
+              "enabled": true,
+              "englishName": "open",
+              "name": "开启",
+              "statusId": 1
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-19T12:00:00Z",
+      "input": {
+        "enabledOnly": true
+      },
+      "name": "listTicketStatuses-uppercase-provider-fields",
+      "operation": "listTicketStatuses",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_UDESK"
+    },
+    {
+      "callId": "388bc80a-92a6-58f1-a542-b505391c071d",
+      "exchanges": [
+        {
+          "body": "{\"code\": 2059, \"status\": [{\"status_id\": 1, \"name\": \"\\u5f00\\u542f\", \"en_name\": \"open\", \"enable\": \"false\", \"color\": \"#f30000\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/open_api_v1/tickets/status",
+          "query": {
+            "email": [
+              "REDACTED_ADMIN@example.invalid"
+            ],
+            "enable": [
+              "true"
+            ],
+            "nonce": [
+              "d1925a97fdb1ff2187173dd5e1c056ad"
+            ],
+            "sign": [
+              "9decb37b160300d66e9c7343efb9e757135ded6f6f808ec6a18a68c1400912bd"
+            ],
+            "sign_version": [
+              "v2"
+            ],
+            "timestamp": [
+              "1795089600"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "statuses": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-19T12:00:00Z",
+      "input": {
+        "enabledOnly": true
+      },
+      "name": "listTicketStatuses-typed-bad-status-on-error",
+      "operation": "listTicketStatuses",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_UDESK"
+    },
+    {
+      "callId": "388bc80a-92a6-58f1-a542-b505391c071d",
+      "exchanges": [
+        {
+          "body": "{\"code\":2059,\"status\":[{}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/open_api_v1/tickets/status",
+          "query": {
+            "email": [
+              "REDACTED_ADMIN@example.invalid"
+            ],
+            "enable": [
+              "true"
+            ],
+            "nonce": [
+              "d1925a97fdb1ff2187173dd5e1c056ad"
+            ],
+            "sign": [
+              "9decb37b160300d66e9c7343efb9e757135ded6f6f808ec6a18a68c1400912bd"
+            ],
+            "sign_version": [
+              "v2"
+            ],
+            "timestamp": [
+              "1795089600"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "statuses": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-19T12:00:00Z",
+      "input": {
+        "enabledOnly": true
+      },
+      "name": "listTicketStatuses-untyped-missing-status-on-error",
+      "operation": "listTicketStatuses",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_UDESK"
     }
   ],
   "schemaVersion": 1

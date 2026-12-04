@@ -50,6 +50,14 @@ def _ascii_value(value: str, limit: int, allow_empty: bool = False) -> bool:
     )
 
 
+def _invalid_number(value: str) -> None:
+    raise ValueError("invalid JSON number")
+
+
+def _record_fields(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    return {key.lower(): value for key, value in pairs}
+
+
 class Client:
     """Resolve credentials per listFormsPage request and own a redirect-safe HTTP client."""
 
@@ -61,12 +69,14 @@ class Client:
     ) -> None:
         if config is None or credentials is None:
             raise ValueError("Jinshuju configuration and credentials are required")
-        if config.timeout_seconds <= 0 or not 0 < config.max_response_bytes <= 16 << 20:
+        if config.timeout_seconds < 0 or not 0 <= config.max_response_bytes <= 16 << 20:
             raise ValueError("Jinshuju timeout or response limit is invalid")
 
         self.credentials = credentials
-        self.max_response_bytes = config.max_response_bytes
-        self.http_client = http_client or new_provider_http_client(config.timeout_seconds)
+        self.max_response_bytes = config.max_response_bytes or Config().max_response_bytes
+        self.http_client = http_client or new_provider_http_client(
+            config.timeout_seconds or Config().timeout_seconds
+        )
         self._owns_client = http_client is None
 
     def list_forms_page(self) -> "ListFormsPageOperation":
@@ -145,7 +155,11 @@ class ListFormsPageOperation:
             await response.aclose()
 
         try:
-            document: Any = json.loads(body)
+            document: Any = json.loads(
+                body.decode("utf-8", "replace"),
+                object_pairs_hook=_record_fields,
+                parse_constant=_invalid_number,
+            )
         except (ValueError, UnicodeDecodeError):
             return _branch("invalidResponse", FailureKind.PROTOCOL, "Jinshuju returned invalid JSON")
         if not isinstance(document, dict):
@@ -158,7 +172,7 @@ class ListFormsPageOperation:
             type(total) is not int
             or type(count) is not int
             or not isinstance(forms, list)
-            or total < 0
+            or not 0 <= total < 2**63
             or not 0 <= count <= 50
             or len(forms) != count
             or total < count
@@ -179,6 +193,8 @@ class ListFormsPageOperation:
                     "invalidResponse", FailureKind.PROTOCOL, "Jinshuju returned incomplete form metadata"
                 )
             result.append(FormMetadata(name=form["name"], token=form["token"]))
+        if token in next_cursor or any(token in record.name or token in record.token for record in result):
+            return _branch("defect", FailureKind.AUTHENTICATION, "Jinshuju returned a connection credential")
         return QueryAttempt.branch_result(
             "listed",
             ListFormsPageOutput(total=total, count=count, forms=tuple(result), next=next_cursor),

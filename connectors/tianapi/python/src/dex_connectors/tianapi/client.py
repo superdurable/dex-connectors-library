@@ -2,7 +2,9 @@
 # SPDX-License-Identifier: MIT
 """tianapi provider transport and Go-compatible Query decisions."""
 
+import calendar
 import json
+import re
 from datetime import UTC, datetime
 from typing import Any
 
@@ -15,6 +17,7 @@ from dex_connectors.sdk import (
     QueryAttempt,
     QueryDefinition,
     Receipt,
+    SecretString,
 )
 from dex_connectors.sdk.providerhttp import (
     BodyTooLargeError,
@@ -84,21 +87,25 @@ class GetHolidayStatusOperation:
 
     async def invoke(self, call: Call, input: GetHolidayStatusInput) -> QueryAttempt[GetHolidayStatusOutput]:
         """Classify transport and provider outcomes without exposing secrets."""
+        if not _is_calendar_date(input.date):
+            return _branch("defect", FailureKind.VALIDATION, "invalid calendar date")
         try:
             credentials = await self.client.credentials.resolve(call)
-            request = self._build_request(input, credentials)
-        except (ValueError, LookupError, OSError, httpx.HTTPError):
-            return _branch(
-                "defect", FailureKind.AUTHENTICATION, "connection credentials or request are invalid"
-            )
+        except Exception:
+            return _branch("defect", FailureKind.AUTHENTICATION, "connection credentials unavailable")
+        if not isinstance(credentials.key, SecretString) or not re.fullmatch(
+            r"[!-~]{1,1024}", credentials.key.reveal()
+        ):
+            return _branch("defect", FailureKind.AUTHENTICATION, "invalid connection key")
+        request = self._build_request(input, credentials)
         try:
             response, _ = await send_traced(self.client.http_client, request)
         except ProviderTransportError:
             return _retry(FailureKind.AVAILABILITY, "tianapi request failed")
-        return await self._process_response(response, input, credentials)
+        return await self._process_response(response, input)
 
     async def _process_response(
-        self, response: httpx.Response, input: GetHolidayStatusInput, credentials: Credentials
+        self, response: httpx.Response, input: GetHolidayStatusInput
     ) -> QueryAttempt[GetHolidayStatusOutput]:
         try:
             delay = parse_retry_after(response.headers.get("Retry-After", ""), datetime.now(UTC))
@@ -107,6 +114,15 @@ class GetHolidayStatusOperation:
                 return _retry(FailureKind.RATE_LIMIT, "tianapi rate limited the request", delay)
             if status == 408 or status >= 500:
                 return _retry(FailureKind.AVAILABILITY, "tianapi is temporarily unavailable", delay)
+            if status != 200:
+                kind = (
+                    FailureKind.AUTHENTICATION
+                    if status == 401
+                    else FailureKind.AUTHORIZATION
+                    if status == 403
+                    else FailureKind.PROVIDER_REJECTION
+                )
+                return _branch("providerRejected", kind, f"tianapi rejected request with HTTP {status}")
             try:
                 body = await read_bounded_body(response, self.client.max_response_bytes)
             except BodyTooLargeError:
@@ -119,36 +135,35 @@ class GetHolidayStatusOperation:
                 return _retry(FailureKind.AVAILABILITY, "tianapi response was interrupted")
         finally:
             await response.aclose()
-        if status != 200:
-            kind = (
-                FailureKind.AUTHENTICATION
-                if status == 401
-                else FailureKind.AUTHORIZATION
-                if status == 403
-                else FailureKind.PROVIDER_REJECTION
-            )
-            return _branch("providerRejected", kind, f"tianapi rejected request with HTTP {status}")
         try:
-            document: Any = json.loads(body)
+            document: Any = json.loads(
+                body.decode("utf-8", errors="replace"),
+                object_pairs_hook=lambda pairs: {key.lower(): value for key, value in pairs},
+                parse_constant=_reject_invalid_number,
+            )
         except (ValueError, UnicodeDecodeError):
             return _branch("invalidResponse", FailureKind.PROTOCOL, "tianapi returned invalid JSON")
         return self._decode(input, document)
 
     def _build_request(self, input: GetHolidayStatusInput, credentials: Credentials) -> httpx.Request:
-        from datetime import date
-
-        if date.fromisoformat(input.date).isoformat() != input.date or not credentials.key.reveal():
-            raise ValueError("invalid date or key")
         return self.client.http_client.build_request(
             "POST",
             "https://apis.tianapi.com/jiejiari/index",
-            data={"key": credentials.key.reveal(), "date": input.date, "type": "0"},
+            data={"date": input.date, "key": credentials.key.reveal(), "type": "0"},
             headers={"Content-Type": "application/x-www-form-urlencoded", "Accept": "application/json"},
         )
 
     def _decode(self, input: GetHolidayStatusInput, document: Any) -> QueryAttempt[GetHolidayStatusOutput]:
-        if not isinstance(document, dict) or type(document.get("code")) is not int:
+        if not isinstance(document, dict) or not _is_provider_integer(document.get("code")):
             return _branch("invalidResponse", FailureKind.PROTOCOL, "invalid holiday data")
+        result = document.get("result")
+        if result is not None and not isinstance(result, dict):
+            return _branch("invalidResponse", FailureKind.PROTOCOL, "invalid holiday result")
+        items = result.get("list") if result else None
+        if items is not None and (
+            not isinstance(items, list) or not all(_is_holiday_item(item) for item in items)
+        ):
+            return _branch("invalidResponse", FailureKind.PROTOCOL, "invalid holiday list")
         code = document["code"]
         if code == 130:
             return _retry(FailureKind.RATE_LIMIT, "holiday rate limit reached")
@@ -156,8 +171,6 @@ class GetHolidayStatusOperation:
             return _retry(FailureKind.AVAILABILITY, "holiday service unavailable")
         if code != 200:
             return _branch("providerRejected", FailureKind.PROVIDER_REJECTION, "holiday request rejected")
-        result = document.get("result")
-        items = result.get("list") if isinstance(result, dict) else None
         if not isinstance(items, list) or len(items) != 1 or not isinstance(items[0], dict):
             return _branch("invalidResponse", FailureKind.PROTOCOL, "invalid holiday list")
         item = items[0]
@@ -174,3 +187,28 @@ class GetHolidayStatusOperation:
             GetHolidayStatusOutput(date=input.date, day_code=item["daycode"], is_not_work=item["isnotwork"]),
             Receipt(),
         )
+
+
+def _is_calendar_date(value: str) -> bool:
+    if not isinstance(value, str) or not re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", value):
+        return False
+    year, month, day = map(int, value.split("-"))
+    return 1 <= month <= 12 and 1 <= day <= calendar.monthrange(year, month)[1]
+
+
+def _is_provider_integer(value: object) -> bool:
+    return type(value) is int and -(1 << 63) <= value < (1 << 63)
+
+
+def _is_holiday_item(item: object) -> bool:
+    if item is None:
+        return True
+    return (
+        isinstance(item, dict)
+        and (item.get("date") is None or isinstance(item["date"], str))
+        and all(item.get(key) is None or _is_provider_integer(item[key]) for key in ("daycode", "isnotwork"))
+    )
+
+
+def _reject_invalid_number(value: str) -> None:
+    raise ValueError("invalid JSON number")

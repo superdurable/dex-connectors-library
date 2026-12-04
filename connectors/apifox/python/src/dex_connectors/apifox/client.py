@@ -162,10 +162,15 @@ def _valid_token(value: object) -> bool:
     )
 
 
+def _reject_json_constant(value: str) -> None:
+    raise ValueError("invalid JSON constant")
+
+
 def _decode_summary(body: bytes, token: str) -> GetProjectAPISummaryOutput:
-    document: Any = json.loads(body.decode("utf-8"))
+    document: Any = json.loads(body.decode("utf-8", errors="replace"), parse_constant=_reject_json_constant)
     if not isinstance(document, dict):
         raise ValueError("invalid document")
+    document = {key.lower(): value for key, value in document.items()}
     version = document.get("openapi")
     info = document.get("info")
     paths = document.get("paths")
@@ -176,21 +181,24 @@ def _decode_summary(body: bytes, token: str) -> GetProjectAPISummaryOutput:
         or not isinstance(paths, dict)
     ):
         raise ValueError("missing OpenAPI fields")
+    info = {key.lower(): value for key, value in info.items()}
     title = info.get("title")
     info_version = info.get("version")
     if (
         not isinstance(title, str)
         or not title
-        or len(title) > 256
+        or len(title.encode("utf-8")) > 256
         or not isinstance(info_version, str)
         or not info_version
-        or len(info_version) > 64
+        or len(info_version.encode("utf-8")) > 64
         or any(character in title + info_version for character in "\r\n\0")
         or token in title + info_version
     ):
         raise ValueError("invalid info")
     count = 0
     for methods in paths.values():
+        if methods is None:
+            continue
         if not isinstance(methods, dict):
             raise ValueError("invalid paths")
         count += sum(1 for method in methods if method.lower() in _HTTP_METHODS)

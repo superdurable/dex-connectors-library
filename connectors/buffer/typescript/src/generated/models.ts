@@ -3,8 +3,74 @@
 // SPDX-License-Identifier: MIT
 
 import { z } from 'zod';
+import type { Codec } from '@superdurable/dex';
 import { SecretString } from '@superdurable/connectors-sdk';
 import type { CredentialProvider } from '@superdurable/connectors-sdk';
+
+/** A signed 64-bit JSON integer. Values outside the safe number range retain their decimal token. */
+export type SignedInteger = number | Readonly<{ rawJSON: string }>;
+
+const nativeJSON = JSON as typeof JSON & {
+  rawJSON(source: string): Readonly<{ rawJSON: string }>;
+  isRawJSON(value: unknown): value is Readonly<{ rawJSON: string }>;
+};
+const signedIntegerToken = /^-?(?:0|[1-9][0-9]*)$/;
+const minimumSignedInteger = -(1n << 63n);
+const maximumSignedInteger = (1n << 63n) - 1n;
+
+/** Decode one signed Go integer from a safe number or a native raw JSON number token. */
+export function decodeSignedInteger(value: unknown): SignedInteger {
+  if (typeof value === 'number' && Number.isSafeInteger(value)) return value === 0 ? 0 : value;
+  if (!nativeJSON.isRawJSON(value) || value.rawJSON.length > 20 || !signedIntegerToken.test(value.rawJSON)) {
+    throw new TypeError('expected a signed 64-bit integer');
+  }
+  const integer = BigInt(value.rawJSON);
+  if (integer < minimumSignedInteger || integer > maximumSignedInteger) throw new RangeError('signed 64-bit integer out of range');
+  const number = Number(integer);
+  return Number.isSafeInteger(number) ? number : value;
+}
+
+const signedIntegerSchema = z.unknown().transform((value, context): SignedInteger => {
+  try { return decodeSignedInteger(value); } catch {
+    context.addIssue({ code: 'custom', message: 'expected a signed 64-bit integer' });
+    return z.NEVER;
+  }
+});
+
+/** Read provider JSON with the original syntax of every numeric token for typed field validation. */
+export function parseJSONNumberTokens(text: string): unknown {
+  return JSON.parse(text, (_key, value: unknown, context?: { source?: string }) =>
+    typeof value === 'number' && context?.source !== undefined ? nativeJSON.rawJSON(context.source) : value);
+}
+
+/** Decode JSON while retaining exact decimal tokens for integers outside JavaScript's safe range. */
+export function parseExactIntegerJSON(text: string): unknown {
+  return JSON.parse(text, (_key, field: unknown, context?: { source?: string }) =>
+    typeof field === 'number' && !Number.isSafeInteger(field) && context?.source && signedIntegerToken.test(context.source)
+      ? nativeJSON.rawJSON(context.source) : field);
+}
+
+/** JSON-wire codec for records with signed integer fields. An optional decoder validates the application type. */
+export function exactIntegerJSONCodec<T>(decode?: (value: unknown) => T): Codec<T> {
+  return {
+    typeName: 'json', wireKind: 'json',
+    encode(value) {
+      const data = JSON.stringify(value, (_key, field: unknown) => {
+        if (typeof field === 'number' && Number.isInteger(field) && !Number.isSafeInteger(field)) {
+          throw new RangeError('use a raw JSON token for integers outside the safe number range');
+        }
+        return field;
+      });
+      if (data === undefined) throw new TypeError('value cannot be encoded as JSON');
+      return { kind: 'json', data };
+    },
+    decode(wire) {
+      if (wire.kind !== 'json' || typeof wire.data !== 'string') throw new TypeError('expected Dex JSON wire data');
+      const value = parseExactIntegerJSON(wire.data);
+      return decode ? decode(value) : value as T;
+    },
+  };
+}
 
 /** Connector configuration; omitted fields use manifest defaults. */
 export interface Config {
@@ -64,10 +130,61 @@ export function decodeCredentials(value: unknown): Credentials {
 /** Host-owned source of private connector credentials. */
 export type CredentialSource = CredentialProvider<Credentials>;
 
-/** GetChannelInput selects a connected Buffer channel by opaque ID. */
-export interface GetChannelInput {
-  /** ChannelID is the ID returned by Buffer channel queries. */
-  "channelId": string;
+/** CreateIdeaInput creates an idea in an organization visible to the API key. */
+export interface CreateIdeaInput {
+  /** OrganizationID is returned by ListOrganizations. */
+  "organizationId": string;
+  /** Title is the nonempty idea title. */
+  "title": string;
+  /** Text is the nonempty idea body. */
+  "text": string;
+}
+/** IdeaProfile contains an idea's identity and text content. */
+export interface IdeaProfile {
+  /** ID is Buffer's idea identifier. */
+  "id": string;
+  /** Title is the idea title. */
+  "title": string;
+  /** Text is the idea body. */
+  "text": string;
+}
+/** ListIdeasInput selects one page of ideas in an organization. */
+export interface ListIdeasInput {
+  /** OrganizationID is returned by ListOrganizations. */
+  "organizationId": string;
+  /** First is the page size from 1 to 100; zero uses 20. */
+  "first": number;
+  /** After is an opaque cursor; blank begins at the first page. */
+  "after"?: string | undefined;
+}
+/** IdeasPage contains one page of ideas and its next-page cursor. */
+export interface IdeasPage {
+  /** Ideas are the selected idea identities and text. */
+  "ideas": Array<IdeaProfile> | null;
+  /** EndCursor is passed as After when HasNextPage is true. */
+  "endCursor"?: string | undefined;
+  /** HasNextPage reports whether another page exists. */
+  "hasNextPage": boolean;
+}
+/** ListOrganizationsInput requests organizations available to the API key. */
+export interface ListOrganizationsInput {
+}
+/** OrganizationIdentity contains one organization ID and name. */
+export interface OrganizationIdentity {
+  /** ID is Buffer's organization identifier. */
+  "id": string;
+  /** Name is the organization display name. */
+  "name": string;
+}
+/** OrganizationsList contains the account's organization identities. */
+export interface OrganizationsList {
+  /** Organizations are those visible to the API key. */
+  "organizations": Array<OrganizationIdentity> | null;
+}
+/** ListChannelsInput selects an organization. */
+export interface ListChannelsInput {
+  /** OrganizationID is returned by ListOrganizations. */
+  "organizationId": string;
 }
 /** ChannelProfile contains public metadata for one connected channel. */
 export interface ChannelProfile {
@@ -78,11 +195,157 @@ export interface ChannelProfile {
   /** Service is the social platform identifier. */
   "service": string;
 }
+/** ChannelsList contains the organization's visible channels. */
+export interface ChannelsList {
+  /** Channels are the channel IDs, names, and services. */
+  "channels": Array<ChannelProfile> | null;
+}
+/** GetPostInput selects one Buffer post. */
+export interface GetPostInput {
+  /** PostID is returned by create or list operations. */
+  "postId": string;
+}
+/** PostProfile contains a post's selected public fields. */
+export interface PostProfile {
+  /** ID is the Buffer post ID. */
+  "id": string;
+  /** Text is the post's text content. */
+  "text": string;
+  /** ChannelID is the connected channel ID. */
+  "channelId": string;
+}
+/** ListPostsInput selects a bounded page of organization posts. */
+export interface ListPostsInput {
+  /** OrganizationID is returned by ListOrganizations. */
+  "organizationId": string;
+  /** First is the page size from 1 to 100; zero uses 20. */
+  "first": number;
+  /** After is an opaque cursor; blank begins at the first page. */
+  "after"?: string | undefined;
+}
+/** PostsList contains one page of posts and a next-page cursor. */
+export interface PostsList {
+  /** Posts are the selected post fields in this page. */
+  "posts": Array<PostProfile> | null;
+  /** EndCursor is passed as After to continue when HasNextPage is true. */
+  "endCursor"?: string | undefined;
+  /** HasNextPage reports whether another page is available. */
+  "hasNextPage": boolean;
+}
+/** PostAsset references one publicly hosted image, video, or document. */
+export interface PostAsset {
+  /** Type is image, video, or document. */
+  "type": string;
+  /** URL is a direct public HTTPS file URL without credentials or a query string. */
+  "url": string;
+  /** ThumbnailURL is optional for images and required for documents. */
+  "thumbnailUrl"?: string | undefined;
+  /** Title is required for documents. */
+  "title"?: string | undefined;
+  /** ThumbnailOffsetMs selects a video thumbnail frame in milliseconds. */
+  "thumbnailOffsetMs"?: SignedInteger | undefined;
+}
+/** CreatePostInput queues a post with text or public media on a connected channel. */
+export interface CreatePostInput {
+  /** ChannelID is the target channel ID. */
+  "channelId": string;
+  /** Text is post content; at least one asset is required when blank. */
+  "text": string;
+  /** Assets are publicly hosted images, videos, or documents. */
+  "assets"?: Array<PostAsset> | undefined;
+}
+/** CreateScheduledPostInput creates a post at a specific UTC time. */
+export interface CreateScheduledPostInput {
+  /** ChannelID is the connected channel ID. */
+  "channelId": string;
+  /** Text is post content; at least one asset is required when blank. */
+  "text": string;
+  /** Assets are publicly hosted images, videos, or documents. */
+  "assets"?: Array<PostAsset> | undefined;
+  /** DueAt is the publish time as an RFC 3339 timestamp with a UTC offset. */
+  "dueAt": string;
+}
+/** PublishPostNowInput creates a post for immediate publishing. */
+export interface PublishPostNowInput {
+  /** ChannelID is the connected channel ID. */
+  "channelId": string;
+  /** Text is post content; at least one asset is required when blank. */
+  "text": string;
+  /** Assets are publicly hosted images, videos, or documents. */
+  "assets"?: Array<PostAsset> | undefined;
+}
+/** EditPostInput replaces the text of one Buffer post. */
+export interface EditPostInput {
+  /** PostID is the post to edit. */
+  "postId": string;
+  /** Text is replacement content; at least one asset is required when blank. */
+  "text": string;
+  /** Assets replace attached media when nonnil. */
+  "assets"?: Array<PostAsset> | undefined;
+}
+/** DeletePostInput selects one post for deletion from Buffer. */
+export interface DeletePostInput {
+  /** PostID is the post to delete. */
+  "postId": string;
+}
+/** PostDeleteResult identifies the post Buffer deleted. */
+export interface PostDeleteResult {
+  /** ID is the deleted Buffer post ID. */
+  "id": string;
+}
+/** GetChannelInput selects a connected Buffer channel by opaque ID. */
+export interface GetChannelInput {
+  /** ChannelID is the ID returned by Buffer channel queries. */
+  "channelId": string;
+}
 
-/** Runtime validator for GetChannelInput. */
-export const GetChannelInputSchema = z.strictObject({
-  "channelId": z.string(),
-}) satisfies z.ZodType<GetChannelInput>;
+/** Runtime validator for CreateIdeaInput. */
+export const CreateIdeaInputSchema = z.strictObject({
+  "organizationId": z.string(),
+  "title": z.string(),
+  "text": z.string(),
+}) satisfies z.ZodType<CreateIdeaInput>;
+
+/** Runtime validator for IdeaProfile. */
+export const IdeaProfileSchema = z.strictObject({
+  "id": z.string(),
+  "title": z.string(),
+  "text": z.string(),
+}) satisfies z.ZodType<IdeaProfile>;
+
+/** Runtime validator for ListIdeasInput. */
+export const ListIdeasInputSchema = z.strictObject({
+  "organizationId": z.string(),
+  "first": z.number().int(),
+  "after": z.string().optional(),
+}) satisfies z.ZodType<ListIdeasInput>;
+
+/** Runtime validator for IdeasPage. */
+export const IdeasPageSchema = z.strictObject({
+  "ideas": z.array(IdeaProfileSchema).nullable(),
+  "endCursor": z.string().optional(),
+  "hasNextPage": z.boolean(),
+}) satisfies z.ZodType<IdeasPage>;
+
+/** Runtime validator for ListOrganizationsInput. */
+export const ListOrganizationsInputSchema = z.strictObject({
+}) satisfies z.ZodType<ListOrganizationsInput>;
+
+/** Runtime validator for OrganizationIdentity. */
+export const OrganizationIdentitySchema = z.strictObject({
+  "id": z.string(),
+  "name": z.string(),
+}) satisfies z.ZodType<OrganizationIdentity>;
+
+/** Runtime validator for OrganizationsList. */
+export const OrganizationsListSchema = z.strictObject({
+  "organizations": z.array(OrganizationIdentitySchema).nullable(),
+}) satisfies z.ZodType<OrganizationsList>;
+
+/** Runtime validator for ListChannelsInput. */
+export const ListChannelsInputSchema = z.strictObject({
+  "organizationId": z.string(),
+}) satisfies z.ZodType<ListChannelsInput>;
 
 /** Runtime validator for ChannelProfile. */
 export const ChannelProfileSchema = z.strictObject({
@@ -90,3 +353,87 @@ export const ChannelProfileSchema = z.strictObject({
   "name": z.string(),
   "service": z.string(),
 }) satisfies z.ZodType<ChannelProfile>;
+
+/** Runtime validator for ChannelsList. */
+export const ChannelsListSchema = z.strictObject({
+  "channels": z.array(ChannelProfileSchema).nullable(),
+}) satisfies z.ZodType<ChannelsList>;
+
+/** Runtime validator for GetPostInput. */
+export const GetPostInputSchema = z.strictObject({
+  "postId": z.string(),
+}) satisfies z.ZodType<GetPostInput>;
+
+/** Runtime validator for PostProfile. */
+export const PostProfileSchema = z.strictObject({
+  "id": z.string(),
+  "text": z.string(),
+  "channelId": z.string(),
+}) satisfies z.ZodType<PostProfile>;
+
+/** Runtime validator for ListPostsInput. */
+export const ListPostsInputSchema = z.strictObject({
+  "organizationId": z.string(),
+  "first": z.number().int(),
+  "after": z.string().optional(),
+}) satisfies z.ZodType<ListPostsInput>;
+
+/** Runtime validator for PostsList. */
+export const PostsListSchema = z.strictObject({
+  "posts": z.array(PostProfileSchema).nullable(),
+  "endCursor": z.string().optional(),
+  "hasNextPage": z.boolean(),
+}) satisfies z.ZodType<PostsList>;
+
+/** Runtime validator for PostAsset. */
+export const PostAssetSchema = z.strictObject({
+  "type": z.string(),
+  "url": z.string(),
+  "thumbnailUrl": z.string().optional(),
+  "title": z.string().optional(),
+  "thumbnailOffsetMs": signedIntegerSchema.optional(),
+}) satisfies z.ZodType<PostAsset>;
+
+/** Runtime validator for CreatePostInput. */
+export const CreatePostInputSchema = z.strictObject({
+  "channelId": z.string(),
+  "text": z.string(),
+  "assets": z.array(PostAssetSchema).optional(),
+}) satisfies z.ZodType<CreatePostInput>;
+
+/** Runtime validator for CreateScheduledPostInput. */
+export const CreateScheduledPostInputSchema = z.strictObject({
+  "channelId": z.string(),
+  "text": z.string(),
+  "assets": z.array(PostAssetSchema).optional(),
+  "dueAt": z.string(),
+}) satisfies z.ZodType<CreateScheduledPostInput>;
+
+/** Runtime validator for PublishPostNowInput. */
+export const PublishPostNowInputSchema = z.strictObject({
+  "channelId": z.string(),
+  "text": z.string(),
+  "assets": z.array(PostAssetSchema).optional(),
+}) satisfies z.ZodType<PublishPostNowInput>;
+
+/** Runtime validator for EditPostInput. */
+export const EditPostInputSchema = z.strictObject({
+  "postId": z.string(),
+  "text": z.string(),
+  "assets": z.array(PostAssetSchema).optional(),
+}) satisfies z.ZodType<EditPostInput>;
+
+/** Runtime validator for DeletePostInput. */
+export const DeletePostInputSchema = z.strictObject({
+  "postId": z.string(),
+}) satisfies z.ZodType<DeletePostInput>;
+
+/** Runtime validator for PostDeleteResult. */
+export const PostDeleteResultSchema = z.strictObject({
+  "id": z.string(),
+}) satisfies z.ZodType<PostDeleteResult>;
+
+/** Runtime validator for GetChannelInput. */
+export const GetChannelInputSchema = z.strictObject({
+  "channelId": z.string(),
+}) satisfies z.ZodType<GetChannelInput>;

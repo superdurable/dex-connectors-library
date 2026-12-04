@@ -1,10 +1,10 @@
 # Zendesk Support for Dex TypeScript
 
-Install `@superdurable/connector-zendesk-support` and bind a static `zendesk-support` connection. The package implements `searchTickets`, `getTicket`, `createTicket`, and `updateTicket`, and, from 0.2.0, the `ticketChanged` poll Trigger on `@superdurable/connectors-sdk` 0.12.0. Operation-specific Step factories, models, definitions, and scripted mocks are generated from the connector manifest and Go models.
+Version 0.4.0 supports all 24 Zendesk Support operations and the `ticketChanged` poll Trigger on `@superdurable/connectors-sdk` 0.12.0. The [customer-issue Worker](examples/customer-issue/README.md) registers the generated ticket, ticket-field, user, and organization Steps on the static `zendesk-support` connection. Store the email and API token through Dex Web Connections.
 
-The runnable [customer-issue example](examples/customer-issue/README.md) searches one ticket page. Its Worker uses `newProjectConnection` to load the Zendesk subdomain and credential fields from Dex project configuration. Enter `email` and `api_token` in Dex Web Connections; the token stays in the credential store. All optional error branches remain unwired in the example, so they fail the Flow with their safe Failure kind.
+Custom connection builders accept the full generated operation set. IDs and counts declared as `SignedInteger` use safe JavaScript numbers or native raw JSON integers for larger values. Use the examples' `exactIntegerJSONCodec` at typed Flow boundaries to preserve larger IDs. Supply an empty array to clear tags or organization domains. A blank external ID on a creation request derives one from the stable Dex call ID for retry read-back.
 
-Run `npm ci`, then `npm run check` from this directory. To verify the example through a real Dex Worker and Client, start `dexcli dev` and run `npm run integration:customer-issue`. The 46 checked-in Go recordings replay every operation's branches and retry classifications in `npm test`. Search filters truncate `updatedSince` to UTC seconds, and provider failures include only safe error tokens, never free-form message text. Live Zendesk authorization and API behavior have not been verified.
+Run `npm ci` and `npm run check` to replay Go-recorded requests and outcomes. The [example README](examples/customer-issue/README.md) gives the command to run the management Flows through a local Dex Worker and Client. The integration tests use recorded provider responses. Live Zendesk authorization and API behavior remain unverified.
 
 ## ticketChanged Trigger
 

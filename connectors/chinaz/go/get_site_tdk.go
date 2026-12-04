@@ -97,6 +97,11 @@ func (operation GetSiteTDKOperation) Invoke(call sdkgo.Call, input GetSiteTDKInp
 	}
 	switch state {
 	case 1:
+		for _, field := range [...]string{site.Domain, site.Title, site.Keywords, site.Description, site.IPAddress} {
+			if strings.Contains(field, credentials.APIKey.Reveal()) {
+				return siteBranch(GetSiteTDKBranchDefect, sdkgo.FailureAuthentication, "Chinaz returned the connection credential")
+			}
+		}
 		return sdkgo.NewQueryBranch(GetSiteTDKBranchFound, site, nil, sdkgo.Receipt{})
 	case 10025:
 		return siteBranch(GetSiteTDKBranchNotFound, sdkgo.FailureProviderRejection, "Chinaz has no site TDK data for this domain")

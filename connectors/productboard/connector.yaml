@@ -11,14 +11,14 @@ spec:
   provider: productboard
   languages:
     python:
-      version: v0.2.0
+      version: v0.3.0
       package: dex-connector-productboard
-      operations: [listFeatures]
+      operations: [listFeatures, getFeature, createFeature, renameFeature, deleteFeature, listNotes, getNote, createTextNote, renameNote, archiveNote, deleteNote]
       triggers: []
     typescript:
-      version: v0.2.0
+      version: v0.3.0
       package: "@superdurable/connector-productboard"
-      operations: [listFeatures]
+      operations: [listFeatures, getFeature, createFeature, renameFeature, deleteFeature, listNotes, getNote, createTextNote, renameNote, archiveNote, deleteNote]
       triggers: []
   codegen:
     go:

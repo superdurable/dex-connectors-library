@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
+import { z } from "zod";
 import type { CustomFieldValueInput, Task, UserReference, TaskReference, ProjectReference, SectionReference, WorkspaceReference, CustomFieldValue, EnumOptionReference } from './generated/models.js';
 
 /** Fields returned by Asana's bounded task list endpoint. */
@@ -97,12 +98,62 @@ function time(value: unknown): string {
   return parsed.toISOString().replace(/\.000Z$/, 'Z');
 }
 function optionalTime(value: unknown): string | undefined { return value ? time(value) : undefined; }
-function optionalDate(value: unknown): string | undefined { return value ? dueDate(string(value), 'date') : undefined; }
+function optionalDate(value: unknown): string | undefined {
+  if (!value) return undefined;
+  const date = dueDate(string(value), 'date');
+  if (date !== value) throw new TypeError('invalid Asana task date');
+  return date;
+}
+
+function providerObject<S extends z.ZodRawShape>(fields: S) {
+  return z.preprocess(value => {
+    if (value == null) return {};
+    if (typeof value !== 'object' || Array.isArray(value)) return value;
+    return Object.fromEntries(Object.entries(value).map(([key, field]) => [key.toLowerCase(), field]));
+  }, z.object(fields));
+}
+
+const providerText = z.string().nullish();
+const providerReference = providerObject({ gid: providerText, name: providerText });
+const providerMembership = providerObject({
+  project: providerReference.nullish(),
+  section: providerReference.nullish(),
+});
+const providerField = providerObject({
+  gid: providerText,
+  name: providerText,
+  resource_subtype: providerText,
+  display_value: providerText,
+  text_value: providerText,
+  number_value: z.number().finite().nullish(),
+  enum_value: providerReference.nullish(),
+  multi_enum_values: z.array(providerReference).nullish(),
+});
+const providerTask = providerObject({
+  gid: providerText,
+  name: providerText,
+  resource_subtype: providerText,
+  completed: z.boolean().nullish(),
+  completed_at: providerText,
+  assignee: providerReference.nullish(),
+  due_on: providerText,
+  due_at: providerText,
+  start_on: providerText,
+  memberships: z.array(providerMembership).nullish(),
+  parent: providerReference.nullish(),
+  workspace: providerReference.nullish(),
+  notes: providerText,
+  custom_fields: z.array(providerField).nullish(),
+  permalink_url: providerText,
+  created_at: providerText,
+  modified_at: providerText,
+});
 
 /** Decode one untrusted Asana task into the generated public model. */
 export function decodeTask(value: unknown, detail: boolean): Task {
-  const resource = record(value);
-  const id = gid(string(resource.gid), 'task gid');
+  const resource = providerTask.parse(value);
+  const id = string(resource.gid);
+  if (!gidPattern.test(id)) throw new TypeError('invalid Asana task gid');
   const task: Task = {
     id, name: string(resource.name), isCompleted: resource.completed === true,
     createdAt: time(resource.created_at), modifiedAt: time(resource.modified_at),
@@ -138,7 +189,7 @@ export function decodeTask(value: unknown, detail: boolean): Task {
       const view: CustomFieldValue = { id: string(field.gid) };
       if (string(field.name)) view.name = string(field.name);
       if (string(field.resource_subtype)) view.type = string(field.resource_subtype);
-      if (typeof field.display_value === 'string') view.displayValue = field.display_value;
+      if (string(field.display_value)) view.displayValue = string(field.display_value);
       if (typeof field.text_value === 'string') view.textValue = field.text_value;
       if (typeof field.number_value === 'number') view.numberValue = field.number_value;
       if (named<EnumOptionReference>(field.enum_value)) view.enumOption = named<EnumOptionReference>(field.enum_value);

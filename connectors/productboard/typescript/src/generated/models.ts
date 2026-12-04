@@ -64,10 +64,10 @@ export function decodeCredentials(value: unknown): Credentials {
 /** Host-owned source of private connector credentials. */
 export type CredentialSource = CredentialProvider<Credentials>;
 
-/** ListFeaturesInput selects a page by its opaque, non-secret cursor. */
-export interface ListFeaturesInput {
-  /** PageCursor is blank for the first page or a previous NextCursor value. */
-  "pageCursor"?: string | undefined;
+/** GetFeatureInput identifies a Productboard feature. */
+export interface GetFeatureInput {
+  /** FeatureID is the UUID shown in Productboard's feature URL or API response. */
+  "featureId": string;
 }
 /** FeatureMetadata contains only the feature ID and name. */
 export interface FeatureMetadata {
@@ -76,6 +76,35 @@ export interface FeatureMetadata {
   /** Name is the feature name. */
   "name": string;
 }
+/** CreateFeatureInput supplies the name of a new Productboard feature. */
+export interface CreateFeatureInput {
+  /** Name is the nonempty feature name in the workspace. */
+  "name": string;
+  /** ParentComponentID is the UUID of the component that will contain the feature. */
+  "parentComponentId": string;
+}
+/** RenameFeatureInput replaces a feature name with a new absolute value. */
+export interface RenameFeatureInput {
+  /** FeatureID is the UUID shown in Productboard's feature URL or API response. */
+  "featureId": string;
+  /** Name is the new nonempty feature name. */
+  "name": string;
+}
+/** DeleteFeatureInput identifies a feature to remove permanently. */
+export interface DeleteFeatureInput {
+  /** FeatureID is the UUID shown in Productboard's feature URL or API response. */
+  "featureId": string;
+}
+/** DeletedFeature confirms which feature ID was deleted. */
+export interface DeletedFeature {
+  /** ID is the deleted Productboard entity ID. */
+  "id": string;
+}
+/** ListFeaturesInput selects a page by its opaque, non-secret cursor. */
+export interface ListFeaturesInput {
+  /** PageCursor is blank for the first page or a previous NextCursor value. */
+  "pageCursor"?: string | undefined;
+}
 /** FeaturesPage contains one page and the next opaque cursor, if any. */
 export interface FeaturesPage {
   /** Features excludes descriptions and other provider fields. */
@@ -83,11 +112,78 @@ export interface FeaturesPage {
   /** NextCursor is blank at the last page. */
   "nextCursor": string;
 }
+/** ListNotesInput selects a page through an opaque Productboard cursor. */
+export interface ListNotesInput {
+  /** PageCursor is blank for the first page or a previous NextCursor. */
+  "pageCursor"?: string | undefined;
+}
+/** NoteMetadata contains a note's identity without feedback content or owner details. */
+export interface NoteMetadata {
+  /** ID is the Productboard note UUID. */
+  "id": string;
+  /** Type is textNote, conversationNote, or opportunityNote. */
+  "type": string;
+  /** Name is the note title. */
+  "name": string;
+}
+/** NotesPage contains one page of note metadata and a cursor for the next page. */
+export interface NotesPage {
+  /** Notes excludes feedback content and people fields. */
+  "notes": Array<NoteMetadata> | null;
+  /** NextCursor is blank on the last page. */
+  "nextCursor": string;
+}
+/** GetNoteInput identifies one note by UUID. */
+export interface GetNoteInput {
+  /** NoteID is the UUID from a Productboard note URL or API response. */
+  "noteId": string;
+}
+/** CreateTextNoteInput supplies a text note title and rich-text body. */
+export interface CreateTextNoteInput {
+  /** Name is the nonempty note title. */
+  "name": string;
+  /** Content is Productboard-supported rich text and is never returned in the Result. */
+  "content": string;
+}
+/** RenameNoteInput replaces one note's name. */
+export interface RenameNoteInput {
+  /** NoteID is the UUID of the note to rename. */
+  "noteId": string;
+  /** Name is the new nonempty title. */
+  "name": string;
+}
+/** RenamedNote confirms the ID and requested absolute name. */
+export interface RenamedNote {
+  /** ID is the Productboard note UUID. */
+  "id": string;
+  /** Name is the new note title. */
+  "name": string;
+}
+/** ArchiveNoteInput identifies the note to archive. */
+export interface ArchiveNoteInput {
+  /** NoteID is the UUID of the note to archive. */
+  "noteId": string;
+}
+/** ArchivedNote confirms the archived note ID. */
+export interface ArchivedNote {
+  /** ID is the Productboard note UUID. */
+  "id": string;
+}
+/** DeleteNoteInput identifies the note to delete permanently. */
+export interface DeleteNoteInput {
+  /** NoteID is the UUID of the note to delete. */
+  "noteId": string;
+}
+/** DeletedNote confirms the deleted note ID. */
+export interface DeletedNote {
+  /** ID is the Productboard note UUID. */
+  "id": string;
+}
 
-/** Runtime validator for ListFeaturesInput. */
-export const ListFeaturesInputSchema = z.strictObject({
-  "pageCursor": z.string().optional(),
-}) satisfies z.ZodType<ListFeaturesInput>;
+/** Runtime validator for GetFeatureInput. */
+export const GetFeatureInputSchema = z.strictObject({
+  "featureId": z.string(),
+}) satisfies z.ZodType<GetFeatureInput>;
 
 /** Runtime validator for FeatureMetadata. */
 export const FeatureMetadataSchema = z.strictObject({
@@ -95,8 +191,96 @@ export const FeatureMetadataSchema = z.strictObject({
   "name": z.string(),
 }) satisfies z.ZodType<FeatureMetadata>;
 
+/** Runtime validator for CreateFeatureInput. */
+export const CreateFeatureInputSchema = z.strictObject({
+  "name": z.string(),
+  "parentComponentId": z.string(),
+}) satisfies z.ZodType<CreateFeatureInput>;
+
+/** Runtime validator for RenameFeatureInput. */
+export const RenameFeatureInputSchema = z.strictObject({
+  "featureId": z.string(),
+  "name": z.string(),
+}) satisfies z.ZodType<RenameFeatureInput>;
+
+/** Runtime validator for DeleteFeatureInput. */
+export const DeleteFeatureInputSchema = z.strictObject({
+  "featureId": z.string(),
+}) satisfies z.ZodType<DeleteFeatureInput>;
+
+/** Runtime validator for DeletedFeature. */
+export const DeletedFeatureSchema = z.strictObject({
+  "id": z.string(),
+}) satisfies z.ZodType<DeletedFeature>;
+
+/** Runtime validator for ListFeaturesInput. */
+export const ListFeaturesInputSchema = z.strictObject({
+  "pageCursor": z.string().optional(),
+}) satisfies z.ZodType<ListFeaturesInput>;
+
 /** Runtime validator for FeaturesPage. */
 export const FeaturesPageSchema = z.strictObject({
   "features": z.array(FeatureMetadataSchema).nullable(),
   "nextCursor": z.string(),
 }) satisfies z.ZodType<FeaturesPage>;
+
+/** Runtime validator for ListNotesInput. */
+export const ListNotesInputSchema = z.strictObject({
+  "pageCursor": z.string().optional(),
+}) satisfies z.ZodType<ListNotesInput>;
+
+/** Runtime validator for NoteMetadata. */
+export const NoteMetadataSchema = z.strictObject({
+  "id": z.string(),
+  "type": z.string(),
+  "name": z.string(),
+}) satisfies z.ZodType<NoteMetadata>;
+
+/** Runtime validator for NotesPage. */
+export const NotesPageSchema = z.strictObject({
+  "notes": z.array(NoteMetadataSchema).nullable(),
+  "nextCursor": z.string(),
+}) satisfies z.ZodType<NotesPage>;
+
+/** Runtime validator for GetNoteInput. */
+export const GetNoteInputSchema = z.strictObject({
+  "noteId": z.string(),
+}) satisfies z.ZodType<GetNoteInput>;
+
+/** Runtime validator for CreateTextNoteInput. */
+export const CreateTextNoteInputSchema = z.strictObject({
+  "name": z.string(),
+  "content": z.string(),
+}) satisfies z.ZodType<CreateTextNoteInput>;
+
+/** Runtime validator for RenameNoteInput. */
+export const RenameNoteInputSchema = z.strictObject({
+  "noteId": z.string(),
+  "name": z.string(),
+}) satisfies z.ZodType<RenameNoteInput>;
+
+/** Runtime validator for RenamedNote. */
+export const RenamedNoteSchema = z.strictObject({
+  "id": z.string(),
+  "name": z.string(),
+}) satisfies z.ZodType<RenamedNote>;
+
+/** Runtime validator for ArchiveNoteInput. */
+export const ArchiveNoteInputSchema = z.strictObject({
+  "noteId": z.string(),
+}) satisfies z.ZodType<ArchiveNoteInput>;
+
+/** Runtime validator for ArchivedNote. */
+export const ArchivedNoteSchema = z.strictObject({
+  "id": z.string(),
+}) satisfies z.ZodType<ArchivedNote>;
+
+/** Runtime validator for DeleteNoteInput. */
+export const DeleteNoteInputSchema = z.strictObject({
+  "noteId": z.string(),
+}) satisfies z.ZodType<DeleteNoteInput>;
+
+/** Runtime validator for DeletedNote. */
+export const DeletedNoteSchema = z.strictObject({
+  "id": z.string(),
+}) satisfies z.ZodType<DeletedNote>;

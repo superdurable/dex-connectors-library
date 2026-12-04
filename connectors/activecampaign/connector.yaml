@@ -11,13 +11,14 @@ spec:
   provider: activecampaign
   languages:
     python:
-      version: v0.2.0
-      operations: [listContacts, getContact]
+      version: v0.3.0
+      operations: [listContacts, getContact, listAccounts, getAccount, listTags, getTag, listLists, getList, listDealNotes, getDealNote, listAccountContacts, getAccountContact, listContactListMemberships, listContactTags, listConnections, getConnection, listDeals, getDeal, listEcommerceCustomers, getEcommerceCustomer, listEcommerceOrders, getEcommerceOrder, listEcommerceOrderProducts, getEcommerceOrderProduct, listProductsForEcommerceOrder, deleteAccount, deleteAccountContact, deleteConnection, deleteDeal, deleteEcommerceCustomer, deleteTag, updateAccount, updateAccountContact, updateConnection, updateContact, syncContact, updateDeal, updateDealNote, updateEcommerceCustomer, updateTag, applyTagToContact, removeTagFromContact, subscribeContactToList, unsubscribeContactFromList, createAccount, createAccountContact, createConnection, createDeal, createDealNote, createEcommerceCustomer, createTag, upsertEcommerceOrder]
       triggers: []
     typescript:
-      version: v0.2.0
+      exactIntegerModels: [CreateDealInput, DealMetadata, UpdateDealInput]
+      version: v0.3.0
       package: '@superdurable/connector-activecampaign'
-      operations: [listContacts, getContact]
+      operations: [listContacts, getContact, listAccounts, getAccount, listTags, getTag, listLists, getList, listDealNotes, getDealNote, listAccountContacts, getAccountContact, listContactListMemberships, listContactTags, listConnections, getConnection, listDeals, getDeal, listEcommerceCustomers, getEcommerceCustomer, listEcommerceOrders, getEcommerceOrder, listEcommerceOrderProducts, getEcommerceOrderProduct, listProductsForEcommerceOrder, deleteAccount, deleteAccountContact, deleteConnection, deleteDeal, deleteEcommerceCustomer, deleteTag, updateAccount, updateAccountContact, updateConnection, updateContact, syncContact, updateDeal, updateDealNote, updateEcommerceCustomer, updateTag, applyTagToContact, removeTagFromContact, subscribeContactToList, unsubscribeContactFromList, createAccount, createAccountContact, createConnection, createDeal, createDealNote, createEcommerceCustomer, createTag, upsertEcommerceOrder]
       triggers: []
   codegen:
     go:
@@ -761,7 +762,7 @@ spec:
         - {id: created, goName: Created, description: ActiveCampaign completed the note operation.}
         - {id: uncertain, goName: Uncertain, description: A bounded note create could not be confirmed., optional: true}
         - {id: providerRejected, goName: ProviderRejected, description: ActiveCampaign conclusively rejected the request., optional: true}
-        - {id: invalidResponse, goName: InvalidResponse, description: ActiveCampaign returned malformed or oversized JSON., optional: true}
+        - {id: invalidResponse, goName: InvalidResponse, description: "Retained for existing Flow wiring. A malformed write confirmation follows the bounded retry policy.", optional: true, retired: true, retiredReason: "A malformed write confirmation leaves the outcome unknown. The operation retries within its send budget and then selects uncertain."}
         - {id: defect, goName: Defect, description: Local input or connection credentials are invalid., optional: true}
       mocks:
         - name: createdDefault
@@ -844,7 +845,7 @@ spec:
         - {id: created, goName: Created, description: ActiveCampaign completed the deal operation.}
         - {id: uncertain, goName: Uncertain, description: A bounded deal create could not be confirmed., optional: true}
         - {id: providerRejected, goName: ProviderRejected, description: ActiveCampaign conclusively rejected the request., optional: true}
-        - {id: invalidResponse, goName: InvalidResponse, description: ActiveCampaign returned malformed or oversized JSON., optional: true}
+        - {id: invalidResponse, goName: InvalidResponse, description: "Retained for existing Flow wiring. A malformed write confirmation follows the bounded retry policy.", optional: true, retired: true, retiredReason: "A malformed write confirmation leaves the outcome unknown. The operation retries within its send budget and then selects uncertain."}
         - {id: defect, goName: Defect, description: Local input or connection credentials are invalid., optional: true}
       mocks:
         - name: createdDefault
@@ -947,7 +948,7 @@ spec:
         - {id: created, goName: Created, description: ActiveCampaign completed the tag operation.}
         - {id: uncertain, goName: Uncertain, description: A prior tag create may have succeeded but cannot be confirmed., optional: true}
         - {id: providerRejected, goName: ProviderRejected, description: ActiveCampaign conclusively rejected the request., optional: true}
-        - {id: invalidResponse, goName: InvalidResponse, description: ActiveCampaign returned malformed or oversized JSON., optional: true}
+        - {id: invalidResponse, goName: InvalidResponse, description: "Retained for existing Flow wiring. A malformed write confirmation follows the bounded retry policy.", optional: true, retired: true, retiredReason: "A malformed write confirmation leaves the outcome unknown. The operation retries within its send budget and then selects uncertain."}
         - {id: defect, goName: Defect, description: Local input or connection credentials are invalid., optional: true}
       mocks:
         - name: createdDefault

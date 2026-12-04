@@ -5,12 +5,20 @@
 from dataclasses import dataclass, field
 from typing import Any
 
+from ._generated.models import CreateRowInput as CreateRowInput
+from ._generated.models import CreateRowOutput as CreateRowOutput
+from ._generated.models import DeleteRowInput as DeleteRowInput
+from ._generated.models import DeleteRowOutput as DeleteRowOutput
+from ._generated.models import GetRowInput as GetRowInput
+from ._generated.models import GetRowOutput as GetRowOutput
 from ._generated.models import (
     SelectRowsInput as SelectRowsInput,
 )
 from ._generated.models import (
     SelectRowsOutput as SelectRowsOutput,
 )
+from ._generated.models import UpdateRowInput as UpdateRowInput
+from ._generated.models import UpdateRowOutput as UpdateRowOutput
 from ._generated.models import (
     UpsertRowsOutput as UpsertRowsOutput,
 )

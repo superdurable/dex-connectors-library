@@ -9,6 +9,39 @@ export const ConnectorID = "facebook-lead-ads";
 /** Provider identity for named connections. */
 export const ProviderID = "facebook-lead-ads";
 
+/** Branch IDs for listLeads. */
+export const ListLeadsBranch = {
+  Listed: "listed",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Meta returned one lead page. */
+export const ListLeadsBranchListed = ListLeadsBranch.Listed;
+/** The form is missing or inaccessible. */
+export const ListLeadsBranchNotFound = ListLeadsBranch.NotFound;
+/** Meta definitively rejected the lookup. */
+export const ListLeadsBranchProviderRejected = ListLeadsBranch.ProviderRejected;
+/** Meta returned malformed or oversized JSON. */
+export const ListLeadsBranchInvalidResponse = ListLeadsBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const ListLeadsBranchDefect = ListLeadsBranch.Defect;
+/** Manifest definition for listLeads. */
+export const ListLeadsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listLeads" },
+  branches: [
+    { id: "listed", description: "Meta returned one lead page." },
+    { id: "notFound", description: "The form is missing or inaccessible.", optional: true },
+    { id: "providerRejected", description: "Meta definitively rejected the lookup.", optional: true },
+    { id: "invalidResponse", description: "Meta returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listLeads. */
+export const ListLeadsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
 /** Branch IDs for listLeadForms. */
 export const ListLeadFormsBranch = {
   Listed: "listed",

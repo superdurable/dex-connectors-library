@@ -9,3 +9,5 @@ HTTP 429, 408 and 5xx plus transport failures retry. Definite provider rejection
 The [Go Flow](go/examples/payment-status/README.md) and [Python Flow](python/examples/query_payment_status/README.md) demonstrates a static connection, typed input, durable result, strict FDG, and mock-backed integration through a real Dex Worker and Client. Live merchant authorization and production responses remain unverified. The logo is rendered from [LianLian Pay's official brand resources](https://pdcenter.lianlianpay.com/tool.html).
 
 The [TypeScript package](typescript/) exposes `queryPaymentStatus`, replays all Go-recorded provider scenarios, and includes a runnable real Dex Worker/Client example.
+
+The [Java](java/) and [Rust](rust/) Workers read payment status on the static `lianlianpay` connection. All five implementations sign the merchant order number after Go-compatible JSON escaping, including order numbers containing `<`, `>` or `&`.

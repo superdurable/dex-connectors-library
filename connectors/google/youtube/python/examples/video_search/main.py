@@ -13,6 +13,22 @@ from dex_connectors.sdk.projectconfig import load_from_environment
 from dex_connectors.google_youtube import new_project_connection
 
 from .flow import CONNECTION_NAME, VideoSearchFlow
+from .operations import (
+    CreatePlaylistFlow,
+    DeletePlaylistFlow,
+    DeletePlaylistItemFlow,
+    DeleteVideoFlow,
+    GetPlaylistFlow,
+    GetPlaylistItemFlow,
+    ListChannelsFlow,
+    ListPlaylistsFlow,
+    ListVideoCategoriesFlow,
+    ListVideosFlow,
+    RateVideoFlow,
+    UpdateChannelFlow,
+    UpdatePlaylistFlow,
+    UpdateVideoFlow,
+)
 
 
 async def run() -> None:
@@ -23,7 +39,26 @@ async def run() -> None:
         dex.BlobCacheConfig(str(Path(tempfile.gettempdir()) / "dex-youtube-python-blobs"), 1 << 30)
     )
     try:
-        registry = dex.Registry([VideoSearchFlow(connection)], allow_async_handlers=True)
+        registry = dex.Registry(
+            [
+                VideoSearchFlow(connection),
+                ListChannelsFlow(connection),
+                UpdateChannelFlow(connection),
+                ListVideosFlow(connection),
+                ListVideoCategoriesFlow(connection),
+                RateVideoFlow(connection),
+                DeleteVideoFlow(connection),
+                UpdateVideoFlow(connection),
+                CreatePlaylistFlow(connection),
+                GetPlaylistItemFlow(connection),
+                DeletePlaylistItemFlow(connection),
+                GetPlaylistFlow(connection),
+                ListPlaylistsFlow(connection),
+                UpdatePlaylistFlow(connection),
+                DeletePlaylistFlow(connection),
+            ],
+            allow_async_handlers=True,
+        )
         async with dex.AsyncWorker(
             registry,
             cache,

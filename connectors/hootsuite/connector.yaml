@@ -10,13 +10,21 @@ metadata:
 spec:
   provider: hootsuite
   languages:
+    java:
+      version: v0.1.0
+      operations: [getMessage, listScheduledPosts, listSocialProfiles, deleteMessage, schedulePost]
+      triggers: []
     python:
-      version: v0.1.1
-      operations: [listSocialProfiles, listScheduledPosts, schedulePost]
+      version: v0.2.0
+      operations: [listSocialProfiles, listScheduledPosts, schedulePost, getMessage, deleteMessage]
+      triggers: []
+    rust:
+      version: v0.1.0
+      operations: [getMessage, listScheduledPosts, listSocialProfiles, deleteMessage, schedulePost]
       triggers: []
     typescript:
-      version: v0.1.1
-      operations: [listSocialProfiles, listScheduledPosts, schedulePost]
+      version: v0.2.0
+      operations: [listSocialProfiles, listScheduledPosts, schedulePost, getMessage, deleteMessage]
       triggers: []
   codegen:
     go:

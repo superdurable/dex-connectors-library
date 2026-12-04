@@ -1,6 +1,6 @@
 {
   "name": "@superdurable/connector-postmark",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "license": "MIT",
   "description": "Postmark outbound message queries for Dex TypeScript applications",
   "repository": { "type": "git", "url": "git+https://github.com/superdurable/dex-connectors-library.git", "directory": "connectors/postmark/typescript" },
@@ -21,6 +21,6 @@
     "example:outbound:start": "tsx examples/outbound-lookup/start.ts",
     "check": "npm run typecheck && npm run lint && npm test && npm run build"
   },
-  "dependencies": { "@superdurable/connectors-sdk": "0.1.0", "@superdurable/dex": ">=1.28.0", "zod": "^4.1.0" },
+  "dependencies": { "@superdurable/connectors-sdk": "0.13.0", "@superdurable/dex": ">=1.28.0", "zod": "^4.1.0", "email-addresses": "5.0.0" },
   "devDependencies": { "@eslint/js": "^9.0.0", "@types/node": "^22.0.0", "eslint": "^9.0.0", "tsup": "^8.0.0", "tsx": "^4.23.15", "typescript": "^5.9.0", "typescript-eslint": "^8.0.0", "vitest": "^3.0.0", "yaml": "^2.9.1" }
 }

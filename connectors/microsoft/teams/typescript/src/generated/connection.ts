@@ -5,11 +5,23 @@
 import { ConnectionRefSchema, type ConnectionRef, type Mutation, type Query } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
 import { newRefreshingCredentialProvider, type CredentialDecoder, type CredentialEncoder, type SharedCredentialDecoder } from '@superdurable/connectors-sdk/projectconfig';
-import type { ListThreadRepliesInput, ListThreadRepliesOutput, PostChannelMessageInput, PostMessageOutput, PostThreadReplyInput, PostChatMessageInput } from './models.js';
+import type { ListChannelsInput, ListChannelsOutput, GetChannelInput, Channel, ListChannelMessagesInput, ListChannelMessagesOutput, GetChannelMessageInput, Message, ListChatsInput, ListChatsOutput, GetChatInput, Chat, ListThreadRepliesInput, ListThreadRepliesOutput, PostChannelMessageInput, PostMessageOutput, PostThreadReplyInput, PostChatMessageInput } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
 export interface Operations {
+  /** Invoke listChannels through this connection. */
+  listChannels(): Query<ListChannelsInput, ListChannelsOutput>;
+  /** Invoke getChannel through this connection. */
+  getChannel(): Query<GetChannelInput, Channel>;
+  /** Invoke listChannelMessages through this connection. */
+  listChannelMessages(): Query<ListChannelMessagesInput, ListChannelMessagesOutput>;
+  /** Invoke getChannelMessage through this connection. */
+  getChannelMessage(): Query<GetChannelMessageInput, Message>;
+  /** Invoke listChats through this connection. */
+  listChats(): Query<ListChatsInput, ListChatsOutput>;
+  /** Invoke getChat through this connection. */
+  getChat(): Query<GetChatInput, Chat>;
   /** Invoke listThreadReplies through this connection. */
   listThreadReplies(): Query<ListThreadRepliesInput, ListThreadRepliesOutput>;
   /** Invoke postChannelMessage through this connection. */

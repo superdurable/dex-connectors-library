@@ -11,14 +11,15 @@ spec:
   provider: constantcontact
   languages:
     python:
-      version: v0.1.0
+      version: v0.2.0
       package: dex-connector-constantcontact
-      operations: [getContact]
+      operations: [getSegment, listSegments, createSegment, updateSegment, deleteSegment, getActivity, listActivities, createContact, listContacts, updateContact, deleteContact, getContact, getContactList, listContactLists, createContactList, updateContactList, deleteContactList]
       triggers: []
     typescript:
-      version: v0.1.0
+      version: v0.2.0
       package: '@superdurable/connector-constantcontact'
-      operations: [getContact]
+      exactIntegerModels: [SegmentMetadata, GetSegmentInput, UpdateSegmentInput, DeleteSegmentInput, DeleteSegmentOutput, ActivityMetadata]
+      operations: [getSegment, listSegments, createSegment, updateSegment, deleteSegment, getActivity, listActivities, createContact, listContacts, updateContact, deleteContact, getContact, getContactList, listContactLists, createContactList, updateContactList, deleteContactList]
       triggers: []
   codegen:
     go:

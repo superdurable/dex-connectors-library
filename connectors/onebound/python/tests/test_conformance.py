@@ -3,7 +3,7 @@
 """Replay Go-recorded Onebound requests and decisions."""
 
 import sys
-from datetime import UTC, datetime
+from datetime import datetime
 from pathlib import Path
 
 import dex_connectors.sdk as sdk
@@ -24,15 +24,20 @@ def make_client(http_client: object, recorder: object) -> connector.Client:
     scenario = recorder.scenario  # type: ignore[attr-defined]
     defect = scenario["name"].endswith("defect")
     return connector.Client(
-        connector.Config(max_response_bytes=5 if scenario["name"].endswith("oversized") else 1048576),
+        connector.Config(max_response_bytes=16 if scenario["name"].endswith("oversized") else 1048576),
         conformance.static_credentials(
             CONNECTION,
             connector.Credentials(
-                sdk.SecretString("" if defect else "testKey"), sdk.SecretString("testSecret")
+                sdk.SecretString("" if defect else "testKey"),
+                sdk.SecretString(
+                    "0123456789abcdef0123456789abcdef"
+                    if scenario["name"] == "searchProducts-prehashedSecret"
+                    else "testSecret"
+                ),
             ),
         ),
         http_client,  # type: ignore[arg-type]
-        clock=lambda: datetime(2026, 1, 1, tzinfo=UTC),
+        clock=lambda: datetime.fromisoformat(scenario["fixedClock"]),
     )
 
 

@@ -1,0 +1,42 @@
+{
+  "getSignFlowStatus": {
+    "branches": [
+      {
+        "description": "eSign returned the flow status.",
+        "id": "found",
+        "optional": false
+      },
+      {
+        "description": "eSign rejected authentication or access.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "eSign returned malformed or oversized details.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local flow ID or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "esign",
+      "operationId": "getSignFlowStatus"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  }
+}

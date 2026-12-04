@@ -5,7 +5,7 @@
 import hashlib
 import hmac
 from datetime import UTC, datetime
-from urllib.parse import quote, urlsplit
+from urllib.parse import parse_qsl, quote, urlsplit
 
 import httpx
 
@@ -75,8 +75,8 @@ def _hmac(key: bytes, message: str) -> bytes:
 def _canonical_query(query: str) -> str:
     if not query:
         return ""
-    pairs = []
-    for item in query.split("&"):
-        name, _, value = item.partition("=")
-        pairs.append((quote(name, safe="-_.~"), quote(value, safe="-_.~")))
-    return "&".join(f"{name}={value}" for name, value in sorted(pairs))
+    pairs = [
+        (quote(key, safe="-_.~"), quote(value, safe="-_.~"))
+        for key, value in parse_qsl(query, keep_blank_values=True)
+    ]
+    return "&".join(f"{key}={value}" for key, value in sorted(pairs))

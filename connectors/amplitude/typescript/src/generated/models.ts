@@ -69,6 +69,111 @@ export function decodeCredentials(value: unknown): Credentials {
 /** Host-owned source of private connector credentials. */
 export type CredentialSource = CredentialProvider<Credentials>;
 
+/** QueryChartInput identifies a saved chart by its URL ID. */
+export interface QueryChartInput {
+  /** ChartID is the segment after /chart/ in an Amplitude chart URL. */
+  "chartID": string;
+}
+/** ChartResult contains bounded provider JSON for one saved chart. */
+export interface ChartResult {
+  /** ChartID is the requested chart. */
+  "chartID": string;
+  /** DataJSON is the chart's data object encoded as compact JSON; its shape depends on chart type. */
+  "dataJSON": string;
+}
+/** ActiveUserCountsInput selects a date range and active or new user metric. */
+export interface ActiveUserCountsInput {
+  /** StartDate is the first included date in YYYYMMDD format. */
+  "startDate": string;
+  /** EndDate is the last included date in YYYYMMDD format. */
+  "endDate": string;
+  /** Metric is active or new; blank uses active. */
+  "metric"?: string | undefined;
+  /** IntervalDays is 1, 7, or 30; zero uses 1. */
+  "intervalDays"?: number | undefined;
+}
+/** ActiveUserCounts contains unsegmented user counts in provider date order. */
+export interface ActiveUserCounts {
+  /** StartDate is the requested first date. */
+  "startDate": string;
+  /** EndDate is the requested last date. */
+  "endDate": string;
+  /** Metric is active or new. */
+  "metric": string;
+  /** IntervalDays is the provider grouping interval. */
+  "intervalDays": number;
+  /** Dates are provider date labels in YYYY-MM-DD format. */
+  "dates": Array<string> | null;
+  /** Series are counts aligned with Dates. */
+  "series": Array<Array<number> | null> | null;
+}
+/** GetUserActivityInput selects a bounded page of activity by Amplitude's numeric ID. */
+export interface GetUserActivityInput {
+  /** AmplitudeID is the numeric ID returned by Amplitude User Lookup. */
+  "amplitudeID": string;
+  /** Offset is the zero-based offset from the most recent event. */
+  "offset"?: number | undefined;
+  /** Limit is the requested number of events, 1–1000; zero uses 100. */
+  "limit"?: number | undefined;
+  /** Direction is latest or earliest; blank uses latest. */
+  "direction"?: string | undefined;
+}
+/** UserActivity contains selected counts and event names without arbitrary event properties. */
+export interface UserActivity {
+  /** AmplitudeID is the requested numeric ID. */
+  "amplitudeID": string;
+  /** UserID is the associated user ID. */
+  "userID": string;
+  /** EventCount is the user's lifetime event count. */
+  "eventCount": number;
+  /** SessionCount is the user's lifetime session count. */
+  "sessionCount": number;
+  /** ReturnedEvents is the number of events in this response. */
+  "returnedEvents": number;
+  /** EventTypes are event names in provider order; event property payloads are not copied. */
+  "eventTypes"?: Array<string> | undefined;
+}
+/** UnsetUserPropertyInput removes one user property from future events. */
+export interface UnsetUserPropertyInput {
+  /** UserID is the existing Amplitude user ID. */
+  "userID": string;
+  /** PropertyName names the user property to remove. */
+  "propertyName": string;
+}
+/** IdentifiedUser identifies a user and the property whose value was set. */
+export interface IdentifiedUser {
+  /** UserID is the input user ID. */
+  "userID": string;
+  /** PropertyName is the updated property name. */
+  "propertyName": string;
+}
+/** TrackEventInput uploads one event for an existing or new Amplitude user. */
+export interface TrackEventInput {
+  /** UserID is a non-secret project user ID of at least five UTF-8 bytes. */
+  "userID": string;
+  /** EventType is the nonempty event name visible in Amplitude's event catalog. */
+  "eventType": string;
+  /** EventProperties are optional string properties; blank map sends no properties. */
+  "eventProperties"?: { [key: string]: string } | undefined;
+}
+/** TrackedEvent identifies the event accepted by Amplitude. */
+export interface TrackedEvent {
+  /** UserID is the input user ID. */
+  "userID": string;
+  /** EventType is the input event name. */
+  "eventType": string;
+  /** InsertID is the stable Dex-derived ID Amplitude uses to deduplicate retries for seven days. */
+  "insertID": string;
+}
+/** IdentifyUserInput absolutely sets one string user property. */
+export interface IdentifyUserInput {
+  /** UserID is a non-secret Amplitude user ID. */
+  "userID": string;
+  /** PropertyName is a user property shown in Amplitude User Lookup. */
+  "propertyName": string;
+  /** PropertyValue replaces the current string value; blank sets the empty string. */
+  "propertyValue": string;
+}
 /** SearchUsersInput identifies a user by ID, device ID, Amplitude ID, or user ID prefix. */
 export interface SearchUsersInput {
   /** User is the non-secret search term accepted by Amplitude User Search. */
@@ -83,6 +188,86 @@ export interface UserSearchPage {
   /** MatchType names the matching strategy reported by Amplitude. */
   "matchType": string;
 }
+
+/** Runtime validator for QueryChartInput. */
+export const QueryChartInputSchema = z.strictObject({
+  "chartID": z.string(),
+}) satisfies z.ZodType<QueryChartInput>;
+
+/** Runtime validator for ChartResult. */
+export const ChartResultSchema = z.strictObject({
+  "chartID": z.string(),
+  "dataJSON": z.string(),
+}) satisfies z.ZodType<ChartResult>;
+
+/** Runtime validator for ActiveUserCountsInput. */
+export const ActiveUserCountsInputSchema = z.strictObject({
+  "startDate": z.string(),
+  "endDate": z.string(),
+  "metric": z.string().optional(),
+  "intervalDays": z.number().int().optional(),
+}) satisfies z.ZodType<ActiveUserCountsInput>;
+
+/** Runtime validator for ActiveUserCounts. */
+export const ActiveUserCountsSchema = z.strictObject({
+  "startDate": z.string(),
+  "endDate": z.string(),
+  "metric": z.string(),
+  "intervalDays": z.number().int(),
+  "dates": z.array(z.string()).nullable(),
+  "series": z.array(z.array(z.number()).nullable()).nullable(),
+}) satisfies z.ZodType<ActiveUserCounts>;
+
+/** Runtime validator for GetUserActivityInput. */
+export const GetUserActivityInputSchema = z.strictObject({
+  "amplitudeID": z.string(),
+  "offset": z.number().int().optional(),
+  "limit": z.number().int().optional(),
+  "direction": z.string().optional(),
+}) satisfies z.ZodType<GetUserActivityInput>;
+
+/** Runtime validator for UserActivity. */
+export const UserActivitySchema = z.strictObject({
+  "amplitudeID": z.string(),
+  "userID": z.string(),
+  "eventCount": z.number().int(),
+  "sessionCount": z.number().int(),
+  "returnedEvents": z.number().int(),
+  "eventTypes": z.array(z.string()).optional(),
+}) satisfies z.ZodType<UserActivity>;
+
+/** Runtime validator for UnsetUserPropertyInput. */
+export const UnsetUserPropertyInputSchema = z.strictObject({
+  "userID": z.string(),
+  "propertyName": z.string(),
+}) satisfies z.ZodType<UnsetUserPropertyInput>;
+
+/** Runtime validator for IdentifiedUser. */
+export const IdentifiedUserSchema = z.strictObject({
+  "userID": z.string(),
+  "propertyName": z.string(),
+}) satisfies z.ZodType<IdentifiedUser>;
+
+/** Runtime validator for TrackEventInput. */
+export const TrackEventInputSchema = z.strictObject({
+  "userID": z.string(),
+  "eventType": z.string(),
+  "eventProperties": z.record(z.string(), z.string()).optional(),
+}) satisfies z.ZodType<TrackEventInput>;
+
+/** Runtime validator for TrackedEvent. */
+export const TrackedEventSchema = z.strictObject({
+  "userID": z.string(),
+  "eventType": z.string(),
+  "insertID": z.string(),
+}) satisfies z.ZodType<TrackedEvent>;
+
+/** Runtime validator for IdentifyUserInput. */
+export const IdentifyUserInputSchema = z.strictObject({
+  "userID": z.string(),
+  "propertyName": z.string(),
+  "propertyValue": z.string(),
+}) satisfies z.ZodType<IdentifyUserInput>;
 
 /** Runtime validator for SearchUsersInput. */
 export const SearchUsersInputSchema = z.strictObject({

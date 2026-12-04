@@ -24,37 +24,11 @@ func TestMockAnswersWithRealDex(t *testing.T) {
 	mock := closemock.New(t, ConnectionName)
 	flow := NewFlow(mock.Connection())
 	sendFlow := NewSendDraftsFlow(mock.Connection())
-	registry, err := dex.NewRegistry([]dex.Flow{flow, sendFlow})
-	require.NoError(t, err)
-	cache, err := blobcache.New(&blobcache.Config{Dir: filepath.Join(t.TempDir(), "blobs"), MaxBytes: 64 << 20})
-	require.NoError(t, err)
-	defer func() { require.NoError(t, cache.Close()) }()
-	server := os.Getenv("DEX_FLOW_SERVICE_ADDRESS")
-	if server == "" {
-		server = "127.0.0.1:8801"
-	}
-	worker, err := dex.NewWorker(registry, cache, dex.WorkerOptions{FlowServiceAddress: server})
-	require.NoError(t, err)
-	workerResult := make(chan error, 1)
-	go func() { workerResult <- worker.Start() }()
-	defer func() {
-		ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
-		defer cancel()
-		require.NoError(t, errors.Join(worker.Stop(ctx), <-workerResult))
-	}()
-	{
-		registrationContext, cancelRegistration := context.WithTimeout(t.Context(), 30*time.Second)
-		registrationError := worker.WaitPullRegistered(registrationContext)
-		cancelRegistration()
-		require.NoError(t, registrationError)
-	}
-	client, err := dex.NewClient(registry, cache, dex.ClientOptions{FlowServiceAddress: server})
-	require.NoError(t, err)
-	defer func() { require.NoError(t, client.Close()) }()
+	client := startExampleWorker(t, flow, sendFlow)
 	ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
 	defer cancel()
 	flowID := "close-lookup-" + strconv.FormatInt(time.Now().UnixNano(), 10)
-	_, err = client.StartFlow(ctx, flow, flowID, Request{}, dex.StartFlowOptions{})
+	_, err := client.StartFlow(ctx, flow, flowID, Request{}, dex.StartFlowOptions{})
 	require.NoError(t, err)
 	result, err := client.WaitForFlow(ctx, flowID, dex.WaitForFlowOptions{NeedsResults: true})
 	require.NoError(t, err)
@@ -92,4 +66,36 @@ func TestMockAnswersWithRealDex(t *testing.T) {
 	require.Equal(t, "outbox", sentDrafts.Message.Status)
 	require.Len(t, mock.SendEmailDraft().Calls(), 1)
 	require.Len(t, mock.SendSMSDraft().Calls(), 1)
+}
+
+func startExampleWorker(t *testing.T, flows ...dex.Flow) *dex.Client {
+	t.Helper()
+	registry, err := dex.NewRegistry(flows)
+	require.NoError(t, err)
+	cache, err := blobcache.New(&blobcache.Config{Dir: filepath.Join(t.TempDir(), "blobs"), MaxBytes: 64 << 20})
+	require.NoError(t, err)
+	t.Cleanup(func() { require.NoError(t, cache.Close()) })
+	server := os.Getenv("DEX_FLOW_SERVICE_ADDRESS")
+	if server == "" {
+		server = "127.0.0.1:8801"
+	}
+	worker, err := dex.NewWorker(registry, cache, dex.WorkerOptions{FlowServiceAddress: server})
+	require.NoError(t, err)
+	workerResult := make(chan error, 1)
+	go func() { workerResult <- worker.Start() }()
+	t.Cleanup(func() {
+		ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+		defer cancel()
+		require.NoError(t, errors.Join(worker.Stop(ctx), <-workerResult))
+	})
+	{
+		registrationContext, cancelRegistration := context.WithTimeout(t.Context(), 30*time.Second)
+		registrationError := worker.WaitPullRegistered(registrationContext)
+		cancelRegistration()
+		require.NoError(t, registrationError)
+	}
+	client, err := dex.NewClient(registry, cache, dex.ClientOptions{FlowServiceAddress: server})
+	require.NoError(t, err)
+	t.Cleanup(func() { require.NoError(t, client.Close()) })
+	return client
 }

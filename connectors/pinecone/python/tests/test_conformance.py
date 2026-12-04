@@ -14,11 +14,7 @@ ROOT = Path(__file__).parents[4]
 sys.path.insert(0, str(ROOT / "conformance/runners/python"))
 from connector_scenarios import PythonOperationAdapter, load_scenarios, replay  # noqa: E402
 
-SCENARIOS = [
-    scenario
-    for scenario in load_scenarios(ROOT / "conformance/connectors/pinecone/scenarios.json")
-    if scenario["operation"] in {"upsertVectors", "queryVectors"}
-]
+SCENARIOS = load_scenarios(ROOT / "conformance/connectors/pinecone/scenarios.json")
 CONNECTION = sdk.ConnectionRef("pinecone", "pinecone")
 
 
@@ -45,14 +41,25 @@ ADAPTER = PythonOperationAdapter(
     "pinecone",
     CONNECTION,
     pinecone,
-    lambda http_client, _: pinecone.Client(
+    lambda http_client, recorder: pinecone.Client(
         pinecone.Config(base_url="http://127.0.0.1:12345"),
         sdk.StaticCredentialProvider(
-            {CONNECTION: pinecone.Credentials(sdk.SecretString("pinecone-test-key"))}
+            {
+                CONNECTION: pinecone.Credentials(
+                    sdk.SecretString(
+                        "invalid\nkey"
+                        if recorder.scenario["name"] == "describeIndexStats-invalidCredential"
+                        else "pinecone-test-key"
+                    )
+                )
+            }
         ),
         http_client,
     ),
-    operation_types={"upsertVectors": _ConformanceUpsertVectorsOperation},
+    operation_types={
+        "upsertVectors": _ConformanceUpsertVectorsOperation,
+        "listVectorIDs": pinecone.Client.list_vector_ids,
+    },
 )
 
 

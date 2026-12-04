@@ -4,15 +4,17 @@
 import { createHash } from 'node:crypto';
 import { ReauthorizationRequiredError, SecretString, type Call, type CredentialProvider, type Failure } from '@superdurable/connectors-sdk';
 import { ConnectionNotSelectedError, CredentialBrokerRejectedError, ObjectNotFoundError } from '@superdurable/connectors-sdk/projectconfig';
-import { AddressRefusal, BodyTooLargeError, ProviderStalledError, ProviderTransportError, isHeaderSafeCredential, parseRetryAfter, sendProviderRequest, validateBaseURL, type ProviderRequest, type ProviderResponse } from '@superdurable/connectors-sdk/providerhttp';
+import { MaxErrorBodyBytes, AddressRefusal, BodyTooLargeError, ProviderStalledError, ProviderTransportError, isHeaderSafeCredential, parseRetryAfter, sendProviderRequest, validateBaseURL, type ProviderRequest, type ProviderResponse } from '@superdurable/connectors-sdk/providerhttp';
 import { isCredentialMaterialError, type Config, type Credentials, type Task, type ListTasksInput, type TaskPage } from './generated/models.js';
-import { CreateTaskOperation, DeleteTaskOperation, GetTaskOperation, ListTasksOperation, UpdateTaskOperation } from './operations.js';
+import { CloseTaskOperation, ReopenTaskOperation, CreateTaskOperation, DeleteTaskOperation, GetTaskOperation, ListTasksOperation, UpdateTaskOperation } from './operations.js';
+
+import { confirmsWriteRefusal } from './provider-status.js';
 
 const publicBaseURL = 'https://api.todoist.com/api/v1';
 const taskIDPattern = /^[A-Za-z0-9_-]{1,128}$/;
 export const emptyTask: Task = { id: '', projectId: '', content: '', description: '', isCompleted: false };
 export const emptyPage: TaskPage = { tasks: [] };
-export const isTaskID = (value: string): boolean => taskIDPattern.test(value);
+export const isTaskID = (value: string): boolean => typeof value === 'string' && taskIDPattern.test(value);
 /** Statuses proving Todoist refused a write; any other status leaves its outcome unknown. */
 export const definiteWriteRefusalStatuses: ReadonlySet<number> = new Set([400, 401, 403, 404, 411, 413, 414, 415, 422]);
 export const isValidUTF8 = (value: string): boolean => !/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/.test(value);
@@ -34,6 +36,8 @@ export interface TodoistExchange {
   isLocalDefect: boolean;
   isTransient: boolean;
   isUndispatched: boolean;
+  /** A complete provider error confirmed the close or reopen request was refused. */
+  hasConfirmedWriteRefusal?: boolean;
 }
 /** One resolved credential and request budget, reused for read-back. */
 export interface TodoistAttempt {
@@ -69,6 +73,9 @@ export class TodoistClient {
   /** Bind the page query. */ listTasks(): ListTasksOperation { return new ListTasksOperation(this); }
   /** Bind the creation mutation. */ createTask(): CreateTaskOperation { return new CreateTaskOperation(this); }
   /** Bind the deletion mutation. */ deleteTask(): DeleteTaskOperation { return new DeleteTaskOperation(this); }
+
+  /** Close a task using the stable command UUID. */ closeTask(): CloseTaskOperation { return new CloseTaskOperation(this); }
+  /** Restore a task to active status. */ reopenTask(): ReopenTaskOperation { return new ReopenTaskOperation(this); }
 
   /** Resolve credentials and reserve write and read-back portions of the Execute attempt. */
   async attempt(call: Call, operation: string): Promise<TodoistAttempt> {
@@ -112,11 +119,13 @@ export class TodoistClient {
     if (attempt.minimumRequestMs <= 0 || remaining < attempt.minimumRequestMs) return { ...baseExchange(), failure: todoistFailure(operation, 'AVAILABILITY', 'too little attempt time remained, so the request was not sent'), isTransient: true, isUndispatched: true };
     if (!attempt.token) return attempt.failure ?? localFailure(operation, 'AUTHENTICATION', 'connection credentials are invalid');
     const headers: Record<string, string> = { Authorization: `Bearer ${attempt.token}`, Accept: 'application/json' };
-    if (method === 'POST') headers['Content-Type'] = 'application/json';
+    if (method === 'POST') headers['Content-Type'] = endpoint === '/sync' ? 'application/x-www-form-urlencoded' : 'application/json';
     if (requestID) headers['X-Request-ID'] = requestID;
+    const needsRefusalBody = operation === 'closeTask' || operation === 'reopenTask';
+    const responseLimit = needsRefusalBody ? Math.max(MaxErrorBodyBytes, this.maxResponseBytes) : this.maxResponseBytes;
     let response: ProviderResponse;
     try {
-      response = await this.send({ url: this.baseURL + endpoint, method, headers, ...(payload ? { body: payload } : {}), maxResponseBytes: this.maxResponseBytes,
+      response = await this.send({ url: this.baseURL + endpoint, method, headers, ...(payload ? { body: payload } : {}), maxResponseBytes: responseLimit,
         addressPolicy: this.baseURL === publicBaseURL ? 'publicHTTPS' : 'privateNetworkHTTP', timeoutMs: Math.max(1, Math.min(this.requestTimeoutMs, Math.floor(remaining))), signal });
     } catch (error) {
       if (error instanceof AddressRefusal) return localFailure(operation, 'LOCAL_DEFECT', 'Todoist request could not be built');
@@ -138,6 +147,7 @@ export class TodoistClient {
     }
     if (method === 'DELETE' && response.status >= 200 && response.status < 300) return baseExchange(response.status);
     if (response.status < 200 || response.status >= 300) return classifyHTTPFailure(operation, response, this.now());
+    if (response.body.byteLength > this.maxResponseBytes) return { ...baseExchange(response.status), failure: todoistFailure(operation, 'RESPONSE_TOO_LARGE', 'Todoist response exceeded the configured limit') };
     if (Buffer.from(response.body).includes(Buffer.from(attempt.token))) return { ...baseExchange(response.status), failure: todoistFailure(operation, 'PROTOCOL', 'Todoist returned credential material in the response') };
     return { ...baseExchange(response.status), body: response.body };
   }
@@ -195,5 +205,7 @@ function classifyHTTPFailure(operation: string, response: ProviderResponse, now:
   else if (status === 429) kind = 'RATE_LIMIT';
   else if (status === 408 || status >= 500) kind = 'AVAILABILITY';
   const retryAfter = status === 429 || status === 408 || status >= 500 ? parseRetryAfter(String(response.headers['retry-after'] ?? ''), now) : 0;
-  return { ...baseExchange(status), failure: todoistFailure(operation, kind, `Todoist returned HTTP ${status}`), retryAfterMs: retryAfter, isTransient: status === 408 || status >= 500 };
+  const hasConfirmedWriteRefusal = (operation === 'closeTask' || operation === 'reopenTask') &&
+    definiteWriteRefusalStatuses.has(status) && response.body.byteLength <= MaxErrorBodyBytes && confirmsWriteRefusal(response.body);
+  return { ...baseExchange(status), hasConfirmedWriteRefusal, failure: todoistFailure(operation, kind, `Todoist returned HTTP ${status}`), retryAfterMs: retryAfter, isTransient: status === 408 || status >= 500 };
 }

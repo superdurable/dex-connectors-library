@@ -99,6 +99,95 @@ export function decodeSharedCredentials(value: unknown): Credentials {
 /** Host-owned source of private connector credentials. */
 export type CredentialSource = RefreshingCredentialProvider<Credentials>;
 
+/** ListCampaignsInput selects an Ads account and optional filters. */
+export interface ListCampaignsInput {
+  /** CustomerID is the unhyphenated numeric client account ID. */
+  "customerId": string;
+  /** ManagerCustomerID is the unhyphenated manager ID when accessing a client account; blank omits the header. */
+  "managerCustomerId"?: string | undefined;
+  /** Status optionally limits campaigns to ENABLED, PAUSED, or REMOVED. */
+  "status"?: string | undefined;
+  /** DateRange optionally limits metrics to TODAY, YESTERDAY, LAST_7_DAYS, LAST_30_DAYS, THIS_MONTH, or LAST_MONTH. */
+  "dateRange"?: string | undefined;
+  /** PageToken is the previous result's nextPageToken; blank starts at the first page. */
+  "pageToken"?: string | undefined;
+}
+/** Campaign is a Google Ads campaign summary. */
+export interface Campaign {
+  /** ResourceName is customers/{customer}/campaigns/{campaign}. */
+  "resourceName": string;
+  /** ID is the provider campaign ID. */
+  "id": string;
+  /** Name is the campaign display name. */
+  "name": string;
+  /** Status is ENABLED, PAUSED, or REMOVED. */
+  "status": string;
+  /** AdvertisingChannelType is the campaign's channel. */
+  "advertisingChannelType"?: string | undefined;
+  /** CampaignBudget is the associated budget resource name. */
+  "campaignBudget"?: string | undefined;
+}
+/** CampaignMetrics contains all-time or selected-period campaign totals. */
+export interface CampaignMetrics {
+  /** Impressions is the number of ad impressions. */
+  "impressions"?: string | undefined;
+  /** Clicks is the number of ad clicks. */
+  "clicks"?: string | undefined;
+  /** CostMicros is spend in millionths of the account currency. */
+  "costMicros"?: string | undefined;
+}
+/** CampaignRow combines one campaign with performance totals. */
+export interface CampaignRow {
+  /** Campaign is the selected campaign. */
+  "campaign": Campaign;
+  /** Metrics contains selected totals. */
+  "metrics": CampaignMetrics;
+}
+/** CampaignPage contains one page of campaign search results. */
+export interface CampaignPage {
+  /** Rows are returned campaigns. */
+  "rows": Array<CampaignRow> | null;
+  /** NextPageToken requests the next page; blank means no more pages. */
+  "nextPageToken"?: string | undefined;
+}
+/** GetCampaignInput selects one campaign by customer and campaign IDs. */
+export interface GetCampaignInput {
+  /** CustomerID is the unhyphenated numeric client account ID. */
+  "customerId": string;
+  /** ManagerCustomerID is the unhyphenated manager ID when needed; blank omits the header. */
+  "managerCustomerId"?: string | undefined;
+  /** CampaignID is the numeric campaign ID shown in Google Ads. */
+  "campaignId": string;
+}
+/** CreateCampaignInput creates a paused Search campaign using an existing budget. */
+export interface CreateCampaignInput {
+  /** CustomerID is the unhyphenated numeric client account ID. */
+  "customerId": string;
+  /** ManagerCustomerID is the unhyphenated manager ID when needed; blank omits the header. */
+  "managerCustomerId"?: string | undefined;
+  /** Name is a nonblank campaign name, at most 255 characters. */
+  "name": string;
+  /** CampaignBudget is an existing customers/{customer}/campaignBudgets/{budget} resource name. */
+  "campaignBudget": string;
+  /** ContainsEUPoliticalAdvertising is DOES_NOT_CONTAIN_EU_POLITICAL_ADVERTISING or CONTAINS_EU_POLITICAL_ADVERTISING. */
+  "containsEuPoliticalAdvertising": string;
+}
+/** CampaignMutationResult identifies the campaign changed by a mutate call. */
+export interface CampaignMutationResult {
+  /** ResourceName is customers/{customer}/campaigns/{campaign}. */
+  "resourceName": string;
+}
+/** UpdateCampaignStatusInput sets an absolute serving status. */
+export interface UpdateCampaignStatusInput {
+  /** CustomerID is the unhyphenated numeric client account ID. */
+  "customerId": string;
+  /** ManagerCustomerID is the unhyphenated manager ID when needed; blank omits the header. */
+  "managerCustomerId"?: string | undefined;
+  /** CampaignID is the numeric campaign ID. */
+  "campaignId": string;
+  /** Status is ENABLED or PAUSED; ENABLED can begin spending the linked budget. */
+  "status": string;
+}
 /** ListAccessibleCustomersInput bounds how many account names enter Flow state. */
 export interface ListAccessibleCustomersInput {
   /** MaxCustomers accepts 1 through 10000 names; zero uses 1000. */
@@ -109,6 +198,73 @@ export interface AccessibleCustomers {
   /** ResourceNames contain IDs in the form customers/{customer-id}. */
   "resourceNames": Array<string> | null;
 }
+
+/** Runtime validator for ListCampaignsInput. */
+export const ListCampaignsInputSchema = z.strictObject({
+  "customerId": z.string(),
+  "managerCustomerId": z.string().optional(),
+  "status": z.string().optional(),
+  "dateRange": z.string().optional(),
+  "pageToken": z.string().optional(),
+}) satisfies z.ZodType<ListCampaignsInput>;
+
+/** Runtime validator for Campaign. */
+export const CampaignSchema = z.strictObject({
+  "resourceName": z.string(),
+  "id": z.string(),
+  "name": z.string(),
+  "status": z.string(),
+  "advertisingChannelType": z.string().optional(),
+  "campaignBudget": z.string().optional(),
+}) satisfies z.ZodType<Campaign>;
+
+/** Runtime validator for CampaignMetrics. */
+export const CampaignMetricsSchema = z.strictObject({
+  "impressions": z.string().optional(),
+  "clicks": z.string().optional(),
+  "costMicros": z.string().optional(),
+}) satisfies z.ZodType<CampaignMetrics>;
+
+/** Runtime validator for CampaignRow. */
+export const CampaignRowSchema = z.strictObject({
+  "campaign": CampaignSchema,
+  "metrics": CampaignMetricsSchema,
+}) satisfies z.ZodType<CampaignRow>;
+
+/** Runtime validator for CampaignPage. */
+export const CampaignPageSchema = z.strictObject({
+  "rows": z.array(CampaignRowSchema).nullable(),
+  "nextPageToken": z.string().optional(),
+}) satisfies z.ZodType<CampaignPage>;
+
+/** Runtime validator for GetCampaignInput. */
+export const GetCampaignInputSchema = z.strictObject({
+  "customerId": z.string(),
+  "managerCustomerId": z.string().optional(),
+  "campaignId": z.string(),
+}) satisfies z.ZodType<GetCampaignInput>;
+
+/** Runtime validator for CreateCampaignInput. */
+export const CreateCampaignInputSchema = z.strictObject({
+  "customerId": z.string(),
+  "managerCustomerId": z.string().optional(),
+  "name": z.string(),
+  "campaignBudget": z.string(),
+  "containsEuPoliticalAdvertising": z.string(),
+}) satisfies z.ZodType<CreateCampaignInput>;
+
+/** Runtime validator for CampaignMutationResult. */
+export const CampaignMutationResultSchema = z.strictObject({
+  "resourceName": z.string(),
+}) satisfies z.ZodType<CampaignMutationResult>;
+
+/** Runtime validator for UpdateCampaignStatusInput. */
+export const UpdateCampaignStatusInputSchema = z.strictObject({
+  "customerId": z.string(),
+  "managerCustomerId": z.string().optional(),
+  "campaignId": z.string(),
+  "status": z.string(),
+}) satisfies z.ZodType<UpdateCampaignStatusInput>;
 
 /** Runtime validator for ListAccessibleCustomersInput. */
 export const ListAccessibleCustomersInputSchema = z.strictObject({

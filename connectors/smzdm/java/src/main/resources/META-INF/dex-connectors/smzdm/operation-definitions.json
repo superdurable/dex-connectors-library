@@ -1,0 +1,42 @@
+{
+  "searchProducts": {
+    "branches": [
+      {
+        "description": "SMZDM returned a first page of products, possibly empty.",
+        "id": "listed",
+        "optional": false
+      },
+      {
+        "description": "SMZDM rejected the credentials, authorization, or query.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "SMZDM returned malformed or oversized product data.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local configuration, credentials, or keyword are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "smzdm",
+      "operationId": "searchProducts"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  }
+}

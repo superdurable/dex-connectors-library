@@ -9,6 +9,101 @@ export const ConnectorID = "customerio";
 /** Provider identity for named connections. */
 export const ProviderID = "customerio";
 
+/** Branch IDs for getCampaign. */
+export const GetCampaignBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Customer.io returned the campaign. */
+export const GetCampaignBranchFound = GetCampaignBranch.Found;
+/** No accessible campaign has this ID. */
+export const GetCampaignBranchNotFound = GetCampaignBranch.NotFound;
+/** Customer.io rejected the campaign lookup. */
+export const GetCampaignBranchProviderRejected = GetCampaignBranch.ProviderRejected;
+/** Customer.io returned invalid or oversized JSON. */
+export const GetCampaignBranchInvalidResponse = GetCampaignBranch.InvalidResponse;
+/** Input or App API credentials are invalid. */
+export const GetCampaignBranchDefect = GetCampaignBranch.Defect;
+/** Manifest definition for getCampaign. */
+export const GetCampaignDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getCampaign" },
+  branches: [
+    { id: "found", description: "Customer.io returned the campaign." },
+    { id: "notFound", description: "No accessible campaign has this ID.", optional: true },
+    { id: "providerRejected", description: "Customer.io rejected the campaign lookup.", optional: true },
+    { id: "invalidResponse", description: "Customer.io returned invalid or oversized JSON.", optional: true },
+    { id: "defect", description: "Input or App API credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getCampaign. */
+export const GetCampaignMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listCampaigns. */
+export const ListCampaignsBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Customer.io returned the campaign list. */
+export const ListCampaignsBranchListed = ListCampaignsBranch.Listed;
+/** Customer.io rejected the campaign list. */
+export const ListCampaignsBranchProviderRejected = ListCampaignsBranch.ProviderRejected;
+/** Customer.io returned invalid or oversized JSON. */
+export const ListCampaignsBranchInvalidResponse = ListCampaignsBranch.InvalidResponse;
+/** App API credentials are invalid. */
+export const ListCampaignsBranchDefect = ListCampaignsBranch.Defect;
+/** Manifest definition for listCampaigns. */
+export const ListCampaignsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listCampaigns" },
+  branches: [
+    { id: "listed", description: "Customer.io returned the campaign list." },
+    { id: "providerRejected", description: "Customer.io rejected the campaign list.", optional: true },
+    { id: "invalidResponse", description: "Customer.io returned invalid or oversized JSON.", optional: true },
+    { id: "defect", description: "App API credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listCampaigns. */
+export const ListCampaignsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getCampaignMetrics. */
+export const GetCampaignMetricsBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Customer.io returned campaign metric series. */
+export const GetCampaignMetricsBranchFound = GetCampaignMetricsBranch.Found;
+/** No accessible campaign has this ID. */
+export const GetCampaignMetricsBranchNotFound = GetCampaignMetricsBranch.NotFound;
+/** Customer.io rejected the metrics request. */
+export const GetCampaignMetricsBranchProviderRejected = GetCampaignMetricsBranch.ProviderRejected;
+/** Customer.io returned invalid or oversized JSON. */
+export const GetCampaignMetricsBranchInvalidResponse = GetCampaignMetricsBranch.InvalidResponse;
+/** Input or App API credentials are invalid. */
+export const GetCampaignMetricsBranchDefect = GetCampaignMetricsBranch.Defect;
+/** Manifest definition for getCampaignMetrics. */
+export const GetCampaignMetricsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getCampaignMetrics" },
+  branches: [
+    { id: "found", description: "Customer.io returned campaign metric series." },
+    { id: "notFound", description: "No accessible campaign has this ID.", optional: true },
+    { id: "providerRejected", description: "Customer.io rejected the metrics request.", optional: true },
+    { id: "invalidResponse", description: "Customer.io returned invalid or oversized JSON.", optional: true },
+    { id: "defect", description: "Input or App API credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getCampaignMetrics. */
+export const GetCampaignMetricsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
 /** Branch IDs for getCustomersByEmail. */
 export const GetCustomersByEmailBranch = {
   Found: "found",

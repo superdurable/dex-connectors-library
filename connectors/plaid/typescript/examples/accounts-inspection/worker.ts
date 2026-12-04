@@ -5,14 +5,17 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { Registry, Worker, openBlobCache } from '@superdurable/dex';
 import { loadFromEnvironment } from '@superdurable/connectors-sdk/projectconfig';
-import { newProjectConnection } from '../../src/index.js';
+import { newProjectConnection } from '@superdurable/connector-plaid';
 import { ConnectionName, AccountsInspectionFlow } from './flow.js';
 
-/** Serve the accounts inspection Flow with its static project connection. */
+import { ItemInspectionFlow } from './item-inspection.js';
+import { ItemDisconnectionFlow } from './item-disconnection.js';
+
+/** Serve the inspection and explicit offboarding Flows with their shared Plaid connection. */
 export async function runPlaidWorker(signal: AbortSignal): Promise<void> {
   const project = await loadFromEnvironment();
   const connection = newProjectConnection(project, ConnectionName);
-  const registry = new Registry([new AccountsInspectionFlow(connection)]);
+  const registry = new Registry([new AccountsInspectionFlow(connection), new ItemInspectionFlow(connection), new ItemDisconnectionFlow(connection)]);
   const blobCache = openBlobCache({ directory: process.env.DEX_BLOB_CACHE_DIR || join(tmpdir(), 'dex-plaid-ts-blobs'), maxBytes: 1 << 30 });
   const worker = new Worker(registry, blobCache, { serverAddress: process.env.DEX_FLOW_SERVICE_ADDRESS || '127.0.0.1:8801' });
   try {

@@ -4,9 +4,386 @@
   "package": {
     "ecosystem": "npm",
     "name": "@superdurable/connector-reddit",
-    "version": "0.3.0"
+    "version": "0.4.0"
   },
   "factories": [
+    {
+      "name": "newGetUserStep",
+      "kind": "query",
+      "operationId": "getUser",
+      "inputType": "GetUserInput",
+      "description": "Read a public Reddit user profile by username without u/, including comment karma and link karma.",
+      "agent": {
+        "exposed": true,
+        "branches": {
+          "defect": "rejected",
+          "notFound": "rejected",
+          "providerRejected": "rejected"
+        }
+      },
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetUserInput identifies a public profile by username without u/.",
+        "properties": {
+          "username": {
+            "description": "Username is the case-insensitive Reddit account name.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "username"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetSubredditStep",
+      "kind": "query",
+      "operationId": "getSubreddit",
+      "inputType": "GetSubredditInput",
+      "description": "Read one subreddit's public description, subscriber count, and visibility by community name without r/.",
+      "agent": {
+        "exposed": true,
+        "branches": {
+          "defect": "rejected",
+          "providerRejected": "rejected",
+          "unavailable": "rejected"
+        }
+      },
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "unavailable",
+          "field": "unavailable",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetSubredditInput identifies one public community without r/.",
+        "properties": {
+          "subreddit": {
+            "description": "Subreddit is the community name.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "subreddit"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetSubredditRulesStep",
+      "kind": "query",
+      "operationId": "getSubredditRules",
+      "inputType": "GetSubredditRulesInput",
+      "description": "Read the public rules of one Reddit community by subreddit name without r/, including each rule's title, description, and whether it applies to posts or comments.",
+      "agent": {
+        "exposed": true,
+        "branches": {
+          "defect": "rejected",
+          "providerRejected": "rejected",
+          "unavailable": "rejected"
+        }
+      },
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "unavailable",
+          "field": "unavailable",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetSubredditRulesInput identifies a community whose public rules to read.",
+        "properties": {
+          "subreddit": {
+            "description": "Subreddit is the community name without r/.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "subreddit"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newSearchSubredditsStep",
+      "kind": "query",
+      "operationId": "searchSubreddits",
+      "inputType": "SearchSubredditsInput",
+      "description": "Search public Reddit communities by text and read one bounded page, continuing with the returned after cursor.",
+      "agent": {
+        "exposed": true,
+        "branches": {
+          "defect": "rejected",
+          "providerRejected": "rejected"
+        }
+      },
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "searched",
+          "field": "searched",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "SearchSubredditsInput selects one page of public community search results.",
+        "properties": {
+          "after": {
+            "description": "After is a full t5_ cursor from the preceding page; blank starts at the first page.",
+            "type": "string"
+          },
+          "limit": {
+            "description": "Limit is 1 through 100; zero uses Reddit's default of 25.",
+            "type": "integer"
+          },
+          "query": {
+            "description": "Query matches community names and descriptions; it must not be blank.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListSubredditsStep",
+      "kind": "query",
+      "operationId": "listSubreddits",
+      "inputType": "ListSubredditsInput",
+      "description": "List public Reddit communities, sorted by popular, new, or default directory, one page at a time using an after cursor.",
+      "agent": {
+        "exposed": true,
+        "branches": {
+          "defect": "rejected",
+          "providerRejected": "rejected"
+        }
+      },
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListSubredditsInput selects one page from a public community directory.",
+        "properties": {
+          "after": {
+            "description": "After is a full t5_ cursor from the preceding page; blank starts at the first page.",
+            "type": "string"
+          },
+          "directory": {
+            "description": "Directory is popular, new, or default; blank selects popular.",
+            "type": "string"
+          },
+          "limit": {
+            "description": "Limit is 1 through 100; zero uses Reddit's default of 25.",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListPostCommentsStep",
+      "kind": "query",
+      "operationId": "listPostComments",
+      "inputType": "ListPostCommentsInput",
+      "description": "Read top-level comments on a Reddit post by its full t3_ ID; the bounded response excludes deeper replies and morechildren placeholders.",
+      "agent": {
+        "exposed": true,
+        "branches": {
+          "defect": "rejected",
+          "postUnavailable": "rejected",
+          "providerRejected": "rejected"
+        }
+      },
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "postUnavailable",
+          "field": "postUnavailable",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListPostCommentsInput identifies a post and bounds its top-level comment page.",
+        "properties": {
+          "limit": {
+            "description": "Limit is 1 through 100; zero selects 25.",
+            "type": "integer"
+          },
+          "postId": {
+            "description": "PostID is the full t3_ post ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "postId"
+        ],
+        "type": "object"
+      }
+    },
     {
       "name": "newGetPostStep",
       "kind": "query",

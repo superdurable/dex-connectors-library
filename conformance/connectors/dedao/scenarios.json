@@ -655,6 +655,981 @@
       },
       "name": "getNoteTaskStatus-missing-key",
       "operation": "getNoteTaskStatus"
+    },
+    {
+      "callId": "15216240-fa17-521e-bbae-1fe974e0e005",
+      "exchanges": [
+        {
+          "body": "{\"SUCCESS\": true, \"DATA\": {\"STATUS\": \"success\", \"NOTE_ID\": \"笔记\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/open/api/v1/resource/note/task/progress",
+          "requestBody": {
+            "task_id": "69c3995e99f5a67e"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "gk_live_test-secret"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "X-Client-Id": [
+              "cli_test-client"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "noteID": "笔记",
+          "status": "success",
+          "taskID": "69c3995e99f5a67e"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "taskID": "69c3995e99f5a67e"
+      },
+      "name": "getNoteTaskStatus-case-insensitive",
+      "operation": "getNoteTaskStatus"
+    },
+    {
+      "callId": "6da8dcfc-64a1-5345-b410-503d47e730d6",
+      "exchanges": [
+        {
+          "body": "{\"success\": true, \"data\": {\"status\": \"failed\", \"note_id\": null}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/open/api/v1/resource/note/task/progress",
+          "requestBody": {
+            "task_id": "69c3995e99f5a67e"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "gk_live_test-secret"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "X-Client-Id": [
+              "cli_test-client"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "noteID": "",
+          "status": "failed",
+          "taskID": "69c3995e99f5a67e"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "taskID": "69c3995e99f5a67e"
+      },
+      "name": "getNoteTaskStatus-null-note-id",
+      "operation": "getNoteTaskStatus"
+    },
+    {
+      "callId": "5bc420ba-6de3-5e27-8294-a097760237ac",
+      "exchanges": [
+        {
+          "body": "{\"success\": true, \"data\": {\"status\": \"processing\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/open/api/v1/resource/note/task/progress",
+          "requestBody": {
+            "task_id": "69c3995e99f5a67e"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "gk_live_test-secret"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "X-Client-Id": [
+              "cli_test-client"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "noteID": "",
+          "status": "processing",
+          "taskID": "69c3995e99f5a67e"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "taskID": "69c3995e99f5a67e"
+      },
+      "name": "getNoteTaskStatus-omitted-note-id",
+      "operation": "getNoteTaskStatus"
+    },
+    {
+      "callId": "8dac068f-bde3-5dea-b3c6-0ed20fd26fa1",
+      "exchanges": [
+        {
+          "body": "{\"success\": true, \"data\": {\"status\": \"success\", \"note_id\": \"界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界AB\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/open/api/v1/resource/note/task/progress",
+          "requestBody": {
+            "task_id": "69c3995e99f5a67e"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "gk_live_test-secret"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "X-Client-Id": [
+              "cli_test-client"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "noteID": "界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界AB",
+          "status": "success",
+          "taskID": "69c3995e99f5a67e"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "taskID": "69c3995e99f5a67e"
+      },
+      "name": "getNoteTaskStatus-note-id-byte-limit",
+      "operation": "getNoteTaskStatus"
+    },
+    {
+      "callId": "5c018d83-f135-5314-93de-ede3860cf72c",
+      "exchanges": [
+        {
+          "body": "{\"success\": true, \"data\": {\"status\": \"success\", \"note_id\": \"界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/open/api/v1/resource/note/task/progress",
+          "requestBody": {
+            "task_id": "69c3995e99f5a67e"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "gk_live_test-secret"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "X-Client-Id": [
+              "cli_test-client"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "noteID": "",
+          "status": "",
+          "taskID": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "taskID": "69c3995e99f5a67e"
+      },
+      "name": "getNoteTaskStatus-oversized-note-id",
+      "operation": "getNoteTaskStatus"
+    },
+    {
+      "callId": "76dd3225-24d1-5ee8-87cc-193de2afb010",
+      "exchanges": [
+        {
+          "body": "{\"success\": false, \"data\": {\"note_id\": 7}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/open/api/v1/resource/note/task/progress",
+          "requestBody": {
+            "task_id": "69c3995e99f5a67e"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "gk_live_test-secret"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "X-Client-Id": [
+              "cli_test-client"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "noteID": "",
+          "status": "",
+          "taskID": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "taskID": "69c3995e99f5a67e"
+      },
+      "name": "getNoteTaskStatus-bad-note-id-before-refusal",
+      "operation": "getNoteTaskStatus"
+    },
+    {
+      "callId": "21dc98a2-740a-5502-bddb-36c63db1f93b",
+      "exchanges": [
+        {
+          "body": "{\"success\": false, \"data\": {\"status\": false}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/open/api/v1/resource/note/task/progress",
+          "requestBody": {
+            "task_id": "69c3995e99f5a67e"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "gk_live_test-secret"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "X-Client-Id": [
+              "cli_test-client"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "noteID": "",
+          "status": "",
+          "taskID": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "taskID": "69c3995e99f5a67e"
+      },
+      "name": "getNoteTaskStatus-bad-status-before-refusal",
+      "operation": "getNoteTaskStatus"
+    },
+    {
+      "callId": "a88b4c04-6933-5f0a-acf2-1e5a632ef8d6",
+      "exchanges": [
+        {
+          "body": "{\"success\": true, \"data\": {\"status\": [\"success\"]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/open/api/v1/resource/note/task/progress",
+          "requestBody": {
+            "task_id": "69c3995e99f5a67e"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "gk_live_test-secret"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "X-Client-Id": [
+              "cli_test-client"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "noteID": "",
+          "status": "",
+          "taskID": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "taskID": "69c3995e99f5a67e"
+      },
+      "name": "getNoteTaskStatus-array-status",
+      "operation": "getNoteTaskStatus"
+    },
+    {
+      "callId": "ef28a090-69b0-5763-be1d-d30de1aa031f",
+      "exchanges": [
+        {
+          "body": "{\"success\": false, \"data\": []}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/open/api/v1/resource/note/task/progress",
+          "requestBody": {
+            "task_id": "69c3995e99f5a67e"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "gk_live_test-secret"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "X-Client-Id": [
+              "cli_test-client"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "noteID": "",
+          "status": "",
+          "taskID": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "taskID": "69c3995e99f5a67e"
+      },
+      "name": "getNoteTaskStatus-invalid-data-before-refusal",
+      "operation": "getNoteTaskStatus"
+    },
+    {
+      "callId": "856e770f-0542-5151-b10c-2f56ac3b710d",
+      "exchanges": [
+        {
+          "body": "{\"success\": false, \"data\": null}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/open/api/v1/resource/note/task/progress",
+          "requestBody": {
+            "task_id": "69c3995e99f5a67e"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "gk_live_test-secret"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "X-Client-Id": [
+              "cli_test-client"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "noteID": "",
+          "status": "",
+          "taskID": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "taskID": "69c3995e99f5a67e"
+      },
+      "name": "getNoteTaskStatus-null-data-refusal",
+      "operation": "getNoteTaskStatus"
+    },
+    {
+      "callId": "3dd84f41-e9c1-5568-924b-68b1a5481fd2",
+      "exchanges": [
+        {
+          "body": "{\"data\": {\"status\": \"failed\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/open/api/v1/resource/note/task/progress",
+          "requestBody": {
+            "task_id": "69c3995e99f5a67e"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "gk_live_test-secret"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "X-Client-Id": [
+              "cli_test-client"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "noteID": "",
+          "status": "",
+          "taskID": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "taskID": "69c3995e99f5a67e"
+      },
+      "name": "getNoteTaskStatus-missing-flag",
+      "operation": "getNoteTaskStatus"
+    },
+    {
+      "callId": "b223b06f-05b4-55fc-a180-600b5eadaa93",
+      "exchanges": [
+        {
+          "body": "{\"success\": null}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/open/api/v1/resource/note/task/progress",
+          "requestBody": {
+            "task_id": "69c3995e99f5a67e"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "gk_live_test-secret"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "X-Client-Id": [
+              "cli_test-client"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "noteID": "",
+          "status": "",
+          "taskID": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "taskID": "69c3995e99f5a67e"
+      },
+      "name": "getNoteTaskStatus-null-flag",
+      "operation": "getNoteTaskStatus"
+    },
+    {
+      "callId": "4ac88ad9-559e-51dd-a645-31143c67b7e8",
+      "exchanges": [
+        {
+          "body": "null",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/open/api/v1/resource/note/task/progress",
+          "requestBody": {
+            "task_id": "69c3995e99f5a67e"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "gk_live_test-secret"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "X-Client-Id": [
+              "cli_test-client"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "noteID": "",
+          "status": "",
+          "taskID": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "taskID": "69c3995e99f5a67e"
+      },
+      "name": "getNoteTaskStatus-null-envelope",
+      "operation": "getNoteTaskStatus"
+    },
+    {
+      "callId": "957020b4-eb27-53d1-a829-63e7813ba9c2",
+      "exchanges": [
+        {
+          "body": "{\"success\":true,\"data\":{\"status\":\"success\",\"extra\":NaN}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/open/api/v1/resource/note/task/progress",
+          "requestBody": {
+            "task_id": "69c3995e99f5a67e"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "gk_live_test-secret"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "X-Client-Id": [
+              "cli_test-client"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "noteID": "",
+          "status": "",
+          "taskID": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "taskID": "69c3995e99f5a67e"
+      },
+      "name": "getNoteTaskStatus-invalid-nonfinite",
+      "operation": "getNoteTaskStatus"
+    },
+    {
+      "callId": "ffa18cce-c298-58ab-80b3-13f04030e721",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "noteID": "",
+          "status": "",
+          "taskID": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "taskID": "69c3995e99f5a67e"
+      },
+      "name": "getNoteTaskStatus-missing-client-id",
+      "operation": "getNoteTaskStatus"
+    },
+    {
+      "callId": "189ba427-5484-55f6-94d7-c70d2b2c5f1a",
+      "exchanges": [
+        {
+          "body": "{\"success\":true,\"data\":{\"status\":\"success\",\"note_id\":\"1907975006118548200\",\"content\":\"private-content\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/open/api/v1/resource/note/task/progress",
+          "requestBody": {
+            "task_id": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "gk_live_test-secret"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "X-Client-Id": [
+              "cli_test-client"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "noteID": "1907975006118548200",
+          "status": "success",
+          "taskID": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "taskID": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      },
+      "name": "getNoteTaskStatus-max-task-id",
+      "operation": "getNoteTaskStatus"
+    },
+    {
+      "callId": "957b4643-927d-5b68-9c45-0fa129223ca2",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "noteID": "",
+          "status": "",
+          "taskID": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "taskID": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "name": "getNoteTaskStatus-long-task-id",
+      "operation": "getNoteTaskStatus"
+    },
+    {
+      "callId": "b57ff9da-c1ed-5bcb-8caf-747b9d419f3e",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "noteID": "",
+          "status": "",
+          "taskID": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "taskID": "one\n"
+      },
+      "name": "getNoteTaskStatus-newline-task-id",
+      "operation": "getNoteTaskStatus"
+    },
+    {
+      "callId": "e2472be1-fd9f-5941-a428-0eb7ee18ac67",
+      "exchanges": [
+        {
+          "body": "{\"success\":true,\"data\":{\"status\":\"success\",\"note_id\":\"1907975006118548200\",\"content\":\"private-content\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/open/api/v1/resource/note/task/progress",
+          "requestBody": {
+            "task_id": "69c3995e99f5a67e"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "gk_live_test-secret"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "X-Client-Id": [
+              "cli_test-client"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHORIZATION",
+        "output": {
+          "noteID": "",
+          "status": "",
+          "taskID": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "taskID": "69c3995e99f5a67e"
+      },
+      "name": "getNoteTaskStatus-forbidden",
+      "operation": "getNoteTaskStatus"
+    },
+    {
+      "callId": "0baac480-a0f8-5e32-8921-deb395322696",
+      "exchanges": [
+        {
+          "body": "{\"success\":true,\"data\":{\"status\":\"success\",\"note_id\":\"1907975006118548200\",\"content\":\"private-content\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/open/api/v1/resource/note/task/progress",
+          "requestBody": {
+            "task_id": "69c3995e99f5a67e"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "gk_live_test-secret"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "X-Client-Id": [
+              "cli_test-client"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "noteID": "",
+          "status": "",
+          "taskID": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "taskID": "69c3995e99f5a67e"
+      },
+      "name": "getNoteTaskStatus-not-found",
+      "operation": "getNoteTaskStatus"
+    },
+    {
+      "callId": "21903c52-e173-5d42-b19a-4601041d51b3",
+      "exchanges": [
+        {
+          "body": "{\"success\":true,\"data\":{\"status\":\"success\",\"note_id\":\"1907975006118548200\",\"content\":\"private-content\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/open/api/v1/resource/note/task/progress",
+          "requestBody": {
+            "task_id": "69c3995e99f5a67e"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "gk_live_test-secret"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "X-Client-Id": [
+              "cli_test-client"
+            ]
+          },
+          "status": 302
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "noteID": "",
+          "status": "",
+          "taskID": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "taskID": "69c3995e99f5a67e"
+      },
+      "name": "getNoteTaskStatus-redirect",
+      "operation": "getNoteTaskStatus"
+    },
+    {
+      "callId": "e33b4d85-924c-5258-9ae1-06a371f456f1",
+      "exchanges": [
+        {
+          "body": "{\"success\":true,\"data\":{\"status\":\"success\",\"note_id\":\"1907975006118548200\",\"content\":\"private-content\"}}",
+          "headers": {
+            "Retry-After": "17"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/open/api/v1/resource/note/task/progress",
+          "requestBody": {
+            "task_id": "69c3995e99f5a67e"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "gk_live_test-secret"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "X-Client-Id": [
+              "cli_test-client"
+            ]
+          },
+          "status": 408
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 17000,
+        "uncertain": false
+      },
+      "input": {
+        "taskID": "69c3995e99f5a67e"
+      },
+      "name": "getNoteTaskStatus-timeout",
+      "operation": "getNoteTaskStatus"
     }
   ],
   "schemaVersion": 1

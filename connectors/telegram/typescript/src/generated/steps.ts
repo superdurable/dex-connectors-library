@@ -5,7 +5,631 @@
 import { goToBranch, newMutationStep, type Mutation, type MutationResult, type MutationStep, type MutationStepConfig, newQueryStep, type Query, type QueryResult, type QueryStep, type QueryStepConfig } from '@superdurable/connectors-sdk';
 import type { StepTarget } from '@superdurable/dex';
 import type { Connection } from './connection.js';
-import type { SendMessageInput, SentMessage, GetChatInput, Chat } from './models.js';
+import type { EditMessageTextInput, MessageActionResult, MessageReferenceInput, SendChatActionInput, ChatActionResult, AnswerCallbackQueryInput, AnsweredQuery, AnswerInlineQueryInput, GetFileInput, TelegramFile, GetChatInput, ChatAdministrators, GetChatMemberInput, ChatMemberSummary, SetChatDescriptionInput, SetChatTitleInput, SendAnimationInput, SentMessage, SendAudioInput, SendDocumentInput, SendPhotoInput, SendStickerInput, SendVideoInput, SendLocationInput, SendMediaGroupInput, SentMessages, SendMessageInput, Chat } from './models.js';
+
+/** Configuration for the editMessageText connector Step. */
+export interface EditMessageTextStepConfig<StepInput, OperationInput = EditMessageTextInput, OperationOutput = MessageActionResult> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ editMessageText(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Telegram confirmed the message text. */
+  edited: StepTarget<MutationResult<OperationOutput>>;
+  /** Telegram conclusively rejected the edit. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Telegram returned malformed or oversized data. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local message ID, chat ID, text, or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the editMessageText Step from a named connection. */
+export function newEditMessageTextStep<StepInput, OperationInput = EditMessageTextInput, OperationOutput = MessageActionResult>(configuration: EditMessageTextStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, edited, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.editMessageText(), connection: connection.reference, branches: [
+    goToBranch("edited", edited),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the deleteMessage connector Step. */
+export interface DeleteMessageStepConfig<StepInput, OperationInput = MessageReferenceInput, OperationOutput = MessageActionResult> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ deleteMessage(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Telegram confirmed deletion or the message is already absent. */
+  deleted: StepTarget<MutationResult<OperationOutput>>;
+  /** Telegram conclusively rejected the delete. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Telegram returned malformed or oversized data. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local chat or message ID or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the deleteMessage Step from a named connection. */
+export function newDeleteMessageStep<StepInput, OperationInput = MessageReferenceInput, OperationOutput = MessageActionResult>(configuration: DeleteMessageStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, deleted, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.deleteMessage(), connection: connection.reference, branches: [
+    goToBranch("deleted", deleted),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the pinChatMessage connector Step. */
+export interface PinChatMessageStepConfig<StepInput, OperationInput = MessageReferenceInput, OperationOutput = MessageActionResult> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ pinChatMessage(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Telegram confirmed the message is pinned. */
+  pinned: StepTarget<MutationResult<OperationOutput>>;
+  /** Telegram conclusively rejected the pin. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Telegram returned malformed or oversized data. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local chat or message ID or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the pinChatMessage Step from a named connection. */
+export function newPinChatMessageStep<StepInput, OperationInput = MessageReferenceInput, OperationOutput = MessageActionResult>(configuration: PinChatMessageStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, pinned, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.pinChatMessage(), connection: connection.reference, branches: [
+    goToBranch("pinned", pinned),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the unpinChatMessage connector Step. */
+export interface UnpinChatMessageStepConfig<StepInput, OperationInput = MessageReferenceInput, OperationOutput = MessageActionResult> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ unpinChatMessage(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Telegram confirmed the message is unpinned. */
+  unpinned: StepTarget<MutationResult<OperationOutput>>;
+  /** Telegram conclusively rejected the unpin. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Telegram returned malformed or oversized data. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local chat or message ID or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the unpinChatMessage Step from a named connection. */
+export function newUnpinChatMessageStep<StepInput, OperationInput = MessageReferenceInput, OperationOutput = MessageActionResult>(configuration: UnpinChatMessageStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, unpinned, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.unpinChatMessage(), connection: connection.reference, branches: [
+    goToBranch("unpinned", unpinned),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the sendChatAction connector Step. */
+export interface SendChatActionStepConfig<StepInput, OperationInput = SendChatActionInput, OperationOutput = ChatActionResult> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ sendChatAction(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Telegram confirmed the transient status. */
+  sent: StepTarget<MutationResult<OperationOutput>>;
+  /** Telegram conclusively rejected the action. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Telegram returned malformed or oversized data. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local chat ID, action, or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the sendChatAction Step from a named connection. */
+export function newSendChatActionStep<StepInput, OperationInput = SendChatActionInput, OperationOutput = ChatActionResult>(configuration: SendChatActionStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, sent, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.sendChatAction(), connection: connection.reference, branches: [
+    goToBranch("sent", sent),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the answerCallbackQuery connector Step. */
+export interface AnswerCallbackQueryStepConfig<StepInput, OperationInput = AnswerCallbackQueryInput, OperationOutput = AnsweredQuery> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ answerCallbackQuery(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Telegram confirmed the callback answer. */
+  answered: StepTarget<MutationResult<OperationOutput>>;
+  /** Telegram conclusively rejected the answer. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Telegram returned malformed or oversized data. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local query ID, text, or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the answerCallbackQuery Step from a named connection. */
+export function newAnswerCallbackQueryStep<StepInput, OperationInput = AnswerCallbackQueryInput, OperationOutput = AnsweredQuery>(configuration: AnswerCallbackQueryStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, answered, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.answerCallbackQuery(), connection: connection.reference, branches: [
+    goToBranch("answered", answered),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the answerInlineQuery connector Step. */
+export interface AnswerInlineQueryStepConfig<StepInput, OperationInput = AnswerInlineQueryInput, OperationOutput = AnsweredQuery> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ answerInlineQuery(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Telegram confirmed the inline answer. */
+  answered: StepTarget<MutationResult<OperationOutput>>;
+  /** Telegram conclusively rejected the answer. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Telegram returned malformed or oversized data. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local query ID, results JSON, or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the answerInlineQuery Step from a named connection. */
+export function newAnswerInlineQueryStep<StepInput, OperationInput = AnswerInlineQueryInput, OperationOutput = AnsweredQuery>(configuration: AnswerInlineQueryStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, answered, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.answerInlineQuery(), connection: connection.reference, branches: [
+    goToBranch("answered", answered),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getFile connector Step. */
+export interface GetFileStepConfig<StepInput, OperationInput = GetFileInput, OperationOutput = TelegramFile> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getFile(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Telegram returned file metadata. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** Telegram did not recognize the file ID. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Telegram conclusively rejected the lookup. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Telegram returned malformed or oversized data. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local file ID or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getFile Step from a named connection. */
+export function newGetFileStep<StepInput, OperationInput = GetFileInput, OperationOutput = TelegramFile>(configuration: GetFileStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getFile(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getChatAdministrators connector Step. */
+export interface GetChatAdministratorsStepConfig<StepInput, OperationInput = GetChatInput, OperationOutput = ChatAdministrators> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getChatAdministrators(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Telegram returned the administrators. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** Telegram conclusively rejected the lookup. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Telegram returned malformed or oversized data. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local chat ID or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getChatAdministrators Step from a named connection. */
+export function newGetChatAdministratorsStep<StepInput, OperationInput = GetChatInput, OperationOutput = ChatAdministrators>(configuration: GetChatAdministratorsStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getChatAdministrators(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getChatMember connector Step. */
+export interface GetChatMemberStepConfig<StepInput, OperationInput = GetChatMemberInput, OperationOutput = ChatMemberSummary> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getChatMember(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Telegram returned the member. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** Telegram could not find the member. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Telegram conclusively rejected the lookup. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Telegram returned malformed or oversized data. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local chat or member ID or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getChatMember Step from a named connection. */
+export function newGetChatMemberStep<StepInput, OperationInput = GetChatMemberInput, OperationOutput = ChatMemberSummary>(configuration: GetChatMemberStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getChatMember(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the leaveChat connector Step. */
+export interface LeaveChatStepConfig<StepInput, OperationInput = GetChatInput, OperationOutput = ChatActionResult> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ leaveChat(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Telegram confirmed the bot left the chat. */
+  left: StepTarget<MutationResult<OperationOutput>>;
+  /** Telegram conclusively rejected the action. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Telegram returned malformed or oversized data. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local chat ID or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the leaveChat Step from a named connection. */
+export function newLeaveChatStep<StepInput, OperationInput = GetChatInput, OperationOutput = ChatActionResult>(configuration: LeaveChatStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, left, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.leaveChat(), connection: connection.reference, branches: [
+    goToBranch("left", left),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the setChatDescription connector Step. */
+export interface SetChatDescriptionStepConfig<StepInput, OperationInput = SetChatDescriptionInput, OperationOutput = ChatActionResult> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ setChatDescription(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Telegram confirmed the description. */
+  updated: StepTarget<MutationResult<OperationOutput>>;
+  /** Telegram conclusively rejected the action. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Telegram returned malformed or oversized data. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local chat ID, description, or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the setChatDescription Step from a named connection. */
+export function newSetChatDescriptionStep<StepInput, OperationInput = SetChatDescriptionInput, OperationOutput = ChatActionResult>(configuration: SetChatDescriptionStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, updated, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.setChatDescription(), connection: connection.reference, branches: [
+    goToBranch("updated", updated),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the setChatTitle connector Step. */
+export interface SetChatTitleStepConfig<StepInput, OperationInput = SetChatTitleInput, OperationOutput = ChatActionResult> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ setChatTitle(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Telegram confirmed the title. */
+  updated: StepTarget<MutationResult<OperationOutput>>;
+  /** Telegram conclusively rejected the action. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Telegram returned malformed or oversized data. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local chat ID, title, or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the setChatTitle Step from a named connection. */
+export function newSetChatTitleStep<StepInput, OperationInput = SetChatTitleInput, OperationOutput = ChatActionResult>(configuration: SetChatTitleStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, updated, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.setChatTitle(), connection: connection.reference, branches: [
+    goToBranch("updated", updated),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the sendAnimation connector Step. */
+export interface SendAnimationStepConfig<StepInput, OperationInput = SendAnimationInput, OperationOutput = SentMessage> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ sendAnimation(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Telegram confirmed the sent message identity. */
+  sent: StepTarget<MutationResult<OperationOutput>>;
+  /** Telegram conclusively rejected the send. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** The send outcome remained unknown after the cap. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+  /** Input, bot token, or dispatch checkpoint is invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the sendAnimation Step from a named connection. */
+export function newSendAnimationStep<StepInput, OperationInput = SendAnimationInput, OperationOutput = SentMessage>(configuration: SendAnimationStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, sent, providerRejected, uncertain, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.sendAnimation(), connection: connection.reference, branches: [
+    goToBranch("sent", sent),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the sendAudio connector Step. */
+export interface SendAudioStepConfig<StepInput, OperationInput = SendAudioInput, OperationOutput = SentMessage> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ sendAudio(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Telegram confirmed the sent message identity. */
+  sent: StepTarget<MutationResult<OperationOutput>>;
+  /** Telegram conclusively rejected the send. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** The send outcome remained unknown after the cap. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+  /** Input, bot token, or dispatch checkpoint is invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the sendAudio Step from a named connection. */
+export function newSendAudioStep<StepInput, OperationInput = SendAudioInput, OperationOutput = SentMessage>(configuration: SendAudioStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, sent, providerRejected, uncertain, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.sendAudio(), connection: connection.reference, branches: [
+    goToBranch("sent", sent),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the sendDocument connector Step. */
+export interface SendDocumentStepConfig<StepInput, OperationInput = SendDocumentInput, OperationOutput = SentMessage> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ sendDocument(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Telegram confirmed the sent message identity. */
+  sent: StepTarget<MutationResult<OperationOutput>>;
+  /** Telegram conclusively rejected the send. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** The send outcome remained unknown after the cap. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+  /** Input, bot token, or dispatch checkpoint is invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the sendDocument Step from a named connection. */
+export function newSendDocumentStep<StepInput, OperationInput = SendDocumentInput, OperationOutput = SentMessage>(configuration: SendDocumentStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, sent, providerRejected, uncertain, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.sendDocument(), connection: connection.reference, branches: [
+    goToBranch("sent", sent),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the sendPhoto connector Step. */
+export interface SendPhotoStepConfig<StepInput, OperationInput = SendPhotoInput, OperationOutput = SentMessage> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ sendPhoto(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Telegram confirmed the sent message identity. */
+  sent: StepTarget<MutationResult<OperationOutput>>;
+  /** Telegram conclusively rejected the send. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** The send outcome remained unknown after the cap. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+  /** Input, bot token, or dispatch checkpoint is invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the sendPhoto Step from a named connection. */
+export function newSendPhotoStep<StepInput, OperationInput = SendPhotoInput, OperationOutput = SentMessage>(configuration: SendPhotoStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, sent, providerRejected, uncertain, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.sendPhoto(), connection: connection.reference, branches: [
+    goToBranch("sent", sent),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the sendSticker connector Step. */
+export interface SendStickerStepConfig<StepInput, OperationInput = SendStickerInput, OperationOutput = SentMessage> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ sendSticker(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Telegram confirmed the sent message identity. */
+  sent: StepTarget<MutationResult<OperationOutput>>;
+  /** Telegram conclusively rejected the send. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** The send outcome remained unknown after the cap. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+  /** Input, bot token, or dispatch checkpoint is invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the sendSticker Step from a named connection. */
+export function newSendStickerStep<StepInput, OperationInput = SendStickerInput, OperationOutput = SentMessage>(configuration: SendStickerStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, sent, providerRejected, uncertain, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.sendSticker(), connection: connection.reference, branches: [
+    goToBranch("sent", sent),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the sendVideo connector Step. */
+export interface SendVideoStepConfig<StepInput, OperationInput = SendVideoInput, OperationOutput = SentMessage> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ sendVideo(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Telegram confirmed the sent message identity. */
+  sent: StepTarget<MutationResult<OperationOutput>>;
+  /** Telegram conclusively rejected the send. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** The send outcome remained unknown after the cap. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+  /** Input, bot token, or dispatch checkpoint is invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the sendVideo Step from a named connection. */
+export function newSendVideoStep<StepInput, OperationInput = SendVideoInput, OperationOutput = SentMessage>(configuration: SendVideoStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, sent, providerRejected, uncertain, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.sendVideo(), connection: connection.reference, branches: [
+    goToBranch("sent", sent),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the sendLocation connector Step. */
+export interface SendLocationStepConfig<StepInput, OperationInput = SendLocationInput, OperationOutput = SentMessage> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ sendLocation(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Telegram confirmed the sent message identity. */
+  sent: StepTarget<MutationResult<OperationOutput>>;
+  /** Telegram conclusively rejected the send. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** The send outcome remained unknown after the cap. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+  /** Input, bot token, or dispatch checkpoint is invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the sendLocation Step from a named connection. */
+export function newSendLocationStep<StepInput, OperationInput = SendLocationInput, OperationOutput = SentMessage>(configuration: SendLocationStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, sent, providerRejected, uncertain, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.sendLocation(), connection: connection.reference, branches: [
+    goToBranch("sent", sent),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the sendMediaGroup connector Step. */
+export interface SendMediaGroupStepConfig<StepInput, OperationInput = SendMediaGroupInput, OperationOutput = SentMessages> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ sendMediaGroup(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Telegram confirmed the sent message identity. */
+  sent: StepTarget<MutationResult<OperationOutput>>;
+  /** Telegram conclusively rejected the send. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** The send outcome remained unknown after the cap. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+  /** Input, bot token, or dispatch checkpoint is invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the sendMediaGroup Step from a named connection. */
+export function newSendMediaGroupStep<StepInput, OperationInput = SendMediaGroupInput, OperationOutput = SentMessages>(configuration: SendMediaGroupStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, sent, providerRejected, uncertain, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.sendMediaGroup(), connection: connection.reference, branches: [
+    goToBranch("sent", sent),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
 
 /** Configuration for the sendMessage connector Step. */
 export interface SendMessageStepConfig<StepInput, OperationInput = SendMessageInput, OperationOutput = SentMessage> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {

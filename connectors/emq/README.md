@@ -17,3 +17,20 @@ No live EMQX Cloud key is bundled. The mock example exercises the actual Dex Wor
 The [Python deployment list example](python/examples/deployment_list/) uses the same static connection and verifies retry through a real Dex Worker and Client. The package replays the Go-recorded provider scenarios. Live EMQX Cloud authorization and deployment data remain unverified without a user-controlled connection.
 
 The [TypeScript deployment-list Flow](typescript/examples/basic/) uses the same static connection. Its package replays Go-recorded HTTP scenarios and verifies 503 retry through a real Dex Worker and Client.
+
+## Java and Rust
+
+The [Java Worker](java/examples/io/superdurable/dexconnectors/emq/DeploymentDirectoryWorker.java) reads `EMQX_PLATFORM_ENDPOINT`, `EMQX_PLATFORM_API_KEY`, and `EMQX_PLATFORM_API_SECRET` from its environment. Run `./gradlew deploymentDirectoryWorker` from `java/`. A host with a loaded Dex project can bind its connection with `DeploymentDirectory.fromProject(project, "emq")`.
+
+The [Rust Worker](rust/examples/list_deployments.rs) loads the `emq` connection from the Dex project environment. Run `cargo run --example list_deployments` from `rust/`. Both Workers honor `DEX_FLOW_SERVICE_ADDRESS`. Start `JavaEMQDeploymentDirectory` or `RustEMQDeploymentDirectory` with a unique Flow ID and an empty JSON object to read the list of scoped deployments.
+
+Generate the strict Flow Definition Graphs from the connector directory.
+
+```sh
+dexcli visualize java/examples/io/superdurable/dexconnectors/emq/DeploymentDirectoryWorker.java --language java --schema-version 2.0 --lint app --json --out /tmp/emq-java --open=false
+dexcli visualize rust/examples/list_deployments.rs --language rust --schema-version 2.0 --lint app --json --out /tmp/emq-rust --open=false
+```
+
+Dex CLI v1.48.0 reports `step_type_unresolved` for the SDK’s `QueryStep` and omits the `listed` transition from the Java and Rust graphs. The integration tests verify that transition by reading the completed Flow result.
+
+With a local Dex service running, `./gradlew test dexDevTest` from `java/` and `cargo test --all-targets` from `rust/` replay Go-recorded scenarios and exercise the example Worker and Client through a provider retry. A live listing requires an authorized EMQX Cloud project.

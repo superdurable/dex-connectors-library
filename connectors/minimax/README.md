@@ -41,3 +41,5 @@ and [MiniMax's CLI quota response fixture](https://github.com/MiniMax-AI/cli/blo
 The [Python getTokenPlanRemains example](python/examples/) provides a runnable Dex Worker and local conformance replay.
 
 The [TypeScript getTokenPlanRemains example](typescript/examples/basic/) runs a Dex Worker and Client, with Go-recorded provider scenarios replayed by the package tests.
+
+The [Java Worker](java/README.md) and [Rust Worker](rust/README.md) return Token Plan model groups with their optional percentages and statuses. Both examples replay Go responses and exercise a retry on Dex. The TypeScript package uses JavaScript safe integers for reset times and statuses.

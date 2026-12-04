@@ -422,3 +422,190 @@ class FindContactByEmailOutput:
 FindContactByEmailOutput.__annotations__['contacts'] = tuple[Contact, ...] | None
 FindContactByEmailOutput.__dataclass_fields__['contacts'].type = tuple[Contact, ...] | None
 setattr(FindContactByEmailOutput, '__module__', 'dex_connectors.front.models')
+
+
+# GetContactInput identifies one company contact.
+@dataclass(frozen=True, slots=True)
+class GetContactInput:
+    contact_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'contactId'})
+
+
+setattr(GetContactInput, '__module__', 'dex_connectors.front.models')
+
+
+# ListContactsInput selects a bounded page of company contacts.
+@dataclass(frozen=True, slots=True)
+class ListContactsInput:
+    page_size: int = _dataclass_field(default=0, metadata={'dex_json_name': 'pageSize', 'dex_json_omit_default': True})
+    page_token: str = _dataclass_field(default='', metadata={'dex_json_name': 'pageToken', 'dex_json_omit_default': True})
+
+
+setattr(ListContactsInput, '__module__', 'dex_connectors.front.models')
+
+
+# ContactsPage contains one company contact page and an opaque continuation token.
+@dataclass(frozen=True, slots=True)
+class ContactsPage:
+    contacts: tuple[Contact, ...] = ()
+    next_page_token: str = _dataclass_field(default='', metadata={'dex_json_name': 'nextPageToken', 'dex_json_omit_default': True})
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, 'contacts', _replace_nil_slices(self.contacts, 1))
+
+
+ContactsPage.__annotations__['contacts'] = tuple[Contact, ...] | None
+ContactsPage.__dataclass_fields__['contacts'].type = tuple[Contact, ...] | None
+setattr(ContactsPage, '__module__', 'dex_connectors.front.models')
+
+
+# ListInboxesInput requests accessible inboxes.
+@dataclass(frozen=True, slots=True)
+class ListInboxesInput:
+    pass
+
+
+setattr(ListInboxesInput, '__module__', 'dex_connectors.front.models')
+
+
+# DirectoryRecord contains a Front resource ID and display name.
+@dataclass(frozen=True, slots=True)
+class DirectoryRecord:
+    id: str = ''
+    name: str = ''
+
+
+setattr(DirectoryRecord, '__module__', 'dex_connectors.front.models')
+
+
+# DirectoryPage contains accessible records and an optional continuation token.
+@dataclass(frozen=True, slots=True)
+class DirectoryPage:
+    records: tuple[DirectoryRecord, ...] = ()
+    next_page_token: str = _dataclass_field(default='', metadata={'dex_json_name': 'nextPageToken', 'dex_json_omit_default': True})
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, 'records', _replace_nil_slices(self.records, 1))
+
+
+DirectoryPage.__annotations__['records'] = tuple[DirectoryRecord, ...] | None
+DirectoryPage.__dataclass_fields__['records'].type = tuple[DirectoryRecord, ...] | None
+setattr(DirectoryPage, '__module__', 'dex_connectors.front.models')
+
+
+# ListTagsInput selects one bounded tag page.
+@dataclass(frozen=True, slots=True)
+class ListTagsInput:
+    page_size: int = _dataclass_field(default=0, metadata={'dex_json_name': 'pageSize', 'dex_json_omit_default': True})
+    page_token: str = _dataclass_field(default='', metadata={'dex_json_name': 'pageToken', 'dex_json_omit_default': True})
+
+
+setattr(ListTagsInput, '__module__', 'dex_connectors.front.models')
+
+
+# ListTeammatesInput requests accessible teammates.
+@dataclass(frozen=True, slots=True)
+class ListTeammatesInput:
+    pass
+
+
+setattr(ListTeammatesInput, '__module__', 'dex_connectors.front.models')
+
+
+# GetMessageInput identifies a Front message.
+@dataclass(frozen=True, slots=True)
+class GetMessageInput:
+    # MessageID is the Front msg_ identifier to read.
+    message_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'messageId'})
+
+
+setattr(GetMessageInput, '__module__', 'dex_connectors.front.models')
+
+
+# ListConversationMessagesInput selects a bounded page of a conversation's messages.
+@dataclass(frozen=True, slots=True)
+class ListConversationMessagesInput:
+    # ConversationID is the Front cnv_ identifier containing the messages.
+    conversation_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'conversationId'})
+    # PageSize is 1 to 100 messages; zero requests 25.
+    page_size: int = _dataclass_field(default=0, metadata={'dex_json_name': 'pageSize', 'dex_json_omit_default': True})
+    # PageToken is an opaque continuation token from a prior page; blank starts at the newest page.
+    page_token: str = _dataclass_field(default='', metadata={'dex_json_name': 'pageToken', 'dex_json_omit_default': True})
+
+
+setattr(ListConversationMessagesInput, '__module__', 'dex_connectors.front.models')
+
+
+# MessagesPage contains one message page and its opaque continuation token.
+@dataclass(frozen=True, slots=True)
+class MessagesPage:
+    # Messages are the bounded page Front returned.
+    messages: tuple[Message, ...] = ()
+    # NextPageToken requests the next older page; blank means there is no next page.
+    next_page_token: str = _dataclass_field(default='', metadata={'dex_json_name': 'nextPageToken', 'dex_json_omit_default': True})
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, 'messages', _replace_nil_slices(self.messages, 1))
+
+
+MessagesPage.__annotations__['messages'] = tuple[Message, ...] | None
+MessagesPage.__dataclass_fields__['messages'].type = tuple[Message, ...] | None
+setattr(MessagesPage, '__module__', 'dex_connectors.front.models')
+
+
+# ListConversationCommentsInput identifies the conversation whose internal comments to read.
+@dataclass(frozen=True, slots=True)
+class ListConversationCommentsInput:
+    # ConversationID is the Front cnv_ identifier containing the comments.
+    conversation_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'conversationId'})
+
+
+setattr(ListConversationCommentsInput, '__module__', 'dex_connectors.front.models')
+
+
+# CommentsPage contains a conversation's internal comments.
+@dataclass(frozen=True, slots=True)
+class CommentsPage:
+    # Comments are the internal comments Front returned.
+    comments: tuple[Comment, ...] = ()
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, 'comments', _replace_nil_slices(self.comments, 1))
+
+
+CommentsPage.__annotations__['comments'] = tuple[Comment, ...] | None
+CommentsPage.__dataclass_fields__['comments'].type = tuple[Comment, ...] | None
+setattr(CommentsPage, '__module__', 'dex_connectors.front.models')
+
+
+# SendNewMessageInput sends a message that begins a new Front conversation.
+@dataclass(frozen=True, slots=True)
+class SendNewMessageInput:
+    # ChannelAddress is the sending channel address from Front Settings > Channels, such as support@example.com.
+    # Front resolves it through its alt:address resource alias, so no channel ID lookup is needed.
+    channel_address: str = _dataclass_field(default='', metadata={'dex_json_name': 'channelAddress'})
+    # To lists the recipient handles for the channel; at least one is required.
+    to: tuple[str, ...] = ()
+    # Text is the plain text to send, at most MaxReplyTextBytes; email receives an HTML equivalent too.
+    text: str = ''
+    # Subject is the email subject; blank lets Front choose the channel default.
+    subject: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+    # AuthorID is the optional teammate tea_ identifier on whose behalf Front sends.
+    author_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'authorId', 'dex_json_omit_default': True})
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, 'to', _replace_nil_slices(self.to, 1))
+
+
+SendNewMessageInput.__annotations__['to'] = tuple[str, ...] | None
+SendNewMessageInput.__dataclass_fields__['to'].type = tuple[str, ...] | None
+setattr(SendNewMessageInput, '__module__', 'dex_connectors.front.models')
+
+
+# SentMessage is Front's accepted message UID, which can be read through GET /messages/alt:uid:{uid}.
+@dataclass(frozen=True, slots=True)
+class SentMessage:
+    # MessageUID is Front's stable accepted-message UID.
+    message_uid: str = _dataclass_field(default='', metadata={'dex_json_name': 'messageUid'})
+
+
+setattr(SentMessage, '__module__', 'dex_connectors.front.models')

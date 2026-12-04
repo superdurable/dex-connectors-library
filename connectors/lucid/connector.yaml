@@ -10,15 +10,17 @@ metadata:
 spec:
   provider: lucid
   languages:
+    java: {version: v0.1.0, operations: [listDocuments, getDocument, searchDocuments], triggers: []}
+    rust: {version: v0.1.0, operations: [listDocuments, getDocument, searchDocuments], triggers: []}
     python:
-      version: v0.2.0
+      version: v0.3.0
       package: dex-connector-lucid
-      operations: [listDocuments]
+      operations: [listDocuments, getDocument, searchDocuments]
       triggers: []
     typescript:
-      version: v0.2.0
+      version: v0.3.0
       package: "@superdurable/connector-lucid"
-      operations: [listDocuments]
+      operations: [listDocuments, getDocument, searchDocuments]
       triggers: []
   codegen:
     go:

@@ -2,7 +2,7 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import type { QueryDefinition } from '@superdurable/connectors-sdk';
+import type { MutationDefinition, QueryDefinition } from '@superdurable/connectors-sdk';
 
 /** Stable connector identity. */
 export const ConnectorID = "woocommerce";
@@ -74,3 +74,452 @@ export const GetOrderDefinition: QueryDefinition = {
 };
 /** Manifest metadata for getOrder. */
 export const GetOrderMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for createOrder. */
+export const CreateOrderBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** The order was created. */
+export const CreateOrderBranchCreated = CreateOrderBranch.Created;
+/** The provider conclusively rejected the order. */
+export const CreateOrderBranchProviderRejected = CreateOrderBranch.ProviderRejected;
+/** The provider returned malformed or oversized JSON. */
+export const CreateOrderBranchInvalidResponse = CreateOrderBranch.InvalidResponse;
+/** The capped create outcome could not be confirmed. */
+export const CreateOrderBranchUncertain = CreateOrderBranch.Uncertain;
+/** Local input or connection credentials are invalid. */
+export const CreateOrderBranchDefect = CreateOrderBranch.Defect;
+/** Manifest definition for createOrder. */
+export const CreateOrderDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createOrder" },
+  branches: [
+    { id: "created", description: "The order was created." },
+    { id: "providerRejected", description: "The provider conclusively rejected the order.", optional: true },
+    { id: "invalidResponse", description: "The provider returned malformed or oversized JSON.", optional: true },
+    { id: "uncertain", description: "The capped create outcome could not be confirmed.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createOrder. */
+export const CreateOrderMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for updateOrder. */
+export const UpdateOrderBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** The order status was updated. */
+export const UpdateOrderBranchUpdated = UpdateOrderBranch.Updated;
+/** The order was not found. */
+export const UpdateOrderBranchNotFound = UpdateOrderBranch.NotFound;
+/** The provider conclusively rejected the update. */
+export const UpdateOrderBranchProviderRejected = UpdateOrderBranch.ProviderRejected;
+/** The provider returned malformed or oversized JSON. */
+export const UpdateOrderBranchInvalidResponse = UpdateOrderBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const UpdateOrderBranchDefect = UpdateOrderBranch.Defect;
+/** Manifest definition for updateOrder. */
+export const UpdateOrderDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateOrder" },
+  branches: [
+    { id: "updated", description: "The order status was updated." },
+    { id: "notFound", description: "The order was not found.", optional: true },
+    { id: "providerRejected", description: "The provider conclusively rejected the update.", optional: true },
+    { id: "invalidResponse", description: "The provider returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updateOrder. */
+export const UpdateOrderMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for listCustomers. */
+export const ListCustomersBranch = {
+  Listed: "listed",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** The customer listed successfully. */
+export const ListCustomersBranchListed = ListCustomersBranch.Listed;
+/** The customer was not found. */
+export const ListCustomersBranchNotFound = ListCustomersBranch.NotFound;
+/** The provider conclusively rejected the request. */
+export const ListCustomersBranchProviderRejected = ListCustomersBranch.ProviderRejected;
+/** The provider returned malformed or oversized JSON. */
+export const ListCustomersBranchInvalidResponse = ListCustomersBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const ListCustomersBranchDefect = ListCustomersBranch.Defect;
+/** Manifest definition for listCustomers. */
+export const ListCustomersDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listCustomers" },
+  branches: [
+    { id: "listed", description: "The customer listed successfully." },
+    { id: "notFound", description: "The customer was not found.", optional: true },
+    { id: "providerRejected", description: "The provider conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "The provider returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listCustomers. */
+export const ListCustomersMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getCustomer. */
+export const GetCustomerBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** The customer found successfully. */
+export const GetCustomerBranchFound = GetCustomerBranch.Found;
+/** The customer was not found. */
+export const GetCustomerBranchNotFound = GetCustomerBranch.NotFound;
+/** The provider conclusively rejected the request. */
+export const GetCustomerBranchProviderRejected = GetCustomerBranch.ProviderRejected;
+/** The provider returned malformed or oversized JSON. */
+export const GetCustomerBranchInvalidResponse = GetCustomerBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const GetCustomerBranchDefect = GetCustomerBranch.Defect;
+/** Manifest definition for getCustomer. */
+export const GetCustomerDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getCustomer" },
+  branches: [
+    { id: "found", description: "The customer found successfully." },
+    { id: "notFound", description: "The customer was not found.", optional: true },
+    { id: "providerRejected", description: "The provider conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "The provider returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getCustomer. */
+export const GetCustomerMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for createCustomer. */
+export const CreateCustomerBranch = {
+  Created: "created",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** The customer created successfully. */
+export const CreateCustomerBranchCreated = CreateCustomerBranch.Created;
+/** The customer was not found. */
+export const CreateCustomerBranchNotFound = CreateCustomerBranch.NotFound;
+/** The provider conclusively rejected the request. */
+export const CreateCustomerBranchProviderRejected = CreateCustomerBranch.ProviderRejected;
+/** The provider returned malformed or oversized JSON. */
+export const CreateCustomerBranchInvalidResponse = CreateCustomerBranch.InvalidResponse;
+/** The capped create outcome could not be confirmed. */
+export const CreateCustomerBranchUncertain = CreateCustomerBranch.Uncertain;
+/** Local input or connection credentials are invalid. */
+export const CreateCustomerBranchDefect = CreateCustomerBranch.Defect;
+/** Manifest definition for createCustomer. */
+export const CreateCustomerDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createCustomer" },
+  branches: [
+    { id: "created", description: "The customer created successfully." },
+    { id: "notFound", description: "The customer was not found.", optional: true },
+    { id: "providerRejected", description: "The provider conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "The provider returned malformed or oversized JSON.", optional: true },
+    { id: "uncertain", description: "The capped create outcome could not be confirmed.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createCustomer. */
+export const CreateCustomerMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for updateCustomer. */
+export const UpdateCustomerBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** The customer updated successfully. */
+export const UpdateCustomerBranchUpdated = UpdateCustomerBranch.Updated;
+/** The customer was not found. */
+export const UpdateCustomerBranchNotFound = UpdateCustomerBranch.NotFound;
+/** The provider conclusively rejected the request. */
+export const UpdateCustomerBranchProviderRejected = UpdateCustomerBranch.ProviderRejected;
+/** The provider returned malformed or oversized JSON. */
+export const UpdateCustomerBranchInvalidResponse = UpdateCustomerBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const UpdateCustomerBranchDefect = UpdateCustomerBranch.Defect;
+/** Manifest definition for updateCustomer. */
+export const UpdateCustomerDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateCustomer" },
+  branches: [
+    { id: "updated", description: "The customer updated successfully." },
+    { id: "notFound", description: "The customer was not found.", optional: true },
+    { id: "providerRejected", description: "The provider conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "The provider returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updateCustomer. */
+export const UpdateCustomerMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for deleteCustomer. */
+export const DeleteCustomerBranch = {
+  Deleted: "deleted",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** The customer deleted successfully. */
+export const DeleteCustomerBranchDeleted = DeleteCustomerBranch.Deleted;
+/** The customer was not found. */
+export const DeleteCustomerBranchNotFound = DeleteCustomerBranch.NotFound;
+/** The provider conclusively rejected the request. */
+export const DeleteCustomerBranchProviderRejected = DeleteCustomerBranch.ProviderRejected;
+/** The provider returned malformed or oversized JSON. */
+export const DeleteCustomerBranchInvalidResponse = DeleteCustomerBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const DeleteCustomerBranchDefect = DeleteCustomerBranch.Defect;
+/** Manifest definition for deleteCustomer. */
+export const DeleteCustomerDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteCustomer" },
+  branches: [
+    { id: "deleted", description: "The customer deleted successfully." },
+    { id: "notFound", description: "The customer was not found.", optional: true },
+    { id: "providerRejected", description: "The provider conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "The provider returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deleteCustomer. */
+export const DeleteCustomerMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for listProducts. */
+export const ListProductsBranch = {
+  Listed: "listed",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** The product listed successfully. */
+export const ListProductsBranchListed = ListProductsBranch.Listed;
+/** The product was not found. */
+export const ListProductsBranchNotFound = ListProductsBranch.NotFound;
+/** The provider conclusively rejected the request. */
+export const ListProductsBranchProviderRejected = ListProductsBranch.ProviderRejected;
+/** The provider returned malformed or oversized JSON. */
+export const ListProductsBranchInvalidResponse = ListProductsBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const ListProductsBranchDefect = ListProductsBranch.Defect;
+/** Manifest definition for listProducts. */
+export const ListProductsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listProducts" },
+  branches: [
+    { id: "listed", description: "The product listed successfully." },
+    { id: "notFound", description: "The product was not found.", optional: true },
+    { id: "providerRejected", description: "The provider conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "The provider returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listProducts. */
+export const ListProductsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getProduct. */
+export const GetProductBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** The product found successfully. */
+export const GetProductBranchFound = GetProductBranch.Found;
+/** The product was not found. */
+export const GetProductBranchNotFound = GetProductBranch.NotFound;
+/** The provider conclusively rejected the request. */
+export const GetProductBranchProviderRejected = GetProductBranch.ProviderRejected;
+/** The provider returned malformed or oversized JSON. */
+export const GetProductBranchInvalidResponse = GetProductBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const GetProductBranchDefect = GetProductBranch.Defect;
+/** Manifest definition for getProduct. */
+export const GetProductDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getProduct" },
+  branches: [
+    { id: "found", description: "The product found successfully." },
+    { id: "notFound", description: "The product was not found.", optional: true },
+    { id: "providerRejected", description: "The provider conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "The provider returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getProduct. */
+export const GetProductMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for createProduct. */
+export const CreateProductBranch = {
+  Created: "created",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** The product created successfully. */
+export const CreateProductBranchCreated = CreateProductBranch.Created;
+/** The product was not found. */
+export const CreateProductBranchNotFound = CreateProductBranch.NotFound;
+/** The provider conclusively rejected the request. */
+export const CreateProductBranchProviderRejected = CreateProductBranch.ProviderRejected;
+/** The provider returned malformed or oversized JSON. */
+export const CreateProductBranchInvalidResponse = CreateProductBranch.InvalidResponse;
+/** The capped create outcome could not be confirmed. */
+export const CreateProductBranchUncertain = CreateProductBranch.Uncertain;
+/** Local input or connection credentials are invalid. */
+export const CreateProductBranchDefect = CreateProductBranch.Defect;
+/** Manifest definition for createProduct. */
+export const CreateProductDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createProduct" },
+  branches: [
+    { id: "created", description: "The product created successfully." },
+    { id: "notFound", description: "The product was not found.", optional: true },
+    { id: "providerRejected", description: "The provider conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "The provider returned malformed or oversized JSON.", optional: true },
+    { id: "uncertain", description: "The capped create outcome could not be confirmed.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createProduct. */
+export const CreateProductMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for updateProduct. */
+export const UpdateProductBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** The product updated successfully. */
+export const UpdateProductBranchUpdated = UpdateProductBranch.Updated;
+/** The product was not found. */
+export const UpdateProductBranchNotFound = UpdateProductBranch.NotFound;
+/** The provider conclusively rejected the request. */
+export const UpdateProductBranchProviderRejected = UpdateProductBranch.ProviderRejected;
+/** The provider returned malformed or oversized JSON. */
+export const UpdateProductBranchInvalidResponse = UpdateProductBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const UpdateProductBranchDefect = UpdateProductBranch.Defect;
+/** Manifest definition for updateProduct. */
+export const UpdateProductDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateProduct" },
+  branches: [
+    { id: "updated", description: "The product updated successfully." },
+    { id: "notFound", description: "The product was not found.", optional: true },
+    { id: "providerRejected", description: "The provider conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "The provider returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updateProduct. */
+export const UpdateProductMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for deleteProduct. */
+export const DeleteProductBranch = {
+  Deleted: "deleted",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** The product deleted successfully. */
+export const DeleteProductBranchDeleted = DeleteProductBranch.Deleted;
+/** The product was not found. */
+export const DeleteProductBranchNotFound = DeleteProductBranch.NotFound;
+/** The provider conclusively rejected the request. */
+export const DeleteProductBranchProviderRejected = DeleteProductBranch.ProviderRejected;
+/** The provider returned malformed or oversized JSON. */
+export const DeleteProductBranchInvalidResponse = DeleteProductBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const DeleteProductBranchDefect = DeleteProductBranch.Defect;
+/** Manifest definition for deleteProduct. */
+export const DeleteProductDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteProduct" },
+  branches: [
+    { id: "deleted", description: "The product deleted successfully." },
+    { id: "notFound", description: "The product was not found.", optional: true },
+    { id: "providerRejected", description: "The provider conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "The provider returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deleteProduct. */
+export const DeleteProductMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for deleteOrder. */
+export const DeleteOrderBranch = {
+  Deleted: "deleted",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** The order was deleted. */
+export const DeleteOrderBranchDeleted = DeleteOrderBranch.Deleted;
+/** The order was not found. */
+export const DeleteOrderBranchNotFound = DeleteOrderBranch.NotFound;
+/** The provider conclusively rejected the delete. */
+export const DeleteOrderBranchProviderRejected = DeleteOrderBranch.ProviderRejected;
+/** The provider returned malformed or oversized JSON. */
+export const DeleteOrderBranchInvalidResponse = DeleteOrderBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const DeleteOrderBranchDefect = DeleteOrderBranch.Defect;
+/** Manifest definition for deleteOrder. */
+export const DeleteOrderDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteOrder" },
+  branches: [
+    { id: "deleted", description: "The order was deleted." },
+    { id: "notFound", description: "The order was not found.", optional: true },
+    { id: "providerRejected", description: "The provider conclusively rejected the delete.", optional: true },
+    { id: "invalidResponse", description: "The provider returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deleteOrder. */
+export const DeleteOrderMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;

@@ -5,6 +5,7 @@
 import hashlib
 import hmac
 import json
+import math
 import os
 from collections.abc import Callable
 from datetime import UTC, datetime
@@ -27,6 +28,7 @@ from dex_connectors.sdk.providerhttp import (
     parse_retry_after,
     read_bounded_body,
     send_traced,
+    validate_base_url,
 )
 
 from ._generated.config import Config as Config
@@ -53,24 +55,24 @@ class Client:
         if (
             config is None
             or credentials is None
-            or config.timeout_seconds <= 0
-            or config.max_response_bytes <= 0
+            or config.timeout_seconds < 0
+            or config.max_response_bytes < 0
         ):
-            raise ValueError("TiankeChat configuration and credentials are required")
-        origin = urlsplit(config.base_url)
-        if (
-            origin.scheme != "https"
-            or not origin.netloc
-            or origin.path not in ("", "/")
-            or origin.query
-            or origin.fragment
-            or origin.username
-            or origin.password
-        ):
-            raise ValueError("TiankeChat base URL must be an HTTPS origin")
-        self.config = config
+            raise ValueError("TiankeChat requires credentials and non-negative limits")
+        defaults = Config()
+        origin = validate_base_url(config.base_url or defaults.base_url)
+        if urlsplit(origin).path:
+            raise ValueError("TiankeChat base URL requires an origin without a path")
+        self.config = Config(
+            base_url=origin,
+            timeout_seconds=config.timeout_seconds or defaults.timeout_seconds,
+            max_response_bytes=config.max_response_bytes or defaults.max_response_bytes,
+        )
         self.credentials = credentials
-        self.http_client = http_client or new_provider_http_client(config.timeout_seconds)
+        self.http_client = http_client or new_provider_http_client(
+            self.config.timeout_seconds,
+            address_policy="privateNetworkHTTP" if origin.startswith("http://") else "publicHTTPS",
+        )
         self._owns_http_client = http_client is None
         self.clock = clock or (lambda: datetime.now(UTC))
         self.random_bytes = random_bytes or os.urandom
@@ -139,10 +141,13 @@ class ListKnowledgeEntriesOperation:
         ):
             return self._branch("defect", FailureKind.VALIDATION)
         try:
-            nonce = self.client.random_bytes(16).hex()
+            nonce_bytes = self.client.random_bytes(16)
+            if len(nonce_bytes) != 16:
+                return self._retry(FailureKind.AVAILABILITY)
+            nonce = nonce_bytes.hex()
         except (ValueError, OSError):
             return self._retry(FailureKind.AVAILABILITY)
-        timestamp = str(int(self.client.clock().timestamp()))
+        timestamp = str(math.floor(self.client.clock().timestamp()))
         path = "/api/openapi/knowledge?" + urlencode({"limit": limit, "page": page})
         sign_text = "\n".join((timestamp, nonce, "GET", path, ""))
         signature = hmac.new(app_secret.encode(), sign_text.encode(), hashlib.sha256).hexdigest()
@@ -186,58 +191,79 @@ class ListKnowledgeEntriesOperation:
         finally:
             await response.aclose()
         try:
-            wire = json.loads(body)
-        except (UnicodeDecodeError, ValueError):
-            return self._branch("invalidResponse", FailureKind.PROTOCOL)
-        if not isinstance(wire, dict) or not isinstance(wire.get("ok"), bool):
-            return self._branch("invalidResponse", FailureKind.PROTOCOL)
-        if wire["ok"] is False:
-            return self._branch("providerRejected", FailureKind.PROVIDER_REJECTION)
-        total, response_page, response_limit, items = (
-            wire.get("total"),
-            wire.get("page"),
-            wire.get("limit"),
-            wire.get("items"),
-        )
-        if (
-            not isinstance(total, int)
-            or isinstance(total, bool)
-            or total < 0
-            or not isinstance(response_page, int)
-            or isinstance(response_page, bool)
-            or response_page < 1
-            or not isinstance(response_limit, int)
-            or isinstance(response_limit, bool)
-            or response_limit < 1
-            or not isinstance(items, list)
-            or len(items) > limit
-        ):
-            return self._branch("invalidResponse", FailureKind.PROTOCOL)
-        entries: list[KnowledgeEntry] = []
-        for item in items:
-            if not isinstance(item, dict):
-                return self._branch("invalidResponse", FailureKind.PROTOCOL)
-            identifier, active, hit_count, category = (
-                item.get("id"),
-                item.get("active"),
-                item.get("hit_count"),
-                item.get("category", ""),
+            wire = json.loads(
+                body.decode("utf-8", errors="replace"),
+                object_pairs_hook=_provider_fields,
+                parse_constant=_invalid_number,
             )
+            if not isinstance(wire, dict) or type(wire.get("ok")) is not bool:
+                raise ValueError("invalid knowledge envelope")
+            total, response_page, response_limit = (
+                _signed_integer(wire.get(key)) for key in ("total", "page", "limit")
+            )
+            items = wire.get("items")
+            if items is not None and not isinstance(items, list):
+                raise ValueError("invalid knowledge entries")
+            entries: list[KnowledgeEntry] = []
+            valid_entries = True
+            for item in items or []:
+                if item is None:
+                    item = {}
+                if not isinstance(item, dict):
+                    raise ValueError("invalid knowledge entry")
+                identifier = _signed_integer(item.get("id"))
+                hits = _signed_integer(item.get("hit_count"))
+                active = item.get("active")
+                category = item.get("category")
+                if category is None:
+                    category = ""
+                if not isinstance(category, str) or active is not None and type(active) is not bool:
+                    raise ValueError("invalid knowledge entry fields")
+                if (
+                    identifier is None
+                    or identifier <= 0
+                    or hits is None
+                    or hits < 0
+                    or active is None
+                    or len(category.encode()) > 256
+                ):
+                    valid_entries = False
+                else:
+                    entries.append(KnowledgeEntry(identifier, category, active, hits))
+            if not wire["ok"]:
+                return self._branch("providerRejected", FailureKind.PROVIDER_REJECTION)
             if (
-                not isinstance(identifier, int)
-                or isinstance(identifier, bool)
-                or identifier <= 0
-                or not isinstance(active, bool)
-                or not isinstance(hit_count, int)
-                or isinstance(hit_count, bool)
-                or hit_count < 0
-                or not isinstance(category, str)
-                or len(category) > 256
+                total is None
+                or total < 0
+                or response_page is None
+                or response_page < 1
+                or response_limit is None
+                or response_limit < 1
+                or items is None
+                or len(items) > limit
+                or not valid_entries
             ):
-                return self._branch("invalidResponse", FailureKind.PROTOCOL)
-            entries.append(KnowledgeEntry(identifier, category, active, hit_count))
+                raise ValueError("invalid knowledge pagination or entry metadata")
+        except (ValueError, RecursionError):
+            return self._branch("invalidResponse", FailureKind.PROTOCOL)
         return QueryAttempt.branch_result(
             "listed",
             ListKnowledgeEntriesOutput(tuple(entries), total, response_page, response_limit),
             Receipt(),
         )
+
+
+def _provider_fields(pairs: list[tuple[str, object]]) -> dict[str, object]:
+    return {name.lower(): value for name, value in pairs}
+
+
+def _signed_integer(value: object) -> int | None:
+    if value is None:
+        return None
+    if type(value) is not int or not -(1 << 63) <= value < 1 << 63:
+        raise ValueError("invalid signed integer")
+    return value
+
+
+def _invalid_number(text: str) -> None:
+    raise ValueError("invalid JSON number")

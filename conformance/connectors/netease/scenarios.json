@@ -525,6 +525,591 @@
       "name": "getUserProfile-profileAbsent",
       "operation": "getUserProfile",
       "randomSeed": "SYNTHETIC_CONFORMANCE_NETEASE_getUserProfile-profileAbsent"
+    },
+    {
+      "callId": "10000000-0000-4000-8000-000000000001",
+      "exchanges": [
+        {
+          "body": "{\"CODE\":200,\"DaTa\":{\"ACCOUNT_ID\":\"sample-user\",\"NaMe\":\"小明\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/im/v2/users/sample-user",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Appkey": [
+              "test-app-key"
+            ],
+            "Checksum": [
+              "001e4ab55e70028ef24d88f8676e8425f8bd855e"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Curtime": [
+              "1767225600"
+            ],
+            "Nonce": [
+              "50254cdae6225bb72c760a443e8eecaa"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "fetched",
+        "failureKind": "",
+        "output": {
+          "accountId": "sample-user",
+          "name": "小明"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-01T00:00:00Z",
+      "input": {
+        "accountId": "sample-user"
+      },
+      "name": "getUserProfile-folded-keys",
+      "operation": "getUserProfile",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_NETEASE_getUserProfile-fetched"
+    },
+    {
+      "callId": "10000000-0000-4000-8000-000000000001",
+      "exchanges": [
+        {
+          "body": "{\"code\":200.0,\"data\":{\"account_id\":\"sample-user\",\"name\":\"小明\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/im/v2/users/sample-user",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Appkey": [
+              "test-app-key"
+            ],
+            "Checksum": [
+              "001e4ab55e70028ef24d88f8676e8425f8bd855e"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Curtime": [
+              "1767225600"
+            ],
+            "Nonce": [
+              "50254cdae6225bb72c760a443e8eecaa"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "accountId": "",
+          "name": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-01T00:00:00Z",
+      "input": {
+        "accountId": "sample-user"
+      },
+      "name": "getUserProfile-code-decimal",
+      "operation": "getUserProfile",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_NETEASE_getUserProfile-fetched"
+    },
+    {
+      "callId": "10000000-0000-4000-8000-000000000001",
+      "exchanges": [
+        {
+          "body": "{\"code\":9223372036854775808,\"data\":null}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/im/v2/users/sample-user",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Appkey": [
+              "test-app-key"
+            ],
+            "Checksum": [
+              "001e4ab55e70028ef24d88f8676e8425f8bd855e"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Curtime": [
+              "1767225600"
+            ],
+            "Nonce": [
+              "50254cdae6225bb72c760a443e8eecaa"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "accountId": "",
+          "name": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-01T00:00:00Z",
+      "input": {
+        "accountId": "sample-user"
+      },
+      "name": "getUserProfile-code-overflow",
+      "operation": "getUserProfile",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_NETEASE_getUserProfile-fetched"
+    },
+    {
+      "callId": "10000000-0000-4000-8000-000000000001",
+      "exchanges": [
+        {
+          "body": "{\"code\":9223372036854775807,\"data\":null}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/im/v2/users/sample-user",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Appkey": [
+              "test-app-key"
+            ],
+            "Checksum": [
+              "001e4ab55e70028ef24d88f8676e8425f8bd855e"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Curtime": [
+              "1767225600"
+            ],
+            "Nonce": [
+              "50254cdae6225bb72c760a443e8eecaa"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "accountId": "",
+          "name": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-01T00:00:00Z",
+      "input": {
+        "accountId": "sample-user"
+      },
+      "name": "getUserProfile-max-code",
+      "operation": "getUserProfile",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_NETEASE_getUserProfile-fetched"
+    },
+    {
+      "callId": "10000000-0000-4000-8000-000000000001",
+      "exchanges": [
+        {
+          "body": "{\"code\":429,\"data\":{\"name\":7}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/im/v2/users/sample-user",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Appkey": [
+              "test-app-key"
+            ],
+            "Checksum": [
+              "001e4ab55e70028ef24d88f8676e8425f8bd855e"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Curtime": [
+              "1767225600"
+            ],
+            "Nonce": [
+              "50254cdae6225bb72c760a443e8eecaa"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "accountId": "",
+          "name": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-01T00:00:00Z",
+      "input": {
+        "accountId": "sample-user"
+      },
+      "name": "getUserProfile-invalid-data-on-rate-limit",
+      "operation": "getUserProfile",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_NETEASE_getUserProfile-fetched"
+    },
+    {
+      "callId": "10000000-0000-4000-8000-000000000001",
+      "exchanges": [
+        {
+          "body": "{\"code\":200,\"data\":{\"account_id\":\"sample-user\",\"name\":null}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/im/v2/users/sample-user",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Appkey": [
+              "test-app-key"
+            ],
+            "Checksum": [
+              "001e4ab55e70028ef24d88f8676e8425f8bd855e"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Curtime": [
+              "1767225600"
+            ],
+            "Nonce": [
+              "50254cdae6225bb72c760a443e8eecaa"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "fetched",
+        "failureKind": "",
+        "output": {
+          "accountId": "sample-user",
+          "name": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-01T00:00:00Z",
+      "input": {
+        "accountId": "sample-user"
+      },
+      "name": "getUserProfile-null-name",
+      "operation": "getUserProfile",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_NETEASE_getUserProfile-fetched"
+    },
+    {
+      "callId": "10000000-0000-4000-8000-000000000001",
+      "exchanges": [
+        {
+          "body": "{\"code\":200,\"data\":null}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/im/v2/users/sample-user",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Appkey": [
+              "test-app-key"
+            ],
+            "Checksum": [
+              "001e4ab55e70028ef24d88f8676e8425f8bd855e"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Curtime": [
+              "1767225600"
+            ],
+            "Nonce": [
+              "50254cdae6225bb72c760a443e8eecaa"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "fetched",
+        "failureKind": "",
+        "output": {
+          "accountId": "sample-user",
+          "name": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-01T00:00:00Z",
+      "input": {
+        "accountId": "sample-user"
+      },
+      "name": "getUserProfile-empty-data",
+      "operation": "getUserProfile",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_NETEASE_getUserProfile-fetched"
+    },
+    {
+      "callId": "10000000-0000-4000-8000-000000000001",
+      "exchanges": [
+        {
+          "body": "﻿{\"code\":200,\"data\":{\"account_id\":\"sample-user\",\"name\":\"小明\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/im/v2/users/sample-user",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Appkey": [
+              "test-app-key"
+            ],
+            "Checksum": [
+              "001e4ab55e70028ef24d88f8676e8425f8bd855e"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Curtime": [
+              "1767225600"
+            ],
+            "Nonce": [
+              "50254cdae6225bb72c760a443e8eecaa"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "accountId": "",
+          "name": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-01T00:00:00Z",
+      "input": {
+        "accountId": "sample-user"
+      },
+      "name": "getUserProfile-utf8-bom",
+      "operation": "getUserProfile",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_NETEASE_getUserProfile-fetched"
+    },
+    {
+      "callId": "10000000-0000-4000-8000-000000000001",
+      "exchanges": [
+        {
+          "body": "{\"code\":200,\"data\":{\"account_id\":\"different\",\"name\":\"hidden\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/im/v2/users/sample-user",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Appkey": [
+              "test-app-key"
+            ],
+            "Checksum": [
+              "001e4ab55e70028ef24d88f8676e8425f8bd855e"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Curtime": [
+              "1767225600"
+            ],
+            "Nonce": [
+              "50254cdae6225bb72c760a443e8eecaa"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "accountId": "",
+          "name": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-01T00:00:00Z",
+      "input": {
+        "accountId": "sample-user"
+      },
+      "name": "getUserProfile-mismatched-account",
+      "operation": "getUserProfile",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_NETEASE_getUserProfile-fetched"
+    },
+    {
+      "callId": "10000000-0000-4000-8000-000000000001",
+      "exchanges": [
+        {
+          "body": "{\"code\":429,\"data\":null}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/im/v2/users/sample-user",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Appkey": [
+              "test-app-key"
+            ],
+            "Checksum": [
+              "001e4ab55e70028ef24d88f8676e8425f8bd855e"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Curtime": [
+              "1767225600"
+            ],
+            "Nonce": [
+              "50254cdae6225bb72c760a443e8eecaa"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RATE_LIMIT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-01T00:00:00Z",
+      "input": {
+        "accountId": "sample-user"
+      },
+      "name": "getUserProfile-provider-rate-limit",
+      "operation": "getUserProfile",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_NETEASE_getUserProfile-fetched"
+    },
+    {
+      "callId": "10000000-0000-4000-8000-000000000005",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "accountId": "",
+          "name": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-01T00:00:00Z",
+      "input": {
+        "accountId": "明明明明明明明明明明明明明明明明明明明明明明明明明明明明明明明明明明明明明明明明明明明"
+      },
+      "name": "getUserProfile-byte-limit",
+      "operation": "getUserProfile",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_NETEASE_getUserProfile-defect"
+    },
+    {
+      "callId": "10000000-0000-4000-8000-000000000005",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "accountId": "",
+          "name": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-01T00:00:00Z",
+      "input": {
+        "accountId": "receiver"
+      },
+      "name": "getUserProfile-leading-next-line",
+      "operation": "getUserProfile",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_NETEASE_getUserProfile-defect"
+    },
+    {
+      "callId": "10000000-0000-4000-8000-000000000005",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "accountId": "",
+          "name": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-01T00:00:00Z",
+      "input": {
+        "accountId": "receiver/"
+      },
+      "name": "getUserProfile-trailing-slash",
+      "operation": "getUserProfile",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_NETEASE_getUserProfile-defect"
     }
   ],
   "schemaVersion": 1

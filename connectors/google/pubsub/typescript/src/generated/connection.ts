@@ -2,14 +2,38 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { ConnectionRefSchema, type ConnectionRef, type Query } from '@superdurable/connectors-sdk';
+import { ConnectionRefSchema, type ConnectionRef, type Mutation, type Query } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
 import { newRefreshingCredentialProvider, type CredentialDecoder, type CredentialEncoder, type SharedCredentialDecoder } from '@superdurable/connectors-sdk/projectconfig';
-import type { ListTopicsInput, TopicsPage } from './models.js';
+import type { PublishMessageInput, PublishedMessage, PullMessagesInput, PulledMessages, AcknowledgeMessagesInput, AcknowledgedMessages, ListSubscriptionsInput, SubscriptionsPage, GetSubscriptionInput, Subscription, CreateSubscriptionInput, UpdateSubscriptionLabelsInput, DeleteSubscriptionInput, DeletedSubscription, GetTopicInput, Topic, CreateTopicInput, UpdateTopicLabelsInput, DeleteTopicInput, DeletedTopic, ListTopicsInput, TopicsPage } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
 export interface Operations {
+  /** Invoke publishMessage through this connection. */
+  publishMessage(): Mutation<PublishMessageInput, PublishedMessage>;
+  /** Invoke pullMessages through this connection. */
+  pullMessages(): Query<PullMessagesInput, PulledMessages>;
+  /** Invoke acknowledgeMessages through this connection. */
+  acknowledgeMessages(): Mutation<AcknowledgeMessagesInput, AcknowledgedMessages>;
+  /** Invoke listSubscriptions through this connection. */
+  listSubscriptions(): Query<ListSubscriptionsInput, SubscriptionsPage>;
+  /** Invoke getSubscription through this connection. */
+  getSubscription(): Query<GetSubscriptionInput, Subscription>;
+  /** Invoke createSubscription through this connection. */
+  createSubscription(): Mutation<CreateSubscriptionInput, Subscription>;
+  /** Invoke updateSubscriptionLabels through this connection. */
+  updateSubscriptionLabels(): Mutation<UpdateSubscriptionLabelsInput, Subscription>;
+  /** Invoke deleteSubscription through this connection. */
+  deleteSubscription(): Mutation<DeleteSubscriptionInput, DeletedSubscription>;
+  /** Invoke getTopic through this connection. */
+  getTopic(): Query<GetTopicInput, Topic>;
+  /** Invoke createTopic through this connection. */
+  createTopic(): Mutation<CreateTopicInput, Topic>;
+  /** Invoke updateTopicLabels through this connection. */
+  updateTopicLabels(): Mutation<UpdateTopicLabelsInput, Topic>;
+  /** Invoke deleteTopic through this connection. */
+  deleteTopic(): Mutation<DeleteTopicInput, DeletedTopic>;
   /** Invoke listTopics through this connection. */
   listTopics(): Query<ListTopicsInput, TopicsPage>;
 }

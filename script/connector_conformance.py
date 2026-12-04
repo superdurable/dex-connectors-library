@@ -13,6 +13,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import tomllib
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime
@@ -47,6 +48,10 @@ LANGUAGE_PACKAGE_FILES = {"python": "pyproject.toml", "typescript": "package.jso
 LANGUAGE_CONFORMANCE_RUNNER_GLOBS = {"python": "tests/test_conformance.py", "typescript": "test/conformance.test.ts",
                                      "java": "src/test/java/**/ConnectorConformanceTest.java",
                                      "rust": "tests/conformance.rs"}
+# Builds every sdkjava task that a connector's --include-build replay consumes: compileJava, classes, and jar.
+JAVA_SDK_BUILD_COMMAND = ["./gradlew", "--no-daemon", "jar"]
+# Rust replays build in a temporary target directory with this prefix, one per connector.
+CARGO_TARGET_DIRECTORY_PREFIX = "connector-conformance-cargo-target-"
 _CLOCK_FORMAT = re.compile(r"^\d{4}-\d{2}-\d{2}T(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d{1,3})?Z$")
 
 
@@ -60,11 +65,13 @@ def has_language_conformance_runner(language: str, package: Path) -> bool:
     return any(package.glob(LANGUAGE_CONFORMANCE_RUNNER_GLOBS[language]))
 
 
-def language_conformance_commands(language: str, package: Path) -> tuple[list[tuple[list[str], Path]], tuple[list[str], Path]]:
+def language_conformance_commands(language: str, package: Path, cargo_target_directory: Path | None = None
+                                  ) -> tuple[list[tuple[list[str], Path]], tuple[list[str], Path]]:
     """Return the setup commands and the replay command, each with its working directory, of one language package.
 
     Every replay command reads the fixture path from CONNECTOR_CONFORMANCE_FIXTURE when it is set, exits nonzero when
-    a scenario fails, and names the failing scenario in its output.
+    a scenario fails, and names the failing scenario in its output. A Rust replay builds in cargo_target_directory when
+    given, instead of the package's own target directory.
     """
     if language == "python":
         return ([(["uv", "sync", "--locked", "--project", str(package)], ROOT)],
@@ -74,9 +81,21 @@ def language_conformance_commands(language: str, package: Path) -> tuple[list[tu
         return ([(["npm", "ci", "--prefix", str(package)], ROOT), (["npm", "run", "build", "--prefix", str(package)], ROOT)],
                 ([str(package / "node_modules/.bin/vitest"), "run", "test/conformance.test.ts"], package))
     if language == "java":
-        return ([], (["./gradlew", "--no-daemon", "--info", "test", "--rerun", "--tests", "*ConnectorConformanceTest"], package))
+        return ([], (["./gradlew", "--include-build", str(ROOT / "sdkjava"), "--no-daemon", "--info",
+                      "test", "--rerun", "--tests", "*ConnectorConformanceTest"], package))
     if language == "rust":
-        return ([], (["cargo", "test", "--locked", "--test", "conformance"], package))
+        command = ["cargo", "test", "--locked", "--test", "conformance"]
+        if cargo_target_directory is not None:
+            command.extend(["--target-dir", str(cargo_target_directory)])
+        lockfile = package / "Cargo.lock"
+        if lockfile.is_file():
+            with lockfile.open("rb") as stream:
+                dependencies = tomllib.load(stream)["package"]
+            if any(dependency["name"] == "dex-connectors-sdk" and "source" not in dependency
+                   for dependency in dependencies):
+                # Unreleased SDK builds have a path dependency in Cargo.lock.
+                command.extend(["--config", "patch.crates-io.dex-connectors-sdk.path=" + json.dumps(str(ROOT / "sdkrust"))])
+        return ([], (command, package))
     raise ValueError(f"unsupported conformance language: {language}")
 
 
@@ -426,11 +445,14 @@ def run_connector(connector: Path, paths: list[str], exemptions: dict[str, str] 
         raise ValueError(f"{connector.relative_to(ROOT)} has no Go reference test")
     run_logged_command(["go", "test", "./...", "-run", "^TestConnectorConformance$", "-count=1"],
                        connector / "go", log, env={**os.environ, "GOWORK": "off"})
-    for language, language_package in language_packages(connector):
-        setup_commands, (replay_command, replay_directory) = language_conformance_commands(language, language_package)
-        for command, directory in setup_commands:
-            run_logged_command(command, directory, log)
-        run_logged_command(replay_command, replay_directory, log)
+    # A Rust build is about 1 GiB; deleting it per connector bounds the disk use of a whole-catalog run.
+    with tempfile.TemporaryDirectory(prefix=CARGO_TARGET_DIRECTORY_PREFIX) as cargo_target_directory:
+        for language, language_package in language_packages(connector):
+            setup_commands, (replay_command, replay_directory) = language_conformance_commands(
+                language, language_package, Path(cargo_target_directory))
+            for command, directory in setup_commands:
+                run_logged_command(command, directory, log)
+            run_logged_command(replay_command, replay_directory, log)
 
 
 def conformance_worker_count(requested_workers: int | None, connector_count: int) -> int:
@@ -475,6 +497,8 @@ def check_connectors_concurrently(connectors: list[Path], check_connector: Calla
         return
     worker_count = conformance_worker_count(requested_workers, len(connectors))
     print(f"{label}: {len(connectors)} connectors, {worker_count} at a time", flush=True)
+    if worker_count > 1:
+        build_in_repository_java_sdk_once(connectors)
     failures: list[tuple[Path, Exception]] = []
     with ThreadPoolExecutor(max_workers=worker_count) as executor:
         futures = {executor.submit(check_logged_connector, connector, check_connector, label): connector
@@ -493,6 +517,21 @@ def check_connectors_concurrently(connectors: list[Path], check_connector: Calla
         names = ", ".join(str(connector.relative_to(ROOT)) for connector, _ in failures)
         print(f"{label} failed for {names}", file=sys.stderr, flush=True)
         raise failures[0][1]
+
+
+def build_in_repository_java_sdk_once(connectors: list[Path]) -> None:
+    """Build sdkjava before concurrent Java replays so each --include-build finds it up to date.
+
+    Concurrent Gradle builds that compile the shared sdkjava/build directory overwrite each other's classes and jar.
+    Cargo needs no equivalent: each Rust package compiles the path-patched sdkrust into its own target directory, and
+    Cargo locks a shared target directory.
+    """
+    if not any(has_language_conformance_runner(language, package)
+               for connector in connectors for language, package in language_packages(connector)
+               if language == "java"):
+        return
+    print("Building the in-repository Java SDK once before concurrent replays", flush=True)
+    subprocess.run(JAVA_SDK_BUILD_COMMAND, cwd=ROOT / "sdkjava", check=True)
 
 
 def check_logged_connector(connector: Path, check_connector: Callable[[Path, TextIO], None],
@@ -526,7 +565,7 @@ def mutation_self_test(connectors: list[Path], requested_workers: int | None = N
     """Prove recordings and all port runners reject representative weak expectations.
 
     Connectors run concurrently: each writes mutated fixtures to its own temporary directory and builds only its
-    own packages, so they share no writable path.
+    own packages; check_connectors_concurrently first builds the shared Java SDK their Java replays include.
     """
     if not connectors:
         return
@@ -540,7 +579,16 @@ def mutation_self_test(connectors: list[Path], requested_workers: int | None = N
 
 
 def mutation_self_test_connector(connector: Path, connectorctl: Path, log: TextIO) -> None:
-    """Prove one connector's recordings and port runners reject weak expectations, logging to log."""
+    """Prove one connector's recordings and port runners reject weak expectations, logging to log.
+
+    Every Rust replay of the connector shares one temporary Cargo target directory, deleted when the connector ends.
+    """
+    with tempfile.TemporaryDirectory(prefix=CARGO_TARGET_DIRECTORY_PREFIX) as cargo_target_directory:
+        mutate_connector_fixtures(connector, connectorctl, Path(cargo_target_directory), log)
+
+
+def mutate_connector_fixtures(connector: Path, connectorctl: Path, cargo_target_directory: Path, log: TextIO) -> None:
+    """Replay each representative fixture mutation through every runner and require each runner to reject it."""
     relative = connector.relative_to(ROOT / "connectors")
     fixture_path = ROOT / "conformance/connectors" / relative / "scenarios.json"
     if not fixture_path.is_file():
@@ -554,7 +602,7 @@ def mutation_self_test_connector(connector: Path, connectorctl: Path, log: TextI
     commands = {"go": (["go", "test", ".", "-run", "^TestConnectorConformance$", "-count=1"],
                        connector / "go")}
     for language, language_package in language_packages(connector):
-        setup_commands, replay = language_conformance_commands(language, language_package)
+        setup_commands, replay = language_conformance_commands(language, language_package, cargo_target_directory)
         for command, directory in setup_commands:
             run_logged_command(command, directory, log)
         commands[language] = replay

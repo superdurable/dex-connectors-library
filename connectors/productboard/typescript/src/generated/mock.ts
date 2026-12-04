@@ -2,26 +2,173 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { branchCase, retryCase, type Case, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
+import { branchCase, retryCase, uncertainCase, type Case, newMutation, type MockMutation, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
-import type { ListFeaturesInput, FeatureMetadata, FeaturesPage } from './models.js';
-import { ListFeaturesInputSchema, FeatureMetadataSchema, FeaturesPageSchema } from './models.js';
-import { ProviderID, ListFeaturesDefinition } from './definitions.js';
+import type { GetFeatureInput, FeatureMetadata, CreateFeatureInput, RenameFeatureInput, DeleteFeatureInput, DeletedFeature, ListFeaturesInput, FeaturesPage, ListNotesInput, NoteMetadata, NotesPage, GetNoteInput, CreateTextNoteInput, RenameNoteInput, RenamedNote, ArchiveNoteInput, ArchivedNote, DeleteNoteInput, DeletedNote } from './models.js';
+import { GetFeatureInputSchema, FeatureMetadataSchema, CreateFeatureInputSchema, RenameFeatureInputSchema, DeleteFeatureInputSchema, DeletedFeatureSchema, ListFeaturesInputSchema, FeaturesPageSchema, ListNotesInputSchema, NoteMetadataSchema, NotesPageSchema, GetNoteInputSchema, CreateTextNoteInputSchema, RenameNoteInputSchema, RenamedNoteSchema, ArchiveNoteInputSchema, ArchivedNoteSchema, DeleteNoteInputSchema, DeletedNoteSchema } from './models.js';
+import { ProviderID, GetFeatureDefinition, CreateFeatureDefinition, RenameFeatureDefinition, DeleteFeatureDefinition, ListFeaturesDefinition, ListNotesDefinition, GetNoteDefinition, CreateTextNoteDefinition, RenameNoteDefinition, ArchiveNoteDefinition, DeleteNoteDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
-/** Go zero value for ListFeaturesInput in scripted cases. */
-export const emptyListFeaturesInput: ListFeaturesInput = ListFeaturesInputSchema.parse({
+/** Go zero value for GetFeatureInput in scripted cases. */
+export const emptyGetFeatureInput: GetFeatureInput = GetFeatureInputSchema.parse({
+  "featureId": '',
 });
 /** Go zero value for FeatureMetadata in scripted cases. */
 export const emptyFeatureMetadata: FeatureMetadata = FeatureMetadataSchema.parse({
   "id": '',
   "name": '',
 });
+/** Go zero value for CreateFeatureInput in scripted cases. */
+export const emptyCreateFeatureInput: CreateFeatureInput = CreateFeatureInputSchema.parse({
+  "name": '',
+  "parentComponentId": '',
+});
+/** Go zero value for RenameFeatureInput in scripted cases. */
+export const emptyRenameFeatureInput: RenameFeatureInput = RenameFeatureInputSchema.parse({
+  "featureId": '',
+  "name": '',
+});
+/** Go zero value for DeleteFeatureInput in scripted cases. */
+export const emptyDeleteFeatureInput: DeleteFeatureInput = DeleteFeatureInputSchema.parse({
+  "featureId": '',
+});
+/** Go zero value for DeletedFeature in scripted cases. */
+export const emptyDeletedFeature: DeletedFeature = DeletedFeatureSchema.parse({
+  "id": '',
+});
+/** Go zero value for ListFeaturesInput in scripted cases. */
+export const emptyListFeaturesInput: ListFeaturesInput = ListFeaturesInputSchema.parse({
+});
 /** Go zero value for FeaturesPage in scripted cases. */
 export const emptyFeaturesPage: FeaturesPage = FeaturesPageSchema.parse({
   "features": [],
   "nextCursor": '',
 });
+/** Go zero value for ListNotesInput in scripted cases. */
+export const emptyListNotesInput: ListNotesInput = ListNotesInputSchema.parse({
+});
+/** Go zero value for NoteMetadata in scripted cases. */
+export const emptyNoteMetadata: NoteMetadata = NoteMetadataSchema.parse({
+  "id": '',
+  "type": '',
+  "name": '',
+});
+/** Go zero value for NotesPage in scripted cases. */
+export const emptyNotesPage: NotesPage = NotesPageSchema.parse({
+  "notes": [],
+  "nextCursor": '',
+});
+/** Go zero value for GetNoteInput in scripted cases. */
+export const emptyGetNoteInput: GetNoteInput = GetNoteInputSchema.parse({
+  "noteId": '',
+});
+/** Go zero value for CreateTextNoteInput in scripted cases. */
+export const emptyCreateTextNoteInput: CreateTextNoteInput = CreateTextNoteInputSchema.parse({
+  "name": '',
+  "content": '',
+});
+/** Go zero value for RenameNoteInput in scripted cases. */
+export const emptyRenameNoteInput: RenameNoteInput = RenameNoteInputSchema.parse({
+  "noteId": '',
+  "name": '',
+});
+/** Go zero value for RenamedNote in scripted cases. */
+export const emptyRenamedNote: RenamedNote = RenamedNoteSchema.parse({
+  "id": '',
+  "name": '',
+});
+/** Go zero value for ArchiveNoteInput in scripted cases. */
+export const emptyArchiveNoteInput: ArchiveNoteInput = ArchiveNoteInputSchema.parse({
+  "noteId": '',
+});
+/** Go zero value for ArchivedNote in scripted cases. */
+export const emptyArchivedNote: ArchivedNote = ArchivedNoteSchema.parse({
+  "id": '',
+});
+/** Go zero value for DeleteNoteInput in scripted cases. */
+export const emptyDeleteNoteInput: DeleteNoteInput = DeleteNoteInputSchema.parse({
+  "noteId": '',
+});
+/** Go zero value for DeletedNote in scripted cases. */
+export const emptyDeletedNote: DeletedNote = DeletedNoteSchema.parse({
+  "id": '',
+});
+
+/** Script the found branch. */
+export function getFeatureFound(value: FeatureMetadata, failure?: Failure): Case<FeatureMetadata> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getFeatureNotFound(value: FeatureMetadata, failure?: Failure): Case<FeatureMetadata> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getFeatureProviderRejected(value: FeatureMetadata, failure?: Failure): Case<FeatureMetadata> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getFeatureInvalidResponse(value: FeatureMetadata, failure?: Failure): Case<FeatureMetadata> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getFeatureDefect(value: FeatureMetadata, failure?: Failure): Case<FeatureMetadata> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getFeature. */
+export function getFeatureRetry(failure: Failure, retryAfterMs = 0): Case<FeatureMetadata> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getFeature. */
+export function getFeatureFoundDefault(): Case<FeatureMetadata> {
+  const value = FeatureMetadataSchema.parse({"id":"123e4567-e89b-12d3-a456-426614174000","name":"Example feature"});
+  return branchCase("found", value);
+}
+/** Default getFeature scenario. */
+export function getFeatureDefault(): Case<FeatureMetadata> { return getFeatureFoundDefault(); }
+
+/** Script the created branch. */
+export function createFeatureCreated(value: FeatureMetadata, failure?: Failure): Case<FeatureMetadata> { return branchCase("created", value, failure); }
+/** Script the providerRejected branch. */
+export function createFeatureProviderRejected(value: FeatureMetadata, failure?: Failure): Case<FeatureMetadata> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function createFeatureDefect(value: FeatureMetadata, failure?: Failure): Case<FeatureMetadata> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createFeature. */
+export function createFeatureRetry(failure: Failure, retryAfterMs = 0): Case<FeatureMetadata> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain createFeature attempt. */
+export function createFeatureUncertain(value: FeatureMetadata, failure: Failure): Case<FeatureMetadata> { return uncertainCase(value, failure); }
+/** Manifest scenario createdDefault for createFeature. */
+export function createFeatureCreatedDefault(): Case<FeatureMetadata> {
+  const value = FeatureMetadataSchema.parse({"id":"123e4567-e89b-12d3-a456-426614174000","name":"Example feature"});
+  return branchCase("created", value);
+}
+/** Default createFeature scenario. */
+export function createFeatureDefault(): Case<FeatureMetadata> { return createFeatureCreatedDefault(); }
+
+/** Script the renamed branch. */
+export function renameFeatureRenamed(value: FeatureMetadata, failure?: Failure): Case<FeatureMetadata> { return branchCase("renamed", value, failure); }
+/** Script the notFound branch. */
+export function renameFeatureNotFound(value: FeatureMetadata, failure?: Failure): Case<FeatureMetadata> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function renameFeatureProviderRejected(value: FeatureMetadata, failure?: Failure): Case<FeatureMetadata> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function renameFeatureInvalidResponse(value: FeatureMetadata, failure?: Failure): Case<FeatureMetadata> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function renameFeatureDefect(value: FeatureMetadata, failure?: Failure): Case<FeatureMetadata> { return branchCase("defect", value, failure); }
+/** Script a safe retry of renameFeature. */
+export function renameFeatureRetry(failure: Failure, retryAfterMs = 0): Case<FeatureMetadata> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario renamedDefault for renameFeature. */
+export function renameFeatureRenamedDefault(): Case<FeatureMetadata> {
+  const value = FeatureMetadataSchema.parse({"id":"123e4567-e89b-12d3-a456-426614174000","name":"Renamed feature"});
+  return branchCase("renamed", value);
+}
+/** Default renameFeature scenario. */
+export function renameFeatureDefault(): Case<FeatureMetadata> { return renameFeatureRenamedDefault(); }
+
+/** Script the deleted branch. */
+export function deleteFeatureDeleted(value: DeletedFeature, failure?: Failure): Case<DeletedFeature> { return branchCase("deleted", value, failure); }
+/** Script the notFound branch. */
+export function deleteFeatureNotFound(value: DeletedFeature, failure?: Failure): Case<DeletedFeature> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function deleteFeatureProviderRejected(value: DeletedFeature, failure?: Failure): Case<DeletedFeature> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function deleteFeatureDefect(value: DeletedFeature, failure?: Failure): Case<DeletedFeature> { return branchCase("defect", value, failure); }
+/** Script a safe retry of deleteFeature. */
+export function deleteFeatureRetry(failure: Failure, retryAfterMs = 0): Case<DeletedFeature> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario deletedDefault for deleteFeature. */
+export function deleteFeatureDeletedDefault(): Case<DeletedFeature> {
+  const value = DeletedFeatureSchema.parse({"id":"123e4567-e89b-12d3-a456-426614174000"});
+  return branchCase("deleted", value);
+}
+/** Default deleteFeature scenario. */
+export function deleteFeatureDefault(): Case<DeletedFeature> { return deleteFeatureDeletedDefault(); }
 
 /** Script the listed branch. */
 export function listFeaturesListed(value: FeaturesPage, failure?: Failure): Case<FeaturesPage> { return branchCase("listed", value, failure); }
@@ -41,19 +188,173 @@ export function listFeaturesListedDefault(): Case<FeaturesPage> {
 /** Default listFeatures scenario. */
 export function listFeaturesDefault(): Case<FeaturesPage> { return listFeaturesListedDefault(); }
 
+/** Script the listed branch. */
+export function listNotesListed(value: NotesPage, failure?: Failure): Case<NotesPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listNotesProviderRejected(value: NotesPage, failure?: Failure): Case<NotesPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listNotesInvalidResponse(value: NotesPage, failure?: Failure): Case<NotesPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listNotesDefect(value: NotesPage, failure?: Failure): Case<NotesPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listNotes. */
+export function listNotesRetry(failure: Failure, retryAfterMs = 0): Case<NotesPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listNotes. */
+export function listNotesListedDefault(): Case<NotesPage> {
+  const value = NotesPageSchema.parse({"nextCursor":"","notes":[{"id":"323e4567-e89b-12d3-a456-426614174000","name":"Example note","type":"textNote"}]});
+  return branchCase("listed", value);
+}
+/** Default listNotes scenario. */
+export function listNotesDefault(): Case<NotesPage> { return listNotesListedDefault(); }
+
+/** Script the found branch. */
+export function getNoteFound(value: NoteMetadata, failure?: Failure): Case<NoteMetadata> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getNoteNotFound(value: NoteMetadata, failure?: Failure): Case<NoteMetadata> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getNoteProviderRejected(value: NoteMetadata, failure?: Failure): Case<NoteMetadata> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getNoteInvalidResponse(value: NoteMetadata, failure?: Failure): Case<NoteMetadata> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getNoteDefect(value: NoteMetadata, failure?: Failure): Case<NoteMetadata> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getNote. */
+export function getNoteRetry(failure: Failure, retryAfterMs = 0): Case<NoteMetadata> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getNote. */
+export function getNoteFoundDefault(): Case<NoteMetadata> {
+  const value = NoteMetadataSchema.parse({"id":"323e4567-e89b-12d3-a456-426614174000","name":"Example note","type":"textNote"});
+  return branchCase("found", value);
+}
+/** Default getNote scenario. */
+export function getNoteDefault(): Case<NoteMetadata> { return getNoteFoundDefault(); }
+
+/** Script the created branch. */
+export function createTextNoteCreated(value: NoteMetadata, failure?: Failure): Case<NoteMetadata> { return branchCase("created", value, failure); }
+/** Script the providerRejected branch. */
+export function createTextNoteProviderRejected(value: NoteMetadata, failure?: Failure): Case<NoteMetadata> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function createTextNoteDefect(value: NoteMetadata, failure?: Failure): Case<NoteMetadata> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createTextNote. */
+export function createTextNoteRetry(failure: Failure, retryAfterMs = 0): Case<NoteMetadata> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain createTextNote attempt. */
+export function createTextNoteUncertain(value: NoteMetadata, failure: Failure): Case<NoteMetadata> { return uncertainCase(value, failure); }
+/** Manifest scenario createdDefault for createTextNote. */
+export function createTextNoteCreatedDefault(): Case<NoteMetadata> {
+  const value = NoteMetadataSchema.parse({"id":"323e4567-e89b-12d3-a456-426614174000","name":"Example note","type":"textNote"});
+  return branchCase("created", value);
+}
+/** Default createTextNote scenario. */
+export function createTextNoteDefault(): Case<NoteMetadata> { return createTextNoteCreatedDefault(); }
+
+/** Script the renamed branch. */
+export function renameNoteRenamed(value: RenamedNote, failure?: Failure): Case<RenamedNote> { return branchCase("renamed", value, failure); }
+/** Script the notFound branch. */
+export function renameNoteNotFound(value: RenamedNote, failure?: Failure): Case<RenamedNote> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function renameNoteProviderRejected(value: RenamedNote, failure?: Failure): Case<RenamedNote> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function renameNoteInvalidResponse(value: RenamedNote, failure?: Failure): Case<RenamedNote> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function renameNoteDefect(value: RenamedNote, failure?: Failure): Case<RenamedNote> { return branchCase("defect", value, failure); }
+/** Script a safe retry of renameNote. */
+export function renameNoteRetry(failure: Failure, retryAfterMs = 0): Case<RenamedNote> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario renamedDefault for renameNote. */
+export function renameNoteRenamedDefault(): Case<RenamedNote> {
+  const value = RenamedNoteSchema.parse({"id":"323e4567-e89b-12d3-a456-426614174000","name":"Renamed note"});
+  return branchCase("renamed", value);
+}
+/** Default renameNote scenario. */
+export function renameNoteDefault(): Case<RenamedNote> { return renameNoteRenamedDefault(); }
+
+/** Script the archived branch. */
+export function archiveNoteArchived(value: ArchivedNote, failure?: Failure): Case<ArchivedNote> { return branchCase("archived", value, failure); }
+/** Script the notFound branch. */
+export function archiveNoteNotFound(value: ArchivedNote, failure?: Failure): Case<ArchivedNote> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function archiveNoteProviderRejected(value: ArchivedNote, failure?: Failure): Case<ArchivedNote> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function archiveNoteInvalidResponse(value: ArchivedNote, failure?: Failure): Case<ArchivedNote> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function archiveNoteDefect(value: ArchivedNote, failure?: Failure): Case<ArchivedNote> { return branchCase("defect", value, failure); }
+/** Script a safe retry of archiveNote. */
+export function archiveNoteRetry(failure: Failure, retryAfterMs = 0): Case<ArchivedNote> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario archivedDefault for archiveNote. */
+export function archiveNoteArchivedDefault(): Case<ArchivedNote> {
+  const value = ArchivedNoteSchema.parse({"id":"323e4567-e89b-12d3-a456-426614174000"});
+  return branchCase("archived", value);
+}
+/** Default archiveNote scenario. */
+export function archiveNoteDefault(): Case<ArchivedNote> { return archiveNoteArchivedDefault(); }
+
+/** Script the deleted branch. */
+export function deleteNoteDeleted(value: DeletedNote, failure?: Failure): Case<DeletedNote> { return branchCase("deleted", value, failure); }
+/** Script the notFound branch. */
+export function deleteNoteNotFound(value: DeletedNote, failure?: Failure): Case<DeletedNote> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function deleteNoteProviderRejected(value: DeletedNote, failure?: Failure): Case<DeletedNote> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function deleteNoteDefect(value: DeletedNote, failure?: Failure): Case<DeletedNote> { return branchCase("defect", value, failure); }
+/** Script a safe retry of deleteNote. */
+export function deleteNoteRetry(failure: Failure, retryAfterMs = 0): Case<DeletedNote> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario deletedDefault for deleteNote. */
+export function deleteNoteDeletedDefault(): Case<DeletedNote> {
+  const value = DeletedNoteSchema.parse({"id":"323e4567-e89b-12d3-a456-426614174000"});
+  return branchCase("deleted", value);
+}
+/** Default deleteNote scenario. */
+export function deleteNoteDefault(): Case<DeletedNote> { return deleteNoteDeletedDefault(); }
+
 /** Scripted operations and manifest defaults for this connector. */
 export class GeneratedMock implements Operations {
+  readonly #getFeature: MockQuery<GetFeatureInput, FeatureMetadata>;
+  readonly #createFeature: MockMutation<CreateFeatureInput, FeatureMetadata>;
+  readonly #renameFeature: MockMutation<RenameFeatureInput, FeatureMetadata>;
+  readonly #deleteFeature: MockMutation<DeleteFeatureInput, DeletedFeature>;
   readonly #listFeatures: MockQuery<ListFeaturesInput, FeaturesPage>;
+  readonly #listNotes: MockQuery<ListNotesInput, NotesPage>;
+  readonly #getNote: MockQuery<GetNoteInput, NoteMetadata>;
+  readonly #createTextNote: MockMutation<CreateTextNoteInput, NoteMetadata>;
+  readonly #renameNote: MockMutation<RenameNoteInput, RenamedNote>;
+  readonly #archiveNote: MockMutation<ArchiveNoteInput, ArchivedNote>;
+  readonly #deleteNote: MockMutation<DeleteNoteInput, DeletedNote>;
   readonly #connection: Connection;
 
   constructor(connectionName: string) {
+    this.#getFeature = newQuery<GetFeatureInput, FeatureMetadata>(GetFeatureDefinition).default(getFeatureDefault());
+    this.#createFeature = newMutation<CreateFeatureInput, FeatureMetadata>(CreateFeatureDefinition).default(createFeatureDefault());
+    this.#renameFeature = newMutation<RenameFeatureInput, FeatureMetadata>(RenameFeatureDefinition).default(renameFeatureDefault());
+    this.#deleteFeature = newMutation<DeleteFeatureInput, DeletedFeature>(DeleteFeatureDefinition).default(deleteFeatureDefault());
     this.#listFeatures = newQuery<ListFeaturesInput, FeaturesPage>(ListFeaturesDefinition).default(listFeaturesDefault());
+    this.#listNotes = newQuery<ListNotesInput, NotesPage>(ListNotesDefinition).default(listNotesDefault());
+    this.#getNote = newQuery<GetNoteInput, NoteMetadata>(GetNoteDefinition).default(getNoteDefault());
+    this.#createTextNote = newMutation<CreateTextNoteInput, NoteMetadata>(CreateTextNoteDefinition).default(createTextNoteDefault());
+    this.#renameNote = newMutation<RenameNoteInput, RenamedNote>(RenameNoteDefinition).default(renameNoteDefault());
+    this.#archiveNote = newMutation<ArchiveNoteInput, ArchivedNote>(ArchiveNoteDefinition).default(archiveNoteDefault());
+    this.#deleteNote = newMutation<DeleteNoteInput, DeletedNote>(DeleteNoteDefinition).default(deleteNoteDefault());
     this.#connection = newConnectionWithOperations(this, { provider: ProviderID, name: connectionName });
   }
 
   connection(): Connection { return this.#connection; }
+  getFeature(): MockQuery<GetFeatureInput, FeatureMetadata> { return this.#getFeature; }
+  createFeature(): MockMutation<CreateFeatureInput, FeatureMetadata> { return this.#createFeature; }
+  renameFeature(): MockMutation<RenameFeatureInput, FeatureMetadata> { return this.#renameFeature; }
+  deleteFeature(): MockMutation<DeleteFeatureInput, DeletedFeature> { return this.#deleteFeature; }
   listFeatures(): MockQuery<ListFeaturesInput, FeaturesPage> { return this.#listFeatures; }
+  listNotes(): MockQuery<ListNotesInput, NotesPage> { return this.#listNotes; }
+  getNote(): MockQuery<GetNoteInput, NoteMetadata> { return this.#getNote; }
+  createTextNote(): MockMutation<CreateTextNoteInput, NoteMetadata> { return this.#createTextNote; }
+  renameNote(): MockMutation<RenameNoteInput, RenamedNote> { return this.#renameNote; }
+  archiveNote(): MockMutation<ArchiveNoteInput, ArchivedNote> { return this.#archiveNote; }
+  deleteNote(): MockMutation<DeleteNoteInput, DeletedNote> { return this.#deleteNote; }
   assertNoFailures(): void {
+    this.#getFeature.assertNoFailures();
+    this.#createFeature.assertNoFailures();
+    this.#renameFeature.assertNoFailures();
+    this.#deleteFeature.assertNoFailures();
     this.#listFeatures.assertNoFailures();
+    this.#listNotes.assertNoFailures();
+    this.#getNote.assertNoFailures();
+    this.#createTextNote.assertNoFailures();
+    this.#renameNote.assertNoFailures();
+    this.#archiveNote.assertNoFailures();
+    this.#deleteNote.assertNoFailures();
   }
 }

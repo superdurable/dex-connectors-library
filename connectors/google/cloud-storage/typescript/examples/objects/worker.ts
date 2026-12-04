@@ -7,12 +7,22 @@ import { Registry, Worker, openBlobCache } from '@superdurable/dex';
 import { loadFromEnvironment } from '@superdurable/connectors-sdk/projectconfig';
 import { newProjectConnection } from '../../src/index.js';
 import { ConnectionName, ObjectsFlow } from './flow.js';
+import { ListBucketsFlow, GetBucketFlow, CreateBucketFlow, UpdateBucketLabelsFlow, DeleteBucketFlow, UpdateObjectMetadataFlow, DeleteObjectFlow } from './operations.js';
 
 /** Run the Objects example with its static project connection. */
 export async function runObjectsWorker(signal: AbortSignal): Promise<void> {
   const project = await loadFromEnvironment();
   const connection = newProjectConnection(project, ConnectionName);
-  const registry = new Registry([new ObjectsFlow(connection)]);
+  const registry = new Registry([
+    new ObjectsFlow(connection),
+    new ListBucketsFlow(connection),
+    new GetBucketFlow(connection),
+    new CreateBucketFlow(connection),
+    new UpdateBucketLabelsFlow(connection),
+    new DeleteBucketFlow(connection),
+    new UpdateObjectMetadataFlow(connection),
+    new DeleteObjectFlow(connection),
+  ]);
   const blobCache = openBlobCache({ directory: process.env.DEX_BLOB_CACHE_DIR || join(tmpdir(), 'dex-google-cloud-storage-ts-blobs'), maxBytes: 1 << 30 });
   const worker = new Worker(registry, blobCache, { serverAddress: process.env.DEX_FLOW_SERVICE_ADDRESS || '127.0.0.1:8801' });
   try {

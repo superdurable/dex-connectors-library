@@ -5,33 +5,61 @@
 from typing import Any
 
 import httpx
-from dex_connectors.sdk import ConnectionRef, Query, Call, SecretString
+from dex_connectors.sdk import ConnectionRef, Mutation, Query, Call, SecretString
 from dex_connectors.sdk.projectconfig import ConnectionKey, LoadedProject
 
 from ..client import Client, Config, Credentials
-from .definitions import CONNECTOR_ID, GET_STATEMENT_RESULT_DEFINITION
-from ..models import GetStatementResultInput, StatementResultPage
+from .definitions import CONNECTOR_ID, CANCEL_STATEMENT_DEFINITION, DESCRIBE_STATEMENT_DEFINITION, EXECUTE_STATEMENT_DEFINITION, GET_STATEMENT_RESULT_DEFINITION, LIST_STATEMENTS_DEFINITION
+from ..models import CancelStatementInput, DescribeStatementInput, ExecuteStatementInput, GetStatementResultInput, ListStatementsInput, StatementCancellation, StatementIdentity, StatementPage, StatementResultPage, StatementStatus
 
 class Connection:
 
-    __slots__ = ('_get_statement_result', '_client', 'reference')
+    __slots__ = ('_get_statement_result', '_execute_statement', '_describe_statement', '_list_statements', '_cancel_statement', '_client', 'reference')
 
     def __init__(self,
         reference: ConnectionRef,
         get_statement_result: Query[GetStatementResultInput, StatementResultPage],
+        execute_statement: Mutation[ExecuteStatementInput, StatementIdentity],
+        describe_statement: Query[DescribeStatementInput, StatementStatus],
+        list_statements: Query[ListStatementsInput, StatementPage],
+        cancel_statement: Mutation[CancelStatementInput, StatementCancellation],
         client: Client | None = None,
     ) -> None:
         reference.validate()
-        if reference.provider != CONNECTOR_ID or get_statement_result is None:
+        if reference.provider != CONNECTOR_ID or get_statement_result is None or execute_statement is None or describe_statement is None or list_statements is None or cancel_statement is None:
             raise ValueError("Amazon Redshift connection provider and operations are required")
         if get_statement_result.definition().operation != GET_STATEMENT_RESULT_DEFINITION.operation:
             raise ValueError("Amazon Redshift connection operation identity differs")
+        if execute_statement.definition().operation != EXECUTE_STATEMENT_DEFINITION.operation:
+            raise ValueError("Amazon Redshift connection operation identity differs")
+        if describe_statement.definition().operation != DESCRIBE_STATEMENT_DEFINITION.operation:
+            raise ValueError("Amazon Redshift connection operation identity differs")
+        if list_statements.definition().operation != LIST_STATEMENTS_DEFINITION.operation:
+            raise ValueError("Amazon Redshift connection operation identity differs")
+        if cancel_statement.definition().operation != CANCEL_STATEMENT_DEFINITION.operation:
+            raise ValueError("Amazon Redshift connection operation identity differs")
         self.reference = reference
         self._get_statement_result = get_statement_result
+        self._execute_statement = execute_statement
+        self._describe_statement = describe_statement
+        self._list_statements = list_statements
+        self._cancel_statement = cancel_statement
         self._client = client
 
     def get_statement_result(self) -> Query[GetStatementResultInput, StatementResultPage]:
         return self._get_statement_result
+
+    def execute_statement(self) -> Mutation[ExecuteStatementInput, StatementIdentity]:
+        return self._execute_statement
+
+    def describe_statement(self) -> Query[DescribeStatementInput, StatementStatus]:
+        return self._describe_statement
+
+    def list_statements(self) -> Query[ListStatementsInput, StatementPage]:
+        return self._list_statements
+
+    def cancel_statement(self) -> Mutation[CancelStatementInput, StatementCancellation]:
+        return self._cancel_statement
 
     async def aclose(self) -> None:
         if self._client is not None:
@@ -49,16 +77,20 @@ setattr(Connection, '__module__', 'dex_connectors.amazon_redshift.connection')
 def new_connection(client: Client, reference: ConnectionRef) -> Connection:
     if client is None:
         raise ValueError("Amazon Redshift client is required")
-    return Connection(reference, client.get_statement_result(), client)
+    return Connection(reference, client.get_statement_result(), client.execute_statement(), client.describe_statement(), client.list_statements(), client.cancel_statement(), client)
 
 setattr(new_connection, '__module__', 'dex_connectors.amazon_redshift.connection')
 
 
 def new_connection_with_operations(
     get_statement_result: Query[GetStatementResultInput, StatementResultPage],
+    execute_statement: Mutation[ExecuteStatementInput, StatementIdentity],
+    describe_statement: Query[DescribeStatementInput, StatementStatus],
+    list_statements: Query[ListStatementsInput, StatementPage],
+    cancel_statement: Mutation[CancelStatementInput, StatementCancellation],
     reference: ConnectionRef,
 ) -> Connection:
-    return Connection(reference, get_statement_result)
+    return Connection(reference, get_statement_result, execute_statement, describe_statement, list_statements, cancel_statement)
 
 setattr(new_connection_with_operations, '__module__', 'dex_connectors.amazon_redshift.connection')
 

@@ -4,11 +4,29 @@
 
 import { branchCase, retryCase, uncertainCase, type Case, newMutation, type MockMutation, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
-import type { ListSocialProfilesInput, SocialProfile, SocialProfilesPage, ListScheduledPostsInput, ScheduledPost, ScheduledPostsPage, SchedulePostInput, ScheduledPostReceipt } from './models.js';
-import { ListSocialProfilesInputSchema, SocialProfileSchema, SocialProfilesPageSchema, ListScheduledPostsInputSchema, ScheduledPostSchema, ScheduledPostsPageSchema, SchedulePostInputSchema, ScheduledPostReceiptSchema } from './models.js';
-import { ProviderID, ListSocialProfilesDefinition, ListScheduledPostsDefinition, SchedulePostDefinition } from './definitions.js';
+import type { GetMessageInput, OutboundMessage, DeleteMessageInput, DeletedMessage, ListSocialProfilesInput, SocialProfile, SocialProfilesPage, ListScheduledPostsInput, ScheduledPost, ScheduledPostsPage, SchedulePostInput, ScheduledPostReceipt } from './models.js';
+import { GetMessageInputSchema, OutboundMessageSchema, DeleteMessageInputSchema, DeletedMessageSchema, ListSocialProfilesInputSchema, SocialProfileSchema, SocialProfilesPageSchema, ListScheduledPostsInputSchema, ScheduledPostSchema, ScheduledPostsPageSchema, SchedulePostInputSchema, ScheduledPostReceiptSchema } from './models.js';
+import { ProviderID, GetMessageDefinition, DeleteMessageDefinition, ListSocialProfilesDefinition, ListScheduledPostsDefinition, SchedulePostDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
+/** Go zero value for GetMessageInput in scripted cases. */
+export const emptyGetMessageInput: GetMessageInput = GetMessageInputSchema.parse({
+  "id": '',
+});
+/** Go zero value for OutboundMessage in scripted cases. */
+export const emptyOutboundMessage: OutboundMessage = OutboundMessageSchema.parse({
+  "id": '',
+  "state": '',
+  "socialProfileId": '',
+});
+/** Go zero value for DeleteMessageInput in scripted cases. */
+export const emptyDeleteMessageInput: DeleteMessageInput = DeleteMessageInputSchema.parse({
+  "id": '',
+});
+/** Go zero value for DeletedMessage in scripted cases. */
+export const emptyDeletedMessage: DeletedMessage = DeletedMessageSchema.parse({
+  "id": '',
+});
 /** Go zero value for ListSocialProfilesInput in scripted cases. */
 export const emptyListSocialProfilesInput: ListSocialProfilesInput = ListSocialProfilesInputSchema.parse({
 });
@@ -51,6 +69,42 @@ export const emptyScheduledPostReceipt: ScheduledPostReceipt = ScheduledPostRece
   "state": '',
   "socialProfileId": '',
 });
+
+/** Script the found branch. */
+export function getMessageFound(value: OutboundMessage, failure?: Failure): Case<OutboundMessage> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getMessageNotFound(value: OutboundMessage, failure?: Failure): Case<OutboundMessage> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getMessageProviderRejected(value: OutboundMessage, failure?: Failure): Case<OutboundMessage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getMessageInvalidResponse(value: OutboundMessage, failure?: Failure): Case<OutboundMessage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getMessageDefect(value: OutboundMessage, failure?: Failure): Case<OutboundMessage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getMessage. */
+export function getMessageRetry(failure: Failure, retryAfterMs = 0): Case<OutboundMessage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getMessage. */
+export function getMessageFoundDefault(): Case<OutboundMessage> {
+  const value = OutboundMessageSchema.parse({"id":"4138476039","scheduledSendTime":"2026-11-15T14:00:00Z","socialProfileId":"115185509","state":"SCHEDULED"});
+  return branchCase("found", value);
+}
+/** Default getMessage scenario. */
+export function getMessageDefault(): Case<OutboundMessage> { return getMessageFoundDefault(); }
+
+/** Script the deleted branch. */
+export function deleteMessageDeleted(value: DeletedMessage, failure?: Failure): Case<DeletedMessage> { return branchCase("deleted", value, failure); }
+/** Script the providerRejected branch. */
+export function deleteMessageProviderRejected(value: DeletedMessage, failure?: Failure): Case<DeletedMessage> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function deleteMessageDefect(value: DeletedMessage, failure?: Failure): Case<DeletedMessage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of deleteMessage. */
+export function deleteMessageRetry(failure: Failure, retryAfterMs = 0): Case<DeletedMessage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario deletedDefault for deleteMessage. */
+export function deleteMessageDeletedDefault(): Case<DeletedMessage> {
+  const value = DeletedMessageSchema.parse({"id":"4138476039"});
+  return branchCase("deleted", value);
+}
+/** Default deleteMessage scenario. */
+export function deleteMessageDefault(): Case<DeletedMessage> { return deleteMessageDeletedDefault(); }
 
 /** Script the listed branch. */
 export function listSocialProfilesListed(value: SocialProfilesPage, failure?: Failure): Case<SocialProfilesPage> { return branchCase("listed", value, failure); }
@@ -108,12 +162,16 @@ export function schedulePostDefault(): Case<ScheduledPostReceipt> { return sched
 
 /** Scripted operations and manifest defaults for this connector. */
 export class GeneratedMock implements Operations {
+  readonly #getMessage: MockQuery<GetMessageInput, OutboundMessage>;
+  readonly #deleteMessage: MockMutation<DeleteMessageInput, DeletedMessage>;
   readonly #listSocialProfiles: MockQuery<ListSocialProfilesInput, SocialProfilesPage>;
   readonly #listScheduledPosts: MockQuery<ListScheduledPostsInput, ScheduledPostsPage>;
   readonly #schedulePost: MockMutation<SchedulePostInput, ScheduledPostReceipt>;
   readonly #connection: Connection;
 
   constructor(connectionName: string) {
+    this.#getMessage = newQuery<GetMessageInput, OutboundMessage>(GetMessageDefinition).default(getMessageDefault());
+    this.#deleteMessage = newMutation<DeleteMessageInput, DeletedMessage>(DeleteMessageDefinition).default(deleteMessageDefault());
     this.#listSocialProfiles = newQuery<ListSocialProfilesInput, SocialProfilesPage>(ListSocialProfilesDefinition).default(listSocialProfilesDefault());
     this.#listScheduledPosts = newQuery<ListScheduledPostsInput, ScheduledPostsPage>(ListScheduledPostsDefinition).default(listScheduledPostsDefault());
     this.#schedulePost = newMutation<SchedulePostInput, ScheduledPostReceipt>(SchedulePostDefinition).default(schedulePostDefault());
@@ -121,10 +179,14 @@ export class GeneratedMock implements Operations {
   }
 
   connection(): Connection { return this.#connection; }
+  getMessage(): MockQuery<GetMessageInput, OutboundMessage> { return this.#getMessage; }
+  deleteMessage(): MockMutation<DeleteMessageInput, DeletedMessage> { return this.#deleteMessage; }
   listSocialProfiles(): MockQuery<ListSocialProfilesInput, SocialProfilesPage> { return this.#listSocialProfiles; }
   listScheduledPosts(): MockQuery<ListScheduledPostsInput, ScheduledPostsPage> { return this.#listScheduledPosts; }
   schedulePost(): MockMutation<SchedulePostInput, ScheduledPostReceipt> { return this.#schedulePost; }
   assertNoFailures(): void {
+    this.#getMessage.assertNoFailures();
+    this.#deleteMessage.assertNoFailures();
     this.#listSocialProfiles.assertNoFailures();
     this.#listScheduledPosts.assertNoFailures();
     this.#schedulePost.assertNoFailures();

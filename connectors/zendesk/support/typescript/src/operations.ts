@@ -4,8 +4,9 @@
 import { definitionMaxSends, newMutationBranch, newMutationRetry, newMutationUncertain, newQueryBranch, newQueryRetry, zeroReceipt, type Call, type Failure, type Mutation, type MutationAttempt, type Query, type QueryAttempt, type ReceiptDraft } from '@superdurable/connectors-sdk';
 import { newFence, type Decision, type Fence } from '@superdurable/connectors-sdk/singledispatch';
 import { CreateTicketDefinition, GetTicketDefinition, SearchTicketsDefinition, UpdateTicketDefinition } from './generated/definitions.js';
+import { decodeSignedInteger, parseJSONNumberTokens, type SignedInteger } from './generated/models.js';
 import type { CreateTicketInput, CreateTicketOutput, GetTicketInput, SearchTicketsInput, SearchTicketsOutput, Ticket, TicketComment, TicketDetails, TicketUser, UpdateTicketInput, UpdateTicketOutput } from './generated/models.js';
-import { zendeskFailure, isBareEmailAddress, type ZendeskClient, type ZendeskExchange, type ZendeskWriteCredentials, header } from './client.js';
+import { zendeskFailure, isBareEmailAddress, type ZendeskClient, type ZendeskExchange, type ZendeskWriteCredentials, header, integerText, isPositiveInteger } from './client.js';
 
 const emptyTime = '0001-01-01T00:00:00Z';
 const zeroTicket: Ticket = { id: 0, agentUrl: '', status: '', createdAt: emptyTime, updatedAt: emptyTime };
@@ -34,7 +35,7 @@ export class SearchTicketsOperation implements Query<SearchTicketsInput, SearchT
     const terminal = queryExchange(result, this.client.receipt(call, result.response), zeroSearch);
     if (terminal) return terminal;
     try {
-      const body = objectJSON(result.response.body);
+      const body = exactObjectJSON(result.response.body);
       if (!Array.isArray(body.results)) throw new Error('search page has no results array');
       const tickets = body.results.map(raw => { const wire = object(raw); if (wire.result_type !== undefined && wire.result_type !== '' && wire.result_type !== 'ticket') throw new Error('search result is not a ticket'); const decoded = decodeTicket(wire, this.client.agentTicketURL).ticket; delete decoded.description; delete decoded.isDescriptionTruncated; return decoded; });
       const meta = body.meta == null ? {} : object(body.meta);
@@ -52,33 +53,34 @@ export class GetTicketOperation implements Query<GetTicketInput, TicketDetails> 
   /** Return the manifest definition. */ definition() { return GetTicketDefinition; }
   /** Read ticket and comment pages. */
   async invoke(call: Call, input: GetTicketInput): Promise<QueryAttempt<TicketDetails>> {
-    if (!validID(input.ticketId) || !Number.isInteger(input.latestCommentLimit ?? 0) || (input.latestCommentLimit ?? 0) < 0 || (input.latestCommentLimit ?? 0) > 20) return queryDefect('getTicket', zeroDetails, 'ticketId or latestCommentLimit is invalid');
+    const requestedLimit = input.latestCommentLimit === undefined ? 0 : Number(integerText(input.latestCommentLimit));
+    if (!isPositiveInteger(input.ticketId) || !Number.isInteger(requestedLimit) || requestedLimit < 0 || requestedLimit > 20) return queryDefect('getTicket', zeroDetails, 'ticketId or latestCommentLimit is invalid');
     const resolved = await this.client.resolveWriteCredentials(call, 'getTicket');
     if (resolved.kind !== 'resolved') return queryCredentialFailure(zeroDetails, resolved);
     const credentials = resolved.credentials;
-    const read = await this.client.exchange(call, credentials, 'getTicket', 'GET', `/tickets/${input.ticketId}`, { include: 'users' });
+    const read = await this.client.exchange(call, credentials, 'getTicket', 'GET', `/tickets/${integerText(input.ticketId)}`, { include: 'users' });
     const readReceipt = this.client.receipt(call, read.response, input.ticketId);
     const terminal = queryExchange(read, readReceipt, zeroDetails);
     if (terminal) return terminal;
     let details: TicketDetails;
     try {
-      const envelope = objectJSON(read.response.body);
+      const envelope = exactObjectJSON(read.response.body);
       const decoded = decodeTicket(object(envelope.ticket), this.client.agentTicketURL).ticket;
-      if (decoded.id !== input.ticketId) throw new Error('ticket response is for another ticket');
+      if (integerText(decoded.id) !== integerText(input.ticketId)) throw new Error('ticket response is for another ticket');
       const users = envelope.users === undefined || envelope.users === null ? [] : array(envelope.users);
-      const requester = users.map(user => decodeUser(object(user))).find(user => user.id === decoded.requesterId && user.id > 0);
+      const requester = users.map(user => decodeUser(object(user))).find(user => isPositiveInteger(user.id) && decoded.requesterId !== undefined && integerText(user.id) === integerText(decoded.requesterId));
       details = { ticket: decoded, latestComments: [], ...(requester ? { requester } : {}) };
     } catch (error) { return queryInvalid('getTicket', zeroDetails, readReceipt, 'Zendesk returned an invalid ticket', error); }
-    const commentLimit = input.latestCommentLimit || 5;
-    const comments = await this.client.exchange(call, credentials, 'getTicket', 'GET', `/tickets/${input.ticketId}/comments`, { 'page[size]': String(commentLimit), sort: '-created_at' });
+    const commentLimit = requestedLimit || 5;
+    const comments = await this.client.exchange(call, credentials, 'getTicket', 'GET', `/tickets/${integerText(input.ticketId)}/comments`, { 'page[size]': String(commentLimit), sort: '-created_at' });
     const receipt = this.client.receipt(call, comments.response, input.ticketId);
     const commentTerminal = queryExchange(comments, receipt, zeroDetails);
     if (commentTerminal) return commentTerminal;
     try {
-      const page = objectJSON(comments.response.body);
+      const page = exactObjectJSON(comments.response.body);
       const rawComments = array(page.comments);
       if (rawComments.length > commentLimit) throw new Error('comment page is larger than requested');
-      const latestComments = rawComments.map(raw => decodeComment(object(raw))).sort((left, right) => compareCommentTimes(right.createdAt, left.createdAt) || right.id - left.id);
+      const latestComments = rawComments.map(raw => decodeComment(object(raw))).sort((left, right) => compareCommentTimes(right.createdAt, left.createdAt) || compareInteger(right.id, left.id));
       const meta = page.meta == null ? {} : object(page.meta);
       return newQueryBranch('found', { ...details, latestComments, ...(optionalBoolean(meta.has_more) ? { hasOlderComments: true } : {}) }, receipt);
     } catch (error) { return queryInvalid('getTicket', zeroDetails, receipt, 'Zendesk returned an invalid comment page', error); }
@@ -269,7 +271,7 @@ function decodeTicketFor(body: Uint8Array, agentTicketURL: string, ticketId: num
 }
 
 /** Report a refusal status whose readable body carries no ticket and no API token, proving Zendesk applied nothing. */
-function isDefiniteRefusal(result: ZendeskExchange): boolean {
+export function isDefiniteRefusal(result: ZendeskExchange): boolean {
   return (result.outcome === 'rejected' || result.outcome === 'notFound') && definiteRefusalStatuses.has(result.response.status)
     && !result.response.hasOversizedBody && !result.response.hasTicketIdentity && !result.response.hasCredentialEcho;
 }
@@ -411,7 +413,12 @@ function object(value: unknown): Record<string, unknown> { if (!value || typeof 
 function objectJSON(body: Uint8Array): Record<string, unknown> { return object(JSON.parse(Buffer.from(body).toString('utf8')) as unknown); }
 function array(value: unknown): unknown[] { if (!Array.isArray(value)) throw new Error('expected array'); return value; }
 function optionalString(value: unknown): string { if (value === undefined || value === null) return ''; if (typeof value !== 'string') throw new Error('expected string'); return value; }
-function optionalNumber(value: unknown): number { if (value === undefined || value === null) return 0; if (typeof value !== 'number' || !Number.isSafeInteger(value)) throw new Error('expected integer'); return value; }
+function exactObjectJSON(body: Uint8Array): Record<string, unknown> { return object(parseJSONNumberTokens(Buffer.from(body).toString('utf8'))); }
+function compareInteger(left: SignedInteger, right: SignedInteger): number {
+  const first = BigInt(integerText(left)), second = BigInt(integerText(right));
+  return first > second ? 1 : first < second ? -1 : 0;
+}
+function optionalInteger(value: unknown): SignedInteger { return decodeSignedInteger(value ?? 0); }
 function optionalBoolean(value: unknown): boolean { if (value === undefined || value === null) return false; if (typeof value !== 'boolean') throw new Error('expected boolean'); return value; }
 function optionalStringArray(value: unknown): string[] { if (value === undefined || value === null) return []; return array(value).map(item => { if (typeof item !== 'string') throw new Error('expected string'); return item; }); }
 function optionalTime(value: unknown): string { if (value === undefined || value === null) return ''; if (typeof value !== 'string') throw new Error('expected time string'); return value; }
@@ -419,28 +426,28 @@ function truncateUTF8(value: string): { value: string; truncated: boolean } { co
 /** Decode one Zendesk ticket object at parity with the Go connector; throws when it is invalid. */
 export function decodeTicketWire(value: unknown, agentTicketURL: string): Ticket { return decodeTicket(object(value), agentTicketURL).ticket; }
 function decodeTicket(wire: Record<string, unknown>, agentTicketURL: string): { ticket: Ticket; updatedStamp: string } {
-  const id = optionalNumber(wire.id); const status = optionalString(wire.status); if (id < 1 || !status) throw new Error('ticket ID or status is missing');
+  const id = optionalInteger(wire.id); const status = optionalString(wire.status); if (!isPositiveInteger(id) || !status) throw new Error('ticket ID or status is missing');
   const createdStamp = optionalTime(wire.created_at); const updatedStamp = optionalTime(wire.updated_at);
   const createdAt = formatGoUTC(createdStamp); const updatedAt = formatGoUTC(updatedStamp);
   const description = truncateUTF8(optionalString(wire.description));
   const tags = optionalStringArray(wire.tags);
   const channel = wire.via === undefined || wire.via === null ? '' : (() => { const via = object(wire.via); return via.channel === undefined ? '' : typeof via.channel === 'string' ? via.channel : JSON.stringify(via.channel).trim(); })();
-  const ticket: Ticket = { id, agentUrl: `${agentTicketURL}${id}`, status, createdAt, updatedAt,
+  const ticket: Ticket = { id, agentUrl: `${agentTicketURL}${integerText(id)}`, status, createdAt, updatedAt,
     ...(optionalString(wire.subject) ? { subject: optionalString(wire.subject) } : {}), ...(description.value ? { description: description.value } : {}),
     ...(description.truncated ? { isDescriptionTruncated: true } : {}),
-    ...(optionalNumber(wire.custom_status_id) ? { customStatusId: optionalNumber(wire.custom_status_id) } : {}),
+    ...(optionalInteger(wire.custom_status_id) ? { customStatusId: optionalInteger(wire.custom_status_id) } : {}),
     ...(optionalString(wire.priority) ? { priority: optionalString(wire.priority) } : {}), ...(optionalString(wire.type) ? { type: optionalString(wire.type) } : {}),
-    ...(optionalNumber(wire.requester_id) ? { requesterId: optionalNumber(wire.requester_id) } : {}), ...(optionalNumber(wire.submitter_id) ? { submitterId: optionalNumber(wire.submitter_id) } : {}),
-    ...(optionalNumber(wire.assignee_id) ? { assigneeId: optionalNumber(wire.assignee_id) } : {}), ...(optionalNumber(wire.group_id) ? { groupId: optionalNumber(wire.group_id) } : {}),
-    ...(optionalNumber(wire.organization_id) ? { organizationId: optionalNumber(wire.organization_id) } : {}), ...(optionalNumber(wire.brand_id) ? { brandId: optionalNumber(wire.brand_id) } : {}),
+    ...(optionalInteger(wire.requester_id) ? { requesterId: optionalInteger(wire.requester_id) } : {}), ...(optionalInteger(wire.submitter_id) ? { submitterId: optionalInteger(wire.submitter_id) } : {}),
+    ...(optionalInteger(wire.assignee_id) ? { assigneeId: optionalInteger(wire.assignee_id) } : {}), ...(optionalInteger(wire.group_id) ? { groupId: optionalInteger(wire.group_id) } : {}),
+    ...(optionalInteger(wire.organization_id) ? { organizationId: optionalInteger(wire.organization_id) } : {}), ...(optionalInteger(wire.brand_id) ? { brandId: optionalInteger(wire.brand_id) } : {}),
     ...(tags.length ? { tags } : {}),
     ...(optionalString(wire.external_id) ? { externalId: optionalString(wire.external_id) } : {}), ...(channel ? { channel } : {}),
     ...(optionalTime(wire.due_at) ? { dueAt: formatGoUTC(optionalTime(wire.due_at)) } : {}) };
   return { ticket, updatedStamp };
 }
-function decodeTicketEnvelope(body: Uint8Array, agentTicketURL: string): { ticket: Ticket; updatedStamp: string } { return decodeTicket(object(objectJSON(body).ticket), agentTicketURL); }
-function decodeUser(wire: Record<string, unknown>): TicketUser { return { id: optionalNumber(wire.id), ...(optionalString(wire.name) ? { name: optionalString(wire.name) } : {}), ...(optionalString(wire.email) ? { email: optionalString(wire.email) } : {}), ...(optionalString(wire.role) ? { role: optionalString(wire.role) } : {}) }; }
-function decodeComment(wire: Record<string, unknown>): TicketComment { const id = optionalNumber(wire.id); if (id < 1) throw new Error('comment ID is missing'); const body = truncateUTF8(optionalString(wire.plain_body) || optionalString(wire.body)); return { id, isPublic: optionalBoolean(wire.public), body: body.value, createdAt: formatGoUTC(optionalTime(wire.created_at)), ...(optionalNumber(wire.author_id) ? { authorId: optionalNumber(wire.author_id) } : {}), ...(body.truncated ? { isBodyTruncated: true } : {}) }; }
+function decodeTicketEnvelope(body: Uint8Array, agentTicketURL: string): { ticket: Ticket; updatedStamp: string } { return decodeTicket(object(exactObjectJSON(body).ticket), agentTicketURL); }
+function decodeUser(wire: Record<string, unknown>): TicketUser { return { id: optionalInteger(wire.id), ...(optionalString(wire.name) ? { name: optionalString(wire.name) } : {}), ...(optionalString(wire.email) ? { email: optionalString(wire.email) } : {}), ...(optionalString(wire.role) ? { role: optionalString(wire.role) } : {}) }; }
+function decodeComment(wire: Record<string, unknown>): TicketComment { const id = optionalInteger(wire.id); if (!isPositiveInteger(id)) throw new Error('comment ID is missing'); const body = truncateUTF8(optionalString(wire.plain_body) || optionalString(wire.body)); return { id, isPublic: optionalBoolean(wire.public), body: body.value, createdAt: formatGoUTC(optionalTime(wire.created_at)), ...(optionalInteger(wire.author_id) ? { authorId: optionalInteger(wire.author_id) } : {}), ...(body.truncated ? { isBodyTruncated: true } : {}) }; }
 function queryExchange<T>(result: ZendeskExchange, receipt: ReceiptDraft, zero: T): QueryAttempt<T> | undefined { if (result.outcome === 'success') return undefined; if (result.outcome === 'retry') return newQueryRetry(result.failure, result.retryAfterMs); const branch = result.outcome === 'notFound' ? 'notFound' : result.outcome === 'invalid' ? 'invalidResponse' : result.outcome === 'defect' ? 'defect' : 'providerRejected'; return newQueryBranch(branch, zero, receipt, result.failure); }
 function mutationExchange<T>(result: ZendeskExchange, receipt: ReceiptDraft, zero: T): MutationAttempt<T> | undefined { if (result.outcome === 'success') return undefined; if (result.outcome === 'retry') return newMutationRetry(result.failure, result.retryAfterMs); const branch = result.outcome === 'notFound' ? 'notFound' : result.outcome === 'invalid' ? 'invalidResponse' : result.outcome === 'defect' ? 'defect' : 'providerRejected'; return newMutationBranch(branch, zero, receipt, result.failure); }
 /** Select defect for a terminal credential failure and retry a transient one. */

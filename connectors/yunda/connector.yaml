@@ -9,8 +9,10 @@ metadata:
   version: v0.1.0
 spec:
   languages:
-    python: {version: v0.1.0, operations: [getWaybillBalance], triggers: []}
-    typescript: {version: v0.1.0, package: "@superdurable/connector-yunda", operations: [getWaybillBalance], triggers: []}
+    rust: {version: v0.1.0, package: dex-connector-yunda, operations: [getWaybillBalance], triggers: []}
+    java: {version: v0.1.0, package: io.superdurable:dex-connector-yunda, operations: [getWaybillBalance], triggers: []}
+    python: {version: v0.1.1, operations: [getWaybillBalance], triggers: []}
+    typescript: {version: v0.1.1, package: "@superdurable/connector-yunda", operations: [getWaybillBalance], triggers: []}
   provider: yunda
   codegen:
     go:

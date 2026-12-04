@@ -11,23 +11,25 @@ from dex_connectors.sdk.projectconfig.provider import RefreshingCredentialProvid
 from dex_connectors.sdk.oauthtoken import ManifestCredentialRefreshDriver
 
 from ..client import Client, Config, Credentials
-from .definitions import CONNECTOR_ID, LIST_SCHEDULED_POSTS_DEFINITION, LIST_SOCIAL_PROFILES_DEFINITION, SCHEDULE_POST_DEFINITION
+from .definitions import CONNECTOR_ID, DELETE_MESSAGE_DEFINITION, GET_MESSAGE_DEFINITION, LIST_SCHEDULED_POSTS_DEFINITION, LIST_SOCIAL_PROFILES_DEFINITION, SCHEDULE_POST_DEFINITION
 from .refresh import AUTHORIZATION, CREDENTIAL_FIELDS
-from ..models import ListScheduledPostsInput, ListSocialProfilesInput, SchedulePostInput, ScheduledPostReceipt, ScheduledPostsPage, SocialProfilesPage
+from ..models import DeleteMessageInput, DeletedMessage, GetMessageInput, ListScheduledPostsInput, ListSocialProfilesInput, OutboundMessage, SchedulePostInput, ScheduledPostReceipt, ScheduledPostsPage, SocialProfilesPage
 
 class Connection:
 
-    __slots__ = ('_list_social_profiles', '_list_scheduled_posts', '_schedule_post', '_client', 'reference')
+    __slots__ = ('_list_social_profiles', '_list_scheduled_posts', '_schedule_post', '_get_message', '_delete_message', '_client', 'reference')
 
     def __init__(self,
         reference: ConnectionRef,
         list_social_profiles: Query[ListSocialProfilesInput, SocialProfilesPage],
         list_scheduled_posts: Query[ListScheduledPostsInput, ScheduledPostsPage],
         schedule_post: Mutation[SchedulePostInput, ScheduledPostReceipt],
+        get_message: Query[GetMessageInput, OutboundMessage],
+        delete_message: Mutation[DeleteMessageInput, DeletedMessage],
         client: Client | None = None,
     ) -> None:
         reference.validate()
-        if reference.provider != CONNECTOR_ID or list_social_profiles is None or list_scheduled_posts is None or schedule_post is None:
+        if reference.provider != CONNECTOR_ID or list_social_profiles is None or list_scheduled_posts is None or schedule_post is None or get_message is None or delete_message is None:
             raise ValueError("Hootsuite connection provider and operations are required")
         if list_social_profiles.definition().operation != LIST_SOCIAL_PROFILES_DEFINITION.operation:
             raise ValueError("Hootsuite connection operation identity differs")
@@ -35,10 +37,16 @@ class Connection:
             raise ValueError("Hootsuite connection operation identity differs")
         if schedule_post.definition().operation != SCHEDULE_POST_DEFINITION.operation:
             raise ValueError("Hootsuite connection operation identity differs")
+        if get_message.definition().operation != GET_MESSAGE_DEFINITION.operation:
+            raise ValueError("Hootsuite connection operation identity differs")
+        if delete_message.definition().operation != DELETE_MESSAGE_DEFINITION.operation:
+            raise ValueError("Hootsuite connection operation identity differs")
         self.reference = reference
         self._list_social_profiles = list_social_profiles
         self._list_scheduled_posts = list_scheduled_posts
         self._schedule_post = schedule_post
+        self._get_message = get_message
+        self._delete_message = delete_message
         self._client = client
 
     def list_social_profiles(self) -> Query[ListSocialProfilesInput, SocialProfilesPage]:
@@ -49,6 +57,12 @@ class Connection:
 
     def schedule_post(self) -> Mutation[SchedulePostInput, ScheduledPostReceipt]:
         return self._schedule_post
+
+    def get_message(self) -> Query[GetMessageInput, OutboundMessage]:
+        return self._get_message
+
+    def delete_message(self) -> Mutation[DeleteMessageInput, DeletedMessage]:
+        return self._delete_message
 
     async def aclose(self) -> None:
         if self._client is not None:
@@ -66,7 +80,7 @@ setattr(Connection, '__module__', 'dex_connectors.hootsuite.connection')
 def new_connection(client: Client, reference: ConnectionRef) -> Connection:
     if client is None:
         raise ValueError("Hootsuite client is required")
-    return Connection(reference, client.list_social_profiles(), client.list_scheduled_posts(), client.schedule_post(), client)
+    return Connection(reference, client.list_social_profiles(), client.list_scheduled_posts(), client.schedule_post(), client.get_message(), client.delete_message(), client)
 
 setattr(new_connection, '__module__', 'dex_connectors.hootsuite.connection')
 
@@ -75,9 +89,11 @@ def new_connection_with_operations(
     list_social_profiles: Query[ListSocialProfilesInput, SocialProfilesPage],
     list_scheduled_posts: Query[ListScheduledPostsInput, ScheduledPostsPage],
     schedule_post: Mutation[SchedulePostInput, ScheduledPostReceipt],
+    get_message: Query[GetMessageInput, OutboundMessage],
+    delete_message: Mutation[DeleteMessageInput, DeletedMessage],
     reference: ConnectionRef,
 ) -> Connection:
-    return Connection(reference, list_social_profiles, list_scheduled_posts, schedule_post)
+    return Connection(reference, list_social_profiles, list_scheduled_posts, schedule_post, get_message, delete_message)
 
 setattr(new_connection_with_operations, '__module__', 'dex_connectors.hootsuite.connection')
 

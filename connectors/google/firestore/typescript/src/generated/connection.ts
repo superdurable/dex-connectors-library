@@ -2,14 +2,28 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { ConnectionRefSchema, type ConnectionRef, type Query } from '@superdurable/connectors-sdk';
+import { ConnectionRefSchema, type ConnectionRef, type Mutation, type Query } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
 import { newRefreshingCredentialProvider, type CredentialDecoder, type CredentialEncoder, type SharedCredentialDecoder } from '@superdurable/connectors-sdk/projectconfig';
-import type { ListDocumentsInput, DocumentsPage } from './models.js';
+import type { ListDocumentsInput, DocumentDetailsPage, GetDocumentInput, FirestoreDocument, WriteDocumentInput, RunDocumentQueryInput, QueriedDocuments, ListRootCollectionsInput, CollectionsPage, DocumentsPage } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
 export interface Operations {
+  /** Invoke listDocumentDetails through this connection. */
+  listDocumentDetails(): Query<ListDocumentsInput, DocumentDetailsPage>;
+  /** Invoke getDocument through this connection. */
+  getDocument(): Query<GetDocumentInput, FirestoreDocument>;
+  /** Invoke createDocument through this connection. */
+  createDocument(): Mutation<WriteDocumentInput, FirestoreDocument>;
+  /** Invoke putDocument through this connection. */
+  putDocument(): Mutation<WriteDocumentInput, FirestoreDocument>;
+  /** Invoke deleteDocument through this connection. */
+  deleteDocument(): Mutation<GetDocumentInput, FirestoreDocument>;
+  /** Invoke runDocumentQuery through this connection. */
+  runDocumentQuery(): Query<RunDocumentQueryInput, QueriedDocuments>;
+  /** Invoke listRootCollections through this connection. */
+  listRootCollections(): Query<ListRootCollectionsInput, CollectionsPage>;
   /** Invoke listDocuments through this connection. */
   listDocuments(): Query<ListDocumentsInput, DocumentsPage>;
 }

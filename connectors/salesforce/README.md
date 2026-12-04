@@ -1,6 +1,6 @@
 # Salesforce Connector
 
-Install the Go module with `go get github.com/superdurable/dex-connectors-library/connectors/salesforce/go@v0.26.0`.
+Install the Go module with `go get github.com/superdurable/dex-connectors-library/connectors/salesforce/go@v0.26.1`.
 
 Moved from `github.com/superdurable/dex-connectors-library/connectors/salesforce`.
 
@@ -22,6 +22,8 @@ Step factories:
 - `salesforce.NewUpdateRecordStep` updates the named fields of one record by ID.
 - `salesforce.NewCreateRecordStep` creates one record without requiring an External ID field. It bounds ambiguous POST retries to three possible sends and selects `uncertain` when the outcome cannot be confirmed.
 - `salesforce.NewDeleteRecordStep` deletes one record by ID. Repeating the request converges on absence.
+
+Python and TypeScript v0.3.0 also provide create and delete Steps. The create Step retries a proved pre-send connection failure without consuming a send, and it reads back a checkpointed Salesforce ID before considering another create. The [Python Contact example](python/examples/record_lookup/README.md#create-and-delete-a-disposable-contact) and [TypeScript Contact example](typescript/examples/record-lookup/README.md#create-and-delete-a-disposable-contact) run both operations.
 
 The `recordModifiedPolled` Trigger starts a Flow for each record of one object
 that is created or modified, read by polling SOQL with a durable cursor. See
@@ -381,7 +383,7 @@ Flow, which reads the record back, or records that it was deleted first.
 
 The [Python record changes](python/examples/record_changes) example ports
 `record-changes` to the Python package, which implements `recordModifiedPolled`
-from `dex-connector-salesforce==0.2.1` with cursor documents and event IDs
+from `dex-connector-salesforce==0.3.0` with cursor documents and event IDs
 that match Go's byte for byte. Its real Dex integration tests cover the
 baseline, one Flow per change, `Id` paging of a bulk load, a
 `REQUEST_LIMIT_EXCEEDED` pause, a record deleted before the read-back, restart
@@ -400,8 +402,8 @@ org API access have not been verified for the Python port.
 
 ### TypeScript port
 
-The TypeScript package `@superdurable/connector-salesforce@0.2.1` implements
-all four operations and the `recordModifiedPolled` Trigger through the
+The TypeScript package `@superdurable/connector-salesforce@0.3.0` implements
+all six operations and the `recordModifiedPolled` Trigger through the
 Connector SDK 0.12.0 and uses generated Salesforce OAuth and JWT bearer refresh
 declarations. Its Trigger cursor documents and event IDs match Go's byte for
 byte, and the [`examples/record-changes`](typescript/examples/record-changes)

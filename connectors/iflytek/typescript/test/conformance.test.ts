@@ -16,7 +16,7 @@ async function invokeIFLYTEK(scenario: Scenario, recorder: ExchangeRecorder) {
   if (scenario.operation !== 'createChatCompletion') throw new Error(`unknown IFLYTEK operation ${scenario.operation}`);
   return withScenarioHTTPServer(recorder, async baseUrl => {
     const credentials: Credentials = { apiPassword: new SecretString('spark-test-password') };
-    const client = new IFLYTEKClient({ ...(scenario.name === 'createChatCompletion-oversized' ? { maxResponseBytes: 16 } : {}) }, new StaticCredentialProvider<Credentials>([[connection, credentials]]), {
+    const client = new IFLYTEKClient({ ...(scenario.name.startsWith('createChatCompletion-oversized') ? { maxResponseBytes: 16 } : {}) }, new StaticCredentialProvider<Credentials>([[connection, credentials]]), {
       send: request => {
         if (scenario.exchanges[0]?.transportFailure) {
           recorder.record({ method: request.method, url: request.url, headers: request.headers ?? {}, body: request.body });

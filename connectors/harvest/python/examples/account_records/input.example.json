@@ -1,0 +1,5 @@
+{
+  "operation": "listInvoices",
+  "state": "open",
+  "perPage": 10
+}

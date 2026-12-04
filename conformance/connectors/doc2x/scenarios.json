@@ -636,6 +636,820 @@
       },
       "name": "getParseStatus-missing-key",
       "operation": "getParseStatus"
+    },
+    {
+      "callId": "0d870c7a-c947-5f5f-a448-f6329e367535",
+      "exchanges": [
+        {
+          "body": "{\"CODE\":\"success\",\"DATA\":{\"STATUS\":\"failed\",\"PROGRESS\":7}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v2/parse/status",
+          "query": {
+            "uid": [
+              "task-123"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "progress": 7,
+          "status": "failed"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "uid": "task-123"
+      },
+      "name": "getParseStatus-mixed-case",
+      "operation": "getParseStatus"
+    },
+    {
+      "callId": "840cb407-18ba-59f5-b2bd-3a97e9294a36",
+      "exchanges": [
+        {
+          "body": "{\"code\":\"success\",\"data\":{\"status\":\"processing\",\"progress\":null}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v2/parse/status",
+          "query": {
+            "uid": [
+              "task-123"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "progress": 0,
+          "status": "processing"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "uid": "task-123"
+      },
+      "name": "getParseStatus-null-progress",
+      "operation": "getParseStatus"
+    },
+    {
+      "callId": "30aef1e4-f6ce-5057-8e65-9d70faf6f2a1",
+      "exchanges": [
+        {
+          "body": "{\"code\":\"success\",\"data\":{\"status\":\"success\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v2/parse/status",
+          "query": {
+            "uid": [
+              "task-123"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "progress": 0,
+          "status": "success"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "uid": "task-123"
+      },
+      "name": "getParseStatus-missing-progress",
+      "operation": "getParseStatus"
+    },
+    {
+      "callId": "05e0a703-5df7-5062-8710-2481d485c42d",
+      "exchanges": [
+        {
+          "body": "null",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v2/parse/status",
+          "query": {
+            "uid": [
+              "task-123"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "progress": 0,
+          "status": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "uid": "task-123"
+      },
+      "name": "getParseStatus-null-envelope",
+      "operation": "getParseStatus"
+    },
+    {
+      "callId": "23fb3350-3d12-580a-aacd-edcd583dfcca",
+      "exchanges": [
+        {
+          "body": "{\"code\":null,\"data\":{\"status\":null}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v2/parse/status",
+          "query": {
+            "uid": [
+              "task-123"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "progress": 0,
+          "status": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "uid": "task-123"
+      },
+      "name": "getParseStatus-null-code",
+      "operation": "getParseStatus"
+    },
+    {
+      "callId": "af3b33b5-fa3c-5f37-b400-9b465822aebf",
+      "exchanges": [
+        {
+          "body": "{\"code\":7}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v2/parse/status",
+          "query": {
+            "uid": [
+              "task-123"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "progress": 0,
+          "status": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "uid": "task-123"
+      },
+      "name": "getParseStatus-invalid-code-type",
+      "operation": "getParseStatus"
+    },
+    {
+      "callId": "0da61052-ac8b-502f-ab50-362d5dc9e6e5",
+      "exchanges": [
+        {
+          "body": "{\"code\":\"denied\",\"data\":{\"progress\":\"0\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v2/parse/status",
+          "query": {
+            "uid": [
+              "task-123"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "progress": 0,
+          "status": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "uid": "task-123"
+      },
+      "name": "getParseStatus-invalid-data-before-rejection",
+      "operation": "getParseStatus"
+    },
+    {
+      "callId": "1b72f0b8-a3a3-5c58-84ca-34955760573b",
+      "exchanges": [
+        {
+          "body": "{\"code\":\"success\",\"data\":{\"status\":\"success\",\"progress\":1.0}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v2/parse/status",
+          "query": {
+            "uid": [
+              "task-123"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "progress": 0,
+          "status": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "uid": "task-123"
+      },
+      "name": "getParseStatus-decimal-progress",
+      "operation": "getParseStatus"
+    },
+    {
+      "callId": "fb6c541a-8568-55a8-a413-4eaff495cf0e",
+      "exchanges": [
+        {
+          "body": "{\"code\":\"error\",\"data\":{\"progress\":9223372036854775808}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v2/parse/status",
+          "query": {
+            "uid": [
+              "task-123"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "progress": 0,
+          "status": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "uid": "task-123"
+      },
+      "name": "getParseStatus-overflow-before-rejection",
+      "operation": "getParseStatus"
+    },
+    {
+      "callId": "f750f8ac-d6c3-5e83-8e87-efa30521466e",
+      "exchanges": [
+        {
+          "body": "{\"code\":\"error\",\"data\":{\"progress\":9223372036854775807}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v2/parse/status",
+          "query": {
+            "uid": [
+              "task-123"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "progress": 0,
+          "status": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "uid": "task-123"
+      },
+      "name": "getParseStatus-bounded-before-rejection",
+      "operation": "getParseStatus"
+    },
+    {
+      "callId": "c764a83a-1dc9-5a0e-b340-53468fe9fa96",
+      "exchanges": [
+        {
+          "body": "{\"code\":\"success\",\"data\":{\"status\":[\"success\"]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v2/parse/status",
+          "query": {
+            "uid": [
+              "task-123"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "progress": 0,
+          "status": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "uid": "task-123"
+      },
+      "name": "getParseStatus-array-state",
+      "operation": "getParseStatus"
+    },
+    {
+      "callId": "40d04f09-8a9a-5ac2-a832-78cbf67ecdfe",
+      "exchanges": [
+        {
+          "body": "{\"code\":\"success\",\"data\":{\"status\":\"success\",\"ignored\":NaN}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v2/parse/status",
+          "query": {
+            "uid": [
+              "task-123"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "progress": 0,
+          "status": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "uid": "task-123"
+      },
+      "name": "getParseStatus-invalid-nonfinite",
+      "operation": "getParseStatus"
+    },
+    {
+      "callId": "28f0cf8b-36c6-5d42-8a2d-dc230e2860f0",
+      "exchanges": [
+        {
+          "body": "{\"code\":\"success\",\"data\":{\"status\":\"success\",\"progress\":100,\"result\":{\"pages\":[{\"md\":\"private document text\"}]},\"url\":\"https://secret.example\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v2/parse/status",
+          "query": {
+            "uid": [
+              "界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界x"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "progress": 100,
+          "status": "success"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "uid": "界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界x"
+      },
+      "name": "getParseStatus-utf8-uid-boundary",
+      "operation": "getParseStatus"
+    },
+    {
+      "callId": "7639158a-a0ba-53ba-a946-503001839828",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "progress": 0,
+          "status": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "uid": "界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界"
+      },
+      "name": "getParseStatus-utf8-uid-above-limit",
+      "operation": "getParseStatus"
+    },
+    {
+      "callId": "c2f708a6-2181-58b0-8e6d-a6c7fa8b3f8c",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "progress": 0,
+          "status": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "uid": "task"
+      },
+      "name": "getParseStatus-next-line-uid",
+      "operation": "getParseStatus"
+    },
+    {
+      "callId": "fe8bd449-20d8-5622-b051-69e1dcfc8459",
+      "exchanges": [
+        {
+          "body": "{\"code\":\"success\",\"data\":{\"status\":\"success\",\"progress\":100,\"result\":{\"pages\":[{\"md\":\"private document text\"}]},\"url\":\"https://secret.example\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v2/parse/status",
+          "query": {
+            "uid": [
+              "﻿task\u0026*~ /+"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "progress": 100,
+          "status": "success"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "uid": "﻿task\u0026*~ /+"
+      },
+      "name": "getParseStatus-bom-uid",
+      "operation": "getParseStatus"
+    },
+    {
+      "callId": "8082e94d-7d8b-5431-b253-666d74362cdd",
+      "exchanges": [
+        {
+          "body": "{\"code\":\"success\",\"data\":{\"status\":\"success\",\"progress\":100,\"result\":{\"pages\":[{\"md\":\"private document text\"}]},\"url\":\"https://secret.example\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v2/parse/status",
+          "query": {
+            "uid": [
+              "\u001etask"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "progress": 100,
+          "status": "success"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "uid": "\u001etask"
+      },
+      "name": "getParseStatus-information-separator-uid",
+      "operation": "getParseStatus"
+    },
+    {
+      "callId": "14923046-de2f-5296-9e6a-ca0c90ade60c",
+      "exchanges": [
+        {
+          "body": "{\"code\":\"success\",\"data\":{\"status\":\"success\",\"progress\":100,\"result\":{\"pages\":[{\"md\":\"private document text\"}]},\"url\":\"https://secret.example\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v2/parse/status",
+          "query": {
+            "uid": [
+              "task-123"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHORIZATION",
+        "output": {
+          "progress": 0,
+          "status": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "uid": "task-123"
+      },
+      "name": "getParseStatus-forbidden",
+      "operation": "getParseStatus"
+    },
+    {
+      "callId": "e44bc3bf-d765-52b6-9f19-061cf5b6a56d",
+      "exchanges": [
+        {
+          "body": "{\"code\":\"success\",\"data\":{\"status\":\"success\",\"progress\":100,\"result\":{\"pages\":[{\"md\":\"private document text\"}]},\"url\":\"https://secret.example\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v2/parse/status",
+          "query": {
+            "uid": [
+              "task-123"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "progress": 0,
+          "status": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "uid": "task-123"
+      },
+      "name": "getParseStatus-not-found",
+      "operation": "getParseStatus"
+    },
+    {
+      "callId": "b3234f62-f57d-5556-a400-54eb04ba2625",
+      "exchanges": [
+        {
+          "body": "{\"code\":\"success\",\"data\":{\"status\":\"success\",\"progress\":100,\"result\":{\"pages\":[{\"md\":\"private document text\"}]},\"url\":\"https://secret.example\"}}",
+          "headers": {
+            "Retry-After": "17"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v2/parse/status",
+          "query": {
+            "uid": [
+              "task-123"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret"
+            ]
+          },
+          "status": 408
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 17000,
+        "uncertain": false
+      },
+      "input": {
+        "uid": "task-123"
+      },
+      "name": "getParseStatus-timeout",
+      "operation": "getParseStatus"
     }
   ],
   "schemaVersion": 1

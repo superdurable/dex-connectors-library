@@ -1,24 +1,28 @@
 # GitHub Python connector
 
-`dex-connector-github` implements the six GitHub Query operations declared in
-[`connector.yaml`](../connector.yaml): `getAuthenticatedProfile`,
-`listPublicRepositories`, `listMergedPullRequests`, `listPullRequestFiles`,
-`listReleases`, and `listCommits`. Its Python release is `v0.2.0`; the Go release
-version remains independent. The Go-only `listIssues` and `createIssue`
-operations and their `github-oauth-repository` authorization method are not
-implemented here, and the conformance test replays only the six Queries.
+Version `v0.3.0` provides all seven Queries and four Mutations. Read the authenticated
+profile, public repositories, merged pull requests, pull request files, releases,
+commits or issues. Use `createIssue` and `createIssueComment` to file and
+comment on issues. Use `setIssueState` to close or reopen an issue and
+`replaceIssueLabels` to replace or clear all its labels.
 
-The generated project connection resolves credentials at call time and uses the
-manifest-driven OAuth refresh driver. It requests `read:user`, `user:email`, and
-`offline_access` during authorization. The provider responses must advertise
-exactly `read:user` and `user:email` in `X-OAuth-Scopes`; broader scopes select
-`insufficientScope`. The package never stores tokens in Flow input, Attributes,
-Results, receipts, or logs.
+The generated project connection resolves credentials at call time with the
+manifest's OAuth refresh driver. Profile, repository, change and release reads
+require exactly `read:user` and `user:email`. The issue page Query checks the
+grant against the selected authorization method. A repository connection
+requires exactly `repo`. All four issue writes require the repository method and
+select `insufficientScope` before sending a write on a public connection.
 
-A credential failure selects `defect` only when reconnection is required: the
-connection needs reauthorization, is missing or not selected, the credential
-broker refused it, or the stored material is malformed. Every other credential
-failure, such as an unavailable broker, returns Retry without contacting GitHub.
+The issue page Query selects `defect` when credential resolution fails, as in
+Go. The other operations retry a transient credential failure. A missing,
+revoked or unusable credential selects `defect`.
+
+The two creation Steps use single-dispatch checkpoints from `dex-connectors-sdk`
+`0.14.0`. They search for the authenticated account's Call ID marker before
+resending after an unknown outcome. Each Step accepts `max_sends_override`
+from 1 to 10 and defaults to 3. A prior possible send and an unavailable
+authorization can select `uncertain`, allowing the caller to reconcile.
+A confirmed resource ID supports direct recovery after a lost Step result.
 
 The manifest declares two authorization methods, so the generated `Credentials`
 dataclass begins with `auth_method_id`, which defaults to `github-oauth`, and
@@ -27,14 +31,19 @@ its other fields are optional. Construct it with keyword arguments, such as
 refresh_token=...)`. A credential stored without a method decodes as
 `github-oauth`.
 
-The [profile example](examples/profile/README.md) is the runnable consuming
-application. Its Worker entrypoint is `examples/profile/main.py`; the Flow
-source is `examples/profile/flow.py`. The real Dex integration test runs that
-Flow with an inert local provider stand-in. Provider replay tests use the
-Go-recorded scenarios in [`conformance/connectors/github`](../../../conformance/connectors/github/).
+Injected connections keep the original six positional Queries and reference argument.
+Pass additional issue operations to `new_connection_with_operations` by keyword.
+A client or project connection binds every supported operation.
 
-From this directory, run `uv sync` and `uv run pytest -q tests`. With a local
-Dex stack running, set `DEX_FLOW_SERVICE_ADDRESS` to its gRPC address and run
-`uv run pytest -q examples/profile/integration_test.py`. The local integration
-test does not authorize against GitHub.com. Use Dex Web Connections and the
-GitHub OAuth App guide in the manifest for live provider authorization.
+## Runnable examples
+
+- The [profile Flow](examples/profile/README.md) stores the connected account's verified profile.
+- The [repository issue page Flow](examples/repository_issues/README.md) preserves pagination and bounds each Markdown body.
+- The [issue filing Flow](examples/issue_filing/README.md) opens an issue and adds a comment to its confirmed number.
+- The [issue update Flows](examples/issue_updates/README.md) set an issue's state and replace its labels.
+
+Run `uv sync --locked` and `uv run pytest -q tests` from this directory.
+With `DEX_FLOW_SERVICE_ADDRESS` set to a running Dex service, run
+`uv run pytest -q examples` to exercise the Workers with fixture responses.
+Provider replay checks the published Python operation contracts against the
+[Go recordings](../../../conformance/connectors/github/).

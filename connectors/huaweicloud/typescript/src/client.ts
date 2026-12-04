@@ -49,7 +49,10 @@ export class HuaweiCloudClient {
     let response: ProviderResponse;
     try { response = await this.send(request); }
     catch (error) {
-      if (error instanceof BodyTooLargeError && error.status !== undefined) return { response: { status: error.status, headers: error.headers ?? {}, body: new Uint8Array() }, error: 'tooLarge', retryAfterMs: 0 };
+      if (error instanceof BodyTooLargeError && error.status !== undefined) {
+        const headers = error.headers ?? {};
+        return { response: { status: error.status, headers, body: new Uint8Array() }, error: 'tooLarge', retryAfterMs: parseRetryAfter(header(headers, 'retry-after')) };
+      }
       return { error: 'transport', retryAfterMs: 0 };
     }
     return { response, error: response.body.length > this.maxResponseBytes ? 'tooLarge' : undefined, retryAfterMs: parseRetryAfter(header(response.headers, 'retry-after')) };
@@ -74,12 +77,14 @@ export class ListAccessibleProjectsOperation implements Query<ListAccessibleProj
     const projectFailure = classifyExchange(projectExchange, 200);
     if (projectFailure) return projectFailure;
     let wire: unknown;
-    try { wire = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(projectExchange.response!.body)) as unknown; } catch { return branch('invalidResponse', 'PROTOCOL'); }
-    if (!isObject(wire) || !Array.isArray(wire.projects)) return branch('invalidResponse', 'PROTOCOL');
+    try { wire = JSON.parse(new TextDecoder().decode(projectExchange.response!.body)) as unknown; } catch { return branch('invalidResponse', 'PROTOCOL'); }
+    const rows = iamFields(wire)?.projects;
+    if (!Array.isArray(rows)) return branch('invalidResponse', 'PROTOCOL');
     const projects: ListAccessibleProjectsOutput['projects'] = [];
-    for (const project of wire.projects) {
-      if (!isObject(project) || typeof project.id !== 'string' || !project.id || typeof project.name !== 'string' || typeof project.enabled !== 'boolean' || typeof project.domain_id !== 'string' || !project.domain_id) return branch('invalidResponse', 'PROTOCOL');
-      projects.push({ id: project.id, name: project.name, enabled: project.enabled, domainId: project.domain_id });
+    for (const row of rows) {
+      const project = iamFields(row);
+      if (!project || typeof project.id !== 'string' || !project.id || (project.name != null && typeof project.name !== 'string') || typeof project.enabled !== 'boolean' || typeof project.domain_id !== 'string' || !project.domain_id) return branch('invalidResponse', 'PROTOCOL');
+      projects.push({ id: project.id, name: project.name ?? '', enabled: project.enabled, domainId: project.domain_id });
     }
     return newQueryBranch('found', { projects });
   }
@@ -94,9 +99,12 @@ function classifyExchange(exchange: Exchange, expectedStatus: number): QueryAtte
   if (status !== expectedStatus) return branch('providerRejected', status === 401 ? 'AUTHENTICATION' : status === 403 ? 'AUTHORIZATION' : 'PROVIDER_REJECTION');
   return undefined;
 }
-function validCredential(value: string): boolean { return !!value && value.length <= 512 && [...value].every(character => character.charCodeAt(0) >= 32 && character.charCodeAt(0) !== 127) && value.trim() === value; }
+function validCredential(value: string): boolean { return !!value && Buffer.byteLength(value) <= 512 && [...value].every(character => character.charCodeAt(0) >= 32 && character.charCodeAt(0) !== 127) && value.trim() === value; }
 function validToken(value: string): boolean { return !!value && value.length < 32768 && /^[\x21-\x7e]+$/.test(value); }
-function isObject(value: unknown): value is Record<string, unknown> { return typeof value === 'object' && value !== null && !Array.isArray(value); }
+function iamFields(value: unknown): Record<string, unknown> | undefined {
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) return undefined;
+  return Object.fromEntries(Object.entries(value).map(([name, field]) => [name.toLowerCase(), field]));
+}
 function header(headers: ProviderResponse['headers'], name: string): string { const value = Object.entries(headers).find(([key]) => key.toLowerCase() === name)?.[1]; return Array.isArray(value) ? value[0] ?? '' : value ?? ''; }
 function failure(kind: Failure['kind']): Failure { return { provider: 'huaweicloud', operation: 'listAccessibleProjects', kind, message: 'Huawei Cloud IAM query failed' }; }
 function branch(name: string, kind: Failure['kind']): QueryAttempt<ListAccessibleProjectsOutput> { return newQueryBranch(name, { projects: [] }, {}, failure(kind)); }

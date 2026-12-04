@@ -6,6 +6,8 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
+import unicodedata
 from collections.abc import Callable
 from datetime import UTC, datetime, timedelta, timezone
 from typing import Any
@@ -46,6 +48,36 @@ def _retry(kind: FailureKind, message: str, delay: float = 0) -> QueryAttempt[Pr
     return QueryAttempt.retry(Failure(kind, "onebound", "searchProducts", message), delay)
 
 
+def _valid_item_types(items: Any) -> bool:
+    if items is None:
+        return True
+    if not isinstance(items, dict):
+        return False
+    total, page, rows = items.get("total_results"), items.get("page"), items.get("item")
+    if total is not None and (type(total) is not int or not -(2**63) <= total < 2**63):
+        return False
+    if page is not None and not isinstance(page, str):
+        return False
+    return rows is None or (
+        isinstance(rows, list)
+        and all(
+            row is None
+            or (
+                isinstance(row, dict)
+                and all(
+                    row.get(name) is None or isinstance(row[name], str)
+                    for name in ("num_iid", "title", "price", "detail_url")
+                )
+            )
+            for row in rows
+        )
+    )
+
+
+def _provider_fields(fields: list[tuple[str, Any]]) -> dict[str, Any]:
+    return {name.lower(): value for name, value in fields}
+
+
 def _valid_credential(value: str) -> bool:
     return (
         bool(value)
@@ -80,14 +112,17 @@ class Client:
         if (
             config is None
             or credentials is None
-            or config.timeout_seconds <= 0
-            or config.max_response_bytes <= 0
+            or config.timeout_seconds < 0
+            or config.max_response_bytes < 0
         ):
             raise ValueError("valid Onebound configuration and credentials are required")
-        self.base_url = validate_base_url(config.base_url)
+        defaults = Config()
+        self.base_url = validate_base_url(config.base_url or defaults.base_url)
         self.credentials = credentials
-        self.max_response_bytes = config.max_response_bytes
-        self.http_client = http_client or new_provider_http_client(config.timeout_seconds)
+        self.max_response_bytes = config.max_response_bytes or defaults.max_response_bytes
+        self.http_client = http_client or new_provider_http_client(
+            config.timeout_seconds or defaults.timeout_seconds
+        )
         self._owns_client = http_client is None
         self.clock = clock or (lambda: datetime.now(UTC))
 
@@ -120,7 +155,7 @@ class SearchProductsOperation:
             not keyword
             or len(keyword) > 100
             or keyword.strip() != keyword
-            or any(ord(c) < 32 or c in "&=?#" for c in keyword)
+            or any(unicodedata.category(c) == "Cc" or c in "&=?#" for c in keyword)
             or input.page_number < 0
             or input.page_number > 100000
         ):
@@ -187,7 +222,7 @@ class SearchProductsOperation:
             )
             return _branch("providerRejected", kind, f"Onebound rejected HTTP {status}")
         try:
-            wire: Any = json.loads(body)
+            wire: Any = json.loads(body, object_pairs_hook=_provider_fields)
         except (ValueError, UnicodeDecodeError):
             return _branch("invalidResponse", FailureKind.PROTOCOL, "Onebound returned invalid JSON")
         if (
@@ -197,6 +232,8 @@ class SearchProductsOperation:
         ):
             return _branch("invalidResponse", FailureKind.PROTOCOL, "Onebound omitted response code")
         code = wire["error_code"]
+        if code != "0000" and not _valid_item_types(wire.get("items")):
+            return _branch("invalidResponse", FailureKind.PROTOCOL, "Onebound returned invalid item types")
         if code == "2000":
             return QueryAttempt.branch_result("listed", ProductSearchPage(page_number=page_number), Receipt())
         if code == "4008":
@@ -217,16 +254,19 @@ class SearchProductsOperation:
         if (
             not isinstance(items, dict)
             or type(items.get("total_results")) is not int
-            or items["total_results"] < 0
+            or not 0 <= items["total_results"] < 2**63
             or not isinstance(products, list)
             or len(products) > 40
         ):
             return _branch("invalidResponse", FailureKind.PROTOCOL, "Onebound returned invalid page")
+        page_text = items.get("page")
+        if not isinstance(page_text, str) or re.fullmatch(r"[+]?[0-9]+", page_text) is None:
+            return _branch("invalidResponse", FailureKind.PROTOCOL, "Onebound returned invalid page")
         try:
-            returned_page = int(items.get("page", ""))
+            returned_page = int(page_text)
         except (ValueError, TypeError):
             return _branch("invalidResponse", FailureKind.PROTOCOL, "Onebound returned invalid page")
-        if returned_page < 1:
+        if not 1 <= returned_page < 2**63:
             return _branch("invalidResponse", FailureKind.PROTOCOL, "Onebound returned invalid page")
         result_items: list[ProductSearchItem] = []
         for product in products:
@@ -243,6 +283,12 @@ class SearchProductsOperation:
                     detail_url=product["detail_url"],
                 )
             )
+        if any(
+            key in field or secret in field
+            for product in result_items
+            for field in (product.product_id, product.title, product.price, product.detail_url)
+        ):
+            return _branch("defect", FailureKind.AUTHENTICATION, "Onebound product contained a credential")
         return QueryAttempt.branch_result(
             "listed",
             ProductSearchPage(

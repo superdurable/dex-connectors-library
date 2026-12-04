@@ -30,7 +30,7 @@ export class ChinazClient {
   /** Bind the public site TDK Query. */ getSiteTDK(): GetSiteTDKOperation { return new GetSiteTDKOperation(this); }
 
   /** Send one bounded multipart site TDK request. */
-  async getTDK(call: Call, domain: string): Promise<{ response?: ProviderResponse; error?: 'credential' | 'transport' | 'tooLarge'; retryAfterMs: number }> {
+  async getTDK(call: Call, domain: string): Promise<{ response?: ProviderResponse; error?: 'credential' | 'transport' | 'tooLarge'; retryAfterMs: number; siteAttempt?: QueryAttempt<SiteTDK> }> {
     let apiKey = '';
     try { const credential = await this.credentials.resolve(call, call.context.cancellationSignal); apiKey = credential.apiKey instanceof SecretString ? credential.apiKey.reveal() : ''; }
     catch { return { error: 'credential', retryAfterMs: 0 }; }
@@ -41,10 +41,18 @@ export class ChinazClient {
     let response: ProviderResponse;
     try { response = await this.send(request); }
     catch (error) {
-      if (error instanceof BodyTooLargeError && error.status !== undefined) return { response: { status: error.status, headers: error.headers ?? {}, body: new Uint8Array() }, error: 'tooLarge', retryAfterMs: 0 };
+      if (error instanceof BodyTooLargeError && error.status !== undefined) return {
+        response: { status: error.status, headers: error.headers ?? {}, body: new Uint8Array() },
+        error: 'tooLarge', retryAfterMs: parseRetryAfter(header(error.headers ?? {}, 'retry-after')),
+      };
       return { error: 'transport', retryAfterMs: 0 };
     }
-    return { response, error: response.body.length > this.maxResponseBytes ? 'tooLarge' : undefined, retryAfterMs: parseRetryAfter(header(response.headers, 'retry-after')) };
+    const retryAfterMs = parseRetryAfter(header(response.headers, 'retry-after'));
+    if (response.body.length > this.maxResponseBytes) return { response, error: 'tooLarge', retryAfterMs };
+    if (response.status !== 200) return { response, retryAfterMs };
+    const siteAttempt = decodeSiteTDK(domain, response.body, retryAfterMs, apiKey);
+    if (siteAttempt.kind === 'branch' && siteAttempt.branch === 'defect') return { error: 'credential', retryAfterMs };
+    return { response, siteAttempt, retryAfterMs };
   }
 }
 
@@ -63,23 +71,47 @@ export class GetSiteTDKOperation implements Query<GetSiteTDKInput, SiteTDK> {
     if (status === 408 || status >= 500) return retry('AVAILABILITY', exchange.retryAfterMs);
     if (exchange.error === 'tooLarge') return branch('invalidResponse', 'RESPONSE_TOO_LARGE');
     if (status !== 200) return branch('providerRejected', status === 401 ? 'AUTHENTICATION' : status === 403 ? 'AUTHORIZATION' : status === 400 || status === 404 ? 'VALIDATION' : 'PROVIDER_REJECTION');
-    let wire: unknown;
-    try { wire = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(body)) as unknown; } catch { return branch('invalidResponse', 'PROTOCOL'); }
-    if (!wire || typeof wire !== 'object' || Array.isArray(wire)) return branch('invalidResponse', 'PROTOCOL');
-    const response = wire as { StateCode?: unknown; Result?: unknown };
-    if (typeof response.StateCode !== 'number' || !Number.isInteger(response.StateCode)) return branch('invalidResponse', 'PROTOCOL');
-    const state = response.StateCode;
-    if (state === 10025) return branch('notFound', 'PROVIDER_REJECTION');
-    if ([10011, 10012, 10013, 10026].includes(state)) return retry('RATE_LIMIT', exchange.retryAfterMs);
-    if ([-1, 10020, 10024, 10029, 10034].includes(state)) return retry('AVAILABILITY', exchange.retryAfterMs);
-    if ([10001, 10003, 10004, 10009].includes(state)) return branch('providerRejected', 'AUTHENTICATION');
-    if ([10002, 10005, 10008, 10022, 10027, 10032].includes(state)) return branch('providerRejected', 'AUTHORIZATION');
-    if (state !== 1) return branch('providerRejected', 'PROVIDER_REJECTION');
-    if (!response.Result || typeof response.Result !== 'object' || Array.isArray(response.Result)) return branch('invalidResponse', 'PROTOCOL');
-    const result = response.Result as { Title?: unknown; Keywords?: unknown; Description?: unknown; IP?: unknown };
-    if ([result.Title, result.Keywords, result.Description, result.IP].some(value => value !== undefined && typeof value !== 'string')) return branch('invalidResponse', 'PROTOCOL');
-    return newQueryBranch('found', { domain: input.domain, title: (result.Title as string | undefined) ?? '', keywords: (result.Keywords as string | undefined) ?? '', description: (result.Description as string | undefined) ?? '', ipAddress: (result.IP as string | undefined) ?? '' });
+    return exchange.siteAttempt ?? decodeSiteTDK(input.domain, body, exchange.retryAfterMs);
   }
+}
+
+function decodeSiteTDK(domain: string, body: Uint8Array, retryAfterMs: number, apiKey?: string): QueryAttempt<SiteTDK> {
+  let response: Record<string, unknown> | undefined;
+  try {
+    response = providerFields(JSON.parse(new TextDecoder().decode(body), (name, value: unknown, context?: { source?: string }) => {
+      if (name.toLowerCase() === 'statecode' && typeof value === 'number') {
+        if (!context?.source || context.source.length > 20 || !/^-?(?:0|[1-9][0-9]*)$/.test(context.source)) return null;
+        const code = BigInt(context.source);
+        return BigInt.asIntN(64, code) === code ? Number(code) : null;
+      }
+      return value;
+    }));
+  } catch { return branch('invalidResponse', 'PROTOCOL'); }
+  const state = response?.statecode;
+  if (typeof state !== 'number') return branch('invalidResponse', 'PROTOCOL');
+  const result = providerFields(response?.result);
+  if (response?.result != null && (!result || ['title', 'keywords', 'description', 'ip'].some(key => result[key] != null && typeof result[key] !== 'string'))) return branch('invalidResponse', 'PROTOCOL');
+  if (state === 10025) return branch('notFound', 'PROVIDER_REJECTION');
+  if ([10011, 10012, 10013, 10026].includes(state)) return retry('RATE_LIMIT', retryAfterMs);
+  if ([-1, 10020, 10024, 10029, 10034].includes(state)) return retry('AVAILABILITY', retryAfterMs);
+  if ([10001, 10003, 10004, 10009].includes(state)) return branch('providerRejected', 'AUTHENTICATION');
+  if ([10002, 10005, 10008, 10022, 10027, 10032].includes(state)) return branch('providerRejected', 'AUTHORIZATION');
+  if (state !== 1) return branch('providerRejected', 'PROVIDER_REJECTION');
+  if (!result) return branch('invalidResponse', 'PROTOCOL');
+  const site: SiteTDK = {
+    domain,
+    title: String(result.title ?? ''),
+    keywords: String(result.keywords ?? ''),
+    description: String(result.description ?? ''),
+    ipAddress: String(result.ip ?? ''),
+  };
+  if (apiKey && Object.values(site).some(value => value.includes(apiKey))) return branch('defect', 'AUTHENTICATION');
+  return newQueryBranch('found', site);
+}
+
+function providerFields(value: unknown): Record<string, unknown> | undefined {
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) return undefined;
+  return Object.fromEntries(Object.entries(value).map(([name, field]) => [name.toLowerCase(), field]));
 }
 
 function validDomain(domain: string): boolean { return domain.length >= 3 && domain.length <= 253 && domain === domain.toLowerCase() && domain.split('.').length >= 2 && domain.split('.').every(label => label.length >= 1 && label.length <= 63 && /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/.test(label)); }

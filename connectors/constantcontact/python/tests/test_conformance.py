@@ -14,11 +14,7 @@ ROOT = Path(__file__).parents[4]
 sys.path.insert(0, str(ROOT / "conformance/runners/python"))
 import connector_scenarios as conformance  # noqa: E402
 
-SCENARIOS = [
-    scenario
-    for scenario in conformance.load_scenarios(ROOT / "conformance/connectors/constantcontact/scenarios.json")
-    if scenario["operation"] == "getContact"
-]
+SCENARIOS = conformance.load_scenarios(ROOT / "conformance/connectors/constantcontact/scenarios.json")
 CONNECTION = sdk.ConnectionRef("constantcontact", "constantcontact")
 ADAPTER = conformance.PythonOperationAdapter(
     "constantcontact",
@@ -37,6 +33,8 @@ ADAPTER = conformance.PythonOperationAdapter(
         ),
         http_client,
     ),
+    decode_input_with_dex=True,
+    with_context=True,
 )
 
 

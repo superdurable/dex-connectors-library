@@ -2,12 +2,276 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import type { QueryDefinition } from '@superdurable/connectors-sdk';
+import type { MutationDefinition, QueryDefinition } from '@superdurable/connectors-sdk';
 
 /** Stable connector identity. */
 export const ConnectorID = "jotform";
 /** Provider identity for named connections. */
 export const ProviderID = "jotform";
+
+/** Branch IDs for createForm. */
+export const CreateFormBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** Jotform created the form. */
+export const CreateFormBranchCreated = CreateFormBranch.Created;
+/** Jotform conclusively rejected the form. */
+export const CreateFormBranchProviderRejected = CreateFormBranch.ProviderRejected;
+/** A possibly created form could not be confirmed. */
+export const CreateFormBranchUncertain = CreateFormBranch.Uncertain;
+/** Local input or credentials are invalid. */
+export const CreateFormBranchDefect = CreateFormBranch.Defect;
+/** Manifest definition for createForm. */
+export const CreateFormDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createForm" },
+  branches: [
+    { id: "created", description: "Jotform created the form." },
+    { id: "providerRejected", description: "Jotform conclusively rejected the form.", optional: true },
+    { id: "uncertain", description: "A possibly created form could not be confirmed.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createForm. */
+export const CreateFormMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for updateFormTitle. */
+export const UpdateFormTitleBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Jotform accepted the title update. */
+export const UpdateFormTitleBranchUpdated = UpdateFormTitleBranch.Updated;
+/** The form does not exist. */
+export const UpdateFormTitleBranchNotFound = UpdateFormTitleBranch.NotFound;
+/** Jotform rejected the title update. */
+export const UpdateFormTitleBranchProviderRejected = UpdateFormTitleBranch.ProviderRejected;
+/** Retired; unconfirmed successful writes retry. */
+export const UpdateFormTitleBranchInvalidResponse = UpdateFormTitleBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const UpdateFormTitleBranchDefect = UpdateFormTitleBranch.Defect;
+/** Manifest definition for updateFormTitle. */
+export const UpdateFormTitleDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateFormTitle" },
+  branches: [
+    { id: "updated", description: "Jotform accepted the title update." },
+    { id: "notFound", description: "The form does not exist.", optional: true },
+    { id: "providerRejected", description: "Jotform rejected the title update.", optional: true },
+    { id: "invalidResponse", description: "Retired; unconfirmed successful writes retry.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updateFormTitle. */
+export const UpdateFormTitleMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for deleteForm. */
+export const DeleteFormBranch = {
+  Deleted: "deleted",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Jotform deleted the form. */
+export const DeleteFormBranchDeleted = DeleteFormBranch.Deleted;
+/** The form does not exist. */
+export const DeleteFormBranchNotFound = DeleteFormBranch.NotFound;
+/** Jotform rejected the deletion. */
+export const DeleteFormBranchProviderRejected = DeleteFormBranch.ProviderRejected;
+/** Retired; unconfirmed successful writes retry. */
+export const DeleteFormBranchInvalidResponse = DeleteFormBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const DeleteFormBranchDefect = DeleteFormBranch.Defect;
+/** Manifest definition for deleteForm. */
+export const DeleteFormDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteForm" },
+  branches: [
+    { id: "deleted", description: "Jotform deleted the form." },
+    { id: "notFound", description: "The form does not exist.", optional: true },
+    { id: "providerRejected", description: "Jotform rejected the deletion.", optional: true },
+    { id: "invalidResponse", description: "Retired; unconfirmed successful writes retry.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deleteForm. */
+export const DeleteFormMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for createSubmission. */
+export const CreateSubmissionBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** Jotform created the submission. */
+export const CreateSubmissionBranchCreated = CreateSubmissionBranch.Created;
+/** Jotform conclusively rejected the submission. */
+export const CreateSubmissionBranchProviderRejected = CreateSubmissionBranch.ProviderRejected;
+/** A possibly created submission could not be confirmed. */
+export const CreateSubmissionBranchUncertain = CreateSubmissionBranch.Uncertain;
+/** Local input or credentials are invalid. */
+export const CreateSubmissionBranchDefect = CreateSubmissionBranch.Defect;
+/** Manifest definition for createSubmission. */
+export const CreateSubmissionDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createSubmission" },
+  branches: [
+    { id: "created", description: "Jotform created the submission." },
+    { id: "providerRejected", description: "Jotform conclusively rejected the submission.", optional: true },
+    { id: "uncertain", description: "A possibly created submission could not be confirmed.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createSubmission. */
+export const CreateSubmissionMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for updateSubmission. */
+export const UpdateSubmissionBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Jotform accepted the answer update. */
+export const UpdateSubmissionBranchUpdated = UpdateSubmissionBranch.Updated;
+/** The submission does not exist. */
+export const UpdateSubmissionBranchNotFound = UpdateSubmissionBranch.NotFound;
+/** Jotform rejected the answer update. */
+export const UpdateSubmissionBranchProviderRejected = UpdateSubmissionBranch.ProviderRejected;
+/** Retired; unconfirmed successful writes retry. */
+export const UpdateSubmissionBranchInvalidResponse = UpdateSubmissionBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const UpdateSubmissionBranchDefect = UpdateSubmissionBranch.Defect;
+/** Manifest definition for updateSubmission. */
+export const UpdateSubmissionDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateSubmission" },
+  branches: [
+    { id: "updated", description: "Jotform accepted the answer update." },
+    { id: "notFound", description: "The submission does not exist.", optional: true },
+    { id: "providerRejected", description: "Jotform rejected the answer update.", optional: true },
+    { id: "invalidResponse", description: "Retired; unconfirmed successful writes retry.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updateSubmission. */
+export const UpdateSubmissionMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for deleteSubmission. */
+export const DeleteSubmissionBranch = {
+  Deleted: "deleted",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Jotform deleted the submission. */
+export const DeleteSubmissionBranchDeleted = DeleteSubmissionBranch.Deleted;
+/** The submission does not exist. */
+export const DeleteSubmissionBranchNotFound = DeleteSubmissionBranch.NotFound;
+/** Jotform rejected the deletion. */
+export const DeleteSubmissionBranchProviderRejected = DeleteSubmissionBranch.ProviderRejected;
+/** Retired; unconfirmed successful writes retry. */
+export const DeleteSubmissionBranchInvalidResponse = DeleteSubmissionBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const DeleteSubmissionBranchDefect = DeleteSubmissionBranch.Defect;
+/** Manifest definition for deleteSubmission. */
+export const DeleteSubmissionDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteSubmission" },
+  branches: [
+    { id: "deleted", description: "Jotform deleted the submission." },
+    { id: "notFound", description: "The submission does not exist.", optional: true },
+    { id: "providerRejected", description: "Jotform rejected the deletion.", optional: true },
+    { id: "invalidResponse", description: "Retired; unconfirmed successful writes retry.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deleteSubmission. */
+export const DeleteSubmissionMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for getForm. */
+export const GetFormBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Jotform returned the form. */
+export const GetFormBranchFound = GetFormBranch.Found;
+/** Jotform did not find the form. */
+export const GetFormBranchNotFound = GetFormBranch.NotFound;
+/** Jotform rejected the form lookup. */
+export const GetFormBranchProviderRejected = GetFormBranch.ProviderRejected;
+/** Jotform returned malformed or oversized JSON. */
+export const GetFormBranchInvalidResponse = GetFormBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const GetFormBranchDefect = GetFormBranch.Defect;
+/** Manifest definition for getForm. */
+export const GetFormDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getForm" },
+  branches: [
+    { id: "found", description: "Jotform returned the form." },
+    { id: "notFound", description: "Jotform did not find the form.", optional: true },
+    { id: "providerRejected", description: "Jotform rejected the form lookup.", optional: true },
+    { id: "invalidResponse", description: "Jotform returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getForm. */
+export const GetFormMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listFormSubmissions. */
+export const ListFormSubmissionsBranch = {
+  Listed: "listed",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Jotform returned the submission page. */
+export const ListFormSubmissionsBranchListed = ListFormSubmissionsBranch.Listed;
+/** Jotform did not find the form. */
+export const ListFormSubmissionsBranchNotFound = ListFormSubmissionsBranch.NotFound;
+/** Jotform rejected the submission list. */
+export const ListFormSubmissionsBranchProviderRejected = ListFormSubmissionsBranch.ProviderRejected;
+/** Jotform returned malformed or oversized JSON. */
+export const ListFormSubmissionsBranchInvalidResponse = ListFormSubmissionsBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const ListFormSubmissionsBranchDefect = ListFormSubmissionsBranch.Defect;
+/** Manifest definition for listFormSubmissions. */
+export const ListFormSubmissionsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listFormSubmissions" },
+  branches: [
+    { id: "listed", description: "Jotform returned the submission page." },
+    { id: "notFound", description: "Jotform did not find the form.", optional: true },
+    { id: "providerRejected", description: "Jotform rejected the submission list.", optional: true },
+    { id: "invalidResponse", description: "Jotform returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listFormSubmissions. */
+export const ListFormSubmissionsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
 
 /** Branch IDs for listForms. */
 export const ListFormsBranch = {

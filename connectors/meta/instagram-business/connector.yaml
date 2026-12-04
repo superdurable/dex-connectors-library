@@ -10,13 +10,15 @@ metadata:
 spec:
   provider: instagram-business
   languages:
+    java: {version: v0.1.0, operations: [getAccount, getMedia, listMedia], triggers: []}
+    rust: {version: v0.1.0, operations: [getAccount, getMedia, listMedia], triggers: []}
     python:
-      version: v0.1.0
-      operations: [listMedia]
+      version: v0.2.0
+      operations: [getAccount, getMedia, listMedia]
       triggers: []
     typescript:
-      version: v0.1.0
-      operations: [listMedia]
+      version: v0.2.0
+      operations: [getAccount, getMedia, listMedia]
       triggers: []
   codegen:
     go:

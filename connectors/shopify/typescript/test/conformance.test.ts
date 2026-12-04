@@ -2,27 +2,39 @@
 // SPDX-License-Identifier: MIT
 
 import { it } from 'vitest';
-import { SecretString, type Call } from '@superdurable/connectors-sdk';
+import { RetryError, runMutation, SecretString, type Call, type Mutation } from '@superdurable/connectors-sdk';
 import { ProviderTransportError, type ProviderRequest } from '@superdurable/connectors-sdk/providerhttp';
-import { answerRecordedRequest, ExchangeRecorder, loadScenarios, replay, scenarioCall, type Scenario } from '../../../../conformance/runners/typescript/connector_scenarios.js';
+import { answerRecordedRequest, ExchangeRecorder, invokeProductionMutation, loadScenarios, replay, scenarioCall, type HeartbeatContext, type Scenario } from '../../../../conformance/runners/typescript/connector_scenarios.js';
 import { ShopifyClient } from '../src/client.js';
-import { GetOrderInputSchema, ListOrdersInputSchema } from '../src/generated/models.js';
+import { CountOrdersInputSchema, CreateOrderInputSchema, CreateProductInputSchema, DeleteOrderInputSchema, DeleteProductInputSchema, GetOrderInputSchema, GetProductInputSchema, ListOrdersInputSchema, ListProductsInputSchema, UpdateOrderInputSchema, UpdateProductInputSchema } from '../src/generated/models.js';
 
-const supportedListScenarios = new Set(['listOrders-success', 'listOrders-not-found', 'listOrders-provider-rejected', 'listOrders-invalid-response', 'listOrders-rate-limit', 'listOrders-unavailable', 'listOrders-transport-before-send', 'listOrders-defect']);
-const scenarios = loadScenarios(new URL('../../../../conformance/connectors/shopify/scenarios.json', import.meta.url))
-  .filter(scenario => scenario.operation === 'getOrder' || supportedListScenarios.has(scenario.name));
+const scenarios = loadScenarios(new URL('../../../../conformance/connectors/shopify/scenarios.json', import.meta.url), { exactIntegerInputs: true });
 const connection = { provider: 'shopify', name: 'shopify-orders' };
 
 it.each(scenarios)('matches Go conformance: $name', scenario => replay(scenario, invokeShopify, '/admin/api/2026-10'));
 
-async function invokeShopify(scenario: Scenario, recorder: ExchangeRecorder) {
+async function invokeShopify(scenario: Scenario, recorder: ExchangeRecorder, context: HeartbeatContext) {
   const sender = (request: ProviderRequest) => answerRecordedRequest(recorder, request, before => new ProviderTransportError(before));
   const client = new ShopifyClient({ shopSubdomain: 'test-shop' }, {
-    resolve: async () => ({ accessToken: new SecretString('test-token') }),
+    resolve: async () => ({ accessToken: new SecretString(scenario.name.endsWith('-credentials-unavailable') ? '' : 'test-token') }),
   }, { send: sender });
-  const call = scenarioCall(scenario, connection, 'shopify', { flowId: 'shopify-conformance', cancellationSignal: new AbortController().signal },
+  const call = scenarioCall(scenario, connection, 'shopify', context,
     { reportProgress() {}, writeText() {}, hasProgressStream: () => false, hasTextStream: () => false }) as Call;
   if (scenario.operation === 'getOrder') return client.getOrder().invoke(call, GetOrderInputSchema.parse(scenario.input));
   if (scenario.operation === 'listOrders') return client.listOrders().invoke(call, ListOrdersInputSchema.parse(scenario.input));
+  if (scenario.operation === 'countOrders') return client.countOrders().invoke(call, CountOrdersInputSchema.parse(scenario.input));
+  if (scenario.operation === 'getProduct') return client.getProduct().invoke(call, GetProductInputSchema.parse(scenario.input));
+  if (scenario.operation === 'listProducts') return client.listProducts().invoke(call, ListProductsInputSchema.parse(scenario.input));
+  if (scenario.operation === 'createOrder') return productionMutation(client.createOrder(), call, CreateOrderInputSchema.parse(scenario.input), scenario.idempotencyKey!);
+  if (scenario.operation === 'updateOrder') return productionMutation(client.updateOrder(), call, UpdateOrderInputSchema.parse(scenario.input), scenario.idempotencyKey!);
+  if (scenario.operation === 'deleteOrder') return productionMutation(client.deleteOrder(), call, DeleteOrderInputSchema.parse(scenario.input), scenario.idempotencyKey!);
+  if (scenario.operation === 'createProduct') return productionMutation(client.createProduct(), call, CreateProductInputSchema.parse(scenario.input), scenario.idempotencyKey!);
+  if (scenario.operation === 'updateProduct') return productionMutation(client.updateProduct(), call, UpdateProductInputSchema.parse(scenario.input), scenario.idempotencyKey!);
+  if (scenario.operation === 'deleteProduct') return productionMutation(client.deleteProduct(), call, DeleteProductInputSchema.parse(scenario.input), scenario.idempotencyKey!);
   throw new TypeError(`unknown Shopify operation ${scenario.operation}`);
+}
+
+function productionMutation<Input, Output>(operation: Mutation<Input, Output>, call: Call, input: Input, key: string) {
+  return invokeProductionMutation(operation, key,
+    recording => runMutation(recording as Mutation<Input, Output>, call, input), error => error instanceof RetryError);
 }

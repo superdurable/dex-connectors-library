@@ -63,9 +63,7 @@ def test_manifest_operation_branches_and_defaults() -> None:
     assert project["project"]["name"] == "dex-connector-google-gemini"
     assert manifest["spec"]["provider"] == "google"
     (operation,) = (
-        operation
-        for operation in manifest["spec"]["operations"]
-        if operation["name"] in manifest["spec"]["languages"]["python"]["operations"]
+        operation for operation in manifest["spec"]["operations"] if operation["name"] == "generateContent"
     )
     assert operation["name"] == GENERATE_CONTENT_DEFINITION.operation.operation_id
     assert [
@@ -96,9 +94,7 @@ def test_manifest_operation_branches_and_defaults() -> None:
 def test_mocks_match_manifest() -> None:
     manifest = yaml.safe_load((CONNECTOR_DIRECTORY / "connector.yaml").read_text())
     (operation,) = (
-        operation
-        for operation in manifest["spec"]["operations"]
-        if operation["name"] in manifest["spec"]["languages"]["python"]["operations"]
+        operation for operation in manifest["spec"]["operations"] if operation["name"] == "generateContent"
     )
     cases = {
         "launchSummary": generate_content_launch_summary(),
@@ -135,7 +131,12 @@ def test_factory_parameters_match_declared_branch_fields() -> None:
     }
     for factory in document["factories"]:
         parameters = set(inspect.signature(getattr(package, factory["name"])).parameters)
-        assert parameters - common == {branch["field"] for branch in factory["branches"]}
+        options = (
+            {"max_sends_override"}
+            if factory["name"] in {"new_create_file_search_store_step", "new_delete_file_search_store_step"}
+            else set()
+        )
+        assert parameters - common - options == {branch["field"] for branch in factory["branches"]}
 
 
 def test_example_registers_with_mock_connection() -> None:

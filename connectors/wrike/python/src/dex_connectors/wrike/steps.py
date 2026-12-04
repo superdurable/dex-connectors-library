@@ -2,4 +2,8 @@
 # SPDX-License-Identifier: MIT
 """Operation-specific Wrike Step factory."""
 
+from ._generated.steps import new_create_task_step as new_create_task_step
+from ._generated.steps import new_delete_task_step as new_delete_task_step
 from ._generated.steps import new_get_task_step as new_get_task_step
+from ._generated.steps import new_list_tasks_step as new_list_tasks_step
+from ._generated.steps import new_update_task_step as new_update_task_step

@@ -11,13 +11,13 @@ from dex_connectors.sdk.projectconfig.provider import RefreshingCredentialProvid
 from dex_connectors.sdk.oauthtoken import ManifestCredentialRefreshDriver
 
 from ..client import Client, Config, Credentials
-from .definitions import CONNECTOR_ID, PROVIDER, CREATE_FOLDER_DEFINITION, GET_FILE_DEFINITION, READ_FILE_TEXT_DEFINITION, SEARCH_FILES_DEFINITION, UPLOAD_FILE_DEFINITION
+from .definitions import CONNECTOR_ID, PROVIDER, COPY_FILE_DEFINITION, CREATE_FOLDER_DEFINITION, DELETE_ITEM_DEFINITION, GET_FILE_DEFINITION, MOVE_ITEM_DEFINITION, READ_FILE_TEXT_DEFINITION, RENAME_ITEM_DEFINITION, SEARCH_FILES_DEFINITION, UPLOAD_FILE_DEFINITION
 from .refresh import AUTHORIZATION, CREDENTIAL_FIELDS
-from ..models import CreateFolderInput, CreateFolderOutput, DriveItem, GetFileInput, ReadFileTextInput, ReadFileTextOutput, SearchFilesInput, SearchFilesOutput, UploadFileInput, UploadFileOutput
+from ..models import CopyFileInput, CopyFileOutput, CreateFolderInput, CreateFolderOutput, DeleteItemInput, DeleteItemOutput, DriveItem, GetFileInput, MoveItemInput, MoveItemOutput, ReadFileTextInput, ReadFileTextOutput, RenameItemInput, RenameItemOutput, SearchFilesInput, SearchFilesOutput, UploadFileInput, UploadFileOutput
 
 class Connection:
 
-    __slots__ = ('_search_files', '_get_file', '_read_file_text', '_upload_file', '_create_folder', '_client', 'reference')
+    __slots__ = ('_search_files', '_get_file', '_read_file_text', '_upload_file', '_create_folder', '_delete_item', '_rename_item', '_move_item', '_copy_file', '_client', 'reference')
 
     def __init__(self,
         reference: ConnectionRef,
@@ -26,10 +26,14 @@ class Connection:
         read_file_text: Query[ReadFileTextInput, ReadFileTextOutput],
         upload_file: Mutation[UploadFileInput, UploadFileOutput],
         create_folder: Mutation[CreateFolderInput, CreateFolderOutput],
+        delete_item: Mutation[DeleteItemInput, DeleteItemOutput],
+        rename_item: Mutation[RenameItemInput, RenameItemOutput],
+        move_item: Mutation[MoveItemInput, MoveItemOutput],
+        copy_file: Mutation[CopyFileInput, CopyFileOutput],
         client: Client | None = None,
     ) -> None:
         reference.validate()
-        if reference.provider != PROVIDER or search_files is None or get_file is None or read_file_text is None or upload_file is None or create_folder is None:
+        if reference.provider != PROVIDER or search_files is None or get_file is None or read_file_text is None or upload_file is None or create_folder is None or delete_item is None or rename_item is None or move_item is None or copy_file is None:
             raise ValueError("Microsoft OneDrive and SharePoint connection provider and operations are required")
         if search_files.definition().operation != SEARCH_FILES_DEFINITION.operation:
             raise ValueError("Microsoft OneDrive and SharePoint connection operation identity differs")
@@ -41,12 +45,24 @@ class Connection:
             raise ValueError("Microsoft OneDrive and SharePoint connection operation identity differs")
         if create_folder.definition().operation != CREATE_FOLDER_DEFINITION.operation:
             raise ValueError("Microsoft OneDrive and SharePoint connection operation identity differs")
+        if delete_item.definition().operation != DELETE_ITEM_DEFINITION.operation:
+            raise ValueError("Microsoft OneDrive and SharePoint connection operation identity differs")
+        if rename_item.definition().operation != RENAME_ITEM_DEFINITION.operation:
+            raise ValueError("Microsoft OneDrive and SharePoint connection operation identity differs")
+        if move_item.definition().operation != MOVE_ITEM_DEFINITION.operation:
+            raise ValueError("Microsoft OneDrive and SharePoint connection operation identity differs")
+        if copy_file.definition().operation != COPY_FILE_DEFINITION.operation:
+            raise ValueError("Microsoft OneDrive and SharePoint connection operation identity differs")
         self.reference = reference
         self._search_files = search_files
         self._get_file = get_file
         self._read_file_text = read_file_text
         self._upload_file = upload_file
         self._create_folder = create_folder
+        self._delete_item = delete_item
+        self._rename_item = rename_item
+        self._move_item = move_item
+        self._copy_file = copy_file
         self._client = client
 
     def search_files(self) -> Query[SearchFilesInput, SearchFilesOutput]:
@@ -64,6 +80,18 @@ class Connection:
     def create_folder(self) -> Mutation[CreateFolderInput, CreateFolderOutput]:
         return self._create_folder
 
+    def delete_item(self) -> Mutation[DeleteItemInput, DeleteItemOutput]:
+        return self._delete_item
+
+    def rename_item(self) -> Mutation[RenameItemInput, RenameItemOutput]:
+        return self._rename_item
+
+    def move_item(self) -> Mutation[MoveItemInput, MoveItemOutput]:
+        return self._move_item
+
+    def copy_file(self) -> Mutation[CopyFileInput, CopyFileOutput]:
+        return self._copy_file
+
     async def aclose(self) -> None:
         if self._client is not None:
             await self._client.aclose()
@@ -80,7 +108,7 @@ setattr(Connection, '__module__', 'dex_connectors.microsoft_onedrive.connection'
 def new_connection(client: Client, reference: ConnectionRef) -> Connection:
     if client is None:
         raise ValueError("Microsoft OneDrive and SharePoint client is required")
-    return Connection(reference, client.search_files(), client.get_file(), client.read_file_text(), client.upload_file(), client.create_folder(), client)
+    return Connection(reference, client.search_files(), client.get_file(), client.read_file_text(), client.upload_file(), client.create_folder(), client.delete_item(), client.rename_item(), client.move_item(), client.copy_file(), client)
 
 setattr(new_connection, '__module__', 'dex_connectors.microsoft_onedrive.connection')
 
@@ -91,9 +119,13 @@ def new_connection_with_operations(
     read_file_text: Query[ReadFileTextInput, ReadFileTextOutput],
     upload_file: Mutation[UploadFileInput, UploadFileOutput],
     create_folder: Mutation[CreateFolderInput, CreateFolderOutput],
+    delete_item: Mutation[DeleteItemInput, DeleteItemOutput],
+    rename_item: Mutation[RenameItemInput, RenameItemOutput],
+    move_item: Mutation[MoveItemInput, MoveItemOutput],
+    copy_file: Mutation[CopyFileInput, CopyFileOutput],
     reference: ConnectionRef,
 ) -> Connection:
-    return Connection(reference, search_files, get_file, read_file_text, upload_file, create_folder)
+    return Connection(reference, search_files, get_file, read_file_text, upload_file, create_folder, delete_item, rename_item, move_item, copy_file)
 
 setattr(new_connection_with_operations, '__module__', 'dex_connectors.microsoft_onedrive.connection')
 

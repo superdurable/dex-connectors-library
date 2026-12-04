@@ -4,9 +4,342 @@
   "package": {
     "ecosystem": "pypi",
     "name": "dex-connector-pinecone",
-    "version": "0.1.1"
+    "version": "0.2.0"
   },
   "factories": [
+    {
+      "name": "new_fetch_vectors_step",
+      "kind": "query",
+      "operationId": "fetchVectors",
+      "inputType": "FetchVectorsInput",
+      "description": "Fetch selected vector IDs from one namespace.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "fetched",
+          "field": "fetched",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "FetchVectorsInput selects IDs from one index namespace.",
+        "properties": {
+          "ids": {
+            "description": "IDs contains one or more vector IDs.",
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "namespace": {
+            "description": "Namespace selects the index namespace; blank uses Pinecone's default.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ids"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_list_vector_ids_step",
+      "kind": "query",
+      "operationId": "listVectorIDs",
+      "inputType": "ListVectorIDsInput",
+      "description": "List one page of vector IDs in a serverless index namespace.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListVectorIDsInput selects a page in a serverless index namespace.",
+        "properties": {
+          "limit": {
+            "description": "Limit is a positive page size; zero uses Pinecone's default of 100.",
+            "type": "integer"
+          },
+          "namespace": {
+            "description": "Namespace selects the index namespace; blank uses Pinecone's default.",
+            "type": "string"
+          },
+          "paginationToken": {
+            "description": "PaginationToken continues a previous page; blank starts at the first page.",
+            "type": "string"
+          },
+          "prefix": {
+            "description": "Prefix restricts IDs to this prefix; blank includes all IDs.",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_describe_index_stats_step",
+      "kind": "query",
+      "operationId": "describeIndexStats",
+      "inputType": "DescribeIndexStatsInput",
+      "description": "Read vector counts and dimension for the configured index.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "described",
+          "field": "described",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DescribeIndexStatsInput requests statistics for the configured index.",
+        "properties": {},
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_update_vector_step",
+      "kind": "mutation",
+      "operationId": "updateVector",
+      "inputType": "UpdateVectorInput",
+      "description": "Replace one vector's values and set named metadata fields.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateVectorInput sets dense values or selected metadata on one vector.",
+        "properties": {
+          "id": {
+            "description": "ID is the existing vector ID.",
+            "type": "string"
+          },
+          "namespace": {
+            "description": "Namespace selects the index namespace; blank uses Pinecone's default.",
+            "type": "string"
+          },
+          "setMetadata": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "SetMetadata adds or replaces these string-valued metadata fields.",
+            "type": "object"
+          },
+          "values": {
+            "description": "Values replace the vector coordinates when nonempty.",
+            "items": {
+              "type": "number"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_delete_vectors_step",
+      "kind": "mutation",
+      "operationId": "deleteVectors",
+      "inputType": "DeleteVectorsInput",
+      "description": "Delete selected vector IDs from one namespace.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteVectorsInput selects IDs to remove from one namespace.",
+        "properties": {
+          "ids": {
+            "description": "IDs contains one or more vector IDs.",
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "namespace": {
+            "description": "Namespace selects the index namespace; blank uses Pinecone's default.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ids"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_clear_namespace_step",
+      "kind": "mutation",
+      "operationId": "clearNamespace",
+      "inputType": "ClearNamespaceInput",
+      "description": "Delete all vectors from an explicitly named namespace.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "cleared",
+          "field": "cleared",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ClearNamespaceInput names the namespace to empty.",
+        "properties": {
+          "namespace": {
+            "description": "Namespace must be an explicit nonempty namespace.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "namespace"
+        ],
+        "type": "object"
+      }
+    },
     {
       "name": "new_upsert_vectors_step",
       "kind": "mutation",

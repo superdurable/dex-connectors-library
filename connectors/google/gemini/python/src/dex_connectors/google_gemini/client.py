@@ -36,7 +36,9 @@ from dex_connectors.sdk.providerhttp import (
 )
 from dex_connectors.sdk.retry_policy import RetryPolicy
 
+from .file_search import GetFileSearchStoreOperation, ListFileSearchStoresOperation
 from .models import Content, GenerateContentRequest, GenerateContentResponse, Usage
+from .store_writes import CreateFileSearchStoreOperation, DeleteFileSearchStoreOperation
 
 CONNECTOR_ID = "gemini"
 PROVIDER = "google"
@@ -170,6 +172,46 @@ class Client:
         """Bind the generateContent Query to this client."""
         return GenerateContentOperation(self)
 
+    async def build_provider_request(
+        self, call: Call, method: str, target: str, body: bytes | None = None
+    ) -> httpx.Request | Failure:
+        """Resolve the API key and build one authenticated provider request."""
+        try:
+            credentials = await self.credentials.resolve(call)
+        except (ValueError, LookupError, OSError, ReauthorizationRequiredError):
+            return _failure(FailureKind.AUTHENTICATION, "connection credentials are unavailable")
+        api_key = credentials.api_key.reveal()
+        if not is_valid_api_key(api_key):
+            return _failure(FailureKind.AUTHENTICATION, "connection credentials are invalid")
+        headers = {"x-goog-api-key": api_key, "Accept": JSON_MIME_TYPE}
+        if body is not None:
+            headers["Content-Type"] = JSON_MIME_TYPE
+        try:
+            return self.http_client.build_request(
+                method,
+                target,
+                content=body,
+                headers=headers,
+            )
+        except (httpx.HTTPError, ValueError):
+            return _failure(FailureKind.LOCAL_DEFECT, "request could not be built")
+
+    def create_file_search_store(self) -> CreateFileSearchStoreOperation:
+        """Bind the bounded File Search store creation Mutation."""
+        return CreateFileSearchStoreOperation(self)
+
+    def delete_file_search_store(self) -> DeleteFileSearchStoreOperation:
+        """Bind the safe File Search store deletion Mutation."""
+        return DeleteFileSearchStoreOperation(self)
+
+    def list_file_search_stores(self) -> ListFileSearchStoresOperation:
+        """Bind the File Search store listing Query."""
+        return ListFileSearchStoresOperation(self)
+
+    def get_file_search_store(self) -> GetFileSearchStoreOperation:
+        """Bind the File Search store lookup Query."""
+        return GetFileSearchStoreOperation(self)
+
     async def aclose(self) -> None:
         """Close the owned provider HTTP client after application shutdown."""
         await self.http_client.aclose()
@@ -195,7 +237,8 @@ class GenerateContentOperation:
         if isinstance(encoded, Failure):
             return QueryAttempt.branch_result(DEFECT, GenerateContentResponse(), Receipt(), encoded)
         model, body = encoded
-        request = await self._build_request(call, model, body)
+        target = f"{self.client.endpoint}/models/{quote(model, safe='$&+:=@')}:generateContent"
+        request = await self.client.build_provider_request(call, "POST", target, body)
         if isinstance(request, Failure):
             return QueryAttempt.branch_result(DEFECT, GenerateContentResponse(), Receipt(), request)
         try:
@@ -238,25 +281,6 @@ class GenerateContentOperation:
         return QueryAttempt.branch_result(
             branch, value, _receipt(call, request_id, value.response_id), failure
         )
-
-    async def _build_request(self, call: Call, model: str, body: bytes) -> httpx.Request | Failure:
-        try:
-            credentials = await self.client.credentials.resolve(call)
-        except (ValueError, LookupError, OSError, ReauthorizationRequiredError):
-            return _failure(FailureKind.AUTHENTICATION, "connection credentials are unavailable")
-        api_key = credentials.api_key.reveal()
-        if not is_valid_api_key(api_key):
-            return _failure(FailureKind.AUTHENTICATION, "connection credentials are invalid")
-        target = f"{self.client.endpoint}/models/{quote(model, safe='$&+:=@')}:generateContent"
-        try:
-            return self.client.http_client.build_request(
-                "POST",
-                target,
-                content=body,
-                headers={"x-goog-api-key": api_key, "Content-Type": JSON_MIME_TYPE, "Accept": JSON_MIME_TYPE},
-            )
-        except (httpx.HTTPError, ValueError):
-            return _failure(FailureKind.LOCAL_DEFECT, "request could not be built")
 
 
 def encode_generate_content_request(

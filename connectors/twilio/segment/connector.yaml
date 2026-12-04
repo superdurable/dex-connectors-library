@@ -11,14 +11,14 @@ spec:
   provider: segment
   languages:
     python:
-      version: v0.1.0
+      version: v0.2.0
       package: dex-connector-twilio-segment
-      operations: [getSource]
+      operations: [createSource, deleteSource, getSource, listSources, updateSource]
       triggers: []
     typescript:
-      version: v0.1.0
+      version: v0.2.0
       package: '@superdurable/connector-twilio-segment'
-      operations: [getSource]
+      operations: [createSource, deleteSource, getSource, listSources, updateSource]
       triggers: []
   codegen:
     go:

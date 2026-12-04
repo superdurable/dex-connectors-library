@@ -26,4 +26,4 @@ Start `RabbitMQQueueInspection` with a unique Flow ID and input `{"virtualHost":
 
 Start `RabbitMQPublishMessage` with a unique Flow ID and input `{"virtualHost":"/","exchange":"amq.direct","routingKey":"work","payload":"hello"}`. Select an exchange and routing key already configured in the Management UI. The `payload` is a message body, so do not put secrets in it.
 
-CI runs the fixture-backed real-Dex integration test. Local provider and deterministic Flow tests run with `GOWORK=off go test ./...`. Real RabbitMQ authorization and queue metrics remain unverified.
+CI runs the fixture-backed real-Dex integration test. Local provider and deterministic Flow tests run with `GOWORK=off go test ./...`. The publish Flow has also been verified against a local RabbitMQ 4.4.1 broker using its Management API.

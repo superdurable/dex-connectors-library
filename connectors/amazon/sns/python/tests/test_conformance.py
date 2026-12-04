@@ -41,6 +41,13 @@ ADAPTER = conformance.PythonOperationAdapter(
         http_client,
         now=lambda: datetime(2026, 10, 30, tzinfo=UTC),
     ),
+    with_context=True,
+    input_types={
+        "deleteTopic": amazon_sns.TopicARNInput,
+        "getTopicAttributes": amazon_sns.TopicARNInput,
+        "getSubscriptionAttributes": amazon_sns.SubscriptionARNInput,
+        "unsubscribeEndpoint": amazon_sns.SubscriptionARNInput,
+    },
 )
 
 

@@ -64,10 +64,162 @@ export function decodeCredentials(value: unknown): Credentials {
 /** Host-owned source of private connector credentials. */
 export type CredentialSource = CredentialProvider<Credentials>;
 
-/** GetTransferInput selects a transfer by its non-secret Wise ID. */
-export interface GetTransferInput {
-  /** TransferID is the ID shown in Wise Transfers or returned by the API. */
-  "transferId": string;
+/** ListProfilesInput bounds the number of profiles returned to the Flow. */
+export interface ListProfilesInput {
+  /** MaxProfiles is a local result cap from 1 to 100; Wise still returns the full list. */
+  "maxProfiles": number;
+}
+/** ProfileSummary excludes names, addresses, and other personal details. */
+export interface ProfileSummary {
+  /** ID is the Wise numeric profile ID. */
+  "id": string;
+  /** Type is the Wise profile type, such as business or personal. */
+  "type": string;
+}
+/** ProfilesOutput contains accessible profile summaries. */
+export interface ProfilesOutput {
+  /** Profiles is the sanitized profile list. */
+  "profiles": Array<ProfileSummary> | null;
+}
+/** GetProfileInput selects one accessible Wise profile. */
+export interface GetProfileInput {
+  /** ProfileID is a positive decimal Wise profile ID. */
+  "profileId": string;
+}
+/** GetBalanceInput selects one Wise balance account. */
+export interface GetBalanceInput {
+  /** ProfileID is a positive decimal Wise profile ID. */
+  "profileId": string;
+  /** BalanceID is a positive decimal Wise balance ID. */
+  "balanceId": string;
+}
+/** BalanceSummary excludes bank account details and transaction history. */
+export interface BalanceSummary {
+  /** ID is the Wise balance account ID. */
+  "id": string;
+  /** Currency is the ISO 4217 currency. */
+  "currency": string;
+  /** Type is STANDARD or SAVINGS. */
+  "type": string;
+  /** AvailableAmount is the amount Wise marks available for transfers. */
+  "availableAmount": number;
+}
+/** CreateBalanceInput opens a standard or savings balance. */
+export interface CreateBalanceInput {
+  /** ProfileID is a positive decimal Wise profile ID. */
+  "profileId": string;
+  /** Currency is the ISO 4217 currency to hold. */
+  "currency": string;
+  /** Type is STANDARD or SAVINGS. */
+  "type": string;
+  /** Name is required for SAVINGS and omitted for STANDARD. */
+  "name"?: string | undefined;
+}
+/** ListBalancesInput selects balance types within a Wise profile. */
+export interface ListBalancesInput {
+  /** ProfileID is a positive decimal Wise profile ID. */
+  "profileId": string;
+  /** Types is STANDARD, SAVINGS, or STANDARD,SAVINGS. */
+  "types": string;
+}
+/** BalancesOutput contains sanitized balance summaries. */
+export interface BalancesOutput {
+  /** Balances is the list for the selected types. */
+  "balances": Array<BalanceSummary> | null;
+}
+/** ListPayinCurrenciesInput selects a Wise profile. */
+export interface ListPayinCurrenciesInput {
+  /** ProfileID is a positive decimal Wise profile ID. */
+  "profileId": string;
+}
+/** PayinCurrenciesOutput lists currencies supporting balance bank account details. */
+export interface PayinCurrenciesOutput {
+  /** Currencies are ISO 4217 codes. */
+  "currencies": Array<string> | null;
+}
+/** ListRecipientsInput selects a profile and a bounded result size. */
+export interface ListRecipientsInput {
+  /** ProfileID is the positive decimal Wise profile ID. */
+  "profileId": string;
+  /** Size is the maximum recipient count, from 1 to 100. */
+  "size": number;
+}
+/** RecipientSummary excludes names and bank account details. */
+export interface RecipientSummary {
+  /** ID is the Wise recipient account ID. */
+  "id": string;
+  /** Currency is the recipient's ISO 4217 currency. */
+  "currency": string;
+  /** Active reports whether the account may be selected. */
+  "active": boolean;
+}
+/** RecipientsOutput contains sanitized recipient summaries. */
+export interface RecipientsOutput {
+  /** Recipients is the bounded recipient list. */
+  "recipients": Array<RecipientSummary> | null;
+}
+/** GetExchangeRatesInput selects one ISO 4217 currency pair. */
+export interface GetExchangeRatesInput {
+  /** Source is the three-letter source currency code. */
+  "source": string;
+  /** Target is the three-letter target currency code. */
+  "target": string;
+}
+/** ExchangeRate is a Wise rate at a documented timestamp. */
+export interface ExchangeRate {
+  /** Source is the source ISO 4217 currency. */
+  "source": string;
+  /** Target is the target ISO 4217 currency. */
+  "target": string;
+  /** Rate is the quoted multiplier. */
+  "rate": number;
+  /** Time is Wise's rate timestamp. */
+  "time": string;
+}
+/** ExchangeRatesOutput contains one or more rates for the pair. */
+export interface ExchangeRatesOutput {
+  /** Rates is the provider rate list. */
+  "rates": Array<ExchangeRate> | null;
+}
+/** CreateQuoteInput prices one source or target amount for a profile. */
+export interface CreateQuoteInput {
+  /** ProfileID is the positive decimal Wise profile ID. */
+  "profileId": string;
+  /** SourceCurrency is the source ISO 4217 currency. */
+  "sourceCurrency": string;
+  /** TargetCurrency is the target ISO 4217 currency. */
+  "targetCurrency": string;
+  /** AmountSide is source or target and selects which amount is fixed. */
+  "amountSide": string;
+  /** Amount is a positive decimal with up to eight fractional digits. */
+  "amount": string;
+}
+/** QuoteSummary excludes recipient and payment details. */
+export interface QuoteSummary {
+  /** ID is the quote UUID. */
+  "id": string;
+  /** SourceCurrency is the source ISO 4217 currency. */
+  "sourceCurrency": string;
+  /** TargetCurrency is the target ISO 4217 currency. */
+  "targetCurrency": string;
+}
+/** GetQuoteInput selects an authenticated profile quote. */
+export interface GetQuoteInput {
+  /** ProfileID is the positive decimal Wise profile ID. */
+  "profileId": string;
+  /** QuoteID is the Wise quote UUID. */
+  "quoteId": string;
+}
+/** CreateTransferInput creates an unfunded transfer using an authenticated quote. */
+export interface CreateTransferInput {
+  /** QuoteID is the authenticated Wise quote UUID. */
+  "quoteId": string;
+  /** RecipientID is the positive decimal recipient account ID. */
+  "recipientId": string;
+  /** Reference is optional recipient-visible text, subject to corridor rules. */
+  "reference"?: string | undefined;
+  /** TransferPurpose is an optional purpose code from Wise transfer requirements. */
+  "transferPurpose"?: string | undefined;
 }
 /** TransferStatus excludes recipient, customer, and payment details. */
 export interface TransferStatus {
@@ -78,11 +230,147 @@ export interface TransferStatus {
   /** Status is the transfer workflow state such as incoming_payment_waiting. */
   "status": string;
 }
+/** CancelTransferInput selects an unfunded transfer for cancellation. */
+export interface CancelTransferInput {
+  /** TransferID is the positive decimal transfer ID. */
+  "transferId": string;
+}
+/** GetTransferInput selects a transfer by its non-secret Wise ID. */
+export interface GetTransferInput {
+  /** TransferID is the ID shown in Wise Transfers or returned by the API. */
+  "transferId": string;
+}
 
-/** Runtime validator for GetTransferInput. */
-export const GetTransferInputSchema = z.strictObject({
-  "transferId": z.string(),
-}) satisfies z.ZodType<GetTransferInput>;
+/** Runtime validator for ListProfilesInput. */
+export const ListProfilesInputSchema = z.strictObject({
+  "maxProfiles": z.number().int(),
+}) satisfies z.ZodType<ListProfilesInput>;
+
+/** Runtime validator for ProfileSummary. */
+export const ProfileSummarySchema = z.strictObject({
+  "id": z.string(),
+  "type": z.string(),
+}) satisfies z.ZodType<ProfileSummary>;
+
+/** Runtime validator for ProfilesOutput. */
+export const ProfilesOutputSchema = z.strictObject({
+  "profiles": z.array(ProfileSummarySchema).nullable(),
+}) satisfies z.ZodType<ProfilesOutput>;
+
+/** Runtime validator for GetProfileInput. */
+export const GetProfileInputSchema = z.strictObject({
+  "profileId": z.string(),
+}) satisfies z.ZodType<GetProfileInput>;
+
+/** Runtime validator for GetBalanceInput. */
+export const GetBalanceInputSchema = z.strictObject({
+  "profileId": z.string(),
+  "balanceId": z.string(),
+}) satisfies z.ZodType<GetBalanceInput>;
+
+/** Runtime validator for BalanceSummary. */
+export const BalanceSummarySchema = z.strictObject({
+  "id": z.string(),
+  "currency": z.string(),
+  "type": z.string(),
+  "availableAmount": z.number(),
+}) satisfies z.ZodType<BalanceSummary>;
+
+/** Runtime validator for CreateBalanceInput. */
+export const CreateBalanceInputSchema = z.strictObject({
+  "profileId": z.string(),
+  "currency": z.string(),
+  "type": z.string(),
+  "name": z.string().optional(),
+}) satisfies z.ZodType<CreateBalanceInput>;
+
+/** Runtime validator for ListBalancesInput. */
+export const ListBalancesInputSchema = z.strictObject({
+  "profileId": z.string(),
+  "types": z.string(),
+}) satisfies z.ZodType<ListBalancesInput>;
+
+/** Runtime validator for BalancesOutput. */
+export const BalancesOutputSchema = z.strictObject({
+  "balances": z.array(BalanceSummarySchema).nullable(),
+}) satisfies z.ZodType<BalancesOutput>;
+
+/** Runtime validator for ListPayinCurrenciesInput. */
+export const ListPayinCurrenciesInputSchema = z.strictObject({
+  "profileId": z.string(),
+}) satisfies z.ZodType<ListPayinCurrenciesInput>;
+
+/** Runtime validator for PayinCurrenciesOutput. */
+export const PayinCurrenciesOutputSchema = z.strictObject({
+  "currencies": z.array(z.string()).nullable(),
+}) satisfies z.ZodType<PayinCurrenciesOutput>;
+
+/** Runtime validator for ListRecipientsInput. */
+export const ListRecipientsInputSchema = z.strictObject({
+  "profileId": z.string(),
+  "size": z.number().int(),
+}) satisfies z.ZodType<ListRecipientsInput>;
+
+/** Runtime validator for RecipientSummary. */
+export const RecipientSummarySchema = z.strictObject({
+  "id": z.string(),
+  "currency": z.string(),
+  "active": z.boolean(),
+}) satisfies z.ZodType<RecipientSummary>;
+
+/** Runtime validator for RecipientsOutput. */
+export const RecipientsOutputSchema = z.strictObject({
+  "recipients": z.array(RecipientSummarySchema).nullable(),
+}) satisfies z.ZodType<RecipientsOutput>;
+
+/** Runtime validator for GetExchangeRatesInput. */
+export const GetExchangeRatesInputSchema = z.strictObject({
+  "source": z.string(),
+  "target": z.string(),
+}) satisfies z.ZodType<GetExchangeRatesInput>;
+
+/** Runtime validator for ExchangeRate. */
+export const ExchangeRateSchema = z.strictObject({
+  "source": z.string(),
+  "target": z.string(),
+  "rate": z.number(),
+  "time": z.string(),
+}) satisfies z.ZodType<ExchangeRate>;
+
+/** Runtime validator for ExchangeRatesOutput. */
+export const ExchangeRatesOutputSchema = z.strictObject({
+  "rates": z.array(ExchangeRateSchema).nullable(),
+}) satisfies z.ZodType<ExchangeRatesOutput>;
+
+/** Runtime validator for CreateQuoteInput. */
+export const CreateQuoteInputSchema = z.strictObject({
+  "profileId": z.string(),
+  "sourceCurrency": z.string(),
+  "targetCurrency": z.string(),
+  "amountSide": z.string(),
+  "amount": z.string(),
+}) satisfies z.ZodType<CreateQuoteInput>;
+
+/** Runtime validator for QuoteSummary. */
+export const QuoteSummarySchema = z.strictObject({
+  "id": z.string(),
+  "sourceCurrency": z.string(),
+  "targetCurrency": z.string(),
+}) satisfies z.ZodType<QuoteSummary>;
+
+/** Runtime validator for GetQuoteInput. */
+export const GetQuoteInputSchema = z.strictObject({
+  "profileId": z.string(),
+  "quoteId": z.string(),
+}) satisfies z.ZodType<GetQuoteInput>;
+
+/** Runtime validator for CreateTransferInput. */
+export const CreateTransferInputSchema = z.strictObject({
+  "quoteId": z.string(),
+  "recipientId": z.string(),
+  "reference": z.string().optional(),
+  "transferPurpose": z.string().optional(),
+}) satisfies z.ZodType<CreateTransferInput>;
 
 /** Runtime validator for TransferStatus. */
 export const TransferStatusSchema = z.strictObject({
@@ -90,3 +378,13 @@ export const TransferStatusSchema = z.strictObject({
   "sourceCurrency": z.string(),
   "status": z.string(),
 }) satisfies z.ZodType<TransferStatus>;
+
+/** Runtime validator for CancelTransferInput. */
+export const CancelTransferInputSchema = z.strictObject({
+  "transferId": z.string(),
+}) satisfies z.ZodType<CancelTransferInput>;
+
+/** Runtime validator for GetTransferInput. */
+export const GetTransferInputSchema = z.strictObject({
+  "transferId": z.string(),
+}) satisfies z.ZodType<GetTransferInput>;

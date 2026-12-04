@@ -13,6 +13,15 @@ from dex_connectors.sdk.projectconfig import load_from_environment
 from dex_connectors.microsoft_azure_blob import new_project_connection
 
 from .flow import CONNECTION_NAME, BlobDownloadFlow
+from .operations import (
+    CreateContainerFlow,
+    DeleteBlobFlow,
+    DeleteContainerFlow,
+    GetContainerFlow,
+    ListBlobsFlow,
+    ListContainersFlow,
+    PutBlobFlow,
+)
 
 
 async def run_worker() -> None:
@@ -22,7 +31,19 @@ async def run_worker() -> None:
     cache = None
     try:
         connection = new_project_connection(project, CONNECTION_NAME)
-        registry = dex.Registry([BlobDownloadFlow(connection)], allow_async_handlers=True)
+        registry = dex.Registry(
+            [
+                BlobDownloadFlow(connection),
+                ListContainersFlow(connection),
+                GetContainerFlow(connection),
+                CreateContainerFlow(connection),
+                DeleteContainerFlow(connection),
+                ListBlobsFlow(connection),
+                PutBlobFlow(connection),
+                DeleteBlobFlow(connection),
+            ],
+            allow_async_handlers=True,
+        )
         cache_directory = os.environ.get(
             "DEX_BLOB_CACHE_DIR",
             str(Path(tempfile.gettempdir()) / "dex-azureblob-blob-download-blobs"),

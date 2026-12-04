@@ -1,6 +1,6 @@
 # Copyright (c) 2026 Super Durable
 # SPDX-License-Identifier: MIT
-"""Mixpanel event import and raw export operations for Dex connector Steps."""
+"""Mixpanel event imports, raw exports, profile queries, and saved cohort queries for Dex Steps."""
 
 from .client import (
     CONNECTOR_ID,
@@ -9,19 +9,54 @@ from .client import (
     EXPORTED,
     IMPORTED,
     INVALID_RESPONSE,
+    LIST_SAVED_COHORTS_DEFINITION,
+    LISTED,
     PROVIDER_REJECTED,
+    QUERIED,
+    QUERY_PROFILES_DEFINITION,
     TRACK_EVENT_DEFINITION,
     Client,
     Config,
     Credentials,
     ExportEventsOperation,
+    ListSavedCohortsOperation,
+    QueryProfilesOperation,
     TrackEventOperation,
 )
 from .connection import Connection, new_connection, new_connection_with_operations, new_project_connection
-from .models import EventImportResult, ExportedEvent, ExportedEvents, ExportEventsInput, TrackEventInput
-from .steps import new_export_events_step, new_track_event_step
+from .models import (
+    EventImportResult,
+    ExportedEvent,
+    ExportedEvents,
+    ExportEventsInput,
+    ListSavedCohortsInput,
+    QueriedProfiles,
+    QueryProfilesInput,
+    SavedCohort,
+    SavedCohorts,
+    TrackEventInput,
+)
+from .steps import (
+    new_export_events_step,
+    new_list_saved_cohorts_step,
+    new_query_profiles_step,
+    new_track_event_step,
+)
 
 __all__ = [
+    "LIST_SAVED_COHORTS_DEFINITION",
+    "QUERY_PROFILES_DEFINITION",
+    "LISTED",
+    "QUERIED",
+    "ListSavedCohortsInput",
+    "SavedCohort",
+    "SavedCohorts",
+    "QueryProfilesInput",
+    "QueriedProfiles",
+    "ListSavedCohortsOperation",
+    "QueryProfilesOperation",
+    "new_list_saved_cohorts_step",
+    "new_query_profiles_step",
     "Client",
     "Config",
     "Connection",

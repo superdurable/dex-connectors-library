@@ -18,11 +18,15 @@ CONNECTOR_ID = "mixpanel"
 PROVIDER = "mixpanel"
 TRACK_EVENT_OPERATION_ID = "trackEvent"
 EXPORT_EVENTS_OPERATION_ID = "exportEvents"
+QUERY_PROFILES_OPERATION_ID = "queryProfiles"
+LIST_SAVED_COHORTS_OPERATION_ID = "listSavedCohorts"
 DEFECT = "defect"
 EXPORTED = "exported"
 IMPORTED = "imported"
 INVALID_RESPONSE = "invalidResponse"
+LISTED = "listed"
 PROVIDER_REJECTED = "providerRejected"
+QUERIED = "queried"
 
 TRACK_EVENT_DEFINITION = MutationDefinition(
     OperationRef(CONNECTOR_ID, TRACK_EVENT_OPERATION_ID),
@@ -45,6 +49,36 @@ EXPORT_EVENTS_DEFINITION = QueryDefinition(
         BranchDefinition(EXPORTED, "Mixpanel returned raw events, possibly empty.", False),
         BranchDefinition(PROVIDER_REJECTED, "Mixpanel rejected the export or credentials.", True),
         BranchDefinition(INVALID_RESPONSE, "Mixpanel returned malformed or oversized JSONL.", True),
+        BranchDefinition(DEFECT, "Local input or credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+QUERY_PROFILES_DEFINITION = QueryDefinition(
+    OperationRef(CONNECTOR_ID, QUERY_PROFILES_OPERATION_ID),
+    (
+        BranchDefinition(QUERIED, "Mixpanel returned matching profile identities.", False),
+        BranchDefinition(PROVIDER_REJECTED, "Mixpanel rejected the profile query.", True),
+        BranchDefinition(INVALID_RESPONSE, "Mixpanel returned malformed or oversized data.", True),
+        BranchDefinition(DEFECT, "Local input or credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+LIST_SAVED_COHORTS_DEFINITION = QueryDefinition(
+    OperationRef(CONNECTOR_ID, LIST_SAVED_COHORTS_OPERATION_ID),
+    (
+        BranchDefinition(LISTED, "Mixpanel returned saved cohorts.", False),
+        BranchDefinition(PROVIDER_REJECTED, "Mixpanel rejected the cohort query.", True),
+        BranchDefinition(INVALID_RESPONSE, "Mixpanel returned malformed or oversized data.", True),
         BranchDefinition(DEFECT, "Local input or credentials are invalid.", True),
     ),
     StepDefaults(

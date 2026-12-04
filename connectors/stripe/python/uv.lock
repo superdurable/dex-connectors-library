@@ -219,6 +219,15 @@ wheels = [
 ]
 
 [[package]]
+name = "click"
+version = "8.5.1"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/45/37/edbf1b0707709013c0cf2e8317e03d97ed29bf4cac709fe328904ae92a38/click-8.5.1.tar.gz", hash = "sha256:9bbfada76703fd1d784b83eea012e3e8c6a001a876543ef104fa56aaaeb072b4", size = 399151, upload-time = "2026-11-06T17:37:01.021Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/31/7d/164b7ffc8624fe9efb4221bf9af485d5c1e41b9ae118045d2b6dc5457d8b/click-8.5.1-py3-none-any.whl", hash = "sha256:8bb5376d2006950386f8c6427613334a2acadc5f559cb80e638d00b4df957e37", size = 126163, upload-time = "2026-11-06T17:36:59.287Z" },
+]
+
+[[package]]
 name = "colorama"
 version = "0.4.6"
 source = { registry = "https://pypi.org/simple" }
@@ -298,12 +307,17 @@ wheels = [
 
 [[package]]
 name = "dex-connector-stripe"
-version = "0.2.1"
+version = "0.3.0"
 source = { editable = "." }
 dependencies = [
     { name = "dex-connectors-sdk" },
     { name = "dex-python-sdk" },
     { name = "httpx" },
+]
+
+[package.optional-dependencies]
+examples = [
+    { name = "uvicorn" },
 ]
 
 [package.dev-dependencies]
@@ -318,10 +332,12 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "dex-connectors-sdk", specifier = "==0.9.0" },
+    { name = "dex-connectors-sdk", specifier = "==0.14.0" },
     { name = "dex-python-sdk", specifier = ">=1.28.0" },
     { name = "httpx", specifier = ">=0.27" },
+    { name = "uvicorn", marker = "extra == 'examples'", specifier = ">=0.30" },
 ]
+provides-extras = ["examples"]
 
 [package.metadata.requires-dev]
 dev = [
@@ -335,7 +351,7 @@ dev = [
 
 [[package]]
 name = "dex-connectors-sdk"
-version = "0.9.0"
+version = "0.14.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "anyio" },
@@ -345,27 +361,27 @@ dependencies = [
     { name = "httpcore" },
     { name = "httpx" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/e0/1c/6a5cf67124d1ebb9fa4068c63d23f37e09945cf4fb084bab09718cd86472/dex_connectors_sdk-0.9.0.tar.gz", hash = "sha256:bb5f5f3408e304504aeb086ca49fad405932f7e7e55df0cbe931d05ef2183b66", size = 230639, upload-time = "2026-11-10T06:50:26.104Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/cd/f8/bfdfb7b989c542e803edc179fe22013f4d6502a34c41d088c64736d6f7e4/dex_connectors_sdk-0.14.0.tar.gz", hash = "sha256:77e068ca4cba400ba2672db789ee7c6384a031cb2931dd2d7f13bacfe6f16090", size = 402114, upload-time = "2026-11-22T22:23:24.713Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/8e/d1/6b294e6f7a3724c8d43da429bca143010db21024344d6712444efcc986dd/dex_connectors_sdk-0.9.0-py3-none-any.whl", hash = "sha256:b75ff95a1aaa247d198b04b4fc417a6e00b776c6a87b4ada0a47b42fe42d005c", size = 121111, upload-time = "2026-11-10T06:50:25.105Z" },
+    { url = "https://files.pythonhosted.org/packages/70/99/fc5fc5794330cd597ab4506afc9ba020f0cc74e65cabdd585689e52f8120/dex_connectors_sdk-0.14.0-py3-none-any.whl", hash = "sha256:7ed8dcbfd1497e403fb660f49ce59e2526e538cc16aa6adeab245cdebb72ddb1", size = 217803, upload-time = "2026-11-22T22:23:23.491Z" },
 ]
 
 [[package]]
 name = "dex-python-sdk"
-version = "1.28.0"
+version = "1.45.17"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "grpcio" },
     { name = "grpcio-status" },
     { name = "protobuf" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/a0/a1/3f3757927119a85a2e09b71bcb18ab1c08c08d7499745fa1b56ab3b82c9f/dex_python_sdk-1.28.0.tar.gz", hash = "sha256:e105ab700bc9caa1df9103fe3bd6624fbf3d0573f04302e273300c7f9c02ef7a", size = 232247, upload-time = "2026-10-30T09:25:00.673Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/95/fb/4c3d9fe5594053071f32d1c0b2c2d1e5c5b27fc4528849a54058d89cb517/dex_python_sdk-1.45.17.tar.gz", hash = "sha256:1bc7964b9c0ef741d4ba826f7ac8e519743cae0b2d284cddc51058b8dd317d47", size = 362620, upload-time = "2026-11-22T21:12:23.982Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/b1/e7/9cbf485d8e5589a780383db23284414b025492728f973507fa4686fe19e0/dex_python_sdk-1.28.0-cp311-abi3-macosx_10_12_x86_64.whl", hash = "sha256:84b0be8c6785c5333764a219b21d3ab3339dcacea626582b0f4205a4ec9770b1", size = 700353, upload-time = "2026-10-30T09:24:54.641Z" },
-    { url = "https://files.pythonhosted.org/packages/1f/be/7cdce64bb5d8cfacefacf35f7887942fb276d607006a4dbddbe3a15884c5/dex_python_sdk-1.28.0-cp311-abi3-macosx_11_0_arm64.whl", hash = "sha256:3ea456d3d8fc77d69f72f901172da5c744b2b191ad2f5a73017b9d05d49abf75", size = 676998, upload-time = "2026-10-30T09:24:55.849Z" },
-    { url = "https://files.pythonhosted.org/packages/e0/55/468f35ab2cd6f5c8997c057f2a882b197c93dfac5076b32a54df5a82375d/dex_python_sdk-1.28.0-cp311-abi3-manylinux_2_17_aarch64.manylinux2014_aarch64.whl", hash = "sha256:b47c694af71adab236eec8779a81af8f89b0a77d00f3ce373f57072b2f44aa41", size = 742538, upload-time = "2026-10-30T09:24:56.895Z" },
-    { url = "https://files.pythonhosted.org/packages/84/29/16b58b17d48bea546ee30886632496b10ae03172e36954a2d8ad4ed3e310/dex_python_sdk-1.28.0-cp311-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl", hash = "sha256:baef192d71ad41d596be84c722f91dfcdcafd1e95e1724eb08cc3ca814b41b11", size = 743951, upload-time = "2026-10-30T09:24:58.343Z" },
-    { url = "https://files.pythonhosted.org/packages/3d/c7/a407387e8cad2897a4214214372d66e5ca3978ae64d2a4d5f6bf4d665944/dex_python_sdk-1.28.0-cp311-abi3-win_amd64.whl", hash = "sha256:83040940a725f9e6c05b71bf261a0288237d8245e550834f9aa0a59e7fc39a8e", size = 589171, upload-time = "2026-10-30T09:24:59.447Z" },
+    { url = "https://files.pythonhosted.org/packages/f2/e9/d230e8f1b7e123748024feeb48218581dc853e3ece6132e647e97454f446/dex_python_sdk-1.45.17-cp311-abi3-macosx_10_12_x86_64.whl", hash = "sha256:d7619f55e87a6a7d906e643e6dd814e90cd2905ea5e67215c259bf66252f7050", size = 836866, upload-time = "2026-11-22T21:12:17.789Z" },
+    { url = "https://files.pythonhosted.org/packages/4b/14/7d30c3a23e4cf23b2fa7d770c151a1c465d055a141176265a4df87698ac4/dex_python_sdk-1.45.17-cp311-abi3-macosx_11_0_arm64.whl", hash = "sha256:cf7384736da9d725c7ee03d324029b788446ba7fa6b4d3a4ce80f45c204cebbd", size = 813510, upload-time = "2026-11-22T21:12:19.224Z" },
+    { url = "https://files.pythonhosted.org/packages/39/d6/e6c83351c043289b9f80f83cfd2f0bd9cf46cb8eab563eb132aaaf056757/dex_python_sdk-1.45.17-cp311-abi3-manylinux_2_17_aarch64.manylinux2014_aarch64.whl", hash = "sha256:593183942d333055b75d87fddab8327a24cd3b31219e9bc98825284e5a9c2e3d", size = 879047, upload-time = "2026-11-22T21:12:20.337Z" },
+    { url = "https://files.pythonhosted.org/packages/bb/f8/c9491458dc89d75690f2203432d3a44336790a77e27578a39f4a29bfa214/dex_python_sdk-1.45.17-cp311-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl", hash = "sha256:199223430bac491b3adb16a574a51ac9fa83b7472135671a7822bb21611ea8e3", size = 880460, upload-time = "2026-11-22T21:12:21.547Z" },
+    { url = "https://files.pythonhosted.org/packages/0a/ac/80a10bbb2a07469f96665d7c4a2b0328158aad3ae8dbe9a5f147c04546ad/dex_python_sdk-1.45.17-cp311-abi3-win_amd64.whl", hash = "sha256:1b1947d045adc9f59d6857661c0df11b868a396ce689109d5d67ee2ee226e00d", size = 726469, upload-time = "2026-11-22T21:12:22.634Z" },
 ]
 
 [[package]]
@@ -931,4 +947,17 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/e3/05/b17359e1cefb4f909b5e40b1b90a496d987258916dbbf88e842c729f510e/urllib3-2.8.0.tar.gz", hash = "sha256:63bf2ead4c879426ebf22ef2a781eeb4aa3b4ae798a0435506f8687fd5bb9b63", size = 458972, upload-time = "2026-09-15T19:29:36.253Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/92/9d/c4e665119135114480843e7ab388fa94d8480650450e6f8e26b70d323a4c/urllib3-2.8.0-py3-none-any.whl", hash = "sha256:0cf3cae568d36aa9576b28dfb35f11328f1cb974ca7647d9475ebb86c75ac6e3", size = 135717, upload-time = "2026-09-15T19:29:34.577Z" },
+]
+
+[[package]]
+name = "uvicorn"
+version = "0.55.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "click" },
+    { name = "h11" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/60/32/ed1b49f4eca183639f1048bc48494c8e24386c865dce1357cd108d5871ea/uvicorn-0.55.0.tar.gz", hash = "sha256:b65ae5f0f30cdcbc26a104b93d7d19723aa5f46fec3915a6c247d5795449331c", size = 114540, upload-time = "2026-11-28T13:03:51.048Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/d2/05/3f8e143f2180eb21ed5e28b3c319143960c797c68852744c4d9116480928/uvicorn-0.55.0-py3-none-any.whl", hash = "sha256:bee604c5af6e15fb0584913c632b222c09db1048c26fc05053203207c4b9e37d", size = 87457, upload-time = "2026-11-28T13:03:49.635Z" },
 ]

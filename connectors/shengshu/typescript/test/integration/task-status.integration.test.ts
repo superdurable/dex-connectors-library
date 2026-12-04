@@ -25,7 +25,7 @@ it('retries Shengshu 503 through a real Dex Worker and persists the task status'
       response.writeHead(400).end(); return;
     }
     if (requests === 1) { response.writeHead(503).end(); return; }
-    response.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify({ id: 'task-123', state: 'success', err_code: '', credits: 4, creations: [{ id: 'creation-456' }] }));
+    response.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify({ id: 'task-123', STATE: 'success', err_code: '', credits: 4, creations: [{ id: 'creation-456' }] }));
   });
   server.listen(0, '127.0.0.1');
   await once(server, 'listening');

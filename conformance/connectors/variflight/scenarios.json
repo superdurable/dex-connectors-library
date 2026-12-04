@@ -387,6 +387,815 @@
       },
       "name": "getFlightStatus-defect",
       "operation": "getFlightStatus"
+    },
+    {
+      "callId": "da5bf6fb-7a32-5ef7-90dc-95941347cb02",
+      "exchanges": [
+        {
+          "body": "{\"error_code\":500}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/flight",
+          "query": {
+            "appid": [
+              "test-app"
+            ],
+            "date": [
+              "2026-11-13"
+            ],
+            "fnum": [
+              "GX8915"
+            ],
+            "lang": [
+              "EN"
+            ],
+            "token": [
+              "64a2586610dc0f478324b575cb9820a5"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "departureDate": "2026-11-13",
+        "flightNumber": "GX8915"
+      },
+      "name": "getFlightStatus-provider-temporary-error",
+      "operation": "getFlightStatus"
+    },
+    {
+      "callId": "da5bf6fb-7a32-5ef7-90dc-95941347cb02",
+      "exchanges": [
+        {
+          "body": "{\"error_code\":21}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/flight",
+          "query": {
+            "appid": [
+              "test-app"
+            ],
+            "date": [
+              "2026-11-13"
+            ],
+            "fnum": [
+              "GX8915"
+            ],
+            "lang": [
+              "EN"
+            ],
+            "token": [
+              "64a2586610dc0f478324b575cb9820a5"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "flights": [],
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "departureDate": "2026-11-13",
+        "flightNumber": "GX8915"
+      },
+      "name": "getFlightStatus-other-provider-error",
+      "operation": "getFlightStatus"
+    },
+    {
+      "callId": "da5bf6fb-7a32-5ef7-90dc-95941347cb02",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/flight",
+          "query": {
+            "appid": [
+              "test-app"
+            ],
+            "date": [
+              "2026-11-13"
+            ],
+            "fnum": [
+              "GX8915"
+            ],
+            "lang": [
+              "EN"
+            ],
+            "token": [
+              "64a2586610dc0f478324b575cb9820a5"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 500
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "departureDate": "2026-11-13",
+        "flightNumber": "GX8915"
+      },
+      "name": "getFlightStatus-http500",
+      "operation": "getFlightStatus"
+    },
+    {
+      "callId": "da5bf6fb-7a32-5ef7-90dc-95941347cb02",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/flight",
+          "query": {
+            "appid": [
+              "test-app"
+            ],
+            "date": [
+              "2026-11-13"
+            ],
+            "fnum": [
+              "GX8915"
+            ],
+            "lang": [
+              "EN"
+            ],
+            "token": [
+              "64a2586610dc0f478324b575cb9820a5"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 408
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "departureDate": "2026-11-13",
+        "flightNumber": "GX8915"
+      },
+      "name": "getFlightStatus-http408",
+      "operation": "getFlightStatus"
+    },
+    {
+      "callId": "da5bf6fb-7a32-5ef7-90dc-95941347cb02",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/flight",
+          "query": {
+            "appid": [
+              "test-app"
+            ],
+            "date": [
+              "2026-11-13"
+            ],
+            "fnum": [
+              "GX8915"
+            ],
+            "lang": [
+              "EN"
+            ],
+            "token": [
+              "64a2586610dc0f478324b575cb9820a5"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "flights": [],
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "departureDate": "2026-11-13",
+        "flightNumber": "GX8915"
+      },
+      "name": "getFlightStatus-http403",
+      "operation": "getFlightStatus"
+    },
+    {
+      "callId": "da5bf6fb-7a32-5ef7-90dc-95941347cb02",
+      "exchanges": [
+        {
+          "body": "[]",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/flight",
+          "query": {
+            "appid": [
+              "test-app"
+            ],
+            "date": [
+              "2026-11-13"
+            ],
+            "fnum": [
+              "GX8915"
+            ],
+            "lang": [
+              "EN"
+            ],
+            "token": [
+              "64a2586610dc0f478324b575cb9820a5"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "flights": [],
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "departureDate": "2026-11-13",
+        "flightNumber": "GX8915"
+      },
+      "name": "getFlightStatus-empty-list",
+      "operation": "getFlightStatus"
+    },
+    {
+      "callId": "da5bf6fb-7a32-5ef7-90dc-95941347cb02",
+      "exchanges": [
+        {
+          "body": "[{\"FlightNo\":\"GX8915\",\"FlightState\":\"schedule\",\"FlightStateNum\":0,\"FlightDeptimePlanDate\":\"2026-11-13 08:20:00\",\"FlightDeptimeDate\":\"\"},{\"FlightNo\":\"GX8915\",\"FlightState\":\"schedule\",\"FlightStateNum\":1,\"FlightDeptimePlanDate\":\"2026-11-13 08:20:00\",\"FlightDeptimeDate\":\"\"},{\"FlightNo\":\"GX8915\",\"FlightState\":\"schedule\",\"FlightStateNum\":2,\"FlightDeptimePlanDate\":\"2026-11-13 08:20:00\",\"FlightDeptimeDate\":\"\"},{\"FlightNo\":\"GX8915\",\"FlightState\":\"schedule\",\"FlightStateNum\":3,\"FlightDeptimePlanDate\":\"2026-11-13 08:20:00\",\"FlightDeptimeDate\":\"\"},{\"FlightNo\":\"GX8915\",\"FlightState\":\"schedule\",\"FlightStateNum\":4,\"FlightDeptimePlanDate\":\"2026-11-13 08:20:00\",\"FlightDeptimeDate\":\"\"},{\"FlightNo\":\"GX8915\",\"FlightState\":\"schedule\",\"FlightStateNum\":5,\"FlightDeptimePlanDate\":\"2026-11-13 08:20:00\",\"FlightDeptimeDate\":\"\"},{\"FlightNo\":\"GX8915\",\"FlightState\":\"schedule\",\"FlightStateNum\":6,\"FlightDeptimePlanDate\":\"2026-11-13 08:20:00\",\"FlightDeptimeDate\":\"\"},{\"FlightNo\":\"GX8915\",\"FlightState\":\"schedule\",\"FlightStateNum\":7,\"FlightDeptimePlanDate\":\"2026-11-13 08:20:00\",\"FlightDeptimeDate\":\"\"},{\"FlightNo\":\"GX8915\",\"FlightState\":\"schedule\",\"FlightStateNum\":8,\"FlightDeptimePlanDate\":\"2026-11-13 08:20:00\",\"FlightDeptimeDate\":\"\"},{\"FlightNo\":\"GX8915\",\"FlightState\":\"schedule\",\"FlightStateNum\":9,\"FlightDeptimePlanDate\":\"2026-11-13 08:20:00\",\"FlightDeptimeDate\":\"\"},{\"FlightNo\":\"GX8915\",\"FlightState\":\"schedule\",\"FlightStateNum\":10,\"FlightDeptimePlanDate\":\"2026-11-13 08:20:00\",\"FlightDeptimeDate\":\"\"},{\"FlightNo\":\"GX8915\",\"FlightState\":\"schedule\",\"FlightStateNum\":11,\"FlightDeptimePlanDate\":\"2026-11-13 08:20:00\",\"FlightDeptimeDate\":\"\"},{\"FlightNo\":\"GX8915\",\"FlightState\":\"schedule\",\"FlightStateNum\":12,\"FlightDeptimePlanDate\":\"2026-11-13 08:20:00\",\"FlightDeptimeDate\":\"\"},{\"FlightNo\":\"GX8915\",\"FlightState\":\"schedule\",\"FlightStateNum\":13,\"FlightDeptimePlanDate\":\"2026-11-13 08:20:00\",\"FlightDeptimeDate\":\"\"},{\"FlightNo\":\"GX8915\",\"FlightState\":\"schedule\",\"FlightStateNum\":14,\"FlightDeptimePlanDate\":\"2026-11-13 08:20:00\",\"FlightDeptimeDate\":\"\"},{\"FlightNo\":\"GX8915\",\"FlightState\":\"schedule\",\"FlightStateNum\":15,\"FlightDeptimePlanDate\":\"2026-11-13 08:20:00\",\"FlightDeptimeDate\":\"\"},{\"FlightNo\":\"GX8915\",\"FlightState\":\"schedule\",\"FlightStateNum\":16,\"FlightDeptimePlanDate\":\"2026-11-13 08:20:00\",\"FlightDeptimeDate\":\"\"},{\"FlightNo\":\"GX8915\",\"FlightState\":\"schedule\",\"FlightStateNum\":17,\"FlightDeptimePlanDate\":\"2026-11-13 08:20:00\",\"FlightDeptimeDate\":\"\"},{\"FlightNo\":\"GX8915\",\"FlightState\":\"schedule\",\"FlightStateNum\":18,\"FlightDeptimePlanDate\":\"2026-11-13 08:20:00\",\"FlightDeptimeDate\":\"\"},{\"FlightNo\":\"GX8915\",\"FlightState\":\"schedule\",\"FlightStateNum\":19,\"FlightDeptimePlanDate\":\"2026-11-13 08:20:00\",\"FlightDeptimeDate\":\"\"},{\"FlightNo\":\"GX8915\",\"FlightState\":\"schedule\",\"FlightStateNum\":20,\"FlightDeptimePlanDate\":\"2026-11-13 08:20:00\",\"FlightDeptimeDate\":\"\"}]",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/flight",
+          "query": {
+            "appid": [
+              "test-app"
+            ],
+            "date": [
+              "2026-11-13"
+            ],
+            "fnum": [
+              "GX8915"
+            ],
+            "lang": [
+              "EN"
+            ],
+            "token": [
+              "64a2586610dc0f478324b575cb9820a5"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "flights": [
+            {
+              "actualDeparture": "",
+              "flightNumber": "GX8915",
+              "scheduledDeparture": "2026-11-13 08:20:00",
+              "state": "schedule",
+              "stateCode": 0
+            },
+            {
+              "actualDeparture": "",
+              "flightNumber": "GX8915",
+              "scheduledDeparture": "2026-11-13 08:20:00",
+              "state": "schedule",
+              "stateCode": 1
+            },
+            {
+              "actualDeparture": "",
+              "flightNumber": "GX8915",
+              "scheduledDeparture": "2026-11-13 08:20:00",
+              "state": "schedule",
+              "stateCode": 2
+            },
+            {
+              "actualDeparture": "",
+              "flightNumber": "GX8915",
+              "scheduledDeparture": "2026-11-13 08:20:00",
+              "state": "schedule",
+              "stateCode": 3
+            },
+            {
+              "actualDeparture": "",
+              "flightNumber": "GX8915",
+              "scheduledDeparture": "2026-11-13 08:20:00",
+              "state": "schedule",
+              "stateCode": 4
+            },
+            {
+              "actualDeparture": "",
+              "flightNumber": "GX8915",
+              "scheduledDeparture": "2026-11-13 08:20:00",
+              "state": "schedule",
+              "stateCode": 5
+            },
+            {
+              "actualDeparture": "",
+              "flightNumber": "GX8915",
+              "scheduledDeparture": "2026-11-13 08:20:00",
+              "state": "schedule",
+              "stateCode": 6
+            },
+            {
+              "actualDeparture": "",
+              "flightNumber": "GX8915",
+              "scheduledDeparture": "2026-11-13 08:20:00",
+              "state": "schedule",
+              "stateCode": 7
+            },
+            {
+              "actualDeparture": "",
+              "flightNumber": "GX8915",
+              "scheduledDeparture": "2026-11-13 08:20:00",
+              "state": "schedule",
+              "stateCode": 8
+            },
+            {
+              "actualDeparture": "",
+              "flightNumber": "GX8915",
+              "scheduledDeparture": "2026-11-13 08:20:00",
+              "state": "schedule",
+              "stateCode": 9
+            },
+            {
+              "actualDeparture": "",
+              "flightNumber": "GX8915",
+              "scheduledDeparture": "2026-11-13 08:20:00",
+              "state": "schedule",
+              "stateCode": 10
+            },
+            {
+              "actualDeparture": "",
+              "flightNumber": "GX8915",
+              "scheduledDeparture": "2026-11-13 08:20:00",
+              "state": "schedule",
+              "stateCode": 11
+            },
+            {
+              "actualDeparture": "",
+              "flightNumber": "GX8915",
+              "scheduledDeparture": "2026-11-13 08:20:00",
+              "state": "schedule",
+              "stateCode": 12
+            },
+            {
+              "actualDeparture": "",
+              "flightNumber": "GX8915",
+              "scheduledDeparture": "2026-11-13 08:20:00",
+              "state": "schedule",
+              "stateCode": 13
+            },
+            {
+              "actualDeparture": "",
+              "flightNumber": "GX8915",
+              "scheduledDeparture": "2026-11-13 08:20:00",
+              "state": "schedule",
+              "stateCode": 14
+            },
+            {
+              "actualDeparture": "",
+              "flightNumber": "GX8915",
+              "scheduledDeparture": "2026-11-13 08:20:00",
+              "state": "schedule",
+              "stateCode": 15
+            },
+            {
+              "actualDeparture": "",
+              "flightNumber": "GX8915",
+              "scheduledDeparture": "2026-11-13 08:20:00",
+              "state": "schedule",
+              "stateCode": 16
+            },
+            {
+              "actualDeparture": "",
+              "flightNumber": "GX8915",
+              "scheduledDeparture": "2026-11-13 08:20:00",
+              "state": "schedule",
+              "stateCode": 17
+            },
+            {
+              "actualDeparture": "",
+              "flightNumber": "GX8915",
+              "scheduledDeparture": "2026-11-13 08:20:00",
+              "state": "schedule",
+              "stateCode": 18
+            },
+            {
+              "actualDeparture": "",
+              "flightNumber": "GX8915",
+              "scheduledDeparture": "2026-11-13 08:20:00",
+              "state": "schedule",
+              "stateCode": 19
+            }
+          ],
+          "total": 21
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "departureDate": "2026-11-13",
+        "flightNumber": "GX8915"
+      },
+      "name": "getFlightStatus-truncated-page",
+      "operation": "getFlightStatus"
+    },
+    {
+      "callId": "da5bf6fb-7a32-5ef7-90dc-95941347cb02",
+      "exchanges": [
+        {
+          "body": "[{\"FlightNo\":\"GX8915\",\"FlightState\":\"schedule\",\"FlightStateNum\":0,\"FlightDeptimePlanDate\":\"2026-11-13 08:20:00\",\"FlightDeptimeDate\":\"\"},{\"FlightNo\":\"GX8915\",\"FlightState\":\"schedule\",\"FlightStateNum\":0,\"FlightDeptimePlanDate\":\"2026-11-13 08:20:00\",\"FlightDeptimeDate\":\"\"},{\"FlightNo\":\"GX8915\",\"FlightState\":\"schedule\",\"FlightStateNum\":0,\"FlightDeptimePlanDate\":\"2026-11-13 08:20:00\",\"FlightDeptimeDate\":\"\"},{\"FlightNo\":\"GX8915\",\"FlightState\":\"schedule\",\"FlightStateNum\":0,\"FlightDeptimePlanDate\":\"2026-11-13 08:20:00\",\"FlightDeptimeDate\":\"\"},{\"FlightNo\":\"GX8915\",\"FlightState\":\"schedule\",\"FlightStateNum\":0,\"FlightDeptimePlanDate\":\"2026-11-13 08:20:00\",\"FlightDeptimeDate\":\"\"},{\"FlightNo\":\"GX8915\",\"FlightState\":\"schedule\",\"FlightStateNum\":0,\"FlightDeptimePlanDate\":\"2026-11-13 08:20:00\",\"FlightDeptimeDate\":\"\"},{\"FlightNo\":\"GX8915\",\"FlightState\":\"schedule\",\"FlightStateNum\":0,\"FlightDeptimePlanDate\":\"2026-11-13 08:20:00\",\"FlightDeptimeDate\":\"\"},{\"FlightNo\":\"GX8915\",\"FlightState\":\"schedule\",\"FlightStateNum\":0,\"FlightDeptimePlanDate\":\"2026-11-13 08:20:00\",\"FlightDeptimeDate\":\"\"},{\"FlightNo\":\"GX8915\",\"FlightState\":\"schedule\",\"FlightStateNum\":0,\"FlightDeptimePlanDate\":\"2026-11-13 08:20:00\",\"FlightDeptimeDate\":\"\"},{\"FlightNo\":\"GX8915\",\"FlightState\":\"schedule\",\"FlightStateNum\":0,\"FlightDeptimePlanDate\":\"2026-11-13 08:20:00\",\"FlightDeptimeDate\":\"\"},{\"FlightNo\":\"GX8915\",\"FlightState\":\"schedule\",\"FlightStateNum\":0,\"FlightDeptimePlanDate\":\"2026-11-13 08:20:00\",\"FlightDeptimeDate\":\"\"},{\"FlightNo\":\"GX8915\",\"FlightState\":\"schedule\",\"FlightStateNum\":0,\"FlightDeptimePlanDate\":\"2026-11-13 08:20:00\",\"FlightDeptimeDate\":\"\"},{\"FlightNo\":\"GX8915\",\"FlightState\":\"schedule\",\"FlightStateNum\":0,\"FlightDeptimePlanDate\":\"2026-11-13 08:20:00\",\"FlightDeptimeDate\":\"\"},{\"FlightNo\":\"GX8915\",\"FlightState\":\"schedule\",\"FlightStateNum\":0,\"FlightDeptimePlanDate\":\"2026-11-13 08:20:00\",\"FlightDeptimeDate\":\"\"},{\"FlightNo\":\"GX8915\",\"FlightState\":\"schedule\",\"FlightStateNum\":0,\"FlightDeptimePlanDate\":\"2026-11-13 08:20:00\",\"FlightDeptimeDate\":\"\"},{\"FlightNo\":\"GX8915\",\"FlightState\":\"schedule\",\"FlightStateNum\":0,\"FlightDeptimePlanDate\":\"2026-11-13 08:20:00\",\"FlightDeptimeDate\":\"\"},{\"FlightNo\":\"GX8915\",\"FlightState\":\"schedule\",\"FlightStateNum\":0,\"FlightDeptimePlanDate\":\"2026-11-13 08:20:00\",\"FlightDeptimeDate\":\"\"},{\"FlightNo\":\"GX8915\",\"FlightState\":\"schedule\",\"FlightStateNum\":0,\"FlightDeptimePlanDate\":\"2026-11-13 08:20:00\",\"FlightDeptimeDate\":\"\"},{\"FlightNo\":\"GX8915\",\"FlightState\":\"schedule\",\"FlightStateNum\":0,\"FlightDeptimePlanDate\":\"2026-11-13 08:20:00\",\"FlightDeptimeDate\":\"\"},{\"FlightNo\":\"GX8915\",\"FlightState\":\"schedule\",\"FlightStateNum\":0,\"FlightDeptimePlanDate\":\"2026-11-13 08:20:00\",\"FlightDeptimeDate\":\"\"},{}]",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/flight",
+          "query": {
+            "appid": [
+              "test-app"
+            ],
+            "date": [
+              "2026-11-13"
+            ],
+            "fnum": [
+              "GX8915"
+            ],
+            "lang": [
+              "EN"
+            ],
+            "token": [
+              "64a2586610dc0f478324b575cb9820a5"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "flights": [],
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "departureDate": "2026-11-13",
+        "flightNumber": "GX8915"
+      },
+      "name": "getFlightStatus-invalid-after-page-limit",
+      "operation": "getFlightStatus"
+    },
+    {
+      "callId": "da5bf6fb-7a32-5ef7-90dc-95941347cb02",
+      "exchanges": [
+        {
+          "body": "[{\"FlightNo\":\"GX8915\",\"FlightState\":\"schedule\"}]",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/flight",
+          "query": {
+            "appid": [
+              "test-app"
+            ],
+            "date": [
+              "2026-11-13"
+            ],
+            "fnum": [
+              "GX8915"
+            ],
+            "lang": [
+              "EN"
+            ],
+            "token": [
+              "64a2586610dc0f478324b575cb9820a5"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "flights": [],
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "departureDate": "2026-11-13",
+        "flightNumber": "GX8915"
+      },
+      "name": "getFlightStatus-missing-state-code",
+      "operation": "getFlightStatus"
+    },
+    {
+      "callId": "da5bf6fb-7a32-5ef7-90dc-95941347cb02",
+      "exchanges": [
+        {
+          "body": "{\"error_code\":\"10\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/flight",
+          "query": {
+            "appid": [
+              "test-app"
+            ],
+            "date": [
+              "2026-11-13"
+            ],
+            "fnum": [
+              "GX8915"
+            ],
+            "lang": [
+              "EN"
+            ],
+            "token": [
+              "64a2586610dc0f478324b575cb9820a5"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "flights": [],
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "departureDate": "2026-11-13",
+        "flightNumber": "GX8915"
+      },
+      "name": "getFlightStatus-invalid-error-code",
+      "operation": "getFlightStatus"
+    },
+    {
+      "callId": "da5bf6fb-7a32-5ef7-90dc-95941347cb02",
+      "exchanges": [
+        {
+          "body": "[{\"FlightNo\":\"GX8915\",\"FlightState\":\"schedule\",\"FlightStateNum\":0,\"FlightDeptimePlanDate\":\"2026-11-13 08:20:00\",\"FlightDeptimeDate\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}]",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/flight",
+          "query": {
+            "appid": [
+              "test-app"
+            ],
+            "date": [
+              "2026-11-13"
+            ],
+            "fnum": [
+              "GX8915"
+            ],
+            "lang": [
+              "EN"
+            ],
+            "token": [
+              "64a2586610dc0f478324b575cb9820a5"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "flights": [],
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "departureDate": "2026-11-13",
+        "flightNumber": "GX8915"
+      },
+      "name": "getFlightStatus-overlong-timestamp",
+      "operation": "getFlightStatus"
+    },
+    {
+      "callId": "da5bf6fb-7a32-5ef7-90dc-95941347cb02",
+      "exchanges": [
+        {
+          "body": "[{\"FlightNo\":\"GX8915\",\"FlightState\":\"abc\\n\",\"FlightStateNum\":0,\"FlightDeptimePlanDate\":\"2026-11-13 08:20:00\",\"FlightDeptimeDate\":\"\"}]",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/flight",
+          "query": {
+            "appid": [
+              "test-app"
+            ],
+            "date": [
+              "2026-11-13"
+            ],
+            "fnum": [
+              "GX8915"
+            ],
+            "lang": [
+              "EN"
+            ],
+            "token": [
+              "64a2586610dc0f478324b575cb9820a5"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "flights": [],
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "departureDate": "2026-11-13",
+        "flightNumber": "GX8915"
+      },
+      "name": "getFlightStatus-invalid-state",
+      "operation": "getFlightStatus"
+    },
+    {
+      "callId": "da5bf6fb-7a32-5ef7-90dc-95941347cb02",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "flights": [],
+          "total": 0
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "departureDate": "2026-02-29",
+        "flightNumber": "GX8915"
+      },
+      "name": "getFlightStatus-invalid-calendar-date",
+      "operation": "getFlightStatus"
+    },
+    {
+      "callId": "da5bf6fb-7a32-5ef7-90dc-95941347cb02",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "flights": [],
+          "total": 0
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "departureDate": "2026-11-13",
+        "flightNumber": "GX8\n"
+      },
+      "name": "getFlightStatus-invalid-flight-number",
+      "operation": "getFlightStatus"
     }
   ],
   "schemaVersion": 1

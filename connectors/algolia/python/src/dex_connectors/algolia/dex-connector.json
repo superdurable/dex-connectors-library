@@ -1,12 +1,124 @@
 {
   "connectorId": "algolia",
-  "releaseTag": "connectors/algolia/go/v0.4.0",
+  "releaseTag": "connectors/algolia/go/v0.4.1",
   "package": {
     "ecosystem": "pypi",
     "name": "dex-connector-algolia",
-    "version": "0.2.1"
+    "version": "0.3.0"
   },
   "factories": [
+    {
+      "name": "new_get_object_step",
+      "kind": "query",
+      "operationId": "getObject",
+      "inputType": "ObjectInput",
+      "description": "Retrieve one record by its stable object ID.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "missing",
+          "field": "missing",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ObjectInput identifies one record in an Algolia index.",
+        "properties": {
+          "indexName": {
+            "description": "IndexName names the existing index.",
+            "type": "string"
+          },
+          "objectID": {
+            "description": "ObjectID is the record's stable identifier.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "indexName",
+          "objectID"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_list_indices_step",
+      "kind": "query",
+      "operationId": "listIndices",
+      "inputType": "ListIndicesInput",
+      "description": "List one bounded page of indices in the Algolia application.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListIndicesInput selects one bounded index page; zero values select the first default-size page.",
+        "properties": {
+          "hitsPerPage": {
+            "description": "HitsPerPage is the positive page size, at most 1000; zero uses Algolia's default.",
+            "type": "integer"
+          },
+          "page": {
+            "description": "Page is the zero-based page number.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "page"
+        ],
+        "type": "object"
+      }
+    },
     {
       "name": "new_search_step",
       "kind": "query",
@@ -123,6 +235,125 @@
         },
         "required": [
           "attributes",
+          "indexName",
+          "objectID"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_partial_update_object_step",
+      "kind": "mutation",
+      "operationId": "partialUpdateObject",
+      "inputType": "PartialUpdateObjectInput",
+      "description": "Set selected string attributes of an existing record without replacing other attributes.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "PartialUpdateObjectInput sets selected string attributes on an existing record.",
+        "properties": {
+          "attributes": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Attributes contains absolute string values to set, never increment actions.",
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "indexName": {
+            "description": "IndexName names the existing index.",
+            "type": "string"
+          },
+          "objectID": {
+            "description": "ObjectID is the record's stable identifier.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "attributes",
+          "indexName",
+          "objectID"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_delete_object_step",
+      "kind": "mutation",
+      "operationId": "deleteObject",
+      "inputType": "ObjectInput",
+      "description": "Delete one record by stable object ID; repeated deletion has the same final state.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ObjectInput identifies one record in an Algolia index.",
+        "properties": {
+          "indexName": {
+            "description": "IndexName names the existing index.",
+            "type": "string"
+          },
+          "objectID": {
+            "description": "ObjectID is the record's stable identifier.",
+            "type": "string"
+          }
+        },
+        "required": [
           "indexName",
           "objectID"
         ],

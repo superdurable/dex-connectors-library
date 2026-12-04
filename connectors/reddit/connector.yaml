@@ -11,14 +11,14 @@ spec:
   provider: reddit
   languages:
     python:
-      version: v0.2.0
+      version: v0.3.0
       package: dex-connector-reddit
-      operations: [getPost]
+      operations: [getUser, getSubreddit, getSubredditRules, searchSubreddits, listSubreddits, listPostComments, getPost, listSubredditPosts, searchPosts]
       triggers: []
     typescript:
-      version: v0.3.0
+      version: v0.4.0
       package: '@superdurable/connector-reddit'
-      operations: [getPost, listSubredditPosts, searchPosts]
+      operations: [getUser, getSubreddit, getSubredditRules, searchSubreddits, listSubreddits, listPostComments, getPost, listSubredditPosts, searchPosts]
       triggers: []
   codegen:
     go:

@@ -2,16 +2,119 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { branchCase, retryCase, type Case, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
+import { branchCase, retryCase, uncertainCase, type Case, newMutation, type MockMutation, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
-import type { GetTransferInput, TransferStatus } from './models.js';
-import { GetTransferInputSchema, TransferStatusSchema } from './models.js';
-import { ProviderID, GetTransferDefinition } from './definitions.js';
+import type { ListProfilesInput, ProfileSummary, ProfilesOutput, GetProfileInput, GetBalanceInput, BalanceSummary, CreateBalanceInput, ListBalancesInput, BalancesOutput, ListPayinCurrenciesInput, PayinCurrenciesOutput, ListRecipientsInput, RecipientSummary, RecipientsOutput, GetExchangeRatesInput, ExchangeRate, ExchangeRatesOutput, CreateQuoteInput, QuoteSummary, GetQuoteInput, CreateTransferInput, TransferStatus, CancelTransferInput, GetTransferInput } from './models.js';
+import { ListProfilesInputSchema, ProfileSummarySchema, ProfilesOutputSchema, GetProfileInputSchema, GetBalanceInputSchema, BalanceSummarySchema, CreateBalanceInputSchema, ListBalancesInputSchema, BalancesOutputSchema, ListPayinCurrenciesInputSchema, PayinCurrenciesOutputSchema, ListRecipientsInputSchema, RecipientSummarySchema, RecipientsOutputSchema, GetExchangeRatesInputSchema, ExchangeRateSchema, ExchangeRatesOutputSchema, CreateQuoteInputSchema, QuoteSummarySchema, GetQuoteInputSchema, CreateTransferInputSchema, TransferStatusSchema, CancelTransferInputSchema, GetTransferInputSchema } from './models.js';
+import { ProviderID, ListProfilesDefinition, GetProfileDefinition, GetBalanceDefinition, CreateBalanceDefinition, ListBalancesDefinition, ListAvailableBalanceCurrenciesDefinition, ListPayinCurrenciesDefinition, ListRecipientsDefinition, GetExchangeRatesDefinition, CreateQuoteDefinition, GetQuoteDefinition, CreateTransferDefinition, CancelTransferDefinition, GetTransferDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
-/** Go zero value for GetTransferInput in scripted cases. */
-export const emptyGetTransferInput: GetTransferInput = GetTransferInputSchema.parse({
-  "transferId": '',
+/** Go zero value for ListProfilesInput in scripted cases. */
+export const emptyListProfilesInput: ListProfilesInput = ListProfilesInputSchema.parse({
+  "maxProfiles": 0,
+});
+/** Go zero value for ProfileSummary in scripted cases. */
+export const emptyProfileSummary: ProfileSummary = ProfileSummarySchema.parse({
+  "id": '',
+  "type": '',
+});
+/** Go zero value for ProfilesOutput in scripted cases. */
+export const emptyProfilesOutput: ProfilesOutput = ProfilesOutputSchema.parse({
+  "profiles": [],
+});
+/** Go zero value for GetProfileInput in scripted cases. */
+export const emptyGetProfileInput: GetProfileInput = GetProfileInputSchema.parse({
+  "profileId": '',
+});
+/** Go zero value for GetBalanceInput in scripted cases. */
+export const emptyGetBalanceInput: GetBalanceInput = GetBalanceInputSchema.parse({
+  "profileId": '',
+  "balanceId": '',
+});
+/** Go zero value for BalanceSummary in scripted cases. */
+export const emptyBalanceSummary: BalanceSummary = BalanceSummarySchema.parse({
+  "id": '',
+  "currency": '',
+  "type": '',
+  "availableAmount": 0,
+});
+/** Go zero value for CreateBalanceInput in scripted cases. */
+export const emptyCreateBalanceInput: CreateBalanceInput = CreateBalanceInputSchema.parse({
+  "profileId": '',
+  "currency": '',
+  "type": '',
+});
+/** Go zero value for ListBalancesInput in scripted cases. */
+export const emptyListBalancesInput: ListBalancesInput = ListBalancesInputSchema.parse({
+  "profileId": '',
+  "types": '',
+});
+/** Go zero value for BalancesOutput in scripted cases. */
+export const emptyBalancesOutput: BalancesOutput = BalancesOutputSchema.parse({
+  "balances": [],
+});
+/** Go zero value for ListPayinCurrenciesInput in scripted cases. */
+export const emptyListPayinCurrenciesInput: ListPayinCurrenciesInput = ListPayinCurrenciesInputSchema.parse({
+  "profileId": '',
+});
+/** Go zero value for PayinCurrenciesOutput in scripted cases. */
+export const emptyPayinCurrenciesOutput: PayinCurrenciesOutput = PayinCurrenciesOutputSchema.parse({
+  "currencies": [],
+});
+/** Go zero value for ListRecipientsInput in scripted cases. */
+export const emptyListRecipientsInput: ListRecipientsInput = ListRecipientsInputSchema.parse({
+  "profileId": '',
+  "size": 0,
+});
+/** Go zero value for RecipientSummary in scripted cases. */
+export const emptyRecipientSummary: RecipientSummary = RecipientSummarySchema.parse({
+  "id": '',
+  "currency": '',
+  "active": false,
+});
+/** Go zero value for RecipientsOutput in scripted cases. */
+export const emptyRecipientsOutput: RecipientsOutput = RecipientsOutputSchema.parse({
+  "recipients": [],
+});
+/** Go zero value for GetExchangeRatesInput in scripted cases. */
+export const emptyGetExchangeRatesInput: GetExchangeRatesInput = GetExchangeRatesInputSchema.parse({
+  "source": '',
+  "target": '',
+});
+/** Go zero value for ExchangeRate in scripted cases. */
+export const emptyExchangeRate: ExchangeRate = ExchangeRateSchema.parse({
+  "source": '',
+  "target": '',
+  "rate": 0,
+  "time": '',
+});
+/** Go zero value for ExchangeRatesOutput in scripted cases. */
+export const emptyExchangeRatesOutput: ExchangeRatesOutput = ExchangeRatesOutputSchema.parse({
+  "rates": [],
+});
+/** Go zero value for CreateQuoteInput in scripted cases. */
+export const emptyCreateQuoteInput: CreateQuoteInput = CreateQuoteInputSchema.parse({
+  "profileId": '',
+  "sourceCurrency": '',
+  "targetCurrency": '',
+  "amountSide": '',
+  "amount": '',
+});
+/** Go zero value for QuoteSummary in scripted cases. */
+export const emptyQuoteSummary: QuoteSummary = QuoteSummarySchema.parse({
+  "id": '',
+  "sourceCurrency": '',
+  "targetCurrency": '',
+});
+/** Go zero value for GetQuoteInput in scripted cases. */
+export const emptyGetQuoteInput: GetQuoteInput = GetQuoteInputSchema.parse({
+  "profileId": '',
+  "quoteId": '',
+});
+/** Go zero value for CreateTransferInput in scripted cases. */
+export const emptyCreateTransferInput: CreateTransferInput = CreateTransferInputSchema.parse({
+  "quoteId": '',
+  "recipientId": '',
 });
 /** Go zero value for TransferStatus in scripted cases. */
 export const emptyTransferStatus: TransferStatus = TransferStatusSchema.parse({
@@ -19,6 +122,256 @@ export const emptyTransferStatus: TransferStatus = TransferStatusSchema.parse({
   "sourceCurrency": '',
   "status": '',
 });
+/** Go zero value for CancelTransferInput in scripted cases. */
+export const emptyCancelTransferInput: CancelTransferInput = CancelTransferInputSchema.parse({
+  "transferId": '',
+});
+/** Go zero value for GetTransferInput in scripted cases. */
+export const emptyGetTransferInput: GetTransferInput = GetTransferInputSchema.parse({
+  "transferId": '',
+});
+
+/** Script the listed branch. */
+export function listProfilesListed(value: ProfilesOutput, failure?: Failure): Case<ProfilesOutput> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listProfilesProviderRejected(value: ProfilesOutput, failure?: Failure): Case<ProfilesOutput> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listProfilesInvalidResponse(value: ProfilesOutput, failure?: Failure): Case<ProfilesOutput> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listProfilesDefect(value: ProfilesOutput, failure?: Failure): Case<ProfilesOutput> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listProfiles. */
+export function listProfilesRetry(failure: Failure, retryAfterMs = 0): Case<ProfilesOutput> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario defaultListProfiles for listProfiles. */
+export function listProfilesDefaultListProfiles(): Case<ProfilesOutput> {
+  const value = ProfilesOutputSchema.parse({"profiles":[{"id":"101","type":"business"}]});
+  return branchCase("listed", value);
+}
+/** Default listProfiles scenario. */
+export function listProfilesDefault(): Case<ProfilesOutput> { return listProfilesDefaultListProfiles(); }
+
+/** Script the found branch. */
+export function getProfileFound(value: ProfileSummary, failure?: Failure): Case<ProfileSummary> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getProfileNotFound(value: ProfileSummary, failure?: Failure): Case<ProfileSummary> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getProfileProviderRejected(value: ProfileSummary, failure?: Failure): Case<ProfileSummary> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getProfileInvalidResponse(value: ProfileSummary, failure?: Failure): Case<ProfileSummary> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getProfileDefect(value: ProfileSummary, failure?: Failure): Case<ProfileSummary> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getProfile. */
+export function getProfileRetry(failure: Failure, retryAfterMs = 0): Case<ProfileSummary> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario defaultGetProfile for getProfile. */
+export function getProfileDefaultGetProfile(): Case<ProfileSummary> {
+  const value = ProfileSummarySchema.parse({"id":"101","type":"business"});
+  return branchCase("found", value);
+}
+/** Default getProfile scenario. */
+export function getProfileDefault(): Case<ProfileSummary> { return getProfileDefaultGetProfile(); }
+
+/** Script the found branch. */
+export function getBalanceFound(value: BalanceSummary, failure?: Failure): Case<BalanceSummary> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getBalanceNotFound(value: BalanceSummary, failure?: Failure): Case<BalanceSummary> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getBalanceProviderRejected(value: BalanceSummary, failure?: Failure): Case<BalanceSummary> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getBalanceInvalidResponse(value: BalanceSummary, failure?: Failure): Case<BalanceSummary> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getBalanceDefect(value: BalanceSummary, failure?: Failure): Case<BalanceSummary> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getBalance. */
+export function getBalanceRetry(failure: Failure, retryAfterMs = 0): Case<BalanceSummary> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario defaultGetBalance for getBalance. */
+export function getBalanceDefaultGetBalance(): Case<BalanceSummary> {
+  const value = BalanceSummarySchema.parse({"availableAmount":12.5,"currency":"EUR","id":"301","type":"STANDARD"});
+  return branchCase("found", value);
+}
+/** Default getBalance scenario. */
+export function getBalanceDefault(): Case<BalanceSummary> { return getBalanceDefaultGetBalance(); }
+
+/** Script the created branch. */
+export function createBalanceCreated(value: BalanceSummary, failure?: Failure): Case<BalanceSummary> { return branchCase("created", value, failure); }
+/** Script the providerRejected branch. */
+export function createBalanceProviderRejected(value: BalanceSummary, failure?: Failure): Case<BalanceSummary> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function createBalanceInvalidResponse(value: BalanceSummary, failure?: Failure): Case<BalanceSummary> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function createBalanceDefect(value: BalanceSummary, failure?: Failure): Case<BalanceSummary> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createBalance. */
+export function createBalanceRetry(failure: Failure, retryAfterMs = 0): Case<BalanceSummary> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario defaultCreateBalance for createBalance. */
+export function createBalanceDefaultCreateBalance(): Case<BalanceSummary> {
+  const value = BalanceSummarySchema.parse({"availableAmount":0,"currency":"EUR","id":"301","type":"STANDARD"});
+  return branchCase("created", value);
+}
+/** Default createBalance scenario. */
+export function createBalanceDefault(): Case<BalanceSummary> { return createBalanceDefaultCreateBalance(); }
+
+/** Script the listed branch. */
+export function listBalancesListed(value: BalancesOutput, failure?: Failure): Case<BalancesOutput> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listBalancesProviderRejected(value: BalancesOutput, failure?: Failure): Case<BalancesOutput> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listBalancesInvalidResponse(value: BalancesOutput, failure?: Failure): Case<BalancesOutput> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listBalancesDefect(value: BalancesOutput, failure?: Failure): Case<BalancesOutput> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listBalances. */
+export function listBalancesRetry(failure: Failure, retryAfterMs = 0): Case<BalancesOutput> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario defaultListBalances for listBalances. */
+export function listBalancesDefaultListBalances(): Case<BalancesOutput> {
+  const value = BalancesOutputSchema.parse({"balances":[{"availableAmount":12.5,"currency":"EUR","id":"301","type":"STANDARD"}]});
+  return branchCase("listed", value);
+}
+/** Default listBalances scenario. */
+export function listBalancesDefault(): Case<BalancesOutput> { return listBalancesDefaultListBalances(); }
+
+/** Script the listed branch. */
+export function listAvailableBalanceCurrenciesListed(value: PayinCurrenciesOutput, failure?: Failure): Case<PayinCurrenciesOutput> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listAvailableBalanceCurrenciesProviderRejected(value: PayinCurrenciesOutput, failure?: Failure): Case<PayinCurrenciesOutput> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listAvailableBalanceCurrenciesInvalidResponse(value: PayinCurrenciesOutput, failure?: Failure): Case<PayinCurrenciesOutput> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listAvailableBalanceCurrenciesDefect(value: PayinCurrenciesOutput, failure?: Failure): Case<PayinCurrenciesOutput> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listAvailableBalanceCurrencies. */
+export function listAvailableBalanceCurrenciesRetry(failure: Failure, retryAfterMs = 0): Case<PayinCurrenciesOutput> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario defaultListAvailableBalanceCurrencies for listAvailableBalanceCurrencies. */
+export function listAvailableBalanceCurrenciesDefaultListAvailableBalanceCurrencies(): Case<PayinCurrenciesOutput> {
+  const value = PayinCurrenciesOutputSchema.parse({"currencies":["EUR","GBP","USD"]});
+  return branchCase("listed", value);
+}
+/** Default listAvailableBalanceCurrencies scenario. */
+export function listAvailableBalanceCurrenciesDefault(): Case<PayinCurrenciesOutput> { return listAvailableBalanceCurrenciesDefaultListAvailableBalanceCurrencies(); }
+
+/** Script the listed branch. */
+export function listPayinCurrenciesListed(value: PayinCurrenciesOutput, failure?: Failure): Case<PayinCurrenciesOutput> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listPayinCurrenciesProviderRejected(value: PayinCurrenciesOutput, failure?: Failure): Case<PayinCurrenciesOutput> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listPayinCurrenciesInvalidResponse(value: PayinCurrenciesOutput, failure?: Failure): Case<PayinCurrenciesOutput> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listPayinCurrenciesDefect(value: PayinCurrenciesOutput, failure?: Failure): Case<PayinCurrenciesOutput> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listPayinCurrencies. */
+export function listPayinCurrenciesRetry(failure: Failure, retryAfterMs = 0): Case<PayinCurrenciesOutput> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario defaultListPayinCurrencies for listPayinCurrencies. */
+export function listPayinCurrenciesDefaultListPayinCurrencies(): Case<PayinCurrenciesOutput> {
+  const value = PayinCurrenciesOutputSchema.parse({"currencies":["EUR","GBP","USD"]});
+  return branchCase("listed", value);
+}
+/** Default listPayinCurrencies scenario. */
+export function listPayinCurrenciesDefault(): Case<PayinCurrenciesOutput> { return listPayinCurrenciesDefaultListPayinCurrencies(); }
+
+/** Script the listed branch. */
+export function listRecipientsListed(value: RecipientsOutput, failure?: Failure): Case<RecipientsOutput> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listRecipientsProviderRejected(value: RecipientsOutput, failure?: Failure): Case<RecipientsOutput> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listRecipientsInvalidResponse(value: RecipientsOutput, failure?: Failure): Case<RecipientsOutput> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listRecipientsDefect(value: RecipientsOutput, failure?: Failure): Case<RecipientsOutput> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listRecipients. */
+export function listRecipientsRetry(failure: Failure, retryAfterMs = 0): Case<RecipientsOutput> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario defaultListRecipients for listRecipients. */
+export function listRecipientsDefaultListRecipients(): Case<RecipientsOutput> {
+  const value = RecipientsOutputSchema.parse({"recipients":[{"active":true,"currency":"EUR","id":"201"}]});
+  return branchCase("listed", value);
+}
+/** Default listRecipients scenario. */
+export function listRecipientsDefault(): Case<RecipientsOutput> { return listRecipientsDefaultListRecipients(); }
+
+/** Script the listed branch. */
+export function getExchangeRatesListed(value: ExchangeRatesOutput, failure?: Failure): Case<ExchangeRatesOutput> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function getExchangeRatesProviderRejected(value: ExchangeRatesOutput, failure?: Failure): Case<ExchangeRatesOutput> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getExchangeRatesInvalidResponse(value: ExchangeRatesOutput, failure?: Failure): Case<ExchangeRatesOutput> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getExchangeRatesDefect(value: ExchangeRatesOutput, failure?: Failure): Case<ExchangeRatesOutput> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getExchangeRates. */
+export function getExchangeRatesRetry(failure: Failure, retryAfterMs = 0): Case<ExchangeRatesOutput> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario defaultGetExchangeRates for getExchangeRates. */
+export function getExchangeRatesDefaultGetExchangeRates(): Case<ExchangeRatesOutput> {
+  const value = ExchangeRatesOutputSchema.parse({"rates":[{"rate":1.1,"source":"EUR","target":"USD","time":"2026-11-17T00:00:00Z"}]});
+  return branchCase("listed", value);
+}
+/** Default getExchangeRates scenario. */
+export function getExchangeRatesDefault(): Case<ExchangeRatesOutput> { return getExchangeRatesDefaultGetExchangeRates(); }
+
+/** Script the created branch. */
+export function createQuoteCreated(value: QuoteSummary, failure?: Failure): Case<QuoteSummary> { return branchCase("created", value, failure); }
+/** Script the providerRejected branch. */
+export function createQuoteProviderRejected(value: QuoteSummary, failure?: Failure): Case<QuoteSummary> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function createQuoteDefect(value: QuoteSummary, failure?: Failure): Case<QuoteSummary> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createQuote. */
+export function createQuoteRetry(failure: Failure, retryAfterMs = 0): Case<QuoteSummary> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain createQuote attempt. */
+export function createQuoteUncertain(value: QuoteSummary, failure: Failure): Case<QuoteSummary> { return uncertainCase(value, failure); }
+/** Manifest scenario defaultCreateQuote for createQuote. */
+export function createQuoteDefaultCreateQuote(): Case<QuoteSummary> {
+  const value = QuoteSummarySchema.parse({"id":"11144c35-9fe8-4c32-b7fd-d05c2a7734bf","sourceCurrency":"GBP","targetCurrency":"USD"});
+  return branchCase("created", value);
+}
+/** Default createQuote scenario. */
+export function createQuoteDefault(): Case<QuoteSummary> { return createQuoteDefaultCreateQuote(); }
+
+/** Script the found branch. */
+export function getQuoteFound(value: QuoteSummary, failure?: Failure): Case<QuoteSummary> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getQuoteNotFound(value: QuoteSummary, failure?: Failure): Case<QuoteSummary> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getQuoteProviderRejected(value: QuoteSummary, failure?: Failure): Case<QuoteSummary> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getQuoteInvalidResponse(value: QuoteSummary, failure?: Failure): Case<QuoteSummary> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getQuoteDefect(value: QuoteSummary, failure?: Failure): Case<QuoteSummary> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getQuote. */
+export function getQuoteRetry(failure: Failure, retryAfterMs = 0): Case<QuoteSummary> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario defaultGetQuote for getQuote. */
+export function getQuoteDefaultGetQuote(): Case<QuoteSummary> {
+  const value = QuoteSummarySchema.parse({"id":"11144c35-9fe8-4c32-b7fd-d05c2a7734bf","sourceCurrency":"GBP","targetCurrency":"USD"});
+  return branchCase("found", value);
+}
+/** Default getQuote scenario. */
+export function getQuoteDefault(): Case<QuoteSummary> { return getQuoteDefaultGetQuote(); }
+
+/** Script the created branch. */
+export function createTransferCreated(value: TransferStatus, failure?: Failure): Case<TransferStatus> { return branchCase("created", value, failure); }
+/** Script the providerRejected branch. */
+export function createTransferProviderRejected(value: TransferStatus, failure?: Failure): Case<TransferStatus> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function createTransferInvalidResponse(value: TransferStatus, failure?: Failure): Case<TransferStatus> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function createTransferDefect(value: TransferStatus, failure?: Failure): Case<TransferStatus> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createTransfer. */
+export function createTransferRetry(failure: Failure, retryAfterMs = 0): Case<TransferStatus> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario defaultCreateTransfer for createTransfer. */
+export function createTransferDefaultCreateTransfer(): Case<TransferStatus> {
+  const value = TransferStatusSchema.parse({"id":"16521632","sourceCurrency":"EUR","status":"incoming_payment_waiting"});
+  return branchCase("created", value);
+}
+/** Default createTransfer scenario. */
+export function createTransferDefault(): Case<TransferStatus> { return createTransferDefaultCreateTransfer(); }
+
+/** Script the cancelled branch. */
+export function cancelTransferCancelled(value: TransferStatus, failure?: Failure): Case<TransferStatus> { return branchCase("cancelled", value, failure); }
+/** Script the notFound branch. */
+export function cancelTransferNotFound(value: TransferStatus, failure?: Failure): Case<TransferStatus> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function cancelTransferProviderRejected(value: TransferStatus, failure?: Failure): Case<TransferStatus> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function cancelTransferInvalidResponse(value: TransferStatus, failure?: Failure): Case<TransferStatus> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function cancelTransferDefect(value: TransferStatus, failure?: Failure): Case<TransferStatus> { return branchCase("defect", value, failure); }
+/** Script a safe retry of cancelTransfer. */
+export function cancelTransferRetry(failure: Failure, retryAfterMs = 0): Case<TransferStatus> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario defaultCancelTransfer for cancelTransfer. */
+export function cancelTransferDefaultCancelTransfer(): Case<TransferStatus> {
+  const value = TransferStatusSchema.parse({"id":"16521632","sourceCurrency":"EUR","status":"cancelled"});
+  return branchCase("cancelled", value);
+}
+/** Default cancelTransfer scenario. */
+export function cancelTransferDefault(): Case<TransferStatus> { return cancelTransferDefaultCancelTransfer(); }
 
 /** Script the found branch. */
 export function getTransferFound(value: TransferStatus, failure?: Failure): Case<TransferStatus> { return branchCase("found", value, failure); }
@@ -42,17 +395,69 @@ export function getTransferDefault(): Case<TransferStatus> { return getTransferF
 
 /** Scripted operations and manifest defaults for this connector. */
 export class GeneratedMock implements Operations {
+  readonly #listProfiles: MockQuery<ListProfilesInput, ProfilesOutput>;
+  readonly #getProfile: MockQuery<GetProfileInput, ProfileSummary>;
+  readonly #getBalance: MockQuery<GetBalanceInput, BalanceSummary>;
+  readonly #createBalance: MockMutation<CreateBalanceInput, BalanceSummary>;
+  readonly #listBalances: MockQuery<ListBalancesInput, BalancesOutput>;
+  readonly #listAvailableBalanceCurrencies: MockQuery<ListPayinCurrenciesInput, PayinCurrenciesOutput>;
+  readonly #listPayinCurrencies: MockQuery<ListPayinCurrenciesInput, PayinCurrenciesOutput>;
+  readonly #listRecipients: MockQuery<ListRecipientsInput, RecipientsOutput>;
+  readonly #getExchangeRates: MockQuery<GetExchangeRatesInput, ExchangeRatesOutput>;
+  readonly #createQuote: MockMutation<CreateQuoteInput, QuoteSummary>;
+  readonly #getQuote: MockQuery<GetQuoteInput, QuoteSummary>;
+  readonly #createTransfer: MockMutation<CreateTransferInput, TransferStatus>;
+  readonly #cancelTransfer: MockMutation<CancelTransferInput, TransferStatus>;
   readonly #getTransfer: MockQuery<GetTransferInput, TransferStatus>;
   readonly #connection: Connection;
 
   constructor(connectionName: string) {
+    this.#listProfiles = newQuery<ListProfilesInput, ProfilesOutput>(ListProfilesDefinition).default(listProfilesDefault());
+    this.#getProfile = newQuery<GetProfileInput, ProfileSummary>(GetProfileDefinition).default(getProfileDefault());
+    this.#getBalance = newQuery<GetBalanceInput, BalanceSummary>(GetBalanceDefinition).default(getBalanceDefault());
+    this.#createBalance = newMutation<CreateBalanceInput, BalanceSummary>(CreateBalanceDefinition).default(createBalanceDefault());
+    this.#listBalances = newQuery<ListBalancesInput, BalancesOutput>(ListBalancesDefinition).default(listBalancesDefault());
+    this.#listAvailableBalanceCurrencies = newQuery<ListPayinCurrenciesInput, PayinCurrenciesOutput>(ListAvailableBalanceCurrenciesDefinition).default(listAvailableBalanceCurrenciesDefault());
+    this.#listPayinCurrencies = newQuery<ListPayinCurrenciesInput, PayinCurrenciesOutput>(ListPayinCurrenciesDefinition).default(listPayinCurrenciesDefault());
+    this.#listRecipients = newQuery<ListRecipientsInput, RecipientsOutput>(ListRecipientsDefinition).default(listRecipientsDefault());
+    this.#getExchangeRates = newQuery<GetExchangeRatesInput, ExchangeRatesOutput>(GetExchangeRatesDefinition).default(getExchangeRatesDefault());
+    this.#createQuote = newMutation<CreateQuoteInput, QuoteSummary>(CreateQuoteDefinition).default(createQuoteDefault());
+    this.#getQuote = newQuery<GetQuoteInput, QuoteSummary>(GetQuoteDefinition).default(getQuoteDefault());
+    this.#createTransfer = newMutation<CreateTransferInput, TransferStatus>(CreateTransferDefinition).default(createTransferDefault());
+    this.#cancelTransfer = newMutation<CancelTransferInput, TransferStatus>(CancelTransferDefinition).default(cancelTransferDefault());
     this.#getTransfer = newQuery<GetTransferInput, TransferStatus>(GetTransferDefinition).default(getTransferDefault());
     this.#connection = newConnectionWithOperations(this, { provider: ProviderID, name: connectionName });
   }
 
   connection(): Connection { return this.#connection; }
+  listProfiles(): MockQuery<ListProfilesInput, ProfilesOutput> { return this.#listProfiles; }
+  getProfile(): MockQuery<GetProfileInput, ProfileSummary> { return this.#getProfile; }
+  getBalance(): MockQuery<GetBalanceInput, BalanceSummary> { return this.#getBalance; }
+  createBalance(): MockMutation<CreateBalanceInput, BalanceSummary> { return this.#createBalance; }
+  listBalances(): MockQuery<ListBalancesInput, BalancesOutput> { return this.#listBalances; }
+  listAvailableBalanceCurrencies(): MockQuery<ListPayinCurrenciesInput, PayinCurrenciesOutput> { return this.#listAvailableBalanceCurrencies; }
+  listPayinCurrencies(): MockQuery<ListPayinCurrenciesInput, PayinCurrenciesOutput> { return this.#listPayinCurrencies; }
+  listRecipients(): MockQuery<ListRecipientsInput, RecipientsOutput> { return this.#listRecipients; }
+  getExchangeRates(): MockQuery<GetExchangeRatesInput, ExchangeRatesOutput> { return this.#getExchangeRates; }
+  createQuote(): MockMutation<CreateQuoteInput, QuoteSummary> { return this.#createQuote; }
+  getQuote(): MockQuery<GetQuoteInput, QuoteSummary> { return this.#getQuote; }
+  createTransfer(): MockMutation<CreateTransferInput, TransferStatus> { return this.#createTransfer; }
+  cancelTransfer(): MockMutation<CancelTransferInput, TransferStatus> { return this.#cancelTransfer; }
   getTransfer(): MockQuery<GetTransferInput, TransferStatus> { return this.#getTransfer; }
   assertNoFailures(): void {
+    this.#listProfiles.assertNoFailures();
+    this.#getProfile.assertNoFailures();
+    this.#getBalance.assertNoFailures();
+    this.#createBalance.assertNoFailures();
+    this.#listBalances.assertNoFailures();
+    this.#listAvailableBalanceCurrencies.assertNoFailures();
+    this.#listPayinCurrencies.assertNoFailures();
+    this.#listRecipients.assertNoFailures();
+    this.#getExchangeRates.assertNoFailures();
+    this.#createQuote.assertNoFailures();
+    this.#getQuote.assertNoFailures();
+    this.#createTransfer.assertNoFailures();
+    this.#cancelTransfer.assertNoFailures();
     this.#getTransfer.assertNoFailures();
   }
 }

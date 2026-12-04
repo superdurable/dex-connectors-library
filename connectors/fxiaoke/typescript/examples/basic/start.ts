@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { Client, Registry, openBlobCache } from '@superdurable/dex';
 import { loadFromEnvironment } from '@superdurable/connectors-sdk/projectconfig';
-import { ListObjectMetadataInputSchema, newProjectConnection } from '../../src/index.js';
+import { ListObjectMetadataInputSchema, newProjectConnection } from '@superdurable/connector-fxiaoke';
 import { ConnectionName, FxiaokeInspectionFlow } from './flow.js';
 
 const input = ListObjectMetadataInputSchema.parse(JSON.parse(process.argv[2] || '{}') as unknown);

@@ -10,7 +10,7 @@ import time
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
-from typing import Any
+from typing import Any, TypeVar
 from urllib.parse import urlencode
 
 import httpx
@@ -31,6 +31,7 @@ from dex_connectors.sdk import (
 from dex_connectors.sdk.projectconfig.broker import ConnectionNotSelectedError, CredentialBrokerRejectedError
 from dex_connectors.sdk.projectconfig.storage import ObjectNotFoundError
 from dex_connectors.sdk.providerhttp import (
+    MAX_ERROR_BODY_BYTES,
     BodyTooLargeError,
     ProviderTransportError,
     RequestTrace,
@@ -52,18 +53,24 @@ from dex_connectors.sdk.singledispatch import (
 from ._generated.config import Config as Config
 from ._generated.config import Credentials as Credentials
 from ._generated.definitions import (
+    CLOSE_TASK_DEFINITION,
     CREATE_TASK_DEFINITION,
     DELETE_TASK_DEFINITION,
     GET_TASK_DEFINITION,
     LIST_TASKS_DEFINITION,
+    REOPEN_TASK_DEFINITION,
     UPDATE_TASK_CONTENT_DEFINITION,
 )
 from .models import (
+    ClosedTask,
+    CloseTaskInput,
     CreateTaskInput,
     DeleteTaskInput,
     DeleteTaskOutcome,
     GetTaskInput,
     ListTasksInput,
+    ReopenedTask,
+    ReopenTaskInput,
     Task,
     TaskPage,
     UpdateTaskInput,
@@ -246,6 +253,14 @@ class Client:
         """Return the task-deletion Mutation."""
         return DeleteTaskOperation(self)
 
+    def close_task(self) -> "CloseTaskOperation":
+        """Close a task with Todoist command UUID deduplication."""
+        return CloseTaskOperation(self)
+
+    def reopen_task(self) -> "ReopenTaskOperation":
+        """Restore the task to its active state."""
+        return ReopenTaskOperation(self)
+
     async def aclose(self) -> None:
         """Close the owned provider transport after Worker shutdown."""
         await self.http_client.aclose()
@@ -286,7 +301,7 @@ class Client:
         token: str,
         method: str,
         path: str,
-        payload: dict[str, Any] | None = None,
+        payload: dict[str, Any] | bytes | None = None,
         request_id: str = "",
         budget: _AttemptBudget | None = None,
         is_write: bool = False,
@@ -335,19 +350,25 @@ class Client:
         token: str,
         method: str,
         path: str,
-        payload: dict[str, Any] | None = None,
+        payload: dict[str, Any] | bytes | None = None,
         request_id: str = "",
         trace: _RequestDispatchTrace | None = None,
     ) -> _Exchange:
         headers = {"Authorization": "Bearer " + token, "Accept": "application/json"}
         if method == "POST":
-            headers["Content-Type"] = "application/json"
+            headers["Content-Type"] = (
+                "application/x-www-form-urlencoded" if path == "/sync" else "application/json"
+            )
         if request_id:
             headers["X-Request-ID"] = request_id
         content = (
-            json.dumps(payload, separators=(",", ":"), ensure_ascii=False).encode()
-            if payload is not None
-            else None
+            payload
+            if isinstance(payload, bytes)
+            else (
+                json.dumps(payload, separators=(",", ":"), ensure_ascii=False).encode()
+                if payload is not None
+                else None
+            )
         )
         try:
             request = self.http_client.build_request(
@@ -380,7 +401,14 @@ class Client:
             await response.aclose()
             return _Exchange(status=status)
         if not 200 <= status < 300:
-            await response.aclose()
+            error_body = b""
+            if operation in ("closeTask", "reopenTask") and status in DEFINITE_WRITE_REFUSAL_STATUSES:
+                try:
+                    error_body = await read_bounded_body(response, MAX_ERROR_BODY_BYTES)
+                except (ProviderTransportError, BodyTooLargeError):
+                    pass  # An incomplete error body cannot prove the write was refused.
+            else:
+                await response.aclose()
             kind = FailureKind.PROVIDER_REJECTION
             if status == 401:
                 kind = FailureKind.AUTHENTICATION
@@ -403,6 +431,7 @@ class Client:
             )
             return _Exchange(
                 status=status,
+                body=error_body,
                 failure=_failure(operation, kind, f"Todoist returned HTTP {status}"),
                 retry_after=retry_after,
                 transient=status == 408 or status >= 500,
@@ -777,8 +806,7 @@ class _FencedCreate:
                 _failure(
                     "createTask",
                     FailureKind.AVAILABILITY,
-                    "Todoist dispatch checkpoint or attempt time is unavailable, "
-                    "so the request was not sent",
+                    "Todoist dispatch checkpoint or attempt time is unavailable, so the request was not sent",
                 )
             )
         except DispatchNotAllowedError:
@@ -1011,9 +1039,7 @@ class CreateTaskOperation:
             read, read_task = rejected, None
         else:
             assert token is not None
-            read, read_task = await self.client._task_request(
-                operation, token, "GET", task_id, budget=budget
-            )
+            read, read_task = await self.client._task_request(operation, token, "GET", task_id, budget=budget)
         if read.failure is None:
             return MutationAttempt.branch_result("created", read_task or Task(), Receipt())
         if not read.local_defect and (read.transient or read.status == 429):
@@ -1078,3 +1104,195 @@ class DeleteTaskOperation:
             )
         # Repeating a delete by immutable ID is safe, so an unknown outcome retries.
         return MutationAttempt.retry(answer.failure, answer.retry_after)
+
+
+_TaskResult = TypeVar("_TaskResult", ClosedTask, ReopenedTask)
+
+
+def _reject_non_json_number(token: str) -> None:
+    raise ValueError("Invalid Todoist JSON number")
+
+
+def _raw_member(document: str, key: str, *, case_sensitive: bool = True) -> str:
+    """Retain the raw Sync acknowledgment so only Todoist's literal "ok" confirms a close."""
+    decoder = json.JSONDecoder(parse_constant=_reject_non_json_number)
+    whitespace = re.compile(r"[ \t\r\n]*")
+
+    def skip(start: int) -> int:
+        match = whitespace.match(document, start)
+        assert match is not None
+        return match.end()
+
+    start = skip(0)
+    if document[start : start + 1] != "{":
+        raise ValueError("Expected a Todoist object")
+    start = skip(start + 1)
+    result = ""
+    if document[start : start + 1] != "}":
+        while True:
+            name, end = decoder.raw_decode(document, start)
+            separator = skip(end)
+            if not isinstance(name, str) or document[separator : separator + 1] != ":":
+                raise ValueError("Invalid Todoist object member")
+            start = skip(separator + 1)
+            _, end = decoder.raw_decode(document, start)
+            if (name if case_sensitive else name.lower()) == key:
+                result = document[start:end]
+            separator = skip(end)
+            if document[separator : separator + 1] == "}":
+                start = separator
+                break
+            if document[separator : separator + 1] != ",":
+                raise ValueError("Invalid Todoist object separator")
+            start = skip(separator + 1)
+    if skip(start + 1) != len(document) or not result:
+        raise ValueError("Missing Todoist command status or trailing JSON")
+    return result
+
+
+def _provider_fields(value: object) -> dict[str, Any]:
+    if not isinstance(value, dict):
+        raise ValueError("Expected a Todoist object")
+    return {name.lower(): field for name, field in value.items()}
+
+
+def _command_text(fields: dict[str, Any], name: str) -> str:
+    value = fields.get(name)
+    if value is None:
+        return ""
+    if not isinstance(value, str):
+        raise ValueError("Invalid Todoist command status")
+    return value
+
+
+def _task_write_failure(answer: _Exchange, output: _TaskResult) -> MutationAttempt[_TaskResult] | None:
+    if answer.failure is None:
+        return None
+    if answer.local_defect:
+        return MutationAttempt.branch_result("defect", output, Receipt(), answer.failure)
+    if not answer.transient and answer.status in DEFINITE_WRITE_REFUSAL_STATUSES:
+        try:
+            fields = _provider_fields(
+                json.loads(
+                    answer.body.decode("utf-8", errors="replace"), parse_constant=_reject_non_json_number
+                )
+            )
+            error, code, task_id = (_command_text(fields, key) for key in ("error", "error_code", "id"))
+            if not task_id and (error or code):
+                branch = "notFound" if answer.status == 404 else "providerRejected"
+                return MutationAttempt.branch_result(branch, output, Receipt(), answer.failure)
+        except (ValueError, RecursionError):
+            pass  # A proxy error or incomplete response cannot prove refusal.
+    return MutationAttempt.retry(answer.failure, answer.retry_after)
+
+
+class CloseTaskOperation:
+    """Close one task with a Sync command deduplicated by the stable Dex Call ID."""
+
+    def __init__(self, client: Client) -> None:
+        self.client = client
+
+    def definition(self) -> MutationDefinition:
+        """Return the manifest closeTask contract."""
+        return CLOSE_TASK_DEFINITION
+
+    def idempotency_key(self, call_id: CallID, input: CloseTaskInput) -> IdempotencyKey:
+        """Use the same Todoist command UUID on each attempt."""
+        return IdempotencyKey(call_id)
+
+    async def invoke(self, call: Call, input: CloseTaskInput) -> MutationAttempt[ClosedTask]:
+        """Send the close command and interpret the status for this call only."""
+        if not _valid_task_id(input.task_id):
+            return MutationAttempt.branch_result(
+                "defect",
+                ClosedTask(),
+                Receipt(),
+                _failure("closeTask", FailureKind.VALIDATION, "Invalid Todoist task ID"),
+            )
+        budget = _attempt_budget(call)
+        token, answer = await self.client._authorize(call, "closeTask")
+        if answer is None:
+            assert token is not None
+            commands = [{"type": "item_close", "uuid": call.id, "args": {"id": input.task_id}}]
+            body = urlencode({"commands": json.dumps(commands, separators=(",", ":"))}).encode()
+            answer = await self.client._send("closeTask", token, "POST", "/sync", body, budget=budget)
+        failed = _task_write_failure(answer, ClosedTask())
+        if failed is not None:
+            return failed
+        retry: MutationAttempt[ClosedTask] = MutationAttempt.retry(
+            _failure("closeTask", FailureKind.PROTOCOL, "Todoist did not confirm the close command")
+        )
+        try:
+            statuses = _raw_member(
+                answer.body.decode("utf-8", errors="replace"), "sync_status", case_sensitive=False
+            )
+            status = _raw_member(statuses, call.id)
+            if status == '"ok"':
+                receipt = Receipt(
+                    call_id=call.id,
+                    provider="todoist",
+                    observed_at=datetime.now(UTC),
+                    idempotency_key=call.idempotency_key,
+                    provider_object_id=input.task_id,
+                )
+                return MutationAttempt.branch_result("closed", ClosedTask(input.task_id), receipt)
+            fields = _provider_fields(json.loads(status))
+            error, code = (_command_text(fields, key) for key in ("error", "error_code"))
+            http = fields.get("http_code")
+            if http is not None and (type(http) is not int or not -(2**63) <= http < 2**63):
+                return retry
+            if http == 404 or "item_not_found" in (error.lower(), code.lower()):
+                return MutationAttempt.branch_result(
+                    "notFound",
+                    ClosedTask(),
+                    Receipt(),
+                    _failure("closeTask", FailureKind.NOT_FOUND, "Todoist found no task with that ID"),
+                )
+            if http in (400, 401, 403) and (error or code):
+                return MutationAttempt.branch_result(
+                    "providerRejected",
+                    ClosedTask(),
+                    Receipt(),
+                    _failure(
+                        "closeTask", FailureKind.PROVIDER_REJECTION, "Todoist rejected the close command"
+                    ),
+                )
+        except (ValueError, RecursionError):
+            return retry
+        return retry
+
+
+class ReopenTaskOperation:
+    """Restore one completed task by its immutable task ID."""
+
+    def __init__(self, client: Client) -> None:
+        self.client = client
+
+    def definition(self) -> MutationDefinition:
+        """Return the manifest reopenTask contract."""
+        return REOPEN_TASK_DEFINITION
+
+    def idempotency_key(self, call_id: CallID, input: ReopenTaskInput) -> IdempotencyKey:
+        """Identify the Dex call. The REST endpoint accepts no provider key."""
+        return IdempotencyKey(call_id)
+
+    async def invoke(self, call: Call, input: ReopenTaskInput) -> MutationAttempt[ReopenedTask]:
+        """Retry an unknown outcome because reopening sets an absolute active state."""
+        if not _valid_task_id(input.task_id):
+            return MutationAttempt.branch_result(
+                "defect",
+                ReopenedTask(),
+                Receipt(),
+                _failure("reopenTask", FailureKind.VALIDATION, "Invalid Todoist task ID"),
+            )
+        budget = _attempt_budget(call)
+        token, answer = await self.client._authorize(call, "reopenTask")
+        if answer is None:
+            assert token is not None
+            answer = await self.client._send(
+                "reopenTask", token, "POST", "/tasks/" + input.task_id + "/reopen", budget=budget
+            )
+        failed = _task_write_failure(answer, ReopenedTask())
+        if failed is not None:
+            return failed
+        return MutationAttempt.branch_result("reopened", ReopenedTask(input.task_id), Receipt())

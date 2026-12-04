@@ -18,3 +18,12 @@ npm run example:weather:start -- examples/weather/input.example.json
 The first command runs the Worker; run the second in another terminal. The starter prints the current-weather result. The package's [example README](examples/weather/README.md) has the strict Flow Definition Graph and integration-test commands.
 
 Live OpenWeatherMap authorization and API responses have not been verified. The local integration test uses a fixture provider and real Dex Worker/Client.
+
+## Forecast timestamps in v0.2.0
+
+`ForecastEntry.timestamp` now has type `SignedInteger`. Ordinary Unix timestamps are still
+numbers. A timestamp beyond the safe JavaScript integer range carries its exact decimal token
+in `rawJSON`. Before arithmetic, narrow with `typeof timestamp === 'number'` or convert the
+decimal token to `BigInt`. The forecast Worker uses `forecastJSONCodec` on the Step receiving
+the result. The same codec reads the final Flow output while keeping temperatures as numbers.
+[Runnable forecast Flow](examples/weather/flow/forecast.ts)

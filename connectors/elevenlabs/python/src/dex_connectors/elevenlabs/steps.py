@@ -18,9 +18,17 @@ from ._generated.steps import (
 from ._generated.steps import (
     new_create_speech_step as new_create_speech_step,
 )
+from ._generated.steps import new_delete_history_item_step as new_delete_history_item_step
+from ._generated.steps import new_delete_voice_step as new_delete_voice_step
+from ._generated.steps import new_edit_voice_metadata_step as new_edit_voice_metadata_step
+from ._generated.steps import new_get_history_item_step as new_get_history_item_step
+from ._generated.steps import new_get_voice_step as new_get_voice_step
+from ._generated.steps import new_list_history_items_step as new_list_history_items_step
+from ._generated.steps import new_list_models_step as new_list_models_step
 from ._generated.steps import (
     new_list_voices_step as new_list_voices_step,
 )
+from ._generated.steps import new_update_voice_settings_step as new_update_voice_settings_step
 from .connection import Connection as Connection
 from .models import CreateSpeechInput as CreateSpeechInput
 from .models import CreateSpeechOutput as CreateSpeechOutput

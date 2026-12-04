@@ -1,0 +1,122 @@
+{
+  "getTopHeadlines": {
+    "branches": [
+      {
+        "description": "NewsAPI returned a headline page.",
+        "id": "found",
+        "optional": false
+      },
+      {
+        "description": "NewsAPI rejected the request.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "NewsAPI returned malformed or oversized data.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "newsapi",
+      "operationId": "getTopHeadlines"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "listSources": {
+    "branches": [
+      {
+        "description": "NewsAPI returned available publishers.",
+        "id": "listed",
+        "optional": false
+      },
+      {
+        "description": "NewsAPI rejected the request.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "NewsAPI returned malformed or oversized data.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "newsapi",
+      "operationId": "listSources"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "searchArticles": {
+    "branches": [
+      {
+        "description": "NewsAPI returned one page of matching articles, possibly empty.",
+        "id": "searched",
+        "optional": false
+      },
+      {
+        "description": "NewsAPI conclusively rejected the search, such as an invalid or exhausted API key, a request the plan does not permit, or an unknown source.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "NewsAPI returned malformed or oversized data.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input, connection configuration, or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "newsapi",
+      "operationId": "searchArticles"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  }
+}

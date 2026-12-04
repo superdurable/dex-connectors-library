@@ -2,6 +2,8 @@
 # SPDX-License-Identifier: MIT
 """Runnable outbound lookup Flow using the Postmark listOutboundMessages Query."""
 
+from dataclasses import dataclass
+
 import dex
 from dex_connectors.sdk import QueryResult
 
@@ -18,21 +20,29 @@ _LIST_STEP_TYPE = "ListOutboundMessages"
 _OUTCOME = dex.Attribute("postmark-outbound-lookup-outcome", MessagePage)
 
 
-def map_to_list_outbound_messages_input(request: ListOutboundMessagesInput) -> ListOutboundMessagesInput:
-    """Search with the requested page window unchanged."""
-    return request
+@dataclass(frozen=True, slots=True)
+class OutboundLookupRequest:
+    """The outbound page to read. A zero count selects the default page size."""
+
+    count: int = 0
+    offset: int = 0
+
+
+def map_to_list_outbound_messages_input(request: OutboundLookupRequest) -> ListOutboundMessagesInput:
+    """Use the request's page window for the Postmark query."""
+    return ListOutboundMessagesInput(count=request.count, offset=request.offset)
 
 
 # dex:group group-id:outbound-lookup group-label:"Outbound lookup"
 # dex:explanation text:"Check the requested page window before calling Postmark."
-class _PrepareRequest(dex.Step[ListOutboundMessagesInput]):
+class _PrepareRequest(dex.Step[OutboundLookupRequest]):
     def get_step_type(self) -> str:
         return "PrepareRequest"
 
-    def execute(self, context: dex.Context, input: ListOutboundMessagesInput) -> dex.StepDecision:
+    def execute(self, context: dex.Context, input: OutboundLookupRequest) -> dex.StepDecision:
         if input.count < 0 or input.offset < 0:
             return dex.force_fail("count and offset must not be negative")
-        return dex.go_to(dex.StepRef(_LIST_STEP_TYPE), input)
+        return dex.go_to(dex.StepRef("ListOutboundMessages"), input)
 
 
 # dex:group group-id:outbound-lookup group-label:"Outbound lookup"
@@ -46,7 +56,7 @@ class _CompleteRequest(dex.Step[QueryResult[MessagePage]]):
         return dex.graceful_complete(input.value)
 
 
-class OutboundLookupFlow(dex.Flow[ListOutboundMessagesInput]):
+class OutboundLookupFlow(dex.Flow[OutboundLookupRequest]):
     """List one page of outbound messages through the static postmark connection."""
 
     def __init__(self, connection: Connection) -> None:
@@ -56,7 +66,7 @@ class OutboundLookupFlow(dex.Flow[ListOutboundMessagesInput]):
         self._complete = _CompleteRequest()
         self._list = new_list_outbound_messages_step(
             step_type=_LIST_STEP_TYPE,
-            step_input_type=ListOutboundMessagesInput,
+            step_input_type=OutboundLookupRequest,
             annotations={
                 "groupId": "postmark",
                 "groupLabel": "Postmark",
@@ -70,9 +80,9 @@ class OutboundLookupFlow(dex.Flow[ListOutboundMessagesInput]):
 
     def get_flow_type(self) -> str:
         """Return the stable Flow identity used in Dex Web."""
-        return FLOW_TYPE
+        return "PostmarkOutboundLookup"
 
-    def get_steps(self) -> dex.StepList[ListOutboundMessagesInput]:
+    def get_steps(self) -> dex.StepList[OutboundLookupRequest]:
         """Register request check, provider search, and completion Steps."""
         return dex.StepList.start_step(self._prepare).other_steps(self._list, self._complete)
 

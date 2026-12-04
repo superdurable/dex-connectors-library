@@ -4,11 +4,15 @@
 
 import { ConnectionRefSchema, type ConnectionRef, type Query } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
-import type { ListMediaInput, MediaListPage } from './models.js';
+import type { GetAccountInput, InstagramAccount, GetMediaInput, InstagramMedia, ListMediaInput, MediaListPage } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
 export interface Operations {
+  /** Invoke getAccount through this connection. */
+  getAccount(): Query<GetAccountInput, InstagramAccount>;
+  /** Invoke getMedia through this connection. */
+  getMedia(): Query<GetMediaInput, InstagramMedia>;
   /** Invoke listMedia through this connection. */
   listMedia(): Query<ListMediaInput, MediaListPage>;
 }

@@ -15,8 +15,12 @@ const conformanceEndpointPath = ""
 const conformanceFixturePathPrefix = ""
 
 func newConformanceInvoker(t *testing.T, scenario conformanceScenario, endpoint string, transport *http.Client) conformanceInvoker {
+	key := testAccessKey
+	if scenario.Name == "geocodeAddress-credential-unavailable" {
+		key = ""
+	}
 	client, err := New(Config{BaseURL: endpoint}, sdkgo.StaticCredentialProvider[Credentials]{
-		testConnection: {AccessKey: sdkgo.NewSecretString(testAccessKey)},
+		testConnection: {AccessKey: sdkgo.NewSecretString(key)},
 	}, WithHTTPClient(transport))
 	require.NoError(t, err)
 	return &conformanceMappedInvoker{t: t, scenario: scenario, actions: map[string]conformanceOperationInvocation{

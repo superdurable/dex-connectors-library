@@ -8,8 +8,8 @@ from dex_connectors.sdk import ConnectionRef, Failure, FailureKind
 from dex_connectors.sdk.connectormock import Case, Mutation, Query
 
 from ..connection import Connection, new_connection_with_operations
-from ..models import CRMObject, CRMObjectChangedEvent, CRMObjectChangedTriggerConfiguration, GetObjectInput, ObjectPage, SearchFilter, SearchFilterGroup, SearchObjectsInput, SearchSort, UpdateObjectInput, UpsertObjectInput, UpsertedObject
-from .definitions import CONNECTOR_ID, CONFLICT, DEFECT, FOUND, GET_OBJECT_DEFINITION, INVALID_RESPONSE, NOT_FOUND, PROVIDER_REJECTED, SEARCHED, SEARCH_OBJECTS_DEFINITION, UPDATED, UPDATE_OBJECT_DEFINITION, UPSERTED, UPSERT_OBJECT_DEFINITION
+from ..models import CRMObject, CRMObjectChangedEvent, CRMObjectChangedTriggerConfiguration, CreateObjectInput, DeleteObjectInput, DeletedObject, GetObjectInput, ObjectPage, SearchFilter, SearchFilterGroup, SearchObjectsInput, SearchSort, UpdateObjectInput, UpsertObjectInput, UpsertedObject
+from .definitions import CONNECTOR_ID, CONFLICT, CREATED, CREATE_OBJECT_DEFINITION, DEFECT, DELETED, DELETE_OBJECT_DEFINITION, FOUND, GET_OBJECT_DEFINITION, INVALID_RESPONSE, NOT_FOUND, PROVIDER_REJECTED, SEARCHED, SEARCH_OBJECTS_DEFINITION, UNCERTAIN, UPDATED, UPDATE_OBJECT_DEFINITION, UPSERTED, UPSERT_OBJECT_DEFINITION
 
 def search_objects_searched(value: ObjectPage, failure: Failure | None = None) -> Case[ObjectPage]:
     return Case.branch_result(SEARCHED, value, failure)
@@ -191,6 +191,66 @@ def update_object_update_rejected() -> Case[CRMObject]:
 
 setattr(update_object_update_rejected, '__module__', "dex_connectors.hubspot.hubspotmock")
 
+def create_object_created(value: CRMObject, failure: Failure | None = None) -> Case[CRMObject]:
+    return Case.branch_result(CREATED, value, failure)
+
+setattr(create_object_created, '__module__', "dex_connectors.hubspot.hubspotmock")
+
+def create_object_conflict(value: CRMObject, failure: Failure | None = None) -> Case[CRMObject]:
+    return Case.branch_result(CONFLICT, value, failure)
+
+setattr(create_object_conflict, '__module__', "dex_connectors.hubspot.hubspotmock")
+
+def create_object_provider_rejected(value: CRMObject, failure: Failure | None = None) -> Case[CRMObject]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(create_object_provider_rejected, '__module__', "dex_connectors.hubspot.hubspotmock")
+
+def create_object_defect(value: CRMObject, failure: Failure | None = None) -> Case[CRMObject]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(create_object_defect, '__module__', "dex_connectors.hubspot.hubspotmock")
+
+def create_object_uncertain(value: CRMObject, failure: Failure) -> Case[CRMObject]:
+    return Case.uncertain(value, failure)
+
+setattr(create_object_uncertain, '__module__', "dex_connectors.hubspot.hubspotmock")
+
+def create_object_retry(failure: Failure, after_seconds: float = 0) -> Case[CRMObject]:
+    return Case.retry(failure, after_seconds)
+
+setattr(create_object_retry, '__module__', "dex_connectors.hubspot.hubspotmock")
+
+def create_object_created_deal() -> Case[CRMObject]:
+    return Case.branch_result(CREATED, CRMObject(object_type='deals', id='9100', properties={'dealname': 'New consulting project', 'dealstage': 'appointmentscheduled', 'pipeline': 'default'}, created_at=datetime.fromisoformat("2026-10-25T10:05:00Z".replace('Z', '+00:00')), updated_at=datetime.fromisoformat("2026-10-25T10:05:00Z".replace('Z', '+00:00'))))
+
+setattr(create_object_created_deal, '__module__', "dex_connectors.hubspot.hubspotmock")
+
+def delete_object_deleted(value: DeletedObject, failure: Failure | None = None) -> Case[DeletedObject]:
+    return Case.branch_result(DELETED, value, failure)
+
+setattr(delete_object_deleted, '__module__', "dex_connectors.hubspot.hubspotmock")
+
+def delete_object_provider_rejected(value: DeletedObject, failure: Failure | None = None) -> Case[DeletedObject]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(delete_object_provider_rejected, '__module__', "dex_connectors.hubspot.hubspotmock")
+
+def delete_object_defect(value: DeletedObject, failure: Failure | None = None) -> Case[DeletedObject]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(delete_object_defect, '__module__', "dex_connectors.hubspot.hubspotmock")
+
+def delete_object_retry(failure: Failure, after_seconds: float = 0) -> Case[DeletedObject]:
+    return Case.retry(failure, after_seconds)
+
+setattr(delete_object_retry, '__module__', "dex_connectors.hubspot.hubspotmock")
+
+def delete_object_archived_deal() -> Case[DeletedObject]:
+    return Case.branch_result(DELETED, DeletedObject(object_type='deals', object_id='9100'))
+
+setattr(delete_object_archived_deal, '__module__', "dex_connectors.hubspot.hubspotmock")
+
 
 class Mock:
 
@@ -203,11 +263,17 @@ class Mock:
         self.upsert_object_script.default(upsert_object_upserted_lead())
         self.update_object_script: Mutation[UpdateObjectInput, CRMObject] = Mutation(UPDATE_OBJECT_DEFINITION)
         self.update_object_script.default(update_object_advanced_deal())
+        self.create_object_script: Mutation[CreateObjectInput, CRMObject] = Mutation(CREATE_OBJECT_DEFINITION)
+        self.create_object_script.default(create_object_created_deal())
+        self.delete_object_script: Mutation[DeleteObjectInput, DeletedObject] = Mutation(DELETE_OBJECT_DEFINITION)
+        self.delete_object_script.default(delete_object_archived_deal())
         self._connection = new_connection_with_operations(
             search_objects=self.search_objects_script,
             get_object=self.get_object_script,
             upsert_object=self.upsert_object_script,
             update_object=self.update_object_script,
+            create_object=self.create_object_script,
+            delete_object=self.delete_object_script,
             reference=ConnectionRef(CONNECTOR_ID, connection_name),
         )
 
@@ -254,4 +320,16 @@ __all__ = [
     "update_object_deal_missing",
     "update_object_deal_conflict",
     "update_object_update_rejected",
+    "create_object_created",
+    "create_object_conflict",
+    "create_object_provider_rejected",
+    "create_object_defect",
+    "create_object_uncertain",
+    "create_object_retry",
+    "create_object_created_deal",
+    "delete_object_deleted",
+    "delete_object_provider_rejected",
+    "delete_object_defect",
+    "delete_object_retry",
+    "delete_object_archived_deal",
 ]

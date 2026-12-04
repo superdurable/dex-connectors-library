@@ -1,0 +1,7 @@
+#!/bin/sh
+# Copyright (c) 2026 Super Durable
+# SPDX-License-Identifier: MIT
+
+set -eu
+connector_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+exec "$connector_dir/../../../../sdkjava/gradlew" --project-dir "$connector_dir" "$@"

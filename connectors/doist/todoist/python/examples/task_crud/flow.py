@@ -1,24 +1,30 @@
 # Copyright (c) 2026 Super Durable
 # SPDX-License-Identifier: MIT
-"""Create, read, update, list, and delete one disposable Todoist task."""
+"""Create, read, update, list, close, reopen, and delete one disposable Todoist task."""
 
 import dex
 from dex_connectors.sdk import MutationResult, QueryResult
 
 from dex_connectors.doist_todoist import (
+    ClosedTask,
+    CloseTaskInput,
     Connection,
     CreateTaskInput,
     DeleteTaskInput,
     DeleteTaskOutcome,
     GetTaskInput,
     ListTasksInput,
+    ReopenedTask,
+    ReopenTaskInput,
     Task,
     TaskPage,
     UpdateTaskInput,
+    new_close_task_step,
     new_create_task_step,
     new_delete_task_step,
     new_get_task_step,
     new_list_tasks_step,
+    new_reopen_task_step,
     new_update_task_content_step,
 )
 
@@ -65,7 +71,7 @@ class _AfterUpdate(dex.Step[MutationResult[Task]]):
 
 
 # dex:group group-id:todoist-crud group-label:"Todoist task CRUD"
-# dex:explanation text:"Confirm the updated task appears in the project page, then delete it."
+# dex:explanation text:"Confirm the updated task appears in the project page, then close it."
 class _AfterList(dex.Step[QueryResult[TaskPage]]):
     def get_step_type(self) -> str:
         return "TodoistAfterList"
@@ -74,7 +80,27 @@ class _AfterList(dex.Step[QueryResult[TaskPage]]):
         task = _CREATED_TASK.get(context)
         if not any(listed.id == task.id for listed in input.value.tasks):
             return dex.force_fail("The created task was missing from the project page")
-        return dex.go_to(dex.StepRef("TodoistDeleteTask"), DeleteTaskInput(task.id))
+        return dex.go_to(dex.StepRef("TodoistCloseTask"), CloseTaskInput(task.id))
+
+
+# dex:group group-id:todoist-crud group-label:"Todoist task CRUD"
+# dex:explanation text:"Restore the task whose close command Todoist confirmed."
+class _AfterClose(dex.Step[MutationResult[ClosedTask]]):
+    def get_step_type(self) -> str:
+        return "TodoistAfterClose"
+
+    def execute(self, context: dex.Context, input: MutationResult[ClosedTask]) -> dex.StepDecision:
+        return dex.go_to(dex.StepRef("TodoistReopenTask"), ReopenTaskInput(input.value.task_id))
+
+
+# dex:group group-id:todoist-crud group-label:"Todoist task CRUD"
+# dex:explanation text:"Delete the disposable task after restoring it to active status."
+class _AfterReopen(dex.Step[MutationResult[ReopenedTask]]):
+    def get_step_type(self) -> str:
+        return "TodoistAfterReopen"
+
+    def execute(self, context: dex.Context, input: MutationResult[ReopenedTask]) -> dex.StepDecision:
+        return dex.go_to(dex.StepRef("TodoistDeleteTask"), DeleteTaskInput(input.value.task_id))
 
 
 # dex:group group-id:todoist-crud group-label:"Todoist task CRUD"
@@ -88,16 +114,11 @@ class _AfterDelete(dex.Step[MutationResult[DeleteTaskOutcome]]):
 
 
 class TaskCRUDFlow(dex.Flow[CreateTaskInput]):
-    """Run all five Todoist operations with one static connection."""
+    """Run all seven Todoist operations with one static connection."""
 
     def __init__(self, connection: Connection) -> None:
         if connection.reference.name != CONNECTION_NAME:
             raise ValueError("Todoist CRUD requires the static todoist connection")
-        annotations = {
-            "groupId": "todoist-crud",
-            "groupLabel": "Todoist task CRUD",
-            "explanation": "Use the named Todoist connection for this lifecycle operation.",
-        }
         self.after_create = _AfterCreate()
         self.after_read = _AfterRead()
         self.after_update = _AfterUpdate()
@@ -106,7 +127,11 @@ class TaskCRUDFlow(dex.Flow[CreateTaskInput]):
         self.create = new_create_task_step(
             step_type="TodoistCreateTask",
             step_input_type=CreateTaskInput,
-            annotations=annotations,
+            annotations={
+                "groupId": "todoist-crud",
+                "groupLabel": "Todoist task CRUD",
+                "explanation": "Create the disposable task.",
+            },
             connection=connection,
             connection_name=CONNECTION_NAME,
             map_to_operation_input=lambda input: input,
@@ -115,7 +140,11 @@ class TaskCRUDFlow(dex.Flow[CreateTaskInput]):
         self.read = new_get_task_step(
             step_type="TodoistReadTask",
             step_input_type=GetTaskInput,
-            annotations=annotations,
+            annotations={
+                "groupId": "todoist-crud",
+                "groupLabel": "Todoist task CRUD",
+                "explanation": "Read back the created task.",
+            },
             connection=connection,
             connection_name=CONNECTION_NAME,
             map_to_operation_input=lambda input: input,
@@ -124,7 +153,11 @@ class TaskCRUDFlow(dex.Flow[CreateTaskInput]):
         self.update = new_update_task_content_step(
             step_type="TodoistUpdateTask",
             step_input_type=UpdateTaskInput,
-            annotations=annotations,
+            annotations={
+                "groupId": "todoist-crud",
+                "groupLabel": "Todoist task CRUD",
+                "explanation": "Replace the task title.",
+            },
             connection=connection,
             connection_name=CONNECTION_NAME,
             map_to_operation_input=lambda input: input,
@@ -133,16 +166,52 @@ class TaskCRUDFlow(dex.Flow[CreateTaskInput]):
         self.list = new_list_tasks_step(
             step_type="TodoistListTasks",
             step_input_type=ListTasksInput,
-            annotations=annotations,
+            annotations={
+                "groupId": "todoist-crud",
+                "groupLabel": "Todoist task CRUD",
+                "explanation": "List the active tasks in its project.",
+            },
             connection=connection,
             connection_name=CONNECTION_NAME,
             map_to_operation_input=lambda input: input,
             listed=self.after_list,
         )
+        self.after_close = _AfterClose()
+        self.close = new_close_task_step(
+            step_type="TodoistCloseTask",
+            step_input_type=CloseTaskInput,
+            annotations={
+                "groupId": "todoist-crud",
+                "groupLabel": "Todoist task CRUD",
+                "explanation": "Close the disposable task with a stable command UUID.",
+            },
+            connection=connection,
+            connection_name=CONNECTION_NAME,
+            map_to_operation_input=lambda input: input,
+            closed=self.after_close,
+        )
+        self.after_reopen = _AfterReopen()
+        self.reopen = new_reopen_task_step(
+            step_type="TodoistReopenTask",
+            step_input_type=ReopenTaskInput,
+            annotations={
+                "groupId": "todoist-crud",
+                "groupLabel": "Todoist task CRUD",
+                "explanation": "Restore the task to active status.",
+            },
+            connection=connection,
+            connection_name=CONNECTION_NAME,
+            map_to_operation_input=lambda input: input,
+            reopened=self.after_reopen,
+        )
         self.delete = new_delete_task_step(
             step_type="TodoistDeleteTask",
             step_input_type=DeleteTaskInput,
-            annotations=annotations,
+            annotations={
+                "groupId": "todoist-crud",
+                "groupLabel": "Todoist task CRUD",
+                "explanation": "Delete the restored disposable task.",
+            },
             connection=connection,
             connection_name=CONNECTION_NAME,
             map_to_operation_input=lambda input: input,
@@ -150,7 +219,7 @@ class TaskCRUDFlow(dex.Flow[CreateTaskInput]):
         )
 
     def get_flow_type(self) -> str:
-        return FLOW_TYPE
+        return "TodoistPythonTaskCRUD"
 
     def get_steps(self) -> dex.StepList[CreateTaskInput]:
         return dex.StepList.start_step(self.create).other_steps(
@@ -161,6 +230,10 @@ class TaskCRUDFlow(dex.Flow[CreateTaskInput]):
             self.after_update,
             self.list,
             self.after_list,
+            self.close,
+            self.after_close,
+            self.reopen,
+            self.after_reopen,
             self.delete,
             self.after_delete,
         )

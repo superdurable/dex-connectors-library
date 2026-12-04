@@ -11609,6 +11609,1497 @@
       },
       "name": "updateCandidate-transportFailure",
       "operation": "updateCandidate"
+    },
+    {
+      "callId": "6dad2141-1b31-57ed-8208-41abe1f3c5de",
+      "exchanges": [
+        {
+          "body": "{\"success\":true,\"results\":[{\"id\":\"5fa61e0b-3c4d-4e5f-9a0b-1c2d3e4f5a6b\",\"createdAt\":\"2024-01-15T10:30:00.000Z\",\"isPrivate\":false}],\"moreDataAvailable\":false}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/candidate.listNotes",
+          "requestBody": {
+            "candidateId": "e9ed20fd-d45f-4aad-8a00-a19bfba0083e",
+            "limit": 100
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json; version=1"
+            ],
+            "Authorization": [
+              "Basic c2FtcGxlLWFzaGJ5LWFwaS1rZXk6"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "moreDataAvailable": false,
+          "notes": [
+            {
+              "createdAt": "2024-01-15T10:30:00.000Z",
+              "id": "5fa61e0b-3c4d-4e5f-9a0b-1c2d3e4f5a6b",
+              "isPrivate": false
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "candidateId": "e9ed20fd-d45f-4aad-8a00-a19bfba0083e",
+        "limit": 0
+      },
+      "name": "listCandidateNotes-defaultLimit",
+      "operation": "listCandidateNotes"
+    },
+    {
+      "callId": "6abaa63c-239a-55af-befd-c135ce7ce0de",
+      "exchanges": [
+        {
+          "body": "{\"success\":true,\"results\":[],\"moreDataAvailable\":false,\"syncToken\":\"next-run-token\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/candidate.list",
+          "requestBody": {
+            "cursor": "start",
+            "limit": 25
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json; version=1"
+            ],
+            "Authorization": [
+              "Basic c2FtcGxlLWFzaGJ5LWFwaS1rZXk6"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "candidates": [],
+          "moreDataAvailable": false,
+          "syncToken": "next-run-token"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "cursor": "start",
+        "limit": 25
+      },
+      "name": "listCandidates-finalEmptyPage",
+      "operation": "listCandidates"
+    },
+    {
+      "callId": "75ef81b0-8466-5f0a-84d5-b14ab48c5207",
+      "exchanges": [
+        {
+          "body": "{\"success\":true,\"results\":[],\"moreDataAvailable\":true}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/interview.list",
+          "requestBody": {
+            "cursor": "start",
+            "limit": 20
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json; version=1"
+            ],
+            "Authorization": [
+              "Basic c2FtcGxlLWFzaGJ5LWFwaS1rZXk6"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "interviews": [],
+          "moreDataAvailable": false
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "cursor": "start",
+        "limit": 20
+      },
+      "name": "listInterviews-missingContinuation",
+      "operation": "listInterviews"
+    },
+    {
+      "callId": "6dad2141-1b31-57ed-8208-41abe1f3c5de",
+      "exchanges": [
+        {
+          "body": "{\"success\":false,\"errorInfo\":{\"code\":\"invalid_input\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/job.info",
+          "requestBody": {
+            "id": "1be42b8e-cafd-4beb-8121-f4981eb20f42"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json; version=1"
+            ],
+            "Authorization": [
+              "Basic c2FtcGxlLWFzaGJ5LWFwaS1rZXk6"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "createdAt": "",
+          "id": "",
+          "status": "",
+          "title": "",
+          "updatedAt": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "jobId": "1be42b8e-cafd-4beb-8121-f4981eb20f42"
+      },
+      "name": "getJob-businessRefusal",
+      "operation": "getJob"
+    },
+    {
+      "callId": "6abaa63c-239a-55af-befd-c135ce7ce0de",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "candidates": []
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "email": "a..b@example.com"
+      },
+      "name": "searchCandidates-invalidEmail",
+      "operation": "searchCandidates"
+    },
+    {
+      "callId": "6abaa63c-239a-55af-befd-c135ce7ce0de",
+      "exchanges": [
+        {
+          "body": "{\"success\":true,\"results\":[{\"id\":\"e9ed20fd-d45f-4aad-8a00-a19bfba0083e\",\"name\":\"Example Candidate\",\"createdAt\":\"2024-01-15T10:30:00.000Z\",\"updatedAt\":\"2024-01-16T10:30:00.000Z\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/candidate.search",
+          "requestBody": {
+            "email": "example@[::1]"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json; version=1"
+            ],
+            "Authorization": [
+              "Basic c2FtcGxlLWFzaGJ5LWFwaS1rZXk6"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "candidates": [
+            {
+              "createdAt": "2024-01-15T10:30:00.000Z",
+              "id": "e9ed20fd-d45f-4aad-8a00-a19bfba0083e",
+              "name": "Example Candidate",
+              "updatedAt": "2024-01-16T10:30:00.000Z"
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "email": "example@[::1]"
+      },
+      "name": "searchCandidates-ipLiteralEmail",
+      "operation": "searchCandidates"
+    },
+    {
+      "attempts": 2,
+      "callId": "6dad2141-1b31-57ed-8208-41abe1f3c5de",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/job.list",
+          "requestBody": {
+            "cursor": "start",
+            "limit": 20
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json; version=1"
+            ],
+            "Authorization": [
+              "Basic c2FtcGxlLWFzaGJ5LWFwaS1rZXk6"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 503
+        },
+        {
+          "body": "{\"success\":true,\"results\":[{\"id\":\"1be42b8e-cafd-4beb-8121-f4981eb20f42\",\"title\":\"Software Engineer\",\"status\":\"Draft\",\"createdAt\":\"2024-01-01T00:00:00.000Z\",\"updatedAt\":\"2024-01-15T10:30:00.000Z\"}],\"moreDataAvailable\":false}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/job.list",
+          "requestBody": {
+            "cursor": "start",
+            "limit": 20
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json; version=1"
+            ],
+            "Authorization": [
+              "Basic c2FtcGxlLWFzaGJ5LWFwaS1rZXk6"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "jobs": [
+            {
+              "createdAt": "2024-01-01T00:00:00.000Z",
+              "id": "1be42b8e-cafd-4beb-8121-f4981eb20f42",
+              "status": "Draft",
+              "title": "Software Engineer",
+              "updatedAt": "2024-01-15T10:30:00.000Z"
+            }
+          ],
+          "moreDataAvailable": false
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "cursor": "start",
+        "limit": 20
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "AVAILABILITY",
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "listJobs-unavailableThenListed",
+      "operation": "listJobs"
+    },
+    {
+      "callId": "6dad2141-1b31-57ed-8208-41abe1f3c5de",
+      "exchanges": [
+        {
+          "body": "{\"errorInfo\":{\"code\":\"candidate_not_found\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/candidate.update",
+          "requestBody": {
+            "candidateId": "e9ed20fd-d45f-4aad-8a00-a19bfba0083e",
+            "name": "Updated Candidate"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json; version=1"
+            ],
+            "Authorization": [
+              "Basic c2FtcGxlLWFzaGJ5LWFwaS1rZXk6"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "notFound",
+        "failureKind": "NOT_FOUND",
+        "output": {
+          "createdAt": "",
+          "id": "",
+          "name": "",
+          "updatedAt": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "6dad2141-1b31-57ed-8208-41abe1f3c5de",
+      "input": {
+        "candidateId": "e9ed20fd-d45f-4aad-8a00-a19bfba0083e",
+        "name": "Updated Candidate"
+      },
+      "name": "updateCandidate-definite-notFound",
+      "operation": "updateCandidate"
+    },
+    {
+      "callId": "6dad2141-1b31-57ed-8208-41abe1f3c5de",
+      "exchanges": [
+        {
+          "body": "{\"errorInfo\":{\"code\":\"forbidden\"},\"results\": { }}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/candidate.update",
+          "requestBody": {
+            "candidateId": "e9ed20fd-d45f-4aad-8a00-a19bfba0083e",
+            "name": "Updated Candidate"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json; version=1"
+            ],
+            "Authorization": [
+              "Basic c2FtcGxlLWFzaGJ5LWFwaS1rZXk6"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "createdAt": "",
+          "id": "",
+          "name": "",
+          "updatedAt": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "6dad2141-1b31-57ed-8208-41abe1f3c5de",
+      "input": {
+        "candidateId": "e9ed20fd-d45f-4aad-8a00-a19bfba0083e",
+        "name": "Updated Candidate"
+      },
+      "name": "updateCandidate-definite-http-rejection",
+      "operation": "updateCandidate"
+    },
+    {
+      "callId": "6dad2141-1b31-57ed-8208-41abe1f3c5de",
+      "exchanges": [
+        {
+          "body": "{\"error\": { }}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/candidate.update",
+          "requestBody": {
+            "candidateId": "e9ed20fd-d45f-4aad-8a00-a19bfba0083e",
+            "name": "Updated Candidate"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json; version=1"
+            ],
+            "Authorization": [
+              "Basic c2FtcGxlLWFzaGJ5LWFwaS1rZXk6"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "TRANSPORT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "6dad2141-1b31-57ed-8208-41abe1f3c5de",
+      "input": {
+        "candidateId": "e9ed20fd-d45f-4aad-8a00-a19bfba0083e",
+        "name": "Updated Candidate"
+      },
+      "name": "updateCandidate-empty-error-object",
+      "operation": "updateCandidate"
+    },
+    {
+      "attempts": 2,
+      "callId": "6dad2141-1b31-57ed-8208-41abe1f3c5de",
+      "exchanges": [
+        {
+          "body": "{\"success\":true,\"results\":{\"id\":\"e9ed20fd-d45f-4aad-8a00-a19bfba0083e\",\"name\":\"Old Name\",\"createdAt\":\"2024-01-15T10:30:00.000Z\",\"updatedAt\":\"2024-01-16T10:30:00.000Z\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/candidate.update",
+          "requestBody": {
+            "candidateId": "e9ed20fd-d45f-4aad-8a00-a19bfba0083e",
+            "name": "Updated Candidate"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json; version=1"
+            ],
+            "Authorization": [
+              "Basic c2FtcGxlLWFzaGJ5LWFwaS1rZXk6"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"errorInfo\":{\"code\":\"candidate_not_found\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/candidate.update",
+          "requestBody": {
+            "candidateId": "e9ed20fd-d45f-4aad-8a00-a19bfba0083e",
+            "name": "Updated Candidate"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json; version=1"
+            ],
+            "Authorization": [
+              "Basic c2FtcGxlLWFzaGJ5LWFwaS1rZXk6"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "TRANSPORT",
+        "requestCount": 2,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "6dad2141-1b31-57ed-8208-41abe1f3c5de",
+      "input": {
+        "candidateId": "e9ed20fd-d45f-4aad-8a00-a19bfba0083e",
+        "name": "Updated Candidate"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "PROTOCOL",
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "updateCandidate-notFoundAfterRetry",
+      "operation": "updateCandidate"
+    },
+    {
+      "attempts": 2,
+      "callId": "47cbb470-7971-5029-a065-d0a19f5d455e",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/job.update",
+          "requestBody": {
+            "jobId": "1be42b8e-cafd-4beb-8121-f4981eb20f42",
+            "title": "Software Engineer"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json; version=1"
+            ],
+            "Authorization": [
+              "Basic c2FtcGxlLWFzaGJ5LWFwaS1rZXk6"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 503
+        },
+        {
+          "body": "{\"success\":true,\"results\":{\"id\":\"1be42b8e-cafd-4beb-8121-f4981eb20f42\",\"title\":\"Software Engineer\",\"status\":\"Draft\",\"createdAt\":\"2024-01-01T00:00:00.000Z\",\"updatedAt\":\"2024-01-15T10:30:00.000Z\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/job.update",
+          "requestBody": {
+            "jobId": "1be42b8e-cafd-4beb-8121-f4981eb20f42",
+            "title": "Software Engineer"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json; version=1"
+            ],
+            "Authorization": [
+              "Basic c2FtcGxlLWFzaGJ5LWFwaS1rZXk6"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "updated",
+        "failureKind": "",
+        "output": {
+          "createdAt": "2024-01-01T00:00:00.000Z",
+          "id": "1be42b8e-cafd-4beb-8121-f4981eb20f42",
+          "status": "Draft",
+          "title": "Software Engineer",
+          "updatedAt": "2024-01-15T10:30:00.000Z"
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "47cbb470-7971-5029-a065-d0a19f5d455e",
+      "input": {
+        "jobId": "1be42b8e-cafd-4beb-8121-f4981eb20f42",
+        "title": "Software Engineer"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "AVAILABILITY",
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "updateJobTitle-unavailableThenUpdated",
+      "operation": "updateJobTitle"
+    },
+    {
+      "callId": "70f78598-5bc6-5bce-a013-0fa116198852",
+      "exchanges": [
+        {
+          "body": "{\"success\":true,\"results\":{\"id\":\"22d41b5a-f30f-4ec7-9a6c-e3b84be454ca\",\"status\":\"Scheduled\",\"applicationId\":\"6d724bc1-2587-4915-adb3-d70c1dd940db\",\"interviewStageId\":\"c153b3e9-8b97-4fc0-bad1-6c654122c1f8\",\"createdAt\":\"2024-01-15T10:30:00.000Z\",\"updatedAt\":\"2024-01-16T10:30:00.000Z\",\"interviewEvents\":[{\"id\":\"0f2b7d01-a67a-4cef-a82c-cd8c3b0a232f\"}]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/interviewSchedule.update",
+          "requestBody": {
+            "allowFeedbackDeletion": false,
+            "interviewEventIdToCancel": "0f2b7d01-a67a-4cef-a82c-cd8c3b0a232f",
+            "interviewScheduleId": "22d41b5a-f30f-4ec7-9a6c-e3b84be454ca"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json; version=1"
+            ],
+            "Authorization": [
+              "Basic c2FtcGxlLWFzaGJ5LWFwaS1rZXk6"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "70f78598-5bc6-5bce-a013-0fa116198852",
+      "input": {
+        "interviewEventId": "0f2b7d01-a67a-4cef-a82c-cd8c3b0a232f",
+        "interviewScheduleId": "22d41b5a-f30f-4ec7-9a6c-e3b84be454ca"
+      },
+      "name": "cancelInterviewEvent-stillPresent",
+      "operation": "cancelInterviewEvent"
+    },
+    {
+      "callId": "27c01af0-099c-522e-9de1-8dca30bba706",
+      "exchanges": [
+        {
+          "body": "{\"success\":true,\"results\":{\"submittedFormInstance\":{\"id\":\"183b9b59-2e49-4de6-bfc4-53ce10b9b281\"}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/applicationFeedback.submit",
+          "requestBody": {
+            "applicationId": "6d724bc1-2587-4915-adb3-d70c1dd940db",
+            "feedbackForm": {
+              "fieldSubmissions": [
+                {
+                  "path": "overall_recommendation",
+                  "value": {
+                    "details": null,
+                    "positive": true,
+                    "score": 4,
+                    "selection": [
+                      "example"
+                    ]
+                  }
+                }
+              ]
+            },
+            "formDefinitionId": "a4ed2a8f-385d-425b-9e8f-4d4df9636c96",
+            "interviewEventId": "0f2b7d01-a67a-4cef-a82c-cd8c3b0a232f",
+            "userId": "85b89d6e-02e5-4aca-bcc7-f4d2773a30df"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json; version=1"
+            ],
+            "Authorization": [
+              "Basic c2FtcGxlLWFzaGJ5LWFwaS1rZXk6"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "submitted",
+        "failureKind": "",
+        "output": {
+          "submissionId": "183b9b59-2e49-4de6-bfc4-53ce10b9b281"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "27c01af0-099c-522e-9de1-8dca30bba706",
+      "input": {
+        "applicationId": "6d724bc1-2587-4915-adb3-d70c1dd940db",
+        "fieldSubmissions": [
+          {
+            "path": "overall_recommendation",
+            "value": {
+              "details": null,
+              "positive": true,
+              "score": 4,
+              "selection": [
+                "example"
+              ]
+            }
+          }
+        ],
+        "formDefinitionId": "a4ed2a8f-385d-425b-9e8f-4d4df9636c96",
+        "interviewEventId": "0f2b7d01-a67a-4cef-a82c-cd8c3b0a232f",
+        "userId": "85b89d6e-02e5-4aca-bcc7-f4d2773a30df"
+      },
+      "name": "submitApplicationFeedback-structuredValue",
+      "operation": "submitApplicationFeedback"
+    },
+    {
+      "attempts": 3,
+      "callId": "6dad2141-1b31-57ed-8208-41abe1f3c5de",
+      "exchanges": [
+        {
+          "body": "{\"success\":true,\"results\":{\"id\":\"e9ed20fd-d45f-4aad-8a00-a19bfba0083e\",\"name\":\"Old Name\",\"createdAt\":\"2024-01-15T10:30:00.000Z\",\"updatedAt\":\"2024-01-16T10:30:00.000Z\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/candidate.update",
+          "requestBody": {
+            "candidateId": "e9ed20fd-d45f-4aad-8a00-a19bfba0083e",
+            "name": "Updated Candidate"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json; version=1"
+            ],
+            "Authorization": [
+              "Basic c2FtcGxlLWFzaGJ5LWFwaS1rZXk6"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"errorInfo\":{\"code\":\"candidate_not_found\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/candidate.update",
+          "requestBody": {
+            "candidateId": "e9ed20fd-d45f-4aad-8a00-a19bfba0083e",
+            "name": "Updated Candidate"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json; version=1"
+            ],
+            "Authorization": [
+              "Basic c2FtcGxlLWFzaGJ5LWFwaS1rZXk6"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 404
+        },
+        {
+          "body": "{\"success\":true,\"results\":{\"id\":\"e9ed20fd-d45f-4aad-8a00-a19bfba0083e\",\"name\":\"Updated Candidate\",\"createdAt\":\"2024-01-15T10:30:00.000Z\",\"updatedAt\":\"2024-01-16T10:30:00.000Z\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/candidate.update",
+          "requestBody": {
+            "candidateId": "e9ed20fd-d45f-4aad-8a00-a19bfba0083e",
+            "name": "Updated Candidate"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json; version=1"
+            ],
+            "Authorization": [
+              "Basic c2FtcGxlLWFzaGJ5LWFwaS1rZXk6"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "updated",
+        "failureKind": "",
+        "output": {
+          "createdAt": "2024-01-15T10:30:00.000Z",
+          "id": "e9ed20fd-d45f-4aad-8a00-a19bfba0083e",
+          "name": "Updated Candidate",
+          "updatedAt": "2024-01-16T10:30:00.000Z"
+        },
+        "requestCount": 3,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "6dad2141-1b31-57ed-8208-41abe1f3c5de",
+      "input": {
+        "candidateId": "e9ed20fd-d45f-4aad-8a00-a19bfba0083e",
+        "name": "Updated Candidate"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "PROTOCOL",
+          "retryAfterMs": 0
+        },
+        {
+          "exchangeCount": 2,
+          "failureKind": "TRANSPORT",
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "updateCandidate-refusalThenConfirmed",
+      "operation": "updateCandidate"
+    },
+    {
+      "attempts": 4,
+      "callId": "da286f25-0a1d-5ae4-971c-62c3dcc0f845",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/candidate.create",
+          "requestBody": {
+            "name": "Example Candidate"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json; version=1"
+            ],
+            "Authorization": [
+              "Basic c2FtcGxlLWFzaGJ5LWFwaS1rZXk6"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 500
+        },
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/candidate.create",
+          "requestBody": {
+            "name": "Example Candidate"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json; version=1"
+            ],
+            "Authorization": [
+              "Basic c2FtcGxlLWFzaGJ5LWFwaS1rZXk6"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 500
+        },
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/candidate.create",
+          "requestBody": {
+            "name": "Example Candidate"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json; version=1"
+            ],
+            "Authorization": [
+              "Basic c2FtcGxlLWFzaGJ5LWFwaS1rZXk6"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 500
+        }
+      ],
+      "expected": {
+        "branch": "uncertain",
+        "failureKind": "TRANSPORT",
+        "output": {
+          "createdAt": "",
+          "id": "",
+          "name": "",
+          "updatedAt": ""
+        },
+        "requestCount": 3,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": true
+      },
+      "idempotencyKey": "da286f25-0a1d-5ae4-971c-62c3dcc0f845",
+      "input": {
+        "name": "Example Candidate"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "TRANSPORT",
+          "heartbeat": {
+            "attempt": 1,
+            "callId": "da286f25-0a1d-5ae4-971c-62c3dcc0f845",
+            "sendCount": 1,
+            "state": "claimed"
+          },
+          "retryAfterMs": 0
+        },
+        {
+          "exchangeCount": 2,
+          "failureKind": "TRANSPORT",
+          "heartbeat": {
+            "attempt": 2,
+            "callId": "da286f25-0a1d-5ae4-971c-62c3dcc0f845",
+            "sendCount": 2,
+            "state": "claimed"
+          },
+          "retryAfterMs": 0
+        },
+        {
+          "exchangeCount": 3,
+          "failureKind": "TRANSPORT",
+          "heartbeat": {
+            "attempt": 3,
+            "callId": "da286f25-0a1d-5ae4-971c-62c3dcc0f845",
+            "sendCount": 3,
+            "state": "claimed"
+          },
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "createCandidate-reachesSendCap",
+      "operation": "createCandidate"
+    },
+    {
+      "attempts": 2,
+      "callId": "98aab012-51a1-56fd-b69c-c74de04186d6",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/application.changeStage",
+          "requestBody": {
+            "applicationId": "6d724bc1-2587-4915-adb3-d70c1dd940db",
+            "interviewStageId": "c153b3e9-8b97-4fc0-bad1-6c654122c1f8"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json; version=1"
+            ],
+            "Authorization": [
+              "Basic c2FtcGxlLWFzaGJ5LWFwaS1rZXk6"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 500
+        },
+        {
+          "body": "{\"success\":true,\"results\":{\"id\":\"6d724bc1-2587-4915-adb3-d70c1dd940db\",\"createdAt\":\"2024-01-15T10:30:00.000Z\",\"updatedAt\":\"2024-01-16T10:30:00.000Z\",\"status\":\"Active\",\"candidate\":{\"id\":\"e9ed20fd-d45f-4aad-8a00-a19bfba0083e\"},\"job\":{\"id\":\"1be42b8e-cafd-4beb-8121-f4981eb20f42\"},\"currentInterviewStage\":{\"id\":\"c153b3e9-8b97-4fc0-bad1-6c654122c1f8\"}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/application.info",
+          "requestBody": {
+            "applicationId": "6d724bc1-2587-4915-adb3-d70c1dd940db"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json; version=1"
+            ],
+            "Authorization": [
+              "Basic c2FtcGxlLWFzaGJ5LWFwaS1rZXk6"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "changed",
+        "failureKind": "",
+        "output": {
+          "candidateId": "e9ed20fd-d45f-4aad-8a00-a19bfba0083e",
+          "createdAt": "2024-01-15T10:30:00.000Z",
+          "id": "6d724bc1-2587-4915-adb3-d70c1dd940db",
+          "interviewStageId": "c153b3e9-8b97-4fc0-bad1-6c654122c1f8",
+          "jobId": "1be42b8e-cafd-4beb-8121-f4981eb20f42",
+          "status": "Active",
+          "updatedAt": "2024-01-16T10:30:00.000Z"
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "98aab012-51a1-56fd-b69c-c74de04186d6",
+      "input": {
+        "applicationId": "6d724bc1-2587-4915-adb3-d70c1dd940db",
+        "interviewStageId": "c153b3e9-8b97-4fc0-bad1-6c654122c1f8"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "TRANSPORT",
+          "heartbeat": {
+            "attempt": 1,
+            "callId": "98aab012-51a1-56fd-b69c-c74de04186d6",
+            "sendCount": 1,
+            "state": "claimed"
+          },
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "changeApplicationStage-readBackAfterFailure",
+      "operation": "changeApplicationStage"
+    },
+    {
+      "attempts": 2,
+      "callId": "98aab012-51a1-56fd-b69c-c74de04186d6",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/application.changeStage",
+          "requestBody": {
+            "applicationId": "6d724bc1-2587-4915-adb3-d70c1dd940db",
+            "interviewStageId": "c153b3e9-8b97-4fc0-bad1-6c654122c1f8"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json; version=1"
+            ],
+            "Authorization": [
+              "Basic c2FtcGxlLWFzaGJ5LWFwaS1rZXk6"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 500
+        },
+        {
+          "body": "{\"success\":true,\"results\":{\"id\":\"6d724bc1-2587-4915-adb3-d70c1dd940db\",\"createdAt\":\"2024-01-15T10:30:00.000Z\",\"updatedAt\":\"2024-01-16T10:30:00.000Z\",\"status\":\"Active\",\"candidate\":{\"id\":\"e9ed20fd-d45f-4aad-8a00-a19bfba0083e\"},\"job\":{\"id\":\"1be42b8e-cafd-4beb-8121-f4981eb20f42\"},\"currentInterviewStage\":{\"id\":\"18e16531-6639-45a1-8ee3-1357a15ddea1\"}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/application.info",
+          "requestBody": {
+            "applicationId": "6d724bc1-2587-4915-adb3-d70c1dd940db"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json; version=1"
+            ],
+            "Authorization": [
+              "Basic c2FtcGxlLWFzaGJ5LWFwaS1rZXk6"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"success\":true,\"results\":{\"id\":\"6d724bc1-2587-4915-adb3-d70c1dd940db\",\"createdAt\":\"2024-01-15T10:30:00.000Z\",\"updatedAt\":\"2024-01-16T10:30:00.000Z\",\"status\":\"Active\",\"candidate\":{\"id\":\"e9ed20fd-d45f-4aad-8a00-a19bfba0083e\"},\"job\":{\"id\":\"1be42b8e-cafd-4beb-8121-f4981eb20f42\"},\"currentInterviewStage\":{\"id\":\"c153b3e9-8b97-4fc0-bad1-6c654122c1f8\"}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/application.changeStage",
+          "requestBody": {
+            "applicationId": "6d724bc1-2587-4915-adb3-d70c1dd940db",
+            "interviewStageId": "c153b3e9-8b97-4fc0-bad1-6c654122c1f8"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json; version=1"
+            ],
+            "Authorization": [
+              "Basic c2FtcGxlLWFzaGJ5LWFwaS1rZXk6"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "changed",
+        "failureKind": "",
+        "heartbeat": {
+          "attempt": 2,
+          "callId": "98aab012-51a1-56fd-b69c-c74de04186d6",
+          "sendCount": 2,
+          "state": "claimed"
+        },
+        "output": {
+          "candidateId": "e9ed20fd-d45f-4aad-8a00-a19bfba0083e",
+          "createdAt": "2024-01-15T10:30:00.000Z",
+          "id": "6d724bc1-2587-4915-adb3-d70c1dd940db",
+          "interviewStageId": "c153b3e9-8b97-4fc0-bad1-6c654122c1f8",
+          "jobId": "1be42b8e-cafd-4beb-8121-f4981eb20f42",
+          "status": "Active",
+          "updatedAt": "2024-01-16T10:30:00.000Z"
+        },
+        "requestCount": 3,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "98aab012-51a1-56fd-b69c-c74de04186d6",
+      "input": {
+        "applicationId": "6d724bc1-2587-4915-adb3-d70c1dd940db",
+        "interviewStageId": "c153b3e9-8b97-4fc0-bad1-6c654122c1f8"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "TRANSPORT",
+          "heartbeat": {
+            "attempt": 1,
+            "callId": "98aab012-51a1-56fd-b69c-c74de04186d6",
+            "sendCount": 1,
+            "state": "claimed"
+          },
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "changeApplicationStage-readBackBeforeResend",
+      "operation": "changeApplicationStage"
+    },
+    {
+      "callId": "da286f25-0a1d-5ae4-971c-62c3dcc0f845",
+      "exchanges": [
+        {
+          "body": "{\"success\":false,\"errorInfo\":{\"code\":\"invalid_input\"},\"data\":{\"id\":\"unexpected\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/candidate.create",
+          "requestBody": {
+            "name": "Example Candidate"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json; version=1"
+            ],
+            "Authorization": [
+              "Basic c2FtcGxlLWFzaGJ5LWFwaS1rZXk6"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "TRANSPORT",
+        "heartbeat": {
+          "attempt": 1,
+          "callId": "da286f25-0a1d-5ae4-971c-62c3dcc0f845",
+          "sendCount": 1,
+          "state": "claimed"
+        },
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "da286f25-0a1d-5ae4-971c-62c3dcc0f845",
+      "input": {
+        "name": "Example Candidate"
+      },
+      "name": "createCandidate-contradictoryBusinessRefusal",
+      "operation": "createCandidate"
+    },
+    {
+      "callId": "98aab012-51a1-56fd-b69c-c74de04186d6",
+      "exchanges": [
+        {
+          "body": "{\"success\":false,\"errorInfo\":{\"code\":\"invalid_input\"},\"data\":{\"id\":\"unexpected\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/application.changeStage",
+          "requestBody": {
+            "applicationId": "6d724bc1-2587-4915-adb3-d70c1dd940db",
+            "archiveReasonId": "c4524540-c59e-4921-b31e-196c7778f457",
+            "interviewStageId": "c153b3e9-8b97-4fc0-bad1-6c654122c1f8"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json; version=1"
+            ],
+            "Authorization": [
+              "Basic c2FtcGxlLWFzaGJ5LWFwaS1rZXk6"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "TRANSPORT",
+        "heartbeat": {
+          "attempt": 1,
+          "callId": "98aab012-51a1-56fd-b69c-c74de04186d6",
+          "sendCount": 1,
+          "state": "claimed"
+        },
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "98aab012-51a1-56fd-b69c-c74de04186d6",
+      "input": {
+        "applicationId": "6d724bc1-2587-4915-adb3-d70c1dd940db",
+        "archiveReasonId": "c4524540-c59e-4921-b31e-196c7778f457",
+        "interviewStageId": "c153b3e9-8b97-4fc0-bad1-6c654122c1f8"
+      },
+      "name": "changeApplicationStage-contradictoryBusinessRefusal",
+      "operation": "changeApplicationStage"
+    },
+    {
+      "callId": "ccdf1476-bf3f-5dba-98bd-4a58457c1a54",
+      "exchanges": [
+        {
+          "body": "{\"success\":true,\"results\":{\"id\":\"22d41b5a-f30f-4ec7-9a6c-e3b84be454ca\",\"status\":\"Scheduled\",\"applicationId\":\"6d724bc1-2587-4915-adb3-d70c1dd940db\",\"interviewStageId\":\"c153b3e9-8b97-4fc0-bad1-6c654122c1f8\",\"createdAt\":\"2024-01-15T10:30:00.000Z\",\"updatedAt\":\"2024-01-16T10:30:00.000Z\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/interviewSchedule.create",
+          "requestBody": {
+            "applicationId": "6d724bc1-2587-4915-adb3-d70c1dd940db",
+            "interviewEvents": [
+              {
+                "endTime": "2024-06-01T15:00:00.000000002Z",
+                "interviewId": "ac0b2c21-70a2-4c02-93ac-41d932b43af5",
+                "interviewers": [
+                  {
+                    "email": "interviewer@example.com",
+                    "feedbackRequired": false
+                  }
+                ],
+                "startTime": "2024-06-01T16:00:00.000000001+01:00"
+              }
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json; version=1"
+            ],
+            "Authorization": [
+              "Basic c2FtcGxlLWFzaGJ5LWFwaS1rZXk6"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "created",
+        "failureKind": "",
+        "heartbeat": {
+          "attempt": 1,
+          "callId": "ccdf1476-bf3f-5dba-98bd-4a58457c1a54",
+          "sendCount": 1,
+          "state": "claimed"
+        },
+        "output": {
+          "applicationId": "6d724bc1-2587-4915-adb3-d70c1dd940db",
+          "createdAt": "2024-01-15T10:30:00.000Z",
+          "id": "22d41b5a-f30f-4ec7-9a6c-e3b84be454ca",
+          "interviewStageId": "c153b3e9-8b97-4fc0-bad1-6c654122c1f8",
+          "status": "Scheduled",
+          "updatedAt": "2024-01-16T10:30:00.000Z"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "ccdf1476-bf3f-5dba-98bd-4a58457c1a54",
+      "input": {
+        "applicationId": "6d724bc1-2587-4915-adb3-d70c1dd940db",
+        "interviewEvents": [
+          {
+            "endTime": "2024-06-01T15:00:00.000000002Z",
+            "interviewId": "ac0b2c21-70a2-4c02-93ac-41d932b43af5",
+            "interviewers": [
+              {
+                "email": "interviewer@example.com",
+                "feedbackRequired": false
+              }
+            ],
+            "startTime": "2024-06-01T16:00:00.000000001+01:00"
+          }
+        ]
+      },
+      "name": "createInterviewSchedule-nanosecondInterval",
+      "operation": "createInterviewSchedule"
+    },
+    {
+      "callId": "da286f25-0a1d-5ae4-971c-62c3dcc0f845",
+      "exchanges": [
+        {
+          "body": "{\"success\":false,\"errorInfo\":{\"code\":\"invalid_input\"},\"results\":[]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/candidate.create",
+          "requestBody": {
+            "name": "Example Candidate"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json; version=1"
+            ],
+            "Authorization": [
+              "Basic c2FtcGxlLWFzaGJ5LWFwaS1rZXk6"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "heartbeat": {
+          "attempt": 1,
+          "callId": "da286f25-0a1d-5ae4-971c-62c3dcc0f845",
+          "sendCount": 1,
+          "state": "claimed"
+        },
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "da286f25-0a1d-5ae4-971c-62c3dcc0f845",
+      "input": {
+        "name": "Example Candidate"
+      },
+      "name": "createCandidate-invalidBusinessRefusalResults",
+      "operation": "createCandidate"
+    },
+    {
+      "callId": "6abaa63c-239a-55af-befd-c135ce7ce0de",
+      "exchanges": [
+        {
+          "body": "{\"success\":true,\"results\":[{\"id\":\"e9ed20fd-d45f-4aad-8a00-a19bfba0083e\",\"name\":\"Test Candidate A\"},{\"id\":\"18e16531-6639-45a1-8ee3-1357a15ddea1\",\"name\":\"Test Candidate B\"}],\"nextCursor\":\"next\",\"moreDataAvailable\":true}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/candidate.list",
+          "requestBody": {
+            "cursor": "start",
+            "limit": 25
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json; version=1"
+            ],
+            "Authorization": [
+              "Basic c2FtcGxlLWFzaGJ5LWFwaS1rZXk6"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "candidates": [
+            {
+              "createdAt": "",
+              "id": "e9ed20fd-d45f-4aad-8a00-a19bfba0083e",
+              "name": "Test Candidate A",
+              "updatedAt": ""
+            },
+            {
+              "createdAt": "",
+              "id": "18e16531-6639-45a1-8ee3-1357a15ddea1",
+              "name": "Test Candidate B",
+              "updatedAt": ""
+            }
+          ],
+          "moreDataAvailable": true,
+          "nextCursor": "next"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "cursor": "start",
+        "limit": 25
+      },
+      "name": "listCandidates-multipleCandidatesWithoutTimestamps",
+      "operation": "listCandidates"
     }
   ],
   "schemaVersion": 1

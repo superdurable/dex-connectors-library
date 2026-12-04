@@ -22,6 +22,9 @@ func newConformanceInvoker(t *testing.T, scenario conformanceScenario, endpoint 
 		credentials = Credentials{}
 	}
 	config := Config{BaseURL: endpoint}
+	if scenario.Name == "searchProducts-customSource" {
+		config.RequestFrom = "官方 + App"
+	}
 	if scenario.Name == "searchProducts-oversized" {
 		config.MaxResponseBytes = 16
 	}

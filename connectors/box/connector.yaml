@@ -11,12 +11,13 @@ spec:
   provider: box
   languages:
     python:
-      version: v0.1.1
-      operations: [downloadFile, uploadFile]
+      version: v0.2.0
+      operations: [createFolder, copyFile, copyFolder, updateFile, updateFolder, shareFile, shareFolder, createFile, downloadFile, uploadFile, getFile, getFolder, listFolderItems, searchFiles, searchFolders, deleteFile, deleteFolder]
       triggers: []
     typescript:
-      version: v0.1.1
-      operations: [downloadFile, uploadFile]
+      version: v0.2.0
+      exactIntegerModels: [BoxFile, BoxItemPage]
+      operations: [createFolder, copyFile, copyFolder, updateFile, updateFolder, shareFile, shareFolder, createFile, downloadFile, uploadFile, getFile, getFolder, listFolderItems, searchFiles, searchFolders, deleteFile, deleteFolder]
       triggers: []
   codegen:
     go:

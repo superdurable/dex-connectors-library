@@ -8,8 +8,8 @@ from dex_connectors.sdk import ConnectionRef, Failure, FailureKind
 from dex_connectors.sdk.connectormock import Case, Mutation, Query
 
 from ..connection import Connection, new_connection_with_operations
-from ..models import Comment, Contact, ContactHandle, Conversation, ConversationDetails, ConversationReply, FindContactByEmailInput, FindContactByEmailOutput, GetConversationInput, Message, Recipient, ReplyToConversationInput, SearchConversationsInput, SearchConversationsOutput, Tag, Teammate, UpdateConversationInput, UpdateConversationOutput
-from .definitions import CONNECTOR_ID, DEFECT, FIND_CONTACT_BY_EMAIL_DEFINITION, FOUND, GET_CONVERSATION_DEFINITION, INVALID_RESPONSE, MERGED, NOT_FOUND, PROVIDER_REJECTED, REPLIED, REPLY_TO_CONVERSATION_DEFINITION, SEARCHED, SEARCH_CONVERSATIONS_DEFINITION, UNCERTAIN, UPDATED, UPDATE_CONVERSATION_DEFINITION
+from ..models import Comment, CommentsPage, Contact, ContactHandle, ContactsPage, Conversation, ConversationDetails, ConversationReply, DirectoryPage, DirectoryRecord, FindContactByEmailInput, FindContactByEmailOutput, GetContactInput, GetConversationInput, GetMessageInput, ListContactsInput, ListConversationCommentsInput, ListConversationMessagesInput, ListInboxesInput, ListTagsInput, ListTeammatesInput, Message, MessagesPage, Recipient, ReplyToConversationInput, SearchConversationsInput, SearchConversationsOutput, SendNewMessageInput, SentMessage, Tag, Teammate, UpdateConversationInput, UpdateConversationOutput
+from .definitions import CONNECTOR_ID, DEFECT, FIND_CONTACT_BY_EMAIL_DEFINITION, FOUND, GET_CONTACT_DEFINITION, GET_CONVERSATION_DEFINITION, GET_MESSAGE_DEFINITION, INVALID_RESPONSE, LISTED, LIST_CONTACTS_DEFINITION, LIST_CONVERSATION_COMMENTS_DEFINITION, LIST_CONVERSATION_MESSAGES_DEFINITION, LIST_INBOXES_DEFINITION, LIST_TAGS_DEFINITION, LIST_TEAMMATES_DEFINITION, MERGED, NOT_FOUND, PROVIDER_REJECTED, REPLIED, REPLY_TO_CONVERSATION_DEFINITION, SEARCHED, SEARCH_CONVERSATIONS_DEFINITION, SEND_NEW_MESSAGE_DEFINITION, SENT, UNCERTAIN, UPDATED, UPDATE_CONVERSATION_DEFINITION
 
 def search_conversations_searched(value: SearchConversationsOutput, failure: Failure | None = None) -> Case[SearchConversationsOutput]:
     return Case.branch_result(SEARCHED, value, failure)
@@ -256,6 +256,296 @@ def find_contact_by_email_oversized_contact() -> Case[FindContactByEmailOutput]:
 
 setattr(find_contact_by_email_oversized_contact, '__module__', "dex_connectors.front.frontmock")
 
+def get_contact_found(value: Contact, failure: Failure | None = None) -> Case[Contact]:
+    return Case.branch_result(FOUND, value, failure)
+
+setattr(get_contact_found, '__module__', "dex_connectors.front.frontmock")
+
+def get_contact_not_found(value: Contact, failure: Failure | None = None) -> Case[Contact]:
+    return Case.branch_result(NOT_FOUND, value, failure)
+
+setattr(get_contact_not_found, '__module__', "dex_connectors.front.frontmock")
+
+def get_contact_provider_rejected(value: Contact, failure: Failure | None = None) -> Case[Contact]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(get_contact_provider_rejected, '__module__', "dex_connectors.front.frontmock")
+
+def get_contact_invalid_response(value: Contact, failure: Failure | None = None) -> Case[Contact]:
+    return Case.branch_result(INVALID_RESPONSE, value, failure)
+
+setattr(get_contact_invalid_response, '__module__', "dex_connectors.front.frontmock")
+
+def get_contact_defect(value: Contact, failure: Failure | None = None) -> Case[Contact]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(get_contact_defect, '__module__', "dex_connectors.front.frontmock")
+
+def get_contact_retry(failure: Failure, after_seconds: float = 0) -> Case[Contact]:
+    return Case.retry(failure, after_seconds)
+
+setattr(get_contact_retry, '__module__', "dex_connectors.front.frontmock")
+
+def get_contact_found_default() -> Case[Contact]:
+    return Case.branch_result(FOUND, Contact(id='crd_100', name='Jane Smith', handles=(ContactHandle(handle='jane@acme.example.com', source='email'),)))
+
+setattr(get_contact_found_default, '__module__', "dex_connectors.front.frontmock")
+
+def list_contacts_listed(value: ContactsPage, failure: Failure | None = None) -> Case[ContactsPage]:
+    return Case.branch_result(LISTED, value, failure)
+
+setattr(list_contacts_listed, '__module__', "dex_connectors.front.frontmock")
+
+def list_contacts_provider_rejected(value: ContactsPage, failure: Failure | None = None) -> Case[ContactsPage]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(list_contacts_provider_rejected, '__module__', "dex_connectors.front.frontmock")
+
+def list_contacts_invalid_response(value: ContactsPage, failure: Failure | None = None) -> Case[ContactsPage]:
+    return Case.branch_result(INVALID_RESPONSE, value, failure)
+
+setattr(list_contacts_invalid_response, '__module__', "dex_connectors.front.frontmock")
+
+def list_contacts_defect(value: ContactsPage, failure: Failure | None = None) -> Case[ContactsPage]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(list_contacts_defect, '__module__', "dex_connectors.front.frontmock")
+
+def list_contacts_retry(failure: Failure, after_seconds: float = 0) -> Case[ContactsPage]:
+    return Case.retry(failure, after_seconds)
+
+setattr(list_contacts_retry, '__module__', "dex_connectors.front.frontmock")
+
+def list_contacts_listed_default() -> Case[ContactsPage]:
+    return Case.branch_result(LISTED, ContactsPage(contacts=(Contact(id='crd_100', name='Jane Smith', handles=(ContactHandle(handle='jane@acme.example.com', source='email'),)),)))
+
+setattr(list_contacts_listed_default, '__module__', "dex_connectors.front.frontmock")
+
+def list_inboxes_listed(value: DirectoryPage, failure: Failure | None = None) -> Case[DirectoryPage]:
+    return Case.branch_result(LISTED, value, failure)
+
+setattr(list_inboxes_listed, '__module__', "dex_connectors.front.frontmock")
+
+def list_inboxes_provider_rejected(value: DirectoryPage, failure: Failure | None = None) -> Case[DirectoryPage]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(list_inboxes_provider_rejected, '__module__', "dex_connectors.front.frontmock")
+
+def list_inboxes_invalid_response(value: DirectoryPage, failure: Failure | None = None) -> Case[DirectoryPage]:
+    return Case.branch_result(INVALID_RESPONSE, value, failure)
+
+setattr(list_inboxes_invalid_response, '__module__', "dex_connectors.front.frontmock")
+
+def list_inboxes_defect(value: DirectoryPage, failure: Failure | None = None) -> Case[DirectoryPage]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(list_inboxes_defect, '__module__', "dex_connectors.front.frontmock")
+
+def list_inboxes_retry(failure: Failure, after_seconds: float = 0) -> Case[DirectoryPage]:
+    return Case.retry(failure, after_seconds)
+
+setattr(list_inboxes_retry, '__module__', "dex_connectors.front.frontmock")
+
+def list_inboxes_listed_default() -> Case[DirectoryPage]:
+    return Case.branch_result(LISTED, DirectoryPage(records=(DirectoryRecord(id='inb_100', name='Support'),)))
+
+setattr(list_inboxes_listed_default, '__module__', "dex_connectors.front.frontmock")
+
+def list_tags_listed(value: DirectoryPage, failure: Failure | None = None) -> Case[DirectoryPage]:
+    return Case.branch_result(LISTED, value, failure)
+
+setattr(list_tags_listed, '__module__', "dex_connectors.front.frontmock")
+
+def list_tags_provider_rejected(value: DirectoryPage, failure: Failure | None = None) -> Case[DirectoryPage]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(list_tags_provider_rejected, '__module__', "dex_connectors.front.frontmock")
+
+def list_tags_invalid_response(value: DirectoryPage, failure: Failure | None = None) -> Case[DirectoryPage]:
+    return Case.branch_result(INVALID_RESPONSE, value, failure)
+
+setattr(list_tags_invalid_response, '__module__', "dex_connectors.front.frontmock")
+
+def list_tags_defect(value: DirectoryPage, failure: Failure | None = None) -> Case[DirectoryPage]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(list_tags_defect, '__module__', "dex_connectors.front.frontmock")
+
+def list_tags_retry(failure: Failure, after_seconds: float = 0) -> Case[DirectoryPage]:
+    return Case.retry(failure, after_seconds)
+
+setattr(list_tags_retry, '__module__', "dex_connectors.front.frontmock")
+
+def list_tags_listed_default() -> Case[DirectoryPage]:
+    return Case.branch_result(LISTED, DirectoryPage(records=(DirectoryRecord(id='tag_100', name='triaged'),)))
+
+setattr(list_tags_listed_default, '__module__', "dex_connectors.front.frontmock")
+
+def list_teammates_listed(value: DirectoryPage, failure: Failure | None = None) -> Case[DirectoryPage]:
+    return Case.branch_result(LISTED, value, failure)
+
+setattr(list_teammates_listed, '__module__', "dex_connectors.front.frontmock")
+
+def list_teammates_provider_rejected(value: DirectoryPage, failure: Failure | None = None) -> Case[DirectoryPage]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(list_teammates_provider_rejected, '__module__', "dex_connectors.front.frontmock")
+
+def list_teammates_invalid_response(value: DirectoryPage, failure: Failure | None = None) -> Case[DirectoryPage]:
+    return Case.branch_result(INVALID_RESPONSE, value, failure)
+
+setattr(list_teammates_invalid_response, '__module__', "dex_connectors.front.frontmock")
+
+def list_teammates_defect(value: DirectoryPage, failure: Failure | None = None) -> Case[DirectoryPage]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(list_teammates_defect, '__module__', "dex_connectors.front.frontmock")
+
+def list_teammates_retry(failure: Failure, after_seconds: float = 0) -> Case[DirectoryPage]:
+    return Case.retry(failure, after_seconds)
+
+setattr(list_teammates_retry, '__module__', "dex_connectors.front.frontmock")
+
+def list_teammates_listed_default() -> Case[DirectoryPage]:
+    return Case.branch_result(LISTED, DirectoryPage(records=(DirectoryRecord(id='tea_100', name='Leela'),)))
+
+setattr(list_teammates_listed_default, '__module__', "dex_connectors.front.frontmock")
+
+def get_message_found(value: Message, failure: Failure | None = None) -> Case[Message]:
+    return Case.branch_result(FOUND, value, failure)
+
+setattr(get_message_found, '__module__', "dex_connectors.front.frontmock")
+
+def get_message_not_found(value: Message, failure: Failure | None = None) -> Case[Message]:
+    return Case.branch_result(NOT_FOUND, value, failure)
+
+setattr(get_message_not_found, '__module__', "dex_connectors.front.frontmock")
+
+def get_message_provider_rejected(value: Message, failure: Failure | None = None) -> Case[Message]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(get_message_provider_rejected, '__module__', "dex_connectors.front.frontmock")
+
+def get_message_invalid_response(value: Message, failure: Failure | None = None) -> Case[Message]:
+    return Case.branch_result(INVALID_RESPONSE, value, failure)
+
+setattr(get_message_invalid_response, '__module__', "dex_connectors.front.frontmock")
+
+def get_message_defect(value: Message, failure: Failure | None = None) -> Case[Message]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(get_message_defect, '__module__', "dex_connectors.front.frontmock")
+
+def get_message_retry(failure: Failure, after_seconds: float = 0) -> Case[Message]:
+    return Case.retry(failure, after_seconds)
+
+setattr(get_message_retry, '__module__', "dex_connectors.front.frontmock")
+
+def get_message_found_default() -> Case[Message]:
+    return Case.branch_result(FOUND, Message(id='msg_100', type='email', is_inbound=True, body='Any update on my refund?', created_at=datetime.fromisoformat("2026-01-02T03:04:05Z".replace('Z', '+00:00'))))
+
+setattr(get_message_found_default, '__module__', "dex_connectors.front.frontmock")
+
+def list_conversation_messages_listed(value: MessagesPage, failure: Failure | None = None) -> Case[MessagesPage]:
+    return Case.branch_result(LISTED, value, failure)
+
+setattr(list_conversation_messages_listed, '__module__', "dex_connectors.front.frontmock")
+
+def list_conversation_messages_not_found(value: MessagesPage, failure: Failure | None = None) -> Case[MessagesPage]:
+    return Case.branch_result(NOT_FOUND, value, failure)
+
+setattr(list_conversation_messages_not_found, '__module__', "dex_connectors.front.frontmock")
+
+def list_conversation_messages_provider_rejected(value: MessagesPage, failure: Failure | None = None) -> Case[MessagesPage]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(list_conversation_messages_provider_rejected, '__module__', "dex_connectors.front.frontmock")
+
+def list_conversation_messages_invalid_response(value: MessagesPage, failure: Failure | None = None) -> Case[MessagesPage]:
+    return Case.branch_result(INVALID_RESPONSE, value, failure)
+
+setattr(list_conversation_messages_invalid_response, '__module__', "dex_connectors.front.frontmock")
+
+def list_conversation_messages_defect(value: MessagesPage, failure: Failure | None = None) -> Case[MessagesPage]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(list_conversation_messages_defect, '__module__', "dex_connectors.front.frontmock")
+
+def list_conversation_messages_retry(failure: Failure, after_seconds: float = 0) -> Case[MessagesPage]:
+    return Case.retry(failure, after_seconds)
+
+setattr(list_conversation_messages_retry, '__module__', "dex_connectors.front.frontmock")
+
+def list_conversation_messages_listed_default() -> Case[MessagesPage]:
+    return Case.branch_result(LISTED, MessagesPage(messages=(Message(id='msg_100', type='email', is_inbound=True, body='Any update on my refund?', created_at=datetime.fromisoformat("2026-01-02T03:04:05Z".replace('Z', '+00:00'))),)))
+
+setattr(list_conversation_messages_listed_default, '__module__', "dex_connectors.front.frontmock")
+
+def list_conversation_comments_listed(value: CommentsPage, failure: Failure | None = None) -> Case[CommentsPage]:
+    return Case.branch_result(LISTED, value, failure)
+
+setattr(list_conversation_comments_listed, '__module__', "dex_connectors.front.frontmock")
+
+def list_conversation_comments_not_found(value: CommentsPage, failure: Failure | None = None) -> Case[CommentsPage]:
+    return Case.branch_result(NOT_FOUND, value, failure)
+
+setattr(list_conversation_comments_not_found, '__module__', "dex_connectors.front.frontmock")
+
+def list_conversation_comments_provider_rejected(value: CommentsPage, failure: Failure | None = None) -> Case[CommentsPage]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(list_conversation_comments_provider_rejected, '__module__', "dex_connectors.front.frontmock")
+
+def list_conversation_comments_invalid_response(value: CommentsPage, failure: Failure | None = None) -> Case[CommentsPage]:
+    return Case.branch_result(INVALID_RESPONSE, value, failure)
+
+setattr(list_conversation_comments_invalid_response, '__module__', "dex_connectors.front.frontmock")
+
+def list_conversation_comments_defect(value: CommentsPage, failure: Failure | None = None) -> Case[CommentsPage]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(list_conversation_comments_defect, '__module__', "dex_connectors.front.frontmock")
+
+def list_conversation_comments_retry(failure: Failure, after_seconds: float = 0) -> Case[CommentsPage]:
+    return Case.retry(failure, after_seconds)
+
+setattr(list_conversation_comments_retry, '__module__', "dex_connectors.front.frontmock")
+
+def list_conversation_comments_listed_default() -> Case[CommentsPage]:
+    return Case.branch_result(LISTED, CommentsPage(comments=(Comment(id='com_100', body='Checking refund status', posted_at=datetime.fromisoformat("2026-01-02T03:04:05Z".replace('Z', '+00:00'))),)))
+
+setattr(list_conversation_comments_listed_default, '__module__', "dex_connectors.front.frontmock")
+
+def send_new_message_sent(value: SentMessage, failure: Failure | None = None) -> Case[SentMessage]:
+    return Case.branch_result(SENT, value, failure)
+
+setattr(send_new_message_sent, '__module__', "dex_connectors.front.frontmock")
+
+def send_new_message_provider_rejected(value: SentMessage, failure: Failure | None = None) -> Case[SentMessage]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(send_new_message_provider_rejected, '__module__', "dex_connectors.front.frontmock")
+
+def send_new_message_uncertain(value: SentMessage, failure: Failure) -> Case[SentMessage]:
+    return Case.uncertain(value, failure)
+
+setattr(send_new_message_uncertain, '__module__', "dex_connectors.front.frontmock")
+
+def send_new_message_defect(value: SentMessage, failure: Failure | None = None) -> Case[SentMessage]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(send_new_message_defect, '__module__', "dex_connectors.front.frontmock")
+
+def send_new_message_retry(failure: Failure, after_seconds: float = 0) -> Case[SentMessage]:
+    return Case.retry(failure, after_seconds)
+
+setattr(send_new_message_retry, '__module__', "dex_connectors.front.frontmock")
+
+def send_new_message_sent_default() -> Case[SentMessage]:
+    return Case.branch_result(SENT, SentMessage(message_uid='abc123'))
+
+setattr(send_new_message_sent_default, '__module__', "dex_connectors.front.frontmock")
+
 
 class Mock:
 
@@ -270,12 +560,39 @@ class Mock:
         self.update_conversation_script.default(update_conversation_routed_conversation())
         self.find_contact_by_email_script: Query[FindContactByEmailInput, FindContactByEmailOutput] = Query(FIND_CONTACT_BY_EMAIL_DEFINITION)
         self.find_contact_by_email_script.default(find_contact_by_email_requester_contact())
+        self.get_contact_script: Query[GetContactInput, Contact] = Query(GET_CONTACT_DEFINITION)
+        self.get_contact_script.default(get_contact_found_default())
+        self.list_contacts_script: Query[ListContactsInput, ContactsPage] = Query(LIST_CONTACTS_DEFINITION)
+        self.list_contacts_script.default(list_contacts_listed_default())
+        self.list_inboxes_script: Query[ListInboxesInput, DirectoryPage] = Query(LIST_INBOXES_DEFINITION)
+        self.list_inboxes_script.default(list_inboxes_listed_default())
+        self.list_tags_script: Query[ListTagsInput, DirectoryPage] = Query(LIST_TAGS_DEFINITION)
+        self.list_tags_script.default(list_tags_listed_default())
+        self.list_teammates_script: Query[ListTeammatesInput, DirectoryPage] = Query(LIST_TEAMMATES_DEFINITION)
+        self.list_teammates_script.default(list_teammates_listed_default())
+        self.get_message_script: Query[GetMessageInput, Message] = Query(GET_MESSAGE_DEFINITION)
+        self.get_message_script.default(get_message_found_default())
+        self.list_conversation_messages_script: Query[ListConversationMessagesInput, MessagesPage] = Query(LIST_CONVERSATION_MESSAGES_DEFINITION)
+        self.list_conversation_messages_script.default(list_conversation_messages_listed_default())
+        self.list_conversation_comments_script: Query[ListConversationCommentsInput, CommentsPage] = Query(LIST_CONVERSATION_COMMENTS_DEFINITION)
+        self.list_conversation_comments_script.default(list_conversation_comments_listed_default())
+        self.send_new_message_script: Mutation[SendNewMessageInput, SentMessage] = Mutation(SEND_NEW_MESSAGE_DEFINITION)
+        self.send_new_message_script.default(send_new_message_sent_default())
         self._connection = new_connection_with_operations(
             search_conversations=self.search_conversations_script,
             get_conversation=self.get_conversation_script,
             reply_to_conversation=self.reply_to_conversation_script,
             update_conversation=self.update_conversation_script,
             find_contact_by_email=self.find_contact_by_email_script,
+            get_contact=self.get_contact_script,
+            list_contacts=self.list_contacts_script,
+            list_inboxes=self.list_inboxes_script,
+            list_tags=self.list_tags_script,
+            list_teammates=self.list_teammates_script,
+            get_message=self.get_message_script,
+            list_conversation_messages=self.list_conversation_messages_script,
+            list_conversation_comments=self.list_conversation_comments_script,
+            send_new_message=self.send_new_message_script,
             reference=ConnectionRef(CONNECTOR_ID, connection_name),
         )
 
@@ -335,4 +652,62 @@ __all__ = [
     "find_contact_by_email_missing_contact",
     "find_contact_by_email_denied_contact_read",
     "find_contact_by_email_oversized_contact",
+    "get_contact_found",
+    "get_contact_not_found",
+    "get_contact_provider_rejected",
+    "get_contact_invalid_response",
+    "get_contact_defect",
+    "get_contact_retry",
+    "get_contact_found_default",
+    "list_contacts_listed",
+    "list_contacts_provider_rejected",
+    "list_contacts_invalid_response",
+    "list_contacts_defect",
+    "list_contacts_retry",
+    "list_contacts_listed_default",
+    "list_inboxes_listed",
+    "list_inboxes_provider_rejected",
+    "list_inboxes_invalid_response",
+    "list_inboxes_defect",
+    "list_inboxes_retry",
+    "list_inboxes_listed_default",
+    "list_tags_listed",
+    "list_tags_provider_rejected",
+    "list_tags_invalid_response",
+    "list_tags_defect",
+    "list_tags_retry",
+    "list_tags_listed_default",
+    "list_teammates_listed",
+    "list_teammates_provider_rejected",
+    "list_teammates_invalid_response",
+    "list_teammates_defect",
+    "list_teammates_retry",
+    "list_teammates_listed_default",
+    "get_message_found",
+    "get_message_not_found",
+    "get_message_provider_rejected",
+    "get_message_invalid_response",
+    "get_message_defect",
+    "get_message_retry",
+    "get_message_found_default",
+    "list_conversation_messages_listed",
+    "list_conversation_messages_not_found",
+    "list_conversation_messages_provider_rejected",
+    "list_conversation_messages_invalid_response",
+    "list_conversation_messages_defect",
+    "list_conversation_messages_retry",
+    "list_conversation_messages_listed_default",
+    "list_conversation_comments_listed",
+    "list_conversation_comments_not_found",
+    "list_conversation_comments_provider_rejected",
+    "list_conversation_comments_invalid_response",
+    "list_conversation_comments_defect",
+    "list_conversation_comments_retry",
+    "list_conversation_comments_listed_default",
+    "send_new_message_sent",
+    "send_new_message_provider_rejected",
+    "send_new_message_uncertain",
+    "send_new_message_defect",
+    "send_new_message_retry",
+    "send_new_message_sent_default",
 ]

@@ -14,3 +14,5 @@ dexcli visualize ./examples/uploaded_apps/flow.py --schema-version 2.0 --json --
 ```
 
 Use the [runnable example](examples/uploaded_apps/README.md) for Dex Web setup and the Worker entrypoint.
+
+An omitted or null build version or creation time returns an empty string. Pgyer HTTP 400 and 404 responses select `providerRejected` with the `VALIDATION` failure kind.

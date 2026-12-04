@@ -836,6 +836,1761 @@
       "name": "listProjects-staleChallenge",
       "operation": "listProjects",
       "randomSeed": "SYNTHETIC_CONFORMANCE_PINGCAP_listProjects-staleChallenge"
+    },
+    {
+      "callId": "ffc92210-570f-587f-994f-03d9769ce920",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {
+            "WWW-Authenticate": "Digest realm=\"catalog\", nonce=\"n\", qop=\"auth-int, auth\", algorithm=MD5-sess"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v1beta/projects",
+          "query": {
+            "page": [
+              "2"
+            ],
+            "page_size": [
+              "3"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 401
+        },
+        {
+          "body": "{\"items\":[{\"id\":\"101\",\"org_id\":\"201\",\"name\":\"demo\",\"cluster_count\":3,\"user_count\":1,\"create_timestamp\":\"1652407748\",\"type\":\"dedicated\"}],\"total\":4}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v1beta/projects",
+          "query": {
+            "page": [
+              "2"
+            ],
+            "page_size": [
+              "3"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Digest username=\"test-public-key\", realm=\"catalog\", nonce=\"n\", uri=\"/api/v1beta/projects?page=2\u0026page_size=3\", response=\"94f6b956ff3cab4322455137bf056957\", algorithm=MD5-sess, qop=auth, nc=00000001, cnonce=\"1cecdf12e5ad39bdf826d77bb8627876\""
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "items": [
+            {
+              "clusterCount": 3,
+              "createTimestamp": "1652407748",
+              "id": "101",
+              "name": "demo",
+              "orgId": "201",
+              "type": "dedicated",
+              "userCount": 1
+            }
+          ],
+          "page": 2,
+          "pageSize": 3,
+          "total": 4
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "page": 2,
+        "pageSize": 3
+      },
+      "name": "listProjects-md5-session",
+      "operation": "listProjects",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_PINGCAP_listProjects-listed"
+    },
+    {
+      "callId": "3c63d7de-5d44-570e-945b-d1797b315bd1",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {
+            "WWW-Authenticate": "Digest realm=\"cat\\\"alog\", nonce=\"nonce\",opaque=\"o\\\\q\", qop=auth, algorithm=SHA-256-SESS"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v1beta/projects",
+          "query": {
+            "page": [
+              "2"
+            ],
+            "page_size": [
+              "3"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 401
+        },
+        {
+          "body": "{\"items\":[{\"id\":\"101\",\"org_id\":\"201\",\"name\":\"demo\",\"cluster_count\":3,\"user_count\":1,\"create_timestamp\":\"1652407748\",\"type\":\"dedicated\"}],\"total\":4}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v1beta/projects",
+          "query": {
+            "page": [
+              "2"
+            ],
+            "page_size": [
+              "3"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Digest username=\"test-public-key\", realm=\"cat\\\"alog\", nonce=\"nonce\", uri=\"/api/v1beta/projects?page=2\u0026page_size=3\", response=\"640f7d667b1167f0688a02738658a828c66619c07b1aabb348fa1a292fb00a92\", algorithm=SHA-256-SESS, qop=auth, nc=00000001, cnonce=\"f7a5155523afb4d40dbe3f9f5bb048d8\", opaque=\"o\\\\q\""
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "items": [
+            {
+              "clusterCount": 3,
+              "createTimestamp": "1652407748",
+              "id": "101",
+              "name": "demo",
+              "orgId": "201",
+              "type": "dedicated",
+              "userCount": 1
+            }
+          ],
+          "page": 2,
+          "pageSize": 3,
+          "total": 4
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "page": 2,
+        "pageSize": 3
+      },
+      "name": "listProjects-sha-session",
+      "operation": "listProjects",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_PINGCAP_SECOND_ATTEMPT"
+    },
+    {
+      "callId": "43a91149-7b30-55cd-9351-96a9f88d50cb",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {
+            "WWW-Authenticate": "dIgEsT realm=cloud,nonce=n,qop=auth"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v1beta/projects",
+          "query": {
+            "page": [
+              "2"
+            ],
+            "page_size": [
+              "3"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 401
+        },
+        {
+          "body": "{\"items\":[{\"id\":\"101\",\"org_id\":\"201\",\"name\":\"demo\",\"cluster_count\":3,\"user_count\":1,\"create_timestamp\":\"1652407748\",\"type\":\"dedicated\"}],\"total\":4}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v1beta/projects",
+          "query": {
+            "page": [
+              "2"
+            ],
+            "page_size": [
+              "3"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Digest username=\"test-public-key\", realm=\"cloud\", nonce=\"n\", uri=\"/api/v1beta/projects?page=2\u0026page_size=3\", response=\"7462f9d56188acf672750ca8318db3b1\", algorithm=MD5, qop=auth, nc=00000001, cnonce=\"1cecdf12e5ad39bdf826d77bb8627876\""
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "items": [
+            {
+              "clusterCount": 3,
+              "createTimestamp": "1652407748",
+              "id": "101",
+              "name": "demo",
+              "orgId": "201",
+              "type": "dedicated",
+              "userCount": 1
+            }
+          ],
+          "page": 2,
+          "pageSize": 3,
+          "total": 4
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "page": 2,
+        "pageSize": 3
+      },
+      "name": "listProjects-implicit-md5",
+      "operation": "listProjects",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_PINGCAP_listProjects-listed"
+    },
+    {
+      "callId": "c0325b17-fd4f-52c5-93a3-9c00e2c81275",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {
+            "WWW-Authenticate": "Digest realm=cloud,nonce=n,qop=auth,algorithm=SHA-512"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v1beta/projects",
+          "query": {
+            "page": [
+              "2"
+            ],
+            "page_size": [
+              "3"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 401
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "items": [],
+          "page": 0,
+          "pageSize": 0,
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "page": 2,
+        "pageSize": 3
+      },
+      "name": "listProjects-unsupported",
+      "operation": "listProjects",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_PINGCAP_listProjects-listed"
+    },
+    {
+      "callId": "6babe2d4-d78f-568f-92de-fe4f44b9ec36",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {
+            "WWW-Authenticate": "Digest realm=cloud,nonce=n,qop=auth,stale=True"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v1beta/projects",
+          "query": {
+            "page": [
+              "2"
+            ],
+            "page_size": [
+              "3"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 401
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "items": [],
+          "page": 0,
+          "pageSize": 0,
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "page": 2,
+        "pageSize": 3
+      },
+      "name": "listProjects-stale",
+      "operation": "listProjects",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_PINGCAP_listProjects-listed"
+    },
+    {
+      "callId": "1846635a-6459-57c0-ac8b-034d90020961",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {
+            "WWW-Authenticate": "Digest realm=cloud,nonce=n,qop=auth,"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v1beta/projects",
+          "query": {
+            "page": [
+              "2"
+            ],
+            "page_size": [
+              "3"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 401
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "items": [],
+          "page": 0,
+          "pageSize": 0,
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "page": 2,
+        "pageSize": 3
+      },
+      "name": "listProjects-trailing-comma",
+      "operation": "listProjects",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_PINGCAP_listProjects-listed"
+    },
+    {
+      "callId": "9e0ad5bd-717a-5ff4-8965-bf6599394fac",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {
+            "WWW-Authenticate": "Digest realm=a,REALM=b,nonce=n,qop=auth"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v1beta/projects",
+          "query": {
+            "page": [
+              "2"
+            ],
+            "page_size": [
+              "3"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 401
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "items": [],
+          "page": 0,
+          "pageSize": 0,
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "page": 2,
+        "pageSize": 3
+      },
+      "name": "listProjects-duplicate-realm",
+      "operation": "listProjects",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_PINGCAP_listProjects-listed"
+    },
+    {
+      "callId": "b5d2aa78-69d9-52b0-80ad-3d443732e22e",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {
+            "WWW-Authenticate": "Digest realm=cloud,nonce=n"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v1beta/projects",
+          "query": {
+            "page": [
+              "2"
+            ],
+            "page_size": [
+              "3"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 401
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "items": [],
+          "page": 0,
+          "pageSize": 0,
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "page": 2,
+        "pageSize": 3
+      },
+      "name": "listProjects-no-qop",
+      "operation": "listProjects",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_PINGCAP_listProjects-listed"
+    },
+    {
+      "callId": "a7f43d27-257b-56e5-a53c-35d871e3b235",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {
+            "WWW-Authenticate": "Basic realm=\"catalog\""
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v1beta/projects",
+          "query": {
+            "page": [
+              "2"
+            ],
+            "page_size": [
+              "3"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 401
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "items": [],
+          "page": 0,
+          "pageSize": 0,
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "page": 2,
+        "pageSize": 3
+      },
+      "name": "listProjects-non-digest",
+      "operation": "listProjects",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_PINGCAP_listProjects-listed"
+    },
+    {
+      "callId": "eb656e7a-8c25-58ad-a735-9aac3588f852",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {
+            "WWW-Authenticate": "Digest realm=cloud,nonce=\"\",qop=auth"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v1beta/projects",
+          "query": {
+            "page": [
+              "2"
+            ],
+            "page_size": [
+              "3"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 401
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "items": [],
+          "page": 0,
+          "pageSize": 0,
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "page": 2,
+        "pageSize": 3
+      },
+      "name": "listProjects-empty-nonce",
+      "operation": "listProjects",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_PINGCAP_listProjects-listed"
+    },
+    {
+      "callId": "f42e1eb3-67e3-5fd4-a3da-23d452e6b43b",
+      "exchanges": [
+        {
+          "body": "ignored",
+          "headers": {
+            "Retry-After": "3"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v1beta/projects",
+          "query": {
+            "page": [
+              "2"
+            ],
+            "page_size": [
+              "3"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHORIZATION",
+        "output": {
+          "items": [],
+          "page": 0,
+          "pageSize": 0,
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "page": 2,
+        "pageSize": 3
+      },
+      "name": "listProjects-direct-forbidden",
+      "operation": "listProjects",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_PINGCAP_listProjects-listed"
+    },
+    {
+      "callId": "57660fef-a07a-5ea9-82a2-542efcca52d6",
+      "exchanges": [
+        {
+          "body": "ignored",
+          "headers": {
+            "Retry-After": "3"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v1beta/projects",
+          "query": {
+            "page": [
+              "2"
+            ],
+            "page_size": [
+              "3"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 302
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "items": [],
+          "page": 0,
+          "pageSize": 0,
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "page": 2,
+        "pageSize": 3
+      },
+      "name": "listProjects-direct-redirect",
+      "operation": "listProjects",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_PINGCAP_listProjects-listed"
+    },
+    {
+      "callId": "130a131c-ea31-568c-a428-5b0131c2f38a",
+      "exchanges": [
+        {
+          "body": "ignored",
+          "headers": {
+            "Retry-After": "3"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v1beta/projects",
+          "query": {
+            "page": [
+              "2"
+            ],
+            "page_size": [
+              "3"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 408
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 3000,
+        "uncertain": false
+      },
+      "input": {
+        "page": 2,
+        "pageSize": 3
+      },
+      "name": "listProjects-direct-timeout",
+      "operation": "listProjects",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_PINGCAP_listProjects-listed"
+    },
+    {
+      "callId": "ab7e968a-bde6-5d8a-8e11-5fc95c322747",
+      "exchanges": [
+        {
+          "body": "ignored",
+          "headers": {
+            "Retry-After": "3"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v1beta/projects",
+          "query": {
+            "page": [
+              "2"
+            ],
+            "page_size": [
+              "3"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 500
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 3000,
+        "uncertain": false
+      },
+      "input": {
+        "page": 2,
+        "pageSize": 3
+      },
+      "name": "listProjects-direct-error",
+      "operation": "listProjects",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_PINGCAP_listProjects-listed"
+    },
+    {
+      "callId": "ce2fd139-ec25-51c0-8300-86a6bca094b4",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {
+            "WWW-Authenticate": "Digest realm=\"tidbcloud\", nonce=\"server-nonce\", qop=\"auth\", opaque=\"opaque-value\", algorithm=SHA-256"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v1beta/projects",
+          "query": {
+            "page": [
+              "2"
+            ],
+            "page_size": [
+              "3"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 401
+        },
+        {
+          "body": "{}",
+          "headers": {
+            "Retry-After": "2"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v1beta/projects",
+          "query": {
+            "page": [
+              "2"
+            ],
+            "page_size": [
+              "3"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Digest username=\"test-public-key\", realm=\"tidbcloud\", nonce=\"server-nonce\", uri=\"/api/v1beta/projects?page=2\u0026page_size=3\", response=\"37f9e8715825600c501a50e987803c61272288afdd5db2ae31a39ba8be16e00a\", algorithm=SHA-256, qop=auth, nc=00000001, cnonce=\"1cecdf12e5ad39bdf826d77bb8627876\", opaque=\"opaque-value\""
+            ]
+          },
+          "status": 401
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "items": [],
+          "page": 0,
+          "pageSize": 0,
+          "total": 0
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "page": 2,
+        "pageSize": 3
+      },
+      "name": "listProjects-signed-unauthorized",
+      "operation": "listProjects",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_PINGCAP_listProjects-listed"
+    },
+    {
+      "callId": "6406ccbb-99e6-5cf6-bdab-75a6d7bece2e",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {
+            "WWW-Authenticate": "Digest realm=\"tidbcloud\", nonce=\"server-nonce\", qop=\"auth\", opaque=\"opaque-value\", algorithm=SHA-256"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v1beta/projects",
+          "query": {
+            "page": [
+              "2"
+            ],
+            "page_size": [
+              "3"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 401
+        },
+        {
+          "body": "{}",
+          "headers": {
+            "Retry-After": "2"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v1beta/projects",
+          "query": {
+            "page": [
+              "2"
+            ],
+            "page_size": [
+              "3"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Digest username=\"test-public-key\", realm=\"tidbcloud\", nonce=\"server-nonce\", uri=\"/api/v1beta/projects?page=2\u0026page_size=3\", response=\"37f9e8715825600c501a50e987803c61272288afdd5db2ae31a39ba8be16e00a\", algorithm=SHA-256, qop=auth, nc=00000001, cnonce=\"1cecdf12e5ad39bdf826d77bb8627876\", opaque=\"opaque-value\""
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHORIZATION",
+        "output": {
+          "items": [],
+          "page": 0,
+          "pageSize": 0,
+          "total": 0
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "page": 2,
+        "pageSize": 3
+      },
+      "name": "listProjects-signed-forbidden",
+      "operation": "listProjects",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_PINGCAP_listProjects-listed"
+    },
+    {
+      "callId": "b4607100-b316-53f8-8ba8-541f8289b405",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {
+            "WWW-Authenticate": "Digest realm=\"tidbcloud\", nonce=\"server-nonce\", qop=\"auth\", opaque=\"opaque-value\", algorithm=SHA-256"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v1beta/projects",
+          "query": {
+            "page": [
+              "2"
+            ],
+            "page_size": [
+              "3"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 401
+        },
+        {
+          "body": "{}",
+          "headers": {
+            "Retry-After": "2"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v1beta/projects",
+          "query": {
+            "page": [
+              "2"
+            ],
+            "page_size": [
+              "3"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Digest username=\"test-public-key\", realm=\"tidbcloud\", nonce=\"server-nonce\", uri=\"/api/v1beta/projects?page=2\u0026page_size=3\", response=\"37f9e8715825600c501a50e987803c61272288afdd5db2ae31a39ba8be16e00a\", algorithm=SHA-256, qop=auth, nc=00000001, cnonce=\"1cecdf12e5ad39bdf826d77bb8627876\", opaque=\"opaque-value\""
+            ]
+          },
+          "status": 429
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RATE_LIMIT",
+        "requestCount": 2,
+        "retry": true,
+        "retryAfterMs": 2000,
+        "uncertain": false
+      },
+      "input": {
+        "page": 2,
+        "pageSize": 3
+      },
+      "name": "listProjects-signed-rate-limit",
+      "operation": "listProjects",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_PINGCAP_listProjects-listed"
+    },
+    {
+      "callId": "4b979a23-1242-5278-978b-f173fa5ea9e4",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {
+            "WWW-Authenticate": "Digest realm=\"tidbcloud\", nonce=\"server-nonce\", qop=\"auth\", opaque=\"opaque-value\", algorithm=SHA-256"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v1beta/projects",
+          "query": {
+            "page": [
+              "2"
+            ],
+            "page_size": [
+              "3"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 401
+        },
+        {
+          "body": "{}",
+          "headers": {
+            "Retry-After": "2"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v1beta/projects",
+          "query": {
+            "page": [
+              "2"
+            ],
+            "page_size": [
+              "3"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Digest username=\"test-public-key\", realm=\"tidbcloud\", nonce=\"server-nonce\", uri=\"/api/v1beta/projects?page=2\u0026page_size=3\", response=\"37f9e8715825600c501a50e987803c61272288afdd5db2ae31a39ba8be16e00a\", algorithm=SHA-256, qop=auth, nc=00000001, cnonce=\"1cecdf12e5ad39bdf826d77bb8627876\", opaque=\"opaque-value\""
+            ]
+          },
+          "status": 503
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 2,
+        "retry": true,
+        "retryAfterMs": 2000,
+        "uncertain": false
+      },
+      "input": {
+        "page": 2,
+        "pageSize": 3
+      },
+      "name": "listProjects-signed-unavailable",
+      "operation": "listProjects",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_PINGCAP_listProjects-listed"
+    },
+    {
+      "callId": "e6e3af91-2b09-559f-8869-81fec6fc3d3e",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {
+            "WWW-Authenticate": "Digest realm=\"tidbcloud\", nonce=\"server-nonce\", qop=\"auth\", opaque=\"opaque-value\", algorithm=SHA-256"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v1beta/projects",
+          "query": {
+            "page": [
+              "2"
+            ],
+            "page_size": [
+              "3"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 401
+        },
+        {
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v1beta/projects",
+          "query": {
+            "page": [
+              "2"
+            ],
+            "page_size": [
+              "3"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Digest username=\"test-public-key\", realm=\"tidbcloud\", nonce=\"server-nonce\", uri=\"/api/v1beta/projects?page=2\u0026page_size=3\", response=\"37f9e8715825600c501a50e987803c61272288afdd5db2ae31a39ba8be16e00a\", algorithm=SHA-256, qop=auth, nc=00000001, cnonce=\"1cecdf12e5ad39bdf826d77bb8627876\", opaque=\"opaque-value\""
+            ]
+          },
+          "transportFailure": "after-send"
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 2,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "page": 2,
+        "pageSize": 3
+      },
+      "name": "listProjects-signed-transport-interruption",
+      "operation": "listProjects",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_PINGCAP_listProjects-listed"
+    },
+    {
+      "callId": "95d623c1-f67f-5d63-85e6-621d2d329d98",
+      "exchanges": [
+        {
+          "body": "{\"items\":[{\"id\":\"101\",\"org_id\":\"201\",\"name\":\"demo\",\"cluster_count\":3,\"user_count\":1,\"create_timestamp\":\"1652407748\",\"type\":\"dedicated\"}],\"total\":4}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v1beta/projects",
+          "query": {
+            "page": [
+              "1"
+            ],
+            "page_size": [
+              "10"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "items": [
+            {
+              "clusterCount": 3,
+              "createTimestamp": "1652407748",
+              "id": "101",
+              "name": "demo",
+              "orgId": "201",
+              "type": "dedicated",
+              "userCount": 1
+            }
+          ],
+          "page": 1,
+          "pageSize": 10,
+          "total": 4
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "page": 0,
+        "pageSize": 0
+      },
+      "name": "listProjects-zero-defaults",
+      "operation": "listProjects",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_PINGCAP_listProjects-listed"
+    },
+    {
+      "callId": "32239bcb-7db6-56a7-86a2-771db403e80c",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "items": [],
+          "page": 0,
+          "pageSize": 0,
+          "total": 0
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "page": 1,
+        "pageSize": 101
+      },
+      "name": "listProjects-size-too-large",
+      "operation": "listProjects",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_PINGCAP_listProjects-listed"
+    },
+    {
+      "callId": "517fba34-5a99-5775-9e24-3d9f2a98a0d0",
+      "exchanges": [
+        {
+          "body": "{\"total\": 0, \"items\": []}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v1beta/projects",
+          "query": {
+            "page": [
+              "2"
+            ],
+            "page_size": [
+              "3"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "items": [],
+          "page": 2,
+          "pageSize": 3,
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "page": 2,
+        "pageSize": 3
+      },
+      "name": "listProjects-empty-direct-page",
+      "operation": "listProjects",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_PINGCAP_listProjects-listed"
+    },
+    {
+      "callId": "0d22f521-cf60-532c-abd4-ec60bd75a47a",
+      "exchanges": [
+        {
+          "body": "{\"items\": [{\"id\": \"101\", \"org_id\": \"201\", \"name\": \"demo\", \"cluster_count\": 3, \"user_count\": 1, \"create_timestamp\": \"1652407748\", \"type\": \"dedicated\"}], \"total\": -1}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v1beta/projects",
+          "query": {
+            "page": [
+              "2"
+            ],
+            "page_size": [
+              "3"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "items": [],
+          "page": 0,
+          "pageSize": 0,
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "page": 2,
+        "pageSize": 3
+      },
+      "name": "listProjects-negative-total",
+      "operation": "listProjects",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_PINGCAP_listProjects-listed"
+    },
+    {
+      "callId": "8d9a5cc3-e96d-5155-9699-e11ef6f42f2f",
+      "exchanges": [
+        {
+          "body": "{\"items\": [{\"id\": \"101\", \"org_id\": \"201\", \"name\": \"demo\", \"cluster_count\": 3, \"user_count\": 1, \"create_timestamp\": \"1652407748\", \"type\": \"dedicated\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v1beta/projects",
+          "query": {
+            "page": [
+              "2"
+            ],
+            "page_size": [
+              "3"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "items": [],
+          "page": 0,
+          "pageSize": 0,
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "page": 2,
+        "pageSize": 3
+      },
+      "name": "listProjects-missing-total",
+      "operation": "listProjects",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_PINGCAP_listProjects-listed"
+    },
+    {
+      "callId": "ab10d859-5f3d-5c10-b644-0bf2cfbc1595",
+      "exchanges": [
+        {
+          "body": "{\"items\": [{\"id\": \"101\", \"org_id\": \"201\", \"name\": \"demo\", \"cluster_count\": -1, \"user_count\": 1, \"create_timestamp\": \"1652407748\", \"type\": \"dedicated\"}], \"total\": 4}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v1beta/projects",
+          "query": {
+            "page": [
+              "2"
+            ],
+            "page_size": [
+              "3"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "items": [],
+          "page": 0,
+          "pageSize": 0,
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "page": 2,
+        "pageSize": 3
+      },
+      "name": "listProjects-negative-cluster-count",
+      "operation": "listProjects",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_PINGCAP_listProjects-listed"
+    },
+    {
+      "callId": "891234c5-1b39-5b87-8b5c-1890c0a4a110",
+      "exchanges": [
+        {
+          "body": "{\"items\": [{\"id\": \"101\", \"name\": \"demo\", \"cluster_count\": 3, \"user_count\": 1, \"create_timestamp\": \"1652407748\", \"type\": \"dedicated\"}], \"total\": 4}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v1beta/projects",
+          "query": {
+            "page": [
+              "2"
+            ],
+            "page_size": [
+              "3"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "items": [],
+          "page": 0,
+          "pageSize": 0,
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "page": 2,
+        "pageSize": 3
+      },
+      "name": "listProjects-missing-org_id",
+      "operation": "listProjects",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_PINGCAP_listProjects-listed"
+    },
+    {
+      "callId": "c0f17216-616a-5e7c-a0e8-f20a982291b9",
+      "exchanges": [
+        {
+          "body": "{\"items\": [{\"id\": \"101\", \"org_id\": \"201\", \"cluster_count\": 3, \"user_count\": 1, \"create_timestamp\": \"1652407748\", \"type\": \"dedicated\"}], \"total\": 4}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v1beta/projects",
+          "query": {
+            "page": [
+              "2"
+            ],
+            "page_size": [
+              "3"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "items": [],
+          "page": 0,
+          "pageSize": 0,
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "page": 2,
+        "pageSize": 3
+      },
+      "name": "listProjects-missing-name",
+      "operation": "listProjects",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_PINGCAP_listProjects-listed"
+    },
+    {
+      "callId": "93868bdd-b63e-5367-a8ad-321cdf585f35",
+      "exchanges": [
+        {
+          "body": "{\"items\": [{\"org_id\": \"201\", \"name\": \"demo\", \"cluster_count\": 3, \"user_count\": 1, \"create_timestamp\": \"1652407748\", \"type\": \"dedicated\"}], \"total\": 4}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v1beta/projects",
+          "query": {
+            "page": [
+              "2"
+            ],
+            "page_size": [
+              "3"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "items": [],
+          "page": 0,
+          "pageSize": 0,
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "page": 2,
+        "pageSize": 3
+      },
+      "name": "listProjects-missing-id",
+      "operation": "listProjects",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_PINGCAP_listProjects-listed"
+    },
+    {
+      "callId": "4c58cec3-b927-5cb0-b5c2-9954db59685c",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {
+            "WWW-Authenticate": "Digest realm=team\\west,nonce=n,qop=auth"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v1beta/projects",
+          "query": {
+            "page": [
+              "2"
+            ],
+            "page_size": [
+              "3"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 401
+        },
+        {
+          "body": "{\"items\":[{\"id\":\"101\",\"org_id\":\"201\",\"name\":\"demo\",\"cluster_count\":3,\"user_count\":1,\"create_timestamp\":\"1652407748\",\"type\":\"dedicated\"}],\"total\":4}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v1beta/projects",
+          "query": {
+            "page": [
+              "2"
+            ],
+            "page_size": [
+              "3"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Digest username=\"test-public-key\", realm=\"team\\\\west\", nonce=\"n\", uri=\"/api/v1beta/projects?page=2\u0026page_size=3\", response=\"769a92f175c6e73a7ef50fca0b43cba2\", algorithm=MD5, qop=auth, nc=00000001, cnonce=\"1cecdf12e5ad39bdf826d77bb8627876\""
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "items": [
+            {
+              "clusterCount": 3,
+              "createTimestamp": "1652407748",
+              "id": "101",
+              "name": "demo",
+              "orgId": "201",
+              "type": "dedicated",
+              "userCount": 1
+            }
+          ],
+          "page": 2,
+          "pageSize": 3,
+          "total": 4
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "page": 2,
+        "pageSize": 3
+      },
+      "name": "listProjects-unquoted-backslash",
+      "operation": "listProjects",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_PINGCAP_listProjects-listed"
+    },
+    {
+      "callId": "623a0e30-08b9-5eaa-bd1d-2e06bbd2ca32",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {
+            "WWW-Authenticate": "Digest realm=\"catalog\",nonce=n,qop=auth,level2=blue team"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v1beta/projects",
+          "query": {
+            "page": [
+              "2"
+            ],
+            "page_size": [
+              "3"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 401
+        },
+        {
+          "body": "{\"items\":[{\"id\":\"101\",\"org_id\":\"201\",\"name\":\"demo\",\"cluster_count\":3,\"user_count\":1,\"create_timestamp\":\"1652407748\",\"type\":\"dedicated\"}],\"total\":4}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v1beta/projects",
+          "query": {
+            "page": [
+              "2"
+            ],
+            "page_size": [
+              "3"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Digest username=\"test-public-key\", realm=\"catalog\", nonce=\"n\", uri=\"/api/v1beta/projects?page=2\u0026page_size=3\", response=\"1e7fa0ad3263c305d0a16c1841fb42d5\", algorithm=MD5, qop=auth, nc=00000001, cnonce=\"1cecdf12e5ad39bdf826d77bb8627876\""
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "items": [
+            {
+              "clusterCount": 3,
+              "createTimestamp": "1652407748",
+              "id": "101",
+              "name": "demo",
+              "orgId": "201",
+              "type": "dedicated",
+              "userCount": 1
+            }
+          ],
+          "page": 2,
+          "pageSize": 3,
+          "total": 4
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "page": 2,
+        "pageSize": 3
+      },
+      "name": "listProjects-extension-parameter",
+      "operation": "listProjects",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_PINGCAP_listProjects-listed"
+    },
+    {
+      "callId": "ff02831d-747d-539d-a4bb-4a9f668ea600",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {
+            "WWW-Authenticate": "Digest realm=\"catalog\" nonce=n,qop=auth"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v1beta/projects",
+          "query": {
+            "page": [
+              "2"
+            ],
+            "page_size": [
+              "3"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 401
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "items": [],
+          "page": 0,
+          "pageSize": 0,
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "page": 2,
+        "pageSize": 3
+      },
+      "name": "listProjects-missing-separator",
+      "operation": "listProjects",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_PINGCAP_listProjects-listed"
     }
   ],
   "schemaVersion": 1

@@ -2,7 +2,7 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import type { QueryDefinition } from '@superdurable/connectors-sdk';
+import type { MutationDefinition, QueryDefinition } from '@superdurable/connectors-sdk';
 
 /** Stable connector identity. */
 export const ConnectorID = "unsplash";
@@ -70,3 +70,434 @@ export const GetPhotoDefinition: QueryDefinition = {
 };
 /** Manifest metadata for getPhoto. */
 export const GetPhotoMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listPhotos. */
+export const ListPhotosBranch = {
+  Listed: "listed",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Unsplash returned the public listPhotos data. */
+export const ListPhotosBranchListed = ListPhotosBranch.Listed;
+/** The requested public resource does not exist. */
+export const ListPhotosBranchNotFound = ListPhotosBranch.NotFound;
+/** Unsplash rejected the request or application key. */
+export const ListPhotosBranchProviderRejected = ListPhotosBranch.ProviderRejected;
+/** Unsplash returned malformed or oversized data. */
+export const ListPhotosBranchInvalidResponse = ListPhotosBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const ListPhotosBranchDefect = ListPhotosBranch.Defect;
+/** Manifest definition for listPhotos. */
+export const ListPhotosDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listPhotos" },
+  branches: [
+    { id: "listed", description: "Unsplash returned the public listPhotos data." },
+    { id: "notFound", description: "The requested public resource does not exist.", optional: true },
+    { id: "providerRejected", description: "Unsplash rejected the request or application key.", optional: true },
+    { id: "invalidResponse", description: "Unsplash returned malformed or oversized data.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listPhotos. */
+export const ListPhotosMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getRandomPhoto. */
+export const GetRandomPhotoBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Unsplash returned the public getRandomPhoto data. */
+export const GetRandomPhotoBranchFound = GetRandomPhotoBranch.Found;
+/** The requested public resource does not exist. */
+export const GetRandomPhotoBranchNotFound = GetRandomPhotoBranch.NotFound;
+/** Unsplash rejected the request or application key. */
+export const GetRandomPhotoBranchProviderRejected = GetRandomPhotoBranch.ProviderRejected;
+/** Unsplash returned malformed or oversized data. */
+export const GetRandomPhotoBranchInvalidResponse = GetRandomPhotoBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const GetRandomPhotoBranchDefect = GetRandomPhotoBranch.Defect;
+/** Manifest definition for getRandomPhoto. */
+export const GetRandomPhotoDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getRandomPhoto" },
+  branches: [
+    { id: "found", description: "Unsplash returned the public getRandomPhoto data." },
+    { id: "notFound", description: "The requested public resource does not exist.", optional: true },
+    { id: "providerRejected", description: "Unsplash rejected the request or application key.", optional: true },
+    { id: "invalidResponse", description: "Unsplash returned malformed or oversized data.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getRandomPhoto. */
+export const GetRandomPhotoMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for searchCollections. */
+export const SearchCollectionsBranch = {
+  Searched: "searched",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Unsplash returned the public searchCollections data. */
+export const SearchCollectionsBranchSearched = SearchCollectionsBranch.Searched;
+/** The requested public resource does not exist. */
+export const SearchCollectionsBranchNotFound = SearchCollectionsBranch.NotFound;
+/** Unsplash rejected the request or application key. */
+export const SearchCollectionsBranchProviderRejected = SearchCollectionsBranch.ProviderRejected;
+/** Unsplash returned malformed or oversized data. */
+export const SearchCollectionsBranchInvalidResponse = SearchCollectionsBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const SearchCollectionsBranchDefect = SearchCollectionsBranch.Defect;
+/** Manifest definition for searchCollections. */
+export const SearchCollectionsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "searchCollections" },
+  branches: [
+    { id: "searched", description: "Unsplash returned the public searchCollections data." },
+    { id: "notFound", description: "The requested public resource does not exist.", optional: true },
+    { id: "providerRejected", description: "Unsplash rejected the request or application key.", optional: true },
+    { id: "invalidResponse", description: "Unsplash returned malformed or oversized data.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for searchCollections. */
+export const SearchCollectionsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listCollections. */
+export const ListCollectionsBranch = {
+  Listed: "listed",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Unsplash returned the public listCollections data. */
+export const ListCollectionsBranchListed = ListCollectionsBranch.Listed;
+/** The requested public resource does not exist. */
+export const ListCollectionsBranchNotFound = ListCollectionsBranch.NotFound;
+/** Unsplash rejected the request or application key. */
+export const ListCollectionsBranchProviderRejected = ListCollectionsBranch.ProviderRejected;
+/** Unsplash returned malformed or oversized data. */
+export const ListCollectionsBranchInvalidResponse = ListCollectionsBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const ListCollectionsBranchDefect = ListCollectionsBranch.Defect;
+/** Manifest definition for listCollections. */
+export const ListCollectionsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listCollections" },
+  branches: [
+    { id: "listed", description: "Unsplash returned the public listCollections data." },
+    { id: "notFound", description: "The requested public resource does not exist.", optional: true },
+    { id: "providerRejected", description: "Unsplash rejected the request or application key.", optional: true },
+    { id: "invalidResponse", description: "Unsplash returned malformed or oversized data.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listCollections. */
+export const ListCollectionsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getCollection. */
+export const GetCollectionBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Unsplash returned the public getCollection data. */
+export const GetCollectionBranchFound = GetCollectionBranch.Found;
+/** The requested public resource does not exist. */
+export const GetCollectionBranchNotFound = GetCollectionBranch.NotFound;
+/** Unsplash rejected the request or application key. */
+export const GetCollectionBranchProviderRejected = GetCollectionBranch.ProviderRejected;
+/** Unsplash returned malformed or oversized data. */
+export const GetCollectionBranchInvalidResponse = GetCollectionBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const GetCollectionBranchDefect = GetCollectionBranch.Defect;
+/** Manifest definition for getCollection. */
+export const GetCollectionDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getCollection" },
+  branches: [
+    { id: "found", description: "Unsplash returned the public getCollection data." },
+    { id: "notFound", description: "The requested public resource does not exist.", optional: true },
+    { id: "providerRejected", description: "Unsplash rejected the request or application key.", optional: true },
+    { id: "invalidResponse", description: "Unsplash returned malformed or oversized data.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getCollection. */
+export const GetCollectionMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listCollectionPhotos. */
+export const ListCollectionPhotosBranch = {
+  Listed: "listed",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Unsplash returned the public listCollectionPhotos data. */
+export const ListCollectionPhotosBranchListed = ListCollectionPhotosBranch.Listed;
+/** The requested public resource does not exist. */
+export const ListCollectionPhotosBranchNotFound = ListCollectionPhotosBranch.NotFound;
+/** Unsplash rejected the request or application key. */
+export const ListCollectionPhotosBranchProviderRejected = ListCollectionPhotosBranch.ProviderRejected;
+/** Unsplash returned malformed or oversized data. */
+export const ListCollectionPhotosBranchInvalidResponse = ListCollectionPhotosBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const ListCollectionPhotosBranchDefect = ListCollectionPhotosBranch.Defect;
+/** Manifest definition for listCollectionPhotos. */
+export const ListCollectionPhotosDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listCollectionPhotos" },
+  branches: [
+    { id: "listed", description: "Unsplash returned the public listCollectionPhotos data." },
+    { id: "notFound", description: "The requested public resource does not exist.", optional: true },
+    { id: "providerRejected", description: "Unsplash rejected the request or application key.", optional: true },
+    { id: "invalidResponse", description: "Unsplash returned malformed or oversized data.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listCollectionPhotos. */
+export const ListCollectionPhotosMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getUser. */
+export const GetUserBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Unsplash returned the public getUser data. */
+export const GetUserBranchFound = GetUserBranch.Found;
+/** The requested public resource does not exist. */
+export const GetUserBranchNotFound = GetUserBranch.NotFound;
+/** Unsplash rejected the request or application key. */
+export const GetUserBranchProviderRejected = GetUserBranch.ProviderRejected;
+/** Unsplash returned malformed or oversized data. */
+export const GetUserBranchInvalidResponse = GetUserBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const GetUserBranchDefect = GetUserBranch.Defect;
+/** Manifest definition for getUser. */
+export const GetUserDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getUser" },
+  branches: [
+    { id: "found", description: "Unsplash returned the public getUser data." },
+    { id: "notFound", description: "The requested public resource does not exist.", optional: true },
+    { id: "providerRejected", description: "Unsplash rejected the request or application key.", optional: true },
+    { id: "invalidResponse", description: "Unsplash returned malformed or oversized data.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getUser. */
+export const GetUserMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listUserPhotos. */
+export const ListUserPhotosBranch = {
+  Listed: "listed",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Unsplash returned the public listUserPhotos data. */
+export const ListUserPhotosBranchListed = ListUserPhotosBranch.Listed;
+/** The requested public resource does not exist. */
+export const ListUserPhotosBranchNotFound = ListUserPhotosBranch.NotFound;
+/** Unsplash rejected the request or application key. */
+export const ListUserPhotosBranchProviderRejected = ListUserPhotosBranch.ProviderRejected;
+/** Unsplash returned malformed or oversized data. */
+export const ListUserPhotosBranchInvalidResponse = ListUserPhotosBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const ListUserPhotosBranchDefect = ListUserPhotosBranch.Defect;
+/** Manifest definition for listUserPhotos. */
+export const ListUserPhotosDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listUserPhotos" },
+  branches: [
+    { id: "listed", description: "Unsplash returned the public listUserPhotos data." },
+    { id: "notFound", description: "The requested public resource does not exist.", optional: true },
+    { id: "providerRejected", description: "Unsplash rejected the request or application key.", optional: true },
+    { id: "invalidResponse", description: "Unsplash returned malformed or oversized data.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listUserPhotos. */
+export const ListUserPhotosMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for searchUsers. */
+export const SearchUsersBranch = {
+  Searched: "searched",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Unsplash returned the public searchUsers data. */
+export const SearchUsersBranchSearched = SearchUsersBranch.Searched;
+/** The requested public resource does not exist. */
+export const SearchUsersBranchNotFound = SearchUsersBranch.NotFound;
+/** Unsplash rejected the request or application key. */
+export const SearchUsersBranchProviderRejected = SearchUsersBranch.ProviderRejected;
+/** Unsplash returned malformed or oversized data. */
+export const SearchUsersBranchInvalidResponse = SearchUsersBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const SearchUsersBranchDefect = SearchUsersBranch.Defect;
+/** Manifest definition for searchUsers. */
+export const SearchUsersDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "searchUsers" },
+  branches: [
+    { id: "searched", description: "Unsplash returned the public searchUsers data." },
+    { id: "notFound", description: "The requested public resource does not exist.", optional: true },
+    { id: "providerRejected", description: "Unsplash rejected the request or application key.", optional: true },
+    { id: "invalidResponse", description: "Unsplash returned malformed or oversized data.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for searchUsers. */
+export const SearchUsersMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listTopics. */
+export const ListTopicsBranch = {
+  Listed: "listed",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Unsplash returned the public listTopics data. */
+export const ListTopicsBranchListed = ListTopicsBranch.Listed;
+/** The requested public resource does not exist. */
+export const ListTopicsBranchNotFound = ListTopicsBranch.NotFound;
+/** Unsplash rejected the request or application key. */
+export const ListTopicsBranchProviderRejected = ListTopicsBranch.ProviderRejected;
+/** Unsplash returned malformed or oversized data. */
+export const ListTopicsBranchInvalidResponse = ListTopicsBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const ListTopicsBranchDefect = ListTopicsBranch.Defect;
+/** Manifest definition for listTopics. */
+export const ListTopicsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listTopics" },
+  branches: [
+    { id: "listed", description: "Unsplash returned the public listTopics data." },
+    { id: "notFound", description: "The requested public resource does not exist.", optional: true },
+    { id: "providerRejected", description: "Unsplash rejected the request or application key.", optional: true },
+    { id: "invalidResponse", description: "Unsplash returned malformed or oversized data.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listTopics. */
+export const ListTopicsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getTopic. */
+export const GetTopicBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Unsplash returned the public getTopic data. */
+export const GetTopicBranchFound = GetTopicBranch.Found;
+/** The requested public resource does not exist. */
+export const GetTopicBranchNotFound = GetTopicBranch.NotFound;
+/** Unsplash rejected the request or application key. */
+export const GetTopicBranchProviderRejected = GetTopicBranch.ProviderRejected;
+/** Unsplash returned malformed or oversized data. */
+export const GetTopicBranchInvalidResponse = GetTopicBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const GetTopicBranchDefect = GetTopicBranch.Defect;
+/** Manifest definition for getTopic. */
+export const GetTopicDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getTopic" },
+  branches: [
+    { id: "found", description: "Unsplash returned the public getTopic data." },
+    { id: "notFound", description: "The requested public resource does not exist.", optional: true },
+    { id: "providerRejected", description: "Unsplash rejected the request or application key.", optional: true },
+    { id: "invalidResponse", description: "Unsplash returned malformed or oversized data.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getTopic. */
+export const GetTopicMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listTopicPhotos. */
+export const ListTopicPhotosBranch = {
+  Listed: "listed",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Unsplash returned the public listTopicPhotos data. */
+export const ListTopicPhotosBranchListed = ListTopicPhotosBranch.Listed;
+/** The requested public resource does not exist. */
+export const ListTopicPhotosBranchNotFound = ListTopicPhotosBranch.NotFound;
+/** Unsplash rejected the request or application key. */
+export const ListTopicPhotosBranchProviderRejected = ListTopicPhotosBranch.ProviderRejected;
+/** Unsplash returned malformed or oversized data. */
+export const ListTopicPhotosBranchInvalidResponse = ListTopicPhotosBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const ListTopicPhotosBranchDefect = ListTopicPhotosBranch.Defect;
+/** Manifest definition for listTopicPhotos. */
+export const ListTopicPhotosDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listTopicPhotos" },
+  branches: [
+    { id: "listed", description: "Unsplash returned the public listTopicPhotos data." },
+    { id: "notFound", description: "The requested public resource does not exist.", optional: true },
+    { id: "providerRejected", description: "Unsplash rejected the request or application key.", optional: true },
+    { id: "invalidResponse", description: "Unsplash returned malformed or oversized data.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listTopicPhotos. */
+export const ListTopicPhotosMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for trackPhotoDownload. */
+export const TrackPhotoDownloadBranch = {
+  Tracked: "tracked",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** Unsplash recorded the download event and returned an image URL. */
+export const TrackPhotoDownloadBranchTracked = TrackPhotoDownloadBranch.Tracked;
+/** The photo does not exist. */
+export const TrackPhotoDownloadBranchNotFound = TrackPhotoDownloadBranch.NotFound;
+/** Unsplash conclusively rejected the event or application key. */
+export const TrackPhotoDownloadBranchProviderRejected = TrackPhotoDownloadBranch.ProviderRejected;
+/** The event may have been recorded but its outcome cannot be confirmed after bounded sends. */
+export const TrackPhotoDownloadBranchUncertain = TrackPhotoDownloadBranch.Uncertain;
+/** Local input or credentials are invalid. */
+export const TrackPhotoDownloadBranchDefect = TrackPhotoDownloadBranch.Defect;
+/** Manifest definition for trackPhotoDownload. */
+export const TrackPhotoDownloadDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "trackPhotoDownload" },
+  branches: [
+    { id: "tracked", description: "Unsplash recorded the download event and returned an image URL." },
+    { id: "notFound", description: "The photo does not exist.", optional: true },
+    { id: "providerRejected", description: "Unsplash conclusively rejected the event or application key.", optional: true },
+    { id: "uncertain", description: "The event may have been recorded but its outcome cannot be confirmed after bounded sends.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for trackPhotoDownload. */
+export const TrackPhotoDownloadMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;

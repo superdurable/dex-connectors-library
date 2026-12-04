@@ -33,9 +33,14 @@ from .models import Credentials as Credentials
 if TYPE_CHECKING:
     from .operations import (
         ContinueFolderOperation,
+        CopyPathOperation,
+        DeletePathOperation,
         DownloadFileOperation,
+        EnsureFolderOperation,
         GetMetadataOperation,
         ListFolderOperation,
+        MovePathOperation,
+        SearchFilesOperation,
         UploadFileOperation,
     )
 
@@ -103,6 +108,36 @@ class Client:
         from .operations import UploadFileOperation
 
         return UploadFileOperation(self)
+
+    def search_files(self) -> SearchFilesOperation:
+        """Bind the search files operation."""
+        from .operations import SearchFilesOperation
+
+        return SearchFilesOperation(self)
+
+    def ensure_folder(self) -> EnsureFolderOperation:
+        """Bind the ensure folder operation."""
+        from .operations import EnsureFolderOperation
+
+        return EnsureFolderOperation(self)
+
+    def delete_path(self) -> DeletePathOperation:
+        """Bind the delete path operation."""
+        from .operations import DeletePathOperation
+
+        return DeletePathOperation(self)
+
+    def copy_path(self) -> CopyPathOperation:
+        """Bind the copy path operation."""
+        from .operations import CopyPathOperation
+
+        return CopyPathOperation(self)
+
+    def move_path(self) -> MovePathOperation:
+        """Bind the move path operation."""
+        from .operations import MovePathOperation
+
+        return MovePathOperation(self)
 
     async def aclose(self) -> None:
         """Close the provider HTTP client after Worker shutdown."""

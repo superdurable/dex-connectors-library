@@ -7,3 +7,11 @@ export * from './client.js';
 export * from './operations.js';
 export * from './connection.js';
 export * from './steps.js';
+
+export {
+  CheckoutSessionEventSchema, CheckoutSessionUpdatedTriggerConfigurationSchema, CheckoutSessionUpdatedTriggerDefinition,
+  defineCheckoutSessionUpdatedTriggerBinding, newCheckoutSessionUpdatedTrigger, checkoutSessionUpdatedWebhookHandler,
+  CheckoutSessionUpdatedEndpointRunner, newProjectCheckoutSessionUpdatedEndpointRunner,
+  type CheckoutSessionEvent, type CheckoutSessionUpdatedTriggerConfiguration, type CheckoutSessionUpdatedTriggerBindingConfig,
+  type CheckoutSessionUpdatedTriggerConfig, type CheckoutSessionUpdatedWebhookHandler, type ProjectCheckoutSessionUpdatedTriggerRoute,
+} from './trigger.js';

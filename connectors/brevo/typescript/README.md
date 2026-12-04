@@ -1,6 +1,6 @@
 # Brevo TypeScript connector
 
-Install `@superdurable/connector-brevo@0.1.2` for Dex TypeScript applications.
+Install `@superdurable/connector-brevo@0.2.0` for Dex TypeScript applications.
 The package implements `createOrUpdateContact` and `getContact`, and exports
 typed Step factories, connection helpers, generated models, and manifest mocks.
 Both operations accept plain RFC 5322 addresses using the same parsed-address check as the Go connector.
@@ -23,3 +23,5 @@ Run `npm ci`, `npm run check`, and the example's real Dex integration test.
 Go-recorded provider scenarios are in
 [`conformance/connectors/brevo/scenarios.json`](../../../conformance/connectors/brevo/scenarios.json).
 Live Brevo authorization and real-provider calls have not been verified.
+
+TypeScript exposes all 16 operations in the [Brevo operation table](../README.md). Contact and sender IDs, pagination counts, and template IDs retain the full signed 64-bit integer range. Use the exact-integer codec from the package for Flow and Step inputs that carry these values, as shown in the [operation Flows](examples/contact-sync/operations.ts).

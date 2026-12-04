@@ -5,11 +5,23 @@
 import { ConnectionRefSchema, type ConnectionRef, type Query } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
 import { newRefreshingCredentialProvider, type CredentialDecoder, type CredentialEncoder, type SharedCredentialDecoder } from '@superdurable/connectors-sdk/projectconfig';
-import type { ListPinsInput, PinsPage } from './models.js';
+import type { GetBoardInput, Board, GetPinInput, Pin, ListBoardsInput, BoardsPage, ListBoardPinsInput, PinsPage, ListBoardSectionsInput, BoardSectionsPage, ListBoardSectionPinsInput, ListPinsInput } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
 export interface Operations {
+  /** Invoke getBoard through this connection. */
+  getBoard(): Query<GetBoardInput, Board>;
+  /** Invoke getPin through this connection. */
+  getPin(): Query<GetPinInput, Pin>;
+  /** Invoke listBoards through this connection. */
+  listBoards(): Query<ListBoardsInput, BoardsPage>;
+  /** Invoke listBoardPins through this connection. */
+  listBoardPins(): Query<ListBoardPinsInput, PinsPage>;
+  /** Invoke listBoardSections through this connection. */
+  listBoardSections(): Query<ListBoardSectionsInput, BoardSectionsPage>;
+  /** Invoke listBoardSectionPins through this connection. */
+  listBoardSectionPins(): Query<ListBoardSectionPinsInput, PinsPage>;
   /** Invoke listPins through this connection. */
   listPins(): Query<ListPinsInput, PinsPage>;
 }

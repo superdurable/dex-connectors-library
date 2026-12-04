@@ -1716,6 +1716,1249 @@
       },
       "name": "getTopHeadlines-source-filter",
       "operation": "getTopHeadlines"
+    },
+    {
+      "callId": "1d8a43fa-3501-554e-85eb-0294954cc0f2",
+      "exchanges": [
+        {
+          "body": "{\"status\":\"ok\",\"totalResults\":21,\"articles\":[]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v2/top-headlines",
+          "query": {
+            "country": [
+              "us"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-newsapi/0.21"
+            ],
+            "X-Api-Key": [
+              "0123456789abcdef0123456789abcdef"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "articles": [],
+          "hasMore": true,
+          "page": 1,
+          "totalResults": 21
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "country": "us"
+      },
+      "name": "getTopHeadlines-default-page-boundary",
+      "operation": "getTopHeadlines"
+    },
+    {
+      "callId": "e5e07701-b715-50ee-8d65-328eac84ed3b",
+      "exchanges": [
+        {
+          "body": "{\"status\":\"ok\",\"totalResults\":4,\"articles\":[{\"source\":null,\"title\":\"Space news\",\"publishedAt\":\"2026-11-01T02:00:00+02:00\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v2/top-headlines",
+          "query": {
+            "page": [
+              "2"
+            ],
+            "pageSize": [
+              "2"
+            ],
+            "q": [
+              "space"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-newsapi/0.21"
+            ],
+            "X-Api-Key": [
+              "0123456789abcdef0123456789abcdef"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "articles": [
+            {
+              "author": null,
+              "content": null,
+              "description": null,
+              "publishedAt": "2026-11-01T00:00:00Z",
+              "source": {
+                "id": null,
+                "name": ""
+              },
+              "title": "Space news",
+              "url": "",
+              "urlToImage": null
+            }
+          ],
+          "hasMore": false,
+          "page": 2,
+          "totalResults": 4
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "page": 2,
+        "pageSize": 2,
+        "query": "space"
+      },
+      "name": "getTopHeadlines-explicit-second-page",
+      "operation": "getTopHeadlines"
+    },
+    {
+      "callId": "99451149-58d4-557b-a799-619a5ee88422",
+      "exchanges": [
+        {
+          "body": "{\"status\":\"ok\",\"totalResults\":21,\"articles\":[{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v2/top-headlines",
+          "query": {
+            "q": [
+              "desk"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-newsapi/0.21"
+            ],
+            "X-Api-Key": [
+              "0123456789abcdef0123456789abcdef"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "articles": [],
+          "hasMore": false,
+          "page": 0,
+          "totalResults": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "query": "desk"
+      },
+      "name": "getTopHeadlines-over-default-page-size",
+      "operation": "getTopHeadlines"
+    },
+    {
+      "callId": "deb7b74c-90ad-5f3f-b525-38e25ab56899",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "articles": [],
+          "hasMore": false,
+          "page": 0,
+          "totalResults": 0
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "query": "星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星"
+      },
+      "name": "getTopHeadlines-multibyte-query-limit",
+      "operation": "getTopHeadlines"
+    },
+    {
+      "callId": "961e2c20-18d8-5abc-bc68-26236153ff6c",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "articles": [],
+          "hasMore": false,
+          "page": 0,
+          "totalResults": 0
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "country": "us",
+        "sources": [
+          "wired"
+        ]
+      },
+      "name": "getTopHeadlines-sources-conflict",
+      "operation": "getTopHeadlines"
+    },
+    {
+      "callId": "da708657-25ae-51ab-89ef-497bc5d9dc1d",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "articles": [],
+          "hasMore": false,
+          "page": 0,
+          "totalResults": 0
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "sources": [
+          "wire",
+          "wire",
+          "wire",
+          "wire",
+          "wire",
+          "wire",
+          "wire",
+          "wire",
+          "wire",
+          "wire",
+          "wire",
+          "wire",
+          "wire",
+          "wire",
+          "wire",
+          "wire",
+          "wire",
+          "wire",
+          "wire",
+          "wire",
+          "wire"
+        ]
+      },
+      "name": "getTopHeadlines-too-many-sources",
+      "operation": "getTopHeadlines"
+    },
+    {
+      "callId": "9ca4a442-5435-5134-9ce5-da8800337dff",
+      "exchanges": [
+        {
+          "body": "{\"status\":\"ok\",\"sources\":[]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v2/top-headlines/sources",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-newsapi/0.21"
+            ],
+            "X-Api-Key": [
+              "0123456789abcdef0123456789abcdef"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "sources": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listSources-blank-directory",
+      "operation": "listSources"
+    },
+    {
+      "callId": "e84eb2cf-16a5-56be-91ac-36ff046d83ab",
+      "exchanges": [
+        {
+          "body": "{\"status\":\"ok\",\"sources\":[{\"id\":\"wire\",\"name\":null,\"extra\":true}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v2/top-headlines/sources",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-newsapi/0.21"
+            ],
+            "X-Api-Key": [
+              "0123456789abcdef0123456789abcdef"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "sources": [
+            {
+              "category": "",
+              "country": "",
+              "description": "",
+              "id": "wire",
+              "language": "",
+              "name": "",
+              "url": ""
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listSources-publisher-partial",
+      "operation": "listSources"
+    },
+    {
+      "callId": "71c45439-462b-5820-8887-d3aa92ec36d6",
+      "exchanges": [
+        {
+          "body": "{\"status\":\"ok\",\"sources\":[{\"name\":42}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v2/top-headlines/sources",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-newsapi/0.21"
+            ],
+            "X-Api-Key": [
+              "0123456789abcdef0123456789abcdef"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "sources": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listSources-publisher-wrong-type",
+      "operation": "listSources"
+    },
+    {
+      "callId": "fc00b9f8-2b1d-5c98-957b-76b4793eaa27",
+      "exchanges": [
+        {
+          "body": "{\"code\":\"apiKeyExhausted\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v2/top-headlines",
+          "query": {
+            "q": [
+              "space"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-newsapi/0.21"
+            ],
+            "X-Api-Key": [
+              "0123456789abcdef0123456789abcdef"
+            ]
+          },
+          "status": 429
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "QUOTA_EXHAUSTED",
+        "output": {
+          "articles": [],
+          "hasMore": false,
+          "page": 0,
+          "totalResults": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "query": "space"
+      },
+      "name": "getTopHeadlines-error-apiKeyExhausted",
+      "operation": "getTopHeadlines"
+    },
+    {
+      "callId": "521e976e-5d06-5a9f-9f02-6dbf4c15814e",
+      "exchanges": [
+        {
+          "body": "{\"code\":\"upgrade\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v2/top-headlines",
+          "query": {
+            "q": [
+              "space"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-newsapi/0.21"
+            ],
+            "X-Api-Key": [
+              "0123456789abcdef0123456789abcdef"
+            ]
+          },
+          "status": 426
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHORIZATION",
+        "output": {
+          "articles": [],
+          "hasMore": false,
+          "page": 0,
+          "totalResults": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "query": "space"
+      },
+      "name": "getTopHeadlines-error-upgrade",
+      "operation": "getTopHeadlines"
+    },
+    {
+      "callId": "9a39fc6b-0fad-5e18-ab0a-61fe7d45c231",
+      "exchanges": [
+        {
+          "body": "{\"code\":\"sourcesTooMany\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v2/top-headlines",
+          "query": {
+            "q": [
+              "space"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-newsapi/0.21"
+            ],
+            "X-Api-Key": [
+              "0123456789abcdef0123456789abcdef"
+            ]
+          },
+          "status": 400
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "VALIDATION",
+        "output": {
+          "articles": [],
+          "hasMore": false,
+          "page": 0,
+          "totalResults": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "query": "space"
+      },
+      "name": "getTopHeadlines-error-sourcesTooMany",
+      "operation": "getTopHeadlines"
+    },
+    {
+      "callId": "5574e14a-a667-5aae-a962-9a0ba0084d4d",
+      "exchanges": [
+        {
+          "body": "{\"code\":\"apiKeyInvalid\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v2/top-headlines",
+          "query": {
+            "q": [
+              "space"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-newsapi/0.21"
+            ],
+            "X-Api-Key": [
+              "0123456789abcdef0123456789abcdef"
+            ]
+          },
+          "status": 400
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "articles": [],
+          "hasMore": false,
+          "page": 0,
+          "totalResults": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "query": "space"
+      },
+      "name": "getTopHeadlines-error-apiKeyInvalid",
+      "operation": "getTopHeadlines"
+    },
+    {
+      "callId": "3bb0df04-cc7d-51a9-8c7b-5df8810b3da8",
+      "exchanges": [
+        {
+          "body": "{\"code\":\"apiKeyExhausted\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v2/top-headlines/sources",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-newsapi/0.21"
+            ],
+            "X-Api-Key": [
+              "0123456789abcdef0123456789abcdef"
+            ]
+          },
+          "status": 429
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "QUOTA_EXHAUSTED",
+        "output": {
+          "sources": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listSources-error-apiKeyExhausted",
+      "operation": "listSources"
+    },
+    {
+      "callId": "f30312c3-658d-582a-8db8-8cb36d7941b7",
+      "exchanges": [
+        {
+          "body": "{\"code\":\"upgrade\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v2/top-headlines/sources",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-newsapi/0.21"
+            ],
+            "X-Api-Key": [
+              "0123456789abcdef0123456789abcdef"
+            ]
+          },
+          "status": 426
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHORIZATION",
+        "output": {
+          "sources": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listSources-error-upgrade",
+      "operation": "listSources"
+    },
+    {
+      "callId": "1a9ff6d9-6113-5a6d-8561-c65128e44022",
+      "exchanges": [
+        {
+          "body": "{\"code\":\"sourcesTooMany\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v2/top-headlines/sources",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-newsapi/0.21"
+            ],
+            "X-Api-Key": [
+              "0123456789abcdef0123456789abcdef"
+            ]
+          },
+          "status": 400
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "VALIDATION",
+        "output": {
+          "sources": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listSources-error-sourcesTooMany",
+      "operation": "listSources"
+    },
+    {
+      "callId": "f591ec16-5c79-5492-970a-f3ec392cc6fc",
+      "exchanges": [
+        {
+          "body": "{\"code\":\"apiKeyInvalid\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v2/top-headlines/sources",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-newsapi/0.21"
+            ],
+            "X-Api-Key": [
+              "0123456789abcdef0123456789abcdef"
+            ]
+          },
+          "status": 400
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "sources": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listSources-error-apiKeyInvalid",
+      "operation": "listSources"
+    },
+    {
+      "callId": "9b7378d6-b80c-5786-b0a1-679258e76118",
+      "exchanges": [
+        {
+          "body": "{\"status\":\"ok\",\"articles\":[],\"totalResults\":0,\"sources\":[]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v2/everything",
+          "query": {
+            "q": [
+              "news"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-newsapi/0.21"
+            ],
+            "X-Api-Key": [
+              "0123456789abcdef0123456789abcdef"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "RESPONSE_TOO_LARGE",
+        "output": {
+          "articles": [],
+          "hasMore": false,
+          "page": 0,
+          "totalResults": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "query": "news"
+      },
+      "name": "searchArticles-response-smallLimit",
+      "operation": "searchArticles"
+    },
+    {
+      "callId": "d9fe962e-2d9e-5bea-b683-f6fa21d6499b",
+      "exchanges": [
+        {
+          "body": "{\"code\":\"apiKeyExhausted\",\"message\":\"Untrusted provider text\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v2/everything",
+          "query": {
+            "q": [
+              "news"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-newsapi/0.21"
+            ],
+            "X-Api-Key": [
+              "0123456789abcdef0123456789abcdef"
+            ]
+          },
+          "status": 429
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "QUOTA_EXHAUSTED",
+        "output": {
+          "articles": [],
+          "hasMore": false,
+          "page": 0,
+          "totalResults": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "query": "news"
+      },
+      "name": "searchArticles-quota-smallLimit",
+      "operation": "searchArticles"
+    },
+    {
+      "callId": "cf43ac51-c07e-527c-b07b-41b0df0fbdb1",
+      "exchanges": [
+        {
+          "body": "{\"status\":\"ok\",\"articles\":[],\"totalResults\":0,\"sources\":[]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v2/top-headlines",
+          "query": {
+            "q": [
+              "news"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-newsapi/0.21"
+            ],
+            "X-Api-Key": [
+              "0123456789abcdef0123456789abcdef"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "RESPONSE_TOO_LARGE",
+        "output": {
+          "articles": [],
+          "hasMore": false,
+          "page": 0,
+          "totalResults": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "query": "news"
+      },
+      "name": "getTopHeadlines-response-smallLimit",
+      "operation": "getTopHeadlines"
+    },
+    {
+      "callId": "5230fbd7-9f09-5495-8121-c74394487c5d",
+      "exchanges": [
+        {
+          "body": "{\"code\":\"apiKeyExhausted\",\"message\":\"Untrusted provider text\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v2/top-headlines",
+          "query": {
+            "q": [
+              "news"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-newsapi/0.21"
+            ],
+            "X-Api-Key": [
+              "0123456789abcdef0123456789abcdef"
+            ]
+          },
+          "status": 429
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "QUOTA_EXHAUSTED",
+        "output": {
+          "articles": [],
+          "hasMore": false,
+          "page": 0,
+          "totalResults": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "query": "news"
+      },
+      "name": "getTopHeadlines-quota-smallLimit",
+      "operation": "getTopHeadlines"
+    },
+    {
+      "callId": "1612ac72-18fa-53cc-ae5c-e99cba811d0a",
+      "exchanges": [
+        {
+          "body": "{\"status\":\"ok\",\"articles\":[],\"totalResults\":0,\"sources\":[]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v2/top-headlines/sources",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-newsapi/0.21"
+            ],
+            "X-Api-Key": [
+              "0123456789abcdef0123456789abcdef"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "RESPONSE_TOO_LARGE",
+        "output": {
+          "sources": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listSources-response-smallLimit",
+      "operation": "listSources"
+    },
+    {
+      "callId": "17c369c0-3459-55ab-aae8-35d4112c15c8",
+      "exchanges": [
+        {
+          "body": "{\"code\":\"apiKeyExhausted\",\"message\":\"Untrusted provider text\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v2/top-headlines/sources",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-newsapi/0.21"
+            ],
+            "X-Api-Key": [
+              "0123456789abcdef0123456789abcdef"
+            ]
+          },
+          "status": 429
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "QUOTA_EXHAUSTED",
+        "output": {
+          "sources": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listSources-quota-smallLimit",
+      "operation": "listSources"
+    },
+    {
+      "callId": "d0cf6c67-c2d6-5a04-a0f3-78e40ddcf01a",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "articles": [],
+          "hasMore": false,
+          "page": 0,
+          "totalResults": 0
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "query": "space",
+        "searchIn": [
+          "url"
+        ]
+      },
+      "name": "searchArticles-search-in",
+      "operation": "searchArticles"
+    },
+    {
+      "callId": "ba03632e-4f79-5434-8eb1-783583e286d1",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "articles": [],
+          "hasMore": false,
+          "page": 0,
+          "totalResults": 0
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "domains": [
+          "bad/host"
+        ]
+      },
+      "name": "searchArticles-domain",
+      "operation": "searchArticles"
+    },
+    {
+      "callId": "2c492f40-9593-51b7-a584-119d120060de",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "articles": [],
+          "hasMore": false,
+          "page": 0,
+          "totalResults": 0
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "domains": [
+          "example.com"
+        ],
+        "from": "2026-11-01",
+        "to": "2026-10-31T14:00:00Z"
+      },
+      "name": "searchArticles-date-order",
+      "operation": "searchArticles"
+    },
+    {
+      "callId": "42a19b65-5be2-5596-9936-32441b009d01",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "articles": [],
+          "hasMore": false,
+          "page": 0,
+          "totalResults": 0
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageSize": 101,
+        "query": "space"
+      },
+      "name": "searchArticles-page-limit",
+      "operation": "searchArticles"
+    },
+    {
+      "callId": "5b4f1dba-f33d-5a0b-bde8-88e12d46072c",
+      "exchanges": [
+        {
+          "body": "{\"status\":\"ok\",\"articles\":[{\"title\":\"[Removed]\",\"description\":\"\",\"source\":null}],\"totalResults\":101}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v2/everything",
+          "query": {
+            "from": [
+              "2026-11-01T02:00:00+02:00"
+            ],
+            "q": [
+              "星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星"
+            ],
+            "to": [
+              "2026-11-01T00:00:00Z"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-newsapi/0.21"
+            ],
+            "X-Api-Key": [
+              "0123456789abcdef0123456789abcdef"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "searched",
+        "failureKind": "",
+        "output": {
+          "articles": [
+            {
+              "author": null,
+              "content": null,
+              "description": "",
+              "publishedAt": "0001-01-01T00:00:00Z",
+              "source": {
+                "id": null,
+                "name": ""
+              },
+              "title": "[Removed]",
+              "url": "",
+              "urlToImage": null
+            }
+          ],
+          "hasMore": true,
+          "page": 1,
+          "totalResults": 101
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "from": "2026-11-01T02:00:00+02:00",
+        "query": "星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星星",
+        "to": "2026-11-01T00:00:00Z"
+      },
+      "name": "searchArticles-unicode-query",
+      "operation": "searchArticles"
+    },
+    {
+      "callId": "1e433239-d13c-579c-8db5-1adda775cbab",
+      "exchanges": [
+        {
+          "body": "{\"status\":\"ok\",\"articles\":[],\"totalResults\":0}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v2/top-headlines",
+          "query": {
+            "q": [
+              "C++ \u0026 science"
+            ],
+            "sources": [
+              "paper-a,paper-b"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-newsapi/0.21"
+            ],
+            "X-Api-Key": [
+              "0123456789abcdef0123456789abcdef"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "articles": [],
+          "hasMore": false,
+          "page": 1,
+          "totalResults": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "query": "C++ \u0026 science",
+        "sources": [
+          "paper-a",
+          "paper-b"
+        ]
+      },
+      "name": "getTopHeadlines-multi-publisher",
+      "operation": "getTopHeadlines"
+    },
+    {
+      "callId": "50acf161-3567-514f-a489-a051d0538e40",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "sources": []
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "language": "xx"
+      },
+      "name": "listSources-unsupported-language",
+      "operation": "listSources"
     }
   ],
   "schemaVersion": 1

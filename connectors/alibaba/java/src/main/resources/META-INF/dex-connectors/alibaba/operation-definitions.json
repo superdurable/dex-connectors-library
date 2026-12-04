@@ -1,0 +1,42 @@
+{
+  "describeRegions": {
+    "branches": [
+      {
+        "description": "Alibaba Cloud returned its ECS regions.",
+        "id": "fetched",
+        "optional": false
+      },
+      {
+        "description": "Alibaba Cloud rejected the credentials or request.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Alibaba Cloud returned malformed or oversized data.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local connection configuration is invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "alibaba",
+      "operationId": "describeRegions"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  }
+}

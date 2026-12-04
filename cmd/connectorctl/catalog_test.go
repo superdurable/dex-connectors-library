@@ -10,6 +10,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"strings"
+	"syscall"
 	"testing"
 
 	"github.com/stretchr/testify/require"
@@ -224,6 +225,53 @@ directories:
 `), 0o600))
 	_, err := loadConnectorDirectoryEntries(catalogPath)
 	require.ErrorContains(t, err, "cannot contain symlinks")
+}
+
+func TestPythonPackageSymlinkCheckCoversOnlyTheConnectorPythonDirectory(t *testing.T) {
+	repositoryRoot := t.TempDir()
+	// The company directory is named python; only connectors/python/example/python is a Python package.
+	connectorDirectory := filepath.Join(repositoryRoot, "connectors", "python", "example")
+	for _, directory := range []string{"python/src", "rust/src", "python/.venv/bin"} {
+		require.NoError(t, os.MkdirAll(filepath.Join(connectorDirectory, directory), 0o755))
+	}
+	require.NoError(t, os.WriteFile(filepath.Join(connectorDirectory, "table.json"), []byte("[]"), 0o600))
+	require.NoError(t, os.Symlink("../../table.json", filepath.Join(connectorDirectory, "rust", "src", "table.json")))
+	require.NoError(t, os.Symlink("/usr/bin/python3", filepath.Join(connectorDirectory, "python", ".venv", "bin", "python")))
+	require.NoError(t, rejectPythonPackageSymlinks(repositoryRoot, "connectors/python/example"))
+	require.NoError(t, rejectPythonPackageSymlinks(repositoryRoot, "connectors/python/missing"))
+
+	// Dot directories below src are packaged, so only python/ root caches are skipped.
+	hiddenResource := filepath.Join(connectorDirectory, "python", "src", ".custom", "asset.json")
+	require.NoError(t, os.MkdirAll(filepath.Dir(hiddenResource), 0o755))
+	require.NoError(t, os.Symlink("../../../table.json", hiddenResource))
+	require.ErrorContains(t, rejectPythonPackageSymlinks(repositoryRoot, "connectors/python/example"), "connector Python package cannot contain symlinks")
+	require.NoError(t, os.Remove(hiddenResource))
+
+	require.NoError(t, syscall.Mkfifo(hiddenResource, 0o644))
+	require.ErrorContains(t, rejectPythonPackageSymlinks(repositoryRoot, "connectors/python/example"), "must be regular files")
+	require.NoError(t, os.Remove(hiddenResource))
+
+	require.NoError(t, os.Symlink("../../table.json", filepath.Join(connectorDirectory, "python", "src", "table.json")))
+	require.ErrorContains(t, rejectPythonPackageSymlinks(repositoryRoot, "connectors/python/example"), "connector Python package cannot contain symlinks")
+
+	linkedConnector := filepath.Join(repositoryRoot, "connectors", "linked")
+	require.NoError(t, os.MkdirAll(linkedConnector, 0o755))
+	require.NoError(t, os.Symlink(filepath.Join(connectorDirectory, "rust"), filepath.Join(linkedConnector, "python")))
+	require.ErrorContains(t, rejectPythonPackageSymlinks(repositoryRoot, "connectors/linked"), "cannot contain symlinks")
+}
+
+func TestConnectorDiscoveryIgnoresManifestsInLocalToolDirectories(t *testing.T) {
+	repositoryRoot := t.TempDir()
+	connectorDirectory := filepath.Join(repositoryRoot, "connectors", "example")
+	require.NoError(t, os.MkdirAll(filepath.Join(connectorDirectory, "python", ".venv", "local"), 0o755))
+	require.NoError(t, os.WriteFile(filepath.Join(connectorDirectory, "connector.yaml"), nil, 0o600))
+	require.NoError(t, os.WriteFile(filepath.Join(connectorDirectory, "python", ".venv", "local", "connector.yaml"), nil, 0o600))
+	registered := map[string]bool{"connectors/example": true}
+	require.NoError(t, validateDiscoveredConnectorDirectories(repositoryRoot, registered))
+
+	require.NoError(t, os.MkdirAll(filepath.Join(connectorDirectory, "nested"), 0o755))
+	require.NoError(t, os.WriteFile(filepath.Join(connectorDirectory, "nested", "connector.yaml"), nil, 0o600))
+	require.ErrorContains(t, validateDiscoveredConnectorDirectories(repositoryRoot, registered), "connector manifest is not registered: connectors/example/nested")
 }
 
 func TestCatalogSourceRejectsMissingDuplicateAndUnsortedDirectories(t *testing.T) {

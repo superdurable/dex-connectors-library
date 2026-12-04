@@ -12,6 +12,13 @@ from dex_connectors.sdk.projectconfig import load_from_environment
 
 from dex_connectors.microsoft_dynamics_365_sales import new_project_connection
 
+from .accounts import (
+    CreateAccountFlow,
+    DeleteAccountFlow,
+    GetAccountFlow,
+    ListAccountsFlow,
+    UpdateAccountFlow,
+)
 from .flow import CONNECTION_NAME, ContactFlow
 
 
@@ -22,7 +29,17 @@ async def run_worker() -> None:
     cache = None
     try:
         connection = new_project_connection(project, CONNECTION_NAME)
-        registry = dex.Registry([ContactFlow(connection)], allow_async_handlers=True)
+        registry = dex.Registry(
+            [
+                ContactFlow(connection),
+                ListAccountsFlow(connection),
+                GetAccountFlow(connection),
+                CreateAccountFlow(connection),
+                UpdateAccountFlow(connection),
+                DeleteAccountFlow(connection),
+            ],
+            allow_async_handlers=True,
+        )
         cache_directory = os.environ.get(
             "DEX_BLOB_CACHE_DIR",
             str(Path(tempfile.gettempdir()) / "dex-dynamics365sales-contact-lookup-blobs"),

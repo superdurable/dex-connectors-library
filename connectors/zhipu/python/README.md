@@ -9,3 +9,5 @@ The [runnable generateText Flow](examples/generate_text/) has a Worker entrypoin
 ```bash
 dexcli visualize --open=false --language python --schema-version 2.0 --lint app --json --out /tmp/zhipu-python-fdg --python .venv/bin/python examples/generate_text/flow.py
 ```
+
+The completion result reports zero for a token count the provider omits or returns as null.

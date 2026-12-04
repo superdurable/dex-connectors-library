@@ -24,6 +24,9 @@ func newConformanceInvoker(t *testing.T, scenario conformanceScenario, endpoint 
 		credentials = sdkgo.StaticCredentialProvider[Credentials]{}
 	}
 	config := Config{BaseURL: endpoint, Bucket: "bucket"}
+	if scenario.Name == "getServiceUsage-gateway" {
+		config.BaseURL += "/region/v1"
+	}
 	if scenario.Name == "getServiceUsage-oversized" {
 		config.MaxResponseBytes = 3
 	}

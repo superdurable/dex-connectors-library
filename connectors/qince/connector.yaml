@@ -6,11 +6,13 @@ metadata:
   description: List Qince organization departments through its signed OpenAPI.
   company: Qince
   categories: [crm-sales]
-  version: v0.1.0
+  version: v0.1.1
 spec:
   languages:
-    typescript: {version: v0.1.0, package: "@superdurable/connector-qince", operations: [listDepartments], triggers: []}
-    python: {version: v0.1.0, operations: [listDepartments], triggers: []}
+    java: {version: v0.1.0, operations: [listDepartments], triggers: []}
+    rust: {version: v0.1.0, operations: [listDepartments], triggers: []}
+    typescript: {version: v0.1.1, package: "@superdurable/connector-qince", operations: [listDepartments], triggers: []}
+    python: {version: v0.1.1, operations: [listDepartments], triggers: []}
   provider: qince
   codegen:
     go:

@@ -1,6 +1,6 @@
 # Google Search Console connector
 
-The Go, [Python](python/README.md), and [TypeScript](typescript/README.md) connectors list properties accessible to the connected Google account, returning each property URL and permission level. The Go connector also provides `getSite`, `querySearchAnalytics`, `listSitemaps`, `getSitemap`, and `inspectURL` as safe Queries under the existing read-only OAuth scope. The runnable [Go sites Flows](go/examples/sites/README.md) use the static `google-search-console` Dex Web connection. Python and TypeScript continue to implement only `listSites` and replay its Go-recorded scenarios.
+The Go, Python, TypeScript, Java, and Rust connectors implement the same six read-only Search Console queries. They list properties and permissions, query search performance, list and inspect sitemaps, and inspect a page’s index status. All examples use the static `google-search-console` connection. Run a Worker using the [Go](go/examples/sites/README.md), [Python](python/examples/sites/README.md), [TypeScript](typescript/examples/sites/README.md), [Java](java/README.md), or [Rust](rust/README.md) instructions.
 
 ## Connection setup
 

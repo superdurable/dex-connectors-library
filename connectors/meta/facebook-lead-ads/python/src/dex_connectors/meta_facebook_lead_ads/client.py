@@ -6,7 +6,7 @@ import json
 import re
 from dataclasses import dataclass
 from datetime import UTC, datetime
-from typing import Any, TypeVar
+from typing import Any, TypeGuard, TypeVar
 from urllib.parse import urlencode
 
 import httpx
@@ -32,9 +32,17 @@ from dex_connectors.sdk.providerhttp import (
 
 from ._generated.config import Config as Config
 from ._generated.config import Credentials as Credentials
-from ._generated.definitions import GET_LEAD_DEFINITION, LIST_LEAD_FORMS_DEFINITION
-from ._graph_error import decode_graph_error
-from .models import GetLeadInput, LeadFormMetadata, LeadFormsPage, LeadMetadata, ListLeadFormsInput
+from ._generated.definitions import GET_LEAD_DEFINITION, LIST_LEAD_FORMS_DEFINITION, LIST_LEADS_DEFINITION
+from ._graph_error import decode_graph_document, decode_graph_error
+from .models import (
+    GetLeadInput,
+    LeadFormMetadata,
+    LeadFormsPage,
+    LeadMetadata,
+    LeadsPage,
+    ListLeadFormsInput,
+    ListLeadsInput,
+)
 
 Output = TypeVar("Output")
 _NUMERIC_ID = re.compile(r"[0-9]{1,40}\Z")
@@ -66,7 +74,7 @@ def _invalid(operation: str, empty: Output) -> QueryAttempt[Output]:
     ).with_empty(empty)
 
 
-def _numeric_id(value: object) -> bool:
+def _numeric_id(value: object) -> TypeGuard[str]:
     return isinstance(value, str) and _NUMERIC_ID.fullmatch(value) is not None
 
 
@@ -98,6 +106,10 @@ class Client:
     def get_lead(self) -> "GetLeadOperation":
         """Bind the lead metadata Query."""
         return GetLeadOperation(self)
+
+    def list_leads(self) -> "ListLeadsOperation":
+        """Bind the listLeads Query."""
+        return ListLeadsOperation(self)
 
     async def aclose(self) -> None:
         """Close the owned transport."""
@@ -138,6 +150,32 @@ class Client:
         try:
             status = response.status_code
             retry_after = parse_retry_after(response.headers.get("Retry-After", ""), datetime.now(UTC))
+            body = b""
+            read_failure = None
+            try:
+                body = await read_bounded_body(response, self.max_response_bytes)
+            except BodyTooLargeError:
+                read_failure = _decision(
+                    operation,
+                    "invalidResponse",
+                    FailureKind.RESPONSE_TOO_LARGE,
+                    "Meta response exceeded the configured limit",
+                )
+            except ProviderTransportError:
+                read_failure = _Outcome(
+                    "",
+                    Failure(
+                        FailureKind.TRANSPORT, "facebook-lead-ads", operation, "Meta response was interrupted"
+                    ),
+                    True,
+                )
+            if _contains_access_token(body, access_token):
+                return _decision(
+                    operation,
+                    "defect",
+                    FailureKind.AUTHENTICATION,
+                    "connection credentials are unavailable or invalid",
+                )
             if status == 429:
                 return _Outcome(
                     "",
@@ -163,18 +201,7 @@ class Client:
                     retry_after,
                 )
             if status >= 400:
-                try:
-                    error_body = await read_bounded_body(response, self.max_response_bytes)
-                except (BodyTooLargeError, ProviderTransportError):
-                    error_body = b""
-                if access_token.encode() in error_body:
-                    return _decision(
-                        operation,
-                        "defect",
-                        FailureKind.AUTHENTICATION,
-                        "connection credentials are unavailable or invalid",
-                    )
-                graph_error = decode_graph_error(error_body)
+                graph_error = decode_graph_error(body)
                 if graph_error is not None and (graph_error.is_throttled or graph_error.is_transient):
                     kind = FailureKind.RATE_LIMIT if graph_error.is_throttled else FailureKind.AVAILABILITY
                     message = (
@@ -196,33 +223,11 @@ class Client:
                     FailureKind.PROVIDER_REJECTION,
                     f"Meta rejected HTTP {status}",
                 )
+            if read_failure is not None:
+                return read_failure
             try:
-                body = await read_bounded_body(response, self.max_response_bytes)
-            except BodyTooLargeError:
-                return _decision(
-                    operation,
-                    "invalidResponse",
-                    FailureKind.RESPONSE_TOO_LARGE,
-                    "Meta response exceeded the configured limit",
-                )
-            except ProviderTransportError:
-                return _Outcome(
-                    "",
-                    Failure(
-                        FailureKind.TRANSPORT, "facebook-lead-ads", operation, "Meta response was interrupted"
-                    ),
-                    True,
-                )
-            if access_token.encode() in body:
-                return _decision(
-                    operation,
-                    "defect",
-                    FailureKind.AUTHENTICATION,
-                    "connection credentials are unavailable or invalid",
-                )
-            try:
-                return json.loads(body)
-            except (ValueError, UnicodeDecodeError):
+                return decode_graph_document(body)
+            except (ValueError, RecursionError):
                 return _decision(
                     operation, "invalidResponse", FailureKind.PROTOCOL, "Meta returned invalid JSON"
                 )
@@ -247,7 +252,7 @@ class ListLeadFormsOperation:
             not isinstance(input, ListLeadFormsInput)
             or not _numeric_id(input.page_id)
             or not isinstance(input.after, str)
-            or len(input.after) > 4096
+            or len(input.after.encode(errors="surrogatepass")) > 4096
             or any(char in input.after for char in "\r\n\x00")
         ):
             return _decision(
@@ -267,14 +272,20 @@ class ListLeadFormsOperation:
             or len(response["data"]) > 100
         ):
             return _invalid("listLeadForms", empty)
-        paging = response.get("paging") or {}
+        paging = response.get("paging")
+        if paging is None:
+            paging = {}
         if not isinstance(paging, dict):
             return _invalid("listLeadForms", empty)
-        cursors = paging.get("cursors") or {}
+        cursors = paging.get("cursors")
+        if cursors is None:
+            cursors = {}
         if not isinstance(cursors, dict):
             return _invalid("listLeadForms", empty)
-        after = cursors.get("after") or ""
-        if not isinstance(after, str) or len(after) > 4096:
+        after = cursors.get("after")
+        if after is None:
+            after = ""
+        if not isinstance(after, str) or len(after.encode(errors="surrogatepass")) > 4096:
             return _invalid("listLeadForms", empty)
         forms = []
         for item in response["data"]:
@@ -283,10 +294,10 @@ class ListLeadFormsOperation:
                 or not _numeric_id(item.get("id"))
                 or not isinstance(item.get("name"), str)
                 or not item["name"]
-                or not isinstance(item.get("status", ""), str)
+                or (item.get("status") is not None and not isinstance(item["status"], str))
             ):
                 return _invalid("listLeadForms", empty)
-            forms.append(LeadFormMetadata(item["id"], item["name"], item.get("status", "")))
+            forms.append(LeadFormMetadata(item["id"], item["name"], item.get("status") or ""))
         return QueryAttempt.branch_result("listed", LeadFormsPage(tuple(forms), after), Receipt())
 
 
@@ -317,14 +328,92 @@ class GetLeadOperation:
             or not _numeric_id(response.get("form_id"))
             or not isinstance(response.get("created_time"), str)
             or not response["created_time"]
-            or not isinstance(response.get("ad_id", ""), str)
-            or (response.get("ad_id", "") and not _numeric_id(response["ad_id"]))
+            or (response.get("ad_id") not in (None, "") and not _numeric_id(response["ad_id"]))
         ):
             return _invalid("getLead", empty)
         return QueryAttempt.branch_result(
             "found",
             LeadMetadata(
-                response["id"], response["form_id"], response.get("ad_id", ""), response["created_time"]
+                response["id"], response["form_id"], response.get("ad_id") or "", response["created_time"]
             ),
             Receipt(),
         )
+
+
+class ListLeadsOperation:
+    """Read a page of lead identities from one Meta form."""
+
+    def __init__(self, client: Client) -> None:
+        self.client = client
+
+    def definition(self) -> QueryDefinition:
+        """Return the generated listLeads contract."""
+        return LIST_LEADS_DEFINITION
+
+    async def invoke(self, call: Call, input: ListLeadsInput) -> QueryAttempt[LeadsPage]:
+        """Request identity fields for at most 100 leads and return the opaque continuation cursor."""
+        empty = LeadsPage()
+        if (
+            not isinstance(input, ListLeadsInput)
+            or not _numeric_id(input.form_id)
+            or not isinstance(input.after, str)
+            or len(input.after.encode(errors="surrogatepass")) > 4096
+            or any(char in input.after for char in "\r\n\0")
+        ):
+            return _decision(
+                "listLeads", "defect", FailureKind.VALIDATION, "form ID or cursor is invalid"
+            ).with_empty(empty)
+        query = {"fields": "id,created_time,form_id,ad_id", "limit": "100"}
+        if input.after:
+            query["after"] = input.after
+        response = await self.client.get(call, "listLeads", f"/{input.form_id}/leads?{urlencode(query)}")
+        if isinstance(response, _Outcome):
+            return response.with_empty(empty)
+        rows = response.get("data") if isinstance(response, dict) else None
+        if not isinstance(rows, list) or len(rows) > 100:
+            return _invalid("listLeads", empty)
+        paging = response.get("paging")
+        if paging is not None and not isinstance(paging, dict):
+            return _invalid("listLeads", empty)
+        cursors = paging.get("cursors") if paging else None
+        if cursors is not None and not isinstance(cursors, dict):
+            return _invalid("listLeads", empty)
+        after = cursors.get("after") if cursors else None
+        if after is not None and (
+            not isinstance(after, str) or len(after.encode(errors="surrogatepass")) > 4096
+        ):
+            return _invalid("listLeads", empty)
+        leads = []
+        for row in rows:
+            if not isinstance(row, dict):
+                return _invalid("listLeads", empty)
+            lead_id, created_time, ad_id = row.get("id"), row.get("created_time"), row.get("ad_id")
+            if (
+                not _numeric_id(lead_id)
+                or row.get("form_id") != input.form_id
+                or not isinstance(created_time, str)
+                or not created_time
+                or (ad_id is not None and ad_id != "" and not _numeric_id(ad_id))
+            ):
+                return _invalid("listLeads", empty)
+            leads.append(LeadMetadata(lead_id, input.form_id, ad_id or "", created_time))
+        return QueryAttempt.branch_result("listed", LeadsPage(tuple(leads), after or ""), Receipt())
+
+
+def _contains_access_token(body: bytes, token: str) -> bool:
+    if token.encode() in body:
+        return True
+    if b"\\" not in body:
+        return False
+    text = body.decode("utf-8", errors="replace")
+    decoder = json.JSONDecoder()
+    position = text.find('"')
+    while position >= 0:
+        try:
+            field, end = decoder.raw_decode(text, position)
+        except ValueError:
+            return False
+        if token in field:
+            return True
+        position = text.find('"', end)
+    return False

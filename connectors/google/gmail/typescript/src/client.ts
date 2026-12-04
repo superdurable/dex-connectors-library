@@ -14,6 +14,7 @@ import { GetMessageInputSchema, type Config, type CredentialSource, type Credent
 import { GmailProvider, type GmailReadResult } from './provider.js';
 import { GmailCredentialRefreshDriver } from './refresh.js';
 import { GmailSender, ReplyToMessageOperation, SendMessageOperation } from './send.js';
+import { ListMessagesOperation, ListThreadsOperation, GetThreadOperation, ListLabelsOperation, GetLabelOperation } from './mailbox.js';
 import type { GmailOperations } from './connection.js';
 
 /** Constructor-injected transport and credential refresh collaborators. */
@@ -53,6 +54,16 @@ export class GmailClient implements GmailOperations {
   /** @internal The authenticated transport and provider methods that the Trigger pollers share. */
   triggerTransport(): { http: GmailHTTPClient; provider: GmailProvider } { return { http: this.#http, provider: this.#provider }; }
 
+  /** Bind the listMessages Query. */
+  listMessages(): ListMessagesOperation { return new ListMessagesOperation(this.#http); }
+  /** Bind the listThreads Query. */
+  listThreads(): ListThreadsOperation { return new ListThreadsOperation(this.#http); }
+  /** Bind the getThread Query. */
+  getThread(): GetThreadOperation { return new GetThreadOperation(this.#http, this.#now); }
+  /** Bind the listLabels Query. */
+  listLabels(): ListLabelsOperation { return new ListLabelsOperation(this.#http); }
+  /** Bind the getLabel Query. */
+  getLabel(): GetLabelOperation { return new GetLabelOperation(this.#http, this.#now); }
   /** Return the getMessage Query bound to this connection. */
   getMessage(): GetMessageOperation { return new GetMessageOperation(this.#http, this.#provider, this.#now); }
   /** Return the sendMessage Mutation bound to this connection. */

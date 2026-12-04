@@ -2,11 +2,13 @@
 # SPDX-License-Identifier: MIT
 """WordPress REST operations with bounded reads and single-dispatch creation."""
 
+from __future__ import annotations
+
 import base64
 import json
 from dataclasses import dataclass
 from datetime import UTC, datetime
-from typing import Any, TypeVar
+from typing import TYPE_CHECKING, Any, TypeVar
 from urllib.parse import urlencode
 
 import httpx
@@ -67,6 +69,20 @@ from .models import (
     RenderedText,
 )
 
+if TYPE_CHECKING:
+    from .resources import (
+        CreatePageOperation,
+        DeletePageOperation,
+        DeletePostOperation,
+        GetPageOperation,
+        GetUserOperation,
+        ListPagesOperation,
+        ListUsersOperation,
+        UpdatePageOperation,
+        UpdatePostOperation,
+        UpdateUserOperation,
+    )
+
 _Output = TypeVar("_Output", Post, PostPage)
 _CREATED_STATUSES = frozenset({"draft", "publish", "pending", "private", "future"})
 # Only these statuses prove WordPress refused a write; other 4xx statuses leave the outcome unknown.
@@ -125,17 +141,77 @@ class Client:
         self.credentials = credentials
         self.http_client = http_client or new_provider_http_client(config.timeout_seconds)
 
-    def create_post(self) -> "CreatePostOperation":
+    def create_post(self) -> CreatePostOperation:
         """Bind the single-dispatch post creation Mutation."""
         return CreatePostOperation(self)
 
-    def get_post(self) -> "GetPostOperation":
+    def get_post(self) -> GetPostOperation:
         """Bind the published post lookup Query."""
         return GetPostOperation(self)
 
-    def list_posts(self) -> "ListPostsOperation":
+    def list_posts(self) -> ListPostsOperation:
         """Bind the published post page Query."""
         return ListPostsOperation(self)
+
+    def update_post(self) -> UpdatePostOperation:
+        """Replace the editorial fields of a WordPress post."""
+        from .resources import UpdatePostOperation
+
+        return UpdatePostOperation(self)
+
+    def delete_post(self) -> DeletePostOperation:
+        """Move a WordPress post to Trash."""
+        from .resources import DeletePostOperation
+
+        return DeletePostOperation(self)
+
+    def create_page(self) -> CreatePageOperation:
+        """Create a WordPress page."""
+        from .resources import CreatePageOperation
+
+        return CreatePageOperation(self)
+
+    def get_page(self) -> GetPageOperation:
+        """Read one WordPress page by ID."""
+        from .resources import GetPageOperation
+
+        return GetPageOperation(self)
+
+    def list_pages(self) -> ListPagesOperation:
+        """List one WordPress page of pages."""
+        from .resources import ListPagesOperation
+
+        return ListPagesOperation(self)
+
+    def update_page(self) -> UpdatePageOperation:
+        """Replace the editorial fields of a WordPress page."""
+        from .resources import UpdatePageOperation
+
+        return UpdatePageOperation(self)
+
+    def delete_page(self) -> DeletePageOperation:
+        """Move a WordPress page to Trash."""
+        from .resources import DeletePageOperation
+
+        return DeletePageOperation(self)
+
+    def get_user(self) -> GetUserOperation:
+        """Read a WordPress user summary."""
+        from .resources import GetUserOperation
+
+        return GetUserOperation(self)
+
+    def list_users(self) -> ListUsersOperation:
+        """List one page of WordPress user summaries."""
+        from .resources import ListUsersOperation
+
+        return ListUsersOperation(self)
+
+    def update_user(self) -> UpdateUserOperation:
+        """Replace the display name of a WordPress user."""
+        from .resources import UpdateUserOperation
+
+        return UpdateUserOperation(self)
 
     async def aclose(self) -> None:
         """Close the provider HTTP client after Worker shutdown."""

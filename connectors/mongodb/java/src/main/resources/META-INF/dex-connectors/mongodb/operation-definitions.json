@@ -1,0 +1,92 @@
+{
+  "aggregateDocuments": {
+    "branches": [
+      {
+        "description": "MongoDB returned bounded aggregation results.",
+        "id": "aggregated",
+        "optional": false
+      },
+      {
+        "description": "More documents or bytes were available than configured bounds permit.",
+        "id": "truncated",
+        "optional": true
+      },
+      {
+        "description": "MongoDB conclusively rejected the aggregation.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "MongoDB returned a document the connector could not encode safely.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Collection, pipeline, connection URI, or settings are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "mongodb",
+      "operationId": "aggregateDocuments"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "findDocuments": {
+    "branches": [
+      {
+        "description": "MongoDB returned all matching documents within the configured bounds.",
+        "id": "found",
+        "optional": false
+      },
+      {
+        "description": "More documents or bytes were available than configured bounds permit.",
+        "id": "truncated",
+        "optional": true
+      },
+      {
+        "description": "MongoDB conclusively rejected the read.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "MongoDB returned a document the connector could not encode safely.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Collection, filter, connection URI, or settings are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "mongodb",
+      "operationId": "findDocuments"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  }
+}

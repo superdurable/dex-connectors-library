@@ -38,3 +38,20 @@ class DocumentSet:
 DocumentSet.__annotations__['documents'] = tuple[dict[str, Any] | None, ...] | None
 DocumentSet.__dataclass_fields__['documents'].type = tuple[dict[str, Any] | None, ...] | None
 setattr(DocumentSet, '__module__', 'dex_connectors.mongodb.models')
+
+
+# AggregateDocumentsInput selects one collection and a read-only aggregation pipeline.
+@dataclass(frozen=True, slots=True)
+class AggregateDocumentsInput:
+    # Collection is the collection in the configured database.
+    collection: str = ''
+    # Pipeline contains read-only aggregation stages.
+    pipeline: tuple[dict[str, Any] | None, ...] = ()
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, 'pipeline', _replace_nil_slices(self.pipeline, 1))
+
+
+AggregateDocumentsInput.__annotations__['pipeline'] = tuple[dict[str, Any] | None, ...] | None
+AggregateDocumentsInput.__dataclass_fields__['pipeline'].type = tuple[dict[str, Any] | None, ...] | None
+setattr(AggregateDocumentsInput, '__module__', 'dex_connectors.mongodb.models')

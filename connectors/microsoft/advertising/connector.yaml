@@ -11,14 +11,14 @@ spec:
   provider: microsoft-advertising
   languages:
     python:
-      version: v0.1.0
+      version: v0.2.0
       package: dex-connector-microsoft-advertising
-      operations: [listCampaigns]
+      operations: [listAds, getAd, createResponsiveSearchAd, updateAd, deleteAd, listKeywords, getKeyword, createKeyword, updateKeyword, deleteKeyword, listAdGroups, getAdGroup, createAdGroup, updateAdGroup, deleteAdGroup, getCampaign, createCampaign, updateCampaign, deleteCampaign, listCampaigns]
       triggers: []
     typescript:
-      version: v0.1.0
+      version: v0.2.0
       package: '@superdurable/connector-microsoft-advertising'
-      operations: [listCampaigns]
+      operations: [listAds, getAd, createResponsiveSearchAd, updateAd, deleteAd, listKeywords, getKeyword, createKeyword, updateKeyword, deleteKeyword, listAdGroups, getAdGroup, createAdGroup, updateAdGroup, deleteAdGroup, getCampaign, createCampaign, updateCampaign, deleteCampaign, listCampaigns]
       triggers: []
   codegen:
     go:
@@ -39,7 +39,7 @@ spec:
         goName: Timeout
         type: duration
         default: 15s
-        description: Maximum duration of one Campaign Management request as a positive Go duration such as 15s. Blank uses the displayed default; increase only for slow accounts.
+        description: Maximum duration of one Campaign Management request. Enter a positive Go duration using ms, s, or m. Blank uses the displayed default. Increase it only for slow accounts.
       - name: maxResponseBytes
         goName: MaxResponseBytes
         type: integer

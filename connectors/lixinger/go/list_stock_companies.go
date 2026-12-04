@@ -68,13 +68,17 @@ func (operation ListStockCompaniesOperation) Invoke(call sdkgo.Call, input ListS
 		requested[code] = struct{}{}
 	}
 	credentials, err := operation.client.credentials.Resolve(call)
-	if err != nil || credentials.Validate() != nil || !isValidToken(credentials.Token.Reveal()) {
+	token := credentials.Token.Reveal()
+	if err != nil || credentials.Validate() != nil || !isValidToken(token) {
 		return companyBranch(ListStockCompaniesBranchDefect, sdkgo.FailureAuthentication, "Lixinger token is unavailable or invalid")
 	}
-	payload, _ := json.Marshal(struct {
+	payload, err := json.Marshal(struct {
 		StockCodes []string `json:"stockCodes"`
 		Token      string   `json:"token"`
-	}{input.StockCodes, credentials.Token.Reveal()})
+	}{input.StockCodes, token})
+	if err != nil {
+		return companyBranch(ListStockCompaniesBranchDefect, sdkgo.FailureLocalDefect, "company request could not be encoded")
+	}
 	request, err := http.NewRequestWithContext(call.Context, http.MethodPost, operation.client.baseURL+stockCompaniesPath, strings.NewReader(string(payload)))
 	if err != nil {
 		return companyBranch(ListStockCompaniesBranchDefect, sdkgo.FailureValidation, "company request is invalid")
@@ -141,6 +145,9 @@ func (operation ListStockCompaniesOperation) Invoke(call sdkgo.Call, input ListS
 		}
 		if _, exists := seen[item.StockCode]; exists {
 			return companyBranch(ListStockCompaniesBranchInvalidResponse, sdkgo.FailureProtocol, "Lixinger returned duplicate company metadata")
+		}
+		if strings.Contains(item.StockCode, token) || strings.Contains(item.Name, token) || strings.Contains(item.Exchange, token) || strings.Contains(item.ListingStatus, token) {
+			return companyBranch(ListStockCompaniesBranchDefect, sdkgo.FailureAuthentication, "Lixinger returned the connection credential")
 		}
 		seen[item.StockCode] = struct{}{}
 		companies = append(companies, StockCompany{StockCode: item.StockCode, Name: item.Name, Exchange: item.Exchange, ListingStatus: item.ListingStatus})

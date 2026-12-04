@@ -23,7 +23,7 @@ export class LixingerClient {
     if (!config || !credentials) throw new TypeError('Lixinger configuration and credential source are required');
     this.baseUrl = validateBaseURL(config.baseUrl || 'https://open.lixinger.com').replace(/\/$/, '');
     const parsed = new URL(this.baseUrl);
-    if (parsed.hostname !== 'open.lixinger.com' || parsed.protocol !== 'https:' || parsed.pathname !== '/' || parsed.search || parsed.hash) throw new TypeError('Lixinger base URL must be its documented HTTPS origin');
+    if (parsed.host !== 'open.lixinger.com' || parsed.protocol !== 'https:' || parsed.pathname !== '/' || parsed.search || parsed.hash) throw new TypeError('Lixinger base URL must be its documented HTTPS origin');
     this.timeoutMs = config.timeoutMs ?? 10_000;
     this.maxResponseBytes = config.maxResponseBytes ?? 2_097_152;
     if (!Number.isSafeInteger(this.timeoutMs) || this.timeoutMs <= 0 || !Number.isSafeInteger(this.maxResponseBytes) || this.maxResponseBytes <= 0) throw new TypeError('Lixinger timeout and response limit must be positive');
@@ -41,12 +41,12 @@ export class ListStockCompaniesOperation implements Query<ListStockCompaniesInpu
   definition(): QueryDefinition { return ListStockCompaniesDefinition; }
   /** Send and classify one company-list request. */
   async invoke(call: Call, input: ListStockCompaniesInput): Promise<QueryAttempt<ListStockCompaniesOutput>> {
-    if (!Array.isArray(input.stockCodes) || input.stockCodes.length < 1 || input.stockCodes.length > 100 || input.stockCodes.some(code => !/^[0-9]{6}$/.test(code)) || new Set(input.stockCodes).size !== input.stockCodes.length) return branch('defect', 'VALIDATION', 'stockCodes must contain one to one hundred unique six-digit codes');
+    if (!input || !Array.isArray(input.stockCodes) || input.stockCodes.length < 1 || input.stockCodes.length > 100 || input.stockCodes.some(code => typeof code !== 'string' || code.length !== 6 || /[^0-9]/.test(code)) || new Set(input.stockCodes).size !== input.stockCodes.length) return branch('defect', 'VALIDATION', 'stockCodes must contain one to one hundred unique six-digit codes');
     let credentials: Credentials;
     try { credentials = await this.client.credentials.resolve(call, call.context.cancellationSignal); }
     catch { return branch('defect', 'AUTHENTICATION', 'Lixinger token is unavailable or invalid'); }
     const token = credentials.token instanceof SecretString ? credentials.token.reveal() : '';
-    if (!token || token.length > 512 || !/^[!-~]+$/.test(token)) return branch('defect', 'AUTHENTICATION', 'Lixinger token is unavailable or invalid');
+    if (!token || token.length > 512 || /[^!-~]/.test(token)) return branch('defect', 'AUTHENTICATION', 'Lixinger token is unavailable or invalid');
     let response: ProviderResponse;
     try {
       response = await this.client.send({ url: `${this.client.baseUrl}/api/cn/company`, method: 'POST',
@@ -64,20 +64,28 @@ export class ListStockCompaniesOperation implements Query<ListStockCompaniesInpu
     const delay = getRetryAfter(response.headers);
     if (response.status === 429) return retry('RATE_LIMIT', 'Lixinger rate limited the request', delay);
     if (response.status === 408 || response.status >= 500) return retry('AVAILABILITY', 'Lixinger temporarily unavailable', delay);
+    if (response.body.byteLength > this.client.maxResponseBytes) return branch('invalidResponse', 'RESPONSE_TOO_LARGE', 'Lixinger response exceeded the configured limit');
     if (response.status !== 200) return branch('providerRejected', response.status === 401 ? 'AUTHENTICATION' : response.status === 403 ? 'AUTHORIZATION' : 'PROVIDER_REJECTION', `Lixinger rejected the request with HTTP ${response.status}`);
-    let document: unknown;
-    try { document = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(response.body)) as unknown; }
-    catch { return branch('invalidResponse', 'PROTOCOL', 'Lixinger returned invalid company data'); }
-    if (!isRecord(document) || !Number.isInteger(document.code)) return branch('invalidResponse', 'PROTOCOL', 'Lixinger returned invalid company data');
-    if (document.code !== 1) return branch('providerRejected', 'PROVIDER_REJECTION', `Lixinger rejected the request, code ${document.code}`);
-    if (!Array.isArray(document.data) || document.data.length > input.stockCodes.length) return branch('invalidResponse', 'PROTOCOL', 'Lixinger returned invalid company count');
+    let code: bigint;
+    let companies: StockCompany[];
+    let hasData: boolean;
+    try {
+      const wire: unknown = JSON.parse(new TextDecoder().decode(response.body), (key, value: unknown, context?: {source?: string}) => {
+        if (key.toLowerCase() === 'code' && typeof value === 'number' && context?.source && context.source.length <= 20 && /^-?(?:0|[1-9][0-9]*)$/.test(context.source)) return BigInt(context.source);
+        return isRecord(value) ? Object.fromEntries(Object.entries(value).map(([name, field]) => [name.toLowerCase(), field])) : value;
+      });
+      if (!isRecord(wire) || typeof wire.code !== 'bigint' || BigInt.asIntN(64, wire.code) !== wire.code) throw new TypeError();
+      code = wire.code;
+      hasData = wire.data !== null && wire.data !== undefined;
+      if (hasData && !Array.isArray(wire.data)) throw new TypeError();
+      companies = Array.isArray(wire.data) ? wire.data.map(decodeCompany) : [];
+    } catch { return branch('invalidResponse', 'PROTOCOL', 'Lixinger returned invalid company data'); }
+    if (code !== 1n) return branch('providerRejected', 'PROVIDER_REJECTION', 'Lixinger rejected the request');
+    if (!hasData || companies.length > input.stockCodes.length) return branch('invalidResponse', 'PROTOCOL', 'Lixinger returned invalid company count');
     const requested = new Set(input.stockCodes);
-    const seen = new Set<string>();
-    const companies: StockCompany[] = [];
-    for (const item of document.data as unknown[]) {
-      if (!isRecord(item) || typeof item.stockCode !== 'string' || !requested.has(item.stockCode) || seen.has(item.stockCode) || typeof item.name !== 'string' || !item.name || item.name.length > 512 || !['sh','sz','bj'].includes(String(item.exchange)) || (item.listingStatus !== undefined && (typeof item.listingStatus !== 'string' || item.listingStatus.length > 128))) return branch('invalidResponse', 'PROTOCOL', 'Lixinger returned invalid company metadata');
-      seen.add(item.stockCode);
-      companies.push({ stockCode: item.stockCode, name: item.name, exchange: item.exchange as string, listingStatus: item.listingStatus as string ?? '' });
+    for (const company of companies) {
+      if (!requested.delete(company.stockCode) || !company.name || Buffer.byteLength(company.name) > 512 || !['sh','sz','bj'].includes(company.exchange) || Buffer.byteLength(company.listingStatus) > 128) return branch('invalidResponse', 'PROTOCOL', 'Lixinger returned invalid company metadata');
+      if (Object.values(company).some(field => field.includes(token))) return branch('defect', 'AUTHENTICATION', 'Lixinger returned the connection credential');
     }
     return newQueryBranch('listed', { companies });
   }
@@ -87,3 +95,13 @@ function getRetryAfter(headers: ProviderResponse['headers']): number { const val
 function failure(kind: Failure['kind'], message: string): Failure { return { provider: 'lixinger', operation: 'listStockCompanies', kind, message }; }
 function branch(id: string, kind: Failure['kind'], message: string): QueryAttempt<ListStockCompaniesOutput> { return newQueryBranch(id, emptyOutput, {}, failure(kind, message)); }
 function retry(kind: Failure['kind'], message: string, delayMs = 0): QueryAttempt<ListStockCompaniesOutput> { return newQueryRetry(failure(kind, message), delayMs); }
+
+function decodeCompany(value: unknown): StockCompany {
+  if (value !== null && !isRecord(value)) throw new TypeError('Invalid company record');
+  function field(name: string): string {
+    const text = (value as Record<string, unknown> | null)?.[name] ?? '';
+    if (typeof text !== 'string') throw new TypeError('Invalid company field');
+    return text;
+  }
+  return { stockCode: field('stockcode'), name: field('name'), exchange: field('exchange'), listingStatus: field('listingstatus') };
+}

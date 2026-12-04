@@ -1,6 +1,6 @@
 {
   "name": "@superdurable/connector-google-sheets",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "description": "Google Sheets operations for Dex Flows",
   "repository": {
     "type": "git",

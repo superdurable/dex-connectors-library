@@ -2,6 +2,8 @@
 # SPDX-License-Identifier: MIT
 """Runnable Qince listDepartments Flow."""
 
+from dataclasses import dataclass
+
 import dex
 from dex_connectors.sdk import QueryResult
 
@@ -16,15 +18,20 @@ CONNECTION_NAME = "qince"
 _RESULT = dex.Attribute("qince-result", ListDepartmentsOutput)
 
 
-def map_to_operation_input(request: ListDepartmentsInput) -> ListDepartmentsInput:
-    """Forward the provider request."""
-    return request
+@dataclass(frozen=True)
+class DepartmentDirectoryRequest:
+    """Request the organization directory bound to the Worker's static connection."""
+
+
+def map_to_operation_input(request: DepartmentDirectoryRequest) -> ListDepartmentsInput:
+    """Build the empty OpenAPI department query."""
+    return ListDepartmentsInput()
 
 
 # dex:group group-id:qince group-label:"Qince"
 # dex:explanation text:"Start the Qince query."
-class _StartQuery(dex.Step[ListDepartmentsInput]):
-    def execute(self, context: dex.Context, input: ListDepartmentsInput) -> dex.StepDecision:
+class _StartQuery(dex.Step[DepartmentDirectoryRequest]):
+    def execute(self, context: dex.Context, input: DepartmentDirectoryRequest) -> dex.StepDecision:
         return dex.go_to(dex.StepRef("CallProvider"), input)
 
 
@@ -36,7 +43,7 @@ class _CompleteQuery(dex.Step[QueryResult[ListDepartmentsOutput]]):
         return dex.graceful_complete(input.value)
 
 
-class ListDepartmentsFlow(dex.Flow[ListDepartmentsInput]):
+class ListDepartmentsFlow(dex.Flow[DepartmentDirectoryRequest]):
     """Run one Qince query through the static connection."""
 
     def __init__(self, connection: Connection) -> None:
@@ -46,7 +53,7 @@ class ListDepartmentsFlow(dex.Flow[ListDepartmentsInput]):
         self._complete = _CompleteQuery()
         self._call = new_list_departments_step(
             step_type="CallProvider",
-            step_input_type=ListDepartmentsInput,
+            step_input_type=DepartmentDirectoryRequest,
             annotations={
                 "groupId": "qince",
                 "groupLabel": "Qince",
@@ -62,7 +69,7 @@ class ListDepartmentsFlow(dex.Flow[ListDepartmentsInput]):
         """Return this example's stable Flow identity."""
         return "ListDepartmentsQince"
 
-    def get_steps(self) -> dex.StepList[ListDepartmentsInput]:
+    def get_steps(self) -> dex.StepList[DepartmentDirectoryRequest]:
         """Register the provider and persistence Steps."""
         return dex.StepList.start_step(self._start).other_steps(self._call, self._complete)
 

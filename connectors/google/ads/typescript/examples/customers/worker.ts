@@ -7,12 +7,20 @@ import { Registry, Worker, openBlobCache } from '@superdurable/dex';
 import { loadFromEnvironment } from '@superdurable/connectors-sdk/projectconfig';
 import { newProjectConnection } from '../../src/index.js';
 import { ConnectionName, CustomersFlow } from './flow.js';
+import { ListCampaignsFlow, GetCampaignFlow, CreateCampaignFlow, UpdateCampaignStatusFlow, RemoveCampaignFlow } from './campaigns.js';
 
 /** Run the Customers example with its static project connection. */
 export async function runCustomersWorker(signal: AbortSignal): Promise<void> {
   const project = await loadFromEnvironment();
   const connection = newProjectConnection(project, ConnectionName);
-  const registry = new Registry([new CustomersFlow(connection)]);
+  const registry = new Registry([
+    new CustomersFlow(connection),
+    new ListCampaignsFlow(connection),
+    new GetCampaignFlow(connection),
+    new CreateCampaignFlow(connection),
+    new UpdateCampaignStatusFlow(connection),
+    new RemoveCampaignFlow(connection),
+  ]);
   const blobCache = openBlobCache({ directory: process.env.DEX_BLOB_CACHE_DIR || join(tmpdir(), 'dex-google-ads-ts-blobs'), maxBytes: 1 << 30 });
   const worker = new Worker(registry, blobCache, { serverAddress: process.env.DEX_FLOW_SERVICE_ADDRESS || '127.0.0.1:8801' });
   try {

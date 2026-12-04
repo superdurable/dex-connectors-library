@@ -5,7 +5,193 @@
 import { goToBranch, newMutationStep, type Mutation, type MutationResult, type MutationStep, type MutationStepConfig, newQueryStep, type Query, type QueryResult, type QueryStep, type QueryStepConfig } from '@superdurable/connectors-sdk';
 import type { StepTarget } from '@superdurable/dex';
 import type { Connection } from './connection.js';
-import type { GetValuesInput, GetValuesOutput, FindRowInput, FindRowOutput, UpsertRowInput, UpsertRowOutput } from './models.js';
+import type { GetSpreadsheetInput, SpreadsheetInfo, CreateSpreadsheetInput, DeleteSpreadsheetInput, DeletedSpreadsheet, CreateSheetInput, SpreadsheetTab, DeleteSheetInput, DeletedSheet, ClearValuesInput, ClearedValues, GetValuesInput, GetValuesOutput, FindRowInput, FindRowOutput, AppendRowInput, RowWriteResult, UpdateRowInput, UpsertRowInput, UpsertRowOutput } from './models.js';
+
+/** Configuration for the getSpreadsheet connector Step. */
+export interface GetSpreadsheetStepConfig<StepInput, OperationInput = GetSpreadsheetInput, OperationOutput = SpreadsheetInfo> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getSpreadsheet(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Google returned spreadsheet metadata. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** The spreadsheet is unavailable. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Google conclusively rejected the read. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Google returned malformed metadata. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local spreadsheet ID or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getSpreadsheet Step from a named connection. */
+export function newGetSpreadsheetStep<StepInput, OperationInput = GetSpreadsheetInput, OperationOutput = SpreadsheetInfo>(configuration: GetSpreadsheetStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getSpreadsheet(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the createSpreadsheet connector Step. */
+export interface CreateSpreadsheetStepConfig<StepInput, OperationInput = CreateSpreadsheetInput, OperationOutput = SpreadsheetInfo> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ createSpreadsheet(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Google created the spreadsheet. */
+  created: StepTarget<MutationResult<OperationOutput>>;
+  /** Google conclusively rejected the create. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** The send cap was reached without a returned spreadsheet ID. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local title or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the createSpreadsheet Step from a named connection. */
+export function newCreateSpreadsheetStep<StepInput, OperationInput = CreateSpreadsheetInput, OperationOutput = SpreadsheetInfo>(configuration: CreateSpreadsheetStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, created, providerRejected, uncertain, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.createSpreadsheet(), connection: connection.reference, branches: [
+    goToBranch("created", created),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the deleteSpreadsheet connector Step. */
+export interface DeleteSpreadsheetStepConfig<StepInput, OperationInput = DeleteSpreadsheetInput, OperationOutput = DeletedSpreadsheet> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ deleteSpreadsheet(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Google deleted the spreadsheet or it was already absent. */
+  deleted: StepTarget<MutationResult<OperationOutput>>;
+  /** Google conclusively rejected the delete. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local spreadsheet ID or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the deleteSpreadsheet Step from a named connection. */
+export function newDeleteSpreadsheetStep<StepInput, OperationInput = DeleteSpreadsheetInput, OperationOutput = DeletedSpreadsheet>(configuration: DeleteSpreadsheetStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, deleted, providerRejected, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.deleteSpreadsheet(), connection: connection.reference, branches: [
+    goToBranch("deleted", deleted),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the createSheet connector Step. */
+export interface CreateSheetStepConfig<StepInput, OperationInput = CreateSheetInput, OperationOutput = SpreadsheetTab> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ createSheet(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Google added the tab. */
+  created: StepTarget<MutationResult<OperationOutput>>;
+  /** The spreadsheet does not exist. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Google rejected the new tab. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Google returned malformed tab metadata. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local spreadsheet ID or title is invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the createSheet Step from a named connection. */
+export function newCreateSheetStep<StepInput, OperationInput = CreateSheetInput, OperationOutput = SpreadsheetTab>(configuration: CreateSheetStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, created, notFound, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.createSheet(), connection: connection.reference, branches: [
+    goToBranch("created", created),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the deleteSheet connector Step. */
+export interface DeleteSheetStepConfig<StepInput, OperationInput = DeleteSheetInput, OperationOutput = DeletedSheet> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ deleteSheet(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Google deleted the tab or it was already absent. */
+  deleted: StepTarget<MutationResult<OperationOutput>>;
+  /** The spreadsheet does not exist. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Google rejected the tab deletion. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local spreadsheet or tab ID is invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the deleteSheet Step from a named connection. */
+export function newDeleteSheetStep<StepInput, OperationInput = DeleteSheetInput, OperationOutput = DeletedSheet>(configuration: DeleteSheetStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, deleted, notFound, providerRejected, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.deleteSheet(), connection: connection.reference, branches: [
+    goToBranch("deleted", deleted),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the clearValues connector Step. */
+export interface ClearValuesStepConfig<StepInput, OperationInput = ClearValuesInput, OperationOutput = ClearedValues> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ clearValues(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Google cleared the range. */
+  cleared: StepTarget<MutationResult<OperationOutput>>;
+  /** The spreadsheet or range does not exist. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Google rejected the clear. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Google returned malformed clear metadata. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local spreadsheet ID or range is invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the clearValues Step from a named connection. */
+export function newClearValuesStep<StepInput, OperationInput = ClearValuesInput, OperationOutput = ClearedValues>(configuration: ClearValuesStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, cleared, notFound, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.clearValues(), connection: connection.reference, branches: [
+    goToBranch("cleared", cleared),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
 
 /** Configuration for the getValues connector Step. */
 export interface GetValuesStepConfig<StepInput, OperationInput = GetValuesInput, OperationOutput = GetValuesOutput> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
@@ -68,6 +254,71 @@ export function newFindRowStep<StepInput, OperationInput = FindRowInput, Operati
     ...(conflict ? [goToBranch("conflict", conflict)] : []),
     ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
     ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the appendRow connector Step. */
+export interface AppendRowStepConfig<StepInput, OperationInput = AppendRowInput, OperationOutput = RowWriteResult> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ appendRow(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Google appended the row. */
+  appended: StepTarget<MutationResult<OperationOutput>>;
+  /** The spreadsheet or sheet does not exist. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Google rejected the append. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Retired. Malformed append metadata leaves the write unconfirmed. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** The bounded send cap ended without confirmation. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local spreadsheet ID, tab, or values are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the appendRow Step from a named connection. */
+export function newAppendRowStep<StepInput, OperationInput = AppendRowInput, OperationOutput = RowWriteResult>(configuration: AppendRowStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, appended, notFound, providerRejected, invalidResponse, uncertain, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.appendRow(), connection: connection.reference, branches: [
+    goToBranch("appended", appended),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the updateRow connector Step. */
+export interface UpdateRowStepConfig<StepInput, OperationInput = UpdateRowInput, OperationOutput = RowWriteResult> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ updateRow(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Google replaced the row. */
+  updated: StepTarget<MutationResult<OperationOutput>>;
+  /** The spreadsheet or sheet does not exist. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Google rejected the replacement. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local spreadsheet ID, tab, row, or values are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the updateRow Step from a named connection. */
+export function newUpdateRowStep<StepInput, OperationInput = UpdateRowInput, OperationOutput = RowWriteResult>(configuration: UpdateRowStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, updated, notFound, providerRejected, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.updateRow(), connection: connection.reference, branches: [
+    goToBranch("updated", updated),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
     ...(defect ? [goToBranch("defect", defect)] : []),
   ] });
 }

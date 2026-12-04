@@ -13,6 +13,28 @@ from dex_connectors.sdk.projectconfig import load_from_environment
 from dex_connectors.atlassian_bitbucket import new_project_connection
 
 from .flow import CONNECTION_NAME, ResourceReadFlow
+from .operations import (
+    CreateBranchFlow,
+    CreatePullRequestCommentFlow,
+    CreatePullRequestFlow,
+    CreateRepositoryFlow,
+    DeclinePullRequestFlow,
+    DeleteBranchFlow,
+    DeletePullRequestCommentFlow,
+    DeleteRepositoryFlow,
+    GetBranchFlow,
+    GetPullRequestCommentFlow,
+    GetPullRequestFlow,
+    GetRepositoryFlow,
+    ListBranchesFlow,
+    ListPullRequestCommentsFlow,
+    MergePullRequestFlow,
+    ResolvePullRequestCommentFlow,
+    UnresolvePullRequestCommentFlow,
+    UpdatePullRequestCommentFlow,
+    UpdatePullRequestTitleFlow,
+    UpdateRepositoryFlow,
+)
 
 
 async def run_worker() -> None:
@@ -22,7 +44,32 @@ async def run_worker() -> None:
     cache = None
     try:
         connection = new_project_connection(project, CONNECTION_NAME)
-        registry = dex.Registry([ResourceReadFlow(connection)], allow_async_handlers=True)
+        registry = dex.Registry(
+            [
+                ResourceReadFlow(connection),
+                ListBranchesFlow(connection),
+                GetBranchFlow(connection),
+                CreateBranchFlow(connection),
+                DeleteBranchFlow(connection),
+                ListPullRequestCommentsFlow(connection),
+                GetPullRequestCommentFlow(connection),
+                CreatePullRequestCommentFlow(connection),
+                UpdatePullRequestCommentFlow(connection),
+                DeletePullRequestCommentFlow(connection),
+                ResolvePullRequestCommentFlow(connection),
+                UnresolvePullRequestCommentFlow(connection),
+                CreatePullRequestFlow(connection),
+                MergePullRequestFlow(connection),
+                DeclinePullRequestFlow(connection),
+                CreateRepositoryFlow(connection),
+                UpdateRepositoryFlow(connection),
+                DeleteRepositoryFlow(connection),
+                GetRepositoryFlow(connection),
+                GetPullRequestFlow(connection),
+                UpdatePullRequestTitleFlow(connection),
+            ],
+            allow_async_handlers=True,
+        )
         cache_directory = os.environ.get(
             "DEX_BLOB_CACHE_DIR", str(Path(tempfile.gettempdir()) / "dex-bitbucket-resource-read-blobs")
         )

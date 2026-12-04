@@ -138,6 +138,9 @@ func (operation CreateInterviewScheduleOperation) Invoke(call sdkgo.Call, input 
 		return sdkgo.NewMutationRetry[InterviewScheduleSummary](failure(sdkgo.FailureProtocol, "Ashby accepted scheduling but returned an unusable response"), 0)
 	}
 	if code != "" {
+		if !isDefiniteAshbyBusinessRefusal(response.body) {
+			return sdkgo.NewMutationRetry[InterviewScheduleSummary](failure(sdkgo.FailureTransport, "Ashby write response does not prove refusal"), 0)
+		}
 		if decision.MaximumPriorSends > 0 {
 			return sdkgo.NewMutationRetry[InterviewScheduleSummary](failure(sdkgo.FailureProviderRejection, "an earlier schedule may have succeeded"), 0)
 		}

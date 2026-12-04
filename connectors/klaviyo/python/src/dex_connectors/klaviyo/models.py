@@ -11,9 +11,11 @@ from ._generated.models import (
 from ._generated.models import (
     GetProfileInput as GetProfileInput,
 )
+from ._generated.models import ListProfilesInput as ListProfilesInput
 from ._generated.models import (
     Profile as Profile,
 )
+from ._generated.models import ProfilesPage as ProfilesPage
 
 GetProfileInput.__doc__ = "Klaviyo profile ID; it must not contain /, ?, &, or #."
 Profile.__doc__ = "Profile ID and email address, which can be blank."

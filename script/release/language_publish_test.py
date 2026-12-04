@@ -20,7 +20,7 @@ from io import BytesIO
 from pathlib import Path
 from unittest.mock import patch
 
-from script.release import language_publish
+from script.release import component_release, language_publish
 
 
 def item(name: str, language: str = "python") -> dict[str, str]:
@@ -374,6 +374,52 @@ class SelectGoReleasesTests(unittest.TestCase):
         self.assertNotIn("dex-connector-deferred", lookups)
         self.assertEqual(4, selection["pending_count"])
 
+    def test_java_and_rust_sdk_holds_defer_or_reject_without_stopping_other_languages(self) -> None:
+        registry_lookups = []
+        hold_lookups = []
+        holds = {"connectors/acme/java/": ("sdk_release_pending", "its required SDK release does not exist yet"),
+                 "connectors/acme/rust/": ("rust_registry_lock_pending", "Cargo.lock still locks a path SDK"),
+                 "connectors/wrong/java/": ("sdk_requirement_invalid", "it requires sdkjava/v0.1.9")}
+
+        def project_exists(language: str, package: str) -> bool:
+            registry_lookups.append((language, package))
+            return False
+
+        def sdk_release_hold(entry: dict[str, str]) -> tuple[str, str] | None:
+            hold_lookups.append(entry["tag_prefix"])
+            return holds.get(entry["tag_prefix"])
+
+        selection = select(
+            [item("acme"), item("acme", "typescript"), item("acme", "java"), item("acme", "rust"),
+             item("wrong", "java"), item("released-sdk", "rust")], 3,
+            project_exists=project_exists, pypi_release_exists=never_on_pypi, sdk_release_hold=sdk_release_hold)
+        self.assertEqual(["acme"], names(selection["github_first"]))
+        self.assertEqual(["acme", "released-sdk"], names(selection["first"]))
+        self.assertEqual([("connectors/acme/java/", "sdk_release_pending"),
+                          ("connectors/acme/rust/", "rust_registry_lock_pending")],
+                         [(entry["tag_prefix"], entry["defer_reason"]) for entry in selection["deferred"]])
+        self.assertEqual([("connectors/wrong/java/", "sdk_requirement_invalid")],
+                         [(entry["tag_prefix"], entry["reject_reason"]) for entry in selection["rejected"]])
+        self.assertEqual(["connectors/acme/java/", "connectors/acme/rust/", "connectors/wrong/java/",
+                          "connectors/released-sdk/rust/"], hold_lookups,
+                         "only Java and Rust packages check their SDK release")
+        self.assertEqual([("python", "dex-connector-acme"), ("typescript", "dex-connector-acme"),
+                          ("rust", "dex-connector-released-sdk")], registry_lookups)
+        self.assertEqual(6, selection["pending_count"])
+
+        with tempfile.TemporaryDirectory() as temporary:
+            summary = language_publish.summarize(selection["updates"] + selection["first"]
+                                                 + selection["github_first"], Path(temporary),
+                                                 selection["deferred"], selection["rejected"])
+            summary_path = Path(temporary) / "summary.md"
+            language_publish.write_step_summary(summary_path, summary)
+            summary_text = summary_path.read_text(encoding="utf-8")
+        self.assertIn("connectors/wrong/java/v0.1.0", summary["failed"])
+        self.assertEqual({"connectors/wrong/java/v0.1.0": "sdk_requirement_invalid"}, summary["failed_reasons"])
+        self.assertIn("connectors/wrong/java/v0.1.0 (sdk_requirement_invalid)", summary_text)
+        self.assertIn("connectors/acme/rust/v0.1.0 (rust_registry_lock_pending)", summary_text)
+
+
     def test_select_command_writes_capped_go_matrix_and_defers_its_languages(self) -> None:
         go_items = [go_item(f"connector-{index:03}", "first_release") for index in range(100)]
         language_items = [item(f"connector-{index:03}", language)
@@ -415,6 +461,277 @@ class SelectGoReleasesTests(unittest.TestCase):
         self.assertEqual({"go_release_deferred"}, {entry["defer_reason"] for entry in selection["deferred"]})
         self.assertEqual(85, len(selection["go_deferred"]))
         self.assertIn("- deferred (go_release_cap): 85", summary)
+
+
+class SDKReadinessLookup(component_release.DependencyReleaseLookup):
+    """Reads tags and main reachability from the temporary repository and fakes GitHub releases and registries."""
+
+    def __init__(self) -> None:
+        super().__init__("main")
+        self.sdk_assets: dict[str, frozenset[str]] = {}
+        self.published: set[tuple[str, str]] = set()
+        self.release_lookups: list[str] = []
+
+    def mark_ready(self, language: str, version: str) -> None:
+        self.sdk_assets[component_release.LANGUAGE_SDK_TAG_PREFIXES[language] + "v" + version] = frozenset(
+            {"language-release.json"})
+        self.published.add((language, version))
+
+    def release_asset_names(self, tag: str, allow_missing: bool = False) -> frozenset[str]:
+        self.release_lookups.append(tag)
+        return self.sdk_assets.get(tag, frozenset())
+
+    def is_language_sdk_published(self, language: str, version: str) -> bool:
+        return (language, version) in self.published
+
+
+class SDKReleaseHoldFinderTests(unittest.TestCase):
+    """Runs SDKReleaseHoldFinder against a temporary git repository with Java and Rust packages."""
+
+    def setUp(self) -> None:
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        self.repository = Path(temporary.name)
+        self.git("init", "-b", "main")
+        self.write_sdks("0.1.0")
+        self.write_java_package("0.1.0")
+        self.write_rust_package("0.1.0", lock_source=None)
+        self.commit("initial packages")
+        previous = Path.cwd()
+        os.chdir(self.repository)
+        self.addCleanup(os.chdir, previous)
+        self.lookup = SDKReadinessLookup()
+
+    def git(self, *arguments: str) -> None:
+        subprocess.run(("git", *arguments), cwd=self.repository, check=True, capture_output=True)
+
+    def commit(self, message: str) -> None:
+        self.git("add", ".")
+        self.git("-c", "user.name=Release Test", "-c", "user.email=release-test@example.com", "commit", "-m", message)
+
+    def write_file(self, path: str, contents: str) -> None:
+        (self.repository / path).parent.mkdir(parents=True, exist_ok=True)
+        (self.repository / path).write_text(contents, encoding="utf-8")
+
+    def write_sdks(self, version: str) -> None:
+        self.write_file("sdkjava/build.gradle",
+                        f"version = providers.gradleProperty('releaseVersion').getOrElse('{version}-SNAPSHOT')\n")
+        self.write_file("sdkrust/Cargo.toml", f'[package]\nname = "dex-connectors-sdk"\nversion = "{version}"\n')
+
+    def write_java_package(self, sdk_version: str, directory: str = "connectors/acme") -> None:
+        self.write_file(f"{directory}/java/gradle.properties", f"dexConnectorsSdkVersion={sdk_version}\n")
+
+    def write_rust_package(self, sdk_version: str, lock_source: str | None, directory: str = "connectors/acme",
+                           manifest_suffix: str = "") -> None:
+        self.write_file(f"{directory}/rust/Cargo.toml",
+                        '[package]\nname = "dex-connector-acme"\nversion = "0.1.0"\n\n'
+                        f'[dependencies]\ndex-connectors-sdk = "={sdk_version}"\n' + manifest_suffix)
+        source_line = f'source = "{lock_source}"\n' if lock_source else ""
+        self.write_file(f"{directory}/rust/Cargo.lock",
+                        f'version = 4\n\n[[package]]\nname = "dex-connectors-sdk"\nversion = "{sdk_version}"\n'
+                        + source_line)
+
+    def hold(self, entry: dict[str, str]) -> tuple[str, str] | None:
+        return language_publish.SDKReleaseHoldFinder(self.lookup)(entry)
+
+    def reason(self, entry: dict[str, str]) -> str | None:
+        hold = self.hold(entry)
+        return hold[0] if hold else None
+
+    def test_pending_sdk_release_defers_both_languages(self) -> None:
+        self.assertEqual("sdk_release_pending", self.reason(item("acme", "java")))
+        self.assertEqual("sdk_release_pending", self.reason(item("acme", "rust")))
+
+    def test_a_missing_sdk_version_that_is_not_the_in_repository_one_is_rejected(self) -> None:
+        self.write_java_package("0.1.9")
+        self.write_rust_package("0.1.9", lock_source=None)
+        self.assertEqual("sdk_requirement_invalid", self.reason(item("acme", "java")))
+        self.assertEqual("sdk_requirement_invalid", self.reason(item("acme", "rust")))
+        self.assertEqual("sdk_requirement_invalid", self.reason(item("absent", "rust")),
+                         "an unreadable requirement is rejected")
+
+    def test_an_sdk_tag_waits_for_its_github_release_and_registry_while_other_languages_enqueue(self) -> None:
+        self.git("tag", "sdkjava/v0.1.0")
+        self.assertEqual("sdk_release_incomplete", self.reason(item("acme", "java")), "tag only")
+        self.lookup.sdk_assets["sdkjava/v0.1.0"] = frozenset({"language-release.json"})
+        self.assertEqual("sdk_registry_pending", self.reason(item("acme", "java")), "registry not ready")
+        self.lookup.published.add(("java", "0.1.0"))
+        self.assertIsNone(self.reason(item("acme", "java")), "fully ready")
+
+        self.lookup.published.clear()
+        selection = select([item("acme"), item("acme", "java"), item("acme", "typescript")], 3,
+                           project_exists=lambda _language, _package: False, pypi_release_exists=never_on_pypi,
+                           sdk_release_hold=language_publish.SDKReleaseHoldFinder(self.lookup))
+        self.assertEqual(["acme"], names(selection["github_first"]))
+        self.assertEqual(["acme"], names(selection["first"]))
+        self.assertEqual([("connectors/acme/java/", "sdk_registry_pending")],
+                         [(entry["tag_prefix"], entry["defer_reason"]) for entry in selection["deferred"]])
+
+    def test_each_sdk_tag_is_checked_once_per_run(self) -> None:
+        self.git("tag", "sdkjava/v0.1.0")
+        self.lookup.mark_ready("java", "0.1.0")
+        self.write_java_package("0.1.0", directory="connectors/other")
+        finder = language_publish.SDKReleaseHoldFinder(self.lookup)
+        self.assertIsNone(finder(item("acme", "java")))
+        self.assertIsNone(finder(item("other", "java")))
+        self.assertEqual(["sdkjava/v0.1.0"], self.lookup.release_lookups)
+
+    def test_an_sdk_tag_that_main_cannot_reach_is_rejected(self) -> None:
+        self.git("checkout", "-q", "-b", "side")
+        self.write_file("side.txt", "side\n")
+        self.commit("side commit")
+        self.git("tag", "sdkjava/v0.1.0")
+        self.git("checkout", "-q", "main")
+        self.lookup.mark_ready("java", "0.1.0")
+        self.assertEqual("sdk_release_not_on_main", self.reason(item("acme", "java")))
+
+    def test_lookup_failures_defer_as_infrastructure_failures(self) -> None:
+        with patch.object(self.lookup, "has_tag",
+                          side_effect=component_release.GitTagLookupError("cannot read git tag: bad ref")):
+            self.assertEqual(("sdk_release_lookup_failure", "cannot read git tag: bad ref"),
+                             self.hold(item("acme", "java")))
+        self.git("tag", "sdkjava/v0.1.0")
+        with patch.object(self.lookup, "release_asset_names", side_effect=RuntimeError("rate limited")):
+            reason, detail = self.hold(item("acme", "java"))
+        self.assertEqual("sdk_release_lookup_failure", reason)
+        self.assertIn("rate limited", detail)
+        selection = select([item("acme", "java")], 3, project_exists=lambda _language, _package: False,
+                           sdk_release_hold=lambda _entry: ("sdk_release_lookup_failure", "bad ref"))
+        self.assertEqual([], selection["rejected"])
+        self.assertEqual("sdk_release_lookup_failure", selection["deferred"][0]["defer_reason"])
+
+    def test_rust_waits_for_a_crates_io_lockfile_and_rejects_any_other_source(self) -> None:
+        self.git("tag", "sdkrust/v0.1.0")
+        self.lookup.mark_ready("rust", "0.1.0")
+        self.assertEqual("rust_registry_lock_pending", self.reason(item("acme", "rust")))
+        self.write_rust_package("0.1.0", lock_source="registry+https://github.com/rust-lang/crates.io-index")
+        self.assertIsNone(self.reason(item("acme", "rust")))
+        self.write_rust_package("0.1.0", lock_source="sparse+https://index.crates.io/")
+        self.assertIsNone(self.reason(item("acme", "rust")))
+        self.write_rust_package("0.1.0", lock_source="registry+https://example.com/index")
+        reason, detail = self.hold(item("acme", "rust"))
+        self.assertEqual("sdk_requirement_invalid", reason)
+        self.assertIn("connectors/acme/rust/Cargo.lock: package[0].source", detail)
+
+    def test_wrong_toml_types_reject_only_that_package(self) -> None:
+        self.git("tag", "sdkrust/v0.1.0")
+        self.lookup.mark_ready("rust", "0.1.0")
+        self.write_rust_package("0.1.0", lock_source=None, directory="connectors/bad-target",
+                                manifest_suffix="\n[target]\nbad = false\n")
+        self.write_rust_package("0.1.0", lock_source=None, directory="connectors/bad-lock")
+        self.write_file("connectors/bad-lock/rust/Cargo.lock", "version = 4\npackage = 1\n")
+        sdk_lock_entry = 'version = 4\n\n[[package]]\nname = "dex-connectors-sdk"\nversion = "0.1.0"\n'
+        self.write_rust_package("0.1.0", lock_source=None, directory="connectors/array-source")
+        self.write_file("connectors/array-source/rust/Cargo.lock", sdk_lock_entry + "source = []\n")
+        self.write_rust_package("0.1.0", lock_source=None, directory="connectors/table-source")
+        self.write_file("connectors/table-source/rust/Cargo.lock", sdk_lock_entry + 'source = { index = "bad" }\n')
+        bad_packages = ["bad-target", "bad-lock", "array-source", "table-source"]
+        selection = select([item(name, "rust") for name in bad_packages] + [item("acme", "typescript")], 3,
+                           project_exists=lambda _language, _package: False,
+                           sdk_release_hold=language_publish.SDKReleaseHoldFinder(self.lookup))
+        self.assertEqual(["acme"], names(selection["first"]))
+        self.assertEqual(bad_packages, names(selection["rejected"]))
+        self.assertEqual({"sdk_requirement_invalid"}, {entry["reject_reason"] for entry in selection["rejected"]})
+        self.assertIn("connectors/bad-target/rust/Cargo.toml: target.bad must be a table",
+                      self.hold(item("bad-target", "rust"))[1])
+        self.assertIn("connectors/bad-lock/rust/Cargo.lock: package must be an array of tables",
+                      self.hold(item("bad-lock", "rust"))[1])
+        for name in ("array-source", "table-source"):
+            self.assertIn(f"connectors/{name}/rust/Cargo.lock: package[0].source must be a string",
+                          self.hold(item(name, "rust"))[1])
+        output_path = self.repository / "selection-output"
+        language_publish.write_selection_outputs(output_path, selection, {"selected": [], "deferred": []})
+        self.assertIn("rejected_count=4\n", output_path.read_text(encoding="utf-8"))
+
+    def selection_outputs(self, selection: dict[str, object]) -> dict[str, str]:
+        output_path = self.repository / "selection-output"
+        output_path.unlink(missing_ok=True)
+        language_publish.write_selection_outputs(output_path, selection, {"selected": [], "deferred": []})
+        return dict(line.split("=", 1) for line in output_path.read_text(encoding="utf-8").splitlines())
+
+    def test_sdk_lookup_failures_are_counted_until_a_later_run_recovers(self) -> None:
+        self.git("tag", "sdkjava/v0.1.0")
+
+        def run_selection() -> dict[str, object]:
+            return select([item("acme", "java"), item("acme", "typescript")], 3,
+                          project_exists=lambda _language, _package: False,
+                          sdk_release_hold=language_publish.SDKReleaseHoldFinder(self.lookup))
+
+        self.lookup.sdk_assets["sdkjava/v0.1.0"] = frozenset({"language-release.json"})
+        with patch.object(self.lookup, "is_language_sdk_published", side_effect=ValueError("HTTP 403")):
+            failing = run_selection()
+        self.assertEqual([("connectors/acme/java/", "sdk_release_lookup_failure")],
+                         [(entry["tag_prefix"], entry["defer_reason"]) for entry in failing["deferred"]])
+        self.assertEqual(["acme"], names(failing["first"]), "other languages still enqueue")
+        self.assertEqual(("0", "1"), (self.selection_outputs(failing)["rejected_count"],
+                                      self.selection_outputs(failing)["sdk_lookup_failure_count"]))
+
+        waiting = run_selection()
+        self.assertEqual("sdk_registry_pending", waiting["deferred"][0]["defer_reason"])
+        self.assertEqual("0", self.selection_outputs(waiting)["sdk_lookup_failure_count"],
+                         "an SDK that is not ready yet keeps the run green")
+
+        self.lookup.mark_ready("java", "0.1.0")
+        recovered = run_selection()
+        self.assertEqual([], recovered["deferred"])
+        self.assertEqual(["acme", "acme"], names(recovered["first"]))
+        self.assertEqual("0", self.selection_outputs(recovered)["sdk_lookup_failure_count"])
+
+    def test_an_sdk_tag_whose_object_is_missing_is_a_lookup_failure(self) -> None:
+        (self.repository / ".git/refs/tags/sdkjava").mkdir(parents=True)
+        (self.repository / ".git/refs/tags/sdkjava/v0.1.0").write_text("1" * 40 + "\n", encoding="utf-8")
+        self.lookup.mark_ready("java", "0.1.0")
+        with self.assertRaisesRegex(component_release.GitTagLookupError,
+                                    "cannot check whether main reaches sdkjava/v0.1.0: fatal"):
+            self.lookup.is_tag_reachable_from_main("sdkjava/v0.1.0")
+        reason, detail = self.hold(item("acme", "java"))
+        self.assertEqual("sdk_release_lookup_failure", reason)
+        self.assertIn("fatal", detail)
+
+    def test_a_tagged_repair_reads_the_package_at_its_language_tag(self) -> None:
+        self.git("tag", "sdkjava/v0.1.0")
+        self.lookup.mark_ready("java", "0.1.0")
+        self.git("tag", "connectors/acme/java/v0.1.0")
+        # The working tree moved on to the next, unreleased SDK version.
+        self.write_sdks("0.2.0")
+        self.write_java_package("0.2.0")
+        self.commit("require the next SDK")
+        self.assertIsNone(self.reason(item("acme", "java")), "the tagged source requires the released SDK")
+        next_version = dict(item("acme", "java"), version="v0.2.0")
+        self.assertEqual("sdk_release_pending", self.reason(next_version), "an untagged version reads the checkout")
+
+    def test_a_tagged_repair_is_rejected_when_its_tagged_source_requires_a_missing_sdk(self) -> None:
+        self.write_rust_package("0.3.0", lock_source="registry+https://github.com/rust-lang/crates.io-index")
+        self.commit("require an SDK that is never released")
+        self.git("tag", "connectors/acme/rust/v0.1.0")
+        self.git("tag", "sdkrust/v0.1.0")
+        self.lookup.mark_ready("rust", "0.1.0")
+        self.write_rust_package("0.1.0", lock_source="registry+https://github.com/rust-lang/crates.io-index")
+        self.commit("require the released SDK")
+        self.assertEqual("sdk_requirement_invalid", self.reason(item("acme", "rust")))
+        self.assertIsNone(self.reason(dict(item("acme", "rust"), version="v0.2.0")))
+
+    def test_pending_compares_with_the_planned_checkout_sdk_version(self) -> None:
+        self.git("tag", "connectors/acme/java/v0.1.0")
+        self.write_sdks("0.2.0")
+        self.commit("main moves past the never-released 0.1.0 SDK")
+        self.assertEqual("sdk_requirement_invalid", self.reason(item("acme", "java")),
+                         "a historical SDK version main moved past never stays pending")
+
+    def test_a_tagged_rust_repair_with_a_path_lock_is_rejected_with_its_recovery(self) -> None:
+        self.git("tag", "connectors/acme/rust/v0.1.0")
+        # No SDK release can fix the tagged lockfile, so the rejection precedes every SDK wait.
+        reason, detail = self.hold(item("acme", "rust"))
+        self.assertEqual("rust_tagged_path_lock", reason, "the SDK tag does not exist yet")
+        self.assertIn("release a new connector version", detail)
+        self.git("tag", "sdkrust/v0.1.0")
+        self.assertEqual("rust_tagged_path_lock", self.reason(item("acme", "rust")), "the SDK release is incomplete")
+        self.lookup.mark_ready("rust", "0.1.0")
+        self.write_rust_package("0.1.0", lock_source="registry+https://github.com/rust-lang/crates.io-index")
+        self.commit("migrate the lockfile on main")
+        reason, detail = self.hold(item("acme", "rust"))
+        self.assertEqual("rust_tagged_path_lock", reason)
+        self.assertIn("release a new connector version", detail)
 
 
 class PyPIReleaseLookupTests(unittest.TestCase):
@@ -648,7 +965,8 @@ class RegistryLookupTests(unittest.TestCase):
     def test_java_and_rust_first_releases_publish_without_a_github_first_release(self) -> None:
         selection = select([item("slack", "java"), item("gmail", "rust")], 0,
                            project_exists=lambda _language, _package: False,
-                           pypi_release_exists=lambda _package, _version: False)
+                           pypi_release_exists=lambda _package, _version: False,
+                           sdk_release_hold=lambda _item: None)
         self.assertEqual(["slack", "gmail"], names(selection["first"]))
         self.assertEqual([], selection["github_first"])
         self.assertEqual(("connectors/slack", "java", "v0.1.0"),

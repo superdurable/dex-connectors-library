@@ -88,3 +88,142 @@ class ZonesPage:
 ZonesPage.__annotations__['result'] = tuple[Zone, ...] | None
 ZonesPage.__dataclass_fields__['result'].type = tuple[Zone, ...] | None
 setattr(ZonesPage, '__module__', 'dex_connectors.cloudflare.models')
+
+
+# CreateDNSRecordInput supplies a new DNS record and its zone.
+@dataclass(frozen=True, slots=True)
+class CreateDNSRecordInput:
+    # ZoneID identifies the zone.
+    zone_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'zoneId'})
+    # Type is A, AAAA, CNAME, or TXT.
+    type: str = ''
+    # Name is the full DNS name.
+    name: str = ''
+    # Content is the address, target, or text value.
+    content: str = ''
+    # TTL is seconds, or one for Cloudflare automatic TTL.
+    ttl: int = 0
+    # Proxied enables Cloudflare proxying for eligible records.
+    proxied: bool = False
+
+
+setattr(CreateDNSRecordInput, '__module__', 'dex_connectors.cloudflare.models')
+
+
+# DNSRecord is the public part of one Cloudflare DNS record.
+@dataclass(frozen=True, slots=True)
+class DNSRecord:
+    # ID identifies the record within its zone.
+    id: str = ''
+    # Type is the DNS record type.
+    type: str = ''
+    # Name is the full DNS name.
+    name: str = ''
+    # Content is the record value.
+    content: str = ''
+    # TTL is the provider TTL in seconds; one means automatic.
+    ttl: int = 0
+    # Proxied indicates whether Cloudflare proxies the record.
+    proxied: bool = False
+
+
+setattr(DNSRecord, '__module__', 'dex_connectors.cloudflare.models')
+
+
+# PurgeEntireCacheInput identifies one zone whose complete cache should be purged.
+@dataclass(frozen=True, slots=True)
+class PurgeEntireCacheInput:
+    # ZoneID is the Cloudflare zone identifier.
+    zone_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'zoneId'})
+
+
+setattr(PurgeEntireCacheInput, '__module__', 'dex_connectors.cloudflare.models')
+
+
+# ListDNSRecordsInput selects one bounded DNS record page.
+@dataclass(frozen=True, slots=True)
+class ListDNSRecordsInput:
+    # ZoneID is the Cloudflare zone identifier.
+    zone_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'zoneId'})
+    # Page is the one-based page number; zero selects the first page.
+    page: int = _dataclass_field(default=0, metadata={'dex_json_omit_default': True})
+    # PerPage limits records per page; zero uses 100.
+    per_page: int = _dataclass_field(default=0, metadata={'dex_json_name': 'perPage', 'dex_json_omit_default': True})
+
+
+setattr(ListDNSRecordsInput, '__module__', 'dex_connectors.cloudflare.models')
+
+
+# DNSRecordsPage contains a bounded record page and provider pagination.
+@dataclass(frozen=True, slots=True)
+class DNSRecordsPage:
+    # Records contains the DNS records on this page.
+    records: tuple[DNSRecord, ...] = ()
+    # Page is the one-based current page.
+    page: int = 0
+    # TotalPages is the provider page count.
+    total_pages: int = _dataclass_field(default=0, metadata={'dex_json_name': 'totalPages'})
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, 'records', _replace_nil_slices(self.records, 1))
+
+
+DNSRecordsPage.__annotations__['records'] = tuple[DNSRecord, ...] | None
+DNSRecordsPage.__dataclass_fields__['records'].type = tuple[DNSRecord, ...] | None
+setattr(DNSRecordsPage, '__module__', 'dex_connectors.cloudflare.models')
+
+
+# GetDNSRecordInput identifies one DNS record.
+@dataclass(frozen=True, slots=True)
+class GetDNSRecordInput:
+    # ZoneID identifies the zone.
+    zone_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'zoneId'})
+    # RecordID identifies the DNS record.
+    record_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'recordId'})
+
+
+setattr(GetDNSRecordInput, '__module__', 'dex_connectors.cloudflare.models')
+
+
+# UpdateDNSRecordInput overwrites one record with an absolute value.
+@dataclass(frozen=True, slots=True)
+class UpdateDNSRecordInput:
+    # ZoneID identifies the zone.
+    zone_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'zoneId'})
+    # RecordID identifies the DNS record.
+    record_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'recordId'})
+    # Type is A, AAAA, CNAME, or TXT.
+    type: str = ''
+    # Name is the full DNS name.
+    name: str = ''
+    # Content is the address, target, or text value.
+    content: str = ''
+    # TTL is seconds, or one for Cloudflare automatic TTL.
+    ttl: int = 0
+    # Proxied enables Cloudflare proxying for eligible records.
+    proxied: bool = False
+
+
+setattr(UpdateDNSRecordInput, '__module__', 'dex_connectors.cloudflare.models')
+
+
+# DeleteDNSRecordInput identifies one record to remove.
+@dataclass(frozen=True, slots=True)
+class DeleteDNSRecordInput:
+    # ZoneID identifies the zone.
+    zone_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'zoneId'})
+    # RecordID identifies the DNS record.
+    record_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'recordId'})
+
+
+setattr(DeleteDNSRecordInput, '__module__', 'dex_connectors.cloudflare.models')
+
+
+# DeletedDNSRecord identifies the record Cloudflare deleted.
+@dataclass(frozen=True, slots=True)
+class DeletedDNSRecord:
+    # ID is the deleted record identifier.
+    id: str = ''
+
+
+setattr(DeletedDNSRecord, '__module__', 'dex_connectors.cloudflare.models')

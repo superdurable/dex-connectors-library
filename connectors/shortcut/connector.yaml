@@ -11,14 +11,14 @@ spec:
   provider: shortcut
   languages:
     python:
-      version: v0.1.0
+      version: v0.2.0
       package: dex-connector-shortcut
-      operations: [getStory]
+      operations: [getStory, searchStories, createStory, updateStory, deleteStory]
       triggers: []
     typescript:
-      version: v0.1.0
+      version: v0.2.0
       package: "@superdurable/connector-shortcut"
-      operations: [getStory]
+      operations: [getStory, searchStories, createStory, updateStory, deleteStory]
       triggers: []
   codegen:
     go:

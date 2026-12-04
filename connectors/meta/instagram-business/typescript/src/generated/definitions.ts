@@ -9,6 +9,72 @@ export const ConnectorID = "instagram-business";
 /** Provider identity for named connections. */
 export const ProviderID = "instagram-business";
 
+/** Branch IDs for getAccount. */
+export const GetAccountBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Meta returned the account. */
+export const GetAccountBranchFound = GetAccountBranch.Found;
+/** The account is missing or inaccessible. */
+export const GetAccountBranchNotFound = GetAccountBranch.NotFound;
+/** Meta definitively rejected the lookup. */
+export const GetAccountBranchProviderRejected = GetAccountBranch.ProviderRejected;
+/** Meta returned malformed or oversized JSON. */
+export const GetAccountBranchInvalidResponse = GetAccountBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const GetAccountBranchDefect = GetAccountBranch.Defect;
+/** Manifest definition for getAccount. */
+export const GetAccountDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getAccount" },
+  branches: [
+    { id: "found", description: "Meta returned the account." },
+    { id: "notFound", description: "The account is missing or inaccessible.", optional: true },
+    { id: "providerRejected", description: "Meta definitively rejected the lookup.", optional: true },
+    { id: "invalidResponse", description: "Meta returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getAccount. */
+export const GetAccountMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getMedia. */
+export const GetMediaBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Meta returned the media object. */
+export const GetMediaBranchFound = GetMediaBranch.Found;
+/** The media is missing or inaccessible. */
+export const GetMediaBranchNotFound = GetMediaBranch.NotFound;
+/** Meta definitively rejected the lookup. */
+export const GetMediaBranchProviderRejected = GetMediaBranch.ProviderRejected;
+/** Meta returned malformed or oversized JSON. */
+export const GetMediaBranchInvalidResponse = GetMediaBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const GetMediaBranchDefect = GetMediaBranch.Defect;
+/** Manifest definition for getMedia. */
+export const GetMediaDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getMedia" },
+  branches: [
+    { id: "found", description: "Meta returned the media object." },
+    { id: "notFound", description: "The media is missing or inaccessible.", optional: true },
+    { id: "providerRejected", description: "Meta definitively rejected the lookup.", optional: true },
+    { id: "invalidResponse", description: "Meta returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getMedia. */
+export const GetMediaMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
 /** Branch IDs for listMedia. */
 export const ListMediaBranch = {
   Listed: "listed",

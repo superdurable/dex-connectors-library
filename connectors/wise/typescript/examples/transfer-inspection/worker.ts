@@ -7,12 +7,27 @@ import { Registry, Worker, openBlobCache } from '@superdurable/dex';
 import { loadFromEnvironment } from '@superdurable/connectors-sdk/projectconfig';
 import { newProjectConnection } from '../../src/index.js';
 import { ConnectionName, TransferInspectionFlow } from './flow.js';
+import { ListProfilesFlow, GetProfileFlow, GetBalanceFlow, CreateBalanceFlow, ListBalancesFlow, ListAvailableBalanceCurrenciesFlow, ListPayinCurrenciesFlow, ListRecipientsFlow, GetExchangeRatesFlow, CreateQuoteFlow, GetQuoteFlow, CreateTransferFlow, CancelTransferFlow } from './operations.js';
 
 /** Serve the transfer inspection Flow with its static project connection. */
 export async function runWiseWorker(signal: AbortSignal): Promise<void> {
   const project = await loadFromEnvironment();
   const connection = newProjectConnection(project, ConnectionName);
-  const registry = new Registry([new TransferInspectionFlow(connection)]);
+  const registry = new Registry([new TransferInspectionFlow(connection),
+    new ListProfilesFlow(connection),
+    new GetProfileFlow(connection),
+    new GetBalanceFlow(connection),
+    new CreateBalanceFlow(connection),
+    new ListBalancesFlow(connection),
+    new ListAvailableBalanceCurrenciesFlow(connection),
+    new ListPayinCurrenciesFlow(connection),
+    new ListRecipientsFlow(connection),
+    new GetExchangeRatesFlow(connection),
+    new CreateQuoteFlow(connection),
+    new GetQuoteFlow(connection),
+    new CreateTransferFlow(connection),
+    new CancelTransferFlow(connection)
+  ]);
   const blobCache = openBlobCache({ directory: process.env.DEX_BLOB_CACHE_DIR || join(tmpdir(), 'dex-wise-ts-blobs'), maxBytes: 1 << 30 });
   const worker = new Worker(registry, blobCache, { serverAddress: process.env.DEX_FLOW_SERVICE_ADDRESS || '127.0.0.1:8801' });
   try {

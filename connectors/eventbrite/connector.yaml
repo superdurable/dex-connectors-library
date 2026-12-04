@@ -11,13 +11,14 @@ spec:
   provider: eventbrite
   languages:
     python:
-      version: v0.1.0
-      operations: [listOrganizations, listEvents, getAttendee]
+      version: v0.2.0
+      operations: [listOrganizations, listEvents, getAttendee, getEvent, publishEvent, createEvent, copyEvent, updateEvent, unpublishEvent, cancelEvent, deleteEvent, listAttendeesByEvent, listAttendeesByOrganization, getOrder, listOrdersByEvent, listOrdersByOrganization, getTicketClass, listTicketClasses, updateTicketClass, createTicketClass]
       triggers: []
     typescript:
-      version: v0.1.0
+      version: v0.2.0
       package: '@superdurable/connector-eventbrite'
-      operations: [listOrganizations, listEvents, getAttendee]
+      exactIntegerModels: [OrganizationsPage, EventsPage, AttendeesPage, OrdersPage, TicketClassMetadata, TicketClassesPage, CreateTicketClassInput]
+      operations: [listOrganizations, listEvents, getAttendee, getEvent, publishEvent, createEvent, copyEvent, updateEvent, unpublishEvent, cancelEvent, deleteEvent, listAttendeesByEvent, listAttendeesByOrganization, getOrder, listOrdersByEvent, listOrdersByOrganization, getTicketClass, listTicketClasses, updateTicketClass, createTicketClass]
       triggers: []
   codegen:
     go:

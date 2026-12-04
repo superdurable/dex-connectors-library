@@ -2,12 +2,672 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import type { QueryDefinition } from '@superdurable/connectors-sdk';
+import type { MutationDefinition, QueryDefinition } from '@superdurable/connectors-sdk';
 
 /** Stable connector identity. */
 export const ConnectorID = "bitbucket";
 /** Provider identity for named connections. */
 export const ProviderID = "bitbucket";
+
+/** Branch IDs for listBranches. */
+export const ListBranchesBranch = {
+  Listed: "listed",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Bitbucket returned the requested branch state. */
+export const ListBranchesBranchListed = ListBranchesBranch.Listed;
+/** The repository or branch was not found. */
+export const ListBranchesBranchNotFound = ListBranchesBranch.NotFound;
+/** Bitbucket rejected the branch request. */
+export const ListBranchesBranchProviderRejected = ListBranchesBranch.ProviderRejected;
+/** Bitbucket returned malformed or oversized JSON. */
+export const ListBranchesBranchInvalidResponse = ListBranchesBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const ListBranchesBranchDefect = ListBranchesBranch.Defect;
+/** Manifest definition for listBranches. */
+export const ListBranchesDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listBranches" },
+  branches: [
+    { id: "listed", description: "Bitbucket returned the requested branch state." },
+    { id: "notFound", description: "The repository or branch was not found.", optional: true },
+    { id: "providerRejected", description: "Bitbucket rejected the branch request.", optional: true },
+    { id: "invalidResponse", description: "Bitbucket returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listBranches. */
+export const ListBranchesMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getBranch. */
+export const GetBranchBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Bitbucket returned the requested branch state. */
+export const GetBranchBranchFound = GetBranchBranch.Found;
+/** The repository or branch was not found. */
+export const GetBranchBranchNotFound = GetBranchBranch.NotFound;
+/** Bitbucket rejected the branch request. */
+export const GetBranchBranchProviderRejected = GetBranchBranch.ProviderRejected;
+/** Bitbucket returned malformed or oversized JSON. */
+export const GetBranchBranchInvalidResponse = GetBranchBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const GetBranchBranchDefect = GetBranchBranch.Defect;
+/** Manifest definition for getBranch. */
+export const GetBranchDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getBranch" },
+  branches: [
+    { id: "found", description: "Bitbucket returned the requested branch state." },
+    { id: "notFound", description: "The repository or branch was not found.", optional: true },
+    { id: "providerRejected", description: "Bitbucket rejected the branch request.", optional: true },
+    { id: "invalidResponse", description: "Bitbucket returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getBranch. */
+export const GetBranchMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for createBranch. */
+export const CreateBranchBranch = {
+  Created: "created",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Bitbucket returned the requested branch state. */
+export const CreateBranchBranchCreated = CreateBranchBranch.Created;
+/** The repository or branch was not found. */
+export const CreateBranchBranchNotFound = CreateBranchBranch.NotFound;
+/** Bitbucket rejected the branch request. */
+export const CreateBranchBranchProviderRejected = CreateBranchBranch.ProviderRejected;
+/** Bitbucket returned malformed or oversized JSON. */
+export const CreateBranchBranchInvalidResponse = CreateBranchBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const CreateBranchBranchDefect = CreateBranchBranch.Defect;
+/** Manifest definition for createBranch. */
+export const CreateBranchDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createBranch" },
+  branches: [
+    { id: "created", description: "Bitbucket returned the requested branch state." },
+    { id: "notFound", description: "The repository or branch was not found.", optional: true },
+    { id: "providerRejected", description: "Bitbucket rejected the branch request.", optional: true },
+    { id: "invalidResponse", description: "Bitbucket returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for createBranch. */
+export const CreateBranchMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for deleteBranch. */
+export const DeleteBranchBranch = {
+  Deleted: "deleted",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** Bitbucket returned the requested branch state. */
+export const DeleteBranchBranchDeleted = DeleteBranchBranch.Deleted;
+/** The repository or branch was not found. */
+export const DeleteBranchBranchNotFound = DeleteBranchBranch.NotFound;
+/** Bitbucket rejected the branch request. */
+export const DeleteBranchBranchProviderRejected = DeleteBranchBranch.ProviderRejected;
+/** Local input or credentials are invalid. */
+export const DeleteBranchBranchDefect = DeleteBranchBranch.Defect;
+/** Manifest definition for deleteBranch. */
+export const DeleteBranchDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteBranch" },
+  branches: [
+    { id: "deleted", description: "Bitbucket returned the requested branch state." },
+    { id: "notFound", description: "The repository or branch was not found.", optional: true },
+    { id: "providerRejected", description: "Bitbucket rejected the branch request.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deleteBranch. */
+export const DeleteBranchMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for listPullRequestComments. */
+export const ListPullRequestCommentsBranch = {
+  Listed: "listed",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Bitbucket returned the requested comment state. */
+export const ListPullRequestCommentsBranchListed = ListPullRequestCommentsBranch.Listed;
+/** The pull request or comment was not found. */
+export const ListPullRequestCommentsBranchNotFound = ListPullRequestCommentsBranch.NotFound;
+/** Bitbucket rejected the comment request. */
+export const ListPullRequestCommentsBranchProviderRejected = ListPullRequestCommentsBranch.ProviderRejected;
+/** Bitbucket returned malformed or oversized JSON. */
+export const ListPullRequestCommentsBranchInvalidResponse = ListPullRequestCommentsBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const ListPullRequestCommentsBranchDefect = ListPullRequestCommentsBranch.Defect;
+/** Manifest definition for listPullRequestComments. */
+export const ListPullRequestCommentsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listPullRequestComments" },
+  branches: [
+    { id: "listed", description: "Bitbucket returned the requested comment state." },
+    { id: "notFound", description: "The pull request or comment was not found.", optional: true },
+    { id: "providerRejected", description: "Bitbucket rejected the comment request.", optional: true },
+    { id: "invalidResponse", description: "Bitbucket returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listPullRequestComments. */
+export const ListPullRequestCommentsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getPullRequestComment. */
+export const GetPullRequestCommentBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Bitbucket returned the requested comment state. */
+export const GetPullRequestCommentBranchFound = GetPullRequestCommentBranch.Found;
+/** The pull request or comment was not found. */
+export const GetPullRequestCommentBranchNotFound = GetPullRequestCommentBranch.NotFound;
+/** Bitbucket rejected the comment request. */
+export const GetPullRequestCommentBranchProviderRejected = GetPullRequestCommentBranch.ProviderRejected;
+/** Bitbucket returned malformed or oversized JSON. */
+export const GetPullRequestCommentBranchInvalidResponse = GetPullRequestCommentBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const GetPullRequestCommentBranchDefect = GetPullRequestCommentBranch.Defect;
+/** Manifest definition for getPullRequestComment. */
+export const GetPullRequestCommentDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getPullRequestComment" },
+  branches: [
+    { id: "found", description: "Bitbucket returned the requested comment state." },
+    { id: "notFound", description: "The pull request or comment was not found.", optional: true },
+    { id: "providerRejected", description: "Bitbucket rejected the comment request.", optional: true },
+    { id: "invalidResponse", description: "Bitbucket returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getPullRequestComment. */
+export const GetPullRequestCommentMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for createPullRequestComment. */
+export const CreatePullRequestCommentBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+  Uncertain: "uncertain",
+} as const;
+/** Bitbucket returned the requested comment state. */
+export const CreatePullRequestCommentBranchCreated = CreatePullRequestCommentBranch.Created;
+/** Bitbucket rejected the comment request. */
+export const CreatePullRequestCommentBranchProviderRejected = CreatePullRequestCommentBranch.ProviderRejected;
+/** Local input or credentials are invalid. */
+export const CreatePullRequestCommentBranchDefect = CreatePullRequestCommentBranch.Defect;
+/** An earlier comment create could not be confirmed. */
+export const CreatePullRequestCommentBranchUncertain = CreatePullRequestCommentBranch.Uncertain;
+/** Manifest definition for createPullRequestComment. */
+export const CreatePullRequestCommentDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createPullRequestComment" },
+  branches: [
+    { id: "created", description: "Bitbucket returned the requested comment state." },
+    { id: "providerRejected", description: "Bitbucket rejected the comment request.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+    { id: "uncertain", description: "An earlier comment create could not be confirmed.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createPullRequestComment. */
+export const CreatePullRequestCommentMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for updatePullRequestComment. */
+export const UpdatePullRequestCommentBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Bitbucket returned the requested comment state. */
+export const UpdatePullRequestCommentBranchUpdated = UpdatePullRequestCommentBranch.Updated;
+/** The pull request or comment was not found. */
+export const UpdatePullRequestCommentBranchNotFound = UpdatePullRequestCommentBranch.NotFound;
+/** Bitbucket rejected the comment request. */
+export const UpdatePullRequestCommentBranchProviderRejected = UpdatePullRequestCommentBranch.ProviderRejected;
+/** Bitbucket returned malformed or oversized JSON. */
+export const UpdatePullRequestCommentBranchInvalidResponse = UpdatePullRequestCommentBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const UpdatePullRequestCommentBranchDefect = UpdatePullRequestCommentBranch.Defect;
+/** Manifest definition for updatePullRequestComment. */
+export const UpdatePullRequestCommentDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updatePullRequestComment" },
+  branches: [
+    { id: "updated", description: "Bitbucket returned the requested comment state." },
+    { id: "notFound", description: "The pull request or comment was not found.", optional: true },
+    { id: "providerRejected", description: "Bitbucket rejected the comment request.", optional: true },
+    { id: "invalidResponse", description: "Bitbucket returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updatePullRequestComment. */
+export const UpdatePullRequestCommentMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for deletePullRequestComment. */
+export const DeletePullRequestCommentBranch = {
+  Deleted: "deleted",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** Bitbucket returned the requested comment state. */
+export const DeletePullRequestCommentBranchDeleted = DeletePullRequestCommentBranch.Deleted;
+/** The pull request or comment was not found. */
+export const DeletePullRequestCommentBranchNotFound = DeletePullRequestCommentBranch.NotFound;
+/** Bitbucket rejected the comment request. */
+export const DeletePullRequestCommentBranchProviderRejected = DeletePullRequestCommentBranch.ProviderRejected;
+/** Local input or credentials are invalid. */
+export const DeletePullRequestCommentBranchDefect = DeletePullRequestCommentBranch.Defect;
+/** Manifest definition for deletePullRequestComment. */
+export const DeletePullRequestCommentDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deletePullRequestComment" },
+  branches: [
+    { id: "deleted", description: "Bitbucket returned the requested comment state." },
+    { id: "notFound", description: "The pull request or comment was not found.", optional: true },
+    { id: "providerRejected", description: "Bitbucket rejected the comment request.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deletePullRequestComment. */
+export const DeletePullRequestCommentMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for resolvePullRequestComment. */
+export const ResolvePullRequestCommentBranch = {
+  Resolved: "resolved",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Bitbucket returned the requested comment state. */
+export const ResolvePullRequestCommentBranchResolved = ResolvePullRequestCommentBranch.Resolved;
+/** The pull request or comment was not found. */
+export const ResolvePullRequestCommentBranchNotFound = ResolvePullRequestCommentBranch.NotFound;
+/** Bitbucket rejected the comment request. */
+export const ResolvePullRequestCommentBranchProviderRejected = ResolvePullRequestCommentBranch.ProviderRejected;
+/** Bitbucket returned malformed or oversized JSON. */
+export const ResolvePullRequestCommentBranchInvalidResponse = ResolvePullRequestCommentBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const ResolvePullRequestCommentBranchDefect = ResolvePullRequestCommentBranch.Defect;
+/** Manifest definition for resolvePullRequestComment. */
+export const ResolvePullRequestCommentDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "resolvePullRequestComment" },
+  branches: [
+    { id: "resolved", description: "Bitbucket returned the requested comment state." },
+    { id: "notFound", description: "The pull request or comment was not found.", optional: true },
+    { id: "providerRejected", description: "Bitbucket rejected the comment request.", optional: true },
+    { id: "invalidResponse", description: "Bitbucket returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for resolvePullRequestComment. */
+export const ResolvePullRequestCommentMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for unresolvePullRequestComment. */
+export const UnresolvePullRequestCommentBranch = {
+  Unresolved: "unresolved",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Bitbucket returned the requested comment state. */
+export const UnresolvePullRequestCommentBranchUnresolved = UnresolvePullRequestCommentBranch.Unresolved;
+/** The pull request or comment was not found. */
+export const UnresolvePullRequestCommentBranchNotFound = UnresolvePullRequestCommentBranch.NotFound;
+/** Bitbucket rejected the comment request. */
+export const UnresolvePullRequestCommentBranchProviderRejected = UnresolvePullRequestCommentBranch.ProviderRejected;
+/** Bitbucket returned malformed or oversized JSON. */
+export const UnresolvePullRequestCommentBranchInvalidResponse = UnresolvePullRequestCommentBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const UnresolvePullRequestCommentBranchDefect = UnresolvePullRequestCommentBranch.Defect;
+/** Manifest definition for unresolvePullRequestComment. */
+export const UnresolvePullRequestCommentDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "unresolvePullRequestComment" },
+  branches: [
+    { id: "unresolved", description: "Bitbucket returned the requested comment state." },
+    { id: "notFound", description: "The pull request or comment was not found.", optional: true },
+    { id: "providerRejected", description: "Bitbucket rejected the comment request.", optional: true },
+    { id: "invalidResponse", description: "Bitbucket returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for unresolvePullRequestComment. */
+export const UnresolvePullRequestCommentMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for createPullRequest. */
+export const CreatePullRequestBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+  Uncertain: "uncertain",
+} as const;
+/** Bitbucket created the pull request. */
+export const CreatePullRequestBranchCreated = CreatePullRequestBranch.Created;
+/** Bitbucket conclusively rejected the request. */
+export const CreatePullRequestBranchProviderRejected = CreatePullRequestBranch.ProviderRejected;
+/** Local input or credentials are invalid. */
+export const CreatePullRequestBranchDefect = CreatePullRequestBranch.Defect;
+/** An earlier creation could not be confirmed. */
+export const CreatePullRequestBranchUncertain = CreatePullRequestBranch.Uncertain;
+/** Manifest definition for createPullRequest. */
+export const CreatePullRequestDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createPullRequest" },
+  branches: [
+    { id: "created", description: "Bitbucket created the pull request." },
+    { id: "providerRejected", description: "Bitbucket conclusively rejected the request.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+    { id: "uncertain", description: "An earlier creation could not be confirmed.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createPullRequest. */
+export const CreatePullRequestMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for mergePullRequest. */
+export const MergePullRequestBranch = {
+  Merged: "merged",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Bitbucket returned a merged pull request. */
+export const MergePullRequestBranchMerged = MergePullRequestBranch.Merged;
+/** The pull request does not exist or is not visible. */
+export const MergePullRequestBranchNotFound = MergePullRequestBranch.NotFound;
+/** Bitbucket conclusively rejected merging. */
+export const MergePullRequestBranchProviderRejected = MergePullRequestBranch.ProviderRejected;
+/** Bitbucket returned malformed or oversized JSON. */
+export const MergePullRequestBranchInvalidResponse = MergePullRequestBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const MergePullRequestBranchDefect = MergePullRequestBranch.Defect;
+/** Manifest definition for mergePullRequest. */
+export const MergePullRequestDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "mergePullRequest" },
+  branches: [
+    { id: "merged", description: "Bitbucket returned a merged pull request." },
+    { id: "notFound", description: "The pull request does not exist or is not visible.", optional: true },
+    { id: "providerRejected", description: "Bitbucket conclusively rejected merging.", optional: true },
+    { id: "invalidResponse", description: "Bitbucket returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for mergePullRequest. */
+export const MergePullRequestMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for declinePullRequest. */
+export const DeclinePullRequestBranch = {
+  Declined: "declined",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Bitbucket returned a declined pull request. */
+export const DeclinePullRequestBranchDeclined = DeclinePullRequestBranch.Declined;
+/** The pull request does not exist or is not visible. */
+export const DeclinePullRequestBranchNotFound = DeclinePullRequestBranch.NotFound;
+/** Bitbucket conclusively rejected declining. */
+export const DeclinePullRequestBranchProviderRejected = DeclinePullRequestBranch.ProviderRejected;
+/** Bitbucket returned malformed or oversized JSON. */
+export const DeclinePullRequestBranchInvalidResponse = DeclinePullRequestBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const DeclinePullRequestBranchDefect = DeclinePullRequestBranch.Defect;
+/** Manifest definition for declinePullRequest. */
+export const DeclinePullRequestDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "declinePullRequest" },
+  branches: [
+    { id: "declined", description: "Bitbucket returned a declined pull request." },
+    { id: "notFound", description: "The pull request does not exist or is not visible.", optional: true },
+    { id: "providerRejected", description: "Bitbucket conclusively rejected declining.", optional: true },
+    { id: "invalidResponse", description: "Bitbucket returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for declinePullRequest. */
+export const DeclinePullRequestMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for createRepository. */
+export const CreateRepositoryBranch = {
+  Created: "created",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Bitbucket returned the requested repository state. */
+export const CreateRepositoryBranchCreated = CreateRepositoryBranch.Created;
+/** The repository does not exist or is not visible. */
+export const CreateRepositoryBranchNotFound = CreateRepositoryBranch.NotFound;
+/** Bitbucket conclusively rejected the repository request. */
+export const CreateRepositoryBranchProviderRejected = CreateRepositoryBranch.ProviderRejected;
+/** Bitbucket returned malformed or oversized JSON. */
+export const CreateRepositoryBranchInvalidResponse = CreateRepositoryBranch.InvalidResponse;
+/** Local repository input or credentials are invalid. */
+export const CreateRepositoryBranchDefect = CreateRepositoryBranch.Defect;
+/** Manifest definition for createRepository. */
+export const CreateRepositoryDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createRepository" },
+  branches: [
+    { id: "created", description: "Bitbucket returned the requested repository state." },
+    { id: "notFound", description: "The repository does not exist or is not visible.", optional: true },
+    { id: "providerRejected", description: "Bitbucket conclusively rejected the repository request.", optional: true },
+    { id: "invalidResponse", description: "Bitbucket returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local repository input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for createRepository. */
+export const CreateRepositoryMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for updateRepository. */
+export const UpdateRepositoryBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Bitbucket returned the requested repository state. */
+export const UpdateRepositoryBranchUpdated = UpdateRepositoryBranch.Updated;
+/** The repository does not exist or is not visible. */
+export const UpdateRepositoryBranchNotFound = UpdateRepositoryBranch.NotFound;
+/** Bitbucket conclusively rejected the repository request. */
+export const UpdateRepositoryBranchProviderRejected = UpdateRepositoryBranch.ProviderRejected;
+/** Bitbucket returned malformed or oversized JSON. */
+export const UpdateRepositoryBranchInvalidResponse = UpdateRepositoryBranch.InvalidResponse;
+/** Local repository input or credentials are invalid. */
+export const UpdateRepositoryBranchDefect = UpdateRepositoryBranch.Defect;
+/** Manifest definition for updateRepository. */
+export const UpdateRepositoryDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateRepository" },
+  branches: [
+    { id: "updated", description: "Bitbucket returned the requested repository state." },
+    { id: "notFound", description: "The repository does not exist or is not visible.", optional: true },
+    { id: "providerRejected", description: "Bitbucket conclusively rejected the repository request.", optional: true },
+    { id: "invalidResponse", description: "Bitbucket returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local repository input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updateRepository. */
+export const UpdateRepositoryMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for deleteRepository. */
+export const DeleteRepositoryBranch = {
+  Deleted: "deleted",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Bitbucket returned the requested repository state. */
+export const DeleteRepositoryBranchDeleted = DeleteRepositoryBranch.Deleted;
+/** The repository does not exist or is not visible. */
+export const DeleteRepositoryBranchNotFound = DeleteRepositoryBranch.NotFound;
+/** Bitbucket conclusively rejected the repository request. */
+export const DeleteRepositoryBranchProviderRejected = DeleteRepositoryBranch.ProviderRejected;
+/** Bitbucket returned malformed or oversized JSON. */
+export const DeleteRepositoryBranchInvalidResponse = DeleteRepositoryBranch.InvalidResponse;
+/** Local repository input or credentials are invalid. */
+export const DeleteRepositoryBranchDefect = DeleteRepositoryBranch.Defect;
+/** Manifest definition for deleteRepository. */
+export const DeleteRepositoryDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteRepository" },
+  branches: [
+    { id: "deleted", description: "Bitbucket returned the requested repository state." },
+    { id: "notFound", description: "The repository does not exist or is not visible.", optional: true },
+    { id: "providerRejected", description: "Bitbucket conclusively rejected the repository request.", optional: true },
+    { id: "invalidResponse", description: "Bitbucket returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local repository input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deleteRepository. */
+export const DeleteRepositoryMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for getRepository. */
+export const GetRepositoryBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Bitbucket returned the repository. */
+export const GetRepositoryBranchFound = GetRepositoryBranch.Found;
+/** The repository does not exist or is not visible. */
+export const GetRepositoryBranchNotFound = GetRepositoryBranch.NotFound;
+/** Bitbucket conclusively rejected the read. */
+export const GetRepositoryBranchProviderRejected = GetRepositoryBranch.ProviderRejected;
+/** Bitbucket returned malformed or oversized JSON. */
+export const GetRepositoryBranchInvalidResponse = GetRepositoryBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const GetRepositoryBranchDefect = GetRepositoryBranch.Defect;
+/** Manifest definition for getRepository. */
+export const GetRepositoryDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getRepository" },
+  branches: [
+    { id: "found", description: "Bitbucket returned the repository." },
+    { id: "notFound", description: "The repository does not exist or is not visible.", optional: true },
+    { id: "providerRejected", description: "Bitbucket conclusively rejected the read.", optional: true },
+    { id: "invalidResponse", description: "Bitbucket returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getRepository. */
+export const GetRepositoryMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getPullRequest. */
+export const GetPullRequestBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Bitbucket returned the pull request. */
+export const GetPullRequestBranchFound = GetPullRequestBranch.Found;
+/** The pull request does not exist or is not visible. */
+export const GetPullRequestBranchNotFound = GetPullRequestBranch.NotFound;
+/** Bitbucket conclusively rejected the read. */
+export const GetPullRequestBranchProviderRejected = GetPullRequestBranch.ProviderRejected;
+/** Bitbucket returned malformed or oversized JSON. */
+export const GetPullRequestBranchInvalidResponse = GetPullRequestBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const GetPullRequestBranchDefect = GetPullRequestBranch.Defect;
+/** Manifest definition for getPullRequest. */
+export const GetPullRequestDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getPullRequest" },
+  branches: [
+    { id: "found", description: "Bitbucket returned the pull request." },
+    { id: "notFound", description: "The pull request does not exist or is not visible.", optional: true },
+    { id: "providerRejected", description: "Bitbucket conclusively rejected the read.", optional: true },
+    { id: "invalidResponse", description: "Bitbucket returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getPullRequest. */
+export const GetPullRequestMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for updatePullRequestTitle. */
+export const UpdatePullRequestTitleBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Bitbucket returned the pull request with the new title. */
+export const UpdatePullRequestTitleBranchUpdated = UpdatePullRequestTitleBranch.Updated;
+/** The pull request does not exist or is not visible. */
+export const UpdatePullRequestTitleBranchNotFound = UpdatePullRequestTitleBranch.NotFound;
+/** Bitbucket conclusively rejected the update. */
+export const UpdatePullRequestTitleBranchProviderRejected = UpdatePullRequestTitleBranch.ProviderRejected;
+/** Bitbucket returned malformed or oversized JSON. */
+export const UpdatePullRequestTitleBranchInvalidResponse = UpdatePullRequestTitleBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const UpdatePullRequestTitleBranchDefect = UpdatePullRequestTitleBranch.Defect;
+/** Manifest definition for updatePullRequestTitle. */
+export const UpdatePullRequestTitleDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updatePullRequestTitle" },
+  branches: [
+    { id: "updated", description: "Bitbucket returned the pull request with the new title." },
+    { id: "notFound", description: "The pull request does not exist or is not visible.", optional: true },
+    { id: "providerRejected", description: "Bitbucket conclusively rejected the update.", optional: true },
+    { id: "invalidResponse", description: "Bitbucket returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updatePullRequestTitle. */
+export const UpdatePullRequestTitleMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
 
 /** Branch IDs for listRepositories. */
 export const ListRepositoriesBranch = {

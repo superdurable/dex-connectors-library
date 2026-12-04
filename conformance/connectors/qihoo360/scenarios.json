@@ -474,6 +474,1947 @@
       },
       "name": "generateText-retry-transport",
       "operation": "generateText"
+    },
+    {
+      "callId": "e60b9507-11a2-5d79-b67c-2614651dc932",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"chat-1\",\"model\":\"360zhinao/360zhinao-pro\",\"choices\":[{\"message\":{\"role\":\"assistant\",\"content\":\"A durable checkpoint.\"},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":5,\"completion_tokens\":4,\"total_tokens\":9}}",
+          "headers": {
+            "Retry-After": "8"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v1/chat/completions",
+          "requestBody": {
+            "max_tokens": 256,
+            "messages": [
+              {
+                "content": "Explain a deployment checkpoint.",
+                "role": "user"
+              }
+            ],
+            "model": "360zhinao/360zhinao-pro",
+            "stream": false
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer REDACTED_QIHOO_API_KEY"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHORIZATION",
+        "output": {
+          "finishReason": "",
+          "model": "",
+          "responseId": "",
+          "text": "",
+          "usage": {
+            "completionTokens": 0,
+            "promptTokens": 0,
+            "totalTokens": 0
+          }
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "maxOutputTokens": 256,
+        "prompt": "Explain a deployment checkpoint."
+      },
+      "name": "generateText-forbidden",
+      "operation": "generateText"
+    },
+    {
+      "callId": "43893edc-8e14-5d32-812d-a22d28ea799c",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"chat-1\",\"model\":\"360zhinao/360zhinao-pro\",\"choices\":[{\"message\":{\"role\":\"assistant\",\"content\":\"A durable checkpoint.\"},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":5,\"completion_tokens\":4,\"total_tokens\":9}}",
+          "headers": {
+            "Retry-After": "8"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v1/chat/completions",
+          "requestBody": {
+            "max_tokens": 256,
+            "messages": [
+              {
+                "content": "Explain a deployment checkpoint.",
+                "role": "user"
+              }
+            ],
+            "model": "360zhinao/360zhinao-pro",
+            "stream": false
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer REDACTED_QIHOO_API_KEY"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 401
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "finishReason": "",
+          "model": "",
+          "responseId": "",
+          "text": "",
+          "usage": {
+            "completionTokens": 0,
+            "promptTokens": 0,
+            "totalTokens": 0
+          }
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "maxOutputTokens": 256,
+        "prompt": "Explain a deployment checkpoint."
+      },
+      "name": "generateText-auth-failure",
+      "operation": "generateText"
+    },
+    {
+      "callId": "e8590e33-48e5-59d7-8b0c-77caaffea00e",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"chat-1\",\"model\":\"360zhinao/360zhinao-pro\",\"choices\":[{\"message\":{\"role\":\"assistant\",\"content\":\"A durable checkpoint.\"},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":5,\"completion_tokens\":4,\"total_tokens\":9}}",
+          "headers": {
+            "Retry-After": "8"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v1/chat/completions",
+          "requestBody": {
+            "max_tokens": 256,
+            "messages": [
+              {
+                "content": "Explain a deployment checkpoint.",
+                "role": "user"
+              }
+            ],
+            "model": "360zhinao/360zhinao-pro",
+            "stream": false
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer REDACTED_QIHOO_API_KEY"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 408
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 8000,
+        "uncertain": false
+      },
+      "input": {
+        "maxOutputTokens": 256,
+        "prompt": "Explain a deployment checkpoint."
+      },
+      "name": "generateText-http-timeout",
+      "operation": "generateText"
+    },
+    {
+      "callId": "ff497934-6457-5e09-a70e-4372a6485c66",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"chat-1\",\"model\":\"360zhinao/360zhinao-pro\",\"choices\":[{\"message\":{\"role\":\"assistant\",\"content\":\"A durable checkpoint.\"},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":5,\"completion_tokens\":4,\"total_tokens\":9}}",
+          "headers": {
+            "Retry-After": "8"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v1/chat/completions",
+          "requestBody": {
+            "max_tokens": 256,
+            "messages": [
+              {
+                "content": "Explain a deployment checkpoint.",
+                "role": "user"
+              }
+            ],
+            "model": "360zhinao/360zhinao-pro",
+            "stream": false
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer REDACTED_QIHOO_API_KEY"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 202
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "finishReason": "",
+          "model": "",
+          "responseId": "",
+          "text": "",
+          "usage": {
+            "completionTokens": 0,
+            "promptTokens": 0,
+            "totalTokens": 0
+          }
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "maxOutputTokens": 256,
+        "prompt": "Explain a deployment checkpoint."
+      },
+      "name": "generateText-unexpected-status",
+      "operation": "generateText"
+    },
+    {
+      "callId": "01ab9d79-a58a-5989-8703-c85cd71bc15a",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"chat-1\",\"model\":\"360zhinao/360zhinao-pro\",\"choices\":[{\"message\":{\"role\":\"assistant\",\"content\":\"A durable checkpoint.\"},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":5,\"completion_tokens\":4,\"total_tokens\":9}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v1/chat/completions",
+          "requestBody": {
+            "max_tokens": 1024,
+            "messages": [
+              {
+                "content": "Explain \"checkpoint\" \u0026 摘要.\n",
+                "role": "user"
+              }
+            ],
+            "model": "360zhinao/360zhinao-pro",
+            "stream": false
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer REDACTED_QIHOO_API_KEY"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "generated",
+        "failureKind": "",
+        "output": {
+          "finishReason": "stop",
+          "model": "360zhinao/360zhinao-pro",
+          "responseId": "chat-1",
+          "text": "A durable checkpoint.",
+          "usage": {
+            "completionTokens": 4,
+            "promptTokens": 5,
+            "totalTokens": 9
+          }
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "prompt": "Explain \"checkpoint\" \u0026 摘要.\n"
+      },
+      "name": "generateText-default-output-limit",
+      "operation": "generateText"
+    },
+    {
+      "callId": "47c1807a-d777-54ea-93c7-a3a06a7f1d58",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"chat-1\",\"model\":\"360zhinao/360zhinao-pro\",\"choices\":[{\"message\":{\"role\":\"assistant\",\"content\":\"A durable checkpoint.\"},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":5,\"completion_tokens\":4,\"total_tokens\":9}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v1/chat/completions",
+          "requestBody": {
+            "max_tokens": 4096,
+            "messages": [
+              {
+                "content": "hello",
+                "role": "user"
+              }
+            ],
+            "model": "360zhinao/360zhinao-pro",
+            "stream": false
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer REDACTED_QIHOO_API_KEY"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "generated",
+        "failureKind": "",
+        "output": {
+          "finishReason": "stop",
+          "model": "360zhinao/360zhinao-pro",
+          "responseId": "chat-1",
+          "text": "A durable checkpoint.",
+          "usage": {
+            "completionTokens": 4,
+            "promptTokens": 5,
+            "totalTokens": 9
+          }
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "maxOutputTokens": 4096,
+        "prompt": "hello"
+      },
+      "name": "generateText-max-output-limit",
+      "operation": "generateText"
+    },
+    {
+      "callId": "50f04a9c-91ae-5779-9447-8c22de15000e",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "finishReason": "",
+          "model": "",
+          "responseId": "",
+          "text": "",
+          "usage": {
+            "completionTokens": 0,
+            "promptTokens": 0,
+            "totalTokens": 0
+          }
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "maxOutputTokens": 4097,
+        "prompt": "hello"
+      },
+      "name": "generateText-invalid-token-limit",
+      "operation": "generateText"
+    },
+    {
+      "callId": "6ca3d05a-cb7b-5ab7-8520-3b1b7d5c811d",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "finishReason": "",
+          "model": "",
+          "responseId": "",
+          "text": "",
+          "usage": {
+            "completionTokens": 0,
+            "promptTokens": 0,
+            "totalTokens": 0
+          }
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "prompt": " \t\n"
+      },
+      "name": "generateText-blank-prompt",
+      "operation": "generateText"
+    },
+    {
+      "callId": "ba093739-0d53-505c-8b11-c894878c7934",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"chat-1\",\"model\":\"360zhinao/360zhinao-pro\",\"choices\":[{\"message\":{\"role\":\"assistant\",\"content\":\"A durable checkpoint.\"},\"finish_reason\":\"stop\"}],\"usage\":{\"total_tokens\":5}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v1/chat/completions",
+          "requestBody": {
+            "max_tokens": 256,
+            "messages": [
+              {
+                "content": "Explain a deployment checkpoint.",
+                "role": "user"
+              }
+            ],
+            "model": "360zhinao/360zhinao-pro",
+            "stream": false
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer REDACTED_QIHOO_API_KEY"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "generated",
+        "failureKind": "",
+        "output": {
+          "finishReason": "stop",
+          "model": "360zhinao/360zhinao-pro",
+          "responseId": "chat-1",
+          "text": "A durable checkpoint.",
+          "usage": {
+            "completionTokens": 0,
+            "promptTokens": 0,
+            "totalTokens": 5
+          }
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "maxOutputTokens": 256,
+        "prompt": "Explain a deployment checkpoint."
+      },
+      "name": "generateText-partial-usage",
+      "operation": "generateText"
+    },
+    {
+      "callId": "06f6b3f7-c154-55b5-8b4b-7d5b8d76a84b",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"chat-1\",\"model\":\"360zhinao/360zhinao-pro\",\"choices\":[{\"message\":{\"role\":\"assistant\",\"content\":\"A durable checkpoint.\"},\"finish_reason\":\"stop\"}],\"usage\":{\"total_tokens\":null}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v1/chat/completions",
+          "requestBody": {
+            "max_tokens": 256,
+            "messages": [
+              {
+                "content": "Explain a deployment checkpoint.",
+                "role": "user"
+              }
+            ],
+            "model": "360zhinao/360zhinao-pro",
+            "stream": false
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer REDACTED_QIHOO_API_KEY"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "generated",
+        "failureKind": "",
+        "output": {
+          "finishReason": "stop",
+          "model": "360zhinao/360zhinao-pro",
+          "responseId": "chat-1",
+          "text": "A durable checkpoint.",
+          "usage": {
+            "completionTokens": 0,
+            "promptTokens": 0,
+            "totalTokens": 0
+          }
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "maxOutputTokens": 256,
+        "prompt": "Explain a deployment checkpoint."
+      },
+      "name": "generateText-null-token-counts",
+      "operation": "generateText"
+    },
+    {
+      "callId": "d7a27076-b3c2-5623-a004-3a5d6db8359d",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"chat-1\",\"model\":\"360zhinao/360zhinao-pro\",\"choices\":[{\"message\":{\"role\":\"assistant\",\"content\":\"A durable checkpoint.\"},\"finish_reason\":\"stop\"}],\"usage\":null}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v1/chat/completions",
+          "requestBody": {
+            "max_tokens": 256,
+            "messages": [
+              {
+                "content": "Explain a deployment checkpoint.",
+                "role": "user"
+              }
+            ],
+            "model": "360zhinao/360zhinao-pro",
+            "stream": false
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer REDACTED_QIHOO_API_KEY"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "generated",
+        "failureKind": "",
+        "output": {
+          "finishReason": "stop",
+          "model": "360zhinao/360zhinao-pro",
+          "responseId": "chat-1",
+          "text": "A durable checkpoint.",
+          "usage": {
+            "completionTokens": 0,
+            "promptTokens": 0,
+            "totalTokens": 0
+          }
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "maxOutputTokens": 256,
+        "prompt": "Explain a deployment checkpoint."
+      },
+      "name": "generateText-null-usage",
+      "operation": "generateText"
+    },
+    {
+      "callId": "36e46702-3714-5f72-8e79-8cc05665bdb4",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"chat-1\",\"model\":\"360zhinao/360zhinao-pro\",\"choices\":[{\"message\":{\"role\":\"assistant\",\"content\":\"A durable checkpoint.\"},\"finish_reason\":\"stop\"}],\"usage\":[]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v1/chat/completions",
+          "requestBody": {
+            "max_tokens": 256,
+            "messages": [
+              {
+                "content": "Explain a deployment checkpoint.",
+                "role": "user"
+              }
+            ],
+            "model": "360zhinao/360zhinao-pro",
+            "stream": false
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer REDACTED_QIHOO_API_KEY"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "finishReason": "",
+          "model": "",
+          "responseId": "",
+          "text": "",
+          "usage": {
+            "completionTokens": 0,
+            "promptTokens": 0,
+            "totalTokens": 0
+          }
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "maxOutputTokens": 256,
+        "prompt": "Explain a deployment checkpoint."
+      },
+      "name": "generateText-usage-not-object",
+      "operation": "generateText"
+    },
+    {
+      "callId": "749f4116-d2af-51a0-b406-3701500cf09a",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"chat-1\",\"model\":\"360zhinao/360zhinao-pro\",\"choices\":[{\"message\":{\"role\":\"assistant\",\"content\":\"A durable checkpoint.\"},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":-1}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v1/chat/completions",
+          "requestBody": {
+            "max_tokens": 256,
+            "messages": [
+              {
+                "content": "Explain a deployment checkpoint.",
+                "role": "user"
+              }
+            ],
+            "model": "360zhinao/360zhinao-pro",
+            "stream": false
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer REDACTED_QIHOO_API_KEY"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "finishReason": "",
+          "model": "",
+          "responseId": "",
+          "text": "",
+          "usage": {
+            "completionTokens": 0,
+            "promptTokens": 0,
+            "totalTokens": 0
+          }
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "maxOutputTokens": 256,
+        "prompt": "Explain a deployment checkpoint."
+      },
+      "name": "generateText-negative-usage",
+      "operation": "generateText"
+    },
+    {
+      "callId": "68e4c38a-a794-5fd6-aff9-316bbbaf9796",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"chat-1\",\"model\":\"360zhinao/360zhinao-pro\",\"choices\":[{\"message\":{\"role\":\"assistant\",\"content\":\"A durable checkpoint.\"},\"finish_reason\":\"stop\"}],\"usage\":{\"total_tokens\":0.5}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v1/chat/completions",
+          "requestBody": {
+            "max_tokens": 256,
+            "messages": [
+              {
+                "content": "Explain a deployment checkpoint.",
+                "role": "user"
+              }
+            ],
+            "model": "360zhinao/360zhinao-pro",
+            "stream": false
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer REDACTED_QIHOO_API_KEY"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "finishReason": "",
+          "model": "",
+          "responseId": "",
+          "text": "",
+          "usage": {
+            "completionTokens": 0,
+            "promptTokens": 0,
+            "totalTokens": 0
+          }
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "maxOutputTokens": 256,
+        "prompt": "Explain a deployment checkpoint."
+      },
+      "name": "generateText-fractional-count",
+      "operation": "generateText"
+    },
+    {
+      "callId": "1e27a147-b397-534f-bc35-2703c444cb34",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"chat-1\",\"model\":\"360zhinao/360zhinao-pro\",\"choices\":[{\"message\":{\"role\":\"assistant\",\"content\":\"answer\"},\"finish_reason\":\"\"}],\"usage\":{\"prompt_tokens\":5,\"completion_tokens\":4,\"total_tokens\":9}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v1/chat/completions",
+          "requestBody": {
+            "max_tokens": 256,
+            "messages": [
+              {
+                "content": "Explain a deployment checkpoint.",
+                "role": "user"
+              }
+            ],
+            "model": "360zhinao/360zhinao-pro",
+            "stream": false
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer REDACTED_QIHOO_API_KEY"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "generated",
+        "failureKind": "",
+        "output": {
+          "finishReason": "",
+          "model": "360zhinao/360zhinao-pro",
+          "responseId": "chat-1",
+          "text": "answer",
+          "usage": {
+            "completionTokens": 4,
+            "promptTokens": 5,
+            "totalTokens": 9
+          }
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "maxOutputTokens": 256,
+        "prompt": "Explain a deployment checkpoint."
+      },
+      "name": "generateText-empty-finish",
+      "operation": "generateText"
+    },
+    {
+      "callId": "3288b7cb-70b5-5d96-8786-6f6f30c1c2aa",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"chat-1\",\"model\":\"360zhinao/360zhinao-pro\",\"choices\":[{\"message\":{\"role\":\"assistant\",\"content\":\"answer\"}}],\"usage\":{\"prompt_tokens\":5,\"completion_tokens\":4,\"total_tokens\":9}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v1/chat/completions",
+          "requestBody": {
+            "max_tokens": 256,
+            "messages": [
+              {
+                "content": "Explain a deployment checkpoint.",
+                "role": "user"
+              }
+            ],
+            "model": "360zhinao/360zhinao-pro",
+            "stream": false
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer REDACTED_QIHOO_API_KEY"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "generated",
+        "failureKind": "",
+        "output": {
+          "finishReason": "",
+          "model": "360zhinao/360zhinao-pro",
+          "responseId": "chat-1",
+          "text": "answer",
+          "usage": {
+            "completionTokens": 4,
+            "promptTokens": 5,
+            "totalTokens": 9
+          }
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "maxOutputTokens": 256,
+        "prompt": "Explain a deployment checkpoint."
+      },
+      "name": "generateText-missing-finish",
+      "operation": "generateText"
+    },
+    {
+      "callId": "3d693389-8bf3-5cb6-9649-0ced65079fb4",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"chat-1\",\"model\":\"360zhinao/360zhinao-pro\",\"choices\":[{\"message\":{\"role\":\"assistant\",\"content\":\"answer\"},\"finish_reason\":false}],\"usage\":{\"prompt_tokens\":5,\"completion_tokens\":4,\"total_tokens\":9}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v1/chat/completions",
+          "requestBody": {
+            "max_tokens": 256,
+            "messages": [
+              {
+                "content": "Explain a deployment checkpoint.",
+                "role": "user"
+              }
+            ],
+            "model": "360zhinao/360zhinao-pro",
+            "stream": false
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer REDACTED_QIHOO_API_KEY"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "finishReason": "",
+          "model": "",
+          "responseId": "",
+          "text": "",
+          "usage": {
+            "completionTokens": 0,
+            "promptTokens": 0,
+            "totalTokens": 0
+          }
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "maxOutputTokens": 256,
+        "prompt": "Explain a deployment checkpoint."
+      },
+      "name": "generateText-bad-finish-type",
+      "operation": "generateText"
+    },
+    {
+      "callId": "56a79f86-5db8-5b14-ad86-fa9019294fc6",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"chat-1\",\"model\":\"360zhinao/360zhinao-pro\",\"choices\":[{\"message\":{\"role\":\"assistant\",\"content\":\"answer\"},\"finish_reason\":\"tool_calls\"}],\"usage\":{\"prompt_tokens\":5,\"completion_tokens\":4,\"total_tokens\":9}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v1/chat/completions",
+          "requestBody": {
+            "max_tokens": 256,
+            "messages": [
+              {
+                "content": "Explain a deployment checkpoint.",
+                "role": "user"
+              }
+            ],
+            "model": "360zhinao/360zhinao-pro",
+            "stream": false
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer REDACTED_QIHOO_API_KEY"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "finishReason": "",
+          "model": "",
+          "responseId": "",
+          "text": "",
+          "usage": {
+            "completionTokens": 0,
+            "promptTokens": 0,
+            "totalTokens": 0
+          }
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "maxOutputTokens": 256,
+        "prompt": "Explain a deployment checkpoint."
+      },
+      "name": "generateText-unsupported-finish",
+      "operation": "generateText"
+    },
+    {
+      "callId": "6105d22c-ae92-56b1-84b3-3af4d87c2a7e",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"chat-1\",\"model\":\"360zhinao/360zhinao-pro\",\"choices\":[{\"message\":{\"role\":\"assistant\",\"content\":null},\"finish_reason\":\"length\"}],\"usage\":{\"prompt_tokens\":5,\"completion_tokens\":4,\"total_tokens\":9}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v1/chat/completions",
+          "requestBody": {
+            "max_tokens": 256,
+            "messages": [
+              {
+                "content": "Explain a deployment checkpoint.",
+                "role": "user"
+              }
+            ],
+            "model": "360zhinao/360zhinao-pro",
+            "stream": false
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer REDACTED_QIHOO_API_KEY"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "truncated",
+        "failureKind": "",
+        "output": {
+          "finishReason": "length",
+          "model": "360zhinao/360zhinao-pro",
+          "responseId": "chat-1",
+          "text": "",
+          "usage": {
+            "completionTokens": 4,
+            "promptTokens": 5,
+            "totalTokens": 9
+          }
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "maxOutputTokens": 256,
+        "prompt": "Explain a deployment checkpoint."
+      },
+      "name": "generateText-length-no-content",
+      "operation": "generateText"
+    },
+    {
+      "callId": "3bf58dcf-327f-597a-8496-5b87ce39cece",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"chat-1\",\"model\":\"360zhinao/360zhinao-pro\",\"choices\":[{\"message\":{\"role\":\"assistant\",\"content\":\"partial\"},\"finish_reason\":\"content_filter\"}],\"usage\":{\"prompt_tokens\":5,\"completion_tokens\":4,\"total_tokens\":9}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v1/chat/completions",
+          "requestBody": {
+            "max_tokens": 256,
+            "messages": [
+              {
+                "content": "Explain a deployment checkpoint.",
+                "role": "user"
+              }
+            ],
+            "model": "360zhinao/360zhinao-pro",
+            "stream": false
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer REDACTED_QIHOO_API_KEY"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "blocked",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "finishReason": "content_filter",
+          "model": "360zhinao/360zhinao-pro",
+          "responseId": "chat-1",
+          "text": "partial",
+          "usage": {
+            "completionTokens": 4,
+            "promptTokens": 5,
+            "totalTokens": 9
+          }
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "maxOutputTokens": 256,
+        "prompt": "Explain a deployment checkpoint."
+      },
+      "name": "generateText-blocked-partial",
+      "operation": "generateText"
+    },
+    {
+      "callId": "72985e59-b726-5fff-ad03-cd314d4a9897",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"chat-1\",\"model\":\"360zhinao/360zhinao-pro\",\"choices\":[{\"message\":{\"role\":\"assistant\",\"content\":\"\"},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":5,\"completion_tokens\":4,\"total_tokens\":9}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v1/chat/completions",
+          "requestBody": {
+            "max_tokens": 256,
+            "messages": [
+              {
+                "content": "Explain a deployment checkpoint.",
+                "role": "user"
+              }
+            ],
+            "model": "360zhinao/360zhinao-pro",
+            "stream": false
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer REDACTED_QIHOO_API_KEY"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "finishReason": "",
+          "model": "",
+          "responseId": "",
+          "text": "",
+          "usage": {
+            "completionTokens": 0,
+            "promptTokens": 0,
+            "totalTokens": 0
+          }
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "maxOutputTokens": 256,
+        "prompt": "Explain a deployment checkpoint."
+      },
+      "name": "generateText-empty-stop",
+      "operation": "generateText"
+    },
+    {
+      "callId": "33f3b966-b2b3-5620-a77e-5535079c14e4",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"chat-1\",\"model\":\"360zhinao/360zhinao-pro\",\"choices\":[{\"message\":{\"role\":\"assistant\",\"content\":[{\"type\":\"text\"}]},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":5,\"completion_tokens\":4,\"total_tokens\":9}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v1/chat/completions",
+          "requestBody": {
+            "max_tokens": 256,
+            "messages": [
+              {
+                "content": "Explain a deployment checkpoint.",
+                "role": "user"
+              }
+            ],
+            "model": "360zhinao/360zhinao-pro",
+            "stream": false
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer REDACTED_QIHOO_API_KEY"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "finishReason": "",
+          "model": "",
+          "responseId": "",
+          "text": "",
+          "usage": {
+            "completionTokens": 0,
+            "promptTokens": 0,
+            "totalTokens": 0
+          }
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "maxOutputTokens": 256,
+        "prompt": "Explain a deployment checkpoint."
+      },
+      "name": "generateText-bad-content",
+      "operation": "generateText"
+    },
+    {
+      "callId": "5e113434-0108-5e81-a13e-19968112d665",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"chat-1\",\"model\":\"360zhinao/360zhinao-pro\",\"choices\":[{\"message\":{\"role\":\"assistant\",\"content\":\"A durable checkpoint.\"},\"finish_reason\":\"stop\"},{\"message\":{\"role\":\"assistant\",\"content\":\"A durable checkpoint.\"},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":5,\"completion_tokens\":4,\"total_tokens\":9}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v1/chat/completions",
+          "requestBody": {
+            "max_tokens": 256,
+            "messages": [
+              {
+                "content": "Explain a deployment checkpoint.",
+                "role": "user"
+              }
+            ],
+            "model": "360zhinao/360zhinao-pro",
+            "stream": false
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer REDACTED_QIHOO_API_KEY"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "finishReason": "",
+          "model": "",
+          "responseId": "",
+          "text": "",
+          "usage": {
+            "completionTokens": 0,
+            "promptTokens": 0,
+            "totalTokens": 0
+          }
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "maxOutputTokens": 256,
+        "prompt": "Explain a deployment checkpoint."
+      },
+      "name": "generateText-two-choices",
+      "operation": "generateText"
+    },
+    {
+      "callId": "ebb35e24-1add-572d-b0e0-ae4aba6ae85b",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"chat-1\",\"model\":\"360zhinao/360zhinao-pro\",\"choices\":[{\"message\":{\"role\":\"assistant\",\"content\":\"A durable checkpoint.\",\"tool_calls\":[]},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":5,\"completion_tokens\":4,\"total_tokens\":9}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v1/chat/completions",
+          "requestBody": {
+            "max_tokens": 256,
+            "messages": [
+              {
+                "content": "Explain a deployment checkpoint.",
+                "role": "user"
+              }
+            ],
+            "model": "360zhinao/360zhinao-pro",
+            "stream": false
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer REDACTED_QIHOO_API_KEY"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "finishReason": "",
+          "model": "",
+          "responseId": "",
+          "text": "",
+          "usage": {
+            "completionTokens": 0,
+            "promptTokens": 0,
+            "totalTokens": 0
+          }
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "maxOutputTokens": 256,
+        "prompt": "Explain a deployment checkpoint."
+      },
+      "name": "generateText-tool-array",
+      "operation": "generateText"
+    },
+    {
+      "callId": "4e8e95bf-7a01-58dd-aacf-c6a3dcf6b4d5",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"chat-1\",\"model\":\"360zhinao/360zhinao-pro\",\"choices\":[{\"message\":{\"role\":\"assistant\",\"content\":\"A durable checkpoint.\",\"tool_calls\":null},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":5,\"completion_tokens\":4,\"total_tokens\":9}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v1/chat/completions",
+          "requestBody": {
+            "max_tokens": 256,
+            "messages": [
+              {
+                "content": "Explain a deployment checkpoint.",
+                "role": "user"
+              }
+            ],
+            "model": "360zhinao/360zhinao-pro",
+            "stream": false
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer REDACTED_QIHOO_API_KEY"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "generated",
+        "failureKind": "",
+        "output": {
+          "finishReason": "stop",
+          "model": "360zhinao/360zhinao-pro",
+          "responseId": "chat-1",
+          "text": "A durable checkpoint.",
+          "usage": {
+            "completionTokens": 4,
+            "promptTokens": 5,
+            "totalTokens": 9
+          }
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "maxOutputTokens": 256,
+        "prompt": "Explain a deployment checkpoint."
+      },
+      "name": "generateText-tool-null",
+      "operation": "generateText"
+    },
+    {
+      "callId": "2276b63c-bbbd-572d-be19-b90708bbbe36",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"chat-1\",\"model\":\"360zhinao/360zhinao-pro\",\"choices\":[{\"message\":{\"role\":\"user\",\"content\":\"A durable checkpoint.\"},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":5,\"completion_tokens\":4,\"total_tokens\":9}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v1/chat/completions",
+          "requestBody": {
+            "max_tokens": 256,
+            "messages": [
+              {
+                "content": "Explain a deployment checkpoint.",
+                "role": "user"
+              }
+            ],
+            "model": "360zhinao/360zhinao-pro",
+            "stream": false
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer REDACTED_QIHOO_API_KEY"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "finishReason": "",
+          "model": "",
+          "responseId": "",
+          "text": "",
+          "usage": {
+            "completionTokens": 0,
+            "promptTokens": 0,
+            "totalTokens": 0
+          }
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "maxOutputTokens": 256,
+        "prompt": "Explain a deployment checkpoint."
+      },
+      "name": "generateText-wrong-role",
+      "operation": "generateText"
+    },
+    {
+      "callId": "3e3626f6-1426-524a-aafc-0f3a03edfb2c",
+      "exchanges": [
+        {
+          "body": "{\"code\":1002,\"message\":\"fixture-only\"}",
+          "headers": {
+            "Retry-After": "11"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v1/chat/completions",
+          "requestBody": {
+            "max_tokens": 256,
+            "messages": [
+              {
+                "content": "Explain a deployment checkpoint.",
+                "role": "user"
+              }
+            ],
+            "model": "360zhinao/360zhinao-pro",
+            "stream": false
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer REDACTED_QIHOO_API_KEY"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "finishReason": "",
+          "model": "",
+          "responseId": "",
+          "text": "",
+          "usage": {
+            "completionTokens": 0,
+            "promptTokens": 0,
+            "totalTokens": 0
+          }
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "maxOutputTokens": 256,
+        "prompt": "Explain a deployment checkpoint."
+      },
+      "name": "generateText-provider-code-1002",
+      "operation": "generateText"
+    },
+    {
+      "callId": "6911191a-58a9-5f93-9401-e600df234b9f",
+      "exchanges": [
+        {
+          "body": "{\"code\":1003,\"message\":\"fixture-only\"}",
+          "headers": {
+            "Retry-After": "11"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v1/chat/completions",
+          "requestBody": {
+            "max_tokens": 256,
+            "messages": [
+              {
+                "content": "Explain a deployment checkpoint.",
+                "role": "user"
+              }
+            ],
+            "model": "360zhinao/360zhinao-pro",
+            "stream": false
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer REDACTED_QIHOO_API_KEY"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 11000,
+        "uncertain": false
+      },
+      "input": {
+        "maxOutputTokens": 256,
+        "prompt": "Explain a deployment checkpoint."
+      },
+      "name": "generateText-provider-code-1003",
+      "operation": "generateText"
+    },
+    {
+      "callId": "a9346641-6681-5407-a6b3-66de62648289",
+      "exchanges": [
+        {
+          "body": "{\"code\":1004,\"message\":\"fixture-only\"}",
+          "headers": {
+            "Retry-After": "11"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v1/chat/completions",
+          "requestBody": {
+            "max_tokens": 256,
+            "messages": [
+              {
+                "content": "Explain a deployment checkpoint.",
+                "role": "user"
+              }
+            ],
+            "model": "360zhinao/360zhinao-pro",
+            "stream": false
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer REDACTED_QIHOO_API_KEY"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "finishReason": "",
+          "model": "",
+          "responseId": "",
+          "text": "",
+          "usage": {
+            "completionTokens": 0,
+            "promptTokens": 0,
+            "totalTokens": 0
+          }
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "maxOutputTokens": 256,
+        "prompt": "Explain a deployment checkpoint."
+      },
+      "name": "generateText-provider-code-1004",
+      "operation": "generateText"
+    },
+    {
+      "callId": "ec93c2ee-89ea-5f7d-8b4a-dbc0dbf0cc9a",
+      "exchanges": [
+        {
+          "body": "{\"code\":1005,\"message\":\"fixture-only\"}",
+          "headers": {
+            "Retry-After": "11"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v1/chat/completions",
+          "requestBody": {
+            "max_tokens": 256,
+            "messages": [
+              {
+                "content": "Explain a deployment checkpoint.",
+                "role": "user"
+              }
+            ],
+            "model": "360zhinao/360zhinao-pro",
+            "stream": false
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer REDACTED_QIHOO_API_KEY"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RATE_LIMIT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 11000,
+        "uncertain": false
+      },
+      "input": {
+        "maxOutputTokens": 256,
+        "prompt": "Explain a deployment checkpoint."
+      },
+      "name": "generateText-provider-code-1005",
+      "operation": "generateText"
+    },
+    {
+      "callId": "d448e8de-38d5-5a6d-8c9e-6766950dd567",
+      "exchanges": [
+        {
+          "body": "{\"code\":10133,\"message\":\"fixture-only\"}",
+          "headers": {
+            "Retry-After": "11"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v1/chat/completions",
+          "requestBody": {
+            "max_tokens": 256,
+            "messages": [
+              {
+                "content": "Explain a deployment checkpoint.",
+                "role": "user"
+              }
+            ],
+            "model": "360zhinao/360zhinao-pro",
+            "stream": false
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer REDACTED_QIHOO_API_KEY"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RATE_LIMIT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 11000,
+        "uncertain": false
+      },
+      "input": {
+        "maxOutputTokens": 256,
+        "prompt": "Explain a deployment checkpoint."
+      },
+      "name": "generateText-provider-code-10133",
+      "operation": "generateText"
+    },
+    {
+      "callId": "5b939a66-5dce-5c07-bc0c-e91eac8b95c4",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"chat-1\",\"model\":\"360zhinao/360zhinao-pro\",\"choices\":[{\"message\":{\"role\":\"assistant\",\"content\":\"A durable checkpoint.\"},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":5,\"completion_tokens\":4,\"total_tokens\":9}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v1/chat/completions",
+          "requestBody": {
+            "max_tokens": 256,
+            "messages": [
+              {
+                "content": "Explain a deployment checkpoint.",
+                "role": "user"
+              }
+            ],
+            "model": "360zhinao/360zhinao-pro",
+            "stream": false
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer REDACTED_QIHOO_API_KEY"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "RESPONSE_TOO_LARGE",
+        "output": {
+          "finishReason": "",
+          "model": "",
+          "responseId": "",
+          "text": "",
+          "usage": {
+            "completionTokens": 0,
+            "promptTokens": 0,
+            "totalTokens": 0
+          }
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "maxOutputTokens": 256,
+        "prompt": "Explain a deployment checkpoint."
+      },
+      "name": "generateText-success-oversized",
+      "operation": "generateText"
+    },
+    {
+      "callId": "037403aa-7601-5d79-a9d4-72d6371b66d4",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"chat-1\",\"model\":\"360zhinao/360zhinao-pro\",\"choices\":[{\"message\":{\"role\":\"assistant\",\"content\":\"A durable checkpoint.\"},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":5,\"completion_tokens\":4,\"total_tokens\":9}}",
+          "headers": {
+            "Retry-After": "5"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v1/chat/completions",
+          "requestBody": {
+            "max_tokens": 256,
+            "messages": [
+              {
+                "content": "Explain a deployment checkpoint.",
+                "role": "user"
+              }
+            ],
+            "model": "360zhinao/360zhinao-pro",
+            "stream": false
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer REDACTED_QIHOO_API_KEY"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 503
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 5000,
+        "uncertain": false
+      },
+      "input": {
+        "maxOutputTokens": 256,
+        "prompt": "Explain a deployment checkpoint."
+      },
+      "name": "generateText-busy-oversized",
+      "operation": "generateText"
+    },
+    {
+      "callId": "bf84587d-91a8-5514-9bec-ac73316ea523",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"chat-1\",\"model\":\"360zhinao/360zhinao-pro\",\"choices\":[{\"message\":{\"role\":\"assistant\",\"content\":\"A durable checkpoint.\"},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":5,\"completion_tokens\":4,\"total_tokens\":9}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v1/chat/completions",
+          "requestBody": {
+            "max_tokens": 256,
+            "messages": [
+              {
+                "content": "Explain a deployment checkpoint.",
+                "role": "user"
+              }
+            ],
+            "model": "360zhinao/360zhinao-pro",
+            "stream": false
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer REDACTED_QIHOO_API_KEY"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHORIZATION",
+        "output": {
+          "finishReason": "",
+          "model": "",
+          "responseId": "",
+          "text": "",
+          "usage": {
+            "completionTokens": 0,
+            "promptTokens": 0,
+            "totalTokens": 0
+          }
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "maxOutputTokens": 256,
+        "prompt": "Explain a deployment checkpoint."
+      },
+      "name": "generateText-rejected-oversized",
+      "operation": "generateText"
     }
   ],
   "schemaVersion": 1

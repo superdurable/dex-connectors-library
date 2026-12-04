@@ -80,3 +80,32 @@ class LeadMetadata:
 
 
 setattr(LeadMetadata, '__module__', 'dex_connectors.meta_facebook_lead_ads.models')
+
+
+# ListLeadsInput selects one page of leads from a Page lead form.
+@dataclass(frozen=True, slots=True)
+class ListLeadsInput:
+    # FormID is the numeric form ID returned by listLeadForms.
+    form_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'formId'})
+    # After is an opaque cursor from an earlier page; blank starts at the first page.
+    after: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+
+
+setattr(ListLeadsInput, '__module__', 'dex_connectors.meta_facebook_lead_ads.models')
+
+
+# LeadsPage contains one ordered page of lead identities without form answers.
+@dataclass(frozen=True, slots=True)
+class LeadsPage:
+    # Leads are the lead identities returned by Meta.
+    leads: tuple[LeadMetadata, ...] = ()
+    # NextCursor is blank when there is no later page.
+    next_cursor: str = _dataclass_field(default='', metadata={'dex_json_name': 'nextCursor'})
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, 'leads', _replace_nil_slices(self.leads, 1))
+
+
+LeadsPage.__annotations__['leads'] = tuple[LeadMetadata, ...] | None
+LeadsPage.__dataclass_fields__['leads'].type = tuple[LeadMetadata, ...] | None
+setattr(LeadsPage, '__module__', 'dex_connectors.meta_facebook_lead_ads.models')

@@ -14,12 +14,7 @@ ROOT = Path(__file__).parents[5]
 sys.path.insert(0, str(ROOT / "conformance/runners/python"))
 from connector_scenarios import ExchangeRecorder, PythonOperationAdapter, load_scenarios, replay  # noqa: E402
 
-SCENARIOS = [
-    scenario
-    for scenario in load_scenarios(ROOT / "conformance/connectors/google/youtube/scenarios.json")
-    if scenario["operation"]
-    in {"searchVideos", "getVideo", "getChannel", "listPlaylistItems", "addPlaylistItem"}
-]
+SCENARIOS = load_scenarios(ROOT / "conformance/connectors/google/youtube/scenarios.json")
 CONNECTION = sdk.ConnectionRef("google", "youtube")
 
 
@@ -50,6 +45,12 @@ ADAPTER = PythonOperationAdapter(
         http_client,
     ),
     with_context=True,
+    input_types={
+        "deleteVideo": youtube.GetVideoInput,
+        "deletePlaylist": youtube.GetPlaylistInput,
+        "getPlaylistItem": youtube.PlaylistItemIDInput,
+        "deletePlaylistItem": youtube.PlaylistItemIDInput,
+    },
 )
 
 

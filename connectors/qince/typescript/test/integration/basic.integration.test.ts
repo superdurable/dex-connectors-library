@@ -21,7 +21,7 @@ it('retries a provider 503 and persists the result through real Dex', async () =
   const server = createServer((_request, response) => {
     attempts++;
     if (attempts === 1) { response.writeHead(503).end(); return; }
-    response.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify({ return_code: '0', msg_id: '11111111111111111111111111111111', response_data: [{ id: '10', org_code: 'DD001', org_name: '市场部', org_status: '1' }] }));
+    response.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify({ return_code: '0', msg_id: '11111111111111111111111111111111', response_data: [{ id: '10', org_code: 'DD001', org_name: attempts === 3 ? credentials.appKey.reveal() : '市场部', org_status: '1' }] }));
   });
   server.listen(0, '127.0.0.1');
   await once(server, 'listening');
@@ -49,6 +49,12 @@ it('retries a provider 503 and persists the result through real Dex', async () =
     expect(result.status, result.errorMessage).toBe('completed');
     expect(result.singleOutput()).toEqual({ departments: [{ id: '10', code: 'DD001', name: '市场部', active: true }] });
     expect(attempts).toBe(2);
+    const rejectedId = `qince-private-metadata-${randomUUID()}`;
+    await client.startFlow(flow, rejectedId, {});
+    const rejected = await client.waitForFlow(rejectedId, 60_000);
+    expect(rejected.status).toBe('failed');
+    expect(rejected.errorMessage ?? '').not.toContain(credentials.appKey.reveal());
+    expect(attempts).toBe(3);
   } finally {
     await client.close(); await worker.close(); cache.close();
     await rm(directory, { recursive: true, force: true });

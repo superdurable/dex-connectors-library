@@ -9,6 +9,66 @@ export const ConnectorID = "todoist";
 /** Provider identity for named connections. */
 export const ProviderID = "todoist";
 
+/** Branch IDs for closeTask. */
+export const CloseTaskBranch = {
+  Closed: "closed",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** Todoist confirmed the close command. */
+export const CloseTaskBranchClosed = CloseTaskBranch.Closed;
+/** Todoist found no task with that ID. */
+export const CloseTaskBranchNotFound = CloseTaskBranch.NotFound;
+/** Todoist definitively rejected closing the task. */
+export const CloseTaskBranchProviderRejected = CloseTaskBranch.ProviderRejected;
+/** Local input or credentials are invalid. */
+export const CloseTaskBranchDefect = CloseTaskBranch.Defect;
+/** Manifest definition for closeTask. */
+export const CloseTaskDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "closeTask" },
+  branches: [
+    { id: "closed", description: "Todoist confirmed the close command." },
+    { id: "notFound", description: "Todoist found no task with that ID.", optional: true },
+    { id: "providerRejected", description: "Todoist definitively rejected closing the task.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for closeTask. */
+export const CloseTaskMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for reopenTask. */
+export const ReopenTaskBranch = {
+  Reopened: "reopened",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** Todoist acknowledged reopening or a read-back found the task active. */
+export const ReopenTaskBranchReopened = ReopenTaskBranch.Reopened;
+/** Todoist found no task with that ID. */
+export const ReopenTaskBranchNotFound = ReopenTaskBranch.NotFound;
+/** Todoist definitively denied reopening. */
+export const ReopenTaskBranchProviderRejected = ReopenTaskBranch.ProviderRejected;
+/** Local input or credentials are invalid. */
+export const ReopenTaskBranchDefect = ReopenTaskBranch.Defect;
+/** Manifest definition for reopenTask. */
+export const ReopenTaskDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "reopenTask" },
+  branches: [
+    { id: "reopened", description: "Todoist acknowledged reopening or a read-back found the task active." },
+    { id: "notFound", description: "Todoist found no task with that ID.", optional: true },
+    { id: "providerRejected", description: "Todoist definitively denied reopening.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for reopenTask. */
+export const ReopenTaskMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
 /** Branch IDs for getTask. */
 export const GetTaskBranch = {
   Found: "found",

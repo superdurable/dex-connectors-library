@@ -11,10 +11,10 @@ import { Client, Registry, Worker, openBlobCache } from '@superdurable/dex';
 import { SecretString } from '@superdurable/connectors-sdk';
 import { expect, it } from 'vitest';
 import { OdooClient } from '../../src/client.js';
-import { newConnection, type PartnerSearchPage, type Credentials } from '../../src/index.js';
+import { exactIntegerJSONCodec, newConnection, type PartnerSearchPage, type Credentials } from '../../src/index.js';
 import { ConnectionName, PartnerSearchFlow } from '../../examples/partner-search/flow.js';
 
-it('retries a provider 503 and persists the worker through real Dex', async () => {
+it('retries a provider 503 and persists the full partner ID through Dex', async () => {
   const dexAddress = process.env.DEX_FLOW_SERVICE_ADDRESS;
   if (!dexAddress) throw new Error('set DEX_FLOW_SERVICE_ADDRESS to a running dexcli dev service');
   let attempts = 0;
@@ -25,9 +25,10 @@ it('retries a provider 503 and persists the worker through real Dex', async () =
     request.on('data', chunk => chunks.push(Buffer.from(chunk)));
     request.on('end', () => {
       expect(Buffer.concat(chunks).toString()).toBe('{"domain":[["is_company","=",true],["name","ilike","%Acme%"]],"fields":["id","name"],"limit":5}');
-    attempts++;
-    if (attempts === 1) { response.writeHead(503).end(); return; }
-    response.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify([{ id: 42, name: 'Acme Company' }]));
+      attempts++;
+      if (attempts === 1) { response.writeHead(503).end(); return; }
+      response.writeHead(200, { 'Content-Type': 'application/json' })
+        .end('[{"id":9223372036854775807,"name":"Acme Company"}]');
     });
   });
   server.listen(0, '127.0.0.1');
@@ -52,7 +53,8 @@ it('retries a provider 503 and persists the worker through real Dex', async () =
     await client.startFlow(flow, flowId, { namePattern: '%Acme%', limit: 5 });
     const result = await client.waitForFlow(flowId, 60_000);
     expect(result.status, result.errorMessage).toBe('completed');
-    expect(result.singleOutput<PartnerSearchPage>()).toEqual({ partners: [{ id: 42, name: 'Acme Company' }] });
+    const output = result.singleOutput(exactIntegerJSONCodec<PartnerSearchPage>());
+    expect(JSON.stringify(output)).toBe('{"partners":[{"id":9223372036854775807,"name":"Acme Company"}]}');
     expect(attempts).toBe(2);
   } finally {
     await client.close(); await worker.close(); cache.close();

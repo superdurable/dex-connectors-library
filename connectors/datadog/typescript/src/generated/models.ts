@@ -69,6 +69,26 @@ export function decodeCredentials(value: unknown): Credentials {
 /** Host-owned source of private connector credentials. */
 export type CredentialSource = CredentialProvider<Credentials>;
 
+/** CreateMonitorInput creates one metric alert monitor. */
+export interface CreateMonitorInput {
+  /** Name is the visible monitor name; open Monitors > New Monitor in Datadog to choose it. */
+  "name": string;
+  /** Query is a Datadog metric alert query, such as an average metric threshold expression. */
+  "query": string;
+  /** Message is the alert notification text; omit recipient mentions to avoid notifying users. */
+  "message": string;
+}
+/** Monitor is a Datadog monitor summary. */
+export interface Monitor {
+  /** ID is the monitor's numeric identifier. */
+  "id": number;
+  /** Name is the monitor's display name. */
+  "name": string;
+  /** Type is the monitor kind, such as metric alert. */
+  "type": string;
+  /** OverallState is the provider-reported alert state. */
+  "overall_state": string;
+}
 /** QueryMetricsInput supplies the metric expression and Unix-second window. */
 export interface QueryMetricsInput {
   /** From is the inclusive start in Unix seconds. */
@@ -99,22 +119,52 @@ export interface ListMonitorsInput {
   /** PageSize is the number of monitors requested; zero selects 100. */
   "pageSize"?: number | undefined;
 }
-/** Monitor is a Datadog monitor summary. */
-export interface Monitor {
-  /** ID is the monitor's numeric identifier. */
-  "id": number;
-  /** Name is the monitor's display name. */
-  "name": string;
-  /** Type is the monitor kind, such as metric alert. */
-  "type": string;
-  /** OverallState is the provider-reported alert state. */
-  "overall_state": string;
-}
 /** MonitorsPage contains the returned monitor page. */
 export interface MonitorsPage {
   /** Monitors contains the requested monitor page, possibly empty. */
   "monitors": Array<Monitor> | null;
 }
+/** GetMonitorInput selects a monitor by its numeric ID. */
+export interface GetMonitorInput {
+  /** MonitorID is the ID shown on the Datadog Monitors page. */
+  "monitorId": number;
+}
+/** UpdateMonitorInput replaces selected monitor fields with absolute values. */
+export interface UpdateMonitorInput {
+  /** MonitorID identifies the monitor to edit. */
+  "monitorId": number;
+  /** Name replaces the monitor name when non-nil; it cannot be blank. */
+  "name"?: string | undefined;
+  /** Message replaces the notification message when non-nil; an empty string clears it. */
+  "message"?: string | undefined;
+  /** Query replaces the monitor query when non-nil; it cannot be blank. */
+  "query"?: string | undefined;
+}
+/** DeleteMonitorInput selects a monitor to delete without force. */
+export interface DeleteMonitorInput {
+  /** MonitorID is the monitor ID; dependent resources can cause provider rejection. */
+  "monitorId": number;
+}
+/** DeletedMonitor identifies a monitor Datadog confirmed was deleted. */
+export interface DeletedMonitor {
+  /** MonitorID is the deleted monitor's ID. */
+  "monitorId": number;
+}
+
+/** Runtime validator for CreateMonitorInput. */
+export const CreateMonitorInputSchema = z.strictObject({
+  "name": z.string(),
+  "query": z.string(),
+  "message": z.string(),
+}) satisfies z.ZodType<CreateMonitorInput>;
+
+/** Runtime validator for Monitor. */
+export const MonitorSchema = z.strictObject({
+  "id": z.number().int(),
+  "name": z.string(),
+  "type": z.string(),
+  "overall_state": z.string(),
+}) satisfies z.ZodType<Monitor>;
 
 /** Runtime validator for QueryMetricsInput. */
 export const QueryMetricsInputSchema = z.strictObject({
@@ -141,15 +191,30 @@ export const ListMonitorsInputSchema = z.strictObject({
   "pageSize": z.number().int().optional(),
 }) satisfies z.ZodType<ListMonitorsInput>;
 
-/** Runtime validator for Monitor. */
-export const MonitorSchema = z.strictObject({
-  "id": z.number().int(),
-  "name": z.string(),
-  "type": z.string(),
-  "overall_state": z.string(),
-}) satisfies z.ZodType<Monitor>;
-
 /** Runtime validator for MonitorsPage. */
 export const MonitorsPageSchema = z.strictObject({
   "monitors": z.array(MonitorSchema).nullable(),
 }) satisfies z.ZodType<MonitorsPage>;
+
+/** Runtime validator for GetMonitorInput. */
+export const GetMonitorInputSchema = z.strictObject({
+  "monitorId": z.number().int(),
+}) satisfies z.ZodType<GetMonitorInput>;
+
+/** Runtime validator for UpdateMonitorInput. */
+export const UpdateMonitorInputSchema = z.strictObject({
+  "monitorId": z.number().int(),
+  "name": z.string().optional(),
+  "message": z.string().optional(),
+  "query": z.string().optional(),
+}) satisfies z.ZodType<UpdateMonitorInput>;
+
+/** Runtime validator for DeleteMonitorInput. */
+export const DeleteMonitorInputSchema = z.strictObject({
+  "monitorId": z.number().int(),
+}) satisfies z.ZodType<DeleteMonitorInput>;
+
+/** Runtime validator for DeletedMonitor. */
+export const DeletedMonitorSchema = z.strictObject({
+  "monitorId": z.number().int(),
+}) satisfies z.ZodType<DeletedMonitor>;

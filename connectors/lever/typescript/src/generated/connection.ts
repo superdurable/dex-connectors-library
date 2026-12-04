@@ -2,15 +2,63 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { ConnectionRefSchema, type ConnectionRef, type Query } from '@superdurable/connectors-sdk';
+import { ConnectionRefSchema, type ConnectionRef, type Mutation, type Query } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
-import type { GetOpportunityInput, OpportunityStage } from './models.js';
+import type { ListOpportunitiesInput, OpportunitiesPage, GetOpportunityInput, OpportunityStage, UpdateOpportunityStageInput, SetOpportunityArchiveStateInput, OpportunityArchiveState, CreateOpportunityInput, CreatedOpportunity, GetPostingInput, Posting, ListPostingsInput, PostingsPage, CreatePostingInput, UpdatePostingInput, GetNoteInput, NoteSummary, ListNotesInput, NotesPage, CreateNoteInput, NoteIdentity, UpdateNoteInput, DeleteNoteInput, GetInterviewInput, InterviewSummary, ListInterviewsInput, InterviewsPage, CreateInterviewInput, UpdateInterviewInput, DeleteInterviewInput, InterviewIdentity, GetUserInput, UserSummary, ListUsersInput, UsersPage, CreateUserInput, UpdateUserInput, SetUserActivationInput } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
 export interface Operations {
+  /** Invoke listOpportunities through this connection. */
+  listOpportunities(): Query<ListOpportunitiesInput, OpportunitiesPage>;
   /** Invoke getOpportunity through this connection. */
   getOpportunity(): Query<GetOpportunityInput, OpportunityStage>;
+  /** Invoke updateOpportunityStage through this connection. */
+  updateOpportunityStage(): Mutation<UpdateOpportunityStageInput, OpportunityStage>;
+  /** Invoke setOpportunityArchiveState through this connection. */
+  setOpportunityArchiveState(): Mutation<SetOpportunityArchiveStateInput, OpportunityArchiveState>;
+  /** Invoke createOpportunity through this connection. */
+  createOpportunity(): Mutation<CreateOpportunityInput, CreatedOpportunity>;
+  /** Invoke getPosting through this connection. */
+  getPosting(): Query<GetPostingInput, Posting>;
+  /** Invoke listPostings through this connection. */
+  listPostings(): Query<ListPostingsInput, PostingsPage>;
+  /** Invoke createPosting through this connection. */
+  createPosting(): Mutation<CreatePostingInput, Posting>;
+  /** Invoke updatePosting through this connection. */
+  updatePosting(): Mutation<UpdatePostingInput, Posting>;
+  /** Invoke getNote through this connection. */
+  getNote(): Query<GetNoteInput, NoteSummary>;
+  /** Invoke listNotes through this connection. */
+  listNotes(): Query<ListNotesInput, NotesPage>;
+  /** Invoke createNote through this connection. */
+  createNote(): Mutation<CreateNoteInput, NoteIdentity>;
+  /** Invoke updateNote through this connection. */
+  updateNote(): Mutation<UpdateNoteInput, NoteIdentity>;
+  /** Invoke deleteNote through this connection. */
+  deleteNote(): Mutation<DeleteNoteInput, NoteIdentity>;
+  /** Invoke getInterview through this connection. */
+  getInterview(): Query<GetInterviewInput, InterviewSummary>;
+  /** Invoke listInterviews through this connection. */
+  listInterviews(): Query<ListInterviewsInput, InterviewsPage>;
+  /** Invoke createInterview through this connection. */
+  createInterview(): Mutation<CreateInterviewInput, InterviewSummary>;
+  /** Invoke updateInterview through this connection. */
+  updateInterview(): Mutation<UpdateInterviewInput, InterviewSummary>;
+  /** Invoke deleteInterview through this connection. */
+  deleteInterview(): Mutation<DeleteInterviewInput, InterviewIdentity>;
+  /** Invoke getUser through this connection. */
+  getUser(): Query<GetUserInput, UserSummary>;
+  /** Invoke listUsers through this connection. */
+  listUsers(): Query<ListUsersInput, UsersPage>;
+  /** Invoke createUser through this connection. */
+  createUser(): Mutation<CreateUserInput, UserSummary>;
+  /** Invoke updateUser through this connection. */
+  updateUser(): Mutation<UpdateUserInput, UserSummary>;
+  /** Invoke deactivateUser through this connection. */
+  deactivateUser(): Mutation<SetUserActivationInput, UserSummary>;
+  /** Invoke reactivateUser through this connection. */
+  reactivateUser(): Mutation<SetUserActivationInput, UserSummary>;
 }
 
 /** Named connector connection kept outside Flow state. */

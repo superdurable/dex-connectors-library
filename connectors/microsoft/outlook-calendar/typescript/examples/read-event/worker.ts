@@ -8,6 +8,7 @@ import { Registry, Worker, openBlobCache } from "@superdurable/dex";
 import { loadFromEnvironment } from "@superdurable/connectors-sdk/projectconfig";
 import { newProjectOutlookCalendarConnection } from "../../src/index.js";
 import { ConnectionName, ReadEventFlow } from "./flow.js";
+import { ListCalendarsFlow, GetCalendarFlow, CreateCalendarFlow, UpdateCalendarFlow, DeleteCalendarFlow, DeleteEventFlow } from "./operations.js";
 /** Start the checked-in Outlook Calendar Flow with project credentials. */
 export async function runReadEventWorker(): Promise<void> {
   const project = await loadFromEnvironment();
@@ -15,7 +16,15 @@ export async function runReadEventWorker(): Promise<void> {
     project,
     ConnectionName,
   );
-  const registry = new Registry([new ReadEventFlow(connection)]);
+  const registry = new Registry([
+    new ReadEventFlow(connection),
+    new ListCalendarsFlow(connection),
+    new GetCalendarFlow(connection),
+    new CreateCalendarFlow(connection),
+    new UpdateCalendarFlow(connection),
+    new DeleteCalendarFlow(connection),
+    new DeleteEventFlow(connection),
+  ]);
   const directory = await mkdtemp(join(tmpdir(), "outlook-calendar-example-"));
   const cache = openBlobCache({ directory, maxBytes: 64 * 1024 * 1024 });
   try {

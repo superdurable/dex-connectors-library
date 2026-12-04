@@ -5,7 +5,66 @@
 import { goToBranch, newMutationStep, type Mutation, type MutationResult, type MutationStep, type MutationStepConfig, newQueryStep, type Query, type QueryResult, type QueryStep, type QueryStepConfig } from '@superdurable/connectors-sdk';
 import type { StepTarget } from '@superdurable/dex';
 import type { Connection } from './connection.js';
-import type { SearchInput, SearchPage, SaveObjectInput, SavedObject } from './models.js';
+import type { ObjectInput, ObjectRecord, ListIndicesInput, IndexPage, SearchInput, SearchPage, SaveObjectInput, SavedObject, PartialUpdateObjectInput } from './models.js';
+
+/** Configuration for the getObject connector Step. */
+export interface GetObjectStepConfig<StepInput, OperationInput = ObjectInput, OperationOutput = ObjectRecord> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getObject(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Algolia returned the record. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** No record has the specified object ID. */
+  missing?: StepTarget<QueryResult<OperationOutput>>;
+  /** Algolia rejected the lookup or key. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Algolia returned malformed or oversized record data. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getObject Step from a named connection. */
+export function newGetObjectStep<StepInput, OperationInput = ObjectInput, OperationOutput = ObjectRecord>(configuration: GetObjectStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, missing, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getObject(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(missing ? [goToBranch("missing", missing)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listIndices connector Step. */
+export interface ListIndicesStepConfig<StepInput, OperationInput = ListIndicesInput, OperationOutput = IndexPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listIndices(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Algolia returned an index page. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** Algolia rejected the listing or key. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Algolia returned malformed or oversized index data. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listIndices Step from a named connection. */
+export function newListIndicesStep<StepInput, OperationInput = ListIndicesInput, OperationOutput = IndexPage>(configuration: ListIndicesStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listIndices(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
 
 /** Configuration for the search connector Step. */
 export interface SearchStepConfig<StepInput, OperationInput = SearchInput, OperationOutput = SearchPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
@@ -49,14 +108,79 @@ export interface SaveObjectStepConfig<StepInput, OperationInput = SaveObjectInpu
   invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
   /** Local input or credentials are invalid. */
   defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
 }
 
 /** Build the saveObject Step from a named connection. */
 export function newSaveObjectStep<StepInput, OperationInput = SaveObjectInput, OperationOutput = SavedObject>(configuration: SaveObjectStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
-  const { connection, connectionName, saved, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, saved, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
   if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
   return newMutationStep({ ...stepConfiguration, operation: connection.operations.saveObject(), connection: connection.reference, branches: [
     goToBranch("saved", saved),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the partialUpdateObject connector Step. */
+export interface PartialUpdateObjectStepConfig<StepInput, OperationInput = PartialUpdateObjectInput, OperationOutput = SavedObject> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ partialUpdateObject(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Algolia queued the attribute update. */
+  updated: StepTarget<MutationResult<OperationOutput>>;
+  /** Algolia rejected the update or key. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Algolia returned malformed or oversized task data. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the partialUpdateObject Step from a named connection. */
+export function newPartialUpdateObjectStep<StepInput, OperationInput = PartialUpdateObjectInput, OperationOutput = SavedObject>(configuration: PartialUpdateObjectStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, updated, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.partialUpdateObject(), connection: connection.reference, branches: [
+    goToBranch("updated", updated),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the deleteObject connector Step. */
+export interface DeleteObjectStepConfig<StepInput, OperationInput = ObjectInput, OperationOutput = SavedObject> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ deleteObject(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Algolia queued the deletion task. */
+  deleted: StepTarget<MutationResult<OperationOutput>>;
+  /** Algolia rejected the deletion or key. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Algolia returned malformed or oversized task data. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the deleteObject Step from a named connection. */
+export function newDeleteObjectStep<StepInput, OperationInput = ObjectInput, OperationOutput = SavedObject>(configuration: DeleteObjectStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, deleted, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.deleteObject(), connection: connection.reference, branches: [
+    goToBranch("deleted", deleted),
     ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
     ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
     ...(defect ? [goToBranch("defect", defect)] : []),

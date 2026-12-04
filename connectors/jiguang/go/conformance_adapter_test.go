@@ -5,6 +5,7 @@ package jiguang
 
 import (
 	"net/http"
+	"strings"
 	"testing"
 
 	"github.com/stretchr/testify/require"
@@ -20,7 +21,7 @@ func newConformanceInvoker(t *testing.T, scenario conformanceScenario, endpoint 
 		credentials.AppKey = "bad key"
 	}
 	config := Config{BaseURL: endpoint}
-	if scenario.Name == "listApplicationTags-oversize" {
+	if strings.HasSuffix(scenario.Name, "-oversize") {
 		config.MaxResponseBytes = 5
 	}
 	client, err := New(config, sdkgo.StaticCredentialProvider[Credentials]{testConnection: credentials}, WithHTTPClient(transport))

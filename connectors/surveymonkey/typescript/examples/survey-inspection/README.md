@@ -29,3 +29,29 @@ dexcli visualize flow.ts --language typescript --schema-version 2.0 --lint app -
 ```
 
 The generated FDG must report `valid: true` with no diagnostics.
+
+## Resource Flows
+
+The same Worker registers the Flows below. Start each with its typed input and a unique Flow ID. The delete Flows act on the supplied IDs. Use disposable test resources when running them with a live connection. [Sample inputs and outputs](../../../../../conformance/connectors/surveymonkey/scenarios.json)
+
+| Flow | Input type |
+| --- | --- |
+| `SurveyMonkeyGetSurveyTypeScript` | `GetSurveyInput` |
+| `SurveyMonkeyCreateSurveyTypeScript` | `CreateSurveyInput` |
+| `SurveyMonkeyUpdateSurveyTypeScript` | `UpdateSurveyInput` |
+| `SurveyMonkeyDeleteSurveyTypeScript` | `DeleteSurveyInput` |
+| `SurveyMonkeyListCollectorsTypeScript` | `ListCollectorsInput` |
+| `SurveyMonkeyGetCollectorTypeScript` | `GetCollectorInput` |
+| `SurveyMonkeyCreateCollectorTypeScript` | `CreateCollectorInput` |
+| `SurveyMonkeyUpdateCollectorTypeScript` | `UpdateCollectorInput` |
+| `SurveyMonkeyDeleteCollectorTypeScript` | `DeleteCollectorInput` |
+| `SurveyMonkeyListResponsesTypeScript` | `ListResponsesInput` |
+| `SurveyMonkeyDeleteResponseTypeScript` | `DeleteResponseInput` |
+
+Generate a strict graph from the example directory after the package install above. Replace the Flow name to check another operation.
+
+```sh
+dexcli visualize operations.ts --flow SurveyMonkeyCreateSurveyTypeScript --schema-version 2.0 --lint app --json --out /tmp/surveymonkey-create-fdg --open=false
+```
+
+Set `DEX_FLOW_SERVICE_ADDRESS` and run `npm run test:integration` from the package directory. The local integration uses synthetic credentials and Go-recorded provider responses, including a retry after HTTP 503 for both create Flows.

@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { Attribute, StepList, StepRef, gracefulComplete, jsonCodec, type Context, type Flow, type PersistenceSchema, type Step, type StepDecision } from '@superdurable/dex';
+import { Attribute, StepList, gracefulComplete, jsonCodec, type Context, type Flow, type PersistenceSchema, type Step, type StepDecision } from '@superdurable/dex';
 import type { QueryResult } from '@superdurable/connectors-sdk';
 import { newGetTokenUsageStep, type Connection, type GetTokenUsageInput, type GetTokenUsageOutput } from '../../src/index.js';
 
@@ -20,7 +20,7 @@ export class TokenUsageFlow implements Flow<GetTokenUsageInput> {
       stepType: 'CallIP138',
       annotations: { groupId: 'ip138', groupLabel: 'iP138', explanation: 'Read current usage and quota for the configured token.' },
       connection, connectionName: ConnectionName,
-      mapToOperationInput: input => input, found: new StepRef('CompleteIP138Usage'),
+      mapToOperationInput: input => input, found: this.complete,
     });
   }
   /** Preserve the Flow identity. */ getFlowType(): string { return 'IP138TokenUsage'; }
@@ -29,7 +29,7 @@ export class TokenUsageFlow implements Flow<GetTokenUsageInput> {
   /** Register the durable usage result. */ getPersistenceSchema(): PersistenceSchema { return { attributes: [usageResult] }; }
 }
 
-// dex:group group-id:ip138 group-label:"IP138"
+// dex:group group-id:ip138 group-label:"iP138"
 // dex:explanation text:"Persist the usage counts and complete the Flow."
 class CompleteTokenUsage implements Step<QueryResult<GetTokenUsageOutput>> {
   getStepType(): string { return 'CompleteIP138Usage'; }

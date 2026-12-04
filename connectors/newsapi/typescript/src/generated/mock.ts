@@ -4,9 +4,9 @@
 
 import { branchCase, retryCase, type Case, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
-import type { SearchArticlesInput, ArticleSource, Article, ArticlePage } from './models.js';
-import { SearchArticlesInputSchema, ArticleSourceSchema, ArticleSchema, ArticlePageSchema } from './models.js';
-import { ProviderID, ConnectorID, SearchArticlesDefinition } from './definitions.js';
+import type { SearchArticlesInput, ArticleSource, Article, ArticlePage, GetTopHeadlinesInput, ListSourcesInput, NewsSource, SourcesPage } from './models.js';
+import { SearchArticlesInputSchema, ArticleSourceSchema, ArticleSchema, ArticlePageSchema, GetTopHeadlinesInputSchema, ListSourcesInputSchema, NewsSourceSchema, SourcesPageSchema } from './models.js';
+import { ProviderID, ConnectorID, SearchArticlesDefinition, GetTopHeadlinesDefinition, ListSourcesDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
 /** Go zero value for SearchArticlesInput in scripted cases. */
@@ -35,6 +35,26 @@ export const emptyArticlePage: ArticlePage = ArticlePageSchema.parse({
   "page": 0,
   "hasMore": false,
 });
+/** Go zero value for GetTopHeadlinesInput in scripted cases. */
+export const emptyGetTopHeadlinesInput: GetTopHeadlinesInput = GetTopHeadlinesInputSchema.parse({
+});
+/** Go zero value for ListSourcesInput in scripted cases. */
+export const emptyListSourcesInput: ListSourcesInput = ListSourcesInputSchema.parse({
+});
+/** Go zero value for NewsSource in scripted cases. */
+export const emptyNewsSource: NewsSource = NewsSourceSchema.parse({
+  "id": '',
+  "name": '',
+  "description": '',
+  "url": '',
+  "category": '',
+  "language": '',
+  "country": '',
+});
+/** Go zero value for SourcesPage in scripted cases. */
+export const emptySourcesPage: SourcesPage = SourcesPageSchema.parse({
+  "sources": [],
+});
 
 /** Script the searched branch. */
 export function searchArticlesSearched(value: ArticlePage, failure?: Failure): Case<ArticlePage> { return branchCase("searched", value, failure); }
@@ -59,19 +79,63 @@ export function searchArticlesInvalidKey(): Case<ArticlePage> {
   return branchCase("providerRejected", value, { kind: "AUTHENTICATION", provider: ConnectorID, operation: "searchArticles", message: "Searching with an invalid NewsAPI key is rejected." });
 }
 
+/** Script the found branch. */
+export function getTopHeadlinesFound(value: ArticlePage, failure?: Failure): Case<ArticlePage> { return branchCase("found", value, failure); }
+/** Script the providerRejected branch. */
+export function getTopHeadlinesProviderRejected(value: ArticlePage, failure?: Failure): Case<ArticlePage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getTopHeadlinesInvalidResponse(value: ArticlePage, failure?: Failure): Case<ArticlePage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getTopHeadlinesDefect(value: ArticlePage, failure?: Failure): Case<ArticlePage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getTopHeadlines. */
+export function getTopHeadlinesRetry(failure: Failure, retryAfterMs = 0): Case<ArticlePage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getTopHeadlines. */
+export function getTopHeadlinesFoundDefault(): Case<ArticlePage> {
+  const value = ArticlePageSchema.parse({"articles":[],"hasMore":false,"page":1,"totalResults":0});
+  return branchCase("found", value);
+}
+/** Default getTopHeadlines scenario. */
+export function getTopHeadlinesDefault(): Case<ArticlePage> { return getTopHeadlinesFoundDefault(); }
+
+/** Script the listed branch. */
+export function listSourcesListed(value: SourcesPage, failure?: Failure): Case<SourcesPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listSourcesProviderRejected(value: SourcesPage, failure?: Failure): Case<SourcesPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listSourcesInvalidResponse(value: SourcesPage, failure?: Failure): Case<SourcesPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listSourcesDefect(value: SourcesPage, failure?: Failure): Case<SourcesPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listSources. */
+export function listSourcesRetry(failure: Failure, retryAfterMs = 0): Case<SourcesPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listSources. */
+export function listSourcesListedDefault(): Case<SourcesPage> {
+  const value = SourcesPageSchema.parse({"sources":[{"category":"technology","country":"us","description":"","id":"meridian-news","language":"en","name":"Meridian News","url":"https://news.example.test"}]});
+  return branchCase("listed", value);
+}
+/** Default listSources scenario. */
+export function listSourcesDefault(): Case<SourcesPage> { return listSourcesListedDefault(); }
+
 /** Scripted operations and manifest defaults for this connector. */
 export class GeneratedMock implements Operations {
   readonly #searchArticles: MockQuery<SearchArticlesInput, ArticlePage>;
+  readonly #getTopHeadlines: MockQuery<GetTopHeadlinesInput, ArticlePage>;
+  readonly #listSources: MockQuery<ListSourcesInput, SourcesPage>;
   readonly #connection: Connection;
 
   constructor(connectionName: string) {
     this.#searchArticles = newQuery<SearchArticlesInput, ArticlePage>(SearchArticlesDefinition).default(searchArticlesDefault());
+    this.#getTopHeadlines = newQuery<GetTopHeadlinesInput, ArticlePage>(GetTopHeadlinesDefinition).default(getTopHeadlinesDefault());
+    this.#listSources = newQuery<ListSourcesInput, SourcesPage>(ListSourcesDefinition).default(listSourcesDefault());
     this.#connection = newConnectionWithOperations(this, { provider: ProviderID, name: connectionName });
   }
 
   connection(): Connection { return this.#connection; }
   searchArticles(): MockQuery<SearchArticlesInput, ArticlePage> { return this.#searchArticles; }
+  getTopHeadlines(): MockQuery<GetTopHeadlinesInput, ArticlePage> { return this.#getTopHeadlines; }
+  listSources(): MockQuery<ListSourcesInput, SourcesPage> { return this.#listSources; }
   assertNoFailures(): void {
     this.#searchArticles.assertNoFailures();
+    this.#getTopHeadlines.assertNoFailures();
+    this.#listSources.assertNoFailures();
   }
 }

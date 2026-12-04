@@ -13,6 +13,28 @@ from dex_connectors.sdk.projectconfig import load_from_environment
 from dex_connectors.zendesk_support import new_project_connection
 
 from .flow import CONNECTION_NAME, ReadTicketFlow
+from .operations import (
+    CountOrganizationsFlow,
+    CreateOrganizationFlow,
+    CreateUserFlow,
+    DeleteOrganizationFlow,
+    DeleteTicketFlow,
+    DeleteUserFlow,
+    GetOrganizationFlow,
+    GetOrganizationRelatedFlow,
+    GetTicketFieldFlow,
+    GetUserFlow,
+    GetUserRelatedFlow,
+    ListOrganizationsFlow,
+    ListTicketFieldsFlow,
+    ListTicketsFlow,
+    ListUserOrganizationsFlow,
+    ListUsersFlow,
+    RecoverSuspendedTicketFlow,
+    SearchUsersFlow,
+    UpdateOrganizationFlow,
+    UpdateUserFlow,
+)
 
 
 async def run_worker() -> None:
@@ -22,7 +44,32 @@ async def run_worker() -> None:
     cache = None
     try:
         connection = new_project_connection(project, CONNECTION_NAME)
-        registry = dex.Registry([ReadTicketFlow(connection)], allow_async_handlers=True)
+        registry = dex.Registry(
+            [
+                ReadTicketFlow(connection),
+                ListTicketsFlow(connection),
+                DeleteTicketFlow(connection),
+                RecoverSuspendedTicketFlow(connection),
+                ListTicketFieldsFlow(connection),
+                GetTicketFieldFlow(connection),
+                ListUsersFlow(connection),
+                GetUserFlow(connection),
+                SearchUsersFlow(connection),
+                CreateUserFlow(connection),
+                UpdateUserFlow(connection),
+                DeleteUserFlow(connection),
+                ListOrganizationsFlow(connection),
+                CountOrganizationsFlow(connection),
+                GetOrganizationFlow(connection),
+                GetOrganizationRelatedFlow(connection),
+                ListUserOrganizationsFlow(connection),
+                GetUserRelatedFlow(connection),
+                CreateOrganizationFlow(connection),
+                UpdateOrganizationFlow(connection),
+                DeleteOrganizationFlow(connection),
+            ],
+            allow_async_handlers=True,
+        )
         directory = os.environ.get(
             "DEX_BLOB_CACHE_DIR", str(Path(tempfile.gettempdir()) / "dex-zendesk_support-python-blobs")
         )

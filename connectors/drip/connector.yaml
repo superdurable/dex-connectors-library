@@ -11,13 +11,14 @@ spec:
   provider: drip
   languages:
     python:
-      version: v0.1.0
-      operations: [listAccounts, getSubscriber]
+      version: v0.2.0
+      operations: [listCampaigns, getCampaign, activateCampaign, pauseCampaign, listCampaignSubscribers, listSubscriberCampaignSubscriptions, subscribeToCampaign, removeSubscriberFromCampaign, unsubscribeSubscriberFromAll, listAccounts, getSubscriber, listSubscribers, upsertSubscriber, deleteSubscriber]
       triggers: []
     typescript:
-      version: v0.1.0
+      version: v0.2.0
       package: '@superdurable/connector-drip'
-      operations: [listAccounts, getSubscriber]
+      operations: [listCampaigns, getCampaign, activateCampaign, pauseCampaign, listCampaignSubscribers, listSubscriberCampaignSubscriptions, subscribeToCampaign, removeSubscriberFromCampaign, unsubscribeSubscriberFromAll, listAccounts, getSubscriber, listSubscribers, upsertSubscriber, deleteSubscriber]
+      exactIntegerModels: [ListCampaignsInput, CampaignsPage, ListCampaignSubscribersInput, SubscribersPage, CampaignSubscriptionsPage, ListSubscribersInput]
       triggers: []
   codegen:
     go:

@@ -12,6 +12,7 @@ from dex_connectors.sdk.projectconfig import load_from_environment
 
 from dex_connectors.x_twitter import new_project_connection
 
+from .author_posts import AuthorPostsFlow
 from .flow import CONNECTION_NAME, PostInspectionFlow
 
 
@@ -22,7 +23,9 @@ async def run_worker() -> None:
     cache = None
     try:
         connection = new_project_connection(project, CONNECTION_NAME)
-        registry = dex.Registry([PostInspectionFlow(connection)], allow_async_handlers=True)
+        registry = dex.Registry(
+            [PostInspectionFlow(connection), AuthorPostsFlow(connection)], allow_async_handlers=True
+        )
         cache_directory = os.environ.get(
             "DEX_BLOB_CACHE_DIR",
             str(Path(tempfile.gettempdir()) / "dex-x-post-inspection-blobs"),

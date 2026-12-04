@@ -64,12 +64,24 @@ export function decodeCredentials(value: unknown): Credentials {
 /** Host-owned source of private connector credentials. */
 export type CredentialSource = CredentialProvider<Credentials>;
 
-/** ListMediaInput selects a professional Instagram account and an optional media cursor. */
-export interface ListMediaInput {
-  /** IGUserID is the numeric Instagram account ID linked to a Facebook Page. */
+/** GetAccountInput identifies the professional account linked to a Facebook Page. */
+export interface GetAccountInput {
+  /** IGUserID is the numeric Instagram account ID from the linked Page. */
   "igUserId": string;
-  /** After is Meta's opaque cursor from a prior page; blank starts at the first page. */
-  "after"?: string | undefined;
+}
+/** InstagramAccount contains public account metadata. */
+export interface InstagramAccount {
+  /** ID is the account's stable numeric identifier. */
+  "id": string;
+  /** Username is the account's public handle. */
+  "username": string;
+  /** MediaCount is Meta's published media count. */
+  "mediaCount": number;
+}
+/** GetMediaInput identifies one media object owned by an accessible account. */
+export interface GetMediaInput {
+  /** MediaID is the numeric Instagram media ID. */
+  "mediaId": string;
 }
 /** InstagramMedia contains one media object's public identity and display fields. */
 export interface InstagramMedia {
@@ -84,6 +96,13 @@ export interface InstagramMedia {
   /** MediaType is IMAGE, VIDEO, or CAROUSEL_ALBUM. */
   "mediaType": string;
 }
+/** ListMediaInput selects a professional Instagram account and an optional media cursor. */
+export interface ListMediaInput {
+  /** IGUserID is the numeric Instagram account ID linked to a Facebook Page. */
+  "igUserId": string;
+  /** After is Meta's opaque cursor from a prior page; blank starts at the first page. */
+  "after"?: string | undefined;
+}
 /** MediaListPage contains one bounded Instagram media page. */
 export interface MediaListPage {
   /** Media are the account media objects in provider order. */
@@ -92,11 +111,22 @@ export interface MediaListPage {
   "nextCursor": string;
 }
 
-/** Runtime validator for ListMediaInput. */
-export const ListMediaInputSchema = z.strictObject({
+/** Runtime validator for GetAccountInput. */
+export const GetAccountInputSchema = z.strictObject({
   "igUserId": z.string(),
-  "after": z.string().optional(),
-}) satisfies z.ZodType<ListMediaInput>;
+}) satisfies z.ZodType<GetAccountInput>;
+
+/** Runtime validator for InstagramAccount. */
+export const InstagramAccountSchema = z.strictObject({
+  "id": z.string(),
+  "username": z.string(),
+  "mediaCount": z.number().int(),
+}) satisfies z.ZodType<InstagramAccount>;
+
+/** Runtime validator for GetMediaInput. */
+export const GetMediaInputSchema = z.strictObject({
+  "mediaId": z.string(),
+}) satisfies z.ZodType<GetMediaInput>;
 
 /** Runtime validator for InstagramMedia. */
 export const InstagramMediaSchema = z.strictObject({
@@ -106,6 +136,12 @@ export const InstagramMediaSchema = z.strictObject({
   "permalink": z.string(),
   "mediaType": z.string(),
 }) satisfies z.ZodType<InstagramMedia>;
+
+/** Runtime validator for ListMediaInput. */
+export const ListMediaInputSchema = z.strictObject({
+  "igUserId": z.string(),
+  "after": z.string().optional(),
+}) satisfies z.ZodType<ListMediaInput>;
 
 /** Runtime validator for MediaListPage. */
 export const MediaListPageSchema = z.strictObject({

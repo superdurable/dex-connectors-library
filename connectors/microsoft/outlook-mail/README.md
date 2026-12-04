@@ -12,6 +12,10 @@ Moved from `github.com/superdurable/dex-connectors-library/connectors/microsoft/
 
 The TypeScript package `@superdurable/connector-microsoft-outlook-mail@0.1.1` implements all six operations with Connector SDK 0.12.0. See its [package guide](typescript/README.md) and [runnable Dex Flow](typescript/examples/read-message/flow.ts). The TypeScript port replays Go-recorded provider conformance scenarios; live Microsoft 365 authorization and delivery have not been verified for this port.
 
+The Java package supports all six operations with delegated Microsoft 365 OAuth and app-only mailbox access. [Java package and runnable Flows](java/README.md)
+
+The Rust package supports all six operations with delegated Microsoft 365 OAuth and app-only mailbox access. [Rust package and runnable Flows](rust/README.md)
+
 > **Verification status: Dex-integrated, not live.** Ran on a real Dex stack, through Dex Web and real-Dex tests, against a local Microsoft Graph stand-in; no Microsoft 365 tenant was used. See
 > [verification status](../../../docs/verification-status.md) for what is and
 > is not verified.

@@ -154,24 +154,18 @@ class GetShipmentStatusCountsOperation:
 
 def _decode_counts(body: bytes) -> QueryAttempt[ShipmentStatusCounts]:
     try:
-        document: Any = json.loads(body)
+        document: Any = json.loads(
+            body, object_pairs_hook=lambda pairs: {key.lower(): value for key, value in pairs}
+        )
     except (ValueError, UnicodeDecodeError):
         return _branch(
             "invalidResponse", FailureKind.PROTOCOL, "51Tracking returned an invalid status-count response"
         )
-    if not isinstance(document, dict) or type(document.get("code")) is not int:
+    if not isinstance(document, dict) or not _is_wire_integer(document.get("code")):
         return _branch(
             "invalidResponse", FailureKind.PROTOCOL, "51Tracking returned an invalid status-count response"
-        )
-    if document["code"] != 200:
-        return _branch(
-            "providerRejected", FailureKind.PROVIDER_REJECTION, "51Tracking rejected status-count query"
         )
     values = document.get("data")
-    if not isinstance(values, dict):
-        return _branch(
-            "invalidResponse", FailureKind.PROTOCOL, "51Tracking returned an invalid status-count response"
-        )
     wire_names = (
         "pending",
         "notfound",
@@ -182,6 +176,21 @@ def _decode_counts(body: bytes) -> QueryAttempt[ShipmentStatusCounts]:
         "undelivered",
         "exception",
     )
+    if values is not None and (
+        not isinstance(values, dict)
+        or any(values.get(name) is not None and not _is_wire_integer(values[name]) for name in wire_names)
+    ):
+        return _branch(
+            "invalidResponse", FailureKind.PROTOCOL, "51Tracking returned an invalid status-count response"
+        )
+    if document["code"] != 200:
+        return _branch(
+            "providerRejected", FailureKind.PROVIDER_REJECTION, "51Tracking rejected status-count query"
+        )
+    if not isinstance(values, dict):
+        return _branch(
+            "invalidResponse", FailureKind.PROTOCOL, "51Tracking returned an invalid status-count response"
+        )
     if any(type(values.get(name)) is not int or values[name] < 0 for name in wire_names):
         return _branch(
             "invalidResponse", FailureKind.PROTOCOL, "51Tracking returned an invalid status-count response"
@@ -197,3 +206,7 @@ def _decode_counts(body: bytes) -> QueryAttempt[ShipmentStatusCounts]:
         exception=values["exception"],
     )
     return QueryAttempt.branch_result("counted", counts, Receipt())
+
+
+def _is_wire_integer(value: object) -> bool:
+    return type(value) is int and -(2**63) <= value < 2**63

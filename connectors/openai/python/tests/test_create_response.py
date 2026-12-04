@@ -70,7 +70,7 @@ def wire(status: str = "completed", response_id: str = RESPONSE_ID, text: str = 
     }
 
 
-@dataclass
+@dataclass(eq=False)
 class FakeContext:
     attempt: int = 1
     previous: Any = None

@@ -64,6 +64,8 @@ to confirm the analyzer reads its bindings. A package
 lists a Trigger only when it exports that binding factory from its package root.
 A Python package that lists a Trigger requires `dex-connectors-sdk>=0.11.0,<1`.
 
+When a connector declares token renewal grants, `connectorctl generate` also writes the grant configuration for its declared Java and Rust packages. Java connectors load `refresh-authorization.json` beside `operation-definitions.json` in the connector's JAR resources. Rust packages can embed `src/generated_refresh_authorization.json` with `include_str!`. Pass the decoded object to the SDK's `ManifestCredentialRefreshDriver` and resolve credentials for each provider call. These files contain field names and grant settings. The connection store holds the actual credentials.
+
 For a declared Python package, generation also writes its `_generated/` module:
 Go-derived operation dataclasses, Config and Credentials, operation definitions
 and branch constants, Step factories, connection bindings, and manifest mock
@@ -94,8 +96,25 @@ pointer becomes `T | None`: `None` omits the key, while `False`, zero, and empty
 collections remain present. A nonpointer Go slice uses an empty tuple; JSON
 null decodes to that tuple, which emits an empty array unless the field omits
 empty values. Other nilable fields can retain and emit JSON null. Keep provider
-HTTP behavior and each operation's invocation in hand-written modules. Preserve
-historical Python constructors and mock names
+HTTP behavior and each operation's invocation in hand-written modules. For a Go slice tagged
+`connectorInputDefault:"null"`, Python preserves an omitted or null value as
+`None` and an empty array as an empty tuple. `connectorInputDefault:"absent"`
+accepts exactly three field forms; generation rejects it elsewhere:
+
+- an optional Go slice, when an empty array clears provider state;
+- an optional Go map, when the provider distinguishes omission from an empty
+  object;
+- a `json.RawMessage`, when the provider distinguishes omission from explicit
+  JSON null.
+
+An omitted argument omits the key, but the default differs by form. A slice or
+map field defaults to `None`, and an explicitly empty tuple or empty mapping
+stays present. A `json.RawMessage` field defaults to the internal
+`_ABSENT_JSON` marker, so passing `None` explicitly emits JSON null. Python
+constructors preserve these distinctions through the Dex codec and provider
+request.
+
+Preserve historical Python constructors and mock names
 through hand-written facade modules when they differ from the canonical
 Go shape. A facade containing `# connectorctl: handwritten facade` owns its
 Step, connection, or mock component and suppresses that generated file. Do not
@@ -108,6 +127,21 @@ fails. Generated mock packages use the Go package name with a `mock` suffix. If
 a historical public model name differs from a Go inline model, add
 `# connectorctl: model-alias GoName=PublicName`
 to the hand-written `models.py` facade so generated mocks use the public name.
+When a generated result contains a historical public model, define that class
+in `_compatibility_models.py` and re-export it from `models.py`. Generated
+containers then use the same record type for annotations and Dex decoding.
+Keep the compatibility module independent of generated models to avoid a
+circular import.
+
+TypeScript packages can list Go model names in
+`spec.languages.typescript.exactIntegerModels` when an integer may exceed the
+JavaScript safe range. Their `int` and `int64` fields, including fields in
+arrays or maps, use `SignedInteger`. The same selection treats `encoding/json.Number`
+fields as signed 64-bit integers. Select such a model only if its provider
+operations validate that every one of those fields contains an integer in range. Select each nested record that owns an
+integer field. The generated `exactIntegerJSONCodec` preserves integer tokens
+through receiving Steps, Attributes and client reads. See the runnable
+[Resend request log Flow](../connectors/resend/typescript/examples/resource-queries/get-log.ts).
 
 Runtime arguments such as `connection`, `map_to_operation_input`/
 `mapToOperationInput`, and `step_options_override`/`stepOptionsOverride`
@@ -133,6 +167,43 @@ new field lands and releases in Dex CLI before this repository generates it.
 without rejecting unknown fields, so it accepts the field, and Dex's copy of the
 schema adds it later. The minimum Dex CLI for these packages is 1.38.0; see
 [Generated input schema](#generated-input-schema).
+
+Java and Rust packages get their operation definitions from the same manifest.
+Java packages load `operation-definitions.json` beside the embedded connector descriptor.
+Rust packages import `src/generated_definitions.rs`.
+
+For each Trigger listed in a Java or Rust package, the generator writes its definition
+and static binding factory. Java applications call the factory on
+`GeneratedTriggerBindings` under `io.superdurable.dexconnectors`, in the subpackage
+named by `spec.codegen.go.package`. Rust connectors include
+`src/generated_trigger_bindings.rs` as a module and re-export its factories from the
+crate root. The factory accepts the connection name, binding name, and optional
+configuration UI, and validates them at construction. Declare a Trigger in the
+language manifest once its provider event source and delivery path are implemented.
+
+For providers exposing a bearer-authenticated model list, `spec.codegen.modelCatalog`
+can generate the Java and Rust `listModels` clients. Set the default HTTPS `endpoint`
+and `providerLabel`, along with `keyPrefix` when the provider requires one.
+When the manifest declares a configurable `baseUrl`, the endpoint must begin with
+that default URL and a slash. Java and Rust preserve the remaining request path
+when the application supplies a trusted base URL. `maxKeyBytes` sets the maximum
+bearer credential length in bytes (1024 by default). Set `readRejectedBody` when
+the Go implementation bounds a definitive HTTP error body before classifying its
+status. List provider-specific validation responses in `validationStatuses`.
+
+For a provider-specific output, set `connectorResponse: true`. The type named
+by the operation's `outputType` supplies `fromProviderModels` in Java and
+`from_provider_models` in Rust's `model_response` module.
+Each decoder receives the provider data array and a predicate that detects
+credential echoes when the provider contract requires rejection. It returns the typed output,
+or signals invalid provider data with Java `null` or Rust `None`.
+The shared client enforces request, retry, byte-limit and envelope validation.
+The `objectTags` setting accepts `lowercase` (the default), `uppercase`, or `absent`
+for the response's list tag. The built-in decoder also validates the model tag,
+returns its total model count, and retains at most fifty model IDs in provider order.
+Set `jsonContentType: true` when the provider requires a JSON Content-Type on the GET.
+The [365 API manifest](../connectors/365api/connector.yaml) includes the complete
+declaration. Run the package's Go-recorded scenarios to verify the provider contract.
 
 For every declared TypeScript package, `connectorctl generate` also writes
 `typescript/src/generated/{models,definitions,steps,connection,mock}.ts`.
@@ -927,7 +998,8 @@ write them for a reader who has not seen the code.
 | --- | --- |
 | `json` tag name | Property name. This is the Python `dex_json_name` and the TypeScript property |
 | `omitempty` or `omitzero` | Not in `required`. This is the Python `dex_json_omit_default` |
-| No omission option | In `required`, as the TypeScript validator requires. The value may be `null` when the type allows it |
+| Nullable field with `connectorInputDefault:"null"` | The input may omit this property. The published schema declares a null default, and the TypeScript validator decodes omission as null. Go retains its existing JSON encoding. |
+| No omission option or input default | In `required`, as the TypeScript validator requires. The value may be `null` when the type allows it |
 | Struct | `additionalProperties: false`. The root is inline; other structs use `$defs` and `$ref`, which also carry recursion |
 | Pointer, slice, or map without an omission option | `null` is allowed |
 | `time.Time` | String with `format: date-time` |
@@ -1707,6 +1779,7 @@ at every nesting depth, matching generated Python and TypeScript empty collectio
 defaults. Byte slices, including `json.RawMessage`, and types implementing
 `json.Marshaler` keep their exact JSON representation. `omitempty` and
 `omitzero` fields remain omitted; all other output values still compare exactly.
+Recorded outputs retain the full precision of JSON integers, including 64-bit identifiers and counters.
 Commit its recording; do not hand-edit expectations. Keep credentials inert.
 
 CI runs Go in verify mode and requires the committed recording to match exactly.
@@ -1725,6 +1798,10 @@ codecs, and derive mutation idempotency keys through their production SDK paths.
 Other recovery paths remain a review requirement.
 For HTTP multipart/form-data, multipart/mixed, and multipart/related, recordings
 keep ordered part headers and bytes while ignoring the random outer boundary.
+For native form-data Query tests, Java's `QueryScenarios` compares recorded
+parts automatically. Rust connectors can use `multipart_form::assert_parts`
+with the HTTP query runner’s `replay_with_content_check`. The Chinaz tests
+show how to check the form alongside the request method, URL, and outer headers.
 When a connector generates a random request value, keep production entropy from
 `crypto/rand` and inject the shared synthetic SHA-256 counter stream only in its
 Go conformance adapter. Declare `randomSeed` and `randomRequestFields` in each

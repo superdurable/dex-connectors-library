@@ -10,8 +10,10 @@ metadata:
 spec:
   provider: jushuitan
   languages:
-    python: {version: v0.1.0, operations: [listShops], triggers: []}
-    typescript: {version: v0.1.0, operations: [listShops], triggers: []}
+    java: {version: v0.1.0, operations: [listShops], triggers: []}
+    rust: {version: v0.1.0, operations: [listShops], triggers: []}
+    python: {version: v0.1.1, operations: [listShops], triggers: []}
+    typescript: {version: v0.1.1, operations: [listShops], triggers: []}
   codegen:
     go:
       package: jushuitan

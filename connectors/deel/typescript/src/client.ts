@@ -3,8 +3,10 @@
 
 import { SecretString, newQueryBranch, newQueryRetry, type Call, type CredentialProvider, type Failure, type Query, type QueryAttempt, type QueryDefinition } from '@superdurable/connectors-sdk';
 import { BodyTooLargeError, isHeaderSafeCredential, parseRetryAfter, sendProviderRequest, validateBaseURL, type ProviderRequest, type ProviderResponse } from '@superdurable/connectors-sdk/providerhttp';
-import { GetContractDefinition } from './generated/definitions.js';
-import type { Config, Credentials, ContractStatus, GetContractInput } from './generated/models.js';
+import { GetContractDefinition, ListContractsDefinition, ListContractTasksDefinition, ListContractAmendmentsDefinition, ListTerminationReasonsDefinition } from './generated/definitions.js';
+import type { Config, Credentials, ContractStatus, GetContractInput, ListContractsInput, ContractPage, ListContractTasksInput, ContractTaskList, ListContractAmendmentsInput, ContractAmendmentPage, ListTerminationReasonsInput, TerminationReasonPage } from './generated/models.js';
+
+import * as lists from './contract-lists.js';
 
 const defaultBaseURL = 'https://api-staging.letsdeel.com/rest';
 const emptyContract = (): ContractStatus => ({ id: '', status: '', type: '' });
@@ -42,8 +44,60 @@ export class DeelClient {
 
   /** Bind the getContract Query. */ getContract(): GetContractOperation { return new GetContractOperation(this); }
 
+  /** Bind the listContracts Query. */
+  listContracts(): Query<ListContractsInput, ContractPage> {
+    return this.listQuery(ListContractsDefinition, lists.contractsPath, lists.contractPage, () => ({ contracts: [], nextCursor: '' }));
+  }
+
+  /** Bind the listContractTasks Query. */
+  listContractTasks(): Query<ListContractTasksInput, ContractTaskList> {
+    return this.listQuery(ListContractTasksDefinition, lists.tasksPath, lists.contractTasks, () => ({ tasks: [] }));
+  }
+
+  /** Bind the listContractAmendments Query. */
+  listContractAmendments(): Query<ListContractAmendmentsInput, ContractAmendmentPage> {
+    return this.listQuery(ListContractAmendmentsDefinition, lists.amendmentsPath, lists.amendmentPage, () => ({ amendments: [], nextCursor: '' }));
+  }
+
+  /** Bind the listTerminationReasons Query. */
+  listTerminationReasons(): Query<ListTerminationReasonsInput, TerminationReasonPage> {
+    return this.listQuery(ListTerminationReasonsDefinition, lists.reasonsPath, lists.terminationReasonPage, () => ({ reasons: [], nextCursor: '' }));
+  }
+
+  private listQuery<I, O>(
+    definition: QueryDefinition, buildPath: (input: I) => string | undefined,
+    project: (wire: unknown) => O | undefined, empty: () => O,
+  ): Query<I, O> {
+    const operation = definition.operation.operationId;
+    const notFound = definition.branches.some(branch => branch.id === 'notFound');
+    return {
+      definition: () => definition,
+      invoke: async (call, input) => {
+        const path = input && buildPath(input);
+        if (!path) return newQueryBranch('defect', empty(), {}, {provider: 'deel', operation, kind: 'VALIDATION', message: 'Invalid Deel list input'});
+        const exchange = await this.readPath(call, path);
+        const failure = classifyExchange(exchange, operation, notFound, empty);
+        if (failure) return failure;
+        let output: O | undefined;
+        try {
+          const wire: unknown = JSON.parse(Buffer.from(exchange.body).toString(), (_key: string, value: unknown) => {
+            if (!isObject(value)) return value;
+            return Object.fromEntries(Object.entries(value).map(([key, field]) => [key.toLowerCase(), field]));
+          });
+          output = project(wire);
+        } catch { output = undefined; }
+        if (output === undefined) return newQueryBranch('invalidResponse', empty(), {}, {provider: 'deel', operation, kind: 'PROTOCOL', message: 'Invalid Deel list response'});
+        return newQueryBranch('listed', output);
+      },
+    };
+  }
+
   /** Resolve the API token and send one bounded contract lookup. */
   async get(call: Call, contractID: string): Promise<Exchange> {
+    return this.readPath(call, '/contracts/' + encodeURIComponent(contractID));
+  }
+
+  private async readPath(call: Call, path: string): Promise<Exchange> {
     let apiToken: string;
     try {
       const credentials = await this.credentials.resolve(call, call.context.cancellationSignal);
@@ -51,7 +105,7 @@ export class DeelClient {
     } catch { return emptyExchange('credential'); }
     if (!apiToken || !isHeaderSafeCredential(apiToken)) return emptyExchange('credential');
     const request: ProviderRequest = {
-      url: `${this.baseURL}/contracts/${encodeURIComponent(contractID)}`, method: 'GET',
+      url: `${this.baseURL}${path}`, method: 'GET',
       headers: { Accept: 'application/json', Authorization: `Bearer ${apiToken}` },
       maxResponseBytes: this.maxResponseBytes, timeoutMs: this.timeoutMs,
       addressPolicy: this.baseURL.startsWith('https://') ? 'publicHTTPS' : 'privateNetworkHTTP',
@@ -79,29 +133,31 @@ export class GetContractOperation implements Query<GetContractInput, ContractSta
   /** Return the generated Query contract. */ definition(): QueryDefinition { return GetContractDefinition; }
   /** Classify provider outcomes consistently with the Go implementation. */
   async invoke(call: Call, input: GetContractInput): Promise<QueryAttempt<ContractStatus>> {
-    if (!isValidContractID(input?.contractId))
+    if (!lists.validContractID(input?.contractId))
       return terminal('defect', 'VALIDATION', 'contract ID must be 1–128 URL-safe characters');
     const exchange = await this.client.get(call, input.contractId);
-    if (exchange.error === 'credential') return terminal('defect', 'AUTHENTICATION', 'Deel credentials are unavailable or invalid');
-    if (exchange.error === 'request') return retry('TRANSPORT', 'Deel request failed');
-    if (exchange.status === 429) return retry('RATE_LIMIT', 'Deel rate limited the request', exchange.retryAfterMs);
-    if (exchange.status === 408 || exchange.status >= 500) return retry('AVAILABILITY', 'Deel is temporarily unavailable', exchange.retryAfterMs);
-    if (exchange.status === 404) return terminal('notFound', 'NOT_FOUND', 'Deel did not expose the contract');
-    if (exchange.status !== 200) return terminal('providerRejected', 'PROVIDER_REJECTION', `Deel rejected HTTP ${exchange.status}`);
-    if (exchange.error === 'tooLarge') return terminal('invalidResponse', 'RESPONSE_TOO_LARGE', 'Deel response exceeded the configured limit');
+    const failure = classifyExchange(exchange, 'getContract', true, emptyContract);
+    if (failure) return failure;
     const contractStatus = decodeContract(exchange.body, input.contractId);
     if (!contractStatus) return terminal('invalidResponse', 'PROTOCOL', 'Deel returned invalid contract JSON');
     return newQueryBranch('found', contractStatus);
   }
 }
 
-function isValidContractID(value: unknown): value is string {
-  return typeof value === 'string' && /^[a-zA-Z0-9_-]{1,128}$/.test(value);
+function classifyExchange<O>(exchange: Exchange, operation: string, notFound: boolean, empty: () => O): QueryAttempt<O> | undefined {
+  const terminal = (branch: string, kind: Failure['kind'], message: string) => newQueryBranch(branch, empty(), {}, {provider: 'deel', operation, kind, message});
+  const retry = (kind: Failure['kind'], message: string, delay = 0) => newQueryRetry<O>({provider: 'deel', operation, kind, message}, delay);
+  if (exchange.error === 'credential') return terminal('defect', 'AUTHENTICATION', 'Deel credentials are unavailable or invalid');
+  if (exchange.error === 'request') return retry('TRANSPORT', 'Deel request failed');
+  if (exchange.status === 429) return retry('RATE_LIMIT', 'Deel rate limited the request', exchange.retryAfterMs);
+  if (exchange.status === 408 || exchange.status >= 500) return retry('AVAILABILITY', 'Deel is temporarily unavailable', exchange.retryAfterMs);
+  if (notFound && exchange.status === 404) return terminal('notFound', 'NOT_FOUND', 'Deel did not expose the contract');
+  if (exchange.status !== 200) return terminal('providerRejected', 'PROVIDER_REJECTION', `Deel rejected HTTP ${exchange.status}`);
+  if (exchange.error === 'tooLarge') return terminal('invalidResponse', 'RESPONSE_TOO_LARGE', 'Deel response exceeded the configured limit');
 }
 function emptyExchange(error: NonNullable<Exchange['error']>): Exchange { return { status: 0, body: new Uint8Array(), retryAfterMs: 0, error }; }
 function failure(kind: Failure['kind'], message: string): Failure { return { provider: 'deel', operation: 'getContract', kind, message }; }
 function terminal(branch: string, kind: Failure['kind'], message: string): QueryAttempt<ContractStatus> { return newQueryBranch(branch, emptyContract(), {}, failure(kind, message)); }
-function retry(kind: Failure['kind'], message: string, delay = 0): QueryAttempt<ContractStatus> { return newQueryRetry(failure(kind, message), delay); }
 function header(headers: ProviderResponse['headers'], name: string): string {
   const entry = Object.entries(headers).find(([key]) => key.toLowerCase() === name.toLowerCase())?.[1];
   return Array.isArray(entry) ? entry[0] ?? '' : entry ?? '';

@@ -66,7 +66,7 @@ async def test_behavior_summary_retries_503_with_cached_token(tmp_path: Path) ->
                     "sum": {
                         "active_user_num": 113,
                         "new_user_num": 74,
-                        "total_user_num": 285227,
+                        "total_user_num": 9223372036854775807,
                         "open_time": 190,
                         "share_time": 8,
                     },
@@ -93,7 +93,7 @@ async def test_behavior_summary_retries_503_with_cached_token(tmp_path: Path) ->
                 result = await asyncio.wait_for(client.wait_for_flow(flow_id, timedelta(seconds=25)), 30)
                 assert result.status == dex.FlowStatus.COMPLETED, result.error_message
                 output = result.single_output(GetBehaviorSummaryOutput)
-                assert output == GetBehaviorSummaryOutput(113, 74, 285227, 190, 8)
+                assert output == GetBehaviorSummaryOutput(113, 74, 9223372036854775807, 190, 8)
                 assert len(token_requests) == 1
                 assert len(report_requests) == 2
         finally:

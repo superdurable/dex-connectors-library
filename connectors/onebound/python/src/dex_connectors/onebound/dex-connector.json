@@ -1,10 +1,10 @@
 {
   "connectorId": "onebound",
-  "releaseTag": "connectors/onebound/go/v0.1.0",
+  "releaseTag": "connectors/onebound/go/v0.1.1",
   "package": {
     "ecosystem": "pypi",
     "name": "dex-connector-onebound",
-    "version": "0.1.0"
+    "version": "0.1.1"
   },
   "factories": [
     {

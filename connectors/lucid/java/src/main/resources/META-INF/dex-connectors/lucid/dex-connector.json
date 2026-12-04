@@ -1,0 +1,164 @@
+{
+  "connectorId": "lucid",
+  "releaseTag": "connectors/lucid/go/v0.3.0",
+  "package": {
+    "ecosystem": "maven",
+    "name": "io.superdurable:dex-connector-lucid",
+    "version": "0.1.0"
+  },
+  "factories": [
+    {
+      "name": "newListDocumentsStep",
+      "kind": "query",
+      "operationId": "listDocuments",
+      "inputType": "ListDocumentsInput",
+      "description": "Search one page of accessible, non-trashed Lucid documents and return IDs and titles only.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListDocumentsInput selects a page by its opaque, non-secret token.",
+        "properties": {
+          "pageToken": {
+            "description": "PageToken is blank for the first page or a previous NextPageToken value.",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetDocumentStep",
+      "kind": "query",
+      "operationId": "getDocument",
+      "inputType": "GetDocumentInput",
+      "description": "Read selected metadata for one accessible Lucid document.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetDocumentInput identifies one Lucid document by UUID.",
+        "properties": {
+          "id": {
+            "description": "ID is the document ID returned by listDocuments.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newSearchDocumentsStep",
+      "kind": "query",
+      "operationId": "searchDocuments",
+      "inputType": "SearchDocumentsInput",
+      "description": "Search accessible non-trashed Lucid documents by title or content keywords.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "SearchDocumentsInput selects one keyword-matching document page.",
+        "properties": {
+          "keywords": {
+            "description": "Keywords matches document titles and content; it must contain 1 to 400 characters.",
+            "type": "string"
+          },
+          "pageToken": {
+            "description": "PageToken is blank for the first page or a previous NextPageToken value.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "keywords"
+        ],
+        "type": "object"
+      }
+    }
+  ]
+}

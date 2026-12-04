@@ -7,6 +7,9 @@ from typing import Any, TypeVar
 
 import dex
 from dex_connectors.sdk import (
+    MutationResult,
+    MutationStep,
+    MutationStepConfig,
     QueryResult,
     QueryStep,
     QueryStepConfig,
@@ -14,9 +17,64 @@ from dex_connectors.sdk import (
 )
 
 from ..connection import Connection
-from ..models import GetQueueMetricsInput, QueueMetrics
+from ..models import GetQueueMetricsInput, PublishMessageInput, PublishedMessage, QueueMetrics
 
 StepInput = TypeVar("StepInput")
+
+def new_publish_message_step(
+    *,
+    step_type: str,
+    step_input_type: type[StepInput],
+    annotations: StepAnnotations | Mapping[str, str],
+    connection: Connection,
+    connection_name: str,
+    map_to_operation_input: Callable[[StepInput], PublishMessageInput],
+    published: dex.StepTarget[MutationResult[PublishedMessage]],
+    unroutable: dex.StepTarget[MutationResult[PublishedMessage]] | None = None,
+    provider_rejected: dex.StepTarget[MutationResult[PublishedMessage]] | None = None,
+    uncertain: dex.StepTarget[MutationResult[PublishedMessage]] | None = None,
+    defect: dex.StepTarget[MutationResult[PublishedMessage]] | None = None,
+    result_attribute: dex.Attribute[MutationResult[PublishedMessage]] | None = None,
+    step_options_override: dex.StepOptions | None = None,
+    max_sends_override: int | None = None,
+) -> MutationStep[StepInput, PublishMessageInput, PublishedMessage]:
+    if connection is None or connection.reference.name != connection_name:
+        raise ValueError("RabbitMQ Step connection name must match its connection reference")
+    if isinstance(annotations, StepAnnotations):
+        step_annotations = annotations
+    else:
+        if not isinstance(annotations, Mapping) or set(annotations) != {"groupId", "groupLabel", "explanation"}:
+            raise ValueError("RabbitMQ Step annotations require groupId, groupLabel, and explanation")
+        if any(not isinstance(value, str) for value in annotations.values()):
+            raise ValueError("RabbitMQ Step annotations must be strings")
+        step_annotations = StepAnnotations(annotations["groupId"], annotations["groupLabel"], annotations["explanation"])
+    branches = {
+        "published": published,
+    }
+    if unroutable is not None:
+        branches["unroutable"] = unroutable
+    if provider_rejected is not None:
+        branches["providerRejected"] = provider_rejected
+    if uncertain is not None:
+        branches["uncertain"] = uncertain
+    if defect is not None:
+        branches["defect"] = defect
+    return MutationStep(
+        MutationStepConfig(
+            step_type=step_type,
+            step_input_type=step_input_type,
+            annotations=step_annotations,
+            operation=_bound_operation(connection, "publish_message"),
+            connection=connection.reference,
+            map_to_operation_input=map_to_operation_input,
+            branches=branches,
+            result_attribute=result_attribute,
+            step_options_override=step_options_override,
+            max_sends_override=max_sends_override,
+        )
+    )
+
+setattr(new_publish_message_step, '__module__', 'dex_connectors.rabbitmq.steps')
 
 def new_get_queue_metrics_step(
     *,

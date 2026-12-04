@@ -5,7 +5,63 @@
 import { goToBranch, newMutationStep, type Mutation, type MutationResult, type MutationStep, type MutationStepConfig } from '@superdurable/connectors-sdk';
 import type { StepTarget } from '@superdurable/dex';
 import type { Connection } from './connection.js';
-import type { SetUserPropertiesInput, UserPropertiesResult } from './models.js';
+import type { TrackEventInput, EventTracked, SetAccountPropertiesInput, AccountPropertiesResult, SetUserPropertiesInput, UserPropertiesResult } from './models.js';
+
+/** Configuration for the trackEvent connector Step. */
+export interface TrackEventStepConfig<StepInput, OperationInput = TrackEventInput, OperationOutput = EventTracked> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ trackEvent(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Heap accepted the event. */
+  tracked: StepTarget<MutationResult<OperationOutput>>;
+  /** Heap conclusively rejected the event. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Heap returned an oversized or unreadable confirmation. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local event input or app ID is invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the trackEvent Step from a named connection. */
+export function newTrackEventStep<StepInput, OperationInput = TrackEventInput, OperationOutput = EventTracked>(configuration: TrackEventStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, tracked, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.trackEvent(), connection: connection.reference, branches: [
+    goToBranch("tracked", tracked),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the setAccountProperties connector Step. */
+export interface SetAccountPropertiesStepConfig<StepInput, OperationInput = SetAccountPropertiesInput, OperationOutput = AccountPropertiesResult> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ setAccountProperties(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Heap accepted the account properties. */
+  accepted: StepTarget<MutationResult<OperationOutput>>;
+  /** Heap conclusively rejected the account update. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Heap returned an oversized or unreadable confirmation. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local account input or app ID is invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the setAccountProperties Step from a named connection. */
+export function newSetAccountPropertiesStep<StepInput, OperationInput = SetAccountPropertiesInput, OperationOutput = AccountPropertiesResult>(configuration: SetAccountPropertiesStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, accepted, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.setAccountProperties(), connection: connection.reference, branches: [
+    goToBranch("accepted", accepted),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
 
 /** Configuration for the setUserProperties connector Step. */
 export interface SetUserPropertiesStepConfig<StepInput, OperationInput = SetUserPropertiesInput, OperationOutput = UserPropertiesResult> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {

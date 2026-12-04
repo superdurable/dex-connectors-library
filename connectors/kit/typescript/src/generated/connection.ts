@@ -2,9 +2,9 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { ConnectionRefSchema, type ConnectionRef, type Query } from '@superdurable/connectors-sdk';
+import { ConnectionRefSchema, type ConnectionRef, type Mutation, type Query } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
-import type { ListSubscribersInput, SubscribersPage, GetSubscriberInput, SubscriberMetadata } from './models.js';
+import type { ListSubscribersInput, SubscribersPage, GetSubscriberInput, SubscriberMetadata, UpsertSubscriberInput, ListTagsInput, TagsPage, CreateTagInput, TagMetadata, TagSubscriberInput, TagRemoval, ListCustomFieldsInput, CustomFieldsPage, CreateCustomFieldInput, CustomFieldMetadata, UpdateCustomFieldInput, CustomFieldIDInput, CustomFieldDeletion, ListFormsInput, FormsPage, ListFormSubscribersInput, AddSubscriberToFormInput, ListSequencesInput, SequencesPage, ListSequenceSubscribersInput, AddSubscriberToSequenceInput, ListTagSubscribersInput } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
@@ -13,6 +13,38 @@ export interface Operations {
   listSubscribers(): Query<ListSubscribersInput, SubscribersPage>;
   /** Invoke getSubscriber through this connection. */
   getSubscriber(): Query<GetSubscriberInput, SubscriberMetadata>;
+  /** Invoke upsertSubscriber through this connection. */
+  upsertSubscriber(): Mutation<UpsertSubscriberInput, SubscriberMetadata>;
+  /** Invoke listTags through this connection. */
+  listTags(): Query<ListTagsInput, TagsPage>;
+  /** Invoke createTag through this connection. */
+  createTag(): Mutation<CreateTagInput, TagMetadata>;
+  /** Invoke tagSubscriber through this connection. */
+  tagSubscriber(): Mutation<TagSubscriberInput, SubscriberMetadata>;
+  /** Invoke removeTagFromSubscriber through this connection. */
+  removeTagFromSubscriber(): Mutation<TagSubscriberInput, TagRemoval>;
+  /** Invoke listCustomFields through this connection. */
+  listCustomFields(): Query<ListCustomFieldsInput, CustomFieldsPage>;
+  /** Invoke createCustomField through this connection. */
+  createCustomField(): Mutation<CreateCustomFieldInput, CustomFieldMetadata>;
+  /** Invoke updateCustomField through this connection. */
+  updateCustomField(): Mutation<UpdateCustomFieldInput, CustomFieldMetadata>;
+  /** Invoke deleteCustomField through this connection. */
+  deleteCustomField(): Mutation<CustomFieldIDInput, CustomFieldDeletion>;
+  /** Invoke listForms through this connection. */
+  listForms(): Query<ListFormsInput, FormsPage>;
+  /** Invoke listFormSubscribers through this connection. */
+  listFormSubscribers(): Query<ListFormSubscribersInput, SubscribersPage>;
+  /** Invoke addSubscriberToForm through this connection. */
+  addSubscriberToForm(): Mutation<AddSubscriberToFormInput, SubscriberMetadata>;
+  /** Invoke listSequences through this connection. */
+  listSequences(): Query<ListSequencesInput, SequencesPage>;
+  /** Invoke listSequenceSubscribers through this connection. */
+  listSequenceSubscribers(): Query<ListSequenceSubscribersInput, SubscribersPage>;
+  /** Invoke addSubscriberToSequence through this connection. */
+  addSubscriberToSequence(): Mutation<AddSubscriberToSequenceInput, SubscriberMetadata>;
+  /** Invoke listTagSubscribers through this connection. */
+  listTagSubscribers(): Query<ListTagSubscribersInput, SubscribersPage>;
 }
 
 /** Named connector connection kept outside Flow state. */

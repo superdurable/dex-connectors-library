@@ -324,7 +324,7 @@ var CreateCalendarDefinition = sdkgo.MutationDefinition{
 	Branches: []sdkgo.BranchDefinition{
 		{ID: CreateCalendarBranchCreated, Description: "Graph created the calendar."},
 		{ID: CreateCalendarBranchProviderRejected, Description: "Graph rejected calendar creation.", Optional: true},
-		{ID: CreateCalendarBranchInvalidResponse, Description: "Graph returned invalid calendar metadata.", Optional: true},
+		{ID: CreateCalendarBranchInvalidResponse, Description: "Retained for compatibility. Invalid create responses retry.", Optional: true},
 		{ID: CreateCalendarBranchDefect, Description: "Local input or configuration is invalid.", Optional: true},
 		{ID: CreateCalendarBranchUncertain, Description: "The send cap was reached without confirmation.", Optional: true},
 	},

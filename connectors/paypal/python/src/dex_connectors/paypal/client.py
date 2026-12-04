@@ -1,6 +1,8 @@
 # Copyright (c) 2026 Super Durable
 # SPDX-License-Identifier: MIT
-"""PayPal provider reads behind a cached client-credentials token, with Go-compatible classification."""
+"""PayPal provider operations behind a cached client-credentials token, with Go-compatible classification."""
+
+from __future__ import annotations
 
 import base64
 import hashlib
@@ -16,9 +18,13 @@ import httpx
 from dex_connectors.sdk import BranchDefinition as BranchDefinition
 from dex_connectors.sdk import (
     Call,
+    CallID,
     CredentialProvider,
     Failure,
     FailureKind,
+    IdempotencyKey,
+    MutationAttempt,
+    MutationDefinition,
     QueryAttempt,
     QueryDefinition,
     ReauthorizationRequiredError,
@@ -46,6 +52,12 @@ from ._generated.config import (
 )
 from ._generated.config import (
     Credentials as Credentials,
+)
+from ._generated.definitions import (
+    CANCEL_PAYOUT_ITEM_DEFINITION,
+    CREATE_PAYOUT_BATCH_DEFINITION,
+    GET_PAYOUT_BATCH_DEFINITION,
+    GET_PAYOUT_ITEM_DEFINITION,
 )
 from ._generated.definitions import (
     CONNECTOR_ID as CONNECTOR_ID,
@@ -81,9 +93,17 @@ from ._generated.definitions import (
     PROVIDER_REJECTED as PROVIDER_REJECTED,
 )
 from .models import (
+    CancelPayoutItemInput,
+    CreatePayoutBatchInput,
     GetOrderInput,
+    GetPayoutBatchInput,
+    GetPayoutItemInput,
     ListTransactionsInput,
     Order,
+    PayoutBatch,
+    PayoutBatchHeader,
+    PayoutItem,
+    PayoutRecipient,
     TransactionAmount,
     TransactionDetail,
     TransactionInfo,
@@ -124,6 +144,11 @@ class _AuthorizationFailure:
             return QueryAttempt.retry(self.failure, self.retry_after_seconds)
         return QueryAttempt.branch_result(self.branch, empty, Receipt(), self.failure)
 
+    def as_mutation(self, empty: Output) -> MutationAttempt[Output]:
+        if self.is_retry:
+            return MutationAttempt.retry(self.failure, self.retry_after_seconds)
+        return MutationAttempt.branch_result(self.branch, empty, Receipt(), self.failure)
+
 
 class Client:
     """One redirect-safe HTTP client, call-time credential source, and cached bearer token."""
@@ -148,13 +173,29 @@ class Client:
         )
         self._cached_token: _AccessToken | None = None
 
-    def get_order(self) -> "GetOrderOperation":
+    def get_order(self) -> GetOrderOperation:
         """Bind the order lookup Query to this client."""
         return GetOrderOperation(self)
 
-    def list_transactions(self) -> "ListTransactionsOperation":
+    def list_transactions(self) -> ListTransactionsOperation:
         """Bind the transaction page Query to this client."""
         return ListTransactionsOperation(self)
+
+    def get_payout_batch(self) -> GetPayoutBatchOperation:
+        """Bind the batch lookup Query."""
+        return GetPayoutBatchOperation(self)
+
+    def get_payout_item(self) -> GetPayoutItemOperation:
+        """Bind the item lookup Query."""
+        return GetPayoutItemOperation(self)
+
+    def create_payout_batch(self) -> CreatePayoutBatchOperation:
+        """Bind the idempotent payout Mutation."""
+        return CreatePayoutBatchOperation(self)
+
+    def cancel_payout_item(self) -> CancelPayoutItemOperation:
+        """Bind the unclaimed-item cancellation Mutation."""
+        return CancelPayoutItemOperation(self)
 
     async def aclose(self) -> None:
         """Close the owned provider HTTP client after application shutdown."""
@@ -339,6 +380,84 @@ class Client:
                     operation, INVALID_RESPONSE, empty, FailureKind.PROTOCOL, "provider returned invalid JSON"
                 )
             return QueryAttempt.branch_result(success, value, Receipt())
+        finally:
+            await response.aclose()
+
+    async def _execute_payout_write(
+        self,
+        call: Call,
+        operation: str,
+        path: str,
+        body: bytes | None,
+        empty: Output,
+        success: str,
+        decode: Callable[[Any], Output],
+        has_not_found: bool = False,
+    ) -> MutationAttempt[Output]:
+        token = await self.authorize(call, operation)
+        if isinstance(token, _AuthorizationFailure):
+            return token.as_mutation(empty)
+        headers = {"Accept": "application/json", "Authorization": "Bearer " + token}
+        if body is not None:
+            headers["Content-Type"] = "application/json"
+        try:
+            request = self.http_client.build_request(
+                "POST", self.base_url + path, headers=headers, content=body
+            )
+        except (httpx.HTTPError, ValueError):
+            return _payout_failed(
+                operation, DEFECT, empty, FailureKind.LOCAL_DEFECT, "provider request could not be built"
+            )
+        try:
+            response, _ = await send_traced(self.http_client, request)
+        except ProviderTransportError:
+            return _payout_retry(operation, FailureKind.AVAILABILITY, "payout outcome is unknown")
+        try:
+            status = response.status_code
+            delay = parse_retry_after(response.headers.get("Retry-After", ""), datetime.now(UTC))
+            if status == 429:
+                return _payout_retry(
+                    operation, FailureKind.RATE_LIMIT, "provider rate limited the payout", delay
+                )
+            if status == 408 or status >= 500:
+                return _payout_retry(operation, FailureKind.AVAILABILITY, "payout outcome is unknown", delay)
+            try:
+                content = await read_bounded_body(response, self.max_response_bytes)
+                document = _object(json.loads(content))
+            except (BodyTooLargeError, ProviderTransportError, ValueError, TypeError):
+                document = None
+            if status not in (200, 201, 202):
+                if document is None or not _is_definite_payout_refusal(status, document):
+                    return _payout_retry(operation, FailureKind.TRANSPORT, "payout outcome is unknown")
+                if status == 404 and has_not_found:
+                    return _payout_failed(
+                        operation, NOT_FOUND, empty, FailureKind.NOT_FOUND, "payout item was not found"
+                    )
+                return _payout_failed(
+                    operation,
+                    PROVIDER_REJECTED,
+                    empty,
+                    FailureKind.PROVIDER_REJECTION,
+                    f"provider rejected the payout action with HTTP {status}",
+                )
+            if document is None:
+                return _payout_retry(operation, FailureKind.PROTOCOL, "provider payout response was invalid")
+            if document.get("error") is not None or (
+                isinstance(document.get("name"), str)
+                and document["name"]
+                and isinstance(document.get("message"), str)
+                and document["message"]
+            ):
+                return _payout_retry(
+                    operation, FailureKind.PROTOCOL, "provider payout response was contradictory"
+                )
+            try:
+                value = decode(document)
+            except (ValueError, TypeError):
+                return _payout_retry(operation, FailureKind.PROTOCOL, "provider payout response was invalid")
+            return MutationAttempt.branch_result(
+                success, value, Receipt(idempotency_key=call.idempotency_key)
+            )
         finally:
             await response.aclose()
 
@@ -532,3 +651,224 @@ def _string(document: dict[str, Any], name: str) -> str:
 
 Config.__doc__ = "PayPal HTTP settings; zero or blank values use manifest defaults."
 Credentials.__doc__ = "PayPal REST app client ID and secret, resolved anew for every provider attempt."
+
+
+class GetPayoutBatchOperation:
+    """Read one payout batch and its optional item page."""
+
+    def __init__(self, client: Client) -> None:
+        self.client = client
+
+    def definition(self) -> QueryDefinition:
+        """Return the generated batch query contract."""
+        return GET_PAYOUT_BATCH_DEFINITION
+
+    async def invoke(self, call: Call, input: GetPayoutBatchInput) -> QueryAttempt[PayoutBatch]:
+        """Read a batch using a validated ID and page number."""
+        operation = "getPayoutBatch"
+        if (
+            not is_valid_path_segment(input.batch_id)
+            or type(input.page) is not int
+            or not 0 <= input.page <= 1000
+        ):
+            return _failed(
+                operation, DEFECT, PayoutBatch(), FailureKind.VALIDATION, "batchId or page is invalid"
+            )
+        query = {"page": str(input.page)} if input.page else {}
+        path = "/v1/payments/payouts/" + quote(input.batch_id, safe="$&+:=@")
+        return await self.client.execute_read(
+            call, operation, path, query, PayoutBatch(), FOUND, _decode_payout_batch
+        )
+
+
+class GetPayoutItemOperation:
+    """Read one payout item by ID."""
+
+    def __init__(self, client: Client) -> None:
+        self.client = client
+
+    def definition(self) -> QueryDefinition:
+        """Return the generated item query contract."""
+        return GET_PAYOUT_ITEM_DEFINITION
+
+    async def invoke(self, call: Call, input: GetPayoutItemInput) -> QueryAttempt[PayoutItem]:
+        """Read stable item metadata through the PayPal Data API."""
+        operation = "getPayoutItem"
+        if not is_valid_path_segment(input.item_id):
+            return _failed(operation, DEFECT, PayoutItem(), FailureKind.VALIDATION, "itemId is invalid")
+        return await self.client.execute_read(
+            call,
+            operation,
+            _payout_item_path(input.item_id),
+            {},
+            PayoutItem(),
+            FOUND,
+            _decode_payout_item,
+        )
+
+
+class CreatePayoutBatchOperation:
+    """Create a payout batch using a provider deduplication ID."""
+
+    def __init__(self, client: Client) -> None:
+        self.client = client
+
+    def definition(self) -> MutationDefinition:
+        """Return the generated creation contract."""
+        return CREATE_PAYOUT_BATCH_DEFINITION
+
+    def idempotency_key(self, call_id: CallID, input: CreatePayoutBatchInput) -> IdempotencyKey:
+        """Use the stable Dex call ID as the sender batch ID."""
+        return IdempotencyKey(str(call_id))
+
+    async def invoke(self, call: Call, input: CreatePayoutBatchInput) -> MutationAttempt[PayoutBatch]:
+        """Create a batch and reuse its stable sender ID on retry."""
+        operation = "createPayoutBatch"
+        empty = PayoutBatch()
+        sender_id = str(call.idempotency_key)
+        if (
+            not sender_id
+            or len(sender_id.encode()) > 256
+            or not input.email_subject
+            or not input.items
+            or len(input.items) > 15_000
+        ):
+            return _payout_failed(
+                operation, DEFECT, empty, FailureKind.VALIDATION, "payout header or items are invalid"
+            )
+        if not all(_valid_payout_recipient(item) for item in input.items):
+            return _payout_failed(operation, DEFECT, empty, FailureKind.VALIDATION, "payout item is invalid")
+        try:
+            body = json.dumps(
+                {
+                    "sender_batch_header": {
+                        "sender_batch_id": sender_id,
+                        "email_subject": input.email_subject,
+                    },
+                    "items": [_encode_payout_recipient(item) for item in input.items],
+                },
+                separators=(",", ":"),
+                ensure_ascii=False,
+            ).encode()
+        except (TypeError, ValueError):
+            return _payout_failed(
+                operation, DEFECT, empty, FailureKind.VALIDATION, "payout cannot be encoded"
+            )
+        return await self.client._execute_payout_write(
+            call,
+            operation,
+            "/v1/payments/payouts",
+            body,
+            empty,
+            "created",
+            _decode_payout_batch,
+        )
+
+
+class CancelPayoutItemOperation:
+    """Cancel an unclaimed payout item by ID."""
+
+    def __init__(self, client: Client) -> None:
+        self.client = client
+
+    def definition(self) -> MutationDefinition:
+        """Return the generated cancellation contract."""
+        return CANCEL_PAYOUT_ITEM_DEFINITION
+
+    def idempotency_key(self, call_id: CallID, input: CancelPayoutItemInput) -> IdempotencyKey:
+        """Correlate repeat-safe cancellation with its Dex call."""
+        return IdempotencyKey(str(call_id))
+
+    async def invoke(self, call: Call, input: CancelPayoutItemInput) -> MutationAttempt[PayoutItem]:
+        """Cancel the supplied item and classify a definite missing result."""
+        operation = "cancelPayoutItem"
+        empty = PayoutItem()
+        if not is_valid_path_segment(input.item_id):
+            return _payout_failed(operation, DEFECT, empty, FailureKind.VALIDATION, "itemId is invalid")
+        return await self.client._execute_payout_write(
+            call,
+            operation,
+            _payout_item_path(input.item_id) + "/cancel",
+            None,
+            empty,
+            "canceled",
+            _decode_payout_item,
+            has_not_found=True,
+        )
+
+
+def _payout_item_path(item_id: str) -> str:
+    return "/v1/payments/payouts-item/" + quote(item_id, safe="$&+:=@")
+
+
+def _valid_payout_recipient(item: PayoutRecipient) -> bool:
+    return (
+        isinstance(item, PayoutRecipient)
+        and bool(item.receiver and item.amount.currency and item.amount.value)
+        and (item.recipient_type in ("EMAIL", "PHONE", "PAYPAL_ID"))
+    )
+
+
+def _encode_payout_recipient(item: PayoutRecipient) -> dict[str, Any]:
+    result = {
+        "recipient_type": item.recipient_type,
+        "receiver": item.receiver,
+        "amount": {"currency": item.amount.currency, "value": item.amount.value},
+    }
+    if item.sender_item_id:
+        result["sender_item_id"] = item.sender_item_id
+    return result
+
+
+def _decode_payout_item(document: Any) -> PayoutItem:
+    item = _decode_item_summary(document)
+    if not item.payout_item_id:
+        raise ValueError("missing payout item ID")
+    return item
+
+
+def _decode_item_summary(document: Any) -> PayoutItem:
+    item = _object({} if document is None else document)
+    return PayoutItem(
+        _string(item, "payout_item_id"), _string(item, "transaction_status"), _string(item, "payout_batch_id")
+    )
+
+
+def _decode_payout_batch(document: Any) -> PayoutBatch:
+    batch = _object(document)
+    header = _object(_optional(batch, "batch_header", {}))
+    batch_id = _string(header, "payout_batch_id")
+    rows = _optional(batch, "items", [])
+    pages = _optional(batch, "total_pages", 0)
+    if not batch_id or not isinstance(rows, list) or type(pages) is not int:
+        raise ValueError("invalid payout batch")
+    return PayoutBatch(
+        PayoutBatchHeader(batch_id, _string(header, "batch_status")),
+        tuple(map(_decode_item_summary, rows)),
+        pages,
+    )
+
+
+def _is_definite_payout_refusal(status: int, document: dict[str, Any]) -> bool:
+    return status in (400, 401, 403, 404, 411, 413, 414, 415, 422) and (
+        "batch_header" not in document
+        and document.get("payout_item_id") in ("", None)
+        and isinstance(document.get("name"), str)
+        and bool(document["name"].strip())
+        and isinstance(document.get("message"), str)
+        and bool(document["message"].strip())
+    )
+
+
+def _payout_failed(
+    operation: str, branch: str, empty: Output, kind: FailureKind, message: str
+) -> MutationAttempt[Output]:
+    return MutationAttempt.branch_result(
+        branch, empty, Receipt(), Failure(kind, CONNECTOR_ID, operation, message)
+    )
+
+
+def _payout_retry(
+    operation: str, kind: FailureKind, message: str, delay: float = 0
+) -> MutationAttempt[Output]:
+    return MutationAttempt.retry(Failure(kind, CONNECTOR_ID, operation, message), delay)

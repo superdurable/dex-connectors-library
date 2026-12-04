@@ -9,3 +9,5 @@ Run the [example Flow](go/examples/search-web/) using its generated mock or a us
 The [Python package](python/README.md) implements the same `searchWeb` Query with Go-recorded provider conformance scenarios and a runnable Dex Flow.
 
 The [TypeScript package](typescript/README.md) implements `searchWeb` with the same Go-recorded scenarios and a [runnable Dex Flow](typescript/examples/basic/README.md). Live provider authorization and billing remain unverified.
+
+The [Java package](java/README.md) and [Rust crate](rust/README.md) implement the same Query. Each includes a runnable Worker and replays the [Go-recorded provider scenarios](../../conformance/connectors/bocha/scenarios.json).

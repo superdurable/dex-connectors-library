@@ -2,15 +2,23 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { ConnectionRefSchema, type ConnectionRef, type Query } from '@superdurable/connectors-sdk';
+import { ConnectionRefSchema, type ConnectionRef, type Mutation, type Query } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
-import type { GetStoryInput, StoryMetadata } from './models.js';
+import type { GetStoryInput, StoryMetadata, SearchStoriesInput, SearchStoriesOutput, CreateStoryInput, UpdateStoryInput, DeleteStoryInput, DeleteStoryOutput } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
 export interface Operations {
   /** Invoke getStory through this connection. */
   getStory(): Query<GetStoryInput, StoryMetadata>;
+  /** Invoke searchStories through this connection. */
+  searchStories(): Query<SearchStoriesInput, SearchStoriesOutput>;
+  /** Invoke createStory through this connection. */
+  createStory(): Mutation<CreateStoryInput, StoryMetadata>;
+  /** Invoke updateStory through this connection. */
+  updateStory(): Mutation<UpdateStoryInput, StoryMetadata>;
+  /** Invoke deleteStory through this connection. */
+  deleteStory(): Mutation<DeleteStoryInput, DeleteStoryOutput>;
 }
 
 /** Named connector connection kept outside Flow state. */

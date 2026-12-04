@@ -12,6 +12,10 @@ from dex_connectors.sdk.projectconfig import load_from_environment
 
 from dex_connectors.chargebee import new_project_connection
 
+from ..billing_catalog.customer import InspectCustomerFlow
+from ..billing_catalog.event import InspectEventFlow
+from ..billing_catalog.invoice import InspectInvoiceFlow
+from ..billing_catalog.subscription import InspectSubscriptionFlow
 from .flow import CONNECTION_NAME, SubscriptionInspectionFlow
 
 
@@ -22,7 +26,16 @@ async def run_worker() -> None:
     cache = None
     try:
         connection = new_project_connection(project, CONNECTION_NAME)
-        registry = dex.Registry([SubscriptionInspectionFlow(connection)], allow_async_handlers=True)
+        registry = dex.Registry(
+            [
+                SubscriptionInspectionFlow(connection),
+                InspectSubscriptionFlow(connection),
+                InspectCustomerFlow(connection),
+                InspectInvoiceFlow(connection),
+                InspectEventFlow(connection),
+            ],
+            allow_async_handlers=True,
+        )
         cache_directory = os.environ.get(
             "DEX_BLOB_CACHE_DIR",
             str(Path(tempfile.gettempdir()) / "dex-chargebee-subscription-inspection-blobs"),

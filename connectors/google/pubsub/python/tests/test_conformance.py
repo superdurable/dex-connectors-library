@@ -14,11 +14,7 @@ ROOT = Path(__file__).parents[5]
 sys.path.insert(0, str(ROOT / "conformance/runners/python"))
 import connector_scenarios as conformance  # noqa: E402
 
-SCENARIOS = [
-    scenario
-    for scenario in conformance.load_scenarios(ROOT / "conformance/connectors/google/pubsub/scenarios.json")
-    if scenario["operation"] == "listTopics"
-]
+SCENARIOS = conformance.load_scenarios(ROOT / "conformance/connectors/google/pubsub/scenarios.json")
 CONNECTION = sdk.ConnectionRef("google-pubsub", "google-pubsub")
 ADAPTER = conformance.PythonOperationAdapter(
     "google-pubsub",
@@ -37,6 +33,8 @@ ADAPTER = conformance.PythonOperationAdapter(
         ),
         http_client,
     ),
+    with_context=True,
+    decode_input_with_dex=True,
 )
 
 

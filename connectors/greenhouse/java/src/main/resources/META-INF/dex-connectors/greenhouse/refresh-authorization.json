@@ -1,0 +1,41 @@
+{
+  "clientCredentials": {
+    "clientIDCredential": "client_id",
+    "clientSecretCredential": "client_secret",
+    "credentialMappings": [
+      {
+        "credential": "access_token",
+        "source": "access_token"
+      }
+    ],
+    "missingExpiry": "reject",
+    "storedMissingExpiry": "refresh",
+    "terminalErrorCodes": [
+      "invalid_client",
+      "unauthorized_client",
+      "invalid_scope"
+    ],
+    "tokenEndpoint": "https://auth.greenhouse.io/token",
+    "tokenEndpointAuthMethod": "client_secret_basic",
+    "tokenExchangeTimeout": "8s"
+  },
+  "fields": [
+    {
+      "name": "client_id",
+      "required": true,
+      "type": "string"
+    },
+    {
+      "name": "client_secret",
+      "required": true,
+      "type": "secretString"
+    },
+    {
+      "name": "access_token",
+      "required": false,
+      "type": "secretString"
+    }
+  ],
+  "refreshable": true,
+  "type": "apiKey"
+}

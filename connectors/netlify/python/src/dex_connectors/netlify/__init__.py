@@ -1,6 +1,6 @@
 # Copyright (c) 2026 Super Durable
 # SPDX-License-Identifier: MIT
-"""Netlify site and deploy Queries for Dex connector Steps."""
+"""Netlify site and deploy operations for Dex connector Steps."""
 
 from .client import (
     CONNECTOR_ID,
@@ -11,15 +11,38 @@ from .client import (
     LISTED,
     NOT_FOUND,
     PROVIDER_REJECTED,
+    CancelDeployOperation,
     Client,
     Config,
     Credentials,
+    DeleteSiteOperation,
+    GetDeployOperation,
+    GetSiteOperation,
     ListDeploysOperation,
     ListSitesOperation,
 )
 from .connection import Connection, new_connection, new_connection_with_operations, new_project_connection
-from .models import Deploy, DeploysPage, ListDeploysInput, ListSitesInput, Site, SitesPage
-from .steps import new_list_deploys_step, new_list_sites_step
+from .models import (
+    CancelDeployInput,
+    DeletedSite,
+    DeleteSiteInput,
+    Deploy,
+    DeploysPage,
+    GetDeployInput,
+    GetSiteInput,
+    ListDeploysInput,
+    ListSitesInput,
+    Site,
+    SitesPage,
+)
+from .steps import (
+    new_cancel_deploy_step,
+    new_delete_site_step,
+    new_get_deploy_step,
+    new_get_site_step,
+    new_list_deploys_step,
+    new_list_sites_step,
+)
 
 __all__ = [
     "Client",
@@ -47,4 +70,17 @@ __all__ = [
     "LISTED",
     "NOT_FOUND",
     "PROVIDER_REJECTED",
+    "DeletedSite",
+    "GetSiteInput",
+    "GetSiteOperation",
+    "new_get_site_step",
+    "GetDeployInput",
+    "GetDeployOperation",
+    "new_get_deploy_step",
+    "DeleteSiteInput",
+    "DeleteSiteOperation",
+    "new_delete_site_step",
+    "CancelDeployInput",
+    "CancelDeployOperation",
+    "new_cancel_deploy_step",
 ]

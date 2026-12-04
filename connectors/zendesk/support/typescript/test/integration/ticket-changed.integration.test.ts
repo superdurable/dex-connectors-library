@@ -10,8 +10,8 @@ import type { Runner } from '@superdurable/connectors-sdk/pollingtrigger';
 import { InMemoryObjectStore, TriggerInbox, newDurableTriggerTarget, newPollCursorStore, type Scope, type TriggerInboxKey } from '@superdurable/connectors-sdk/projectconfig';
 import { afterEach, expect, it } from 'vitest';
 import {
-  TicketChangeCreated, TicketChangeDeleted, TicketChangeUpdated, ZendeskClient, decodeTicketChangedEventPayload, newConnection, newTicketTriggerRunner,
-  type Connection, type TicketChangedEvent, type TicketChangedTriggerConfiguration,
+  TicketChangeCreated, TicketChangeDeleted, TicketChangeUpdated, ZendeskClient, decodeTicketChangedEventPayload, exactIntegerJSONCodec, newConnection, newTicketTriggerRunner,
+  type Connection, type SignedInteger, type TicketChangedEvent, type TicketChangedTriggerConfiguration,
 } from '../../src/index.js';
 import { ConnectionName, TicketChangedFlow, TicketChangedTriggerBinding, acceptEveryTicketChange, mapToFlowInput, resolveFlowId, type TicketChangeOutcome } from '../../examples/ticket-changed/flow/workflow.js';
 import { ZendeskExportFake, fakeAPIBaseURL, fakeAPIToken, fakeEmail } from '../zendesk_export_fake.js';
@@ -78,13 +78,13 @@ class TicketChangedEnvironment {
   isDelivered(ticketId: number): boolean { return [...this.target.delivered.values()].some(event => event.payload.ticket.id === ticketId); }
 
   /** Wait for count deliveries, then each change's Flow; a later change replaces an earlier outcome. */
-  async waitForOutcomes(count: number): Promise<Map<number, TicketChangeOutcome>> {
+  async waitForOutcomes(count: number): Promise<Map<SignedInteger, TicketChangeOutcome>> {
     await eventually(() => this.target.delivered.size >= count);
-    const outcomes = new Map<number, TicketChangeOutcome>();
+    const outcomes = new Map<SignedInteger, TicketChangeOutcome>();
     for (const event of this.target.delivered.values()) {
       const result = await this.client.waitForFlow(resolveFlowId(event), 30_000);
       expect(result.status, result.errorMessage).toBe('completed');
-      const outcome = result.singleOutput<TicketChangeOutcome>();
+      const outcome = result.singleOutput(exactIntegerJSONCodec<TicketChangeOutcome>());
       expect(outcome.ticketId).toBe(event.payload.ticket.id);
       outcomes.set(outcome.ticketId, outcome);
     }

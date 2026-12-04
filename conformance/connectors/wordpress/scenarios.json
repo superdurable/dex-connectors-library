@@ -1906,7 +1906,7 @@
       "operation": "createPage"
     },
     {
-      "callId": "22222222-2222-4222-8222-000000000003",
+      "callId": "97769a0a-84fa-5113-880c-4ea675d4533c",
       "exchanges": [
         {
           "body": "{}",
@@ -1946,7 +1946,7 @@
         "retryAfterMs": 0,
         "uncertain": false
       },
-      "idempotencyKey": "22222222-2222-4222-8222-000000000003",
+      "idempotencyKey": "97769a0a-84fa-5113-880c-4ea675d4533c",
       "input": {
         "content": "\u003cp\u003eContent.\u003c/p\u003e",
         "status": "draft",
@@ -1956,7 +1956,7 @@
       "operation": "createPage"
     },
     {
-      "callId": "22222222-2222-4222-8222-000000000003",
+      "callId": "d0dc4680-1edd-5662-b794-23e0e73e86ef",
       "exchanges": [
         {
           "body": "{}",
@@ -1997,7 +1997,7 @@
         "retryAfterMs": 0,
         "uncertain": false
       },
-      "idempotencyKey": "22222222-2222-4222-8222-000000000003",
+      "idempotencyKey": "d0dc4680-1edd-5662-b794-23e0e73e86ef",
       "input": {
         "content": "\u003cp\u003eContent.\u003c/p\u003e",
         "status": "draft",
@@ -2007,7 +2007,7 @@
       "operation": "createPage"
     },
     {
-      "callId": "22222222-2222-4222-8222-000000000003",
+      "callId": "23deb126-c777-590b-bff6-d88dd937fb4d",
       "exchanges": [
         {
           "body": "{}",
@@ -2047,7 +2047,7 @@
         "retryAfterMs": 0,
         "uncertain": false
       },
-      "idempotencyKey": "22222222-2222-4222-8222-000000000003",
+      "idempotencyKey": "23deb126-c777-590b-bff6-d88dd937fb4d",
       "input": {
         "content": "\u003cp\u003eContent.\u003c/p\u003e",
         "status": "draft",
@@ -2057,7 +2057,7 @@
       "operation": "createPage"
     },
     {
-      "callId": "22222222-2222-4222-8222-000000000003",
+      "callId": "31ded647-73a6-5ffa-b315-4b0dec25b484",
       "exchanges": [
         {
           "keyMode": "absent",
@@ -2096,7 +2096,7 @@
         "retryAfterMs": 0,
         "uncertain": false
       },
-      "idempotencyKey": "22222222-2222-4222-8222-000000000003",
+      "idempotencyKey": "31ded647-73a6-5ffa-b315-4b0dec25b484",
       "input": {
         "content": "\u003cp\u003eContent.\u003c/p\u003e",
         "status": "draft",
@@ -4710,7 +4710,7 @@
       "callId": "f66e2be9-1df4-53ca-b944-36759ff79a3e",
       "exchanges": [
         {
-          "body": "{}",
+          "body": "{\"code\":\"rest_forbidden\",\"message\":\"rejected\",\"data\":{\"status\":403}}",
           "headers": {},
           "keyMode": "absent",
           "method": "POST",
@@ -4735,10 +4735,14 @@
         }
       ],
       "expected": {
-        "branch": "",
-        "failureKind": "AVAILABILITY",
+        "branch": "providerRejected",
+        "failureKind": "AUTHORIZATION",
+        "output": {
+          "id": 0,
+          "status": ""
+        },
         "requestCount": 1,
-        "retry": true,
+        "retry": false,
         "retryAfterMs": 0,
         "uncertain": false
       },
@@ -5098,7 +5102,7 @@
       "callId": "96b00bcc-2dde-593b-ad58-4c7f5f29a04e",
       "exchanges": [
         {
-          "body": "{}",
+          "body": "{\"code\":\"rest_forbidden\",\"message\":\"rejected\",\"data\":{\"status\":403}}",
           "headers": {},
           "keyMode": "absent",
           "method": "POST",
@@ -5121,10 +5125,15 @@
         }
       ],
       "expected": {
-        "branch": "",
-        "failureKind": "AVAILABILITY",
+        "branch": "providerRejected",
+        "failureKind": "AUTHORIZATION",
+        "output": {
+          "id": 0,
+          "name": "",
+          "slug": ""
+        },
         "requestCount": 1,
-        "retry": true,
+        "retry": false,
         "retryAfterMs": 0,
         "uncertain": false
       },
@@ -5468,7 +5477,7 @@
       "operation": "createPage"
     },
     {
-      "callId": "6898b37c-de3c-5c84-8336-a51f314873e1",
+      "callId": "5f0f00d0-ea1e-5e16-a233-aac1ae8f0204",
       "exchanges": [
         {
           "body": "{\"code\":\"rest_forbidden\",\"message\":\"rejected\"}",
@@ -5509,7 +5518,7 @@
         "retryAfterMs": 0,
         "uncertain": false
       },
-      "idempotencyKey": "6898b37c-de3c-5c84-8336-a51f314873e1",
+      "idempotencyKey": "5f0f00d0-ea1e-5e16-a233-aac1ae8f0204",
       "input": {
         "content": "\u003cp\u003eContent.\u003c/p\u003e",
         "status": "draft",
@@ -5519,7 +5528,7 @@
       "operation": "createPage"
     },
     {
-      "callId": "6898b37c-de3c-5c84-8336-a51f314873e1",
+      "callId": "312f3e7b-439d-511f-ae9e-d120250a3077",
       "exchanges": [
         {
           "body": "{\"code\":\"rest_forbidden\",\"message\":\"rejected\"}",
@@ -5560,7 +5569,7 @@
         "retryAfterMs": 0,
         "uncertain": false
       },
-      "idempotencyKey": "6898b37c-de3c-5c84-8336-a51f314873e1",
+      "idempotencyKey": "312f3e7b-439d-511f-ae9e-d120250a3077",
       "input": {
         "content": "\u003cp\u003eContent.\u003c/p\u003e",
         "status": "draft",
@@ -5570,7 +5579,7 @@
       "operation": "createPage"
     },
     {
-      "callId": "6898b37c-de3c-5c84-8336-a51f314873e1",
+      "callId": "bba37336-b369-52b8-a925-fae6951be4bb",
       "exchanges": [
         {
           "body": "",
@@ -5611,7 +5620,7 @@
         "retryAfterMs": 0,
         "uncertain": false
       },
-      "idempotencyKey": "6898b37c-de3c-5c84-8336-a51f314873e1",
+      "idempotencyKey": "bba37336-b369-52b8-a925-fae6951be4bb",
       "input": {
         "content": "\u003cp\u003eContent.\u003c/p\u003e",
         "status": "draft",
@@ -5621,7 +5630,7 @@
       "operation": "createPage"
     },
     {
-      "callId": "6898b37c-de3c-5c84-8336-a51f314873e1",
+      "callId": "292a3bd5-baea-5598-a79d-9baeac33f605",
       "exchanges": [
         {
           "body": "{\"code\":\"rest_forbidden\",\"message\":\"rejected\",\"id\":123}",
@@ -5662,7 +5671,7 @@
         "retryAfterMs": 0,
         "uncertain": false
       },
-      "idempotencyKey": "6898b37c-de3c-5c84-8336-a51f314873e1",
+      "idempotencyKey": "292a3bd5-baea-5598-a79d-9baeac33f605",
       "input": {
         "content": "\u003cp\u003eContent.\u003c/p\u003e",
         "status": "draft",
@@ -5673,7 +5682,7 @@
     },
     {
       "attempts": 2,
-      "callId": "b04593fe-5b8b-50ea-b863-a86c6117f315",
+      "callId": "2007ecdd-c10c-5744-a815-8f3057cf3f5b",
       "exchanges": [
         {
           "body": "{}",
@@ -5738,7 +5747,7 @@
         "retryAfterMs": 0,
         "uncertain": false
       },
-      "idempotencyKey": "b04593fe-5b8b-50ea-b863-a86c6117f315",
+      "idempotencyKey": "2007ecdd-c10c-5744-a815-8f3057cf3f5b",
       "input": {
         "content": "\u003cp\u003eContent.\u003c/p\u003e",
         "status": "draft",
@@ -5762,7 +5771,7 @@
     },
     {
       "attempts": 2,
-      "callId": "b04593fe-5b8b-50ea-b863-a86c6117f315",
+      "callId": "ec9ceff5-2bef-58d8-a167-a4f724588fe3",
       "exchanges": [
         {
           "body": "{}",
@@ -5827,7 +5836,7 @@
         "retryAfterMs": 0,
         "uncertain": false
       },
-      "idempotencyKey": "b04593fe-5b8b-50ea-b863-a86c6117f315",
+      "idempotencyKey": "ec9ceff5-2bef-58d8-a167-a4f724588fe3",
       "input": {
         "content": "\u003cp\u003eContent.\u003c/p\u003e",
         "status": "draft",
@@ -5851,7 +5860,7 @@
     },
     {
       "attempts": 2,
-      "callId": "b04593fe-5b8b-50ea-b863-a86c6117f315",
+      "callId": "986e6546-480a-57b7-ab15-dad26f6d1c4d",
       "exchanges": [
         {
           "body": "{}",
@@ -5916,7 +5925,7 @@
         "retryAfterMs": 0,
         "uncertain": false
       },
-      "idempotencyKey": "b04593fe-5b8b-50ea-b863-a86c6117f315",
+      "idempotencyKey": "986e6546-480a-57b7-ab15-dad26f6d1c4d",
       "input": {
         "content": "\u003cp\u003eContent.\u003c/p\u003e",
         "status": "draft",
@@ -6782,6 +6791,535 @@
       },
       "name": "updateUser-empty-400-retry",
       "operation": "updateUser"
+    },
+    {
+      "callId": "6528cece-0f54-55df-98ba-00f667e2d68c",
+      "exchanges": [
+        {
+          "body": "{\"code\":\"rest_resource_invalid\",\"message\":\"Request refused\",\"data\":{\"status\":404}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/wp-json/wp/v2/pages",
+          "requestBody": {
+            "content": "\u003cp\u003eContent.\u003c/p\u003e",
+            "status": "draft",
+            "title": "Sample page"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic ZWRpdG9yOnN5bnRoZXRpY3Rlc3RwYXNzd29yZA=="
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "notFound",
+        "failureKind": "NOT_FOUND",
+        "heartbeat": {
+          "attempt": 1,
+          "callId": "6528cece-0f54-55df-98ba-00f667e2d68c",
+          "state": "canResend"
+        },
+        "output": {
+          "id": 0,
+          "link": "",
+          "slug": "",
+          "status": "",
+          "title": {
+            "rendered": ""
+          }
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "6528cece-0f54-55df-98ba-00f667e2d68c",
+      "input": {
+        "content": "\u003cp\u003eContent.\u003c/p\u003e",
+        "status": "draft",
+        "title": "Sample page"
+      },
+      "name": "createPage-not-found-confirmed",
+      "operation": "createPage"
+    },
+    {
+      "callId": "cba12b12-c6c3-5874-b8b1-9d30f55b49d5",
+      "exchanges": [
+        {
+          "body": "{\"code\":\"rest_resource_invalid\",\"message\":\"Request refused\",\"data\":{\"status\":404}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/wp-json/wp/v2/posts/42",
+          "requestBody": {
+            "content": "\u003cp\u003eUpdated.\u003c/p\u003e",
+            "status": "publish",
+            "title": "New post"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic ZWRpdG9yOnN5bnRoZXRpY3Rlc3RwYXNzd29yZA=="
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "notFound",
+        "failureKind": "NOT_FOUND",
+        "output": {
+          "id": 0,
+          "status": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "cba12b12-c6c3-5874-b8b1-9d30f55b49d5",
+      "input": {
+        "content": "\u003cp\u003eUpdated.\u003c/p\u003e",
+        "postId": 42,
+        "status": "publish",
+        "title": "New post"
+      },
+      "name": "updatePost-not-found-confirmed",
+      "operation": "updatePost"
+    },
+    {
+      "callId": "46deb778-7ef2-560d-8286-4dc7be9ddee4",
+      "exchanges": [
+        {
+          "body": "{\"code\":\"rest_resource_invalid\",\"message\":\"Request refused\",\"data\":{\"status\":404}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/wp-json/wp/v2/pages/51",
+          "requestBody": {
+            "content": "\u003cp\u003eUpdated.\u003c/p\u003e",
+            "status": "publish",
+            "title": "Sample page"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic ZWRpdG9yOnN5bnRoZXRpY3Rlc3RwYXNzd29yZA=="
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "notFound",
+        "failureKind": "NOT_FOUND",
+        "output": {
+          "id": 0,
+          "link": "",
+          "slug": "",
+          "status": "",
+          "title": {
+            "rendered": ""
+          }
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "46deb778-7ef2-560d-8286-4dc7be9ddee4",
+      "input": {
+        "content": "\u003cp\u003eUpdated.\u003c/p\u003e",
+        "pageId": 51,
+        "status": "publish",
+        "title": "Sample page"
+      },
+      "name": "updatePage-not-found-confirmed",
+      "operation": "updatePage"
+    },
+    {
+      "callId": "acd5e1b5-5b3b-53aa-9312-0bf1cbdbd9e9",
+      "exchanges": [
+        {
+          "body": "{\"code\":\"rest_resource_invalid\",\"message\":\"Request refused\",\"data\":{\"status\":404}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/wp-json/wp/v2/posts/42",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic ZWRpdG9yOnN5bnRoZXRpY3Rlc3RwYXNzd29yZA=="
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "notFound",
+        "failureKind": "NOT_FOUND",
+        "output": {
+          "id": 0,
+          "status": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "acd5e1b5-5b3b-53aa-9312-0bf1cbdbd9e9",
+      "input": {
+        "postId": 42
+      },
+      "name": "deletePost-not-found-confirmed",
+      "operation": "deletePost"
+    },
+    {
+      "callId": "5e9d1f5f-2b78-598a-8ad3-d40aea3a3abe",
+      "exchanges": [
+        {
+          "body": "{\"code\":\"rest_resource_invalid\",\"message\":\"Request refused\",\"data\":{\"status\":403}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/wp-json/wp/v2/posts/42",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic ZWRpdG9yOnN5bnRoZXRpY3Rlc3RwYXNzd29yZA=="
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHORIZATION",
+        "output": {
+          "id": 0,
+          "status": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "5e9d1f5f-2b78-598a-8ad3-d40aea3a3abe",
+      "input": {
+        "postId": 42
+      },
+      "name": "deletePost-rejected-confirmed",
+      "operation": "deletePost"
+    },
+    {
+      "callId": "488bb37c-e844-56ab-9f8d-debd2650d4f0",
+      "exchanges": [
+        {
+          "body": "{\"code\":\"rest_resource_invalid\",\"message\":\"Request refused\",\"data\":{\"status\":404}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/wp-json/wp/v2/pages/51",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic ZWRpdG9yOnN5bnRoZXRpY3Rlc3RwYXNzd29yZA=="
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "notFound",
+        "failureKind": "NOT_FOUND",
+        "output": {
+          "id": 0,
+          "link": "",
+          "slug": "",
+          "status": "",
+          "title": {
+            "rendered": ""
+          }
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "488bb37c-e844-56ab-9f8d-debd2650d4f0",
+      "input": {
+        "pageId": 51
+      },
+      "name": "deletePage-not-found-confirmed",
+      "operation": "deletePage"
+    },
+    {
+      "callId": "3741303b-7d31-589a-9ae3-0e117d59abc6",
+      "exchanges": [
+        {
+          "body": "{\"code\":\"rest_resource_invalid\",\"message\":\"Request refused\",\"data\":{\"status\":403}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/wp-json/wp/v2/pages/51",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic ZWRpdG9yOnN5bnRoZXRpY3Rlc3RwYXNzd29yZA=="
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHORIZATION",
+        "output": {
+          "id": 0,
+          "link": "",
+          "slug": "",
+          "status": "",
+          "title": {
+            "rendered": ""
+          }
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "3741303b-7d31-589a-9ae3-0e117d59abc6",
+      "input": {
+        "pageId": 51
+      },
+      "name": "deletePage-rejected-confirmed",
+      "operation": "deletePage"
+    },
+    {
+      "callId": "1fd96179-a7bc-550c-88a0-a0205880f85a",
+      "exchanges": [
+        {
+          "body": "{\"code\":\"rest_resource_invalid\",\"message\":\"Request refused\",\"data\":{\"status\":404}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/wp-json/wp/v2/users/7",
+          "requestBody": {
+            "name": "Sample Editor"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic ZWRpdG9yOnN5bnRoZXRpY3Rlc3RwYXNzd29yZA=="
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "notFound",
+        "failureKind": "NOT_FOUND",
+        "output": {
+          "id": 0,
+          "name": "",
+          "slug": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "1fd96179-a7bc-550c-88a0-a0205880f85a",
+      "input": {
+        "name": "Sample Editor",
+        "userId": 7
+      },
+      "name": "updateUser-not-found-confirmed",
+      "operation": "updateUser"
+    },
+    {
+      "callId": "8b8ebc31-342b-5dc1-ac7d-42faa78f141c",
+      "exchanges": [
+        {
+          "body": "{\"id\":51,\"slug\":\"sample-page\",\"status\":\"draft\",\"link\":\"https://example.test/sample-page/\",\"title\":{\"rendered\":\"Sample page\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/wp-json/wp/v2/pages/51",
+          "requestHeaders": {
+            "Authorization": [
+              "Basic ZWRpdG9yOnN5bnRoZXRpY3Rlc3RwYXNzd29yZA=="
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "created",
+        "failureKind": "",
+        "output": {
+          "id": 51,
+          "link": "https://example.test/sample-page/",
+          "slug": "sample-page",
+          "status": "draft",
+          "title": {
+            "rendered": "Sample page"
+          }
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "8b8ebc31-342b-5dc1-ac7d-42faa78f141c",
+      "input": {
+        "content": "\u003cp\u003eContent.\u003c/p\u003e",
+        "status": "draft",
+        "title": "Sample page"
+      },
+      "name": "createPage-read-back",
+      "operation": "createPage",
+      "priorHeartbeat": {
+        "attempt": 1,
+        "value": {
+          "attempt": 1,
+          "callId": "8b8ebc31-342b-5dc1-ac7d-42faa78f141c",
+          "providerId": "51",
+          "sendCount": 1,
+          "state": "claimed"
+        }
+      }
+    },
+    {
+      "callId": "22222222-2222-4222-8222-000000000004",
+      "exchanges": [
+        {
+          "body": "{\"id\":9007199254740993,\"slug\":\"sample-page\",\"status\":\"publish\",\"link\":\"https://example.test/sample-page/\",\"title\":{\"rendered\":\"Sample page\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/wp-json/wp/v2/pages/9007199254740993",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic ZWRpdG9yOnN5bnRoZXRpY3Rlc3RwYXNzd29yZA=="
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "id": 9007199254740993,
+          "link": "https://example.test/sample-page/",
+          "slug": "sample-page",
+          "status": "publish",
+          "title": {
+            "rendered": "Sample page"
+          }
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageId": 9007199254740993
+      },
+      "name": "getPage-exactID",
+      "operation": "getPage"
+    },
+    {
+      "callId": "289601a3-e7d4-53ce-91fc-27aff2e3b6ea",
+      "exchanges": [
+        {
+          "body": "{\"id\":9007199254740993,\"status\":\"draft\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/wp-json/wp/v2/posts",
+          "requestBody": {
+            "content": "\u003cp\u003eDraft.\u003c/p\u003e",
+            "status": "draft",
+            "title": "Meridian release"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic ZWRpdG9yOnN5bnRoZXRpY3Rlc3RwYXNzd29yZA=="
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 201
+        }
+      ],
+      "expected": {
+        "branch": "created",
+        "failureKind": "",
+        "heartbeat": {
+          "attempt": 1,
+          "callId": "289601a3-e7d4-53ce-91fc-27aff2e3b6ea",
+          "providerId": "9007199254740993",
+          "sendCount": 1,
+          "state": "claimed"
+        },
+        "output": {
+          "id": 9007199254740993,
+          "status": "draft"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "289601a3-e7d4-53ce-91fc-27aff2e3b6ea",
+      "input": {
+        "content": "\u003cp\u003eDraft.\u003c/p\u003e",
+        "status": "draft",
+        "title": "Meridian release"
+      },
+      "name": "createPost-exactID",
+      "operation": "createPost"
     }
   ],
   "schemaVersion": 1

@@ -6,19 +6,22 @@ metadata:
   description: Read selected candidate profile fields and paginated lists through Harvest v3.
   company: Greenhouse
   categories: [hr-recruiting]
-  version: v0.2.0
+  version: v0.2.1
 spec:
   provider: greenhouse
   languages:
+    java: {version: v0.1.0, operations: [getCandidate, listCandidates], triggers: []}
+    rust: {version: v0.1.0, operations: [getCandidate, listCandidates], triggers: []}
     python:
-      version: v0.1.0
+      version: v0.2.0
       package: dex-connector-greenhouse
-      operations: [getCandidate]
+      operations: [getCandidate, listCandidates]
       triggers: []
     typescript:
-      version: v0.1.0
+      version: v0.2.0
+      exactIntegerModels: [GetCandidateInput, CandidateProfile]
       package: '@superdurable/connector-greenhouse'
-      operations: [getCandidate]
+      operations: [getCandidate, listCandidates]
       triggers: []
   codegen:
     go:

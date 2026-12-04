@@ -2,7 +2,7 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import type { QueryDefinition } from '@superdurable/connectors-sdk';
+import type { MutationDefinition, QueryDefinition } from '@superdurable/connectors-sdk';
 
 /** Stable connector identity. */
 export const ConnectorID = "upstash-redis";
@@ -41,3 +41,212 @@ export const GetKeyDefinition: QueryDefinition = {
 };
 /** Manifest metadata for getKey. */
 export const GetKeyMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for setKey. */
+export const SetKeyBranch = {
+  Set: "set",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** The string value was set. */
+export const SetKeyBranchSet = SetKeyBranch.Set;
+/** Upstash rejected the command. */
+export const SetKeyBranchProviderRejected = SetKeyBranch.ProviderRejected;
+/** Upstash returned malformed or oversized JSON. */
+export const SetKeyBranchInvalidResponse = SetKeyBranch.InvalidResponse;
+/** The key or value is invalid. */
+export const SetKeyBranchDefect = SetKeyBranch.Defect;
+/** Manifest definition for setKey. */
+export const SetKeyDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "setKey" },
+  branches: [
+    { id: "set", description: "The string value was set." },
+    { id: "providerRejected", description: "Upstash rejected the command.", optional: true },
+    { id: "invalidResponse", description: "Upstash returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "The key or value is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for setKey. */
+export const SetKeyMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for deleteKey. */
+export const DeleteKeyBranch = {
+  Deleted: "deleted",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** The key is now absent. */
+export const DeleteKeyBranchDeleted = DeleteKeyBranch.Deleted;
+/** Upstash rejected the command. */
+export const DeleteKeyBranchProviderRejected = DeleteKeyBranch.ProviderRejected;
+/** Upstash returned malformed or oversized JSON. */
+export const DeleteKeyBranchInvalidResponse = DeleteKeyBranch.InvalidResponse;
+/** The key is invalid. */
+export const DeleteKeyBranchDefect = DeleteKeyBranch.Defect;
+/** Manifest definition for deleteKey. */
+export const DeleteKeyDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteKey" },
+  branches: [
+    { id: "deleted", description: "The key is now absent." },
+    { id: "providerRejected", description: "Upstash rejected the command.", optional: true },
+    { id: "invalidResponse", description: "Upstash returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "The key is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deleteKey. */
+export const DeleteKeyMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for listKeys. */
+export const ListKeysBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Matching key names were returned. */
+export const ListKeysBranchListed = ListKeysBranch.Listed;
+/** Upstash rejected the command. */
+export const ListKeysBranchProviderRejected = ListKeysBranch.ProviderRejected;
+/** Upstash returned malformed or oversized JSON. */
+export const ListKeysBranchInvalidResponse = ListKeysBranch.InvalidResponse;
+/** The pattern is invalid. */
+export const ListKeysBranchDefect = ListKeysBranch.Defect;
+/** Manifest definition for listKeys. */
+export const ListKeysDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listKeys" },
+  branches: [
+    { id: "listed", description: "Matching key names were returned." },
+    { id: "providerRejected", description: "Upstash rejected the command.", optional: true },
+    { id: "invalidResponse", description: "Upstash returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "The pattern is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listKeys. */
+export const ListKeysMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getListLength. */
+export const GetListLengthBranch = {
+  Found: "found",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** The list length was returned. */
+export const GetListLengthBranchFound = GetListLengthBranch.Found;
+/** Upstash rejected the command. */
+export const GetListLengthBranchProviderRejected = GetListLengthBranch.ProviderRejected;
+/** Upstash returned malformed or oversized JSON. */
+export const GetListLengthBranchInvalidResponse = GetListLengthBranch.InvalidResponse;
+/** The key is invalid. */
+export const GetListLengthBranchDefect = GetListLengthBranch.Defect;
+/** Manifest definition for getListLength. */
+export const GetListLengthDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getListLength" },
+  branches: [
+    { id: "found", description: "The list length was returned." },
+    { id: "providerRejected", description: "Upstash rejected the command.", optional: true },
+    { id: "invalidResponse", description: "Upstash returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "The key is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getListLength. */
+export const GetListLengthMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getInfo. */
+export const GetInfoBranch = {
+  Found: "found",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Redis server information was returned. */
+export const GetInfoBranchFound = GetInfoBranch.Found;
+/** Upstash rejected the command. */
+export const GetInfoBranchProviderRejected = GetInfoBranch.ProviderRejected;
+/** Upstash returned malformed or oversized JSON. */
+export const GetInfoBranchInvalidResponse = GetInfoBranch.InvalidResponse;
+/** The connection token is unavailable. */
+export const GetInfoBranchDefect = GetInfoBranch.Defect;
+/** Manifest definition for getInfo. */
+export const GetInfoDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getInfo" },
+  branches: [
+    { id: "found", description: "Redis server information was returned." },
+    { id: "providerRejected", description: "Upstash rejected the command.", optional: true },
+    { id: "invalidResponse", description: "Upstash returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "The connection token is unavailable.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getInfo. */
+export const GetInfoMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for pushListItem. */
+export const PushListItemBranch = {
+  Pushed: "pushed",
+  ProviderRejected: "providerRejected",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** The item was pushed onto the list. */
+export const PushListItemBranchPushed = PushListItemBranch.Pushed;
+/** Upstash rejected the command. */
+export const PushListItemBranchProviderRejected = PushListItemBranch.ProviderRejected;
+/** The push may have succeeded but could not be confirmed. */
+export const PushListItemBranchUncertain = PushListItemBranch.Uncertain;
+/** The key, value, or direction is invalid. */
+export const PushListItemBranchDefect = PushListItemBranch.Defect;
+/** Manifest definition for pushListItem. */
+export const PushListItemDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "pushListItem" },
+  branches: [
+    { id: "pushed", description: "The item was pushed onto the list." },
+    { id: "providerRejected", description: "Upstash rejected the command.", optional: true },
+    { id: "uncertain", description: "The push may have succeeded but could not be confirmed.", optional: true },
+    { id: "defect", description: "The key, value, or direction is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for pushListItem. */
+export const PushListItemMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for publishMessage. */
+export const PublishMessageBranch = {
+  Published: "published",
+  ProviderRejected: "providerRejected",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** The message was published. */
+export const PublishMessageBranchPublished = PublishMessageBranch.Published;
+/** Upstash rejected the command. */
+export const PublishMessageBranchProviderRejected = PublishMessageBranch.ProviderRejected;
+/** Publication may have succeeded but could not be confirmed. */
+export const PublishMessageBranchUncertain = PublishMessageBranch.Uncertain;
+/** The channel or message is invalid. */
+export const PublishMessageBranchDefect = PublishMessageBranch.Defect;
+/** Manifest definition for publishMessage. */
+export const PublishMessageDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "publishMessage" },
+  branches: [
+    { id: "published", description: "The message was published." },
+    { id: "providerRejected", description: "Upstash rejected the command.", optional: true },
+    { id: "uncertain", description: "Publication may have succeeded but could not be confirmed.", optional: true },
+    { id: "defect", description: "The channel or message is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for publishMessage. */
+export const PublishMessageMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;

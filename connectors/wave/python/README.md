@@ -1,3 +1,5 @@
 # Wave Python connector
 
-Implements `getCustomer`, returning a Wave customer ID and name. Go-recorded conformance checks exact requests, branches, retries and outputs. Configure a secret Wave Full Access Token using the [connection guide](../README.md). See the [runnable Dex Flow](examples/customer_read/README.md). Live provider authorization remains unverified.
+List, read, create, and update Wave customers, products, and invoices. The connector also deletes customers and invoices, archives products, and approves and emails invoices.
+
+Use the [Wave connection guide](../README.md) to configure the Full Access Token and start the [runnable Dex Flows](examples/customer_read/README.md). Go-recorded conformance checks exact requests, retry decisions, branches, and outputs. Live Wave authorization and provider behavior remain unverified.

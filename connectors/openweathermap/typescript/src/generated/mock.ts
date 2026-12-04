@@ -5,7 +5,7 @@
 import { branchCase, retryCase, type Case, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
 import type { WeatherInput, CurrentWeatherOutput, ForecastEntry, ForecastOutput } from './models.js';
-import { WeatherInputSchema, CurrentWeatherOutputSchema, ForecastEntrySchema, ForecastOutputSchema } from './models.js';
+import { parseExactIntegerJSON, WeatherInputSchema, CurrentWeatherOutputSchema, ForecastEntrySchema, ForecastOutputSchema } from './models.js';
 import { ProviderID, GetCurrentWeatherDefinition, GetForecastDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
@@ -45,7 +45,7 @@ export function getCurrentWeatherDefect(value: CurrentWeatherOutput, failure?: F
 export function getCurrentWeatherRetry(failure: Failure, retryAfterMs = 0): Case<CurrentWeatherOutput> { return retryCase(failure, retryAfterMs); }
 /** Manifest scenario foundDefault for getCurrentWeather. */
 export function getCurrentWeatherFoundDefault(): Case<CurrentWeatherOutput> {
-  const value = CurrentWeatherOutputSchema.parse({"city":"Meridian","description":"clear sky","temperature":21.5});
+  const value = CurrentWeatherOutputSchema.parse(parseExactIntegerJSON("{\"city\":\"Meridian\",\"description\":\"clear sky\",\"temperature\":21.5}"));
   return branchCase("found", value);
 }
 /** Default getCurrentWeather scenario. */
@@ -65,7 +65,7 @@ export function getForecastDefect(value: ForecastOutput, failure?: Failure): Cas
 export function getForecastRetry(failure: Failure, retryAfterMs = 0): Case<ForecastOutput> { return retryCase(failure, retryAfterMs); }
 /** Manifest scenario foundDefault for getForecast. */
 export function getForecastFoundDefault(): Case<ForecastOutput> {
-  const value = ForecastOutputSchema.parse({"city":"Meridian","entries":[{"temperature":20.1,"timestamp":1793210400}]});
+  const value = ForecastOutputSchema.parse(parseExactIntegerJSON("{\"city\":\"Meridian\",\"entries\":[{\"temperature\":20.1,\"timestamp\":1793210400}]}"));
   return branchCase("found", value);
 }
 /** Default getForecast scenario. */

@@ -2,10 +2,271 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { goToBranch, newQueryStep, type Query, type QueryResult, type QueryStep, type QueryStepConfig } from '@superdurable/connectors-sdk';
+import { goToBranch, newMutationStep, type Mutation, type MutationResult, type MutationStep, type MutationStepConfig, newQueryStep, type Query, type QueryResult, type QueryStep, type QueryStepConfig } from '@superdurable/connectors-sdk';
 import type { StepTarget } from '@superdurable/dex';
 import type { Connection } from './connection.js';
-import type { ListAccountsInput, AccountsList, GetSubscriberInput, SubscriberMetadata } from './models.js';
+import type { ListCampaignsInput, CampaignsPage, CampaignIdentityInput, CampaignMetadata, CampaignState, ListCampaignSubscribersInput, SubscribersPage, SubscriberIdentityInput, CampaignSubscriptionsPage, SubscribeToCampaignInput, SubscriberMetadata, SubscriberCampaignIdentityInput, ListAccountsInput, AccountsList, GetSubscriberInput, ListSubscribersInput, UpsertSubscriberInput, DeleteSubscriberInput, DeletedSubscriber } from './models.js';
+
+/** Configuration for the listCampaigns connector Step. */
+export interface ListCampaignsStepConfig<StepInput, OperationInput = ListCampaignsInput, OperationOutput = CampaignsPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listCampaigns(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Drip returned a campaign page. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** Drip conclusively denied campaign listing. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Drip returned malformed or oversized campaign data. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Invalid account or list options or credentials. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listCampaigns Step from a named connection. */
+export function newListCampaignsStep<StepInput, OperationInput = ListCampaignsInput, OperationOutput = CampaignsPage>(configuration: ListCampaignsStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listCampaigns(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getCampaign connector Step. */
+export interface GetCampaignStepConfig<StepInput, OperationInput = CampaignIdentityInput, OperationOutput = CampaignMetadata> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getCampaign(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Drip returned the campaign. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** No campaign has this ID. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Drip conclusively denied campaign retrieval. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Drip returned malformed or oversized campaign data. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Invalid account or campaign ID or credentials. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getCampaign Step from a named connection. */
+export function newGetCampaignStep<StepInput, OperationInput = CampaignIdentityInput, OperationOutput = CampaignMetadata>(configuration: GetCampaignStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getCampaign(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the activateCampaign connector Step. */
+export interface ActivateCampaignStepConfig<StepInput, OperationInput = CampaignIdentityInput, OperationOutput = CampaignState> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ activateCampaign(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** The campaign is active. */
+  active: StepTarget<MutationResult<OperationOutput>>;
+  /** Drip conclusively rejected activation. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Invalid account or campaign ID or credentials. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the activateCampaign Step from a named connection. */
+export function newActivateCampaignStep<StepInput, OperationInput = CampaignIdentityInput, OperationOutput = CampaignState>(configuration: ActivateCampaignStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, active, providerRejected, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.activateCampaign(), connection: connection.reference, branches: [
+    goToBranch("active", active),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the pauseCampaign connector Step. */
+export interface PauseCampaignStepConfig<StepInput, OperationInput = CampaignIdentityInput, OperationOutput = CampaignState> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ pauseCampaign(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** The campaign is paused. */
+  paused: StepTarget<MutationResult<OperationOutput>>;
+  /** Drip conclusively rejected pausing. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Invalid account or campaign ID or credentials. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the pauseCampaign Step from a named connection. */
+export function newPauseCampaignStep<StepInput, OperationInput = CampaignIdentityInput, OperationOutput = CampaignState>(configuration: PauseCampaignStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, paused, providerRejected, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.pauseCampaign(), connection: connection.reference, branches: [
+    goToBranch("paused", paused),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listCampaignSubscribers connector Step. */
+export interface ListCampaignSubscribersStepConfig<StepInput, OperationInput = ListCampaignSubscribersInput, OperationOutput = SubscribersPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listCampaignSubscribers(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Drip returned campaign subscribers. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** Drip rejected the campaign subscriber listing. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Drip returned invalid campaign subscriber data. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Campaign ID or list options are invalid or credentials are unavailable. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listCampaignSubscribers Step from a named connection. */
+export function newListCampaignSubscribersStep<StepInput, OperationInput = ListCampaignSubscribersInput, OperationOutput = SubscribersPage>(configuration: ListCampaignSubscribersStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listCampaignSubscribers(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listSubscriberCampaignSubscriptions connector Step. */
+export interface ListSubscriberCampaignSubscriptionsStepConfig<StepInput, OperationInput = SubscriberIdentityInput, OperationOutput = CampaignSubscriptionsPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listSubscriberCampaignSubscriptions(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Drip returned campaign subscriptions. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** Drip rejected subscription listing. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Drip returned invalid subscription data. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Subscriber ID is invalid or credentials are unavailable. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listSubscriberCampaignSubscriptions Step from a named connection. */
+export function newListSubscriberCampaignSubscriptionsStep<StepInput, OperationInput = SubscriberIdentityInput, OperationOutput = CampaignSubscriptionsPage>(configuration: ListSubscriberCampaignSubscriptionsStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listSubscriberCampaignSubscriptions(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the subscribeToCampaign connector Step. */
+export interface SubscribeToCampaignStepConfig<StepInput, OperationInput = SubscribeToCampaignInput, OperationOutput = SubscriberMetadata> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ subscribeToCampaign(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Drip confirmed the subscription. */
+  subscribed: StepTarget<MutationResult<OperationOutput>>;
+  /** Drip conclusively rejected the subscription. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Subscription input is invalid or credentials are unavailable. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** The send cap was reached without confirmation. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the subscribeToCampaign Step from a named connection. */
+export function newSubscribeToCampaignStep<StepInput, OperationInput = SubscribeToCampaignInput, OperationOutput = SubscriberMetadata>(configuration: SubscribeToCampaignStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, subscribed, providerRejected, defect, uncertain, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.subscribeToCampaign(), connection: connection.reference, branches: [
+    goToBranch("subscribed", subscribed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
+  ] });
+}
+
+/** Configuration for the removeSubscriberFromCampaign connector Step. */
+export interface RemoveSubscriberFromCampaignStepConfig<StepInput, OperationInput = SubscriberCampaignIdentityInput, OperationOutput = SubscriberMetadata> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ removeSubscriberFromCampaign(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Drip confirmed removal. */
+  removed: StepTarget<MutationResult<OperationOutput>>;
+  /** Drip rejected removal. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Drip returned invalid subscriber data. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Subscriber or campaign ID is invalid or credentials are unavailable. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the removeSubscriberFromCampaign Step from a named connection. */
+export function newRemoveSubscriberFromCampaignStep<StepInput, OperationInput = SubscriberCampaignIdentityInput, OperationOutput = SubscriberMetadata>(configuration: RemoveSubscriberFromCampaignStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, removed, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.removeSubscriberFromCampaign(), connection: connection.reference, branches: [
+    goToBranch("removed", removed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the unsubscribeSubscriberFromAll connector Step. */
+export interface UnsubscribeSubscriberFromAllStepConfig<StepInput, OperationInput = SubscriberIdentityInput, OperationOutput = SubscriberMetadata> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ unsubscribeSubscriberFromAll(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Drip confirmed global unsubscribe. */
+  unsubscribed: StepTarget<MutationResult<OperationOutput>>;
+  /** Drip rejected global unsubscribe. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Drip returned invalid subscriber data. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Subscriber identity is invalid or credentials are unavailable. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the unsubscribeSubscriberFromAll Step from a named connection. */
+export function newUnsubscribeSubscriberFromAllStep<StepInput, OperationInput = SubscriberIdentityInput, OperationOutput = SubscriberMetadata>(configuration: UnsubscribeSubscriberFromAllStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, unsubscribed, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.unsubscribeSubscriberFromAll(), connection: connection.reference, branches: [
+    goToBranch("unsubscribed", unsubscribed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
 
 /** Configuration for the listAccounts connector Step. */
 export interface ListAccountsStepConfig<StepInput, OperationInput = ListAccountsInput, OperationOutput = AccountsList> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
@@ -60,6 +321,96 @@ export function newGetSubscriberStep<StepInput, OperationInput = GetSubscriberIn
   return newQueryStep({ ...stepConfiguration, operation: connection.operations.getSubscriber(), connection: connection.reference, branches: [
     goToBranch("found", found),
     ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listSubscribers connector Step. */
+export interface ListSubscribersStepConfig<StepInput, OperationInput = ListSubscribersInput, OperationOutput = SubscribersPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listSubscribers(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Drip returned a subscriber page. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** Drip conclusively rejected the request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Drip returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Invalid input or unavailable credentials. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listSubscribers Step from a named connection. */
+export function newListSubscribersStep<StepInput, OperationInput = ListSubscribersInput, OperationOutput = SubscribersPage>(configuration: ListSubscribersStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listSubscribers(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the upsertSubscriber connector Step. */
+export interface UpsertSubscriberStepConfig<StepInput, OperationInput = UpsertSubscriberInput, OperationOutput = SubscriberMetadata> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ upsertSubscriber(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Drip returned the created or updated subscriber. */
+  upserted: StepTarget<MutationResult<OperationOutput>>;
+  /** Drip conclusively rejected the request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Drip returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Invalid input or unavailable credentials. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the upsertSubscriber Step from a named connection. */
+export function newUpsertSubscriberStep<StepInput, OperationInput = UpsertSubscriberInput, OperationOutput = SubscriberMetadata>(configuration: UpsertSubscriberStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, upserted, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.upsertSubscriber(), connection: connection.reference, branches: [
+    goToBranch("upserted", upserted),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the deleteSubscriber connector Step. */
+export interface DeleteSubscriberStepConfig<StepInput, OperationInput = DeleteSubscriberInput, OperationOutput = DeletedSubscriber> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ deleteSubscriber(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Drip deleted the subscriber or it was already absent. */
+  deleted: StepTarget<MutationResult<OperationOutput>>;
+  /** Drip conclusively rejected the request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Drip returned an oversized response. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Invalid input or unavailable credentials. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the deleteSubscriber Step from a named connection. */
+export function newDeleteSubscriberStep<StepInput, OperationInput = DeleteSubscriberInput, OperationOutput = DeletedSubscriber>(configuration: DeleteSubscriberStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, deleted, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.deleteSubscriber(), connection: connection.reference, branches: [
+    goToBranch("deleted", deleted),
     ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
     ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
     ...(defect ? [goToBranch("defect", defect)] : []),

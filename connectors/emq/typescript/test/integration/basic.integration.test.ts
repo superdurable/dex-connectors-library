@@ -30,7 +30,7 @@ it('retries a provider 503 and persists the result through real Dex', async () =
   const directory = await mkdtemp(join(tmpdir(), 'dex-emq-ts-integration-'));
   const cache = openBlobCache({ directory, maxBytes: 64 * 1024 * 1024 });
   const credentials: Credentials = { platformApiKey: new SecretString('integrationKey'), platformApiSecret: new SecretString('integrationSecret') };
-  const provider = new EmqClient({ platformEndpoint: 'https://cloud.emqx.com/public_api/v1' }, { resolve: async () => credentials }, { send: async request => { const reply = await fetch(`http://127.0.0.1:${address.port}`, { method: request.method, headers: request.headers, body: request.body ? Buffer.from(request.body) : undefined }); return { status: reply.status, headers: Object.fromEntries(reply.headers), body: new Uint8Array(await reply.arrayBuffer()) }; } });
+  const provider = new EmqClient({ platformEndpoint: `http://127.0.0.1:${address.port}/public_api/v1` }, {resolve:async()=>credentials});
   const connection = newConnection(provider, { provider: 'emq', name: ConnectionName });
   const flow = new EmqInspectionFlow(connection);
   const registry = new Registry([flow]);

@@ -16,7 +16,7 @@ async function invokeIP138(scenario: Scenario, recorder: ExchangeRecorder) {
   if (scenario.operation !== 'getTokenUsage') throw new Error(`unknown IP138 operation ${scenario.operation}`);
   return withScenarioHTTPServer(recorder, async baseUrl => {
     const credentials: Credentials = { token: new SecretString(scenario.name === 'getTokenUsage-defect' ? '' : 'test-secret') };
-    const client = new IP138Client({ ...(scenario.name === 'getTokenUsage-oversized' ? { maxResponseBytes: 16 } : {}) }, new StaticCredentialProvider<Credentials>([[connection, credentials]]), {
+    const client = new IP138Client({ ...(/-(oversized|smallLimit)$/.test(scenario.name) ? { maxResponseBytes: 16 } : {}) }, new StaticCredentialProvider<Credentials>([[connection, credentials]]), {
       send: request => {
         if (scenario.exchanges[0]?.transportFailure) {
           recorder.record({ method: request.method, url: request.url, headers: request.headers ?? {}, body: request.body });

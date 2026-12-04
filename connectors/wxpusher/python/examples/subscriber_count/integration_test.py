@@ -17,12 +17,11 @@ from dex_connectors.wxpusher import (
     Client,
     Config,
     Credentials,
-    GetSubscriberCountInput,
     SubscriberCountResult,
     new_connection,
 )
 
-from .flow import CONNECTION_NAME, WxPusherSubscriberCountFlow
+from .flow import CONNECTION_NAME, SubscriberCountRequest, WxPusherSubscriberCountFlow
 
 
 @pytest.mark.asyncio
@@ -37,7 +36,7 @@ async def test_subscriber_count_retries_503(tmp_path: Path) -> None:
             return httpx.Response(503)
         return httpx.Response(
             200,
-            content=b'{"code":1000,"success":true,"data":{"total":40,"page":1,"pageSize":1,"records":[]}}',
+            content=b'{"code":1000,"success":true,"data":{"total":40,"page":1,"PAGESIZE":1,"records":null}}',
         )
 
     reference = ConnectionRef("wxpusher", CONNECTION_NAME)
@@ -54,7 +53,7 @@ async def test_subscriber_count_retries_503(tmp_path: Path) -> None:
             await worker.wait_pull_registered(timeout=15)
             async with dex.AsyncClient(registry, cache, dex.ClientOptions(server_address=address)) as client:
                 flow_id = f"wxpusher-python-{uuid4().hex}"
-                await client.start_flow(flow, flow_id, GetSubscriberCountInput())
+                await client.start_flow(flow, flow_id, SubscriberCountRequest())
                 result = await asyncio.wait_for(client.wait_for_flow(flow_id, timedelta(seconds=30)), 35)
                 assert result.status == dex.FlowStatus.COMPLETED, result.error_message
                 result_value = result.single_output(SubscriberCountResult)

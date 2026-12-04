@@ -14,11 +14,7 @@ ROOT = Path(__file__).parents[4]
 sys.path.insert(0, str(ROOT / "conformance/runners/python"))
 import connector_scenarios as conformance  # type: ignore[import-not-found]  # noqa: E402
 
-SCENARIOS = [
-    scenario
-    for scenario in conformance.load_scenarios(ROOT / "conformance/connectors/paddle/scenarios.json")
-    if scenario["operation"] == "getTransaction"
-]
+SCENARIOS = conformance.load_scenarios(ROOT / "conformance/connectors/paddle/scenarios.json")
 CONNECTION = sdk.ConnectionRef("paddle", "paddle")
 TEST_CREDENTIALS = paddle.Credentials(sdk.SecretString("sample-paddle-api-key"))
 ADAPTER = conformance.PythonOperationAdapter(
@@ -30,6 +26,21 @@ ADAPTER = conformance.PythonOperationAdapter(
         conformance.static_credentials(CONNECTION, TEST_CREDENTIALS),
         http_client,
     ),
+    with_context=True,
+    decode_input_with_dex=True,
+    input_types={
+        "archiveCustomer": paddle.CustomerIDInput,
+        "archiveDiscount": paddle.DiscountIDInput,
+        "archiveProduct": paddle.ProductIDInput,
+        "archivePrice": paddle.PriceIDInput,
+        "cancelTransaction": paddle.GetTransactionInput,
+
+        "getCustomer": paddle.CustomerIDInput,
+        "getDiscount": paddle.DiscountIDInput,
+        "getProduct": paddle.ProductIDInput,
+        "getPrice": paddle.PriceIDInput,
+        "getSubscription": paddle.SubscriptionIDInput,
+    },
 )
 
 

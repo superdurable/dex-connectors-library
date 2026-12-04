@@ -1,0 +1,228 @@
+{
+  "addComment": {
+    "branches": [
+      {
+        "description": "Jira added the comment and returned its ID.",
+        "id": "added",
+        "optional": false
+      },
+      {
+        "description": "The issue does not exist or the connection cannot browse it; nothing was added.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Jira conclusively rejected the comment, such as missing Add comments permission or the per-issue comment limit; nothing was added.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "The send cap is reached, or Jira accepted the comment without a usable comment reference, and read-back could not confirm the comment; it may exist and must not be added again automatically.",
+        "id": "uncertain",
+        "optional": true
+      },
+      {
+        "description": "Local input, connection configuration, or connector definition is invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "maxSends": 3,
+    "operation": {
+      "connectorId": "jira",
+      "operationId": "addComment"
+    },
+    "repeatOnUnknown": "limited",
+    "stepDefaults": {
+      "executeDurability": 1,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 5,
+        "MaximumInterval": 30000000000,
+        "TotalDuration": 120000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "createIssue": {
+    "branches": [
+      {
+        "description": "Jira created the issue and returned its key and ID.",
+        "id": "created",
+        "optional": false
+      },
+      {
+        "description": "Jira conclusively rejected the issue, such as a missing required field, an unknown project or issue type, or missing permission; nothing was created.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "The send cap is reached, or Jira accepted the create without a usable issue reference, and read-back could not confirm the issue; it may exist and must not be created again automatically.",
+        "id": "uncertain",
+        "optional": true
+      },
+      {
+        "description": "Local input, connection configuration, or connector definition is invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "maxSends": 3,
+    "operation": {
+      "connectorId": "jira",
+      "operationId": "createIssue"
+    },
+    "repeatOnUnknown": "limited",
+    "stepDefaults": {
+      "executeDurability": 1,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 5,
+        "MaximumInterval": 30000000000,
+        "TotalDuration": 120000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "getIssue": {
+    "branches": [
+      {
+        "description": "The issue was read.",
+        "id": "found",
+        "optional": false
+      },
+      {
+        "description": "The issue does not exist or the connection cannot browse it.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Jira conclusively rejected the issue read.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Jira returned an invalid or oversized issue.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input, connection configuration, or connector definition is invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "jira",
+      "operationId": "getIssue"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "searchIssues": {
+    "branches": [
+      {
+        "description": "One page of matching issues was read; Jira search is eventually consistent, so a just-created issue can be missing.",
+        "id": "searched",
+        "optional": false
+      },
+      {
+        "description": "Jira conclusively rejected the search, such as invalid or unbounded JQL, an expired page token, or missing permission.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Jira returned an invalid or oversized search page.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input, connection configuration, or connector definition is invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "jira",
+      "operationId": "searchIssues"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "transitionIssue": {
+    "branches": [
+      {
+        "description": "The issue is in the transition's destination status, including when it already was.",
+        "id": "transitioned",
+        "optional": false
+      },
+      {
+        "description": "The issue does not exist or the connection cannot browse it.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "No available transition from the issue's current status matches the request, or several do, or on a retry the issue is in neither the recorded source nor destination status; the Value lists the current status and the available transitions.",
+        "id": "transitionUnavailable",
+        "optional": true
+      },
+      {
+        "description": "Jira conclusively rejected the transition, such as a required transition screen field or missing permission.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "No longer selected. An invalid or oversized issue or transition list proves nothing about the issue, so the Step retries; the branch stays declared for compatibility.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input, connection configuration, or connector definition is invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "maxSends": 0,
+    "operation": {
+      "connectorId": "jira",
+      "operationId": "transitionIssue"
+    },
+    "repeatOnUnknown": "safe",
+    "stepDefaults": {
+      "executeDurability": 1,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  }
+}

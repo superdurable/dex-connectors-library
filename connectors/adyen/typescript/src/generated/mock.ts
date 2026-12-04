@@ -2,15 +2,75 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { branchCase, retryCase, type Case, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
+import { branchCase, retryCase, type Case, newMutation, type MockMutation, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
-import type { GetPaymentLinkInput, PaymentLinkStatus } from './models.js';
-import { GetPaymentLinkInputSchema, PaymentLinkStatusSchema } from './models.js';
-import { ProviderID, GetPaymentLinkDefinition } from './definitions.js';
+import type { LookupCardBrandsByBINInput, CardBrand, CardBrands, PaymentModificationInput, PaymentModificationReceipt, PaymentReferenceModificationInput, ListPaymentMethodsInput, AvailablePaymentMethod, PaymentMethodPage, CreatePaymentLinkInput, CreatedPaymentLink, ExpirePaymentLinkInput, PaymentLinkStatus, GetPaymentLinkInput } from './models.js';
+import { parseExactIntegerJSON, LookupCardBrandsByBINInputSchema, CardBrandSchema, CardBrandsSchema, PaymentModificationInputSchema, PaymentModificationReceiptSchema, PaymentReferenceModificationInputSchema, ListPaymentMethodsInputSchema, AvailablePaymentMethodSchema, PaymentMethodPageSchema, CreatePaymentLinkInputSchema, CreatedPaymentLinkSchema, ExpirePaymentLinkInputSchema, PaymentLinkStatusSchema, GetPaymentLinkInputSchema } from './models.js';
+import { ProviderID, LookupCardBrandsByBINDefinition, CapturePaymentDefinition, CancelPaymentDefinition, RefundPaymentDefinition, ReversePaymentDefinition, UpdateAuthorisedAmountDefinition, ListPaymentMethodsDefinition, CreatePaymentLinkDefinition, ExpirePaymentLinkDefinition, GetPaymentLinkDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
-/** Go zero value for GetPaymentLinkInput in scripted cases. */
-export const emptyGetPaymentLinkInput: GetPaymentLinkInput = GetPaymentLinkInputSchema.parse({
+/** Go zero value for LookupCardBrandsByBINInput in scripted cases. */
+export const emptyLookupCardBrandsByBINInput: LookupCardBrandsByBINInput = LookupCardBrandsByBINInputSchema.parse({
+  "merchantAccount": '',
+  "issuerBin": '',
+});
+/** Go zero value for CardBrand in scripted cases. */
+export const emptyCardBrand: CardBrand = CardBrandSchema.parse({
+  "type": '',
+  "supported": false,
+});
+/** Go zero value for CardBrands in scripted cases. */
+export const emptyCardBrands: CardBrands = CardBrandsSchema.parse({
+  "brands": [],
+});
+/** Go zero value for PaymentModificationInput in scripted cases. */
+export const emptyPaymentModificationInput: PaymentModificationInput = PaymentModificationInputSchema.parse({
+  "merchantAccount": '',
+  "paymentPspReference": '',
+});
+/** Go zero value for PaymentModificationReceipt in scripted cases. */
+export const emptyPaymentModificationReceipt: PaymentModificationReceipt = PaymentModificationReceiptSchema.parse({
+  "paymentPspReference": '',
+  "modificationPspReference": '',
+  "status": '',
+});
+/** Go zero value for PaymentReferenceModificationInput in scripted cases. */
+export const emptyPaymentReferenceModificationInput: PaymentReferenceModificationInput = PaymentReferenceModificationInputSchema.parse({
+  "merchantAccount": '',
+  "paymentPspReference": '',
+});
+/** Go zero value for ListPaymentMethodsInput in scripted cases. */
+export const emptyListPaymentMethodsInput: ListPaymentMethodsInput = ListPaymentMethodsInputSchema.parse({
+  "merchantAccount": '',
+  "currencyCode": '',
+  "amountMinorUnits": 0,
+});
+/** Go zero value for AvailablePaymentMethod in scripted cases. */
+export const emptyAvailablePaymentMethod: AvailablePaymentMethod = AvailablePaymentMethodSchema.parse({
+  "type": '',
+  "name": '',
+});
+/** Go zero value for PaymentMethodPage in scripted cases. */
+export const emptyPaymentMethodPage: PaymentMethodPage = PaymentMethodPageSchema.parse({
+  "methods": [],
+});
+/** Go zero value for CreatePaymentLinkInput in scripted cases. */
+export const emptyCreatePaymentLinkInput: CreatePaymentLinkInput = CreatePaymentLinkInputSchema.parse({
+  "merchantAccount": '',
+  "reference": '',
+  "currencyCode": '',
+  "amountMinorUnits": 0,
+});
+/** Go zero value for CreatedPaymentLink in scripted cases. */
+export const emptyCreatedPaymentLink: CreatedPaymentLink = CreatedPaymentLinkSchema.parse({
+  "id": '',
+  "status": '',
+  "currencyCode": '',
+  "amountMinorUnits": 0,
+  "url": '',
+});
+/** Go zero value for ExpirePaymentLinkInput in scripted cases. */
+export const emptyExpirePaymentLinkInput: ExpirePaymentLinkInput = ExpirePaymentLinkInputSchema.parse({
   "paymentLinkId": '',
 });
 /** Go zero value for PaymentLinkStatus in scripted cases. */
@@ -19,6 +79,164 @@ export const emptyPaymentLinkStatus: PaymentLinkStatus = PaymentLinkStatusSchema
   "status": '',
   "currencyCode": '',
 });
+/** Go zero value for GetPaymentLinkInput in scripted cases. */
+export const emptyGetPaymentLinkInput: GetPaymentLinkInput = GetPaymentLinkInputSchema.parse({
+  "paymentLinkId": '',
+});
+
+/** Script the found branch. */
+export function lookupCardBrandsByBINFound(value: CardBrands, failure?: Failure): Case<CardBrands> { return branchCase("found", value, failure); }
+/** Script the providerRejected branch. */
+export function lookupCardBrandsByBINProviderRejected(value: CardBrands, failure?: Failure): Case<CardBrands> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function lookupCardBrandsByBINInvalidResponse(value: CardBrands, failure?: Failure): Case<CardBrands> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function lookupCardBrandsByBINDefect(value: CardBrands, failure?: Failure): Case<CardBrands> { return branchCase("defect", value, failure); }
+/** Script a safe retry of lookupCardBrandsByBIN. */
+export function lookupCardBrandsByBINRetry(failure: Failure, retryAfterMs = 0): Case<CardBrands> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for lookupCardBrandsByBIN. */
+export function lookupCardBrandsByBINFoundDefault(): Case<CardBrands> {
+  const value = CardBrandsSchema.parse(parseExactIntegerJSON("{\"brands\":[{\"supported\":true,\"type\":\"visa\"}]}"));
+  return branchCase("found", value);
+}
+/** Default lookupCardBrandsByBIN scenario. */
+export function lookupCardBrandsByBINDefault(): Case<CardBrands> { return lookupCardBrandsByBINFoundDefault(); }
+
+/** Script the received branch. */
+export function capturePaymentReceived(value: PaymentModificationReceipt, failure?: Failure): Case<PaymentModificationReceipt> { return branchCase("received", value, failure); }
+/** Script the providerRejected branch. */
+export function capturePaymentProviderRejected(value: PaymentModificationReceipt, failure?: Failure): Case<PaymentModificationReceipt> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function capturePaymentDefect(value: PaymentModificationReceipt, failure?: Failure): Case<PaymentModificationReceipt> { return branchCase("defect", value, failure); }
+/** Script a safe retry of capturePayment. */
+export function capturePaymentRetry(failure: Failure, retryAfterMs = 0): Case<PaymentModificationReceipt> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario receivedDefault for capturePayment. */
+export function capturePaymentReceivedDefault(): Case<PaymentModificationReceipt> {
+  const value = PaymentModificationReceiptSchema.parse(parseExactIntegerJSON("{\"modificationPspReference\":\"991617891407032C\",\"paymentPspReference\":\"881617891407032C\",\"status\":\"received\"}"));
+  return branchCase("received", value);
+}
+/** Default capturePayment scenario. */
+export function capturePaymentDefault(): Case<PaymentModificationReceipt> { return capturePaymentReceivedDefault(); }
+
+/** Script the received branch. */
+export function cancelPaymentReceived(value: PaymentModificationReceipt, failure?: Failure): Case<PaymentModificationReceipt> { return branchCase("received", value, failure); }
+/** Script the providerRejected branch. */
+export function cancelPaymentProviderRejected(value: PaymentModificationReceipt, failure?: Failure): Case<PaymentModificationReceipt> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function cancelPaymentDefect(value: PaymentModificationReceipt, failure?: Failure): Case<PaymentModificationReceipt> { return branchCase("defect", value, failure); }
+/** Script a safe retry of cancelPayment. */
+export function cancelPaymentRetry(failure: Failure, retryAfterMs = 0): Case<PaymentModificationReceipt> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario receivedDefault for cancelPayment. */
+export function cancelPaymentReceivedDefault(): Case<PaymentModificationReceipt> {
+  const value = PaymentModificationReceiptSchema.parse(parseExactIntegerJSON("{\"modificationPspReference\":\"991617891407032C\",\"paymentPspReference\":\"881617891407032C\",\"status\":\"received\"}"));
+  return branchCase("received", value);
+}
+/** Default cancelPayment scenario. */
+export function cancelPaymentDefault(): Case<PaymentModificationReceipt> { return cancelPaymentReceivedDefault(); }
+
+/** Script the received branch. */
+export function refundPaymentReceived(value: PaymentModificationReceipt, failure?: Failure): Case<PaymentModificationReceipt> { return branchCase("received", value, failure); }
+/** Script the providerRejected branch. */
+export function refundPaymentProviderRejected(value: PaymentModificationReceipt, failure?: Failure): Case<PaymentModificationReceipt> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function refundPaymentDefect(value: PaymentModificationReceipt, failure?: Failure): Case<PaymentModificationReceipt> { return branchCase("defect", value, failure); }
+/** Script a safe retry of refundPayment. */
+export function refundPaymentRetry(failure: Failure, retryAfterMs = 0): Case<PaymentModificationReceipt> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario receivedDefault for refundPayment. */
+export function refundPaymentReceivedDefault(): Case<PaymentModificationReceipt> {
+  const value = PaymentModificationReceiptSchema.parse(parseExactIntegerJSON("{\"modificationPspReference\":\"991617891407032C\",\"paymentPspReference\":\"881617891407032C\",\"status\":\"received\"}"));
+  return branchCase("received", value);
+}
+/** Default refundPayment scenario. */
+export function refundPaymentDefault(): Case<PaymentModificationReceipt> { return refundPaymentReceivedDefault(); }
+
+/** Script the received branch. */
+export function reversePaymentReceived(value: PaymentModificationReceipt, failure?: Failure): Case<PaymentModificationReceipt> { return branchCase("received", value, failure); }
+/** Script the providerRejected branch. */
+export function reversePaymentProviderRejected(value: PaymentModificationReceipt, failure?: Failure): Case<PaymentModificationReceipt> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function reversePaymentDefect(value: PaymentModificationReceipt, failure?: Failure): Case<PaymentModificationReceipt> { return branchCase("defect", value, failure); }
+/** Script a safe retry of reversePayment. */
+export function reversePaymentRetry(failure: Failure, retryAfterMs = 0): Case<PaymentModificationReceipt> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario receivedDefault for reversePayment. */
+export function reversePaymentReceivedDefault(): Case<PaymentModificationReceipt> {
+  const value = PaymentModificationReceiptSchema.parse(parseExactIntegerJSON("{\"modificationPspReference\":\"991617891407032C\",\"paymentPspReference\":\"881617891407032C\",\"status\":\"received\"}"));
+  return branchCase("received", value);
+}
+/** Default reversePayment scenario. */
+export function reversePaymentDefault(): Case<PaymentModificationReceipt> { return reversePaymentReceivedDefault(); }
+
+/** Script the received branch. */
+export function updateAuthorisedAmountReceived(value: PaymentModificationReceipt, failure?: Failure): Case<PaymentModificationReceipt> { return branchCase("received", value, failure); }
+/** Script the providerRejected branch. */
+export function updateAuthorisedAmountProviderRejected(value: PaymentModificationReceipt, failure?: Failure): Case<PaymentModificationReceipt> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function updateAuthorisedAmountDefect(value: PaymentModificationReceipt, failure?: Failure): Case<PaymentModificationReceipt> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updateAuthorisedAmount. */
+export function updateAuthorisedAmountRetry(failure: Failure, retryAfterMs = 0): Case<PaymentModificationReceipt> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario receivedDefault for updateAuthorisedAmount. */
+export function updateAuthorisedAmountReceivedDefault(): Case<PaymentModificationReceipt> {
+  const value = PaymentModificationReceiptSchema.parse(parseExactIntegerJSON("{\"modificationPspReference\":\"991617891407032C\",\"paymentPspReference\":\"881617891407032C\",\"status\":\"received\"}"));
+  return branchCase("received", value);
+}
+/** Default updateAuthorisedAmount scenario. */
+export function updateAuthorisedAmountDefault(): Case<PaymentModificationReceipt> { return updateAuthorisedAmountReceivedDefault(); }
+
+/** Script the listed branch. */
+export function listPaymentMethodsListed(value: PaymentMethodPage, failure?: Failure): Case<PaymentMethodPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listPaymentMethodsProviderRejected(value: PaymentMethodPage, failure?: Failure): Case<PaymentMethodPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listPaymentMethodsInvalidResponse(value: PaymentMethodPage, failure?: Failure): Case<PaymentMethodPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listPaymentMethodsDefect(value: PaymentMethodPage, failure?: Failure): Case<PaymentMethodPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listPaymentMethods. */
+export function listPaymentMethodsRetry(failure: Failure, retryAfterMs = 0): Case<PaymentMethodPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listPaymentMethods. */
+export function listPaymentMethodsListedDefault(): Case<PaymentMethodPage> {
+  const value = PaymentMethodPageSchema.parse(parseExactIntegerJSON("{\"methods\":[{\"name\":\"Cards\",\"type\":\"scheme\"},{\"name\":\"iDEAL\",\"type\":\"ideal\"}]}"));
+  return branchCase("listed", value);
+}
+/** Default listPaymentMethods scenario. */
+export function listPaymentMethodsDefault(): Case<PaymentMethodPage> { return listPaymentMethodsListedDefault(); }
+
+/** Script the created branch. */
+export function createPaymentLinkCreated(value: CreatedPaymentLink, failure?: Failure): Case<CreatedPaymentLink> { return branchCase("created", value, failure); }
+/** Script the providerRejected branch. */
+export function createPaymentLinkProviderRejected(value: CreatedPaymentLink, failure?: Failure): Case<CreatedPaymentLink> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function createPaymentLinkInvalidResponse(value: CreatedPaymentLink, failure?: Failure): Case<CreatedPaymentLink> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function createPaymentLinkDefect(value: CreatedPaymentLink, failure?: Failure): Case<CreatedPaymentLink> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createPaymentLink. */
+export function createPaymentLinkRetry(failure: Failure, retryAfterMs = 0): Case<CreatedPaymentLink> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario createdDefault for createPaymentLink. */
+export function createPaymentLinkCreatedDefault(): Case<CreatedPaymentLink> {
+  const value = CreatedPaymentLinkSchema.parse(parseExactIntegerJSON("{\"amountMinorUnits\":1200,\"currencyCode\":\"EUR\",\"id\":\"PL50C5F751CED39G71\",\"status\":\"active\",\"url\":\"https://test.adyen.link/PL50C5F751CED39G71\"}"));
+  return branchCase("created", value);
+}
+/** Default createPaymentLink scenario. */
+export function createPaymentLinkDefault(): Case<CreatedPaymentLink> { return createPaymentLinkCreatedDefault(); }
+
+/** Script the expired branch. */
+export function expirePaymentLinkExpired(value: PaymentLinkStatus, failure?: Failure): Case<PaymentLinkStatus> { return branchCase("expired", value, failure); }
+/** Script the notFound branch. */
+export function expirePaymentLinkNotFound(value: PaymentLinkStatus, failure?: Failure): Case<PaymentLinkStatus> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function expirePaymentLinkProviderRejected(value: PaymentLinkStatus, failure?: Failure): Case<PaymentLinkStatus> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function expirePaymentLinkInvalidResponse(value: PaymentLinkStatus, failure?: Failure): Case<PaymentLinkStatus> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function expirePaymentLinkDefect(value: PaymentLinkStatus, failure?: Failure): Case<PaymentLinkStatus> { return branchCase("defect", value, failure); }
+/** Script a safe retry of expirePaymentLink. */
+export function expirePaymentLinkRetry(failure: Failure, retryAfterMs = 0): Case<PaymentLinkStatus> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario expiredDefault for expirePaymentLink. */
+export function expirePaymentLinkExpiredDefault(): Case<PaymentLinkStatus> {
+  const value = PaymentLinkStatusSchema.parse(parseExactIntegerJSON("{\"currencyCode\":\"EUR\",\"id\":\"PL50C5F751CED39G71\",\"status\":\"expired\"}"));
+  return branchCase("expired", value);
+}
+/** Default expirePaymentLink scenario. */
+export function expirePaymentLinkDefault(): Case<PaymentLinkStatus> { return expirePaymentLinkExpiredDefault(); }
 
 /** Script the found branch. */
 export function getPaymentLinkFound(value: PaymentLinkStatus, failure?: Failure): Case<PaymentLinkStatus> { return branchCase("found", value, failure); }
@@ -34,7 +252,7 @@ export function getPaymentLinkDefect(value: PaymentLinkStatus, failure?: Failure
 export function getPaymentLinkRetry(failure: Failure, retryAfterMs = 0): Case<PaymentLinkStatus> { return retryCase(failure, retryAfterMs); }
 /** Manifest scenario foundDefault for getPaymentLink. */
 export function getPaymentLinkFoundDefault(): Case<PaymentLinkStatus> {
-  const value = PaymentLinkStatusSchema.parse({"currencyCode":"EUR","id":"PL50C5F751CED39G71","status":"completed"});
+  const value = PaymentLinkStatusSchema.parse(parseExactIntegerJSON("{\"currencyCode\":\"EUR\",\"id\":\"PL50C5F751CED39G71\",\"status\":\"completed\"}"));
   return branchCase("found", value);
 }
 /** Default getPaymentLink scenario. */
@@ -42,17 +260,53 @@ export function getPaymentLinkDefault(): Case<PaymentLinkStatus> { return getPay
 
 /** Scripted operations and manifest defaults for this connector. */
 export class GeneratedMock implements Operations {
+  readonly #lookupCardBrandsByBIN: MockQuery<LookupCardBrandsByBINInput, CardBrands>;
+  readonly #capturePayment: MockMutation<PaymentModificationInput, PaymentModificationReceipt>;
+  readonly #cancelPayment: MockMutation<PaymentReferenceModificationInput, PaymentModificationReceipt>;
+  readonly #refundPayment: MockMutation<PaymentModificationInput, PaymentModificationReceipt>;
+  readonly #reversePayment: MockMutation<PaymentReferenceModificationInput, PaymentModificationReceipt>;
+  readonly #updateAuthorisedAmount: MockMutation<PaymentModificationInput, PaymentModificationReceipt>;
+  readonly #listPaymentMethods: MockQuery<ListPaymentMethodsInput, PaymentMethodPage>;
+  readonly #createPaymentLink: MockMutation<CreatePaymentLinkInput, CreatedPaymentLink>;
+  readonly #expirePaymentLink: MockMutation<ExpirePaymentLinkInput, PaymentLinkStatus>;
   readonly #getPaymentLink: MockQuery<GetPaymentLinkInput, PaymentLinkStatus>;
   readonly #connection: Connection;
 
   constructor(connectionName: string) {
+    this.#lookupCardBrandsByBIN = newQuery<LookupCardBrandsByBINInput, CardBrands>(LookupCardBrandsByBINDefinition).default(lookupCardBrandsByBINDefault());
+    this.#capturePayment = newMutation<PaymentModificationInput, PaymentModificationReceipt>(CapturePaymentDefinition).default(capturePaymentDefault());
+    this.#cancelPayment = newMutation<PaymentReferenceModificationInput, PaymentModificationReceipt>(CancelPaymentDefinition).default(cancelPaymentDefault());
+    this.#refundPayment = newMutation<PaymentModificationInput, PaymentModificationReceipt>(RefundPaymentDefinition).default(refundPaymentDefault());
+    this.#reversePayment = newMutation<PaymentReferenceModificationInput, PaymentModificationReceipt>(ReversePaymentDefinition).default(reversePaymentDefault());
+    this.#updateAuthorisedAmount = newMutation<PaymentModificationInput, PaymentModificationReceipt>(UpdateAuthorisedAmountDefinition).default(updateAuthorisedAmountDefault());
+    this.#listPaymentMethods = newQuery<ListPaymentMethodsInput, PaymentMethodPage>(ListPaymentMethodsDefinition).default(listPaymentMethodsDefault());
+    this.#createPaymentLink = newMutation<CreatePaymentLinkInput, CreatedPaymentLink>(CreatePaymentLinkDefinition).default(createPaymentLinkDefault());
+    this.#expirePaymentLink = newMutation<ExpirePaymentLinkInput, PaymentLinkStatus>(ExpirePaymentLinkDefinition).default(expirePaymentLinkDefault());
     this.#getPaymentLink = newQuery<GetPaymentLinkInput, PaymentLinkStatus>(GetPaymentLinkDefinition).default(getPaymentLinkDefault());
     this.#connection = newConnectionWithOperations(this, { provider: ProviderID, name: connectionName });
   }
 
   connection(): Connection { return this.#connection; }
+  lookupCardBrandsByBIN(): MockQuery<LookupCardBrandsByBINInput, CardBrands> { return this.#lookupCardBrandsByBIN; }
+  capturePayment(): MockMutation<PaymentModificationInput, PaymentModificationReceipt> { return this.#capturePayment; }
+  cancelPayment(): MockMutation<PaymentReferenceModificationInput, PaymentModificationReceipt> { return this.#cancelPayment; }
+  refundPayment(): MockMutation<PaymentModificationInput, PaymentModificationReceipt> { return this.#refundPayment; }
+  reversePayment(): MockMutation<PaymentReferenceModificationInput, PaymentModificationReceipt> { return this.#reversePayment; }
+  updateAuthorisedAmount(): MockMutation<PaymentModificationInput, PaymentModificationReceipt> { return this.#updateAuthorisedAmount; }
+  listPaymentMethods(): MockQuery<ListPaymentMethodsInput, PaymentMethodPage> { return this.#listPaymentMethods; }
+  createPaymentLink(): MockMutation<CreatePaymentLinkInput, CreatedPaymentLink> { return this.#createPaymentLink; }
+  expirePaymentLink(): MockMutation<ExpirePaymentLinkInput, PaymentLinkStatus> { return this.#expirePaymentLink; }
   getPaymentLink(): MockQuery<GetPaymentLinkInput, PaymentLinkStatus> { return this.#getPaymentLink; }
   assertNoFailures(): void {
+    this.#lookupCardBrandsByBIN.assertNoFailures();
+    this.#capturePayment.assertNoFailures();
+    this.#cancelPayment.assertNoFailures();
+    this.#refundPayment.assertNoFailures();
+    this.#reversePayment.assertNoFailures();
+    this.#updateAuthorisedAmount.assertNoFailures();
+    this.#listPaymentMethods.assertNoFailures();
+    this.#createPaymentLink.assertNoFailures();
+    this.#expirePaymentLink.assertNoFailures();
     this.#getPaymentLink.assertNoFailures();
   }
 }

@@ -35,7 +35,11 @@ ADAPTER = conformance.PythonOperationAdapter(
         if recorder.scenario["name"] != "getBehaviorSummary-missing-secret"
         else sdk.StaticCredentialProvider({}),
         http_client,
-        current_time=lambda: FIXED_TIME,
+        current_time=lambda: (
+            FIXED_TIME.replace(hour=9 if recorder.scenario["name"].endswith("before-ten") else 10)
+            if "cutoff-" in recorder.scenario["name"]
+            else FIXED_TIME
+        ),
     ),
 )
 

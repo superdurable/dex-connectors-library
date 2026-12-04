@@ -1,16 +1,8 @@
 # SendGrid connector for Python
 
-Install with `pip install dex-connector-sendgrid==0.1.0`. The package requires
-`dex-connectors-sdk==0.1.0` and `dex-python-sdk>=1.28.0`, and implements the
-manifest Queries `getStats` and `listTemplates` with the same branches,
-defaults, and failure classification as the Go module.
+Install with `pip install dex-connector-sendgrid==0.2.0`. The package requires `dex-connectors-sdk==0.12.0` and `dex-python-sdk>=1.28.0`. It supports all 13 operations and replays their Go-recorded provider scenarios. [Operations and branches](../README.md)
 
-## Operations
-
-| Operation | Factory | Happy branch | Optional branches |
-| --- | --- | --- | --- |
-| `getStats` | `new_get_stats_step` | `found` | `providerRejected`, `invalidResponse`, `defect` |
-| `listTemplates` | `new_list_templates_step` | `listed` | `providerRejected`, `invalidResponse`, `defect` |
+Custom connections using `new_connection_with_operations` must bind the 11 added handlers. List creation confirms a saved provider ID before another send. Mail submission reports acceptance on HTTP 202. The default send cap for both operations is three.
 
 `getStats` reads `/v3/stats` for an inclusive `YYYY-MM-DD` range (a blank end
 date means today) and sums request and delivered counts across each day's
@@ -19,8 +11,7 @@ categories. `listTemplates` reads one page of `/v3/templates` for the
 (zero means 100), and extracts the next page token from the provider's
 next-page URL.
 
-Both operations retry on 408, 429, 5xx, and transport failures; any other
-non-200 status selects `providerRejected`.
+Both reads retry on 408, 429, 5xx, and transport failures. Other non-200 statuses select `providerRejected`.
 
 ## Authorization
 
@@ -31,12 +22,11 @@ attempt.
 
 ## Example
 
-[`examples/demo`](examples/demo/flow.py) reads global statistics for the
-requested range. Run the Worker with `uv run python -m examples.demo.worker`
+The example Worker registers the global statistics Flow and 11 new resource Flows. [Runnable Flows](examples/demo/README.md) Run the Worker with `uv run python -m examples.demo.worker`
 after `dexcli dev` has loaded a project containing the `sendgrid` connection.
 
 ## Tests
 
-`sendgridmock.Mock` scripts both operations and defaults to the manifest
+`sendgridmock.Mock` scripts all operations and defaults to the manifest
 answers. Run `uv run pytest tests` for provider parity and manifest contract
 checks.
